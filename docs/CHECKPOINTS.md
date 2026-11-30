@@ -18,13 +18,13 @@
 | C20 | 晃動：圓柱貯箱一階頻率 | ✅ 2026-11-30 | `tests/checkpoints/C20_slosh_frequency.rs` | 時域等效單擺與 NASA SP-106 式 2.19 差 6.25e−8（即 1 mrad 振幅的非線性項 θ²/16），門檻 1%；ξ₁₁ 由 Bessel 級數算出 1.841183781，與 SP-106 表列 1.841 一致 |
 | C21 | 供料管路壓降 | ✅ 2026-11-30 | `tests/checkpoints/C21_feedline_dp.rs` | 摩擦係數與 Colebrook 精確解差 8.8e−16（門檻 1%）；層流 64/Re 精確 |
 | C22 | 低重力沉降判定 | ✅ 2026-11-30 | `tests/checkpoints/C22_settling.rs` | Bond 數門檻兩側正確切換，含遲滯帶（門檻為設計參數） |
+| C23 | 燃燒表 CH₄/LOX | ✅ 2026-11-30 | `tests/checkpoints/C23_combustion_table.test.ts` | 70 個格點（O/F 2.6–4.4、Pc 50–350 bar），Cantera 與 NASA CEA v3 的燃氣溫度最大差 0.12%、分子量 0.044%（門檻 1%）。O/F 3.6、253 bar：T = 3,739 K（CEA）|
 | C24 | L2 噴嘴：等熵面積–馬赫關係 | ✅ 2026-11-30 | `tests/checkpoints/C24_nozzle_area_mach.rs` | 反解與解析式差 2e−15（門檻 0.1%）；ε = 34.34 時 γ 為掃描值，真實 γ 待 C23 |
 
 ## 待做（依賴或資料未到）
 
 | 編號 | 內容 | 卡在哪裡 |
 |---|---|---|
-| C23 | 燃燒表 CH₄/LOX | 需要安裝 Cantera 與 NASA CEA |
 | C26 | Raptor 2 交叉驗證 | Isp 347 s 尚無一手來源（vehicle.yaml 標 unverified） |
 
 ## 新增（2026-11-30，使用者要求，規格書 §13.5）

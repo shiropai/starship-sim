@@ -8,3 +8,4 @@ playwright-report/
 __pycache__/
 *.pyc
 .venv/
+tools/.venv/
