@@ -6,3 +6,4 @@
 |---|---|---|---|---|
 | C01 | 建置：Rust 與前端編譯、跑測試 | ✅ 2026-11-30 | `tests/checkpoints/C01_build.rs`、`C01_build.test.ts` | cargo test、vitest 綠 |
 | C02 | 快照通道：Worker 模擬時間傳到畫面 | ✅ 2026-11-30 | `tests/checkpoints/C02_snapshot_channel.e2e.ts` | SAB 模式，時間單調遞增 |
+| C03 | 數據稽核：vehicle.yaml | ✅ 2026-11-30 | `tests/checkpoints/C03_data_audit.test.ts` | 0 錯誤；稽核器另有 8 個反例測試確認會擋下壞數據 |

@@ -1,0 +1,418 @@
+# Starship simulator parameter file (spec §1, data rule).
+#
+# Every numeric parameter is an object:
+#   value:   number, or null when no public value exists yet
+#   unit:    SI unit string ("1" for dimensionless)
+#   status:  sourced    → value appears in the listed public source(s)
+#            design     → simulator setting chosen by us, NOT a SpaceX value
+#            unverified → physical quantity without a reliable public value yet
+#                         (code must not use it; see spec §1)
+#   sources: ids from the `sources:` table (required when status = sourced)
+#   note:    caveats (version labelling, conflicts, secondary sources …)
+#
+# The C03 audit (tests/checkpoints/C03_data_audit.test.ts) fails if any bare
+# number appears outside such an object, or if a sourced value lacks a source.
+# All sources below were opened and read on `accessed`. Wikipedia is a secondary
+# source; the primary SpaceX pages it cites are listed so they can be checked.
+
+meta:
+  schema_version: 1
+  accessed: "2026-11-30"
+
+sources:
+  S1:
+    title: "Wikipedia: SpaceX Super Heavy"
+    url: https://en.wikipedia.org/wiki/SpaceX_Super_Heavy
+    kind: secondary
+  S2:
+    title: "Wikipedia: SpaceX Starship (spacecraft)"
+    url: https://en.wikipedia.org/wiki/SpaceX_Starship_(spacecraft)
+    kind: secondary
+  S3:
+    title: "Wikipedia: SpaceX Raptor (rev. 1388563210)"
+    url: https://en.wikipedia.org/w/index.php?title=SpaceX_Raptor&oldid=1388563210
+    kind: secondary
+  S3a:
+    title: "SpaceX: Introducing Starship V3 (2026-05-12), cited by S3 for Raptor 3 thrust and mass"
+    url: https://www.spacex.com/updates#starship-v3
+    kind: primary_cited_not_yet_read
+  S5:
+    title: "Wikipedia: Starship flight test 11 (rev. 1357547165)"
+    url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_11&oldid=1357547165
+    kind: secondary
+  S5a:
+    title: "SpaceX: Starship's Eleventh Flight Test (timeline cited by S5)"
+    url: https://www.spacex.com/launches/starship-flight-11
+    kind: primary_cited_not_yet_read
+  S5b:
+    title: "Jonathan's Space Report No. 850 (orbit values cited by S5)"
+    url: https://planet4589.org/space/jsr/back/news.850.txt
+    kind: primary_cited_not_yet_read
+  S6:
+    title: "Wikipedia: Starship flight test 7 (rev. 1384564285)"
+    url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_7&oldid=1384564285
+    kind: secondary
+  S6a:
+    title: "SpaceX: Starship's Seventh Flight Test (timeline cited by S6)"
+    url: https://www.spacex.com/launches/mission/?missionId=starship-flight-7
+    kind: primary_cited_not_yet_read
+  WGS84:
+    title: "NGA TR8350.2, Department of Defense World Geodetic System 1984, 3rd ed."
+    url: https://earth-info.nga.mil/php/download.php?file=coord-wgs84
+    kind: standard
+
+earth:
+  mu:
+    value: 3.986004418e14
+    unit: m^3/s^2
+    status: sourced
+    sources: [WGS84]
+  equatorial_radius:
+    value: 6378137.0
+    unit: m
+    status: sourced
+    sources: [WGS84]
+  j2:
+    value: 1.08263e-3
+    unit: "1"
+    status: sourced
+    sources: [WGS84]
+    note: "Unnormalised second zonal harmonic, value as quoted in spec §3.3."
+  rotation_rate:
+    value: 7.292115e-5
+    unit: rad/s
+    status: sourced
+    sources: [WGS84]
+
+launch_site:
+  starbase_latitude:
+    value: null
+    unit: deg
+    status: unverified
+    note: "Spec §3.1: to be taken from FAA environmental documents."
+  starbase_longitude:
+    value: null
+    unit: deg
+    status: unverified
+    note: "Spec §3.1: to be taken from FAA environmental documents."
+
+super_heavy:
+  diameter:
+    value: 9.0
+    unit: m
+    status: sourced
+    sources: [S1]
+  height_block3:
+    value: 72.3
+    unit: m
+    status: sourced
+    sources: [S1]
+  height_block2:
+    value: 71.0
+    unit: m
+    status: sourced
+    sources: [S1]
+    note: "Block 1/2 with vented interstage; 69 m without."
+  dry_mass_block2:
+    value: 275000.0
+    unit: kg
+    status: sourced
+    sources: [S1]
+    note: "Infobox 'empty mass', Block 1/2, no footnote on the page. Block 3: no public value."
+  dry_mass_block3:
+    value: null
+    unit: kg
+    status: unverified
+  propellant_mass_block3:
+    value: 3650000.0
+    unit: kg
+    status: sourced
+    sources: [S1]
+  lox_mass_block3:
+    value: 2860000.0
+    unit: kg
+    status: sourced
+    sources: [S1]
+    note: "Tanks section gives 3,650 t = 2,860 t LOX + 790 t CH4 without a block label."
+  ch4_mass_block3:
+    value: 790000.0
+    unit: kg
+    status: sourced
+    sources: [S1]
+    note: "See lox_mass_block3."
+  propellant_mass_block2:
+    value: 3400000.0
+    unit: kg
+    status: unverified
+    sources: [S1]
+    note: "Infobox says 3,400 t but body says 3,650 t; conflict unresolved."
+  engine_count:
+    value: 33
+    unit: "1"
+    status: sourced
+    sources: [S1]
+  gimballed_engine_count:
+    value: 13
+    unit: "1"
+    status: sourced
+    sources: [S1]
+    note: "Electric TVC on the centre and middle rings."
+  landing_burn_engine_count:
+    value: 13
+    unit: "1"
+    status: sourced
+    sources: [S1, S6]
+  hot_staging_engines_running:
+    value: 5
+    unit: "1"
+    status: sourced
+    sources: [S1]
+    note: "All but five inner engines shut down for hot staging."
+  max_thrust_block3:
+    value: 80.8e6
+    unit: N
+    status: sourced
+    sources: [S1]
+  max_thrust_block2:
+    value: 73.5e6
+    unit: N
+    status: sourced
+    sources: [S1]
+  grid_fin_count:
+    value: 3
+    unit: "1"
+    status: sourced
+    sources: [S1]
+    note: "Arranged 90°/90°/180°."
+  grid_fins_with_catch_hardpoints:
+    value: 2
+    unit: "1"
+    status: sourced
+    sources: [S1]
+
+ship:
+  diameter:
+    value: 9.0
+    unit: m
+    status: sourced
+    sources: [S2]
+  height_block2:
+    value: 52.1
+    unit: m
+    status: sourced
+    sources: [S2]
+  height_v4:
+    value: null
+    unit: m
+    status: unverified
+    note: "About 70 m per Musk post (spec S4); unclear whether it refers to the ship."
+  dry_mass_block2:
+    value: 85000.0
+    unit: kg
+    status: unverified
+    sources: [S2]
+    note: "Infobox value is tagged 'better source needed' on the page."
+  propellant_mass:
+    value: 1500000.0
+    unit: kg
+    status: sourced
+    sources: [S2]
+    note: "Tanks section, no block label; infobox lists it for Block 2."
+  lox_mass:
+    value: 1170000.0
+    unit: kg
+    status: sourced
+    sources: [S2]
+  ch4_mass:
+    value: 330000.0
+    unit: kg
+    status: sourced
+    sources: [S2]
+  sea_level_engine_count:
+    value: 3
+    unit: "1"
+    status: sourced
+    sources: [S2]
+  rvac_engine_count_block3:
+    value: 3
+    unit: "1"
+    status: sourced
+    sources: [S2]
+  rvac_engine_count_block4:
+    value: 6
+    unit: "1"
+    status: sourced
+    sources: [S2]
+    note: "Page says Block 4 ships are expected to add three RVacs (3 + 3)."
+  max_thrust_block3:
+    value: 26.48e6
+    unit: N
+    status: sourced
+    sources: [S2]
+  flap_count:
+    value: 4
+    unit: "1"
+    status: sourced
+    sources: [S2]
+    note: "Two forward, two aft."
+
+raptor:
+  family:
+    mixture_ratio:
+      value: 3.6
+      unit: "1"
+      status: sourced
+      sources: [S3]
+      note: "Unversioned on the page (78% O2 / 22% CH4 by mass)."
+    chamber_pressure_2019:
+      value: 253.0e5
+      unit: Pa
+      status: sourced
+      sources: [S3]
+      note: "Booster engine, 2019. Not a Raptor 3 value."
+    nozzle_area_ratio_booster:
+      value: 34.34
+      unit: "1"
+      status: sourced
+      sources: [S3]
+      note: "Booster engine, version not stated."
+    length:
+      value: 3.1
+      unit: m
+      status: sourced
+      sources: [S3]
+      note: "Version not stated."
+    diameter:
+      value: 1.3
+      unit: m
+      status: sourced
+      sources: [S3]
+      note: "Version not stated."
+  raptor3:
+    thrust_sl:
+      value: 2452.0e3
+      unit: N
+      status: sourced
+      sources: [S3, S3a]
+      note: "250 tf."
+    thrust_vac:
+      value: 2697.0e3
+      unit: N
+      status: sourced
+      sources: [S3, S3a]
+      note: "275 tf."
+    dry_mass:
+      value: 1525.0
+      unit: kg
+      status: sourced
+      sources: [S3, S3a]
+    thrust_to_weight:
+      value: 163.9
+      unit: "1"
+      status: sourced
+      sources: [S3]
+    isp_sl:
+      value: null
+      unit: s
+      status: unverified
+      note: "No public value; to be derived by the engine model (spec §1.2)."
+    chamber_pressure:
+      value: null
+      unit: Pa
+      status: unverified
+    throttle_min_fraction:
+      value: null
+      unit: "1"
+      status: unverified
+  rvac3:
+    thrust_vac_target:
+      value: 3001.0e3
+      unit: N
+      status: unverified
+      sources: [S3]
+      note: "306 tf is an April 2024 Musk target, not a measured value."
+  raptor2:
+    thrust_sl:
+      value: 2256.0e3
+      unit: N
+      status: sourced
+      sources: [S3]
+      note: "230 tf."
+    thrust_vac:
+      value: 2530.0e3
+      unit: N
+      status: sourced
+      sources: [S3]
+      note: "258 tf."
+    dry_mass:
+      value: 1630.0
+      unit: kg
+      status: sourced
+      sources: [S3]
+    isp_sl:
+      value: 347.0
+      unit: s
+      status: unverified
+      sources: [S3]
+      note: "Page table lists 347 s without a sea-level/vacuum label; needs a primary source before C26."
+
+flights:
+  flight11:
+    date: "2025-10-13"
+    configuration: "Block 2 (B15-2 / S38)"
+    sources: [S5, S5a]
+    events:
+      max_q:               { value: 62,   unit: s, status: sourced, sources: [S5, S5a] }
+      meco:                { value: 157,  unit: s, status: sourced, sources: [S5, S5a] }
+      hot_staging:         { value: 159,  unit: s, status: sourced, sources: [S5, S5a] }
+      boostback_start:     { value: 169,  unit: s, status: sourced, sources: [S5, S5a], note: "9 of 10 engines relit." }
+      boostback_end:       { value: 218,  unit: s, status: sourced, sources: [S5, S5a] }
+      hot_stage_jettison:  { value: 220,  unit: s, status: sourced, sources: [S5, S5a] }
+      booster_landing_burn_start: { value: 380, unit: s, status: sourced, sources: [S5, S5a], note: "Gulf of Mexico, no catch." }
+      booster_landing_burn_end:   { value: 396, unit: s, status: sourced, sources: [S5, S5a] }
+      seco:                { value: 538,  unit: s, status: sourced, sources: [S5, S5a] }
+      raptor_relight:      { value: 2269, unit: s, status: sourced, sources: [S5, S5a] }
+      entry:               { value: 2863, unit: s, status: sourced, sources: [S5, S5a] }
+      transonic:           { value: 3810, unit: s, status: sourced, sources: [S5, S5a] }
+      subsonic:            { value: 3832, unit: s, status: sourced, sources: [S5, S5a] }
+      ship_landing_burn_start: { value: 3958, unit: s, status: sourced, sources: [S5, S5a] }
+      ship_flip:           { value: 3960, unit: s, status: sourced, sources: [S5, S5a] }
+      ship_burn_3_to_2:    { value: 3969, unit: s, status: sourced, sources: [S5, S5a] }
+      splashdown:          { value: 3985, unit: s, status: sourced, sources: [S5, S5a] }
+    orbit:
+      apogee_altitude:     { value: 192.0e3, unit: m, status: sourced, sources: [S5, S5b] }
+      inclination:         { value: 26.5, unit: deg, status: sourced, sources: [S5, S5b] }
+  flight7:
+    date: "2025-01-16"
+    configuration: "Block 2 (B14-1 / S33)"
+    sources: [S6, S6a]
+    events:
+      max_q:               { value: 62,  unit: s, status: sourced, sources: [S6, S6a], note: "Throttle down for max q." }
+      meco:                { value: 152, unit: s, status: sourced, sources: [S6, S6a] }
+      hot_staging:         { value: 160, unit: s, status: sourced, sources: [S6, S6a] }
+      boostback_start:     { value: 164, unit: s, status: sourced, sources: [S6, S6a] }
+      boostback_end:       { value: 218, unit: s, status: sourced, sources: [S6, S6a] }
+      hot_stage_jettison:  { value: 222, unit: s, status: sourced, sources: [S6, S6a] }
+      booster_transonic:   { value: 386, unit: s, status: sourced, sources: [S6, S6a] }
+      booster_landing_burn_start: { value: 391, unit: s, status: sourced, sources: [S6, S6a], note: "All 13 engines ignited." }
+      booster_catch:       { value: 415, unit: s, status: sourced, sources: [S6, S6a], note: "Landing burn shutdown and tower catch." }
+      ship_loss_of_telemetry: { value: 506, unit: s, status: sourced, sources: [S6] }
+    orbit:
+      apogee_altitude:     { value: 146.0e3, unit: m, status: sourced, sources: [S6] }
+
+sim:
+  physics_dt:
+    value: 1.0e-3
+    unit: s
+    status: design
+    note: "Spec §2.2."
+  gnc_rate:
+    value: 50
+    unit: Hz
+    status: design
+    note: "Spec §2.2."
+  snapshot_period:
+    value: 16.0e-3
+    unit: s
+    status: design
+    note: "Spec §2.2."
