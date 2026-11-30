@@ -98,9 +98,9 @@ pub fn at_geometric(z: f64) -> Option<Atmos> {
 /// Temperature and pressure `dh` above a layer base (equations 23a/33a–b of the report).
 fn layer(tb: f64, pb: f64, l: f64, dh: f64, k: f64) -> (f64, f64) {
     if l == 0.0 {
-        (tb, pb * (-k * dh / tb).exp())
+        (tb, pb * crate::math::exp(-k * dh / tb))
     } else {
         let t = tb + l * dh;
-        (t, pb * (tb / t).powf(k / l))
+        (t, pb * crate::math::pow(tb / t, k / l))
     }
 }

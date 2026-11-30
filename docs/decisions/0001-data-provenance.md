@@ -16,3 +16,11 @@
 - RVac 306 tf 是 2024 年 4 月馬斯克的目標值，不是實測，標 `unverified`。
 - Flight 11 / 7 時間軸取自 Wikipedia，其來源為 SpaceX 官方任務頁；官方頁面尚未直接開啟核對（`primary_cited_not_yet_read`）。
 - 抓取 Starship (spacecraft) 頁面時看到一段摘要提到「Flight 15 的 Ship 於 2026-11-14 被塔臂接住」。此句來自抓取工具的摘要而非原文，尚未查證。若屬實，規格書第 1.3 節「Ship 無捕捉實例」需要更新，C36 也可能有真實對照資料。
+
+## 更正（2026-11-30，規格書 rev 188 審查後）
+
+- 275 tf / 2,697 kN 屬於 **RVac 3**（真空版），不是海平面 Raptor 3 的真空推力。已用 Wikipedia 原始 wikitext 核對：正文寫 SpaceX 2026-05-12 V3 更新指「真空版 275 tf（由 258 tf 提升）」。所以 vehicle.yaml 改為 `raptor.rvac3.thrust_vac`。
+- 258 tf 屬於 **RVac 2**，改為 `raptor.rvac2.thrust_vac`。
+- 之前「推力差 245 kN 推出出口直徑 1.76 m、與 1.3 m 矛盾」的問題，原因就是誤把兩種引擎的推力相減；查明版本後矛盾消失。
+- Raptor 2 的 347 s 改名為 `isp_unlabelled`，不可當海平面 Isp。
+- Flight 12（2026-05-22）是第一次 V3 + Raptor 3 飛行，目前只有計畫時間軸，實際時間待從直播抄錄後才入檔。

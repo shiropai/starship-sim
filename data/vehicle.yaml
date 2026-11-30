@@ -295,12 +295,6 @@ raptor:
       status: sourced
       sources: [S3, S3a]
       note: "250 tf."
-    thrust_vac:
-      value: 2697.0e3
-      unit: N
-      status: sourced
-      sources: [S3, S3a]
-      note: "275 tf."
     dry_mass:
       value: 1525.0
       unit: kg
@@ -325,6 +319,12 @@ raptor:
       unit: "1"
       status: unverified
   rvac3:
+    thrust_vac:
+      value: 2697.0e3
+      unit: N
+      status: sourced
+      sources: [S3, S3a]
+      note: "275 tf for the vacuum variant (RVac 3), up from 258 tf (S3 body text quoting the SpaceX 2026-05-12 V3 update). The S3 infobox lists it on the Raptor 3 row as '(vacuum)'; it is NOT the sea-level engine's vacuum thrust."
     thrust_vac_target:
       value: 3001.0e3
       unit: N
@@ -338,23 +338,24 @@ raptor:
       status: sourced
       sources: [S3]
       note: "230 tf."
-    thrust_vac:
-      value: 2530.0e3
-      unit: N
-      status: sourced
-      sources: [S3]
-      note: "258 tf."
     dry_mass:
       value: 1630.0
       unit: kg
       status: sourced
       sources: [S3]
-    isp_sl:
+    isp_unlabelled:
       value: 347.0
       unit: s
       status: unverified
       sources: [S3]
-      note: "Page table lists 347 s without a sea-level/vacuum label; needs a primary source before C26."
+      note: "Page table lists 347 s without a sea-level/vacuum label; must not be used as sea-level Isp (spec §1.2, rev 188)."
+  rvac2:
+    thrust_vac:
+      value: 2530.0e3
+      unit: N
+      status: sourced
+      sources: [S3]
+      note: "258 tf, labelled RVac in S3's April 2024 history passage and as the predecessor of the 275 tf vacuum variant."
 
 flights:
   flight11:
@@ -382,6 +383,10 @@ flights:
     orbit:
       apogee_altitude:     { value: 192.0e3, unit: m, status: sourced, sources: [S5, S5b] }
       inclination:         { value: 26.5, unit: deg, status: sourced, sources: [S5, S5b] }
+  flight12:
+    date: "2026-05-22"
+    configuration: "V3 (first Raptor 3 flight)"
+    note: "Spec §1.3 rev 188 lists only the planned timeline (sources S7, S8). Actual event times must be read from the official webcast before use; planned values are not validation references and are not entered here yet."
   flight7:
     date: "2025-01-16"
     configuration: "Block 2 (B14-1 / S33)"
@@ -411,6 +416,20 @@ sim:
     unit: Hz
     status: design
     note: "Spec §2.2."
+  coast_dt:
+    value: 50.0e-3
+    unit: s
+    status: design
+    note: "Vacuum coast step (spec §2.2 rev 188)."
+  max_time_scale_powered:
+    value: 10
+    unit: "1"
+    status: design
+    note: "Powered/atmospheric flight at 1 ms needs <= 80 us per step at 10x (spec §2.2, C48)."
+  max_time_scale_coast:
+    value: 100
+    unit: "1"
+    status: design
   snapshot_period:
     value: 16.0e-3
     unit: s

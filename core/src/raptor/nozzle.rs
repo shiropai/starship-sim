@@ -9,7 +9,7 @@ pub fn area_ratio(m: f64, gamma: f64) -> f64 {
     let gp1 = gamma + 1.0;
     let gm1 = gamma - 1.0;
     let base = (2.0 / gp1) * (1.0 + 0.5 * gm1 * m * m);
-    base.powf(gp1 / (2.0 * gm1)) / m
+    crate::math::pow(base, gp1 / (2.0 * gm1)) / m
 }
 
 /// d(A/A*)/dM, used by the Newton iteration.
@@ -55,7 +55,7 @@ pub fn mach_from_area_ratio(eps: f64, gamma: f64, supersonic: bool) -> f64 {
 
 /// Static-to-stagnation pressure ratio p/p₀ at Mach `m`.
 pub fn pressure_ratio(m: f64, gamma: f64) -> f64 {
-    (1.0 + 0.5 * (gamma - 1.0) * m * m).powf(-gamma / (gamma - 1.0))
+    crate::math::pow(1.0 + 0.5 * (gamma - 1.0) * m * m, -gamma / (gamma - 1.0))
 }
 
 /// Static-to-stagnation temperature ratio T/T₀ at Mach `m`.
@@ -70,6 +70,6 @@ pub fn thrust_coefficient(eps: f64, gamma: f64, pc: f64, pa: f64) -> f64 {
     let pe_pc = pressure_ratio(me, gamma);
     let gp1 = gamma + 1.0;
     let gm1 = gamma - 1.0;
-    let momentum = (2.0 * gamma * gamma / gm1 * (2.0 / gp1).powf(gp1 / gm1) * (1.0 - pe_pc.powf(gm1 / gamma))).sqrt();
+    let momentum = (2.0 * gamma * gamma / gm1 * crate::math::pow(2.0 / gp1, gp1 / gm1) * (1.0 - crate::math::pow(pe_pc, gm1 / gamma))).sqrt();
     momentum + (pe_pc - pa / pc) * eps
 }

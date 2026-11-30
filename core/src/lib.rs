@@ -8,6 +8,7 @@ use wasm_bindgen::prelude::*;
 
 pub mod physics;
 pub mod env;
+pub mod math;
 pub mod raptor;
 
 /// Fixed physics step in seconds (spec §2.2, design parameter).

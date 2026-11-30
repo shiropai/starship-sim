@@ -14,5 +14,5 @@
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["web/src", "tests/checkpoints/**/*.ts", "*.config.ts"]
+  "include": ["web/src", "tests/checkpoints/**/*.ts", "tests/lint/**/*.ts", "*.config.ts"]
 }
