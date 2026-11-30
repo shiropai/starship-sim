@@ -2,3 +2,4 @@
 
 pub mod pipe;
 pub mod settling;
+pub mod slosh;

@@ -66,3 +66,7 @@ path = "../tests/checkpoints/C21_feedline_dp.rs"
 [[test]]
 name = "C22_settling"
 path = "../tests/checkpoints/C22_settling.rs"
+
+[[test]]
+name = "C20_slosh_frequency"
+path = "../tests/checkpoints/C20_slosh_frequency.rs"

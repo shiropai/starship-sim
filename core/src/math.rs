@@ -47,3 +47,15 @@ pub fn acos(x: f64) -> f64 {
 pub fn log10(x: f64) -> f64 {
     libm::log10(x)
 }
+#[inline]
+pub fn tanh(x: f64) -> f64 {
+    libm::tanh(x)
+}
+#[inline]
+pub fn sinh(x: f64) -> f64 {
+    libm::sinh(x)
+}
+#[inline]
+pub fn cosh(x: f64) -> f64 {
+    libm::cosh(x)
+}
