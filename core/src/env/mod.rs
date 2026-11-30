@@ -2,4 +2,5 @@
 
 pub mod constants;
 pub mod gravity;
+pub mod nrlmsise00;
 pub mod us1976;

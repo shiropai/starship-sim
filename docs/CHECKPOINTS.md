@@ -13,6 +13,7 @@
 | C07 | 無力矩自旋剛體 | ✅ 2026-11-30 | `tests/checkpoints/C07_torque_free.rs` | ΔE、ΔL 約 5e−14（門檻 1e−6）；中間軸翻轉、長短軸穩定 |
 | C08 | 變質量：真空無重力燃燒 | ✅ 2026-11-30 | `tests/checkpoints/C08_variable_mass.rs` | Δv 與 Tsiolkovsky 差 9e−13（門檻 1e−4） |
 | C09 | 標準大氣 US1976 抽樣 | ✅ 2026-11-30 | `tests/checkpoints/C09_us1976.rs` | 20 個高度 × T/P/ρ，最大誤差 6.0e−5（門檻 1e−3）；參考值逐列抄自官方 Table I 掃描頁，附頁碼 |
+| C10 | NRLMSISE-00 | ✅ 2026-11-30 | `tests/checkpoints/C10_nrlmsise00.rs` | 官方 17 個測試案例全部吻合：1–15 每個值與官方列印值差 ≤ 0.49 個末位（即四捨五入後完全相同）；16–17（3 小時 Ap 模式）差 ≤ 0.45 個末位；官方因單精度下溢印 0 的 100 km 異常氧，移植版回傳 < 單精度最小正規數 |
 | C11 | 接觸模型：靜置與彈跳 | ✅ 2026-11-30 | `tests/checkpoints/C11_contact.rs` | 能量單步最大上升 1e−11 J（浮點雜訊）；0.1 ms 子步進穩定、1 ms 發散；需事件定位（決策 0002） |
 | C24 | L2 噴嘴：等熵面積–馬赫關係 | ✅ 2026-11-30 | `tests/checkpoints/C24_nozzle_area_mach.rs` | 反解與解析式差 2e−15（門檻 0.1%）；ε = 34.34 時 γ 為掃描值，真實 γ 待 C23 |
 
@@ -20,7 +21,6 @@
 
 | 編號 | 內容 | 卡在哪裡 |
 |---|---|---|
-| C10 | NRLMSISE-00 | 需要 NRL 官方 Fortran 與測試輸出（等使用者同意下載） |
 | C23 | 燃燒表 CH₄/LOX | 需要安裝 Cantera 與 NASA CEA |
 | C26 | Raptor 2 交叉驗證 | Isp 347 s 尚無一手來源（vehicle.yaml 標 unverified） |
 
