@@ -8,3 +8,4 @@
 | C02 | 快照通道：Worker 模擬時間傳到畫面 | ✅ 2026-11-30 | `tests/checkpoints/C02_snapshot_channel.e2e.ts` | SAB 模式，時間單調遞增 |
 | C03 | 數據稽核：vehicle.yaml | ✅ 2026-11-30 | `tests/checkpoints/C03_data_audit.test.ts` | 0 錯誤；稽核器另有 8 個反例測試確認會擋下壞數據 |
 | C04 | 積分器：真空自由落體 10 s | ✅ 2026-11-30 | `tests/checkpoints/C04_free_fall.rs` | 誤差 5.3e−11 m（門檻 1 mm） |
+| C05 | 軌道守恆：圓軌道 100 圈 | ✅ 2026-11-30 | `tests/checkpoints/C05_orbit_conservation.rs` | ΔE/E 3.9e−14、Δh/h 1.9e−14（門檻 1e−4；步長 1 s） |
