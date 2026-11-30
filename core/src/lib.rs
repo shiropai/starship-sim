@@ -8,6 +8,7 @@ use wasm_bindgen::prelude::*;
 
 pub mod physics;
 pub mod env;
+pub mod raptor;
 
 /// Fixed physics step in seconds (spec §2.2, design parameter).
 pub const PHYSICS_DT: f64 = 1.0e-3;

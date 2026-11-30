@@ -45,3 +45,7 @@ path = "../tests/checkpoints/C08_variable_mass.rs"
 [[test]]
 name = "C11_contact"
 path = "../tests/checkpoints/C11_contact.rs"
+
+[[test]]
+name = "C24_nozzle_area_mach"
+path = "../tests/checkpoints/C24_nozzle_area_mach.rs"
