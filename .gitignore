@@ -1,0 +1,10 @@
+node_modules/
+target/
+dist/
+web/src/wasm/pkg/
+test-results/
+playwright-report/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/

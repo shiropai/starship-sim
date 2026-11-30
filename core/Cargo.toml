@@ -1,0 +1,23 @@
+[package]
+name = "starship-core"
+version = "0.1.0"
+edition = "2021"
+description = "Physics, environment, engine and GNC core for the Starship mission simulator"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+wasm-bindgen = "0.2"
+nalgebra = { version = "0.33", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+approx = "0.5"
+
+# Checkpoint tests live in tests/checkpoints/ at the repo root (spec §13.1).
+[[test]]
+name = "C01_build"
+path = "../tests/checkpoints/C01_build.rs"

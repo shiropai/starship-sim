@@ -1,0 +1,32 @@
+{
+  "name": "starship-sim",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Unofficial Starship full-mission and Raptor 3 engine simulator, built only from public data.",
+  "scripts": {
+    "wasm": "wasm-pack build core --target web --out-dir ../web/src/wasm/pkg --out-name starship_core",
+    "wasm:dev": "wasm-pack build core --dev --target web --out-dir ../web/src/wasm/pkg --out-name starship_core",
+    "dev": "npm run wasm:dev && vite",
+    "build": "npm run wasm && tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
