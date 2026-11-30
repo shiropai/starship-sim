@@ -1,0 +1,4 @@
+//! Fluid-dynamics engine: sloshing, settling, feed lines (spec §3.9 C, workstream T6).
+
+pub mod pipe;
+pub mod settling;

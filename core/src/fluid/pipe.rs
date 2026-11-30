@@ -1,0 +1,51 @@
+//! One-dimensional feed-line pressure drop (spec §3.9 C).
+//!
+//! Darcy–Weisbach: Δp = f (L/D) ρ v² / 2, with the Darcy friction factor f from
+//!   laminar (Re < 2300):  f = 64 / Re
+//!   turbulent:            Colebrook (1939) 1/√f = −2 log10(ε/(3.7 D) + 2.51/(Re √f))
+//! The runtime solver starts from the explicit Swamee–Jain (1976) estimate and
+//! does a fixed number of Newton steps on x = 1/√f, so its cost is constant and
+//! its result is deterministic. C21 checks it against a bisection solution of
+//! the Colebrook equation to machine precision.
+//!
+//! The 2300 laminar/turbulent switch is the conventional pipe-flow value
+//! (design parameter); the transitional band is not modelled separately.
+
+use crate::math::{ln, log10, pow};
+
+/// Reynolds number below which flow is treated as laminar (design parameter).
+pub const RE_LAMINAR: f64 = 2300.0;
+/// Newton iterations after the Swamee–Jain start (design parameter).
+pub const NEWTON_STEPS: u32 = 4;
+
+/// Darcy friction factor for Reynolds number `re` and relative roughness `rr = ε/D`.
+pub fn friction_factor(re: f64, rr: f64) -> f64 {
+    assert!(re > 0.0 && rr >= 0.0);
+    if re < RE_LAMINAR {
+        return 64.0 / re;
+    }
+    // Swamee–Jain explicit start
+    let sj = 0.25 / pow(log10(rr / 3.7 + 5.74 / pow(re, 0.9)), 2.0);
+    let mut x = 1.0 / sj.sqrt();
+    let a = rr / 3.7;
+    let b = 2.51 / re;
+    let k = 2.0 / core::f64::consts::LN_10;
+    for _ in 0..NEWTON_STEPS {
+        // g(x) = x + 2 log10(a + b x) = 0
+        let arg = a + b * x;
+        let g = x + k * ln(arg);
+        let dg = 1.0 + k * b / arg;
+        x -= g / dg;
+    }
+    1.0 / (x * x)
+}
+
+/// Pressure drop [Pa] over a straight pipe.
+pub fn pressure_drop(rho: f64, mu: f64, velocity: f64, diameter: f64, length: f64, roughness: f64) -> f64 {
+    let re = rho * velocity.abs() * diameter / mu;
+    if re == 0.0 {
+        return 0.0;
+    }
+    let f = friction_factor(re, roughness / diameter);
+    f * (length / diameter) * 0.5 * rho * velocity * velocity.abs()
+}

@@ -58,3 +58,11 @@ path = "../tests/checkpoints/C09_us1976.rs"
 [[test]]
 name = "C10_nrlmsise00"
 path = "../tests/checkpoints/C10_nrlmsise00.rs"
+
+[[test]]
+name = "C21_feedline_dp"
+path = "../tests/checkpoints/C21_feedline_dp.rs"
+
+[[test]]
+name = "C22_settling"
+path = "../tests/checkpoints/C22_settling.rs"
