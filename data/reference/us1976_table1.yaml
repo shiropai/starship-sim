@@ -1,0 +1,32 @@
+# Reference values for checkpoint C09, transcribed by reading the scanned
+# U.S. Standard Atmosphere, 1976, Table I "Geometric Altitude, Metric Units".
+# Source: NASA-TM-X-74335 / NOAA-S/T 76-1562,
+#   https://ntrs.nasa.gov/citations/19770009539 (PDF read 2026-11-30).
+# The PDF's text layer is unusable on table pages, so each row was read from
+# the page image; `page` is the printed report page (PDF page in brackets).
+# Columns: geometric altitude Z [m], T [K], P [mb], rho [kg/m^3].
+source:
+  title: "U.S. Standard Atmosphere, 1976, Table I (geometric altitude, metric)"
+  url: https://ntrs.nasa.gov/citations/19770009539
+  accessed: "2026-11-30"
+rows:
+  - { z: 0,     t: 288.150, p_mb: 1.01325e3, rho: 1.2250,    page: "52 [67]", note: "H = Z = 0 row of the facing geopotential page" }
+  - { z: 5000,  t: 255.676, p_mb: 5.4048e2,  rho: 7.3643e-1, page: "55 [70]" }
+  - { z: 6000,  t: 249.187, p_mb: 4.7217e2,  rho: 6.6011e-1, page: "55 [70]" }
+  - { z: 11000, t: 216.774, p_mb: 2.2699e2,  rho: 3.6480e-1, page: "59 [74]" }
+  - { z: 19000, t: 216.650, p_mb: 6.4674e1,  rho: 1.0400e-1, page: "61 [76]" }
+  - { z: 20000, t: 216.650, p_mb: 5.5293e1,  rho: 8.8910e-2, page: "61 [76]" }
+  - { z: 21000, t: 217.581, p_mb: 4.7289e1,  rho: 7.5715e-2, page: "61 [76]" }
+  - { z: 22000, t: 218.574, p_mb: 4.0475e1,  rho: 6.4510e-2, page: "61 [76]" }
+  - { z: 31000, t: 227.500, p_mb: 1.0312e1,  rho: 1.5792e-2, page: "63 [78]" }
+  - { z: 32000, t: 228.490, p_mb: 8.8906e0,  rho: 1.3555e-2, page: "63 [78]" }
+  - { z: 36000, t: 239.282, p_mb: 4.9852e0,  rho: 7.2579e-3, page: "63 [78]" }
+  - { z: 48000, t: 270.650, p_mb: 1.0229e0,  rho: 1.3167e-3, page: "65 [80]" }
+  - { z: 50000, t: 270.650, p_mb: 7.9779e-1, rho: 1.0269e-3, page: "65 [80]" }
+  - { z: 52000, t: 269.031, p_mb: 6.2214e-1, rho: 8.0562e-4, page: "65 [80]" }
+  - { z: 55000, t: 260.771, p_mb: 4.2525e-1, rho: 5.6810e-4, page: "65 [80]" }
+  - { z: 60000, t: 247.021, p_mb: 2.1958e-1, rho: 3.0968e-4, page: "67 [82]" }
+  - { z: 70000, t: 219.585, p_mb: 5.2209e-2, rho: 8.2829e-5, page: "67 [82]" }
+  - { z: 75000, t: 208.399, p_mb: 2.3881e-2, rho: 3.9921e-5, page: "67 [82]" }
+  - { z: 80000, t: 198.639, p_mb: 1.0524e-2, rho: 1.8458e-5, page: "67 [82]" }
+  - { z: 85000, t: 188.893, p_mb: 4.4568e-3, rho: 8.2196e-6, page: "67 [82]" }

@@ -49,3 +49,7 @@ path = "../tests/checkpoints/C11_contact.rs"
 [[test]]
 name = "C24_nozzle_area_mach"
 path = "../tests/checkpoints/C24_nozzle_area_mach.rs"
+
+[[test]]
+name = "C09_us1976"
+path = "../tests/checkpoints/C09_us1976.rs"
