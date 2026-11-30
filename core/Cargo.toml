@@ -21,3 +21,7 @@ approx = "0.5"
 [[test]]
 name = "C01_build"
 path = "../tests/checkpoints/C01_build.rs"
+
+[[test]]
+name = "C04_free_fall"
+path = "../tests/checkpoints/C04_free_fall.rs"

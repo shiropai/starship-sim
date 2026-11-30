@@ -37,3 +37,24 @@ describe('C03 data audit', () => {
     expect(auditParams(doc).errors).toEqual([]);
   });
 });
+
+// Constants hard-coded in Rust must equal the sourced values in vehicle.yaml,
+// so the code cannot drift away from the cited data.
+describe('C03 Rust constants match vehicle.yaml', () => {
+  const rs = readFileSync(fileURLToPath(new URL('../../core/src/env/constants.rs', import.meta.url)), 'utf8');
+  const doc = parse(readFileSync(file, 'utf8'));
+  const rust = (name: string) => {
+    const m = rs.match(new RegExp(`pub const ${name}: f64 = ([0-9eE._+-]+);`));
+    if (!m) throw new Error(`constant ${name} not found`);
+    return Number(m[1].replaceAll('_', ''));
+  };
+  it.each([
+    ['MU_EARTH', 'mu'],
+    ['R_EARTH_EQ', 'equatorial_radius'],
+    ['J2', 'j2'],
+    ['OMEGA_EARTH', 'rotation_rate'],
+  ])('%s', (name, key) => {
+    expect(doc.earth[key].status).toBe('sourced');
+    expect(rust(name)).toBe(doc.earth[key].value);
+  });
+});
