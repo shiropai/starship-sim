@@ -41,3 +41,7 @@ path = "../tests/checkpoints/C07_torque_free.rs"
 [[test]]
 name = "C08_variable_mass"
 path = "../tests/checkpoints/C08_variable_mass.rs"
+
+[[test]]
+name = "C11_contact"
+path = "../tests/checkpoints/C11_contact.rs"

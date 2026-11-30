@@ -12,3 +12,4 @@
 | C06 | J2 節點進動 | ✅ 2026-11-30 | `tests/checkpoints/C06_j2_precession.rs` | 與解析式差 0.39%（門檻 1%；10 天、148 次升交點） |
 | C07 | 無力矩自旋剛體 | ✅ 2026-11-30 | `tests/checkpoints/C07_torque_free.rs` | ΔE、ΔL 約 5e−14（門檻 1e−6）；中間軸翻轉、長短軸穩定 |
 | C08 | 變質量：真空無重力燃燒 | ✅ 2026-11-30 | `tests/checkpoints/C08_variable_mass.rs` | Δv 與 Tsiolkovsky 差 9e−13（門檻 1e−4） |
+| C11 | 接觸模型：靜置與彈跳 | ✅ 2026-11-30 | `tests/checkpoints/C11_contact.rs` | 能量單步最大上升 1e−11 J（浮點雜訊）；0.1 ms 子步進穩定、1 ms 發散；需事件定位（決策 0002） |
