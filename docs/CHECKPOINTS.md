@@ -10,3 +10,4 @@
 | C04 | 積分器：真空自由落體 10 s | ✅ 2026-11-30 | `tests/checkpoints/C04_free_fall.rs` | 誤差 5.3e−11 m（門檻 1 mm） |
 | C05 | 軌道守恆：圓軌道 100 圈 | ✅ 2026-11-30 | `tests/checkpoints/C05_orbit_conservation.rs` | ΔE/E 3.9e−14、Δh/h 1.9e−14（門檻 1e−4；步長 1 s） |
 | C06 | J2 節點進動 | ✅ 2026-11-30 | `tests/checkpoints/C06_j2_precession.rs` | 與解析式差 0.39%（門檻 1%；10 天、148 次升交點） |
+| C07 | 無力矩自旋剛體 | ✅ 2026-11-30 | `tests/checkpoints/C07_torque_free.rs` | ΔE、ΔL 約 5e−14（門檻 1e−6）；中間軸翻轉、長短軸穩定 |

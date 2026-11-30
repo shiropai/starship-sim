@@ -33,3 +33,7 @@ path = "../tests/checkpoints/C05_orbit_conservation.rs"
 [[test]]
 name = "C06_j2_precession"
 path = "../tests/checkpoints/C06_j2_precession.rs"
+
+[[test]]
+name = "C07_torque_free"
+path = "../tests/checkpoints/C07_torque_free.rs"
