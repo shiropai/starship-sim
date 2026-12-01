@@ -1,0 +1,87 @@
+// C56 — Progress audit (spec §15.4).
+// Pass: docs/CHECKPOINTS.md agrees with the spec and with what CI runs:
+//  * every checkpoint C01–C62 is listed exactly once (passed table or remaining table);
+//  * every ✅ row names test files that exist, start with its id, state a "Pass"
+//    criterion, and are actually executed by CI (Cargo [[test]], vitest include,
+//    Playwright testMatch, and the CI workflow commands);
+//  * no test file exists for a checkpoint that is not marked ✅;
+//  * a 卡住 (blocked) row must give a reason, and may not cite the Raptor 2 347 s
+//    Isp, which spec §13.3 (rev 188+) removed from C26's pass criterion.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const read = (p: string) => readFileSync(root + p, 'utf8');
+const doc = read('docs/CHECKPOINTS.md');
+const cargo = read('core/Cargo.toml');
+const vitestCfg = read('vitest.config.ts');
+const pwCfg = read('playwright.config.ts');
+const ci = read('.github/workflows/ci.yml');
+const TOTAL = 62;
+const ids = Array.from({ length: TOTAL }, (_, i) => `C${String(i + 1).padStart(2, '0')}`);
+
+interface Row { id: string; cells: string[] }
+function tableRows(): Row[] {
+  return doc
+    .split('\n')
+    .filter((l) => /^\| C\d\d \|/.test(l))
+    .map((l) => {
+      const cells = l.split('|').slice(1, -1).map((c) => c.trim());
+      return { id: cells[0], cells };
+    });
+}
+const rows = tableRows();
+const passed = rows.filter((r) => r.cells[2]?.startsWith('✅'));
+const remaining = rows.filter((r) => r.cells[2] === '待做' || r.cells[2] === '卡住');
+
+describe('C56 progress audit', () => {
+  it('lists every checkpoint exactly once with a status', () => {
+    const seen = [...passed, ...remaining].map((r) => r.id);
+    for (const id of ids) {
+      expect(seen.filter((x) => x === id).length, id).toBe(1);
+    }
+    expect(seen.length).toBe(TOTAL);
+  });
+
+  it('passed checkpoints have existing, CI-executed tests with a Pass criterion', () => {
+    for (const r of passed) {
+      const files = [...r.cells[3].matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/^tests\/checkpoints\//, ''));
+      expect(files.length, `${r.id} names no test`).toBeGreaterThan(0);
+      expect(r.cells[4]?.length ?? 0, `${r.id} has no result`).toBeGreaterThan(0);
+      for (const f of files) {
+        const path = `tests/checkpoints/${f}`;
+        expect(existsSync(root + path), `${r.id}: ${path} missing`).toBe(true);
+        expect(f.startsWith(r.id + '_'), `${r.id}: ${f} has the wrong id`).toBe(true);
+        expect(/Pass/.test(read(path)), `${r.id}: ${f} states no Pass criterion`).toBe(true);
+        if (f.endsWith('.rs')) expect(cargo.includes(`../tests/checkpoints/${f}`), `${f} not in Cargo.toml`).toBe(true);
+        if (f.endsWith('.test.ts')) expect(vitestCfg.includes("'tests/checkpoints/**/*.test.ts'")).toBe(true);
+        if (f.endsWith('.e2e.ts')) expect(pwCfg.includes('e2e')).toBe(true);
+      }
+    }
+  });
+
+  it('CI runs every kind of checkpoint test', () => {
+    expect(ci).toMatch(/cargo test --workspace/);
+    expect(ci).toMatch(/npx vitest run/);
+    expect(ci).toMatch(/npx playwright test/);
+  });
+
+  it('no test file belongs to a checkpoint not marked passed', () => {
+    const passedIds = new Set(passed.map((r) => r.id));
+    for (const f of readdirSync(root + 'tests/checkpoints')) {
+      const id = f.slice(0, 3);
+      if (f.startsWith('C56_')) continue; // this audit itself
+      expect(passedIds.has(id), `${f} exists but ${id} is not marked ✅`).toBe(true);
+    }
+  });
+
+  it('blocked rows give a reason consistent with the spec', () => {
+    for (const r of remaining.filter((x) => x.cells[2] === '卡住')) {
+      expect(r.cells[3]?.length ?? 0, `${r.id} blocked without reason`).toBeGreaterThan(0);
+      expect(r.cells[3]).not.toMatch(/347/);
+    }
+    // The specific mislabel this checkpoint was created to fix.
+    expect(remaining.find((r) => r.id === 'C26')?.cells[2]).not.toBe('卡住');
+  });
+});
