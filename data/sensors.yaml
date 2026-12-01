@@ -1,0 +1,687 @@
+# 模擬感測器目錄（spec §13.7, C53）。每個數值都是 value/unit/status 物件，由 C53 稽核。
+meta:
+  schema_version: 1
+  description: 模擬感測器目錄（C53）。讀值由模擬器物理狀態產生，不是 SpaceX 遙測。available=false 表示對應的物理模組尚未整合，畫面顯示 --。
+sources:
+  FOX26_F4:
+    title: 'FOX 26 Houston (Chris Boex, 2024-06-06): SpaceX Starship survives ''toasty'' fourth test flight – barely'
+    url: https://www.fox26houston.com/news/spacex-starship-launch-fourth-test-flight-060624
+    kind: secondary
+sensors:
+- id: sh_nav_altitude
+  vehicle: super_heavy
+  category: navigation
+  quantity: 高度
+  unit: m
+  location: 導航解（INS/GNSS 融合）
+  signal: nav.altitude
+  available: true
+  sample_rate:
+    value: 50
+    unit: Hz
+    status: design
+  range_min:
+    value: -100
+    unit: m
+    status: design
+  range_max:
+    value: 200000.0
+    unit: m
+    status: design
+  noise_sigma:
+    value: 1.0
+    unit: m
+    status: design
+  basis:
+    status: design
+    note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+- id: sh_nav_speed
+  vehicle: super_heavy
+  category: navigation
+  quantity: 速度
+  unit: m/s
+  location: 導航解
+  signal: nav.speed
+  available: true
+  sample_rate:
+    value: 50
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: m/s
+    status: design
+  range_max:
+    value: 3000
+    unit: m/s
+    status: design
+  noise_sigma:
+    value: 0.1
+    unit: m/s
+    status: design
+  basis:
+    status: design
+    note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+- id: sh_imu_accel_axial
+  vehicle: super_heavy
+  category: acceleration
+  quantity: 軸向加速度
+  unit: m/s^2
+  location: 航電艙 IMU
+  signal: imu.accel.x
+  available: true
+  sample_rate:
+    value: 1000
+    unit: Hz
+    status: design
+  range_min:
+    value: -100
+    unit: m/s^2
+    status: design
+  range_max:
+    value: 100
+    unit: m/s^2
+    status: design
+  noise_sigma:
+    value: 0.01
+    unit: m/s^2
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: sh_imu_rate_pitch
+  vehicle: super_heavy
+  category: angular_rate
+  quantity: 俯仰角速率
+  unit: deg/s
+  location: 航電艙 IMU
+  signal: imu.rate.y
+  available: true
+  sample_rate:
+    value: 1000
+    unit: Hz
+    status: design
+  range_min:
+    value: -90
+    unit: deg/s
+    status: design
+  range_max:
+    value: 90
+    unit: deg/s
+    status: design
+  noise_sigma:
+    value: 0.01
+    unit: deg/s
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: sh_lox_ullage_pressure
+  vehicle: super_heavy
+  category: pressure
+  quantity: 液氧箱氣枕壓力
+  unit: Pa
+  location: 液氧箱頂部
+  signal: tank.lox.p_ullage
+  available: false
+  sample_rate:
+    value: 50
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: Pa
+    status: design
+  range_max:
+    value: 600000.0
+    unit: Pa
+    status: design
+  noise_sigma:
+    value: 500
+    unit: Pa
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: sh_ch4_ullage_pressure
+  vehicle: super_heavy
+  category: pressure
+  quantity: 甲烷箱氣枕壓力
+  unit: Pa
+  location: 甲烷箱頂部
+  signal: tank.ch4.p_ullage
+  available: false
+  sample_rate:
+    value: 50
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: Pa
+    status: design
+  range_max:
+    value: 600000.0
+    unit: Pa
+    status: design
+  noise_sigma:
+    value: 500
+    unit: Pa
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: sh_lox_level
+  vehicle: super_heavy
+  category: level
+  quantity: 液氧存量
+  unit: '%'
+  location: 液氧箱
+  signal: tank.lox.fill
+  available: false
+  sample_rate:
+    value: 10
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: '%'
+    status: design
+  range_max:
+    value: 100
+    unit: '%'
+    status: design
+  noise_sigma:
+    value: 0.2
+    unit: '%'
+    status: design
+  basis:
+    status: design
+    note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+- id: sh_ch4_level
+  vehicle: super_heavy
+  category: level
+  quantity: 甲烷存量
+  unit: '%'
+  location: 甲烷箱
+  signal: tank.ch4.fill
+  available: false
+  sample_rate:
+    value: 10
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: '%'
+    status: design
+  range_max:
+    value: 100
+    unit: '%'
+    status: design
+  noise_sigma:
+    value: 0.2
+    unit: '%'
+    status: design
+  basis:
+    status: design
+    note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+- id: sh_center_engine_pc
+  vehicle: super_heavy
+  category: pressure
+  quantity: 中央引擎燃燒室壓力
+  unit: Pa
+  location: 中央 Raptor 3 燃燒室
+  signal: raptor.sh_center.pc
+  available: true
+  sample_rate:
+    value: 1000
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: Pa
+    status: design
+  range_max:
+    value: 50000000.0
+    unit: Pa
+    status: design
+  noise_sigma:
+    value: 200000.0
+    unit: Pa
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型，燃燒室壓力本身是校準值（C58）。
+- id: sh_center_engine_opb_temp
+  vehicle: super_heavy
+  category: temperature
+  quantity: 中央引擎富氧預燃室溫度
+  unit: K
+  location: 中央 Raptor 3 預燃室出口
+  signal: raptor.sh_center.t_opb
+  available: true
+  sample_rate:
+    value: 200
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: K
+    status: design
+  range_max:
+    value: 1500
+    unit: K
+    status: design
+  noise_sigma:
+    value: 5
+    unit: K
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值為 L1 模型推導值。
+- id: sh_gridfin_angle
+  vehicle: super_heavy
+  category: position
+  quantity: 格柵翼偏角
+  unit: deg
+  location: 格柵翼 1 致動器
+  signal: gnc.gridfin1
+  available: false
+  sample_rate:
+    value: 100
+    unit: Hz
+    status: design
+  range_min:
+    value: -45
+    unit: deg
+    status: design
+  range_max:
+    value: 45
+    unit: deg
+    status: design
+  noise_sigma:
+    value: 0.05
+    unit: deg
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: sh_aft_skin_temp
+  vehicle: super_heavy
+  category: temperature
+  quantity: 尾段蒙皮溫度
+  unit: K
+  location: 尾段外殼
+  signal: thermo.sh_aft_skin
+  available: false
+  sample_rate:
+    value: 20
+    unit: Hz
+    status: design
+  range_min:
+    value: 50
+    unit: K
+    status: design
+  range_max:
+    value: 1500
+    unit: K
+    status: design
+  noise_sigma:
+    value: 2
+    unit: K
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: ss_nav_altitude
+  vehicle: ship
+  category: navigation
+  quantity: 高度
+  unit: m
+  location: 導航解（INS/GNSS 融合）
+  signal: nav.altitude
+  available: true
+  sample_rate:
+    value: 50
+    unit: Hz
+    status: design
+  range_min:
+    value: -100
+    unit: m
+    status: design
+  range_max:
+    value: 400000.0
+    unit: m
+    status: design
+  noise_sigma:
+    value: 1.0
+    unit: m
+    status: design
+  basis:
+    status: design
+    note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+- id: ss_nav_speed
+  vehicle: ship
+  category: navigation
+  quantity: 速度
+  unit: m/s
+  location: 導航解
+  signal: nav.speed
+  available: true
+  sample_rate:
+    value: 50
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: m/s
+    status: design
+  range_max:
+    value: 8500
+    unit: m/s
+    status: design
+  noise_sigma:
+    value: 0.1
+    unit: m/s
+    status: design
+  basis:
+    status: design
+    note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+- id: ss_imu_accel_axial
+  vehicle: ship
+  category: acceleration
+  quantity: 軸向加速度
+  unit: m/s^2
+  location: 航電艙 IMU
+  signal: imu.accel.x
+  available: true
+  sample_rate:
+    value: 1000
+    unit: Hz
+    status: design
+  range_min:
+    value: -100
+    unit: m/s^2
+    status: design
+  range_max:
+    value: 100
+    unit: m/s^2
+    status: design
+  noise_sigma:
+    value: 0.01
+    unit: m/s^2
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: ss_imu_rate_roll
+  vehicle: ship
+  category: angular_rate
+  quantity: 滾轉角速率
+  unit: deg/s
+  location: 航電艙 IMU
+  signal: imu.rate.x
+  available: true
+  sample_rate:
+    value: 1000
+    unit: Hz
+    status: design
+  range_min:
+    value: -90
+    unit: deg/s
+    status: design
+  range_max:
+    value: 90
+    unit: deg/s
+    status: design
+  noise_sigma:
+    value: 0.01
+    unit: deg/s
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: ss_tile_temp_windward
+  vehicle: ship
+  category: temperature
+  quantity: 迎風面隔熱層溫度
+  unit: K
+  location: 迎風面隔熱瓦位置
+  signal: thermo.ss_tile_surface
+  available: false
+  sample_rate:
+    value: 20
+    unit: Hz
+    status: design
+  range_min:
+    value: 100
+    unit: K
+    status: design
+  range_max:
+    value: 2000
+    unit: K
+    status: design
+  noise_sigma:
+    value: 3
+    unit: K
+    status: design
+  basis:
+    status: sourced
+    sources:
+    - FOX26_F4
+    note: 來源指出 Flight 4 拆下少數隔熱瓦改裝熱感測器；只證明有此類感測器，未說明數量、位置與規格，量程與雜訊仍為 design。
+- id: ss_tile_backface_temp
+  vehicle: ship
+  category: temperature
+  quantity: 隔熱層背面（不鏽鋼）溫度
+  unit: K
+  location: 迎風面隔熱瓦背面
+  signal: thermo.ss_tile_backface
+  available: false
+  sample_rate:
+    value: 20
+    unit: Hz
+    status: design
+  range_min:
+    value: 100
+    unit: K
+    status: design
+  range_max:
+    value: 1200
+    unit: K
+    status: design
+  noise_sigma:
+    value: 2
+    unit: K
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。物理由 C18 一維傳導提供，整合後才有值。
+- id: ss_stag_heat_flux
+  vehicle: ship
+  category: heat_flux
+  quantity: 鼻端駐點熱流
+  unit: W/m^2
+  location: 鼻錐駐點
+  signal: thermo.ss_stag_q
+  available: false
+  sample_rate:
+    value: 20
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: W/m^2
+    status: design
+  range_max:
+    value: 3000000.0
+    unit: W/m^2
+    status: design
+  noise_sigma:
+    value: 1000.0
+    unit: W/m^2
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。物理由 C17 Sutton–Graves 提供，整合後才有值。
+- id: ss_lox_ullage_pressure
+  vehicle: ship
+  category: pressure
+  quantity: 液氧箱氣枕壓力
+  unit: Pa
+  location: 主液氧箱頂部
+  signal: tank.lox.p_ullage
+  available: false
+  sample_rate:
+    value: 50
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: Pa
+    status: design
+  range_max:
+    value: 600000.0
+    unit: Pa
+    status: design
+  noise_sigma:
+    value: 500
+    unit: Pa
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: ss_ch4_ullage_pressure
+  vehicle: ship
+  category: pressure
+  quantity: 甲烷箱氣枕壓力
+  unit: Pa
+  location: 主甲烷箱頂部
+  signal: tank.ch4.p_ullage
+  available: false
+  sample_rate:
+    value: 50
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: Pa
+    status: design
+  range_max:
+    value: 600000.0
+    unit: Pa
+    status: design
+  noise_sigma:
+    value: 500
+    unit: Pa
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: ss_header_lox_level
+  vehicle: ship
+  category: level
+  quantity: 液氧小貯箱存量
+  unit: '%'
+  location: 鼻錐液氧 header tank
+  signal: tank.header_lox.fill
+  available: false
+  sample_rate:
+    value: 10
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: '%'
+    status: design
+  range_max:
+    value: 100
+    unit: '%'
+    status: design
+  noise_sigma:
+    value: 0.2
+    unit: '%'
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: ss_flap_fwd_left_angle
+  vehicle: ship
+  category: position
+  quantity: 左前襟翼角度
+  unit: deg
+  location: 左前襟翼致動器
+  signal: gnc.flap_fl
+  available: false
+  sample_rate:
+    value: 100
+    unit: Hz
+    status: design
+  range_min:
+    value: -10
+    unit: deg
+    status: design
+  range_max:
+    value: 100
+    unit: deg
+    status: design
+  noise_sigma:
+    value: 0.05
+    unit: deg
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+- id: ss_rvac_pc
+  vehicle: ship
+  category: pressure
+  quantity: RVac 燃燒室壓力
+  unit: Pa
+  location: RVac 3 燃燒室
+  signal: raptor.ss_rvac1.pc
+  available: true
+  sample_rate:
+    value: 1000
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: Pa
+    status: design
+  range_max:
+    value: 50000000.0
+    unit: Pa
+    status: design
+  noise_sigma:
+    value: 200000.0
+    unit: Pa
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型（RVac 假設與海平面引擎共用燃燒室，C46）。
+- id: ss_dynamic_pressure
+  vehicle: ship
+  category: air_data
+  quantity: 動壓
+  unit: Pa
+  location: 大氣數據（由導航速度與大氣模型推算）
+  signal: air.q
+  available: true
+  sample_rate:
+    value: 50
+    unit: Hz
+    status: design
+  range_min:
+    value: 0
+    unit: Pa
+    status: design
+  range_max:
+    value: 100000.0
+    unit: Pa
+    status: design
+  noise_sigma:
+    value: 20
+    unit: Pa
+    status: design
+  basis:
+    status: design
+    note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。由速度與大氣密度推算，不是直接量測。

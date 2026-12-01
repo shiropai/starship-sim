@@ -38,6 +38,7 @@
 | C17 | 駐點熱流：Sutton–Graves | ✅ 2026-12-01 | `tests/checkpoints/C17_sutton_graves.rs` | 依 NASA TR R-376 式 (33) 實作，空氣 K = 0.1113（Table II，已入 vehicle.yaml 並附來源）；9 個工況與式 (33) 逐點相同（差 0）。Fay–Riddell 比較寫入 data/reports/stagnation_heating.json（NASA CEA 平衡空氣、US1976 來流、60–80 km、5–7 km/s，鼻半徑 1 m、壁溫 1000 K 為測試輸入）：Sutton–Graves 比 Fay–Riddell 低 6–9%（比值 0.908–0.936）|
 | C18 | 一維傳導：半無限固體定熱流 | ✅ 2026-12-01 | `tests/checkpoints/C18_conduction.rs` | 有限體積＋Crank–Nicolson（分級網格 200 格），60 s 定熱流後在整個受熱層（溫升 > 表面 5%）與 Carslaw–Jaeger erfc 解析解最大差 8.4e−5（門檻 1%）；吸收能量與 q·t 差 1.8e−12。材料與熱流為測試輸入 |
 | C19 | 貯箱熱力：封閉貯箱 | ✅ 2026-12-01 | `tests/checkpoints/C19_tank_closed.rs` | 液體＋氣枕兩節點模型（能量守恆形式），加熱 1 小時、蒸發 270 kg：質量漂移 2.5e−12、能量（含累積熱量）漂移 2.2e−12（門檻 1e−6）；不加熱時狀態完全不變。物性為測試輸入；v1 未含出流與氣液間 pV 功 |
+| C53 | 感測器目錄 | ✅ 2026-12-01 | `tests/checkpoints/C53_sensor_catalog.test.ts` | data/sensors.yaml 共 25 個（Super Heavy 12、Ship 13），涵蓋溫度、壓力、加速度、角速率、液位、位置、熱流、大氣數據；每個都有單位、位置、訊號來源、取樣率、量程、雜訊（皆 design）。依據：1 個有來源（Ship 迎風面隔熱層溫度，FOX 26 報導 Flight 4 拆瓦改裝熱感測器），其餘 24 個標 design 並附說明。目前 12 個有物理訊號可用，其餘待模組整合（顯示 --）。5 個反例被擋下 |
 | C56 | 進度表稽核 | ✅ 2026-12-01 | `tests/checkpoints/C56_progress_audit.test.ts` | 62 個 checkpoint 各出現一次；每個 ✅ 的測試檔存在、編號正確、寫明 Pass 條件、確實被 CI 執行；沒有不屬於 ✅ 的測試檔；C26 不再被誤標卡住。反例檢查：把 C26 改成「卡住（等 347 s）」或刪掉一列，稽核都會失敗 |
 
 ## 其餘 checkpoint 狀態（依規格書 §15 執行順序）
@@ -47,7 +48,6 @@
 | 編號 | 階段 | 狀態 | 備註 |
 |---|---|---|---|
 | C51 | B | 待做 | |
-| C53 | C | 待做 | |
 | C54 | C | 待做 | |
 | C12 | D | 待做 | |
 | C13 | D | 待做 | |
