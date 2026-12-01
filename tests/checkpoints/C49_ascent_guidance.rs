@@ -2,16 +2,15 @@
 //! Pass: closed-loop guidance (re-solved every 2 s) drives the vehicle from
 //! a post-staging state to cutoff on the target orbit: apogee 192 km and
 //! inclination 26.5° (Flight 11, S5 via vehicle.yaml) and perigee 0 km
-//! (design: inside the sourced −6…4 km range), within the design thresholds
-//! below. Vehicle mass/thrust and the initial state are test inputs.
+//! (design: inside the sourced −6…4 km range), within the design thresholds.
+//! Vehicle mass/thrust/Isp, the initial state, the cutoff altitude and the
+//! tolerances are test inputs labelled design in data/ascent.yaml (none of
+//! them are Ship or Flight 11 values; supervisor review 1, P2-4).
 
 use nalgebra::{Vector3, Vector4};
 use starship_core::env::constants::R_EARTH_EQ;
 use starship_core::gnc::ascent::{frame, orbit, predict, solve, target_plane_normal, State, Target, Vehicle};
 
-const APOGEE_TOL_M: f64 = 1000.0; // design
-const PERIGEE_TOL_M: f64 = 1000.0; // design
-const INC_TOL_DEG: f64 = 0.05; // design
 
 fn sourced(doc: &serde_yaml::Value, path: &[&str]) -> f64 {
     let mut v = doc;
@@ -28,16 +27,29 @@ fn c49_closed_loop_reaches_target_orbit() {
     let doc: serde_yaml::Value = serde_yaml::from_str(&text).unwrap();
     let apogee = sourced(&doc, &["flights", "flight11", "orbit", "apogee_altitude"]);
     let inc = sourced(&doc, &["flights", "flight11", "orbit", "inclination"]).to_radians();
-    let tgt = Target { r_apogee: R_EARTH_EQ + apogee, r_perigee: R_EARTH_EQ, inclination: inc, r_cutoff: R_EARTH_EQ + 150e3 };
-    let veh = Vehicle { thrust: 1.4e7, mdot: 1.4e7 / (370.0 * 9.80665) };
-    // Post-staging state (test input): 70 km, 1.6 km/s, 20° flight path, slightly out of plane.
-    let lat = 25.99f64.to_radians();
-    let r0 = (R_EARTH_EQ + 70e3) * Vector3::new(lat.cos(), 0.0, lat.sin());
+    let a: serde_yaml::Value =
+        serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/ascent.yaml")).unwrap()).unwrap();
+    let d = |x: &str, y: &str| {
+        assert_eq!(a[x][y]["status"].as_str(), Some("design"));
+        a[x][y]["value"].as_f64().unwrap()
+    };
+    let tgt = Target {
+        r_apogee: R_EARTH_EQ + apogee,
+        r_perigee: R_EARTH_EQ + d("target", "perigee_altitude"),
+        inclination: inc,
+        r_cutoff: R_EARTH_EQ + d("target", "cutoff_altitude"),
+    };
+    let thrust = d("vehicle", "thrust");
+    let veh = Vehicle { thrust, mdot: thrust / (d("vehicle", "isp_vac") * 9.80665) };
+    let lat = d("initial_state", "latitude").to_radians();
+    let r0 = (R_EARTH_EQ + d("initial_state", "altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
     let up = r0.normalize();
     let n0 = target_plane_normal(&r0, &Vector3::new(0.0, 1.0, 0.0), inc);
     let hor = n0.cross(&up).normalize();
-    let v0 = 1600.0 * (20f64.to_radians().cos() * hor + 20f64.to_radians().sin() * up) + 15.0 * n0;
-    let mut s = State { r: r0, v: v0, m: 1.6e6 };
+    let fpa = d("initial_state", "flight_path").to_radians();
+    let v0 = d("initial_state", "speed") * (fpa.cos() * hor + fpa.sin() * up) + d("initial_state", "out_of_plane_speed") * n0;
+    let mut s = State { r: r0, v: v0, m: d("vehicle", "initial_mass") };
+    let (apogee_tol, perigee_tol, inc_tol) = (d("tolerances", "apogee"), d("tolerances", "perigee"), d("tolerances", "inclination"));
 
     let cycle = 2.0;
     let dt = 0.05;
@@ -67,5 +79,5 @@ fn c49_closed_loop_reaches_target_orbit() {
         (rp - R_EARTH_EQ) / 1e3,
         i.to_degrees()
     );
-    assert!(ea.abs() < APOGEE_TOL_M && ep.abs() < PERIGEE_TOL_M && ei.abs() < INC_TOL_DEG);
+    assert!(ea.abs() < apogee_tol && ep.abs() < perigee_tol && ei.abs() < inc_tol);
 }
