@@ -13,6 +13,7 @@ pub mod aero;
 pub mod determinism;
 pub mod math;
 pub mod raptor;
+pub mod sensors;
 pub mod thermo;
 
 /// Fixed physics step in seconds (spec §2.2, design parameter).

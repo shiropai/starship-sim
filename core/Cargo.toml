@@ -136,3 +136,7 @@ path = "../tests/checkpoints/C18_conduction.rs"
 [[test]]
 name = "C19_tank_closed"
 path = "../tests/checkpoints/C19_tank_closed.rs"
+
+[[test]]
+name = "C54_sensor_model"
+path = "../tests/checkpoints/C54_sensor_model.rs"
