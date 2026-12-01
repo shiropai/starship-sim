@@ -6,12 +6,19 @@
 //!     of thrust: c* efficiency 0 (unidentifiable), CF efficiency and chamber
 //!     pressure both ≈ 1 and collinear → only Pc is calibrated; CF and c*
 //!     efficiencies must not be `calibrated` in vehicle.yaml.
-//!  2. Fitted values reproduce their sourced targets within ±3 % and lie in
+//!  2. Calibration-solver convergence: fitted values reproduce their sourced
+//!     targets to ≤ 1e−6 (not a ±3 % validation — a fit reproducing its own
+//!     target validates nothing; supervisor review 1, P1-2) and lie in
 //!     their declared physical ranges: Pc → 2,452 kN; RVac 3 area ratio →
 //!     2,697 kN vacuum thrust (S3, the vacuum variant), assuming a shared
 //!     chamber and throat (listed in vehicle.yaml assumptions).
-//!  3. Held-out validation (not used in any fit): the 2019 FAA operating point
-//!     mass flow within ±3 % (same data as C26, registered in validation.yaml).
+//!  3. Held-out data: no Raptor 3 hold-out exists in public data. The test
+//!     states that explicitly (no validation.yaml entry for a raptor3 config)
+//!     and keeps two report-only cross-checks: the 2019 FAA operating point
+//!     (same data as C26; it does not exercise the calibrated Pc) and the
+//!     model's sea-level and vacuum Isp against the 350 s in SpaceX's August 2024
+//!     table — unlabelled (sea level or vacuum) and for the 280 tf target design,
+//!     a different configuration.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -103,18 +110,35 @@ fn c46_fits_reproduce_targets_in_range() {
     let r1 = (f_sl - t_sl) / t_sl;
     let r2 = (f_rv - t_rv) / t_rv;
     println!("C46: Pc {:.2} bar → F_sl {:.1} kN ({r1:+.1e}); RVac ε {eps:.2} → F_vac {:.1} kN ({r2:+.1e})", pc / 1e5, f_sl / 1e3, f_rv / 1e3);
-    assert!(r1.abs() <= 0.03 && r2.abs() <= 0.03);
+    assert!(r1.abs() <= 1e-6 && r2.abs() <= 1e-6, "calibration solver did not converge");
     // RVac must out-thrust the sea-level engine in vacuum (larger nozzle).
     assert!(f_rv > thrust_chamber(&p, 0.0).unwrap().3);
 }
 
 #[test]
-fn c46_held_out_2019_point() {
+fn c46_no_raptor3_holdout_and_report_only_cross_checks() {
     let doc = vehicle();
-    let p = params(&doc, val(&doc, "raptor.family.chamber_pressure_2019"));
-    let mdot = thrust_chamber(&p, P0).unwrap().0;
+    // There is no independent public Raptor 3 operating point to hold out.
+    let reg: serde_yaml::Value =
+        serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/validation.yaml")).unwrap()).unwrap();
+    let gated_raptor3 = reg["validations"].as_sequence().unwrap().iter().any(|v| v["model_config"].as_str() == Some("raptor3") && v["report_only"].as_bool() != Some(true));
+    assert!(!gated_raptor3, "a gated Raptor 3 validation appeared — update C46 to use it");
+
+    // Report only (1): 2019 FAA operating point (C26 data; calibrated Pc not involved).
+    let p19 = params(&doc, val(&doc, "raptor.family.chamber_pressure_2019"));
+    let mdot = thrust_chamber(&p19, P0).unwrap().0;
     let refv = val(&doc, "raptor.family.total_flow_2019");
-    let rel = (mdot - refv) / refv;
-    println!("C46 held-out (2019 FAA point, not used in any fit): ṁ {mdot:.1} vs {refv:.1} kg/s ({:+.2} %)", 100.0 * rel);
-    assert!(rel.abs() <= 0.03);
+    // Report only (2): model sea-level Isp vs the 2024 chart value (280 tf target design).
+    let p3 = params(&doc, val(&doc, "raptor.raptor3.l1.chamber_pressure_100"));
+    let (md3, _, _, _, f_sl) = thrust_chamber(&p3, P0).unwrap();
+    let (_, _, _, f_vac, _) = thrust_chamber(&p3, P0).unwrap();
+    let isp_sl = f_sl / (md3 * 9.80665);
+    let isp_vac = f_vac / (md3 * 9.80665);
+    let chart = val(&doc, "raptor.raptor3_2024_target.isp_unlabelled");
+    println!(
+        "C46 report-only: 2019 FAA point ṁ {mdot:.1} vs {refv:.1} kg/s ({:+.2} %); model Isp SL {isp_sl:.1} s / vac {isp_vac:.1} s vs 2024 table {chart:.0} s (unlabelled, 280 tf target design: {:+.2} % / {:+.2} %)",
+        100.0 * (mdot - refv) / refv,
+        100.0 * (isp_sl - chart) / chart,
+        100.0 * (isp_vac - chart) / chart
+    );
 }

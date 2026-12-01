@@ -1,5 +1,8 @@
 //! C25 — L1 balance: Raptor 3 at sea level, 100 % throttle (spec §13.3).
-//! Pass: the L1 network's thrust is within ±3 % of 2,452 kN (source S3).
+//! Pass: calibration-solver convergence — with the calibrated chamber
+//! pressure the L1 thrust equals the 2,452 kN target (S3) to ≤ 1e−6 relative.
+//! (Supervisor review 1, P1-2: this reproduces a fit, so it is not a ±3 %
+//! validation; the spec's ±3 % applies to independent data only.)
 //! The spec labels this a calibration check, not independent validation:
 //! the chamber pressure is the one calibrated parameter (spec §13.5), so the
 //! substance of this checkpoint is that the full-flow network actually closes
@@ -92,7 +95,7 @@ fn c25_raptor3_sea_level_balance() {
         s.power_pump_fuel / 1e6,
         s.iterations
     );
-    assert!(err.abs() <= 0.03, "thrust error {err:+.4} outside ±3 %");
+    assert!(err.abs() <= 1e-6, "calibration solver did not converge: thrust error {err:+.3e}");
 
     // Power balance on both shafts.
     let res_o = (s.power_turbine_ox - s.power_pump_ox).abs() / s.power_pump_ox;

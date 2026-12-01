@@ -17,3 +17,9 @@ validations:
     model_config: raptor_2019
     references:
       - { ref: raptor.family.total_flow_2019, config: raptor_2019 }
+  - checkpoint: C46
+    test: tests/checkpoints/C46_raptor_calibration.rs
+    model_config: raptor3_2024_target
+    report_only: true
+    references:
+      - { ref: raptor.raptor3_2024_target.isp_unlabelled, config: raptor3_2024_target }

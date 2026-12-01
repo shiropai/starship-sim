@@ -3,7 +3,8 @@
 //! registered calibrator; re-running it from the current vehicle.yaml inputs
 //! reproduces the stored value (so any engine-parameter edit that is not
 //! followed by re-calibration fails), the value lies inside its declared
-//! physical range, and the residual against its sourced target is within ±3 %.
+//! physical range, and the calibration solver converged: residual against its
+//! sourced target ≤ 1e−6 (a fit reproducing its own target is not a ±3 % check).
 //! The report docs/calibration-report.md (source, fitted value, range,
 //! residual for each parameter) must equal the freshly generated one.
 //! Regenerate with: UPDATE_CALIBRATION_REPORT=1 cargo test --release --test C47_calibration_report
@@ -164,7 +165,7 @@ fn c47_every_calibrated_value_reproduces_in_range_and_within_3_percent() {
         );
         assert!((e.fitted - e.stored).abs() <= 1e-6 * e.stored.abs(), "{}: stale, refit gives {:.9e}", e.path, e.fitted);
         assert!(e.min < e.max && e.stored >= e.min && e.stored <= e.max, "{}: outside physical range", e.path);
-        assert!(resid.abs() <= 0.03, "{}: residual {resid:+.3e} exceeds ±3 %", e.path);
+        assert!(resid.abs() <= 1e-6, "{}: calibration did not converge, residual {resid:+.3e}", e.path);
     }
 }
 

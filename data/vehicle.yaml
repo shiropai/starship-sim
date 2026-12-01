@@ -68,6 +68,10 @@ sources:
     title: "Wikipedia: Starship flight 15 (secondary; launch 2026-11-13 22:47:36 UTC from Pad 2, Booster 22 / Ship 42, Block 3)"
     url: https://en.wikipedia.org/wiki/Starship_flight_15
     kind: secondary
+  BENZINGA_2024:
+    title: "Benzinga (Aug 2024): SpaceX's Raptor 1/2/3 comparison table, 'Source: SpaceX' (Raptor 3: thrust 280tf, specific impulse 350s, engine mass 1525kg; read 2026-12-01)"
+    url: https://www.benzinga.com/news/24/08/40158736/spacex-ceo-elon-musk-showcases-starships-new-raptor-engine-with-more-thrust-and-less-mass-getting-cl
+    kind: secondary
   TRR376:
     title: "Sutton & Graves, A General Stagnation-Point Convective-Heating Equation for Arbitrary Gas Mixtures, NASA TR R-376 (1971)"
     url: https://ntrs.nasa.gov/citations/19720003329
@@ -504,6 +508,23 @@ raptor:
       status: unverified
       sources: [S3]
       note: "306 tf is an April 2024 Musk target, not a measured value."
+  raptor3_2024_target:
+    # SpaceX's August 2024 Raptor comparison (reported by Benzinga and others,
+    # attributed to SpaceX on X). It describes the 280 tf target design, not the
+    # 250 tf engine that flew — a different configuration, used only as a
+    # report-only cross-check (C46).
+    thrust_sl:
+      value: 2746.0e3
+      unit: N
+      status: sourced
+      sources: [BENZINGA_2024]
+      note: "280 tf target."
+    isp_unlabelled:
+      value: 350.0
+      unit: s
+      status: sourced
+      sources: [BENZINGA_2024]
+      note: "Table row 'Specific impulse 350s' (read 2026-12-01). The table does not say sea level or vacuum, and it describes the 280 tf target design: report-only comparison, never a gate."
   raptor2:
     thrust_sl:
       value: 2256.0e3
