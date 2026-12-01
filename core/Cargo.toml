@@ -80,3 +80,7 @@ path = "../tests/checkpoints/C25_raptor_l1_balance.rs"
 [[test]]
 name = "C57_nozzle_chamber_gamma"
 path = "../tests/checkpoints/C57_nozzle_chamber_gamma.rs"
+
+[[test]]
+name = "C26_raptor_2019_flow"
+path = "../tests/checkpoints/C26_raptor_2019_flow.rs"
