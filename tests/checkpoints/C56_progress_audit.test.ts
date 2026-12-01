@@ -1,6 +1,6 @@
 // C56 — Progress audit (spec §15.4).
 // Pass: docs/CHECKPOINTS.md agrees with the spec and with what CI runs:
-//  * every checkpoint C01–C62 is listed exactly once (passed table or remaining table);
+//  * every checkpoint C01–C72 is listed exactly once (passed table or remaining table);
 //  * every ✅ row names test files that exist, start with its id, state a "Pass"
 //    criterion, and are actually executed by CI (Cargo [[test]], vitest include,
 //    Playwright testMatch, and the CI workflow commands);
@@ -18,7 +18,7 @@ const cargo = read('core/Cargo.toml');
 const vitestCfg = read('vitest.config.ts');
 const pwCfg = read('playwright.config.ts');
 const ci = read('.github/workflows/ci.yml');
-const TOTAL = 62;
+const TOTAL = 72; // spec rev 195 §15.5 added C63–C72
 const ids = Array.from({ length: TOTAL }, (_, i) => `C${String(i + 1).padStart(2, '0')}`);
 
 interface Row { id: string; cells: string[] }

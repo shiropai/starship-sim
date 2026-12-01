@@ -10,3 +10,5 @@ __pycache__/
 .venv/
 tools/.venv/
 .automation-lock
+tools/su2/
+cfd/runs/
