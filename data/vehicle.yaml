@@ -33,9 +33,9 @@ sources:
     url: https://en.wikipedia.org/w/index.php?title=SpaceX_Raptor&oldid=1388563210
     kind: secondary
   S3a:
-    title: "SpaceX: Introducing Starship V3 (2026-05-12), cited by S3 for Raptor 3 thrust and mass"
+    title: "SpaceX Updates: Starship V3 — Raptor 3 change highlights (read 2026-12-01: 'sea-level variants now producing 250 tf … up from 230 tf, while vacuum engines produce 275 tf … up from 258 tf'; sea-level mass 1,525 kg from 1,630 kg)"
     url: https://www.spacex.com/updates#starship-v3
-    kind: primary_cited_not_yet_read
+    kind: primary
   FAA_APPG:
     title: "Sierra Engineering & Software, Analysis Report 2019-001b (18 June 2019), Exhaust Plume Calculations for SpaceX Raptor Booster Engine — FAA Draft PEA Appendix G (archived copy; opened 2026-12-01)"
     url: https://web.archive.org/web/20211020054702/https://www.faa.gov/space/stakeholder_engagement/spacex_starship/media/Appendix_G_Exhaust_Plume_Calculations.pdf
@@ -45,9 +45,9 @@ sources:
     url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_11&oldid=1357547165
     kind: secondary
   S5a:
-    title: "SpaceX: Starship's Eleventh Flight Test (timeline cited by S5)"
+    title: "SpaceX: Starship's Eleventh Flight Test — flight test timeline, labelled 'All Times Approximate' (read 2026-12-01; matches S5)"
     url: https://www.spacex.com/launches/starship-flight-11
-    kind: primary_cited_not_yet_read
+    kind: primary
   S5b:
     title: "Jonathan's Space Report No. 850 (orbit values cited by S5)"
     url: https://planet4589.org/space/jsr/back/news.850.txt
@@ -57,9 +57,17 @@ sources:
     url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_7&oldid=1384564285
     kind: secondary
   S6a:
-    title: "SpaceX: Starship's Seventh Flight Test (timeline cited by S6)"
-    url: https://www.spacex.com/launches/mission/?missionId=starship-flight-7
-    kind: primary_cited_not_yet_read
+    title: "SpaceX: Starship's Seventh Flight Test (read 2026-12-01: narrative only — boostback 12 of 13 engines, all 13 for the landing burn, second booster catch, telemetry lost after ~8.5 min; the page no longer carries a timeline, so the F7 event times rest on S6 alone)"
+    url: https://www.spacex.com/launches/starship-flight-7
+    kind: primary
+  S10:
+    title: "SpaceX: Starship Flight 15 (read 2026-12-01): first Ship catch by the tower arms on 2026-11-14; booster boostback ended early (low fuel), automated abort and offshore divert; timeline labelled 'All Times Approximate'"
+    url: https://www.spacex.com/launches/starship-flight-15
+    kind: primary
+  S10b:
+    title: "Wikipedia: Starship flight 15 (secondary; launch 2026-11-13 22:47:36 UTC from Pad 2, Booster 22 / Ship 42, Block 3)"
+    url: https://en.wikipedia.org/wiki/Starship_flight_15
+    kind: secondary
   TRR376:
     title: "Sutton & Graves, A General Stagnation-Point Convective-Heating Equation for Arbitrary Gas Mixtures, NASA TR R-376 (1971)"
     url: https://ntrs.nasa.gov/citations/19720003329
@@ -501,13 +509,13 @@ raptor:
       value: 2256.0e3
       unit: N
       status: sourced
-      sources: [S3]
-      note: "230 tf."
+      sources: [S3, S3a]
+      note: "230 tf (S3a: Raptor 3 sea-level is 'up from 230 tf')."
     dry_mass:
       value: 1630.0
       unit: kg
       status: sourced
-      sources: [S3]
+      sources: [S3, S3a]
     isp_unlabelled:
       value: 347.0
       unit: s
@@ -519,8 +527,8 @@ raptor:
       value: 2530.0e3
       unit: N
       status: sourced
-      sources: [S3]
-      note: "258 tf, labelled RVac in S3's April 2024 history passage and as the predecessor of the 275 tf vacuum variant."
+      sources: [S3, S3a]
+      note: "258 tf: S3a, vacuum engines 'up from 258 tf'."
 
 flights:
   flight11:
@@ -528,11 +536,12 @@ flights:
     configuration: "Block 2 (B15-2 / S38)"
     config_id: block2
     sources: [S5, S5a]
+    note: "Event times are SpaceX's published timeline, labelled 'All Times Approximate' (S5a), not measured telemetry."
     events:
       max_q:               { value: 62,   unit: s, status: sourced, sources: [S5, S5a] }
       meco:                { value: 157,  unit: s, status: sourced, sources: [S5, S5a] }
       hot_staging:         { value: 159,  unit: s, status: sourced, sources: [S5, S5a] }
-      boostback_start:     { value: 169,  unit: s, status: sourced, sources: [S5, S5a], note: "9 of 10 engines relit." }
+      boostback_start:     { value: 169,  unit: s, status: sourced, sources: [S5, S5a], note: "S5a: boostback used 12 of the 13 planned engines (S5 says 9 of 10)." }
       boostback_end:       { value: 218,  unit: s, status: sourced, sources: [S5, S5a] }
       hot_stage_jettison:  { value: 220,  unit: s, status: sourced, sources: [S5, S5a] }
       booster_landing_burn_start: { value: 380, unit: s, status: sourced, sources: [S5, S5a], note: "Gulf of Mexico, no catch." }
@@ -554,6 +563,26 @@ flights:
     configuration: "V3 (first Raptor 3 flight)"
     config_id: v3
     note: "Spec §1.3 rev 188 lists only the planned timeline (sources S7, S8). Actual event times must be read from the official webcast before use; planned values are not validation references and are not entered here yet."
+  flight15:
+    date: "2026-11-13"
+    configuration: "V3 / Block 3 (Booster 22 / Ship 42 per S10b), Pad 2"
+    config_id: v3
+    sources: [S10, S10b]
+    note: "First Ship catch (S10). Times are SpaceX's published timeline, 'All Times Approximate'; the booster lines of that timeline are the plan — the booster actually aborted and diverted offshore (S10), so they are not entered. Booster and Ship catch details beyond the times are not public."
+    events:
+      max_q:               { value: 58,    unit: s, status: sourced, sources: [S10] }
+      meco:                { value: 139,   unit: s, status: sourced, sources: [S10] }
+      hot_staging:         { value: 141,   unit: s, status: sourced, sources: [S10] }
+      seco:                { value: 489,   unit: s, status: sourced, sources: [S10] }
+      deorbit_burn_start:  { value: 77757, unit: s, status: sourced, sources: [S10] }
+      entry:               { value: 79846, unit: s, status: sourced, sources: [S10] }
+      transonic:           { value: 80974, unit: s, status: sourced, sources: [S10] }
+      subsonic:            { value: 81013, unit: s, status: sourced, sources: [S10] }
+      ship_landing_burn_start: { value: 81136, unit: s, status: sourced, sources: [S10] }
+      ship_flip:           { value: 81138, unit: s, status: sourced, sources: [S10] }
+      ship_burn_3_to_2:    { value: 81146, unit: s, status: sourced, sources: [S10] }
+      ship_burn_2_to_1:    { value: 81153, unit: s, status: sourced, sources: [S10] }
+      ship_catch:          { value: 81154, unit: s, status: sourced, sources: [S10], note: "Landing burn shutdown and catch (S10 timeline); S10 narrative confirms the catch happened." }
   flight7:
     date: "2025-01-16"
     configuration: "Block 2 (B14-1 / S33)"
