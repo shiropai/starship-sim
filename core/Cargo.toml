@@ -108,3 +108,7 @@ path = "../tests/checkpoints/C42_determinism.rs"
 [[test]]
 name = "C59_us1976_crosscheck"
 path = "../tests/checkpoints/C59_us1976_crosscheck.rs"
+
+[[test]]
+name = "C60_runtime_step_conservation"
+path = "../tests/checkpoints/C60_runtime_step_conservation.rs"

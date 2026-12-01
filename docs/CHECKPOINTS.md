@@ -31,6 +31,7 @@
 | C46 | Raptor 3 校準（使用者 12/1 選方案 3） | ✅ 2026-12-01 | `tests/checkpoints/C46_raptor_calibration.rs` | 可辨識性：推力對 c* 效率的敏感度 0（無法辨識）、對 CF 效率 1.055 與對 Pc 1.050 共線，單一海平面目標只能擬合 Pc，其餘維持非校準值。擬合結果：Pc 344.19 bar → 2,452.0 kN（殘差 −1.4e−10）；RVac 3 擴張比 81.48 → 真空 2,697.0 kN（+2.3e−12，NASA CEA 新表，假設與海平面引擎共用燃燒室與喉部，已寫入 assumptions）。留出驗證（未參與擬合）：2019 FAA 工況流量 +2.0%（±3%）|
 | C42 | 確定性 | ✅ 2026-12-01 | `tests/checkpoints/C42_determinism.rs`、`C42_determinism.test.ts` | 確定性情境（低軌 6DOF＋J2＋NRLMSISE-00 阻力＋SplitMix64 隨機力矩，20,000 步）的遙測雜湊：同種子兩次相同、換種子不同；原生 release、原生 debug、瀏覽器用的 WASM 三者都算出同一個雜湊 7f7e219a06cb9695（golden 檔 data/reference/determinism_hash.txt）|
 | C59 | US1976 獨立交叉檢查 | ✅ 2026-12-01 | `tests/checkpoints/C59_us1976_crosscheck.rs` | 不共用實作程式碼，在測試裡重打報告常數，用 RK4 逐層積分靜力平衡方程。人工抄錄的 20 列 T/P/ρ 與積分結果最大差 7.0e−5（門檻 1e−4）；6 個層邊界上封閉式實作與積分差 8.9e−6；抄錯一位數（5 km 壓力 5.4048→5.4148）會被抓到 |
+| C60 | 執行時步長下的守恆 | ✅ 2026-12-01 | `tests/checkpoints/C60_runtime_step_conservation.rs` | 用 vehicle.yaml 的實際步長（滑行 50 ms、動力 1 ms），400 km、傾角 51.6° 軌道一個週期：點質量能量與 \|h\| 漂移最大 5.1e−13；含 J2 時能量（含 J2 位能）與 h_z 最大 2.7e−13（門檻 1e−6）。1 ms 的捨入累積比 50 ms 大，但仍遠低於門檻 |
 | C56 | 進度表稽核 | ✅ 2026-12-01 | `tests/checkpoints/C56_progress_audit.test.ts` | 62 個 checkpoint 各出現一次；每個 ✅ 的測試檔存在、編號正確、寫明 Pass 條件、確實被 CI 執行；沒有不屬於 ✅ 的測試檔；C26 不再被誤標卡住。反例檢查：把 C26 改成「卡住（等 347 s）」或刪掉一列，稽核都會失敗 |
 
 ## 其餘 checkpoint 狀態（依規格書 §15 執行順序）
@@ -40,7 +41,6 @@
 | 編號 | 階段 | 狀態 | 備註 |
 |---|---|---|---|
 | C51 | B | 待做 | |
-| C60 | B | 待做 | |
 | C61 | B | 待做 | |
 | C14 | B | 待做 | |
 | C15 | B | 待做 | |
