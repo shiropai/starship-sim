@@ -132,3 +132,7 @@ path = "../tests/checkpoints/C17_sutton_graves.rs"
 [[test]]
 name = "C18_conduction"
 path = "../tests/checkpoints/C18_conduction.rs"
+
+[[test]]
+name = "C19_tank_closed"
+path = "../tests/checkpoints/C19_tank_closed.rs"
