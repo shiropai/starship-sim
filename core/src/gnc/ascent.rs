@@ -1,0 +1,172 @@
+//! Vacuum ascent guidance (spec §5.1, C49): closed-loop linear-tangent
+//! steering with iterative targeting, in the spirit of Powered Explicit
+//! Guidance (Jaggers 1977): every guidance cycle the steering parameters and
+//! time-to-go are re-solved from the current state by predicting the burn to
+//! cutoff, so the solution converges as cutoff approaches.
+//!
+//! Steering (local frame at the current state): thrust direction
+//!   u(τ) ∝ ĥ + (a + b τ) r̂ + c n̂
+//! with ĥ the in-plane horizontal, r̂ radial, n̂ the target-plane normal and τ
+//! the time since the current cycle. Targets at cutoff: radius r_c, speed and
+//! flight-path angle of the target orbit at r_c, and zero velocity across the
+//! target plane. Unknowns (a, b, c, t_go) are found by Newton iteration with a
+//! finite-difference Jacobian on an RK4 prediction of the burn.
+
+use crate::env::constants::MU_EARTH;
+use crate::math::{acos, atan2, cos, sin};
+use nalgebra::{Matrix4, Vector3, Vector4};
+
+#[derive(Clone, Copy, Debug)]
+pub struct Vehicle {
+    pub thrust: f64,
+    pub mdot: f64,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct State {
+    pub r: Vector3<f64>,
+    pub v: Vector3<f64>,
+    pub m: f64,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Target {
+    pub r_apogee: f64,
+    pub r_perigee: f64,
+    pub inclination: f64,
+    pub r_cutoff: f64,
+}
+
+impl Target {
+    /// Speed and flight-path angle of the target orbit at r_cutoff (ascending).
+    pub fn cutoff_conditions(&self) -> (f64, f64) {
+        let a = 0.5 * (self.r_apogee + self.r_perigee);
+        let v = (MU_EARTH * (2.0 / self.r_cutoff - 1.0 / a)).sqrt();
+        let h = (2.0 * MU_EARTH * self.r_apogee * self.r_perigee / (self.r_apogee + self.r_perigee)).sqrt();
+        let cos_g = (h / (self.r_cutoff * v)).min(1.0);
+        (v, acos(cos_g))
+    }
+}
+
+/// Unit normal of the plane through `r` with inclination `inc`, chosen closest to the current angular momentum.
+pub fn target_plane_normal(r: &Vector3<f64>, v: &Vector3<f64>, inc: f64) -> Vector3<f64> {
+    // n = cos i ẑ + sin i (cos Ω e1 + sin Ω e2) with n·r = 0; solve for Ω numerically by bisection over two roots.
+    let h = r.cross(v).normalize();
+    let mut best = h;
+    let mut best_dot = -2.0;
+    let steps = 3600;
+    let mut prev: Option<(f64, f64)> = None;
+    for k in 0..=steps {
+        let om = 2.0 * core::f64::consts::PI * k as f64 / steps as f64;
+        let n = Vector3::new(sin(inc) * sin(om), -sin(inc) * cos(om), cos(inc));
+        let f = n.dot(r);
+        if let Some((po, pf)) = prev {
+            if pf * f <= 0.0 {
+                let (mut lo, mut hi, mut flo) = (po, om, pf);
+                for _ in 0..80 {
+                    let mid = 0.5 * (lo + hi);
+                    let nm = Vector3::new(sin(inc) * sin(mid), -sin(inc) * cos(mid), cos(inc));
+                    let fm = nm.dot(r);
+                    if (fm < 0.0) == (flo < 0.0) { lo = mid; flo = fm } else { hi = mid }
+                }
+                let mid = 0.5 * (lo + hi);
+                let nm = Vector3::new(sin(inc) * sin(mid), -sin(inc) * cos(mid), cos(inc));
+                if nm.dot(&h) > best_dot {
+                    best_dot = nm.dot(&h);
+                    best = nm;
+                }
+            }
+        }
+        prev = Some((om, f));
+    }
+    best
+}
+
+fn accel(s: &State, u: &Vector3<f64>, veh: &Vehicle) -> Vector3<f64> {
+    let rn = s.r.norm();
+    -MU_EARTH / (rn * rn * rn) * s.r + veh.thrust / s.m * u
+}
+
+/// Steering direction at time τ into the cycle.
+pub fn steer(frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p: &Vector4<f64>, tau: f64) -> Vector3<f64> {
+    let (h, r, n) = frame;
+    (h + (p[0] + p[1] * tau) * r + p[2] * n).normalize()
+}
+
+/// RK4 burn of duration `t` with fixed steering parameters; returns the cutoff state.
+pub fn predict(s0: &State, frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p: &Vector4<f64>, t: f64, veh: &Vehicle, dt: f64) -> State {
+    let n = (t / dt).ceil().max(1.0) as usize;
+    let h = t / n as f64;
+    let mut s = *s0;
+    for i in 0..n {
+        let tau = i as f64 * h;
+        let f = |st: &State, tt: f64| {
+            let u = steer(frame, p, tt);
+            (st.v, accel(st, &u, veh), -veh.mdot)
+        };
+        let add = |st: &State, k: &(Vector3<f64>, Vector3<f64>, f64), c: f64| State { r: st.r + c * k.0, v: st.v + c * k.1, m: st.m + c * k.2 };
+        let k1 = f(&s, tau);
+        let k2 = f(&add(&s, &k1, 0.5 * h), tau + 0.5 * h);
+        let k3 = f(&add(&s, &k2, 0.5 * h), tau + 0.5 * h);
+        let k4 = f(&add(&s, &k3, h), tau + h);
+        s = State {
+            r: s.r + h / 6.0 * (k1.0 + 2.0 * k2.0 + 2.0 * k3.0 + k4.0),
+            v: s.v + h / 6.0 * (k1.1 + 2.0 * k2.1 + 2.0 * k3.1 + k4.1),
+            m: s.m + h / 6.0 * (k1.2 + 2.0 * k2.2 + 2.0 * k3.2 + k4.2),
+        };
+    }
+    s
+}
+
+/// Local guidance frame (in-plane horizontal, radial, plane normal) at `s`.
+pub fn frame(s: &State, n: &Vector3<f64>) -> (Vector3<f64>, Vector3<f64>, Vector3<f64>) {
+    let r = s.r.normalize();
+    let h = n.cross(&r).normalize();
+    (h, r, *n)
+}
+
+fn residual(c: &State, n: &Vector3<f64>, tgt: &Target) -> Vector4<f64> {
+    let (v_t, g_t) = tgt.cutoff_conditions();
+    let rn = c.r.norm();
+    let vr = c.v.dot(&c.r) / rn;
+    let vn = c.v.dot(n);
+    let vh = (c.v - vn * n).norm();
+    let gamma = atan2(vr, vh);
+    Vector4::new((rn - tgt.r_cutoff) / 1e3, (c.v.norm() - v_t) / 10.0, (gamma - g_t) * 100.0, vn / 10.0)
+}
+
+/// Solve steering parameters and time-to-go from state `s` (Newton, FD Jacobian).
+pub fn solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Option<Vector4<f64>> {
+    let fr = frame(s, n);
+    let mut p = guess;
+    for _ in 0..50 {
+        let f0 = residual(&predict(s, &fr, &p, p[3], veh, dt), n, tgt);
+        if f0.norm() < 1e-9 {
+            return Some(p);
+        }
+        let mut j = Matrix4::zeros();
+        for k in 0..4 {
+            let mut q = p;
+            let h = if k == 3 { 1e-3 } else { 1e-6 };
+            q[k] += h;
+            let fk = residual(&predict(s, &fr, &q, q[3], veh, dt), n, tgt);
+            j.set_column(k, &((fk - f0) / h));
+        }
+        let step = j.lu().solve(&(-f0))?;
+        p += step;
+        if p[3] <= 0.0 {
+            return None;
+        }
+    }
+    let f = residual(&predict(s, &fr, &p, p[3], veh, dt), n, tgt);
+    if f.norm() < 1e-6 { Some(p) } else { None }
+}
+
+/// Apogee and perigee radii and inclination of the osculating orbit.
+pub fn orbit(s: &State) -> (f64, f64, f64) {
+    let h = s.r.cross(&s.v);
+    let e_vec = s.v.cross(&h) / MU_EARTH - s.r.normalize();
+    let e = e_vec.norm();
+    let p = h.norm_squared() / MU_EARTH;
+    (p / (1.0 - e), p / (1.0 + e), acos(h.z / h.norm()))
+}

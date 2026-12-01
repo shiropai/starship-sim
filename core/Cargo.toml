@@ -152,3 +152,7 @@ path = "../tests/checkpoints/C29_hot_staging_split.rs"
 [[test]]
 name = "C30_ekf_nees"
 path = "../tests/checkpoints/C30_ekf_nees.rs"
+
+[[test]]
+name = "C49_ascent_guidance"
+path = "../tests/checkpoints/C49_ascent_guidance.rs"
