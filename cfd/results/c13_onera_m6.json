@@ -1,0 +1,48 @@
+{
+ "case": "ONERA M6, inviscid SU2 tutorial mesh, M 0.8395, AoA 3.06 deg",
+ "experiment": "Schmitt & Charpin 1979, NASA NPARC archive files cp{1..7}{u,l}.ex",
+ "stations": {
+  "1": {
+   "eta": 0.2,
+   "points": 32,
+   "mean_abs_dcp": 0.08692712928432383,
+   "max_abs_dcp": 0.3358584093168313
+  },
+  "2": {
+   "eta": 0.44,
+   "points": 32,
+   "mean_abs_dcp": 0.08610703442569022,
+   "max_abs_dcp": 0.39525756978154203
+  },
+  "3": {
+   "eta": 0.65,
+   "points": 32,
+   "mean_abs_dcp": 0.07163949630682803,
+   "max_abs_dcp": 0.33526061616573555
+  },
+  "4": {
+   "eta": 0.8,
+   "points": 32,
+   "mean_abs_dcp": 0.07175509720868992,
+   "max_abs_dcp": 0.31868521685819956
+  },
+  "5": {
+   "eta": 0.9,
+   "points": 43,
+   "mean_abs_dcp": 0.06948555391471509,
+   "max_abs_dcp": 0.5521825909527954
+  },
+  "6": {
+   "eta": 0.95,
+   "points": 43,
+   "mean_abs_dcp": 0.06872797246329486,
+   "max_abs_dcp": 0.612463342071457
+  },
+  "7": {
+   "eta": 0.99,
+   "points": 43,
+   "mean_abs_dcp": 0.09459693271592723,
+   "max_abs_dcp": 0.6095226407541672
+  }
+ }
+}
