@@ -1,0 +1,27 @@
+# Ship re-entry guidance settings (spec §5.1, C50). Simulator design values,
+# fixed before the guidance was run; none are SpaceX data.
+meta:
+  schema_version: 1
+sources: {}
+vehicle:
+  entry_mass:        { value: 1.2e5, unit: kg, status: design, note: "Ship dry mass (Block 2: unverified) plus landing propellant; not public." }
+  reference_area:    { value: 4.689e2, unit: m^2, status: design, note: "Planform length × diameter (52.1 m × 9 m, both sourced in vehicle.yaml)." }
+  angle_of_attack:   { value: 60.0, unit: deg, status: design, note: "Belly-first entry attitude." }
+  nose_radius:       { value: 4.5, unit: m, status: design, note: "Effective radius for Sutton–Graves (half the 9 m diameter)." }
+  wall_enthalpy:     { value: 1.0e6, unit: J/kg, status: design }
+entry:
+  interface_altitude: { value: 1.2e5, unit: m, status: design }
+  interface_speed:    { value: 7.3e3, unit: m/s, status: design }
+  interface_fpa:      { value: -1.5, unit: deg, status: design }
+  target_range:       { value: 2.2e6, unit: m, status: design, note: "Ground range from entry interface to the tower." }
+  flip_altitude:      { value: 1.0e3, unit: m, status: design }
+limits:
+  flip_miss:          { value: 1.0e3, unit: m, status: design, note: "Range error the landing burn and flip can still correct before the catch." }
+  heat_flux:          { value: 1.0e6, unit: W/m^2, status: design }
+  dynamic_pressure:   { value: 3.0e4, unit: Pa, status: design }
+monte_carlo:
+  runs:               { value: 100, unit: "1", status: design }
+  sigma_fpa:          { value: 0.1, unit: deg, status: design }
+  sigma_speed:        { value: 20.0, unit: m/s, status: design }
+  density_scale:      { value: 0.1, unit: "1", status: design, note: "Uniform ±10 % atmospheric density error." }
+  aero_scale:         { value: 0.05, unit: "1", status: design, note: "Uniform ±5 % lift and drag error." }

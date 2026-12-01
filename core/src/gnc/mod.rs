@@ -2,3 +2,4 @@
 
 pub mod ascent;
 pub mod ekf;
+pub mod entry;

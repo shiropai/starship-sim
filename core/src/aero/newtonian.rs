@@ -68,3 +68,26 @@ pub fn sphere(r: f64, n_lat: usize, n_lon: usize) -> Vec<Panel> {
     }
     v
 }
+
+/// Closed circular cylinder (axis along +x, from x = 0 to x = `len`) with flat
+/// end caps, as panels: `n_len` × `n_circ` side panels plus two fan-shaped caps.
+pub fn cylinder(r: f64, len: f64, n_len: usize, n_circ: usize) -> Vec<Panel> {
+    let mut v = Vec::new();
+    let pi = core::f64::consts::PI;
+    let dphi = 2.0 * pi / n_circ as f64;
+    let dx = len / n_len as f64;
+    for i in 0..n_len {
+        let x = (i as f64 + 0.5) * dx;
+        for j in 0..n_circ {
+            let phi = (j as f64 + 0.5) * dphi;
+            let n = Vector3::new(0.0, cos(phi), sin(phi));
+            // chord-corrected panel area of the polygonal approximation
+            let w = 2.0 * r * sin(0.5 * dphi);
+            v.push(Panel { centroid: Vector3::new(x, r * cos(phi), r * sin(phi)), normal: n, area: w * dx });
+        }
+    }
+    let cap = pi * r * r;
+    v.push(Panel { centroid: Vector3::new(0.0, 0.0, 0.0), normal: Vector3::new(-1.0, 0.0, 0.0), area: cap });
+    v.push(Panel { centroid: Vector3::new(len, 0.0, 0.0), normal: Vector3::new(1.0, 0.0, 0.0), area: cap });
+    v
+}
