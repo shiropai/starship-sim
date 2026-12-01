@@ -1,0 +1,3 @@
+//! Thermodynamics engine: re-entry heating, conduction, tanks (spec §3.9 B, workstream T5).
+
+pub mod stagnation;

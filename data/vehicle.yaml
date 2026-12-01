@@ -60,6 +60,10 @@ sources:
     title: "SpaceX: Starship's Seventh Flight Test (timeline cited by S6)"
     url: https://www.spacex.com/launches/mission/?missionId=starship-flight-7
     kind: primary_cited_not_yet_read
+  TRR376:
+    title: "Sutton & Graves, A General Stagnation-Point Convective-Heating Equation for Arbitrary Gas Mixtures, NASA TR R-376 (1971)"
+    url: https://ntrs.nasa.gov/citations/19720003329
+    kind: primary
   WGS84:
     title: "NGA TR8350.2, Department of Defense World Geodetic System 1984, 3rd ed."
     url: https://earth-info.nga.mil/php/download.php?file=coord-wgs84
@@ -87,6 +91,14 @@ earth:
     unit: rad/s
     status: sourced
     sources: [WGS84]
+
+aerothermo:
+  sutton_graves_k_air:
+    value: 0.1113
+    unit: "kg/(s·m^1.5·atm^0.5)"
+    status: sourced
+    sources: [TRR376]
+    note: "Heat-transfer coefficient K of air (0.2320 O2 - 0.7680 N2 by mass), Table II 'computer results' (report p. 39); definition eq. (33) p. 13."
 
 launch_site:
   starbase_latitude:

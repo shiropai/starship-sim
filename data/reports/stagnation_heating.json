@@ -1,0 +1,107 @@
+{
+ "generator": "tools/fay_riddell_compare.py",
+ "nose_radius_m": 1.0,
+ "wall_temperature_K": 1000.0,
+ "k_air": 0.1113,
+ "cases": [
+  {
+   "altitude_m": 60000,
+   "velocity_m_s": 5000.0,
+   "p_stag_pa": 7452.555009850528,
+   "T_stag_K": 5142.123375629074,
+   "h_stag_J_kg": 12448673.22864732,
+   "h_wall_J_kg": 747988.86810736,
+   "q_sutton_graves_W_m2": 353183.75307149027,
+   "q_fay_riddell_W_m2": 383534.6491567078,
+   "ratio_sg_over_fr": 0.9208653086443397
+  },
+  {
+   "altitude_m": 60000,
+   "velocity_m_s": 6000.0,
+   "p_stag_pa": 10787.34765954821,
+   "T_stag_K": 5763.2477086152885,
+   "h_stag_J_kg": 17948673.228647318,
+   "h_wall_J_kg": 747988.9759605936,
+   "q_sutton_graves_W_m2": 624654.5671397644,
+   "q_fay_riddell_W_m2": 686462.1571702145,
+   "ratio_sg_over_fr": 0.9099621306362496
+  },
+  {
+   "altitude_m": 60000,
+   "velocity_m_s": 7000.0,
+   "p_stag_pa": 14731.975101534521,
+   "T_stag_K": 6280.804713282464,
+   "h_stag_J_kg": 24448673.228647314,
+   "h_wall_J_kg": 747989.0838026428,
+   "q_sutton_graves_W_m2": 1005838.4395194978,
+   "q_fay_riddell_W_m2": 1107818.9875976664,
+   "ratio_sg_over_fr": 0.9079447552173519
+  },
+  {
+   "altitude_m": 70000,
+   "velocity_m_s": 5000.0,
+   "p_stag_pa": 1996.0943566492874,
+   "T_stag_K": 4903.835600529202,
+   "h_stag_J_kg": 12421157.50815048,
+   "h_wall_J_kg": 747988.6131879451,
+   "q_sutton_graves_W_m2": 182354.36387247173,
+   "q_fay_riddell_W_m2": 196513.75142219441,
+   "ratio_sg_over_fr": 0.9279470904847654
+  },
+  {
+   "altitude_m": 70000,
+   "velocity_m_s": 6000.0,
+   "p_stag_pa": 2889.559765853728,
+   "T_stag_K": 5446.6161692593,
+   "h_stag_J_kg": 17921157.508150484,
+   "h_wall_J_kg": 747988.6684468733,
+   "q_sutton_graves_W_m2": 322777.41462279606,
+   "q_fay_riddell_W_m2": 351296.42051253177,
+   "ratio_sg_over_fr": 0.9188178295465486
+  },
+  {
+   "altitude_m": 70000,
+   "velocity_m_s": 7000.0,
+   "p_stag_pa": 3946.135087438828,
+   "T_stag_K": 5905.075406654694,
+   "h_stag_J_kg": 24421157.50815048,
+   "h_wall_J_kg": 747988.7238509863,
+   "q_sutton_graves_W_m2": 519971.1246662094,
+   "q_fay_riddell_W_m2": 566327.33169796,
+   "ratio_sg_over_fr": 0.918145912377625
+  },
+  {
+   "altitude_m": 80000,
+   "velocity_m_s": 5000.0,
+   "p_stag_pa": 445.52949193808104,
+   "T_stag_K": 4652.382828005554,
+   "h_stag_J_kg": 12400156.886259004,
+   "h_wall_J_kg": 747988.4728485522,
+   "q_sutton_graves_W_m2": 85996.71065372825,
+   "q_fay_riddell_W_m2": 91882.80971851975,
+   "ratio_sg_over_fr": 0.9359390610406517
+  },
+  {
+   "altitude_m": 80000,
+   "velocity_m_s": 6000.0,
+   "p_stag_pa": 644.9679397708853,
+   "T_stag_K": 5121.283063715528,
+   "h_stag_J_kg": 17900156.886259,
+   "h_wall_J_kg": 747988.4976683611,
+   "q_sutton_graves_W_m2": 152308.78488591287,
+   "q_fay_riddell_W_m2": 164036.70590491098,
+   "ratio_sg_over_fr": 0.9285042883889868
+  },
+  {
+   "altitude_m": 80000,
+   "velocity_m_s": 7000.0,
+   "p_stag_pa": 880.7629778620371,
+   "T_stag_K": 5523.3333216678775,
+   "h_stag_J_kg": 24400156.886259004,
+   "h_wall_J_kg": 747988.522922196,
+   "q_sutton_graves_W_m2": 245435.4806825574,
+   "q_fay_riddell_W_m2": 264143.5335392465,
+   "ratio_sg_over_fr": 0.9291746702786141
+  }
+ ]
+}
