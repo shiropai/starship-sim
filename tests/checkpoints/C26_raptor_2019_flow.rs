@@ -10,13 +10,21 @@
 //! itself — circular, not a validation.
 //!
 //! Inputs, all from data/vehicle.yaml: Pc 2019, throat radius 2019, c* efficiency
-//! 2019 (FAA_APPG); O/F 3.6 family value (S3; the report's own O/F is not
-//! used). The ideal c* comes from the NASA CEA table (C25 tools). No value is
-//! calibrated: the Raptor 3 calibrated Pc is not involved.
+//! 2019 (FAA_APPG); O/F 3.60 (the report's own engine O/F, p.1 §2.0, equal to
+//! the S3 family value). The ideal c* comes from the NASA CEA table (C25
+//! tools). No value is calibrated: the Raptor 3 calibrated Pc is not involved.
+//!
+//! Report-only (supervisor review 1, P2-1; docs/decisions/0006): the report's
+//! Pc is the injector-face stagnation pressure, while the model uses Pc as the
+//! nozzle-inlet stagnation pressure (infinite contraction ratio). The test
+//! prints the Rayleigh total-pressure loss for a range of contraction ratios
+//! (Raptor's is not public) and compares the model's Isp with the report's
+//! unlabelled 349.6 lbf·s/lbm. Neither is a gate.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
 use starship_core::raptor::l1::{thrust_chamber, L1Params};
+use starship_core::raptor::nozzle::{chamber_gamma, mach_from_area_ratio};
 
 fn vehicle() -> Value {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
@@ -69,7 +77,7 @@ fn c26_2019_operating_point_mass_flow() {
         pump_inlet_ox: l1("pump_inlet_ox"),
         pump_inlet_fuel: l1("pump_inlet_fuel"),
     };
-    let (mdot, cstar, _, _, thrust_sl) = thrust_chamber(&p, P0).unwrap();
+    let (mdot, cstar, _, thrust_vac, thrust_sl) = thrust_chamber(&p, P0).unwrap();
     let rel = (mdot - flow_ref) / flow_ref;
     println!(
         "C26: Pc {:.1} bar, A* {:.5} m², c*_eff {:.1} m/s → ṁ {:.1} kg/s vs FAA-implied {:.1} kg/s ({:+.2} %); F_sl {:.0} kN (not a gate)",
@@ -82,4 +90,33 @@ fn c26_2019_operating_point_mass_flow() {
         thrust_sl / 1e3
     );
     assert!(rel.abs() <= 0.03, "mass flow off by {:.2} %", 100.0 * rel);
+
+    // ---- Report-only (P2-1) ----
+    // (a) Injector-face vs nozzle-inlet stagnation pressure. Heat addition in
+    // a constant-area chamber from M≈0 at the injector face to M1 at the
+    // nozzle inlet (Rayleigh flow): momentum gives p_inj = p1(1 + γM1²), and
+    // p01 = p1(1 + (γ−1)/2·M1²)^(γ/(γ−1)); M1 is the subsonic Mach number for
+    // A_chamber/A* = CR. ṁ scales with p01 (c* changes negligibly).
+    let gamma = chamber_gamma(p.mixture_ratio, pc / 1e5).unwrap();
+    let mut row = String::new();
+    for cr in [2.0, 2.5, 3.0, 4.0, 5.0] {
+        let m1 = mach_from_area_ratio(cr, gamma, false);
+        let ratio = (1.0 + 0.5 * (gamma - 1.0) * m1 * m1).powf(gamma / (gamma - 1.0)) / (1.0 + gamma * m1 * m1);
+        row += &format!(" CR {cr}: p01/p_inj {ratio:.4} → ṁ {:+.2} %;", 100.0 * ((mdot * ratio - flow_ref) / flow_ref));
+    }
+    println!("C26 report-only: chamber γ {gamma:.4}; Rayleigh loss if Pc is the injector-face pressure (contraction ratio CR not public):{row}");
+    // (b) The report's unlabelled engine specific impulse.
+    let g0 = 9.80665;
+    let isp_ref = sourced(&doc, "raptor.family.isp_unlabelled_2019");
+    let (isp_sl, isp_vac) = (thrust_sl / (mdot * g0), thrust_vac / (mdot * g0));
+    let ideal = L1Params { cstar_efficiency: 1.0, cf_efficiency: 1.0, ..p.clone() };
+    let (m_i, _, _, f_vac_i, _) = thrust_chamber(&ideal, P0).unwrap();
+    let isp_vac_ideal = f_vac_i / (m_i * g0);
+    let de = sourced(&doc, "raptor.family.exit_diameter_2019");
+    let isp_vac_if_sl = isp_ref + P0 * core::f64::consts::PI * de * de / 4.0 / (flow_ref * g0);
+    println!(
+        "C26 report-only: FAA 'engine specific impulse' {isp_ref} s (sea level or vacuum not stated): model SL {isp_sl:.1} s ({:+.2} %), vacuum {isp_vac:.1} s ({:+.2} %). Read as sea level, its vacuum equivalent with the report's own flow and exit diameter is {isp_vac_if_sl:.1} s, vs ideal shifting-equilibrium vacuum Isp {isp_vac_ideal:.1} s (all efficiencies 1)",
+        100.0 * (isp_sl - isp_ref) / isp_ref,
+        100.0 * (isp_vac - isp_ref) / isp_ref
+    );
 }

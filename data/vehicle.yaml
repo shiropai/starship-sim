@@ -290,8 +290,8 @@ raptor:
       value: 3.6
       unit: "1"
       status: sourced
-      sources: [S3]
-      note: "Unversioned on the page (78% O2 / 22% CH4 by mass)."
+      sources: [S3, FAA_APPG]
+      note: "Unversioned on S3 (78% O2 / 22% CH4 by mass). FAA_APPG p.1 §2.0 gives the same engine O/F 3.60 for the 2019 booster engine."
     chamber_pressure_2019:
       value: 253.0e5
       unit: Pa
@@ -334,6 +334,12 @@ raptor:
       status: sourced
       sources: [FAA_APPG]
       note: "Derived: 13.89 lb/s / 0.012 (p.4). Used only as a supplementary 2019 cross-check, not a C25 gate."
+    isp_unlabelled_2019:
+      value: 349.6
+      unit: s
+      status: sourced
+      sources: [FAA_APPG]
+      note: "p.4 §4.0: 'the nominal 349.6 lbf-s/lbm engine specific impulse' of the PERCORP solution (correlated to test results). The report does not say sea level or vacuum: report-only cross-check in C26, never a gate."
     length:
       value: 3.1
       unit: m
@@ -423,6 +429,8 @@ raptor:
             depends_on: [raptor.raptor3.l1.cf_efficiency]
           - text: "O/F 3.6 family value; propellants at normal boiling point (C23 design choice)."
             depends_on: [raptor.family.mixture_ratio]
+          - text: "This Pc is the nozzle-inlet stagnation pressure (infinite contraction ratio), not the injector-face pressure that the FAA document quotes; the Rayleigh loss between them is 1-5 % for contraction ratios 2-5 and Raptor's ratio is not public (docs/decisions/0006)."
+            depends_on: [raptor.family.chamber_pressure_2019]
         physical_range:
           min:
             value: 1.0e7
