@@ -1,0 +1,74 @@
+{
+ "generator": "tools/sensitivity_inlet_temperature.py",
+ "accuracy_target": 0.03,
+ "nominal": {
+  "T_CH4_K": 111.643,
+  "T_O2_K": 90.17,
+  "c_star": 1853.4570367467493,
+  "isp_vac": 3611.2606567659013,
+  "thrust_sl_per_At": 63581512.23809024,
+  "mdot_per_At": 18569.97295735151
+ },
+ "cases": [
+  {
+   "parameter": "inlet_temperature_CH4",
+   "factor": 0.8,
+   "temperature_K": 90.680001,
+   "clamped_to_valid_range": true,
+   "delta_h_J_per_kg_propellant": -71307.00575703848,
+   "relative_change": {
+    "c_star": -0.0005361811545146861,
+    "isp_vac": -0.0006154547660981944,
+    "thrust_sl_per_At": -8.365671792933611e-05,
+    "mdot_per_At": 0.0005364687989745224
+   },
+   "worst_abs_change": 0.0006154547660981944,
+   "needs_source": false
+  },
+  {
+   "parameter": "inlet_temperature_CH4",
+   "factor": 1.2,
+   "temperature_K": 133.9716,
+   "clamped_to_valid_range": false,
+   "delta_h_J_per_kg_propellant": 80073.58893242106,
+   "relative_change": {
+    "c_star": 0.0006015656407259558,
+    "isp_vac": 0.0006896894133456794,
+    "thrust_sl_per_At": 9.289046947002975e-05,
+    "mdot_per_At": -0.0006012039770704148
+   },
+   "worst_abs_change": 0.0006896894133456794,
+   "needs_source": false
+  },
+  {
+   "parameter": "inlet_temperature_O2",
+   "factor": 0.8,
+   "temperature_K": 72.13600000000001,
+   "clamped_to_valid_range": false,
+   "delta_h_J_per_kg_propellant": -30532.152747577464,
+   "relative_change": {
+    "c_star": -0.0008266814690438565,
+    "isp_vac": -0.0009491909068411412,
+    "thrust_sl_per_At": -0.0001293206781102631,
+    "mdot_per_At": 0.0008273654367183703
+   },
+   "worst_abs_change": 0.0009491909068411412,
+   "needs_source": false
+  },
+  {
+   "parameter": "inlet_temperature_O2",
+   "factor": 1.2,
+   "temperature_K": 108.204,
+   "clamped_to_valid_range": false,
+   "delta_h_J_per_kg_propellant": 31479.859468617185,
+   "relative_change": {
+    "c_star": 0.0008512258198521134,
+    "isp_vac": 0.0009756681555305082,
+    "thrust_sl_per_At": 0.0001311408164389863,
+    "mdot_per_At": -0.0008505018507169181
+   },
+   "worst_abs_change": 0.0009756681555305082,
+   "needs_source": false
+  }
+ ]
+}

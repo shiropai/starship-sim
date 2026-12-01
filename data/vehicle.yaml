@@ -586,6 +586,16 @@ sim:
     value: 100
     unit: "1"
     status: design
+  settling_bond_threshold:
+    value: 10.0
+    unit: "1"
+    status: design
+    note: "Bond number above which propellant counts as settled at the outlet (C22). Order-of-magnitude simulator choice, not a sourced value. 需來源: C61 shows a ±20 % change moves the settling result by ±20 %, beyond the ±3 % accuracy target."
+  settling_hysteresis_band:
+    value: 0.05
+    unit: "1"
+    status: design
+    note: "Relative hysteresis around settling_bond_threshold (C22)."
   snapshot_period:
     value: 16.0e-3
     unit: s
