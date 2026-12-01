@@ -88,3 +88,7 @@ path = "../tests/checkpoints/C26_raptor_2019_flow.rs"
 [[test]]
 name = "C47_calibration_report"
 path = "../tests/checkpoints/C47_calibration_report.rs"
+
+[[test]]
+name = "C27_l0_table"
+path = "../tests/checkpoints/C27_l0_table.rs"

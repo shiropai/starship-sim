@@ -353,6 +353,17 @@ raptor:
       value: null
       unit: "1"
       status: unverified
+    l0:
+      throttle_min:
+        value: 0.4
+        unit: "1"
+        status: design
+        note: "Lower edge of the L0 table (throttle = Pc / Pc_100). Raptor 3's real minimum throttle is not public (raptor3.throttle_min_fraction is unverified)."
+      table_nodes:
+        value: 25
+        unit: "1"
+        status: design
+        note: "Evenly spaced L0 nodes between throttle_min and 100 %."
     l1:
       # L1 0D network (spec §7.1, C25). Raptor 3 internal parameters are not
       # public: geometry reuses the 2019 booster engine (family.*_2019 values),

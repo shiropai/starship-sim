@@ -1,0 +1,54 @@
+//! L0 engine table (spec §7.1): the fast lookup used by the mission simulator
+//! for every engine at 1 kHz. It is generated from L1 at start-up, never
+//! hand-filled, so the two modes always agree (C27).
+//!
+//! Table axis: throttle fraction τ = Pc / Pc₁₀₀ on a uniform grid over the
+//! design throttle domain. Stored per node: vacuum thrust and total mass flow
+//! from a full L1 network solve. Ambient pressure enters exactly:
+//! F = F_vac − p_amb·A_e, with A_e = ε·A*.
+
+use super::l1::{solve, L1Error, L1Params};
+
+#[derive(Clone, Debug)]
+pub struct L0Table {
+    pub throttle: Vec<f64>,
+    pub thrust_vac: Vec<f64>,
+    pub mdot: Vec<f64>,
+    pub exit_area: f64,
+}
+
+impl L0Table {
+    /// Build from L1 at `nodes` evenly spaced throttle settings in
+    /// [`throttle_min`, 1]. `base` must carry the 100 % chamber pressure.
+    pub fn from_l1(base: &L1Params, throttle_min: f64, nodes: usize) -> Result<Self, L1Error> {
+        assert!(nodes >= 2 && throttle_min > 0.0 && throttle_min < 1.0);
+        let pc100 = base.chamber_pressure;
+        let mut t = Self { throttle: Vec::with_capacity(nodes), thrust_vac: Vec::new(), mdot: Vec::new(), exit_area: base.area_ratio * base.throat_area };
+        for i in 0..nodes {
+            let tau = throttle_min + (1.0 - throttle_min) * i as f64 / (nodes - 1) as f64;
+            let mut p = base.clone();
+            p.chamber_pressure = tau * pc100;
+            let s = solve(&p, 0.0)?;
+            t.throttle.push(tau);
+            t.thrust_vac.push(s.thrust_vac);
+            t.mdot.push(s.mdot_total);
+        }
+        Ok(t)
+    }
+
+    /// (thrust [N], mass flow [kg/s]) at throttle `tau` and ambient pressure
+    /// `p_amb` [Pa]; `None` outside the table (no extrapolation).
+    pub fn eval(&self, tau: f64, p_amb: f64) -> Option<(f64, f64)> {
+        let n = self.throttle.len();
+        if tau < self.throttle[0] || tau > self.throttle[n - 1] {
+            return None;
+        }
+        let mut i = 0;
+        while i + 2 < n && tau > self.throttle[i + 1] {
+            i += 1;
+        }
+        let u = (tau - self.throttle[i]) / (self.throttle[i + 1] - self.throttle[i]);
+        let lerp = |v: &[f64]| v[i] + u * (v[i + 1] - v[i]);
+        Some((lerp(&self.thrust_vac) - p_amb * self.exit_area, lerp(&self.mdot)))
+    }
+}

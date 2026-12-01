@@ -1,0 +1,81 @@
+//! C27 — L0 table consistency (spec §13.3).
+//! Pass: the L0 lookup (built from L1) agrees with a direct L1 solve within
+//! 0.5 % in thrust and mass flow over the whole table domain — every node,
+//! every between-node midpoint, at vacuum, half and full sea-level ambient
+//! pressure. Throttle domain and node count are design values in vehicle.yaml.
+
+use serde_yaml::Value;
+use starship_core::env::us1976::P0;
+use starship_core::raptor::l0::L0Table;
+use starship_core::raptor::l1::{solve, L1Params};
+
+fn vehicle() -> Value {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
+    serde_yaml::from_str(&text).unwrap()
+}
+fn val(doc: &Value, path: &str) -> f64 {
+    let mut v = doc;
+    for k in path.split('.') {
+        v = &v[k];
+    }
+    v["value"].as_f64().unwrap_or_else(|| panic!("{path}"))
+}
+
+fn base(doc: &Value) -> L1Params {
+    let r = val(doc, "raptor.family.throat_radius_2019");
+    let l1 = |k: &str| val(doc, &format!("raptor.raptor3.l1.{k}"));
+    L1Params {
+        throat_area: core::f64::consts::PI * r * r,
+        area_ratio: val(doc, "raptor.family.nozzle_area_ratio_booster"),
+        chamber_pressure: l1("chamber_pressure_100"),
+        mixture_ratio: val(doc, "raptor.family.mixture_ratio"),
+        cstar_efficiency: val(doc, "raptor.family.cstar_efficiency_2019"),
+        cf_efficiency: l1("cf_efficiency"),
+        film_fraction: val(doc, "raptor.family.film_fraction_2019"),
+        opb_mixture_ratio: l1("opb_mixture_ratio"),
+        fpb_mixture_ratio: l1("fpb_mixture_ratio"),
+        eta_pump_ox: l1("eta_pump_ox"),
+        eta_pump_fuel: l1("eta_pump_fuel"),
+        eta_turbine_ox: l1("eta_turbine_ox"),
+        eta_turbine_fuel: l1("eta_turbine_fuel"),
+        k_main_injector: l1("k_main_injector"),
+        k_preburner_injector: l1("k_preburner_injector"),
+        k_cooling_jacket: l1("k_cooling_jacket"),
+        pump_inlet_ox: l1("pump_inlet_ox"),
+        pump_inlet_fuel: l1("pump_inlet_fuel"),
+    }
+}
+
+#[test]
+fn c27_l0_matches_l1_over_domain() {
+    let doc = vehicle();
+    let b = base(&doc);
+    let tmin = val(&doc, "raptor.raptor3.l0.throttle_min");
+    let nodes = val(&doc, "raptor.raptor3.l0.table_nodes") as usize;
+    let table = L0Table::from_l1(&b, tmin, nodes).expect("L1 network must close over the whole L0 domain");
+    let mut points: Vec<f64> = table.throttle.clone();
+    for w in table.throttle.windows(2) {
+        points.push(0.5 * (w[0] + w[1]));
+    }
+    let mut worst_f = 0.0f64;
+    let mut worst_m = 0.0f64;
+    for &tau in &points {
+        for pa in [0.0, 0.5 * P0, P0] {
+            let mut p = b.clone();
+            p.chamber_pressure = tau * b.chamber_pressure;
+            let s = solve(&p, pa).unwrap();
+            let (f, m) = table.eval(tau, pa).unwrap();
+            worst_f = worst_f.max(((f - s.thrust) / s.thrust).abs());
+            worst_m = worst_m.max(((m - s.mdot_total) / s.mdot_total).abs());
+        }
+    }
+    let (f40, _) = table.eval(tmin, P0).unwrap();
+    println!(
+        "C27: {} nodes over throttle [{tmin}, 1]; {} points × 3 ambient pressures: worst thrust {worst_f:.2e}, mass flow {worst_m:.2e}; sea-level thrust at {tmin}: {:.0} kN",
+        nodes,
+        points.len(),
+        f40 / 1e3
+    );
+    assert!(worst_f < 5e-3 && worst_m < 5e-3);
+    assert!(table.eval(tmin - 1e-6, 0.0).is_none() && table.eval(1.0 + 1e-6, 0.0).is_none(), "no extrapolation");
+}
