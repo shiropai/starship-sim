@@ -36,6 +36,7 @@
 | C14 | 面元法：鈍頭駐點壓力 | ✅ 2026-12-01 | `tests/checkpoints/C14_newtonian_stagnation.rs` | Cp,max 公式（Rayleigh 皮托式）與獨立兩步法（正激波＋等熵）差 < 1e−12；球體面元網格（180×360）駐點面元 Cp 與 Cp,max 差 7.6e−5，積分阻力係數與修正牛頓解析值 Cp,max/2 差 3.8e−5（門檻 1%）。Mach 5、10、25，γ = 1.4 為測試輸入 |
 | C15 | 稀薄流橋接 | ✅ 2026-12-01 | `tests/checkpoints/C15_rarefied_bridge.rs` | 自由分子流面元公式（Schaaf & Chambré 漫反射）積分整顆球，與自由分子流球體阻力封閉式差 7.5e−6（s = 2–20）；Kn ≤ 1e−3 與連續流（修正牛頓）逐位元相同，Kn ≥ 10 與自由分子流相同；中間 sin² 橋接在兩端值與斜率連續、隨 Kn 單調。橋接形式為 design（決策 0005）|
 | C17 | 駐點熱流：Sutton–Graves | ✅ 2026-12-01 | `tests/checkpoints/C17_sutton_graves.rs` | 依 NASA TR R-376 式 (33) 實作，空氣 K = 0.1113（Table II，已入 vehicle.yaml 並附來源）；9 個工況與式 (33) 逐點相同（差 0）。Fay–Riddell 比較寫入 data/reports/stagnation_heating.json（NASA CEA 平衡空氣、US1976 來流、60–80 km、5–7 km/s，鼻半徑 1 m、壁溫 1000 K 為測試輸入）：Sutton–Graves 比 Fay–Riddell 低 6–9%（比值 0.908–0.936）|
+| C18 | 一維傳導：半無限固體定熱流 | ✅ 2026-12-01 | `tests/checkpoints/C18_conduction.rs` | 有限體積＋Crank–Nicolson（分級網格 200 格），60 s 定熱流後在整個受熱層（溫升 > 表面 5%）與 Carslaw–Jaeger erfc 解析解最大差 8.4e−5（門檻 1%）；吸收能量與 q·t 差 1.8e−12。材料與熱流為測試輸入 |
 | C56 | 進度表稽核 | ✅ 2026-12-01 | `tests/checkpoints/C56_progress_audit.test.ts` | 62 個 checkpoint 各出現一次；每個 ✅ 的測試檔存在、編號正確、寫明 Pass 條件、確實被 CI 執行；沒有不屬於 ✅ 的測試檔；C26 不再被誤標卡住。反例檢查：把 C26 改成「卡住（等 347 s）」或刪掉一列，稽核都會失敗 |
 
 ## 其餘 checkpoint 狀態（依規格書 §15 執行順序）
@@ -45,7 +46,6 @@
 | 編號 | 階段 | 狀態 | 備註 |
 |---|---|---|---|
 | C51 | B | 待做 | |
-| C18 | B | 待做 | |
 | C19 | B | 待做 | |
 | C53 | C | 待做 | |
 | C54 | C | 待做 | |
