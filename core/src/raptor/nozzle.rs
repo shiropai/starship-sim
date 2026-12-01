@@ -73,3 +73,25 @@ pub fn thrust_coefficient(eps: f64, gamma: f64, pc: f64, pa: f64) -> f64 {
     let momentum = (2.0 * gamma * gamma / gm1 * crate::math::pow(2.0 / gp1, gp1 / gm1) * (1.0 - crate::math::pow(pe_pc, gm1 / gamma))).sqrt();
     momentum + (pe_pc - pa / pc) * eps
 }
+
+/// Chamber γ_s at (O/F, Pc [bar]) from the C23 table (`chamber_gamma.rs`),
+/// bilinear between grid points; `None` outside the tabulated range.
+/// Using the chamber γ_s as a constant through the nozzle is the
+/// calorically-perfect approximation of this L2 model (spec §7.1).
+pub fn chamber_gamma(of: f64, pc_bar: f64) -> Option<f64> {
+    use super::chamber_gamma::{GAMMA_S, OF, PC_BAR};
+    let idx = |grid: &[f64], x: f64| -> Option<(usize, f64)> {
+        if x < grid[0] || x > grid[grid.len() - 1] {
+            return None;
+        }
+        let mut i = 0;
+        while i + 2 < grid.len() && x > grid[i + 1] {
+            i += 1;
+        }
+        Some((i, (x - grid[i]) / (grid[i + 1] - grid[i])))
+    };
+    let (i, u) = idx(&OF, of)?;
+    let (j, v) = idx(&PC_BAR, pc_bar)?;
+    let g = |a: usize, b: usize| GAMMA_S[a][b];
+    Some((1.0 - u) * (1.0 - v) * g(i, j) + u * (1.0 - v) * g(i + 1, j) + (1.0 - u) * v * g(i, j + 1) + u * v * g(i + 1, j + 1))
+}
