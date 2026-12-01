@@ -92,3 +92,7 @@ path = "../tests/checkpoints/C47_calibration_report.rs"
 [[test]]
 name = "C27_l0_table"
 path = "../tests/checkpoints/C27_l0_table.rs"
+
+[[test]]
+name = "C45_raptor_selftest"
+path = "../tests/checkpoints/C45_raptor_selftest.rs"
