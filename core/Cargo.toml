@@ -120,3 +120,7 @@ path = "../tests/checkpoints/C61_settling_sensitivity.rs"
 [[test]]
 name = "C14_newtonian_stagnation"
 path = "../tests/checkpoints/C14_newtonian_stagnation.rs"
+
+[[test]]
+name = "C15_rarefied_bridge"
+path = "../tests/checkpoints/C15_rarefied_bridge.rs"

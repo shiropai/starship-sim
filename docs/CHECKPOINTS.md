@@ -34,6 +34,7 @@
 | C60 | 執行時步長下的守恆 | ✅ 2026-12-01 | `tests/checkpoints/C60_runtime_step_conservation.rs` | 用 vehicle.yaml 的實際步長（滑行 50 ms、動力 1 ms），400 km、傾角 51.6° 軌道一個週期：點質量能量與 \|h\| 漂移最大 5.1e−13；含 J2 時能量（含 J2 位能）與 h_z 最大 2.7e−13（門檻 1e−6）。1 ms 的捨入累積比 50 ms 大，但仍遠低於門檻 |
 | C61 | 設計參數敏感度 ±20% | ✅ 2026-12-01 | `tests/checkpoints/C61_settling_sensitivity.rs`、`C61_sensitivity_report.test.ts` | 推進劑入口溫度（NASA CEA＋Cantera 實際流體焓）±20%：c*、Isp、推力、流量最大變化 0.10%，在目標內；甲烷 −20%（89 K）低於三相點，改用 90.68 K 並註明。Bond 沉降門檻 ±20%：沉降判定時間 ±20%，超過 ±3%，標「需來源」（vehicle.yaml 備註同步標示）。報告 docs/sensitivity-report.md |
 | C14 | 面元法：鈍頭駐點壓力 | ✅ 2026-12-01 | `tests/checkpoints/C14_newtonian_stagnation.rs` | Cp,max 公式（Rayleigh 皮托式）與獨立兩步法（正激波＋等熵）差 < 1e−12；球體面元網格（180×360）駐點面元 Cp 與 Cp,max 差 7.6e−5，積分阻力係數與修正牛頓解析值 Cp,max/2 差 3.8e−5（門檻 1%）。Mach 5、10、25，γ = 1.4 為測試輸入 |
+| C15 | 稀薄流橋接 | ✅ 2026-12-01 | `tests/checkpoints/C15_rarefied_bridge.rs` | 自由分子流面元公式（Schaaf & Chambré 漫反射）積分整顆球，與自由分子流球體阻力封閉式差 7.5e−6（s = 2–20）；Kn ≤ 1e−3 與連續流（修正牛頓）逐位元相同，Kn ≥ 10 與自由分子流相同；中間 sin² 橋接在兩端值與斜率連續、隨 Kn 單調。橋接形式為 design（決策 0005）|
 | C56 | 進度表稽核 | ✅ 2026-12-01 | `tests/checkpoints/C56_progress_audit.test.ts` | 62 個 checkpoint 各出現一次；每個 ✅ 的測試檔存在、編號正確、寫明 Pass 條件、確實被 CI 執行；沒有不屬於 ✅ 的測試檔；C26 不再被誤標卡住。反例檢查：把 C26 改成「卡住（等 347 s）」或刪掉一列，稽核都會失敗 |
 
 ## 其餘 checkpoint 狀態（依規格書 §15 執行順序）
@@ -43,7 +44,6 @@
 | 編號 | 階段 | 狀態 | 備註 |
 |---|---|---|---|
 | C51 | B | 待做 | |
-| C15 | B | 待做 | |
 | C17 | B | 待做 | |
 | C18 | B | 待做 | |
 | C19 | B | 待做 | |

@@ -59,3 +59,7 @@ pub fn sinh(x: f64) -> f64 {
 pub fn cosh(x: f64) -> f64 {
     libm::cosh(x)
 }
+#[inline]
+pub fn erf(x: f64) -> f64 {
+    libm::erf(x)
+}
