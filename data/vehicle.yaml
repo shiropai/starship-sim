@@ -387,6 +387,7 @@ raptor:
         status: calibrated
         sources: [S3, S3a]
         note: "Calibrated, not sourced: chamber pressure at which the L1 model gives thrust_sl (2452 kN) at US1976 sea-level pressure, with the 2019 throat/area ratio and c* efficiency. Regenerate with C25 (core::raptor::l1::calibrate_chamber_pressure)."
+        calibrated_against: [raptor.raptor3.thrust_sl]
         assumptions:
           - text: "Raptor 3 throat = 2019 booster-engine throat from the FAA document (4.362 in radius). Raptor 3's throat is not public; a different throat would change this Pc in inverse proportion."
             depends_on: [raptor.family.throat_radius_2019]
@@ -488,6 +489,7 @@ flights:
   flight11:
     date: "2025-10-13"
     configuration: "Block 2 (B15-2 / S38)"
+    config_id: block2
     sources: [S5, S5a]
     events:
       max_q:               { value: 62,   unit: s, status: sourced, sources: [S5, S5a] }
@@ -513,10 +515,12 @@ flights:
   flight12:
     date: "2026-05-22"
     configuration: "V3 (first Raptor 3 flight)"
+    config_id: v3
     note: "Spec §1.3 rev 188 lists only the planned timeline (sources S7, S8). Actual event times must be read from the official webcast before use; planned values are not validation references and are not entered here yet."
   flight7:
     date: "2025-01-16"
     configuration: "Block 2 (B14-1 / S33)"
+    config_id: block2
     sources: [S6, S6a]
     events:
       max_q:               { value: 62,  unit: s, status: sourced, sources: [S6, S6a], note: "Throttle down for max q." }

@@ -1,0 +1,14 @@
+# Validation registry (spec §11.2, §13.6 C52).
+# Every test that validates the model against public data is listed here with
+# the configuration it models and the data it compares to. C52 fails if a
+# reference was also used to calibrate a parameter (calibrated_against in
+# vehicle.yaml), or if a reference belongs to a different configuration.
+#
+# Configurations: raptor_2019 (FAA Appendix G engine), block2 (Block 2 +
+# Raptor 2: Flights 7, 11), v3 (V3 + Raptor 3: Flight 12).
+validations:
+  - checkpoint: C26
+    test: tests/checkpoints/C26_raptor_2019_flow.rs
+    model_config: raptor_2019
+    references:
+      - { ref: raptor.family.total_flow_2019, config: raptor_2019 }
