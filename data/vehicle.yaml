@@ -36,6 +36,10 @@ sources:
     title: "SpaceX: Introducing Starship V3 (2026-05-12), cited by S3 for Raptor 3 thrust and mass"
     url: https://www.spacex.com/updates#starship-v3
     kind: primary_cited_not_yet_read
+  FAA_APPG:
+    title: "Sierra Engineering & Software, Analysis Report 2019-001b (18 June 2019), Exhaust Plume Calculations for SpaceX Raptor Booster Engine — FAA Draft PEA Appendix G (archived copy; opened 2026-12-01)"
+    url: https://web.archive.org/web/20211020054702/https://www.faa.gov/space/stakeholder_engagement/spacex_starship/media/Appendix_G_Exhaust_Plume_Calculations.pdf
+    kind: primary
   S5:
     title: "Wikipedia: Starship flight test 11 (rev. 1357547165)"
     url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_11&oldid=1357547165
@@ -268,14 +272,44 @@ raptor:
       value: 253.0e5
       unit: Pa
       status: sourced
-      sources: [S3]
-      note: "Booster engine, 2019. Not a Raptor 3 value."
+      sources: [S3, FAA_APPG]
+      note: "Booster engine, 2019 (FAA_APPG p.1: injector-face stagnation pressure 3669.5 psia). Not a Raptor 3 value."
     nozzle_area_ratio_booster:
       value: 34.34
       unit: "1"
       status: sourced
-      sources: [S3]
-      note: "Booster engine, version not stated."
+      sources: [S3, FAA_APPG]
+      note: "Booster engine. FAA_APPG p.2 (§2.0): '34.34:1 regeneratively-cooled thrust chamber nozzle' (2019 engine). Table 1 dimensions give 34.48 for the report's computational exit plane."
+    throat_radius_2019:
+      value: 0.1107948
+      unit: m
+      status: sourced
+      sources: [FAA_APPG]
+      note: "4.362 in, Table 1 p.2. 2019 booster engine; Raptor 3 throat size is not public."
+    exit_diameter_2019:
+      value: 1.3011404
+      unit: m
+      status: sourced
+      sources: [FAA_APPG]
+      note: "51.226 in, Table 1 p.2 (computational exit plane)."
+    cstar_efficiency_2019:
+      value: 0.986
+      unit: "1"
+      status: sourced
+      sources: [FAA_APPG]
+      note: "p.4 §4.0: PERCORP solution incl. 2.3% core mixing loss gives C* efficiency 98.6% (2019 engine, model value in the report)."
+    film_fraction_2019:
+      value: 0.012
+      unit: "1"
+      status: sourced
+      sources: [FAA_APPG]
+      note: "p.4 §4.0: 1.2% of total engine flow (13.89 lb/s) as fuel film coolant. Implies total flow 1157.5 lb/s = 525.0 kg/s at Pc 3669.5 psia."
+    total_flow_2019:
+      value: 525.03
+      unit: kg/s
+      status: sourced
+      sources: [FAA_APPG]
+      note: "Derived: 13.89 lb/s / 0.012 (p.4). Used only as a supplementary 2019 cross-check, not a C25 gate."
     length:
       value: 3.1
       unit: m
@@ -314,10 +348,58 @@ raptor:
       value: null
       unit: Pa
       status: unverified
+      note: "No public Raptor 3 value. The L1 model's 100% sea-level setting is l1.chamber_pressure_100 (calibrated)."
     throttle_min_fraction:
       value: null
       unit: "1"
       status: unverified
+    l1:
+      # L1 0D network (spec §7.1, C25). Raptor 3 internal parameters are not
+      # public: geometry reuses the 2019 booster engine (family.*_2019 values),
+      # everything below is a simulator setting (design) except the chamber
+      # pressure, which is calibrated to thrust_sl (spec §13.5).
+      chamber_pressure_100:
+        value: 3.441864705e7
+        unit: Pa
+        status: calibrated
+        sources: [S3, S3a]
+        note: "Calibrated, not sourced: chamber pressure at which the L1 model gives thrust_sl (2452 kN) at US1976 sea-level pressure, with the 2019 throat/area ratio and c* efficiency. Regenerate with C25 (core::raptor::l1::calibrate_chamber_pressure)."
+      cf_efficiency:
+        value: 1.0
+        unit: "1"
+        status: design
+        note: "Ideal shifting-equilibrium CF (no divergence/kinetic loss) until C46 fits nozzle efficiency."
+      opb_mixture_ratio:
+        value: 40.0
+        unit: "1"
+        status: design
+        note: "Cantera equilibrium gives ~1040 K turbine inlet (data/combustion/raptor_l1_tables.json). O/F 60 (700 K) was tried first: with these efficiencies the network has no power-balance point at the calibrated Pc (docs/decisions/0004)."
+      fpb_mixture_ratio:
+        value: 0.35
+        unit: "1"
+        status: design
+        note: "Cantera equilibrium gives ~1030 K (real fuel-rich preburners are kinetically limited). O/F 0.25 (870 K) did not close, see opb_mixture_ratio."
+      eta_pump_ox:     { value: 0.75, unit: "1", status: design }
+      eta_pump_fuel:   { value: 0.75, unit: "1", status: design }
+      eta_turbine_ox:  { value: 0.80, unit: "1", status: design }
+      eta_turbine_fuel: { value: 0.80, unit: "1", status: design }
+      k_main_injector:
+        value: 0.15
+        unit: "1"
+        status: design
+        note: "Hot-gas injector Δp / Pc."
+      k_preburner_injector:
+        value: 0.15
+        unit: "1"
+        status: design
+        note: "Preburner injector Δp / preburner pressure."
+      k_cooling_jacket:
+        value: 0.15
+        unit: "1"
+        status: design
+        note: "Regenerative-cooling Δp / Pc."
+      pump_inlet_ox:   { value: 4.0e5, unit: Pa, status: design }
+      pump_inlet_fuel: { value: 4.0e5, unit: Pa, status: design }
   rvac3:
     thrust_vac:
       value: 2697.0e3

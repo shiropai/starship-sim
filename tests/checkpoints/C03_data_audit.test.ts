@@ -25,6 +25,8 @@ describe('C03 data audit', () => {
     ['missing status', { sources, x: { value: 1, unit: 'm' } }],
     ['invented status', { sources, x: { value: 1, unit: 'm', status: 'estimate' } }],
     ['null value marked design', { sources, x: { value: null, unit: 'm', status: 'design' } }],
+    ['calibrated without target', { sources, x: { value: 1, unit: 'm', status: 'calibrated' } }],
+    ['calibrated without value', { sources, x: { value: null, unit: 'm', status: 'calibrated', sources: ['A'] } }],
     ['missing unit', { sources, x: { value: 1, status: 'design' } }],
     ['source without url', { sources: { A: { title: 't' } }, x: { value: 1, unit: 'm', status: 'sourced', sources: ['A'] } }],
   ];

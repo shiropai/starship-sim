@@ -20,6 +20,7 @@
 | C22 | 低重力沉降判定 | ✅ 2026-11-30 | `tests/checkpoints/C22_settling.rs` | Bond 數門檻兩側正確切換，含遲滯帶（門檻為設計參數） |
 | C23 | 燃燒表 CH₄/LOX | ✅ 2026-11-30 | `tests/checkpoints/C23_combustion_table.test.ts` | 70 個格點（O/F 2.6–4.4、Pc 50–350 bar），Cantera 與 NASA CEA v3 的燃氣溫度最大差 0.12%、分子量 0.044%（門檻 1%）。O/F 3.6、253 bar：T = 3,739 K（CEA）|
 | C24 | L2 噴嘴：等熵面積–馬赫關係 | ✅ 2026-11-30 | `tests/checkpoints/C24_nozzle_area_mach.rs` | 反解與解析式差 2e−15（門檻 0.1%）；ε = 34.34 時 γ 為掃描值，真實 γ 待 C23 |
+| C25 | L1 平衡：Raptor 3 海平面 100% 節流 | ✅ 2026-12-01 | `tests/checkpoints/C25_raptor_l1_balance.rs` | 推力 2,452.0 kN（目標 2,452 kN，S3；這是校正檢查：Pc 為 `calibrated` 344.19 bar）。全流量網路在此 Pc 閉合：OPB 670 bar／1,042 K、FPB 772 bar／1,041 K、主燃燒室 3,781 K，兩軸功率殘差 < 1e−15，質量守恆 < 1e−12。海平面 Isp 344.3 s、真空 363.1 s（模型推導值）。幾何、c* 效率、薄膜冷卻取自 FAA Appendix G（2019 年引擎）。補充：2019 工況質量流率 535.5 vs 525.0 kg/s（+2.0%）。決策 0004 |
 
 ## 待做（依賴或資料未到）
 

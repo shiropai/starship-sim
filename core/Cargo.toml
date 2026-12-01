@@ -17,6 +17,7 @@ libm = "0.2"
 
 [dev-dependencies]
 approx = "0.5"
+serde_yaml = "0.9"
 
 # Checkpoint tests live in tests/checkpoints/ at the repo root (spec §13.1).
 [[test]]
@@ -70,3 +71,7 @@ path = "../tests/checkpoints/C22_settling.rs"
 [[test]]
 name = "C20_slosh_frequency"
 path = "../tests/checkpoints/C20_slosh_frequency.rs"
+
+[[test]]
+name = "C25_raptor_l1_balance"
+path = "../tests/checkpoints/C25_raptor_l1_balance.rs"

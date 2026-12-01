@@ -2,14 +2,16 @@
  * Data audit for vehicle.yaml (spec §1 data rule, checkpoint C03).
  *
  * A parameter is any object with a `value` key. Rules:
- *  - status ∈ {sourced, design, unverified}
+ *  - status ∈ {sourced, design, unverified, calibrated}
  *  - sourced → numeric value and ≥1 source id that exists in `sources` with an http(s) URL
+ *  - calibrated (spec §13.5) → numeric value fitted by the model to sourced
+ *    targets; `sources` lists those targets (≥1). Never counts as sourced.
  *  - value null → status must be unverified
  *  - every cited source id must exist
  *  - no bare numbers anywhere outside a parameter object (no unlabelled data)
  */
-export type Status = 'sourced' | 'design' | 'unverified';
-const STATUSES: ReadonlySet<string> = new Set(['sourced', 'design', 'unverified']);
+export type Status = 'sourced' | 'design' | 'unverified' | 'calibrated';
+const STATUSES: ReadonlySet<string> = new Set(['sourced', 'design', 'unverified', 'calibrated']);
 const SKIP_TOP = new Set(['meta', 'sources']);
 
 export interface AuditResult {
@@ -22,7 +24,7 @@ const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !
 
 export function auditParams(doc: unknown): AuditResult {
   const errors: string[] = [];
-  const counts: Record<Status, number> = { sourced: 0, design: 0, unverified: 0 };
+  const counts: Record<Status, number> = { sourced: 0, design: 0, unverified: 0, calibrated: 0 };
   if (!isObj(doc)) return { errors: ['document is not a mapping'], counts };
 
   const sources = isObj(doc.sources) ? doc.sources : {};
@@ -60,7 +62,7 @@ export function auditParams(doc: unknown): AuditResult {
       }
       if (typeof unit !== 'string' || unit.length === 0) errors.push(`${path}: missing unit`);
       if (typeof status !== 'string' || !STATUSES.has(status)) {
-        errors.push(`${path}: status must be sourced, design or unverified`);
+        errors.push(`${path}: status must be sourced, design, unverified or calibrated`);
         return;
       }
       counts[status as Status]++;
@@ -68,6 +70,10 @@ export function auditParams(doc: unknown): AuditResult {
       if (status === 'sourced') {
         if (value === null) errors.push(`${path}: sourced parameter has no value`);
         if (list.length === 0) errors.push(`${path}: sourced parameter has no source`);
+      }
+      if (status === 'calibrated') {
+        if (value === null) errors.push(`${path}: calibrated parameter has no value`);
+        if (list.length === 0) errors.push(`${path}: calibrated parameter names no sourced target`);
       }
       if (value === null && status !== 'unverified') errors.push(`${path}: null value must be unverified`);
       for (const [k, v] of Object.entries(node)) {
