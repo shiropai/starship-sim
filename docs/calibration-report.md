@@ -5,3 +5,4 @@
 | 參數 | 校準目標（來源路徑） | 目標值 | 擬合值 | 單位 | 物理範圍（design） | 模型在擬合值的輸出 | 殘差 |
 |---|---|---|---|---|---|---|---|
 | `raptor.raptor3.l1.chamber_pressure_100` | `raptor.raptor3.thrust_sl` | 2.452000e6 | 3.441864705e7 | Pa | 1.000e7 – 5.000e7 | 2.452000e6 | -1.383e-10 |
+| `raptor.rvac3.area_ratio` | `raptor.rvac3.thrust_vac` | 2.697000e6 | 8.148474863e1 | 1 | 3.434e1 – 2.000e2 | 2.697000e6 | +2.312e-12 |

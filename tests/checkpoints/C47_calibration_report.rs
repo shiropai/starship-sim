@@ -10,6 +10,7 @@
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
+use starship_core::raptor::calibration::{fit_rvac_area_ratio, rvac_thrust_vac};
 use starship_core::raptor::l1::{calibrate_chamber_pressure, thrust_chamber, L1Params};
 
 fn vehicle() -> Value {
@@ -91,6 +92,13 @@ fn calibrate(doc: &Value, path: &str) -> Option<(&'static str, f64, f64)> {
             let fitted = calibrate_chamber_pressure(&base, target, P0).ok()?;
             Some((target_path, target, fitted))
         }
+        "raptor.rvac3.area_ratio" => {
+            let target_path = "raptor.rvac3.thrust_vac";
+            let target = val(doc, target_path);
+            let b = l1_params(doc, val(doc, "raptor.raptor3.l1.chamber_pressure_100"));
+            let fitted = fit_rvac_area_ratio(b.chamber_pressure, b.throat_area, b.cf_efficiency, target)?;
+            Some((target_path, target, fitted))
+        }
         _ => None,
     }
 }
@@ -98,6 +106,10 @@ fn calibrate(doc: &Value, path: &str) -> Option<(&'static str, f64, f64)> {
 fn model_output(doc: &Value, path: &str, x: f64) -> f64 {
     match path {
         "raptor.raptor3.l1.chamber_pressure_100" => thrust_chamber(&l1_params(doc, x), P0).unwrap().4,
+        "raptor.rvac3.area_ratio" => {
+            let b = l1_params(doc, val(doc, "raptor.raptor3.l1.chamber_pressure_100"));
+            rvac_thrust_vac(b.chamber_pressure, b.throat_area, b.cf_efficiency, x).unwrap()
+        }
         _ => unreachable!(),
     }
 }

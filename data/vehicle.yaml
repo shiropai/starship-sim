@@ -453,6 +453,31 @@ raptor:
       status: sourced
       sources: [S3, S3a]
       note: "275 tf for the vacuum variant (RVac 3), up from 258 tf (S3 body text quoting the SpaceX 2026-05-12 V3 update). The S3 infobox lists it on the Raptor 3 row as '(vacuum)'; it is NOT the sea-level engine's vacuum thrust."
+    area_ratio:
+      value: 81.48474863
+      unit: "1"
+      status: calibrated
+      sources: [S3, S3a]
+      calibrated_against: [raptor.rvac3.thrust_vac]
+      note: "Calibrated, not sourced: RVac 3 nozzle area ratio at which the model gives the published 2,697 kN vacuum thrust (C46, core::raptor::calibration::fit_rvac_area_ratio). The real RVac 3 area ratio is not public."
+      assumptions:
+        - text: "RVac 3 shares the sea-level Raptor 3 chamber: same calibrated 100% chamber pressure (344.2 bar) and the same throat (2019 FAA booster-engine throat). Neither is public for RVac 3."
+          depends_on: [raptor.raptor3.l1.chamber_pressure_100, raptor.family.throat_radius_2019]
+        - text: "Ideal shifting-equilibrium CF from NASA CEA (cf_efficiency = 1, same as the sea-level model)."
+          depends_on: [raptor.raptor3.l1.cf_efficiency]
+        - text: "O/F 3.6 family value."
+          depends_on: [raptor.family.mixture_ratio]
+      physical_range:
+        min:
+          value: 34.34
+          unit: "1"
+          status: design
+          note: "Lower edge of the CEA RVac table (= sea-level engine area ratio)."
+        max:
+          value: 200.0
+          unit: "1"
+          status: design
+          note: "Upper edge of the CEA RVac table (data/combustion/rvac_cf_table.json)."
     thrust_vac_target:
       value: 3001.0e3
       unit: N
