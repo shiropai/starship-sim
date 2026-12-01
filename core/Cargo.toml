@@ -104,3 +104,7 @@ path = "../tests/checkpoints/C46_raptor_calibration.rs"
 [[test]]
 name = "C42_determinism"
 path = "../tests/checkpoints/C42_determinism.rs"
+
+[[test]]
+name = "C59_us1976_crosscheck"
+path = "../tests/checkpoints/C59_us1976_crosscheck.rs"
