@@ -116,3 +116,7 @@ path = "../tests/checkpoints/C60_runtime_step_conservation.rs"
 [[test]]
 name = "C61_settling_sensitivity"
 path = "../tests/checkpoints/C61_settling_sensitivity.rs"
+
+[[test]]
+name = "C14_newtonian_stagnation"
+path = "../tests/checkpoints/C14_newtonian_stagnation.rs"
