@@ -2,3 +2,4 @@
 
 pub mod newtonian;
 pub mod rarefied;
+pub mod table;

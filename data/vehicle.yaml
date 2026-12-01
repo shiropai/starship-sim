@@ -608,6 +608,16 @@ sim:
     unit: "1"
     status: design
     note: "Relative hysteresis around settling_bond_threshold (C22)."
+  cfd_gci_threshold:
+    value: 0.01
+    unit: "1"
+    status: design
+    note: "Maximum fine-grid GCI accepted for CFD coefficient tables (C12); a simulator choice, well inside the ±3 % accuracy target."
+  cfd_validation_mean_abs_dcp:
+    value: 0.10
+    unit: "1"
+    status: design
+    note: "C13 acceptance (fixed before the run): mean |Cp_SU2 − Cp_exp| per ONERA M6 station ≤ 0.10. Inviscid solution vs wind-tunnel data (accuracy ±0.02) — viscous shock/boundary-layer effects are expected near the shock."
   snapshot_period:
     value: 16.0e-3
     unit: s

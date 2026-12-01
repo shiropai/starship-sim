@@ -140,3 +140,7 @@ path = "../tests/checkpoints/C19_tank_closed.rs"
 [[test]]
 name = "C54_sensor_model"
 path = "../tests/checkpoints/C54_sensor_model.rs"
+
+[[test]]
+name = "C16_coefficient_table"
+path = "../tests/checkpoints/C16_coefficient_table.rs"
