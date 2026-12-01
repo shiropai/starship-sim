@@ -5,6 +5,9 @@
 //! latency delays by exactly the configured samples; the same seed reproduces
 //! the readings bit for bit and a different seed does not. Every sensor in
 //! data/sensors.yaml builds a valid model.
+//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
+//! read from their `placeholder` only so the mechanics regression keeps running;
+//! the result is not a physical validation until the inputs get a basis.
 
 use starship_core::determinism::SplitMix64;
 use starship_core::sensors::{Sensor, SensorSpec};
@@ -90,7 +93,7 @@ fn c54_every_catalog_sensor_builds() {
     let doc: serde_yaml::Value = serde_yaml::from_str(&text).unwrap();
     let list = doc["sensors"].as_sequence().unwrap();
     for (i, s) in list.iter().enumerate() {
-        let v = |k: &str| s[k]["value"].as_f64().unwrap();
+        let v = |k: &str| s[k]["value"].as_f64().or(s[k]["placeholder"].as_f64()).unwrap();
         let mut m = Sensor::new(
             SensorSpec { sample_rate: v("sample_rate"), noise_sigma: v("noise_sigma"), latency: 0.0, quantum: 0.0, range_min: v("range_min"), range_max: v("range_max") },
             i as u64,

@@ -5,6 +5,9 @@
 //! there is no arm–vehicle contact at all; with no fault the vehicle is
 //! captured with a contact speed below `hard_impact_speed`. All settings are
 //! design values from data/tower.yaml.
+//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
+//! read from their `placeholder` only so the mechanics regression keeps running;
+//! the result is not a physical validation until the inputs get a basis.
 
 use starship_core::tower::supervisor::{run, Fault, Phase, Settings};
 
@@ -12,8 +15,8 @@ fn settings() -> Settings {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/tower.yaml")).unwrap();
     let d: serde_yaml::Value = serde_yaml::from_str(&text).unwrap();
     let v = |a: &str, b: &str| {
-        assert_eq!(d[a][b]["status"].as_str(), Some("design"));
-        d[a][b]["value"].as_f64().unwrap()
+        assert_eq!(d[a][b]["status"].as_str(), Some("unverified"));
+        d[a][b]["value"].as_f64().or(d[a][b]["placeholder"].as_f64()).unwrap()
     };
     Settings {
         open_angle: v("arms", "open_angle"),

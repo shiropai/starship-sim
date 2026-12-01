@@ -12,5 +12,7 @@ it('C32 data/tower.yaml: every value labelled (all design, nothing claimed as Sp
   const r = auditParams(doc);
   expect(r.errors).toEqual([]);
   expect(r.counts.sourced).toBe(0);
-  expect(r.counts.design).toBeGreaterThan(5);
+  // C73: every tower setting is a physical quantity without a source → unverified (C77 fixes).
+  expect(r.counts.design).toBe(0);
+  expect(r.counts.unverified).toBeGreaterThan(5);
 });

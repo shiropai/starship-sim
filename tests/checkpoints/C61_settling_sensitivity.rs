@@ -6,6 +6,9 @@
 //! result by more than the ±3 % accuracy target is flagged needs_source, and
 //! the flag must also appear in its vehicle.yaml note ("需來源").
 //! Regenerate: UPDATE_SENSITIVITY=1 cargo test --release --test C61_settling_sensitivity
+//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
+//! read from their `placeholder` only so the mechanics regression keeps running;
+//! the result is not a physical validation until the inputs get a basis.
 
 use starship_core::fluid::settling::{bond_number, Settling, SettlingMonitor};
 
@@ -31,8 +34,8 @@ fn settle_time(threshold: f64, band: f64) -> f64 {
 #[test]
 fn c61_bond_threshold_sensitivity() {
     let doc = yaml();
-    let thr = doc["sim"]["settling_bond_threshold"]["value"].as_f64().unwrap();
-    let band = doc["sim"]["settling_hysteresis_band"]["value"].as_f64().unwrap();
+    let thr = doc["sim"]["settling_bond_threshold"]["value"].as_f64().or(doc["sim"]["settling_bond_threshold"]["placeholder"].as_f64()).unwrap();
+    let band = doc["sim"]["settling_hysteresis_band"]["value"].as_f64().or(doc["sim"]["settling_hysteresis_band"]["placeholder"].as_f64()).unwrap();
     let note = doc["sim"]["settling_bond_threshold"]["note"].as_str().unwrap();
     let t0 = settle_time(thr, band);
     let mut cases = Vec::new();

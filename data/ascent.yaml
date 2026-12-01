@@ -5,19 +5,19 @@ meta:
   schema_version: 1
 sources: {}
 vehicle:
-  thrust:         { value: 1.4e7, unit: N, status: design, note: "Order of six Raptor-class engines; chosen for the test, not derived from sourced engine data." }
-  isp_vac:        { value: 370.0, unit: s, status: design, note: "Test value; Raptor Isp is not public." }
-  initial_mass:   { value: 1.6e6, unit: kg, status: design, note: "Test value." }
+  thrust: { value: null, unit: N, status: unverified, note: "Order of six Raptor-class engines; chosen for the test, not derived from sourced engine data. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 14000000 }
+  isp_vac: { value: null, unit: s, status: unverified, note: "Test value; Raptor Isp is not public. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 370 }
+  initial_mass: { value: null, unit: kg, status: unverified, note: "Test value. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 1600000 }
 initial_state:
-  altitude:       { value: 7.0e4, unit: m, status: design }
-  speed:          { value: 1.6e3, unit: m/s, status: design }
-  flight_path:    { value: 20.0, unit: deg, status: design }
-  out_of_plane_speed: { value: 15.0, unit: m/s, status: design, note: "Deliberate initial plane error the guidance must remove." }
-  latitude:       { value: 25.99, unit: deg, status: design, note: "Near Starbase; the launch-site latitude itself is unverified in vehicle.yaml." }
+  altitude: { value: null, unit: m, status: unverified, kind: physical, placeholder: 70000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
+  speed: { value: null, unit: m/s, status: unverified, kind: physical, placeholder: 1600, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
+  flight_path: { value: null, unit: deg, status: unverified, kind: physical, placeholder: 20, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
+  out_of_plane_speed: { value: null, unit: m/s, status: unverified, note: "Deliberate initial plane error the guidance must remove. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 15 }
+  latitude: { value: null, unit: deg, status: unverified, note: "Near Starbase; the launch-site latitude itself is unverified in vehicle.yaml. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 25.99 }
 target:
-  perigee_altitude: { value: 0.0, unit: m, status: design, note: "Inside the sourced −6…4 km initial perigee range of Flight 11 (S5)." }
-  cutoff_altitude:  { value: 1.5e5, unit: m, status: design }
+  perigee_altitude: { value: null, unit: m, status: unverified, note: "Inside the sourced −6…4 km initial perigee range of Flight 11 (S5). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 0 }
+  cutoff_altitude: { value: null, unit: m, status: unverified, kind: physical, placeholder: 150000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
 tolerances:
-  apogee:         { value: 1000.0, unit: m, status: design }
-  perigee:        { value: 1000.0, unit: m, status: design }
-  inclination:    { value: 0.05, unit: deg, status: design }
+  apogee: { value: 1000.0, unit: m, status: design, kind: numerical }
+  perigee: { value: 1000.0, unit: m, status: design, kind: numerical }
+  inclination: { value: 0.05, unit: deg, status: design, kind: numerical }

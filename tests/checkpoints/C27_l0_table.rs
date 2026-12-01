@@ -3,6 +3,9 @@
 //! 0.5 % in thrust and mass flow over the whole table domain — every node,
 //! every between-node midpoint, at vacuum, half and full sea-level ambient
 //! pressure. Throttle domain and node count are design values in vehicle.yaml.
+//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
+//! read from their `placeholder` only so the mechanics regression keeps running;
+//! the result is not a physical validation until the inputs get a basis.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -18,7 +21,7 @@ fn val(doc: &Value, path: &str) -> f64 {
     for k in path.split('.') {
         v = &v[k];
     }
-    v["value"].as_f64().unwrap_or_else(|| panic!("{path}"))
+    v["value"].as_f64().or(v["placeholder"].as_f64()).unwrap_or_else(|| panic!("{path}"))
 }
 
 fn base(doc: &Value) -> L1Params {

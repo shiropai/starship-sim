@@ -29,8 +29,10 @@ export function sensorErrors(d: { sources: Record<string, { url: string }>; sens
     for (const k of ['vehicle', 'category', 'quantity', 'unit', 'location', 'signal'] as const) {
       if (typeof s[k] !== 'string' || s[k].length === 0) errs.push(`${s.id}: missing ${k}`);
     }
-    if (!(s.sample_rate?.value > 0)) errs.push(`${s.id}: sample rate must be > 0`);
-    if (!(s.range_min?.value < s.range_max?.value)) errs.push(`${s.id}: range_min must be < range_max`);
+    // C73: unverified values keep their former number as placeholder (C53 is 待補依據 until C79).
+    const n = (x: { value?: number | null; placeholder?: number } | undefined) => x?.value ?? x?.placeholder;
+    if (!(n(s.sample_rate)! > 0)) errs.push(`${s.id}: sample rate must be > 0`);
+    if (!(n(s.range_min)! < n(s.range_max)!)) errs.push(`${s.id}: range_min must be < range_max`);
     if (!(s.noise_sigma?.value >= 0)) errs.push(`${s.id}: noise must be ≥ 0`);
     if (s.basis?.status === 'sourced') {
       if (!s.basis.sources?.length) errs.push(`${s.id}: sourced basis without sources`);

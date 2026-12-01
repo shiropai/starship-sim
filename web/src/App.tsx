@@ -6,7 +6,7 @@ import { EnginePanel } from './engine-ui/EnginePanel';
 const SCALES = [1, 10, 100] as const;
 
 function formatT(t: number | null): string {
-  // Spec §1 data rule: no data → show "--", never a placeholder number.
+  // Spec §1 data rule: no data → show "--", never a made-up number.
   if (t === null) return '--';
   const sign = t < 0 ? '−' : '+';
   const a = Math.abs(t);

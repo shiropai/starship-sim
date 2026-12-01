@@ -54,7 +54,9 @@ fn c26_2019_operating_point_mass_flow() {
     let pc = sourced(&doc, "raptor.family.chamber_pressure_2019");
     let r = sourced(&doc, "raptor.family.throat_radius_2019");
     let flow_ref = sourced(&doc, "raptor.family.total_flow_2019");
-    let l1 = |k: &str| design(&doc, &format!("raptor.raptor3.l1.{k}"));
+    // Turbomachinery fields do not enter ṁ = Pc·A*/(η c*); they are now
+    // unverified (C73), so C26 does not read them at all (NaN = unused).
+    let l1 = |_k: &str| f64::NAN;
     // Only the thrust-chamber relations are used (ṁ = Pc·A*/(η c*)); the
     // turbomachinery design values below do not affect ṁ.
     let p = L1Params {
@@ -63,7 +65,7 @@ fn c26_2019_operating_point_mass_flow() {
         chamber_pressure: pc,
         mixture_ratio: sourced(&doc, "raptor.family.mixture_ratio"),
         cstar_efficiency: sourced(&doc, "raptor.family.cstar_efficiency_2019"),
-        cf_efficiency: l1("cf_efficiency"),
+        cf_efficiency: design(&doc, "raptor.raptor3.l1.cf_efficiency"),
         film_fraction: sourced(&doc, "raptor.family.film_fraction_2019"),
         opb_mixture_ratio: l1("opb_mixture_ratio"),
         fpb_mixture_ratio: l1("fpb_mixture_ratio"),
@@ -77,7 +79,7 @@ fn c26_2019_operating_point_mass_flow() {
         pump_inlet_ox: l1("pump_inlet_ox"),
         pump_inlet_fuel: l1("pump_inlet_fuel"),
     };
-    let (mdot, cstar, _, thrust_vac, thrust_sl) = thrust_chamber(&p, P0).unwrap();
+    let (mdot, cstar, _, _, thrust_sl) = thrust_chamber(&p, P0).unwrap();
     let rel = (mdot - flow_ref) / flow_ref;
     println!(
         "C26: Pc {:.1} bar, A* {:.5} m², c*_eff {:.1} m/s → ṁ {:.1} kg/s vs FAA-implied {:.1} kg/s ({:+.2} %); F_sl {:.0} kN (not a gate)",
@@ -108,15 +110,21 @@ fn c26_2019_operating_point_mass_flow() {
     // (b) The report's unlabelled engine specific impulse.
     let g0 = 9.80665;
     let isp_ref = sourced(&doc, "raptor.family.isp_unlabelled_2019");
-    let (isp_sl, isp_vac) = (thrust_sl / (mdot * g0), thrust_vac / (mdot * g0));
-    let ideal = L1Params { cstar_efficiency: 1.0, cf_efficiency: 1.0, ..p.clone() };
+        let ideal = L1Params { cstar_efficiency: 1.0, cf_efficiency: 1.0, ..p.clone() };
     let (m_i, _, _, f_vac_i, _) = thrust_chamber(&ideal, P0).unwrap();
     let isp_vac_ideal = f_vac_i / (m_i * g0);
     let de = sourced(&doc, "raptor.family.exit_diameter_2019");
     let isp_vac_if_sl = isp_ref + P0 * core::f64::consts::PI * de * de / 4.0 / (flow_ref * g0);
-    println!(
-        "C26 report-only: FAA 'engine specific impulse' {isp_ref} s (sea level or vacuum not stated): model SL {isp_sl:.1} s ({:+.2} %), vacuum {isp_vac:.1} s ({:+.2} %). Read as sea level, its vacuum equivalent with the report's own flow and exit diameter is {isp_vac_if_sl:.1} s, vs ideal shifting-equilibrium vacuum Isp {isp_vac_ideal:.1} s (all efficiencies 1)",
-        100.0 * (isp_sl - isp_ref) / isp_ref,
-        100.0 * (isp_vac - isp_ref) / isp_ref
-    );
+    // Review 3 R3-1: the sea-level reading exceeds the ideal limit, so 349.6 s
+    // is the vacuum value and η_CF = 349.6 / Isp_vac(η_CF = 1) is derived from
+    // it. vehicle.yaml stores the derived value; check it matches.
+    assert!(isp_vac_if_sl > isp_vac_ideal, "sea-level reading no longer exceeds the ideal limit");
+    let mut unit_cf = p.clone();
+    unit_cf.cf_efficiency = 1.0;
+    let (m1, _, _, fv1, _) = thrust_chamber(&unit_cf, P0).unwrap();
+    let eta_cf = isp_ref / (fv1 / (m1 * g0));
+    let stored = &doc["raptor"]["family"]["cf_efficiency_2019"];
+    assert_eq!(stored["status"].as_str(), Some("derived"));
+    println!("C26: derived η_CF = {eta_cf:.5} (stored {})", stored["value"].as_f64().unwrap());
+    assert!((stored["value"].as_f64().unwrap() - eta_cf).abs() < 5e-5);
 }

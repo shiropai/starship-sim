@@ -12,14 +12,31 @@
  *  - value null → status must be unverified
  *  - every cited source id must exist
  *  - no bare numbers anywhere outside a parameter object (no unlabelled data)
+ *  - C73 (spec §16.1, first principle): kind ∈ {physical, numerical} on every
+ *    parameter. A physical quantity may only be sourced, calibrated, derived
+ *    (formula + derived_from, every input physical and sourced/derived) or
+ *    unverified; physical + design is a first-principle violation. An
+ *    unverified parameter may keep its former number as `placeholder`; the
+ *    simulator never reads it (C73 lint), only mechanics-regression tests of
+ *    checkpoints marked 待補依據 do.
+ *  - secondaryOnly: sourced values whose every source is kind: secondary
+ *    (spec §16.3 C73; quoted by C62).
+ *  - analog (spec rev 205): a value taken from another engine or system. Needs
+ *    sources, reference_system, pages and similarity (why the reference is
+ *    comparable); never counts as sourced.
  */
-export type Status = 'sourced' | 'design' | 'unverified' | 'calibrated';
-const STATUSES: ReadonlySet<string> = new Set(['sourced', 'design', 'unverified', 'calibrated']);
+export type Status = 'sourced' | 'design' | 'unverified' | 'calibrated' | 'derived' | 'analog';
+const STATUSES: ReadonlySet<string> = new Set(['sourced', 'design', 'unverified', 'calibrated', 'derived', 'analog']);
+const KINDS: ReadonlySet<string> = new Set(['physical', 'numerical']);
 const SKIP_TOP = new Set(['meta', 'sources']);
 
 export interface AuditResult {
   errors: string[];
   counts: Record<Status, number>;
+  /** First-principle violations (C73): physical quantities without a physical basis. */
+  violations: string[];
+  /** Sourced values backed only by secondary sources (C73 list, used by C62). */
+  secondaryOnly: string[];
 }
 
 type Obj = Record<string, unknown>;
@@ -37,8 +54,10 @@ export function lookup(doc: unknown, path: string): unknown {
 
 export function auditParams(doc: unknown): AuditResult {
   const errors: string[] = [];
-  const counts: Record<Status, number> = { sourced: 0, design: 0, unverified: 0, calibrated: 0 };
-  if (!isObj(doc)) return { errors: ['document is not a mapping'], counts };
+  const counts: Record<Status, number> = { sourced: 0, design: 0, unverified: 0, calibrated: 0, derived: 0, analog: 0 };
+  const violations: string[] = [];
+  const secondaryOnly: string[] = [];
+  if (!isObj(doc)) return { errors: ['document is not a mapping'], counts, violations, secondaryOnly };
 
   const sources = isObj(doc.sources) ? doc.sources : {};
   for (const [id, s] of Object.entries(sources)) {
@@ -75,14 +94,41 @@ export function auditParams(doc: unknown): AuditResult {
       }
       if (typeof unit !== 'string' || unit.length === 0) errors.push(`${path}: missing unit`);
       if (typeof status !== 'string' || !STATUSES.has(status)) {
-        errors.push(`${path}: status must be sourced, design, unverified or calibrated`);
+        errors.push(`${path}: status must be sourced, design, unverified, calibrated, derived or analog`);
         return;
       }
       counts[status as Status]++;
+      const kind = node.kind;
+      if (typeof kind !== 'string' || !KINDS.has(kind)) errors.push(`${path}: kind must be physical or numerical`);
+      if (kind === 'physical' && status === 'design') violations.push(`${path}: physical quantity marked design (needs a source or a derivation)`);
+      if ('placeholder' in node) {
+        if (status !== 'unverified') errors.push(`${path}: placeholder only allowed on unverified parameters`);
+        if (typeof node.placeholder !== 'number') errors.push(`${path}: placeholder must be a number`);
+      }
+      if (status === 'analog') {
+        if (value === null) errors.push(`${path}: analog parameter has no value`);
+        if (!Array.isArray(node.sources) || node.sources.length === 0) errors.push(`${path}: analog parameter has no source`);
+        for (const f of ['reference_system', 'pages', 'similarity'])
+          if (typeof node[f] !== 'string' || (node[f] as string).length === 0) errors.push(`${path}: analog parameter states no ${f}`);
+      }
+      if (status === 'derived') {
+        if (value === null) errors.push(`${path}: derived parameter has no value`);
+        if (typeof node.formula !== 'string' || node.formula.length === 0) errors.push(`${path}: derived parameter states no formula`);
+        const from = node.derived_from;
+        if (!Array.isArray(from) || from.length === 0) errors.push(`${path}: derived parameter lists no derived_from inputs`);
+        else for (const d of from) {
+          const t = typeof d === 'string' ? lookup(doc, d) : undefined;
+          if (!isObj(t) || !('value' in t)) errors.push(`${path}: unknown input ${String(d)}`);
+          else if (t.kind === 'physical' && t.status !== 'sourced' && t.status !== 'derived')
+            violations.push(`${path}: derived from ${String(d)}, which is ${String(t.status)}`);
+        }
+      }
       const list = checkSourceList(path, node.sources);
       if (status === 'sourced') {
         if (value === null) errors.push(`${path}: sourced parameter has no value`);
         if (list.length === 0) errors.push(`${path}: sourced parameter has no source`);
+        const kinds = list.map((id) => (isObj(sources[id as string]) ? (sources[id as string] as Obj).kind : undefined));
+        if (list.length > 0 && kinds.every((k) => k === 'secondary')) secondaryOnly.push(path);
       }
       if (status === 'calibrated') {
         if (value === null) errors.push(`${path}: calibrated parameter has no value`);
@@ -110,7 +156,7 @@ export function auditParams(doc: unknown): AuditResult {
       }
       if (value === null && status !== 'unverified') errors.push(`${path}: null value must be unverified`);
       for (const [k, v] of Object.entries(node)) {
-        if (!['value', 'unit', 'status', 'sources', 'note', 'assumptions'].includes(k)) walk(v, `${path}.${k}`);
+        if (!['value', 'unit', 'status', 'sources', 'note', 'assumptions', 'kind', 'placeholder', 'formula', 'derived_from', 'calibrated_against', 'analog_of', 'reference_system', 'pages', 'similarity'].includes(k)) walk(v, `${path}.${k}`);
       }
       return;
     }
@@ -124,5 +170,5 @@ export function auditParams(doc: unknown): AuditResult {
   for (const [k, v] of Object.entries(doc)) {
     if (!SKIP_TOP.has(k)) walk(v, k);
   }
-  return { errors, counts };
+  return { errors, counts, violations, secondaryOnly };
 }

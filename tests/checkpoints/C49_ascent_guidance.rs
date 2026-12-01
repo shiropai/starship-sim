@@ -6,6 +6,9 @@
 //! Vehicle mass/thrust/Isp, the initial state, the cutoff altitude and the
 //! tolerances are test inputs labelled design in data/ascent.yaml (none of
 //! them are Ship or Flight 11 values; supervisor review 1, P2-4).
+//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
+//! read from their `placeholder` only so the mechanics regression keeps running;
+//! the result is not a physical validation until the inputs get a basis.
 
 use nalgebra::{Vector3, Vector4};
 use starship_core::env::constants::R_EARTH_EQ;
@@ -18,7 +21,7 @@ fn sourced(doc: &serde_yaml::Value, path: &[&str]) -> f64 {
         v = &v[*k];
     }
     assert_eq!(v["status"].as_str(), Some("sourced"));
-    v["value"].as_f64().unwrap()
+    v["value"].as_f64().or(v["placeholder"].as_f64()).unwrap()
 }
 
 #[test]
@@ -30,8 +33,8 @@ fn c49_closed_loop_reaches_target_orbit() {
     let a: serde_yaml::Value =
         serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/ascent.yaml")).unwrap()).unwrap();
     let d = |x: &str, y: &str| {
-        assert_eq!(a[x][y]["status"].as_str(), Some("design"));
-        a[x][y]["value"].as_f64().unwrap()
+        assert!(matches!(a[x][y]["status"].as_str(), Some("design") | Some("unverified")));
+        a[x][y]["value"].as_f64().or(a[x][y]["placeholder"].as_f64()).unwrap()
     };
     let tgt = Target {
         r_apogee: R_EARTH_EQ + apogee,

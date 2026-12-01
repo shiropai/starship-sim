@@ -7,6 +7,9 @@
 //! dispersions). All settings are design values in data/entry.yaml, fixed
 //! before the runs; aero coefficients come from the modified-Newtonian panel
 //! model (C14) of a cylinder with the sourced Ship length and diameter.
+//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
+//! read from their `placeholder` only so the mechanics regression keeps running;
+//! the result is not a physical validation until the inputs get a basis.
 
 use nalgebra::Vector3;
 use starship_core::aero::newtonian::{cylinder, force_over_q};
@@ -18,7 +21,7 @@ fn yaml(p: &str) -> serde_yaml::Value {
     serde_yaml::from_str(&text).unwrap()
 }
 fn val(d: &serde_yaml::Value, a: &str, b: &str) -> f64 {
-    d[a][b]["value"].as_f64().unwrap_or_else(|| panic!("{a}.{b}"))
+    d[a][b]["value"].as_f64().or(d[a][b]["placeholder"].as_f64()).unwrap_or_else(|| panic!("{a}.{b}"))
 }
 
 /// CL, CD at angle of attack α from the panel model (reference area = sref).
@@ -70,8 +73,8 @@ fn fly(e: &serde_yaml::Value, nominal: &EntryModel, truth: &EntryModel, s0: Entr
 fn c50_nominal_and_monte_carlo() {
     let e = yaml("entry.yaml");
     let v = yaml("vehicle.yaml");
-    let len = v["ship"]["height_block2"]["value"].as_f64().unwrap();
-    let dia = v["ship"]["diameter"]["value"].as_f64().unwrap();
+    let len = v["ship"]["height_block2"]["value"].as_f64().or(v["ship"]["height_block2"]["placeholder"].as_f64()).unwrap();
+    let dia = v["ship"]["diameter"]["value"].as_f64().or(v["ship"]["diameter"]["placeholder"].as_f64()).unwrap();
     let sref = val(&e, "vehicle", "reference_area");
     assert!((sref - len * dia).abs() < 0.5, "reference area must be length × diameter");
     let (cl, cd) = aero(len, dia, val(&e, "vehicle", "angle_of_attack"), sref);

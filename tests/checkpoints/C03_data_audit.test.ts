@@ -35,7 +35,7 @@ describe('C03 data audit', () => {
   });
 
   it('accepts design and unverified parameters without sources', () => {
-    const doc = { sources, a: { value: 1, unit: 's', status: 'design' }, b: { value: null, unit: 'kg', status: 'unverified' } };
+    const doc = { sources, a: { value: 1, unit: 's', status: 'design', kind: 'numerical' }, b: { value: null, unit: 'kg', status: 'unverified', kind: 'physical' } };
     expect(auditParams(doc).errors).toEqual([]);
   });
 });

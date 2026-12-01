@@ -4,7 +4,7 @@
 //  * every ✅ row names test files that exist, start with its id, state a "Pass"
 //    criterion, and are actually executed by CI (Cargo [[test]], vitest include,
 //    Playwright testMatch, and the CI workflow commands);
-//  * no test file exists for a checkpoint that is not marked ✅;
+//  * no test file exists for a checkpoint that is not marked ✅ or 待補依據 (spec §16.2);
 //  * a 卡住 (blocked) row must give a reason, and may not cite the Raptor 2 347 s
 //    Isp, which spec §13.3 (rev 188+) removed from C26's pass criterion.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -18,7 +18,7 @@ const cargo = read('core/Cargo.toml');
 const vitestCfg = read('vitest.config.ts');
 const pwCfg = read('playwright.config.ts');
 const ci = read('.github/workflows/ci.yml');
-const TOTAL = 72; // spec rev 195 §15.5 added C63–C72
+const TOTAL = 82; // spec rev 201 §16.3 added C73–C82
 const ids = Array.from({ length: TOTAL }, (_, i) => `C${String(i + 1).padStart(2, '0')}`);
 
 interface Row { id: string; cells: string[] }
@@ -33,11 +33,14 @@ function tableRows(): Row[] {
 }
 const rows = tableRows();
 const passed = rows.filter((r) => r.cells[2]?.startsWith('✅'));
-const remaining = rows.filter((r) => r.cells[2] === '待做' || r.cells[2] === '卡住');
+// 待補依據 (spec §16.2): passed before the first principle, now waiting for a
+// physical basis. Its tests keep running as mechanics regressions.
+const pendingBasis = rows.filter((r) => r.cells[2]?.startsWith('待補依據'));
+const remaining = rows.filter((r) => r.cells[2] === '待做' || r.cells[2]?.startsWith('卡住'));
 
 describe('C56 progress audit', () => {
   it('lists every checkpoint exactly once with a status', () => {
-    const seen = [...passed, ...remaining].map((r) => r.id);
+    const seen = [...passed, ...pendingBasis, ...remaining].map((r) => r.id);
     for (const id of ids) {
       expect(seen.filter((x) => x === id).length, id).toBe(1);
     }
@@ -45,7 +48,7 @@ describe('C56 progress audit', () => {
   });
 
   it('passed checkpoints have existing, CI-executed tests with a Pass criterion', () => {
-    for (const r of passed) {
+    for (const r of [...passed, ...pendingBasis]) {
       const files = [...r.cells[3].matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/^tests\/checkpoints\//, ''));
       expect(files.length, `${r.id} names no test`).toBeGreaterThan(0);
       expect(r.cells[4]?.length ?? 0, `${r.id} has no result`).toBeGreaterThan(0);
@@ -68,7 +71,7 @@ describe('C56 progress audit', () => {
   });
 
   it('no test file belongs to a checkpoint not marked passed', () => {
-    const passedIds = new Set(passed.map((r) => r.id));
+    const passedIds = new Set([...passed, ...pendingBasis].map((r) => r.id));
     for (const f of readdirSync(root + 'tests/checkpoints')) {
       const id = f.slice(0, 3);
       if (f.startsWith('C56_')) continue; // this audit itself
@@ -77,7 +80,7 @@ describe('C56 progress audit', () => {
   });
 
   it('blocked rows give a reason consistent with the spec', () => {
-    for (const r of remaining.filter((x) => x.cells[2] === '卡住')) {
+    for (const r of remaining.filter((x) => x.cells[2].startsWith('卡住'))) {
       expect(r.cells[3]?.length ?? 0, `${r.id} blocked without reason`).toBeGreaterThan(0);
       expect(r.cells[3]).not.toMatch(/347/);
     }

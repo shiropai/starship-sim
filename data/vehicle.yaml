@@ -83,34 +83,39 @@ sources:
 
 earth:
   mu:
-    value: 3.986004418e14
+    value: 3.986004418e+14
     unit: m^3/s^2
     status: sourced
-    sources: [WGS84]
+    sources: [ WGS84 ]
+    kind: physical
   equatorial_radius:
     value: 6378137.0
     unit: m
     status: sourced
-    sources: [WGS84]
+    sources: [ WGS84 ]
+    kind: physical
   j2:
     value: 1.08263e-3
     unit: "1"
     status: sourced
-    sources: [WGS84]
+    sources: [ WGS84 ]
     note: "Unnormalised second zonal harmonic, value as quoted in spec §3.3."
+    kind: physical
   rotation_rate:
     value: 7.292115e-5
     unit: rad/s
     status: sourced
-    sources: [WGS84]
+    sources: [ WGS84 ]
+    kind: physical
 
 aerothermo:
   sutton_graves_k_air:
     value: 0.1113
     unit: "kg/(s·m^1.5·atm^0.5)"
     status: sourced
-    sources: [TRR376]
+    sources: [ TRR376 ]
     note: "Heat-transfer coefficient K of air (0.2320 O2 - 0.7680 N2 by mass), Table II 'computer results' (report p. 39); definition eq. (33) p. 13."
+    kind: physical
 
 launch_site:
   starbase_latitude:
@@ -118,171 +123,202 @@ launch_site:
     unit: deg
     status: unverified
     note: "Spec §3.1: to be taken from FAA environmental documents."
+    kind: physical
   starbase_longitude:
     value: null
     unit: deg
     status: unverified
     note: "Spec §3.1: to be taken from FAA environmental documents."
+    kind: physical
 
 super_heavy:
   diameter:
     value: 9.0
     unit: m
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
+    kind: physical
   height_block3:
     value: 72.3
     unit: m
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
+    kind: physical
   height_block2:
     value: 71.0
     unit: m
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
     note: "Block 1/2 with vented interstage; 69 m without."
+    kind: physical
   dry_mass_block2:
     value: 275000.0
     unit: kg
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
     note: "Infobox 'empty mass', Block 1/2, no footnote on the page. Block 3: no public value."
+    kind: physical
   dry_mass_block3:
     value: null
     unit: kg
     status: unverified
+    kind: physical
   propellant_mass_block3:
     value: 3650000.0
     unit: kg
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
+    kind: physical
   lox_mass_block3:
     value: 2860000.0
     unit: kg
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
     note: "Tanks section gives 3,650 t = 2,860 t LOX + 790 t CH4 without a block label."
+    kind: physical
   ch4_mass_block3:
     value: 790000.0
     unit: kg
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
     note: "See lox_mass_block3."
+    kind: physical
   propellant_mass_block2:
     value: 3400000.0
     unit: kg
     status: unverified
-    sources: [S1]
+    sources: [ S1 ]
     note: "Infobox says 3,400 t but body says 3,650 t; conflict unresolved."
+    kind: physical
   engine_count:
     value: 33
     unit: "1"
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
+    kind: physical
   gimballed_engine_count:
     value: 13
     unit: "1"
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
     note: "Electric TVC on the centre and middle rings."
+    kind: physical
   landing_burn_engine_count:
     value: 13
     unit: "1"
     status: sourced
-    sources: [S1, S6]
+    sources: [ S1, S6 ]
+    kind: physical
   hot_staging_engines_running:
     value: 5
     unit: "1"
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
     note: "All but five inner engines shut down for hot staging."
+    kind: physical
   max_thrust_block3:
-    value: 80.8e6
+    value: 8.08e+7
     unit: N
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
+    kind: physical
   max_thrust_block2:
-    value: 73.5e6
+    value: 7.35e+7
     unit: N
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
+    kind: physical
   grid_fin_count:
     value: 3
     unit: "1"
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
     note: "Arranged 90°/90°/180°."
+    kind: physical
   grid_fins_with_catch_hardpoints:
     value: 2
     unit: "1"
     status: sourced
-    sources: [S1]
+    sources: [ S1 ]
+    kind: physical
 
 ship:
   diameter:
     value: 9.0
     unit: m
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
+    kind: physical
   height_block2:
     value: 52.1
     unit: m
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
+    kind: physical
   height_v4:
     value: null
     unit: m
     status: unverified
     note: "About 70 m per Musk post (spec S4); unclear whether it refers to the ship."
+    kind: physical
   dry_mass_block2:
     value: 85000.0
     unit: kg
     status: unverified
-    sources: [S2]
+    sources: [ S2 ]
     note: "Infobox value is tagged 'better source needed' on the page."
+    kind: physical
   propellant_mass:
     value: 1500000.0
     unit: kg
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
     note: "Tanks section, no block label; infobox lists it for Block 2."
+    kind: physical
   lox_mass:
     value: 1170000.0
     unit: kg
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
+    kind: physical
   ch4_mass:
     value: 330000.0
     unit: kg
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
+    kind: physical
   sea_level_engine_count:
     value: 3
     unit: "1"
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
+    kind: physical
   rvac_engine_count_block3:
     value: 3
     unit: "1"
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
+    kind: physical
   rvac_engine_count_block4:
     value: 6
     unit: "1"
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
     note: "Page says Block 4 ships are expected to add three RVacs (3 + 3)."
+    kind: physical
   max_thrust_block3:
-    value: 26.48e6
+    value: 2.648e+7
     unit: N
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
+    kind: physical
   flap_count:
     value: 4
     unit: "1"
     status: sourced
-    sources: [S2]
+    sources: [ S2 ]
     note: "Two forward, two aft."
+    kind: physical
 
 raptor:
   family:
@@ -290,303 +326,366 @@ raptor:
       value: 3.6
       unit: "1"
       status: sourced
-      sources: [S3, FAA_APPG]
+      sources: [ S3, FAA_APPG ]
       note: "Unversioned on S3 (78% O2 / 22% CH4 by mass). FAA_APPG p.1 §2.0 gives the same engine O/F 3.60 for the 2019 booster engine."
+      kind: physical
     chamber_pressure_2019:
-      value: 253.0e5
+      value: 2.53e+7
       unit: Pa
       status: sourced
-      sources: [S3, FAA_APPG]
+      sources: [ S3, FAA_APPG ]
       note: "Booster engine, 2019 (FAA_APPG p.1: injector-face stagnation pressure 3669.5 psia). Not a Raptor 3 value."
+      kind: physical
     nozzle_area_ratio_booster:
       value: 34.34
       unit: "1"
       status: sourced
-      sources: [S3, FAA_APPG]
+      sources: [ S3, FAA_APPG ]
       note: "Booster engine. FAA_APPG p.2 (§2.0): '34.34:1 regeneratively-cooled thrust chamber nozzle' (2019 engine). Table 1 dimensions give 34.48 for the report's computational exit plane."
+      kind: physical
     throat_radius_2019:
       value: 0.1107948
       unit: m
       status: sourced
-      sources: [FAA_APPG]
+      sources: [ FAA_APPG ]
       note: "4.362 in, Table 1 p.2. 2019 booster engine; Raptor 3 throat size is not public."
+      kind: physical
     exit_diameter_2019:
       value: 1.3011404
       unit: m
       status: sourced
-      sources: [FAA_APPG]
+      sources: [ FAA_APPG ]
       note: "51.226 in, Table 1 p.2 (computational exit plane)."
+      kind: physical
     cstar_efficiency_2019:
       value: 0.986
       unit: "1"
       status: sourced
-      sources: [FAA_APPG]
+      sources: [ FAA_APPG ]
       note: "p.4 §4.0: PERCORP solution incl. 2.3% core mixing loss gives C* efficiency 98.6% (2019 engine, model value in the report)."
+      kind: physical
     film_fraction_2019:
       value: 0.012
       unit: "1"
       status: sourced
-      sources: [FAA_APPG]
+      sources: [ FAA_APPG ]
       note: "p.4 §4.0: 1.2% of total engine flow (13.89 lb/s) as fuel film coolant. Implies total flow 1157.5 lb/s = 525.0 kg/s at Pc 3669.5 psia."
+      kind: physical
     total_flow_2019:
       value: 525.03
       unit: kg/s
       status: sourced
-      sources: [FAA_APPG]
+      sources: [ FAA_APPG ]
       note: "Derived: 13.89 lb/s / 0.012 (p.4). Used only as a supplementary 2019 cross-check, not a C25 gate."
+      kind: physical
     isp_unlabelled_2019:
       value: 349.6
       unit: s
       status: sourced
-      sources: [FAA_APPG]
+      sources: [ FAA_APPG ]
       note: "p.4 §4.0: 'the nominal 349.6 lbf-s/lbm engine specific impulse' of the PERCORP solution (correlated to test results). The report does not say sea level or vacuum: report-only cross-check in C26, never a gate."
+      kind: physical
+    cf_efficiency_2019:
+      value: 0.9644
+      unit: "1"
+      status: derived
+      kind: physical
+      formula: "eta_CF = Isp_2019 / Isp_vac,model(eta_CF = 1), with Isp_2019 = 349.6 s read as the vacuum value and the model evaluated at the 2019 FAA operating point (Pc, throat, area ratio 34.34, c* efficiency 98.6 %, O/F 3.60, NASA CEA shifting equilibrium). Recomputed and checked by C26."
+      derived_from: [raptor.family.isp_unlabelled_2019, raptor.family.chamber_pressure_2019, raptor.family.throat_radius_2019, raptor.family.nozzle_area_ratio_booster, raptor.family.cstar_efficiency_2019, raptor.family.mixture_ratio]
+      note: "Supervisor review 3 (R3-1) / decision 0006: read as sea level, 349.6 s would mean a vacuum Isp of 375.8 s, above the ideal shifting-equilibrium limit 367.6 s, so only the vacuum reading is thermodynamically possible. FAA_APPG gives no other back pressure for the PERCORP Isp."
     length:
       value: 3.1
       unit: m
       status: sourced
-      sources: [S3]
+      sources: [ S3 ]
       note: "Version not stated."
+      kind: physical
     diameter:
       value: 1.3
       unit: m
       status: sourced
-      sources: [S3]
+      sources: [ S3 ]
       note: "Version not stated."
+      kind: physical
   raptor3:
     thrust_sl:
-      value: 2452.0e3
+      value: 2.452e+6
       unit: N
       status: sourced
-      sources: [S3, S3a]
+      sources: [ S3, S3a ]
       note: "250 tf."
+      kind: physical
     dry_mass:
       value: 1525.0
       unit: kg
       status: sourced
-      sources: [S3, S3a]
+      sources: [ S3, S3a ]
+      kind: physical
     thrust_to_weight:
       value: 163.9
       unit: "1"
       status: sourced
-      sources: [S3]
+      sources: [ S3 ]
+      kind: physical
     isp_sl:
       value: null
       unit: s
       status: unverified
       note: "No public value; to be derived by the engine model (spec §1.2)."
+      kind: physical
     chamber_pressure:
       value: null
       unit: Pa
       status: unverified
       note: "No public Raptor 3 value. The L1 model's 100% sea-level setting is l1.chamber_pressure_100 (calibrated)."
+      kind: physical
     throttle_min_fraction:
       value: null
       unit: "1"
       status: unverified
+      kind: physical
     l0:
       throttle_min:
-        value: 0.4
+        value: null
         unit: "1"
-        status: design
-        note: "Lower edge of the L0 table (throttle = Pc / Pc_100). Raptor 3's real minimum throttle is not public (raptor3.throttle_min_fraction is unverified)."
+        status: unverified
+        note: "Lower edge of the L0 table (throttle = Pc / Pc_100). Raptor 3's real minimum throttle is not public (raptor3.throttle_min_fraction is unverified). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+        kind: physical
+        placeholder: 0.4
       table_nodes:
         value: 25
         unit: "1"
         status: design
         note: "Evenly spaced L0 nodes between throttle_min and 100 %."
+        kind: numerical
     selftest:
       # C45 campaign settings (simulator design values, not SpaceX data).
-      throttle_steps: { value: 13, unit: "1", status: design }
-      back_pressure_steps: { value: 11, unit: "1", status: design }
+      throttle_steps: { value: 13, unit: "1", status: design, kind: numerical }
+      back_pressure_steps: { value: 11, unit: "1", status: design, kind: numerical }
       of_min:
         value: 3.2
         unit: "1"
         status: design
         note: "O/F sweep around the family value 3.6 (S3); bounds limited by the CEA table (3.0–4.2) and preburner flow split."
-      of_max: { value: 4.0, unit: "1", status: design }
-      of_steps: { value: 9, unit: "1", status: design }
-      ramp_steps: { value: 13, unit: "1", status: design }
+        kind: numerical
+      of_max: { value: 4.0, unit: "1", status: design, kind: numerical }
+      of_steps: { value: 9, unit: "1", status: design, kind: numerical }
+      ramp_steps: { value: 13, unit: "1", status: design, kind: numerical }
     l1:
       # L1 0D network (spec §7.1, C25). Raptor 3 internal parameters are not
       # public: geometry reuses the 2019 booster engine (family.*_2019 values),
       # everything below is a simulator setting (design) except the chamber
       # pressure, which is calibrated to thrust_sl (spec §13.5).
       chamber_pressure_100:
-        value: 3.441864705e7
+        value: 3.569510511e+7
         unit: Pa
         status: calibrated
-        sources: [S3, S3a]
+        sources: [ S3, S3a ]
         note: "Calibrated, not sourced: chamber pressure at which the L1 model gives thrust_sl (2452 kN) at US1976 sea-level pressure, with the 2019 throat/area ratio and c* efficiency. Regenerate with C25 (core::raptor::l1::calibrate_chamber_pressure)."
-        calibrated_against: [raptor.raptor3.thrust_sl]
+        calibrated_against: [ raptor.raptor3.thrust_sl ]
         assumptions:
           - text: "Raptor 3 throat = 2019 booster-engine throat from the FAA document (4.362 in radius). Raptor 3's throat is not public; a different throat would change this Pc in inverse proportion."
-            depends_on: [raptor.family.throat_radius_2019]
+            depends_on: [ raptor.family.throat_radius_2019 ]
           - text: "Raptor 3 nozzle area ratio = 2019 booster engine (34.34)."
-            depends_on: [raptor.family.nozzle_area_ratio_booster]
+            depends_on: [ raptor.family.nozzle_area_ratio_booster ]
           - text: "Raptor 3 c* efficiency = 2019 value from the FAA document (98.6%)."
-            depends_on: [raptor.family.cstar_efficiency_2019]
+            depends_on: [ raptor.family.cstar_efficiency_2019 ]
           - text: "Ideal shifting-equilibrium thrust coefficient (cf_efficiency = 1) until C46."
-            depends_on: [raptor.raptor3.l1.cf_efficiency]
+            depends_on: [ raptor.raptor3.l1.cf_efficiency ]
           - text: "O/F 3.6 family value; propellants at normal boiling point (C23 design choice)."
-            depends_on: [raptor.family.mixture_ratio]
+            depends_on: [ raptor.family.mixture_ratio ]
           - text: "This Pc is the nozzle-inlet stagnation pressure (infinite contraction ratio), not the injector-face pressure that the FAA document quotes; the Rayleigh loss between them is 1-5 % for contraction ratios 2-5 and Raptor's ratio is not public (docs/decisions/0006)."
-            depends_on: [raptor.family.chamber_pressure_2019]
+            depends_on: [ raptor.family.chamber_pressure_2019 ]
         physical_range:
           min:
-            value: 1.0e7
+            value: null
             unit: Pa
-            status: design
-            note: "Lower edge of the NASA CEA main-chamber table (100 bar); the model cannot represent Pc outside the tabulated range (C47)."
+            status: unverified
+            note: "Lower edge of the NASA CEA main-chamber table (100 bar); the model cannot represent Pc outside the tabulated range (C47). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+            kind: physical
+            placeholder: 10000000
           max:
-            value: 5.0e7
+            value: null
             unit: Pa
-            status: design
-            note: "Upper edge of the NASA CEA main-chamber table (500 bar)."
+            status: unverified
+            note: "Upper edge of the NASA CEA main-chamber table (500 bar). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+            kind: physical
+            placeholder: 50000000
+        kind: physical
       cf_efficiency:
-        value: 1.0
+        value: 0.9644
         unit: "1"
-        status: design
-        note: "Ideal shifting-equilibrium CF (no divergence/kinetic loss) until C46 fits nozzle efficiency."
+        status: analog
+        kind: physical
+        sources: [FAA_APPG]
+        analog_of: raptor.family.cf_efficiency_2019
+        reference_system: "2019 Raptor booster engine (FAA Draft PEA Appendix G)"
+        pages: "FAA_APPG p.1 §2.0 (Pc, O/F, 34.34:1 nozzle), p.2 Table 1 (throat, exit), p.4 §4.0 (349.6 lbf-s/lbm, c* efficiency 98.6 %)"
+        similarity: "Same engine family and cycle (full-flow staged combustion), same propellants (LOX/CH4) and O/F 3.6, same pressure class (253 bar 2019 vs ~350 bar), sea-level bell nozzle. Raptor 3's own nozzle efficiency is not public."
+        note: "Raptor 3 uses the 2019 engine's derived CF efficiency (review 3 R3-1, spec rev 205)."
       opb_mixture_ratio:
-        value: 40.0
+        value: null
         unit: "1"
-        status: design
-        note: "Cantera equilibrium gives ~1040 K turbine inlet (data/combustion/raptor_l1_tables.json). O/F 60 (700 K) was tried first: with these efficiencies the network has no power-balance point at the calibrated Pc (docs/decisions/0004)."
+        status: unverified
+        note: "Cantera equilibrium gives ~1040 K turbine inlet (data/combustion/raptor_l1_tables.json). O/F 60 (700 K) was tried first: with these efficiencies the network has no power-balance point at the calibrated Pc (docs/decisions/0004). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+        kind: physical
+        placeholder: 40
       fpb_mixture_ratio:
-        value: 0.35
+        value: null
         unit: "1"
-        status: design
-        note: "Cantera equilibrium gives ~1030 K (real fuel-rich preburners are kinetically limited). O/F 0.25 (870 K) did not close, see opb_mixture_ratio."
-      eta_pump_ox:     { value: 0.75, unit: "1", status: design }
-      eta_pump_fuel:   { value: 0.75, unit: "1", status: design }
-      eta_turbine_ox:  { value: 0.80, unit: "1", status: design }
-      eta_turbine_fuel: { value: 0.80, unit: "1", status: design }
+        status: unverified
+        note: "Cantera equilibrium gives ~1030 K (real fuel-rich preburners are kinetically limited). O/F 0.25 (870 K) did not close, see opb_mixture_ratio. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+        kind: physical
+        placeholder: 0.35
+      eta_pump_ox: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.75, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
+      eta_pump_fuel: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.75, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
+      eta_turbine_ox: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.8, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
+      eta_turbine_fuel: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.8, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
       k_main_injector:
-        value: 0.15
+        value: null
         unit: "1"
-        status: design
-        note: "Hot-gas injector Δp / Pc."
+        status: unverified
+        note: "Hot-gas injector Δp / Pc. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+        kind: physical
+        placeholder: 0.15
       k_preburner_injector:
-        value: 0.15
+        value: null
         unit: "1"
-        status: design
-        note: "Preburner injector Δp / preburner pressure."
+        status: unverified
+        note: "Preburner injector Δp / preburner pressure. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+        kind: physical
+        placeholder: 0.15
       k_cooling_jacket:
-        value: 0.15
+        value: null
         unit: "1"
-        status: design
-        note: "Regenerative-cooling Δp / Pc."
-      pump_inlet_ox:   { value: 4.0e5, unit: Pa, status: design }
-      pump_inlet_fuel: { value: 4.0e5, unit: Pa, status: design }
+        status: unverified
+        note: "Regenerative-cooling Δp / Pc. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+        kind: physical
+        placeholder: 0.15
+      pump_inlet_ox: { value: null, unit: Pa, status: unverified, kind: physical, placeholder: 400000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
+      pump_inlet_fuel: { value: null, unit: Pa, status: unverified, kind: physical, placeholder: 400000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
   rvac3:
     thrust_vac:
-      value: 2697.0e3
+      value: 2.697e+6
       unit: N
       status: sourced
-      sources: [S3, S3a]
+      sources: [ S3, S3a ]
       note: "275 tf for the vacuum variant (RVac 3), up from 258 tf (S3 body text quoting the SpaceX 2026-05-12 V3 update). The S3 infobox lists it on the Raptor 3 row as '(vacuum)'; it is NOT the sea-level engine's vacuum thrust."
+      kind: physical
     area_ratio:
-      value: 81.48474863
+      value: 81.57127675
       unit: "1"
       status: calibrated
-      sources: [S3, S3a]
-      calibrated_against: [raptor.rvac3.thrust_vac]
+      sources: [ S3, S3a ]
+      calibrated_against: [ raptor.rvac3.thrust_vac ]
       note: "Calibrated, not sourced: RVac 3 nozzle area ratio at which the model gives the published 2,697 kN vacuum thrust (C46, core::raptor::calibration::fit_rvac_area_ratio). The real RVac 3 area ratio is not public."
       assumptions:
-        - text: "RVac 3 shares the sea-level Raptor 3 chamber: same calibrated 100% chamber pressure (344.2 bar) and the same throat (2019 FAA booster-engine throat). Neither is public for RVac 3."
-          depends_on: [raptor.raptor3.l1.chamber_pressure_100, raptor.family.throat_radius_2019]
+        - text: "RVac 3 shares the sea-level Raptor 3 chamber: same calibrated 100% chamber pressure (357.0 bar) and the same throat (2019 FAA booster-engine throat). Neither is public for RVac 3."
+          depends_on: [ raptor.raptor3.l1.chamber_pressure_100, raptor.family.throat_radius_2019 ]
         - text: "Ideal shifting-equilibrium CF from NASA CEA (cf_efficiency = 1, same as the sea-level model)."
-          depends_on: [raptor.raptor3.l1.cf_efficiency]
+          depends_on: [ raptor.raptor3.l1.cf_efficiency ]
         - text: "O/F 3.6 family value."
-          depends_on: [raptor.family.mixture_ratio]
+          depends_on: [ raptor.family.mixture_ratio ]
       physical_range:
         min:
-          value: 34.34
+          value: null
           unit: "1"
-          status: design
-          note: "Lower edge of the CEA RVac table (= sea-level engine area ratio)."
+          status: unverified
+          note: "Lower edge of the CEA RVac table (= sea-level engine area ratio). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+          kind: physical
+          placeholder: 34.34
         max:
-          value: 200.0
+          value: null
           unit: "1"
-          status: design
-          note: "Upper edge of the CEA RVac table (data/combustion/rvac_cf_table.json)."
+          status: unverified
+          note: "Upper edge of the CEA RVac table (data/combustion/rvac_cf_table.json). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+          kind: physical
+          placeholder: 200
+      kind: physical
     thrust_vac_target:
-      value: 3001.0e3
+      value: 3.001e+6
       unit: N
       status: unverified
-      sources: [S3]
+      sources: [ S3 ]
       note: "306 tf is an April 2024 Musk target, not a measured value."
+      kind: physical
   raptor3_2024_target:
     # SpaceX's August 2024 Raptor comparison (reported by Benzinga and others,
     # attributed to SpaceX on X). It describes the 280 tf target design, not the
     # 250 tf engine that flew — a different configuration, used only as a
     # report-only cross-check (C46).
     thrust_sl:
-      value: 2746.0e3
+      value: 2.746e+6
       unit: N
       status: sourced
-      sources: [BENZINGA_2024]
+      sources: [ BENZINGA_2024 ]
       note: "280 tf target."
+      kind: physical
     isp_unlabelled:
       value: 350.0
       unit: s
       status: sourced
-      sources: [BENZINGA_2024]
+      sources: [ BENZINGA_2024 ]
       note: "Table row 'Specific impulse 350s' (read 2026-12-01). The table does not say sea level or vacuum, and it describes the 280 tf target design: report-only comparison, never a gate."
+      kind: physical
   raptor2:
     thrust_sl:
-      value: 2256.0e3
+      value: 2.256e+6
       unit: N
       status: sourced
-      sources: [S3, S3a]
+      sources: [ S3, S3a ]
       note: "230 tf (S3a: Raptor 3 sea-level is 'up from 230 tf')."
+      kind: physical
     dry_mass:
       value: 1630.0
       unit: kg
       status: sourced
-      sources: [S3, S3a]
+      sources: [ S3, S3a ]
+      kind: physical
     isp_unlabelled:
       value: 347.0
       unit: s
       status: unverified
-      sources: [S3]
+      sources: [ S3 ]
       note: "Page table lists 347 s without a sea-level/vacuum label; must not be used as sea-level Isp (spec §1.2, rev 188)."
+      kind: physical
   rvac2:
     thrust_vac:
-      value: 2530.0e3
+      value: 2.53e+6
       unit: N
       status: sourced
-      sources: [S3, S3a]
+      sources: [ S3, S3a ]
       note: "258 tf: S3a, vacuum engines 'up from 258 tf'."
+      kind: physical
 
 flights:
   flight11:
     date: "2025-10-13"
     configuration: "Block 2 (B15-2 / S38)"
     config_id: block2
-    sources: [S5, S5a]
+    sources: [ S5, S5a ]
     note: "Event times are SpaceX's published timeline, labelled 'All Times Approximate' (S5a), not measured telemetry."
     events:
-      max_q:               { value: 62,   unit: s, status: sourced, sources: [S5, S5a] }
-      meco:                { value: 157,  unit: s, status: sourced, sources: [S5, S5a] }
-      hot_staging:         { value: 159,  unit: s, status: sourced, sources: [S5, S5a] }
-      boostback_start:     { value: 169,  unit: s, status: sourced, sources: [S5, S5a], note: "S5a: boostback used 12 of the 13 planned engines (S5 says 9 of 10)." }
-      boostback_end:       { value: 218,  unit: s, status: sourced, sources: [S5, S5a] }
-      hot_stage_jettison:  { value: 220,  unit: s, status: sourced, sources: [S5, S5a] }
-      booster_landing_burn_start: { value: 380, unit: s, status: sourced, sources: [S5, S5a], note: "Gulf of Mexico, no catch." }
-      booster_landing_burn_end:   { value: 396, unit: s, status: sourced, sources: [S5, S5a] }
-      seco:                { value: 538,  unit: s, status: sourced, sources: [S5, S5a] }
-      raptor_relight:      { value: 2269, unit: s, status: sourced, sources: [S5, S5a] }
-      entry:               { value: 2863, unit: s, status: sourced, sources: [S5, S5a] }
-      transonic:           { value: 3810, unit: s, status: sourced, sources: [S5, S5a] }
-      subsonic:            { value: 3832, unit: s, status: sourced, sources: [S5, S5a] }
-      ship_landing_burn_start: { value: 3958, unit: s, status: sourced, sources: [S5, S5a] }
-      ship_flip:           { value: 3960, unit: s, status: sourced, sources: [S5, S5a] }
-      ship_burn_3_to_2:    { value: 3969, unit: s, status: sourced, sources: [S5, S5a] }
-      splashdown:          { value: 3985, unit: s, status: sourced, sources: [S5, S5a] }
+      max_q: { value: 62, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      meco: { value: 157, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      hot_staging: { value: 159, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      boostback_start: { value: 169, unit: s, status: sourced, sources: [ S5, S5a ], note: "S5a: boostback used 12 of the 13 planned engines (S5 says 9 of 10).", kind: physical }
+      boostback_end: { value: 218, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      hot_stage_jettison: { value: 220, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      booster_landing_burn_start: { value: 380, unit: s, status: sourced, sources: [ S5, S5a ], note: "Gulf of Mexico, no catch.", kind: physical }
+      booster_landing_burn_end: { value: 396, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      seco: { value: 538, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      raptor_relight: { value: 2269, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      entry: { value: 2863, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      transonic: { value: 3810, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      subsonic: { value: 3832, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      ship_landing_burn_start: { value: 3958, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      ship_flip: { value: 3960, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      ship_burn_3_to_2: { value: 3969, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      splashdown: { value: 3985, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
     orbit:
-      apogee_altitude:     { value: 192.0e3, unit: m, status: sourced, sources: [S5, S5b] }
-      inclination:         { value: 26.5, unit: deg, status: sourced, sources: [S5, S5b] }
+      apogee_altitude: { value: 1.92e+5, unit: m, status: sourced, sources: [ S5, S5b ], kind: physical }
+      inclination: { value: 26.5, unit: deg, status: sourced, sources: [ S5, S5b ], kind: physical }
   flight12:
     date: "2026-05-22"
     configuration: "V3 (first Raptor 3 flight)"
@@ -596,88 +695,100 @@ flights:
     date: "2026-11-13"
     configuration: "V3 / Block 3 (Booster 22 / Ship 42 per S10b), Pad 2"
     config_id: v3
-    sources: [S10, S10b]
+    sources: [ S10, S10b ]
     note: "First Ship catch (S10). Times are SpaceX's published timeline, 'All Times Approximate'; the booster lines of that timeline are the plan — the booster actually aborted and diverted offshore (S10), so they are not entered. Booster and Ship catch details beyond the times are not public."
     events:
-      max_q:               { value: 58,    unit: s, status: sourced, sources: [S10] }
-      meco:                { value: 139,   unit: s, status: sourced, sources: [S10] }
-      hot_staging:         { value: 141,   unit: s, status: sourced, sources: [S10] }
-      seco:                { value: 489,   unit: s, status: sourced, sources: [S10] }
-      deorbit_burn_start:  { value: 77757, unit: s, status: sourced, sources: [S10] }
-      entry:               { value: 79846, unit: s, status: sourced, sources: [S10] }
-      transonic:           { value: 80974, unit: s, status: sourced, sources: [S10] }
-      subsonic:            { value: 81013, unit: s, status: sourced, sources: [S10] }
-      ship_landing_burn_start: { value: 81136, unit: s, status: sourced, sources: [S10] }
-      ship_flip:           { value: 81138, unit: s, status: sourced, sources: [S10] }
-      ship_burn_3_to_2:    { value: 81146, unit: s, status: sourced, sources: [S10] }
-      ship_burn_2_to_1:    { value: 81153, unit: s, status: sourced, sources: [S10] }
-      ship_catch:          { value: 81154, unit: s, status: sourced, sources: [S10], note: "Landing burn shutdown and catch (S10 timeline); S10 narrative confirms the catch happened." }
+      max_q: { value: 58, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      meco: { value: 139, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      hot_staging: { value: 141, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      seco: { value: 489, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      deorbit_burn_start: { value: 77757, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      entry: { value: 79846, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      transonic: { value: 80974, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      subsonic: { value: 81013, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      ship_landing_burn_start: { value: 81136, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      ship_flip: { value: 81138, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      ship_burn_3_to_2: { value: 81146, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      ship_burn_2_to_1: { value: 81153, unit: s, status: sourced, sources: [ S10 ], kind: physical }
+      ship_catch: { value: 81154, unit: s, status: sourced, sources: [ S10 ], note: "Landing burn shutdown and catch (S10 timeline); S10 narrative confirms the catch happened.", kind: physical }
   flight7:
     date: "2025-01-16"
     configuration: "Block 2 (B14-1 / S33)"
     config_id: block2
-    sources: [S6, S6a]
+    sources: [ S6, S6a ]
     events:
-      max_q:               { value: 62,  unit: s, status: sourced, sources: [S6, S6a], note: "Throttle down for max q." }
-      meco:                { value: 152, unit: s, status: sourced, sources: [S6, S6a] }
-      hot_staging:         { value: 160, unit: s, status: sourced, sources: [S6, S6a] }
-      boostback_start:     { value: 164, unit: s, status: sourced, sources: [S6, S6a] }
-      boostback_end:       { value: 218, unit: s, status: sourced, sources: [S6, S6a] }
-      hot_stage_jettison:  { value: 222, unit: s, status: sourced, sources: [S6, S6a] }
-      booster_transonic:   { value: 386, unit: s, status: sourced, sources: [S6, S6a] }
-      booster_landing_burn_start: { value: 391, unit: s, status: sourced, sources: [S6, S6a], note: "All 13 engines ignited." }
-      booster_catch:       { value: 415, unit: s, status: sourced, sources: [S6, S6a], note: "Landing burn shutdown and tower catch." }
-      ship_loss_of_telemetry: { value: 506, unit: s, status: sourced, sources: [S6] }
+      max_q: { value: 62, unit: s, status: sourced, sources: [ S6, S6a ], note: "Throttle down for max q.", kind: physical }
+      meco: { value: 152, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
+      hot_staging: { value: 160, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
+      boostback_start: { value: 164, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
+      boostback_end: { value: 218, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
+      hot_stage_jettison: { value: 222, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
+      booster_transonic: { value: 386, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
+      booster_landing_burn_start: { value: 391, unit: s, status: sourced, sources: [ S6, S6a ], note: "All 13 engines ignited.", kind: physical }
+      booster_catch: { value: 415, unit: s, status: sourced, sources: [ S6, S6a ], note: "Landing burn shutdown and tower catch.", kind: physical }
+      ship_loss_of_telemetry: { value: 506, unit: s, status: sourced, sources: [ S6 ], kind: physical }
     orbit:
-      apogee_altitude:     { value: 146.0e3, unit: m, status: sourced, sources: [S6] }
+      apogee_altitude: { value: 1.46e+5, unit: m, status: sourced, sources: [ S6 ], kind: physical }
 
 sim:
   physics_dt:
-    value: 1.0e-3
+    value: 1e-3
     unit: s
     status: design
     note: "Spec §2.2."
+    kind: numerical
   gnc_rate:
     value: 50
     unit: Hz
     status: design
     note: "Spec §2.2."
+    kind: numerical
   coast_dt:
-    value: 50.0e-3
+    value: 5e-2
     unit: s
     status: design
     note: "Vacuum coast step (spec §2.2 rev 188)."
+    kind: numerical
   max_time_scale_powered:
     value: 10
     unit: "1"
     status: design
     note: "Powered/atmospheric flight at 1 ms needs <= 80 us per step at 10x (spec §2.2, C48)."
+    kind: numerical
   max_time_scale_coast:
     value: 100
     unit: "1"
     status: design
+    kind: numerical
   settling_bond_threshold:
-    value: 10.0
+    value: null
     unit: "1"
-    status: design
-    note: "Bond number above which propellant counts as settled at the outlet (C22). Order-of-magnitude simulator choice, not a sourced value. 需來源: C61 shows a ±20 % change moves the settling result by ±20 %, beyond the ±3 % accuracy target."
+    status: unverified
+    note: "Bond number above which propellant counts as settled at the outlet (C22). Order-of-magnitude simulator choice, not a sourced value. 需來源: C61 shows a ±20 % change moves the settling result by ±20 %, beyond the ±3 % accuracy target. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+    kind: physical
+    placeholder: 10
   settling_hysteresis_band:
-    value: 0.05
+    value: null
     unit: "1"
-    status: design
-    note: "Relative hysteresis around settling_bond_threshold (C22)."
+    status: unverified
+    note: "Relative hysteresis around settling_bond_threshold (C22). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+    kind: physical
+    placeholder: 0.05
   cfd_gci_threshold:
     value: 0.01
     unit: "1"
     status: design
     note: "Maximum fine-grid GCI accepted for CFD coefficient tables (C12); a simulator choice, well inside the ±3 % accuracy target."
+    kind: numerical
   cfd_validation_mean_abs_dcp:
     value: 0.10
     unit: "1"
     status: design
     note: "C13 acceptance (fixed before the run): mean |Cp_SU2 − Cp_exp| per ONERA M6 station ≤ 0.10. Inviscid solution vs wind-tunnel data (accuracy ±0.02) — viscous shock/boundary-layer effects are expected near the shock."
+    kind: numerical
   snapshot_period:
-    value: 16.0e-3
+    value: 1.6e-2
     unit: s
     status: design
     note: "Spec §2.2."
+    kind: numerical

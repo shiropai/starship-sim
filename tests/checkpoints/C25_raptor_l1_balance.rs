@@ -9,6 +9,9 @@
 //! at that pressure — both shafts in power balance, mass conserved at every
 //! node, preburners cooler than the main chamber — with every input read from
 //! data/vehicle.yaml.
+//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
+//! read from their `placeholder` only so the mechanics regression keeps running;
+//! the result is not a physical validation until the inputs get a basis.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -27,12 +30,12 @@ fn param(doc: &Value, path: &str, allowed: &[&str]) -> f64 {
     }
     let status = v["status"].as_str().unwrap_or_else(|| panic!("{path}: no status"));
     assert!(allowed.contains(&status), "{path}: status {status} not in {allowed:?}");
-    v["value"].as_f64().unwrap_or_else(|| panic!("{path}: no numeric value"))
+    v["value"].as_f64().or(v["placeholder"].as_f64()).unwrap_or_else(|| panic!("{path}: no numeric value"))
 }
 
 fn params(doc: &Value, chamber_pressure: f64) -> L1Params {
     let src = ["sourced"];
-    let des = ["design"];
+    let des = ["design", "unverified", "analog"];
     let r = param(doc, "raptor.family.throat_radius_2019", &src);
     let l1 = |k: &str| param(doc, &format!("raptor.raptor3.l1.{k}"), &des);
     L1Params {

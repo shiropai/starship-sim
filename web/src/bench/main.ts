@@ -3,7 +3,12 @@ import vehicleYaml from '../../../data/vehicle.yaml?raw';
 import { lookup } from '../data/audit';
 
 const doc = parse(vehicleYaml);
-const v = (path: string) => (lookup(doc, path) as { value: number }).value;
+// Timing only (C48): the bench output is a cost in µs, never a physical result,
+// so unverified engine inputs use their former number (C73 allows this file).
+const v = (path: string) => {
+  const p = lookup(doc, path) as { value: number | null; placeholder?: number };
+  return p.value ?? (p.placeholder as number);
+};
 const l1 = (k: string) => v(`raptor.raptor3.l1.${k}`);
 const r = v('raptor.family.throat_radius_2019');
 const params = [
