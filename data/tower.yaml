@@ -1,0 +1,20 @@
+# Catch tower ("chopsticks") model settings (spec §6, §6.5).
+# The real arm geometry, speeds, damper stroke and control laws are not public:
+# every value here is a simulator design value. Audited like vehicle.yaml.
+meta:
+  schema_version: 1
+sources: {}
+arms:
+  open_angle:          { value: 60.0, unit: deg, status: design, note: "Each arm's yaw from closed, fully open." }
+  max_yaw_rate:        { value: 15.0, unit: deg/s, status: design }
+  actuator_lag:        { value: 0.2, unit: s, status: design, note: "First-order hydraulic response time constant." }
+  damper_nominal:      { value: 1.0, unit: "1", status: design, note: "Damping relative to nominal; the pre-arrival check measures it." }
+  damper_min_healthy:  { value: 0.6, unit: "1", status: design }
+supervisor:
+  tracking_error_limit: { value: 3.0, unit: deg, status: design, note: "Arm angle vs command beyond this → fault." }
+  sensor_timeout:       { value: 0.5, unit: s, status: design }
+  comm_timeout:         { value: 0.3, unit: s, status: design }
+  commit_margin:        { value: 1.0, unit: s, status: design, note: "Abort must be issued at least this long before the time arms need to start closing." }
+  hard_impact_speed:    { value: 0.5, unit: m/s, status: design, note: "Arm–vehicle contact faster than this counts as a hard impact." }
+scenario:
+  approach_time:        { value: 12.0, unit: s, status: design, note: "Time from tracking start to arrival at the catch point in the test approach." }

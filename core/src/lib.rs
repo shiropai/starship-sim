@@ -17,6 +17,7 @@ pub mod math;
 pub mod raptor;
 pub mod sensors;
 pub mod thermo;
+pub mod tower;
 pub mod vehicle;
 
 /// Fixed physics step in seconds (spec §2.2, design parameter).
