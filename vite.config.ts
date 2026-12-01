@@ -11,7 +11,8 @@ export default defineConfig({
   root: 'web',
   base: './',
   plugins: [react()],
-  server: { headers: isolationHeaders, port: 5173, strictPort: true },
+  // fs.allow: the web root also reads ../data (vehicle.yaml) at build time.
+  server: { headers: isolationHeaders, port: 5173, strictPort: true, fs: { allow: ['..'] } },
   preview: { headers: isolationHeaders, port: 4173, strictPort: true },
   worker: { format: 'es' },
   build: { outDir: '../dist', emptyOutDir: true, target: 'es2022' },

@@ -364,6 +364,17 @@ raptor:
         status: calibrated
         sources: [S3, S3a]
         note: "Calibrated, not sourced: chamber pressure at which the L1 model gives thrust_sl (2452 kN) at US1976 sea-level pressure, with the 2019 throat/area ratio and c* efficiency. Regenerate with C25 (core::raptor::l1::calibrate_chamber_pressure)."
+        assumptions:
+          - text: "Raptor 3 throat = 2019 booster-engine throat from the FAA document (4.362 in radius). Raptor 3's throat is not public; a different throat would change this Pc in inverse proportion."
+            depends_on: [raptor.family.throat_radius_2019]
+          - text: "Raptor 3 nozzle area ratio = 2019 booster engine (34.34)."
+            depends_on: [raptor.family.nozzle_area_ratio_booster]
+          - text: "Raptor 3 c* efficiency = 2019 value from the FAA document (98.6%)."
+            depends_on: [raptor.family.cstar_efficiency_2019]
+          - text: "Ideal shifting-equilibrium thrust coefficient (cf_efficiency = 1) until C46."
+            depends_on: [raptor.raptor3.l1.cf_efficiency]
+          - text: "O/F 3.6 family value; propellants at normal boiling point (C23 design choice)."
+            depends_on: [raptor.family.mixture_ratio]
       cf_efficiency:
         value: 1.0
         unit: "1"

@@ -23,6 +23,7 @@
 | C25 | L1 平衡：Raptor 3 海平面 100% 節流 | ✅ 2026-12-01 | `tests/checkpoints/C25_raptor_l1_balance.rs` | 推力 2,452.0 kN（目標 2,452 kN，S3；這是校正檢查：Pc 為 `calibrated` 344.19 bar）。全流量網路在此 Pc 閉合：OPB 670 bar／1,042 K、FPB 772 bar／1,041 K、主燃燒室 3,781 K，兩軸功率殘差 < 1e−15，質量守恆 < 1e−12。海平面 Isp 344.3 s、真空 363.1 s（模型推導值）。幾何、c* 效率、薄膜冷卻取自 FAA Appendix G（2019 年引擎）。補充：2019 工況質量流率 535.5 vs 525.0 kg/s（+2.0%）。決策 0004 |
 | C57 | 噴嘴改用 C23 燃燒表的 γ | ✅ 2026-12-01 | `tests/checkpoints/C57_nozzle_chamber_gamma.rs` | γ 取自 C23（NASA CEA γ_s，產生器 tools/chamber_gamma_to_rust.py），70 個格點與 C23 檔逐位元相同；用表中 γ 解噴嘴，與解析式差 9.3e−15（門檻 1e−6）；O/F 3.6、253 bar：γ_s = 1.1345、出口馬赫 3.80；表外不外插 |
 | C26 | 獨立工況驗證：2019 FAA 引擎（使用者 12/1 選方案 1） | ✅ 2026-12-01 | `tests/checkpoints/C26_raptor_2019_flow.rs` | 輸入公開的 Pc 253 bar、喉部、c* 效率（FAA Appendix G），預測質量流率 535.5 kg/s，FAA 報告推得 525.0 kg/s，差 +2.0%（門檻 ±3%）。沒有用到任何校準值。原定義（Raptor 2 230 tf）因 Raptor 2 壓力與喉部未公開會變成循環論證，故依使用者選擇改用此定義 |
+| C58 | 模型推導值寫明前提 | ✅ 2026-12-01 | `tests/checkpoints/C58_assumptions.test.ts`、`C58_assumptions.e2e.ts` | 稽核器新規則：每個 calibrated 值必須有 assumptions（文字＋依賴的參數路徑），3 個反例都會被擋下；Pc 344.2 bar 列出 5 項前提，第一項即「Raptor 3 喉部 = 2019 FAA 引擎喉部」。引擎台顯示 344.2 bar、標「校準值（模型推導，非實測）」並列出前提；未公開的 Isp 顯示 --；Playwright 無障礙結構快照比對通過 |
 | C56 | 進度表稽核 | ✅ 2026-12-01 | `tests/checkpoints/C56_progress_audit.test.ts` | 62 個 checkpoint 各出現一次；每個 ✅ 的測試檔存在、編號正確、寫明 Pass 條件、確實被 CI 執行；沒有不屬於 ✅ 的測試檔；C26 不再被誤標卡住。反例檢查：把 C26 改成「卡住（等 347 s）」或刪掉一列，稽核都會失敗 |
 
 ## 其餘 checkpoint 狀態（依規格書 §15 執行順序）
@@ -31,7 +32,6 @@
 
 | 編號 | 階段 | 狀態 | 備註 |
 |---|---|---|---|
-| C58 | A | 待做 | |
 | C47 | A | 待做 | |
 | C27 | A | 待做 | |
 | C45 | A | 待做 | |

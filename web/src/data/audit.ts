@@ -6,6 +6,9 @@
  *  - sourced → numeric value and ≥1 source id that exists in `sources` with an http(s) URL
  *  - calibrated (spec §13.5) → numeric value fitted by the model to sourced
  *    targets; `sources` lists those targets (≥1). Never counts as sourced.
+ *    It must also carry `assumptions` (C58): a non-empty list of
+ *    {text, depends_on: [paths of parameters in this file]} stating what the
+ *    derived number rests on.
  *  - value null → status must be unverified
  *  - every cited source id must exist
  *  - no bare numbers anywhere outside a parameter object (no unlabelled data)
@@ -21,6 +24,16 @@ export interface AuditResult {
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Value at a dotted path, or undefined. */
+export function lookup(doc: unknown, path: string): unknown {
+  let v: unknown = doc;
+  for (const k of path.split('.')) {
+    if (!isObj(v)) return undefined;
+    v = v[k];
+  }
+  return v;
+}
 
 export function auditParams(doc: unknown): AuditResult {
   const errors: string[] = [];
@@ -74,10 +87,30 @@ export function auditParams(doc: unknown): AuditResult {
       if (status === 'calibrated') {
         if (value === null) errors.push(`${path}: calibrated parameter has no value`);
         if (list.length === 0) errors.push(`${path}: calibrated parameter names no sourced target`);
+        const asm = node.assumptions;
+        if (!Array.isArray(asm) || asm.length === 0) {
+          errors.push(`${path}: calibrated parameter states no assumptions`);
+        } else {
+          asm.forEach((a, i) => {
+            if (!isObj(a) || typeof a.text !== 'string' || a.text.length === 0) {
+              errors.push(`${path}.assumptions[${i}]: missing text`);
+              return;
+            }
+            const deps = a.depends_on;
+            if (!Array.isArray(deps) || deps.length === 0) {
+              errors.push(`${path}.assumptions[${i}]: depends_on must list parameter paths`);
+              return;
+            }
+            for (const d of deps) {
+              const target = typeof d === 'string' ? lookup(doc, d) : undefined;
+              if (!isObj(target) || !('value' in target)) errors.push(`${path}.assumptions[${i}]: unknown parameter ${String(d)}`);
+            }
+          });
+        }
       }
       if (value === null && status !== 'unverified') errors.push(`${path}: null value must be unverified`);
       for (const [k, v] of Object.entries(node)) {
-        if (!['value', 'unit', 'status', 'sources', 'note'].includes(k)) walk(v, `${path}.${k}`);
+        if (!['value', 'unit', 'status', 'sources', 'note', 'assumptions'].includes(k)) walk(v, `${path}.${k}`);
       }
       return;
     }
