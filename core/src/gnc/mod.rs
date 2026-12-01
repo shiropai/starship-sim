@@ -1,0 +1,3 @@
+//! Guidance, navigation and control (spec §5, workstream T8+).
+
+pub mod ekf;

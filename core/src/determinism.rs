@@ -24,6 +24,12 @@ impl SplitMix64 {
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^ (z >> 31)
     }
+    /// Standard normal variate (Box–Muller, one of the pair).
+    pub fn gaussian(&mut self) -> f64 {
+        let u1 = 1.0 - (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64;
+        let u2 = (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64;
+        (-2.0 * crate::math::ln(u1)).sqrt() * crate::math::cos(2.0 * core::f64::consts::PI * u2)
+    }
     /// Uniform in [−1, 1).
     pub fn next_signed(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1u64 << 52) as f64 - 1.0

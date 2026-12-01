@@ -8,6 +8,7 @@ use wasm_bindgen::prelude::*;
 
 pub mod physics;
 pub mod env;
+pub mod gnc;
 pub mod fluid;
 pub mod aero;
 pub mod determinism;
