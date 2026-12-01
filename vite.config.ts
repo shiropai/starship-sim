@@ -15,5 +15,10 @@ export default defineConfig({
   server: { headers: isolationHeaders, port: 5173, strictPort: true, fs: { allow: ['..'] } },
   preview: { headers: isolationHeaders, port: 4173, strictPort: true },
   worker: { format: 'es' },
-  build: { outDir: '../dist', emptyOutDir: true, target: 'es2022' },
+  build: {
+    outDir: '../dist',
+    emptyOutDir: true,
+    target: 'es2022',
+    rollupOptions: { input: { main: 'web/index.html', bench: 'web/bench.html' } },
+  },
 });
