@@ -1,4 +1,6 @@
-// C32 — the tower settings file passes the data audit (every number labelled).
+// C32 — tower settings data (spec §6.5).
+// Pass: data/tower.yaml passes the data audit — every number is a labelled
+// value object, all of them design (none claimed as SpaceX data).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
