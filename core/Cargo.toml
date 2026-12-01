@@ -84,3 +84,7 @@ path = "../tests/checkpoints/C57_nozzle_chamber_gamma.rs"
 [[test]]
 name = "C26_raptor_2019_flow"
 path = "../tests/checkpoints/C26_raptor_2019_flow.rs"
+
+[[test]]
+name = "C47_calibration_report"
+path = "../tests/checkpoints/C47_calibration_report.rs"

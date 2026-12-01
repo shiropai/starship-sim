@@ -375,6 +375,17 @@ raptor:
             depends_on: [raptor.raptor3.l1.cf_efficiency]
           - text: "O/F 3.6 family value; propellants at normal boiling point (C23 design choice)."
             depends_on: [raptor.family.mixture_ratio]
+        physical_range:
+          min:
+            value: 1.0e7
+            unit: Pa
+            status: design
+            note: "Lower edge of the NASA CEA main-chamber table (100 bar); the model cannot represent Pc outside the tabulated range (C47)."
+          max:
+            value: 5.0e7
+            unit: Pa
+            status: design
+            note: "Upper edge of the NASA CEA main-chamber table (500 bar)."
       cf_efficiency:
         value: 1.0
         unit: "1"

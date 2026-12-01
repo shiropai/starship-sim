@@ -1,0 +1,181 @@
+//! C47 — Calibration report and regression (spec §13.5).
+//! Pass: for every `calibrated` value in data/vehicle.yaml there is a
+//! registered calibrator; re-running it from the current vehicle.yaml inputs
+//! reproduces the stored value (so any engine-parameter edit that is not
+//! followed by re-calibration fails), the value lies inside its declared
+//! physical range, and the residual against its sourced target is within ±3 %.
+//! The report docs/calibration-report.md (source, fitted value, range,
+//! residual for each parameter) must equal the freshly generated one.
+//! Regenerate with: UPDATE_CALIBRATION_REPORT=1 cargo test --release --test C47_calibration_report
+
+use serde_yaml::Value;
+use starship_core::env::us1976::P0;
+use starship_core::raptor::l1::{calibrate_chamber_pressure, thrust_chamber, L1Params};
+
+fn vehicle() -> Value {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
+    serde_yaml::from_str(&text).unwrap()
+}
+
+fn at<'a>(doc: &'a Value, path: &str) -> &'a Value {
+    let mut v = doc;
+    for k in path.split('.') {
+        v = &v[k];
+    }
+    v
+}
+
+fn val(doc: &Value, path: &str) -> f64 {
+    at(doc, path)["value"].as_f64().unwrap_or_else(|| panic!("{path}: no value"))
+}
+
+/// All dotted paths whose status is `calibrated`.
+fn calibrated_paths(v: &Value, prefix: &str, out: &mut Vec<String>) {
+    if let Value::Mapping(m) = v {
+        if m.get("status").and_then(|s| s.as_str()) == Some("calibrated") {
+            out.push(prefix.to_string());
+            return;
+        }
+        for (k, child) in m {
+            let k = k.as_str().unwrap_or_default();
+            let p = if prefix.is_empty() { k.to_string() } else { format!("{prefix}.{k}") };
+            calibrated_paths(child, &p, out);
+        }
+    }
+}
+
+fn l1_params(doc: &Value, pc: f64) -> L1Params {
+    let r = val(doc, "raptor.family.throat_radius_2019");
+    let l1 = |k: &str| val(doc, &format!("raptor.raptor3.l1.{k}"));
+    L1Params {
+        throat_area: core::f64::consts::PI * r * r,
+        area_ratio: val(doc, "raptor.family.nozzle_area_ratio_booster"),
+        chamber_pressure: pc,
+        mixture_ratio: val(doc, "raptor.family.mixture_ratio"),
+        cstar_efficiency: val(doc, "raptor.family.cstar_efficiency_2019"),
+        cf_efficiency: l1("cf_efficiency"),
+        film_fraction: val(doc, "raptor.family.film_fraction_2019"),
+        opb_mixture_ratio: l1("opb_mixture_ratio"),
+        fpb_mixture_ratio: l1("fpb_mixture_ratio"),
+        eta_pump_ox: l1("eta_pump_ox"),
+        eta_pump_fuel: l1("eta_pump_fuel"),
+        eta_turbine_ox: l1("eta_turbine_ox"),
+        eta_turbine_fuel: l1("eta_turbine_fuel"),
+        k_main_injector: l1("k_main_injector"),
+        k_preburner_injector: l1("k_preburner_injector"),
+        k_cooling_jacket: l1("k_cooling_jacket"),
+        pump_inlet_ox: l1("pump_inlet_ox"),
+        pump_inlet_fuel: l1("pump_inlet_fuel"),
+    }
+}
+
+struct Entry {
+    path: String,
+    target_path: &'static str,
+    target: f64,
+    stored: f64,
+    fitted: f64,
+    model_at_stored: f64,
+    unit: String,
+    min: f64,
+    max: f64,
+}
+
+/// Registered calibrators: (calibrated path, sourced target path, fit, model output at a value).
+fn calibrate(doc: &Value, path: &str) -> Option<(&'static str, f64, f64)> {
+    match path {
+        "raptor.raptor3.l1.chamber_pressure_100" => {
+            let target_path = "raptor.raptor3.thrust_sl";
+            let target = val(doc, target_path);
+            let base = l1_params(doc, 0.0);
+            let fitted = calibrate_chamber_pressure(&base, target, P0).ok()?;
+            Some((target_path, target, fitted))
+        }
+        _ => None,
+    }
+}
+
+fn model_output(doc: &Value, path: &str, x: f64) -> f64 {
+    match path {
+        "raptor.raptor3.l1.chamber_pressure_100" => thrust_chamber(&l1_params(doc, x), P0).unwrap().4,
+        _ => unreachable!(),
+    }
+}
+
+fn entries(doc: &Value) -> Vec<Entry> {
+    let mut paths = Vec::new();
+    calibrated_paths(doc, "", &mut paths);
+    assert!(!paths.is_empty());
+    paths
+        .into_iter()
+        .map(|p| {
+            let (target_path, target, fitted) = calibrate(doc, &p).unwrap_or_else(|| panic!("{p}: calibrated value has no registered calibrator"));
+            let node = at(doc, &p);
+            Entry {
+                stored: node["value"].as_f64().unwrap(),
+                unit: node["unit"].as_str().unwrap().to_string(),
+                min: node["physical_range"]["min"]["value"].as_f64().unwrap_or_else(|| panic!("{p}: no physical_range.min")),
+                max: node["physical_range"]["max"]["value"].as_f64().unwrap_or_else(|| panic!("{p}: no physical_range.max")),
+                model_at_stored: model_output(doc, &p, node["value"].as_f64().unwrap()),
+                path: p,
+                target_path,
+                target,
+                fitted,
+            }
+        })
+        .collect()
+}
+
+fn report(es: &[Entry]) -> String {
+    let mut s = String::from(
+        "# 校準報告（C47）\n\n由 `tests/checkpoints/C47_calibration_report.rs` 產生，請勿手改。vehicle.yaml 任何引擎參數變動後，測試會重跑校準並比對本檔。\n\n| 參數 | 校準目標（來源路徑） | 目標值 | 擬合值 | 單位 | 物理範圍（design） | 模型在擬合值的輸出 | 殘差 |\n|---|---|---|---|---|---|---|---|\n",
+    );
+    for e in es {
+        let resid = (e.model_at_stored - e.target) / e.target;
+        s += &format!(
+            "| `{}` | `{}` | {:.6e} | {:.9e} | {} | {:.3e} – {:.3e} | {:.6e} | {:+.3e} |\n",
+            e.path, e.target_path, e.target, e.fitted, e.unit, e.min, e.max, e.model_at_stored, resid
+        );
+    }
+    s
+}
+
+#[test]
+fn c47_every_calibrated_value_reproduces_in_range_and_within_3_percent() {
+    let doc = vehicle();
+    let es = entries(&doc);
+    for e in &es {
+        let resid = (e.model_at_stored - e.target) / e.target;
+        println!(
+            "C47: {} = {:.6e} {} (refit {:.6e}); range [{:.2e}, {:.2e}]; model {:.6e} vs target {:.6e} ({:+.2e})",
+            e.path, e.stored, e.unit, e.fitted, e.min, e.max, e.model_at_stored, e.target, resid
+        );
+        assert!((e.fitted - e.stored).abs() <= 1e-6 * e.stored.abs(), "{}: stale, refit gives {:.9e}", e.path, e.fitted);
+        assert!(e.min < e.max && e.stored >= e.min && e.stored <= e.max, "{}: outside physical range", e.path);
+        assert!(resid.abs() <= 0.03, "{}: residual {resid:+.3e} exceeds ±3 %", e.path);
+    }
+}
+
+#[test]
+fn c47_report_is_current() {
+    let doc = vehicle();
+    let text = report(&entries(&doc));
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../docs/calibration-report.md");
+    if std::env::var("UPDATE_CALIBRATION_REPORT").is_ok() {
+        std::fs::write(path, &text).unwrap();
+    }
+    let committed = std::fs::read_to_string(path).unwrap_or_default();
+    assert_eq!(committed, text, "docs/calibration-report.md is out of date; regenerate it");
+}
+
+#[test]
+fn c47_detects_unrecalibrated_input_change() {
+    // Changing an engine input that the thrust depends on (the throat radius;
+    // note c* efficiency does not enter steady thrust F = CF·Pc·A*) without
+    // re-calibrating must make the stored value stale.
+    let mut doc = vehicle();
+    let r = &mut doc["raptor"]["family"]["throat_radius_2019"]["value"];
+    *r = Value::from(r.as_f64().unwrap() * 1.01);
+    let e = &entries(&doc)[0];
+    assert!((e.fitted - e.stored).abs() > 1e-6 * e.stored, "input change went unnoticed");
+}

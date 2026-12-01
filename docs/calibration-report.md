@@ -1,0 +1,7 @@
+# 校準報告（C47）
+
+由 `tests/checkpoints/C47_calibration_report.rs` 產生，請勿手改。vehicle.yaml 任何引擎參數變動後，測試會重跑校準並比對本檔。
+
+| 參數 | 校準目標（來源路徑） | 目標值 | 擬合值 | 單位 | 物理範圍（design） | 模型在擬合值的輸出 | 殘差 |
+|---|---|---|---|---|---|---|---|
+| `raptor.raptor3.l1.chamber_pressure_100` | `raptor.raptor3.thrust_sl` | 2.452000e6 | 3.441864705e7 | Pa | 1.000e7 – 5.000e7 | 2.452000e6 | -1.383e-10 |
