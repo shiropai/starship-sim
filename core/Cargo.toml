@@ -144,3 +144,7 @@ path = "../tests/checkpoints/C54_sensor_model.rs"
 [[test]]
 name = "C16_coefficient_table"
 path = "../tests/checkpoints/C16_coefficient_table.rs"
+
+[[test]]
+name = "C29_hot_staging_split"
+path = "../tests/checkpoints/C29_hot_staging_split.rs"

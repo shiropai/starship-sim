@@ -15,6 +15,7 @@ pub mod math;
 pub mod raptor;
 pub mod sensors;
 pub mod thermo;
+pub mod vehicle;
 
 /// Fixed physics step in seconds (spec §2.2, design parameter).
 pub const PHYSICS_DT: f64 = 1.0e-3;
