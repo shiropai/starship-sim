@@ -31,7 +31,13 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install wasm-pack
-        run: curl -sSf https://rustwasm.github.io/wasm-pack/installer/init.sh | sh
+        # Retry: the installer's GitHub release download fails transiently.
+        run: |
+          for i in 1 2 3 4; do
+            curl -sSf https://rustwasm.github.io/wasm-pack/installer/init.sh | sh && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
       - run: npm ci
       - run: npm run wasm
       - run: npm run typecheck
