@@ -1,0 +1,49 @@
+// Spec lint (spec §16.5): docs/SPEC.md carries no stale wording, names its
+// rev, and every lint rule still catches the wording it was written for.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+// @ts-expect-error -- plain .mjs tool without type declarations
+import { RULES, lintSpec } from '../../tools/spec_lint.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const spec = readFileSync(root + 'docs/SPEC.md', 'utf8');
+
+describe('spec lint', () => {
+  it('docs/SPEC.md has no stale wording', () => {
+    expect(lintSpec(spec)).toEqual([]);
+  });
+
+  it('docs/SPEC.md names the exported rev', () => {
+    expect(spec).toMatch(/<!-- spec-rev: \d+ -->/);
+  });
+
+  // One known-bad line per rule (taken from past review findings).
+  const bad: [string, string][] = [
+    ['R1', '| C25 | 推力與 2,452 kN 差 ±3%（校正檢查） |'],
+    ['R2', '有來源者附網址，無來源者標 design'],
+    ['R3', 'V3 只有 Flight 15 一次官方時間軸'],
+    ['R4', '海平面推力 230 tf 差 ±3%'],
+    ['R5', '助推器捕捉只有 Block 2 的實例（Flight 7）'],
+    ['R6', '再入 T+47:43、翻轉 T+1:06:00 差 ±3%'],
+    ['R7', 'SECO、遠地點 192 km、傾角 26.5° 差 ±3%'],
+    ['R8', '進入介面狀態從 Flight 11／15 官方直播疊字抄錄'],
+    ['R9', '近似外形 + 跨方法比對；誤差由時間軸校正吸收'],
+    ['R10', '未公開參數只用 Flight 7 校準；Flight 11 是留出驗證資料'],
+    ['R11', 'MECO→熱分離間隔與飛行一致'],
+    ['R12', '加入有文件說明的自訂修正係數'],
+  ];
+  it.each(bad)('%s catches its stale wording', (id, line) => {
+    expect(lintSpec(`### 13.3 x\n${line}\n`).map((h: { rule: string }) => h.rule)).toContain(id);
+  });
+
+  it('every rule has a counter-example', () => {
+    expect(RULES.map((r: { id: string }) => r.id).sort()).toEqual(bad.map(([id]) => id).sort());
+  });
+
+  it('honours the inline exemption and the §16.5 list', () => {
+    expect(lintSpec('### 14.1 x\nFlight 12 只有計畫值（已失效，見 §16.6）\n')).toEqual([]);
+    expect(lintSpec('### 16.5 x\n- 「助推器捕捉只有」\n')).toEqual([]);
+    expect(lintSpec('### 16.6 x\n| A1 | 用 Flight 7 校準 |\n')).toEqual([]);
+  });
+});

@@ -1,11 +1,20 @@
-# Validation registry (spec §11.2, §13.6 C52).
-# Every test that validates the model against public data is listed here with
-# the configuration it models and the data it compares to. C52 fails if a
-# reference was also used to calibrate a parameter (calibrated_against in
-# vehicle.yaml), or if a reference belongs to a different configuration.
+# Validation registry (spec §11.2, §13.6 C52, §16.6).
+# Every test that validates the model against public data is listed under
+# `validations` with the configuration it models and the data it compares to.
+# C52 fails if a reference was also used to calibrate a parameter
+# (calibrated_against in vehicle.yaml), or if a reference belongs to a
+# different configuration.
 #
-# Configurations: raptor_2019 (FAA Appendix G engine), block2 (Block 2 +
-# Raptor 2: Flights 7, 11), v3 (V3 + Raptor 3: Flight 12).
+# `allocation` is the machine-readable copy of spec §16.6 (the single
+# definition of which flight calibrates, which validates, what may be tuned
+# and what is a boundary condition). tests/lint/spec_allocation.test.ts checks
+# it row by row against docs/SPEC.md; C52 checks calibrate ∩ validate = ∅ and
+# that every calibrated value in vehicle.yaml is a listed tunable.
+#
+# Configurations: raptor_2019 (FAA Appendix G engine); block2 (Block 2 +
+# Raptor 2: Flights 7, 8, 10, 11); v3 (V3 + Raptor 3: Flights 12, 13, 15;
+# Flight 14 unconfirmed); tower (catch-tower arm motion, independent of the
+# booster block).
 validations:
   - checkpoint: C26
     test: tests/checkpoints/C26_raptor_2019_flow.rs
@@ -23,3 +32,25 @@ validations:
     report_only: true
     references:
       - { ref: raptor.raptor3_2024_target.isp_unlabelled, config: raptor3_2024_target }
+
+# Flights named in the allocation whose data are not in vehicle.yaml yet
+# (read by C76/C77 or the build thread). C52 allows only these as unknown ids.
+flights_not_yet_in_data: [ flight5, flight8, flight10, flight13 ]
+
+allocation:
+  - { id: A1,  item: "Block 2 ascent timeline", checkpoints: [C28], config: block2, calibrate: [flight7], validate: [flight11], tunable: [], gate: threshold }
+  - { id: A2,  item: "Block 2 booster return and catch", checkpoints: [C31], config: block2, calibrate: [flight7], validate: [flight8], tunable: [], gate: interval }
+  - { id: A3,  item: "Block 2 Ship ascent to SECO", checkpoints: [C34], config: block2, calibrate: [flight10], validate: [flight11], tunable: [], gate: interval }
+  - { id: A4,  item: "Block 2 entry and flip", checkpoints: [C35], config: block2, calibrate: [flight10], validate: [flight11], tunable: [], gate: interval }
+  - { id: A5,  item: "Ascent guidance target (input, not validation)", checkpoints: [C49], config: block2, calibrate: [], validate: [], boundary: [flight11], tunable: [], gate: none }
+  - { id: A6,  item: "V3 ascent timeline", checkpoints: [C28], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
+  - { id: A7,  item: "Flight 12 (fault-injection case)", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
+  - { id: A8,  item: "V3 booster recovery", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
+  - { id: A9,  item: "Ship tower catch", checkpoints: [C36], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
+  - { id: A10, item: "Entry interface state (boundary condition)", checkpoints: [C76], config: mixed, calibrate: [], validate: [], boundary: [flight10, flight11, flight13, flight15], tunable: [], gate: report_only }
+  - { id: A11, item: "Tower arm motion (video measurement)", checkpoints: [C77], config: tower, calibrate: [flight5, flight7], validate: [flight8], tunable: [], gate: threshold }
+  - { id: A12, item: "ONERA M6 wing", checkpoints: [C13], config: none, calibrate: [], validate: [], tunable: [], gate: threshold }
+  - { id: A13, item: "Catch success rate (Monte Carlo)", checkpoints: [C36], config: none, calibrate: [], validate: [], tunable: [], gate: report_only }
+  - { id: A14, item: "Raptor 2019 mass flow", checkpoints: [C26], config: raptor_2019, calibrate: [], validate: [], tunable: [], gate: threshold }
+  - { id: A15, item: "Raptor 3 thrust reproduction", checkpoints: [C25, C46, C47], config: raptor3, calibrate: [], validate: [], calibrate_refs: [raptor.raptor3.thrust_sl, raptor.rvac3.thrust_vac], tunable: [raptor.raptor3.l1.chamber_pressure_100, raptor.rvac3.area_ratio], gate: convergence }
+  - { id: A16, item: "CF efficiency (derived from FAA 349.6 s vacuum)", checkpoints: [C75], config: raptor_2019, calibrate: [], validate: [], tunable: [], gate: none }

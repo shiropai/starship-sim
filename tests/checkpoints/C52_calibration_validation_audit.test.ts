@@ -90,3 +90,52 @@ describe('C52 calibration/validation audit', () => {
     expect(auditValidations(bad, registry.validations).length).toBeGreaterThan(0);
   });
 });
+
+// Spec §16.6 allocation (data/validation.yaml `allocation`): no flight both
+// calibrates and validates the same item; every flight is in the data with
+// the item's configuration (or listed as not yet entered); every calibrated
+// value in vehicle.yaml is a listed tunable.
+type Alloc = {
+  id: string; config: string; calibrate: string[]; validate: string[];
+  boundary?: string[]; tunable: string[];
+};
+
+export function auditAllocation(veh: Record<string, unknown>, alloc: Alloc[], pending: string[]): string[] {
+  const errors: string[] = [];
+  const flightsData = (veh.flights ?? {}) as Record<string, { config_id?: string }>;
+  const tunables = new Set(alloc.flatMap((a) => a.tunable));
+  for (const a of alloc) {
+    for (const f of a.calibrate) if (a.validate.includes(f)) errors.push(`${a.id}: ${f} both calibrates and validates`);
+    for (const f of [...a.calibrate, ...a.validate, ...(a.boundary ?? [])]) {
+      const d = flightsData[f];
+      if (!d) {
+        if (!pending.includes(f)) errors.push(`${a.id}: ${f} is neither in vehicle.yaml nor listed as pending`);
+      } else if (['block2', 'v3'].includes(a.config) && d.config_id !== a.config) {
+        errors.push(`${a.id}: ${f} is ${d.config_id}, row is ${a.config}`);
+      }
+    }
+    for (const p of a.tunable) if (lookup(veh, p) === undefined) errors.push(`${a.id}: tunable ${p} not in vehicle.yaml`);
+  }
+  for (const p of calibrationInputs(veh).values()) {
+    if (!tunables.has(p)) errors.push(`${p}: calibrated but not a §16.6 tunable`);
+  }
+  return errors;
+}
+
+describe('C52 §16.6 allocation', () => {
+  const alloc: Alloc[] = registry.allocation;
+  const pending: string[] = registry.flights_not_yet_in_data ?? [];
+
+  it('the allocation passes', () => {
+    expect(auditAllocation(vehicle, alloc, pending)).toEqual([]);
+  });
+
+  it.each([
+    ['the same flight calibrating and validating', alloc.map((a) => (a.id === 'A1' ? { ...a, validate: ['flight7'] } : a))],
+    ['a V3 flight in a Block 2 row', alloc.map((a) => (a.id === 'A1' ? { ...a, validate: ['flight15'] } : a))],
+    ['an unknown flight', alloc.map((a) => (a.id === 'A1' ? { ...a, validate: ['flight99'] } : a))],
+    ['a calibrated value that is not a tunable', alloc.map((a) => (a.id === 'A15' ? { ...a, tunable: [] } : a))],
+  ])('rejects %s', (_n, bad) => {
+    expect(auditAllocation(vehicle, bad as Alloc[], pending).length).toBeGreaterThan(0);
+  });
+});

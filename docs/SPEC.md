@@ -1,5 +1,8 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
+<!-- spec-rev: 217 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 217**，匯出時間 2026-12-02 01:29 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+
 Nov 30, 2026 · @Nicholas
 
 > **第一準則（Nicholas，2026-12-01，凌駕本規格書其他所有規則）**：所有模擬事項都必須從實際的物理公式、環境與實驗數據出發，不可以有任何自創或不合理的假設。資料來源為 NASA（NTRS）、FAA、AIAA 與期刊論文。「設計參數」這個標籤不再能替物理量背書。判定規則與執行方式見第 16 節。
@@ -126,6 +129,8 @@ V3 + Raptor 3 已飛 Flight 12、13、15（Flight 14 待查）。Flight 12（202
 - &#91;S8\] [Aviation Week：Starship V3 completes full duration flight despite booster loss](https://www.aviationweek.com/space/launch-vehicles-propulsion/starship-v3-completes-full-duration-flight-despite-booster-loss)；[Spectrum News：Starship 12 test](https://spectrumlocalnews.com/tx/austin/space/2026/05/21/spacex-starship-12-test)
 - &#91;S9\] [What about it!?（YouTube 頻道）](https://www.youtube.com/@Whataboutit)：使用者推薦（2026-12-01）的二手資料來源，可用來系統性地找線索（構型、尺寸、時間軸）。引用時要寫明影片網址與時間戳；與 SpaceX、FAA 等一手來源衝突時，以一手來源為準。
 - &#91;S10\] [SpaceX：Starship Flight 15](https://www.spacex.com/launches/starship-flight-15)（2026-12-01 讀取；一手來源）；另見 [Wikipedia：Starship flight 15](https://en.wikipedia.org/wiki/Starship_flight_15)（二手）
+- &#91;S11\] Flight 10（2025-08-26，Block 2，Ship 37 完成上升、再入與印度洋濺落）：[NASASpaceFlight](https://www.nasaspaceflight.com/2025/08/flight-10-ship-37-block-2/)、[Space.com](https://www.space.com/space-exploration/launches-spacecraft/watch-burnt-and-battered-starship-splash-down-in-indian-ocean-to-wrap-up-historic-flight-10-video-photos)（二手；官方時間軸由 C76/C77 補讀）
+- &#91;S12\] Flight 8（2025-03-06，Block 2，B15 塔臂捕捉；Ship 34 在 SECO 前失效）：[Space.com](https://www.space.com/space-exploration/private-spaceflight/spacex-loses-starship-upper-stage-again-but-catches-giant-super-heavy-booster-during-flight-8-launch-video)、[NASASpaceFlight](https://www.nasaspaceflight.com/2025/03/starship-flight-8-launch/)、[SpacePolicyOnline](https://spacepolicyonline.com/news/ift-8-another-booster-catch-another-starship-rud/)（二手）
 
 Wikipedia 是二手來源，M0 建立 `vehicle.yaml` 時應再追到其引用的 SpaceX 官方公告。
 
@@ -911,7 +916,7 @@ A: A
 | C10 | T2 | NRLMSISE-00 | 與參考實作的官方測試輸出一致 | NRL 公布的參考程式與測試案例 |
 | C11 | T2 | 接觸模型：靜置載具與彈跳 | 能量單調不增；0.1 ms 子步進穩定 | 能量守恆 |
 | C12 | T3 | 網格收斂：三種密度網格 | 網格收斂指標 GCI 低於門檻（數值設定） | Roache GCI 方法 |
-| C13 | T3 | SU2 驗證案例：重現 ONERA M6 機翼 | 壓力係數分佈與實驗數據吻合 | SU2 官方教學案例與 ONERA 風洞資料 |
+| C13 | T3 | SU2 驗證案例：重現 ONERA M6 機翼 | 各站 mean \|ΔCp\| ≤ sim.cfd\_validation\_mean\_abs\_dcp（0.10，跑之前固定），對照 ONERA M6 風洞數據（Schmitt & Charpin，AGARD AR-138；NPARC 2308）；見 §16.6 A12 | SU2 官方教學案例與 ONERA 風洞資料 |
 | C14 | T4 | 面元法：鈕頭駐點壓力 | Cp,max 與正激波 + Modified Newtonian 解析式差 < 1% | 解析解 |
 | C15 | T4 | 稀薄流橋接 | 兩端回到自由分子流與連續流公式，中間平滑 | 解析公式 |
 | C16 | T4 | 係數表插值 | 節點上與 CFD 原值相同；表間連續無跳點 | 內部一致性 |
@@ -926,15 +931,15 @@ A: A
 | C25 | T7 | L1 平衡：Raptor 3 海平面 100% 節流 | 推力重現 2,452 kN 為求解器收斂檢查（殘差 ≤ 1e−6），不是驗證 | S3 |
 | C26 | T7 | 方法交叉驗證：同模型套 Raptor 2 | 2019 FAA 工況：用公開的 Pc 253 bar、喉部與 c\* 效率預測質量流率，與報告推得的 525.0 kg/s 比較，門檻 ±3%，不使用任何校準值（ṁ = Pc·A\*/c\*，與 CF 無關） | S3 |
 | C27 | T7 | L0 表一致性 | L0 查表與 L1 在全工況差 < 0.5% | 內部一致性 |
-| C28 | T8 | 上升時間軸（依 §16.6）：Block 2 + Raptor 2 構型中未公開的參數只用 Flight 7 官方時間軸校準；Flight 11 是留出驗證資料，不得用來調任何參數。V3（已飛 Flight 12、13、15）只報告、不設門檻，解除條件見 §16.6。Flight 12 只當故障注入比對案例 | Max-Q T+1:02 差 ±3%；MECO→熱分離間隔（T+2:37→T+2:39）與飛行一致，門檻不得小於讀取誤差；MECO 絕對時間只報告，不作門檻（方案 1） | S5 |
+| C28 | T8 | 上升時間軸，航次分配見 §16.6 A1（Block 2）、A6（V3）、A7（Flight 12） | Max-Q 時間 ±3%；MECO→熱分離間隔差 ≤ ±1 s（時間軸不確定度）；MECO 絕對時間只報告，不作門檻（Nicholas 方案 1） | S5 |
 | C29 | T8 | 熱分離：剛體拆分 | 分離瞬間總動量守恆；保留內圈 5 顆引擎 | 守恆律；引擎數取自 S1 |
 | C30 | T8 | EKF 一致性：蒙地卡羅 | NEES 落在 χ² 95% 區間 | 標準統計檢定 |
-| C31 | T9 | 助推器時間軸（Block 2 構型）vs Flight 7 | Boostback 結束與捕捉時間（依 §16.6）：Flight 7（T+3:38、T+6:55）校準，Flight 8 留出驗證，差 ±3%，不得小於時間軸不確定度；著陸點火中央 13 顆 | S6、S1 |
+| C31 | T9 | 助推器時間軸（Block 2，依 §16.6 A2） | 區間：熱分離→boostback 結束、boostback 結束→捕捉，各差 ±3% 且不小於 ±1 s；絕對時間只報告；著陸點火中央 13 顆 | S6、S1 |
 | C32 | T9 | 塔臂狀態機：五種塔端故障 | 每種都正確中止，無硬撞 | C77 影片量測（第 6.5 節） |
 | C33 | T9 | 助推器捕捉蒙地卡羅 200 次 | 無引擎故障時成功率、落點誤差分佈與失敗原因（只報告，不設門檻） | 散布依 C76 文獻值；捕捉門檻依 C77 推導 |
-| C34 | T10 | Ship 上升與入軌（Block 2 構型）vs Flight 11 | SECO T+8:58、遠地點 192 km、傾角 26.5° 差 ±3% | S5 |
-| C35 | T10 | 再入與翻轉時間軸（Block 2 構型）vs Flight 11 | 再入 T+47:43、翻轉 T+1:06:00、引擎 3 降 2 於 T+1:06:09 差 ±3% | S5 |
-| C36 | T10 | Ship 塔臂捕捉 | 接觸力未超限、能量單調、蒙地卡羅成功率（只報告，不設門檻） | Flight 15 時間軸 \[S10\]，只報告、不設門檻（Flight 15 是唯一一次 Ship 捕捉，沒有留出資料）；接觸參數由 C77 影片量測，量測前 unverified |
+| C34 | T10 | Ship 上升與入軌（Block 2，依 §16.6 A3） | 區間：熱分離→SECO 差 ±3% 且不小於 ±1 s；SECO 絕對時間、遠地點與傾角只報告（遠地點與傾角是 C49 的導引輸入，見 §16.6 A5） | S5 |
+| C35 | T10 | 再入與翻轉時間軸（Block 2，依 §16.6 A4） | 區間：再入→翻轉、翻轉→引擎 3 降 2，各差 ±3% 且不小於 ±1 s；絕對時間只報告 | S5 |
+| C36 | T10 | Ship 塔臂捕捉 | 接觸力未超限、能量單調、蒙地卡羅成功率（只報告，不設門檻） | 只報告、不設門檻（見 §16.6 A9）；接觸參數由 C77 影片量測，量測前 unverified |
 | C37 | T11 | 引擎台：靜態試車腳本 | 預冷到關機全程跑完，曲線與 L1 輸出逐點相同 | 內部一致性 |
 | C38 | T11 | 1/4 剖面顏色對應 | 抽樣 10 個部件，顏色映射與數值相符 | 內部一致性 |
 | C39 | T12 | 畫質效能 | 中檔畫質在中階筆電 60 fps | 數值設定 |
@@ -1006,8 +1011,8 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 模組 | 需要的輸入 | 公開狀況 | 判定 | 處理方式 |
 | --- | --- | --- | --- | --- |
 | 6DOF、重力、大氣 | 常數與標準模型 | 全部公開（WGS84、US1976、NRLMSISE-00） | 可做 | — |
-| 載具質量 | 乾重、推進劑、貯箱尺寸 | Block 2 部分公開；V3 乾重未公開；第二代 Ship 只知道「推進劑多 60% 以上」 | 有條件可做 | V3 乾重用 Flight 12 直播遙測校正；第二代 Ship 只做推算，不宣稱精度（rev 213 註：V3 已飛 Flight 12、13、15，校準與驗證航次見 §1.3 與 C28） |
-| 空氣動力學 | 外形、係數 | 沒有 CAD，也沒有公開係數 | 可做，精度無法對外驗證 | 近似外形 + 跨方法比對；誤差由時間軸校正吸收 |
+| 載具質量 | 乾重、推進劑、貯箱尺寸 | Block 2 部分公開；V3 乾重未公開；第二代 Ship 只知道「推進劑多 60% 以上」 | 有條件可做 | V3 乾重用 Flight 12 直播遙測校正（已失效，見 §16.6）；第二代 Ship 只做推算，不宣稱精度 |
+| 空氣動力學 | 外形、係數 | 沒有 CAD，也沒有公開係數 | 可做，精度無法對外驗證 | 近似外形 + 跨方法比對；誤差由時間軸校正吸收（已失效，見 §16.6：校準只能調「可調參數」欄列出的量） |
 | 熱力學 | 隔熱瓦與鋼材性質、熱流遙測 | 都未公開 | 可做（展示級） | 替代材料；只與解析解比對 |
 | 流體力學 | 貯箱幾何、擋板 | 未公開 | 可做 | 容積由質量與密度推導；擋板阻尼為 unverified（改用 NASA SP-106 擋板阻尼實驗關聯式） |
 | Raptor L0 | 推力、O/F、Isp | 海平面與 RVac 推力、O/F 公開；Isp 未公開 | 可做 | Isp 由 L1 校準推導（13.5） |
@@ -1016,7 +1021,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 塔臂 | 尺寸、速度 | 未公開（Pad 2 只知道臂「更短、更快」） | 可做（待補依據，見第 16 節） | 介面標明 |
 | Ship 捕捉 | 真實實例 | 無 | 只能做假設情境 | 不宣稱真實 |
 | 寫實畫面 | WebGPU 效能 | 中階筆電上 42 個體積噴流加大量粒子能否 60 fps 未驗證 | 風險最高 | 遠景合併噴流、粒子分級；C39 實測 |
-| 時間軸 ±3% | 實際事件時間 | Flight 7、11 公開；Flight 12 只有計畫值（rev 214 註：此為歷史紀錄，現行航次分配見 §16.6） | 可測，但只對同構型 | 校正與驗證分開；Flight 12 實際時間從直播抄錄（rev 214 註：此為歷史紀錄，現行航次分配見 §16.6） |
+| 時間軸 ±3% | 實際事件時間 | Flight 7、11 公開；Flight 12 只有計畫值（已失效，見 §16.6） | 可測，但只對同構型 | 校正與驗證分開；Flight 12 實際時間從直播抄錄（已失效，見 §16.6） |
 
 ### 14.2 這次修正的問題
 
@@ -1088,7 +1093,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | C24 | 與解析式差 2e−15 | 符合，但比熱比 γ 仍用掃描值，改用 C23 燃燒表 γ 排入 C57 |
 | C25 | 推力 2,452.0 kN，功率與質量守恆殘差 < 1e−12 | 守恆部分符合；推力是校正檢查，本來就會對上。**要注意**：喉部幾何取自 FAA 文件裡 2019 年的引擎，卻拿來算 Raptor 3，所以 344 bar 的成立前提是「Raptor 3 喉部和 2019 年引擎相同」，這一點未公開。在 `vehicle.yaml` 寫明前提、引擎台加註明，排入 C58 |
 
-**C26 不是卡住**：`docs/CHECKPOINTS.md` 把 C26 列為「等 347 s 一手來源」，但 13.3 已改成只用 230 tf 海平面推力當門檻，347 s 不作門檻，現在就可以做。修正這個誤標並防止再發生，排入 C56。（rev 209 註：C26 之後改為 2019 FAA 工況的質量流率 525.0 kg/s，見 §13.3。）
+**C26 不是卡住**：`docs/CHECKPOINTS.md` 把 C26 列為「等 347 s 一手來源」，但 13.3 已改成只用 230 tf 海平面推力當門檻，347 s 不作門檻，現在就可以做。修正這個誤標並防止再發生，排入 C56。（已失效，見 §16.6 A14：C26 改為 2019 FAA 工況的質量流率 525.0 kg/s）
 
 ### 15.4 新增：測試檢視排入流程的 checkpoint（C56–C62）
 
@@ -1169,9 +1174,9 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | C73 | 規則 5、P3-1 | 所有 yaml 加 `kind` 欄位；C03 對 physical 且 design 判失敗；列出「只讀過二手來源」的數值清單 | C03 違規數為 0，或每項都已轉成 unverified 並讓依賴的 checkpoint 顯示卡住；二手清單由 C62 引用 | S |
 | C74 | P2-2 | CI 重新產生離線結果：重跑 tools/\*.py、cfd/c13/compare.py、Cantera；提交 CEA 原始 .out 與 SU2 表面解（或雜湊） | CI 重算結果與已提交的 JSON 逐項一致；不一致即失敗 | M |
 | C75 | A、P2-1 | Raptor L1 改為物理：富燃預燃室用有限速率化學；泵、渦輪效率與壓降取自 SSME、RD-180、IPD 的類比值（analog，附參考系統、頁碼與相似性理由）與 NASA SP-125；泵入口壓力由貯箱壓力、液柱與 C21 管路損失推導；CF 效率改用由 FAA 349.6 s（真空）推導的 0.964（2019 引擎，物理推導值；Raptor 3 標 analog），取代理想值 1.0，並重新校準 C25、C46、C47；推進劑用有來源的過冷溫度，找不到則 unverified。C26 刪除比衝 349.6 s 的 report-only 輸出，validation.yaml 該筆改登記到 vehicle.yaml，作為 cf\_efficiency 的 derived\_from，讓 C52 擋住同一數據既校準又驗證；C26 的 525.0 kg/s 流量門檻與 CF 無關，仍是獨立檢查 | 349.6 s 先確認背壓條件，只用來推導 CF 效率，不作 C26 門檻；C26 維持 525.0 kg/s 質量流率門檻；c\* 2.0% 差異找出原因並記錄；各輸入都有來源或推導式 | L |
-| C76 | B、P2-3 | 再入改為物理：進入介面狀態從 Flight 11／15 官方直播疊字抄錄（附時間戳與量測不確定度）；後掠圓柱駐點線加熱；熱流上限由 q = εσT⁴ 與 TPSX 數據推導；實際太空天氣指數；旋轉地球；Earth-GRAM 散布；低速段接 C12；C17 只能採用經飛行或電弧風洞數據驗證的加熱模型，或寫明加熱誤差範圍，不得用自訂修正係數，寫成決策紀錄 | 每個輸入有來源或推導式；C17 決策紀錄存在且門檻依它設定 | L |
-| C77 | D | 發射塔改為動力學：載具垂直運動加臂與緩衝器的彈簧–阻尼；臂的張角、角速度、延遲從 Flight 5、7、15 官方影片逐格量測（以 9 m 直徑為比例尺，附量測不確定度）；臂面摩擦係數用公開摩擦學實驗數據（如鋼對鋼手冊值，附出處），找不到標 unverified | supervisor 不再含自創判定公式；量測方法與結果有紀錄；C32 重新通過 | M |
-| C78 | C | 上升輸入：推力與 Isp 由 L0 引擎模型乘以有來源的引擎數；分離狀態取 Flight 11／15 直播遙測 | data/ascent.yaml 無 physical 且 design 的值；C49 重新通過 | S |
+| C76 | B、P2-3 | 再入改為物理：進入介面狀態從官方直播疊字抄錄，作為同一次飛行的邊界條件（航次見 §16.6 A10，Block 2 與 V3 分開；附時間戳與量測不確定度）；後掠圓柱駐點線加熱；熱流上限由 q = εσT⁴ 與 TPSX 數據推導；實際太空天氣指數；旋轉地球；Earth-GRAM 散布；低速段接 C12；C17 只能採用經飛行或電弧風洞數據驗證的加熱模型，或寫明加熱誤差範圍，不得用自訂修正係數，寫成決策紀錄 | 每個輸入有來源或推導式；C17 決策紀錄存在且門檻依它設定 | L |
+| C77 | D | 發射塔改為動力學：載具垂直運動加臂與緩衝器的彈簧–阻尼；臂的張角、角速度、延遲從官方影片逐格量測（航次與塔別見 §16.6 A11；不同塔的臂機構不共用參數，除非有來源證明相同；以 9 m 直徑為比例尺，附量測不確定度）；臂面摩擦係數用公開摩擦學實驗數據（如鋼對鋼手冊值，附出處），找不到標 unverified | supervisor 不再含自創判定公式；量測方法與結果有紀錄；C32 重新通過 | M |
+| C78 | C | 上升輸入：推力與 Isp 由 L0 引擎模型乘以有來源的引擎數；分離狀態取同一次飛行的直播遙測，作為邊界條件（航次見 §16.6） | data/ascent.yaml 無 physical 且 design 的值；C49 重新通過 | S |
 | C79 | E | 感測器規格改用同級真實航太硬體的公開規格表（標明「同級真實硬體」，不宣稱 SpaceX 使用） | 每個感測器參數附規格表來源；C53、C54 重新通過 | M |
 | C80 | F、P3-3 | 沉降臨界 Bond 數改用 NASA TN D-2267 的 0.84（該值是接觸角 0°、圓柱倒置 180° 的界面穩定臨界值，用作「出口已沉降」判據屬延伸使用，須註明適用條件並以 C61 做敏感度分析）；沉降時間用 NASA Lewis 落塔關聯式；C19 補出流與 pV 功；測試物性改用 NIST、Cantera、TPSX | C19 第一定律閉合；C22、C61 重新通過 | M |
 | C81 | G | 稀薄過渡區橋接改用 Wilmoth、Blanchard、Moss（1998，NTRS 20040095951）原文常數；另為 §3.9 A 的噴流干擾（熱分離衝擊、著陸點火氣流分離）選定已發表的實驗關聯式，寫明作者、年份、出處與適用範圍 | 常數與原文逐字一致；C15 重新通過；噴流干擾關聯式有出處與適用範圍，超出範圍時標示外插 | S |
@@ -1185,58 +1190,85 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 
 ### 16.4 審查紀錄索引
 
-依 Nicholas 12/2 決定，審查原文不再整份貼進本文件，改存在 repo 的 docs/reviews/，跟 spec 一起 commit。原文由管理者寫入 /mnt/project-files/reviews/，規格製作者只讀、不寫，再原樣複製到 repo。本節只列索引與處理狀態。
+依 Nicholas 12/2 的決定，審查原文不再整份貼進本文件，改存在 repo 的 docs/reviews/，跟 spec 一起 commit。原文由管理者寫入 /mnt/project-files/reviews/；規格製作者只讀、不寫，再原樣複製到 repo。本節只列索引與處理狀態。
 
 | 編號 | 對象 | 原文（repo） | 處理狀態 |
 | --- | --- | --- | --- |
-| 程式審查 1 | 程式（至 6ee316c 前） | [test-review-2026-12-01.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-01.md) | P1-1、P1-2、P3-1 已完成；其餘由 C73–C82 承接。勘誤（規格核對 #1 N2）：P2-3 撤回「自訂修正係數」選項，C17 只能採用經飛行或電弧風洞數據驗證的模型，或寫明誤差範圍（C76） |
+| 程式審查 1 | 程式（基準 9353526） | [test-review-2026-12-01.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-01.md) | P1-1、P1-2、P2-4、P3-1 已完成，其餘由 C73–C82 承接。勘誤（規格核對 #1 N2）：P2-3 撤回「自訂修正係數」選項；C17 只能採用經飛行或電弧風洞數據驗證的模型，或寫明誤差範圍（C76） |
 | 程式審查 2 | 第一準則全面審查 | [test-review-2026-12-01-b.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-01-b.md) | 退回項見 §16.2，新 checkpoint C73–C82 見 §16.3 |
 | 規格核對 #1 | rev 201 | [spec-check-rev201.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev201.md) | N1–N9 與四項建議於 rev 202–205 寫入，核對 #2 確認通過 |
-| 程式審查 3 | 6ee316c..dd001da | [test-review-2026-12-01-c.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-01-c.md) | R3-1 寫入 §1.2 與 C75：CF 效率 0.964 由 FAA 349.6 s（真空）推導；C26 仍是 525.0 kg/s 質量流率獨立檢查 |
+| 程式審查 3 | 6ee316c..dd001da | [test-review-2026-12-01-c.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-01-c.md) | R3-1 寫入 §1.2 與 C75，並已在 69d3425 實作（CF 效率 0.9644、Pc 356.95 bar）；C26 仍是 525.0 kg/s 質量流率獨立檢查 |
 | 規格核對 #2 | rev 205 | [spec-check-rev205.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev205.md) | S2-1～S2-3 於 rev 206 處理 |
-| 規格核對 #3 | rev 207 | [spec-check-rev207.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev207.md) | S3-1、S3-2 於 rev 208 處理（C46、C47 改求解器收斂） |
+| 規格核對 #3 | rev 207 | [spec-check-rev207.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev207.md) | S3-1、S3-2 於 rev 208 處理 |
 | 規格核對 #4 | rev 208 | [spec-check-rev208.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev208.md) | S4-1～S4-3 於 rev 209 處理 |
-| 規格核對 #5 | rev 209 | [spec-check-rev209.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev209.md) | S5-1、S5-2（方案 a）於 rev 211 處理 |
+| 規格核對 #5 | rev 209 | [spec-check-rev209.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev209.md) | S5-1、S5-2（方案 a）於 rev 211 處理；S5-1 的範圍依 #8 S8-1 收窄為 C28 |
 | 規格核對 #6 | rev 211 | [spec-check-rev211.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev211.md) | S6-1、S6-2 於 rev 212 處理 |
 | 規格核對 #7 | rev 212 | [spec-check-rev212.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev212.md) | S7-1 第 1–3 項與 S7-2 於 rev 213 處理；第 4 項（vehicle.yaml）交建置執行緒 |
+| 程式審查 4 | C73（69d3425，基準 dd001da） | [test-review-2026-12-02.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-02.md) | R4-1～R4-4 交建置執行緒；data/validation.yaml 過時的部分由規格製作者在規格核對 #8 S8-6 一併處理 |
+| 規格核對 #8 | rev 215 | [spec-check-rev215.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev215.md) | S8-1～S8-6 與兩項小修於 rev 216 處理，repo 同步 commit |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
-目標：每一輪都抓得到真正的錯誤，不為零星舊文字反覆來回。
+目標：每一輪都抓得到真正的錯誤，不為零星舊文字反覆來回。能寫成程式的檢查一律寫成程式。
 
-1. **核對時機**：每完成一個 checkpoint，或每天一次，取先到者，批次核對。只有三種情況立即核對：與 Nicholas 的決定衝突、事實錯誤會改變門檻或校準/驗證分配、checkpoint 定義錯誤。
+1. **核對時機**：每完成一個 checkpoint，或每天一次，取先到者，批次核對。以下四種情況立即核對：
+   1. 與 Nicholas 的決定衝突。
+   2. 事實錯誤會改變門檻或校準/驗證分配。
+   3. checkpoint 定義錯誤。
+   4. 物理量的數值或來源有錯，而程式已經在用。
 2. **規格製作者送審前自檢**（缺一項不得送審）：
-   1. 依下方「舊文字清單」全文搜尋，清到零。
-   2. 對照 §16.6 驗證資料分配表與 Nicholas 決定紀錄，確認沒有任何章節與它們衝突。
-   3. 列出這次改動的章節與 rev 範圍。
-   4. spec 匯出為 repo 的 docs/SPEC.md，新審查原文複製到 docs/reviews/，commit（訊息寫 rev 號）並 push。
-3. **管理者核對**：讀上次核對之後的差異（sinceRev），再依舊文字清單全文搜尋，並逐列核對 §16.6。結論分「需修正」與「小修」。小修累積到下一批，不單獨開一輪。事實更正必須附來源，一手優先。每次核對都列出「已確認通過」的項目。
-4. **單一定義**：校準/驗證航次、是否設門檻，只在 §16.6 定義；其他章節只引用「見 §16.6」，不重複敘述。若有衝突，以 §16.6 為準，並列為需修正。
-5. **清單成長**：每輪找到的新問題類型，由規格製作者加入舊文字清單，之後每輪都會檢查。
-6. **檔案規則**：/mnt/project-files/reviews/ 由管理者寫入，規格製作者只讀。讀不到時，等約 10 秒重讀，仍讀不到就經協調者詢問。
+   1. 把 spec 匯出為 repo 的 docs/SPEC.md，開頭寫 rev 號與匯出時間。
+   2. 執行 `node tools/spec_lint.mjs docs/SPEC.md`，命中數必須為零。
+   3. data/validation.yaml 的 allocation 與 §16.6 逐列一致；`npx vitest run tests/lint tests/checkpoints/C52_calibration_validation_audit.test.ts` 通過。
+   4. 人工檢查下方「只能人工檢查」的類型。
+   5. 列出改動的章節與 rev 範圍；新審查原文複製到 docs/reviews/；commit（訊息寫 rev 號）並 push。
+3. **管理者核對**：讀上次核對後的差異（sinceRev），執行同一支 lint 與測試，逐列核對 §16.6，再人工檢查「只能人工檢查」的類型。結論分「需修正」與「小修」。小修累積到下一批，不單獨開一輪。事實更正必須附來源，一手優先。每次核對都列出「已確認通過」的項目。
+4. **單一定義**：校準/驗證航次、可調參數、邊界條件、是否設門檻，只在 §16.6 定義，程式版是 data/validation.yaml 的 allocation。其他章節只寫「見 §16.6」加列號，不重述。若有衝突，以 §16.6 為準，並列為需修正。
+5. **清單成長**：每輪找到的新問題類型，能寫成正規表示式的加進 tools/spec\_lint.mjs，不能的加進下方人工清單。
+6. **豁免**：歷史章節（§14、§15）的舊文字只能用行內標記「（已失效，見 §16.6）」豁免；本節的清單本身不受 lint 檢查。
+7. **檔案規則**：/mnt/project-files/reviews/ 由管理者寫入，規格製作者只讀。讀不到時，等約 10 秒重讀，仍讀不到就經協調者詢問。
 
-**舊文字清單**（送審前必須搜尋到零，或只出現在 docs/reviews/ 的原文中）：
+**由 lint 自動檢查**（tools/spec\_lint.mjs，命中即 CI 失敗）：
 
-- 「±3%」用在校準重現上（C25、C46、C47、M8、§11.2 必須是「求解器收斂檢查（殘差 ≤ 1e−6），不是驗證」）
-- 實體參數標 design，或「無來源者標 design」
-- 「Flight 12 只有計畫時間軸」、「V3 只有 Flight 15」、「V3 對 Flight 12」
-- 「230 tf」、「347 s」被當成 C26 門檻；「C26 與 349.6 s 比對」
-- 「助推器捕捉只有 Flight 7」
-- 同一次飛行同時用於校準與驗證
-- 自訂修正係數、無來源的假設值
+- 「±3%」用在推力或校準重現上（必須是「求解器收斂檢查（殘差 ≤ 1e−6），不是驗證」）
+- 「無來源者標 design」
+- 「Flight 12 只有計畫」「V3 只有／僅 Flight 15」「V3 對 Flight 12」
+- 「230 tf」「347 s」被當成門檻；「C26 與 349.6 s 比對」
+- 「助推器捕捉只有」
+- 絕對 T+ 時間後接「差 ±」門檻
+- 遠地點或傾角後接「差 ±」門檻（導引輸入，屬自我驗證）
+- 同一項混寫 Block 2 與 V3 航次（例如「Flight 11／15」）
+- 「誤差由……校正吸收」
+- §16.6 以外寫「用 Flight N 校準」「Flight N 留出驗證」等航次分配
+- 沒有數值的「與飛行一致」「與實驗數據吻合」門檻
+- 自訂修正係數
+
+**只能人工檢查**：
+
+- 驗證量等於導引目標或模型輸入（自我驗證）的其他形式
+- 校準的量不在 §16.6「可調參數」欄
+- 新增數值沒有 \[Sx\] 來源、推導式或 unverified 標記（data/ 底下的值由 C73 自動檢查，spec 本文只能人工）
+- 同一次飛行同時用於校準與驗證：data/validation.yaml 的 allocation 由 C52 自動檢查，spec 本文靠 §16.6 單一定義
 
 ### 16.6 驗證資料分配表（唯一定義）
 
-校準與驗證航次必須在看資料前寫進本表。所有時間軸門檻都不得小於時間軸本身的不確定度（SpaceX 官方時間標示「約略」）。
+校準與驗證航次必須在看資料前寫進本表，程式版是 data/validation.yaml 的 allocation，兩者由測試逐列比對。所有時間門檻都比較兩次飛行一致的時間區間，絕對 T+ 時間只報告。區間門檻是 ±3%，且不得小於時間軸本身的不確定度：SpaceX 官方時間標示「約略」，以整秒公布，所以一個區間的不確定度取 ±1 s（兩端各 ±0.5 s 的捨入）。「可調參數」是校準時唯一允許調整的量；先驗範圍沒有來源的，標 unverified，補齊前不得校準。「邊界條件」取自同一次飛行的遙測，作為初始狀態，不算校準。
 
-| 構型 / 項目 | 校準 | 留出驗證 | 門檻 | 依據 |
-| --- | --- | --- | --- | --- |
-| Block 2 + Raptor 2 上升時間軸（C28） | Flight 7 | Flight 11（不得用來調任何參數） | Max-Q ±3%；MECO→熱分離間隔與飛行一致；MECO 絕對時間只報告 | Nicholas 方案 1；核對 #5 S5-1 |
-| Block 2 助推器 boostback 與捕捉時間（§13.3 助推器回收列） | Flight 7 | Flight 8（2025-03-06，B15） | ±3% | 核對 #6 S6-2；Flight 12–14 無助推器捕捉（Flight 14 為間接證據，C77 再確認）；Flight 5 屬 Block 1，不用 |
-| V3 + Raptor 3 上升時間軸（C28） | 待定 | 待定 | 只報告 | 已飛 Flight 12、13、15（Flight 14 待查）。C76/C77 從直播遙測確認至少兩次正常上升（全部引擎運轉到 MECO）後，先在本表寫定一次校準、一次驗證（候選 Flight 13 校準、Flight 15 驗證），才設 ±3% 門檻；核對 #7 S7-1 |
-| Flight 12（V3） | 不用 | 不用 | 只報告 | 上升段引擎提早關機，只當故障注入（引擎失效）比對案例 |
-| Ship 塔臂捕捉（C36） | 無 | 無 | 只報告 | Flight 15 是唯一一次 Ship 捕捉，沒有留出資料 |
-| 捕捉成功率（蒙地卡羅） | — | — | 只報告 | Nicholas 12/1 決定，等有真實統計再設門檻 |
-| Raptor 2019 引擎質量流率（C26） | 不使用任何校準值 | FAA 2019：525.0 kg/s | ±3% | Pc 253 bar、喉部、c\* 效率；ṁ = Pc·A\*/c\*，與 CF 無關 |
-| Raptor 3 推力重現（C25、C46、C47、M8、§11.2） | 第 1.2 節有來源推力 | 無留出數據 | 求解器收斂（殘差 ≤ 1e−6），不是驗證 | 程式審查 1 P1-2；Raptor 2 留出驗證無法執行（Pc、喉部未公開） |
-| CF 效率 0.964 | FAA 349.6 s（真空）推導 | — | 不作驗證 | 程式審查 3 R3-1；349.6 s 是 cf\_efficiency 的 derived\_from，C52 禁止再拿來驗證 |
+| ID | 構型 / 項目 | 校準 | 留出驗證 | 可調參數 | 邊界條件 | 門檻 | 依據 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | Block 2 + Raptor 2 上升時間軸（C28） | Flight 7 | Flight 11（不得用來調任何參數） | C28 所需的未公開參數：助推器乾重、節流剖面（先驗範圍 unverified，補齊前不得校準） | 起飛狀態（§1 有來源的推進劑量） | Max-Q 時間 ±3%；MECO→熱分離間隔差 ≤ ±1 s；MECO 絕對時間只報告 | Nicholas 方案 1；核對 #5 S5-1、#8 S8-1 |
+| A2 | Block 2 助推器返回與捕捉（C31） | Flight 7 | Flight 8（2025-03-06，B15）\[S12\] | boostback 預留推進劑（先驗範圍 unverified） | 熱分離狀態（同次飛行遙測） | 熱分離→boostback 結束、boostback 結束→捕捉，各 ±3% 且不小於 ±1 s；絕對時間只報告 | 核對 #6 S6-2、#8 S8-2；Flight 12–14 無助推器捕捉（Flight 14 為間接證據，C77 再確認）；Flight 5 屬 Block 1，不用 |
+| A3 | Block 2 Ship 上升到 SECO（C34） | Flight 10（2025-08-26，Ship 37）\[S11\] | Flight 11 | Ship 乾重、Ship 節流剖面（先驗範圍 unverified） | 熱分離狀態（同次飛行遙測） | 熱分離→SECO ±3% 且不小於 ±1 s；SECO 絕對時間、遠地點、傾角只報告 | 核對 #8 S8-1、S8-2；Flight 7、8 的 Ship 在 SECO 前失效，不能校準 |
+| A4 | Block 2 再入與翻轉（C35） | Flight 10 \[S11\] | Flight 11 | 沿用 A3 的 Ship 乾重；氣動與加熱依 C76 物理模型，不得用時間軸調整 | 進入介面狀態（A10，同次飛行遙測） | 再入→翻轉、翻轉→引擎 3 降 2，各 ±3% 且不小於 ±1 s；絕對時間只報告 | 核對 #8 S8-2 |
+| A5 | 上升導引目標（C49） | 不適用 | 不適用 | 無 | Flight 11 遠地點 192 km、傾角 26.5° 是導引輸入 | 不作驗證；A3 的遠地點與傾角只報告 | 核對 #8 S8-1 |
+| A6 | V3 + Raptor 3 上升時間軸（C28） | 待定 | 待定 | Raptor 3 Pc、節流程序、推進劑載量（未公開） | 待定 | 只報告。已飛 Flight 12、13、15（Flight 14 待查）。C76/C77 從直播遙測確認至少兩次正常上升（全部引擎運轉到 MECO）後，先在本表寫定一次校準、一次驗證（候選 Flight 13 校準、Flight 15 驗證），才設區間門檻 | 核對 #7 S7-1 |
+| A7 | Flight 12（V3） | 不用 | 不用 | 無 | 無 | 只報告；上升段引擎提早關機，只當故障注入（引擎失效）比對案例 | 核對 #7 S7-1 |
+| A8 | V3 助推器回收 | 不用 | 不用 | 無 | 無 | 只報告；Flight 12、13、15 的助推器都沒有回收成功，只當故障案例 | 核對 #8 S8-5 |
+| A9 | Ship 塔臂捕捉（C36） | 無 | 無 | 無 | 無 | 只報告；Flight 15 是唯一一次 Ship 捕捉，沒有留出資料 | 核對 #6 |
+| A10 | 進入介面狀態（C76） | 不校準 | 不適用 | 無 | Block 2：Flight 10（供 A4 校準）、Flight 11（供 A4 驗證）；V3：Flight 13、15，Flight 12 只供故障案例。各自只用於同一次飛行 | 只報告；記錄量測不確定度 | 核對 #8 S8-5 |
+| A11 | 塔臂運動（C77） | 不校準（影片量測）：Flight 5、7 | Flight 8（同一座塔才可） | 無；臂張角、角速度、延遲為量測值，附不確定度 | 無 | 量測值與 Flight 8 的差不得超過量測不確定度 | Flight 5、7、8 的捕捉塔為 Starbase Pad 1 塔（C77 讀影片時確認）；Flight 15 的 Ship 捕捉塔待確認；不同塔的臂機構不共用參數，除非有來源證明相同。臂運動與助推器 Block 無關，所以 Block 1 的 Flight 5 可用於量測臂 |
+| A12 | ONERA M6 機翼（C13） | 無 | 風洞數據：Schmitt & Charpin（AGARD AR-138；NPARC 2308） | 無 | 同一實驗的來流條件 | 各站 mean \|ΔCp\| ≤ sim.cfd\_validation\_mean\_abs\_dcp（0.10，跑之前固定） | 核對 #8 S8-5 |
+| A13 | 捕捉成功率（蒙地卡羅） | 無 | 無 | 無 | 無 | 只報告；有真實統計後再設門檻 | Nicholas 12/1 決定 |
+| A14 | Raptor 2019 引擎質量流率（C26） | 無（不使用任何校準值） | FAA 2019：525.0 kg/s | 無 | Pc 253 bar、喉部、c\* 效率 | ±3%（ṁ = Pc·A\*/c\*，與 CF 無關） | 核對 #4 S4-1 |
+| A15 | Raptor 3 推力重現（C25、C46、C47、M8、§11.2） | 第 1.2 節有來源的推力：raptor3.thrust\_sl、rvac3.thrust\_vac | 無留出數據 | raptor.raptor3.l1.chamber\_pressure\_100、raptor.rvac3.area\_ratio | 2019 引擎喉部、面積比、c\* 效率 | 求解器收斂（殘差 ≤ 1e−6），不是驗證 | 程式審查 1 P1-2；Raptor 2 留出驗證無法執行（Pc、喉部未公開） |
+| A16 | CF 效率 0.964 | 由 FAA 349.6 s（真空）推導 | 無 | 無（推導值） | 無 | 不作驗證；349.6 s 是 cf\_efficiency 的 derived\_from，C52 禁止再拿來驗證 | 程式審查 3 R3-1 |
