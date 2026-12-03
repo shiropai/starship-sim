@@ -50,15 +50,23 @@ fn calibrated_paths(v: &Value, prefix: &str, out: &mut Vec<String>) {
 }
 
 fn l1_params(doc: &Value, pc: f64) -> L1Params {
-    let r = val(doc, "raptor.raptor3.l1.throat_radius");
+    engine_params(doc, "raptor3", pc)
+}
+
+/// L1 thrust-chamber parameters of an engine (`raptor3` or `raptor2`, C84):
+/// geometry and efficiencies from its own analog entries; turbomachinery
+/// fields from Raptor 3 (they do not enter the thrust chamber).
+fn engine_params(doc: &Value, engine: &str, pc: f64) -> L1Params {
+    let g = |k: &str| val(doc, &format!("raptor.{engine}.l1.{k}"));
+    let r = g("throat_radius");
     let l1 = |k: &str| val(doc, &format!("raptor.raptor3.l1.{k}"));
     L1Params {
         throat_area: core::f64::consts::PI * r * r,
-        area_ratio: val(doc, "raptor.raptor3.l1.nozzle_area_ratio"),
+        area_ratio: g("nozzle_area_ratio"),
         chamber_pressure: pc,
         mixture_ratio: val(doc, "raptor.family.mixture_ratio"),
-        cstar_efficiency: val(doc, "raptor.raptor3.l1.cstar_efficiency"),
-        cf_efficiency: l1("cf_efficiency"),
+        cstar_efficiency: g("cstar_efficiency"),
+        cf_efficiency: g("cf_efficiency"),
         film_fraction: val(doc, "raptor.family.film_fraction_2019"),
         opb_mixture_ratio: l1("opb_mixture_ratio"),
         fpb_mixture_ratio: l1("fpb_mixture_ratio"),
@@ -103,6 +111,19 @@ fn calibrate(doc: &Value, path: &str) -> Option<(&'static str, f64, f64)> {
             let fitted = fit_rvac_area_ratio(b.chamber_pressure, b.throat_area, b.cf_efficiency, target)?;
             Some((target_path, target, fitted))
         }
+        "raptor.raptor2.l1.chamber_pressure_100" => {
+            let target_path = "raptor.raptor2.thrust_sl";
+            let target = val(doc, target_path);
+            let fitted = calibrate_chamber_pressure(&engine_params(doc, "raptor2", 0.0), target, P0).ok()?;
+            Some((target_path, target, fitted))
+        }
+        "raptor.rvac2.area_ratio" => {
+            let target_path = "raptor.rvac2.thrust_vac";
+            let target = val(doc, target_path);
+            let b = engine_params(doc, "raptor2", val(doc, "raptor.raptor2.l1.chamber_pressure_100"));
+            let fitted = fit_rvac_area_ratio(b.chamber_pressure, b.throat_area, b.cf_efficiency, target)?;
+            Some((target_path, target, fitted))
+        }
         _ => None,
     }
 }
@@ -112,6 +133,11 @@ fn model_output(doc: &Value, path: &str, x: f64) -> f64 {
         "raptor.raptor3.l1.chamber_pressure_100" => thrust_chamber(&l1_params(doc, x), P0).unwrap().4,
         "raptor.rvac3.area_ratio" => {
             let b = l1_params(doc, val(doc, "raptor.raptor3.l1.chamber_pressure_100"));
+            rvac_thrust_vac(b.chamber_pressure, b.throat_area, b.cf_efficiency, x).unwrap()
+        }
+        "raptor.raptor2.l1.chamber_pressure_100" => thrust_chamber(&engine_params(doc, "raptor2", x), P0).unwrap().4,
+        "raptor.rvac2.area_ratio" => {
+            let b = engine_params(doc, "raptor2", val(doc, "raptor.raptor2.l1.chamber_pressure_100"));
             rvac_thrust_vac(b.chamber_pressure, b.throat_area, b.cf_efficiency, x).unwrap()
         }
         _ => unreachable!(),

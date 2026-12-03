@@ -807,7 +807,7 @@ raptor:
       unit: N
       status: sourced
       sources: [ S3, S3a ]
-      note: "230 tf (S3a: Raptor 3 sea-level is 'up from 230 tf')."
+      note: "230 tf (S3a: Raptor 3 sea-level is 'up from 230 tf'). Rating actually flown on Flights 7-11 (spec A17): checked 2026-12-04, the SpaceX flight pages S5a (Flight 11) and S6a (Flight 7) quote no engine thrust, so 230 tf is the only SpaceX figure for Raptor 2."
       kind: physical
     dry_mass:
       value: 1630.0
@@ -822,6 +822,73 @@ raptor:
       sources: [ S3 ]
       note: "Page table lists 347 s without a sea-level/vacuum label; must not be used as sea-level Isp (spec §1.2, rev 188)."
       kind: physical
+    l1:
+      # C84 (spec §16.7 item 8): Raptor 2 L1 uses the Raptor 3 equations and
+      # solver; geometry and efficiencies are analogs of the 2019 engine, the
+      # chamber pressure is calibrated to the sourced 230 tf sea-level thrust.
+      throat_radius:
+        value: 0.1107948
+        unit: m
+        status: analog
+        kind: physical
+        sources: [FAA_APPG]
+        reference_system: "2019 Raptor booster engine (FAA Draft PEA Appendix G)"
+        similarity: "Same engine family and cycle (full-flow staged combustion), same propellants (LOX/CH4) and O/F 3.6, same pressure class (253 bar in 2019, ~300 bar Raptor 2), sea-level bell nozzle. Raptor 2's own value is not public."
+        analog_of: raptor.family.throat_radius_2019
+        pages: "FAA_APPG p.2 Table 1 (throat radius 4.362 in)"
+      nozzle_area_ratio:
+        value: 34.34
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [FAA_APPG]
+        reference_system: "2019 Raptor booster engine (FAA Draft PEA Appendix G)"
+        similarity: "Same engine family and cycle (full-flow staged combustion), same propellants (LOX/CH4) and O/F 3.6, same pressure class (253 bar in 2019, ~300 bar Raptor 2), sea-level bell nozzle. Raptor 2's own value is not public."
+        analog_of: raptor.family.nozzle_area_ratio_booster
+        pages: "FAA_APPG p.1 §2.0 ('34.34:1 regeneratively-cooled thrust chamber nozzle')"
+      cstar_efficiency:
+        value: 0.986
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [FAA_APPG]
+        reference_system: "2019 Raptor booster engine (FAA Draft PEA Appendix G)"
+        similarity: "Same engine family and cycle (full-flow staged combustion), same propellants (LOX/CH4) and O/F 3.6, same pressure class (253 bar in 2019, ~300 bar Raptor 2), sea-level bell nozzle. Raptor 2's own value is not public."
+        analog_of: raptor.family.cstar_efficiency_2019
+        pages: "FAA_APPG p.4 §4.0 (C* efficiency 98.6 %)"
+      cf_efficiency:
+        value: 0.9644
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [FAA_APPG]
+        reference_system: "2019 Raptor booster engine (FAA Draft PEA Appendix G)"
+        similarity: "Same engine family and cycle (full-flow staged combustion), same propellants (LOX/CH4) and O/F 3.6, same pressure class (253 bar in 2019, ~300 bar Raptor 2), sea-level bell nozzle. Raptor 2's own value is not public."
+        analog_of: raptor.family.cf_efficiency_2019
+        pages: "FAA_APPG p.1, p.2 Table 1, p.4 §4.0 (derivation in decision 0006 / review 3 R3-1)"
+      chamber_pressure_100:
+        value: 3.297798345e+7
+        unit: Pa
+        status: calibrated
+        sources: [ S3, S3a ]
+        kind: physical
+        calibrated_against: [ raptor.raptor2.thrust_sl ]
+        pending_checkpoints: [ C84 ]
+        note: "Calibrated, not sourced: chamber pressure at which the L1 model gives the Raptor 2 sea-level thrust (2,256 kN) at US1976 sea-level pressure (C84). Raptor 2's real chamber pressure is not public."
+        assumptions:
+          - text: "Raptor 2 throat: analog of the 2019 booster engine; Pc scales inversely with throat area."
+            depends_on: [ raptor.raptor2.l1.throat_radius ]
+          - text: "Raptor 2 nozzle area ratio: analog of the 2019 booster engine."
+            depends_on: [ raptor.raptor2.l1.nozzle_area_ratio ]
+          - text: "Raptor 2 c* efficiency: analog of the 2019 booster engine."
+            depends_on: [ raptor.raptor2.l1.cstar_efficiency ]
+          - text: "Raptor 2 CF efficiency: analog of the value derived for the 2019 engine."
+            depends_on: [ raptor.raptor2.l1.cf_efficiency ]
+          - text: "Family O/F; propellant inlet state as in the C23 table."
+            depends_on: [ raptor.family.mixture_ratio, raptor.family.propellant_inlet_temperature_ox, raptor.family.propellant_inlet_temperature_fuel ]
+        physical_range:
+          min: { value: 1.0e+7, unit: Pa, status: design, kind: numerical, evidence: "Table domain, not a physical bound: lower edge of the NASA CEA main-chamber table (C47, C84)." }
+          max: { value: 5.0e+7, unit: Pa, status: design, kind: numerical, evidence: "Table domain, not a physical bound: upper edge of the NASA CEA main-chamber table." }
   rvac2:
     thrust_vac:
       value: 2.53e+6
@@ -830,6 +897,26 @@ raptor:
       sources: [ S3, S3a ]
       note: "258 tf: S3a, vacuum engines 'up from 258 tf'."
       kind: physical
+
+    area_ratio:
+      value: 117.9750232
+      unit: "1"
+      status: calibrated
+      sources: [ S3, S3a ]
+      kind: physical
+      calibrated_against: [ raptor.rvac2.thrust_vac ]
+      pending_checkpoints: [ C84 ]
+      note: "Calibrated, not sourced: RVac 2 nozzle area ratio at which the model gives the published 2,530 kN vacuum thrust (C84). The real RVac 2 area ratio is not public."
+      assumptions:
+        - text: "RVac 2 shares the sea-level Raptor 2 chamber: same calibrated 100 % chamber pressure and the same throat. Neither is public for RVac 2."
+          depends_on: [ raptor.raptor2.l1.chamber_pressure_100, raptor.raptor2.l1.throat_radius ]
+        - text: "CF efficiency: same analog value as the sea-level model."
+          depends_on: [ raptor.raptor2.l1.cf_efficiency ]
+        - text: "Family O/F."
+          depends_on: [ raptor.family.mixture_ratio ]
+      physical_range:
+        min: { value: 34.34, unit: "1", status: design, kind: numerical, evidence: "Table domain, not a physical bound: lower edge of the CEA RVac table." }
+        max: { value: 200, unit: "1", status: design, kind: numerical, evidence: "Table domain, not a physical bound: upper edge of the CEA RVac table." }
 
 flights:
   flight11:
