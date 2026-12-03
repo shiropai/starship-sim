@@ -31,10 +31,23 @@ it('C86 rejects unflagged shortcuts', () => {
     delete y[drop];
     expect(auditParams({ sources: S, x: ok.x, y }).errors.length, drop).toBeGreaterThan(0);
   }
+  // Review R5-1: a log admitting an unsearched source fails; shared logs warn.
+  const lazy = { ...ok.x, search_log: 'NTRS and AIAA not yet searched' };
+  expect(auditParams({ sources: S, x: lazy }).errors.length).toBeGreaterThan(0);
+  const twin = auditParams({ sources: S, x: ok.x, w: { ...ok.x } });
+  expect(twin.warnings.length).toBe(1);
   // Inheritance: a derived value from an unofficial input is flagged.
   const d = { value: 3, unit: 'm', status: 'derived', kind: 'physical', formula: '3x', derived_from: ['x'] };
   const f = auditParams({ sources: S, x: ok.x, z: d }).flagged.map((e) => e.path);
   expect(f).toContain('z');
+});
+
+it('C86 every search log is specific to its value (review R5-1)', () => {
+  for (const f of FILES) {
+    const r = auditParams(parse(readFileSync(`${root}data/${f}.yaml`, 'utf8')));
+    expect(r.errors, f).toEqual([]);
+    expect(r.warnings, f).toEqual([]);
+  }
 });
 
 it('C86 flagged-value report is current', () => {

@@ -35,7 +35,7 @@ literals:
     "0.25": { count: 1, kind: math, why: "Swamee–Jain explicit friction factor (starting guess)" }
     "0.9": { count: 1, kind: math, why: "Swamee–Jain exponent" }
     "2.51": { count: 1, kind: math, why: "Colebrook equation constant" }
-    "2300.0": { count: 1, kind: sourced, ref: "Laminar–turbulent transition Reynolds number of pipe flow (standard textbook value, C21); flagged for C80 source check" }
+    "2300.0": { count: 1, kind: pending, checkpoint: C80, why: "Laminar–turbulent transition Reynolds number of pipe flow; no book and page read yet (review 5 minor b), C80" }
     "3.7": { count: 2, kind: math, why: "Colebrook / Swamee–Jain constant" }
     "5.74": { count: 1, kind: math, why: "Swamee–Jain constant" }
     "64.0": { count: 1, kind: math, why: "Hagen–Poiseuille laminar friction 64/Re" }
@@ -92,3 +92,7 @@ literals:
     "0.01": { count: 1, kind: numerical, why: "Supervisor cycle 10 ms (spec §6.5)" }
     "0.2": { count: 2, kind: pending, checkpoint: C77, why: "Damper-failure fraction and contact-speed formula 0.2/damper are invented (review 2 D, review 4); replaced by the spring–damper model in C77" }
     "3.0": { count: 3, kind: pending, checkpoint: C77, why: "3×lag settling, +3 s run margin, 3 m/s unclosed-arm contact speed are invented; C77" }
+# Integer physics inputs the float scan cannot see (review 5 minor a). C73
+# checks each pattern still occurs in its file.
+manual:
+  - { file: core/src/gnc/entry.rs, pattern: "iyd: 172", kind: pending, checkpoint: C76, why: "NRLMSISE day of year hard-coded; real flight date and space-weather indices in C76" }

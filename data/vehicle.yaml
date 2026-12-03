@@ -64,6 +64,30 @@ sources:
     title: "SpaceX: Starship Flight 15 (read 2026-12-01): first Ship catch by the tower arms on 2026-11-14; booster boostback ended early (low fuel), automated abort and offshore divert; timeline labelled 'All Times Approximate'"
     url: https://www.spacex.com/launches/starship-flight-15
     kind: primary
+  S4:
+    title: "Space.com: Elon Musk says SpaceX's Starship, already the largest rocket on Earth, will get even bigger with next-gen V4 model (spec §1 [S4])"
+    url: https://www.space.com/space-exploration/launches-spacecraft/elon-musk-says-spacexs-starship-already-the-largest-rocket-on-earth-will-get-even-bigger-with-next-gen-v4-model
+    kind: secondary
+  S7:
+    title: "Space.com: Starship Flight 12 timeline (spec §1 [S7])"
+    url: https://www.space.com/space-exploration/launches-spacecraft/what-time-is-spacex-starship-v3-launch-starship-flight-12-timeline
+    kind: secondary
+  S8:
+    title: "Aviation Week: Starship V3 completes full-duration flight despite booster loss (spec §1 [S8])"
+    url: https://www.aviationweek.com/space/launch-vehicles-propulsion/starship-v3-completes-full-duration-flight-despite-booster-loss
+    kind: secondary
+  S9:
+    title: "YouTube channel What about it!? (spec §1 [S9]; cite video URL + timestamp; primary sources win on conflict)"
+    url: https://www.youtube.com/@Whataboutit
+    kind: unofficial
+  S11:
+    title: "NASASpaceflight: Flight 10, Ship 37, Block 2 (spec §1 [S11])"
+    url: https://www.nasaspaceflight.com/2025/08/flight-10-ship-37-block-2/
+    kind: secondary
+  S12:
+    title: "Space.com: SpaceX loses Starship upper stage again but catches Super Heavy booster during Flight 8 (spec §1 [S12])"
+    url: https://www.space.com/space-exploration/private-spaceflight/spacex-loses-starship-upper-stage-again-but-catches-giant-super-heavy-booster-during-flight-8-launch-video
+    kind: secondary
   S13:
     title: "SpaceX: Starship's Twelfth Flight Test (read 2026-12-04): first V3 / Raptor 3 flight, 2026-05-22, Pad 2; one booster Raptor shut down on ascent; partial boostback, hard booster splashdown; Ship lost one RVac 3 on ascent but reached its planned trajectory; Ship splashdown on two Raptors. Timeline labelled 'All Times Approximate'."
     url: https://www.spacex.com/launches/starship-flight-12
@@ -71,6 +95,18 @@ sources:
   S14:
     title: "SpaceX: Starship's Thirteenth Flight Test (read 2026-12-04): second V3 flight, 2026-07-24; all 33 booster engines on ascent; boostback ended early, partial landing-burn relight, hard booster splashdown; full-duration Ship ascent on all six Raptors, planned velocity and trajectory; soft splashdown intact. Timeline labelled 'All Times Approximate'."
     url: https://www.spacex.com/launches/starship-flight-13
+    kind: primary
+  S15:
+    title: "SpaceX: Starship vehicle page (read 2026-12-04): system 124 m, 9 m; Starship 52 m, 1,600 t propellant, 1,614 tf, six engines (3 Raptor + 3 RVac); Super Heavy 72 m, 3,650 t, 8,240 tf, 33 Raptors (13 center maneuverable, 20 outer); Raptor 1.3 m diameter, 2.9 m height, 250 tf. Unversioned (current vehicle)."
+    url: https://www.spacex.com/vehicles/starship/
+    kind: primary
+  FAA_EA2025:
+    title: "FAA, Final Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site (April 2025), Table 2 p.10: launch-vehicle specifications (2022 PEA and 'upgraded' envelopes)"
+    url: https://www.faa.gov/media/94346
+    kind: primary
+  FAA_KSC_EIS:
+    title: "FAA, SpaceX Starship-Super Heavy LC-39A Final EIS, Volume I, §2.1.2 (envelope: up to 150 m, 35 + 9 Raptors, 4,100 t + 2,650 t propellant, 103 MN)"
+    url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
     kind: primary
   S10b:
     title: "Wikipedia: Starship flight 15 (secondary; launch 2026-11-13 22:47:36 UTC from Pad 2, Booster 22 / Ship 42, Block 3)"
@@ -143,19 +179,17 @@ super_heavy:
   diameter:
     value: 9.0
     unit: m
-    status: unofficial
-    sources: [ S1 ]
+    status: sourced
+    sources: [ S15, FAA_EA2025 ]
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    note: S15 "DIAMETER 9 m / 29.5 ft"; FAA_EA2025 Table 2 p.10 (9 m, all configurations).
   height_block3:
-    value: 72.3
+    value: 72
     unit: m
-    status: unofficial
-    sources: [ S1 ]
+    status: sourced
+    sources: [ S15 ]
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    note: S15 "HEIGHT 72 m / 236 ft" (current vehicle, V3). Wikipedia gives 72.3 m.
   height_block2:
     value: 71.0
     unit: m
@@ -164,7 +198,7 @@ super_heavy:
     note: "Block 1/2 with vented interstage; 69 m without."
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "Block 2 booster height 71 m (Wikipedia S1): S15 gives only the current (V3) 72 m; FAA_EA2025 gives 71 m only as the 2022 PEA envelope, not tied to Block 2. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   dry_mass_block2:
     value: 275000.0
     unit: kg
@@ -173,7 +207,7 @@ super_heavy:
     note: "Infobox 'empty mass', Block 1/2, no footnote on the page. Block 3: no public value."
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "Block 2 booster dry mass 275 t (Wikipedia S1): no SpaceX, FAA, NTRS or AIAA document gives a dry mass. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   dry_mass_block3:
     value: null
     unit: kg
@@ -182,11 +216,10 @@ super_heavy:
   propellant_mass_block3:
     value: 3650000.0
     unit: kg
-    status: unofficial
-    sources: [ S1 ]
+    status: sourced
+    sources: [ S15 ]
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    note: S15 "PROPELLANT CAPACITY 3,650 t / 8 Mlb" (unversioned page describing the current, Raptor 3 / V3 vehicle; same as the Wikipedia V3 value).
   lox_mass_block3:
     value: 2860000.0
     unit: kg
@@ -195,7 +228,7 @@ super_heavy:
     note: "Tanks section gives 3,650 t = 2,860 t LOX + 790 t CH4 without a block label."
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "V3 booster LOX split 2,860 t (Wikipedia S1): S15 gives only the 3,650 t total. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   ch4_mass_block3:
     value: 790000.0
     unit: kg
@@ -204,7 +237,7 @@ super_heavy:
     note: "See lox_mass_block3."
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "V3 booster CH4 split 790 t (Wikipedia S1): S15 gives only the 3,650 t total. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   propellant_mass_block2:
     value: 3400000.0
     unit: kg
@@ -215,28 +248,24 @@ super_heavy:
   engine_count:
     value: 33
     unit: "1"
-    status: unofficial
-    sources: [ S1 ]
+    status: sourced
+    sources: [ S15, S14 ]
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    note: S15 "Powered by 33 Raptor engines"; S14 "igniting all 33 Raptor 3 engines" (Flight 13).
   gimballed_engine_count:
     value: 13
     unit: "1"
-    status: unofficial
-    sources: [ S1 ]
-    note: "Electric TVC on the centre and middle rings."
+    status: sourced
+    sources: [ S15 ]
+    note: "S15 \"13 maneuverable engines in the center and the remaining 20 around the perimeter\"."
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   landing_burn_engine_count:
     value: 13
     unit: "1"
-    status: unofficial
-    sources: [ S1, S6 ]
+    status: sourced
+    sources: [ S6a ]
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    note: "S6a (Flight 7, Block 2): all 13 center engines lit for the landing burn."
   hot_staging_engines_running:
     value: 5
     unit: "1"
@@ -245,23 +274,30 @@ super_heavy:
     note: "All but five inner engines shut down for hot staging."
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
-  max_thrust_block3:
-    value: 8.08e+7
+    search_log: "Five booster engines running through hot staging (Wikipedia S1): flight pages say only \"MECO (most engines cut off)\". Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
+  thrust_sl_block2:
+    value: 7.4448e+7
     unit: N
-    status: unofficial
-    sources: [ S1 ]
+    status: derived
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
-  max_thrust_block2:
-    value: 7.35e+7
+    formula: "engine_count × raptor2.thrust_sl = 33 × 2,256 kN (sea level, all engines)"
+    derived_from: [ super_heavy.engine_count, raptor.raptor2.thrust_sl ]
+    note: "Review R5-1 / S10-1: replaces the Wikipedia max-thrust value."
+  thrust_sl_block3:
+    value: 8.0916e+7
     unit: N
-    status: unofficial
-    sources: [ S1 ]
+    status: derived
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    formula: "engine_count × raptor3.thrust_sl = 33 × 2,452 kN (sea level, all engines)"
+    derived_from: [ super_heavy.engine_count, raptor.raptor3.thrust_sl ]
+    note: "Review R5-1 / S10-1: replaces the Wikipedia max-thrust value."
+  thrust_published:
+    value: 8.0807e+7
+    unit: N
+    status: sourced
+    sources: [ S15 ]
+    kind: physical
+    note: "S15 'THRUST 8,240 tf / 18.1 Mlbf' (unversioned page; 8,240 tf × 9.80665 kN/tf). Comparison only: 0.1 % below the derived 33 × 250 tf."
   grid_fin_count:
     value: 3
     unit: "1"
@@ -270,7 +306,7 @@ super_heavy:
     note: "Arranged 90°/90°/180°."
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "Grid-fin count (Wikipedia S1): not stated on S15 or any flight page read. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   grid_fins_with_catch_hardpoints:
     value: 2
     unit: "1"
@@ -278,17 +314,16 @@ super_heavy:
     sources: [ S1 ]
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "Grid fins with catch hard points (Wikipedia S1): not stated in any primary source read. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
 
 ship:
   diameter:
     value: 9.0
     unit: m
-    status: unofficial
-    sources: [ S2 ]
+    status: sourced
+    sources: [ S15, FAA_EA2025 ]
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    note: S15 "DIAMETER 9 m / 29.5 ft"; FAA_EA2025 Table 2 p.10.
   height_block2:
     value: 52.1
     unit: m
@@ -296,7 +331,7 @@ ship:
     sources: [ S2 ]
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "Block 2 Ship height 52.1 m (Wikipedia S2): S15 gives 52 m for the current (V3) Ship only. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   height_v4:
     value: null
     unit: m
@@ -318,7 +353,7 @@ ship:
     note: "Tanks section, no block label; infobox lists it for Block 2."
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "Block 2 Ship propellant 1,500 t (Wikipedia S2): S15 gives 1,600 t for the current (V3) Ship; FAA_EA2025 lists 1,500 t only as the 2022 PEA envelope. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   lox_mass:
     value: 1170000.0
     unit: kg
@@ -326,7 +361,7 @@ ship:
     sources: [ S2 ]
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "Ship LOX split (Wikipedia S2): no primary split found. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   ch4_mass:
     value: 330000.0
     unit: kg
@@ -334,23 +369,21 @@ ship:
     sources: [ S2 ]
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "Ship CH4 split (Wikipedia S2): no primary split found. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   sea_level_engine_count:
     value: 3
     unit: "1"
-    status: unofficial
-    sources: [ S2 ]
+    status: sourced
+    sources: [ S15 ]
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    note: S15 "Starship is powered by six engines, three Raptor engines, and three Raptor Vacuum (RVac) engines".
   rvac_engine_count_block3:
     value: 3
     unit: "1"
-    status: unofficial
-    sources: [ S2 ]
+    status: sourced
+    sources: [ S15, S14 ]
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    note: 'S15 (current vehicle: three RVac); S14 "igniting its six Raptor engines" (Flight 13, V3).'
   rvac_engine_count_block4:
     value: 6
     unit: "1"
@@ -359,7 +392,21 @@ ship:
     note: "Page says Block 4 ships are expected to add three RVacs (3 + 3)."
     kind: physical
     retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+    search_log: "Block 4 Ship 3 + 6 layout (Wikipedia S2): FAA_EA2025 and FAA_KSC_EIS allow up to nine Ship engines but do not name Block 4. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
+  propellant_mass_block3:
+    value: 1.6e+6
+    unit: kg
+    status: sourced
+    sources: [ S15 ]
+    kind: physical
+    note: "S15 'PROPELLANT CAPACITY 1,600 t / 3.5 Mlb' (current vehicle, V3)."
+  thrust_published:
+    value: 1.58281e+7
+    unit: N
+    status: sourced
+    sources: [ S15 ]
+    kind: physical
+    note: "S15 'THRUST 1,614 tf / 3.5 Mlbf' (unversioned; 1,614 tf × 9.80665 kN/tf). Comparison only: 3 × 250 tf + 3 × 275 tf = 1,575 tf; the page does not say sea level or vacuum."
   rvac_engine_count_block2:
     value: null
     unit: "1"
@@ -367,11 +414,12 @@ ship:
     kind: physical
     note: "Block 2 Ship vacuum-engine count. Not yet read from a primary source (C83 role); C85 follow-up."
   height_block3:
-    value: null
+    value: 52
     unit: m
-    status: unverified
+    status: sourced
     kind: physical
-    note: "V3 Ship height: not public; C85 estimates it from V2 (simulated)."
+    note: "S15 \"HEIGHT 52 m / 171 ft\" (current vehicle, V3)."
+    sources: [ S15 ]
   dry_mass_block3:
     value: null
     unit: kg
@@ -381,12 +429,10 @@ ship:
   flap_count:
     value: 4
     unit: "1"
-    status: unofficial
-    sources: [ S2 ]
-    note: "Two forward, two aft."
+    status: sourced
+    sources: [ S13, S14 ]
+    note: "S13/S14: \"guided itself using its four flaps\"."
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
 
 raptor:
   family:
@@ -483,16 +529,14 @@ raptor:
       note: "Version not stated."
       kind: physical
       retrieved: 2026-11-30
-      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+      search_log: "Raptor length 3.1 m (Wikipedia S3): S15 gives height 2.9 m for the current Raptor (Raptor 3), recorded as raptor.raptor3.height. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
     diameter:
       value: 1.3
       unit: m
-      status: unofficial
-      sources: [ S3 ]
-      note: "Version not stated."
+      status: sourced
+      sources: [ S15 ]
+      note: "S15 Raptor \"DIAMETER 1.3 m / 4.2 ft\" (page shows the 250 tf Raptor, i.e. Raptor 3)."
       kind: physical
-      retrieved: 2026-11-30
-      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   raptor3:
     thrust_sl:
       value: 2.452e+6
@@ -507,14 +551,21 @@ raptor:
       status: sourced
       sources: [ S3, S3a ]
       kind: physical
-    thrust_to_weight:
-      value: 163.9
-      unit: "1"
-      status: unofficial
-      sources: [ S3 ]
+    height:
+      value: 2.9
+      unit: m
+      status: sourced
+      sources: [ S15 ]
       kind: physical
-      retrieved: 2026-11-30
-      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+      note: "S15 Raptor 'HEIGHT 2.9 m / 9.5 ft' (250 tf engine = Raptor 3)."
+    thrust_to_weight:
+      value: 163.96
+      unit: "1"
+      status: derived
+      kind: physical
+      formula: thrust_sl / (dry_mass · g0), g0 = 9.80665 m/s²
+      derived_from: [ raptor.raptor3.thrust_sl, raptor.raptor3.dry_mass ]
+      note: Derived from the official S3a values (review R5-1). Wikipedia quotes 163.9.
     isp_sl:
       value: null
       unit: s
@@ -740,7 +791,7 @@ raptor:
       note: "280 tf target."
       kind: physical
       retrieved: 2026-12-01
-      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+      search_log: "2024 Raptor 3 target 280 tf (Benzinga table): SpaceX S3a gives 250 tf for the flown engine; no primary source for the 280 tf target. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
     isp_unlabelled:
       value: 350.0
       unit: s
@@ -749,7 +800,7 @@ raptor:
       note: "Table row 'Specific impulse 350s' (read 2026-12-01). The table does not say sea level or vacuum, and it describes the 280 tf target design: report-only comparison, never a gate."
       kind: physical
       retrieved: 2026-12-01
-      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+      search_log: "2024 table Isp 350 s (Benzinga): no SpaceX, FAA, NTRS or AIAA value for Raptor 3 Isp. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   raptor2:
     thrust_sl:
       value: 2.256e+6
@@ -875,9 +926,9 @@ flights:
       booster_transonic: { value: 386, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
       booster_landing_burn_start: { value: 391, unit: s, status: sourced, sources: [ S6, S6a ], note: "All 13 engines ignited.", kind: physical }
       booster_catch: { value: 415, unit: s, status: sourced, sources: [ S6, S6a ], note: "Landing burn shutdown and tower catch.", kind: physical }
-      ship_loss_of_telemetry: { value: 506, unit: s, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found." }
+      ship_loss_of_telemetry: { value: 506, unit: s, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Flight 7 loss of Ship telemetry time (Wikipedia S6): S6a has narrative only (about 8.5 min), no timeline. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session." }
     orbit:
-      apogee_altitude: { value: 1.46e+5, unit: m, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found." }
+      apogee_altitude: { value: 1.46e+5, unit: m, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Flight 7 apogee (Wikipedia S6): S6a gives no trajectory numbers. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session." }
 
 # C83 (spec §16.7): the two vehicle configurations. Each role points at a
 # parameter path above; values keep their own status (sourced, unofficial,
@@ -916,7 +967,7 @@ configs:
       ship_height: ship.height_block3
       ship_diameter: ship.diameter
       ship_dry_mass: ship.dry_mass_block3
-      ship_propellant_mass: ship.propellant_mass
+      ship_propellant_mass: ship.propellant_mass_block3
       ship_sea_level_engine_count: ship.sea_level_engine_count
       ship_vacuum_engine_count: ship.rvac_engine_count_block3
       engine_thrust_sl: raptor.raptor3.thrust_sl

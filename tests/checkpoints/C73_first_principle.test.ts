@@ -113,5 +113,12 @@ it('C73 every float literal in the physics code is listed with its basis', () =>
     }
   }
   expect(found).toEqual(listed);
+  for (const m of (cc.manual ?? []) as { file: string; pattern: string; kind: string; checkpoint?: string }[]) {
+    expect(readFileSync(`${root}${m.file}`, 'utf8').includes(m.pattern), `${m.file}: ${m.pattern} no longer present; update code_constants.yaml`).toBe(true);
+    if (m.kind === 'pending') {
+      pending++;
+      expect(m.checkpoint && !statusOf(m.checkpoint).startsWith('✅'), `${m.file} ${m.pattern}`).toBe(true);
+    }
+  }
   console.log(`C73: ${Object.values(found).reduce((a, d) => a + Object.keys(d).length, 0)} distinct literals in ${Object.keys(found).length} files, ${pending} pending a physical basis`);
 });

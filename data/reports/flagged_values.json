@@ -3,18 +3,6 @@
  "values": [
   {
    "file": "data/vehicle.yaml",
-   "path": "super_heavy.diameter",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "super_heavy.height_block3",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
    "path": "super_heavy.height_block2",
    "status": "unofficial",
    "via": []
@@ -22,12 +10,6 @@
   {
    "file": "data/vehicle.yaml",
    "path": "super_heavy.dry_mass_block2",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "super_heavy.propellant_mass_block3",
    "status": "unofficial",
    "via": []
   },
@@ -45,37 +27,7 @@
   },
   {
    "file": "data/vehicle.yaml",
-   "path": "super_heavy.engine_count",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "super_heavy.gimballed_engine_count",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "super_heavy.landing_burn_engine_count",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
    "path": "super_heavy.hot_staging_engines_running",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "super_heavy.max_thrust_block3",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "super_heavy.max_thrust_block2",
    "status": "unofficial",
    "via": []
   },
@@ -88,12 +40,6 @@
   {
    "file": "data/vehicle.yaml",
    "path": "super_heavy.grid_fins_with_catch_hardpoints",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "ship.diameter",
    "status": "unofficial",
    "via": []
   },
@@ -123,43 +69,13 @@
   },
   {
    "file": "data/vehicle.yaml",
-   "path": "ship.sea_level_engine_count",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "ship.rvac_engine_count_block3",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
    "path": "ship.rvac_engine_count_block4",
    "status": "unofficial",
    "via": []
   },
   {
    "file": "data/vehicle.yaml",
-   "path": "ship.flap_count",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
    "path": "raptor.family.length",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.family.diameter",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.raptor3.thrust_to_weight",
    "status": "unofficial",
    "via": []
   },

@@ -49,6 +49,8 @@ export interface AuditResult {
   restsOnUnverified: { path: string; inputs: string[]; pending: string[] }[];
   /** C86: unofficial/simulated values and everything resting on them. */
   flagged: { path: string; status: string; via: string[] }[];
+  /** Review R5-1: search logs shared word for word by several values. */
+  warnings: string[];
 }
 
 type Obj = Record<string, unknown>;
@@ -71,7 +73,9 @@ export function auditParams(doc: unknown): AuditResult {
   const secondaryOnly: string[] = [];
   const restsOnUnverified: AuditResult['restsOnUnverified'] = [];
   const flagged: AuditResult['flagged'] = [];
-  if (!isObj(doc)) return { errors: ['document is not a mapping'], counts, violations, secondaryOnly, restsOnUnverified, flagged };
+  const warnings: string[] = [];
+  const logs = new Map<string, string[]>();
+  if (!isObj(doc)) return { errors: ['document is not a mapping'], counts, violations, secondaryOnly, restsOnUnverified, flagged, warnings };
 
   const sources = isObj(doc.sources) ? doc.sources : {};
   for (const [id, s] of Object.entries(sources)) {
@@ -122,6 +126,11 @@ export function auditParams(doc: unknown): AuditResult {
       const need = (f: string) => {
         if (typeof node[f] !== 'string' || (node[f] as string).length === 0) errors.push(`${path}: ${status} parameter states no ${f}`);
       };
+      // Review R5-1: "truly not found" needs an actual search, logged per value.
+      if (typeof node.search_log === 'string') {
+        if (/not yet searched|未查|to be searched|TODO/i.test(node.search_log)) errors.push(`${path}: search_log admits a source was not searched`);
+        logs.set(node.search_log, [...(logs.get(node.search_log) ?? []), path]);
+      }
       if (status === 'unofficial') {
         if (value === null) errors.push(`${path}: unofficial parameter has no value`);
         if (!Array.isArray(node.sources) || node.sources.length === 0) errors.push(`${path}: unofficial parameter has no source URL`);
@@ -252,5 +261,6 @@ export function auditParams(doc: unknown): AuditResult {
   for (const [k, v] of Object.entries(doc)) {
     if (!SKIP_TOP.has(k)) walk(v, k);
   }
-  return { errors, counts, violations, secondaryOnly, restsOnUnverified, flagged };
+  for (const [, paths] of logs) if (paths.length > 1) warnings.push(`same search_log text on ${paths.join(', ')}`);
+  return { errors, counts, violations, secondaryOnly, restsOnUnverified, flagged, warnings };
 }
