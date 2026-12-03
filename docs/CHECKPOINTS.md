@@ -93,7 +93,7 @@
 | C80 | 第一準則 | 待做 | |
 | C81 | 第一準則 | 待做 | |
 | C82 | 第一準則 | 待做 | |
-| C83 | V2／V3 | 待做 | |
+| C83 | 構型參數集與選擇器 | ✅（含非正規／模擬數據） 2026-12-04 | `tests/checkpoints/C83_config_core.rs`, `tests/checkpoints/C83_config_sets.test.ts`, `tests/checkpoints/C83_config_selector.e2e.ts` | vehicle.yaml 新增 configs：block2（預設）與 v3 各 14 個角色（高度、直徑、乾重、推進劑、引擎數、引擎推力），每個角色指向一個參數並沿用它的狀態；V2 用 Raptor 2／RVac 2，V3 用 Raptor 3／RVac 3（官方 S3a 數值照用）。模擬核心 Sim::set_config（快照 v2 多一欄構型碼），網頁有 V2／V3 選單，切換時載具表、引擎台、核心同步；選 V3 時常駐「推估：由 V2 數據推算」橫幅與數量。多數載具尺寸只有 Wikipedia 來源（unofficial），所以標「含非正規／模擬數據」；V2 船 RVac 數、V3 船高度與乾重、兩代乾重部分仍未公開，顯示 -- |
 | C84 | V2／V3 | 待做 | |
 | C85 | V2／V3 | 待做 | |
 | C86 | 第一準則規則 7 | ✅ 2026-12-04 | `tests/checkpoints/C86_flagged_values.test.ts`, `tests/checkpoints/C86_flagged_values.e2e.ts` | 新狀態 unofficial（來源網址、取得日期、search_log）與 simulated（method、derived_from、search_log），缺欄位即擋下；標記沿 derived_from、depends_on、analog_of 傳遞。只有二手來源（Wikipedia、媒體）的 31 個值改為 unofficial，刪除與 3+3 配置矛盾的 ship.max_thrust_block3。報告 data/reports/flagged_values.json 列出全部標註值，首頁常駐「使用中的非正規／模擬數據」清單（E2E 比對兩者一致）。C52：simulated 不得當驗證參考、unofficial 只能做只報告的比對、derived 值的輸入不得再當驗證（審查 S2-1）。讀到 unofficial 值的 ✅ checkpoint 標「✅（含非正規／模擬數據）」（目前 C29） |

@@ -58,13 +58,25 @@ export function Readout({ path, label, scale = 1, unit, digits = 1 }: { path: st
   );
 }
 
-export function EnginePanel() {
+/** Engine bench for the selected configuration (C83): Raptor 2 for V2, Raptor 3 for V3. */
+export function EnginePanel({ config = 'block2' }: { config?: 'block2' | 'v3' }) {
+  if (config === 'v3') {
+    return (
+      <div data-testid="engine-panel" data-engine="raptor3">
+        <h2 style={{ fontSize: 16 }}>Raptor 3 引擎台（非官方，依公開資料）</h2>
+        <Readout path="raptor.raptor3.l1.chamber_pressure_100" label="燃燒室壓力（100% 節流）" scale={1e-5} unit="bar" />
+        <Readout path="raptor.raptor3.thrust_sl" label="海平面推力" scale={1e-3} unit="kN" />
+        <Readout path="raptor.raptor3.isp_sl" label="海平面比衝" unit="s" />
+      </div>
+    );
+  }
+  // Raptor 2 L1 model arrives with C84; until then only sourced engine data.
   return (
-    <div>
-      <h2 style={{ fontSize: 16 }}>Raptor 3 引擎台（非官方，依公開資料）</h2>
-      <Readout path="raptor.raptor3.l1.chamber_pressure_100" label="燃燒室壓力（100% 節流）" scale={1e-5} unit="bar" />
-      <Readout path="raptor.raptor3.thrust_sl" label="海平面推力" scale={1e-3} unit="kN" />
-      <Readout path="raptor.raptor3.isp_sl" label="海平面比衝" unit="s" />
+    <div data-testid="engine-panel" data-engine="raptor2">
+      <h2 style={{ fontSize: 16 }}>Raptor 2 引擎台（非官方，依公開資料）</h2>
+      <Readout path="raptor.raptor2.thrust_sl" label="海平面推力" scale={1e-3} unit="kN" />
+      <Readout path="raptor.rvac2.thrust_vac" label="RVac 2 真空推力" scale={1e-3} unit="kN" />
+      <Readout path="raptor.raptor2.dry_mass" label="乾重" unit="kg" digits={0} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
 
 test('C58 engine panel shows Pc with its assumptions', async ({ page }) => {
   await page.goto('/');
+  await page.getByTestId('config-v3').click(); // Raptor 3 bench (V2 is the default since C83)
   const pc = page.getByTestId('readout-raptor.raptor3.l1.chamber_pressure_100');
   await expect(pc.getByTestId('value')).toHaveText('357.0');
   await expect(pc.getByTestId('status')).toHaveText('校準值（模型推導，非實測）');

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SimClient } from './sim/client';
-import { SNAP } from './sim/protocol';
+import { CONFIG_CODE, SNAP } from './sim/protocol';
+import { CONFIGS, DEFAULT_CONFIG, estimatedItems, missingItems, type ConfigId } from './config';
 import { EnginePanel, FlaggedList } from './engine-ui/EnginePanel';
 
 const SCALES = [1, 10, 100] as const;
@@ -21,6 +22,8 @@ export function App() {
   const [t, setT] = useState<number | null>(null);
   const [mode, setMode] = useState<string>('--');
   const [scale, setScale] = useState<number>(1);
+  const [config, setConfig] = useState<ConfigId>(DEFAULT_CONFIG);
+  const [simConfig, setSimConfig] = useState<number | null>(null);
 
   useEffect(() => {
     const client = new SimClient();
@@ -29,7 +32,10 @@ export function App() {
     client.ready.then((r) => setMode(r.shared ? 'SharedArrayBuffer' : 'postMessage'));
     const frame = () => {
       const snap = client.snapshot();
-      if (snap) setT(snap[SNAP.T]);
+      if (snap) {
+        setT(snap[SNAP.T]);
+        setSimConfig(snap[SNAP.CONFIG]);
+      }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -61,8 +67,70 @@ export function App() {
           </button>
         ))}
       </p>
-      <EnginePanel />
+      <p>
+        構型：
+        {(['block2', 'v3'] as const).map((c) => (
+          <button
+            key={c}
+            data-testid={`config-${c}`}
+            aria-pressed={c === config}
+            onClick={() => {
+              setConfig(c);
+              clientRef.current?.send({ type: 'setConfig', config: CONFIG_CODE[c] });
+            }}
+            style={{ marginLeft: 8, fontWeight: c === config ? 700 : 400 }}
+          >
+            {CONFIGS.configs[c].label}
+          </button>
+        ))}
+        <span data-testid="hud-config" data-config={config} data-sim-config={simConfig ?? ''} style={{ marginLeft: 12 }}>
+          目前：{CONFIGS.configs[config].label}
+        </span>
+      </p>
+      {config === 'v3' && <EstimateBanner />}
+      <VehicleRoles config={config} />
+      <EnginePanel config={config} />
       <FlaggedList />
     </main>
+  );
+}
+
+/** Spec §16.7 item 6: always visible while V3 is selected. */
+function EstimateBanner() {
+  const est = estimatedItems('v3');
+  const miss = missingItems('v3');
+  return (
+    <details data-testid="estimate-banner" open={false} style={{ border: '2px solid #f5a623', padding: 8, marginTop: 8 }}>
+      <summary style={{ color: '#f5a623', fontWeight: 700 }}>
+        ⚠ 推估：由 V2 數據推算 · 推估或非正規值 <span data-testid="estimate-count">{est.length}</span> 項，未公開 <span data-testid="missing-count">{miss.length}</span> 項
+      </summary>
+      <ul>
+        {est.map((e) => (
+          <li key={e.path} data-testid="estimate-item">{e.role}（{e.path}）：{e.status}</li>
+        ))}
+        {miss.map((e) => (
+          <li key={e.path} data-testid="missing-item">{e.role}（{e.path}）：未公開，顯示 --</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Vehicle parameters of the selected configuration (C83). */
+function VehicleRoles({ config }: { config: ConfigId }) {
+  const est = new Set(estimatedItems(config).map((e) => e.path));
+  return (
+    <table data-testid="vehicle-roles" data-config={config} style={{ marginTop: 8, borderCollapse: 'collapse' }}>
+      <tbody>
+        {CONFIGS.configs[config].roles.map((r) => (
+          <tr key={r.role} data-role={r.role}>
+            <td style={{ paddingRight: 12 }}>{r.role}</td>
+            <td data-testid="role-value">{r.value === null ? '--' : String(r.value)}</td>
+            <td>{r.unit}</td>
+            <td>{est.has(r.path) ? '⚠ 非正規／推估' : r.status}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

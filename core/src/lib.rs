@@ -24,23 +24,29 @@ pub mod vehicle;
 pub const PHYSICS_DT: f64 = 1.0e-3;
 
 /// Snapshot layout version. Bump whenever the field order changes.
-pub const SNAPSHOT_VERSION: u32 = 1;
+pub const SNAPSHOT_VERSION: u32 = 2;
 
 /// Number of f64 fields in a snapshot (grows as modules are added).
-pub const SNAPSHOT_LEN: usize = 3;
+pub const SNAPSHOT_LEN: usize = 4;
+
+/// Vehicle configuration (spec §16.7, C83): 0 = V2 / Block 2 (default),
+/// 1 = V3 / Block 3. Matches `configs` in data/vehicle.yaml.
+pub const CONFIG_BLOCK2: u8 = 0;
+pub const CONFIG_V3: u8 = 1;
 
 /// Top-level simulation handle exported to the Web Worker.
 #[wasm_bindgen]
 pub struct Sim {
     t: f64,
     steps: u64,
+    config: u8,
 }
 
 #[wasm_bindgen]
 impl Sim {
     #[wasm_bindgen(constructor)]
     pub fn new() -> Sim {
-        Sim { t: 0.0, steps: 0 }
+        Sim { t: 0.0, steps: 0, config: CONFIG_BLOCK2 }
     }
 
     /// Advance `n` fixed physics steps of `PHYSICS_DT`.
@@ -54,6 +60,20 @@ impl Sim {
     }
 
     /// Simulation time in seconds.
+    /// Select the vehicle configuration (C83). Unknown ids are rejected.
+    pub fn set_config(&mut self, id: u8) -> bool {
+        if id == CONFIG_BLOCK2 || id == CONFIG_V3 {
+            self.config = id;
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn config(&self) -> u8 {
+        self.config
+    }
+
     pub fn time(&self) -> f64 {
         self.t
     }
@@ -61,7 +81,7 @@ impl Sim {
     /// Fill `out` with the current snapshot (see `SNAPSHOT_LEN`).
     /// Layout v1: [version, t, steps].
     pub fn snapshot_into(&self, out: &mut [f64]) {
-        let fields = [SNAPSHOT_VERSION as f64, self.t, self.steps as f64];
+        let fields = [SNAPSHOT_VERSION as f64, self.t, self.steps as f64, self.config as f64];
         let n = out.len().min(fields.len());
         out[..n].copy_from_slice(&fields[..n]);
     }

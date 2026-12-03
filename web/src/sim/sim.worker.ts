@@ -61,6 +61,8 @@ ctx.onmessage = async (ev: MessageEvent<ToWorker>) => {
       timeScale = msg.scale;
     } else if (msg.type === 'pause') {
       paused = msg.paused;
+    } else if (msg.type === 'setConfig') {
+      if (!sim?.set_config(msg.config)) post({ type: 'error', message: `unknown config ${msg.config}` });
     }
   } catch (e) {
     post({ type: 'error', message: String(e) });

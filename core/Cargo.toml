@@ -164,3 +164,7 @@ path = "../tests/checkpoints/C32_tower_supervisor.rs"
 [[test]]
 name = "C50_entry_guidance"
 path = "../tests/checkpoints/C50_entry_guidance.rs"
+
+[[test]]
+name = "C83_config_core"
+path = "../tests/checkpoints/C83_config_core.rs"
