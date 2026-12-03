@@ -45,3 +45,18 @@ jobs:
       - run: npx vite build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npx playwright test --trace off
+
+  offline:
+    name: offline results regenerate (C74)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - run: pip install -r tools/requirements.txt
+      # Reruns every generator (NASA CEA, Cantera, CoolProp, NRLMSISE-00
+      # BLOCK DATA, C13 comparison) and fails if a committed result differs.
+      - run: python -I tools/regenerate_offline.py
