@@ -142,6 +142,9 @@ export function auditParams(doc: unknown): AuditResult {
         if (value === null) errors.push(`${path}: simulated parameter has no value`);
         need('method');
         need('search_log');
+        // C85 (spec §16.7 item 4): uncertainty and the replacement target.
+        need('uncertainty');
+        need('replace_with');
         if (!Array.isArray(node.derived_from) || node.derived_from.length === 0) errors.push(`${path}: simulated parameter lists no derived_from inputs`);
         flagged.push({ path, status, via: [] });
       }

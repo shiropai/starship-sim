@@ -209,10 +209,16 @@ super_heavy:
     retrieved: 2026-11-30
     search_log: "Block 2 booster dry mass 275 t (Wikipedia S1): no SpaceX, FAA, NTRS or AIAA document gives a dry mass. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   dry_mass_block3:
-    value: null
+    value: 274651
     unit: kg
-    status: unverified
+    status: simulated
     kind: physical
+    method: "Scale the V2 booster structure by length at the same 9 m diameter and swap the engines: (m_dry,V2 − 33·m_Raptor2)·(h_V3 / h_V2) + 33·m_Raptor3 = (275,000 − 33·1,630)·72/71 + 33·1,525 kg. Assumes structural mass per unit length unchanged from V2 (no V3 data on tank-wall or thrust-structure changes)."
+    derived_from: [ super_heavy.dry_mass_block2, super_heavy.height_block2, super_heavy.height_block3, raptor.raptor2.dry_mass, raptor.raptor3.dry_mass ]
+    uncertainty: "±15 % (1σ-like band, judgement): the V2 input itself is unofficial (Wikipedia) and V3 structural changes are unknown; the length scaling alone moves the result by only 1.4 %."
+    replace_with: "A SpaceX, FAA or NASA figure for the Block 3 / V3 booster dry mass (status sourced), or an A6-independent calibration."
+    search_log: "C85 search 2026-12-04, V3 booster dry mass: SpaceX vehicle page S15, flight pages S13/S14/S10 and the S3a V3 update give no dry mass; FAA_EA2025 Table 2 and FAA_KSC_EIS §2.1.2 give propellant/thrust envelopes only; NTRS API SpaceX Starship (18 records) and AIAA via Crossref (prefix 10.2514) give no SpaceX booster dry mass."
+    note: "C85: simulated from V2 data (spec §16.7 item 4). Shown with the estimate flag whenever V3 is selected."
   propellant_mass_block3:
     value: 3650000.0
     unit: kg
@@ -438,7 +444,9 @@ ship:
     unit: kg
     status: unverified
     kind: physical
-    note: "V3 Ship dry mass: not public; C85 estimates it from V2 (simulated)."
+    note: "V3 Ship dry mass: not public, and not yet simulable from V2 (the V2 value is open, C87)."
+    search_log: "C85 search 2026-12-04, V3 Ship dry mass: S15, S13, S14, S10 and S3a give no Ship dry mass; FAA_EA2025 and FAA_KSC_EIS give envelopes only; NTRS and AIAA (Crossref) have no SpaceX figure. It cannot be simulated from V2 either: the V2 Ship dry mass itself is unknown (C87: owned by C34 / A3). Stays unverified until A3 calibrates the V2 value; then C85 scales it like the booster."
+    pending_checkpoints: [ C34, C28 ]
   flap_count:
     value: 4
     unit: "1"

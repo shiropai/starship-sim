@@ -15,6 +15,12 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "path": "super_heavy.dry_mass_block3",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
    "path": "super_heavy.lox_mass_block3",
    "status": "unofficial",
    "via": []

@@ -24,9 +24,9 @@ it('C86 rejects unflagged shortcuts', () => {
     delete x[drop];
     expect(auditParams({ sources: S, x }).errors.length, drop).toBeGreaterThan(0);
   }
-  const sim = { value: 2, unit: 'm', status: 'simulated', kind: 'physical', method: 'scaled from x', derived_from: ['x'], search_log: 'NTRS 2026-12-01: none' };
+  const sim = { value: 2, unit: 'm', status: 'simulated', kind: 'physical', method: 'scaled from x', derived_from: ['x'], search_log: 'NTRS 2026-12-01: none', uncertainty: '±10 %', replace_with: 'a sourced value' };
   expect(auditParams({ sources: S, x: ok.x, y: sim }).errors).toEqual([]);
-  for (const drop of ['method', 'derived_from', 'search_log'] as const) {
+  for (const drop of ['method', 'derived_from', 'search_log', 'uncertainty', 'replace_with'] as const) {
     const y = { ...sim } as Record<string, unknown>;
     delete y[drop];
     expect(auditParams({ sources: S, x: ok.x, y }).errors.length, drop).toBeGreaterThan(0);
