@@ -5,7 +5,7 @@
    "role": "booster_dry_mass",
    "path": "super_heavy.dry_mass_block3",
    "value": 274651,
-   "uncertainty": "±15 % (1σ-like band, judgement): the V2 input itself is unofficial (Wikipedia) and V3 structural changes are unknown; the length scaling alone moves the result by only 1.4 %.",
+   "uncertainty": "Not quantified (review R7 minor): the V2 input is unofficial (Wikipedia, no stated error) and V3 structural changes are unknown, so no defensible band can be derived; the length scaling alone moves the result by 1.4 %.",
    "replace_with": "A SpaceX, FAA or NASA figure for the Block 3 / V3 booster dry mass (status sourced), or an A6-independent calibration.",
    "inputs": [
     "super_heavy.dry_mass_block2",
