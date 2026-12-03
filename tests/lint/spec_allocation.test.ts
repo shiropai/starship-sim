@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const spec = readFileSync(root + 'docs/SPEC.md', 'utf8');
 const registry = parse(readFileSync(root + 'data/validation.yaml', 'utf8'));
 
-type Alloc = { id: string; calibrate: string[]; validate: string[]; tunable: string[]; gate: string };
+type Alloc = { id: string; calibrate: string[]; validate: string[]; tunable: string[]; tunable_pending?: string[]; gate: string };
 
 function table(md: string): Map<string, string[]> {
   const start = md.search(/^#{1,6}\s+16\.6\b/m);
@@ -22,6 +22,12 @@ function table(md: string): Map<string, string[]> {
     if (m) rows.set(m[1], line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim().replace(/\\([_*\[\]|`])/g, '$1')));
   }
   return rows;
+}
+
+// Parameter paths in a cell (e.g. super_heavy.dry_mass_block2); numbers such
+// as 1e−6 or 3.6 are not paths because a path starts with a letter.
+export function paths(cell: string): string[] {
+  return [...new Set(cell.match(/\b[a-z][a-z_0-9]*(?:\.[a-z_0-9]+)+/g) ?? [])].sort();
 }
 
 // "Flight 5、7" → flight5, flight7 ; ignores dates and other numbers.
@@ -54,8 +60,13 @@ it.each(alloc.map((a) => [a.id, a] as const))('%s matches §16.6', (id, a) => {
   expect(r).toHaveLength(8);
   expect(flights(r[2]), 'calibrate').toEqual([...a.calibrate].sort());
   expect(flights(r[3]), 'validate').toEqual([...a.validate].sort());
-  for (const p of a.tunable) expect(r[4], 'tunable').toContain(p);
+  expect(paths(r[4]), 'tunable (spec review 7 R7-2)').toEqual([...a.tunable, ...(a.tunable_pending ?? [])].sort());
   expect(gateClass(r[6]), 'gate').toBe(yamlGate(a.gate));
+});
+
+it('the path parser reads parameter paths and skips numbers', () => {
+  expect(paths('super_heavy.dry_mass_block2（乾重）；待建：x.y_z；殘差 ≤ 1e−6、O/F 3.6')).toEqual(['super_heavy.dry_mass_block2', 'x.y_z']);
+  expect(paths('無')).toEqual([]);
 });
 
 it('the flight parser ignores dates and reads lists', () => {

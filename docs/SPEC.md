@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 241 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 241**，匯出時間 2026-12-03 22:42 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 247 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 247**，匯出時間 2026-12-03 22:49 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1283,9 +1283,9 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 
 | ID | 構型 / 項目 | 校準 | 留出驗證 | 可調參數 | 邊界條件 | 門檻 | 依據 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A1 | V2 上升時間軸（C28） | Flight 7 | Flight 11（不得用來調任何參數） | C28 所需的未公開參數：助推器乾重、節流剖面（先驗範圍 unverified） | 起飛狀態（§1 有來源的推進劑量） | Max-Q 時間 ±3%；MECO→熱分離間隔依上方時間門檻；MECO 絕對時間只報告；C76／C77 量測完成前只報告 | Nicholas 方案 1；核對 #5 S5-1、#8 S8-1、#9 S9-2 |
-| A2 | V2 助推器返回與捕捉（C31） | Flight 7 | Flight 8（2025-03-06，B15）\[S12\] | boostback 預留推進劑（先驗範圍 unverified） | 熱分離狀態（同次飛行遙測） | 熱分離→boostback 結束、boostback 結束→捕捉，各依上方時間門檻；絕對時間只報告 | 核對 #6 S6-2、#8 S8-2、#9 S9-2；Flight 5 屬 Block 1，不用 |
-| A3 | V2 Ship 上升到 SECO（C34） | Flight 10（2025-08-26，Ship 37）\[S11\] | Flight 11 | Ship 乾重、Ship 節流剖面（先驗範圍 unverified） | 熱分離狀態（同次飛行遙測） | 熱分離→SECO 依上方時間門檻；SECO 絕對時間、遠地點、傾角只報告 | 核對 #8 S8-1、S8-2、#9 S9-2；Flight 7、8 的 Ship 在 SECO 前失效，不能校準 |
+| A1 | V2 上升時間軸（C28） | Flight 7 | Flight 11（不得用來調任何參數） | super\_heavy.dry\_mass\_block2（助推器乾重）；待建：super\_heavy.throttle\_profile\_block2（節流剖面）。先驗範圍 unverified，補齊前不得校準。推進劑量不是可調參數（程式審查 7 R7-1） | 起飛狀態：助推器推進劑量由 C87 從 Flight 7 直播量測（sourced，附不確定度）；量測完成前用有標註的 unofficial 範圍，C28 只報告 | Max-Q 時間 ±3%；MECO→熱分離間隔依上方時間門檻；MECO 絕對時間只報告；C76／C77 量測完成前只報告 | Nicholas 方案 1；核對 #5 S5-1、#8 S8-1、#9 S9-2 |
+| A2 | V2 助推器返回與捕捉（C31） | Flight 7 | Flight 8（2025-03-06，B15）\[S12\] | 待建：super\_heavy.boostback\_reserve\_block2（boostback 預留推進劑，先驗範圍 unverified） | 熱分離狀態（同次飛行遙測） | 熱分離→boostback 結束、boostback 結束→捕捉，各依上方時間門檻；絕對時間只報告 | 核對 #6 S6-2、#8 S8-2、#9 S9-2；Flight 5 屬 Block 1，不用 |
+| A3 | V2 Ship 上升到 SECO（C34） | Flight 10（2025-08-26，Ship 37）\[S11\] | Flight 11 | ship.dry\_mass\_block2（Ship 乾重；C87 若能由直播量出就改為量測值並移出本欄）；待建：ship.throttle\_profile\_block2（Ship 節流剖面）。先驗範圍 unverified | 熱分離狀態（同次飛行遙測） | 熱分離→SECO 依上方時間門檻；SECO 絕對時間、遠地點、傾角只報告 | 核對 #8 S8-1、S8-2、#9 S9-2；Flight 7、8 的 Ship 在 SECO 前失效，不能校準 |
 | A4 | V2 再入與翻轉（C35） | Flight 10 \[S11\] | Flight 11 | 沿用 A3 的 Ship 乾重；氣動與加熱依 C76 物理模型，不得用時間軸調整 | 進入介面狀態（A10，同次飛行遙測） | 再入→翻轉、翻轉→引擎 3 降 2，各依上方時間門檻；絕對時間只報告 | 核對 #8 S8-2、#9 S9-2 |
 | A5 | 上升導引目標（C49） | 不適用 | 不適用 | 無 | Flight 11 遠地點 192 km、傾角 26.5° 是導引輸入 | 不作驗證；A3 的遠地點與傾角只報告 | 核對 #8 S8-1 |
 | A11 | 塔臂運動（C77，Pad 1 塔） | 不校準（影片量測）：Flight 5、7 | Flight 8（同一座塔才可） | 無；臂張角、角速度、延遲為量測值，附不確定度 | 無 | \|Δ\| ≤ 2·√(u₁² + u₂²)（約 95%），u₁、u₂ 為兩次量測各自的不確定度 | 核對 #9 S9-1、S9-3：Flight 7 由 Tower A 接住（NASASpaceFlight 2025-03）；Flight 8 從 OLP-A 發射，捕捉塔為間接證據；Flight 5 待查；三者都由 C77 讀影片確認。臂運動與助推器 Block 無關，所以 Block 1 的 Flight 5 可用於量測臂 |
@@ -1341,9 +1341,9 @@ Nicholas 12/3 決定：目前沒有三代星艦（V3）的完整數據，改以�
 
 | 角色 | 目前狀態 | C87 的做法 |
 | --- | --- | --- |
-| Block 2 Ship 的 RVac 數（ship.rvac\_engine\_count\_block2） | unverified，null | 從 SpaceX 官方直播的 Ship 機載畫面量測（Flight 7、8、10、11），量到就標 sourced 並附時間碼 |
-| Block 2 助推器推進劑量（super\_heavy.propellant\_mass\_block2） | unverified；維基百科資訊框 3,400 t 與內文 3,650 t 互相矛盾 | 依規則 7 查 SpaceX、FAA（2022 PEA、FAA\_EA2025 的推進劑包絡值，註明是否為 Block 2 專屬）、NTRS、AIAA，寫 search\_log；不得在兩個矛盾值中挑一個用；仍找不到就依 §16.6 A1 以有標記的先驗範圍校準 |
-| Block 2 Ship 乾重（ship.dry\_mass\_block2） | unverified；來源頁自標「需要更好的來源」 | 同上；仍找不到就依 §16.6 A3 以有標記的先驗範圍校準 |
+| Block 2 Ship 的 RVac 數（ship.rvac\_engine\_count\_block2） | unverified，null | 從 SpaceX 官方直播的 Ship 機載畫面量測（Flight 7、8、10、11），量到就標 sourced 並附時間碼；同時點數海平面引擎，確認 Block 2 與 V3 相同 |
+| Block 2 助推器推進劑量（super\_heavy.propellant\_mass\_block2） | unverified；維基百科資訊框 3,400 t 與內文 3,650 t 互相矛盾 | 從 A1 校準航次的官方直播存量百分比量測：推進劑量 = 引擎總質量流率（C84 的 Raptor 2 模型）× Δt ÷ 存量百分比的變化，標 sourced 並附不確定度；與 C76／C77 共用 yt-dlp／ffmpeg 流程。量測航次只能是 §16.6 A1 的校準航次，不得用 A1 的留出航次。量測完成前，FAA\_EA2025 Table 2 的包絡值與維基百科的 3,400～3,650 t 只能當有標註的 unofficial 範圍，不得挑一個值用，C28 只報告。它不是 A1 的可調參數；若日後要改成校準，必須先在看 Flight 7 資料前修改 §16.6 A1，並寫明三個未知數如何分開決定 |
+| Block 2 Ship 乾重（ship.dry\_mass\_block2） | unverified；來源頁自標「需要更好的來源」 | 先依規則 7 逐項查 SpaceX、FAA、NTRS、AIAA 並寫 search\_log；可用同一直播的加速度與 Ship 推進劑量反推（量測值）；都做不到才依 §16.6 A3 以有標記的先驗範圍校準 |
 
 通過條件：V2 參數集沒有不屬於任何 checkpoint 的 unverified 角色；每項都有 search\_log；C73 稽核通過。依賴：C83、C86。新的 unverified V2 角色一律歸 C87。順序：C86 → C83 → C87 → C84 → C85，C87 必須在 C28 之前完成。
 
