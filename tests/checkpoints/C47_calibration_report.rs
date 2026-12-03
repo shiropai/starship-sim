@@ -50,14 +50,14 @@ fn calibrated_paths(v: &Value, prefix: &str, out: &mut Vec<String>) {
 }
 
 fn l1_params(doc: &Value, pc: f64) -> L1Params {
-    let r = val(doc, "raptor.family.throat_radius_2019");
+    let r = val(doc, "raptor.raptor3.l1.throat_radius");
     let l1 = |k: &str| val(doc, &format!("raptor.raptor3.l1.{k}"));
     L1Params {
         throat_area: core::f64::consts::PI * r * r,
-        area_ratio: val(doc, "raptor.family.nozzle_area_ratio_booster"),
+        area_ratio: val(doc, "raptor.raptor3.l1.nozzle_area_ratio"),
         chamber_pressure: pc,
         mixture_ratio: val(doc, "raptor.family.mixture_ratio"),
-        cstar_efficiency: val(doc, "raptor.family.cstar_efficiency_2019"),
+        cstar_efficiency: val(doc, "raptor.raptor3.l1.cstar_efficiency"),
         cf_efficiency: l1("cf_efficiency"),
         film_fraction: val(doc, "raptor.family.film_fraction_2019"),
         opb_mixture_ratio: l1("opb_mixture_ratio"),
@@ -190,7 +190,7 @@ fn c47_detects_unrecalibrated_input_change() {
     // note c* efficiency does not enter steady thrust F = CF·Pc·A*) without
     // re-calibrating must make the stored value stale.
     let mut doc = vehicle();
-    let r = &mut doc["raptor"]["family"]["throat_radius_2019"]["value"];
+    let r = &mut doc["raptor"]["raptor3"]["l1"]["throat_radius"]["value"];
     *r = Value::from(r.as_f64().unwrap() * 1.01);
     let e = &entries(&doc)[0];
     assert!((e.fitted - e.stored).abs() > 1e-6 * e.stored, "input change went unnoticed");

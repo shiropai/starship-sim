@@ -6,6 +6,10 @@
 // `placeholder`, and only tests of 待補依據 checkpoints do; the list of values
 // backed only by secondary sources is current (data/reports/secondary_only.json,
 // quoted by C62).
+// Review 4: calibrated/derived values resting on an unverified input name
+// their pending checkpoints, which must be 待補依據; every float literal in the
+// physics code (core/src) is listed in data/code_constants.yaml with its basis,
+// and a literal marked pending belongs to a checkpoint that is not ✅.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
@@ -58,7 +62,56 @@ it('C73 secondary-only list is current', () => {
   const r = auditParams(parse(readFileSync(`${root}data/vehicle.yaml`, 'utf8')));
   const out = `${root}data/reports/secondary_only.json`;
   const text = JSON.stringify({ note: 'Sourced values whose every source is secondary (C73; C62 fails on displayed values in this list).', paths: r.secondaryOnly }, null, 1) + '\n';
-  if (process.env.UPDATE_SECONDARY_LIST || !existsSync(out)) writeFileSync(out, text);
+  // Review 4 R4-4: a missing file fails; only an explicit update writes it.
+  if (process.env.UPDATE_SECONDARY_LIST) writeFileSync(out, text);
+  expect(existsSync(out), 'data/reports/secondary_only.json missing (run with UPDATE_SECONDARY_LIST=1)').toBe(true);
   expect(readFileSync(out, 'utf8')).toBe(text);
   console.log(`C73: ${r.secondaryOnly.length} values backed only by secondary sources`);
+});
+
+const statusOf = (() => {
+  const log = readFileSync(`${root}docs/CHECKPOINTS.md`, 'utf8');
+  const m = new Map<string, string>();
+  for (const l of log.split('\n')) if (/^\| C\d\d \|/.test(l) && !m.has(l.split('|')[1].trim())) m.set(l.split('|')[1].trim(), l.split('|')[3].trim());
+  return (id: string) => m.get(id) ?? '';
+})();
+
+it('C73 values resting on unverified inputs block only 待補依據 checkpoints', () => {
+  for (const f of FILES) {
+    for (const e of auditParams(parse(readFileSync(`${root}data/${f}.yaml`, 'utf8'))).restsOnUnverified) {
+      expect(e.pending.length, e.path).toBeGreaterThan(0);
+      for (const c of e.pending) expect(statusOf(c).startsWith('待補依據'), `${e.path}: ${c} must be 待補依據`).toBe(true);
+      console.log(`C73: ${e.path} rests on ${e.inputs.join(', ')} → ${e.pending.join(', ')} 待補依據`);
+    }
+  }
+});
+
+it('C73 every float literal in the physics code is listed with its basis', () => {
+  const cc = parse(readFileSync(`${root}data/code_constants.yaml`, 'utf8'));
+  const skip = /nrlmsise00\/data\.rs$|_tables\.rs$|chamber_gamma\.rs$|\/math\.rs$/;
+  const lit = /(?<![\w.])(\d[\d_]*\.\d+(?:[eE][-+]?\d+)?|\d[\d_]*[eE][-+]?\d+)(?![\w.])/g;
+  const found: Record<string, Record<string, number>> = {};
+  for (const f of walk(`${root}core/src`)) {
+    const rel = f.slice(root.length);
+    if (!rel.endsWith('.rs') || skip.test(rel) || cc.whole_file[rel]) continue;
+    const src = readFileSync(f, 'utf8').split('#[cfg(test)]')[0].replace(/\/\/[^\n]*/g, '').replace(/"[^"\n]*"/g, '""');
+    for (const m of src.matchAll(lit)) {
+      if (['0.0', '0.5', '1.0', '2.0'].includes(m[1])) continue;
+      (found[rel] ??= {})[m[1]] = (found[rel][m[1]] ?? 0) + 1;
+    }
+  }
+  const listed: Record<string, Record<string, number>> = {};
+  let pending = 0;
+  for (const [file, lits] of Object.entries(cc.literals as Record<string, Record<string, { count: number; kind: string; checkpoint?: string }>>)) {
+    for (const [v, e] of Object.entries(lits)) {
+      (listed[file] ??= {})[v] = e.count;
+      expect(['math', 'unit', 'numerical', 'sourced', 'pending']).toContain(e.kind);
+      if (e.kind === 'pending') {
+        pending++;
+        expect(e.checkpoint && !statusOf(e.checkpoint).startsWith('✅'), `${file} ${v}: pending constant needs a checkpoint that is not ✅`).toBe(true);
+      }
+    }
+  }
+  expect(found).toEqual(listed);
+  console.log(`C73: ${Object.values(found).reduce((a, d) => a + Object.keys(d).length, 0)} distinct literals in ${Object.keys(found).length} files, ${pending} pending a physical basis`);
 });

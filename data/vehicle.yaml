@@ -329,6 +329,20 @@ raptor:
       sources: [ S3, FAA_APPG ]
       note: "Unversioned on S3 (78% O2 / 22% CH4 by mass). FAA_APPG p.1 §2.0 gives the same engine O/F 3.60 for the 2019 booster engine."
       kind: physical
+    propellant_inlet_temperature_ox:
+      value: null
+      unit: K
+      status: unverified
+      kind: physical
+      placeholder: 90.17
+      note: "Raptor uses sub-cooled (densified) LOX; its temperature is not public. The C23 table uses the normal boiling point (placeholder, CEA O2(L) reference state). Bracketing study: between the normal boiling point and the triple point the ideal c* changes by -0.20 % (data/reports/subcooling_cstar.json, review 4 R4-1(2))."
+    propellant_inlet_temperature_fuel:
+      value: null
+      unit: K
+      status: unverified
+      kind: physical
+      placeholder: 111.643
+      note: "Raptor uses sub-cooled liquid methane; its temperature is not public. C23 uses the normal boiling point (CEA CH4(L) reference state). See propellant_inlet_temperature_ox for the c* bracket."
     chamber_pressure_2019:
       value: 2.53e+7
       unit: Pa
@@ -391,7 +405,7 @@ raptor:
       status: derived
       kind: physical
       formula: "eta_CF = Isp_2019 / Isp_vac,model(eta_CF = 1), with Isp_2019 = 349.6 s read as the vacuum value and the model evaluated at the 2019 FAA operating point (Pc, throat, area ratio 34.34, c* efficiency 98.6 %, O/F 3.60, NASA CEA shifting equilibrium). Recomputed and checked by C26."
-      derived_from: [raptor.family.isp_unlabelled_2019, raptor.family.chamber_pressure_2019, raptor.family.throat_radius_2019, raptor.family.nozzle_area_ratio_booster, raptor.family.cstar_efficiency_2019, raptor.family.mixture_ratio]
+      derived_from: [ raptor.family.isp_unlabelled_2019, raptor.family.chamber_pressure_2019, raptor.family.throat_radius_2019, raptor.family.nozzle_area_ratio_booster, raptor.family.cstar_efficiency_2019, raptor.family.mixture_ratio ]
       note: "Supervisor review 3 (R3-1) / decision 0006: read as sea level, 349.6 s would mean a vacuum Isp of 375.8 s, above the ideal shifting-equilibrium limit 367.6 s, so only the vacuum reading is thermodynamically possible. FAA_APPG gives no other back pressure for the PERCORP Isp."
     length:
       value: 3.1
@@ -458,19 +472,21 @@ raptor:
         status: design
         note: "Evenly spaced L0 nodes between throttle_min and 100 %."
         kind: numerical
+        evidence: C27 checks L0 against L1 (< 0.5 %); node-count convergence study pending C82.
     selftest:
       # C45 campaign settings (simulator design values, not SpaceX data).
-      throttle_steps: { value: 13, unit: "1", status: design, kind: numerical }
-      back_pressure_steps: { value: 11, unit: "1", status: design, kind: numerical }
+      throttle_steps: { value: 13, unit: "1", status: design, kind: numerical, evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics. }
+      back_pressure_steps: { value: 11, unit: "1", status: design, kind: numerical, evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics. }
       of_min:
         value: 3.2
         unit: "1"
         status: design
         note: "O/F sweep around the family value 3.6 (S3); bounds limited by the CEA table (3.0–4.2) and preburner flow split."
         kind: numerical
-      of_max: { value: 4.0, unit: "1", status: design, kind: numerical }
-      of_steps: { value: 9, unit: "1", status: design, kind: numerical }
-      ramp_steps: { value: 13, unit: "1", status: design, kind: numerical }
+        evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics.
+      of_max: { value: 4.0, unit: "1", status: design, kind: numerical, evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics. }
+      of_steps: { value: 9, unit: "1", status: design, kind: numerical, evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics. }
+      ramp_steps: { value: 13, unit: "1", status: design, kind: numerical, evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics. }
     l1:
       # L1 0D network (spec §7.1, C25). Raptor 3 internal parameters are not
       # public: geometry reuses the 2019 booster engine (family.*_2019 values),
@@ -483,41 +499,70 @@ raptor:
         sources: [ S3, S3a ]
         note: "Calibrated, not sourced: chamber pressure at which the L1 model gives thrust_sl (2452 kN) at US1976 sea-level pressure, with the 2019 throat/area ratio and c* efficiency. Regenerate with C25 (core::raptor::l1::calibrate_chamber_pressure)."
         calibrated_against: [ raptor.raptor3.thrust_sl ]
+        pending_checkpoints: [ C25, C27, C45, C46, C47 ]
         assumptions:
-          - text: "Raptor 3 throat = 2019 booster-engine throat from the FAA document (4.362 in radius). Raptor 3's throat is not public; a different throat would change this Pc in inverse proportion."
-            depends_on: [ raptor.family.throat_radius_2019 ]
-          - text: "Raptor 3 nozzle area ratio = 2019 booster engine (34.34)."
-            depends_on: [ raptor.family.nozzle_area_ratio_booster ]
-          - text: "Raptor 3 c* efficiency = 2019 value from the FAA document (98.6%)."
-            depends_on: [ raptor.family.cstar_efficiency_2019 ]
-          - text: "Ideal shifting-equilibrium thrust coefficient (cf_efficiency = 1) until C46."
+          - text: "Raptor 3 throat: analog of the 2019 booster engine (Raptor 3's throat is not public); Pc scales inversely with throat area."
+            depends_on: [ raptor.raptor3.l1.throat_radius ]
+          - text: "Raptor 3 nozzle area ratio: analog of the 2019 booster engine."
+            depends_on: [ raptor.raptor3.l1.nozzle_area_ratio ]
+          - text: "Raptor 3 c* efficiency: analog of the 2019 booster engine."
+            depends_on: [ raptor.raptor3.l1.cstar_efficiency ]
+          - text: "Raptor 3 CF efficiency: analog of the value derived for the 2019 engine (review 3 R3-1)."
             depends_on: [ raptor.raptor3.l1.cf_efficiency ]
-          - text: "O/F 3.6 family value; propellants at normal boiling point (C23 design choice)."
-            depends_on: [ raptor.family.mixture_ratio ]
-          - text: "This Pc is the nozzle-inlet stagnation pressure (infinite contraction ratio), not the injector-face pressure that the FAA document quotes; the Rayleigh loss between them is 1-5 % for contraction ratios 2-5 and Raptor's ratio is not public (docs/decisions/0006)."
+          - text: "Family O/F; propellant inlet state as in the C23 combustion table (see propellant_inlet_temperature_*: ideal c* changes by -0.20 % between normal boiling point and triple point, data/reports/subcooling_cstar.json)."
+            depends_on: [ raptor.family.mixture_ratio, raptor.family.propellant_inlet_temperature_ox, raptor.family.propellant_inlet_temperature_fuel ]
+          - text: "This Pc is the nozzle-inlet stagnation pressure (infinite contraction ratio), not the injector-face pressure of the FAA document; the Rayleigh loss between them depends on the unpublished contraction ratio (docs/decisions/0006)."
             depends_on: [ raptor.family.chamber_pressure_2019 ]
         physical_range:
           min:
-            value: null
+            value: 1e+7
             unit: Pa
-            status: unverified
-            note: "Lower edge of the NASA CEA main-chamber table (100 bar); the model cannot represent Pc outside the tabulated range (C47). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-            kind: physical
-            placeholder: 10000000
+            status: design
+            kind: numerical
+            evidence: "Table domain, not a physical bound: lower edge of the NASA CEA main-chamber table (data/combustion/raptor_l1_tables.json); the model cannot evaluate Pc outside it (C47)."
           max:
-            value: null
+            value: 5e+7
             unit: Pa
-            status: unverified
-            note: "Upper edge of the NASA CEA main-chamber table (500 bar). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-            kind: physical
-            placeholder: 50000000
+            status: design
+            kind: numerical
+            evidence: "Table domain, not a physical bound: upper edge of the NASA CEA main-chamber table (C47)."
         kind: physical
+      throat_radius:
+        value: 0.1107948
+        unit: m
+        status: analog
+        kind: physical
+        sources: [ FAA_APPG ]
+        reference_system: "2019 Raptor booster engine (FAA Draft PEA Appendix G)"
+        similarity: "Same engine family and cycle (full-flow staged combustion), same propellants (LOX/CH4) and O/F 3.6, same pressure class (253 bar 2019 vs ~350 bar), sea-level bell nozzle. Raptor 3's own value is not public."
+        analog_of: raptor.family.throat_radius_2019
+        pages: "FAA_APPG p.2 Table 1 (throat radius 4.362 in)"
+      nozzle_area_ratio:
+        value: 34.34
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [ FAA_APPG ]
+        reference_system: "2019 Raptor booster engine (FAA Draft PEA Appendix G)"
+        similarity: "Same engine family and cycle (full-flow staged combustion), same propellants (LOX/CH4) and O/F 3.6, same pressure class (253 bar 2019 vs ~350 bar), sea-level bell nozzle. Raptor 3's own value is not public."
+        analog_of: raptor.family.nozzle_area_ratio_booster
+        pages: "FAA_APPG p.1 §2.0 ('34.34:1 regeneratively-cooled thrust chamber nozzle')"
+      cstar_efficiency:
+        value: 0.986
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [ FAA_APPG ]
+        reference_system: "2019 Raptor booster engine (FAA Draft PEA Appendix G)"
+        similarity: "Same engine family and cycle (full-flow staged combustion), same propellants (LOX/CH4) and O/F 3.6, same pressure class (253 bar 2019 vs ~350 bar), sea-level bell nozzle. Raptor 3's own value is not public."
+        analog_of: raptor.family.cstar_efficiency_2019
+        pages: "FAA_APPG p.4 §4.0 (C* efficiency 98.6 %)"
       cf_efficiency:
         value: 0.9644
         unit: "1"
         status: analog
         kind: physical
-        sources: [FAA_APPG]
+        sources: [ FAA_APPG ]
         analog_of: raptor.family.cf_efficiency_2019
         reference_system: "2019 Raptor booster engine (FAA Draft PEA Appendix G)"
         pages: "FAA_APPG p.1 §2.0 (Pc, O/F, 34.34:1 nozzle), p.2 Table 1 (throat, exit), p.4 §4.0 (349.6 lbf-s/lbm, c* efficiency 98.6 %)"
@@ -578,29 +623,28 @@ raptor:
       status: calibrated
       sources: [ S3, S3a ]
       calibrated_against: [ raptor.rvac3.thrust_vac ]
+      pending_checkpoints: [ C46, C47 ]
       note: "Calibrated, not sourced: RVac 3 nozzle area ratio at which the model gives the published 2,697 kN vacuum thrust (C46, core::raptor::calibration::fit_rvac_area_ratio). The real RVac 3 area ratio is not public."
       assumptions:
-        - text: "RVac 3 shares the sea-level Raptor 3 chamber: same calibrated 100% chamber pressure (357.0 bar) and the same throat (2019 FAA booster-engine throat). Neither is public for RVac 3."
-          depends_on: [ raptor.raptor3.l1.chamber_pressure_100, raptor.family.throat_radius_2019 ]
-        - text: "Ideal shifting-equilibrium CF from NASA CEA (cf_efficiency = 1, same as the sea-level model)."
+        - text: "RVac 3 shares the sea-level Raptor 3 chamber: same calibrated 100 % chamber pressure and the same throat. Neither is public for RVac 3."
+          depends_on: [ raptor.raptor3.l1.chamber_pressure_100, raptor.raptor3.l1.throat_radius ]
+        - text: "CF efficiency: same analog value as the sea-level model."
           depends_on: [ raptor.raptor3.l1.cf_efficiency ]
-        - text: "O/F 3.6 family value."
+        - text: "Family O/F."
           depends_on: [ raptor.family.mixture_ratio ]
       physical_range:
         min:
-          value: null
+          value: 34.34
           unit: "1"
-          status: unverified
-          note: "Lower edge of the CEA RVac table (= sea-level engine area ratio). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-          kind: physical
-          placeholder: 34.34
+          status: design
+          kind: numerical
+          evidence: "Table domain, not a physical bound: lower edge of the CEA RVac table (data/combustion/rvac_cf_table.json)."
         max:
-          value: null
+          value: 200
           unit: "1"
-          status: unverified
-          note: "Upper edge of the CEA RVac table (data/combustion/rvac_cf_table.json). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-          kind: physical
-          placeholder: 200
+          status: design
+          kind: numerical
+          evidence: "Table domain, not a physical bound: upper edge of the CEA RVac table."
       kind: physical
     thrust_vac_target:
       value: 3.001e+6
@@ -737,29 +781,34 @@ sim:
     status: design
     note: "Spec §2.2."
     kind: numerical
+    evidence: Pending C82 (Richardson step convergence on a real trajectory). C60 already checks conservation at this step.
   gnc_rate:
     value: 50
     unit: Hz
     status: design
     note: "Spec §2.2."
     kind: numerical
+    evidence: "Pending C82 (compare with the highest controlled mode: C20 slosh frequency, TVC bandwidth)."
   coast_dt:
     value: 5e-2
     unit: s
     status: design
     note: "Vacuum coast step (spec §2.2 rev 188)."
     kind: numerical
+    evidence: Pending C82 (Richardson step convergence). C60 already checks conservation at 50 ms.
   max_time_scale_powered:
     value: 10
     unit: "1"
     status: design
     note: "Powered/atmospheric flight at 1 ms needs <= 80 us per step at 10x (spec §2.2, C48)."
     kind: numerical
+    evidence: "Does not change the physics: the step stays physics_dt/coast_dt, only the number of steps per frame changes (C48 bench)."
   max_time_scale_coast:
     value: 100
     unit: "1"
     status: design
     kind: numerical
+    evidence: "Does not change the physics: the step stays physics_dt/coast_dt, only the number of steps per frame changes (C48 bench)."
   settling_bond_threshold:
     value: null
     unit: "1"
@@ -780,15 +829,18 @@ sim:
     status: design
     note: "Maximum fine-grid GCI accepted for CFD coefficient tables (C12); a simulator choice, well inside the ±3 % accuracy target."
     kind: numerical
+    evidence: "Pending C82: numerical-accuracy goal for the grid study (C12)."
   cfd_validation_mean_abs_dcp:
     value: 0.10
     unit: "1"
     status: design
     note: "C13 acceptance (fixed before the run): mean |Cp_SU2 − Cp_exp| per ONERA M6 station ≤ 0.10. Inviscid solution vs wind-tunnel data (accuracy ±0.02) — viscous shock/boundary-layer effects are expected near the shock."
     kind: numerical
+    evidence: "Pending C82: to be tied to the Cp measurement uncertainty of the ONERA M6 data (Schmitt & Charpin, AGARD AR-138), not to convergence."
   snapshot_period:
     value: 1.6e-2
     unit: s
     status: design
     note: "Spec §2.2."
     kind: numerical
+    evidence: "Display rate only: snapshots copy the state and never feed back into the physics (C02)."

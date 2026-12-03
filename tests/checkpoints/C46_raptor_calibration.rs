@@ -46,14 +46,14 @@ fn status<'a>(doc: &'a Value, path: &str) -> &'a str {
     node(doc, path)["status"].as_str().unwrap()
 }
 fn params(doc: &Value, pc: f64) -> L1Params {
-    let r = val(doc, "raptor.family.throat_radius_2019");
+    let r = val(doc, "raptor.raptor3.l1.throat_radius");
     let l1 = |k: &str| val(doc, &format!("raptor.raptor3.l1.{k}"));
     L1Params {
         throat_area: core::f64::consts::PI * r * r,
-        area_ratio: val(doc, "raptor.family.nozzle_area_ratio_booster"),
+        area_ratio: val(doc, "raptor.raptor3.l1.nozzle_area_ratio"),
         chamber_pressure: pc,
         mixture_ratio: val(doc, "raptor.family.mixture_ratio"),
-        cstar_efficiency: val(doc, "raptor.family.cstar_efficiency_2019"),
+        cstar_efficiency: val(doc, "raptor.raptor3.l1.cstar_efficiency"),
         cf_efficiency: l1("cf_efficiency"),
         film_fraction: val(doc, "raptor.family.film_fraction_2019"),
         opb_mixture_ratio: l1("opb_mixture_ratio"),
@@ -86,7 +86,7 @@ fn c46_identifiability() {
     // Exactly one of them is calibrated to the sea-level target; the others stay design/sourced.
     assert_eq!(status(&doc, "raptor.raptor3.l1.chamber_pressure_100"), "calibrated");
     assert_ne!(status(&doc, "raptor.raptor3.l1.cf_efficiency"), "calibrated");
-    assert_ne!(status(&doc, "raptor.family.cstar_efficiency_2019"), "calibrated");
+    assert_ne!(status(&doc, "raptor.raptor3.l1.cstar_efficiency"), "calibrated");
 }
 
 #[test]

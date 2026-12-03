@@ -1,0 +1,27 @@
+{
+ "description": "Ideal c* change from normal-boiling-point to triple-point+1 K propellants (review 4 R4-1(2)).",
+ "generator": "tools/subcooling_cstar.py",
+ "point": {
+  "of": 3.6,
+  "pc_bar": 253.0
+ },
+ "methane": {
+  "T_nbp": 111.66720547357963,
+  "T_cold": 91.6941,
+  "dh_J_per_kg": 68448.03422393619,
+  "rho_nbp": 422.35577139281276,
+  "rho_cold": 450.1433324619174
+ },
+ "oxygen": {
+  "T_nbp": 90.18780788045206,
+  "T_cold": 55.361000000000004,
+  "dh_J_per_kg": 58575.12049585304,
+  "rho_nbp": 1141.1721230760002,
+  "rho_cold": 1301.95359749425
+ },
+ "cstar_nbp": 1815.4270043721779,
+ "cstar_cold": 1811.7650369023972,
+ "T_nbp": 3742.8832363040965,
+ "T_cold": 3733.0889372792026,
+ "cstar_relative_change": -0.0020171383707311462
+}

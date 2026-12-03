@@ -4,3 +4,4 @@ cantera==3.2.0
 cea==3.3.4      # NASA Glenn CEA v3, https://github.com/nasa/cea (Apache-2.0)
 numpy==2.5.5
 pyyaml
+CoolProp==8.1.0

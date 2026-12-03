@@ -34,16 +34,16 @@ fn param(doc: &Value, path: &str, allowed: &[&str]) -> f64 {
 }
 
 fn params(doc: &Value, chamber_pressure: f64) -> L1Params {
-    let src = ["sourced"];
+    let src = ["sourced", "analog"];
     let des = ["design", "unverified", "analog"];
-    let r = param(doc, "raptor.family.throat_radius_2019", &src);
+    let r = param(doc, "raptor.raptor3.l1.throat_radius", &src);
     let l1 = |k: &str| param(doc, &format!("raptor.raptor3.l1.{k}"), &des);
     L1Params {
         throat_area: core::f64::consts::PI * r * r,
-        area_ratio: param(doc, "raptor.family.nozzle_area_ratio_booster", &src),
+        area_ratio: param(doc, "raptor.raptor3.l1.nozzle_area_ratio", &src),
         chamber_pressure,
         mixture_ratio: param(doc, "raptor.family.mixture_ratio", &src),
-        cstar_efficiency: param(doc, "raptor.family.cstar_efficiency_2019", &src),
+        cstar_efficiency: param(doc, "raptor.raptor3.l1.cstar_efficiency", &src),
         cf_efficiency: l1("cf_efficiency"),
         film_fraction: param(doc, "raptor.family.film_fraction_2019", &src),
         opb_mixture_ratio: l1("opb_mixture_ratio"),

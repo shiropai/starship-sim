@@ -16,11 +16,11 @@ entry:
   target_range: { value: null, unit: m, status: unverified, note: "Ground range from entry interface to the tower. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 2200000 }
   flip_altitude: { value: null, unit: m, status: unverified, kind: physical, placeholder: 1000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
 limits:
-  flip_miss: { value: 1e+3, unit: m, status: design, note: "Range error the landing burn and flip can still correct before the catch.", kind: numerical }
+  flip_miss: { value: null, unit: m, status: unverified, note: "Range error the landing burn and flip can still correct before the catch. Review 4 R4-3: the correctable range error is a vehicle capability (thrust, mass, propellant, aero), a physical quantity; unverified until it can be derived from landing-burn data (C76).", kind: physical, placeholder: 1000 }
   heat_flux: { value: null, unit: W/m^2, status: unverified, kind: physical, placeholder: 1000000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
   dynamic_pressure: { value: null, unit: Pa, status: unverified, kind: physical, placeholder: 30000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
 monte_carlo:
-  runs: { value: 100, unit: "1", status: design, kind: numerical }
+  runs: { value: 100, unit: "1", status: design, kind: numerical, evidence: "Statistics: 0 failures in N runs bounds the failure probability below 3/N at 95 % (rule of three); pending C82." }
   sigma_fpa: { value: null, unit: deg, status: unverified, kind: physical, placeholder: 0.1, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
   sigma_speed: { value: null, unit: m/s, status: unverified, kind: physical, placeholder: 20, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
   density_scale: { value: null, unit: "1", status: unverified, note: "Uniform ±10 % atmospheric density error. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 0.1 }

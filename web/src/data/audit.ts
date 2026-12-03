@@ -37,6 +37,11 @@ export interface AuditResult {
   violations: string[];
   /** Sourced values backed only by secondary sources (C73 list, used by C62). */
   secondaryOnly: string[];
+  /**
+   * Review 4 R4-2: calibrated/derived parameters resting on an unverified
+   * input. Each must name `pending_checkpoints` (all 待補依據, checked by C73).
+   */
+  restsOnUnverified: { path: string; inputs: string[]; pending: string[] }[];
 }
 
 type Obj = Record<string, unknown>;
@@ -57,7 +62,8 @@ export function auditParams(doc: unknown): AuditResult {
   const counts: Record<Status, number> = { sourced: 0, design: 0, unverified: 0, calibrated: 0, derived: 0, analog: 0 };
   const violations: string[] = [];
   const secondaryOnly: string[] = [];
-  if (!isObj(doc)) return { errors: ['document is not a mapping'], counts, violations, secondaryOnly };
+  const restsOnUnverified: AuditResult['restsOnUnverified'] = [];
+  if (!isObj(doc)) return { errors: ['document is not a mapping'], counts, violations, secondaryOnly, restsOnUnverified };
 
   const sources = isObj(doc.sources) ? doc.sources : {};
   for (const [id, s] of Object.entries(sources)) {
@@ -101,6 +107,36 @@ export function auditParams(doc: unknown): AuditResult {
       const kind = node.kind;
       if (typeof kind !== 'string' || !KINDS.has(kind)) errors.push(`${path}: kind must be physical or numerical`);
       if (kind === 'physical' && status === 'design') violations.push(`${path}: physical quantity marked design (needs a source or a derivation)`);
+      // Review 4 R4-3: a numerical setting needs convergence/stability (or, for a
+      // tolerance, measurement-uncertainty) evidence, or "pending C82".
+      if (kind === 'numerical' && status === 'design' && (typeof node.evidence !== 'string' || node.evidence.length === 0))
+        errors.push(`${path}: numerical design setting has no evidence`);
+      if (status === 'calibrated' || status === 'derived') {
+        const deps = new Set<string>();
+        if (Array.isArray(node.derived_from)) node.derived_from.forEach((d) => typeof d === 'string' && deps.add(d));
+        if (Array.isArray(node.assumptions))
+          node.assumptions.forEach((a) => isObj(a) && Array.isArray(a.depends_on) && a.depends_on.forEach((d) => typeof d === 'string' && deps.add(d)));
+        // Transitive: an input that is itself calibrated/derived passes on its own unverified inputs.
+        const bad: string[] = [];
+        const seen = new Set<string>();
+        const visit = (d: string) => {
+          if (seen.has(d)) return;
+          seen.add(d);
+          const t = lookup(doc, d);
+          if (!isObj(t)) return;
+          if (t.status === 'unverified') bad.push(d);
+          const next: unknown[] = [];
+          if (Array.isArray(t.derived_from)) next.push(...t.derived_from);
+          if (Array.isArray(t.assumptions)) t.assumptions.forEach((a) => isObj(a) && Array.isArray(a.depends_on) && next.push(...a.depends_on));
+          next.forEach((n) => typeof n === 'string' && visit(n));
+        };
+        deps.forEach(visit);
+        if (bad.length > 0) {
+          const pending = Array.isArray(node.pending_checkpoints) ? node.pending_checkpoints.map(String) : [];
+          restsOnUnverified.push({ path, inputs: bad, pending });
+          if (pending.length === 0) violations.push(`${path}: rests on unverified input(s) ${bad.join(', ')} and names no pending_checkpoints`);
+        }
+      }
       if ('placeholder' in node) {
         if (status !== 'unverified') errors.push(`${path}: placeholder only allowed on unverified parameters`);
         if (typeof node.placeholder !== 'number') errors.push(`${path}: placeholder must be a number`);
@@ -156,7 +192,7 @@ export function auditParams(doc: unknown): AuditResult {
       }
       if (value === null && status !== 'unverified') errors.push(`${path}: null value must be unverified`);
       for (const [k, v] of Object.entries(node)) {
-        if (!['value', 'unit', 'status', 'sources', 'note', 'assumptions', 'kind', 'placeholder', 'formula', 'derived_from', 'calibrated_against', 'analog_of', 'reference_system', 'pages', 'similarity'].includes(k)) walk(v, `${path}.${k}`);
+        if (!['value', 'unit', 'status', 'sources', 'note', 'assumptions', 'kind', 'placeholder', 'formula', 'derived_from', 'calibrated_against', 'analog_of', 'reference_system', 'pages', 'similarity', 'evidence', 'pending_checkpoints'].includes(k)) walk(v, `${path}.${k}`);
       }
       return;
     }
@@ -170,5 +206,5 @@ export function auditParams(doc: unknown): AuditResult {
   for (const [k, v] of Object.entries(doc)) {
     if (!SKIP_TOP.has(k)) walk(v, k);
   }
-  return { errors, counts, violations, secondaryOnly };
+  return { errors, counts, violations, secondaryOnly, restsOnUnverified };
 }

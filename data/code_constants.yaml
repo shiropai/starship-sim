@@ -1,0 +1,94 @@
+# Floating-point constants written directly in core/src (review 4 R4-1(3), C73).
+# C73 scans core/src (outside #[cfg(test)], generated tables and math.rs) for
+# float literals other than 0.0, 0.5, 1.0 and 2.0. Every literal found must be
+# listed here with how many times it appears and why it may be in the code:
+#   math       – a coefficient of the stated equation (RK4 weights, closed forms)
+#   unit       – unit conversion (Pa↔bar, m↔km, atm)
+#   numerical  – solver tolerance, finite-difference step or scaling; not physics
+#   sourced    – a published constant; `ref` names where (yaml path or document)
+#   pending    – a physical number without a basis; `checkpoint` is 待補依據 / 待做
+# A new literal, or a changed count, fails C73 until it is listed here.
+whole_file:
+  core/src/env/nrlmsise00/mod.rs: { kind: sourced, ref: "Official NRLMSISE-00 Fortran (nrlmsise00_sub.for), ported line by line; C10 matches the official test output" }
+  core/src/env/us1976.rs: { kind: sourced, ref: "U.S. Standard Atmosphere 1976 (NOAA-S/T 76-1562) tables and constants; C09, C59" }
+  core/src/bench.rs: { kind: numerical, ref: "Performance harness (C48): fixed workload, results are timings only" }
+  core/src/determinism.rs: { kind: math, ref: "SplitMix64 and Box–Muller algorithm constants (C42)" }
+literals:
+  core/src/aero/newtonian.rs:
+    "4.0": { count: 1, kind: math, why: "Rayleigh pitot formula for Cp,max (C14)" }
+  core/src/aero/rarefied.rs:
+    "10.0": { count: 1, kind: pending, checkpoint: C81, why: "Free-molecular end of the Kn bridge (decision 0005); replaced by Wilmoth et al. 1998 constants in C81" }
+    "1e-3": { count: 1, kind: pending, checkpoint: C81, why: "Continuum end of the Kn bridge; C81" }
+    "3.0": { count: 1, kind: pending, checkpoint: C81, why: "sin² bridge offset; C81" }
+    "8.0": { count: 1, kind: pending, checkpoint: C81, why: "sin² bridge scale π/8; C81" }
+  core/src/env/constants.rs:
+    "1.08263e-3": { count: 1, kind: sourced, ref: "vehicle.yaml earth.j2 (C03 checks equality)" }
+    "3.986004418e14": { count: 1, kind: sourced, ref: "vehicle.yaml earth.mu" }
+    "6_378_137.0": { count: 1, kind: sourced, ref: "vehicle.yaml earth.equatorial_radius" }
+    "7.292115e-5": { count: 1, kind: sourced, ref: "vehicle.yaml earth.rotation_rate" }
+    "9.80665": { count: 1, kind: sourced, ref: "Standard gravity, defined value (CGPM 1901; US1976 eq. constants)" }
+  core/src/env/gravity.rs:
+    "1.5": { count: 1, kind: math, why: "J2 acceleration closed form (3/2)" }
+    "3.0": { count: 1, kind: math, why: "J2 z-component (3 − 5 z²/r²)" }
+    "5.0": { count: 3, kind: math, why: "J2 closed form (5 z²/r²)" }
+  core/src/fluid/pipe.rs:
+    "0.25": { count: 1, kind: math, why: "Swamee–Jain explicit friction factor (starting guess)" }
+    "0.9": { count: 1, kind: math, why: "Swamee–Jain exponent" }
+    "2.51": { count: 1, kind: math, why: "Colebrook equation constant" }
+    "2300.0": { count: 1, kind: sourced, ref: "Laminar–turbulent transition Reynolds number of pipe flow (standard textbook value, C21); flagged for C80 source check" }
+    "3.7": { count: 2, kind: math, why: "Colebrook / Swamee–Jain constant" }
+    "5.74": { count: 1, kind: math, why: "Swamee–Jain constant" }
+    "64.0": { count: 1, kind: math, why: "Hagen–Poiseuille laminar friction 64/Re" }
+  core/src/fluid/slosh.rs:
+    "6.0": { count: 2, kind: math, why: "RK4 weight 1/6" }
+  core/src/gnc/ascent.rs:
+    "10.0": { count: 2, kind: numerical, why: "Residual scaling of the guidance solver (speed, radial speed)" }
+    "100.0": { count: 1, kind: numerical, why: "Residual scaling (flight-path angle)" }
+    "1e-3": { count: 1, kind: numerical, why: "Finite-difference step (time-to-go)" }
+    "1e-6": { count: 2, kind: numerical, why: "Finite-difference step / convergence tolerance" }
+    "1e-9": { count: 1, kind: numerical, why: "Newton convergence tolerance" }
+    "1e3": { count: 1, kind: unit, why: "m → km residual scaling" }
+    "6.0": { count: 3, kind: math, why: "RK4 weight 1/6" }
+  core/src/gnc/ekf.rs:
+    "3.0": { count: 2, kind: math, why: "Discrete white-noise process covariance (dt³/3)" }
+    "6.0": { count: 1, kind: math, why: "dt³/6 term (C30)" }
+  core/src/gnc/entry.rs:
+    "1000.0": { count: 1, kind: unit, why: "m → km for NRLMSISE input" }
+    "12.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE local solar time hard-coded (review 2 B, review 4)" }
+    "150.0": { count: 2, kind: pending, checkpoint: C76, why: "NRLMSISE F10.7 and 81-day F10.7 hard-coded; real space-weather indices in C76" }
+    "26.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE latitude hard-coded; from the trajectory in C76" }
+    "29000.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE seconds of day hard-coded" }
+    "4.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE Ap hard-coded" }
+    "5_000.0": { count: 1, kind: numerical, why: "Lower clamp of the US1976 lookup below sea level (table edge)" }
+    "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
+    "86_000.0": { count: 1, kind: sourced, ref: "US1976 upper limit of the geometric-altitude tables (86 km), switch to NRLMSISE above" }
+    "97.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE longitude hard-coded" }
+  core/src/lib.rs:
+    "1.0e-3": { count: 1, kind: numerical, ref: "vehicle.yaml sim.physics_dt (evidence pending C82)" }
+  core/src/physics/rk4.rs:
+    "6.0": { count: 5, kind: math, why: "RK4 weight 1/6" }
+  core/src/raptor/calibration.rs:
+    "1e-12": { count: 1, kind: numerical, why: "Bisection tolerance" }
+    "1e-4": { count: 1, kind: numerical, why: "Relative finite-difference step for log sensitivities" }
+    "1e5": { count: 1, kind: unit, why: "Pa → bar" }
+  core/src/raptor/l1.rs:
+    "1e-12": { count: 1, kind: numerical, why: "Bisection tolerance" }
+    "1e-13": { count: 2, kind: numerical, why: "Fixed-point convergence tolerance" }
+    "1e5": { count: 5, kind: unit, why: "Pa → bar" }
+  core/src/raptor/nozzle.rs:
+    "1e-12": { count: 1, kind: numerical, why: "Bracket lower edge for the subsonic Mach solve" }
+    "1e-15": { count: 1, kind: numerical, why: "Newton convergence tolerance" }
+  core/src/raptor/selftest.rs:
+    "1e-3": { count: 2, kind: numerical, why: "Power-balance residual limit of the self-test (spec §13.5: < 0.1 %)" }
+    "1e-9": { count: 1, kind: numerical, why: "Mass-conservation residual limit (spec §13.5)" }
+  core/src/sensors.rs:
+    "1e-12": { count: 1, kind: numerical, why: "Zero-noise guard" }
+  core/src/thermo/stagnation.rs:
+    "0.1113": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.sutton_graves_k_air (NASA TR R-376 Table II)" }
+    "101_325.0": { count: 1, kind: unit, why: "Pa per atm (Sutton–Graves uses atm)" }
+  core/src/thermo/tank.rs:
+    "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
+  core/src/tower/supervisor.rs:
+    "0.01": { count: 1, kind: numerical, why: "Supervisor cycle 10 ms (spec §6.5)" }
+    "0.2": { count: 2, kind: pending, checkpoint: C77, why: "Damper-failure fraction and contact-speed formula 0.2/damper are invented (review 2 D, review 4); replaced by the spring–damper model in C77" }
+    "3.0": { count: 3, kind: pending, checkpoint: C77, why: "3×lag settling, +3 s run margin, 3 m/s unclosed-arm contact speed are invented; C77" }

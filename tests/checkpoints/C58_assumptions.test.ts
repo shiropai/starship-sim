@@ -1,8 +1,8 @@
 // C58 — Every model-derived value states its assumptions (spec §15.4).
 // Pass: every `calibrated` value in data/vehicle.yaml carries a non-empty
 // `assumptions` list whose dependencies are real parameters, the auditor
-// rejects a calibrated value without one, and the 344 bar Pc names the 2019
-// FAA throat assumption. The engine-panel display is checked in
+// rejects a calibrated value without one, and the calibrated Pc names the
+// throat assumption (Raptor 3 throat = analog of the 2019 FAA engine, review 4). The engine-panel display is checked in
 // C58_assumptions.e2e.ts.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -34,9 +34,12 @@ describe('C58 assumptions on model-derived values', () => {
     }
   });
 
-  it('the 344 bar chamber pressure names the 2019 FAA throat assumption', () => {
+  it('the calibrated chamber pressure names the 2019 FAA throat assumption', () => {
     const pc = lookup(doc, 'raptor.raptor3.l1.chamber_pressure_100') as { assumptions: { depends_on: string[]; text: string }[] };
-    expect(pc.assumptions.some((a) => a.depends_on.includes('raptor.family.throat_radius_2019') && /2019/.test(a.text))).toBe(true);
+    expect(pc.assumptions.some((a) => a.depends_on.includes('raptor.raptor3.l1.throat_radius') && /2019/.test(a.text))).toBe(true);
+    const th = lookup(doc, 'raptor.raptor3.l1.throat_radius') as { status: string; analog_of: string };
+    expect(th.status).toBe('analog');
+    expect(th.analog_of).toBe('raptor.family.throat_radius_2019');
   });
 
   const src = { T: { url: 'https://example.org' } };

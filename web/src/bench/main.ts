@@ -10,10 +10,10 @@ const v = (path: string) => {
   return p.value ?? (p.placeholder as number);
 };
 const l1 = (k: string) => v(`raptor.raptor3.l1.${k}`);
-const r = v('raptor.family.throat_radius_2019');
+const r = v('raptor.raptor3.l1.throat_radius');
 const params = [
-  Math.PI * r * r, v('raptor.family.nozzle_area_ratio_booster'), l1('chamber_pressure_100'), v('raptor.family.mixture_ratio'),
-  v('raptor.family.cstar_efficiency_2019'), l1('cf_efficiency'), v('raptor.family.film_fraction_2019'), l1('opb_mixture_ratio'),
+  Math.PI * r * r, v('raptor.raptor3.l1.nozzle_area_ratio'), l1('chamber_pressure_100'), v('raptor.family.mixture_ratio'),
+  v('raptor.raptor3.l1.cstar_efficiency'), l1('cf_efficiency'), v('raptor.family.film_fraction_2019'), l1('opb_mixture_ratio'),
   l1('fpb_mixture_ratio'), l1('eta_pump_ox'), l1('eta_pump_fuel'), l1('eta_turbine_ox'), l1('eta_turbine_fuel'),
   l1('k_main_injector'), l1('k_preburner_injector'), l1('k_cooling_jacket'), l1('pump_inlet_ox'), l1('pump_inlet_fuel'),
 ];

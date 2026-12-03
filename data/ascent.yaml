@@ -18,6 +18,6 @@ target:
   perigee_altitude: { value: null, unit: m, status: unverified, note: "Inside the sourced −6…4 km initial perigee range of Flight 11 (S5). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 0 }
   cutoff_altitude: { value: null, unit: m, status: unverified, kind: physical, placeholder: 150000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
 tolerances:
-  apogee: { value: 1000.0, unit: m, status: design, kind: numerical }
-  perigee: { value: 1000.0, unit: m, status: design, kind: numerical }
-  inclination: { value: 0.05, unit: deg, status: design, kind: numerical }
+  apogee: { value: 1000.0, unit: m, status: design, kind: numerical, evidence: "Pending C78/C82: guidance-accuracy acceptance criterion." }
+  perigee: { value: 1000.0, unit: m, status: design, kind: numerical, evidence: "Pending C78/C82: guidance-accuracy acceptance criterion." }
+  inclination: { value: 0.05, unit: deg, status: design, kind: numerical, evidence: "Pending C78/C82: guidance-accuracy acceptance criterion." }
