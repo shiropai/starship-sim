@@ -20,8 +20,10 @@ test('C83 V2 default, V3 selectable with estimate banner', async ({ page }) => {
   const banner = page.getByTestId('estimate-banner');
   await expect(banner).toContainText('推估：由 V2 數據推算');
   const n = Number(await banner.getByTestId('estimate-count').textContent());
-  expect(n).toBeGreaterThan(0);
+  const miss = Number(await banner.getByTestId('missing-count').textContent());
   await expect(banner.getByTestId('estimate-item')).toHaveCount(n);
+  await expect(banner.getByTestId('missing-item')).toHaveCount(miss);
+  expect(n + miss).toBeGreaterThan(0); // V3 still lacks published dry masses (C85)
 
   await page.getByTestId('config-block2').click();
   await expect(page.getByTestId('estimate-banner')).toHaveCount(0);
