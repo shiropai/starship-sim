@@ -18,7 +18,7 @@ const cargo = read('core/Cargo.toml');
 const vitestCfg = read('vitest.config.ts');
 const pwCfg = read('playwright.config.ts');
 const ci = read('.github/workflows/ci.yml');
-const TOTAL = 86; // spec rev 224 §16.7 added C83–C86
+const TOTAL = 87; // spec rev 241 §16.7 added C87
 const ids = Array.from({ length: TOTAL }, (_, i) => `C${String(i + 1).padStart(2, '0')}`);
 
 interface Row { id: string; cells: string[] }

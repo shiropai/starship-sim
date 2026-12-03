@@ -239,12 +239,14 @@ super_heavy:
     retrieved: 2026-11-30
     search_log: "V3 booster CH4 split 790 t (Wikipedia S1): S15 gives only the 3,650 t total. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   propellant_mass_block2:
-    value: 3400000.0
+    value: null
     unit: kg
     status: unverified
     sources: [ S1 ]
     note: "Infobox says 3,400 t but body says 3,650 t; conflict unresolved."
     kind: physical
+    search_log: "C87 search 2026-12-04, Block 2 booster propellant load: S15 gives 3,650 t for the current (V3) booster only; FAA_EA2025 Table 2 p.10 lists 3,700 t (2022 PEA envelope) and 4,100 t (upgraded envelope), neither tied to Block 2; FAA_KSC_EIS §2.1.2 gives 4,100 t (envelope) and 3,500 t (2019 NASA EA configuration). SpaceX flight pages S5a (F11) and S6a (F7) and the F8/F10 sources S12/S11 quote no masses; NTRS API query SpaceX Starship (18 records) has no vehicle masses; AIAA via Crossref prefix 10.2514 finds only third-party estimates (e.g. 10.2514/6.2022-4310); the CCSFS SLC-37 DAF EIS site could not be opened from this session. Wikipedia S1 contradicts itself (3,400 t infobox, 3,650 t body), so neither is used. Next: calibrate under spec §16.6 A1 with a flagged prior (C28)."
+    pending_checkpoints: [ C28 ]
   engine_count:
     value: 33
     unit: "1"
@@ -339,12 +341,14 @@ ship:
     note: "About 70 m per Musk post (spec S4); unclear whether it refers to the ship."
     kind: physical
   dry_mass_block2:
-    value: 85000.0
+    value: null
     unit: kg
     status: unverified
     sources: [ S2 ]
     note: "Infobox value is tagged 'better source needed' on the page."
     kind: physical
+    search_log: "C87 search 2026-12-04, Block 2 Ship dry mass: S15 gives no dry mass; FAA_EA2025 Table 2 and FAA_KSC_EIS §2.1.2 give propellant and thrust envelopes only, no dry mass. SpaceX flight pages S5a (F11) and S6a (F7) and the F8/F10 sources S12/S11 quote no masses; NTRS API query SpaceX Starship (18 records) has no vehicle masses; AIAA via Crossref prefix 10.2514 finds only third-party estimates (e.g. 10.2514/6.2022-4310); the CCSFS SLC-37 DAF EIS site could not be opened from this session. Wikipedia S2 marks its 85 t figure better source needed, so it is not used. Next: calibrate under spec §16.6 A3 with a flagged prior (C34)."
+    pending_checkpoints: [ C34 ]
   propellant_mass:
     value: 1500000.0
     unit: kg
@@ -407,12 +411,21 @@ ship:
     sources: [ S15 ]
     kind: physical
     note: "S15 'THRUST 1,614 tf / 3.5 Mlbf' (unversioned; 1,614 tf × 9.80665 kN/tf). Comparison only: 3 × 250 tf + 3 × 275 tf = 1,575 tf; the page does not say sea level or vacuum."
-  rvac_engine_count_block2:
-    value: null
+  engine_count_block2:
+    value: 6
     unit: "1"
-    status: unverified
+    status: sourced
+    sources: [ S5a ]
     kind: physical
-    note: "Block 2 Ship vacuum-engine count. Not yet read from a primary source (C83 role); C85 follow-up."
+    note: "S5a (Flight 11, Block 2): 'Starship's upper stage igniting its six Raptor engines' (read 2026-12-04)."
+  rvac_engine_count_block2:
+    value: 3
+    unit: "1"
+    status: derived
+    kind: physical
+    formula: "engine_count_block2 − sea_level_engine_count = 6 − 3"
+    derived_from: [ ship.engine_count_block2, ship.sea_level_engine_count ]
+    note: "C87. Three sea-level engines on Block 2 as well: the S5a timeline lists 'LANDING BURN 3 TO 2 ENGINES', and only sea-level Raptors fly the landing burn. A primary text count (S5a) outranks a webcast measurement (spec §16.1 rule 7 priority), so no frame measurement was needed."
   height_block3:
     value: 52
     unit: m
