@@ -2,15 +2,24 @@
 //! Pass: (1) the free-molecular panel formulas, integrated over a meshed
 //! sphere, reproduce the closed-form free-molecular sphere drag (diffuse
 //! reflection) within 1e−3 — two independent analytic results agreeing;
-//! (2) the bridged model equals the continuum (modified Newtonian) result
-//! exactly for Kn ≤ 1e−3 and the free-molecular result exactly for Kn ≥ 10;
-//! (3) in between it is smooth: no jump at either end (value and slope vs
-//! log Kn continuous) and monotone across the transition.
-//! s, T_w/T∞, Mach and γ are test inputs.
+//! (2) the bridged model tends to the continuum (modified Newtonian) result
+//! for Kn → 0 and to the free-molecular result for Kn → ∞: within 1e−6
+//! (relative) once the erf-log weight P_b is below 1e−6 or above 1 − 1e−6
+//! (C81: Wilmoth et al. 1998 erf-log bridge replaced the sine-squared form,
+//! which reached the limits exactly at chosen Knudsen numbers);
+//! (3) in between it is smooth and monotone across the transition.
+//! s, T_w/T∞, Mach and γ are test inputs; the bridge constants are the
+//! vehicle.yaml values (aerothermo.bridge_*).
 
 use nalgebra::Vector3;
 use starship_core::aero::newtonian::{force_over_q as newton, sphere};
-use starship_core::aero::rarefied::{bridge, force_over_q};
+use starship_core::aero::rarefied::{bridge, force_over_q, Bridge};
+
+fn bridge_params() -> Bridge {
+    let d: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap();
+    let v = |k: &str| d["aerothermo"][k]["value"].as_f64().unwrap();
+    Bridge { delta_kn: v("bridge_delta_kn"), kn_m: v("bridge_kn_m") }
+}
 
 /// Independent erf for the reference formula: Taylor series for x < 3,
 /// asymptotic erfc series beyond (both standard; no shared code with core).
@@ -57,7 +66,7 @@ fn c15_fm_panels_reproduce_fm_sphere() {
     let v = Vector3::new(0.0, 0.0, -1.0);
     let mut worst = 0.0f64;
     for (s, tau) in [(2.0, 1.0), (5.0, 0.3), (10.0, 0.1), (20.0, 0.05)] {
-        let f = force_over_q(&panels, &v, 10.0, 1.4, s, tau, 100.0);
+        let f = force_over_q(&panels, &v, 10.0, 1.4, s, tau, 1e6, &bridge_params());
         let cd = f.dot(&v) / (std::f64::consts::PI * r * r);
         let cd_a = cd_sphere_fm(s, tau);
         let rel = ((cd - cd_a) / cd_a).abs();
@@ -68,39 +77,44 @@ fn c15_fm_panels_reproduce_fm_sphere() {
 }
 
 #[test]
-fn c15_limits_are_exact() {
+fn c15_limits_are_reached() {
+    let b = bridge_params();
     let panels = sphere(1.0, 60, 120);
     let v = Vector3::new(0.3, 0.0, -1.0).normalize();
     let (fc, _) = newton(&panels, &v, 10.0, 1.4);
-    let fm = force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, 1e3);
-    for kn in [1e-6, 1e-4, 1e-3] {
-        assert_eq!(force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, kn), fc, "Kn {kn} must be pure continuum");
+    let fm = force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, 1e12, &b);
+    // Knudsen numbers where P_b < 1e−6 and P_b > 1 − 1e−6.
+    let lo = b.kn_m * (-3.5 * b.delta_kn / std::f64::consts::PI.sqrt()).exp();
+    let hi = b.kn_m * (3.5 * b.delta_kn / std::f64::consts::PI.sqrt()).exp();
+    assert!(bridge(lo, &b) < 1e-6 && bridge(hi, &b) > 1.0 - 1e-6);
+    for kn in [lo, lo / 10.0] {
+        let f = force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, kn, &b);
+        assert!((f - fc).norm() <= 1e-6 * fc.norm(), "Kn {kn:e} not continuum");
     }
-    for kn in [10.0, 100.0] {
-        assert_eq!(force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, kn), fm, "Kn {kn} must be pure free molecular");
+    for kn in [hi, hi * 10.0] {
+        let f = force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, kn, &b);
+        assert!((f - fm).norm() <= 1e-6 * fm.norm(), "Kn {kn:e} not free molecular");
     }
+    println!("C15: continuum within 1e-6 below Kn {lo:.2e}, free molecular above Kn {hi:.2e}");
 }
 
 #[test]
 fn c15_transition_is_smooth_and_monotone() {
-    assert_eq!(bridge(1e-3), 0.0);
-    assert!((bridge(10.0) - 1.0).abs() < 1e-15);
-    // Slope vs log10 Kn vanishes at both ends (no kink).
-    let d = |x: f64| (bridge(10f64.powf(x + 1e-6)) - bridge(10f64.powf(x - 1e-6))) / 2e-6;
-    assert!(d(-3.0 + 1e-6).abs() < 1e-4 && d(1.0 - 1e-6).abs() < 1e-4);
+    let b = bridge_params();
     let panels = sphere(1.0, 60, 120);
     let v = Vector3::new(0.0, 0.0, -1.0);
     let mut last = f64::NEG_INFINITY;
     let mut max_jump = 0.0f64;
     for i in 0..=400 {
-        let kn = 10f64.powf(-4.0 + 6.0 * i as f64 / 400.0);
-        let cd = force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, kn).dot(&v);
+        let kn = 10f64.powf(-5.0 + 8.0 * i as f64 / 400.0);
+        let cd = force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, kn, &b).dot(&v);
         if last.is_finite() {
             assert!(cd >= last - 1e-12, "not monotone at Kn {kn}");
             max_jump = max_jump.max(cd - last);
         }
         last = cd;
     }
-    println!("C15: largest step between neighbouring Kn samples {max_jump:.4} (of ΔCD {:.3})", last - force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, 1e-4).dot(&v));
-    assert!(max_jump < 0.05 * last);
+    let first = force_over_q(&panels, &v, 10.0, 1.4, 8.0, 0.2, 1e-5, &b).dot(&v);
+    println!("C15: largest step between neighbouring Kn samples {max_jump:.4} (of ΔCD {:.3})", last - first);
+    assert!(max_jump < 0.05 * (last - first));
 }

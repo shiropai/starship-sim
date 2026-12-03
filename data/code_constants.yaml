@@ -16,11 +16,6 @@ whole_file:
 literals:
   core/src/aero/newtonian.rs:
     "4.0": { count: 1, kind: math, why: "Rayleigh pitot formula for Cp,max (C14)" }
-  core/src/aero/rarefied.rs:
-    "10.0": { count: 1, kind: pending, checkpoint: C81, why: "Free-molecular end of the Kn bridge (decision 0005); replaced by Wilmoth et al. 1998 constants in C81" }
-    "1e-3": { count: 1, kind: pending, checkpoint: C81, why: "Continuum end of the Kn bridge; C81" }
-    "3.0": { count: 1, kind: pending, checkpoint: C81, why: "sin² bridge offset; C81" }
-    "8.0": { count: 1, kind: pending, checkpoint: C81, why: "sin² bridge scale π/8; C81" }
   core/src/env/constants.rs:
     "1.08263e-3": { count: 1, kind: sourced, ref: "vehicle.yaml earth.j2 (C03 checks equality)" }
     "3.986004418e14": { count: 1, kind: sourced, ref: "vehicle.yaml earth.mu" }

@@ -9,13 +9,14 @@
 //!              + (s² sin²θ + ½ + ½√(πτ) s sinθ)(1 + erf(s sinθ)) ]
 //!   Cτ = cosθ/(s√π) [ e^{−s² sin²θ} + √π s sinθ (1 + erf(s sinθ)) ]
 //! Continuum: modified Newtonian (newtonian.rs), no shear.
-//! Bridge in Knudsen number (sine-squared form, design choice):
-//!   F(Kn) = 0 for Kn ≤ 1e−3, 1 for Kn ≥ 10,
-//!   sin²(π/8 · (3 + log10 Kn)) in between; C = C_cont + F·(C_fm − C_cont).
-//! F and dF/dlogKn are continuous at both ends, so coefficients are smooth.
+//! Bridge (C81): erf-log relation of Wilmoth, Blanchard & Moss (21st RGD
+//! Symposium 1998, NTRS 20040095951, eq. 1 and 4, after Ivanov et al. 1998),
+//! C = P_b·C_fm + (1 − P_b)·C_cont with
+//!   P_b = ½ (1 + erf{ √π/ΔKn · ln(Kn∞/Knm) }).
+//! Constants from the paper (Table 2): ΔKn = ln 500 = 6.2146; Knm per vehicle.
 
 use super::newtonian::{cp_max, force_over_q as continuum_force, panel_cp, Panel};
-use crate::math::{erf, exp, log10, sin};
+use crate::math::{erf, exp, ln};
 use nalgebra::Vector3;
 
 const SQRT_PI: f64 = 1.772_453_850_905_516;
@@ -30,23 +31,27 @@ pub fn fm_panel(sin_t: f64, cos_t: f64, s: f64, tau: f64) -> (f64, f64) {
     (cp, ct)
 }
 
-/// Bridging weight F(Kn) (0 = continuum, 1 = free molecular).
-pub fn bridge(kn: f64) -> f64 {
-    if kn <= 1e-3 {
-        0.0
-    } else if kn >= 10.0 {
-        1.0
-    } else {
-        let a = sin(core::f64::consts::PI / 8.0 * (3.0 + log10(kn)));
-        a * a
-    }
+/// erf-log bridging parameters (Wilmoth, Blanchard & Moss 1998, eq. 4;
+/// C81): ΔKn is the logarithmic width of the transitional regime and Knm its
+/// centre (P_b = 1/2). Values come from data/vehicle.yaml (aero.bridge_*).
+#[derive(Clone, Copy, Debug)]
+pub struct Bridge {
+    pub delta_kn: f64,
+    pub kn_m: f64,
+}
+
+/// Bridging weight P_b(Kn) (0 = continuum, 1 = free molecular):
+/// P_b = ½ (1 + erf{ √π / ΔKn · ln(Kn / Knm) })  (Wilmoth et al. 1998, eq. 4;
+/// "log" is natural: their universal ΔKn = log 500 = 6.2146).
+pub fn bridge(kn: f64, b: &Bridge) -> f64 {
+    0.5 * (1.0 + erf(SQRT_PI / b.delta_kn * ln(kn / b.kn_m)))
 }
 
 /// Force / dynamic pressure [m²] on `panels` for flow direction `v_hat`,
 /// Mach `mach` (continuum γ), speed ratio `s`, wall-temperature ratio `tau`,
-/// Knudsen number `kn`.
-pub fn force_over_q(panels: &[Panel], v_hat: &Vector3<f64>, mach: f64, gamma: f64, s: f64, tau: f64, kn: f64) -> Vector3<f64> {
-    let w = bridge(kn);
+/// Knudsen number `kn`, bridging parameters `b`.
+pub fn force_over_q(panels: &[Panel], v_hat: &Vector3<f64>, mach: f64, gamma: f64, s: f64, tau: f64, kn: f64, b: &Bridge) -> Vector3<f64> {
+    let w = bridge(kn, b);
     // Pure regimes use their own formulas exactly (no blend rounding).
     if w == 0.0 {
         return continuum_force(panels, v_hat, mach, gamma).0;

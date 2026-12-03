@@ -116,6 +116,10 @@ sources:
     title: "NASA SP-125, Huzel & Huang, Design of Liquid Propellant Rocket Engines, 2nd ed. (1971)"
     url: https://ntrs.nasa.gov/citations/19710019929
     kind: primary
+  WBM1998:
+    title: "Wilmoth, Blanchard & Moss, Rarefied Transitional Bridging of Blunt Body Aerodynamics, 21st International Symposium on Rarefied Gas Dynamics, Marseille 1998 (NTRS 20040095951), eq. 1-4, Tables 1-2"
+    url: https://ntrs.nasa.gov/citations/20040095951
+    kind: primary
   S10b:
     title: "Wikipedia: Starship flight 15 (secondary; launch 2026-11-13 22:47:36 UTC from Pad 2, Booster 22 / Ship 42, Block 3)"
     url: https://en.wikipedia.org/wiki/Starship_flight_15
@@ -168,6 +172,26 @@ aerothermo:
     sources: [ TRR376 ]
     note: "Heat-transfer coefficient K of air (0.2320 O2 - 0.7680 N2 by mass), Table II 'computer results' (report p. 39); definition eq. (33) p. 13."
     kind: physical
+  bridge_delta_kn:
+    value: 6.2146
+    unit: "1"
+    status: analog
+    kind: physical
+    sources: [ WBM1998 ]
+    reference_system: "Blunt planetary-entry bodies (Viking, Pathfinder, Mars'01, Stardust, Microprobe), DSMC + free-molecular + Newtonian/Navier-Stokes"
+    pages: "WBM1998 p.4 §4.3 ('a value for ΔKn of log 500 = 6.2146 was chosen') and Table 2 p.6"
+    similarity: "The paper's universal width for blunt bodies; Starship enters belly-first as a large blunt body, but it is not a sphere-cone, so this is an analog, not Starship data."
+    note: "C81: logarithmic width of the transitional regime in the erf-log bridge (eq. 4)."
+  bridge_kn_m:
+    value: 0.1805
+    unit: "1"
+    status: analog
+    kind: physical
+    sources: [ WBM1998 ]
+    reference_system: "Viking lander aeroshell (70° sphere-cone), axial-force coefficient, single-point DSMC bridging"
+    pages: "WBM1998 Table 2 p.6 (Viking: ΔKn 6.2146, Knm 0.1805, RMS 4.3 %)"
+    similarity: "Viking is the blunt body in the paper with flight data (and the widest, flattest forebody, 70°); Pathfinder gives the same 0.1804. Mars'01 (0.4894), Stardust (0.0756) and Microprobe (0.0475) show the spread across shapes, so Starship's own centre is not known: analog, not Starship data."
+    note: "C81: centre of the transitional regime (P_b = 1/2)."
 
 launch_site:
   starbase_latitude:
