@@ -40,7 +40,7 @@ validations:
 
 # Flights named in the allocation whose data are not in vehicle.yaml yet
 # (read by C76/C77 or the build thread). C52 allows only these as unknown ids.
-flights_not_yet_in_data: [ flight5, flight8, flight10, flight13 ]
+flights_not_yet_in_data: [ flight5, flight8, flight10 ]
 
 allocation:
   - { id: A1,  item: "Block 2 ascent timeline", checkpoints: [C28], config: block2, calibrate: [flight7], validate: [flight11], tunable: [], gate: threshold }
