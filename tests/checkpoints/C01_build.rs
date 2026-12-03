@@ -13,7 +13,8 @@ fn c01_core_builds_and_clock_advances() {
 
     let mut buf = vec![0.0; SNAPSHOT_LEN];
     sim.snapshot_into(&mut buf);
-    assert_eq!(buf[0], 1.0, "snapshot version");
+    assert_eq!(buf[0], 2.0, "snapshot version (v2 adds the configuration code, C83)");
     assert_eq!(buf[1], sim.time());
     assert_eq!(buf[2], 1000.0);
+    assert_eq!(buf[3], 0.0, "default configuration V2");
 }
