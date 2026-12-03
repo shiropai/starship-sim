@@ -108,6 +108,14 @@ sources:
     title: "FAA, SpaceX Starship-Super Heavy LC-39A Final EIS, Volume I, §2.1.2 (envelope: up to 150 m, 35 + 9 Raptors, 4,100 t + 2,650 t propellant, 103 MN)"
     url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
     kind: primary
+  SP8107:
+    title: "NASA SP-8107, Turbopump Systems for Liquid Rocket Engines (1974), Tables I-III: chief features of operational turbopumps, pumps and turbines (incl. SSME EPL, mid-1973 data)"
+    url: https://ntrs.nasa.gov/citations/19750012398
+    kind: primary
+  SP125:
+    title: "NASA SP-125, Huzel & Huang, Design of Liquid Propellant Rocket Engines, 2nd ed. (1971)"
+    url: https://ntrs.nasa.gov/citations/19710019929
+    kind: primary
   S10b:
     title: "Wikipedia: Starship flight 15 (secondary; launch 2026-11-13 22:47:36 UTC from Pad 2, Booster 22 / Ship 42, Block 3)"
     url: https://en.wikipedia.org/wiki/Starship_flight_15
@@ -728,24 +736,30 @@ raptor:
         note: "Cantera equilibrium gives ~1030 K (real fuel-rich preburners are kinetically limited). O/F 0.25 (870 K) did not close, see opb_mixture_ratio. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
         kind: physical
         placeholder: 0.35
-      eta_pump_ox: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.75, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
-      eta_pump_fuel: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.75, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
-      eta_turbine_ox: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.8, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
-      eta_turbine_fuel: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.8, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
+      eta_pump_ox: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.75, note: "C75 candidate analog: SP-8107 Table II (PDF p.18): SSME HPOTP main stage 78.1 %. Not switched yet: with these efficiencies the placeholder preburner mixture ratios lose the power-balance point at O/F 3.8 (C45 sweep), so the efficiencies change together with the preburner chemistry in C75 (2026-12-04)." }
+      eta_pump_fuel: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.75, note: "C75 candidate analog: SP-8107 Table II (PDF p.18): SSME HPFTP 74.1 %. Not switched yet: with these efficiencies the placeholder preburner mixture ratios lose the power-balance point at O/F 3.8 (C45 sweep), so the efficiencies change together with the preburner chemistry in C75 (2026-12-04)." }
+      eta_turbine_ox: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.8, note: "C75 candidate analog: SP-8107 Table III (PDF p.19): SSME HPOT turbine 72.9 % (total-to-total). Not switched yet: with these efficiencies the placeholder preburner mixture ratios lose the power-balance point at O/F 3.8 (C45 sweep), so the efficiencies change together with the preburner chemistry in C75 (2026-12-04)." }
+      eta_turbine_fuel: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.8, note: "C75 candidate analog: SP-8107 Table III (PDF p.19): SSME HPFT turbine 79.0 % (total-to-total). Not switched yet: with these efficiencies the placeholder preburner mixture ratios lose the power-balance point at O/F 3.8 (C45 sweep), so the efficiencies change together with the preburner chemistry in C75 (2026-12-04)." }
       k_main_injector:
-        value: null
+        value: 0.15
         unit: "1"
-        status: unverified
-        note: "Hot-gas injector Δp / Pc. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+        status: analog
         kind: physical
-        placeholder: 0.15
+        sources: [ SP125 ]
+        reference_system: "NASA SP-125 (Huzel & Huang), liquid-rocket injector design rule"
+        pages: "SP-125 §4 injector design, PDF p.137: 'rule-of-thumb design value for injector pressure drop varies from 15 to 20 percent of the chamber-nozzle stagnation pressure'"
+        similarity: "Generic liquid-rocket injector guideline (pressure-fed and pump-fed); Raptor's own injector Δp is not public. The lower end (15 %) is used; C61-style sensitivity over 15-20 % is part of C75."
+        note: "Main injector Δp / downstream stagnation pressure. Review 2 A / C75: analog replacing the former design value."
       k_preburner_injector:
-        value: null
+        value: 0.15
         unit: "1"
-        status: unverified
-        note: "Preburner injector Δp / preburner pressure. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+        status: analog
         kind: physical
-        placeholder: 0.15
+        sources: [ SP125 ]
+        reference_system: "NASA SP-125 (Huzel & Huang), liquid-rocket injector design rule"
+        pages: "SP-125 §4 injector design, PDF p.137: 'rule-of-thumb design value for injector pressure drop varies from 15 to 20 percent of the chamber-nozzle stagnation pressure'"
+        similarity: "Generic liquid-rocket injector guideline (pressure-fed and pump-fed); Raptor's own injector Δp is not public. The lower end (15 %) is used; C61-style sensitivity over 15-20 % is part of C75."
+        note: "Preburner injector Δp / downstream stagnation pressure. Review 2 A / C75: analog replacing the former design value."
       k_cooling_jacket:
         value: null
         unit: "1"
