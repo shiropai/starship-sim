@@ -41,7 +41,7 @@
 | C53 | 感測器目錄 | 待補依據（第一準則，規格 §16.2；由 C79 補齊；原 ✅ 2026-12-01） | `tests/checkpoints/C53_sensor_catalog.test.ts` | data/sensors.yaml 共 25 個（Super Heavy 12、Ship 13），涵蓋溫度、壓力、加速度、角速率、液位、位置、熱流、大氣數據；每個都有單位、位置、訊號來源、取樣率、量程、雜訊（皆 design）。依據：1 個有來源（Ship 迎風面隔熱層溫度，FOX 26 報導 Flight 4 拆瓦改裝熱感測器），其餘 24 個標 design 並附說明。目前 12 個有物理訊號可用，其餘待模組整合（顯示 --）。5 個反例被擋下 |
 | C54 | 感測器模型 | 待補依據（第一準則，規格 §16.2；由 C79 補齊；原 ✅ 2026-12-01） | `tests/checkpoints/C54_sensor_model.rs` | 讀值 = 延遲後真值 + 高斯雜訊（SplitMix64＋Box–Muller，種子決定）→ 量化 → 飽和。關閉雜訊時誤差 < 1e−12；20 萬次蒙地卡羅：平均誤差 −8.8e−3（95% 信賴區間 ±1.1e−2）、標準差相對 −2.7e−3（區間 ±3.1e−3）；延遲、量化、飽和、取樣保持（1 kHz 模擬、100 Hz 感測器恰 100 次更新）皆正確；同種子逐位元相同、換種子不同；目錄 25 個感測器都能建立模型 |
 | C16 | 係數表插值 | ✅ 2026-12-01 | `tests/checkpoints/C16_coefficient_table.rs` | 任意維度多線性插值表（Mach × α × β × 偏轉…）：60 個節點與來源值逐位元相同；沿每個軸跨越格界的變化 ≤ 3.6e−11（無跳點）；表外不外插。SU2 係數表出來前，來源值暫用 C14 面元法對測試外形的係數（測的是表，不是氣動）|
-| C29 | 熱分離：剛體拆分 | ✅ 2026-12-01 | `tests/checkpoints/C29_hot_staging_split.rs` | 分離瞬間各部件沿用堆疊的剛體運動（位置、速度 v+ω×r、姿態、角速度），總線動量、總角動量（含軌道項）、質量守恆到捨入誤差（實測 0）；部件慣量以平行軸定理組回堆疊慣量。助推器保留 5 顆運轉中的引擎，全部屬於 13 顆可擺動的內圈引擎，總數 33（三個數字皆讀自 vehicle.yaml，來源 S1）。質量、質心位置與慣量刻意用明顯的合成值（1、2、3…），因為 Block 3 的質量與慣量未公開（監督審查 1，P2-4） |
+| C29 | 熱分離：剛體拆分 | ✅（含非正規／模擬數據） 2026-12-01 | `tests/checkpoints/C29_hot_staging_split.rs` | 分離瞬間各部件沿用堆疊的剛體運動（位置、速度 v+ω×r、姿態、角速度），總線動量、總角動量（含軌道項）、質量守恆到捨入誤差（實測 0）；部件慣量以平行軸定理組回堆疊慣量。助推器保留 5 顆運轉中的引擎，全部屬於 13 顆可擺動的內圈引擎，總數 33（三個數字皆讀自 vehicle.yaml，來源只有 S1 Wikipedia，依規則 7 標 unofficial）。質量、質心位置與慣量刻意用明顯的合成值（1、2、3…），因為 Block 3 的質量與慣量未公開（監督審查 1，P2-4） |
 | C30 | EKF 一致性：蒙地卡羅 | ✅ 2026-12-01 | `tests/checkpoints/C30_ekf_nees.rs` | 位置速度導航 EKF（重力梯度 Jacobian、Joseph 更新），400 km 低軌、加速度計雜訊 0.01 m/s²、1 Hz 位置量測 σ 10 m（測試輸入），50 次獨立模擬 600 s：5 個時刻的 ANEES 5.81–6.44，都在 χ² 95% 區間 [5.08, 7.00] 內。第一次跑時發現測試裡真值的雜訊離散方式與濾波器假設不一致（ANEES 偏低），改成與連續白雜訊精確一致的離散增量後通過，門檻未改 |
 | C49 | 入軌導引收斂（真空段，無擾動） | 待補依據（第一準則，規格 §16.2；由 C78 補齊；原 ✅ 2026-12-01） | `tests/checkpoints/C49_ascent_guidance.rs`, `tests/checkpoints/C49_ascent_data.test.ts` | 閉迴路線性正切導引，每 2 s 用 RK4 預測燃燒到關機並以 Newton 法重解轉向參數與剩餘時間（PEG 家族的預測–修正法，非 Shuttle PEG 逐式實作）。目標遠地點 192 km、傾角 26.5°（Flight 11，S5）、近地點 0 km（design，在來源 −6…4 km 內）。從 70 km、1.6 km/s 且帶 15 m/s 平面外速度的狀態出發，351 s 後關機：遠地點誤差 4.9 m、近地點 −4.9 m、傾角 5e−7°（設計門檻 1 km、1 km、0.05°）。推力、Isp、初始質量、初始狀態、關機高度與門檻全部移到 data/ascent.yaml 並標為 design（都不是 Ship 或 Flight 11 的數值；監督審查 1，P2-4），資料檔另有稽核測試 |
 | C48 | 效能預算 | ✅ 2026-12-01 | `tests/checkpoints/C48_performance.e2e.ts` | 一個動力段物理步（42 顆 L0 引擎、US1976、氣動係數表、J2、4 個晃動單擺、6DOF RK4、10 個 0.1 ms 接觸子步）在 WASM 中取 7 次中位數：Chromium 2.89 µs、Firefox 3.02 µs、WebKit（Safari 引擎）2.86 µs，最慢 3.02 µs（預算 80 µs）；滑行段 50 ms 步長最慢可達 64 萬倍即時（需 ≥ 100×）。在本機 Mac 量測，CI 也安裝三種瀏覽器 |
@@ -93,6 +93,10 @@
 | C80 | 第一準則 | 待做 | |
 | C81 | 第一準則 | 待做 | |
 | C82 | 第一準則 | 待做 | |
+| C83 | V2／V3 | 待做 | |
+| C84 | V2／V3 | 待做 | |
+| C85 | V2／V3 | 待做 | |
+| C86 | 第一準則規則 7 | ✅ 2026-12-04 | `tests/checkpoints/C86_flagged_values.test.ts`, `tests/checkpoints/C86_flagged_values.e2e.ts` | 新狀態 unofficial（來源網址、取得日期、search_log）與 simulated（method、derived_from、search_log），缺欄位即擋下；標記沿 derived_from、depends_on、analog_of 傳遞。只有二手來源（Wikipedia、媒體）的 31 個值改為 unofficial，刪除與 3+3 配置矛盾的 ship.max_thrust_block3。報告 data/reports/flagged_values.json 列出全部標註值，首頁常駐「使用中的非正規／模擬數據」清單（E2E 比對兩者一致）。C52：simulated 不得當驗證參考、unofficial 只能做只報告的比對、derived 值的輸入不得再當驗證（審查 S2-1）。讀到 unofficial 值的 ✅ checkpoint 標「✅（含非正規／模擬數據）」（目前 C29） |
 
 ## 新增（2026-11-30，使用者要求，規格書 §13.5）
 

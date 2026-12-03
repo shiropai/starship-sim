@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SimClient } from './sim/client';
 import { SNAP } from './sim/protocol';
-import { EnginePanel } from './engine-ui/EnginePanel';
+import { EnginePanel, FlaggedList } from './engine-ui/EnginePanel';
 
 const SCALES = [1, 10, 100] as const;
 
@@ -62,6 +62,7 @@ export function App() {
         ))}
       </p>
       <EnginePanel />
+      <FlaggedList />
     </main>
   );
 }

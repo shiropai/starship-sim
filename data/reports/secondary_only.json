@@ -1,37 +1,4 @@
 {
  "note": "Sourced values whose every source is secondary (C73; C62 fails on displayed values in this list).",
- "paths": [
-  "super_heavy.diameter",
-  "super_heavy.height_block3",
-  "super_heavy.height_block2",
-  "super_heavy.dry_mass_block2",
-  "super_heavy.propellant_mass_block3",
-  "super_heavy.lox_mass_block3",
-  "super_heavy.ch4_mass_block3",
-  "super_heavy.engine_count",
-  "super_heavy.gimballed_engine_count",
-  "super_heavy.landing_burn_engine_count",
-  "super_heavy.hot_staging_engines_running",
-  "super_heavy.max_thrust_block3",
-  "super_heavy.max_thrust_block2",
-  "super_heavy.grid_fin_count",
-  "super_heavy.grid_fins_with_catch_hardpoints",
-  "ship.diameter",
-  "ship.height_block2",
-  "ship.propellant_mass",
-  "ship.lox_mass",
-  "ship.ch4_mass",
-  "ship.sea_level_engine_count",
-  "ship.rvac_engine_count_block3",
-  "ship.rvac_engine_count_block4",
-  "ship.max_thrust_block3",
-  "ship.flap_count",
-  "raptor.family.length",
-  "raptor.family.diameter",
-  "raptor.raptor3.thrust_to_weight",
-  "raptor.raptor3_2024_target.thrust_sl",
-  "raptor.raptor3_2024_target.isp_unlabelled",
-  "flights.flight7.events.ship_loss_of_telemetry",
-  "flights.flight7.orbit.apogee_altitude"
- ]
+ "paths": []
 }

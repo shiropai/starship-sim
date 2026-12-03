@@ -14,7 +14,9 @@ use starship_core::vehicle::staging::{hot_staging_running, separate, stack_inert
 
 fn sourced_count(doc: &serde_yaml::Value, key: &str) -> u32 {
     let n = &doc["super_heavy"][key];
-    assert_eq!(n["status"].as_str(), Some("sourced"), "{key}");
+    // C86 (rule 7): the counts come only from Wikipedia (S1), so they are
+    // unofficial: usable, but C29 is ticked "✅（含非正規／模擬數據）".
+    assert!(matches!(n["status"].as_str(), Some("sourced") | Some("unofficial")), "{key}");
     n["value"].as_f64().unwrap() as u32
 }
 

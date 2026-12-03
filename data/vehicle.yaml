@@ -135,29 +135,37 @@ super_heavy:
   diameter:
     value: 9.0
     unit: m
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   height_block3:
     value: 72.3
     unit: m
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   height_block2:
     value: 71.0
     unit: m
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     note: "Block 1/2 with vented interstage; 69 m without."
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   dry_mass_block2:
     value: 275000.0
     unit: kg
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     note: "Infobox 'empty mass', Block 1/2, no footnote on the page. Block 3: no public value."
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   dry_mass_block3:
     value: null
     unit: kg
@@ -166,23 +174,29 @@ super_heavy:
   propellant_mass_block3:
     value: 3650000.0
     unit: kg
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   lox_mass_block3:
     value: 2860000.0
     unit: kg
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     note: "Tanks section gives 3,650 t = 2,860 t LOX + 790 t CH4 without a block label."
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   ch4_mass_block3:
     value: 790000.0
     unit: kg
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     note: "See lox_mass_block3."
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   propellant_mass_block2:
     value: 3400000.0
     unit: kg
@@ -193,68 +207,88 @@ super_heavy:
   engine_count:
     value: 33
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   gimballed_engine_count:
     value: 13
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     note: "Electric TVC on the centre and middle rings."
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   landing_burn_engine_count:
     value: 13
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S1, S6 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   hot_staging_engines_running:
     value: 5
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     note: "All but five inner engines shut down for hot staging."
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   max_thrust_block3:
     value: 8.08e+7
     unit: N
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   max_thrust_block2:
     value: 7.35e+7
     unit: N
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   grid_fin_count:
     value: 3
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     note: "Arranged 90°/90°/180°."
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   grid_fins_with_catch_hardpoints:
     value: 2
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S1 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
 
 ship:
   diameter:
     value: 9.0
     unit: m
-    status: sourced
+    status: unofficial
     sources: [ S2 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   height_block2:
     value: 52.1
     unit: m
-    status: sourced
+    status: unofficial
     sources: [ S2 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   height_v4:
     value: null
     unit: m
@@ -271,54 +305,62 @@ ship:
   propellant_mass:
     value: 1500000.0
     unit: kg
-    status: sourced
+    status: unofficial
     sources: [ S2 ]
     note: "Tanks section, no block label; infobox lists it for Block 2."
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   lox_mass:
     value: 1170000.0
     unit: kg
-    status: sourced
+    status: unofficial
     sources: [ S2 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   ch4_mass:
     value: 330000.0
     unit: kg
-    status: sourced
+    status: unofficial
     sources: [ S2 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   sea_level_engine_count:
     value: 3
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S2 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   rvac_engine_count_block3:
     value: 3
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S2 ]
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   rvac_engine_count_block4:
     value: 6
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S2 ]
     note: "Page says Block 4 ships are expected to add three RVacs (3 + 3)."
     kind: physical
-  max_thrust_block3:
-    value: 2.648e+7
-    unit: N
-    status: sourced
-    sources: [ S2 ]
-    kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   flap_count:
     value: 4
     unit: "1"
-    status: sourced
+    status: unofficial
     sources: [ S2 ]
     note: "Two forward, two aft."
     kind: physical
+    retrieved: 2026-11-30
+    search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
 
 raptor:
   family:
@@ -410,17 +452,21 @@ raptor:
     length:
       value: 3.1
       unit: m
-      status: sourced
+      status: unofficial
       sources: [ S3 ]
       note: "Version not stated."
       kind: physical
+      retrieved: 2026-11-30
+      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
     diameter:
       value: 1.3
       unit: m
-      status: sourced
+      status: unofficial
       sources: [ S3 ]
       note: "Version not stated."
       kind: physical
+      retrieved: 2026-11-30
+      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   raptor3:
     thrust_sl:
       value: 2.452e+6
@@ -438,9 +484,11 @@ raptor:
     thrust_to_weight:
       value: 163.9
       unit: "1"
-      status: sourced
+      status: unofficial
       sources: [ S3 ]
       kind: physical
+      retrieved: 2026-11-30
+      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
     isp_sl:
       value: null
       unit: s
@@ -661,17 +709,21 @@ raptor:
     thrust_sl:
       value: 2.746e+6
       unit: N
-      status: sourced
+      status: unofficial
       sources: [ BENZINGA_2024 ]
       note: "280 tf target."
       kind: physical
+      retrieved: 2026-12-01
+      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
     isp_unlabelled:
       value: 350.0
       unit: s
-      status: sourced
+      status: unofficial
       sources: [ BENZINGA_2024 ]
       note: "Table row 'Specific impulse 350s' (read 2026-12-01). The table does not say sea level or vacuum, and it describes the 280 tf target design: report-only comparison, never a gate."
       kind: physical
+      retrieved: 2026-12-01
+      search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
   raptor2:
     thrust_sl:
       value: 2.256e+6
@@ -770,9 +822,9 @@ flights:
       booster_transonic: { value: 386, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
       booster_landing_burn_start: { value: 391, unit: s, status: sourced, sources: [ S6, S6a ], note: "All 13 engines ignited.", kind: physical }
       booster_catch: { value: 415, unit: s, status: sourced, sources: [ S6, S6a ], note: "Landing burn shutdown and tower catch.", kind: physical }
-      ship_loss_of_telemetry: { value: 506, unit: s, status: sourced, sources: [ S6 ], kind: physical }
+      ship_loss_of_telemetry: { value: 506, unit: s, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found." }
     orbit:
-      apogee_altitude: { value: 1.46e+5, unit: m, status: sourced, sources: [ S6 ], kind: physical }
+      apogee_altitude: { value: 1.46e+5, unit: m, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found." }
 
 sim:
   physics_dt:

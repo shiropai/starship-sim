@@ -4,6 +4,8 @@
 // calibration; every reference matches the validation's configuration
 // (flights are looked up by their config_id); every listed test exists.
 // Counter-examples prove the audit rejects each kind of violation.
+// C86: simulated values never serve as validation references, unofficial
+// values only in report-only comparisons; inputs of derived values count as used.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -15,7 +17,7 @@ const vehicle = parse(readFileSync(root + 'data/vehicle.yaml', 'utf8'));
 const registry = parse(readFileSync(root + 'data/validation.yaml', 'utf8'));
 
 type Ref = { ref: string; config: string };
-type Validation = { checkpoint: string; test: string; model_config: string; references: Ref[] };
+type Validation = { checkpoint: string; test: string; model_config: string; report_only?: boolean; references: Ref[] };
 
 function calibrationInputs(node: unknown, path = '', out: Map<string, string> = new Map()): Map<string, string> {
   if (typeof node !== 'object' || node === null || Array.isArray(node)) return out;
@@ -28,9 +30,22 @@ function calibrationInputs(node: unknown, path = '', out: Map<string, string> = 
   return out;
 }
 
+// Review S2-1: data a derived/simulated value was computed from (e.g. the FAA
+// 349.6 s behind cf_efficiency_2019) is used up as well and cannot validate.
+function derivationInputs(node: unknown, path = '', out: Map<string, string> = new Map()): Map<string, string> {
+  if (typeof node !== 'object' || node === null || Array.isArray(node)) return out;
+  const o = node as Record<string, unknown>;
+  if (o.status === 'derived' || o.status === 'simulated') {
+    for (const r of (o.derived_from as string[]) ?? []) out.set(r, path);
+    return out;
+  }
+  for (const [k, v] of Object.entries(o)) derivationInputs(v, path ? `${path}.${k}` : k, out);
+  return out;
+}
+
 export function auditValidations(veh: unknown, vals: Validation[]): string[] {
   const errors: string[] = [];
-  const cal = calibrationInputs(veh);
+  const cal = new Map([...calibrationInputs(veh), ...derivationInputs(veh)]);
   // every calibrated value must say what it was calibrated against
   const missing: string[] = [];
   (function walk(n: unknown, p: string) {
@@ -50,6 +65,11 @@ export function auditValidations(veh: unknown, vals: Validation[]): string[] {
       if (cal.has(r.ref)) {
         errors.push(`${v.checkpoint}: ${r.ref} was used to calibrate ${cal.get(r.ref)}`);
       }
+      // C86 (spec §16.1 rule 7): simulated data never validates; unofficial
+      // data only in report-only comparisons.
+      const st = (lookup(veh, r.ref) as { status?: string } | undefined)?.status;
+      if (st === 'simulated') errors.push(`${v.checkpoint}: ${r.ref} is simulated and cannot be a validation reference`);
+      if (st === 'unofficial' && !v.report_only) errors.push(`${v.checkpoint}: ${r.ref} is unofficial; only report-only comparisons may use it`);
       if (r.config !== v.model_config) errors.push(`${v.checkpoint}: ${r.ref} is ${r.config}, model is ${v.model_config}`);
       if (r.ref.startsWith('flights.')) {
         const flight = lookup(veh, r.ref.split('.').slice(0, 2).join('.')) as { config_id?: string } | undefined;
@@ -80,6 +100,8 @@ describe('C52 calibration/validation audit', () => {
     ['configuration mismatch', [{ ...v26, model_config: 'v3' }]],
     ['V3 model checked against a Block 2 flight', [{ ...v26, model_config: 'v3', references: [{ ref: 'flights.flight11.events.meco', config: 'v3' }] }]],
     ['missing test file', [{ ...v26, test: 'tests/checkpoints/nope.rs' }]],
+    ['validating against data a derived value used (S2-1)', [{ ...v26, references: [{ ref: 'raptor.family.isp_unlabelled_2019', config: 'raptor_2019' }] }]],
+    ['a gated validation against unofficial data (C86)', [{ ...v26, model_config: 'raptor3_2024_target', references: [{ ref: 'raptor.raptor3_2024_target.isp_unlabelled', config: 'raptor3_2024_target' }] }]],
   ])('rejects %s', (_n, vals) => {
     expect(auditValidations(vehicle, vals as Validation[]).length).toBeGreaterThan(0);
   });

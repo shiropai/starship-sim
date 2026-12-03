@@ -24,9 +24,14 @@
  *  - analog (spec rev 205): a value taken from another engine or system. Needs
  *    sources, reference_system, pages and similarity (why the reference is
  *    comparable); never counts as sourced.
+ *  - C86 (spec §16.1 rule 7): unofficial (non-official source: needs sources
+ *    with a URL, `retrieved` date and `search_log`) and simulated (computed
+ *    by this project: needs `method`, `derived_from`, `search_log`). Both may
+ *    be used by the program but are flagged; anything calibrated or derived
+ *    from them (transitively) is flagged too (`flagged`).
  */
-export type Status = 'sourced' | 'design' | 'unverified' | 'calibrated' | 'derived' | 'analog';
-const STATUSES: ReadonlySet<string> = new Set(['sourced', 'design', 'unverified', 'calibrated', 'derived', 'analog']);
+export type Status = 'sourced' | 'design' | 'unverified' | 'calibrated' | 'derived' | 'analog' | 'unofficial' | 'simulated';
+const STATUSES: ReadonlySet<string> = new Set(['sourced', 'design', 'unverified', 'calibrated', 'derived', 'analog', 'unofficial', 'simulated']);
 const KINDS: ReadonlySet<string> = new Set(['physical', 'numerical']);
 const SKIP_TOP = new Set(['meta', 'sources']);
 
@@ -42,6 +47,8 @@ export interface AuditResult {
    * input. Each must name `pending_checkpoints` (all 待補依據, checked by C73).
    */
   restsOnUnverified: { path: string; inputs: string[]; pending: string[] }[];
+  /** C86: unofficial/simulated values and everything resting on them. */
+  flagged: { path: string; status: string; via: string[] }[];
 }
 
 type Obj = Record<string, unknown>;
@@ -59,11 +66,12 @@ export function lookup(doc: unknown, path: string): unknown {
 
 export function auditParams(doc: unknown): AuditResult {
   const errors: string[] = [];
-  const counts: Record<Status, number> = { sourced: 0, design: 0, unverified: 0, calibrated: 0, derived: 0, analog: 0 };
+  const counts: Record<Status, number> = { sourced: 0, design: 0, unverified: 0, calibrated: 0, derived: 0, analog: 0, unofficial: 0, simulated: 0 };
   const violations: string[] = [];
   const secondaryOnly: string[] = [];
   const restsOnUnverified: AuditResult['restsOnUnverified'] = [];
-  if (!isObj(doc)) return { errors: ['document is not a mapping'], counts, violations, secondaryOnly, restsOnUnverified };
+  const flagged: AuditResult['flagged'] = [];
+  if (!isObj(doc)) return { errors: ['document is not a mapping'], counts, violations, secondaryOnly, restsOnUnverified, flagged };
 
   const sources = isObj(doc.sources) ? doc.sources : {};
   for (const [id, s] of Object.entries(sources)) {
@@ -100,7 +108,7 @@ export function auditParams(doc: unknown): AuditResult {
       }
       if (typeof unit !== 'string' || unit.length === 0) errors.push(`${path}: missing unit`);
       if (typeof status !== 'string' || !STATUSES.has(status)) {
-        errors.push(`${path}: status must be sourced, design, unverified, calibrated, derived or analog`);
+        errors.push(`${path}: status must be sourced, design, unverified, calibrated, derived, analog, unofficial or simulated`);
         return;
       }
       counts[status as Status]++;
@@ -111,6 +119,44 @@ export function auditParams(doc: unknown): AuditResult {
       // tolerance, measurement-uncertainty) evidence, or "pending C82".
       if (kind === 'numerical' && status === 'design' && (typeof node.evidence !== 'string' || node.evidence.length === 0))
         errors.push(`${path}: numerical design setting has no evidence`);
+      const need = (f: string) => {
+        if (typeof node[f] !== 'string' || (node[f] as string).length === 0) errors.push(`${path}: ${status} parameter states no ${f}`);
+      };
+      if (status === 'unofficial') {
+        if (value === null) errors.push(`${path}: unofficial parameter has no value`);
+        if (!Array.isArray(node.sources) || node.sources.length === 0) errors.push(`${path}: unofficial parameter has no source URL`);
+        need('retrieved');
+        need('search_log');
+        flagged.push({ path, status, via: [] });
+      }
+      if (status === 'simulated') {
+        if (value === null) errors.push(`${path}: simulated parameter has no value`);
+        need('method');
+        need('search_log');
+        if (!Array.isArray(node.derived_from) || node.derived_from.length === 0) errors.push(`${path}: simulated parameter lists no derived_from inputs`);
+        flagged.push({ path, status, via: [] });
+      }
+      if (status === 'calibrated' || status === 'derived' || status === 'analog' || status === 'simulated') {
+        // Flag inheritance (rule 7): resting on an unofficial/simulated input.
+        const via: string[] = [];
+        const seen = new Set<string>();
+        const up = (n: Obj) => {
+          const next: unknown[] = [];
+          if (Array.isArray(n.derived_from)) next.push(...n.derived_from);
+          if (typeof n.analog_of === 'string') next.push(n.analog_of);
+          if (Array.isArray(n.assumptions)) n.assumptions.forEach((a) => isObj(a) && Array.isArray(a.depends_on) && next.push(...a.depends_on));
+          for (const d of next) {
+            if (typeof d !== 'string' || seen.has(d)) continue;
+            seen.add(d);
+            const t = lookup(doc, d);
+            if (!isObj(t)) continue;
+            if (t.status === 'unofficial' || t.status === 'simulated') via.push(d);
+            up(t);
+          }
+        };
+        up(node);
+        if (via.length > 0 && status !== 'simulated') flagged.push({ path, status: `${status} (inherits)`, via });
+      }
       if (status === 'calibrated' || status === 'derived') {
         const deps = new Set<string>();
         if (Array.isArray(node.derived_from)) node.derived_from.forEach((d) => typeof d === 'string' && deps.add(d));
@@ -192,7 +238,7 @@ export function auditParams(doc: unknown): AuditResult {
       }
       if (value === null && status !== 'unverified') errors.push(`${path}: null value must be unverified`);
       for (const [k, v] of Object.entries(node)) {
-        if (!['value', 'unit', 'status', 'sources', 'note', 'assumptions', 'kind', 'placeholder', 'formula', 'derived_from', 'calibrated_against', 'analog_of', 'reference_system', 'pages', 'similarity', 'evidence', 'pending_checkpoints'].includes(k)) walk(v, `${path}.${k}`);
+        if (!['value', 'unit', 'status', 'sources', 'note', 'assumptions', 'kind', 'placeholder', 'formula', 'derived_from', 'calibrated_against', 'analog_of', 'reference_system', 'pages', 'similarity', 'evidence', 'pending_checkpoints', 'retrieved', 'search_log', 'method', 'uncertainty', 'replaces', 'replace_with'].includes(k)) walk(v, `${path}.${k}`);
       }
       return;
     }
@@ -206,5 +252,5 @@ export function auditParams(doc: unknown): AuditResult {
   for (const [k, v] of Object.entries(doc)) {
     if (!SKIP_TOP.has(k)) walk(v, k);
   }
-  return { errors, counts, violations, secondaryOnly, restsOnUnverified };
+  return { errors, counts, violations, secondaryOnly, restsOnUnverified, flagged };
 }

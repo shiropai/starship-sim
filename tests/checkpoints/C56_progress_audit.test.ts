@@ -18,7 +18,7 @@ const cargo = read('core/Cargo.toml');
 const vitestCfg = read('vitest.config.ts');
 const pwCfg = read('playwright.config.ts');
 const ci = read('.github/workflows/ci.yml');
-const TOTAL = 82; // spec rev 201 §16.3 added C73–C82
+const TOTAL = 86; // spec rev 224 §16.7 added C83–C86
 const ids = Array.from({ length: TOTAL }, (_, i) => `C${String(i + 1).padStart(2, '0')}`);
 
 interface Row { id: string; cells: string[] }
@@ -62,6 +62,12 @@ describe('C56 progress audit', () => {
         if (f.endsWith('.e2e.ts')) expect(pwCfg.includes('e2e')).toBe(true);
       }
     }
+  });
+
+  it('counts ticks that use unofficial or simulated data separately (spec §16.1 rule 7)', () => {
+    const flaggedTicks = passed.filter((r) => r.cells[2].startsWith('✅（含非正規／模擬數據）')).map((r) => r.id);
+    console.log(`C56: ✅ ${passed.length - flaggedTicks.length}, ✅（含非正規／模擬數據） ${flaggedTicks.length} (${flaggedTicks.join(', ')}), 待補依據 ${pendingBasis.length}, remaining ${remaining.length} of ${TOTAL}`);
+    expect(passed.length + pendingBasis.length + remaining.length).toBe(TOTAL);
   });
 
   it('CI runs every kind of checkpoint test', () => {
