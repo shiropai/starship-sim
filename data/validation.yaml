@@ -15,6 +15,11 @@
 # Raptor 2: Flights 7, 8, 10, 11); v3 (V3 + Raptor 3: Flights 12, 13, 15;
 # Flight 14 unconfirmed); tower (catch-tower arm motion, independent of the
 # booster block).
+#
+# Scope (Nicholas 12/3, spec §16.7): block2 (V2) is the main, default
+# configuration. v3 uses official V3 values where published; missing values
+# are simulated from V2 (status simulated, flagged). V3 flights are hold-out
+# data for that extrapolation (A6, report only) and never tune V3 values.
 validations:
   - checkpoint: C26
     test: tests/checkpoints/C26_raptor_2019_flow.rs
@@ -43,12 +48,12 @@ allocation:
   - { id: A3,  item: "Block 2 Ship ascent to SECO", checkpoints: [C34], config: block2, calibrate: [flight10], validate: [flight11], tunable: [], gate: interval }
   - { id: A4,  item: "Block 2 entry and flip", checkpoints: [C35], config: block2, calibrate: [flight10], validate: [flight11], tunable: [], gate: interval }
   - { id: A5,  item: "Ascent guidance target (input, not validation)", checkpoints: [C49], config: block2, calibrate: [], validate: [], boundary: [flight11], tunable: [], gate: none }
-  - { id: A6,  item: "V3 ascent timeline", checkpoints: [C28], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
+  - { id: A6,  item: "V3 ascent timeline: extrapolation of the V2-calibrated model plus official V3 changes (spec §16.7); V3 flights never tune V3 simulated values", checkpoints: [C28], config: v3, calibrate: [], validate: [flight13, flight15], tunable: [], gate: report_only }
   - { id: A7,  item: "Flight 12 (fault-injection case)", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A8,  item: "V3 booster recovery", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
-  - { id: A9,  item: "Ship tower catch", checkpoints: [C36], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
+  - { id: A9,  item: "Ship tower catch (Flight 15, Pad 2 tower; Pad 1 arm values not usable directly)", checkpoints: [C36], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A10, item: "Entry interface state (boundary condition)", checkpoints: [C76], config: mixed, calibrate: [], validate: [], boundary: [flight10, flight11, flight13, flight15], tunable: [], gate: report_only }
-  - { id: A11, item: "Tower arm motion (video measurement)", checkpoints: [C77], config: tower, calibrate: [flight5, flight7], validate: [flight8], tunable: [], gate: threshold }
+  - { id: A11, item: "Tower arm motion (video measurement, Pad 1 tower; gate |d| <= 2*sqrt(u1^2+u2^2))", checkpoints: [C77], config: tower, calibrate: [flight5, flight7], validate: [flight8], tunable: [], gate: threshold }
   - { id: A12, item: "ONERA M6 wing", checkpoints: [C13], config: none, calibrate: [], validate: [], tunable: [], gate: threshold }
   - { id: A13, item: "Catch success rate (Monte Carlo)", checkpoints: [C36], config: none, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A14, item: "Raptor 2019 mass flow", checkpoints: [C26], config: raptor_2019, calibrate: [], validate: [], tunable: [], gate: threshold }
