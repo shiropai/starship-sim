@@ -64,11 +64,11 @@ sources:
     title: "SpaceX: Starship Flight 15 (read 2026-12-01): first Ship catch by the tower arms on 2026-11-14; booster boostback ended early (low fuel), automated abort and offshore divert; timeline labelled 'All Times Approximate'"
     url: https://www.spacex.com/launches/starship-flight-15
     kind: primary
-  S11:
+  S13:
     title: "SpaceX: Starship's Twelfth Flight Test (read 2026-12-04): first V3 / Raptor 3 flight, 2026-05-22, Pad 2; one booster Raptor shut down on ascent; partial boostback, hard booster splashdown; Ship lost one RVac 3 on ascent but reached its planned trajectory; Ship splashdown on two Raptors. Timeline labelled 'All Times Approximate'."
     url: https://www.spacex.com/launches/starship-flight-12
     kind: primary
-  S12:
+  S14:
     title: "SpaceX: Starship's Thirteenth Flight Test (read 2026-12-04): second V3 flight, 2026-07-24; all 33 booster engines on ascent; boostback ended early, partial landing-burn relight, hard booster splashdown; full-duration Ship ascent on all six Raptors, planned velocity and trajectory; soft splashdown intact. Timeline labelled 'All Times Approximate'."
     url: https://www.spacex.com/launches/starship-flight-13
     kind: primary
@@ -360,6 +360,24 @@ ship:
     kind: physical
     retrieved: 2026-11-30
     search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found."
+  rvac_engine_count_block2:
+    value: null
+    unit: "1"
+    status: unverified
+    kind: physical
+    note: "Block 2 Ship vacuum-engine count. Not yet read from a primary source (C83 role); C85 follow-up."
+  height_block3:
+    value: null
+    unit: m
+    status: unverified
+    kind: physical
+    note: "V3 Ship height: not public; C85 estimates it from V2 (simulated)."
+  dry_mass_block3:
+    value: null
+    unit: kg
+    status: unverified
+    kind: physical
+    note: "V3 Ship dry mass: not public; C85 estimates it from V2 (simulated)."
   flap_count:
     value: 4
     unit: "1"
@@ -794,34 +812,34 @@ flights:
     date: "2026-05-22"
     configuration: "V3 (first V3 / Raptor 3 flight), Pad 2"
     config_id: v3
-    sources: [ S11 ]
-    note: "Off-nominal flight (S11): one booster Raptor 3 shut down on ascent, the booster's boostback ended early and it splashed down hard; the Ship lost one RVac 3 during its ascent burn yet reached its planned trajectory. Usable only as a report-only engine-failure comparison case, never for nominal calibration (review S7-1). Times are SpaceX's published timeline, 'All Times Approximate'; the booster boostback and landing-burn lines are the plan and are not entered."
+    sources: [ S13 ]
+    note: "Off-nominal flight (S13): one booster Raptor 3 shut down on ascent, the booster's boostback ended early and it splashed down hard; the Ship lost one RVac 3 during its ascent burn yet reached its planned trajectory. Usable only as a report-only engine-failure comparison case, never for nominal calibration (review S7-1). Times are SpaceX's published timeline, 'All Times Approximate'; the booster boostback and landing-burn lines are the plan and are not entered."
     events:
-      max_q: { value: 45, unit: s, status: sourced, sources: [ S11 ], kind: physical }
-      meco: { value: 142, unit: s, status: sourced, sources: [ S11 ], kind: physical }
-      hot_staging: { value: 144, unit: s, status: sourced, sources: [ S11 ], kind: physical }
-      seco: { value: 491, unit: s, status: sourced, sources: [ S11 ], kind: physical }
-      entry: { value: 2867, unit: s, status: sourced, sources: [ S11 ], kind: physical }
-      transonic: { value: 3749, unit: s, status: sourced, sources: [ S11 ], kind: physical }
-      subsonic: { value: 3788, unit: s, status: sourced, sources: [ S11 ], kind: physical }
-      ship_landing_burn_start: { value: 3906, unit: s, status: sourced, sources: [ S11 ], kind: physical }
-      ship_flip: { value: 3908, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+      max_q: { value: 45, unit: s, status: sourced, sources: [ S13 ], kind: physical }
+      meco: { value: 142, unit: s, status: sourced, sources: [ S13 ], kind: physical }
+      hot_staging: { value: 144, unit: s, status: sourced, sources: [ S13 ], kind: physical }
+      seco: { value: 491, unit: s, status: sourced, sources: [ S13 ], kind: physical }
+      entry: { value: 2867, unit: s, status: sourced, sources: [ S13 ], kind: physical }
+      transonic: { value: 3749, unit: s, status: sourced, sources: [ S13 ], kind: physical }
+      subsonic: { value: 3788, unit: s, status: sourced, sources: [ S13 ], kind: physical }
+      ship_landing_burn_start: { value: 3906, unit: s, status: sourced, sources: [ S13 ], kind: physical }
+      ship_flip: { value: 3908, unit: s, status: sourced, sources: [ S13 ], kind: physical }
   flight13:
     date: "2026-07-24"
     configuration: "V3 (second V3 flight)"
     config_id: v3
-    sources: [ S12 ]
-    note: "S12: all 33 booster engines on ascent; boostback ended early and only a subset relit for the landing burn (hard splashdown), so the booster lines of the timeline are the plan and are not entered. Ship: full-duration ascent on all six Raptors to the planned velocity and trajectory, soft intact splashdown. Times are SpaceX's published timeline, 'All Times Approximate'."
+    sources: [ S14 ]
+    note: "S14: all 33 booster engines on ascent; boostback ended early and only a subset relit for the landing burn (hard splashdown), so the booster lines of the timeline are the plan and are not entered. Ship: full-duration ascent on all six Raptors to the planned velocity and trajectory, soft intact splashdown. Times are SpaceX's published timeline, 'All Times Approximate'."
     events:
-      max_q: { value: 58, unit: s, status: sourced, sources: [ S12 ], kind: physical }
-      meco: { value: 138, unit: s, status: sourced, sources: [ S12 ], kind: physical }
-      hot_staging: { value: 141, unit: s, status: sourced, sources: [ S12 ], kind: physical }
-      seco: { value: 485, unit: s, status: sourced, sources: [ S12 ], kind: physical }
-      entry: { value: 2850, unit: s, status: sourced, sources: [ S12 ], kind: physical }
-      transonic: { value: 3743, unit: s, status: sourced, sources: [ S12 ], kind: physical }
-      subsonic: { value: 3781, unit: s, status: sourced, sources: [ S12 ], kind: physical }
-      ship_landing_burn_start: { value: 3901, unit: s, status: sourced, sources: [ S12 ], kind: physical }
-      ship_flip: { value: 3903, unit: s, status: sourced, sources: [ S12 ], kind: physical }
+      max_q: { value: 58, unit: s, status: sourced, sources: [ S14 ], kind: physical }
+      meco: { value: 138, unit: s, status: sourced, sources: [ S14 ], kind: physical }
+      hot_staging: { value: 141, unit: s, status: sourced, sources: [ S14 ], kind: physical }
+      seco: { value: 485, unit: s, status: sourced, sources: [ S14 ], kind: physical }
+      entry: { value: 2850, unit: s, status: sourced, sources: [ S14 ], kind: physical }
+      transonic: { value: 3743, unit: s, status: sourced, sources: [ S14 ], kind: physical }
+      subsonic: { value: 3781, unit: s, status: sourced, sources: [ S14 ], kind: physical }
+      ship_landing_burn_start: { value: 3901, unit: s, status: sourced, sources: [ S14 ], kind: physical }
+      ship_flip: { value: 3903, unit: s, status: sourced, sources: [ S14 ], kind: physical }
   flight15:
     date: "2026-11-13"
     configuration: "V3 / Block 3 (Booster 22 / Ship 42 per S10b), Pad 2"
@@ -860,6 +878,50 @@ flights:
       ship_loss_of_telemetry: { value: 506, unit: s, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found." }
     orbit:
       apogee_altitude: { value: 1.46e+5, unit: m, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Searched 2026-12-01: SpaceX official pages (Starship updates S3a; Flight 11 S5a; Flight 7 S6a; Flight 15 S10) give no number for this value; FAA documents checked only for the 2019 Raptor (FAA_APPG). NTRS and AIAA not yet searched for this value (C86 follow-up). Replace with a primary value when one is found." }
+
+# C83 (spec §16.7): the two vehicle configurations. Each role points at a
+# parameter path above; values keep their own status (sourced, unofficial,
+# unverified, ...), so a role without a basis shows "--" and is flagged.
+configs:
+  default: block2
+  block2:
+    label: "V2（Block 2）"
+    flights: [ flight7, flight8, flight10, flight11 ]
+    engines: { sea_level: raptor.raptor2, vacuum: raptor.rvac2 }
+    roles:
+      booster_height: super_heavy.height_block2
+      booster_diameter: super_heavy.diameter
+      booster_dry_mass: super_heavy.dry_mass_block2
+      booster_propellant_mass: super_heavy.propellant_mass_block2
+      booster_engine_count: super_heavy.engine_count
+      ship_height: ship.height_block2
+      ship_diameter: ship.diameter
+      ship_dry_mass: ship.dry_mass_block2
+      ship_propellant_mass: ship.propellant_mass
+      ship_sea_level_engine_count: ship.sea_level_engine_count
+      ship_vacuum_engine_count: ship.rvac_engine_count_block2
+      engine_thrust_sl: raptor.raptor2.thrust_sl
+      engine_dry_mass: raptor.raptor2.dry_mass
+      vacuum_engine_thrust: raptor.rvac2.thrust_vac
+  v3:
+    label: "V3（Block 3）"
+    flights: [ flight12, flight13, flight15 ]
+    engines: { sea_level: raptor.raptor3, vacuum: raptor.rvac3 }
+    roles:
+      booster_height: super_heavy.height_block3
+      booster_diameter: super_heavy.diameter
+      booster_dry_mass: super_heavy.dry_mass_block3
+      booster_propellant_mass: super_heavy.propellant_mass_block3
+      booster_engine_count: super_heavy.engine_count
+      ship_height: ship.height_block3
+      ship_diameter: ship.diameter
+      ship_dry_mass: ship.dry_mass_block3
+      ship_propellant_mass: ship.propellant_mass
+      ship_sea_level_engine_count: ship.sea_level_engine_count
+      ship_vacuum_engine_count: ship.rvac_engine_count_block3
+      engine_thrust_sl: raptor.raptor3.thrust_sl
+      engine_dry_mass: raptor.raptor3.dry_mass
+      vacuum_engine_thrust: raptor.rvac3.thrust_vac
 
 sim:
   physics_dt:
