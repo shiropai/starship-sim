@@ -195,3 +195,35 @@ fn c47_detects_unrecalibrated_input_change() {
     let e = &entries(&doc)[0];
     assert!((e.fitted - e.stored).abs() > 1e-6 * e.stored, "input change went unnoticed");
 }
+
+/// Review 3 R3-1 / S2-1: the derived 2019 CF efficiency (raptor.family.
+/// cf_efficiency_2019) is recomputed from its inputs: η_CF = Isp_2019 /
+/// Isp_vac(η_CF = 1) at the 2019 FAA operating point, and the sea-level reading
+/// of 349.6 s must still exceed the ideal shifting-equilibrium vacuum limit
+/// (otherwise the vacuum reading is no longer forced).
+#[test]
+fn c47_cf_efficiency_2019_derivation_is_current() {
+    let doc = vehicle();
+    let g0 = 9.80665;
+    let r = val(&doc, "raptor.family.throat_radius_2019");
+    let mut p = l1_params(&doc, val(&doc, "raptor.family.chamber_pressure_2019"));
+    p.throat_area = core::f64::consts::PI * r * r;
+    p.area_ratio = val(&doc, "raptor.family.nozzle_area_ratio_booster");
+    p.cstar_efficiency = val(&doc, "raptor.family.cstar_efficiency_2019");
+    p.cf_efficiency = 1.0;
+    let isp_ref = val(&doc, "raptor.family.isp_unlabelled_2019");
+    let flow_ref = val(&doc, "raptor.family.total_flow_2019");
+    let de = val(&doc, "raptor.family.exit_diameter_2019");
+    let (m1, _, _, fv1, _) = thrust_chamber(&p, P0).unwrap();
+    let eta_cf = isp_ref / (fv1 / (m1 * g0));
+    let mut ideal = p.clone();
+    ideal.cstar_efficiency = 1.0;
+    let (mi, _, _, fvi, _) = thrust_chamber(&ideal, P0).unwrap();
+    let isp_vac_ideal = fvi / (mi * g0);
+    let isp_vac_if_sl = isp_ref + P0 * core::f64::consts::PI * de * de / 4.0 / (flow_ref * g0);
+    println!("C47: η_CF(2019) = {eta_cf:.5}; 349.6 s read as sea level → {isp_vac_if_sl:.1} s vacuum > ideal {isp_vac_ideal:.1} s");
+    assert!(isp_vac_if_sl > isp_vac_ideal);
+    let stored = at(&doc, "raptor.family.cf_efficiency_2019");
+    assert_eq!(stored["status"].as_str(), Some("derived"));
+    assert!((stored["value"].as_f64().unwrap() - eta_cf).abs() < 5e-5);
+}

@@ -121,7 +121,10 @@ fn c46_fits_reproduce_targets_in_range() {
 #[test]
 fn c46_no_raptor3_holdout_and_report_only_cross_checks() {
     let doc = vehicle();
-    // There is no independent public Raptor 3 operating point to hold out.
+    // Review S2-1: Raptor 3 itself has NO hold-out data. No independent public
+    // Raptor 3 operating point exists (chamber pressure, flow and Isp are not
+    // published), so every Raptor 3 number here is calibrated or analog, and
+    // the only independent check of the method is C26 on the 2019 engine.
     let reg: serde_yaml::Value =
         serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/validation.yaml")).unwrap()).unwrap();
     let gated_raptor3 = reg["validations"].as_sequence().unwrap().iter().any(|v| v["model_config"].as_str() == Some("raptor3") && v["report_only"].as_bool() != Some(true));

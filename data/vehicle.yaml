@@ -64,6 +64,14 @@ sources:
     title: "SpaceX: Starship Flight 15 (read 2026-12-01): first Ship catch by the tower arms on 2026-11-14; booster boostback ended early (low fuel), automated abort and offshore divert; timeline labelled 'All Times Approximate'"
     url: https://www.spacex.com/launches/starship-flight-15
     kind: primary
+  S11:
+    title: "SpaceX: Starship's Twelfth Flight Test (read 2026-12-04): first V3 / Raptor 3 flight, 2026-05-22, Pad 2; one booster Raptor shut down on ascent; partial boostback, hard booster splashdown; Ship lost one RVac 3 on ascent but reached its planned trajectory; Ship splashdown on two Raptors. Timeline labelled 'All Times Approximate'."
+    url: https://www.spacex.com/launches/starship-flight-12
+    kind: primary
+  S12:
+    title: "SpaceX: Starship's Thirteenth Flight Test (read 2026-12-04): second V3 flight, 2026-07-24; all 33 booster engines on ascent; boostback ended early, partial landing-burn relight, hard booster splashdown; full-duration Ship ascent on all six Raptors, planned velocity and trajectory; soft splashdown intact. Timeline labelled 'All Times Approximate'."
+    url: https://www.spacex.com/launches/starship-flight-13
+    kind: primary
   S10b:
     title: "Wikipedia: Starship flight 15 (secondary; launch 2026-11-13 22:47:36 UTC from Pad 2, Booster 22 / Ship 42, Block 3)"
     url: https://en.wikipedia.org/wiki/Starship_flight_15
@@ -784,9 +792,36 @@ flights:
       inclination: { value: 26.5, unit: deg, status: sourced, sources: [ S5, S5b ], kind: physical }
   flight12:
     date: "2026-05-22"
-    configuration: "V3 (first Raptor 3 flight)"
+    configuration: "V3 (first V3 / Raptor 3 flight), Pad 2"
     config_id: v3
-    note: "Spec §1.3 rev 188 lists only the planned timeline (sources S7, S8). Actual event times must be read from the official webcast before use; planned values are not validation references and are not entered here yet."
+    sources: [ S11 ]
+    note: "Off-nominal flight (S11): one booster Raptor 3 shut down on ascent, the booster's boostback ended early and it splashed down hard; the Ship lost one RVac 3 during its ascent burn yet reached its planned trajectory. Usable only as a report-only engine-failure comparison case, never for nominal calibration (review S7-1). Times are SpaceX's published timeline, 'All Times Approximate'; the booster boostback and landing-burn lines are the plan and are not entered."
+    events:
+      max_q: { value: 45, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+      meco: { value: 142, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+      hot_staging: { value: 144, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+      seco: { value: 491, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+      entry: { value: 2867, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+      transonic: { value: 3749, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+      subsonic: { value: 3788, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+      ship_landing_burn_start: { value: 3906, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+      ship_flip: { value: 3908, unit: s, status: sourced, sources: [ S11 ], kind: physical }
+  flight13:
+    date: "2026-07-24"
+    configuration: "V3 (second V3 flight)"
+    config_id: v3
+    sources: [ S12 ]
+    note: "S12: all 33 booster engines on ascent; boostback ended early and only a subset relit for the landing burn (hard splashdown), so the booster lines of the timeline are the plan and are not entered. Ship: full-duration ascent on all six Raptors to the planned velocity and trajectory, soft intact splashdown. Times are SpaceX's published timeline, 'All Times Approximate'."
+    events:
+      max_q: { value: 58, unit: s, status: sourced, sources: [ S12 ], kind: physical }
+      meco: { value: 138, unit: s, status: sourced, sources: [ S12 ], kind: physical }
+      hot_staging: { value: 141, unit: s, status: sourced, sources: [ S12 ], kind: physical }
+      seco: { value: 485, unit: s, status: sourced, sources: [ S12 ], kind: physical }
+      entry: { value: 2850, unit: s, status: sourced, sources: [ S12 ], kind: physical }
+      transonic: { value: 3743, unit: s, status: sourced, sources: [ S12 ], kind: physical }
+      subsonic: { value: 3781, unit: s, status: sourced, sources: [ S12 ], kind: physical }
+      ship_landing_burn_start: { value: 3901, unit: s, status: sourced, sources: [ S12 ], kind: physical }
+      ship_flip: { value: 3903, unit: s, status: sourced, sources: [ S12 ], kind: physical }
   flight15:
     date: "2026-11-13"
     configuration: "V3 / Block 3 (Booster 22 / Ship 42 per S10b), Pad 2"

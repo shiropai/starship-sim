@@ -18,8 +18,10 @@
 //! Pc is the injector-face stagnation pressure, while the model uses Pc as the
 //! nozzle-inlet stagnation pressure (infinite contraction ratio). The test
 //! prints the Rayleigh total-pressure loss for a range of contraction ratios
-//! (Raptor's is not public) and compares the model's Isp with the report's
-//! unlabelled 349.6 lbf·s/lbm. Neither is a gate.
+//! (Raptor's is not public); not a gate. The report's 349.6 s Isp is used to
+//! derive the CF efficiency (review 3 R3-1), so it is no longer compared here
+//! (review S2-1); that derivation is checked in C47. The gate (ṁ) does not
+//! depend on CF, so C26 stays an independent hold-out.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -107,24 +109,4 @@ fn c26_2019_operating_point_mass_flow() {
         row += &format!(" CR {cr}: p01/p_inj {ratio:.4} → ṁ {:+.2} %;", 100.0 * ((mdot * ratio - flow_ref) / flow_ref));
     }
     println!("C26 report-only: chamber γ {gamma:.4}; Rayleigh loss if Pc is the injector-face pressure (contraction ratio CR not public):{row}");
-    // (b) The report's unlabelled engine specific impulse.
-    let g0 = 9.80665;
-    let isp_ref = sourced(&doc, "raptor.family.isp_unlabelled_2019");
-        let ideal = L1Params { cstar_efficiency: 1.0, cf_efficiency: 1.0, ..p.clone() };
-    let (m_i, _, _, f_vac_i, _) = thrust_chamber(&ideal, P0).unwrap();
-    let isp_vac_ideal = f_vac_i / (m_i * g0);
-    let de = sourced(&doc, "raptor.family.exit_diameter_2019");
-    let isp_vac_if_sl = isp_ref + P0 * core::f64::consts::PI * de * de / 4.0 / (flow_ref * g0);
-    // Review 3 R3-1: the sea-level reading exceeds the ideal limit, so 349.6 s
-    // is the vacuum value and η_CF = 349.6 / Isp_vac(η_CF = 1) is derived from
-    // it. vehicle.yaml stores the derived value; check it matches.
-    assert!(isp_vac_if_sl > isp_vac_ideal, "sea-level reading no longer exceeds the ideal limit");
-    let mut unit_cf = p.clone();
-    unit_cf.cf_efficiency = 1.0;
-    let (m1, _, _, fv1, _) = thrust_chamber(&unit_cf, P0).unwrap();
-    let eta_cf = isp_ref / (fv1 / (m1 * g0));
-    let stored = &doc["raptor"]["family"]["cf_efficiency_2019"];
-    assert_eq!(stored["status"].as_str(), Some("derived"));
-    println!("C26: derived η_CF = {eta_cf:.5} (stored {})", stored["value"].as_f64().unwrap());
-    assert!((stored["value"].as_f64().unwrap() - eta_cf).abs() < 5e-5);
 }
