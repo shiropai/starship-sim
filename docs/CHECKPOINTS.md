@@ -97,6 +97,7 @@
 | C84 | V2／V3 | 待做 | |
 | C85 | V2／V3 | 待做 | |
 | C86 | 第一準則規則 7 | ✅ 2026-12-04 | `tests/checkpoints/C86_flagged_values.test.ts`, `tests/checkpoints/C86_flagged_values.e2e.ts` | 新狀態 unofficial（來源網址、取得日期、search_log）與 simulated（method、derived_from、search_log），缺欄位即擋下；標記沿 derived_from、depends_on、analog_of 傳遞。只有二手來源（Wikipedia、媒體）的 31 個值改為 unofficial，刪除與 3+3 配置矛盾的 ship.max_thrust_block3。報告 data/reports/flagged_values.json 列出全部標註值，首頁常駐「使用中的非正規／模擬數據」清單（E2E 比對兩者一致）。C52：simulated 不得當驗證參考、unofficial 只能做只報告的比對、derived 值的輸入不得再當驗證（審查 S2-1）。讀到 unofficial 值的 ✅ checkpoint 標「✅（含非正規／模擬數據）」（目前 C29） |
+| C87 | V2 參數補齊（規格書 §16.7，程式審查 6 R6-1；排在 C28 之前） | 待做 | | 負責 V2 參數集中所有 unverified 角色：Block 2 Ship RVac 數（直播量測）、Block 2 助推器推進劑量、Block 2 Ship 乾重（逐項查 SpaceX、FAA、NTRS、AIAA 並寫 search_log；找不到才依 §16.6 A1、A3 以有標記的先驗校準）。順序 C86 → C83 → C87 → C84 → C85 |
 
 ## 新增（2026-11-30，使用者要求，規格書 §13.5）
 

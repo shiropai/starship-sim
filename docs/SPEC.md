@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 238 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 238**，匯出時間 2026-12-03 22:41 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 241 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 241**，匯出時間 2026-12-03 22:42 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -39,7 +39,7 @@ Nov 30, 2026 · @Nicholas
 | 名詞 | 說明 |
 | --- | --- |
 | Super Heavy（B） | 第一節助推器，33 顆 Raptor |
-| Ship（S） | 第二節太空船。V2（Block 2）：3 顆海平面 Raptor 2 + 3 顆 RVac 2；V3：3 顆海平面 Raptor 3 + 3 顆 RVac 3（見 §1.1、§16.7） |
+| Ship（S） | 第二節太空船。V2（Block 2）：3 顆海平面 Raptor 2 + RVac 2（數量待 C87 量測）；V3：3 顆海平面 Raptor 3 + 3 顆 RVac 3（見 §1.1、§16.7） |
 | Hot staging | 熱分離：助推器仍有部分引擎點火時，Ship 先點火推開 |
 | Boostback | 助推器分離後翻轉並點火，返回發射場 |
 | Mechazilla / Chopsticks | 發射塔上可移動的兩支捕捉臂 |
@@ -72,7 +72,7 @@ Nov 30, 2026 · @Nicholas
 | 直徑 | 9 m | 9 m | sourced \[S15\] \[FAA\_EA2025\] |
 | 乾重 | Block 2：275 t（unofficial \[S1\]）；V3：無公開數據（unverified） | Block 2：85 t（來源頁標「需要更好的來源」，unverified）；V3：無公開數據（unverified） | 見各格 |
 | 推進劑 | Block 2：來源內部矛盾（資訊框 3,400 t、內文 3,650 t），unverified；V3：3,650 t（sourced \[S15\]；液氧 2,860 t、甲烷 790 t 為 unofficial \[S1\]） | Block 2：1,500 t（液氧 1,170 t、甲烷 330 t，unofficial \[S2\]）；V3：1,600 t（sourced \[S15\]） | 見各格 |
-| 引擎 | 33 顆（Block 2 為 Raptor 2，V3 為 Raptor 3）；中央 13 顆可擺動、外圈 20 顆固定 | 3 海平面 + 3 RVac（Block 2 為 Raptor 2 / RVac 2，V3 為 Raptor 3 / RVac 3） | sourced \[S15\] \[S14\]；Block 2 Ship 的 RVac 數為 unverified |
+| 引擎 | 33 顆（Block 2 為 Raptor 2，V3 為 Raptor 3）；中央 13 顆可擺動、外圈 20 顆固定 | 3 海平面 + RVac（Block 2 為 Raptor 2 / RVac 2，RVac 數量 unverified，由 C87 從直播量測；V3 為 Raptor 3 + 3 顆 RVac 3） | sourced \[S15\] \[S14\]；Block 2 Ship 的 RVac 數為 unverified |
 | 推力 | 海平面推導值：Block 2：33 × 2,256 kN = 74.4 MN；V3：33 × 2,452 kN = 80.9 MN（derived，單顆推力取自 \[S3a\]）。官方公布值：8,240 tf（80.8 MN，sourced \[S15\]，未標條件與版本） | 官方公布值：1,614 tf（15.83 MN，sourced \[S15\]，未標條件與版本，現行 V3）。分條件推導：V3 海平面版 3 × 2,452 kN（海平面）、RVac 3 3 × 2,697 kN（真空），條件不同不相加。舊的 26.48 MN 已刪除（核對 #10 S10-2） | 見各格 |
 | 姿態控制面 | 3 片格柵翼（90° / 90° / 180° 配置），其中 2 片帶捕捉硬點（unofficial \[S1\]） | 4 片襟翼（前 2、後 2；sourced \[S13\] \[S14\]） | 見各格 |
 | 捕捉硬體 | 格柵翼上的硬點，由塔上一對液壓臂接住 | 頭錐上供捕捉臂使用的吊點；Ship 捕捉實例：Flight 15（Pad 2 塔），見 §16.6 A9 | \[S1\] \[S2\]，unofficial；Flight 15 見 \[S10\] |
@@ -1336,6 +1336,16 @@ Nicholas 12/3 決定：目前沒有三代星艦（V3）的完整數據，改以�
 | C86 | 非正規與模擬數據的規則：C73 與 C52 加入 §16.1 規則 7 | C73 擋下缺 search\_log、method 或來源網址的項目，並沿 depends\_on／derived\_from 傳遞標記；C52 擋下以 simulated 當驗證參考、以 unofficial 當有門檻的驗證；E2E 測試確認畫面與報告列出全部標註值；CHECKPOINTS.md 對用到這類值的 checkpoint 標「✅（含非正規／模擬數據）」，C56 另外計數 | C73、C52 |
 
 順序：C86 → C83 → C84 → C85。C86 擴充 C73，與程式審查 4（R4-1 到 R4-4）的修正一起做。
+
+**新增 C87：V2 參數補齊（程式審查 6 R6-1，總數 87）**：V2 是主軸，C28、C31、C34、C35 都需要完整的 V2 參數，所以 C87 排在 C28 之前，負責 V2 參數集中所有 unverified 的角色。目前有三項：
+
+| 角色 | 目前狀態 | C87 的做法 |
+| --- | --- | --- |
+| Block 2 Ship 的 RVac 數（ship.rvac\_engine\_count\_block2） | unverified，null | 從 SpaceX 官方直播的 Ship 機載畫面量測（Flight 7、8、10、11），量到就標 sourced 並附時間碼 |
+| Block 2 助推器推進劑量（super\_heavy.propellant\_mass\_block2） | unverified；維基百科資訊框 3,400 t 與內文 3,650 t 互相矛盾 | 依規則 7 查 SpaceX、FAA（2022 PEA、FAA\_EA2025 的推進劑包絡值，註明是否為 Block 2 專屬）、NTRS、AIAA，寫 search\_log；不得在兩個矛盾值中挑一個用；仍找不到就依 §16.6 A1 以有標記的先驗範圍校準 |
+| Block 2 Ship 乾重（ship.dry\_mass\_block2） | unverified；來源頁自標「需要更好的來源」 | 同上；仍找不到就依 §16.6 A3 以有標記的先驗範圍校準 |
+
+通過條件：V2 參數集沒有不屬於任何 checkpoint 的 unverified 角色；每項都有 search\_log；C73 稽核通過。依賴：C83、C86。新的 unverified V2 角色一律歸 C87。順序：C86 → C83 → C87 → C84 → C85，C87 必須在 C28 之前完成。
 
 ### 16.8 GitHub 參考專案調查（2026-12-03）
 
