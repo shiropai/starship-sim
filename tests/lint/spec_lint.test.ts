@@ -32,6 +32,7 @@ describe('spec lint', () => {
     ['R10', '未公開參數只用 Flight 7 校準；Flight 11 是留出驗證資料'],
     ['R11', 'MECO→熱分離間隔與飛行一致'],
     ['R12', '加入有文件說明的自訂修正係數'],
+    ['R13', '頭錐上的吊點；Ship 尚無捕捉實例'],
   ];
   it.each(bad)('%s catches its stale wording', (id, line) => {
     expect(lintSpec(`### 13.3 x\n${line}\n`).map((h: { rule: string }) => h.rule)).toContain(id);
@@ -43,6 +44,9 @@ describe('spec lint', () => {
 
   it('honours the inline exemption and the §16.5 list', () => {
     expect(lintSpec('### 14.1 x\nFlight 12 只有計畫值（已失效，見 §16.6）\n')).toEqual([]);
+    // only §14/§15, and only the clause ending in the marker (spec check #9 minor fix)
+    expect(lintSpec('### 13.3 x\nFlight 12 只有計畫值（已失效，見 §16.6）\n').map((h: { rule: string }) => h.rule)).toEqual(['R3']);
+    expect(lintSpec('### 15.3 x\n舊句（已失效，見 §16.6）。助推器捕捉只有一次\n').map((h: { rule: string }) => h.rule)).toEqual(['R5']);
     expect(lintSpec('### 16.5 x\n- 「助推器捕捉只有」\n')).toEqual([]);
     expect(lintSpec('### 16.6 x\n| A1 | 用 Flight 7 校準 |\n')).toEqual([]);
   });

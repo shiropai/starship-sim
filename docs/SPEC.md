@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 224 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 224**，匯出時間 2026-12-03 16:08 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 230 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 230**，匯出時間 2026-12-03 22:03 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -66,16 +66,18 @@ Nov 30, 2026 · @Nicholas
 
 ### 1.1 載具
 
-| 參數 | Super Heavy | Ship | 來源 |
+| 參數 | Super Heavy | Ship | 來源與狀態 |
 | --- | --- | --- | --- |
-| 高度 | Block 3：72.3 m | Block 2：52.1 m；V3：52 m；V4：約 70 m（馬斯克貼文，未說明是否指 Ship） | \[S1\] \[S2\] \[S4\] |
-| 直徑 | 9 m | 9 m | \[S1\] \[S2\] |
-| 乾重 | Block 1/2：275 t；Block 3：無公開數據 | Block 2：85 t；Block 3：無公開數據 | \[S1\] \[S2\] |
-| 推進劑 | Block 3：3,650 t | Block 2：1,500 t（液氧 1,170 t、甲烷 330 t）；V4：比 V3 多 60% 以上 | \[S1\] \[S2\] \[S4\] |
-| 引擎 | 33 × Raptor 3；中央兩圈共 13 顆以電動致動器做推力向量控制 | V3：3 海平面 + 3 RVac；**第二代（V4 / Block 4）：再加 3 顆 RVac，共 9 顆（3 + 6）** | \[S1\] \[S2\] \[S4\] |
-| 最大推力 | Block 3：80.8 MN | Block 3：26.48 MN；V4：無公開數據 | \[S1\] \[S2\] |
-| 姿態控制面 | 3 片格柵翼（90° / 90° / 180° 配置），其中 2 片帶捕捉硬點 | 4 片襟翼（前 2、後 2） | \[S1\] \[S2\] |
-| 捕捉硬體 | 格柵翼上的硬點，由塔上一對液壓臂接住 | 頭錐上供捕捉臂使用的吊點；Ship 尚無捕捉實例 | \[S1\] \[S2\] |
+| 高度 | Block 2：71.0 m（含通氣級間段，不含為 69 m）；Block 3：72.3 m | Block 2：52.1 m；V3：52 m | \[S1\] \[S2\]，unofficial |
+| 直徑 | 9 m | 9 m | \[S1\] \[S2\]，unofficial |
+| 乾重 | Block 2：275 t；Block 3：無公開數據 | Block 2：85 t（來源頁標「需要更好的來源」，unverified）；V3：無公開數據 | \[S1\] \[S2\]，unofficial |
+| 推進劑 | Block 2：來源內部矛盾（資訊框 3,400 t、內文 3,650 t），unverified；Block 3：3,650 t（液氧 2,860 t、甲烷 790 t，來源未標 Block） | Block 2：1,500 t（液氧 1,170 t、甲烷 330 t） | \[S1\] \[S2\]，unofficial |
+| 引擎 | Block 2：33 × Raptor 2；Block 3：33 × Raptor 3；中央兩圈共 13 顆以電動致動器做推力向量控制 | Block 2：3 海平面 Raptor 2 + 3 RVac 2；V3：3 海平面 Raptor 3 + 3 RVac 3 | \[S1\] \[S2\]，unofficial |
+| 海平面推力 | Block 2：33 × 2,256 kN = 74.4 MN；Block 3：33 × 2,452 kN = 80.9 MN（derived，單顆推力取自 \[S3a\]；\[S1\] 的 73.5 MN、80.8 MN 只供比對） | 依引擎數與 \[S3a\] 的單顆推力分條件推導：V3 海平面版 3 × 2,452 kN（海平面）、RVac 3 3 × 2,697 kN（真空）；兩者條件不同，不相加成單一數字。原列的 26.48 MN 與 3 + 3 配置矛盾，已刪除（核對 #10 S10-2） | \[S3a\] 一手；推導值標 derived |
+| 姿態控制面 | 3 片格柵翼（90° / 90° / 180° 配置），其中 2 片帶捕捉硬點 | 4 片襟翼（前 2、後 2） | \[S1\] \[S2\]，unofficial |
+| 捕捉硬體 | 格柵翼上的硬點，由塔上一對液壓臂接住 | 頭錐上供捕捉臂使用的吊點；Ship 捕捉實例：Flight 15（Pad 2 塔），見 §16.6 A9 | \[S1\] \[S2\]，unofficial；Flight 15 見 §16.6 A9 |
+
+**來源狀態（核對 #10 S10-1）**：\[S1\] \[S2\] 是維基百科，屬二手來源，依 §16.1 規則 7 標 unofficial，不得稱為官方數據。一手來源只有 \[S3a\]（SpaceX 2026-05-12 的 Raptor 3 與 RVac 3 推力、乾重）與 SpaceX 官方飛行頁。C85 逐項追回 SpaceX 一手來源，追到的改 sourced 並附頁面；追不到的維持 unofficial 並附 search\_log。3 + 6 引擎的 V4 / Block 4 Ship（\[S2\] \[S4\]：再加 3 顆 RVac、推進劑比 V3 多 60% 以上、高度約 70 m）暫不列入 v1，待 Nicholas 決定（§16.7）。
 
 ### 1.2 Raptor 3
 
@@ -1094,7 +1096,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | C24 | 與解析式差 2e−15 | 符合，但比熱比 γ 仍用掃描值，改用 C23 燃燒表 γ 排入 C57 |
 | C25 | 推力 2,452.0 kN，功率與質量守恆殘差 < 1e−12 | 守恆部分符合；推力是校正檢查，本來就會對上。**要注意**：喉部幾何取自 FAA 文件裡 2019 年的引擎，卻拿來算 Raptor 3，所以 344 bar 的成立前提是「Raptor 3 喉部和 2019 年引擎相同」，這一點未公開。在 `vehicle.yaml` 寫明前提、引擎台加註明，排入 C58 |
 
-**C26 不是卡住**：`docs/CHECKPOINTS.md` 把 C26 列為「等 347 s 一手來源」，但 13.3 已改成只用 230 tf 海平面推力當門檻，347 s 不作門檻，現在就可以做。修正這個誤標並防止再發生，排入 C56。（已失效，見 §16.6 A14：C26 改為 2019 FAA 工況的質量流率 525.0 kg/s）
+**C26 不是卡住**：`docs/CHECKPOINTS.md` 把 C26 列為「等 347 s 一手來源」，但 13.3 已改成只用 230 tf 海平面推力當門檻，347 s 不作門檻（已失效，見 §16.6 A14：C26 改為 2019 FAA 工況的質量流率 525.0 kg/s），現在就可以做。修正這個誤標並防止再發生，排入 C56。
 
 ### 15.4 新增：測試檢視排入流程的 checkpoint（C56–C62）
 
@@ -1217,7 +1219,8 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 規格核對 #7 | rev 212 | [spec-check-rev212.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev212.md) | S7-1 第 1–3 項與 S7-2 於 rev 213 處理；第 4 項（vehicle.yaml）交建置執行緒 |
 | 程式審查 4 | C73（69d3425，基準 dd001da） | [test-review-2026-12-02.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-02.md) | R4-1～R4-4 交建置執行緒；data/validation.yaml 過時的部分由規格製作者在規格核對 #8 S8-6 一併處理 |
 | 規格核對 #8 | rev 215 | [spec-check-rev215.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev215.md) | S8-1～S8-6 與兩項小修於 rev 216 處理，repo 同步 commit |
-| 規格核對 #9 | rev 217 | [spec-check-rev217.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev217.md) | S9-1～S9-3 於 §16.6 處理；S9-4、S9-5 的條件寫入 §16.1 規則 7 與 §16.7；小修中 A15 邊界條件已處理，spec\_lint 豁免範圍留到下一批 |
+| 規格核對 #9 | rev 217 | [spec-check-rev217.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev217.md) | S9-1～S9-3 於 §16.6 處理；S9-4、S9-5 的條件寫入 §16.1 規則 7 與 §16.7；小修中 A15 邊界條件已處理；spec\_lint 豁免範圍於核對 #10 一併處理 |
+| 規格核對 #10 | rev 224 | [spec-check-rev224.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev224.md) | S10-1～S10-3 於 §1.1、§16.7 處理，lint 新增 R13；小修：§1.1 改為 V2 在前並標構型、§16.6 加 A17 佔位列、已失效豁免限 §14／§15 的單一句子；LICENSE 交 Nicholas 決定，決定前 C44 不部署 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1237,7 +1240,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 3. **管理者核對**：讀上次核對後的差異（sinceRev），執行同一支 lint 與測試，逐列核對 §16.6，再人工檢查「只能人工檢查」的類型。結論分「需修正」與「小修」。小修累積到下一批，不單獨開一輪。事實更正必須附來源，一手優先。每次核對都列出「已確認通過」的項目。
 4. **單一定義**：校準/驗證航次、可調參數、邊界條件、是否設門檻，只在 §16.6 定義，程式版是 data/validation.yaml 的 allocation。其他章節只寫「見 §16.6」加列號，不重述。若有衝突，以 §16.6 為準，並列為需修正。
 5. **清單成長**：每輪找到的新問題類型，能寫成正規表示式的加進 tools/spec\_lint.mjs，不能的加進下方人工清單。
-6. **豁免**：歷史章節（§14、§15）的舊文字只能用行內標記「（已失效，見 §16.6）」豁免；本節的清單本身不受 lint 檢查。
+6. **豁免**：歷史章節（§14、§15）的舊文字只能用行內標記「（已失效，見 §16.6）」豁免，而且只豁免以標記結尾的那一句或那一格，同一行的其他句子照常檢查；本節的清單本身不受 lint 檢查。
 7. **檔案規則**：/mnt/project-files/reviews/ 由管理者寫入，規格製作者只讀。讀不到時，等約 10 秒重讀，仍讀不到就經協調者詢問。
 
 **由 lint 自動檢查**（tools/spec\_lint.mjs，命中即 CI 失敗）：
@@ -1254,6 +1257,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 - §16.6 以外寫「用 Flight N 校準」「Flight N 留出驗證」等航次分配
 - 沒有數值的「與飛行一致」「與實驗數據吻合」門檻
 - 自訂修正係數
+- 過時的捕捉事實，例如「Ship 尚無捕捉」（Ship 42 已在 Flight 15 被 Pad 2 的塔接住；R13）。事實更新時，規格製作者要順便把舊說法加進 lint
 
 **只能人工檢查**：
 
@@ -1300,6 +1304,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | A14 | Raptor 2019 引擎質量流率（C26） | 無（不使用任何校準值） | FAA 2019：525.0 kg/s | 無 | Pc 253 bar、喉部、c\* 效率 | ±3%（ṁ = Pc·A\*/c\*，與 CF 無關） | 核對 #4 S4-1 |
 | A15 | Raptor 3 推力重現（C25、C46、C47、M8、§11.2） | 第 1.2 節有來源的推力：raptor3.thrust\_sl、rvac3.thrust\_vac | 無留出數據 | raptor.raptor3.l1.chamber\_pressure\_100、raptor.rvac3.area\_ratio | 無 | 求解器收斂（殘差 ≤ 1e−6），不是驗證 | 程式審查 1 P1-2；類比輸入：raptor3.l1.throat\_radius、nozzle\_area\_ratio、cstar\_efficiency（analog of 2019 引擎，程式審查 4 R4-1）；Raptor 2 留出驗證無法執行（Pc、喉部未公開） |
 | A16 | CF 效率 0.964 | 由 FAA 349.6 s（真空）推導 | 無 | 無（推導值） | 無 | 不作驗證；349.6 s 是 cf\_efficiency 的 derived\_from，C52 禁止再拿來驗證 | 程式審查 3 R3-1 |
+| A17 | Raptor 2 推力重現（C84，佔位） | 第 1.2 節有來源的推力：raptor2.thrust\_sl、rvac2.thrust\_vac | 無留出數據 | C84 前補齊（比照 A15 的 Raptor 2 參數，先在 vehicle.yaml 建立） | 無 | 求解器收斂（殘差 ≤ 1e−6），不是驗證；C84 開始前補齊可調參數 | §16.7 第 8 點；核對 #10 小修 |
 
 ### 16.7 構型主軸：V2 為主、V3 由 V2 推估（Nicholas 12/3）
 
@@ -1309,7 +1314,7 @@ Nicholas 12/3 決定：目前沒有三代星艦（V3）的完整數據，改以�
 
 1. **預設構型**：程式、測試與介面預設 V2。開發順序先讓 V2 完成全任務（上升、熱分離、助推器返回捕捉、Ship 上升、再入與翻轉）。
 2. **構型選擇器**：任務畫面與引擎台都有 V2 / V3 選單。切換時載入 data/vehicle.yaml 中對應構型的參數集（config\_id：block2 或 v3），引擎同時切換成 Raptor 2 或 Raptor 3。
-3. **V3 官方數據照用**：已公開的 V3 官方數據一律使用，不得用 V2 推估值取代，例如 Raptor 3 海平面推力 250 tf、RVac 3 真空推力 275 tf、Raptor 3 乾重 1,525 kg（SpaceX 2026-05-12），§1.1 的助推器高度 72.3 m、推進劑 3,650 t、最大推力 80.8 MN、Ship 推力 26.48 MN，以及 Flight 12、13、15 的官方資料。
+3. **V3 官方數據照用**：只有 SpaceX 一手來源稱為官方，一律使用，不得用 V2 推估值取代：\\\[S3a\\\] 的 Raptor 3 海平面推力 250 tf、RVac 3 真空推力 275 tf、Raptor 3 乾重 1,525 kg（SpaceX 2026-05-12），以及 SpaceX 官方飛行頁與直播的 Flight 12、13、15 資料。由 \\\[S3a\\\] 推導的值（例如助推器海平面推力 33 × 2,452 kN）標 derived。§1.1 中來自維基百科的 V3 值（助推器高度 72.3 m、推進劑 3,650 t 等）是 unofficial，可以使用但要標註，有一手來源或更好的推估時就替換，C85 不得把它們當成不可替換的官方值（核對 #10 S10-1）。
 4. **缺的 V3 值由 V2 推估**：例如 Block 3 助推器與 V3 Ship 乾重、RVac 3 比衝、節流範圍。依 §16.1 規則 7 標 `simulated`，method 寫明推估方式（例如以儲槽容積比例縮放 V2 乾重），derived\_from 列出每個輸入，並附不確定度與有真實數據時要換掉的項目。
 5. **V3 飛行當外推驗證**：V3 模型是「V2 校準後的模型」加上「V3 官方改動」，所以 Flight 13、15（確認正常上升後）是這次外推的留出資料，結果只報告（§16.6 A6）。不得用 V3 飛行調整任何 V3 推估值，否則就失去留出資料，C52 擋下。
 6. **介面標註**：選 V3 時，每個畫面常駐「推估：由 V2 數據推算」標記，並顯示推估值的數量，點開列出全部 simulated 與 unofficial 項目；每個推估值旁另有標記。
