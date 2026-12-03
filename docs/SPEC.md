@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 232 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 232**，匯出時間 2026-12-03 22:31 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 233 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 233**，匯出時間 2026-12-03 22:32 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -134,6 +134,8 @@ V3 + Raptor 3 已飛 Flight 12、13、15（Flight 14 待查）。Flight 12（202
 - &#91;S10\] [SpaceX：Starship Flight 15](https://www.spacex.com/launches/starship-flight-15)（2026-12-01 讀取；一手來源）；另見 [Wikipedia：Starship flight 15](https://en.wikipedia.org/wiki/Starship_flight_15)（二手）
 - &#91;S11\] Flight 10（2025-08-26，Block 2，Ship 37 完成上升、再入與印度洋濺落）：[NASASpaceFlight](https://www.nasaspaceflight.com/2025/08/flight-10-ship-37-block-2/)、[Space.com](https://www.space.com/space-exploration/launches-spacecraft/watch-burnt-and-battered-starship-splash-down-in-indian-ocean-to-wrap-up-historic-flight-10-video-photos)（二手；官方時間軸由 C76/C77 補讀）
 - &#91;S12\] Flight 8（2025-03-06，Block 2，B15 塔臂捕捉；Ship 34 在 SECO 前失效）：[Space.com](https://www.space.com/space-exploration/private-spaceflight/spacex-loses-starship-upper-stage-again-but-catches-giant-super-heavy-booster-during-flight-8-launch-video)、[NASASpaceFlight](https://www.nasaspaceflight.com/2025/03/starship-flight-8-launch/)、[SpacePolicyOnline](https://spacepolicyonline.com/news/ift-8-another-booster-catch-another-starship-rud/)（二手）
+- &#91;S13\] Flight 12（2026-05-22，V3 首飛，Pad 2；上升段一顆助推器 Raptor 關機，Ship 失去一顆 RVac 3）：[SpaceX 官方頁](https://www.spacex.com/launches/starship-flight-12)（一手，讀取 2026-12-04；時間軸標「All Times Approximate」；只當故障比對案例，見 §16.6 A7）
+- &#91;S14\] Flight 13（2026-07-24，第二次 V3 飛行；Ship 六顆 Raptor 全程上升、完整濺落）：[SpaceX 官方頁](https://www.spacex.com/launches/starship-flight-13)（一手，讀取 2026-12-04；時間軸標「All Times Approximate」；助推器只有計畫時間的行未採用）
 
 Wikipedia 是二手來源，M0 建立 `vehicle.yaml` 時應再追到其引用的 SpaceX 官方公告。
 
