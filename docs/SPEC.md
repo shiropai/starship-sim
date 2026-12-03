@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 233 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 233**，匯出時間 2026-12-03 22:32 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 238 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 238**，匯出時間 2026-12-03 22:41 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -68,16 +68,16 @@ Nov 30, 2026 · @Nicholas
 
 | 參數 | Super Heavy | Ship | 來源與狀態 |
 | --- | --- | --- | --- |
-| 高度 | Block 2：71.0 m（含通氣級間段，不含為 69 m）；Block 3：72.3 m | Block 2：52.1 m；V3：52 m | \[S1\] \[S2\]，unofficial |
-| 直徑 | 9 m | 9 m | \[S1\] \[S2\]，unofficial |
-| 乾重 | Block 2：275 t；Block 3：無公開數據 | Block 2：85 t（來源頁標「需要更好的來源」，unverified）；V3：無公開數據 | \[S1\] \[S2\]，unofficial |
-| 推進劑 | Block 2：來源內部矛盾（資訊框 3,400 t、內文 3,650 t），unverified；Block 3：3,650 t（液氧 2,860 t、甲烷 790 t，來源未標 Block） | Block 2：1,500 t（液氧 1,170 t、甲烷 330 t） | \[S1\] \[S2\]，unofficial |
-| 引擎 | Block 2：33 × Raptor 2；Block 3：33 × Raptor 3；中央兩圈共 13 顆以電動致動器做推力向量控制 | Block 2：3 海平面 Raptor 2 + 3 RVac 2；V3：3 海平面 Raptor 3 + 3 RVac 3 | \[S1\] \[S2\]，unofficial |
-| 海平面推力 | Block 2：33 × 2,256 kN = 74.4 MN；Block 3：33 × 2,452 kN = 80.9 MN（derived，單顆推力取自 \[S3a\]；\[S1\] 的 73.5 MN、80.8 MN 只供比對） | 依引擎數與 \[S3a\] 的單顆推力分條件推導：V3 海平面版 3 × 2,452 kN（海平面）、RVac 3 3 × 2,697 kN（真空）；兩者條件不同，不相加成單一數字。原列的 26.48 MN 與 3 + 3 配置矛盾，已刪除（核對 #10 S10-2） | \[S3a\] 一手；推導值標 derived |
-| 姿態控制面 | 3 片格柵翼（90° / 90° / 180° 配置），其中 2 片帶捕捉硬點 | 4 片襟翼（前 2、後 2） | \[S1\] \[S2\]，unofficial |
-| 捕捉硬體 | 格柵翼上的硬點，由塔上一對液壓臂接住 | 頭錐上供捕捉臂使用的吊點；Ship 捕捉實例：Flight 15（Pad 2 塔），見 §16.6 A9 | \[S1\] \[S2\]，unofficial；Flight 15 見 §16.6 A9 |
+| 高度 | Block 2：71.0 m（含通氣級間段，unofficial \[S1\]）；V3：72 m（sourced \[S15\]） | Block 2：52.1 m（unofficial \[S2\]）；V3：52 m（sourced \[S15\]） | 見各格 |
+| 直徑 | 9 m | 9 m | sourced \[S15\] \[FAA\_EA2025\] |
+| 乾重 | Block 2：275 t（unofficial \[S1\]）；V3：無公開數據（unverified） | Block 2：85 t（來源頁標「需要更好的來源」，unverified）；V3：無公開數據（unverified） | 見各格 |
+| 推進劑 | Block 2：來源內部矛盾（資訊框 3,400 t、內文 3,650 t），unverified；V3：3,650 t（sourced \[S15\]；液氧 2,860 t、甲烷 790 t 為 unofficial \[S1\]） | Block 2：1,500 t（液氧 1,170 t、甲烷 330 t，unofficial \[S2\]）；V3：1,600 t（sourced \[S15\]） | 見各格 |
+| 引擎 | 33 顆（Block 2 為 Raptor 2，V3 為 Raptor 3）；中央 13 顆可擺動、外圈 20 顆固定 | 3 海平面 + 3 RVac（Block 2 為 Raptor 2 / RVac 2，V3 為 Raptor 3 / RVac 3） | sourced \[S15\] \[S14\]；Block 2 Ship 的 RVac 數為 unverified |
+| 推力 | 海平面推導值：Block 2：33 × 2,256 kN = 74.4 MN；V3：33 × 2,452 kN = 80.9 MN（derived，單顆推力取自 \[S3a\]）。官方公布值：8,240 tf（80.8 MN，sourced \[S15\]，未標條件與版本） | 官方公布值：1,614 tf（15.83 MN，sourced \[S15\]，未標條件與版本，現行 V3）。分條件推導：V3 海平面版 3 × 2,452 kN（海平面）、RVac 3 3 × 2,697 kN（真空），條件不同不相加。舊的 26.48 MN 已刪除（核對 #10 S10-2） | 見各格 |
+| 姿態控制面 | 3 片格柵翼（90° / 90° / 180° 配置），其中 2 片帶捕捉硬點（unofficial \[S1\]） | 4 片襟翼（前 2、後 2；sourced \[S13\] \[S14\]） | 見各格 |
+| 捕捉硬體 | 格柵翼上的硬點，由塔上一對液壓臂接住 | 頭錐上供捕捉臂使用的吊點；Ship 捕捉實例：Flight 15（Pad 2 塔），見 §16.6 A9 | \[S1\] \[S2\]，unofficial；Flight 15 見 \[S10\] |
 
-**來源狀態（核對 #10 S10-1）**：\[S1\] \[S2\] 是維基百科，屬二手來源，依 §16.1 規則 7 標 unofficial，不得稱為官方數據。一手來源只有 \[S3a\]（SpaceX 2026-05-12 的 Raptor 3 與 RVac 3 推力、乾重）與 SpaceX 官方飛行頁。C85 逐項追回 SpaceX 一手來源，追到的改 sourced 並附頁面；追不到的維持 unofficial 並附 search\_log。3 + 6 引擎的 V4 / Block 4 Ship（\[S2\] \[S4\]：再加 3 顆 RVac、推進劑比 V3 多 60% 以上、高度約 70 m）暫不列入 v1，待 Nicholas 決定（§16.7）。
+**來源狀態（核對 #10 S10-1，程式審查 5 R5-1）**：狀態以 data/vehicle.yaml 為準，本表與它一致。\[S15\]（SpaceX 官方 Starship 頁面）、\[S13\] \[S14\]（SpaceX 官方飛行頁）與 \[S3a\] 是一手來源；\[S15\] 沒有標版本，描述的是現行 V3，所以只用於 V3。\[S1\] \[S2\] 是維基百科，屬二手，依 §16.1 規則 7 標 unofficial，每筆附各自的 search\_log。3 + 6 引擎的 V4 / Block 4 Ship（\[S2\] \[S4\]：再加 3 顆 RVac、推進劑比 V3 多 60% 以上、高度約 70 m）暫不列入 v1，待 Nicholas 決定（§16.7）。
 
 ### 1.2 Raptor 3
 
@@ -136,6 +136,9 @@ V3 + Raptor 3 已飛 Flight 12、13、15（Flight 14 待查）。Flight 12（202
 - &#91;S12\] Flight 8（2025-03-06，Block 2，B15 塔臂捕捉；Ship 34 在 SECO 前失效）：[Space.com](https://www.space.com/space-exploration/private-spaceflight/spacex-loses-starship-upper-stage-again-but-catches-giant-super-heavy-booster-during-flight-8-launch-video)、[NASASpaceFlight](https://www.nasaspaceflight.com/2025/03/starship-flight-8-launch/)、[SpacePolicyOnline](https://spacepolicyonline.com/news/ift-8-another-booster-catch-another-starship-rud/)（二手）
 - &#91;S13\] Flight 12（2026-05-22，V3 首飛，Pad 2；上升段一顆助推器 Raptor 關機，Ship 失去一顆 RVac 3）：[SpaceX 官方頁](https://www.spacex.com/launches/starship-flight-12)（一手，讀取 2026-12-04；時間軸標「All Times Approximate」；只當故障比對案例，見 §16.6 A7）
 - &#91;S14\] Flight 13（2026-07-24，第二次 V3 飛行；Ship 六顆 Raptor 全程上升、完整濺落）：[SpaceX 官方頁](https://www.spacex.com/launches/starship-flight-13)（一手，讀取 2026-12-04；時間軸標「All Times Approximate」；助推器只有計畫時間的行未採用）
+- &#91;S15\] [SpaceX 官方 Starship 頁面](https://www.spacex.com/vehicles/starship/)（一手，讀取 2026-12-04；未標版本，描述現行 V3：系統 124 m、9 m；Starship 52 m、推進劑 1,600 t、1,614 tf、3 Raptor + 3 RVac；Super Heavy 72 m、3,650 t、8,240 tf、33 顆 Raptor，中央 13 顆可擺動；Raptor 250 tf）
+- &#91;FAA\_EA2025\] [FAA，Boca Chica 發射場提高發射頻率的最終分層環境評估（2025 年 4 月）](https://www.faa.gov/media/94346)，Table 2 p.10：載具規格（一手）
+- &#91;FAA\_KSC\_EIS\] [FAA，LC-39A Starship-Super Heavy 最終環境影響聲明第 I 冊](https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf)，§2.1.2：包絡值（最高 150 m、35 + 9 顆 Raptor、推進劑 4,100 t + 2,650 t、103 MN），是許可上限，不是現行載具的實際值（一手）
 
 Wikipedia 是二手來源，M0 建立 `vehicle.yaml` 時應再追到其引用的 SpaceX 官方公告。
 
@@ -1306,7 +1309,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | A14 | Raptor 2019 引擎質量流率（C26） | 無（不使用任何校準值） | FAA 2019：525.0 kg/s | 無 | Pc 253 bar、喉部、c\* 效率 | ±3%（ṁ = Pc·A\*/c\*，與 CF 無關） | 核對 #4 S4-1 |
 | A15 | Raptor 3 推力重現（C25、C46、C47、M8、§11.2） | 第 1.2 節有來源的推力：raptor3.thrust\_sl、rvac3.thrust\_vac | 無留出數據 | raptor.raptor3.l1.chamber\_pressure\_100、raptor.rvac3.area\_ratio | 無 | 求解器收斂（殘差 ≤ 1e−6），不是驗證 | 程式審查 1 P1-2；類比輸入：raptor3.l1.throat\_radius、nozzle\_area\_ratio、cstar\_efficiency（analog of 2019 引擎，程式審查 4 R4-1）；Raptor 2 留出驗證無法執行（Pc、喉部未公開） |
 | A16 | CF 效率 0.964 | 由 FAA 349.6 s（真空）推導 | 無 | 無（推導值） | 無 | 不作驗證；349.6 s 是 cf\_efficiency 的 derived\_from，C52 禁止再拿來驗證 | 程式審查 3 R3-1 |
-| A17 | Raptor 2 推力重現（C84，佔位） | 第 1.2 節有來源的推力：raptor2.thrust\_sl、rvac2.thrust\_vac | 無留出數據 | C84 前補齊（比照 A15 的 Raptor 2 參數，先在 vehicle.yaml 建立） | 無 | 求解器收斂（殘差 ≤ 1e−6），不是驗證；C84 開始前補齊可調參數 | §16.7 第 8 點；核對 #10 小修 |
+| A17 | Raptor 2 推力重現（C84） | 第 1.2 節有來源的推力：raptor2.thrust\_sl、rvac2.thrust\_vac | 無留出數據 | raptor.raptor2.l1.chamber\_pressure\_100、raptor.rvac2.area\_ratio | 無 | 求解器收斂（殘差 ≤ 1e−6），不是驗證 | §16.7 第 8 點；核對 #10 小修；類比輸入：Raptor 2 的喉部、擴張比、c\* 效率、CF 效率（analog of 2019 引擎）；核對 #11 小修：Flight 7–11 飛行時的 Raptor 2 額定推力可能低於現在的 230 tf，C84 要查證，查不到就寫進 search\_log |
 
 ### 16.7 構型主軸：V2 為主、V3 由 V2 推估（Nicholas 12/3）
 

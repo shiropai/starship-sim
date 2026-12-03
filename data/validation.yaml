@@ -59,4 +59,4 @@ allocation:
   - { id: A14, item: "Raptor 2019 mass flow", checkpoints: [C26], config: raptor_2019, calibrate: [], validate: [], tunable: [], gate: threshold }
   - { id: A15, item: "Raptor 3 thrust reproduction", checkpoints: [C25, C46, C47], config: raptor3, calibrate: [], validate: [], calibrate_refs: [raptor.raptor3.thrust_sl, raptor.rvac3.thrust_vac], tunable: [raptor.raptor3.l1.chamber_pressure_100, raptor.rvac3.area_ratio], gate: convergence }
   - { id: A16, item: "CF efficiency (derived from FAA 349.6 s vacuum)", checkpoints: [C75], config: raptor_2019, calibrate: [], validate: [], tunable: [], gate: none }
-  - { id: A17, item: "Raptor 2 thrust reproduction (placeholder; tunables added before C84)", checkpoints: [C84], config: raptor2, calibrate: [], validate: [], calibrate_refs: [raptor.raptor2.thrust_sl, raptor.rvac2.thrust_vac], tunable: [], gate: convergence }
+  - { id: A17, item: "Raptor 2 thrust reproduction", checkpoints: [C84], config: raptor2, calibrate: [], validate: [], calibrate_refs: [raptor.raptor2.thrust_sl, raptor.rvac2.thrust_vac], tunable: [raptor.raptor2.l1.chamber_pressure_100, raptor.rvac2.area_ratio], gate: convergence }
