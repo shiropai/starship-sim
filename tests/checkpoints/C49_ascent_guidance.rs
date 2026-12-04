@@ -7,7 +7,8 @@
 //! initial state from the Flight 11 webcast just before separation (sourced /
 //! derived); the deliberate out-of-plane error and the tolerances are
 //! numerical design values; the initial mass and the cutoff altitude are
-//! still unverified.
+//! still unverified. The same scenario runs with the V3 vehicle
+//! (vehicle_v3: Raptor 3 + RVac 3, simulated per C85).
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
@@ -26,8 +27,7 @@ fn sourced(doc: &serde_yaml::Value, path: &[&str]) -> f64 {
     v["value"].as_f64().or(v["placeholder"].as_f64()).unwrap()
 }
 
-#[test]
-fn c49_closed_loop_reaches_target_orbit() {
+fn run_case(vehicle_key: &str) {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
     let doc: serde_yaml::Value = serde_yaml::from_str(&text).unwrap();
     let apogee = sourced(&doc, &["flights", "flight11", "orbit", "apogee_altitude"]);
@@ -44,8 +44,8 @@ fn c49_closed_loop_reaches_target_orbit() {
         inclination: inc,
         r_cutoff: R_EARTH_EQ + d("target", "cutoff_altitude"),
     };
-    let thrust = d("vehicle", "thrust");
-    let veh = Vehicle { thrust, mdot: thrust / (d("vehicle", "isp_vac") * 9.80665) };
+    let thrust = d(vehicle_key, "thrust");
+    let veh = Vehicle { thrust, mdot: thrust / (d(vehicle_key, "isp_vac") * 9.80665) };
     let lat = d("initial_state", "latitude").to_radians();
     let r0 = (R_EARTH_EQ + d("initial_state", "altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
     let up = r0.normalize();
@@ -53,7 +53,7 @@ fn c49_closed_loop_reaches_target_orbit() {
     let hor = n0.cross(&up).normalize();
     let fpa = d("initial_state", "flight_path").to_radians();
     let v0 = d("initial_state", "speed") * (fpa.cos() * hor + fpa.sin() * up) + d("initial_state", "out_of_plane_speed") * n0;
-    let mut s = State { r: r0, v: v0, m: d("vehicle", "initial_mass") };
+    let mut s = State { r: r0, v: v0, m: d(vehicle_key, "initial_mass") };
     let (apogee_tol, perigee_tol, inc_tol) = (d("tolerances", "apogee"), d("tolerances", "perigee"), d("tolerances", "inclination"));
 
     let cycle = 2.0;
@@ -78,11 +78,19 @@ fn c49_closed_loop_reaches_target_orbit() {
     let (ra, rp, i) = orbit(&s);
     let (ea, ep, ei) = (ra - tgt.r_apogee, rp - tgt.r_perigee, (i - inc).to_degrees());
     println!(
-        "C49: cutoff after {t:.1} s, mass {:.0} kg; apogee {:.2} km (err {ea:.1} m), perigee {:.2} km (err {ep:.1} m), inclination {:.4}° (err {ei:.2e}°)",
+        "C49 [{vehicle_key}]: cutoff after {t:.1} s, mass {:.0} kg; apogee {:.2} km (err {ea:.1} m), perigee {:.2} km (err {ep:.1} m), inclination {:.4}° (err {ei:.2e}°)",
         s.m,
         (ra - R_EARTH_EQ) / 1e3,
         (rp - R_EARTH_EQ) / 1e3,
         i.to_degrees()
     );
     assert!(ea.abs() < apogee_tol && ep.abs() < perigee_tol && ei.abs() < inc_tol);
+}
+
+#[test]
+fn c49_closed_loop_reaches_target_orbit() {
+    // V2 (Block 2 Ship, Raptor 2: calibration base) and V3 (the product:
+    // Ship V3, Raptor 3 + RVac 3; supervisor note 2026-12-05).
+    run_case("vehicle");
+    run_case("vehicle_v3");
 }

@@ -138,6 +138,18 @@
    "path": "vehicle.isp_vac",
    "status": "simulated",
    "via": []
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "vehicle_v3.thrust",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "vehicle_v3.isp_vac",
+   "status": "simulated",
+   "via": []
   }
  ]
 }
