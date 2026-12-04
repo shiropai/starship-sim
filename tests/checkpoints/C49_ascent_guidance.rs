@@ -28,6 +28,12 @@ fn sourced(doc: &serde_yaml::Value, path: &[&str]) -> f64 {
 }
 
 fn run_case(vehicle_key: &str) {
+    let e = run_with(vehicle_key, 2.0, 0.05);
+    assert!(e[0].abs() < e[3] && e[1].abs() < e[4] && e[2].abs() < e[5]);
+}
+
+/// Returns [apogee error m, perigee error m, inclination error deg, tolerances...].
+fn run_with(vehicle_key: &str, cycle: f64, dt: f64) -> [f64; 6] {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
     let doc: serde_yaml::Value = serde_yaml::from_str(&text).unwrap();
     let apogee = sourced(&doc, &["flights", "flight11", "orbit", "apogee_altitude"]);
@@ -56,8 +62,6 @@ fn run_case(vehicle_key: &str) {
     let mut s = State { r: r0, v: v0, m: d(vehicle_key, "initial_mass") };
     let (apogee_tol, perigee_tol, inc_tol) = (d("tolerances", "apogee"), d("tolerances", "perigee"), d("tolerances", "inclination"));
 
-    let cycle = 2.0;
-    let dt = 0.05;
     let mut p = Vector4::new(0.3, -0.002, 0.0, 300.0);
     let mut t = 0.0;
     loop {
@@ -78,13 +82,13 @@ fn run_case(vehicle_key: &str) {
     let (ra, rp, i) = orbit(&s);
     let (ea, ep, ei) = (ra - tgt.r_apogee, rp - tgt.r_perigee, (i - inc).to_degrees());
     println!(
-        "C49 [{vehicle_key}]: cutoff after {t:.1} s, mass {:.0} kg; apogee {:.2} km (err {ea:.1} m), perigee {:.2} km (err {ep:.1} m), inclination {:.4}° (err {ei:.2e}°)",
+        "C49 [{vehicle_key}, cycle {cycle} s, dt {dt} s]: cutoff after {t:.1} s, mass {:.0} kg; apogee {:.2} km (err {ea:.1} m), perigee {:.2} km (err {ep:.1} m), inclination {:.4}° (err {ei:.2e}°)",
         s.m,
         (ra - R_EARTH_EQ) / 1e3,
         (rp - R_EARTH_EQ) / 1e3,
         i.to_degrees()
     );
-    assert!(ea.abs() < apogee_tol && ep.abs() < perigee_tol && ei.abs() < inc_tol);
+    [ea, ep, ei, apogee_tol, perigee_tol, inc_tol]
 }
 
 #[test]
@@ -93,4 +97,27 @@ fn c49_closed_loop_reaches_target_orbit() {
     // Ship V3, Raptor 3 + RVac 3; supervisor note 2026-12-05).
     run_case("vehicle");
     run_case("vehicle_v3");
+}
+
+#[test]
+fn c49_tolerances_rest_on_converged_errors() {
+    // Supervisor ruling 12 (tolerance evidence): refine the guidance cycle
+    // (2 -> 1 -> 0.5 s) and the integration step (0.05 -> 0.025 s); the
+    // orbit errors stay converged and the tolerances are at least 10 times
+    // the largest error found.
+    for key in ["vehicle", "vehicle_v3"] {
+        let mut worst = [0.0f64; 3];
+        let mut tol = [0.0f64; 3];
+        for (cycle, dt) in [(2.0, 0.05), (1.0, 0.05), (0.5, 0.05), (2.0, 0.025), (1.0, 0.025), (0.5, 0.025)] {
+            let e = run_with(key, cycle, dt);
+            for k in 0..3 {
+                worst[k] = worst[k].max(e[k].abs());
+                tol[k] = e[k + 3];
+            }
+        }
+        println!("C49 [{key}] convergence: largest errors apogee {:.1} m, perigee {:.1} m, inclination {:.2e} deg; tolerances {:?}", worst[0], worst[1], worst[2], tol);
+        for k in 0..3 {
+            assert!(10.0 * worst[k] <= tol[k], "tolerance {} is less than 10x the converged error {}", tol[k], worst[k]);
+        }
+    }
 }
