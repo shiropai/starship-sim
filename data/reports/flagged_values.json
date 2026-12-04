@@ -3,6 +3,18 @@
  "values": [
   {
    "file": "data/vehicle.yaml",
+   "path": "launch_site.starbase_latitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "path": "launch_site.starbase_longitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
    "path": "super_heavy.height_block2",
    "status": "unofficial",
    "via": []
@@ -148,6 +160,12 @@
   {
    "file": "data/ascent.yaml",
    "path": "vehicle_v3.isp_vac",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "initial_state.latitude",
    "status": "simulated",
    "via": []
   }

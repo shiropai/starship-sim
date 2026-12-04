@@ -132,6 +132,10 @@ sources:
     title: "Wikipedia: SpaceX Raptor, rev. 1175790264 (2023-09-17), infobox throttle_range 40-100 % (removed in later revisions, e.g. S3 rev. 1388563210 has it empty)"
     url: https://en.wikipedia.org/w/index.php?title=SpaceX_Raptor&oldid=1175790264
     kind: unofficial
+  WIKI_STARBASE:
+    title: "Wikipedia: SpaceX Starbase, rev. 1389610862 (2026-12-04), page coordinates 25.997 N, 97.157 W"
+    url: https://en.wikipedia.org/w/index.php?title=SpaceX_Starbase&oldid=1389610862
+    kind: unofficial
   SSME_FPL1982:
     title: "Johnson & Colbo, Full power level development of the Space Shuttle main engine (conference paper, June 1982), NTRS 19820051474: 'full power level (109 percent rated power)' (NTRS abstract; full text not on NTRS)"
     url: https://ntrs.nasa.gov/citations/19820051474
@@ -223,17 +227,23 @@ aerothermo:
 
 launch_site:
   starbase_latitude:
-    value: null
+    value: 25.997
     unit: deg
-    status: unverified
-    note: "Spec §3.1: to be taken from FAA environmental documents."
+    status: unofficial
     kind: physical
+    sources: [ WIKI_STARBASE ]
+    retrieved: 2026-12-05
+    note: "Site coordinates of the Wikipedia article (not pad-specific; the pads are within a few hundred metres, < 0.005 deg). Unofficial: never a validation reference (rule 7)."
+    search_log: "Supervisor ruling 12 (2026-12-05), Starbase launch-pad coordinates: FAA 2022 Final PEA (Boca Chica), FAA 2025 tiered EA (FAA_EA2025) and FAA_KSC_EIS give no pad coordinates (text searched for degree values and 'latitude'); the FCC Experimental Licensing System records (apps.fcc.gov/els, fcc.report) refused access (HTTP 403) from this session. Only unofficial: Wikipedia 'SpaceX Starbase' rev. 1389610862 page coordinates."
   starbase_longitude:
-    value: null
+    value: -97.157
     unit: deg
-    status: unverified
-    note: "Spec §3.1: to be taken from FAA environmental documents."
+    status: unofficial
     kind: physical
+    sources: [ WIKI_STARBASE ]
+    retrieved: 2026-12-05
+    note: "Site coordinates of the Wikipedia article (not pad-specific; the pads are within a few hundred metres, < 0.005 deg). Unofficial: never a validation reference (rule 7)."
+    search_log: "Supervisor ruling 12 (2026-12-05), Starbase launch-pad coordinates: FAA 2022 Final PEA (Boca Chica), FAA 2025 tiered EA (FAA_EA2025) and FAA_KSC_EIS give no pad coordinates (text searched for degree values and 'latitude'); the FCC Experimental Licensing System records (apps.fcc.gov/els, fcc.report) refused access (HTTP 403) from this session. Only unofficial: Wikipedia 'SpaceX Starbase' rev. 1389610862 page coordinates. (longitude)"
 
 super_heavy:
   diameter:
