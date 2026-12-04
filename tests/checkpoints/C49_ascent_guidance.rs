@@ -34,6 +34,10 @@ fn run_case(vehicle_key: &str) {
 
 /// Returns [apogee error m, perigee error m, inclination error deg, tolerances...].
 fn run_with(vehicle_key: &str, cycle: f64, dt: f64) -> [f64; 6] {
+    run_mass(vehicle_key, cycle, dt, 1.0)
+}
+
+fn run_mass(vehicle_key: &str, cycle: f64, dt: f64, mass_factor: f64) -> [f64; 6] {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
     let doc: serde_yaml::Value = serde_yaml::from_str(&text).unwrap();
     let apogee = sourced(&doc, &["flights", "flight11", "orbit", "apogee_altitude"]);
@@ -59,7 +63,7 @@ fn run_with(vehicle_key: &str, cycle: f64, dt: f64) -> [f64; 6] {
     let hor = n0.cross(&up).normalize();
     let fpa = d("initial_state", "flight_path").to_radians();
     let v0 = d("initial_state", "speed") * (fpa.cos() * hor + fpa.sin() * up) + d("initial_state", "out_of_plane_speed") * n0;
-    let mut s = State { r: r0, v: v0, m: d(vehicle_key, "initial_mass") };
+    let mut s = State { r: r0, v: v0, m: mass_factor * d(vehicle_key, "initial_mass") };
     let (apogee_tol, perigee_tol, inc_tol) = (d("tolerances", "apogee"), d("tolerances", "perigee"), d("tolerances", "inclination"));
 
     let mut p = Vector4::new(0.3, -0.002, 0.0, 300.0);
@@ -118,6 +122,21 @@ fn c49_tolerances_rest_on_converged_errors() {
         println!("C49 [{key}] convergence: largest errors apogee {:.1} m, perigee {:.1} m, inclination {:.2e} deg; tolerances {:?}", worst[0], worst[1], worst[2], tol);
         for k in 0..3 {
             assert!(10.0 * worst[k] <= tol[k], "tolerance {} is less than 10x the converged error {}", tol[k], worst[k]);
+        }
+    }
+}
+
+#[test]
+fn c49_initial_mass_sensitivity_report_only() {
+    // Supervisor ruling 12: the initial mass is still provisional; report
+    // whether the guidance still converges with it changed by -20 % / +20 %
+    // (report-only: no pass criterion beyond convergence of the solver).
+    for key in ["vehicle", "vehicle_v3"] {
+        for f in [0.8, 1.2] {
+            match std::panic::catch_unwind(|| run_mass(key, 2.0, 0.05, f)) {
+                Ok(e) => println!("C49 [{key}] initial mass x{f}: converges; apogee err {:.1} m, perigee err {:.1} m, inclination err {:.2e} deg", e[0], e[1], e[2]),
+                Err(_) => println!("C49 [{key}] initial mass x{f}: guidance does NOT converge (report-only)"),
+            }
         }
     }
 }
