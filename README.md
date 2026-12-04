@@ -1,35 +1,82 @@
 # starship-sim
 
-非官方的 Starship 全任務模擬器與 Raptor 3 引擎模擬器，所有實體參數只取自公開來源（見 `data/vehicle.yaml`）。
+非官方的 Starship 全任務模擬器（起飛、熱分離、Super Heavy 返航捕捉、Ship 入軌與再入、Ship 捕捉）與 Raptor 引擎模擬器，在瀏覽器執行。
 
 **非官方、依公開資料。與 SpaceX 無關，不代表其內部數據。**
 
-## 結構（規格書 §9.3）
+規格書：Claude Doc「Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書」，匯出在 [`docs/SPEC.md`](docs/SPEC.md)。進度紀錄：[`docs/CHECKPOINTS.md`](docs/CHECKPOINTS.md)。
+
+## 目前狀態（2026-12-04）
+
+- 共 87 個 checkpoint：✅ 35 個（其中 4 個用到非正規或模擬數據），待補依據 16 個，其餘進行中或待做。最新數字以 `docs/CHECKPOINTS.md` 為準（C56 的稽核會核對）。
+- 已有：6DOF 剛體與 RK4、J2 重力、US1976 與 NRLMSISE-00 大氣、接觸模型、晃動與管路、燃燒表（NASA CEA／Cantera）、Raptor L0／L1 模型與校準、牛頓與稀薄流氣動（Wilmoth 1998 erf-log 橋接）、駐點熱流、導航 EKF、上升與再入導引、塔臂監控、25 個模擬感測器、確定性與效能測試。
+- 第一準則（2026-12-01）之後，凡沒有物理依據的數值都改為 `unverified`，依賴它們的 checkpoint 標「待補依據」，正逐項補上來源或推導（C75–C82）。
+
+## 構型：V2 為主、V3 由 V2 推估
+
+- **V2（Block 2，預設）**：Super Heavy Block 2 + Ship Block 2，Raptor 2 / RVac 2，對應 Flight 7、8、10、11。
+- **V3（Block 3）**：Super Heavy Block 3 + Ship V3，Raptor 3 / RVac 3，對應 Flight 12、13、15。SpaceX 官方公布的 V3 數值（推力、乾重、尺寸）照用；缺的值由 V2 推估並標 `simulated`。
+- 網頁上方的「構型」按鈕切換 V2／V3，載具表、引擎台與模擬核心同步切換。選 V3 時畫面常駐「推估：由 V2 數據推算」標記與數量。
+- 參數對應寫在 `data/vehicle.yaml` 的 `configs` 區塊。
+
+## 數據規則（第一準則）
+
+所有模擬從實際的物理公式、環境與實驗數據出發，不得自創或不合理的假設。`data/vehicle.yaml` 等資料檔的每個數值都有 `status` 與 `kind`（physical／numerical），由測試 C03、C73、C86 稽核：
+
+| status | 意思 |
+|---|---|
+| `sourced` | 有公開來源網址（優先 SpaceX、FAA、NASA NTRS、AIAA、期刊） |
+| `derived` | 由物理公式推導，寫出公式與每個輸入 |
+| `calibrated` | 模型對有來源的目標校準出來，附假設與依賴 |
+| `analog` | 取自其他引擎或系統（例如 SSME、2019 年 Raptor），寫明參考系統、頁碼與相似性理由 |
+| `unofficial` | 非正規來源（維基百科、媒體、社群），附網址、取得日期與逐項的搜尋紀錄 |
+| `simulated` | 本專案以物理模型算出（例如 V3 由 V2 推估），附方法、輸入、不確定度與替換對象 |
+| `unverified` | 真的找不到；程式不使用，畫面顯示 `--` |
+| `design` | 只限數值設定（步長、表格節點），須附收斂或穩定性依據 |
+
+- 非正規與模擬數據在畫面上一律醒目標註：首頁常駐「使用中的非正規／模擬數據」清單，完整清單在 `data/reports/flagged_values.json`。由這類值推導出的結果自動繼承標記。
+- 模擬數據永遠不能當驗證參考；非正規數據只能做只報告的比對。
+- 程式碼裡寫死的物理常數列在 `data/code_constants.yaml`，CI 會掃描，沒登錄的新常數會讓測試失敗。
+
+## 結構
 
 | 路徑 | 內容 |
 |---|---|
 | `core/` | Rust 物理核心（編譯為 WebAssembly） |
 | `web/` | React + TypeScript 前端，模擬在 Web Worker 執行 |
-| `data/vehicle.yaml` | 載具、引擎與飛行時間軸參數，每項附來源 |
-| `tests/checkpoints/` | C01–C44 checkpoint 測試（規格書 §13） |
-| `tools/` | Python 離線工具 |
-| `docs/` | 設計決策與 checkpoint 紀錄 |
+| `data/` | 載具、引擎、飛行、感測器、再入、塔臂參數與報告，每項附狀態與來源 |
+| `tests/checkpoints/` | 每個 checkpoint 的自動化測試（Rust、vitest、Playwright） |
+| `tools/` | Python 離線工具（NASA CEA、Cantera、CoolProp）；`tools/regenerate_offline.py` 重跑並比對全部離線結果 |
+| `cfd/` | SU2 網格與設定、CFD 結果 |
+| `docs/` | 規格書匯出、設計決策、審查原文、checkpoint 紀錄 |
 
 ## 開發
 
-需要 Rust（含 `wasm32-unknown-unknown` target）、wasm-pack、Node.js。
+需要 Rust（含 `wasm32-unknown-unknown` target）、wasm-pack、Node.js 22；離線工具需要 Python 3.13。
 
 ```bash
 npm ci
-npm run dev          # 編譯 WASM 並啟動開發伺服器
-cargo test           # Rust 物理測試
-npx vitest run       # 前端與數據稽核測試
-npx playwright test  # 端對端測試（需先 npx vite build）
+npm run dev
 ```
 
-## 數據規則
+```bash
+cargo test --workspace --release
+```
 
-1. 實體參數必須附公開來源網址才能使用。
-2. 模擬器自己的可調設定標 `design`（設計參數）。
-3. 有實體意義但尚無可靠來源的值標 `unverified`，程式不得直接使用。
-4. 畫面無資料時顯示 `--`，不放示範數字。
+```bash
+npx vitest run
+```
+
+```bash
+npm run build && npx playwright test
+```
+
+```bash
+python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements.txt && tools/.venv/bin/python -I tools/regenerate_offline.py
+```
+
+CI（`.github/workflows/ci.yml`）跑三個工作：Rust 測試、前端測試與三種瀏覽器的端對端測試、離線結果重新產生。checkpoint 要在該 commit 的 CI 全部通過後才打勾。
+
+## 授權
+
+目前尚未選定授權（repo 沒有 LICENSE 檔），公開部署（C44）要等授權決定後才進行。程式碼只參考或引用授權相容的開源專案（MIT、Apache-2.0、BSD），GPL／AGPL 專案只讀不抄（規格書 §16.8）。
