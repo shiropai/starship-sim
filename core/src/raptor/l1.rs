@@ -178,7 +178,7 @@ fn lerp2<const R: usize, const C: usize>(
 }
 
 /// Turbine-inlet gas state of a preburner: (T, cp, γ).
-fn preburner_gas(opb: bool, of: f64, p: f64) -> Result<(f64, f64, f64), L1Error> {
+pub(crate) fn preburner_gas(opb: bool, of: f64, p: f64) -> Result<(f64, f64, f64), L1Error> {
     let pb = p / 1e5;
     if opb {
         Ok((
@@ -197,7 +197,7 @@ fn preburner_gas(opb: bool, of: f64, p: f64) -> Result<(f64, f64, f64), L1Error>
 
 /// Specific isentropic turbine work available per unit flow per unit
 /// efficiency: cp T (1 − PR^{−(γ−1)/γ}).
-fn turbine_work(cp: f64, temp: f64, gamma: f64, pr: f64) -> f64 {
+pub(crate) fn turbine_work(cp: f64, temp: f64, gamma: f64, pr: f64) -> f64 {
     cp * temp * (1.0 - crate::math::pow(pr, -(gamma - 1.0) / gamma))
 }
 
