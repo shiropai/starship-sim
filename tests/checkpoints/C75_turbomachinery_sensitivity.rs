@@ -17,7 +17,8 @@
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
-use starship_core::raptor::l1::{design_turbines, solve, L1Params};
+use starship_core::raptor::l1::{design_turbines, solve, L1Error, L1Params};
+use starship_core::raptor::l1_tables::FPB_T;
 
 fn doc() -> Value {
     serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap()
@@ -55,10 +56,34 @@ fn c75_efficiency_sensitivity() {
     let t_opb = l("turbine_inlet_temperature_opb");
     let run = |p: &L1Params| -> String {
         let closes = |t: f64| design_turbines(p, P0, t_opb, t).is_ok();
-        let (mut lo, mut hi) = (900.0, 1200.0);
-        if !closes(hi) {
-            return "\"min_closable_fpb_K\": null, \"note\": \"no design point with a fuel-rich inlet up to 1200 K\"".into();
+        // Supervisor note on ruling 8: scan in 2 K steps from 900 K up to the
+        // top of the fuel-rich preburner table (where the requested
+        // temperature leaves the table: OutOfTable "FPB_T"), then bisect.
+        let table_top = FPB_T[FPB_T.len() - 1].iter().cloned().fold(0.0, f64::max);
+        let mut first = None;
+        let mut top = Some(table_top);
+        for i in 0.. {
+            let t = 900.0 + 2.0 * i as f64;
+            if t > table_top {
+                break;
+            }
+            match design_turbines(p, P0, t_opb, t) {
+                Ok(_) => {
+                    first = Some(t);
+                    break;
+                }
+                Err(L1Error::OutOfTable("FPB_T", ..)) => {
+                    top = Some(t);
+                    break;
+                }
+                Err(_) => {}
+            }
         }
+        let Some(f) = first else {
+            let top = top.unwrap();
+            return format!("\"min_closable_fpb_K\": null, \"note\": \"no design point anywhere in the fuel-rich preburner table (scanned in 2 K steps up to its top, {top:.0} K)\"");
+        };
+        let (mut lo, mut hi) = (f - 2.0, f);
         while hi - lo > 0.005 {
             let m = 0.5 * (lo + hi);
             if closes(m) {
@@ -105,7 +130,7 @@ fn c75_efficiency_sensitivity() {
     let adjust = l("turbine_inlet_temperature_fpb") - l("turbine_inlet_temperature_fpb_analog");
     println!("C75: MA-002 adjustment {adjust:.2} K vs spread of the lowest closable temperature over the same-class efficiency range {spread:.1} K (some cases do not close at all)");
     let text = format!(
-        "{{\n \"note\": \"Review 9 R9-4: one-at-a-time efficiency sensitivity over the same-class (SSME high-pressure staged-combustion) ranges of NASA SP-8107 Tables II-III. min_closable_fpb_K = lowest fuel-rich design turbine inlet temperature that closes the design point (ox-rich 932 K). MA-002 adjustment {adjust:.2} K, spread {spread:.1} K over the closing cases ({}); cases with null do not close up to 1200 K at all.\",\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"Review 9 R9-4: one-at-a-time efficiency sensitivity over the same-class (SSME high-pressure staged-combustion) ranges of NASA SP-8107 Tables II-III. min_closable_fpb_K = lowest fuel-rich design turbine inlet temperature that closes the design point (ox-rich 932 K). MA-002 adjustment {adjust:.2} K, spread {spread:.1} K over the closing cases ({}); cases with null have no design point anywhere in the fuel-rich preburner table.\",\n \"cases\": [\n{}\n ]\n}}\n",
         if adjust.abs() < spread { "within the analog uncertainty" } else { "the adjustment EXCEEDS the analog uncertainty, flagged per supervisor ruling 8 item 4.3" },
         rows.join(",\n")
     );
