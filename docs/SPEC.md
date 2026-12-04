@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 319 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 319**，匯出時間 2026-12-04 23:41 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 320 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 320**，匯出時間 2026-12-04 23:42 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1260,6 +1260,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 程式審查 11 | C75 打勾後的提交（至 d1376ef） | [test-review-2026-12-05-g.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-g.md) | 規格小修（§7.2 富燃溫度標示）於 rev 317 處理；其餘交建置執行緒 |
 | 監督裁定 12 | C49／C78 三項缺值（fa8e888） | [ruling-2026-12-05-l-c49-inputs.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-l-c49-inputs.md) | §16.6 校準觀測量 A3 寫明乾重與第一段節流共線、C34 需另一個觀測量；關機高度、緯度、初始質量與容差佐證交建置執行緒 |
 | 監督裁定 13 | C49 初始質量 | [ruling-2026-12-05-m-c49-mass.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-m-c49-mass.md) | C49 不採用直播 1/a 擬合的 m₀，改以乾重範圍做導引收斂檢查；擬合結果交 C34 參考。程式交建置執行緒 |
+| 程式審查 12 | 裁定 12 的實作、C79 熱電偶、規格 rev 319（至 015b216） | [test-review-2026-12-05-h.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-h.md) | 規格 rev 319 通過；程式項目交建置執行緒 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
