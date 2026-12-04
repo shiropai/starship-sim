@@ -5,8 +5,14 @@ Usage: tools/.venv/bin/python -I tools/regenerate_offline.py [--update-manifest]
 Each generator in JOBS is rerun into a temporary directory; its outputs are
 compared with the committed files:
   * JSON: same structure, strings equal, numbers equal within a relative
-    1e-9 (floating-point noise across platforms), or 1e-300 absolute;
-  * any other text (generated Rust tables): byte for byte.
+    1e-9 (floating-point noise across platforms) with an absolute floor of
+    1e-12, needed for quantities that are differences of nearly equal
+    numbers (relative changes of order 1e-4 carry ~1e-13 of platform noise
+    from inputs that agree to 1e-9; every value in these files is a
+    physical quantity or ratio far above 1e-12);
+  * generated Rust tables: the text around the numbers byte for byte, every
+    number with the same tolerance (the libraries print full precision, so
+    Linux and macOS builds of CEA/Cantera differ in the last digits).
 A mismatch makes the script exit 1 and print the first differences, so CI
 fails when a committed result no longer follows from its generator.
 --update-manifest rewrites data/reports/offline_manifest.json (SHA-256 of
@@ -19,6 +25,7 @@ from NASA SPDF and checked against the pinned SHA-256 below.
 import hashlib
 import json
 import math
+import re
 import os
 import subprocess
 import sys
@@ -61,10 +68,20 @@ def same(a, b, path="$"):
             return [f"{path}: length {len(a)} vs {len(b)}"]
         return [d for i, (x, y) in enumerate(zip(a, b)) for d in same(x, y, f"{path}[{i}]")]
     if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
-        if a == b or abs(a - b) <= max(1e-9 * max(abs(a), abs(b)), 1e-300) or (math.isnan(a) and math.isnan(b)):
+        if a == b or abs(a - b) <= max(1e-9 * max(abs(a), abs(b)), 1e-12) or (math.isnan(a) and math.isnan(b)):
             return []
         return [f"{path}: {a!r} vs {b!r}"]
     return [] if a == b else [f"{path}: {a!r} vs {b!r}"]
+
+
+NUM = re.compile(r"-?\d+\.\d*(?:[eE][-+]?\d+)?|-?\d+[eE][-+]?\d+")
+
+
+def same_text(a, b):
+    """Generated source: identical apart from float literals, which follow same()."""
+    if NUM.sub("#", a) != NUM.sub("#", b):
+        return ["text around the numbers differs"]
+    return same([float(x) for x in NUM.findall(a)], [float(x) for x in NUM.findall(b)], "numbers")
 
 
 def fetch_msis(tmp):
@@ -101,7 +118,7 @@ def main():
                 if o.endswith(".json"):
                     diffs = same(json.load(open(committed)), json.load(open(n)))
                 else:
-                    diffs = [] if open(committed, "rb").read() == open(n, "rb").read() else ["text differs"]
+                    diffs = same_text(open(committed).read(), open(n).read())
                 status = "ok" if not diffs else f"{len(diffs)} differences, first: {diffs[:3]}"
                 print(f"{gen} -> {o}: {status}")
                 if diffs:
