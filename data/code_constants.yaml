@@ -76,6 +76,7 @@ literals:
     "1e-12": { count: 1, kind: numerical, why: "Bisection tolerance" }
     "1e-13": { count: 2, kind: numerical, why: "Fixed-point convergence tolerance" }
     "1e5": { count: 5, kind: unit, why: "Pa → bar" }
+    "3.0": { count: 2, kind: math, why: "Cubic Hermite basis coefficients (3t², −3t²) of the PCHIP table interpolation (decision 0007)" }
   core/src/raptor/nozzle.rs:
     "1e-12": { count: 1, kind: numerical, why: "Bracket lower edge for the subsonic Mach solve" }
     "1e-15": { count: 1, kind: numerical, why: "Newton convergence tolerance" }

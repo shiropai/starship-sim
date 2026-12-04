@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SimClient } from './sim/client';
 import { CONFIG_CODE, SNAP } from './sim/protocol';
+import modelAdjustments from '../../data/reports/model_adjustments.json';
 import { CONFIGS, DEFAULT_CONFIG, estimatedItems, missingItems, type ConfigId } from './config';
 import { EnginePanel, FlaggedList } from './engine-ui/EnginePanel';
 
@@ -91,6 +92,7 @@ export function App() {
       <VehicleRoles config={config} />
       <EnginePanel config={config} />
       <FlaggedList />
+      <ModelAdjustments />
     </main>
   );
 }
@@ -132,5 +134,22 @@ function VehicleRoles({ config }: { config: ConfigId }) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** Spec §16.1 rule 9: every model adjustment is shown, always visible. */
+function ModelAdjustments() {
+  const list = (modelAdjustments as { adjustments: { id: string; change: string; trigger_checkpoint: string }[] }).adjustments;
+  return (
+    <section aria-label="模型調整" data-testid="model-adjustments" style={{ border: '2px solid #f5a623', padding: 12, marginTop: 12 }}>
+      <h2 style={{ fontSize: 16 }}>⚠ 模型調整（{list.length} 項）</h2>
+      <ul>
+        {list.map((a) => (
+          <li key={a.id} data-testid="model-adjustment" data-id={a.id}>
+            {a.id}（{a.trigger_checkpoint}）：{a.change}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

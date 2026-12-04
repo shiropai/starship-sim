@@ -119,7 +119,42 @@ fn bracket(axis: &[f64], x: f64) -> Option<(usize, f64)> {
     Some((i, (x - axis[i]) / (axis[i + 1] - axis[i])))
 }
 
-/// Bilinear interpolation in a table indexed [row][col].
+/// Fritsch–Carlson monotone cubic (PCHIP) slope at node k of (xs, ys).
+fn pchip_slope(xs: &[f64], ys: &[f64], k: usize) -> f64 {
+    let n = xs.len();
+    let d = |i: usize| (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+    if n < 2 {
+        return 0.0;
+    }
+    if k == 0 {
+        return d(0);
+    }
+    if k == n - 1 {
+        return d(n - 2);
+    }
+    let (d0, d1) = (d(k - 1), d(k));
+    if d0 * d1 <= 0.0 {
+        return 0.0;
+    }
+    // Weighted harmonic mean (Fritsch & Butland 1984), keeps the interpolant monotone.
+    let (h0, h1) = (xs[k] - xs[k - 1], xs[k + 1] - xs[k]);
+    let (w1, w2) = (2.0 * h1 + h0, h1 + 2.0 * h0);
+    (w1 + w2) / (w1 / d0 + w2 / d1)
+}
+
+/// 1-D PCHIP evaluation in interval i at fraction t.
+fn pchip1(xs: &[f64], ys: &[f64], i: usize, t: f64) -> f64 {
+    let h = xs[i + 1] - xs[i];
+    let (m0, m1) = (pchip_slope(xs, ys, i), pchip_slope(xs, ys, i + 1));
+    let (t2, t3) = (t * t, t * t * t);
+    (2.0 * t3 - 3.0 * t2 + 1.0) * ys[i] + (t3 - 2.0 * t2 + t) * h * m0 + (-2.0 * t3 + 3.0 * t2) * ys[i + 1] + (t3 - t2) * h * m1
+}
+
+/// Table interpolation in a table indexed [row][col]: tensor-product monotone
+/// cubic (PCHIP) — C¹-smooth, no overshoot between tabulated CEA/Cantera
+/// points. Replaced bilinear interpolation on 2026-12-04 (decision 0007): the
+/// kinks of bilinear interpolation at every table node set a floor on the L0
+/// table error (C82); the tabulated values themselves are unchanged.
 fn lerp2<const R: usize, const C: usize>(
     name: &'static str,
     rows: &[f64; R],
@@ -130,9 +165,11 @@ fn lerp2<const R: usize, const C: usize>(
 ) -> Result<f64, L1Error> {
     let (i, u) = bracket(rows, r).ok_or(L1Error::OutOfTable(name, r, c))?;
     let (j, v) = bracket(cols, c).ok_or(L1Error::OutOfTable(name, r, c))?;
-    let a = z[i][j] * (1.0 - v) + z[i][j + 1] * v;
-    let b = z[i + 1][j] * (1.0 - v) + z[i + 1][j + 1] * v;
-    Ok(a * (1.0 - u) + b * u)
+    let mut col_vals = [0.0; R];
+    for k in 0..R {
+        col_vals[k] = pchip1(cols, &z[k], j, v);
+    }
+    Ok(pchip1(rows, &col_vals, i, u))
 }
 
 /// Turbine-inlet gas state of a preburner: (T, cp, γ).

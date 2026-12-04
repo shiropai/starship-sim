@@ -1,0 +1,18 @@
+{
+ "note": "Model adjustments made because a result missed a standard (spec §16.1 rule 9). Each entry is shown as ⚠ 模型調整 in the UI and reports.",
+ "adjustments": [
+  {
+   "id": "MA-001",
+   "date": "2026-12-04",
+   "decision": "docs/decisions/0007-l1-table-interpolation.md",
+   "trigger_checkpoint": "C82",
+   "gap": "L0 node convergence orders 1.69 / 1.51 / 0.18 against the required 1.7-2.3; error floor about 3.5e-6",
+   "change": "L1 combustion and preburner tables: bilinear -> tensor-product monotone cubic (PCHIP) interpolation; tabulated values unchanged",
+   "physical_reason": "Equilibrium thermochemistry (c*, T, CF, gamma) is smooth in O/F and Pc; bilinear slope jumps at table nodes are an interpolation artefact. PCHIP reproduces every tabulated point and adds no new extrema.",
+   "sources": ["Fritsch & Carlson, SIAM J. Numer. Anal. 17 (1980) 238-246", "Fritsch & Butland, SIAM J. Sci. Stat. Comput. 5 (1984) 300-304"],
+   "conservation": "L1 mass and power balance unchanged (C45: mass < 1e-9, power < 1e-3)",
+   "holdout_data_used": false,
+   "affected_checkpoints": ["C25", "C26", "C27", "C45", "C46", "C47", "C82", "C84"]
+  }
+ ]
+}

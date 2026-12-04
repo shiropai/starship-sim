@@ -1,0 +1,10 @@
+{
+ "note": "C82: L0 throttle-node convergence (linear interpolation of the L1 network; midpoint errors, sea level and vacuum). Interpolation error only; L1 inputs partly unverified.",
+ "yaml_nodes": 25,
+ "cases": [
+  {"nodes": 7, "worst_thrust_error": 3.194545e-5, "worst_mdot_error": 5.873976e-5},
+  {"nodes": 13, "worst_thrust_error": 8.846823e-6, "worst_mdot_error": 1.656496e-5},
+  {"nodes": 25, "worst_thrust_error": 2.486213e-6, "worst_mdot_error": 4.754819e-6},
+  {"nodes": 49, "worst_thrust_error": 6.400628e-7, "worst_mdot_error": 1.205438e-6}
+ ]
+}
