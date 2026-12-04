@@ -1,0 +1,8 @@
+{
+ "note": "Injector pressure drop over the NASA SP-125 rule-of-thumb range 15-20 % (C61, review 8). Preburner mixture ratios, efficiencies and pump inlet pressures are the unverified placeholders, so the preburner pressures are mechanics, not predictions.",
+ "cases": [
+  {"k_injector": 0.15, "pc_bar": 356.951051, "p_opb_bar": 749.849225, "p_fpb_bar": 876.276534, "mdot_kg_s": 752.983550},
+  {"k_injector": 0.175, "pc_bar": 356.951051, "balance": "none: OutOfTable('FPB_T', 0.35, 1606.387148767751)"},
+  {"k_injector": 0.2, "pc_bar": 356.951051, "balance": "none: OutOfTable('FPB_T', 0.35, 1720.5839005901157)"}
+ ]
+}
