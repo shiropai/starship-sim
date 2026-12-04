@@ -7,15 +7,16 @@
 //! initial state from the Flight 11 webcast just before separation (sourced /
 //! derived); the deliberate out-of-plane error and the tolerances are
 //! numerical design values; the initial mass and the cutoff altitude are
-//! still unverified. The same scenario runs with the V3 vehicle
-//! (vehicle_v3: Raptor 3 + RVac 3, simulated per C85).
+//! The initial mass is scanned over the whole Ship dry-mass range (ruling
+//! 13); the same scenario runs with the V3 vehicle (vehicle_v3: Raptor 3 +
+//! RVac 3, simulated per C85, V2 Flight 11 boundary conditions).
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
 
-use nalgebra::{Vector3, Vector4};
+use nalgebra::Vector3;
 use starship_core::env::constants::R_EARTH_EQ;
-use starship_core::gnc::ascent::{frame, orbit, predict, solve, target_plane_normal, State, Target, Vehicle};
+use starship_core::gnc::ascent::{frame, initial_guess, orbit, predict, solve, target_plane_normal, State, Target, Vehicle};
 
 
 fn sourced(doc: &serde_yaml::Value, path: &[&str]) -> f64 {
@@ -27,17 +28,31 @@ fn sourced(doc: &serde_yaml::Value, path: &[&str]) -> f64 {
     v["value"].as_f64().or(v["placeholder"].as_f64()).unwrap()
 }
 
-fn run_case(vehicle_key: &str) {
-    let e = run_with(vehicle_key, 2.0, 0.05);
-    assert!(e[0].abs() < e[3] && e[1].abs() < e[4] && e[2].abs() < e[5]);
+fn yaml(name: &str) -> serde_yaml::Value {
+    serde_yaml::from_str(&std::fs::read_to_string(format!("{}/../data/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap()
+}
+fn value(doc: &serde_yaml::Value, path: &str) -> f64 {
+    path.split('.').fold(doc, |v, k| &v[k])["value"].as_f64().unwrap_or_else(|| panic!("{path}: no value"))
 }
 
-/// Returns [apogee error m, perigee error m, inclination error deg, tolerances...].
-fn run_with(vehicle_key: &str, cycle: f64, dt: f64) -> [f64; 6] {
-    run_mass(vehicle_key, cycle, dt, 1.0)
+/// Ship dry-mass scan of ruling 13 for one vehicle: (dry masses, propellant load).
+fn scan(vehicle_key: &str) -> (Vec<f64>, f64) {
+    let (v, a) = (yaml("vehicle.yaml"), yaml("ascent.yaml"));
+    let (engine, prop) = if vehicle_key == "vehicle" {
+        (value(&v, "raptor.raptor2.dry_mass"), value(&v, "ship.propellant_mass"))
+    } else {
+        (value(&v, "raptor.raptor3.dry_mass"), value(&v, "ship.propellant_mass_block3"))
+    };
+    let low = 6.0 * engine;
+    let pts = vec![low, value(&a, "dry_mass_scan.include_low"), 160000.0, 250000.0, value(&a, "dry_mass_scan.include_high"), value(&a, "dry_mass_scan.max")];
+    assert!(pts.len() as f64 >= value(&a, "dry_mass_scan.points"));
+    (pts, prop)
 }
 
-fn run_mass(vehicle_key: &str, cycle: f64, dt: f64, mass_factor: f64) -> [f64; 6] {
+/// Guidance run from the separation state with initial mass `m0`; returns
+/// [apogee error m, perigee error m, inclination error deg, apogee tol,
+/// perigee tol, inclination tol, cutoff mass kg].
+fn run_with(vehicle_key: &str, cycle: f64, dt: f64, m0: f64) -> [f64; 7] {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
     let doc: serde_yaml::Value = serde_yaml::from_str(&text).unwrap();
     let apogee = sourced(&doc, &["flights", "flight11", "orbit", "apogee_altitude"]);
@@ -45,8 +60,8 @@ fn run_mass(vehicle_key: &str, cycle: f64, dt: f64, mass_factor: f64) -> [f64; 6
     let a: serde_yaml::Value =
         serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/ascent.yaml")).unwrap()).unwrap();
     let d = |x: &str, y: &str| {
-        assert!(matches!(a[x][y]["status"].as_str(), Some("design") | Some("unverified") | Some("sourced") | Some("derived") | Some("simulated")));
-        a[x][y]["value"].as_f64().or(a[x][y]["placeholder"].as_f64()).unwrap()
+        assert!(matches!(a[x][y]["status"].as_str(), Some("design") | Some("sourced") | Some("derived") | Some("simulated")));
+        a[x][y]["value"].as_f64().unwrap()
     };
     let tgt = Target {
         r_apogee: R_EARTH_EQ + apogee,
@@ -63,10 +78,11 @@ fn run_mass(vehicle_key: &str, cycle: f64, dt: f64, mass_factor: f64) -> [f64; 6
     let hor = n0.cross(&up).normalize();
     let fpa = d("initial_state", "flight_path").to_radians();
     let v0 = d("initial_state", "speed") * (fpa.cos() * hor + fpa.sin() * up) + d("initial_state", "out_of_plane_speed") * n0;
-    let mut s = State { r: r0, v: v0, m: mass_factor * d(vehicle_key, "initial_mass") };
+    let mut s = State { r: r0, v: v0, m: m0 };
     let (apogee_tol, perigee_tol, inc_tol) = (d("tolerances", "apogee"), d("tolerances", "perigee"), d("tolerances", "inclination"));
 
-    let mut p = Vector4::new(0.3, -0.002, 0.0, 300.0);
+    // Review 12 R12-1: physically derived start, not fixed numbers.
+    let mut p = initial_guess(&s, &target_plane_normal(&s.r, &s.v, inc), &tgt, &veh);
     let mut t = 0.0;
     loop {
         let n = target_plane_normal(&s.r, &s.v, inc);
@@ -92,28 +108,67 @@ fn run_mass(vehicle_key: &str, cycle: f64, dt: f64, mass_factor: f64) -> [f64; 6
         (rp - R_EARTH_EQ) / 1e3,
         i.to_degrees()
     );
-    [ea, ep, ei, apogee_tol, perigee_tol, inc_tol]
+    [ea, ep, ei, apogee_tol, perigee_tol, inc_tol, s.m]
 }
 
 #[test]
 fn c49_closed_loop_reaches_target_orbit() {
-    // V2 (Block 2 Ship, Raptor 2: calibration base) and V3 (the product:
-    // Ship V3, Raptor 3 + RVac 3; supervisor note 2026-12-05).
-    run_case("vehicle");
-    run_case("vehicle_v3");
+    // Supervisor ruling 13: the guidance must converge over the whole Ship
+    // dry-mass range (numerical check, A5), for V2 (calibration base) and V3
+    // (the product; V2 Flight 11 boundary conditions). A dry mass at which the
+    // vehicle cannot reach the target at all (available delta-v below the
+    // delta-v the converged runs needed) is reported, never dropped.
+    for key in ["vehicle", "vehicle_v3"] {
+        let a = yaml("ascent.yaml");
+        let isp = value(&a, &format!("{key}.isp_vac"));
+        let (pts, prop) = scan(key);
+        let mut need = 0.0f64;
+        let mut results = Vec::new();
+        for &dry in &pts {
+            let m0 = dry + prop;
+            // The guidance model has no propellant limit: a cutoff mass below
+            // the dry mass means the propellant runs out before the target.
+            let r = std::panic::catch_unwind(|| run_with(key, 2.0, 0.05, m0));
+            if let Ok(e) = &r {
+                if e[6] >= dry {
+                    assert!(e[0].abs() < e[3] && e[1].abs() < e[4] && e[2].abs() < e[5], "[{key}] dry {dry}: converged outside the tolerances {e:?}");
+                    need = need.max(isp * 9.80665 * (m0 / e[6]).ln());
+                }
+            }
+            results.push((dry, m0, r.ok()));
+        }
+        let mut reached = 0;
+        for (dry, m0, r) in results {
+            let avail = isp * 9.80665 * (m0 / dry).ln();
+            match r {
+                Some(e) if e[6] >= dry => {
+                    reached += 1;
+                    println!("C49 [{key}] dry {:.1} t (m0 {:.1} t): converges and reaches the target, cutoff mass {:.1} t, apogee err {:.1} m", dry / 1e3, m0 / 1e3, e[6] / 1e3, e[0]);
+                }
+                Some(e) => println!("C49 [{key}] dry {:.1} t (m0 {:.1} t): guidance converges but needs {:.1} t at cutoff, below the dry mass: the target is NOT reachable (delta-v available {:.0} m/s)", dry / 1e3, m0 / 1e3, e[6] / 1e3, avail),
+                None => {
+                    println!("C49 [{key}] dry {:.1} t (m0 {:.1} t): no convergence; delta-v available {:.0} m/s vs needed {:.0} m/s", dry / 1e3, m0 / 1e3, avail, need);
+                    assert!(avail < need, "[{key}] dry {dry}: the guidance failed although the target is within reach");
+                }
+            }
+        }
+        assert!(reached > 0, "[{key}] no dry mass in the scan reaches the target");
+    }
 }
 
 #[test]
 fn c49_tolerances_rest_on_converged_errors() {
     // Supervisor ruling 12 (tolerance evidence): refine the guidance cycle
-    // (2 -> 1 -> 0.5 s) and the integration step (0.05 -> 0.025 s); the
-    // orbit errors stay converged and the tolerances are at least 10 times
-    // the largest error found.
+    // (2 -> 1 -> 0.5 s) and the integration step (0.05 -> 0.025 s) at the
+    // 85 t test dry mass; the orbit errors stay converged and the tolerances
+    // are at least 10 times the largest error found.
     for key in ["vehicle", "vehicle_v3"] {
+        let (pts, prop) = scan(key);
+        let m0 = pts[1] + prop;
         let mut worst = [0.0f64; 3];
         let mut tol = [0.0f64; 3];
         for (cycle, dt) in [(2.0, 0.05), (1.0, 0.05), (0.5, 0.05), (2.0, 0.025), (1.0, 0.025), (0.5, 0.025)] {
-            let e = run_with(key, cycle, dt);
+            let e = run_with(key, cycle, dt, m0);
             for k in 0..3 {
                 worst[k] = worst[k].max(e[k].abs());
                 tol[k] = e[k + 3];
@@ -122,21 +177,6 @@ fn c49_tolerances_rest_on_converged_errors() {
         println!("C49 [{key}] convergence: largest errors apogee {:.1} m, perigee {:.1} m, inclination {:.2e} deg; tolerances {:?}", worst[0], worst[1], worst[2], tol);
         for k in 0..3 {
             assert!(10.0 * worst[k] <= tol[k], "tolerance {} is less than 10x the converged error {}", tol[k], worst[k]);
-        }
-    }
-}
-
-#[test]
-fn c49_initial_mass_sensitivity_report_only() {
-    // Supervisor ruling 12: the initial mass is still provisional; report
-    // whether the guidance still converges with it changed by -20 % / +20 %
-    // (report-only: no pass criterion beyond convergence of the solver).
-    for key in ["vehicle", "vehicle_v3"] {
-        for f in [0.8, 1.2] {
-            match std::panic::catch_unwind(|| run_mass(key, 2.0, 0.05, f)) {
-                Ok(e) => println!("C49 [{key}] initial mass x{f}: converges; apogee err {:.1} m, perigee err {:.1} m, inclination err {:.2e} deg", e[0], e[1], e[2]),
-                Err(_) => println!("C49 [{key}] initial mass x{f}: guidance does NOT converge (report-only)"),
-            }
         }
     }
 }

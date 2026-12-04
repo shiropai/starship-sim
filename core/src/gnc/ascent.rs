@@ -135,6 +135,39 @@ fn residual(c: &State, n: &Vector3<f64>, tgt: &Target) -> Vector4<f64> {
     Vector4::new((rn - tgt.r_cutoff) / 1e3, (c.v.norm() - v_t) / 10.0, (gamma - g_t) * 100.0, vn / 10.0)
 }
 
+/// Physically derived starting point for [`solve`] (review 12 R12-1),
+/// instead of fixed numbers: time-to-go from the rocket equation for the
+/// speed still to gain, including the gravity loss of holding the radial
+/// rate against (g − v_h²/r); radial tilt so that the mean radial thrust
+/// acceleration supplies that loss plus the required change of radial
+/// speed; out-of-plane tilt that removes the out-of-plane speed over the
+/// burn (both as ratios to the horizontal speed change, the frame's
+/// parametrisation); linear term zero. Iterated because the gravity loss
+/// depends on the burn time.
+pub fn initial_guess(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle) -> Vector4<f64> {
+    let (v_t, g_t) = tgt.cutoff_conditions();
+    let rn = s.r.norm();
+    let vr = s.v.dot(&s.r) / rn;
+    let vn = s.v.dot(n);
+    let vh = (s.v - vn * n - vr * s.r / rn).norm();
+    let (vh_t, vr_t) = (v_t * cos(g_t), v_t * sin(g_t));
+    let ve = veh.thrust / veh.mdot;
+    let r_mean = 0.5 * (rn + tgt.r_cutoff);
+    let mut t = 0.5 * s.m / veh.mdot;
+    let (mut tilt, mut side) = (0.0, 0.0);
+    for _ in 0..20 {
+        let g_net = MU_EARTH / (r_mean * r_mean) - 0.25 * (vh + vh_t) * (vh + vh_t) / r_mean;
+        let dvr = (vr_t - vr) + g_net * t;
+        let dvh = vh_t - vh;
+        let dvn = -vn;
+        let dv = (dvr * dvr + dvh * dvh + dvn * dvn).sqrt();
+        t = s.m / veh.mdot * (1.0 - crate::math::exp(-dv / ve));
+        tilt = dvr / dvh.max(1.0);
+        side = dvn / dvh.max(1.0);
+    }
+    Vector4::new(tilt, 0.0, side, t)
+}
+
 /// Solve steering parameters and time-to-go from state `s` (Newton, FD Jacobian).
 pub fn solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Option<Vector4<f64>> {
     let fr = frame(s, n);

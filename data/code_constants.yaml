@@ -43,6 +43,7 @@ literals:
   core/src/fluid/slosh.rs:
     "6.0": { count: 2, kind: math, why: "RK4 weight 1/6" }
   core/src/gnc/ascent.rs:
+    "0.25": { count: 1, kind: math, why: "Square of the mean horizontal speed ((v0 + v1)/2)^2 in the centrifugal term of the guidance initial guess (review 12 R12-1)" }
     "10.0": { count: 2, kind: numerical, why: "Residual scaling of the guidance solver (speed, radial speed)" }
     "100.0": { count: 1, kind: numerical, why: "Residual scaling (flight-path angle)" }
     "1e-3": { count: 1, kind: numerical, why: "Finite-difference step (time-to-go)" }
