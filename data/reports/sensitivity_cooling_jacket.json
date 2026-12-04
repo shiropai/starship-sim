@@ -1,0 +1,8 @@
+{
+ "note": "Supervisor ruling 8 item 3: report-only sensitivity of the cooling-jacket pressure drop (dP/Pc). 0.52 and 0.977 are NASA CR 19810014653 Table IX (2669 kN, methane cooling, coolant fraction 1.0) at 4000 and 5000 psia; 0.75 lies between. Fuel-rich design temperature by the ruling 4/7/8 rule (lowest value with the rated nominal envelope and the 109 % full-power-level point balanced on the low-pressure branch; ox-rich 932 K); analog 1028.15 K (SSME). The adopted value is 0.977; its uncertainty is not quantified.",
+ "cases": [
+  {"k_cooling_jacket": 0.52, "design_fuel_rich_K": 1098.75, "above_analog_K": 70.60, "p_opb_bar": 1090.6, "p_fpb_bar": 1133.4, "opb_of": 45.079, "fpb_of": 0.3859, "full_power_level_ox_rich_K": 1035.4, "full_power_level_fuel_rich_K": 1160.3},
+  {"k_cooling_jacket": 0.75, "design_fuel_rich_K": 1131.00, "above_analog_K": 102.85, "p_opb_bar": 1141.4, "p_fpb_bar": 1171.8, "opb_of": 45.079, "fpb_of": 0.4118, "full_power_level_ox_rich_K": 1036.7, "full_power_level_fuel_rich_K": 1191.2},
+  {"k_cooling_jacket": 0.977, "design_fuel_rich_K": 1159.99, "above_analog_K": 131.84, "p_opb_bar": 1146.2, "p_fpb_bar": 1167.7, "opb_of": 45.079, "fpb_of": 0.4380, "full_power_level_ox_rich_K": 1036.5, "full_power_level_fuel_rich_K": 1218.3}
+ ]
+}

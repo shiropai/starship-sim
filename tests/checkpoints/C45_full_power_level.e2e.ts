@@ -18,5 +18,6 @@ test('C45 full-power-level point is shown with both ox-rich differences', async 
   await expect(box.getByTestId('fpl-ox')).toContainText(`932 K +${f.ox_rich_minus_932K.toFixed(1)} K`);
   await expect(box.getByTestId('fpl-ox')).toContainText(`800 K 設計上限 +${f.ox_rich_minus_800K.toFixed(1)} K`);
   await expect(box.getByTestId('design-fold')).toContainText(`只差 ${rep.design_point.margin_to_fold_K.toFixed(2)} K`);
+  await expect(box.getByTestId('design-finding')).toContainText('超出類比不確定度');
   for (const p of rep.power_limited) await expect(box.getByTestId('fpl-limited')).toContainText(p.engine_of.toFixed(1));
 });

@@ -9,9 +9,11 @@
 //! temperature, preburner pressures and mixture ratios are reported in
 //! data/reports/sensitivity_turbomachinery.json, which must be current; the
 //! MA-002 adjustment (design fuel-rich temperature minus the SSME analog) is
-//! compared with the spread and the comparison printed.
-//! C75 is in progress: pump inlet pressures, cooling-jacket Δp and the
-//! propellant inlet temperatures are still unverified `placeholder` values.
+//! compared with the spread and the comparison printed. If the adjustment is
+//! not smaller than the spread, the design value must carry the flag
+//! "⚠ 模型調整（超出類比不確定度）" (supervisor ruling 8 item 4.3).
+//! Since ruling 8 the pump inlet pressures and the cooling-jacket Δp are
+//! analog values (NASA CR 19810014653 Tables III and IX).
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -103,7 +105,8 @@ fn c75_efficiency_sensitivity() {
     let adjust = l("turbine_inlet_temperature_fpb") - l("turbine_inlet_temperature_fpb_analog");
     println!("C75: MA-002 adjustment {adjust:.2} K vs spread of the lowest closable temperature over the same-class efficiency range {spread:.1} K (some cases do not close at all)");
     let text = format!(
-        "{{\n \"note\": \"Review 9 R9-4: one-at-a-time efficiency sensitivity over the same-class (SSME high-pressure staged-combustion) ranges of NASA SP-8107 Tables II-III. min_closable_fpb_K = lowest fuel-rich design turbine inlet temperature that closes the design point (ox-rich 932 K). The MA-002 adjustment ({adjust:.2} K) is smaller than this spread ({spread:.1} K over the closing cases; eta_pump_ox at its low end does not close at all).\",\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"Review 9 R9-4: one-at-a-time efficiency sensitivity over the same-class (SSME high-pressure staged-combustion) ranges of NASA SP-8107 Tables II-III. min_closable_fpb_K = lowest fuel-rich design turbine inlet temperature that closes the design point (ox-rich 932 K). MA-002 adjustment {adjust:.2} K, spread {spread:.1} K over the closing cases ({}); cases with null do not close up to 1200 K at all.\",\n \"cases\": [\n{}\n ]\n}}\n",
+        if adjust.abs() < spread { "within the analog uncertainty" } else { "the adjustment EXCEEDS the analog uncertainty, flagged per supervisor ruling 8 item 4.3" },
         rows.join(",\n")
     );
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/sensitivity_turbomachinery.json");
@@ -111,5 +114,6 @@ fn c75_efficiency_sensitivity() {
         std::fs::write(path, &text).unwrap();
     }
     assert_eq!(std::fs::read_to_string(path).unwrap_or_default(), text, "sensitivity_turbomachinery.json out of date");
-    assert!(adjust.abs() < spread, "MA-002 adjustment must be within the analog uncertainty");
+    let note = d["raptor"]["raptor3"]["l1"]["turbine_inlet_temperature_fpb"]["note"].as_str().unwrap_or("");
+    assert!(adjust.abs() < spread || note.contains("超出類比不確定度"), "MA-002 adjustment {adjust:.2} K exceeds the analog uncertainty {spread:.1} K but the design value is not flagged");
 }

@@ -1,7 +1,7 @@
 {
  "note": "Injector pressure drop over the NASA SP-125 range 15-20 % (C75, reviews 8 and 9). MA-002 model: SP-8107 efficiencies, fixed-geometry turbines; for each Δp the design point is re-sized and the lowest closable fuel-rich turbine inlet temperature found (ox-rich at 932 K). Pump inlet pressures and cooling-jacket Δp are still unverified placeholders.",
  "cases": [
-  {"k_injector": 0.15, "pc_bar": 356.951828, "min_closable_fpb_K": 1037.76, "p_opb_bar": 1001.379, "p_fpb_bar": 1058.888, "p_pump_ox_out_bar": 1217.721, "p_pump_fuel_out_bar": 1271.263, "opb_of": 45.0787, "fpb_of": 0.34173},
+  {"k_injector": 0.15, "pc_bar": 356.951828, "min_closable_fpb_K": 1159.48, "p_opb_bar": 1194.550, "p_fpb_bar": 1209.671, "p_pump_ox_out_bar": 1391.122, "p_pump_fuel_out_bar": 1739.864, "opb_of": 45.0787, "fpb_of": 0.43618},
   {"k_injector": 0.175, "pc_bar": 356.951828, "min_closable_fpb_K": null, "note": "no design point with a fuel-rich turbine inlet up to 1200 K (ox-rich 932 K)"},
   {"k_injector": 0.2, "pc_bar": 356.951828, "min_closable_fpb_K": null, "note": "no design point with a fuel-rich turbine inlet up to 1200 K (ox-rich 932 K)"}
  ]

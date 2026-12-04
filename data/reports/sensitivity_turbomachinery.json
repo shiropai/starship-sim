@@ -1,14 +1,14 @@
 {
- "note": "Review 9 R9-4: one-at-a-time efficiency sensitivity over the same-class (SSME high-pressure staged-combustion) ranges of NASA SP-8107 Tables II-III. min_closable_fpb_K = lowest fuel-rich design turbine inlet temperature that closes the design point (ox-rich 932 K). The MA-002 adjustment (9.75 K) is smaller than this spread (84.3 K over the closing cases; eta_pump_ox at its low end does not close at all).",
+ "note": "Review 9 R9-4: one-at-a-time efficiency sensitivity over the same-class (SSME high-pressure staged-combustion) ranges of NASA SP-8107 Tables II-III. min_closable_fpb_K = lowest fuel-rich design turbine inlet temperature that closes the design point (ox-rich 932 K). MA-002 adjustment 131.84 K, spread 31.4 K over the closing cases (the adjustment EXCEEDS the analog uncertainty, flagged per supervisor ruling 8 item 4.3); cases with null do not close up to 1200 K at all.",
  "cases": [
-  {"case": "nominal (SP-8107 SSME values)", "min_closable_fpb_K": 1037.76, "p_opb_bar": 1000.5, "p_fpb_bar": 1058.0, "opb_of": 45.08, "fpb_of": 0.3418},
+  {"case": "nominal (SP-8107 SSME values)", "min_closable_fpb_K": 1159.48, "p_opb_bar": 1193.8, "p_fpb_bar": 1209.0, "opb_of": 45.08, "fpb_of": 0.4362},
   {"case": "eta_pump_ox low = 0.696", "min_closable_fpb_K": null, "note": "no design point with a fuel-rich inlet up to 1200 K"},
-  {"case": "eta_pump_ox high = 0.781", "min_closable_fpb_K": 1037.76, "p_opb_bar": 1000.5, "p_fpb_bar": 1058.0, "opb_of": 45.08, "fpb_of": 0.3418},
-  {"case": "eta_pump_fuel low = 0.696", "min_closable_fpb_K": 1077.26, "p_opb_bar": 1002.1, "p_fpb_bar": 1051.4, "opb_of": 45.08, "fpb_of": 0.3708},
-  {"case": "eta_pump_fuel high = 0.781", "min_closable_fpb_K": 1003.80, "p_opb_bar": 999.0, "p_fpb_bar": 1062.7, "opb_of": 45.08, "fpb_of": 0.3191},
-  {"case": "eta_turbine_ox low = 0.729", "min_closable_fpb_K": 1037.76, "p_opb_bar": 1000.5, "p_fpb_bar": 1058.0, "opb_of": 45.08, "fpb_of": 0.3418},
-  {"case": "eta_turbine_ox high = 0.79", "min_closable_fpb_K": 1037.76, "p_opb_bar": 927.5, "p_fpb_bar": 1058.0, "opb_of": 45.08, "fpb_of": 0.3418},
-  {"case": "eta_turbine_fuel low = 0.729", "min_closable_fpb_K": 1088.06, "p_opb_bar": 1001.0, "p_fpb_bar": 1048.0, "opb_of": 45.08, "fpb_of": 0.3793},
-  {"case": "eta_turbine_fuel high = 0.79", "min_closable_fpb_K": 1037.76, "p_opb_bar": 1000.5, "p_fpb_bar": 1058.0, "opb_of": 45.08, "fpb_of": 0.3418}
+  {"case": "eta_pump_ox high = 0.781", "min_closable_fpb_K": 1159.48, "p_opb_bar": 1193.8, "p_fpb_bar": 1209.0, "opb_of": 45.08, "fpb_of": 0.4362},
+  {"case": "eta_pump_fuel low = 0.696", "min_closable_fpb_K": null, "note": "no design point with a fuel-rich inlet up to 1200 K"},
+  {"case": "eta_pump_fuel high = 0.781", "min_closable_fpb_K": 1128.12, "p_opb_bar": 1200.2, "p_fpb_bar": 1223.8, "opb_of": 45.08, "fpb_of": 0.4080},
+  {"case": "eta_turbine_ox low = 0.729", "min_closable_fpb_K": 1159.48, "p_opb_bar": 1193.8, "p_fpb_bar": 1209.0, "opb_of": 45.08, "fpb_of": 0.4362},
+  {"case": "eta_turbine_ox high = 0.79", "min_closable_fpb_K": 1159.48, "p_opb_bar": 1088.3, "p_fpb_bar": 1209.0, "opb_of": 45.08, "fpb_of": 0.4362},
+  {"case": "eta_turbine_fuel low = 0.729", "min_closable_fpb_K": null, "note": "no design point with a fuel-rich inlet up to 1200 K"},
+  {"case": "eta_turbine_fuel high = 0.79", "min_closable_fpb_K": 1159.48, "p_opb_bar": 1193.8, "p_fpb_bar": 1209.0, "opb_of": 45.08, "fpb_of": 0.4362}
  ]
 }

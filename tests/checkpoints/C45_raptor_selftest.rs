@@ -14,9 +14,10 @@
 //! balance (ruling 6 F-1: points on the high-pressure branch are balanced
 //! cases; their stability cannot be judged by L1 and the branch choice waits
 //! for the dynamic analysis of ruling 6 F-4). The full-power-level point (109 %
-//! rated Pc, SSME FPL analog) must keep its fuel-rich inlet at or below
-//! 1111.1 K (ruling 3). No sourced turbine-temperature limit exists (review 9
-//! R9-2): temperatures are report-only. PowerInfeasible only where no balance
+//! rated Pc, SSME FPL analog) must balance; its fuel-rich inlet is compared
+//! with 1111.1 K report-only (ruling 8 item 4.3: a 1981 study design
+//! criterion, never a sourced material limit). No sourced turbine-temperature
+//! limit exists (review 9 R9-2): temperatures are report-only. PowerInfeasible only where no balance
 //! point exists (ruling 6 F-2); the design-temperature fold is located by
 //! continuation in temperature (F-3). A stable case cut short by the pass
 //! limit stays NotConverged (ruling 5 E-3).
@@ -142,7 +143,8 @@ fn c45_generated_campaign_passes_all_invariants() {
     assert_eq!(res.len(), cases.len());
     let fpl = res.iter().find(|r| r.case.sweep == Sweep::FullPowerLevel).expect("full-power-level case");
     println!("C45: full power level {:.2} x rated: thrust {:.0} kN, turbine inlets {:.2} K ox-rich, {:.2} K fuel-rich, loop gain {:.4}", fpl.case.throttle, fpl.thrust / 1e3, fpl.t_opb, fpl.t_fpb, fpl.loop_gain);
-    assert!(fpl.t_fpb <= ref_f, "ruling 3: fuel-rich turbine inlet {:.2} K above 1111.1 K at the full power level", fpl.t_fpb);
+    // Report-only since ruling 8 item 4.3.
+    println!("C45: full-power-level fuel-rich inlet {:+.1} K against the 1111.1 K study criterion (report-only)", fpl.t_fpb - ref_f);
     let worst_mass = res.iter().map(|r| r.mass_residual).fold(0.0, f64::max);
     let worst_pow = res.iter().map(|r| r.power_residual[0].max(r.power_residual[1])).fold(0.0, f64::max);
     for sw in [Sweep::Throttle, Sweep::BackPressure, Sweep::MixtureRatio, Sweep::StartRamp, Sweep::ShutdownRamp, Sweep::FullPowerLevel] {
@@ -173,11 +175,12 @@ fn c45_generated_campaign_passes_all_invariants() {
         .map(|r| format!("  {{\"engine_of\": {:.1}, \"ox_rich_minus_932K\": {:.3}, \"fuel_rich_minus_1111K\": {:.3}, \"loop_gain\": {:.4}}}", r.case.mixture_ratio, r.t_opb - ref_ox, r.t_fpb - ref_f, r.loop_gain))
         .collect();
     let text = format!(
-        "{{\n \"note\": \"C45 / MA-002, review 9 R9-2, supervisor rulings 3-6: O/F sweep at 100 % throttle, sea level, fixed turbine geometry, and the full-power-level point (109 % rated Pc, SSME FPL analog). Every case balances (mass and power residuals within spec 13.5). Cases are reached by pseudo-arclength continuation from the design point; where the balance branch passes loop gain 1 they lie on the high-pressure branch (listed under high_pressure_branch): balanced, but which branch is physically stable cannot be decided in L1 (no shaft speed) and waits for the dynamic analysis of ruling 6 F-4; until then L1 keeps the low-pressure branch where it exists and every L1 output carries 'branch choice pending stability analysis'. No sourced turbine-temperature limit exists, so no case is judged inoperable on temperature; references are report-only (932 K demonstrated ox-rich, ARES; 800 K Soviet ox-rich design maximum, NTRS 19910018906; 1111.1 K = 2000 R fuel-rich 1981 study ground rule, which ruling 3 applies to the full-power-level point). Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).\",\n \"design_point\": {{\"fuel_rich_design_K\": {:.2}, \"fold_K\": {:.4}, \"loop_gain_at_fold\": {:.4}, \"margin_to_fold_K\": {:.2}, \"note\": \"ruling 7: lowest value on the low-pressure branch closing the nominal envelope and the full-power-level point; the design point has no balance point below the fold, so the rated point sits 0.15 K from no solution: with the SP-8107 SSME 1973 efficiencies and 932 K ox-rich the model engine has almost no power margin at rated conditions\"}},\n \"full_power_level\": {{\"pc_over_rated\": {:.2}, \"ox_rich_K\": {:.3}, \"fuel_rich_K\": {:.3}, \"ox_rich_minus_932K\": {:.3}, \"ox_rich_minus_800K\": {:.3}, \"fuel_rich_minus_1111K\": {:.3}, \"loop_gain\": {:.4}}},\n \"power_limited\": [],\n \"high_pressure_branch\": [\n{}\n ],\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"C45 / MA-002, review 9 R9-2, supervisor rulings 3-8: O/F sweep at 100 % throttle, sea level, fixed turbine geometry, and the full-power-level point (109 % rated Pc, SSME FPL analog). Every case balances (mass and power residuals within spec 13.5). Cases are reached by pseudo-arclength continuation from the design point; where the balance branch passes loop gain 1 they lie on the high-pressure branch (listed under high_pressure_branch): balanced, but which branch is physically stable cannot be decided in L1 (no shaft speed) and waits for the dynamic analysis of ruling 6 F-4; until then L1 keeps the low-pressure branch where it exists and every L1 output carries 'branch choice pending stability analysis'. No sourced turbine-temperature limit exists, so no case is judged inoperable on temperature; references are report-only (932 K demonstrated ox-rich, ARES; 800 K Soviet ox-rich design maximum, NTRS 19910018906; 1111.1 K = 2000 R fuel-rich 1981 study ground rule; ruling 8 item 4.3 made it report-only at the full-power-level point as well). Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).\",\n \"design_point\": {{\"fuel_rich_design_K\": {:.2}, \"fold_K\": {:.4}, \"loop_gain_at_fold\": {:.4}, \"margin_to_fold_K\": {:.2}, \"analog_K\": 1028.15, \"above_analog_K\": {:.2}, \"analog_uncertainty\": \"data/reports/sensitivity_turbomachinery.json: 31.4 K spread over the closing same-class efficiency cases; 3 of 8 cases do not close up to 1200 K\", \"note\": \"rulings 7 and 8: lowest value on the low-pressure branch closing the nominal envelope and the full-power-level point; the design point has no balance point below the fold, so the rated point sits right above no solution. The adjustment exceeds the analog uncertainty (review 9 R9-4, ruling 8 item 4.3: ⚠ 模型調整（超出類比不確定度）). Finding: with this set of analogs (1973 SSME efficiencies, 1981 methane cooling design with jacket dP/Pc 0.977, 932 K ox-rich) the model engine needs this fuel-rich turbine inlet temperature; since Raptor 3 does run at 357 bar, at least one of its efficiencies, cooling design or turbine materials is clearly better than these analogs\"}},\n \"full_power_level\": {{\"pc_over_rated\": {:.2}, \"ox_rich_K\": {:.3}, \"fuel_rich_K\": {:.3}, \"ox_rich_minus_932K\": {:.3}, \"ox_rich_minus_800K\": {:.3}, \"fuel_rich_minus_1111K\": {:.3}, \"loop_gain\": {:.4}}},\n \"power_limited\": [],\n \"high_pressure_branch\": [\n{}\n ],\n \"cases\": [\n{}\n ]\n}}\n",
         tf_design,
         fold,
         lg_fold,
         tf_design - fold,
+        tf_design - 1028.15,
         fpl.case.throttle,
         fpl.t_opb,
         fpl.t_fpb,
@@ -196,18 +199,20 @@ fn c45_generated_campaign_passes_all_invariants() {
 }
 
 #[test]
-fn c45_low_of_reaches_the_high_pressure_branch() {
-    // Ruling 6 F-2: O/F 3.2 must return the balance point on the high-pressure
-    // branch (loop gain > 1), not PowerInfeasible.
+fn c45_off_design_reaches_the_high_pressure_branch() {
+    // Ruling 6 F-2: an O/F point whose balance lies on the high-pressure
+    // branch must be returned, not PowerInfeasible. With the ruling 8 inputs
+    // (cooling-jacket dP/Pc 0.977) that is the lean end of the sweep, O/F 4.0
+    // (with the earlier 0.15 placeholder it was O/F 3.2).
     let doc = vehicle();
     let b = base(&doc);
     let l = |k: &str| val(&doc, &format!("raptor.raptor3.l1.{k}"));
     let d = design_turbines(&b, P0, l("turbine_inlet_temperature_opb"), l("turbine_inlet_temperature_fpb")).unwrap();
     let mut p = b.clone();
-    p.mixture_ratio = 3.2;
-    let (s, ..) = solve_off_design(&p, P0, &d).unwrap_or_else(|e| panic!("O/F 3.2: {e:?}"));
-    println!("C45: O/F 3.2 balances at loop gain {:.4}, preburners {:.1} / {:.1} bar", s.loop_gain, s.p_opb / 1e5, s.p_fpb / 1e5);
-    assert!(s.loop_gain > 1.0, "O/F 3.2 expected on the high-pressure branch, loop gain {:.4}", s.loop_gain);
+    p.mixture_ratio = 4.0;
+    let (s, ..) = solve_off_design(&p, P0, &d).unwrap_or_else(|e| panic!("O/F 4.0: {e:?}"));
+    println!("C45: O/F 4.0 balances at loop gain {:.4}, preburners {:.1} / {:.1} bar", s.loop_gain, s.p_opb / 1e5, s.p_fpb / 1e5);
+    assert!(s.loop_gain > 1.0, "O/F 4.0 expected on the high-pressure branch, loop gain {:.4}", s.loop_gain);
 }
 
 #[test]

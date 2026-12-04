@@ -99,13 +99,16 @@ export function FullPowerLevel() {
         全功率點（{(f.pc_over_rated * 100).toFixed(0)}% 額定燃燒室壓力，SSME FPL 類比）<span style={{ color: '#f5a623', fontWeight: 'bold' }}>⚠ 模型調整 MA-002</span>
       </div>
       <div data-testid="design-fold">
-        富燃設計溫度 {operable.design_point.fuel_rich_design_K.toFixed(2)} K，距設計點無解的折返點 {operable.design_point.fold_K.toFixed(2)} K 只差 {operable.design_point.margin_to_fold_K.toFixed(2)} K（額定點幾乎沒有功率裕度）
+        富燃設計溫度 {operable.design_point.fuel_rich_design_K.toFixed(2)} K，距設計點無解的折返點 {operable.design_point.fold_K.toFixed(2)} K 只差 {operable.design_point.margin_to_fold_K.toFixed(2)} K
+      </div>
+      <div data-testid="design-finding" style={{ color: '#f5a623' }}>
+        ⚠ 模型調整（超出類比不確定度）：以這組類比（1973 年 SSME 效率、1981 年甲烷冷卻設計、932 K 富氧），模型引擎的富燃渦輪需要 {operable.design_point.fuel_rich_design_K.toFixed(0)} K，比 SSME 類比高 {operable.design_point.above_analog_K.toFixed(0)} K。Raptor 3 確實在 357 bar 運轉，表示它的效率、冷卻設計或渦輪材料至少有一項明顯優於這些類比。
       </div>
       <div data-testid="fpl-ox">
         富氧渦輪入口 {f.ox_rich_K.toFixed(1)} K（比已展示的 932 K {sign(f.ox_rich_minus_932K)} K，比蘇聯 800 K 設計上限 {sign(f.ox_rich_minus_800K)} K）
       </div>
       <div data-testid="fpl-fuel">
-        富燃渦輪入口 {f.fuel_rich_K.toFixed(1)} K（比 1111.1 K 參考值 {sign(f.fuel_rich_minus_1111K)} K）
+        富燃渦輪入口 {f.fuel_rich_K.toFixed(1)} K（比 1111.1 K 研究準則 {sign(f.fuel_rich_minus_1111K)} K，只報告，不是材料上限）
       </div>
       <div data-testid="fpl-limited">全推力下功率不足的 O/F：{limited.length ? limited.join('、') : '無'}</div>
       <div data-testid="fpl-branch">
@@ -117,7 +120,7 @@ export function FullPowerLevel() {
 }
 
 type Operable = {
-  design_point: { fuel_rich_design_K: number; fold_K: number; margin_to_fold_K: number };
+  design_point: { fuel_rich_design_K: number; fold_K: number; margin_to_fold_K: number; above_analog_K: number };
   full_power_level: { pc_over_rated: number; ox_rich_K: number; fuel_rich_K: number; ox_rich_minus_932K: number; ox_rich_minus_800K: number; fuel_rich_minus_1111K: number };
   power_limited: { engine_of: number }[];
   high_pressure_branch: { engine_of: number }[];

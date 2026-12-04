@@ -87,6 +87,18 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "path": "raptor.raptor3.throttle_min_fraction",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "path": "raptor.raptor3.l0.throttle_min",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
    "path": "raptor.raptor3.l1.turbine_inlet_temperature_fpb",
    "status": "simulated",
    "via": []
