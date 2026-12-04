@@ -92,4 +92,51 @@ pub mod reorientation {
         }
         Some((2.0 * x_l / a_l).sqrt() + h / v0)
     }
+
+    /// Settling verdict for one engine (re)ignition (code review 10 R10-2).
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub enum BurnSettling {
+        /// Reoriented within `time` [s] (TN D-3789 eqs. 1, 2, 5, 11; We < 4).
+        Settled { time: f64 },
+        /// Bo ≤ 0.84: the acceleration cannot reorient the liquid at all.
+        NoReorientation,
+        /// A geyser forms (We ≥ 4): TN D-3789 has no collection-rate relation
+        /// for this regime, so the settling is NOT verified. Never treated as
+        /// settled; the burn is listed in the mission report.
+        Unverified { weber: f64 },
+    }
+
+    /// Classify one ignition (same inputs as [`settle_time`]).
+    pub fn burn_settling(a: f64, r: f64, bo: f64, x_l: f64, h: f64, beta: f64) -> BurnSettling {
+        let v0 = ullage_velocity(a, r, bo);
+        if v0 <= 0.0 {
+            return BurnSettling::NoReorientation;
+        }
+        let we = weber(leading_edge_accel(v0, r), x_l, r, beta);
+        match settle_time(a, r, bo, x_l, h, beta) {
+            Some(time) => BurnSettling::Settled { time },
+            None => BurnSettling::Unverified { weber: we },
+        }
+    }
+
+    /// Mission-level list of ignitions whose settling is not verified
+    /// ("沉降未驗證", R10-2): only a `Settled` verdict clears a burn.
+    #[derive(Clone, Debug, Default)]
+    pub struct SettlingLog {
+        pub unverified: Vec<(String, BurnSettling)>,
+    }
+
+    impl SettlingLog {
+        /// Record the verdict of burn `label`; returns whether the burn may be
+        /// treated as settled (only for `Settled`).
+        pub fn record(&mut self, label: &str, v: BurnSettling) -> bool {
+            match v {
+                BurnSettling::Settled { .. } => true,
+                other => {
+                    self.unverified.push((label.to_string(), other));
+                    false
+                }
+            }
+        }
+    }
 }
