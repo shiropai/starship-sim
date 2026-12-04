@@ -5,9 +5,10 @@
 //! pressure the Raptor 3 chamber pressure is recalibrated and the L1 network
 //! solved; cases without a power-balance point are reported, not hidden; the
 //! yaml value (15 %) must close; data/reports/sensitivity_injector_dp.json is
-//! current. C75 is in progress: the preburner mixture ratios, turbomachinery
-//! efficiencies and pump inlet pressures are still unverified `placeholder`
-//! values, so the preburner pressures here are mechanics, not predictions.
+//! current. Since MA-002 and supervisor ruling 8 the preburner mixture ratios
+//! are solved, the efficiencies are SP-8107 analogs and the pump inlet
+//! pressures and cooling-jacket Δp are analogs; C75 stays in progress for the
+//! finite-rate fuel-rich chemistry and the F-4 branch stability analysis.
 
 /// Review 8 minor 3: injector pressure drop over the NASA SP-125 range
 /// (15–20 % of the downstream stagnation pressure; vehicle.yaml uses the
@@ -92,7 +93,7 @@ fn c75_injector_dp_sensitivity() {
     // The value used in vehicle.yaml (15 %) must give a design point.
     assert!(!rows[0].contains("null"), "the yaml injector Δp no longer closes the design point");
     let text = format!(
-        "{{\n \"note\": \"Injector pressure drop over the NASA SP-125 range 15-20 % (C75, reviews 8 and 9). MA-002 model: SP-8107 efficiencies, fixed-geometry turbines; for each Δp the design point is re-sized and the lowest closable fuel-rich turbine inlet temperature found (ox-rich at 932 K). Pump inlet pressures and cooling-jacket Δp are still unverified placeholders.\",\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"Injector pressure drop over the NASA SP-125 range 15-20 % (C75, reviews 8 and 9). MA-002 model: SP-8107 efficiencies, fixed-geometry turbines; for each Δp the design point is re-sized and the lowest closable fuel-rich turbine inlet temperature found (ox-rich at 932 K). Pump inlet pressures and cooling-jacket Δp are analog values since supervisor ruling 8 (NASA CR 19810014653 Tables III and IX).\",\n \"cases\": [\n{}\n ]\n}}\n",
         rows.join(",\n")
     );
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/sensitivity_injector_dp.json");

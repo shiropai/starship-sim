@@ -21,9 +21,9 @@
 //! point exists (ruling 6 F-2); the design-temperature fold is located by
 //! continuation in temperature (F-3). A stable case cut short by the pass
 //! limit stays NotConverged (ruling 5 E-3).
-//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
-//! read from their `placeholder` only so the mechanics regression keeps running;
-//! the result is not a physical validation until the inputs get a basis.
+//! C73 (spec §16): since supervisor ruling 8 every input has a basis (sourced,
+//! analog, calibrated, unofficial or simulated); none is read from a
+//! `value: null` entry, so `val` takes `value` only.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -41,7 +41,7 @@ fn val(doc: &Value, path: &str) -> f64 {
     for k in path.split('.') {
         v = &v[k];
     }
-    v["value"].as_f64().or(v["placeholder"].as_f64()).unwrap_or_else(|| panic!("{path}"))
+    v["value"].as_f64().unwrap_or_else(|| panic!("{path} has no value"))
 }
 fn base(doc: &Value) -> L1Params {
     let r = val(doc, "raptor.raptor3.l1.throat_radius");
@@ -203,7 +203,7 @@ fn c45_off_design_reaches_the_high_pressure_branch() {
     // Ruling 6 F-2: an O/F point whose balance lies on the high-pressure
     // branch must be returned, not PowerInfeasible. With the ruling 8 inputs
     // (cooling-jacket dP/Pc 0.977) that is the lean end of the sweep, O/F 4.0
-    // (with the earlier 0.15 placeholder it was O/F 3.2).
+    // (with the earlier jacket value 0.15 it was O/F 3.2).
     let doc = vehicle();
     let b = base(&doc);
     let l = |k: &str| val(&doc, &format!("raptor.raptor3.l1.{k}"));

@@ -525,19 +525,27 @@ raptor:
       note: "Unversioned on S3 (78% O2 / 22% CH4 by mass). FAA_APPG p.1 §2.0 gives the same engine O/F 3.60 for the 2019 booster engine."
       kind: physical
     propellant_inlet_temperature_ox:
-      value: null
+      value: 90.0
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 90.17
-      note: "Raptor uses sub-cooled (densified) LOX; its temperature is not public. The C23 table uses the normal boiling point (placeholder, CEA O2(L) reference state). Bracketing study: between the normal boiling point and the triple point the ideal c* changes by -0.20 % (data/reports/subcooling_cstar.json, review 4 R4-1(2))."
+      sources: [ NASA_CR_LOXHC1981 ]
+      reference_system: "ALRC 1981 oxygen/hydrocarbon engine study, parametric power-cycle ground rules"
+      pages: "NTRS 19810014653 Table III (guidelines for parametric power cycle study): propellant pump inlet temperature LOX 90 K (163 R)"
+      similarity: "LOX/CH4 staged-combustion booster engine study, the same table that gives the pump-inlet NPSH used for pump_inlet_ox (supervisor ruling 8). Raptor itself uses sub-cooled (densified) LOX whose temperature is not public."
+      search_log: "C75 propellant inlet temperature (LOX), 2026-12-04: SpaceX pages S3a, S13-S15 and FAA_EA2025 / FAA_KSC_EIS give no propellant temperature; NTRS and AIAA (Crossref) give none for Raptor; only unofficial statements that Raptor uses densified propellants. Analog taken from the 1981 LOX/HC study ground rules."
+      note: "The C23 combustion tables use the CEA O2(L) reference state at the normal boiling point (90.19 K), 0.19 K from this value; c* changes by -0.20 % over the whole 35 K range down to the triple point (data/reports/subcooling_cstar.json), so the difference is negligible. Densified LOX would lower c* by at most that bracket."
     propellant_inlet_temperature_fuel:
-      value: null
+      value: 112.0
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 111.643
-      note: "Raptor uses sub-cooled liquid methane; its temperature is not public. C23 uses the normal boiling point (CEA CH4(L) reference state). See propellant_inlet_temperature_ox for the c* bracket."
+      sources: [ NASA_CR_LOXHC1981 ]
+      reference_system: "ALRC 1981 oxygen/hydrocarbon engine study, parametric power-cycle ground rules"
+      pages: "NTRS 19810014653 Table III: propellant pump inlet temperature LCH4 112 K (201 R)"
+      similarity: "LOX/CH4 staged-combustion booster engine study, the same table that gives the pump-inlet NPSH used for pump_inlet_fuel (supervisor ruling 8). Raptor itself uses sub-cooled liquid methane whose temperature is not public."
+      search_log: "C75 propellant inlet temperature (CH4), 2026-12-04: SpaceX pages S3a, S13-S15 and FAA_EA2025 / FAA_KSC_EIS give no methane temperature; NTRS and AIAA (Crossref) give none for Raptor. Analog taken from the 1981 LOX/HC study ground rules."
+      note: "C23 uses the CEA CH4(L) reference state at the normal boiling point (111.67 K), 0.33 K from this value; see propellant_inlet_temperature_ox for the c* bracket."
     chamber_pressure_2019:
       value: 2.53e+7
       unit: Pa
