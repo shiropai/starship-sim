@@ -49,41 +49,50 @@ fn c75_injector_dp_sensitivity() {
         pump_inlet_fuel: l("pump_inlet_fuel"),
     };
     let target = v("raptor.raptor3.thrust_sl");
+    let t_opb = v("raptor.raptor3.l1.turbine_inlet_temperature_opb");
     let mut rows: Vec<String> = Vec::new();
     for k in [0.15, 0.175, 0.20] {
         let mut p = base.clone();
         p.k_main_injector = k;
         p.k_preburner_injector = k;
         p.chamber_pressure = calibrate_chamber_pressure(&p, target, P0).unwrap();
-        // MA-002: the design point is re-sized for each Δp (turbine inlet
-        // temperatures fixed at the vehicle.yaml design values).
-        let sol = design_turbines(&p, P0, v("raptor.raptor3.l1.turbine_inlet_temperature_opb"), v("raptor.raptor3.l1.turbine_inlet_temperature_fpb")).and_then(|d| {
-            let mut q = p.clone();
-            q.opb_mixture_ratio = d.opb_mixture_ratio;
-            q.fpb_mixture_ratio = d.fpb_mixture_ratio;
-            solve(&q, P0)
-        });
-        match sol {
-            Ok(s) => {
-                println!("C75: injector Δp {k}: Pc {:.2} bar, OPB {:.1} bar, FPB {:.1} bar", p.chamber_pressure / 1e5, s.p_opb / 1e5, s.p_fpb / 1e5);
-                rows.push(format!(
-                    "  {{\"k_injector\": {k}, \"pc_bar\": {:.6}, \"p_opb_bar\": {:.6}, \"p_fpb_bar\": {:.6}, \"mdot_kg_s\": {:.6}}}",
-                    p.chamber_pressure / 1e5,
-                    s.p_opb / 1e5,
-                    s.p_fpb / 1e5,
-                    s.mdot_total
-                ));
-            }
-            Err(e) => {
-                println!("C75: injector Δp {k}: Pc {:.2} bar, no power-balance point ({e:?})", p.chamber_pressure / 1e5);
-                rows.push(format!("  {{\"k_injector\": {k}, \"pc_bar\": {:.6}, \"balance\": \"none: {}\"}}", p.chamber_pressure / 1e5, format!("{e:?}").replace('"', "'")));
+        // Review 9 R9-3: re-size the design point for each Δp and find the
+        // lowest fuel-rich turbine inlet temperature at which it closes
+        // (bisection to 0.01 K, ox-rich at the design value).
+        let closes = |t: f64| design_turbines(&p, P0, t_opb, t).is_ok();
+        let (mut lo, mut hi) = (950.0, 1200.0);
+        if !closes(hi) {
+            // 1200 K is near the top of the fuel-rich table (O/F 0.6 ≈ 1216 K at 300 bar).
+            println!("C75: injector Δp {k}: Pc {:.2} bar; no design point with a fuel-rich turbine inlet ≤ 1200 K (ox-rich 932 K)", p.chamber_pressure / 1e5);
+            rows.push(format!("  {{\"k_injector\": {k}, \"pc_bar\": {:.6}, \"min_closable_fpb_K\": null, \"note\": \"no design point with a fuel-rich turbine inlet up to 1200 K (ox-rich 932 K)\"}}", p.chamber_pressure / 1e5));
+            continue;
+        }
+        while hi - lo > 0.005 {
+            let m = 0.5 * (lo + hi);
+            if closes(m) {
+                hi = m;
+            } else {
+                lo = m;
             }
         }
+        let dsg = design_turbines(&p, P0, t_opb, hi).unwrap();
+        let mut q = p.clone();
+        q.opb_mixture_ratio = dsg.opb_mixture_ratio;
+        q.fpb_mixture_ratio = dsg.fpb_mixture_ratio;
+        let s = solve(&q, P0).unwrap();
+        println!(
+            "C75: injector Δp {k}: Pc {:.2} bar; lowest closable fuel-rich inlet {hi:.2} K; OPB {:.1} bar, FPB {:.1} bar, LOX pump out {:.1} bar, CH4 pump out {:.1} bar, preburner O/F {:.2} / {:.4}",
+            p.chamber_pressure / 1e5, s.p_opb / 1e5, s.p_fpb / 1e5, s.p_pump_ox_out / 1e5, s.p_pump_fuel_out / 1e5, dsg.opb_mixture_ratio, dsg.fpb_mixture_ratio
+        );
+        rows.push(format!(
+            "  {{\"k_injector\": {k}, \"pc_bar\": {:.6}, \"min_closable_fpb_K\": {hi:.2}, \"p_opb_bar\": {:.3}, \"p_fpb_bar\": {:.3}, \"p_pump_ox_out_bar\": {:.3}, \"p_pump_fuel_out_bar\": {:.3}, \"opb_of\": {:.4}, \"fpb_of\": {:.5}}}",
+            p.chamber_pressure / 1e5, s.p_opb / 1e5, s.p_fpb / 1e5, s.p_pump_ox_out / 1e5, s.p_pump_fuel_out / 1e5, dsg.opb_mixture_ratio, dsg.fpb_mixture_ratio
+        ));
     }
-    // The value used in vehicle.yaml must close the network.
-    assert!(!rows[0].contains("none"), "the yaml injector Δp no longer closes the L1 network");
+    // The value used in vehicle.yaml (15 %) must give a design point.
+    assert!(!rows[0].contains("null"), "the yaml injector Δp no longer closes the design point");
     let text = format!(
-        "{{\n \"note\": \"Injector pressure drop over the NASA SP-125 rule-of-thumb range 15-20 % (C75, review 8). Preburner mixture ratios, efficiencies and pump inlet pressures are the unverified placeholders, so the preburner pressures are mechanics, not predictions.\",\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"Injector pressure drop over the NASA SP-125 range 15-20 % (C75, reviews 8 and 9). MA-002 model: SP-8107 efficiencies, fixed-geometry turbines; for each Δp the design point is re-sized and the lowest closable fuel-rich turbine inlet temperature found (ox-rich at 932 K). Pump inlet pressures and cooling-jacket Δp are still unverified placeholders.\",\n \"cases\": [\n{}\n ]\n}}\n",
         rows.join(",\n")
     );
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/sensitivity_injector_dp.json");

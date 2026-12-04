@@ -10,10 +10,11 @@
 //! fixed geometry sized at the design point (turbine inlet temperatures from
 //! vehicle.yaml), and the preburner mixture ratios are solved per case. Every
 //! case of the nominal envelope (O/F 3.6: throttle sweep, back-pressure sweep,
-//! start and shutdown ramps) must close with turbine inlet temperatures within
-//! the sourced limits; an O/F-sweep case may be judged inoperable only when it
-//! needs a turbine inlet temperature above a sourced limit — reported with the
-//! margin, and the operable O/F range is written to
+//! start and shutdown ramps) must close. A case could be judged inoperable
+//! only above a sourced turbine-temperature limit; review 9 R9-2 found none
+//! (both limits unverified), so no case is judged inoperable: turbine inlet
+//! temperatures are reported against the report-only reference values (932 K
+//! demonstrated ox-rich, 1111.1 K 1981 fuel-rich ground rule) in
 //! data/reports/operable_of_range.json. Solver failures still fail.
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
@@ -80,23 +81,18 @@ fn c45_generated_campaign_passes_all_invariants() {
     let b = base(&doc);
     let l = |k: &str| val(&doc, &format!("raptor.raptor3.l1.{k}"));
     let design = design_turbines(&b, P0, l("turbine_inlet_temperature_opb"), l("turbine_inlet_temperature_fpb")).expect("design point must close");
-    let (lim_ox, lim_f) = (l("turbine_inlet_temperature_limit_ox_rich"), l("turbine_inlet_temperature_limit_fuel_rich"));
+    // Report-only references (review 9 R9-2): no sourced limits exist.
+    let (ref_ox, ref_f) = (932.0, 1111.1);
+    assert!(doc["raptor"]["raptor3"]["l1"]["turbine_inlet_temperature_limit_ox_rich"]["value"].is_null());
+    assert!(doc["raptor"]["raptor3"]["l1"]["turbine_inlet_temperature_limit_fuel_rich"]["value"].is_null());
     let cases = generate(&campaign(&doc), b.mixture_ratio);
     // Solver failures fail the test; every case must reach a balanced point.
     let res = run_design(&b, &design, &cases).unwrap_or_else(|e| panic!("self-test failed: {e:?}"));
-    let over = |r: &starship_core::raptor::selftest::CaseResult| (r.t_opb - lim_ox, r.t_fpb - lim_f);
-    let tol = 1e-6; // K: the design point sits exactly at the ox-rich limit
-    let mut inoperable = Vec::new();
-    for r in &res {
-        let (do_, df) = over(r);
-        let exceeds = do_ > tol || df > tol;
-        if r.case.sweep != Sweep::MixtureRatio {
-            assert!(!exceeds, "nominal envelope case {:?} exceeds a turbine limit: ox-rich {do_:+.1} K, fuel-rich {df:+.1} K", r.case);
-        } else if exceeds {
-            inoperable.push((r.case.mixture_ratio, do_, df));
-        }
-    }
-    let operable: Vec<f64> = res.iter().filter(|r| r.case.sweep == Sweep::MixtureRatio).map(|r| r.case.mixture_ratio).filter(|of| !inoperable.iter().any(|x| x.0 == *of)).collect();
+    let above: Vec<(f64, f64, f64)> = res
+        .iter()
+        .filter(|r| r.case.sweep == Sweep::MixtureRatio)
+        .map(|r| (r.case.mixture_ratio, r.t_opb - ref_ox, r.t_fpb - ref_f))
+        .collect();
     let worst_mass = res.iter().map(|r| r.mass_residual).fold(0.0, f64::max);
     let worst_pow = res.iter().map(|r| r.power_residual[0].max(r.power_residual[1])).fold(0.0, f64::max);
     for sw in [Sweep::Throttle, Sweep::BackPressure, Sweep::MixtureRatio, Sweep::StartRamp, Sweep::ShutdownRamp] {
@@ -112,11 +108,11 @@ fn c45_generated_campaign_passes_all_invariants() {
             rs.iter().map(|r| r.fpb_mixture_ratio).fold(0.0, f64::max)
         );
     }
-    println!("C45: {} cases; worst mass residual {worst_mass:.2e}, worst power residual {worst_pow:.2e}; inoperable O/F (over limit, K): {inoperable:?}", res.len());
+    println!("C45: {} cases; worst mass residual {worst_mass:.2e}, worst power residual {worst_pow:.2e}; O/F sweep turbine inlet minus reference (K, report-only): {above:?}", res.len());
     assert_eq!(res.len(), cases.len());
-    let rows: Vec<String> = inoperable.iter().map(|(of, o, f)| format!("  {{\"engine_of\": {of}, \"ox_rich_over_limit_K\": {o:.3}, \"fuel_rich_over_limit_K\": {f:.3}}}")).collect();
+    let rows: Vec<String> = above.iter().map(|(of, o, f)| format!("  {{\"engine_of\": {of:.1}, \"ox_rich_minus_932K\": {o:.3}, \"fuel_rich_minus_1111K\": {f:.3}}}")).collect();
     let text = format!(
-        "{{\n \"note\": \"C45 / MA-002: O/F sweep at 100 % throttle, sea level, fixed turbine geometry. Inoperable = needs a turbine inlet temperature above the sourced limit (ox-rich {lim_ox} K, fuel-rich {lim_f} K). Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).\",\n \"operable_engine_of\": {operable:?},\n \"inoperable\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"C45 / MA-002, review 9 R9-2: O/F sweep at 100 % throttle, sea level, fixed turbine geometry. No sourced turbine-temperature limit exists, so no case is judged inoperable; temperatures are shown against report-only references (932 K demonstrated ox-rich, ARES; 1111.1 K = 2000 R fuel-rich 1981 study ground rule). Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).\",\n \"cases\": [\n{}\n ]\n}}\n",
         rows.join(",\n")
     );
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/operable_of_range.json");

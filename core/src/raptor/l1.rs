@@ -251,6 +251,14 @@ pub fn solve(p: &L1Params, p_amb: f64) -> Result<L1Solution, L1Error> {
         let pr_o = turbine_pr(w_ox, m_opb, p.eta_turbine_ox, cpo, to, go, "LOX turbine")?;
         let pr_f = turbine_pr(w_f, m_fpb, p.eta_turbine_fuel, cpf, tf, gf, "CH4 turbine")?;
         let (n_opb, n_fpb) = (pr_o * p_te, pr_f * p_te);
+        // The iterates rise monotonically to the lowest balance point. Rising
+        // past the top of the preburner tables (2,500 bar, far above any
+        // operating preburner) means the loop gain has reached 1 for these
+        // preburner mixture ratios: no balance point exists (review 9 R9-1).
+        let top = t::PB_P_BAR[t::PB_P_BAR.len() - 1] * 1e5;
+        if n_opb > top || n_fpb > top {
+            return Err(L1Error::PowerInfeasible("no shaft balance below the preburner table top"));
+        }
         let done = (n_opb - p_opb).abs() <= 1e-13 * n_opb && (n_fpb - p_fpb).abs() <= 1e-13 * n_fpb;
         p_opb = n_opb;
         p_fpb = n_fpb;
@@ -446,6 +454,24 @@ fn newton_capacity(p: &L1Params, p_amb: f64, d: &TurbineDesign, start: (f64, f64
             dlo *= 0.05 / m;
             dlf *= 0.05 / m;
         }
+        // Backtracking: halve the step while the trial point has no balance
+        // or does not reduce the residual (review 9 R9-1: iterates must stay
+        // where the network is solvable).
+        let norm = |x: [f64; 2]| x[0].abs().max(x[1].abs());
+        let mut accepted = false;
+        for _ in 0..30 {
+            if let Ok((rt, _)) = resid(lo + dlo, lf + dlf) {
+                if norm(rt) < norm(r) {
+                    accepted = true;
+                    break;
+                }
+            }
+            dlo *= 0.5;
+            dlf *= 0.5;
+        }
+        if !accepted {
+            return Err(L1Error::NotConverged);
+        }
         lo += dlo;
         lf += dlf;
     }
@@ -461,18 +487,37 @@ fn newton_capacity(p: &L1Params, p_amb: f64, d: &TurbineDesign, start: (f64, f64
 /// (ln r_o, ln r_f) started from the previous step. Returns the balanced
 /// solution and the preburner mixture ratios.
 pub fn solve_off_design(p: &L1Params, p_amb: f64, d: &TurbineDesign) -> Result<(L1Solution, f64, f64), L1Error> {
-    let steps = 40usize;
-    let mut cur = (d.opb_mixture_ratio, d.fpb_mixture_ratio);
-    let mut last = None;
-    for k in 1..=steps {
-        let f = k as f64 / steps as f64;
+    // Adaptive continuation in the path parameter f ∈ [0, 1] (0 = design
+    // point, 1 = target): halve the step when a Newton solve fails, grow it
+    // after a success; give up when the step falls below 1e−4.
+    let at = |f: f64| {
         let mut q = p.clone();
         q.mixture_ratio = d.design_mixture_ratio + f * (p.mixture_ratio - d.design_mixture_ratio);
         q.chamber_pressure = d.design_chamber_pressure + f * (p.chamber_pressure - d.design_chamber_pressure);
-        let (s, ro, rf) = newton_capacity(&q, p_amb, d, cur)?;
-        cur = (ro, rf);
-        last = Some(s);
+        q
+    };
+    let (mut f, mut h) = (0.0f64, 0.025f64);
+    let mut cur = (d.opb_mixture_ratio, d.fpb_mixture_ratio);
+    let mut last: Option<L1Solution> = None;
+    let mut last_err = L1Error::NotConverged;
+    while f < 1.0 {
+        let fn_ = (f + h).min(1.0);
+        match newton_capacity(&at(fn_), p_amb, d, cur) {
+            Ok((s, ro, rf)) => {
+                f = fn_;
+                cur = (ro, rf);
+                last = Some(s);
+                h = (h * 1.5).min(0.1);
+            }
+            Err(e) => {
+                last_err = e;
+                h *= 0.5;
+                if h < 1e-4 {
+                    return Err(last_err);
+                }
+            }
+        }
     }
-    let s = last.ok_or(L1Error::NotConverged)?;
+    let s = last.ok_or(last_err)?;
     Ok((s, cur.0, cur.1))
 }

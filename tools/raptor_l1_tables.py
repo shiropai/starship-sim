@@ -39,7 +39,7 @@ MAIN_OF = [3.0, 3.2, 3.4, 3.6, 3.8, 4.0, 4.2]          # 3.6 = S3 / FAA App. G
 MAIN_PC_BAR = [100.0 + 25.0 * i for i in range(17)]    # 100 .. 500 bar
 OPB_OF = [25.0, 30.0, 35.0, 40.0, 50.0, 60.0, 70.0, 80.0, 100.0, 130.0]  # ruling 2026-12-04: cover >= 25-100; to 130 for deep throttle (O/F 200 is too cold for a gas-phase equilibrium)
 FPB_OF = [0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.60]  # ruling 2026-12-04: cover >= 0.15-0.6; down to 0.08 for deep throttle
-PB_P_BAR = [100.0, 300.0, 500.0, 800.0, 1200.0, 1600.0]
+PB_P_BAR = [100.0, 300.0, 500.0, 800.0, 1200.0, 1600.0, 2000.0, 2500.0]  # review 9 R9-1: room for intermediate solver iterates
 
 reac = cea.Mixture(["CH4(L)", "O2(L)"])
 prod = cea.Mixture(["CH4(L)", "O2(L)"], products_from_reactants=True)

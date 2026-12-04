@@ -44,7 +44,7 @@
     "note": "Engine self-test (power balance); supervisor ruling 2026-12-04 under Nicholas's delegation. No flight or hold-out data involved."
    },
    "gap": "With the sourced NASA SP-8107 efficiencies, fixed placeholder preburner mixture ratios (40 / 0.35) gave no power-balance point at O/F 3.8; the analog fuel-rich design temperature (SSME 1028.15 K) closes no design point.",
-   "change": "Preburner mixture ratios solved per operating point with fixed turbine geometry (flow capacity m*sqrt(T)/p from the design point); efficiencies switched to SP-8107; design turbine inlet temperatures: ox-rich 932 K (analog, NASA CR 19810014653 p.129), fuel-rich 1040 K = lowest value at which every C45 case balances (11.85 K above the SSME analog, 71 K below the 1111 K fuel-rich limit).",
+   "change": "Preburner mixture ratios solved per operating point with fixed turbine geometry (flow capacity m*sqrt(T)/p from the design point); efficiencies switched to SP-8107; design turbine inlet temperatures: ox-rich 932 K (analog, NASA CR 19810014653 p.129), fuel-rich 1040 K (11.85 K above the SSME analog, within the 84 K analog uncertainty of review 9 R9-4). Preburner tables to 2,500 bar; off-design solve with backtracking and adaptive continuation (R9-1). Turbine temperature limits unverified (R9-2): no case is judged inoperable.",
    "physical_reason": "Staged-combustion engines balance each shaft at every operating point by preburner valves (SSME OPOV/FPOV); turbine nozzles are fixed geometry, so off-design turbine flow follows the choked-nozzle capacity. A single fixed preburner mixture ratio for all operating points is not physical.",
    "sources": [
     "NASA SP-8107 (1974) Tables II-III",
