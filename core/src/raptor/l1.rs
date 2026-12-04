@@ -339,3 +339,140 @@ pub fn calibrate_chamber_pressure(base: &L1Params, target_thrust: f64, p_amb: f6
     }
     Ok(0.5 * (lo + hi))
 }
+
+/// Fixed-geometry turbine design (MA-002, supervisor ruling 2026-12-04).
+///
+/// At the design point (100 % throttle, nominal O/F, `p_amb`) the preburner
+/// mixture ratios are chosen so the turbine-inlet temperatures equal the
+/// given design temperatures (analog values with sources in vehicle.yaml);
+/// the turbine flow capacities Φ = ṁ √T / p_inlet (choked first-stage nozzle,
+/// fixed geometry) follow from that balanced state.
+#[derive(Clone, Copy, Debug)]
+pub struct TurbineDesign {
+    pub opb_mixture_ratio: f64,
+    pub fpb_mixture_ratio: f64,
+    /// Flow capacities ṁ√T/p [kg·K^½/(s·Pa)] of the LOX- and CH4-pump turbines.
+    pub cap_ox: f64,
+    pub cap_fuel: f64,
+    /// Design operating point (engine O/F, chamber pressure) — the start of
+    /// the continuation path to any off-design point.
+    pub design_mixture_ratio: f64,
+    pub design_chamber_pressure: f64,
+}
+
+/// Preburner mixture ratio giving turbine-inlet temperature `t` at `p`
+/// (bisection on the monotone table: OPB T falls, FPB T rises with O/F).
+fn preburner_of_for_temperature(opb: bool, t: f64, p: f64) -> Result<f64, L1Error> {
+    let (axis, name): (&[f64], &'static str) = if opb { (&t::OPB_OF, "OPB_T") } else { (&t::FPB_OF, "FPB_T") };
+    let (mut lo, mut hi) = (axis[0], axis[axis.len() - 1]);
+    let f = |of: f64| -> Result<f64, L1Error> { Ok(preburner_gas(opb, of, p)?.0 - t) };
+    let (flo, fhi) = (f(lo)?, f(hi)?);
+    if flo * fhi > 0.0 {
+        return Err(L1Error::OutOfTable(name, t, p / 1e5));
+    }
+    for _ in 0..200 {
+        let mid = 0.5 * (lo + hi);
+        let fm = f(mid)?;
+        if (fm < 0.0) == (flo < 0.0) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+        if hi - lo <= 1e-12 * hi {
+            break;
+        }
+    }
+    Ok(0.5 * (lo + hi))
+}
+
+fn with_of(p: &L1Params, ro: f64, rf: f64) -> L1Params {
+    let mut q = p.clone();
+    q.opb_mixture_ratio = ro;
+    q.fpb_mixture_ratio = rf;
+    q
+}
+
+fn capacities(s: &L1Solution) -> (f64, f64) {
+    let m_opb = s.opb_ox + s.opb_fuel;
+    let m_fpb = s.fpb_ox + s.fpb_fuel;
+    (m_opb * s.t_opb.sqrt() / s.p_opb, m_fpb * s.t_fpb.sqrt() / s.p_fpb)
+}
+
+/// Design point: preburner O/F that put the turbine inlets at `t_opb`,
+/// `t_fpb`, and the resulting turbine flow capacities.
+pub fn design_turbines(p: &L1Params, p_amb: f64, t_opb: f64, t_fpb: f64) -> Result<TurbineDesign, L1Error> {
+    let (mut ro, mut rf) = (p.opb_mixture_ratio, p.fpb_mixture_ratio);
+    for _ in 0..200 {
+        let s = solve(&with_of(p, ro, rf), p_amb)?;
+        let nro = preburner_of_for_temperature(true, t_opb, s.p_opb)?;
+        let nrf = preburner_of_for_temperature(false, t_fpb, s.p_fpb)?;
+        let done = (nro - ro).abs() <= 1e-12 * nro && (nrf - rf).abs() <= 1e-12 * nrf;
+        ro = nro;
+        rf = nrf;
+        if done {
+            let s = solve(&with_of(p, ro, rf), p_amb)?;
+            let (cap_ox, cap_fuel) = capacities(&s);
+            return Ok(TurbineDesign { opb_mixture_ratio: ro, fpb_mixture_ratio: rf, cap_ox, cap_fuel, design_mixture_ratio: p.mixture_ratio, design_chamber_pressure: p.chamber_pressure });
+        }
+    }
+    Err(L1Error::NotConverged)
+}
+
+/// Newton iteration on (ln r_o, ln r_f) at one operating point, from `start`.
+fn newton_capacity(p: &L1Params, p_amb: f64, d: &TurbineDesign, start: (f64, f64)) -> Result<(L1Solution, f64, f64), L1Error> {
+    let resid = |lo: f64, lf: f64| -> Result<([f64; 2], L1Solution), L1Error> {
+        let s = solve(&with_of(p, crate::math::exp(lo), crate::math::exp(lf)), p_amb)?;
+        let (co, cf) = capacities(&s);
+        Ok(([co / d.cap_ox - 1.0, cf / d.cap_fuel - 1.0], s))
+    };
+    let (mut lo, mut lf) = (crate::math::ln(start.0), crate::math::ln(start.1));
+    for _ in 0..100 {
+        let (r, s) = resid(lo, lf)?;
+        if r[0].abs() < 1e-11 && r[1].abs() < 1e-11 {
+            return Ok((s, crate::math::exp(lo), crate::math::exp(lf)));
+        }
+        let h = 1e-6;
+        let (ro_, _) = resid(lo + h, lf)?;
+        let (rf_, _) = resid(lo, lf + h)?;
+        let j = [[(ro_[0] - r[0]) / h, (rf_[0] - r[0]) / h], [(ro_[1] - r[1]) / h, (rf_[1] - r[1]) / h]];
+        let det = j[0][0] * j[1][1] - j[0][1] * j[1][0];
+        if det == 0.0 || !det.is_finite() {
+            return Err(L1Error::NotConverged);
+        }
+        let mut dlo = -(j[1][1] * r[0] - j[0][1] * r[1]) / det;
+        let mut dlf = -(-j[1][0] * r[0] + j[0][0] * r[1]) / det;
+        let m = dlo.abs().max(dlf.abs());
+        if m > 0.05 {
+            dlo *= 0.05 / m;
+            dlf *= 0.05 / m;
+        }
+        lo += dlo;
+        lf += dlf;
+    }
+    Err(L1Error::NotConverged)
+}
+
+/// Off-design operating point with fixed turbine geometry: the two preburner
+/// mixture ratios (valve settings) are the unknowns, chosen so both shafts
+/// balance and both turbines pass their flow at the design flow capacity
+/// (fixed-geometry off-design closure of 0D cycle models). The operating point
+/// is reached by continuation from the design point in small steps of engine
+/// O/F and chamber pressure, each solved by Newton iteration on
+/// (ln r_o, ln r_f) started from the previous step. Returns the balanced
+/// solution and the preburner mixture ratios.
+pub fn solve_off_design(p: &L1Params, p_amb: f64, d: &TurbineDesign) -> Result<(L1Solution, f64, f64), L1Error> {
+    let steps = 40usize;
+    let mut cur = (d.opb_mixture_ratio, d.fpb_mixture_ratio);
+    let mut last = None;
+    for k in 1..=steps {
+        let f = k as f64 / steps as f64;
+        let mut q = p.clone();
+        q.mixture_ratio = d.design_mixture_ratio + f * (p.mixture_ratio - d.design_mixture_ratio);
+        q.chamber_pressure = d.design_chamber_pressure + f * (p.chamber_pressure - d.design_chamber_pressure);
+        let (s, ro, rf) = newton_capacity(&q, p_amb, d, cur)?;
+        cur = (ro, rf);
+        last = Some(s);
+    }
+    let s = last.ok_or(L1Error::NotConverged)?;
+    Ok((s, cur.0, cur.1))
+}

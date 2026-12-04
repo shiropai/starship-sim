@@ -73,9 +73,12 @@ literals:
     "1e-4": { count: 1, kind: numerical, why: "Relative finite-difference step for log sensitivities" }
     "1e5": { count: 1, kind: unit, why: "Pa → bar" }
   core/src/raptor/l1.rs:
-    "1e-12": { count: 1, kind: numerical, why: "Bisection tolerance" }
+    "0.05": { count: 3, kind: numerical, why: "Newton step limit (5 % in preburner mixture ratio per iteration) of the fixed-geometry off-design solve (MA-002)" }
+    "1e-11": { count: 2, kind: numerical, why: "Flow-capacity residual tolerance of the off-design solve" }
+    "1e-12": { count: 4, kind: numerical, why: "Bisection / design-iteration tolerances" }
     "1e-13": { count: 2, kind: numerical, why: "Fixed-point convergence tolerance" }
-    "1e5": { count: 5, kind: unit, why: "Pa → bar" }
+    "1e-6": { count: 1, kind: numerical, why: "Finite-difference step of the off-design Newton Jacobian" }
+    "1e5": { count: 6, kind: unit, why: "Pa → bar" }
     "3.0": { count: 2, kind: math, why: "Cubic Hermite basis coefficients (3t², −3t²) of the PCHIP table interpolation (decision 0007)" }
   core/src/raptor/nozzle.rs:
     "1e-12": { count: 1, kind: numerical, why: "Bracket lower edge for the subsonic Mach solve" }
