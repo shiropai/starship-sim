@@ -1,5 +1,5 @@
 {
- "note": "Review 9 R9-4: one-at-a-time efficiency sensitivity over the same-class (SSME high-pressure staged-combustion) ranges of NASA SP-8107 Tables II-III. min_closable_fpb_K = lowest fuel-rich design turbine inlet temperature that closes the design point (ox-rich 932 K). The MA-002 adjustment (11.44 K) is smaller than this spread (84.3 K over the closing cases; eta_pump_ox at its low end does not close at all).",
+ "note": "Review 9 R9-4: one-at-a-time efficiency sensitivity over the same-class (SSME high-pressure staged-combustion) ranges of NASA SP-8107 Tables II-III. min_closable_fpb_K = lowest fuel-rich design turbine inlet temperature that closes the design point (ox-rich 932 K). The MA-002 adjustment (9.75 K) is smaller than this spread (84.3 K over the closing cases; eta_pump_ox at its low end does not close at all).",
  "cases": [
   {"case": "nominal (SP-8107 SSME values)", "min_closable_fpb_K": 1037.76, "p_opb_bar": 1000.5, "p_fpb_bar": 1058.0, "opb_of": 45.08, "fpb_of": 0.3418},
   {"case": "eta_pump_ox low = 0.696", "min_closable_fpb_K": null, "note": "no design point with a fuel-rich inlet up to 1200 K"},

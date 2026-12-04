@@ -44,14 +44,14 @@
     "note": "Engine self-test (power balance); supervisor ruling 2026-12-04 under Nicholas's delegation. No flight or hold-out data involved."
    },
    "gap": "With the sourced NASA SP-8107 efficiencies, fixed placeholder preburner mixture ratios (40 / 0.35) gave no power-balance point at O/F 3.8; the analog fuel-rich design temperature (SSME 1028.15 K) closes no design point for any ox-rich design temperature from 700 K to 1200 K. Finding (supervisor ruling 3): the SSME 1973 efficiencies (SP-8107) with the 932 K ox-rich temperature support at most about 3 % pump-power margin at 357 bar (efficiencies divided by 1 + m: no closable fuel-rich design temperature up to 1200 K above m of about 3 %); since Raptor 3 runs at this chamber pressure, its turbomachinery efficiencies or its ox-rich temperature must be better than these analogs.",
-   "change": "Preburner mixture ratios solved per operating point with fixed turbine geometry (flow capacity m*sqrt(T)/p from the design point); efficiencies switched to SP-8107; design turbine inlet temperatures: ox-rich 932 K (analog, NASA CR 19810014653 p.129; adjustment 0 K, raising it does not help closure), fuel-rich 1039.59 K = lowest value closing every C45 case including the full-power-level point (1038.59 K, bisection to 0.01 K) plus 1 K for the ruling's -1 K robustness check; 11.44 K above the SSME analog, within the 84 K analog uncertainty of review 9 R9-4. Supervisor ruling 3: the margin is a full-power-level point in the C45 envelope (sea level, O/F 3.6, 109 % rated Pc, SSME FPL analog NTRS 19820051474), where the same geometry balances at 1027.6 K ox-rich (95.6 K above the demonstrated 932 K) and 1099.5 K fuel-rich (below the 1111.1 K reference). Preburner tables to 2,500 bar; off-design solve with backtracking and adaptive continuation (R9-1). Turbine temperature limits unverified (R9-2): no case is judged inoperable; every O/F point 3.2-4.0 balances, none is power_limited.",
+   "change": "Preburner mixture ratios solved per operating point with fixed turbine geometry (flow capacity m*sqrt(T)/p from the design point); efficiencies switched to SP-8107; design turbine inlet temperatures: ox-rich 932 K (analog, NASA CR 19810014653 p.129; adjustment 0 K, raising it does not help closure), fuel-rich 1037.90 K = lowest value at which the rated nominal envelope and the full-power-level point (sea level, O/F 3.6, 109 % rated Pc, SSME FPL analog NTRS 19820051474) close (supervisor rulings 3 and 4; the O/F sweep does not take part in the choice); 9.75 K above the SSME analog, smaller than the 84 K analog uncertainty of review 9 R9-4. At the full-power-level point the same geometry balances at 1030.7 K ox-rich (98.7 K above the demonstrated 932 K, 230.7 K above the Soviet 800 K design maximum) and 1100.2 K fuel-rich. O/F 3.2 and 3.3 have no balance point at this design and are power_limited (evidence in data/reports/operable_of_range.json). Preburner tables to 2,500 bar; off-design solve with backtracking and adaptive continuation (R9-1); inner pressure solve reports PowerInfeasible when the loop gain reaches 1 (ruling 4). Turbine temperature limits unverified (R9-2).",
    "physical_reason": "Staged-combustion engines balance each shaft at every operating point by preburner valves (SSME OPOV/FPOV); turbine nozzles are fixed geometry, so off-design turbine flow follows the choked-nozzle capacity. A single fixed preburner mixture ratio for all operating points is not physical.",
    "sources": [
     "NASA SP-8107 (1974) Tables II-III",
     "NASA CR, Advanced Oxygen-Hydrocarbon Rocket Engine Study (1981), NTRS 19810014653, PDF p.25 and p.129",
     "Johnson & Colbo, Full power level development of the Space Shuttle main engine (1982), NTRS 19820051474 (abstract: full power level = 109 % rated power)"
    ],
-   "conservation": "Mass residual < 1e-15 and shaft power residual < 3e-15 on all 60 C45 cases.",
+   "conservation": "Mass residual < 1e-15 and shaft power residual < 3e-15 on all 58 balanced C45 cases (51 nominal incl. the full-power-level point, 7 O/F points).",
    "holdout_data_used": false,
    "affected_checkpoints": [
     "C25",
@@ -63,7 +63,7 @@
     "C82",
     "C84"
    ],
-   "flag": "simulated, ⚠ 模型調整: turbine_inlet_temperature_fpb (+11.44 K vs analog); turbine_inlet_temperature_opb unchanged (0 K)"
+   "flag": "simulated, ⚠ 模型調整: turbine_inlet_temperature_fpb (+9.75 K vs analog); turbine_inlet_temperature_opb unchanged (0 K)"
   }
  ]
 }

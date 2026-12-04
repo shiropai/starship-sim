@@ -1,6 +1,7 @@
 import { parse } from 'yaml';
 import vehicleYaml from '../../../data/vehicle.yaml?raw';
 import { auditParams, lookup } from '../data/audit';
+import operable from '../../../data/reports/operable_of_range.json';
 
 interface Param {
   value: number | null;
@@ -67,6 +68,7 @@ export function EnginePanel({ config = 'block2' }: { config?: 'block2' | 'v3' })
         <Readout path="raptor.raptor3.l1.chamber_pressure_100" label="燃燒室壓力（100% 節流）" scale={1e-5} unit="bar" />
         <Readout path="raptor.raptor3.thrust_sl" label="海平面推力" scale={1e-3} unit="kN" />
         <Readout path="raptor.raptor3.isp_sl" label="海平面比衝" unit="s" />
+        <FullPowerLevel />
       </div>
     );
   }
@@ -78,6 +80,33 @@ export function EnginePanel({ config = 'block2' }: { config?: 'block2' | 'v3' })
       <Readout path="raptor.rvac2.thrust_vac" label="RVac 2 真空推力" scale={1e-3} unit="kN" />
       <Readout path="raptor.raptor2.dry_mass" label="乾重" unit="kg" digits={0} />
     </div>
+  );
+}
+
+/**
+ * C45 / supervisor rulings 3 and 4: the self-test's full-power-level point
+ * (109 % rated Pc) with both ox-rich differences (demonstrated 932 K, Soviet
+ * 800 K design maximum) and the power-limited O/F points. Model-derived
+ * (MA-002, ⚠ 模型調整); the references are report-only, not limits.
+ */
+export function FullPowerLevel() {
+  const f = operable.full_power_level;
+  const limited = operable.power_limited.map((p) => p.engine_of.toFixed(1));
+  const sign = (x: number) => `${x >= 0 ? '+' : ''}${x.toFixed(1)}`;
+  return (
+    <section aria-label="全功率點" data-testid="full-power-level" style={{ border: '1px solid #333', padding: 12, marginTop: 12 }}>
+      <div>
+        全功率點（{(f.pc_over_rated * 100).toFixed(0)}% 額定燃燒室壓力，SSME FPL 類比）<span style={{ color: '#f5a623', fontWeight: 'bold' }}>⚠ 模型調整 MA-002</span>
+      </div>
+      <div data-testid="fpl-ox">
+        富氧渦輪入口 {f.ox_rich_K.toFixed(1)} K（比已展示的 932 K {sign(f.ox_rich_minus_932K)} K，比蘇聯 800 K 設計上限 {sign(f.ox_rich_minus_800K)} K）
+      </div>
+      <div data-testid="fpl-fuel">
+        富燃渦輪入口 {f.fuel_rich_K.toFixed(1)} K（比 1111.1 K 參考值 {sign(f.fuel_rich_minus_1111K)} K）
+      </div>
+      <div data-testid="fpl-limited">全推力下功率不足的 O/F：{limited.length ? limited.join('、') : '無'}</div>
+      <div style={{ fontSize: 12 }}>參考值只供比較，不是有來源的上限（上限尚未確立）。</div>
+    </section>
   );
 }
 
