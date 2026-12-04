@@ -41,7 +41,7 @@ sensors:
         - NOVATEL_OEM729
       reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
       pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
       note: "C79: maximum position/velocity output rate of the analog receiver."
     range_min:
       value: null
@@ -66,8 +66,8 @@ sensors:
         - NOVATEL_OEM729
       reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
       pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
-      note: "C79: single-point L1/L2 position accuracy 1.2 m RMS used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
+      note: "C79: single-point L1/L2 position accuracy 1.2 m RMS (RMS = standard deviation for zero-mean error) used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -88,7 +88,7 @@ sensors:
         - NOVATEL_OEM729
       reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
       pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
       note: "C79: maximum position/velocity output rate of the analog receiver."
     range_min:
       value: null
@@ -113,8 +113,8 @@ sensors:
         - NOVATEL_OEM729
       reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
       pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
-      note: "C79: velocity accuracy < 0.03 m/s RMS used as 1-sigma."
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
+      note: "C79: velocity accuracy < 0.03 m/s RMS (an RMS value is a standard deviation for zero-mean error, so it is used directly as 1-sigma)."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -275,7 +275,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: 1723.7
+      value: 995.2
       unit: Pa
       status: analog
       kind: physical
@@ -284,7 +284,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO used as the 1-sigma measurement error (an error band is a bound, so this is conservative). Sample rate stays unverified: set by the data-acquisition system, not the transducer."
+      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. Sample rate stays unverified: set by the data-acquisition system, not the transducer."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -326,7 +326,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: 1723.7
+      value: 995.2
       unit: Pa
       status: analog
       kind: physical
@@ -335,7 +335,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO used as the 1-sigma measurement error (an error band is a bound, so this is conservative). Sample rate stays unverified: set by the data-acquisition system, not the transducer."
+      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. Sample rate stays unverified: set by the data-acquisition system, not the transducer."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -455,7 +455,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 10,000 psia full scale = 68.95 MPa."
     noise_sigma:
-      value: 172369.0
+      value: 99517.0
       unit: Pa
       status: analog
       kind: physical
@@ -464,7 +464,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO used as the 1-sigma error (conservative)."
+      note: "C79: static error band ±0.25 % FSO of 10,000 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型，燃燒室壓力本身是校準值（C58）。
@@ -602,7 +602,7 @@ sensors:
         - NOVATEL_OEM729
       reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
       pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
       note: "C79: maximum position/velocity output rate of the analog receiver."
     range_min:
       value: null
@@ -627,8 +627,8 @@ sensors:
         - NOVATEL_OEM729
       reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
       pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
-      note: "C79: single-point L1/L2 position accuracy 1.2 m RMS used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
+      note: "C79: single-point L1/L2 position accuracy 1.2 m RMS (RMS = standard deviation for zero-mean error) used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -649,7 +649,7 @@ sensors:
         - NOVATEL_OEM729
       reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
       pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
       note: "C79: maximum position/velocity output rate of the analog receiver."
     range_min:
       value: null
@@ -674,8 +674,8 @@ sensors:
         - NOVATEL_OEM729
       reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
       pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
-      note: "C79: velocity accuracy < 0.03 m/s RMS used as 1-sigma."
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
+      note: "C79: velocity accuracy < 0.03 m/s RMS (an RMS value is a standard deviation for zero-mean error, so it is used directly as 1-sigma)."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -916,7 +916,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): water-cooled Gardon gauges of this family are the standard instrument for high heat fluxes in arc-jet and entry testing; not a claim about SpaceX instrumentation."
       note: "C79: 500 Btu/(ft2 s) range = 5.68 MW/m2 (catalogue range covering the modelled stagnation heating)."
     noise_sigma:
-      value: 28391.0
+      value: 16392.0
       unit: W/m^2
       status: analog
       kind: physical
@@ -925,7 +925,7 @@ sensors:
       reference_system: "Medtherm (Raptor Scientific) 64 Series Gardon-type heat flux transducer"
       pages: "64 Series product page: full-scale ranges 0.2 to 4000 Btu/(ft2 s), Gardon type for 5 to 4000; repeatability ±1/2 %; non-linearity ±2 % of full range; time constant < 50 ms for 250-4000 Btu/(ft2 s)"
       similarity: "Same class of real hardware (同級真實硬體): water-cooled Gardon gauges of this family are the standard instrument for high heat fluxes in arc-jet and entry testing; not a claim about SpaceX instrumentation."
-      note: "C79: repeatability ±1/2 % of range used as the 1-sigma noise; the ±2 % non-linearity is a bias, not modelled as noise."
+      note: "C79: repeatability ±1/2 % of the 500 Btu/(ft2 s) range; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The ±2 % non-linearity is a bias, not modelled as noise."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。物理由 C17 Sutton–Graves 提供，整合後才有值。
@@ -967,7 +967,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: 1723.7
+      value: 995.2
       unit: Pa
       status: analog
       kind: physical
@@ -976,7 +976,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO used as the 1-sigma measurement error (an error band is a bound, so this is conservative). Sample rate stays unverified: set by the data-acquisition system, not the transducer."
+      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. Sample rate stays unverified: set by the data-acquisition system, not the transducer."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1018,7 +1018,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: 1723.7
+      value: 995.2
       unit: Pa
       status: analog
       kind: physical
@@ -1027,7 +1027,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO used as the 1-sigma measurement error (an error band is a bound, so this is conservative). Sample rate stays unverified: set by the data-acquisition system, not the transducer."
+      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. Sample rate stays unverified: set by the data-acquisition system, not the transducer."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1147,7 +1147,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 10,000 psia full scale = 68.95 MPa."
     noise_sigma:
-      value: 172369.0
+      value: 99517.0
       unit: Pa
       status: analog
       kind: physical
@@ -1156,7 +1156,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO used as the 1-sigma error (conservative)."
+      note: "C79: static error band ±0.25 % FSO of 10,000 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型（RVac 假設與海平面引擎共用燃燒室，C46）。
