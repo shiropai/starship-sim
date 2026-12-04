@@ -13,6 +13,10 @@
 # `tunable_pending` lists tunables named in §16.6 whose parameters are not in
 # vehicle.yaml yet (they must be created, with a prior, before calibration);
 # the allocation test compares tunable + tunable_pending with the §16.6 column.
+# Rows that calibrate on a flight also declare `observables`, `n_params` (each
+# throttle segment counts) and `n_observables_min` (spec §16.6 校準觀測量,
+# review 8 R8-2); C52 requires n_params >= number of tunables and
+# n_params <= n_observables_min.
 #
 # Configurations: raptor_2019 (FAA Appendix G engine); block2 (Block 2 +
 # Raptor 2: Flights 7, 8, 10, 11); v3 (V3 + Raptor 3: Flights 12, 13, 15;
@@ -46,9 +50,9 @@ validations:
 flights_not_yet_in_data: [ flight5, flight8, flight10 ]
 
 allocation:
-  - { id: A1,  item: "Block 2 ascent timeline", checkpoints: [C28], config: block2, calibrate: [flight7], validate: [flight11], tunable: [super_heavy.dry_mass_block2], tunable_pending: [super_heavy.throttle_profile_block2], gate: threshold }
-  - { id: A2,  item: "Block 2 booster return and catch", checkpoints: [C31], config: block2, calibrate: [flight7], validate: [flight8], tunable: [], tunable_pending: [super_heavy.boostback_reserve_block2], gate: interval }
-  - { id: A3,  item: "Block 2 Ship ascent to SECO", checkpoints: [C34], config: block2, calibrate: [flight10], validate: [flight11], tunable: [ship.dry_mass_block2], tunable_pending: [ship.throttle_profile_block2], gate: interval }
+  - { id: A1,  item: "Block 2 ascent timeline", checkpoints: [C28], config: block2, calibrate: [flight7], validate: [flight11], tunable: [super_heavy.dry_mass_block2], tunable_pending: [super_heavy.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "liftoff to MECO", segments: 8 }, n_params: 4, n_observables_min: 8, gate: threshold }
+  - { id: A2,  item: "Block 2 booster return and catch", checkpoints: [C31], config: block2, calibrate: [flight7], validate: [flight8], tunable: [], tunable_pending: [super_heavy.boostback_reserve_block2], observables: { source: C76, quantities: [velocity, altitude], window: "hot staging to boostback end", segments: 4 }, n_params: 1, n_observables_min: 4, gate: interval }
+  - { id: A3,  item: "Block 2 Ship ascent to SECO", checkpoints: [C34], config: block2, calibrate: [flight10], validate: [flight11], tunable: [ship.dry_mass_block2], tunable_pending: [ship.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "hot staging to SECO", segments: 6 }, n_params: 3, n_observables_min: 6, gate: interval }
   - { id: A4,  item: "Block 2 entry and flip", checkpoints: [C35], config: block2, calibrate: [flight10], validate: [flight11], tunable: [], gate: interval }
   - { id: A5,  item: "Ascent guidance target (input, not validation)", checkpoints: [C49], config: block2, calibrate: [], validate: [], boundary: [flight11], tunable: [], gate: none }
   - { id: A6,  item: "V3 ascent timeline: extrapolation of the V2-calibrated model plus official V3 changes (spec §16.7); V3 flights never tune V3 simulated values", checkpoints: [C28], config: v3, calibrate: [], validate: [flight13, flight15], tunable: [], gate: report_only }

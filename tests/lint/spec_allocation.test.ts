@@ -19,7 +19,11 @@ function table(md: string): Map<string, string[]> {
   const rows = new Map<string, string[]>();
   for (const line of end < 0 ? rest : rest.slice(0, end)) {
     const m = /^\|\s*(A\d+)\s*\|/.exec(line);
-    if (m) rows.set(m[1], line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim().replace(/\\([_*\[\]|`])/g, '$1')));
+    if (!m) continue;
+    const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim().replace(/\\([_*\[\]|`])/g, '$1'));
+    // only the 8-column allocation tables; other §16.6 tables (e.g. the
+    // calibration-observables table) also start rows with an ID
+    if (cells.length === 8) rows.set(m[1], cells);
   }
   return rows;
 }

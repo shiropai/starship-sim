@@ -119,7 +119,8 @@ describe('C52 calibration/validation audit', () => {
 // value in vehicle.yaml is a listed tunable.
 type Alloc = {
   id: string; config: string; calibrate: string[]; validate: string[];
-  boundary?: string[]; tunable: string[];
+  boundary?: string[]; tunable: string[]; tunable_pending?: string[];
+  observables?: { quantities?: string[] }; n_params?: number; n_observables_min?: number;
 };
 
 export function auditAllocation(veh: Record<string, unknown>, alloc: Alloc[], pending: string[]): string[] {
@@ -137,6 +138,15 @@ export function auditAllocation(veh: Record<string, unknown>, alloc: Alloc[], pe
       }
     }
     for (const p of a.tunable) if (lookup(veh, p) === undefined) errors.push(`${a.id}: tunable ${p} not in vehicle.yaml`);
+    // Identifiability (review 8 R8-2): a row that calibrates on a flight
+    // must say what it fits and may not have more parameters than
+    // independent observables.
+    const nTunable = a.tunable.length + (a.tunable_pending ?? []).length;
+    if (a.calibrate.length > 0 && nTunable > 0) {
+      if (!a.observables?.quantities?.length) errors.push(`${a.id}: calibrates without declared observables`);
+      if (a.n_params === undefined || a.n_params < nTunable) errors.push(`${a.id}: n_params missing or below the number of tunables`);
+      else if (a.n_observables_min === undefined || a.n_params > a.n_observables_min) errors.push(`${a.id}: more parameters (${a.n_params}) than independent observables (${a.n_observables_min})`);
+    }
   }
   for (const p of calibrationInputs(veh).values()) {
     if (!tunables.has(p)) errors.push(`${p}: calibrated but not a §16.6 tunable`);
@@ -156,6 +166,9 @@ describe('C52 §16.6 allocation', () => {
     ['the same flight calibrating and validating', alloc.map((a) => (a.id === 'A1' ? { ...a, validate: ['flight7'] } : a))],
     ['a V3 flight in a Block 2 row', alloc.map((a) => (a.id === 'A1' ? { ...a, validate: ['flight15'] } : a))],
     ['an unknown flight', alloc.map((a) => (a.id === 'A1' ? { ...a, validate: ['flight99'] } : a))],
+    ['a calibrating row without observables', alloc.map((a) => (a.id === 'A1' ? { ...a, observables: undefined } : a))],
+    ['more parameters than observables', alloc.map((a) => (a.id === 'A3' ? { ...a, n_params: 7 } : a))],
+    ['n_params below the tunable count', alloc.map((a) => (a.id === 'A1' ? { ...a, n_params: 1 } : a))],
     ['a calibrated value that is not a tunable', alloc.map((a) => (a.id === 'A15' ? { ...a, tunable: [] } : a))],
   ])('rejects %s', (_n, bad) => {
     expect(auditAllocation(vehicle, bad as Alloc[], pending).length).toBeGreaterThan(0);
