@@ -1,7 +1,7 @@
-// C45 / supervisor ruling 4 — the engine bench shows the full-power-level
-// point with both ox-rich differences (932 K demonstrated, 800 K Soviet
-// design maximum) and the power-limited O/F points, from
-// data/reports/operable_of_range.json.
+// C45 / supervisor ruling 4 — the engine bench shows the full-power-level point.
+// Pass: the section shows the ox-rich temperature with both differences
+// (932 K demonstrated, 800 K Soviet design maximum), the ⚠ 模型調整 label and
+// every power-limited O/F point, as in data/reports/operable_of_range.json.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
