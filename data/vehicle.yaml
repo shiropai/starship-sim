@@ -191,7 +191,7 @@ aerothermo:
     reference_system: "Viking lander aeroshell (70° sphere-cone), axial-force coefficient, single-point DSMC bridging"
     pages: "WBM1998 Table 2 p.6 (Viking: ΔKn 6.2146, Knm 0.1805, RMS 4.3 %)"
     similarity: "Viking is the blunt body in the paper with flight data (and the widest, flattest forebody, 70°); Pathfinder gives the same 0.1804. Mars'01 (0.4894), Stardust (0.0756) and Microprobe (0.0475) show the spread across shapes, so Starship's own centre is not known: analog, not Starship data."
-    note: "C81: centre of the transitional regime (P_b = 1/2)."
+    note: "C81: centre of the transitional regime (P_b = 1/2). Review 8 minor 1: WBM1998 (all 6 pages read, figures included) does not state the length on which Kn∞ is based; its DSMC references [3]-[6] define the trajectories and must be read before the bridge is wired into the entry simulation (C35/C76). Diameter (9 m) vs length (~50 m) would shift the transition by a factor of ~5.5, and the Knm spread across shapes (0.0475-0.4894) must be propagated in the C35 entry report."
 
 launch_site:
   starbase_latitude:
