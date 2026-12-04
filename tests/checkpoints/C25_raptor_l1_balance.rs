@@ -8,11 +8,12 @@
 //! substance of this checkpoint is that the full-flow network actually closes
 //! at that pressure — both shafts in power balance, mass conserved at every
 //! node, preburners cooler than the main chamber — with every input read from
-//! data/vehicle.yaml.
+//! data/vehicle.yaml, at the MA-002 design point (turbine inlets at the design
+//! temperatures, review 11 R11-1).
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
-use starship_core::raptor::l1::{calibrate_chamber_pressure, solve, L1Params};
+use starship_core::raptor::l1::{calibrate_chamber_pressure, design_turbines, solve, L1Params};
 
 fn vehicle() -> Value {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
@@ -70,7 +71,16 @@ fn c25_raptor3_sea_level_balance() {
     println!("C25: calibrated Pc {:.9e} Pa ({:.2} bar); vehicle.yaml {:.6e} Pa", pc_fit, pc_fit / 1e5, pc);
     assert!((pc_fit - pc).abs() <= 1e-6 * pc, "vehicle.yaml chamber_pressure_100 is stale: model gives {pc_fit:.6e}");
 
+    // Review 11 R11-1: check the network at the MA-002 design point (preburner
+    // mixture ratios that put the turbine inlets at the design temperatures),
+    // not at the iteration start values in vehicle.yaml.
+    let (t_opb, t_fpb) = (param(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_opb", &["analog"]), param(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_fpb", &["simulated"]));
+    let d = design_turbines(&p, P0, t_opb, t_fpb).expect("MA-002 design point");
+    let mut p = p;
+    p.opb_mixture_ratio = d.opb_mixture_ratio;
+    p.fpb_mixture_ratio = d.fpb_mixture_ratio;
     let s = solve(&p, P0).unwrap();
+    assert!((s.t_opb - t_opb).abs() < 1e-6 && (s.t_fpb - t_fpb).abs() < 1e-6, "not at the design temperatures: {:.3} / {:.3} K", s.t_opb, s.t_fpb);
     let err = (s.thrust - target) / target;
     println!(
         "C25: F_sl {:.1} kN (target {:.1} kN, {:+.2e}), F_vac {:.1} kN, mdot {:.2} kg/s, Isp_sl {:.1} s, Isp_vac {:.1} s",
