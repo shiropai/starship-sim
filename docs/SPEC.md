@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 317 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 317**，匯出時間 2026-12-04 19:55 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 318 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 318**，匯出時間 2026-12-04 23:27 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1258,6 +1258,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督裁定 10 | 富燃預燃室維持平衡模型（14ad2c9）；G-1～G-3 審查（4ab1049） | [ruling-2026-12-04-j-fuel-rich-kinetics.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-04-j-fuel-rich-kinetics.md) | C75 改為氣相平衡（Astrium 實測支持），寫入 K-1～K-3；§7.2 富燃溫度標示更新；C37 補低轉速區與吸引區說明；K-1～K-3 程式交建置執行緒 |
 | 監督裁定 11 | C75 打勾：K-1～K-3 結果 | [ruling-2026-12-04-k-c75-tick.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-04-k-c75-tick.md) | §7.2 富燃溫度標示改為 K-1 實際結果，數字以 fuel\_rich\_uncertainty.json 為準（rev 317） |
 | 程式審查 11 | C75 打勾後的提交（至 d1376ef） | [test-review-2026-12-05-g.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-g.md) | 規格小修（§7.2 富燃溫度標示）於 rev 317 處理；其餘交建置執行緒 |
+| 監督裁定 12 | C49／C78 三項缺值（fa8e888） | [ruling-2026-12-05-l-c49-inputs.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-l-c49-inputs.md) | §16.6 校準觀測量 A3 寫明乾重與第一段節流共線、C34 需另一個觀測量；關機高度、緯度、初始質量與容差佐證交建置執行緒 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1318,7 +1319,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | --- | --- | --- | --- |
 | A1 | C76 影片流程讀出的助推器直播速度與高度（起飛到 MECO，附讀數解析度與判讀不確定度），切成 8 個不重疊時段，每段取速度增量 | 4：乾重 1、節流 3 段（Max-Q 前、Max-Q 節流下降段、之後到 MECO）。段界不是可調參數，取 C76 從直播讀出的加速度轉折點 | 8 |
 | A2 | 同上，熱分離到 boostback 結束的助推器速度與高度，切成 4 段 | 1：boostback 預留推進劑 | 4 |
-| A3 | 同上，熱分離到 SECO 的 Ship 直播速度與高度，切成 6 段 | 3：乾重 1、節流 2 段（全推力段、SECO 前節流段） | 6 |
+| A3 | 同上，熱分離到 SECO 的 Ship 直播速度與高度，切成 6 段。注意：在固定節流的時段內，加速度只能定出質量與節流的比值，所以乾重與第一段節流共線，只靠速度與高度分不開。C34 必須另加一個觀測量才能分開兩者，例如 SECO 時的剩餘推進劑或直播量表讀數；找不到時依下方「不可辨識時」的退路處理（監督裁定 12） | 3：乾重 1、節流 2 段（全推力段、SECO 前節流段） | 6 |
 
 檢查分兩層：（1）C52 靜態檢查 validation.yaml：有可調參數且有校準航次的列，必須寫出觀測量、參數數與獨立觀測量下限，參數數不得超過下限。（2）C28、C31、C34 校準時報告擬合的 Jacobian 秩與參數相關矩陣：秩小於參數數，或任一相關係數 |ρ| ≥ 0.95，判為不可辨識、校準失敗。不可辨識時，只能把乾重固定在有標記的先驗值、只校準節流，或改為只報告；這個改變要先寫進本表。觀測量量測完成前，這三列的校準不執行，結果只報告。
 
