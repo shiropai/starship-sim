@@ -12,8 +12,8 @@
 //! Huang, 1971), §7 p.283 (PDF p.292): "assumed that the flow is laminar for Reynolds
 //! numbers less than 1200" (analog). Context: the chapter on controls and
 //! valves, as a simplification "for most calculations" of line and valve
-//! pressure drop, i.e. a design-handbook rule for propellant ducts, not a
-//! measured transition. The textbook value Re ~ 2300 (White, Fluid Mechanics;
+//! pressure drop: a conservative design criterion for propellant ducts, not a
+//! physical transition Reynolds number. The textbook value Re ~ 2300 (White, Fluid Mechanics;
 //! Schlichting, Boundary-Layer Theory) could not be checked against a page in
 //! this project, so the read SP-125 rule is used (review 5 minor b, C80,
 //! supervisor note 2026-12-05). The transitional band is not modelled
