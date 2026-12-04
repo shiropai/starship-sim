@@ -8,3 +8,4 @@ pub mod selftest;
 pub mod l0;
 pub mod l1;
 pub mod l1_tables;
+pub mod arclength;

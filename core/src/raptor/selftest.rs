@@ -89,6 +89,11 @@ pub struct CaseResult {
     pub t_fpb: f64,
     pub opb_mixture_ratio: f64,
     pub fpb_mixture_ratio: f64,
+    /// Preburner-pressure loop gain; > 1 marks the high-pressure branch,
+    /// whose physical stability is open (supervisor ruling 6 F-4).
+    pub loop_gain: f64,
+    pub p_opb: f64,
+    pub p_fpb: f64,
 }
 
 #[derive(Debug)]
@@ -137,7 +142,7 @@ fn run_inner(base: &L1Params, design: Option<&TurbineDesign>, cases: &[Case]) ->
         if power_residual[0] >= 1e-3 || power_residual[1] >= 1e-3 {
             return Err(SelfTestError::PowerBalance(c, power_residual));
         }
-        out.push(CaseResult { case: c, thrust: s.thrust, mass_residual, power_residual, t_opb: s.t_opb, t_fpb: s.t_fpb, opb_mixture_ratio: ro, fpb_mixture_ratio: rf });
+        out.push(CaseResult { case: c, thrust: s.thrust, mass_residual, power_residual, t_opb: s.t_opb, t_fpb: s.t_fpb, opb_mixture_ratio: ro, fpb_mixture_ratio: rf, loop_gain: s.loop_gain, p_opb: s.p_opb, p_fpb: s.p_fpb });
     }
     // Monotonicity: thrust rises with throttle (throttle sweep, start ramp),
     // falls along the shutdown ramp and with rising back pressure.

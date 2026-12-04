@@ -72,15 +72,16 @@ literals:
     "1e-12": { count: 1, kind: numerical, why: "Bisection tolerance" }
     "1e-4": { count: 1, kind: numerical, why: "Relative finite-difference step for log sensitivities" }
     "1e5": { count: 1, kind: unit, why: "Pa → bar" }
+  core/src/raptor/arclength.rs:
+    "1.3": { count: 1, kind: numerical, why: "Arclength step growth after a converged corrector" }
+    "1e-11": { count: 1, kind: numerical, why: "Newton corrector convergence (largest update)" }
+    "1e-7": { count: 1, kind: numerical, why: "Forward-difference step of the Jacobian (unknowns of order 1)" }
+    "1e-9": { count: 1, kind: numerical, why: "Smallest arclength step before the walk gives up" }
   core/src/raptor/l1.rs:
-    "0.05": { count: 3, kind: numerical, why: "Newton step limit (5 % in preburner mixture ratio per iteration) of the fixed-geometry off-design solve (MA-002)" }
-    "1e-11": { count: 2, kind: numerical, why: "Flow-capacity residual tolerance of the off-design solve" }
+    "0.02": { count: 1, kind: numerical, why: "First pseudo-arclength step of the off-design continuation (ruling 6 F-2)" }
+    "0.05": { count: 1, kind: numerical, why: "Largest pseudo-arclength step of the off-design continuation; unknowns are ln(O/F), pressure ratios and the path parameter, all of order 1" }
     "1e-12": { count: 4, kind: numerical, why: "Bisection / design-iteration tolerances" }
     "1e-13": { count: 2, kind: numerical, why: "Fixed-point convergence tolerance" }
-    "1e-6": { count: 1, kind: numerical, why: "Finite-difference step of the off-design Newton Jacobian" }
-    "0.1": { count: 2, kind: numerical, why: "Largest continuation step of the off-design solve (review 9 R9-1); repeated in off_design_path_end, which follows the same path (ruling 4)" }
-    "1.5": { count: 2, kind: numerical, why: "Continuation step growth factor after a successful Newton solve (solve_off_design and off_design_path_end)" }
-    "1e-4": { count: 2, kind: numerical, why: "Smallest continuation step before the off-design solve gives up (solve_off_design and off_design_path_end)" }
     "1e-3": { count: 1, kind: numerical, why: "LOOP_GAIN_EPS: PowerInfeasible needs loop gain >= 1 - 1e-3; balanced C45 cases reach 0.9966, power-limited stops 0.9997 (supervisor ruling 5 E-3, checked in C45)" }
     "1e-7": { count: 4, kind: numerical, why: "Relative finite-difference step in preburner pressure: Jacobian of the accelerated inner solve and of the loop gain (supervisor ruling 4)" }
     "4.0": { count: 1, kind: math, why: "Discriminant tr² − 4 det of the 2×2 eigenvalue problem (loop gain = spectral radius)" }

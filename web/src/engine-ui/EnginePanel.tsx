@@ -1,7 +1,7 @@
 import { parse } from 'yaml';
 import vehicleYaml from '../../../data/vehicle.yaml?raw';
 import { auditParams, lookup } from '../data/audit';
-import operable from '../../../data/reports/operable_of_range.json';
+import operableJson from '../../../data/reports/operable_of_range.json';
 
 interface Param {
   value: number | null;
@@ -105,10 +105,20 @@ export function FullPowerLevel() {
         富燃渦輪入口 {f.fuel_rich_K.toFixed(1)} K（比 1111.1 K 參考值 {sign(f.fuel_rich_minus_1111K)} K）
       </div>
       <div data-testid="fpl-limited">全推力下功率不足的 O/F：{limited.length ? limited.join('、') : '無'}</div>
+      <div data-testid="fpl-branch">
+        高壓分支（迴路增益 &gt; 1）的 O/F：{operable.high_pressure_branch.map((h) => h.engine_of.toFixed(1)).join('、') || '無'}。L1 的平衡分支選擇待穩定性分析。
+      </div>
       <div style={{ fontSize: 12 }}>參考值只供比較，不是有來源的上限（上限尚未確立）。</div>
     </section>
   );
 }
+
+type Operable = {
+  full_power_level: { pc_over_rated: number; ox_rich_K: number; fuel_rich_K: number; ox_rich_minus_932K: number; ox_rich_minus_800K: number; fuel_rich_minus_1111K: number };
+  power_limited: { engine_of: number }[];
+  high_pressure_branch: { engine_of: number }[];
+};
+const operable = operableJson as unknown as Operable;
 
 /** C86: the always-visible list of flagged values (rule 7, "醒目標註"). */
 export function FlaggedList() {

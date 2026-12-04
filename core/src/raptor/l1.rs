@@ -288,15 +288,67 @@ fn spectral_radius(p: &L1Params, fl: &Flows, p_opb: f64, p_fpb: f64) -> Result<f
 /// that fails to converge, including the pass limit, stays NotConverged.
 pub const LOOP_GAIN_EPS: f64 = 1e-3;
 
-/// Balance equations at given preburner pressures, for continuation in all
-/// unknowns (ruling 5 E-1): (F(p) − p for both preburners, both turbine flow
-/// capacities ṁ√T/p, loop gain).
-pub fn balance_equations(p: &L1Params, p_amb: f64, p_opb: f64, p_fpb: f64) -> Result<([f64; 2], [f64; 2], f64), L1Error> {
+/// Balance equations at given preburner pressures (rulings 5 and 6):
+/// F(p) − p for both preburners, both turbine flow capacities ṁ√T/p, both
+/// turbine-inlet temperatures and the loop gain.
+#[derive(Clone, Copy, Debug)]
+pub struct Balance {
+    pub g: [f64; 2],
+    pub cap: [f64; 2],
+    pub t: [f64; 2],
+    pub loop_gain: f64,
+}
+
+pub fn balance_equations(p: &L1Params, p_amb: f64, p_opb: f64, p_fpb: f64) -> Result<Balance, L1Error> {
     let fl = flows(p, p_amb)?;
     let (f0, f1) = pressure_map(p, &fl, p_opb, p_fpb)?;
     let to = preburner_gas(true, p.opb_mixture_ratio, p_opb)?.0;
     let tf = preburner_gas(false, p.fpb_mixture_ratio, p_fpb)?.0;
-    Ok(([f0 - p_opb, f1 - p_fpb], [fl.m_opb * to.sqrt() / p_opb, fl.m_fpb * tf.sqrt() / p_fpb], spectral_radius(p, &fl, p_opb, p_fpb)?))
+    Ok(Balance { g: [f0 - p_opb, f1 - p_fpb], cap: [fl.m_opb * to.sqrt() / p_opb, fl.m_fpb * tf.sqrt() / p_fpb], t: [to, tf], loop_gain: spectral_radius(p, &fl, p_opb, p_fpb)? })
+}
+
+/// Full solution at preburner pressures that satisfy the pressure balance
+/// (found by continuation, possibly on the high-pressure branch with loop
+/// gain > 1, which the fixed-point iteration of [`solve`] cannot reach).
+pub fn solution_at(p: &L1Params, p_amb: f64, p_opb: f64, p_fpb: f64) -> Result<L1Solution, L1Error> {
+    let fl = flows(p, p_amb)?;
+    let p_inj = (1.0 + p.k_preburner_injector) * p_opb.max(p_fpb);
+    let p_f_out = p_inj + p.k_cooling_jacket * p.chamber_pressure;
+    let w_ox = fl.mdot_ox * (p_inj - p.pump_inlet_ox) / (t::RHO_LOX * p.eta_pump_ox);
+    let w_f = fl.mdot_fuel * (p_f_out - p.pump_inlet_fuel) / (t::RHO_LCH4 * p.eta_pump_fuel);
+    let (to, cpo, go) = preburner_gas(true, p.opb_mixture_ratio, p_opb)?;
+    let (tf, cpf, gf) = preburner_gas(false, p.fpb_mixture_ratio, p_fpb)?;
+    let (pr_turbine_ox, pr_turbine_fuel) = (p_opb / fl.p_te, p_fpb / fl.p_te);
+    Ok(L1Solution {
+        mdot_total: fl.mdot,
+        mdot_ox: fl.mdot_ox,
+        mdot_fuel: fl.mdot_fuel,
+        mdot_film: fl.mdot_film,
+        opb_ox: fl.opb_ox,
+        opb_fuel: fl.opb_fuel,
+        fpb_ox: fl.fpb_ox,
+        fpb_fuel: fl.fpb_fuel,
+        p_opb,
+        p_fpb,
+        t_opb: to,
+        t_fpb: tf,
+        t_chamber: fl.t_chamber,
+        p_turbine_exit: fl.p_te,
+        p_pump_ox_out: p_inj,
+        p_pump_fuel_out: p_f_out,
+        pr_turbine_ox,
+        pr_turbine_fuel,
+        power_pump_ox: w_ox,
+        power_pump_fuel: w_f,
+        power_turbine_ox: p.eta_turbine_ox * fl.m_opb * turbine_work(cpo, to, go, pr_turbine_ox),
+        power_turbine_fuel: p.eta_turbine_fuel * fl.m_fpb * turbine_work(cpf, tf, gf, pr_turbine_fuel),
+        cstar: fl.cstar,
+        cf_vac: fl.cf_vac,
+        thrust_vac: fl.thrust_vac,
+        thrust: fl.thrust,
+        iterations: 0,
+        loop_gain: spectral_radius(p, &fl, p_opb, p_fpb)?,
+    })
 }
 
 /// Solve the steady network at ambient pressure `p_amb`.
@@ -568,150 +620,57 @@ pub fn design_turbines(p: &L1Params, p_amb: f64, t_opb: f64, t_fpb: f64) -> Resu
     Err(L1Error::NotConverged)
 }
 
-/// Newton iteration on (ln r_o, ln r_f) at one operating point, from `start`.
-fn newton_capacity(p: &L1Params, p_amb: f64, d: &TurbineDesign, start: (f64, f64)) -> Result<(L1Solution, f64, f64), L1Error> {
-    let resid = |lo: f64, lf: f64| -> Result<([f64; 2], L1Solution), L1Error> {
-        let s = solve(&with_of(p, crate::math::exp(lo), crate::math::exp(lf)), p_amb)?;
-        let (co, cf) = capacities(&s);
-        Ok(([co / d.cap_ox - 1.0, cf / d.cap_fuel - 1.0], s))
-    };
-    let (mut lo, mut lf) = (crate::math::ln(start.0), crate::math::ln(start.1));
-    for _ in 0..100 {
-        let (r, s) = resid(lo, lf)?;
-        if r[0].abs() < 1e-11 && r[1].abs() < 1e-11 {
-            return Ok((s, crate::math::exp(lo), crate::math::exp(lf)));
-        }
-        let h = 1e-6;
-        let (ro_, _) = resid(lo + h, lf)?;
-        let (rf_, _) = resid(lo, lf + h)?;
-        let j = [[(ro_[0] - r[0]) / h, (rf_[0] - r[0]) / h], [(ro_[1] - r[1]) / h, (rf_[1] - r[1]) / h]];
-        let det = j[0][0] * j[1][1] - j[0][1] * j[1][0];
-        if det == 0.0 || !det.is_finite() {
-            return Err(L1Error::NotConverged);
-        }
-        let mut dlo = -(j[1][1] * r[0] - j[0][1] * r[1]) / det;
-        let mut dlf = -(-j[1][0] * r[0] + j[0][0] * r[1]) / det;
-        let m = dlo.abs().max(dlf.abs());
-        if m > 0.05 {
-            dlo *= 0.05 / m;
-            dlf *= 0.05 / m;
-        }
-        // Backtracking: halve the step while the trial point has no balance
-        // or does not reduce the residual (review 9 R9-1: iterates must stay
-        // where the network is solvable).
-        let norm = |x: [f64; 2]| x[0].abs().max(x[1].abs());
-        let mut accepted = false;
-        let mut last_trial = L1Error::NotConverged;
-        for _ in 0..30 {
-            match resid(lo + dlo, lf + dlf) {
-                Ok((rt, _)) => {
-                    if norm(rt) < norm(r) {
-                        accepted = true;
-                        break;
-                    }
-                    last_trial = L1Error::NotConverged;
-                }
-                Err(e) => last_trial = e,
-            }
-            dlo *= 0.5;
-            dlf *= 0.5;
-        }
-        if !accepted {
-            // Ruling 4: if even the smallest step towards balance has no
-            // shaft balance (inner solve PowerInfeasible), the balance point
-            // lies beyond the power-feasible region: report that, not a
-            // failed iteration.
-            return Err(last_trial);
-        }
-        lo += dlo;
-        lf += dlf;
-    }
-    Err(L1Error::NotConverged)
-}
-
 /// Off-design operating point with fixed turbine geometry: the two preburner
-/// mixture ratios (valve settings) are the unknowns, chosen so both shafts
-/// balance and both turbines pass their flow at the design flow capacity
-/// (fixed-geometry off-design closure of 0D cycle models). The operating point
-/// is reached by continuation from the design point in small steps of engine
-/// O/F and chamber pressure, each solved by Newton iteration on
-/// (ln r_o, ln r_f) started from the previous step. Returns the balanced
-/// solution and the preburner mixture ratios.
+/// mixture ratios (valve settings) and the two preburner pressures are the
+/// unknowns, chosen so both pressure balances hold (each turbine delivers its
+/// pump's power) and both turbines pass their flow at the design flow
+/// capacity (fixed-geometry off-design closure of 0D cycle models).
+///
+/// Supervisor ruling 6 (F-2): the operating point is reached by
+/// pseudo-arclength continuation in all four unknowns and the path parameter
+/// s (s = 0 design point, s = 1 target; engine O/F and chamber pressure are
+/// interpolated). This follows the balance branch through loop gain 1 onto
+/// the high-pressure branch when that is where the branch goes; which branch
+/// is physically stable is open (ruling 6 F-4) and is reported through
+/// `loop_gain`. PowerInfeasible is returned only when the branch turns back
+/// (a fold in s) before the target: then no balance point exists there.
+/// Returns the balanced solution and the preburner mixture ratios.
 pub fn solve_off_design(p: &L1Params, p_amb: f64, d: &TurbineDesign) -> Result<(L1Solution, f64, f64), L1Error> {
-    // Adaptive continuation in the path parameter f ∈ [0, 1] (0 = design
-    // point, 1 = target): halve the step when a Newton solve fails, grow it
-    // after a success; give up when the step falls below 1e−4.
-    let at = |f: f64| {
+    let at = |sp: f64| {
         let mut q = p.clone();
-        q.mixture_ratio = d.design_mixture_ratio + f * (p.mixture_ratio - d.design_mixture_ratio);
-        q.chamber_pressure = d.design_chamber_pressure + f * (p.chamber_pressure - d.design_chamber_pressure);
+        q.mixture_ratio = d.design_mixture_ratio + sp * (p.mixture_ratio - d.design_mixture_ratio);
+        q.chamber_pressure = d.design_chamber_pressure + sp * (p.chamber_pressure - d.design_chamber_pressure);
         q
     };
-    let (mut f, mut h) = (0.0f64, 0.025f64);
-    let mut cur = (d.opb_mixture_ratio, d.fpb_mixture_ratio);
-    let mut last: Option<L1Solution> = None;
-    let mut last_err = L1Error::NotConverged;
-    while f < 1.0 {
-        let fn_ = (f + h).min(1.0);
-        match newton_capacity(&at(fn_), p_amb, d, cur) {
-            Ok((s, ro, rf)) => {
-                f = fn_;
-                cur = (ro, rf);
-                last = Some(s);
-                h = (h * 1.5).min(0.1);
-            }
-            Err(e) => {
-                last_err = e;
-                h *= 0.5;
-                if h < 1e-4 {
-                    return Err(last_err);
-                }
-            }
-        }
-    }
-    let s = last.ok_or(last_err)?;
-    Ok((s, cur.0, cur.1))
-}
-
-/// Where the continuation path of [`solve_off_design`] ends (supervisor
-/// ruling 4: evidence for power-limited points). `reached` is the path
-/// parameter of the last balanced point (1 = target reached), `residual` the
-/// largest flow-capacity mismatch still left there when the target was not
-/// reached, and `loop_gain` the preburner-pressure loop gain of that point.
-/// A loop gain near 1 where the path stops means the balance branch has run
-/// into the edge of the power-feasible region (beyond it the turbines
-/// cannot drive the pumps at any pressure), not that an iteration failed.
-#[derive(Clone, Copy, Debug)]
-pub struct PathEnd {
-    pub reached: f64,
-    pub opb_mixture_ratio: f64,
-    pub fpb_mixture_ratio: f64,
-    pub loop_gain: f64,
-    pub p_opb: f64,
-    pub p_fpb: f64,
-}
-
-/// Follow the same continuation as [`solve_off_design`] and report where it ends.
-pub fn off_design_path_end(p: &L1Params, p_amb: f64, d: &TurbineDesign) -> Result<PathEnd, L1Error> {
-    let at = |f: f64| {
-        let mut q = p.clone();
-        q.mixture_ratio = d.design_mixture_ratio + f * (p.mixture_ratio - d.design_mixture_ratio);
-        q.chamber_pressure = d.design_chamber_pressure + f * (p.chamber_pressure - d.design_chamber_pressure);
-        q
+    let q0 = at(0.0);
+    let s0 = solve(&with_of(&q0, d.opb_mixture_ratio, d.fpb_mixture_ratio), p_amb)?;
+    let p_ref = s0.p_turbine_exit;
+    let eqs = |y: &[f64]| -> Result<Vec<f64>, L1Error> {
+        let q = with_of(&at(y[4]), crate::math::exp(y[0]), crate::math::exp(y[1]));
+        let b = balance_equations(&q, p_amb, y[2] * p_ref, y[3] * p_ref)?;
+        Ok(vec![b.g[0] / p_ref, b.g[1] / p_ref, b.cap[0] / d.cap_ox - 1.0, b.cap[1] / d.cap_fuel - 1.0])
     };
-    let (mut f, mut h) = (0.0f64, 0.025f64);
-    let mut cur = (d.opb_mixture_ratio, d.fpb_mixture_ratio);
-    while f < 1.0 && h >= 1e-4 {
-        let fn_ = (f + h).min(1.0);
-        match newton_capacity(&at(fn_), p_amb, d, cur) {
-            Ok((_, ro, rf)) => {
-                f = fn_;
-                cur = (ro, rf);
-                h = (h * 1.5).min(0.1);
-            }
-            Err(_) => h *= 0.5,
+    let y0 = [crate::math::ln(d.opb_mixture_ratio), crate::math::ln(d.fpb_mixture_ratio), s0.p_opb / p_ref, s0.p_fpb / p_ref, 0.0];
+    let mut end: Option<Vec<f64>> = None;
+    let mut folded = false;
+    super::arclength::follow(&eqs, &y0, &[0.0, 0.0, 0.0, 0.0, 1.0], 0.02, |_| 0.05, 2000, |prev, next, t| {
+        if t[4] <= 0.0 {
+            folded = true;
+            return false;
         }
+        if next[4] >= 1.0 {
+            let w = (1.0 - prev[4]) / (next[4] - prev[4]);
+            let y_ref: Vec<f64> = prev.iter().zip(next).map(|(a, b)| a + w * (b - a)).collect();
+            end = super::arclength::correct(&eqs, &y_ref, &[0.0, 0.0, 0.0, 0.0, 1.0]);
+            return false;
+        }
+        true
+    });
+    if folded {
+        return Err(L1Error::PowerInfeasible("the balance branch turns back before this operating point"));
     }
-    let s = solve(&with_of(&at(f), cur.0, cur.1), p_amb)?;
-    Ok(PathEnd { reached: f, opb_mixture_ratio: cur.0, fpb_mixture_ratio: cur.1, loop_gain: s.loop_gain, p_opb: s.p_opb, p_fpb: s.p_fpb })
+    let y = end.ok_or(L1Error::NotConverged)?;
+    let (ro, rf) = (crate::math::exp(y[0]), crate::math::exp(y[1]));
+    let q = with_of(p, ro, rf);
+    Ok((solution_at(&q, p_amb, y[2] * p_ref, y[3] * p_ref)?, ro, rf))
 }
