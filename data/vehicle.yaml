@@ -1170,12 +1170,12 @@ sim:
     similarity: "Cryogenic LOX and methane wet the tank wall with contact angle near 0°, as in the experiment; the criterion is dimensionless (Δρ a R² / σ with the tank radius R), so it transfers to a 9 m tank. It is a hydrostatic-stability limit measured in small tubes, not a Starship settling measurement: analog."
     note: "Review 2 F / C80: the Bond number uses the tank RADIUS as length scale (L = R in core::fluid::settling::bond_number); above 0.84 acceleration controls the interface, below it surface tension does. Replaces the former design value 10. 需來源（更直接的）: C61 shows a ±20 % change moves the settling time by about ±20 %, beyond ±3 %, so a full-scale (large-tank) confirmation of this small-tube analog is still wanted."
   settling_hysteresis_band:
-    value: null
+    value: 0.05
     unit: "1"
-    status: unverified
-    note: "Relative hysteresis around settling_bond_threshold (C22). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-    kind: physical
-    placeholder: 0.05
+    status: design
+    kind: numerical
+    evidence: "Decision debounce of the settling state machine, not a fluid property: TN D-2267 gives a single critical Bond number (0.84), and the band only stops the monitor toggling when Bo hovers at the threshold through integration and sensor noise. Pending C82 (sensitivity of the switching time to the band)."
+    note: "C80: reclassified from a physical design value to a numerical setting (review 2 F)."
   cfd_gci_threshold:
     value: 0.01
     unit: "1"

@@ -3,7 +3,8 @@
 // no physical quantity is marked design (0 violations: each one was given a
 // basis or turned unverified, and the checkpoints using it are 待補依據);
 // the simulator code (core/src, web/src) never reads an unverified value's
-// `placeholder`, and only tests of 待補依據 checkpoints do; the list of values
+// `placeholder`, and only tests of checkpoints not yet ticked (待補依據 or
+// 進行中) do; the list of values
 // backed only by secondary sources is current (data/reports/secondary_only.json,
 // quoted by C62).
 // Review 4: calibrated/derived values resting on an unverified input name
@@ -42,7 +43,7 @@ const walk = (d: string): string[] =>
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 
-it('C73 placeholders are read only by tests of 待補依據 checkpoints', () => {
+it('C73 placeholders are read only by tests of not-yet-ticked checkpoints (待補依據, 進行中)', () => {
   // bench: timing-only performance harness (C48); its numbers are never shown as physics.
   const allowed = new Set([`${root}web/src/data/audit.ts`, `${root}web/src/bench/main.ts`]);
   for (const f of [...walk(`${root}core/src`), ...walk(`${root}web/src`)]) {
@@ -50,7 +51,7 @@ it('C73 placeholders are read only by tests of 待補依據 checkpoints', () => 
     expect(readFileSync(f, 'utf8').includes('placeholder'), `${f} reads placeholders`).toBe(false);
   }
   const log = readFileSync(`${root}docs/CHECKPOINTS.md`, 'utf8');
-  const pending = new Set(log.split('\n').filter((l) => /^\| C\d\d \|/.test(l)).filter((l) => l.split('|')[3].trim().startsWith('待補依據')).map((l) => l.split('|')[1].trim()));
+  const pending = new Set(log.split('\n').filter((l) => /^\| C\d\d \|/.test(l)).filter((l) => /^(待補依據|進行中)/.test(l.split('|')[3].trim())).map((l) => l.split('|')[1].trim()));
   for (const f of readdirSync(`${root}tests/checkpoints`)) {
     if (f.startsWith('C73_') || f.startsWith('C03_')) continue;
     if (readFileSync(`${root}tests/checkpoints/${f}`, 'utf8').includes('placeholder'))
