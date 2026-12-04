@@ -11,6 +11,18 @@ sources:
     title: "NovAtel OEM7 documentation: IMU-LN200 sensor specifications (Northrop Grumman LN-200 FOG IMU), read 2026-12-04"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/IMU_LN200_Sensor_Specifications.htm
     kind: primary
+  TABER_2911:
+    title: "Taber Industries, 2911 Series amplified pressure transducer data sheet (last revision 10/2021), read 2026-12-05"
+    url: https://www.tabertransducer.com/wp-content/uploads/2022/06/Taber-2911-Data-Sheet-10-2021.pdf
+    kind: primary
+  MEDTHERM_64:
+    title: "Raptor Scientific (Medtherm), 64 Series heat flux transducers product page, read 2026-12-05"
+    url: https://raptor-scientific.com/products/64-series-heat-flux-transducers/
+    kind: primary
+  NOVATEL_OEM729:
+    title: "NovAtel OEM7 documentation: OEM729 performance specifications (D100402 v6A), read 2026-12-05"
+    url: https://docs.novatel.com/OEM7/Content/Technical_Specs_Receiver/OEM729_Performance_Specs.htm
+    kind: primary
 sensors:
   - id: sh_nav_altitude
     vehicle: super_heavy
@@ -21,12 +33,16 @@ sensors:
     signal: nav.altitude
     available: true
     sample_rate:
-      value: null
+      value: 100
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_OEM729
+      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
+      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      note: "C79: maximum position/velocity output rate of the analog receiver."
     range_min:
       value: null
       unit: m
@@ -42,12 +58,16 @@ sensors:
       placeholder: 200000
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     noise_sigma:
-      value: null
+      value: 1.2
       unit: m
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_OEM729
+      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
+      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      note: "C79: single-point L1/L2 position accuracy 1.2 m RMS used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -60,12 +80,16 @@ sensors:
     signal: nav.speed
     available: true
     sample_rate:
-      value: null
+      value: 100
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_OEM729
+      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
+      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      note: "C79: maximum position/velocity output rate of the analog receiver."
     range_min:
       value: null
       unit: m/s
@@ -81,12 +105,16 @@ sensors:
       placeholder: 3000
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     noise_sigma:
-      value: null
+      value: 0.03
       unit: m/s
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.1
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_OEM729
+      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
+      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      note: "C79: velocity accuracy < 0.03 m/s RMS used as 1-sigma."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -225,26 +253,38 @@ sensors:
       placeholder: 50
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 0-100 psia range of the 2911 family (selected range covers the modelled ullage pressures)."
     range_max:
-      value: null
+      value: 689475.7
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 600000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: null
+      value: 1723.7
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 500
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: static error band ±0.25 % FSO used as the 1-sigma measurement error (an error band is a bound, so this is conservative). Sample rate stays unverified: set by the data-acquisition system, not the transducer."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -264,26 +304,38 @@ sensors:
       placeholder: 50
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 0-100 psia range of the 2911 family (selected range covers the modelled ullage pressures)."
     range_max:
-      value: null
+      value: 689475.7
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 600000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: null
+      value: 1723.7
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 500
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: static error band ±0.25 % FSO used as the 1-sigma measurement error (an error band is a bound, so this is conservative). Sample rate stays unverified: set by the data-acquisition system, not the transducer."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -381,26 +433,38 @@ sensors:
       placeholder: 1000
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 0-10,000 psia range of the 2911 family (covers Raptor 3 Pc 357 bar = 5,177 psia with margin)."
     range_max:
-      value: null
+      value: 68947570.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50000000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 10,000 psia full scale = 68.95 MPa."
     noise_sigma:
-      value: null
+      value: 172369.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 200000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: static error band ±0.25 % FSO used as the 1-sigma error (conservative)."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型，燃燒室壓力本身是校準值（C58）。
@@ -530,12 +594,16 @@ sensors:
     signal: nav.altitude
     available: true
     sample_rate:
-      value: null
+      value: 100
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_OEM729
+      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
+      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      note: "C79: maximum position/velocity output rate of the analog receiver."
     range_min:
       value: null
       unit: m
@@ -551,12 +619,16 @@ sensors:
       placeholder: 400000
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     noise_sigma:
-      value: null
+      value: 1.2
       unit: m
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_OEM729
+      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
+      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      note: "C79: single-point L1/L2 position accuracy 1.2 m RMS used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -569,12 +641,16 @@ sensors:
     signal: nav.speed
     available: true
     sample_rate:
-      value: null
+      value: 100
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_OEM729
+      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
+      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      note: "C79: maximum position/velocity output rate of the analog receiver."
     range_min:
       value: null
       unit: m/s
@@ -590,12 +666,16 @@ sensors:
       placeholder: 8500
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     noise_sigma:
-      value: null
+      value: 0.03
       unit: m/s
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.1
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_OEM729
+      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
+      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
+      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver; flight units on launch vehicles use export-licensed versions without the 600 m/s limit, whose specifications are not public, so the ranges stay unverified."
+      note: "C79: velocity accuracy < 0.03 m/s RMS used as 1-sigma."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -814,26 +894,38 @@ sensors:
       placeholder: 20
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0.0
       unit: W/m^2
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - MEDTHERM_64
+      reference_system: "Medtherm (Raptor Scientific) 64 Series Gardon-type heat flux transducer"
+      pages: "64 Series product page: full-scale ranges 0.2 to 4000 Btu/(ft2 s), Gardon type for 5 to 4000; repeatability ±1/2 %; non-linearity ±2 % of full range; time constant < 50 ms for 250-4000 Btu/(ft2 s)"
+      similarity: "Same class of real hardware (同級真實硬體): water-cooled Gardon gauges of this family are the standard instrument for high heat fluxes in arc-jet and entry testing; not a claim about SpaceX instrumentation."
+      note: "C79: lower edge of the gauge range."
     range_max:
-      value: null
+      value: 5678265.0
       unit: W/m^2
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 3000000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - MEDTHERM_64
+      reference_system: "Medtherm (Raptor Scientific) 64 Series Gardon-type heat flux transducer"
+      pages: "64 Series product page: full-scale ranges 0.2 to 4000 Btu/(ft2 s), Gardon type for 5 to 4000; repeatability ±1/2 %; non-linearity ±2 % of full range; time constant < 50 ms for 250-4000 Btu/(ft2 s)"
+      similarity: "Same class of real hardware (同級真實硬體): water-cooled Gardon gauges of this family are the standard instrument for high heat fluxes in arc-jet and entry testing; not a claim about SpaceX instrumentation."
+      note: "C79: 500 Btu/(ft2 s) range = 5.68 MW/m2 (catalogue range covering the modelled stagnation heating)."
     noise_sigma:
-      value: null
+      value: 28391.0
       unit: W/m^2
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - MEDTHERM_64
+      reference_system: "Medtherm (Raptor Scientific) 64 Series Gardon-type heat flux transducer"
+      pages: "64 Series product page: full-scale ranges 0.2 to 4000 Btu/(ft2 s), Gardon type for 5 to 4000; repeatability ±1/2 %; non-linearity ±2 % of full range; time constant < 50 ms for 250-4000 Btu/(ft2 s)"
+      similarity: "Same class of real hardware (同級真實硬體): water-cooled Gardon gauges of this family are the standard instrument for high heat fluxes in arc-jet and entry testing; not a claim about SpaceX instrumentation."
+      note: "C79: repeatability ±1/2 % of range used as the 1-sigma noise; the ±2 % non-linearity is a bias, not modelled as noise."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。物理由 C17 Sutton–Graves 提供，整合後才有值。
@@ -853,26 +945,38 @@ sensors:
       placeholder: 50
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 0-100 psia range of the 2911 family (selected range covers the modelled ullage pressures)."
     range_max:
-      value: null
+      value: 689475.7
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 600000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: null
+      value: 1723.7
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 500
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: static error band ±0.25 % FSO used as the 1-sigma measurement error (an error band is a bound, so this is conservative). Sample rate stays unverified: set by the data-acquisition system, not the transducer."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -892,26 +996,38 @@ sensors:
       placeholder: 50
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 0-100 psia range of the 2911 family (selected range covers the modelled ullage pressures)."
     range_max:
-      value: null
+      value: 689475.7
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 600000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: null
+      value: 1723.7
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 500
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: static error band ±0.25 % FSO used as the 1-sigma measurement error (an error band is a bound, so this is conservative). Sample rate stays unverified: set by the data-acquisition system, not the transducer."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1009,26 +1125,38 @@ sensors:
       placeholder: 1000
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 0-10,000 psia range of the 2911 family (covers Raptor 3 Pc 357 bar = 5,177 psia with margin)."
     range_max:
-      value: null
+      value: 68947570.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50000000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: 10,000 psia full scale = 68.95 MPa."
     noise_sigma:
-      value: null
+      value: 172369.0
       unit: Pa
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 200000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "C79: static error band ±0.25 % FSO used as the 1-sigma error (conservative)."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型（RVac 假設與海平面引擎共用燃燒室，C46）。
