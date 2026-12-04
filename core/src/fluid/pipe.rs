@@ -1,20 +1,23 @@
 //! One-dimensional feed-line pressure drop (spec §3.9 C).
 //!
 //! Darcy–Weisbach: Δp = f (L/D) ρ v² / 2, with the Darcy friction factor f from
-//!   laminar (Re < 2300):  f = 64 / Re
+//!   laminar (Re < 1200):  f = 64 / Re
 //!   turbulent:            Colebrook (1939) 1/√f = −2 log10(ε/(3.7 D) + 2.51/(Re √f))
 //! The runtime solver starts from the explicit Swamee–Jain (1976) estimate and
 //! does a fixed number of Newton steps on x = 1/√f, so its cost is constant and
 //! its result is deterministic. C21 checks it against a bisection solution of
 //! the Colebrook equation to machine precision.
 //!
-//! The 2300 laminar/turbulent switch is the conventional pipe-flow value
-//! (design parameter); the transitional band is not modelled separately.
+//! The laminar/turbulent switch Re = 1200 is the rule of NASA SP-125 (Huzel &
+//! Huang, 1971), §7 p.283 (PDF p.292): "assumed that the flow is laminar for Reynolds
+//! numbers less than 1200" (analog, liquid-rocket feed-system design; the often
+//! quoted 2300 had no bibliographic source here, review 5 minor b, C80). The
+//! transitional band is not modelled separately; feed lines run at Re ~ 1e7.
 
 use crate::math::{ln, log10, pow};
 
-/// Reynolds number below which flow is treated as laminar (design parameter).
-pub const RE_LAMINAR: f64 = 2300.0;
+/// Reynolds number below which flow is treated as laminar (NASA SP-125, analog).
+pub const RE_LAMINAR: f64 = 1200.0;
 /// Newton iterations after the Swamee–Jain start (design parameter).
 pub const NEWTON_STEPS: u32 = 4;
 

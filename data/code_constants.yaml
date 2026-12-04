@@ -30,7 +30,7 @@ literals:
     "0.25": { count: 1, kind: math, why: "Swamee–Jain explicit friction factor (starting guess)" }
     "0.9": { count: 1, kind: math, why: "Swamee–Jain exponent" }
     "2.51": { count: 1, kind: math, why: "Colebrook equation constant" }
-    "2300.0": { count: 1, kind: pending, checkpoint: C80, why: "Laminar–turbulent transition Reynolds number of pipe flow; no book and page read yet (review 5 minor b), C80" }
+    "1200.0": { count: 1, kind: sourced, ref: "NASA SP-125 (Huzel & Huang 1971) §7 p.283 (PDF p.292): flow assumed laminar for Re < 1200 (analog, liquid-rocket feed systems; C80)" }
     "3.7": { count: 2, kind: math, why: "Colebrook / Swamee–Jain constant" }
     "5.74": { count: 1, kind: math, why: "Swamee–Jain constant" }
     "64.0": { count: 1, kind: math, why: "Hagen–Poiseuille laminar friction 64/Re" }
