@@ -15,7 +15,7 @@ use serde_yaml::Value;
 use starship_core::env::us1976::P0;
 use starship_core::raptor::calibration::{fit_rvac_area_ratio, rvac_thrust_vac};
 use starship_core::raptor::l0::L0Table;
-use starship_core::raptor::l1::{calibrate_chamber_pressure, thrust_chamber, L1Params};
+use starship_core::raptor::l1::{calibrate_chamber_pressure, design_turbines, thrust_chamber, L1Params};
 
 fn vehicle() -> Value {
     serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap()
@@ -90,7 +90,10 @@ fn c84_raptor2_l0_table_from_l1() {
     let p = params(&doc, val(&doc, "raptor.raptor2.l1.chamber_pressure_100"));
     let tmin = val(&doc, "raptor.raptor3.l0.throttle_min");
     let nodes = val(&doc, "raptor.raptor3.l0.table_nodes") as usize;
-    let t = L0Table::from_l1(&p, tmin, nodes).expect("Raptor 2 L1 network must close over the L0 domain");
+    // MA-002: Raptor 2 turbines sized at its own design point with the same
+    // analog design temperatures as Raptor 3 (no Raptor 2 values are public).
+    let __d = design_turbines(&p, P0, val(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_opb"), val(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_fpb")).expect("design point must close (MA-002)");
+    let t = L0Table::from_l1_design(&p, &__d, tmin, nodes).expect("Raptor 2 L1 network must close over the L0 domain");
     let (f, _) = t.eval(1.0, P0).unwrap();
     let t_sl = val(&doc, "raptor.raptor2.thrust_sl");
     println!("C84: Raptor 2 L0 {nodes} nodes [{tmin}, 1]; sea-level thrust at 100 % {:.1} kN (target {:.1})", f / 1e3, t_sl / 1e3);

@@ -87,6 +87,12 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "path": "raptor.raptor3.l1.turbine_inlet_temperature_fpb",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
    "path": "raptor.raptor3_2024_target.thrust_sl",
    "status": "unofficial",
    "via": []

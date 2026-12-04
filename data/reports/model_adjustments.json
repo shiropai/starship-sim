@@ -9,10 +9,59 @@
    "gap": "L0 node convergence orders 1.69 / 1.51 / 0.18 against the required 1.7-2.3; error floor about 3.5e-6",
    "change": "L1 combustion and preburner tables: bilinear -> tensor-product monotone cubic (PCHIP) interpolation; tabulated values unchanged",
    "physical_reason": "Equilibrium thermochemistry (c*, T, CF, gamma) is smooth in O/F and Pc; bilinear slope jumps at table nodes are an interpolation artefact. PCHIP reproduces every tabulated point and adds no new extrema.",
-   "sources": ["Fritsch & Carlson, SIAM J. Numer. Anal. 17 (1980) 238-246", "Fritsch & Butland, SIAM J. Sci. Stat. Comput. 5 (1984) 300-304"],
+   "sources": [
+    "Fritsch & Carlson, SIAM J. Numer. Anal. 17 (1980) 238-246",
+    "Fritsch & Butland, SIAM J. Sci. Stat. Comput. 5 (1984) 300-304"
+   ],
    "conservation": "L1 mass and power balance unchanged (C45: mass < 1e-9, power < 1e-3)",
    "holdout_data_used": false,
-   "affected_checkpoints": ["C25", "C26", "C27", "C45", "C46", "C47", "C82", "C84"]
+   "affected_checkpoints": [
+    "C25",
+    "C26",
+    "C27",
+    "C45",
+    "C46",
+    "C47",
+    "C82",
+    "C84"
+   ],
+   "triggered_by": {
+    "kind": "numerical",
+    "checkpoint": "C82",
+    "allocation_row": null,
+    "note": "Numerical convergence study; no flight or hold-out data involved."
+   }
+  },
+  {
+   "id": "MA-002",
+   "date": "2026-12-04",
+   "decision": "docs/decisions/0008-fixed-geometry-turbines.md",
+   "trigger_checkpoint": "C45",
+   "triggered_by": {
+    "kind": "selftest",
+    "checkpoint": "C45",
+    "allocation_row": null,
+    "note": "Engine self-test (power balance); supervisor ruling 2026-12-04 under Nicholas's delegation. No flight or hold-out data involved."
+   },
+   "gap": "With the sourced NASA SP-8107 efficiencies, fixed placeholder preburner mixture ratios (40 / 0.35) gave no power-balance point at O/F 3.8; the analog fuel-rich design temperature (SSME 1028.15 K) closes no design point.",
+   "change": "Preburner mixture ratios solved per operating point with fixed turbine geometry (flow capacity m*sqrt(T)/p from the design point); efficiencies switched to SP-8107; design turbine inlet temperatures: ox-rich 932 K (analog, NASA CR 19810014653 p.129), fuel-rich 1040 K = lowest value at which every C45 case balances (11.85 K above the SSME analog, 71 K below the 1111 K fuel-rich limit).",
+   "physical_reason": "Staged-combustion engines balance each shaft at every operating point by preburner valves (SSME OPOV/FPOV); turbine nozzles are fixed geometry, so off-design turbine flow follows the choked-nozzle capacity. A single fixed preburner mixture ratio for all operating points is not physical.",
+   "sources": [
+    "NASA SP-8107 (1974) Tables II-III",
+    "NASA CR, Advanced Oxygen-Hydrocarbon Rocket Engine Study (1981), NTRS 19810014653, PDF p.25 and p.129"
+   ],
+   "conservation": "Mass residual < 1e-15 and shaft power residual < 3e-15 on all 59 C45 cases.",
+   "holdout_data_used": false,
+   "affected_checkpoints": [
+    "C25",
+    "C27",
+    "C45",
+    "C46",
+    "C47",
+    "C75",
+    "C82",
+    "C84"
+   ]
   }
  ]
 }

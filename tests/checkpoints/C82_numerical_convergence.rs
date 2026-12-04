@@ -15,7 +15,7 @@
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
 use starship_core::raptor::l0::L0Table;
-use starship_core::raptor::l1::{solve, L1Params};
+use starship_core::raptor::l1::{design_turbines, solve_off_design, L1Params, TurbineDesign};
 
 fn vehicle() -> Value {
     serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap()
@@ -49,8 +49,8 @@ fn base(doc: &Value) -> L1Params {
     }
 }
 
-fn worst_error(b: &L1Params, tmin: f64, nodes: usize) -> (f64, f64) {
-    let t = L0Table::from_l1(b, tmin, nodes).unwrap();
+fn worst_error(b: &L1Params, d: &TurbineDesign, tmin: f64, nodes: usize) -> (f64, f64) {
+    let t = L0Table::from_l1_design(b, d, tmin, nodes).unwrap();
     let (mut wf, mut wm) = (0.0f64, 0.0f64);
     // Midpoints between nodes are where linear interpolation errs most.
     for w in t.throttle.windows(2) {
@@ -58,7 +58,7 @@ fn worst_error(b: &L1Params, tmin: f64, nodes: usize) -> (f64, f64) {
         for pa in [0.0, P0] {
             let mut p = b.clone();
             p.chamber_pressure = tau * b.chamber_pressure;
-            let s = solve(&p, pa).unwrap();
+            let s = solve_off_design(&p, pa, d).unwrap().0;
             let (f, m) = t.eval(tau, pa).unwrap();
             wf = wf.max(((f - s.thrust) / s.thrust).abs());
             wm = wm.max(((m - s.mdot_total) / s.mdot_total).abs());
@@ -71,10 +71,11 @@ fn worst_error(b: &L1Params, tmin: f64, nodes: usize) -> (f64, f64) {
 fn c82_l0_node_convergence() {
     let doc = vehicle();
     let b = base(&doc);
+    let __d = design_turbines(&b, P0, val(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_opb"), val(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_fpb")).expect("design point must close (MA-002)");
     let tmin = val(&doc, "raptor.raptor3.l0.throttle_min");
     let n_yaml = val(&doc, "raptor.raptor3.l0.table_nodes") as usize;
     let ns = [7usize, 13, 25, 49];
-    let errs: Vec<(f64, f64)> = ns.iter().map(|&n| worst_error(&b, tmin, n)).collect();
+    let errs: Vec<(f64, f64)> = ns.iter().map(|&n| worst_error(&b, &__d, tmin, n)).collect();
     let mut rows = Vec::new();
     for (i, (&n, &(ef, em))) in ns.iter().zip(&errs).enumerate() {
         let order = if i > 0 { (errs[i - 1].0 / ef).ln() / 2f64.ln() } else { f64::NAN };
@@ -84,7 +85,7 @@ fn c82_l0_node_convergence() {
             assert!((1.7..=2.3).contains(&order), "not second order between {} and {n} nodes", ns[i - 1]);
         }
     }
-    let (ef, em) = worst_error(&b, tmin, n_yaml);
+    let (ef, em) = worst_error(&b, &__d, tmin, n_yaml);
     assert!(ef < 1e-3 && em < 1e-3, "yaml node count {n_yaml}: errors {ef:e}, {em:e}");
     let text = format!("{{\n \"note\": \"C82: L0 throttle-node convergence (linear interpolation of the L1 network; midpoint errors, sea level and vacuum). Interpolation error only; L1 inputs partly unverified.\",\n \"yaml_nodes\": {n_yaml},\n \"cases\": [\n{}\n ]\n}}\n", rows.join(",\n"));
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/convergence_l0_nodes.json");

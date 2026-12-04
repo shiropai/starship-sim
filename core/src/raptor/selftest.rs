@@ -10,7 +10,7 @@
 //! The start/shutdown ramps are sequences of steady L1 points (quasi-static);
 //! transient start-up dynamics belong to the engine bench (C37).
 
-use super::l1::{solve, L1Error, L1Params};
+use super::l1::{solve, solve_off_design, L1Error, L1Params, TurbineDesign};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sweep {
@@ -75,6 +75,12 @@ pub struct CaseResult {
     pub mass_residual: f64,
     /// Relative turbine − pump power mismatch, LOX and CH4 shafts.
     pub power_residual: [f64; 2],
+    /// Turbine-inlet temperatures [K] and preburner mixture ratios of the
+    /// balanced point (MA-002: solved per operating point).
+    pub t_opb: f64,
+    pub t_fpb: f64,
+    pub opb_mixture_ratio: f64,
+    pub fpb_mixture_ratio: f64,
 }
 
 #[derive(Debug)]
@@ -88,12 +94,25 @@ pub enum SelfTestError {
 /// Run every case and check the invariants. Tolerances from spec §13.5:
 /// mass 1e−9, power 0.1 %.
 pub fn run(base: &L1Params, cases: &[Case]) -> Result<Vec<CaseResult>, SelfTestError> {
+    run_inner(base, None, cases)
+}
+
+/// As [`run`], with fixed turbine geometry (MA-002): each case is an
+/// off-design solve from `design`, preburner mixture ratios found per case.
+pub fn run_design(base: &L1Params, design: &TurbineDesign, cases: &[Case]) -> Result<Vec<CaseResult>, SelfTestError> {
+    run_inner(base, Some(design), cases)
+}
+
+fn run_inner(base: &L1Params, design: Option<&TurbineDesign>, cases: &[Case]) -> Result<Vec<CaseResult>, SelfTestError> {
     let mut out = Vec::with_capacity(cases.len());
     for &c in cases {
         let mut p = base.clone();
         p.chamber_pressure = c.throttle * base.chamber_pressure;
         p.mixture_ratio = c.mixture_ratio;
-        let s = solve(&p, c.p_amb).map_err(|e| SelfTestError::Solve(c, e))?;
+        let (s, ro, rf) = match design {
+            None => (solve(&p, c.p_amb).map_err(|e| SelfTestError::Solve(c, e))?, p.opb_mixture_ratio, p.fpb_mixture_ratio),
+            Some(d) => solve_off_design(&p, c.p_amb, d).map_err(|e| SelfTestError::Solve(c, e))?,
+        };
         let rel = |a: f64, b: f64| (a - b).abs() / b.abs();
         let mass_residual = [
             rel(s.mdot_ox + s.mdot_fuel, s.mdot_total),
@@ -110,7 +129,7 @@ pub fn run(base: &L1Params, cases: &[Case]) -> Result<Vec<CaseResult>, SelfTestE
         if power_residual[0] >= 1e-3 || power_residual[1] >= 1e-3 {
             return Err(SelfTestError::PowerBalance(c, power_residual));
         }
-        out.push(CaseResult { case: c, thrust: s.thrust, mass_residual, power_residual });
+        out.push(CaseResult { case: c, thrust: s.thrust, mass_residual, power_residual, t_opb: s.t_opb, t_fpb: s.t_fpb, opb_mixture_ratio: ro, fpb_mixture_ratio: rf });
     }
     // Monotonicity: thrust rises with throttle (throttle sweep, start ramp),
     // falls along the shutdown ramp and with rising back pressure.

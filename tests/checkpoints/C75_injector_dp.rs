@@ -1,5 +1,6 @@
 //! C75 — Raptor L1 physics (spec §16.3), part: injector pressure-drop
-//! sensitivity over the NASA SP-125 range (review 8 minor 3).
+//! sensitivity over the NASA SP-125 range (review 8 minor 3). MA-002: the
+//! turbines are re-sized at each Δp with the design turbine inlet temperatures.
 //! Pass: for injector Δp = 15, 17.5 and 20 % of the downstream stagnation
 //! pressure the Raptor 3 chamber pressure is recalibrated and the L1 network
 //! solved; cases without a power-balance point are reported, not hidden; the
@@ -18,7 +19,7 @@
 #[test]
 fn c75_injector_dp_sensitivity() {
     use starship_core::env::us1976::P0;
-    use starship_core::raptor::l1::{calibrate_chamber_pressure, solve, L1Params};
+    use starship_core::raptor::l1::{calibrate_chamber_pressure, design_turbines, solve, L1Params};
     let d: serde_yaml::Value =
         serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap();
     let v = |p: &str| {
@@ -54,7 +55,15 @@ fn c75_injector_dp_sensitivity() {
         p.k_main_injector = k;
         p.k_preburner_injector = k;
         p.chamber_pressure = calibrate_chamber_pressure(&p, target, P0).unwrap();
-        match solve(&p, P0) {
+        // MA-002: the design point is re-sized for each Δp (turbine inlet
+        // temperatures fixed at the vehicle.yaml design values).
+        let sol = design_turbines(&p, P0, v("raptor.raptor3.l1.turbine_inlet_temperature_opb"), v("raptor.raptor3.l1.turbine_inlet_temperature_fpb")).and_then(|d| {
+            let mut q = p.clone();
+            q.opb_mixture_ratio = d.opb_mixture_ratio;
+            q.fpb_mixture_ratio = d.fpb_mixture_ratio;
+            solve(&q, P0)
+        });
+        match sol {
             Ok(s) => {
                 println!("C75: injector Δp {k}: Pc {:.2} bar, OPB {:.1} bar, FPB {:.1} bar", p.chamber_pressure / 1e5, s.p_opb / 1e5, s.p_fpb / 1e5);
                 rows.push(format!(

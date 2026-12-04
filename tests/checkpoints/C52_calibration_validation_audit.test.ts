@@ -174,3 +174,24 @@ describe('C52 §16.6 allocation', () => {
     expect(auditAllocation(vehicle, bad as Alloc[], pending).length).toBeGreaterThan(0);
   });
 });
+
+// Spec rev 295 (§16.1 rule 9): a model adjustment triggered by a hold-out
+// validation row needs that row to be report-only or to name a new hold-out.
+describe('C52 model adjustments and hold-out data', () => {
+  const adj = JSON.parse(readFileSync(root + 'data/reports/model_adjustments.json', 'utf8')).adjustments as {
+    id: string; holdout_data_used: boolean; triggered_by?: { kind: string; allocation_row: string | null };
+  }[];
+  const rows = (registry.allocation ?? []) as { id: string; gate: string; new_holdout?: string[] }[];
+  it('every adjustment says what triggered it', () => {
+    for (const a of adj) {
+      expect(a.triggered_by?.kind, a.id).toBeTruthy();
+      if (a.triggered_by!.kind === 'holdout') {
+        const row = rows.find((r) => r.id === a.triggered_by!.allocation_row);
+        expect(row, `${a.id}: unknown allocation row`).toBeTruthy();
+        expect(row!.gate === 'report_only' || (row!.new_holdout ?? []).length > 0, `${a.id}: hold-out row ${row!.id} must become report-only or get a new hold-out`).toBe(true);
+      } else {
+        expect(a.holdout_data_used, a.id).toBe(false);
+      }
+    }
+  });
+});

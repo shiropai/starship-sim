@@ -7,7 +7,7 @@
 //! from a full L1 network solve. Ambient pressure enters exactly:
 //! F = F_vac − p_amb·A_e, with A_e = ε·A*.
 
-use super::l1::{solve, L1Error, L1Params};
+use super::l1::{solve, solve_off_design, L1Error, L1Params, TurbineDesign};
 
 #[derive(Clone, Debug)]
 pub struct L0Table {
@@ -29,6 +29,25 @@ impl L0Table {
             let mut p = base.clone();
             p.chamber_pressure = tau * pc100;
             let s = solve(&p, 0.0)?;
+            t.throttle.push(tau);
+            t.thrust_vac.push(s.thrust_vac);
+            t.mdot.push(s.mdot_total);
+        }
+        Ok(t)
+    }
+
+    /// Build from L1 with fixed turbine geometry (MA-002): every node is an
+    /// off-design solve from `design`, the preburner mixture ratios found
+    /// per throttle setting.
+    pub fn from_l1_design(base: &L1Params, design: &TurbineDesign, throttle_min: f64, nodes: usize) -> Result<Self, L1Error> {
+        assert!(nodes >= 2 && throttle_min > 0.0 && throttle_min < 1.0);
+        let pc100 = base.chamber_pressure;
+        let mut t = Self { throttle: Vec::with_capacity(nodes), thrust_vac: Vec::new(), mdot: Vec::new(), exit_area: base.area_ratio * base.throat_area };
+        for i in 0..nodes {
+            let tau = throttle_min + (1.0 - throttle_min) * i as f64 / (nodes - 1) as f64;
+            let mut p = base.clone();
+            p.chamber_pressure = tau * pc100;
+            let (s, _, _) = solve_off_design(&p, 0.0, design)?;
             t.throttle.push(tau);
             t.thrust_vac.push(s.thrust_vac);
             t.mdot.push(s.mdot_total);

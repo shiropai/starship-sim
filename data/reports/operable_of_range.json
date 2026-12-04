@@ -1,0 +1,10 @@
+{
+ "note": "C45 / MA-002: O/F sweep at 100 % throttle, sea level, fixed turbine geometry. Inoperable = needs a turbine inlet temperature above the sourced limit (ox-rich 932 K, fuel-rich 1111.1 K). Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).",
+ "operable_engine_of": [3.6, 3.7, 3.8, 3.9, 4.0],
+ "inoperable": [
+  {"engine_of": 3.2, "ox_rich_over_limit_K": 85.134, "fuel_rich_over_limit_K": -78.834},
+  {"engine_of": 3.3000000000000003, "ox_rich_over_limit_K": 61.791, "fuel_rich_over_limit_K": -77.311},
+  {"engine_of": 3.4000000000000004, "ox_rich_over_limit_K": 39.906, "fuel_rich_over_limit_K": -75.484},
+  {"engine_of": 3.5, "ox_rich_over_limit_K": 19.354, "fuel_rich_over_limit_K": -73.400}
+ ]
+}

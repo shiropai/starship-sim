@@ -3,6 +3,8 @@
 //! 0.5 % in thrust and mass flow over the whole table domain — every node,
 //! every between-node midpoint, at vacuum, half and full sea-level ambient
 //! pressure. Throttle domain and node count are design values in vehicle.yaml.
+//! MA-002: L0 and the reference L1 points use fixed turbine geometry (preburner
+//! mixture ratios solved per operating point).
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
@@ -10,7 +12,7 @@
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
 use starship_core::raptor::l0::L0Table;
-use starship_core::raptor::l1::{solve, L1Params};
+use starship_core::raptor::l1::{design_turbines, solve_off_design, L1Params};
 
 fn vehicle() -> Value {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
@@ -55,7 +57,8 @@ fn c27_l0_matches_l1_over_domain() {
     let b = base(&doc);
     let tmin = val(&doc, "raptor.raptor3.l0.throttle_min");
     let nodes = val(&doc, "raptor.raptor3.l0.table_nodes") as usize;
-    let table = L0Table::from_l1(&b, tmin, nodes).expect("L1 network must close over the whole L0 domain");
+    let __d = design_turbines(&b, P0, val(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_opb"), val(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_fpb")).expect("design point must close (MA-002)");
+    let table = L0Table::from_l1_design(&b, &__d, tmin, nodes).expect("L1 network must close over the whole L0 domain");
     let mut points: Vec<f64> = table.throttle.clone();
     for w in table.throttle.windows(2) {
         points.push(0.5 * (w[0] + w[1]));
@@ -66,7 +69,7 @@ fn c27_l0_matches_l1_over_domain() {
         for pa in [0.0, 0.5 * P0, P0] {
             let mut p = b.clone();
             p.chamber_pressure = tau * b.chamber_pressure;
-            let s = solve(&p, pa).unwrap();
+            let s = solve_off_design(&p, pa, &__d).unwrap().0;
             let (f, m) = table.eval(tau, pa).unwrap();
             worst_f = worst_f.max(((f - s.thrust) / s.thrust).abs());
             worst_m = worst_m.max(((m - s.mdot_total) / s.mdot_total).abs());
