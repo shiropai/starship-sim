@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 304 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 304**，匯出時間 2026-12-04 15:24 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 306 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 306**，匯出時間 2026-12-04 18:01 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -544,7 +544,7 @@ P_{\text{turbine}} = \dot m_{\text{t}}\, c_p\, T_{\text{in}}\Big[1 - \big(\tfrac
   - 設計點（100% 節流、O/F 3.6、海平面）：渦輪入口溫度先取類比值（analog）：富燃側 SSME 1028.15 K（NASA SP-8107 Table III 或 SSME 的 NASA 文件），富氧側 932 K（已展示的富氧渦輪入口溫度，見裁定 4）。由此解出預燃室壓力，訂出每個渦輪的流通能力（阻塞噴嘴的 ṁ√T／p，或等效噴嘴面積）。
   - 離設計點（節流、背壓、O/F 掃描、啟動與關機）：渦輪流通能力固定為設計點值。求解兩個預燃室混合比與兩個預燃室壓力，使兩根軸的功率平衡，且流量與渦輪流通能力一致。
   - 標稱包絡：O/F 3.6，節流從 throttle\_min 到 100%，海平面與真空背壓，加上 109% 額定 Pc 的全功率點（SSME FPL／RPL 為 109%／100%，NTRS 19820051474，analog）。這些點都必須閉合。
-  - 設計溫度的選法：取低壓分支上能讓標稱包絡與全功率點都閉合的最低值，不可由 O/F 掃描或任何測試結果決定。類比溫度無法閉合時才往上調；富燃軸是瓶頸時先調富燃，富氧維持類比值（裁定 3、4、7）。目前富燃設計溫度 1037.90 K；設計點在溫度方向的折返點是 1037.7536 K，額定點離無解只有約 0.15 K，引擎台在設計點旁顯示這個差額。調整量與類比值、類比不確定度的差額寫進 MA-002；超出類比不確定度時標「⚠ 模型調整（超出類比不確定度）」。不可改效率去湊。若 F-4 判定高壓分支才穩定，設計溫度要在高壓分支上重新推導。
+  - 設計溫度的選法：取低壓分支上能讓標稱包絡與全功率點都閉合的最低值，不可由 O/F 掃描或任何測試結果決定。類比溫度無法閉合時才往上調；富燃軸是瓶頸時先調富燃，富氧維持類比值（裁定 3、4、7）。現值不寫死在規格，見 data/reports/operable\_of\_range.json 的 design\_point（設計溫度、設計點在溫度方向的折返點、額定點離無解的差額、與類比值的差）；引擎台在設計點旁顯示這些差額（核對 #13 S13-1）。調整量與類比值、類比不確定度的差額寫進 MA-002；超出類比不確定度時標「⚠ 模型調整（超出類比不確定度）」。不可改效率去湊。若 F-4 判定高壓分支才穩定，設計溫度要在高壓分支上重新推導。
   - 分支與無解：同一工況可能有低壓（迴路增益 < 1）與高壓（迴路增益 > 1）兩個平衡分支。迴路增益大於 1 的解是平衡點，位在高壓分支，標「分支選擇待 F-4」。F-4（見 C75）完成前，L1 的運轉線取低壓分支。PowerInfeasible 只用在擬弧長延拓確認的折返點，也就是真的沒有平衡點；延拓停止或 Newton 法失敗都不可當成無解（裁定 5、6）。
   - 溫度上限：富氧、富燃的渦輪入口溫度都沒有有來源的材料上限（程式審查 9 R9-2）。932 K（富氧已展示值）、800 K（蘇聯富氧設計上限）、1111.1 K（1981 年研究的設計準則）一律只報告，在引擎台與報告寫明超過多少 K，不可據此判不可運轉（裁定 8 第 4.3 點）。
   - 冷卻夾套壓降：ΔP/Pc 取 NASA CR 19810014653 Table IX 的類比值 0.977（600 klbf、5,000 psia、甲烷冷卻、冷卻劑比例 1.0），狀態 analog，不確定度未量化。兩個方向相反的偏差都寫明：Raptor 的 Pc 高於表頂，而 ΔP 隨 Pc 急升，真值可能更高（不可外插）；該研究沒有計入膜冷卻，本模型有 1.2% 膜冷卻，真值可能更低。另做只報告的敏感度分析（k = 0.52、0.75、0.98）（裁定 8）。
@@ -1252,7 +1252,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 規格核對 #12 | rev 251–278 | [spec-check-rev278.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev278.md) | S12-1 寫入 §16.6 A6、§16.1 規則 9 與 C52（triggered\_by，程式交建置執行緒）；小修 1–3（第二代 Ship 不列入、§14.3、§14.1）已處理 |
 | 程式審查 9 | MA-002 實作（07cd3c2，基準 773d52f） | [test-review-2026-12-04-e.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-04-e.md) | 三項必修交建置執行緒，後續由監督裁定 2–6 處理 |
 | 監督裁定 2–6 | L1 富燃設計溫度、設計裕度、power\_limited 判定與分支穩定性 | [docs/reviews/ 下的 ruling-2026-12-04-b、c、d、e、f（f = 裁定 6，ruling-2026-12-04-f-stability.md）](https://github.com/shiropai/starship-sim/tree/main/docs/reviews) | 裁定 2–5 與裁定 6 的 F-1～F-3 交建置執行緒；F-4（分支穩定性分析）寫入 C75，F-4 完成前 C75 不得標完成，C45 不受影響 |
-| 監督裁定 7–8 | 設計溫度 1037.90 K 與折返點；C45 三個佔位值與冷卻夾套壓降 | [docs/reviews/ 下的 ruling-2026-12-04-g-fold.md、ruling-2026-12-04-h-placeholders.md](https://github.com/shiropai/starship-sim/tree/main/docs/reviews) | 數值與程式交建置執行緒；分支規則、溫度上限只報告、冷卻壓降偏差方向於 rev 304 寫入 §7.2 與 C45（程式審查 10 R10-1） |
+| 監督裁定 7–8 | 設計溫度 1037.90 K（裁定 8 後改為 1159.99 K）與折返點；C45 三個佔位值與冷卻夾套壓降 | [docs/reviews/ 下的 ruling-2026-12-04-g-fold.md、ruling-2026-12-04-h-placeholders.md](https://github.com/shiropai/starship-sim/tree/main/docs/reviews) | 數值與程式交建置執行緒；分支規則、溫度上限只報告、冷卻壓降偏差方向於 rev 304 寫入 §7.2 與 C45（程式審查 10 R10-1） |
 | 程式審查 10 | C45 打勾、規格 rev 250／298（至 74ac006） | [test-review-2026-12-04-f.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-04-f.md) | R10-1 於 rev 304 處理：§7.2 與 C45 改依裁定 2–8（全功率點、設計溫度選法、分支、溫度上限只報告、表格範圍）；其餘項目交建置執行緒 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
