@@ -6,25 +6,25 @@
       "needs_source": true,
       "parameter": "sim.settling_bond_threshold",
       "relative_change": {
-        "settle_time": -0.19718309859154934
+        "settle_time": -0.1951219512195122
       },
       "value": 0.672,
-      "worst_abs_change": 0.19718309859154934
+      "worst_abs_change": 0.1951219512195122
     },
     {
       "factor": 1.2,
       "needs_source": true,
       "parameter": "sim.settling_bond_threshold",
       "relative_change": {
-        "settle_time": 0.19718309859154926
+        "settle_time": 0.1951219512195122
       },
       "value": 1.008,
-      "worst_abs_change": 0.19718309859154926
+      "worst_abs_change": 0.1951219512195122
     }
   ],
   "generator": "tests/checkpoints/C61_settling_sensitivity.rs",
   "nominal": {
-    "settle_time_s": 0.07100000000000001,
+    "settle_time_s": 0.041,
     "settling_bond_threshold": 0.84
   }
 }

@@ -17,7 +17,7 @@ import { parse } from 'yaml';
 import { auditParams } from '../../web/src/data/audit';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors'];
+const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties'];
 
 it('C73 no physical quantity without a basis, kind on every value', () => {
   for (const f of FILES) {

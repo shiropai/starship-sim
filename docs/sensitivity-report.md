@@ -8,5 +8,5 @@
 | `inlet_temperature_CH4` | 1.2 | 0.07% | 在目標內 |  |
 | `inlet_temperature_O2` | 0.8 | 0.09% | 在目標內 |  |
 | `inlet_temperature_O2` | 1.2 | 0.10% | 在目標內 |  |
-| `sim.settling_bond_threshold` | 0.8 | 19.72% | 需來源 |  |
-| `sim.settling_bond_threshold` | 1.2 | 19.72% | 需來源 |  |
+| `sim.settling_bond_threshold` | 0.8 | 19.51% | 需來源 |  |
+| `sim.settling_bond_threshold` | 1.2 | 19.51% | 需來源 |  |

@@ -13,7 +13,7 @@ import { parse } from 'yaml';
 import { auditParams } from '../../web/src/data/audit';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors'];
+const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties'];
 const S = { A: { url: 'https://example.org/a', kind: 'secondary' } };
 
 it('C86 rejects unflagged shortcuts', () => {

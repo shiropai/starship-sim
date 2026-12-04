@@ -17,14 +17,25 @@ fn yaml() -> serde_yaml::Value {
     serde_yaml::from_str(&text).unwrap()
 }
 
+/// Liquid-oxygen Δρ (liquid − vapour) and surface tension at the normal
+/// boiling point from data/fluid_properties.yaml (NIST EOS via CoolProp, C80).
+fn lox() -> (f64, f64) {
+    let d: serde_yaml::Value =
+        serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/fluid_properties.yaml")).unwrap()).unwrap();
+    let o = |k: &str| d["oxygen"][k]["value"].as_f64().unwrap();
+    (o("liquid_density") - o("vapor_density"), o("surface_tension"))
+}
+
 /// Time [s] at which the monitor first reports Settled during a linear
-/// acceleration ramp a(t) = 1e−3 t m/s² (test inputs: Δρ 1000 kg/m³, L 0.5 m, σ 0.02 N/m).
+/// acceleration ramp a(t) = 1e−3 t m/s² (ramp and the radius L = 0.5 m are
+/// test inputs; Δρ and σ are liquid oxygen, C80).
 fn settle_time(threshold: f64, band: f64) -> f64 {
+    let (drho, sigma) = lox();
     let mut m = SettlingMonitor::new(threshold, band, Settling::Unsettled);
     let dt = 1e-3;
     for i in 0..10_000_000u64 {
         let t = i as f64 * dt;
-        if m.update(bond_number(1000.0, 1e-3 * t, 0.5, 0.02)) == Settling::Settled {
+        if m.update(bond_number(drho, 1e-3 * t, 0.5, sigma)) == Settling::Settled {
             return t;
         }
     }

@@ -51,6 +51,7 @@ JOBS = [
     ("tools/fay_riddell_compare.py", [], ["data/reports/stagnation_heating.json"]),
     ("tools/sensitivity_inlet_temperature.py", [], ["data/reports/sensitivity_inlet_temperature.json"]),
     ("tools/subcooling_cstar.py", [], ["data/reports/subcooling_cstar.json"]),
+    ("tools/fluid_properties.py", [], ["data/fluid_properties.yaml"]),
     ("tools/msis_blockdata_to_rust.py", ["@MSIS@"], ["core/src/env/nrlmsise00/data.rs"]),
     ("cfd/c13/compare.py", ["@C13_SURFACE@", "cfd/c13/exp"], ["cfd/results/c13_onera_m6.json"]),
 ]

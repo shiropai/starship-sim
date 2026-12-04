@@ -9,12 +9,30 @@
 //! 1e−6 (relative) and mass equals initial mass plus ∫(ṁ_p − ṁ_out) dt within
 //! 1e−9, the ullage pressure follows the ideal-gas law, and draining without
 //! pressurant lowers the pressure. Property values are test inputs (order of
-//! a cryogenic oxygen tank), not sourced propellant data (C80 replaces them).
+//! a cryogenic oxygen tank) except the oxygen properties, which come from
+//! data/fluid_properties.yaml (NIST reference EOS via CoolProp, C80): liquid
+//! cp, vapour cv, latent internal energy, liquid density, gas constant.
 
 use starship_core::thermo::tank::{step, step_open, Flows, TankProps, TankState};
 
 fn props() -> TankProps {
-    TankProps { c_l: 1700.0, c_v: 650.0, latent: 2.0e5, f_evap: 0.3, t_ref: 90.0, rho_l: 1141.0, r_gas: 259.84, v_tank: 140.0 }
+    let d: serde_yaml::Value =
+        serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/fluid_properties.yaml")).unwrap()).unwrap();
+    let o = |k: &str| {
+        assert_eq!(d["oxygen"][k]["status"].as_str(), Some("sourced"), "{k}");
+        d["oxygen"][k]["value"].as_f64().unwrap()
+    };
+    // f_evap (share of liquid heat that evaporates), t_ref and the tank volume are test inputs.
+    TankProps {
+        c_l: o("liquid_cp"),
+        c_v: o("vapor_cv"),
+        latent: o("latent_internal_energy"),
+        f_evap: 0.3,
+        t_ref: 90.0,
+        rho_l: o("liquid_density"),
+        r_gas: o("gas_constant"),
+        v_tank: 140.0,
+    }
 }
 
 #[test]
