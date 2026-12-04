@@ -60,6 +60,10 @@ const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !
 export function lookup(doc: unknown, path: string): unknown {
   let v: unknown = doc;
   for (const k of path.split('.')) {
+    if (Array.isArray(v) && /^\d+$/.test(k)) {
+      v = v[Number(k)];
+      continue;
+    }
     if (!isObj(v)) return undefined;
     v = v[k];
   }

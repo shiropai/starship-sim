@@ -7,6 +7,10 @@ sources:
     title: 'FOX 26 Houston (Chris Boex, 2024-06-06): SpaceX Starship survives ''toasty'' fourth test flight – barely'
     url: https://www.fox26houston.com/news/spacex-starship-launch-fourth-test-flight-060624
     kind: secondary
+  NOVATEL_LN200:
+    title: "NovAtel OEM7 documentation: IMU-LN200 sensor specifications (Northrop Grumman LN-200 FOG IMU), read 2026-12-04"
+    url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/IMU_LN200_Sensor_Specifications.htm
+    kind: primary
 sensors:
   - id: sh_nav_altitude
     vehicle: super_heavy
@@ -95,36 +99,50 @@ sensors:
     signal: imu.accel.x
     available: true
     sample_rate:
-      value: null
+      value: 200
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: IMU measurement rate of the analog unit."
     range_min:
-      value: null
+      value: -392.26599999999996
       unit: m/s^2
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: -100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: accelerometer dynamic range ±40 g (g = 9.80665 m/s²)."
     range_max:
-      value: null
+      value: 392.26599999999996
       unit: m/s^2
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: accelerometer dynamic range ±40 g (g = 9.80665 m/s²)."
     noise_sigma:
       value: null
       unit: m/s^2
       status: unverified
       kind: physical
       placeholder: 0.01
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      note: "C79: the analog spec gives accelerometer bias repeatability (0.3 mg) but no velocity random walk, so the white-noise level stays unverified."
+      search_log: 'C79 search 2026-12-04 (sh_imu_accel_axial): NovAtel IMU-LN200 spec page lists accelerometer range and bias only; the Northrop Grumman LN-200S datasheet PDF link (cdn.northropgrumman.com) returned "page not found"; no velocity random walk found yet.'
+      pending_checkpoints: [ C79 ]
     basis:
       status: design
-      note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+      note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
   - id: sh_imu_rate_pitch
     vehicle: super_heavy
     category: angular_rate
@@ -134,36 +152,63 @@ sensors:
     signal: imu.rate.y
     available: true
     sample_rate:
-      value: null
+      value: 200
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: IMU measurement rate of the analog unit."
     range_min:
-      value: null
+      value: -1420
       unit: deg/s
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: -90
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: gyro dynamic range."
     range_max:
-      value: null
+      value: 1420
       unit: deg/s
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 90
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: gyro dynamic range."
     noise_sigma:
-      value: null
+      value: 0.0164992
       unit: deg/s
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.01
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      note: "C79: analog of the LN-200 angle random walk 0.07 °/√h expressed as white rate noise per sample at 200 Hz: σ = ARW/60 · √f_s."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
     basis:
       status: design
-      note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+      note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
+    arw:
+      value: 0.07
+      unit: deg/sqrt(h)
+      status: analog
+      kind: physical
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: gyro angular random walk."
   - id: sh_lox_ullage_pressure
     vehicle: super_heavy
     category: pressure
@@ -563,36 +608,50 @@ sensors:
     signal: imu.accel.x
     available: true
     sample_rate:
-      value: null
+      value: 200
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: IMU measurement rate of the analog unit."
     range_min:
-      value: null
+      value: -392.26599999999996
       unit: m/s^2
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: -100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: accelerometer dynamic range ±40 g (g = 9.80665 m/s²)."
     range_max:
-      value: null
+      value: 392.26599999999996
       unit: m/s^2
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: accelerometer dynamic range ±40 g (g = 9.80665 m/s²)."
     noise_sigma:
       value: null
       unit: m/s^2
       status: unverified
       kind: physical
       placeholder: 0.01
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      note: "C79: the analog spec gives accelerometer bias repeatability (0.3 mg) but no velocity random walk, so the white-noise level stays unverified."
+      search_log: 'C79 search 2026-12-04 (ss_imu_accel_axial): NovAtel IMU-LN200 spec page lists accelerometer range and bias only; the Northrop Grumman LN-200S datasheet PDF link (cdn.northropgrumman.com) returned "page not found"; no velocity random walk found yet.'
+      pending_checkpoints: [ C79 ]
     basis:
       status: design
-      note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+      note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
   - id: ss_imu_rate_roll
     vehicle: ship
     category: angular_rate
@@ -602,36 +661,63 @@ sensors:
     signal: imu.rate.x
     available: true
     sample_rate:
-      value: null
+      value: 200
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: IMU measurement rate of the analog unit."
     range_min:
-      value: null
+      value: -1420
       unit: deg/s
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: -90
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: gyro dynamic range."
     range_max:
-      value: null
+      value: 1420
       unit: deg/s
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 90
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: gyro dynamic range."
     noise_sigma:
-      value: null
+      value: 0.0164992
       unit: deg/s
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.01
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      note: "C79: analog of the LN-200 angle random walk 0.07 °/√h expressed as white rate noise per sample at 200 Hz: σ = ARW/60 · √f_s."
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
     basis:
       status: design
-      note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
+      note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
+    arw:
+      value: 0.07
+      unit: deg/sqrt(h)
+      status: analog
+      kind: physical
+      sources:
+        - NOVATEL_LN200
+      reference_system: Northrop Grumman LN-200 fibre-optic-gyro IMU as published by NovAtel (IMU-LN200 sensor specifications)
+      pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
+      note: "C79: gyro angular random walk."
   - id: ss_tile_temp_windward
     vehicle: ship
     category: temperature
