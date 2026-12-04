@@ -13,6 +13,12 @@ compared with the committed files:
   * generated Rust tables: the text around the numbers byte for byte, every
     number with the same tolerance (the libraries print full precision, so
     Linux and macOS builds of CEA/Cantera differ in the last digits).
+Tolerance rationale (review 8 R8-1): measured cross-platform noise with the
+pinned library versions is ~1e-14 relative on table entries and up to ~3e-13
+absolute on relative changes (differences of nearly equal numbers, whose
+scale is 1, so the matching bound is 1e-9 x 1); a real change of a generator,
+input or library would move results by 1e-6 or more, and the physics gates
+are +-3 %. Relative 1e-9 with a 1e-12 absolute floor sits between the two.
 A mismatch makes the script exit 1 and print the first differences, so CI
 fails when a committed result no longer follows from its generator.
 --update-manifest rewrites data/reports/offline_manifest.json (SHA-256 of

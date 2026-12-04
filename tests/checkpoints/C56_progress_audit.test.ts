@@ -34,8 +34,9 @@ function tableRows(): Row[] {
 const rows = tableRows();
 const passed = rows.filter((r) => r.cells[2]?.startsWith('✅'));
 // 待補依據 (spec §16.2): passed before the first principle, now waiting for a
-// physical basis. Its tests keep running as mechanics regressions.
-const pendingBasis = rows.filter((r) => r.cells[2]?.startsWith('待補依據'));
+// physical basis. 進行中 (review 8 R8-1): tests written but not yet green in
+// CI on the commit, so not ticked. Both keep their tests running.
+const pendingBasis = rows.filter((r) => r.cells[2]?.startsWith('待補依據') || r.cells[2]?.startsWith('進行中'));
 const remaining = rows.filter((r) => r.cells[2] === '待做' || r.cells[2]?.startsWith('卡住'));
 
 describe('C56 progress audit', () => {
