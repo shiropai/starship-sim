@@ -23,6 +23,10 @@ sources:
     title: "NovAtel OEM7 documentation: OEM729 performance specifications (D100402 v6A), read 2026-12-05"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_Receiver/OEM729_Performance_Specs.htm
     kind: primary
+  PELICAN_E230:
+    title: "Pelican Wire, Thermocouple tolerances (reproduces the ASTM E230 / ANSI MC96.1 initial-calibration tolerance table, reference junction 0 °C), read 2026-12-05"
+    url: https://pelicanwire.com/resources/thermocouple-wire-resources/thermocouple-tolerances/
+    kind: secondary
 sensors:
   - id: sh_nav_altitude
     vehicle: super_heavy
@@ -484,26 +488,38 @@ sensors:
       placeholder: 200
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 273.15
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type K (or N) thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type K or N, 0 to 1260 °C, standard limit ±2.2 °C or ±0.75 % (whichever is greater); tolerances apply to new homogeneous wire; below 0 °C not covered"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: lower edge of the Type K/N tolerance range (0 °C)."
     range_max:
-      value: null
+      value: 1533.15
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1500
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type K (or N) thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type K or N, 0 to 1260 °C, standard limit ±2.2 °C or ±0.75 % (whichever is greater); tolerances apply to new homogeneous wire; below 0 °C not covered"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: upper edge of the Type K/N tolerance range (1260 °C); the ox-rich preburner gas is 932-1037 K."
     noise_sigma:
-      value: null
+      value: 3.25
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 5
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type K (or N) thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type K or N, 0 to 1260 °C, standard limit ±2.2 °C or ±0.75 % (whichever is greater); tolerances apply to new homogeneous wire; below 0 °C not covered"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: ±0.75 % of 750 °C (about the preburner gas temperature) = ±5.62 K; sigma = a/√3 (uniform bound, GUM JCGM 100:2008 §4.3.7). Oxidizer-rich hot gas attacks bare Type K; a sheathed probe is assumed (not quantified)."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值為 L1 模型推導值。
@@ -562,26 +578,38 @@ sensors:
       placeholder: 20
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 273.15
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type K (or N) thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type K or N, 0 to 1260 °C, standard limit ±2.2 °C or ±0.75 % (whichever is greater); tolerances apply to new homogeneous wire; below 0 °C not covered"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: lower edge of the Type K tolerance range (0 °C); colder skin is outside the tabulated tolerance."
     range_max:
-      value: null
+      value: 1533.15
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1500
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type K (or N) thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type K or N, 0 to 1260 °C, standard limit ±2.2 °C or ±0.75 % (whichever is greater); tolerances apply to new homogeneous wire; below 0 °C not covered"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: upper edge of the Type K tolerance range (1260 °C)."
     noise_sigma:
-      value: null
+      value: 1.27
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 2
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type K (or N) thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type K or N, 0 to 1260 °C, standard limit ±2.2 °C or ±0.75 % (whichever is greater); tolerances apply to new homogeneous wire; below 0 °C not covered"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: ±2.2 °C (the bound up to 293 °C; above it ±0.75 % applies and is larger); sigma = a/√3 (uniform bound, GUM JCGM 100:2008 §4.3.7)."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -814,26 +842,38 @@ sensors:
       placeholder: 20
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 1143.15
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type B thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type B, 870 to 1700 °C, standard limit ±0.5 %"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: lower edge of the Type B tolerance range (870 °C); below it the tolerance is not tabulated."
     range_max:
-      value: null
+      value: 1973.15
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 2000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type B thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type B, 870 to 1700 °C, standard limit ±0.5 %"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: upper edge of the Type B tolerance range (1700 °C)."
     noise_sigma:
-      value: null
+      value: 3.46
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 3
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type B thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type B, 870 to 1700 °C, standard limit ±0.5 %"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: ±0.5 % of 1200 °C (mid-range entry tile surface) = ±6 K; sigma = a/√3 (uniform bound, GUM JCGM 100:2008 §4.3.7)."
     basis:
       status: sourced
       sources:
@@ -855,26 +895,38 @@ sensors:
       placeholder: 20
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 273.15
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type K (or N) thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type K or N, 0 to 1260 °C, standard limit ±2.2 °C or ±0.75 % (whichever is greater); tolerances apply to new homogeneous wire; below 0 °C not covered"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: lower edge of the Type K tolerance range (0 °C); colder skin is outside the tabulated tolerance."
     range_max:
-      value: null
+      value: 1533.15
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1200
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type K (or N) thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type K or N, 0 to 1260 °C, standard limit ±2.2 °C or ±0.75 % (whichever is greater); tolerances apply to new homogeneous wire; below 0 °C not covered"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: upper edge of the Type K tolerance range (1260 °C)."
     noise_sigma:
-      value: null
+      value: 1.27
       unit: K
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 2
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - PELICAN_E230
+      reference_system: "Type K (or N) thermocouple, ASTM E230 standard limits of error"
+      pages: "Pelican Wire tolerance table: Type K or N, 0 to 1260 °C, standard limit ±2.2 °C or ±0.75 % (whichever is greater); tolerances apply to new homogeneous wire; below 0 °C not covered"
+      similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Secondary reproduction of the ASTM table; the standard itself was not accessible."
+      note: "C79: ±2.2 °C (the bound up to 293 °C; above it ±0.75 % applies and is larger); sigma = a/√3 (uniform bound, GUM JCGM 100:2008 §4.3.7)."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。物理由 C18 一維傳導提供，整合後才有值。
