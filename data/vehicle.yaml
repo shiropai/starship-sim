@@ -124,6 +124,18 @@ sources:
     title: "Masica, Petrash & Otto, Hydrostatic Stability of the Liquid-Vapor Interface in a Gravitational Field, NASA TN D-2267 (1964)"
     url: https://ntrs.nasa.gov/citations/19640009809
     kind: primary
+  SSME_FPL1982:
+    title: "Johnson & Colbo, Full power level development of the Space Shuttle main engine (conference paper, June 1982), NTRS 19820051474: 'full power level (109 percent rated power)' (NTRS abstract; full text not on NTRS)"
+    url: https://ntrs.nasa.gov/citations/19820051474
+    kind: primary
+  NATO_AVT150_TURBO:
+    title: "Mårtensson, Andersson, Trollheden, Brodin (Volvo Aero), Rocket Engines: Turbomachinery, NATO RTO-EN-AVT-150 lecture 5 (2008), p.5-9: RD-170 turbine inlet 519 bar, 770 K, pressure ratio 1.92 (citing Sutton 1992)"
+    url: https://publications.sto.nato.int/publications/STO%20Educational%20Notes/RTO-EN-AVT-150/EN-AVT-150-05.pdf
+    kind: secondary
+  ROCKETDYNE_USSR1990:
+    title: "Rocketdyne (R. Jones), Space Transportation Propulsion USSR Launcher Technology - 1990, NTRS 19910018906 (N91-28220), scanned slides PDF p.22: maximum turbine inlet temperatures 2160 R fuel-rich, 1440 R ox-rich, from Soviet text translations (Ovsyannikov & Borovskiy)"
+    url: https://ntrs.nasa.gov/citations/19910018906
+    kind: primary
   NASA_CR_LOXHC1981:
     title: "NASA Contractor Report, Advanced Oxygen-Hydrocarbon Rocket Engine Study (1981), NTRS 19810014653: ground rules (turbine inlet limits, PDF p.25) and ox-rich preburner state of the art (PDF p.129)"
     url: https://ntrs.nasa.gov/citations/19810014653
@@ -671,6 +683,15 @@ raptor:
         kind: numerical
         evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics.
       of_max: { value: 4.0, unit: "1", status: design, kind: numerical, evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics. }
+      full_power_level:
+        value: 1.09
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [ SSME_FPL1982 ]
+        reference_system: "Space Shuttle main engine full power level (FPL) relative to rated power level (RPL)"
+        pages: "NTRS 19820051474 abstract: 'full power level (109 percent rated power)'"
+        similarity: "Staged-combustion engine with preburner-valve control, the published flight-engine above-rated operating point; Raptor 3's own above-rated capability is not public. Used as the chamber-pressure ratio of the C45 full-power-level point (supervisor ruling 3, 2026-12-04): the same fixed-geometry turbines must still balance there."
       of_steps: { value: 9, unit: "1", status: design, kind: numerical, evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics. }
       ramp_steps: { value: 13, unit: "1", status: design, kind: numerical, evidence: Test-campaign definition (which points the virtual test stand visits); it does not enter the physics. }
     l1:
@@ -775,7 +796,9 @@ raptor:
         reference_system: "ARES programme ox-rich preburner (LOX/hydrocarbon), state of the art quoted in the NASA advanced oxygen-hydrocarbon engine study"
         pages: "NASA CR (NTRS 19810014653) PDF p.129: state-of-the-art ox-rich preburner turbine inlet temperature 932 K (1678 °R) at 31410 kN/m2 (4556 psia)"
         similarity: "Ox-rich staged-combustion preburner driving a turbine, LOX with a hydrocarbon fuel, 314 bar class; Raptor's own ox-rich turbine inlet temperature is not public."
-        note: "MA-002: design-point turbine inlet temperature of the ox-rich preburner; fixes the LOX-turbine flow capacity."
+        search_log: "Supervisor ruling 3 (2026-12-04), closer analog search. IPD (NASA/USAF full-flow staged combustion demonstrator, LOX/LH2): NTRS search 'Integrated Powerhead Demonstrator' gives 8 records (20040084662, 20040129712, 20060004818, 20040075665, 20050041816, 20130001810, 20050243602); the readable ones are facility and test-stand papers with no preburner or turbine temperatures and no efficiencies; the transient-model paper 20040075665 is abstract only. RD-170 (LOX/RP-1 ox-rich staged combustion, flight engine): NATO RTO-EN-AVT-150 p.5-9 gives turbine inlet 770 K at 519 bar (citing Sutton 1992); Rocketdyne 1990 (NTRS 19910018906 p.22) gives a Soviet design maximum of 1440 R (800 K) for ox-rich turbines. Not switched: the RD-170 value is an operating point quoted second-hand and the 800 K is a design ground rule, while the ARES 932 K is a demonstrated ox-rich LOX/hydrocarbon preburner at 314 bar and the highest demonstrated value found; none is a full-flow ox-rich preburner, so none is closer in cycle. The choice does not change closure: with the fuel-rich analog 1028.15 K no ox-rich design temperature from 700 K to 1200 K closes the design point (decision 0008, ruling 3 section)."
+        note: "MA-002: design-point turbine inlet temperature of the ox-rich preburner; fixes the LOX-turbine flow capacity. Ruling 3: not adjusted (raising it does not help closure)."
+
       turbine_inlet_temperature_fpb_analog:
         value: 1028.15
         unit: K
@@ -787,16 +810,16 @@ raptor:
         similarity: "Fuel-rich staged-combustion turbine at the highest operational pressure in SP-8107; H2 rather than CH4 fuel."
         note: "MA-002: the analog fuel-rich design temperature. With SP-8107 efficiencies the design point does not close at this value (needs at least 1037.8 K), see turbine_inlet_temperature_fpb."
       turbine_inlet_temperature_fpb:
-        value: 1040
+        value: 1039.59
         unit: K
         status: simulated
         kind: physical
-        method: "MA-002 / spec §16.1 rule 9: lowest design fuel-rich turbine inlet temperature at which every C45 self-test case (throttle 40-100 %, back pressure, O/F 3.2-4.0, ramps) reaches a balance point with fixed turbine geometry and SP-8107 efficiencies, by bisection (1039.10 K, rounded up to 1040 K). The design point alone closes from 1037.8 K, the O/F 3.6 envelope from 1038.5 K."
-        derived_from: [ raptor.raptor3.l1.turbine_inlet_temperature_fpb_analog, raptor.raptor3.l1.eta_pump_ox, raptor.raptor3.l1.eta_pump_fuel, raptor.raptor3.l1.eta_turbine_ox, raptor.raptor3.l1.eta_turbine_fuel, raptor.raptor3.l1.turbine_inlet_temperature_opb ]
-        uncertainty: "Review 9 R9-4 (data/reports/sensitivity_turbomachinery.json): over the same-class SP-8107 efficiency ranges (pumps 69.6-78.1 %, turbines 72.9-79.0 %) the lowest closable value moves from 1003.8 K to 1088.1 K (84 K), and a low LOX-pump efficiency does not close at all; the 11.85 K adjustment is smaller than this analog uncertainty."
+        method: "MA-002 / spec §16.1 rule 9 / supervisor ruling 3 (2026-12-04): ox-rich design temperature kept at its analog (932 K; raising it up to 1200 K closes nothing at the fuel-rich analog 1028.15 K, so the fuel-rich value is the one adjusted). Fuel-rich design temperature = lowest value at which every C45 case (throttle 40-100 %, back pressure, O/F 3.2-4.0, ramps and the full-power-level point at 109 % rated Pc, sea level, O/F 3.6) balances with fixed turbine geometry and SP-8107 efficiencies, by bisection to 0.01 K (1038.59 K), plus 1 K so that the ruling's -1 K robustness check keeps the same operable set. Window: nominal envelope + 109 % point from 1037.90 K, every O/F point from 1038.59 K; the 109 % point stays at or below the 1111.1 K fuel-rich reference up to 1060.01 K."
+        derived_from: [ raptor.raptor3.l1.turbine_inlet_temperature_fpb_analog, raptor.raptor3.l1.eta_pump_ox, raptor.raptor3.l1.eta_pump_fuel, raptor.raptor3.l1.eta_turbine_ox, raptor.raptor3.l1.eta_turbine_fuel, raptor.raptor3.l1.turbine_inlet_temperature_opb, raptor.raptor3.selftest.full_power_level ]
+        uncertainty: "Review 9 R9-4 (data/reports/sensitivity_turbomachinery.json): over the same-class SP-8107 efficiency ranges (pumps 69.6-78.1 %, turbines 72.9-79.0 %) the lowest closable value moves from 1003.8 K to 1088.1 K (84 K), and a low LOX-pump efficiency does not close at all; the 11.44 K adjustment is smaller than this analog uncertainty."
         replace_with: "A published Raptor fuel-rich turbine inlet temperature (sourced)."
-        search_log: "MA-002 search 2026-12-04, Raptor fuel-rich turbine inlet temperature: SpaceX pages S3a, S13-S15 give none; FAA_APPG (2019) gives chamber data only; NTRS searches (SSME power balance, IPD, full-flow staged combustion) give SSME/IPD values, used as the analog; AIAA via Crossref: no Raptor turbine data."
-        note: "⚠ 模型調整 MA-002: 11.85 K above the SSME analog (1028.15 K); the adjustment is smaller than the analog uncertainty (R9-4). Review 9 R9-1 asks for the design-point minimum (1037.76 K); at that value the O/F 3.2 self-test case finds no balance point, pending the supervisor's ruling (2026-12-04)."
+        search_log: "MA-002 search 2026-12-04, Raptor fuel-rich turbine inlet temperature: SpaceX pages S3a, S13-S15 give none; FAA_APPG (2019) gives chamber data only; NTRS searches (SSME power balance, IPD, full-flow staged combustion) give SSME/IPD values, used as the analog; AIAA via Crossref: no Raptor turbine data. Ruling 3 (2026-12-04): IPD reports on NTRS give no fuel-rich temperature; Rocketdyne 1990 (NTRS 19910018906 p.22) gives a Soviet fuel-rich design maximum of 2160 R (1200 K), a ground rule, not an operating value."
+        note: "⚠ 模型調整 MA-002: 11.44 K above the SSME analog (1028.15 K); the adjustment is smaller than the analog uncertainty (R9-4). At the full-power-level point the turbine inlets reach 1027.6 K ox-rich (95.6 K above the demonstrated 932 K) and 1099.5 K fuel-rich (11.6 K below 1111.1 K); see data/reports/operable_of_range.json."
       turbine_inlet_temperature_limit_fuel_rich:
         value: null
         unit: K
@@ -809,7 +832,7 @@ raptor:
         unit: K
         status: unverified
         kind: physical
-        search_log: "Review 9 R9-2 (2026-12-04), ox-rich turbine inlet limit: NTRS 19810014653 PDF p.129 gives 932 K as the demonstrated state of the art (ARES) and states the upper limit 'has not been established'; its 1600 °R ground rule (PDF p.25) is a study assumption below the demonstrated value. No established limit found in NTRS or AIAA."
+        search_log: "Review 9 R9-2 (2026-12-04), ox-rich turbine inlet limit: NTRS 19810014653 PDF p.129 gives 932 K as the demonstrated state of the art (ARES) and states the upper limit 'has not been established'; its 1600 °R ground rule (PDF p.25) is a study assumption below the demonstrated value. No established limit found in NTRS or AIAA. Ruling 3 (2026-12-04): Rocketdyne 1990 (NTRS 19910018906 p.22) quotes a Soviet ox-rich design maximum of 1440 R (800 K) and the RD-170 runs its turbine at 770 K (NATO RTO-EN-AVT-150 p.5-9); both are below the demonstrated 932 K, so like the 1600 R ground rule they are design practice, not a material limit, and are not used."
         note: "Report-only reference value: 932 K demonstrated (ARES). Operating points above it are reported with their margin, never judged inoperable."
       eta_pump_ox: { value: 0.781, unit: "1", status: analog, kind: physical, sources: [ SP8107 ], reference_system: "SSME high-pressure oxidizer turbopump, main pump stage (EPL, mid-1973 data)", pages: "NASA SP-8107 Table II, PDF p.18 (78.1 % main stage)", similarity: "Staged-combustion high-pressure turbopump (SSME high-pressure stage, ~5,000-8,500 psia discharge), the highest-pressure operational class in SP-8107; Raptor is full-flow staged combustion at a similar or higher discharge pressure. Different propellants (H2 vs CH4) and size: analog, not Raptor data. Spread of SP-8107 Table II pumps 55-80 %.", note: "MA-002 (supervisor ruling 2026-12-04): switched from the 0.75/0.80 placeholders." }
       eta_pump_fuel: { value: 0.741, unit: "1", status: analog, kind: physical, sources: [ SP8107 ], reference_system: "SSME high-pressure fuel turbopump, 3-stage centrifugal (EPL, mid-1973 data)", pages: "NASA SP-8107 Table II, PDF p.18 (74.1 %)", similarity: "Staged-combustion high-pressure turbopump (SSME high-pressure stage, ~5,000-8,500 psia discharge), the highest-pressure operational class in SP-8107; Raptor is full-flow staged combustion at a similar or higher discharge pressure. Different propellants (H2 vs CH4) and size: analog, not Raptor data. Spread of SP-8107 Table II pumps 55-80 %.", note: "MA-002 (supervisor ruling 2026-12-04): switched from the 0.75/0.80 placeholders." }

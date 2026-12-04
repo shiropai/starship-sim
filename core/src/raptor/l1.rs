@@ -521,18 +521,3 @@ pub fn solve_off_design(p: &L1Params, p_amb: f64, d: &TurbineDesign) -> Result<(
     let s = last.ok_or(last_err)?;
     Ok((s, cur.0, cur.1))
 }
-
-/// Design with a control margin (supervisor ruling 2, 2026-12-04): the
-/// design point is accepted only if the same fixed-geometry turbines still
-/// balance when the pump power demand is raised by the factor (1 + m) —
-/// i.e. the preburner valves keep authority at the rated point. Raising the
-/// pump power by (1 + m) is done exactly by dividing both pump efficiencies
-/// by (1 + m) (pump power = ṁ Δp / (ρ η)).
-pub fn design_turbines_with_margin(p: &L1Params, p_amb: f64, t_opb: f64, t_fpb: f64, margin: f64) -> Result<TurbineDesign, L1Error> {
-    let d = design_turbines(p, p_amb, t_opb, t_fpb)?;
-    let mut q = p.clone();
-    q.eta_pump_ox /= 1.0 + margin;
-    q.eta_pump_fuel /= 1.0 + margin;
-    solve_off_design(&q, p_amb, &d)?;
-    Ok(d)
-}

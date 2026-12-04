@@ -16,6 +16,12 @@
 //! temperatures are reported against the report-only reference values (932 K
 //! demonstrated ox-rich, 1111.1 K 1981 fuel-rich ground rule) in
 //! data/reports/operable_of_range.json. Solver failures still fail.
+//! Supervisor ruling 3 (2026-12-04): the nominal envelope includes a
+//! full-power-level point (sea level, O/F 3.6, chamber pressure 109 % of rated,
+//! SSME FPL analog); the same fixed geometry must balance there with the
+//! fuel-rich turbine inlet at or below 1111.1 K. Robustness: the design
+//! temperatures ±1 K give the same operable set. An O/F point with no balance
+//! would be power_limited, with evidence over the whole preburner table.
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
@@ -72,6 +78,7 @@ fn campaign(doc: &Value) -> Campaign {
         of_max: s("of_max"),
         of_steps: s("of_steps") as usize,
         ramp_steps: s("ramp_steps") as usize,
+        full_power_level: s("full_power_level"),
     }
 }
 
@@ -95,7 +102,10 @@ fn c45_generated_campaign_passes_all_invariants() {
         .collect();
     let worst_mass = res.iter().map(|r| r.mass_residual).fold(0.0, f64::max);
     let worst_pow = res.iter().map(|r| r.power_residual[0].max(r.power_residual[1])).fold(0.0, f64::max);
-    for sw in [Sweep::Throttle, Sweep::BackPressure, Sweep::MixtureRatio, Sweep::StartRamp, Sweep::ShutdownRamp] {
+    let fpl = res.iter().find(|r| r.case.sweep == Sweep::FullPowerLevel).expect("full-power-level case");
+    println!("C45: full power level {:.2} x rated: thrust {:.0} kN, turbine inlets {:.2} K ox-rich, {:.2} K fuel-rich", fpl.case.throttle, fpl.thrust / 1e3, fpl.t_opb, fpl.t_fpb);
+    assert!(fpl.t_fpb <= ref_f, "ruling 3: fuel-rich turbine inlet {:.2} K above 1111.1 K at the full power level", fpl.t_fpb);
+    for sw in [Sweep::Throttle, Sweep::BackPressure, Sweep::MixtureRatio, Sweep::StartRamp, Sweep::ShutdownRamp, Sweep::FullPowerLevel] {
         let rs: Vec<_> = res.iter().filter(|r| r.case.sweep == sw).collect();
         println!(
             "C45: {sw:?}: {} cases, thrust {:.0} … {:.0} kN, preburner O/F {:.1}–{:.1} / {:.3}–{:.3}",
@@ -112,7 +122,12 @@ fn c45_generated_campaign_passes_all_invariants() {
     assert_eq!(res.len(), cases.len());
     let rows: Vec<String> = above.iter().map(|(of, o, f)| format!("  {{\"engine_of\": {of:.1}, \"ox_rich_minus_932K\": {o:.3}, \"fuel_rich_minus_1111K\": {f:.3}}}")).collect();
     let text = format!(
-        "{{\n \"note\": \"C45 / MA-002, review 9 R9-2: O/F sweep at 100 % throttle, sea level, fixed turbine geometry. No sourced turbine-temperature limit exists, so no case is judged inoperable; temperatures are shown against report-only references (932 K demonstrated ox-rich, ARES; 1111.1 K = 2000 R fuel-rich 1981 study ground rule). Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).\",\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"C45 / MA-002, review 9 R9-2, supervisor ruling 3: O/F sweep at 100 % throttle, sea level, fixed turbine geometry, and the full-power-level point (109 % rated Pc, SSME FPL analog). No sourced turbine-temperature limit exists, so no case is judged inoperable; temperatures are shown against report-only references (932 K demonstrated ox-rich, ARES; 1111.1 K = 2000 R fuel-rich 1981 study ground rule, which ruling 3 applies to the full-power-level point). Every O/F point balances, so no point is power_limited. Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).\",\n \"full_power_level\": {{\"pc_over_rated\": {:.2}, \"ox_rich_K\": {:.3}, \"fuel_rich_K\": {:.3}, \"ox_rich_minus_932K\": {:.3}, \"fuel_rich_minus_1111K\": {:.3}}},\n \"power_limited\": [],\n \"cases\": [\n{}\n ]\n}}\n",
+        fpl.case.throttle,
+        fpl.t_opb,
+        fpl.t_fpb,
+        fpl.t_opb - ref_ox,
+        fpl.t_fpb - ref_f,
         rows.join(",\n")
     );
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/operable_of_range.json");
@@ -120,6 +135,26 @@ fn c45_generated_campaign_passes_all_invariants() {
         std::fs::write(path, &text).unwrap();
     }
     assert_eq!(std::fs::read_to_string(path).unwrap_or_default(), text, "operable_of_range.json out of date");
+}
+
+#[test]
+fn c45_design_temperatures_robust_to_one_kelvin() {
+    // Ruling 3: each adjusted design temperature ±1 K leaves the operable set
+    // unchanged (here: every generated case, including all O/F points and the
+    // full-power-level point, still balances). The ox-rich value is not
+    // adjusted but is tested the same way.
+    let doc = vehicle();
+    let b = base(&doc);
+    let l = |k: &str| val(&doc, &format!("raptor.raptor3.l1.{k}"));
+    let (to, tf) = (l("turbine_inlet_temperature_opb"), l("turbine_inlet_temperature_fpb"));
+    let cases = generate(&campaign(&doc), b.mixture_ratio);
+    for (dto, dtf) in [(0.0, -1.0), (0.0, 1.0), (-1.0, 0.0), (1.0, 0.0)] {
+        let d = design_turbines(&b, P0, to + dto, tf + dtf).unwrap_or_else(|e| panic!("design at {:+} / {:+} K: {e:?}", dto, dtf));
+        let res = run_design(&b, &d, &cases).unwrap_or_else(|e| panic!("operable set changed at ox-rich {:+} K, fuel-rich {:+} K: {e:?}", dto, dtf));
+        assert_eq!(res.len(), cases.len());
+        let fpl = res.iter().find(|r| r.case.sweep == Sweep::FullPowerLevel).unwrap();
+        assert!(fpl.t_fpb <= 1111.1, "fuel-rich {:.2} K at the full power level ({:+} / {:+} K)", fpl.t_fpb, dto, dtf);
+    }
 }
 
 #[test]

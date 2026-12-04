@@ -1,8 +1,9 @@
 //! Raptor engine self-test generator (spec §13.5, C45).
 //!
 //! Generates test campaigns from the engine configuration itself — throttle
-//! sweep, sea-level→vacuum back-pressure sweep, mixture-ratio sweep, and
-//! quasi-static start / shutdown ramps — runs each case through the L1
+//! sweep, sea-level→vacuum back-pressure sweep, mixture-ratio sweep,
+//! quasi-static start / shutdown ramps and one full-power-level point (Pc
+//! above rated, supervisor ruling 3) — runs each case through the L1
 //! network and checks the invariants every physical operating point must
 //! satisfy: mass conservation at every node, turbine power = pump power on
 //! both shafts, thrust rising with throttle and falling with back pressure.
@@ -19,6 +20,10 @@ pub enum Sweep {
     MixtureRatio,
     StartRamp,
     ShutdownRamp,
+    /// Sea level, nominal O/F, chamber pressure `full_power_level` × rated:
+    /// the fixed-geometry turbines must still balance (supervisor ruling 3,
+    /// analog of the SSME full power level).
+    FullPowerLevel,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -40,6 +45,8 @@ pub struct Campaign {
     pub of_max: f64,
     pub of_steps: usize,
     pub ramp_steps: usize,
+    /// Chamber pressure of the full-power-level point / rated (> 1).
+    pub full_power_level: f64,
 }
 
 fn lin(a: f64, b: f64, n: usize) -> impl Iterator<Item = f64> {
@@ -64,6 +71,7 @@ pub fn generate(c: &Campaign, nominal_of: f64) -> Vec<Case> {
     for tau in lin(1.0, c.throttle_min, c.ramp_steps) {
         v.push(Case { sweep: Sweep::ShutdownRamp, throttle: tau, p_amb: c.p_amb_sea_level, mixture_ratio: nominal_of });
     }
+    v.push(Case { sweep: Sweep::FullPowerLevel, throttle: c.full_power_level, p_amb: c.p_amb_sea_level, mixture_ratio: nominal_of });
     v
 }
 

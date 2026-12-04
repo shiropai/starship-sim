@@ -1,14 +1,16 @@
 {
- "note": "C45 / MA-002, review 9 R9-2: O/F sweep at 100 % throttle, sea level, fixed turbine geometry. No sourced turbine-temperature limit exists, so no case is judged inoperable; temperatures are shown against report-only references (932 K demonstrated ox-rich, ARES; 1111.1 K = 2000 R fuel-rich 1981 study ground rule). Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).",
+ "note": "C45 / MA-002, review 9 R9-2, supervisor ruling 3: O/F sweep at 100 % throttle, sea level, fixed turbine geometry, and the full-power-level point (109 % rated Pc, SSME FPL analog). No sourced turbine-temperature limit exists, so no case is judged inoperable; temperatures are shown against report-only references (932 K demonstrated ox-rich, ARES; 1111.1 K = 2000 R fuel-rich 1981 study ground rule, which ruling 3 applies to the full-power-level point). Every O/F point balances, so no point is power_limited. Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).",
+ "full_power_level": {"pc_over_rated": 1.09, "ox_rich_K": 1027.631, "fuel_rich_K": 1099.477, "ox_rich_minus_932K": 95.631, "fuel_rich_minus_1111K": -11.623},
+ "power_limited": [],
  "cases": [
-  {"engine_of": 3.2, "ox_rich_minus_932K": 85.134, "fuel_rich_minus_1111K": -78.834},
-  {"engine_of": 3.3, "ox_rich_minus_932K": 61.791, "fuel_rich_minus_1111K": -77.311},
-  {"engine_of": 3.4, "ox_rich_minus_932K": 39.906, "fuel_rich_minus_1111K": -75.484},
-  {"engine_of": 3.5, "ox_rich_minus_932K": 19.354, "fuel_rich_minus_1111K": -73.400},
-  {"engine_of": 3.6, "ox_rich_minus_932K": 0.000, "fuel_rich_minus_1111K": -71.100},
-  {"engine_of": 3.7, "ox_rich_minus_932K": -18.251, "fuel_rich_minus_1111K": -68.607},
-  {"engine_of": 3.8, "ox_rich_minus_932K": -35.497, "fuel_rich_minus_1111K": -65.946},
-  {"engine_of": 3.9, "ox_rich_minus_932K": -49.716, "fuel_rich_minus_1111K": -61.766},
-  {"engine_of": 4.0, "ox_rich_minus_932K": -50.551, "fuel_rich_minus_1111K": -49.359}
+  {"engine_of": 3.2, "ox_rich_minus_932K": 85.456, "fuel_rich_minus_1111K": -78.802},
+  {"engine_of": 3.3, "ox_rich_minus_932K": 62.013, "fuel_rich_minus_1111K": -77.400},
+  {"engine_of": 3.4, "ox_rich_minus_932K": 40.043, "fuel_rich_minus_1111K": -75.687},
+  {"engine_of": 3.5, "ox_rich_minus_932K": 19.418, "fuel_rich_minus_1111K": -73.709},
+  {"engine_of": 3.6, "ox_rich_minus_932K": -0.000, "fuel_rich_minus_1111K": -71.510},
+  {"engine_of": 3.7, "ox_rich_minus_932K": -18.308, "fuel_rich_minus_1111K": -69.114},
+  {"engine_of": 3.8, "ox_rich_minus_932K": -35.605, "fuel_rich_minus_1111K": -66.546},
+  {"engine_of": 3.9, "ox_rich_minus_932K": -50.301, "fuel_rich_minus_1111K": -62.730},
+  {"engine_of": 4.0, "ox_rich_minus_932K": -51.065, "fuel_rich_minus_1111K": -50.295}
  ]
 }
