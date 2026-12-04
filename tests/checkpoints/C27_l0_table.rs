@@ -5,9 +5,6 @@
 //! pressure. Throttle domain and node count are design values in vehicle.yaml.
 //! MA-002: L0 and the reference L1 points use fixed turbine geometry (preburner
 //! mixture ratios solved per operating point).
-//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
-//! read from their `placeholder` only so the mechanics regression keeps running;
-//! the result is not a physical validation until the inputs get a basis.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -23,7 +20,7 @@ fn val(doc: &Value, path: &str) -> f64 {
     for k in path.split('.') {
         v = &v[k];
     }
-    v["value"].as_f64().or(v["placeholder"].as_f64()).unwrap_or_else(|| panic!("{path}"))
+    v["value"].as_f64().unwrap_or_else(|| panic!("{path}"))
 }
 
 fn base(doc: &Value) -> L1Params {

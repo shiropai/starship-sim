@@ -8,9 +8,6 @@
 //! The report docs/calibration-report.md (source, fitted value, range,
 //! residual for each parameter) must equal the freshly generated one.
 //! Regenerate with: UPDATE_CALIBRATION_REPORT=1 cargo test --release --test C47_calibration_report
-//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
-//! read from their `placeholder` only so the mechanics regression keeps running;
-//! the result is not a physical validation until the inputs get a basis.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -31,7 +28,7 @@ fn at<'a>(doc: &'a Value, path: &str) -> &'a Value {
 }
 
 fn val(doc: &Value, path: &str) -> f64 {
-    at(doc, path)["value"].as_f64().or(at(doc, path)["placeholder"].as_f64()).unwrap_or_else(|| panic!("{path}: no value"))
+    at(doc, path)["value"].as_f64().unwrap_or_else(|| panic!("{path}: no value"))
 }
 
 /// All dotted paths whose status is `calibrated`.
@@ -154,11 +151,11 @@ fn entries(doc: &Value) -> Vec<Entry> {
             let (target_path, target, fitted) = calibrate(doc, &p).unwrap_or_else(|| panic!("{p}: calibrated value has no registered calibrator"));
             let node = at(doc, &p);
             Entry {
-                stored: node["value"].as_f64().or(node["placeholder"].as_f64()).unwrap(),
+                stored: node["value"].as_f64().unwrap(),
                 unit: node["unit"].as_str().unwrap().to_string(),
-                min: node["physical_range"]["min"]["value"].as_f64().or(node["physical_range"]["min"]["placeholder"].as_f64()).unwrap_or_else(|| panic!("{p}: no physical_range.min")),
-                max: node["physical_range"]["max"]["value"].as_f64().or(node["physical_range"]["max"]["placeholder"].as_f64()).unwrap_or_else(|| panic!("{p}: no physical_range.max")),
-                model_at_stored: model_output(doc, &p, node["value"].as_f64().or(node["placeholder"].as_f64()).unwrap()),
+                min: node["physical_range"]["min"]["value"].as_f64().unwrap_or_else(|| panic!("{p}: no physical_range.min")),
+                max: node["physical_range"]["max"]["value"].as_f64().unwrap_or_else(|| panic!("{p}: no physical_range.max")),
+                model_at_stored: model_output(doc, &p, node["value"].as_f64().unwrap()),
                 path: p,
                 target_path,
                 target,

@@ -19,9 +19,6 @@
 //!     model's sea-level and vacuum Isp against the 350 s in SpaceX's August 2024
 //!     table — unlabelled (sea level or vacuum) and for the 280 tf target design,
 //!     a different configuration.
-//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
-//! read from their `placeholder` only so the mechanics regression keeps running;
-//! the result is not a physical validation until the inputs get a basis.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -40,7 +37,7 @@ fn node<'a>(doc: &'a Value, path: &str) -> &'a Value {
     v
 }
 fn val(doc: &Value, path: &str) -> f64 {
-    node(doc, path)["value"].as_f64().or(node(doc, path)["placeholder"].as_f64()).unwrap_or_else(|| panic!("{path}"))
+    node(doc, path)["value"].as_f64().unwrap_or_else(|| panic!("{path}"))
 }
 fn status<'a>(doc: &'a Value, path: &str) -> &'a str {
     node(doc, path)["status"].as_str().unwrap()

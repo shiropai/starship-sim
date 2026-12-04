@@ -7,9 +7,8 @@
 //! solver residual is ≤ 1e−6 (a fit reproducing its own target: solver
 //! convergence, not validation; same gate as A15); an L0 table built from
 //! this L1 covers 40–100 % throttle and reproduces the sea-level thrust.
-//! C73: this checkpoint is 待補依據. The calibration rests on the unverified
-//! propellant inlet temperature, and the L0 turbomachinery uses the Raptor 3
-//! `placeholder` values (unverified) only so the mechanics keep running.
+//! Since C75 every input has a basis (propellant inlet temperatures and the
+//! Raptor 3 turbomachinery are analog values); only `value` entries are read.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -25,7 +24,7 @@ fn at<'a>(doc: &'a Value, path: &str) -> &'a Value {
 }
 fn val(doc: &Value, path: &str) -> f64 {
     let n = at(doc, path);
-    n["value"].as_f64().or(n["placeholder"].as_f64()).unwrap_or_else(|| panic!("{path}"))
+    n["value"].as_f64().unwrap_or_else(|| panic!("{path}"))
 }
 
 fn params(doc: &Value, pc: f64) -> L1Params {
