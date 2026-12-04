@@ -177,17 +177,21 @@ fn lerp2<const R: usize, const C: usize>(
     Ok(pchip1(rows, &col_vals, i, u))
 }
 
+/// Fuel-rich preburner property tables (T, cp, γ) on the FPB_OF × PB_P_BAR grid.
+pub type FpbTables = [[[f64; 8]; 12]; 3];
+
 std::thread_local! {
-    static FPB_T_FACTOR: core::cell::Cell<f64> = const { core::cell::Cell::new(1.0) };
+    static FPB_OVERRIDE: core::cell::RefCell<Option<Box<FpbTables>>> = const { core::cell::RefCell::new(None) };
 }
 
-/// Report-only uncertainty propagation (supervisor ruling 10 K-3): run `f`
-/// with every fuel-rich preburner gas temperature multiplied by `factor`
-/// (cp and γ unchanged), on this thread only. The nominal model always uses 1.
-pub fn with_fpb_temperature_factor<R>(factor: f64, f: impl FnOnce() -> R) -> R {
-    let old = FPB_T_FACTOR.with(|c| c.replace(factor));
+/// Report-only uncertainty propagation (supervisor rulings 10 K-3, 11 L-1):
+/// run `f` with the fuel-rich preburner tables replaced by `tables` (T, cp, γ
+/// of a partially reacted gas), on this thread only. The nominal model always
+/// uses the equilibrium tables.
+pub fn with_fpb_tables<R>(tables: &FpbTables, f: impl FnOnce() -> R) -> R {
+    let old = FPB_OVERRIDE.with(|c| c.replace(Some(Box::new(*tables))));
     let r = f();
-    FPB_T_FACTOR.with(|c| c.set(old));
+    FPB_OVERRIDE.with(|c| *c.borrow_mut() = old);
     r
 }
 
@@ -201,11 +205,18 @@ pub(crate) fn preburner_gas(opb: bool, of: f64, p: f64) -> Result<(f64, f64, f64
             lerp2("OPB_GAMMA", &t::OPB_OF, &t::PB_P_BAR, &t::OPB_GAMMA, of, pb)?,
         ))
     } else {
-        Ok((
-            lerp2("FPB_T", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_T, of, pb)? * FPB_T_FACTOR.with(|c| c.get()),
-            lerp2("FPB_CP", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_CP, of, pb)?,
-            lerp2("FPB_GAMMA", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_GAMMA, of, pb)?,
-        ))
+        FPB_OVERRIDE.with(|c| match c.borrow().as_deref() {
+            Some(tb) => Ok((
+                lerp2("FPB_T", &t::FPB_OF, &t::PB_P_BAR, &tb[0], of, pb)?,
+                lerp2("FPB_CP", &t::FPB_OF, &t::PB_P_BAR, &tb[1], of, pb)?,
+                lerp2("FPB_GAMMA", &t::FPB_OF, &t::PB_P_BAR, &tb[2], of, pb)?,
+            )),
+            None => Ok((
+                lerp2("FPB_T", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_T, of, pb)?,
+                lerp2("FPB_CP", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_CP, of, pb)?,
+                lerp2("FPB_GAMMA", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_GAMMA, of, pb)?,
+            )),
+        })
     }
 }
 

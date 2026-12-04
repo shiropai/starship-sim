@@ -8,13 +8,14 @@
 //! T_ref), the design point at the adopted design temperature and the lowest
 //! closable design temperature (fold) are computed for factors 1, 0.93 and
 //! 0.76 and written to data/reports/fuel_rich_uncertainty.json, which must be
-//! current. cp and gamma are kept at their equilibrium values (the figure
-//! gives temperatures only).
+//! current. Ruling 11 L-1: the cooler gas is an adiabatic, energy-conserving
+//! mixture of equilibrium products and unreacted propellant
+//! (tools/fuel_rich_partial.py), with its own cp, gamma and molecular weight.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
-use starship_core::raptor::l1::{design_turbines, solve, with_fpb_temperature_factor, L1Params};
-use starship_core::raptor::l1_tables::FPB_T;
+use starship_core::raptor::l1::{design_turbines, solve, with_fpb_tables, FpbTables, L1Params};
+use starship_core::raptor::l1_tables::{FPB_CP, FPB_GAMMA, FPB_T};
 
 fn val(doc: &Value, path: &str) -> f64 {
     let n = path.split('.').fold(doc, |x, k| &x[k]);
@@ -47,10 +48,29 @@ fn c75_fuel_rich_uncertainty() {
         pump_inlet_fuel: l("pump_inlet_fuel"),
     };
     let (to, tf) = (l("turbine_inlet_temperature_opb"), l("turbine_inlet_temperature_fpb"));
-    let top = FPB_T[FPB_T.len() - 1].iter().cloned().fold(0.0, f64::max);
+    // Ruling 11 L-1: partially reacted gas (equilibrium products + unreacted
+    // propellant, adiabatic, energy-conserving) from tools/fuel_rich_partial.py.
+    let partial: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/fuel_rich_partial_tables.json")).unwrap()).unwrap();
+    let table = |factor: f64| -> FpbTables {
+        if factor == 1.0 {
+            return [FPB_T, FPB_CP, FPB_GAMMA];
+        }
+        let tb = &partial["tables"][format!("{factor}")];
+        let mut out = [[[0.0; 8]; 12]; 3];
+        for (k, key) in ["T", "cp", "gamma"].iter().enumerate() {
+            for i in 0..12 {
+                for j in 0..8 {
+                    out[k][i][j] = tb[key][i][j].as_f64().unwrap();
+                }
+            }
+        }
+        out
+    };
     let mut rows = Vec::new();
     for factor in [1.0, 0.93, 0.76] {
-        let row = with_fpb_temperature_factor(factor, || {
+        let tables = table(factor);
+        let top = tables[0][11].iter().cloned().fold(0.0, f64::max);
+        let row = with_fpb_tables(&tables, || {
             let at_design = match design_turbines(&b, P0, to, tf) {
                 Ok(d) => {
                     let mut q = b.clone();
@@ -64,7 +84,7 @@ fn c75_fuel_rich_uncertainty() {
             // Lowest closable design temperature: 2 K scan from 900 K up to
             // the scaled table top, then bisection to 0.01 K.
             let closes = |t: f64| design_turbines(&b, P0, to, t).is_ok();
-            let first = (0..).map(|i| 900.0 + 2.0 * i as f64).take_while(|&t| t <= top * factor).find(|&t| closes(t));
+            let first = (0..).map(|i| 900.0 + 2.0 * i as f64).take_while(|&t| t <= top).find(|&t| closes(t));
             let fold = first.map(|f| {
                 let (mut lo, mut hi) = (f - 2.0, f);
                 while hi - lo > 0.005 {
@@ -86,7 +106,7 @@ fn c75_fuel_rich_uncertainty() {
         rows.push(row);
     }
     let text = format!(
-        "{{\n \"note\": \"Supervisor ruling 10 K-1/K-3, report-only. Fuel-rich preburner gas temperature = equilibrium (gri30, gas phase only) x factor. Factors from the Astrium LOX/CH4 fuel-rich gas generator (Soller et al., EUCASS 2013, Fig. 8 p.6, 47-63 bar, O/F 0.27-0.46): thermocouple readings 7-24 % below the equilibrium line (error bars about +-2-3 % of T_ref; thermocouple radiation and conduction losses bias readings low and are not quantified; T_ref and the test O/F are not given). cp and gamma kept at equilibrium. Rows: design point at the adopted fuel-rich design temperature (same actual gas temperature, so the preburner O/F moves) and the lowest closable design temperature (design-point fold); null = no design point within the scaled fuel-rich table.\",\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"Supervisor ruling 10 K-1/K-3, report-only. Fuel-rich preburner gas: factor 1 = gri30 gas-phase equilibrium; factors 0.93 / 0.76 = adiabatic frozen mixture of equilibrium products and unreacted propellant whose temperature is factor x equilibrium (supervisor ruling 11 L-1, data/reports/fuel_rich_partial_tables.json; energy and mass conserved, cp / gamma / MW from the mixture). Factors from the Astrium LOX/CH4 fuel-rich gas generator (Soller et al., EUCASS 2013, Fig. 8 p.6, 47-63 bar, O/F 0.27-0.46): thermocouple readings 7-24 % below the equilibrium line (error bars about +-2-3 % of T_ref; thermocouple radiation and conduction losses bias readings low and are not quantified; T_ref and the test O/F are not given). Rows: design point at the adopted fuel-rich design temperature (same actual gas temperature, so the preburner O/F moves) and the lowest closable design temperature (design-point fold); null = no design point within the scaled fuel-rich table.\",\n \"cases\": [\n{}\n ]\n}}\n",
         rows.join(",\n")
     );
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/fuel_rich_uncertainty.json");

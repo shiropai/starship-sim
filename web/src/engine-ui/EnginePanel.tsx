@@ -115,6 +115,9 @@ export function FullPowerLevel() {
         高壓分支（迴路增益 &gt; 1）的 O/F：{operable.high_pressure_branch.map((h) => h.engine_of.toFixed(1)).join('、') || '無'}（高壓分支，F-4 動態穩定）。
       </div>
       <div style={{ fontSize: 12 }}>參考值只供比較，不是有來源的上限（上限尚未確立）。</div>
+      <div data-testid="model-limits" style={{ marginTop: 8 }}>
+        <strong>模型限制</strong>：動力平衡對類比數據很敏感。①額定點距離無解的折返點只有 {operable.design_point.margin_to_fold_K.toFixed(2)} K；②富燃設計溫度比 SSME 類比高 {operable.design_point.above_analog_K.toFixed(2)} K，超出類比不確定度；③富燃氣體若如 Astrium 實測比平衡冷 7–24%（以未完全反應的混合氣計算），整張表內都沒有可閉合的設計點。有更好的公開數據時，優先替換渦輪泵效率、冷卻夾套壓降、富燃溫度三項。
+      </div>
     </section>
   );
 }
