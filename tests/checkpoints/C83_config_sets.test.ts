@@ -3,7 +3,7 @@
 // same complete role set, every role resolves to an audited parameter, V2 uses
 // Raptor 2 / RVac 2 and V3 uses Raptor 3 / RVac 3, the flights of each
 // configuration carry its config_id, official V3 engine data (S3a) is used
-// as-is, and the V3 estimate list is non-empty while V2 is the default.
+// as-is, and V3 is the default (the page shows V3 only, Nicholas 12/4).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
@@ -13,8 +13,8 @@ import { lookup } from '../../web/src/data/audit';
 
 const doc = parse(readFileSync(fileURLToPath(new URL('../../data/vehicle.yaml', import.meta.url)), 'utf8'));
 
-it('C83 V2 is the default and both sets are complete', () => {
-  expect(DEFAULT_CONFIG).toBe('block2');
+it('C83 V3 is the default and both sets are complete', () => {
+  expect(DEFAULT_CONFIG).toBe('v3');
   const roles = (id: 'block2' | 'v3') => CONFIGS.configs[id].roles.map((r) => r.role).sort();
   expect(roles('v3')).toEqual(roles('block2'));
   expect(roles('block2').length).toBeGreaterThanOrEqual(14);

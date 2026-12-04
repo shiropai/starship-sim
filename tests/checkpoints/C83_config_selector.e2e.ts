@@ -1,31 +1,22 @@
-// C83 — Configuration selector in the page (spec §16.7). Pass: the page opens
-// in V2 (Raptor 2 engine bench, no estimate banner, core reports config 0);
-// choosing V3 switches the vehicle table, the engine bench (Raptor 3) and the
-// core (config 1) together and shows the persistent "推估：由 V2 數據推算"
-// banner with the number of estimated values; switching back hides it.
+// C83 — V3 only on the page (spec §16.7, Nicholas 12/4). Pass: the page loads
+// V3 (Raptor 3 engine bench, vehicle table v3, core reports config 1), has no
+// V2 option anywhere, and always shows the "推估：由 V2 數據推算" banner with
+// the number of estimated and missing values.
 import { expect, test } from '@playwright/test';
 
-test('C83 V2 default, V3 selectable with estimate banner', async ({ page }) => {
+test('C83 page shows V3 only with the estimate banner', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('hud-config')).toHaveAttribute('data-config', 'block2');
-  await expect(page.getByTestId('hud-config')).toHaveAttribute('data-sim-config', '0');
-  await expect(page.getByTestId('engine-panel')).toHaveAttribute('data-engine', 'raptor2');
-  await expect(page.getByTestId('estimate-banner')).toHaveCount(0);
-
-  await page.getByTestId('config-v3').click();
   await expect(page.getByTestId('hud-config')).toHaveAttribute('data-config', 'v3');
   await expect(page.getByTestId('hud-config')).toHaveAttribute('data-sim-config', '1');
   await expect(page.getByTestId('engine-panel')).toHaveAttribute('data-engine', 'raptor3');
   await expect(page.getByTestId('vehicle-roles')).toHaveAttribute('data-config', 'v3');
+  await expect(page.getByTestId('config-block2')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /V2|Block 2/ })).toHaveCount(0);
   const banner = page.getByTestId('estimate-banner');
   await expect(banner).toContainText('推估：由 V2 數據推算');
   const n = Number(await banner.getByTestId('estimate-count').textContent());
   const miss = Number(await banner.getByTestId('missing-count').textContent());
   await expect(banner.getByTestId('estimate-item')).toHaveCount(n);
   await expect(banner.getByTestId('missing-item')).toHaveCount(miss);
-  expect(n + miss).toBeGreaterThan(0); // V3 still lacks published dry masses (C85)
-
-  await page.getByTestId('config-block2').click();
-  await expect(page.getByTestId('estimate-banner')).toHaveCount(0);
-  await expect(page.getByTestId('hud-config')).toHaveAttribute('data-sim-config', '0');
+  expect(n + miss).toBeGreaterThan(0);
 });

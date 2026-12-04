@@ -29,8 +29,8 @@ pub const SNAPSHOT_VERSION: u32 = 2;
 /// Number of f64 fields in a snapshot (grows as modules are added).
 pub const SNAPSHOT_LEN: usize = 4;
 
-/// Vehicle configuration (spec §16.7, C83): 0 = V2 / Block 2 (default),
-/// 1 = V3 / Block 3. Matches `configs` in data/vehicle.yaml.
+/// Vehicle configuration (spec §16.7, C83): 0 = V2 / Block 2 (internal,
+/// calibration only), 1 = V3 / Block 3 (default; the page shows V3 only). Matches `configs` in data/vehicle.yaml.
 pub const CONFIG_BLOCK2: u8 = 0;
 pub const CONFIG_V3: u8 = 1;
 
@@ -46,7 +46,7 @@ pub struct Sim {
 impl Sim {
     #[wasm_bindgen(constructor)]
     pub fn new() -> Sim {
-        Sim { t: 0.0, steps: 0, config: CONFIG_BLOCK2 }
+        Sim { t: 0.0, steps: 0, config: CONFIG_V3 }
     }
 
     /// Advance `n` fixed physics steps of `PHYSICS_DT`.

@@ -8,16 +8,16 @@
 
 ## 目前狀態（2026-12-04）
 
-- 共 87 個 checkpoint：✅ 35 個（其中 4 個用到非正規或模擬數據），待補依據 16 個，其餘進行中或待做。最新數字以 `docs/CHECKPOINTS.md` 為準（C56 的稽核會核對）。
+- 共 87 個 checkpoint（不含後續新增）：✅ 35 個（其中 4 個用到非正規或模擬數據），待補依據 16 個，其餘進行中或待做。最新數字以 `docs/CHECKPOINTS.md` 為準（C56 的稽核會核對）。
 - 已有：6DOF 剛體與 RK4、J2 重力、US1976 與 NRLMSISE-00 大氣、接觸模型、晃動與管路、燃燒表（NASA CEA／Cantera）、Raptor L0／L1 模型與校準、牛頓與稀薄流氣動（Wilmoth 1998 erf-log 橋接）、駐點熱流、導航 EKF、上升與再入導引、塔臂監控、25 個模擬感測器、確定性與效能測試。
 - 第一準則（2026-12-01）之後，凡沒有物理依據的數值都改為 `unverified`，依賴它們的 checkpoint 標「待補依據」，正逐項補上來源或推導（C75–C82）。
 
-## 構型：V2 為主、V3 由 V2 推估
+## 構型：只有 V3
 
-- **V2（Block 2，預設）**：Super Heavy Block 2 + Ship Block 2，Raptor 2 / RVac 2，對應 Flight 7、8、10、11。
-- **V3（Block 3）**：Super Heavy Block 3 + Ship V3，Raptor 3 / RVac 3，對應 Flight 12、13、15。SpaceX 官方公布的 V3 數值（推力、乾重、尺寸）照用；缺的值由 V2 推估並標 `simulated`。
-- 網頁上方的「構型」按鈕切換 V2／V3，載具表、引擎台與模擬核心同步切換。選 V3 時畫面常駐「推估：由 V2 數據推算」標記與數量。
-- 參數對應寫在 `data/vehicle.yaml` 的 `configs` 區塊。
+- 模擬器只提供 **V3**（Super Heavy Block 3 + Ship V3，Raptor 3 / RVac 3，33 + 6 顆引擎；對應 Flight 12、13、15）。Nicholas 於 2026-12-04 決定。
+- SpaceX 官方公布的 V3 數值（推力、乾重、尺寸）照用；缺的 V3 值由 V2 數據推估，標 `simulated`，畫面常駐「推估：由 V2 數據推算」標記與數量。
+- V2（Block 2，Flight 7、8、10、11）的數據只在內部用於校準、驗證與推算，不出現在頁面上。`data/vehicle.yaml` 的 `configs` 保留兩組參數，預設 `v3`。
+- Flight 13、15 是 V3 的留出驗證資料，不用來調任何參數（規格書 §16.6 A6）。
 
 ## 數據規則（第一準則）
 

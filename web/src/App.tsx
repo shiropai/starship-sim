@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { SimClient } from './sim/client';
-import { CONFIG_CODE, SNAP } from './sim/protocol';
+import { SNAP } from './sim/protocol';
 import modelAdjustments from '../../data/reports/model_adjustments.json';
-import { CONFIGS, DEFAULT_CONFIG, estimatedItems, missingItems, type ConfigId } from './config';
+import { CONFIGS, estimatedItems, missingItems, type ConfigId } from './config';
 import { EnginePanel, FlaggedList } from './engine-ui/EnginePanel';
 
 const SCALES = [1, 10, 100] as const;
@@ -23,7 +23,6 @@ export function App() {
   const [t, setT] = useState<number | null>(null);
   const [mode, setMode] = useState<string>('--');
   const [scale, setScale] = useState<number>(1);
-  const [config, setConfig] = useState<ConfigId>(DEFAULT_CONFIG);
   const [simConfig, setSimConfig] = useState<number | null>(null);
 
   useEffect(() => {
@@ -69,28 +68,13 @@ export function App() {
         ))}
       </p>
       <p>
-        構型：
-        {(['block2', 'v3'] as const).map((c) => (
-          <button
-            key={c}
-            data-testid={`config-${c}`}
-            aria-pressed={c === config}
-            onClick={() => {
-              setConfig(c);
-              clientRef.current?.send({ type: 'setConfig', config: CONFIG_CODE[c] });
-            }}
-            style={{ marginLeft: 8, fontWeight: c === config ? 700 : 400 }}
-          >
-            {CONFIGS.configs[c].label}
-          </button>
-        ))}
-        <span data-testid="hud-config" data-config={config} data-sim-config={simConfig ?? ''} style={{ marginLeft: 12 }}>
-          目前：{CONFIGS.configs[config].label}
+        <span data-testid="hud-config" data-config="v3" data-sim-config={simConfig ?? ''}>
+          構型：{CONFIGS.configs.v3.label}（本模擬器只提供 V3；V2 數據只用於內部校準與推算）
         </span>
       </p>
-      {config === 'v3' && <EstimateBanner />}
-      <VehicleRoles config={config} />
-      <EnginePanel config={config} />
+      <EstimateBanner />
+      <VehicleRoles config="v3" />
+      <EnginePanel config="v3" />
       <FlaggedList />
       <ModelAdjustments />
     </main>

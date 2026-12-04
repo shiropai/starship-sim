@@ -1133,11 +1133,12 @@ flights:
     orbit:
       apogee_altitude: { value: 1.46e+5, unit: m, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Flight 7 apogee (Wikipedia S6): S6a gives no trajectory numbers. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session." }
 
-# C83 (spec §16.7): the two vehicle configurations. Each role points at a
+# C83 (spec §16.7, Nicholas 12/4): the simulator shows V3 only; block2 stays
+# as an internal parameter set for calibration tests. The two configurations. Each role points at a
 # parameter path above; values keep their own status (sourced, unofficial,
 # unverified, ...), so a role without a basis shows "--" and is flagged.
 configs:
-  default: block2
+  default: v3
   block2:
     label: "V2（Block 2）"
     flights: [ flight7, flight8, flight10, flight11 ]
