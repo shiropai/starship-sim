@@ -177,6 +177,20 @@ fn lerp2<const R: usize, const C: usize>(
     Ok(pchip1(rows, &col_vals, i, u))
 }
 
+std::thread_local! {
+    static FPB_T_FACTOR: core::cell::Cell<f64> = const { core::cell::Cell::new(1.0) };
+}
+
+/// Report-only uncertainty propagation (supervisor ruling 10 K-3): run `f`
+/// with every fuel-rich preburner gas temperature multiplied by `factor`
+/// (cp and γ unchanged), on this thread only. The nominal model always uses 1.
+pub fn with_fpb_temperature_factor<R>(factor: f64, f: impl FnOnce() -> R) -> R {
+    let old = FPB_T_FACTOR.with(|c| c.replace(factor));
+    let r = f();
+    FPB_T_FACTOR.with(|c| c.set(old));
+    r
+}
+
 /// Turbine-inlet gas state of a preburner: (T, cp, γ).
 pub(crate) fn preburner_gas(opb: bool, of: f64, p: f64) -> Result<(f64, f64, f64), L1Error> {
     let pb = p / 1e5;
@@ -188,7 +202,7 @@ pub(crate) fn preburner_gas(opb: bool, of: f64, p: f64) -> Result<(f64, f64, f64
         ))
     } else {
         Ok((
-            lerp2("FPB_T", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_T, of, pb)?,
+            lerp2("FPB_T", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_T, of, pb)? * FPB_T_FACTOR.with(|c| c.get()),
             lerp2("FPB_CP", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_CP, of, pb)?,
             lerp2("FPB_GAMMA", &t::FPB_OF, &t::PB_P_BAR, &t::FPB_GAMMA, of, pb)?,
         ))

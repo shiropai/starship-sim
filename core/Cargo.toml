@@ -198,5 +198,9 @@ name = "C75_branch_stability"
 path = "../tests/checkpoints/C75_branch_stability.rs"
 
 [[test]]
+name = "C75_fuel_rich_uncertainty"
+path = "../tests/checkpoints/C75_fuel_rich_uncertainty.rs"
+
+[[test]]
 name = "C75_cooling_jacket_sensitivity"
 path = "../tests/checkpoints/C75_cooling_jacket_sensitivity.rs"

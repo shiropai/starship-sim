@@ -25,7 +25,7 @@ fn c75_injector_dp_sensitivity() {
         serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap();
     let v = |p: &str| {
         let n = p.split('.').fold(&d, |x, k| &x[k]);
-        n["value"].as_f64().or(n["placeholder"].as_f64()).unwrap()
+        n["value"].as_f64().unwrap()
     };
     let l = |k: &str| v(&format!("raptor.raptor3.l1.{k}"));
     let r = l("throat_radius");

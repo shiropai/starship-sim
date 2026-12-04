@@ -1,0 +1,8 @@
+{
+ "note": "Supervisor ruling 10 K-1/K-3, report-only. Fuel-rich preburner gas temperature = equilibrium (gri30, gas phase only) x factor. Factors from the Astrium LOX/CH4 fuel-rich gas generator (Soller et al., EUCASS 2013, Fig. 8 p.6, 47-63 bar, O/F 0.27-0.46): thermocouple readings 7-24 % below the equilibrium line (error bars about +-2-3 % of T_ref; thermocouple radiation and conduction losses bias readings low and are not quantified; T_ref and the test O/F are not given). cp and gamma kept at equilibrium. Rows: design point at the adopted fuel-rich design temperature (same actual gas temperature, so the preburner O/F moves) and the lowest closable design temperature (design-point fold); null = no design point within the scaled fuel-rich table.",
+ "cases": [
+  {"fpb_temperature_factor": 1, "at_design_temperature_1159.99_K": {"fpb_of": 0.4380, "p_opb_bar": 1146.2, "p_fpb_bar": 1167.7, "loop_gain": 0.8732}, "lowest_closable_design_K": 1159.48},
+  {"fpb_temperature_factor": 0.93, "at_design_temperature_1159.99_K": {"design_point": "PowerInfeasible('loop gain reached 1: no shaft balance')"}, "lowest_closable_design_K": null},
+  {"fpb_temperature_factor": 0.76, "at_design_temperature_1159.99_K": {"design_point": "PowerInfeasible('no shaft balance below the preburner table top')"}, "lowest_closable_design_K": null}
+ ]
+}

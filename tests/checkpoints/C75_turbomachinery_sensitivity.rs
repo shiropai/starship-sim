@@ -25,7 +25,7 @@ fn doc() -> Value {
 }
 fn val(d: &Value, path: &str) -> f64 {
     let n = path.split('.').fold(d, |x, k| &x[k]);
-    n["value"].as_f64().or(n["placeholder"].as_f64()).unwrap_or_else(|| panic!("{path}"))
+    n["value"].as_f64().unwrap_or_else(|| panic!("{path}"))
 }
 
 #[test]
