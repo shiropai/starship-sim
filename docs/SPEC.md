@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 315 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 315**，匯出時間 2026-12-04 18:22 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 317 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 317**，匯出時間 2026-12-04 19:55 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -538,7 +538,7 @@ P_{\text{turbine}} = \dot m_{\text{t}}\, c_p\, T_{\text{in}}\Big[1 - \big(\tfrac
 ```
 
 - 渦輪泵轉子以「渦輪功率 − 泵功率 = 慣量 × 角加速度 × 轉速」積分轉速，泵特性以無因次化的揚程–流量曲線表示。
-- 預燃室溫度由混合比決定：兩個預燃室都必須遠低於主燃燒室溫度以保護渦輪葉片；Raptor 3 的實際溫度未公開，模型由 Cantera 依混合比與壓力算出，不預設數字。富燃預燃室用氣相平衡模型，依 Astrium LOX/LCH4 富燃燃氣產生器實測（Soller 等，EUCASS 2013，4.7–6.3 MPa、O/F 0.27–0.46）支持；有限速率化學只報告，標「未驗證機制外插」，等找到經高壓富燃甲烷驗證的機制或實測再換（監督裁定 10）。富燃溫度標「平衡（Astrium 實測支持，±X K，55 bar 類比）」，X 由 C75 K-1 從論文逐案量化；論文沒有數字時寫「未量化」並記入 search\_log。這個標示傳到所有依賴它的輸出。
+- 預燃室溫度由混合比決定：兩個預燃室都必須遠低於主燃燒室溫度以保護渦輪葉片；Raptor 3 的實際溫度未公開，模型由 Cantera 依混合比與壓力算出，不預設數字。富燃預燃室用氣相平衡模型，依 Astrium LOX/LCH4 富燃燃氣產生器實測（Soller 等，EUCASS 2013，4.7–6.3 MPa、O/F 0.27–0.46）支持；有限速率化學只報告，標「未驗證機制外插」，等找到經高壓富燃甲烷驗證的機制或實測再換（監督裁定 10）。富燃溫度標「平衡（Astrium 實測支持；實測低 7–24%，熱電偶偏差未量化；L-1：燃氣比平衡冷時模型引擎無法閉合）」（監督裁定 11）。數字不寫死在規格，以 C75 K-1／K-3 報告 data/reports/fuel\_rich\_uncertainty.json 為準。這個標示傳到所有依賴它的輸出。
 - 節流以閥門開度調節預燃室流量，控制器同時保持主燃燒室混合比 3.6（第 1.2 節來源）。
 - **預燃室混合比是每個工況的求解量（MA-002，§16.1 規則 9，⚠ 模型調整；依據見 §16.4 監督裁定 1–8 與程式審查 10 R10-1）**：兩個預燃室的混合比代表預燃室閥門設定（作用同 SSME 的 OPOV、FPOV），不是固定輸入。封閉條件採固定幾何的離設計點做法，這是 NPSS、ROCETS 類 0D 循環模型的通用做法，建置時附一篇 NASA 或 AIAA 文獻。
   - 設計點（100% 節流、O/F 3.6、海平面）：渦輪入口溫度先取類比值（analog）：富燃側 SSME 1028.15 K（NASA SP-8107 Table III 或 SSME 的 NASA 文件），富氧側 932 K（已展示的富氧渦輪入口溫度，見裁定 4）。由此解出預燃室壓力，訂出每個渦輪的流通能力（阻塞噴嘴的 ṁ√T／p，或等效噴嘴面積）。
@@ -1256,6 +1256,8 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 程式審查 10 | C45 打勾、規格 rev 250／298（至 74ac006） | [test-review-2026-12-04-f.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-04-f.md) | R10-1 於 rev 304 處理：§7.2 與 C45 改依裁定 2–8（全功率點、設計溫度選法、分支、溫度上限只報告、表格範圍）；其餘項目交建置執行緒 |
 | 監督裁定 9 | F-4 分支穩定性分析（62ebe91） | [ruling-2026-12-04-i-branch-stability.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-04-i-branch-stability.md) | 接受：兩個分支都穩定，L1 維持低壓分支；結論寫入 §7.2、C45、C75，C75 的 F-4 標完成；G-1、G-3 與只報告的固定 K 平衡點搜尋交建置執行緒 |
 | 監督裁定 10 | 富燃預燃室維持平衡模型（14ad2c9）；G-1～G-3 審查（4ab1049） | [ruling-2026-12-04-j-fuel-rich-kinetics.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-04-j-fuel-rich-kinetics.md) | C75 改為氣相平衡（Astrium 實測支持），寫入 K-1～K-3；§7.2 富燃溫度標示更新；C37 補低轉速區與吸引區說明；K-1～K-3 程式交建置執行緒 |
+| 監督裁定 11 | C75 打勾：K-1～K-3 結果 | [ruling-2026-12-04-k-c75-tick.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-04-k-c75-tick.md) | §7.2 富燃溫度標示改為 K-1 實際結果，數字以 fuel\_rich\_uncertainty.json 為準（rev 317） |
+| 程式審查 11 | C75 打勾後的提交（至 d1376ef） | [test-review-2026-12-05-g.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-g.md) | 規格小修（§7.2 富燃溫度標示）於 rev 317 處理；其餘交建置執行緒 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
