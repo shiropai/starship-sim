@@ -81,6 +81,7 @@ literals:
     "0.1": { count: 2, kind: numerical, why: "Largest continuation step of the off-design solve (review 9 R9-1); repeated in off_design_path_end, which follows the same path (ruling 4)" }
     "1.5": { count: 2, kind: numerical, why: "Continuation step growth factor after a successful Newton solve (solve_off_design and off_design_path_end)" }
     "1e-4": { count: 2, kind: numerical, why: "Smallest continuation step before the off-design solve gives up (solve_off_design and off_design_path_end)" }
+    "1e-3": { count: 1, kind: numerical, why: "LOOP_GAIN_EPS: PowerInfeasible needs loop gain >= 1 - 1e-3; balanced C45 cases reach 0.9966, power-limited stops 0.9997 (supervisor ruling 5 E-3, checked in C45)" }
     "1e-7": { count: 4, kind: numerical, why: "Relative finite-difference step in preburner pressure: Jacobian of the accelerated inner solve and of the loop gain (supervisor ruling 4)" }
     "4.0": { count: 1, kind: math, why: "Discriminant tr² − 4 det of the 2×2 eigenvalue problem (loop gain = spectral radius)" }
     "1e5": { count: 7, kind: unit, why: "Pa → bar (and the table-top pressure in bar → Pa)" }

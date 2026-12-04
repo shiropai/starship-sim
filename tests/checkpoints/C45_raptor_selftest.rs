@@ -28,6 +28,14 @@
 //! power_limited set no larger; design −1 K fails with PowerInfeasible;
 //! neither side may show NotConverged, OutOfTable or NegativeFlow in the
 //! nominal envelope.
+//! Supervisor ruling 5 (E-1 to E-3): each power_limited point carries the
+//! critical engine O/F of its balance branch, found by pseudo-arclength
+//! continuation in all unknowns (preburner mixture ratios and pressures, and
+//! engine O/F) from the design point: below it the branch's balance points
+//! have loop gain ≥ 1 (statically unstable). The critical O/F moves
+//! monotonically with the design temperature and agrees with the off-design
+//! solves. PowerInfeasible needs loop gain ≥ 1 − ε (ε = LOOP_GAIN_EPS); a
+//! stable case cut short by the pass limit stays NotConverged.
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
@@ -35,7 +43,7 @@
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
 use starship_core::raptor::l1::L1Params;
-use starship_core::raptor::l1::{design_turbines, off_design_path_end, solve, L1Error, TurbineDesign};
+use starship_core::raptor::l1::{balance_equations, design_turbines, off_design_path_end, solve, solve_with_pass_limit, L1Error, TurbineDesign, LOOP_GAIN_EPS};
 use starship_core::raptor::l1_tables::{FPB_OF, OPB_OF};
 use starship_core::raptor::selftest::{generate, run, run_design, Campaign, Case, CaseResult, SelfTestError, Sweep};
 
@@ -144,6 +152,117 @@ fn table_scan(p: &L1Params, d: &TurbineDesign, n: usize) -> (usize, usize, f64, 
     (ok, none, best.0, best.1, best.2)
 }
 
+/// Pseudo-arclength continuation (ruling 5 E-1 a) of the balance branch at
+/// sea level and rated Pc, from the design point towards lower engine O/F.
+/// Unknowns y = (ln r_o, ln r_f, p_opb/p_te, p_fpb/p_te, O/F); four equations:
+/// both pressure fixed points F(p) − p = 0 and both turbine flow capacities
+/// equal to the design ones. Returns (O/F where the loop gain crosses 1, by
+/// linear interpolation between the bracketing points; the two bracketing
+/// (O/F, loop gain) points; whether O/F reversed direction (a fold) before).
+fn branch_critical_of(b: &L1Params, d: &TurbineDesign) -> (f64, (f64, f64), (f64, f64), bool) {
+    let mut q = b.clone();
+    q.opb_mixture_ratio = d.opb_mixture_ratio;
+    q.fpb_mixture_ratio = d.fpb_mixture_ratio;
+    let s0 = solve(&q, P0).unwrap();
+    let pte = s0.p_turbine_exit;
+    let res = |y: &[f64; 5]| -> Option<([f64; 4], f64)> {
+        let mut q = b.clone();
+        q.opb_mixture_ratio = y[0].exp();
+        q.fpb_mixture_ratio = y[1].exp();
+        q.mixture_ratio = y[4];
+        let (g, c, lg) = balance_equations(&q, P0, y[2] * pte, y[3] * pte).ok()?;
+        Some(([g[0] / pte, g[1] / pte, c[0] / d.cap_ox - 1.0, c[1] / d.cap_fuel - 1.0], lg))
+    };
+    let jac = |y: &[f64; 5]| -> Option<[[f64; 5]; 4]> {
+        let (r0, _) = res(y)?;
+        let mut j = [[0.0; 5]; 4];
+        for k in 0..5 {
+            let h = 1e-7;
+            let mut yy = *y;
+            yy[k] += h;
+            let (r1, _) = res(&yy)?;
+            for i in 0..4 {
+                j[i][k] = (r1[i] - r0[i]) / h;
+            }
+        }
+        Some(j)
+    };
+    let solve5 = |a: [[f64; 5]; 5], mut rhs: [f64; 5]| -> Option<[f64; 5]> {
+        let mut m = a;
+        for c in 0..5 {
+            let piv = (c..5).max_by(|&i, &k| m[i][c].abs().partial_cmp(&m[k][c].abs()).unwrap())?;
+            if m[piv][c] == 0.0 {
+                return None;
+            }
+            m.swap(c, piv);
+            rhs.swap(c, piv);
+            for r in 0..5 {
+                if r != c {
+                    let f = m[r][c] / m[c][c];
+                    for k in 0..5 {
+                        m[r][k] -= f * m[c][k];
+                    }
+                    rhs[r] -= f * rhs[c];
+                }
+            }
+        }
+        Some(std::array::from_fn(|i| rhs[i] / m[i][i]))
+    };
+    let mut y = [d.opb_mixture_ratio.ln(), d.fpb_mixture_ratio.ln(), s0.p_opb / pte, s0.p_fpb / pte, b.mixture_ratio];
+    let mut lg_y = s0.loop_gain;
+    let mut tprev = [0.0, 0.0, 0.0, 0.0, -1.0];
+    let (mut ds, mut folded) = (0.02, false);
+    for _ in 0..1000 {
+        let j = jac(&y).expect("branch Jacobian");
+        let mut a = [[0.0; 5]; 5];
+        a[..4].copy_from_slice(&j);
+        a[4] = tprev;
+        let mut t = solve5(a, [0.0, 0.0, 0.0, 0.0, 1.0]).expect("tangent");
+        let n = t.iter().map(|x| x * x).sum::<f64>().sqrt();
+        t.iter_mut().for_each(|x| *x /= n);
+        if t[4] > 0.0 {
+            folded = true; // O/F started to rise again: a fold
+        }
+        let mut next = None;
+        for _ in 0..30 {
+            let yp: [f64; 5] = std::array::from_fn(|k| y[k] + ds * t[k]);
+            let mut yn = yp;
+            let mut conv = false;
+            for _ in 0..30 {
+                let (Some((r, _)), Some(jj)) = (res(&yn), jac(&yn)) else { break };
+                let mut a = [[0.0; 5]; 5];
+                a[..4].copy_from_slice(&jj);
+                a[4] = t;
+                let arc: f64 = (0..5).map(|k| t[k] * (yn[k] - yp[k])).sum();
+                let Some(dx) = solve5(a, [-r[0], -r[1], -r[2], -r[3], -arc]) else { break };
+                (0..5).for_each(|k| yn[k] += dx[k]);
+                if dx.iter().fold(0.0f64, |m, x| m.max(x.abs())) < 1e-11 {
+                    conv = true;
+                    break;
+                }
+            }
+            if conv {
+                next = Some(yn);
+                break;
+            }
+            ds *= 0.5;
+        }
+        let yn = next.expect("arclength corrector");
+        let lg_n = res(&yn).unwrap().1;
+        if lg_n >= 1.0 {
+            let w = (1.0 - lg_y) / (lg_n - lg_y);
+            return (y[4] + w * (yn[4] - y[4]), (y[4], lg_y), (yn[4], lg_n), folded);
+        }
+        tprev = t;
+        y = yn;
+        lg_y = lg_n;
+        // Small steps close to the crossing, for the interpolation.
+        ds = (ds * 1.3).min(if lg_y > 0.99 { 0.002 } else { 0.05 });
+        assert!(y[4] > 2.5, "no loop-gain crossing above O/F 2.5");
+    }
+    panic!("continuation did not reach a loop-gain crossing");
+}
+
 #[test]
 fn c45_generated_campaign_passes_all_invariants() {
     let doc = vehicle();
@@ -180,7 +299,22 @@ fn c45_generated_campaign_passes_all_invariants() {
             rs.iter().map(|r| r.fpb_mixture_ratio).fold(0.0, f64::max)
         );
     }
-    // power_limited evidence (ruling 2 item 3, ruling 4 D-1 item 2).
+    // power_limited evidence (ruling 2 item 3, ruling 4 D-1 item 2, ruling 5).
+    let (of_crit, before, after, folded) = branch_critical_of(&b, &design);
+    println!("C45: balance branch from the design point: no fold = {}, loop gain crosses 1 at O/F {of_crit:.4} (between {before:?} and {after:?})", !folded);
+    assert!(!folded, "the branch folds in O/F: the evidence must then be the fold, not the loop-gain crossing");
+    for r in &of_ok {
+        assert!(r.case.mixture_ratio > of_crit, "O/F {:.1} balances below the critical O/F {of_crit:.4}", r.case.mixture_ratio);
+    }
+    // E-3: the threshold separates balanced cases from the power limit.
+    let max_balanced_lg = res.iter().chain(&of_ok).map(|r| {
+        let mut q = at(&b, &r.case);
+        q.opb_mixture_ratio = r.opb_mixture_ratio;
+        q.fpb_mixture_ratio = r.fpb_mixture_ratio;
+        solve(&q, r.case.p_amb).unwrap().loop_gain
+    }).fold(0.0, f64::max);
+    println!("C45: largest loop gain of a balanced case {max_balanced_lg:.6}; PowerInfeasible threshold 1 - eps = {:.4}", 1.0 - LOOP_GAIN_EPS);
+    assert!(max_balanced_lg < 1.0 - LOOP_GAIN_EPS, "a balanced case reaches the PowerInfeasible threshold");
     let mut limited_rows = Vec::new();
     for (c, e) in &limited {
         assert!(matches!(e, L1Error::NotConverged | L1Error::PowerInfeasible(_)), "O/F {:.1}: {e:?} is not a power limit", c.mixture_ratio);
@@ -188,12 +322,14 @@ fn c45_generated_campaign_passes_all_invariants() {
         // The continuation must stop at the edge of the power-feasible region:
         // preburner-pressure loop gain within 0.1 % of 1 (balanced cases of
         // this envelope stay at or below about 0.99).
-        assert!(pe.reached < 1.0 && pe.loop_gain >= 0.999, "O/F {:.1}: path end {pe:?} is not at the power limit", c.mixture_ratio);
+        assert!(pe.reached < 1.0 && pe.loop_gain >= 1.0 - LOOP_GAIN_EPS, "O/F {:.1}: path end {pe:?} is not at the power limit", c.mixture_ratio);
+        assert!(c.mixture_ratio < of_crit, "O/F {:.1} judged power_limited above the critical O/F {of_crit:.4}", c.mixture_ratio);
         let sc = table_scan(&at(&b, c), &design, 80);
         println!("C45: O/F {:.1} power_limited ({e:?}): continuation stops at {:.4} of the way from the design point, loop gain {:.6}, preburners {:.1} / {:.1} bar, O/F {:.3} / {:.5}; table scan 80x80: {} solvable, {} without shaft balance, min capacity mismatch {:.4} at {:.2} / {:.4}", c.mixture_ratio, pe.reached, pe.loop_gain, pe.p_opb / 1e5, pe.p_fpb / 1e5, pe.opb_mixture_ratio, pe.fpb_mixture_ratio, sc.0, sc.1, sc.2, sc.3, sc.4);
         limited_rows.push(format!(
-            "  {{\"engine_of\": {:.1}, \"solver\": \"{}\", \"continuation_reached\": {:.4}, \"loop_gain_at_stop\": {:.6}, \"p_opb_bar\": {:.1}, \"p_fpb_bar\": {:.1}, \"opb_of\": {:.3}, \"fpb_of\": {:.5}, \"table_scan_80x80\": {{\"solvable\": {}, \"no_shaft_balance\": {}, \"min_capacity_mismatch\": {:.4}, \"at_opb_of\": {:.2}, \"at_fpb_of\": {:.4}}}}}",
+            "  {{\"engine_of\": {:.1}, \"evidence\": \"pseudo-arclength continuation of the balance branch (ruling 5 E-1 a): no fold in O/F; the loop gain crosses 1 at the critical O/F, below which the branch's balance points are statically unstable\", \"critical_engine_of\": {:.4}, \"solver\": \"{}\", \"continuation_reached\": {:.4}, \"loop_gain_at_stop\": {:.6}, \"p_opb_bar\": {:.1}, \"p_fpb_bar\": {:.1}, \"opb_of\": {:.3}, \"fpb_of\": {:.5}, \"table_scan_80x80_not_evidence\": {{\"solvable\": {}, \"no_shaft_balance\": {}, \"min_capacity_mismatch\": {:.4}, \"at_opb_of\": {:.2}, \"at_fpb_of\": {:.4}}}}}",
             c.mixture_ratio,
+            of_crit,
             match e { L1Error::PowerInfeasible(_) => "PowerInfeasible", _ => "NotConverged" },
             pe.reached, pe.loop_gain, pe.p_opb / 1e5, pe.p_fpb / 1e5, pe.opb_mixture_ratio, pe.fpb_mixture_ratio, sc.0, sc.1, sc.2, sc.3, sc.4
         ));
@@ -202,13 +338,16 @@ fn c45_generated_campaign_passes_all_invariants() {
     println!("C45: {} nominal + {} O/F cases balanced, {} power_limited; worst mass residual {worst_mass:.2e}, worst power residual {worst_pow:.2e}; O/F sweep turbine inlet minus reference (K, report-only): {above:?}", res.len(), of_ok.len(), limited.len());
     let rows: Vec<String> = above.iter().map(|(of, o, f)| format!("  {{\"engine_of\": {of:.1}, \"ox_rich_minus_932K\": {o:.3}, \"fuel_rich_minus_1111K\": {f:.3}}}")).collect();
     let text = format!(
-        "{{\n \"note\": \"C45 / MA-002, review 9 R9-2, supervisor rulings 3 and 4: O/F sweep at 100 % throttle, sea level, fixed turbine geometry, and the full-power-level point (109 % rated Pc, SSME FPL analog). No sourced turbine-temperature limit exists, so no case is judged inoperable on temperature; temperatures are shown against report-only references (932 K demonstrated ox-rich, ARES; 800 K Soviet ox-rich design maximum, NTRS 19910018906; 1111.1 K = 2000 R fuel-rich 1981 study ground rule, which ruling 3 applies to the full-power-level point). O/F points without a balance point are power_limited: the lower the engine O/F, the more fuel the fuel pump must deliver and the fuel-rich turbine cannot supply that power. Evidence per point: the off-design continuation from the design point stops where the preburner-pressure loop gain reaches 1 (edge of the power-feasible region, beyond which the turbines cannot drive the pumps at any pressure). The 80x80 table scan is reported as ruling 4 asks, but it cannot by itself prove absence: balanced points lie in a narrow band of preburner O/F next to that edge, and the same grid also misses the balance points of the O/F cases that do close. Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).\",\n \"full_power_level\": {{\"pc_over_rated\": {:.2}, \"ox_rich_K\": {:.3}, \"fuel_rich_K\": {:.3}, \"ox_rich_minus_932K\": {:.3}, \"ox_rich_minus_800K\": {:.3}, \"fuel_rich_minus_1111K\": {:.3}}},\n \"power_limited\": [\n{}\n ],\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"C45 / MA-002, review 9 R9-2, supervisor rulings 3 and 4: O/F sweep at 100 % throttle, sea level, fixed turbine geometry, and the full-power-level point (109 % rated Pc, SSME FPL analog). No sourced turbine-temperature limit exists, so no case is judged inoperable on temperature; temperatures are shown against report-only references (932 K demonstrated ox-rich, ARES; 800 K Soviet ox-rich design maximum, NTRS 19910018906; 1111.1 K = 2000 R fuel-rich 1981 study ground rule, which ruling 3 applies to the full-power-level point). O/F points without a balance point are power_limited: the lower the engine O/F, the more fuel the fuel pump must deliver and the fuel-rich turbine cannot supply that power. Evidence per point (ruling 5): pseudo-arclength continuation of the balance branch in all unknowns (preburner mixture ratios and pressures, engine O/F) from the design point. The branch does not fold in O/F; its preburner-pressure loop gain rises to 1 at the critical O/F, and below that O/F its balance points have loop gain > 1, i.e. they are statically unstable (a small pressure rise raises the pump power demand faster than the turbine power), so no stable operating point exists there. The off-design solve stops at the same place (loop gain at stop >= 1 - eps). Newton's own error there is NotConverged because the pressure sensitivity diverges near loop gain 1; the judgement does not use the error type. The 80x80 table scan is kept as ruling 4 asked but is not evidence: balanced points lie in a narrow band of preburner O/F, and the same grid also misses the balance points of the O/F cases that do close. Fuel-rich temperatures are equilibrium values (finite-rate chemistry pending C75).\",\n \"full_power_level\": {{\"pc_over_rated\": {:.2}, \"ox_rich_K\": {:.3}, \"fuel_rich_K\": {:.3}, \"ox_rich_minus_932K\": {:.3}, \"ox_rich_minus_800K\": {:.3}, \"fuel_rich_minus_1111K\": {:.3}}},\n \"critical_engine_of\": {:.4},\n \"power_limited_threshold_loop_gain\": {:.4},\n \"largest_loop_gain_of_balanced_cases\": {:.6},\n \"power_limited\": [\n{}\n ],\n \"cases\": [\n{}\n ]\n}}\n",
         fpl.case.throttle,
         fpl.t_opb,
         fpl.t_fpb,
         fpl.t_opb - ref_ox,
         fpl.t_opb - ref_ox_soviet,
         fpl.t_fpb - ref_f,
+        of_crit,
+        1.0 - LOOP_GAIN_EPS,
+        max_balanced_lg,
         limited_rows.join(",\n"),
         rows.join(",\n")
     );
@@ -251,6 +390,50 @@ fn c45_design_temperature_sits_on_the_power_limit() {
     };
     assert!(matches!(err, L1Error::PowerInfeasible(_)), "design -1 K: expected PowerInfeasible, got {err:?}");
     println!("C45: design {tf:.2} K; +1 K closes the nominal envelope (power_limited {plus:?} vs {base_limited:?}); -1 K: {err:?}");
+}
+
+#[test]
+fn c45_critical_of_moves_with_design_temperature() {
+    // Ruling 5 E-2: the critical O/F falls monotonically as the fuel-rich
+    // design temperature rises and crosses 3.3 and then 3.2 between 1037.90
+    // and 1038.90 K, in agreement with the off-design solves.
+    let doc = vehicle();
+    let b = base(&doc);
+    let to = val(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_opb");
+    let tf0 = val(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_fpb");
+    let temps = [tf0, 1038.2, 1038.59, tf0 + 1.0];
+    let mut crit = Vec::new();
+    for &tf in &temps {
+        let d = design_turbines(&b, P0, to, tf).unwrap();
+        let (c, ..) = branch_critical_of(&b, &d);
+        for of in [3.2, 3.3] {
+            let case = Case { sweep: Sweep::MixtureRatio, throttle: 1.0, p_amb: P0, mixture_ratio: of };
+            let balances = run_design(&b, &d, &[case]).is_ok();
+            assert_eq!(balances, of > c, "FPB {tf} K, O/F {of}: off-design solve {} but critical O/F {c:.4}", if balances { "balances" } else { "fails" });
+        }
+        crit.push(c);
+    }
+    println!("C45: critical O/F at fuel-rich design {temps:?} K: {crit:?}");
+    assert!(crit.windows(2).all(|w| w[1] < w[0]), "critical O/F not monotonic: {crit:?}");
+    let first_below = |x: f64| crit.iter().position(|&c| c < x).expect("never crosses");
+    assert!(crit[0] > 3.3 && first_below(3.3) <= first_below(3.2) && crit[crit.len() - 1] < 3.2, "crossing order: {crit:?}");
+}
+
+#[test]
+fn c45_pass_limit_stays_not_converged() {
+    // Ruling 5 E-3 counter-example: a stable case (loop gain well below 1)
+    // cut short by the pass limit must report NotConverged, never
+    // PowerInfeasible.
+    let doc = vehicle();
+    let b = base(&doc);
+    let l = |k: &str| val(&doc, &format!("raptor.raptor3.l1.{k}"));
+    let d = design_turbines(&b, P0, l("turbine_inlet_temperature_opb"), l("turbine_inlet_temperature_fpb")).unwrap();
+    let mut q = b.clone();
+    q.opb_mixture_ratio = d.opb_mixture_ratio;
+    q.fpb_mixture_ratio = d.fpb_mixture_ratio;
+    let full = solve(&q, P0).unwrap();
+    assert!(full.loop_gain < 1.0 - LOOP_GAIN_EPS);
+    assert_eq!(solve_with_pass_limit(&q, P0, 3).unwrap_err(), L1Error::NotConverged);
 }
 
 #[test]

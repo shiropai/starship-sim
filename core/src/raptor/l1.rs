@@ -210,8 +210,28 @@ fn turbine_pr(power: f64, mdot: f64, eta: f64, cp: f64, temp: f64, gamma: f64, n
     Ok(crate::math::pow(1.0 - x, -gamma / (gamma - 1.0)))
 }
 
-/// Solve the steady network at ambient pressure `p_amb`.
-pub fn solve(p: &L1Params, p_amb: f64) -> Result<L1Solution, L1Error> {
+/// Flows fixed by the chamber, the throat and the preburner mixture ratios
+/// (everything in the network that does not depend on the preburner pressures).
+struct Flows {
+    mdot: f64,
+    cstar: f64,
+    cf_vac: f64,
+    thrust_vac: f64,
+    thrust: f64,
+    t_chamber: f64,
+    mdot_ox: f64,
+    mdot_fuel: f64,
+    mdot_film: f64,
+    opb_ox: f64,
+    opb_fuel: f64,
+    fpb_ox: f64,
+    fpb_fuel: f64,
+    m_opb: f64,
+    m_fpb: f64,
+    p_te: f64,
+}
+
+fn flows(p: &L1Params, p_amb: f64) -> Result<Flows, L1Error> {
     let of = p.mixture_ratio;
     let t_chamber = lerp2("MAIN_T", &t::MAIN_OF, &t::MAIN_PC_BAR, &t::MAIN_T, of, p.chamber_pressure / 1e5)?;
     // Throat: ṁ = Pc At / c*; thrust from CF.
@@ -219,7 +239,6 @@ pub fn solve(p: &L1Params, p_amb: f64) -> Result<L1Solution, L1Error> {
     let mdot_ox = mdot * of / (1.0 + of);
     let mdot_fuel = mdot - mdot_ox;
     let mdot_film = p.film_fraction * mdot;
-
     // Flow split (full flow: all ox through the turbines, all non-film fuel too):
     //   r_o a + r_f b = ṁ_ox,  a + b = ṁ_fuel − ṁ_film,  a = OPB fuel, b = FPB fuel.
     let (ro, rf) = (p.opb_mixture_ratio, p.fpb_mixture_ratio);
@@ -230,12 +249,69 @@ pub fn solve(p: &L1Params, p_amb: f64) -> Result<L1Solution, L1Error> {
         return Err(L1Error::NegativeFlow);
     }
     let (opb_fuel, fpb_fuel, opb_ox, fpb_ox) = (a, b, ro * a, rf * b);
-    let m_opb = opb_ox + opb_fuel;
-    let m_fpb = fpb_ox + fpb_fuel;
+    Ok(Flows { mdot, cstar, cf_vac, thrust_vac, thrust, t_chamber, mdot_ox, mdot_fuel, mdot_film, opb_ox, opb_fuel, fpb_ox, fpb_fuel, m_opb: opb_ox + opb_fuel, m_fpb: fpb_ox + fpb_fuel, p_te: p.chamber_pressure * (1.0 + p.k_main_injector) })
+}
 
+/// One pass of the preburner-pressure map p → F(p): pump powers at the
+/// injector pressure set by the current preburner pressures, and the turbine
+/// pressure ratios that deliver exactly those powers.
+fn pressure_map(p: &L1Params, fl: &Flows, p_opb: f64, p_fpb: f64) -> Result<(f64, f64), L1Error> {
+    let p_inj = (1.0 + p.k_preburner_injector) * p_opb.max(p_fpb);
+    let p_f_out = p_inj + p.k_cooling_jacket * p.chamber_pressure;
+    let w_ox = fl.mdot_ox * (p_inj - p.pump_inlet_ox) / (t::RHO_LOX * p.eta_pump_ox);
+    let w_f = fl.mdot_fuel * (p_f_out - p.pump_inlet_fuel) / (t::RHO_LCH4 * p.eta_pump_fuel);
+    let (to, cpo, go) = preburner_gas(true, p.opb_mixture_ratio, p_opb)?;
+    let (tf, cpf, gf) = preburner_gas(false, p.fpb_mixture_ratio, p_fpb)?;
+    let pr_o = turbine_pr(w_ox, fl.m_opb, p.eta_turbine_ox, cpo, to, go, "LOX turbine")?;
+    let pr_f = turbine_pr(w_f, fl.m_fpb, p.eta_turbine_fuel, cpf, tf, gf, "CH4 turbine")?;
+    Ok((pr_o * fl.p_te, pr_f * fl.p_te))
+}
+
+/// Spectral radius of ∂F/∂p (relative finite differences): the loop gain.
+fn spectral_radius(p: &L1Params, fl: &Flows, p_opb: f64, p_fpb: f64) -> Result<f64, L1Error> {
+    let (h0, h1) = (1e-7 * p_opb, 1e-7 * p_fpb);
+    let (f00, f01) = pressure_map(p, fl, p_opb, p_fpb)?;
+    let (fa0, fa1) = pressure_map(p, fl, p_opb + h0, p_fpb)?;
+    let (fb0, fb1) = pressure_map(p, fl, p_opb, p_fpb + h1)?;
+    let jm = [[(fa0 - f00) / h0, (fb0 - f00) / h1], [(fa1 - f01) / h0, (fb1 - f01) / h1]];
+    let (tr, dt) = (jm[0][0] + jm[1][1], jm[0][0] * jm[1][1] - jm[0][1] * jm[1][0]);
+    let disc = tr * tr - 4.0 * dt;
+    Ok(if disc >= 0.0 { (0.5 * (tr.abs() + disc.sqrt())).max((0.5 * (tr.abs() - disc.sqrt())).abs()) } else { dt.abs().sqrt() })
+}
+
+/// Supervisor ruling 5 (E-3): a rising pressure iteration whose increments
+/// grow is judged PowerInfeasible only if the loop gain at that iterate is at
+/// least 1 − ε. ε = 1e−3: the balanced C45 cases reach at most 0.9966 (O/F
+/// 3.4, the balanced case nearest the critical O/F) and the off-design
+/// continuation of the power-limited points stops at 0.9997, so 1 − ε = 0.999
+/// lies between the two (C45 checks both sides on every run). Anything else
+/// that fails to converge, including the pass limit, stays NotConverged.
+pub const LOOP_GAIN_EPS: f64 = 1e-3;
+
+/// Balance equations at given preburner pressures, for continuation in all
+/// unknowns (ruling 5 E-1): (F(p) − p for both preburners, both turbine flow
+/// capacities ṁ√T/p, loop gain).
+pub fn balance_equations(p: &L1Params, p_amb: f64, p_opb: f64, p_fpb: f64) -> Result<([f64; 2], [f64; 2], f64), L1Error> {
+    let fl = flows(p, p_amb)?;
+    let (f0, f1) = pressure_map(p, &fl, p_opb, p_fpb)?;
+    let to = preburner_gas(true, p.opb_mixture_ratio, p_opb)?.0;
+    let tf = preburner_gas(false, p.fpb_mixture_ratio, p_fpb)?.0;
+    Ok(([f0 - p_opb, f1 - p_fpb], [fl.m_opb * to.sqrt() / p_opb, fl.m_fpb * tf.sqrt() / p_fpb], spectral_radius(p, &fl, p_opb, p_fpb)?))
+}
+
+/// Solve the steady network at ambient pressure `p_amb`.
+pub fn solve(p: &L1Params, p_amb: f64) -> Result<L1Solution, L1Error> {
+    solve_with_pass_limit(p, p_amb, 5000)
+}
+
+/// [`solve`] with a given limit on fixed-point passes (the E-3 counter-example
+/// test cuts a stable case short and expects NotConverged).
+pub fn solve_with_pass_limit(p: &L1Params, p_amb: f64, max_passes: usize) -> Result<L1Solution, L1Error> {
+    let fl = flows(p, p_amb)?;
+    let Flows { mdot, cstar, cf_vac, thrust_vac, thrust, t_chamber, mdot_ox, mdot_fuel, mdot_film, opb_ox, opb_fuel, fpb_ox, fpb_fuel, m_opb, m_fpb, p_te } = fl;
+    let (ro, rf) = (p.opb_mixture_ratio, p.fpb_mixture_ratio);
     let rho_ox = t::RHO_LOX;
     let rho_f = t::RHO_LCH4;
-    let p_te = p.chamber_pressure * (1.0 + p.k_main_injector);
 
     // Fixed-point iteration on the two preburner pressures. Each pass: pump
     // discharge pressures from the current preburner pressures → pump powers →
@@ -244,20 +320,7 @@ pub fn solve(p: &L1Params, p_amb: f64) -> Result<L1Solution, L1Error> {
     // monotonically to the lowest (stable) balance point. If the loop gain
     // reaches 1 there is no balance point: the iterates run off the
     // preburner table and the solve fails with OutOfTable / PowerInfeasible.
-    // One pass of the map p → F(p): pump powers at the injector pressure set
-    // by the current preburner pressures, and the turbine pressure ratios that
-    // deliver exactly those powers.
-    let map = |p_opb: f64, p_fpb: f64| -> Result<(f64, f64), L1Error> {
-        let p_inj = (1.0 + p.k_preburner_injector) * p_opb.max(p_fpb);
-        let p_f_out = p_inj + p.k_cooling_jacket * p.chamber_pressure;
-        let w_ox = mdot_ox * (p_inj - p.pump_inlet_ox) / (rho_ox * p.eta_pump_ox);
-        let w_f = mdot_fuel * (p_f_out - p.pump_inlet_fuel) / (rho_f * p.eta_pump_fuel);
-        let (to, cpo, go) = preburner_gas(true, ro, p_opb)?;
-        let (tf, cpf, gf) = preburner_gas(false, rf, p_fpb)?;
-        let pr_o = turbine_pr(w_ox, m_opb, p.eta_turbine_ox, cpo, to, go, "LOX turbine")?;
-        let pr_f = turbine_pr(w_f, m_fpb, p.eta_turbine_fuel, cpf, tf, gf, "CH4 turbine")?;
-        Ok((pr_o * p_te, pr_f * p_te))
-    };
+    let map = |a: f64, b: f64| pressure_map(p, &fl, a, b);
     // The iterates rise monotonically to the lowest balance point. Rising
     // past the top of the preburner tables (2,500 bar, far above any
     // operating preburner) means the loop gain has reached 1 for these
@@ -265,7 +328,7 @@ pub fn solve(p: &L1Params, p_amb: f64) -> Result<L1Solution, L1Error> {
     let top = t::PB_P_BAR[t::PB_P_BAR.len() - 1] * 1e5;
     let (mut p_opb, mut p_fpb) = (p_te, p_te);
     let (mut last_inc, mut growing) = ((f64::INFINITY, f64::INFINITY), 0u32);
-    for it in 1..=5000 {
+    for it in 1..=max_passes {
         let (mut n_opb, mut n_fpb) = map(p_opb, p_fpb)?;
         if n_opb > top || n_fpb > top {
             return Err(L1Error::PowerInfeasible("no shaft balance below the preburner table top"));
@@ -327,7 +390,11 @@ pub fn solve(p: &L1Params, p_amb: f64) -> Result<L1Solution, L1Error> {
         if inc.0 > 0.0 && inc.1 > 0.0 && inc.0 > last_inc.0 && inc.1 > last_inc.1 {
             growing += 1;
             if growing >= 3 {
-                return Err(L1Error::PowerInfeasible("loop gain reached 1: no shaft balance"));
+                return Err(if spectral_radius(p, &fl, n_opb, n_fpb)? >= 1.0 - LOOP_GAIN_EPS {
+                    L1Error::PowerInfeasible("loop gain reached 1: no shaft balance")
+                } else {
+                    L1Error::NotConverged
+                });
             }
         } else {
             growing = 0;
@@ -336,14 +403,7 @@ pub fn solve(p: &L1Params, p_amb: f64) -> Result<L1Solution, L1Error> {
         p_opb = n_opb;
         p_fpb = n_fpb;
         if done {
-            let (h0, h1) = (1e-7 * p_opb, 1e-7 * p_fpb);
-            let (f00, f01) = map(p_opb, p_fpb)?;
-            let (fa0, fa1) = map(p_opb + h0, p_fpb)?;
-            let (fb0, fb1) = map(p_opb, p_fpb + h1)?;
-            let jm = [[(fa0 - f00) / h0, (fb0 - f00) / h1], [(fa1 - f01) / h0, (fb1 - f01) / h1]];
-            let (tr, dt) = (jm[0][0] + jm[1][1], jm[0][0] * jm[1][1] - jm[0][1] * jm[1][0]);
-            let disc = tr * tr - 4.0 * dt;
-            let loop_gain = if disc >= 0.0 { (0.5 * (tr.abs() + disc.sqrt())).max((0.5 * (tr.abs() - disc.sqrt())).abs()) } else { dt.abs().sqrt() };
+            let loop_gain = spectral_radius(p, &fl, p_opb, p_fpb)?;
             let (to, cpo, go) = preburner_gas(true, ro, p_opb)?;
             let (tf, cpf, gf) = preburner_gas(false, rf, p_fpb)?;
             let pr_turbine_ox = p_opb / p_te;
