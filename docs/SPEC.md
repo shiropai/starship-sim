@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 295 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 295**，匯出時間 2026-12-04 08:06 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 298 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 298**，匯出時間 2026-12-04 13:42 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1204,7 +1204,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | --- | --- | --- | --- | --- |
 | C73 | 規則 5、P3-1 | 所有 yaml 加 `kind` 欄位；C03 對 physical 且 design 判失敗；列出「只讀過二手來源」的數值清單 | C03 違規數為 0，或每項都已轉成 unverified 並讓依賴的 checkpoint 顯示卡住；二手清單由 C62 引用 | S |
 | C74 | P2-2 | CI 重新產生離線結果：重跑 tools/\*.py、cfd/c13/compare.py、Cantera；提交 CEA 原始 .out 與 SU2 表面解（或雜湊） | CI 重算結果與已提交的 JSON 逐項一致；不一致即失敗 | M |
-| C75 | A、P2-1 | Raptor L1 改為物理：富燃預燃室用有限速率化學（完成前 FPB 溫度標「平衡近似，待 C75」）；泵、渦輪效率與壓降取自 SSME、RD-180、IPD 的類比值（analog，附參考系統、頁碼與相似性理由）與 NASA SP-125；泵、渦輪效率採 NASA SP-8107 的 SSME 值（泵 78.1／74.1%、渦輪 72.9／79.0%，analog，附表號、頁碼與相似性理由），不確定度用 SP-8107 Tables II–III 同類泵與渦輪的分散範圍，並做對預燃室溫度、壓力的敏感度分析；效率優先，不可為了功率平衡閉合而改效率；預燃室性質表擴到 OPB O/F 25–100、FPB 0.15–0.6；預燃室混合比與渦輪流通能力的做法見 §7.2（MA-002，⚠ 模型調整）；泵入口壓力由貯箱壓力、液柱與 C21 管路損失推導；CF 效率改用由 FAA 349.6 s（真空）推導的 0.964（2019 引擎，物理推導值；Raptor 3 標 analog），取代理想值 1.0，並重新校準 C25、C46、C47；推進劑用有來源的過冷溫度，找不到則 unverified。C26 刪除比衝 349.6 s 的 report-only 輸出，validation.yaml 該筆改登記到 vehicle.yaml，作為 cf\_efficiency 的 derived\_from，讓 C52 擋住同一數據既校準又驗證；C26 的 525.0 kg/s 流量門檻與 CF 無關，仍是獨立檢查 | 349.6 s 先確認背壓條件，只用來推導 CF 效率，不作 C26 門檻；C26 維持 525.0 kg/s 質量流率門檻；c\* 2.0% 差異找出原因並記錄；各輸入都有來源或推導式；MA-002 登記在 data/reports/model\\\_adjustments.json，holdout\\\_data\\\_used 為 false | L |
+| C75 | A、P2-1 | Raptor L1 改為物理：富燃預燃室用有限速率化學（完成前 FPB 溫度標「平衡近似，待 C75」）；泵、渦輪效率與壓降取自 SSME、RD-180、IPD 的類比值（analog，附參考系統、頁碼與相似性理由）與 NASA SP-125；泵、渦輪效率採 NASA SP-8107 的 SSME 值（泵 78.1／74.1%、渦輪 72.9／79.0%，analog，附表號、頁碼與相似性理由），不確定度用 SP-8107 Tables II–III 同類泵與渦輪的分散範圍，並做對預燃室溫度、壓力的敏感度分析；效率優先，不可為了功率平衡閉合而改效率；預燃室性質表擴到 OPB O/F 25–100、FPB 0.15–0.6；預燃室混合比與渦輪流通能力的做法見 §7.2（MA-002，⚠ 模型調整）；泵入口壓力由貯箱壓力、液柱與 C21 管路損失推導；CF 效率改用由 FAA 349.6 s（真空）推導的 0.964（2019 引擎，物理推導值；Raptor 3 標 analog），取代理想值 1.0，並重新校準 C25、C46、C47；推進劑用有來源的過冷溫度，找不到則 unverified。C26 刪除比衝 349.6 s 的 report-only 輸出，validation.yaml 該筆改登記到 vehicle.yaml，作為 cf\_efficiency 的 derived\_from，讓 C52 擋住同一數據既校準又驗證；C26 的 525.0 kg/s 流量門檻與 CF 無關，仍是獨立檢查。分支穩定性分析（監督裁定 6 F-4）：L1 功率平衡有低壓（迴路增益 < 1）與高壓（迴路增益 > 1）兩個平衡分支，穩態的 L1 無法判定哪一個在物理上穩定。以最小的物理動態模型判定：兩根軸的轉速方程 I·dω/dt = (P\_t − P\_p)/ω；泵揚程依相似律 H ∝ ω²，引用泵設計文獻（例如 NASA SP-8109 或 Karassik《Pump Handbook》）；渦輪噴嘴阻塞、幾何固定；預燃室閥門固定；轉動慣量依 §16.1 規則 1、6 標狀態。在兩個分支的平衡點線性化，算 Jacobian 的特徵值。若高壓分支才是穩定的，整條 L1 運轉線改用高壓分支，這是另一次模型調整（規則 9），要重做設計點與 C45；在那之前 L1 照目前做法取低壓分支，所有 L1 輸出標「分支選擇待穩定性分析」 | 349.6 s 先確認背壓條件，只用來推導 CF 效率，不作 C26 門檻；C26 維持 525.0 kg/s 質量流率門檻；c\* 2.0% 差異找出原因並記錄；各輸入都有來源或推導式；MA-002 登記在 data/reports/model\_adjustments.json，holdout\_data\_used 為 false；兩個分支平衡點的 Jacobian 特徵值與穩定性判定寫入 data/reports，F-4 完成前 C75 不得標完成（F-4 不擋 C45） | L |
 | C76 | B、P2-3 | 再入改為物理：進入介面狀態從官方直播疊字抄錄，作為同一次飛行的邊界條件（航次見 §16.6 A10，Block 2 與 V3 分開；附時間戳與量測不確定度）；後掠圓柱駐點線加熱；熱流上限由 q = εσT⁴ 與 TPSX 數據推導；實際太空天氣指數；旋轉地球；Earth-GRAM 散布；低速段接 C12；C17 只能採用經飛行或電弧風洞數據驗證的加熱模型，或寫明加熱誤差範圍，不得用自訂修正係數，寫成決策紀錄 | 每個輸入有來源或推導式；C17 決策紀錄存在且門檻依它設定 | L |
 | C77 | D | 發射塔改為動力學：載具垂直運動加臂與緩衝器的彈簧–阻尼；臂的張角、角速度、延遲從官方影片逐格量測（航次與塔別見 §16.6 A11；不同塔的臂機構不共用參數，除非有來源證明相同；以 9 m 直徑為比例尺，附量測不確定度）；臂面摩擦係數用公開摩擦學實驗數據（如鋼對鋼手冊值，附出處），找不到標 unverified | supervisor 不再含自創判定公式；量測方法與結果有紀錄；C32 重新通過 | M |
 | C78 | C | 上升輸入：推力與 Isp 由 L0 引擎模型乘以有來源的引擎數；分離狀態取同一次飛行的直播遙測，作為邊界條件（航次見 §16.6） | data/ascent.yaml 無 physical 且 design 的值；C49 重新通過 | S |
@@ -1246,6 +1246,8 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 程式審查 8 | C74、C75（部分）、C81（基準 234c6d0） | [test-review-2026-12-04-d.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-04-d.md) | R8-1 寫入 §16.5 第 8 項（打勾需 CI 全綠）；R8-2 交建置執行緒 |
 | 監督裁定 2026-12-04 | SP-8107 效率與 L1 功率平衡（MA-002） | [ruling-2026-12-04-power-balance.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-04-power-balance.md) | 寫入 §7.2、C45、C75；程式實作交建置執行緒 |
 | 規格核對 #12 | rev 251–278 | [spec-check-rev278.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/spec-check-rev278.md) | S12-1 寫入 §16.6 A6、§16.1 規則 9 與 C52（triggered\_by，程式交建置執行緒）；小修 1–3（第二代 Ship 不列入、§14.3、§14.1）已處理 |
+| 程式審查 9 | MA-002 實作（07cd3c2，基準 773d52f） | [test-review-2026-12-04-e.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-04-e.md) | 三項必修交建置執行緒，後續由監督裁定 2–6 處理 |
+| 監督裁定 2–6 | L1 富燃設計溫度、設計裕度、power\_limited 判定與分支穩定性 | [docs/reviews/ 下的 ruling-2026-12-04-b、c、d、e、f（f = 裁定 6，ruling-2026-12-04-f-stability.md）](https://github.com/shiropai/starship-sim/tree/main/docs/reviews) | 裁定 2–5 與裁定 6 的 F-1～F-3 交建置執行緒；F-4（分支穩定性分析）寫入 C75，F-4 完成前 C75 不得標完成，C45 不受影響 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
