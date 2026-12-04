@@ -3,9 +3,11 @@
 //! a post-staging state to cutoff on the target orbit: apogee 192 km and
 //! inclination 26.5° (Flight 11, S5 via vehicle.yaml) and perigee 0 km
 //! (design: inside the sourced −6…4 km range), within the design thresholds.
-//! Vehicle mass/thrust/Isp, the initial state, the cutoff altitude and the
-//! tolerances are test inputs labelled design in data/ascent.yaml (none of
-//! them are Ship or Flight 11 values; supervisor review 1, P2-4).
+//! C78: thrust and Isp come from the L1 Raptor 2 model (simulated), the
+//! initial state from the Flight 11 webcast just before separation (sourced /
+//! derived); the deliberate out-of-plane error and the tolerances are
+//! numerical design values; the initial mass and the cutoff altitude are
+//! still unverified.
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
@@ -33,7 +35,7 @@ fn c49_closed_loop_reaches_target_orbit() {
     let a: serde_yaml::Value =
         serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/ascent.yaml")).unwrap()).unwrap();
     let d = |x: &str, y: &str| {
-        assert!(matches!(a[x][y]["status"].as_str(), Some("design") | Some("unverified")));
+        assert!(matches!(a[x][y]["status"].as_str(), Some("design") | Some("unverified") | Some("sourced") | Some("derived") | Some("simulated")));
         a[x][y]["value"].as_f64().or(a[x][y]["placeholder"].as_f64()).unwrap()
     };
     let tgt = Target {

@@ -126,6 +126,18 @@
    "path": "flights.flight7.orbit.apogee_altitude",
    "status": "unofficial",
    "via": []
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "vehicle.thrust",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "vehicle.isp_vac",
+   "status": "simulated",
+   "via": []
   }
  ]
 }
