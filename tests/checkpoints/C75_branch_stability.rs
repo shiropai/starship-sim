@@ -14,7 +14,7 @@ use starship_core::env::us1976::P0;
 use starship_core::raptor::arclength::{jacobian, lin_solve};
 use starship_core::raptor::l1::{balance_equations, design_turbines, solution_at, solve, L1Error, L1Params};
 use starship_core::raptor::selftest::{generate, run_design, Campaign};
-use starship_core::raptor::stability::{shaft_stability, ShaftStability};
+use starship_core::raptor::stability::{equilibria_fixed_valves, shaft_stability, ShaftStability};
 
 fn val(doc: &Value, path: &str) -> f64 {
     let n = path.split('.').fold(doc, |x, k| &x[k]);
@@ -102,12 +102,24 @@ fn c75_branch_stability() {
     }
     let high = solution_at(&q, P0, x[0] * low.p_opb, x[1] * low.p_fpb).unwrap();
     assert!(low.loop_gain < 1.0 && high.loop_gain > 1.0);
-    for (label, sol) in [("design valves, low-pressure root", &low), ("design valves, high-pressure root", &high)] {
+    // Ruling 9 G-1: both roots share the design preburner mixture ratios but
+    // not the valve areas (each orifice coefficient follows its own flows).
+    for (label, sol) in [("design preburner mixture ratios, low-pressure root (design valves)", &low), ("design preburner mixture ratios, high-pressure root (its own valve areas)", &high)] {
         let st = shaft_stability(&q, P0, sol).unwrap();
         check(&st);
         println!("C75: {label}: loop gain {:.4}, preburners {:.1} / {:.1} bar: {st:?}", sol.loop_gain, sol.p_opb / 1e5, sol.p_fpb / 1e5);
         rows.push(row(label, sol.loop_gain, &st));
     }
+    // Ruling 9 G-1 (report-only, for C37): valves fixed at the design point,
+    // every shaft-speed equilibrium from a grid of starts (relative speeds
+    // 0.3-2.0 in steps of 0.1).
+    let starts: Vec<[f64; 2]> = (3..=20).flat_map(|i| (3..=20).map(move |j| [0.1 * i as f64, 0.1 * j as f64])).collect();
+    let eq = equilibria_fixed_valves(&q, P0, &low, &starts);
+    let eq_rows: Vec<String> = eq
+        .iter()
+        .map(|e| format!("  {{\"w_ox\": {:.6}, \"w_fuel\": {:.6}, \"stable_any_inertia\": {}, \"unstable_any_inertia\": {}, \"saddle\": {}}}", e.w[0], e.w[1], e.stability.stable_any_inertia, e.stability.unstable_any_inertia, e.stability.a[0][0] * e.stability.a[1][1] - e.stability.a[0][1] * e.stability.a[1][0] < 0.0))
+        .collect();
+    println!("C75: valves fixed at the design point: {} shaft-speed equilibria: {eq:?}", eq.len());
     for c in generate(&camp, b.mixture_ratio) {
         let res = run_design(&b, &d, &[c]).unwrap().remove(0);
         let mut p = b.clone();
@@ -125,8 +137,9 @@ fn c75_branch_stability() {
     }
     println!("C75: C45 campaign: {n_low} low-branch and {n_high} high-branch points; stable for any inertia {n_stable}, unstable for any inertia {n_unstable}");
     let text = format!(
-        "{{\n \"note\": \"Supervisor ruling 6 F-4 / spec C75: shaft-speed stability of the L1 balance points. Model (core::raptor::stability): two shafts I*omega*domega/dt = P_t - P_p; pump pressure rise proportional to omega^2 at fixed head coefficient (NASA SP-8109 eq. 7, NTRS 19740020848 PDF p.20); preburner, film and jacket paths as fixed orifices (valves fixed); choked fixed-geometry turbine nozzles; chamber continuity through the throat; pressures and flows quasi-steady. a = linearised shaft power surplus, (omega_j/P_i) d(P_t - P_p)_i/d omega_j. Verdict by D-stability of a (independent of the unpublished shaft inertias); max_real_part = largest eigenvalue real part of diag(1, 1/r) a for tau_f/tau_o = r = 0.1, 1, 10, in units of 1/tau_o. Result: {n_low} low-branch and {n_high} high-branch points of the C45 campaign; {n_stable} stable for any inertia, {n_unstable} unstable for any inertia. The loop gain of the fixed-Pc pressure map (branch label) does not decide dynamic stability: with flows free, a speed rise raises pump power faster than turbine power on both branches. Neglected: head-coefficient change with flow (a falling head-flow curve adds damping), fluid inertia and preburner/manifold volumes (fast compared with the shafts only if those dynamics are stable themselves).\",\n \"points\": [\n{}\n ]\n}}\n",
-        rows.join(",\n")
+        "{{\n \"note\": \"Supervisor ruling 6 F-4 / spec C75: shaft-speed stability of the L1 balance points. Model (core::raptor::stability): two shafts I*omega*domega/dt = P_t - P_p; pump pressure rise proportional to omega^2 at fixed head coefficient (NASA SP-8109 eq. 7, NTRS 19740020848 PDF p.20); preburner, film and jacket paths as fixed orifices (valves fixed); choked fixed-geometry turbine nozzles; chamber continuity through the throat; pressures and flows quasi-steady. a = linearised shaft power surplus, (omega_j/P_i) d(P_t - P_p)_i/d omega_j. Verdict by D-stability of a (independent of the unpublished shaft inertias); max_real_part = largest eigenvalue real part of diag(1, 1/r) a for tau_f/tau_o = r = 0.1, 1, 10, in units of 1/tau_o. Result: {n_low} low-branch and {n_high} high-branch points of the C45 campaign; {n_stable} stable for any inertia, {n_unstable} unstable for any inertia. The loop gain of the fixed-Pc pressure map (branch label) does not decide dynamic stability: with flows free, a speed rise raises pump power faster than turbine power on both branches. The two design rows share the preburner mixture ratios but not the valve areas (ruling 9 G-1). fixed_design_valves_equilibria (report-only, for the C37 start transient): valves fixed at the design point, all shaft-speed equilibria found by Newton from a 18x18 grid of relative speeds 0.3-2.0; a saddle (det a < 0) between two stable points would be a start-up threshold. Neglected: head-coefficient change with flow (a falling head-flow curve adds damping), fluid inertia and preburner/manifold volumes (fast compared with the shafts only if those dynamics are stable themselves).\",\n \"points\": [\n{}\n ],\n \"fixed_design_valves_equilibria\": [\n{}\n ]\n}}\n",
+        rows.join(",\n"),
+        eq_rows.join(",\n")
     );
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/branch_stability.json");
     if std::env::var("UPDATE_STABILITY").is_ok() {

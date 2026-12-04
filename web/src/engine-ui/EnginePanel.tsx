@@ -112,7 +112,7 @@ export function FullPowerLevel() {
       </div>
       <div data-testid="fpl-limited">全推力下功率不足的 O/F：{limited.length ? limited.join('、') : '無'}</div>
       <div data-testid="fpl-branch">
-        高壓分支（迴路增益 &gt; 1）的 O/F：{operable.high_pressure_branch.map((h) => h.engine_of.toFixed(1)).join('、') || '無'}。L1 的平衡分支選擇待穩定性分析。
+        高壓分支（迴路增益 &gt; 1）的 O/F：{operable.high_pressure_branch.map((h) => h.engine_of.toFixed(1)).join('、') || '無'}（高壓分支，F-4 動態穩定）。
       </div>
       <div style={{ fontSize: 12 }}>參考值只供比較，不是有來源的上限（上限尚未確立）。</div>
     </section>

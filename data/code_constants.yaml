@@ -91,6 +91,8 @@ literals:
     "0.1": { count: 1, kind: numerical, why: "Shaft time-constant ratio tau_f/tau_o probed for the eigenvalue report (inertias unpublished; the verdict uses D-stability)" }
     "10.0": { count: 1, kind: numerical, why: "Shaft time-constant ratio tau_f/tau_o probed for the eigenvalue report" }
     "1e-13": { count: 1, kind: numerical, why: "Newton tolerance of the quasi-steady network (relative residuals)" }
+    "1e-12": { count: 1, kind: numerical, why: "Newton tolerance of the fixed-valve shaft-speed equilibrium search (power surplus / pump power)" }
+    "1e-6": { count: 2, kind: numerical, why: "De-duplication distance between shaft-speed equilibria (relative speed)" }
     "1e-4": { count: 1, kind: numerical, why: "Relative shaft-speed step of the central-difference linearisation" }
     "4.0": { count: 1, kind: math, why: "Discriminant tr^2 - 4 det of the 2x2 eigenvalue problem" }
   core/src/raptor/nozzle.rs:

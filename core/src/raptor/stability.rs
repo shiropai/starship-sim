@@ -116,14 +116,12 @@ impl Model {
     }
 }
 
-/// Shaft stability of the balance point `s` of the network `p` (preburner
-/// mixture ratios, Pc and O/F of that point) at ambient pressure `p_amb`.
-pub fn shaft_stability(p: &L1Params, p_amb: f64, s: &L1Solution) -> Result<ShaftStability, L1Error> {
+fn build(p: &L1Params, p_amb: f64, s: &L1Solution) -> Model {
     let pc = p.chamber_pressure;
     let dp_cj0 = p.k_cooling_jacket * pc;
     let p_after = s.p_pump_fuel_out - dp_cj0;
     let k = |m: f64, dp: f64| m / dp.sqrt();
-    let m = Model {
+    Model {
         p: p.clone(),
         p_amb,
         k: [
@@ -138,19 +136,21 @@ pub fn shaft_stability(p: &L1Params, p_amb: f64, s: &L1Solution) -> Result<Shaft
         dp_cj0,
         mf0: s.mdot_fuel,
         scale: [s.p_opb, s.p_fpb, pc, s.mdot_fuel],
-    };
-    let (r0, g0) = m.eval([1.0, 1.0], &[1.0; 4])?;
-    let equilibrium_residual = r0.iter().fold(0.0f64, |a, v| a.max(v.abs())).max((g0[0] / s.power_pump_ox).abs()).max((g0[1] / s.power_pump_fuel).abs());
+    }
+}
+
+/// Linearised surplus Ã at shaft speeds `w` (relative to the balance point
+/// the model was built on) and its classification.
+fn classify(m: &Model, w: [f64; 2], pw: [f64; 2], equilibrium_residual: f64) -> Result<ShaftStability, L1Error> {
     let h = 1e-4;
     let mut a = [[0.0; 2]; 2];
     for j in 0..2 {
-        let (mut wp, mut wm) = ([1.0, 1.0], [1.0, 1.0]);
+        let (mut wp, mut wm) = (w, w);
         wp[j] += h;
         wm[j] -= h;
         let (gp, gm) = (m.surplus(wp)?, m.surplus(wm)?);
         for i in 0..2 {
-            let pi = if i == 0 { s.power_pump_ox } else { s.power_pump_fuel };
-            a[i][j] = (gp[i] - gm[i]) / (2.0 * h) / pi;
+            a[i][j] = (gp[i] - gm[i]) / (2.0 * h) * w[j] / pw[i];
         }
     }
     let det = a[0][0] * a[1][1] - a[0][1] * a[1][0];
@@ -165,3 +165,62 @@ pub fn shaft_stability(p: &L1Params, p_amb: f64, s: &L1Solution) -> Result<Shaft
     }
     Ok(ShaftStability { a, stable_any_inertia, unstable_any_inertia, max_real_part, equilibrium_residual })
 }
+
+/// Shaft stability of the balance point `s` of the network `p` (preburner
+/// mixture ratios, Pc and O/F of that point) at ambient pressure `p_amb`.
+/// The orifice coefficients are those of this balance point.
+pub fn shaft_stability(p: &L1Params, p_amb: f64, s: &L1Solution) -> Result<ShaftStability, L1Error> {
+    let m = build(p, p_amb, s);
+    let (r0, g0) = m.eval([1.0, 1.0], &[1.0; 4])?;
+    let equilibrium_residual = r0.iter().fold(0.0f64, |a, v| a.max(v.abs())).max((g0[0] / s.power_pump_ox).abs()).max((g0[1] / s.power_pump_fuel).abs());
+    classify(&m, [1.0, 1.0], [s.power_pump_ox, s.power_pump_fuel], equilibrium_residual)
+}
+
+/// One shaft-speed equilibrium with the valves (orifice coefficients) fixed.
+#[derive(Clone, Copy, Debug)]
+pub struct SpeedEquilibrium {
+    /// Shaft speeds relative to the balance point the valves were set on.
+    pub w: [f64; 2],
+    pub stability: ShaftStability,
+}
+
+/// Supervisor ruling 9 G-1 (report-only): with the valves fixed at the
+/// balance point `s`, all shaft-speed equilibria P_t = P_p on both shafts
+/// found by Newton iteration from every start of the grid `starts` (relative
+/// speeds), de-duplicated, each classified. Two stable equilibria would be
+/// separated by a saddle (det Ã < 0), which a start-up transient (C37) must cross.
+pub fn equilibria_fixed_valves(p: &L1Params, p_amb: f64, s: &L1Solution, starts: &[[f64; 2]]) -> Vec<SpeedEquilibrium> {
+    let m = build(p, p_amb, s);
+    let pw = [s.power_pump_ox, s.power_pump_fuel];
+    let g = |w: &[f64]| -> Result<Vec<f64>, L1Error> {
+        let r = m.surplus([w[0], w[1]])?;
+        Ok(vec![r[0] / pw[0], r[1] / pw[1]])
+    };
+    let mut found: Vec<SpeedEquilibrium> = Vec::new();
+    for st in starts {
+        let mut w = st.to_vec();
+        let mut ok = false;
+        for _ in 0..60 {
+            let Ok(r) = g(&w) else { break };
+            if r.iter().all(|v| v.abs() < 1e-12) {
+                ok = true;
+                break;
+            }
+            let Ok(j) = jacobian(&g, &w) else { break };
+            let Some(dx) = lin_solve(j, r.iter().map(|v| -v).collect()) else { break };
+            w.iter_mut().zip(&dx).for_each(|(a, b)| *a += b);
+            if w.iter().any(|x| !(*x > 0.0) || !x.is_finite()) {
+                break;
+            }
+        }
+        if !ok || found.iter().any(|e| (e.w[0] - w[0]).abs() < 1e-6 && (e.w[1] - w[1]).abs() < 1e-6) {
+            continue;
+        }
+        if let Ok(stability) = classify(&m, [w[0], w[1]], pw, 0.0) {
+            found.push(SpeedEquilibrium { w: [w[0], w[1]], stability });
+        }
+    }
+    found.sort_by(|a, b| a.w[0].partial_cmp(&b.w[0]).unwrap_or(core::cmp::Ordering::Equal));
+    found
+}
+
