@@ -45,3 +45,51 @@ impl SettlingMonitor {
         self.state
     }
 }
+
+/// Liquid reorientation under a settling acceleration — NASA TN D-3789
+/// (Salzman & Masica 1967, Lewis drop tower), radius-based Bond number
+/// Bo = Δρ a R²/σ (C80).
+pub mod reorientation {
+    use crate::math::pow;
+
+    /// Critical Bond number of eq. (2) (TN D-2267 value, also used by TN D-3789).
+    pub const BO_CRIT: f64 = 0.84;
+    /// Weber number below which no geyser forms (TN D-3789 fig. 9, "We < 4").
+    pub const WE_GEYSER: f64 = 4.0;
+
+    /// Ullage (interface) velocity, eq. (2): V0 = 0.48 (aR)^½ [1 − (0.84/Bo)^(Bo/4.7)]; 0 for Bo ≤ 0.84.
+    pub fn ullage_velocity(a: f64, r: f64, bo: f64) -> f64 {
+        if bo <= BO_CRIT {
+            return 0.0;
+        }
+        0.48 * (a * r).sqrt() * (1.0 - pow(BO_CRIT / bo, bo / 4.7))
+    }
+
+    /// Leading-edge acceleration, eq. (1): a_L = 3.8 V0² / R.
+    pub fn leading_edge_accel(v0: f64, r: f64) -> f64 {
+        3.8 * v0 * v0 / r
+    }
+
+    /// Weber number of the leading edge at impingement, We = V_L² R / β with
+    /// β = σ/ρ the specific surface tension (TN D-3789 symbol list), and
+    /// V_L = (2 a_L x_L)^½, eq. (11).
+    pub fn weber(a_l: f64, x_l: f64, r: f64, beta: f64) -> f64 {
+        2.0 * a_l * x_l * r / beta
+    }
+
+    /// Time to reorient: leading edge travels x_L at constant acceleration a_L,
+    /// then liquid of depth h collects at V_c = V0 (eq. 5, valid only without a
+    /// geyser, We < 4). Returns None when Bo ≤ 0.84 (no reorientation) or a
+    /// geyser forms (the paper gives no collection-rate model for We ≥ 4).
+    pub fn settle_time(a: f64, r: f64, bo: f64, x_l: f64, h: f64, beta: f64) -> Option<f64> {
+        let v0 = ullage_velocity(a, r, bo);
+        if v0 <= 0.0 {
+            return None;
+        }
+        let a_l = leading_edge_accel(v0, r);
+        if weber(a_l, x_l, r, beta) >= WE_GEYSER {
+            return None;
+        }
+        Some((2.0 * x_l / a_l).sqrt() + h / v0)
+    }
+}

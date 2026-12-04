@@ -176,3 +176,7 @@ path = "../tests/checkpoints/C84_raptor2_l1.rs"
 [[test]]
 name = "C81_wilmoth_bridge"
 path = "../tests/checkpoints/C81_wilmoth_bridge.rs"
+
+[[test]]
+name = "C80_reorientation"
+path = "../tests/checkpoints/C80_reorientation.rs"

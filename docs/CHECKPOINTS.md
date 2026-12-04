@@ -90,7 +90,7 @@
 | C77 | 第一準則 | 待做 | |
 | C78 | 第一準則 | 待做 | |
 | C79 | 第一準則 | 待做 | |
-| C80 | 第一準則 | 待做 | |
+| C80 | 流體與熱：Bond 0.84、沉降、貯箱第一定律、NIST 物性 | 進行中（剩：C18 不鏽鋼與隔熱瓦物性用 NIST 低溫材料庫與 TPSX、遲滯帶來源） | `tests/checkpoints/C80_reorientation.rs` | 已完成：沉降門檻改 NASA TN D-2267 臨界 Bond 數 0.84（以半徑計，analog）；沉降時間依 NASA TN D-3789（Lewis 落塔）式 (1)(2)：V0 = 0.48(aR)^½[1 − (0.84/Bo)^(Bo/4.7)]、a_L = 3.8V0²/R，與獨立計算差 < 1e−12；9 m LOX 貯箱在 1e−5 到 1e−2 m/s² 全落在噴泉區（We 14 到 1.4e4 ≥ 4），論文對噴泉區沒有收集速率關係，所以模型回報「無」而不自訂時間；C19 補出流、增壓與 pV 功並閉合到 5e−12；LOX／CH₄ 物性改用 NIST 參考狀態方程（CoolProp，data/fluid_properties.yaml） |
 | C81 | 稀薄過渡區橋接（Wilmoth 1998） | ✅ 2026-12-04 | `tests/checkpoints/C81_wilmoth_bridge.rs` | 橋接改為 Wilmoth、Blanchard、Moss（1998，NTRS 20040095951）式 (4) 的 erf-log 關係 P_b = ½(1 + erf{√π/ΔKn · ln(Kn/Knm)})，係數混合依式 (1)。常數照原文表 2 逐字：ΔKn = 6.2146（= ln 500，論文的鈍體通用值）、Knm = 0.1805（Viking 70° 球錐的軸向力），標 analog（Starship 不是球錐，Knm 在論文各載具間 0.0475–0.4894）。與獨立的 erf 級數比對差 3.9e−16，P_b(Knm) = ½。C15 依新模型重新通過：Kn ≤ 8.5e−7 與連續流差 ≤ 1e−6、Kn ≥ 3.9e4 與自由分子流差 ≤ 1e−6，過渡區單調 |
 | C82 | 第一準則 | 待做 | |
 | C83 | 構型參數集與選擇器 | ✅（含非正規／模擬數據） 2026-12-04 | `tests/checkpoints/C83_config_core.rs`, `tests/checkpoints/C83_config_sets.test.ts`, `tests/checkpoints/C83_config_selector.e2e.ts` | vehicle.yaml 新增 configs：block2（預設）與 v3 各 14 個角色（高度、直徑、乾重、推進劑、引擎數、引擎推力），每個角色指向一個參數並沿用它的狀態；V2 用 Raptor 2／RVac 2，V3 用 Raptor 3／RVac 3（官方 S3a 數值照用）。模擬核心 Sim::set_config（快照 v2 多一欄構型碼），網頁有 V2／V3 選單，切換時載具表、引擎台、核心同步；選 V3 時常駐「推估：由 V2 數據推算」橫幅與數量。多數載具尺寸只有 Wikipedia 來源（unofficial），所以標「含非正規／模擬數據」；V2 船 RVac 數、V3 船高度與乾重、兩代乾重部分仍未公開，顯示 -- |

@@ -34,6 +34,12 @@ literals:
     "3.7": { count: 2, kind: math, why: "Colebrook / Swamee–Jain constant" }
     "5.74": { count: 1, kind: math, why: "Swamee–Jain constant" }
     "64.0": { count: 1, kind: math, why: "Hagen–Poiseuille laminar friction 64/Re" }
+  core/src/fluid/settling.rs:
+    "0.84": { count: 1, kind: sourced, ref: "NASA TN D-2267 critical Bond number (radius based), used in TN D-3789 eq. (2); equals vehicle.yaml sim.settling_bond_threshold (C80 test)" }
+    "4.0": { count: 1, kind: sourced, ref: "NASA TN D-3789 fig. 9: no geyser for We < 4" }
+    "0.48": { count: 1, kind: sourced, ref: "NASA TN D-3789 eq. (2) coefficient" }
+    "4.7": { count: 1, kind: sourced, ref: "NASA TN D-3789 eq. (2) exponent divisor" }
+    "3.8": { count: 1, kind: sourced, ref: "NASA TN D-3789 eq. (1) coefficient" }
   core/src/fluid/slosh.rs:
     "6.0": { count: 2, kind: math, why: "RK4 weight 1/6" }
   core/src/gnc/ascent.rs:
