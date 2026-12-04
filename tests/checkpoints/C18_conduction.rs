@@ -2,8 +2,13 @@
 //! (spec §13.3). Pass: the Crank–Nicolson finite-volume solver matches the
 //! analytic solution within 1 % at the surface and at interior depths:
 //!   T(x,t) − T0 = (2q/k)√(αt/π) e^{−x²/(4αt)} − (q x / k) erfc(x / (2√(αt)))
-//! (Carslaw & Jaeger). Energy absorbed equals q·t. Material values and flux
-//! are test inputs (a generic insulator), not Starship tile data.
+//! (Carslaw & Jaeger). Energy absorbed equals q·t.
+//! This is a mathematical verification of the solver against a closed-form
+//! solution (spec §16.1 H: pure-math verification inputs may stay). The
+//! density is the Space Shuttle LI-900 tile nominal 144 kg/m³ (9 lb/ft³;
+//! Daryabeigi et al., NASA 20110002877, p.2); conductivity, heat capacity and
+//! flux are test inputs of the same order as a silica tile, not tile data —
+//! the tile properties used in flight come with C76.
 
 use starship_core::thermo::conduction::Wall;
 
@@ -33,7 +38,7 @@ fn erfc(x: f64) -> f64 {
 
 #[test]
 fn c18_semi_infinite_constant_flux() {
-    let (k, rho, cp, q, t0) = (0.05, 150.0, 1000.0, 2.0e4, 300.0);
+    let (k, rho, cp, q, t0) = (0.05, 144.0, 1000.0, 2.0e4, 300.0);
     let alpha = k / (rho * cp);
     let t_end = 60.0;
     // Graded mesh, total depth ≫ thermal penetration 4√(αt) ≈ 0.02 m.
