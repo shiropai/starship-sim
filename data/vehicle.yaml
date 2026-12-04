@@ -120,6 +120,10 @@ sources:
     title: "Wilmoth, Blanchard & Moss, Rarefied Transitional Bridging of Blunt Body Aerodynamics, 21st International Symposium on Rarefied Gas Dynamics, Marseille 1998 (NTRS 20040095951), eq. 1-4, Tables 1-2"
     url: https://ntrs.nasa.gov/citations/20040095951
     kind: primary
+  TND2267:
+    title: "Masica, Petrash & Otto, Hydrostatic Stability of the Liquid-Vapor Interface in a Gravitational Field, NASA TN D-2267 (1964)"
+    url: https://ntrs.nasa.gov/citations/19640009809
+    kind: primary
   S10b:
     title: "Wikipedia: Starship flight 15 (secondary; launch 2026-11-13 22:47:36 UTC from Pad 2, Booster 22 / Ship 42, Block 3)"
     url: https://en.wikipedia.org/wiki/Starship_flight_15
@@ -1156,12 +1160,15 @@ sim:
     kind: numerical
     evidence: "Does not change the physics: the step stays physics_dt/coast_dt, only the number of steps per frame changes (C48 bench)."
   settling_bond_threshold:
-    value: null
+    value: 0.84
     unit: "1"
-    status: unverified
-    note: "Bond number above which propellant counts as settled at the outlet (C22). Order-of-magnitude simulator choice, not a sourced value. 需來源: C61 shows a ±20 % change moves the settling result by ±20 %, beyond the ±3 % accuracy target. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+    status: analog
     kind: physical
-    placeholder: 10
+    sources: [ TND2267 ]
+    reference_system: "Masica, Petrash & Otto, NASA TN D-2267 (1964): cylindrical glass tubes in 1 g, 0° contact-angle liquids"
+    pages: "TN D-2267 PDF p.12 (printed p.9): 'The Bond number (based on radius) obtained from the data and valid only for contact angles of 0° is 0.84', agreeing with Bretherton's analysis; summary: 0.84 at 180° orientation"
+    similarity: "Cryogenic LOX and methane wet the tank wall with contact angle near 0°, as in the experiment; the criterion is dimensionless (Δρ a R² / σ with the tank radius R), so it transfers to a 9 m tank. It is a hydrostatic-stability limit measured in small tubes, not a Starship settling measurement: analog."
+    note: "Review 2 F / C80: the Bond number uses the tank RADIUS as length scale (L = R in core::fluid::settling::bond_number); above 0.84 acceleration controls the interface, below it surface tension does. Replaces the former design value 10. 需來源（更直接的）: C61 shows a ±20 % change moves the settling time by about ±20 %, beyond ±3 %, so a full-scale (large-tank) confirmation of this small-tube analog is still wanted."
   settling_hysteresis_band:
     value: null
     unit: "1"
