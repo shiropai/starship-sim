@@ -1,0 +1,156 @@
+{
+ "note": "C75: finite-rate check of the fuel-rich preburner gas (report-only). Report-only.",
+ "cantera": "3.2.0",
+ "mechanism": "gri30.yaml",
+ "reference": "Soller et al., EUCASS 2013, p.2 Table 1 and p.6",
+ "cases": [
+  {
+   "p_bar": 55.0,
+   "of": 0.35,
+   "tau_s": 0.003,
+   "psr": "no burning state (blow-out or integrator failure)"
+  },
+  {
+   "p_bar": 55.0,
+   "of": 0.35,
+   "tau_s": 0.01,
+   "psr": "no burning state (blow-out or integrator failure)"
+  },
+  {
+   "p_bar": 55.0,
+   "of": 0.35,
+   "tau_s": 0.03,
+   "psr": "no burning state (blow-out or integrator failure)"
+  },
+  {
+   "p_bar": 55.0,
+   "of": 0.4,
+   "tau_s": 0.003,
+   "psr": "no burning state (blow-out or integrator failure)"
+  },
+  {
+   "p_bar": 55.0,
+   "of": 0.4,
+   "tau_s": 0.01,
+   "psr": "no burning state (blow-out or integrator failure)"
+  },
+  {
+   "p_bar": 55.0,
+   "of": 0.4,
+   "tau_s": 0.03,
+   "psr": "no burning state (blow-out or integrator failure)"
+  },
+  {
+   "p_bar": 55.0,
+   "of": 0.46,
+   "tau_s": 0.003,
+   "psr": "no burning state (blow-out or integrator failure)"
+  },
+  {
+   "p_bar": 55.0,
+   "of": 0.46,
+   "tau_s": 0.01,
+   "psr": "no burning state (blow-out or integrator failure)"
+  },
+  {
+   "p_bar": 55.0,
+   "of": 0.46,
+   "tau_s": 0.03,
+   "T_eq": 1034.7,
+   "T_psr": 1125.9,
+   "dT": 91.2,
+   "cp_rel": 0.032,
+   "gamma_rel": -0.0251
+  },
+  {
+   "p_bar": 1100.0,
+   "of": 0.35,
+   "tau_s": 0.003,
+   "T_eq": 1050.5,
+   "T_psr": 1010.0,
+   "dT": -40.4,
+   "cp_rel": -0.025,
+   "gamma_rel": -0.0004
+  },
+  {
+   "p_bar": 1100.0,
+   "of": 0.35,
+   "tau_s": 0.01,
+   "T_eq": 1050.5,
+   "T_psr": 1032.8,
+   "dT": -17.7,
+   "cp_rel": -0.014,
+   "gamma_rel": -0.0027
+  },
+  {
+   "p_bar": 1100.0,
+   "of": 0.35,
+   "tau_s": 0.03,
+   "T_eq": 1050.5,
+   "T_psr": 1037.9,
+   "dT": -12.6,
+   "cp_rel": -0.011,
+   "gamma_rel": -0.0035
+  },
+  {
+   "p_bar": 1100.0,
+   "of": 0.4,
+   "tau_s": 0.003,
+   "T_eq": 1114.9,
+   "T_psr": 1124.5,
+   "dT": 9.5,
+   "cp_rel": -0.0,
+   "gamma_rel": -0.0077
+  },
+  {
+   "p_bar": 1100.0,
+   "of": 0.4,
+   "tau_s": 0.01,
+   "T_eq": 1114.9,
+   "T_psr": 1132.2,
+   "dT": 17.3,
+   "cp_rel": 0.003,
+   "gamma_rel": -0.0088
+  },
+  {
+   "p_bar": 1100.0,
+   "of": 0.4,
+   "tau_s": 0.03,
+   "T_eq": 1114.9,
+   "T_psr": 1132.9,
+   "dT": 18.0,
+   "cp_rel": 0.003,
+   "gamma_rel": -0.0089
+  },
+  {
+   "p_bar": 1100.0,
+   "of": 0.46,
+   "tau_s": 0.003,
+   "T_eq": 1180.3,
+   "T_psr": 1232.4,
+   "dT": 52.1,
+   "cp_rel": 0.016,
+   "gamma_rel": -0.0143
+  },
+  {
+   "p_bar": 1100.0,
+   "of": 0.46,
+   "tau_s": 0.01,
+   "T_eq": 1180.3,
+   "T_psr": 1236.6,
+   "dT": 56.3,
+   "cp_rel": 0.018,
+   "gamma_rel": -0.0148
+  },
+  {
+   "p_bar": 1100.0,
+   "of": 0.46,
+   "tau_s": 0.03,
+   "T_eq": 1180.3,
+   "T_psr": 1236.8,
+   "dT": 56.5,
+   "cp_rel": 0.018,
+   "gamma_rel": -0.0147
+  }
+ ]
+}
