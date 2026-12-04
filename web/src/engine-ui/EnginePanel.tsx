@@ -98,6 +98,9 @@ export function FullPowerLevel() {
       <div>
         全功率點（{(f.pc_over_rated * 100).toFixed(0)}% 額定燃燒室壓力，SSME FPL 類比）<span style={{ color: '#f5a623', fontWeight: 'bold' }}>⚠ 模型調整 MA-002</span>
       </div>
+      <div data-testid="design-fold">
+        富燃設計溫度 {operable.design_point.fuel_rich_design_K.toFixed(2)} K，距設計點無解的折返點 {operable.design_point.fold_K.toFixed(2)} K 只差 {operable.design_point.margin_to_fold_K.toFixed(2)} K（額定點幾乎沒有功率裕度）
+      </div>
       <div data-testid="fpl-ox">
         富氧渦輪入口 {f.ox_rich_K.toFixed(1)} K（比已展示的 932 K {sign(f.ox_rich_minus_932K)} K，比蘇聯 800 K 設計上限 {sign(f.ox_rich_minus_800K)} K）
       </div>
@@ -114,6 +117,7 @@ export function FullPowerLevel() {
 }
 
 type Operable = {
+  design_point: { fuel_rich_design_K: number; fold_K: number; margin_to_fold_K: number };
   full_power_level: { pc_over_rated: number; ox_rich_K: number; fuel_rich_K: number; ox_rich_minus_932K: number; ox_rich_minus_800K: number; fuel_rich_minus_1111K: number };
   power_limited: { engine_of: number }[];
   high_pressure_branch: { engine_of: number }[];
