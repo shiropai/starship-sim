@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 324 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 324**，匯出時間 2026-12-05 09:07 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 326 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 326**，匯出時間 2026-12-05 09:08 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -403,7 +403,7 @@ GNC 是整個模擬器最難也最有趣的部分：v1 以「能穩定完成捕�
 ### 5.2 控制器
 
 - **姿態控制**：v1 每軸一個 PID（俯仰、偏航、滾轉），增益依動壓與質量排程（gain scheduling）；v2 改用 LQR 或 MPC。
-- **控制分配**：控制器輸出「需要的力矩」，再由分配器分給各顆可擺動引擎（擺角上限為 unverified，Raptor 3 實際值未公開）、格柵翼或襟翼、RCS。求解用加權最小平方 + 飽和修正。
+- **控制分配**：控制器輸出「需要的力矩」，再由分配器分給各顆可擺動引擎（擺角上限的 Raptor 實際值未公開，依裁定 15 以 SSME 等有 NASA 來源的引擎為 analog，另做 ±50% 敏感度，見 §16.6）、格柵翼或襟翼、RCS。求解用加權最小平方 + 飽和修正。
 - **引擎故障重分配**：某顆引擎失效時重新計算推力中心，對稱關掉一顆或提高其他引擎節流。
 - **致動器動態**：擺動與節流各有一階時間常數與速率限制（數值為 unverified（可改用公開 TVC 文獻值，但須標 analog 並寫明參考系統），實際值未公開），避免不真實的瞬間反應。
 
@@ -1264,6 +1264,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 程式審查 13 | C78 重新打勾、C79 液位與動壓（91f0710、73da430、51fdcb6、46d74fc） | [test-review-2026-12-05-i.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-i.md) | 無規格修改；程式項目交建置執行緒 |
 | 監督裁定 14 | C82 第 2 部分步長收斂判準（ed248fe） | [ruling-2026-12-05-n-c82-step.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-n-c82-step.md) | 判準寫入 §16.3 C82（捨入下限 100 倍以上才檢查階數、有動力段開迴路案例）；程式交建置執行緒 |
 | 監督裁定 15 | 時間軸與導引 checkpoint 的未公開輸入（C28、C31、C34、C35、C50） | [ruling-2026-12-05-o-timeline-inputs.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-o-timeline-inputs.md) | §16.6 寫入先驗範圍、量表觀測量、乾重兩端退路、TVC 類比與敏感度、A4 再入攻角量測；程式交建置執行緒 |
+| 程式審查 14 | 審查 13 修正、C76 第 5 部分、C82 第 3–4 部分、C12、C63、C64（1ff0d36..48c2349） | [test-review-2026-12-05-j.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-j.md) | 無必修；三項小修交建置執行緒，無規格修改 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
