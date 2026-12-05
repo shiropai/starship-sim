@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 335 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 335**，匯出時間 2026-12-05 14:26 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 337 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 337**，匯出時間 2026-12-05 19:11 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -954,7 +954,7 @@ A: A
 | C29 | T8 | 熱分離：剛體拆分 | 分離瞬間總動量守恆；保留內圈 5 顆引擎 | 守恆律；引擎數取自 S1 |
 | C30 | T8 | EKF 一致性：蒙地卡羅 | NEES 落在 χ² 95% 區間 | 標準統計檢定 |
 | C31 | T9 | 助推器時間軸（Block 2，依 §16.6 A2） | 區間：熱分離→boostback 結束、boostback 結束→捕捉，各差 ±3% 且不小於 ±1 s；絕對時間只報告；著陸點火中央 13 顆 | S6、S1 |
-| C32 | T9 | 塔臂狀態機：五種塔端故障 | 每種都正確中止，無硬撞 | C77 影片量測（第 6.5 節） |
+| C32 | T9 | 塔臂狀態機：五種塔端故障 | 五種故障都在承諾點前中止，且中止後無臂與載具接觸（幾何判定）；正常案例判為 Captured，接觸速度只報告，並與 Flight 7 觀測下限並列（監督裁定 20） | C77 影片量測（第 6.5 節） |
 | C33 | T9 | 助推器捕捉蒙地卡羅 200 次 | 無引擎故障時成功率、落點誤差分佈與失敗原因（只報告，不設門檻） | 散布依 C76 文獻值；捕捉門檻依 C77 推導 |
 | C34 | T10 | Ship 上升與入軌（Block 2，依 §16.6 A3） | 區間：熱分離→SECO 差 ±3% 且不小於 ±1 s；SECO 絕對時間、遠地點與傾角只報告（遠地點與傾角是 C49 的導引輸入，見 §16.6 A5） | S5 |
 | C35 | T10 | 再入與翻轉時間軸（Block 2，依 §16.6 A4） | 區間：再入→翻轉、翻轉→引擎 3 降 2，各差 ±3% 且不小於 ±1 s；絕對時間只報告 | S5 |
@@ -1272,6 +1272,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督裁定 18 | 3D 模型高仿門檻 | [ruling-2026-12-05-r-3d-fidelity.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-r-3d-fidelity.md) | C65–C68 改稱尺寸骨架；新增 C120–C124 高仿幾何，排在 C70 之前 |
 | 程式審查 15 | C28 上升校準、Cd 類比、攻角補充（a6f083e..c7c4c3a） | [test-review-2026-12-05-k.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-k.md) | R15-2 的 u(M) 寫入 §16.6 A1；R15-1、R15-3 交建置執行緒 |
 | 監督裁定 19 | C99 Raptor L1 類比重建 | [ruling-2026-12-05-s-c99-l1-rebuild.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-s-c99-l1-rebuild.md) | 兩個比值門檻、逐項更換順序、重跑與 C26 規則寫入 §16.9 C99 |
+| 監督裁定 20 | C90／C32 塔臂監督器硬撞中止（選項 A） | [ruling-2026-12-05-t-c90-hard-impact.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-t-c90-hard-impact.md) | C32 通過標準與 §16.9 C90 備註已改 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1438,7 +1439,7 @@ Nicholas 12/4 決定（取代 12/3 的「V2 為主軸、V2 與 V3 可選」）�
 | --- | --- | --- | --- | --- | --- |
 | C88 | P0 | 導引與導航數學錯誤：`gnc/ascent.rs` 的 residual 航跡角漏減徑向速度（§1.1）；`gnc/ekf.rs` 的 sigma\_a 量綱差一個 dt、創新協方差奇異時 unwrap 直接 panic | 非零目標航跡角（例如 +5°、−3°）收斂到解析可驗證的軌道；EKF 過程雜訊以 PSD 單位 m²/s³ 輸入並有量綱測試；奇異協方差回傳錯誤而非 panic | C49、C30 | 確認（#2 影響小：目前目標 γ 約 0.6°，誤差數公尺；γ 大時必錯）、#5 確認 |
 | C89 | P0 | Raptor 推力室膨脹比自相矛盾：`raptor/l1.rs` 真空推力係數寫死 ε 34.34、背壓項卻用 area\_ratio；`rvac_tables.rs` 只有 O/F 3.6、300–400 bar；`calibration::rvac_cf_vac` 沒有接進 L0、L1 | 推力係數與背壓用同一個面積比；改面積比時兩項一起變；RVac 表涵蓋 §16.6 的節流與 O/F 範圍，表外回報錯誤不外插 | C25、C84 | 確認，目前未觸發（#3：呼叫端都傳 34.34） |
-| C90 | P0 | 接觸與捕捉的假物理（塔臂監督器 P0；接觸模型 P1，須在接上自轉地球或移動塔臂（C31、C36）之前完成）：`physics/contact.rs` 在 ECI 對靜止平面算接觸（地表自轉約 417 m/s）、無靜摩擦、無有限幾何、法向量未檢查、分離時仍累計能量；`rk4_substeps_events` 漏掉步內進入又離開的掠擦接觸；`tower/supervisor.rs` 寫死速度、偷看 fault\_time、兩個欄位未使用、只檢單側追蹤誤差、自創 1.0° 門檻 | 接觸在 ECEF 或移動有限平面上計算，地表靜置物體相對速度為 0；靜摩擦能讓物體停在斜坡；掠擦接觸被偵測；塔臂監督器不得讀測試注入的故障時間，速度由動力學算出；所有門檻登記在 code\_constants 並有來源或標 unverified | C11、C32 | 接觸 #4 部分（模組不綁座標系，目前只用在 C11 與 bench，「致命」誇大；缺平面速度與靜摩擦屬實）；監督器 #6 確認 |
+| C90 | P0 | 接觸與捕捉的假物理（塔臂監督器 P0；接觸模型 P1，須在接上自轉地球或移動塔臂（C31、C36）之前完成）：`physics/contact.rs` 在 ECI 對靜止平面算接觸（地表自轉約 417 m/s）、無靜摩擦、無有限幾何、法向量未檢查、分離時仍累計能量；`rk4_substeps_events` 漏掉步內進入又離開的掠擦接觸；`tower/supervisor.rs` 寫死速度、偷看 fault\_time、兩個欄位未使用、只檢單側追蹤誤差、自創 1.0° 門檻 | 接觸在 ECEF 或移動有限平面上計算，地表靜置物體相對速度為 0；靜摩擦能讓物體停在斜坡；掠擦接觸被偵測；塔臂監督器不得讀測試注入的故障時間，速度由動力學算出；所有門檻登記在 code\_constants 並有來源或標 unverified。硬撞上限沒有來源：移除依預測接觸速度中止的判定，改報告觀測下限 observed\_successful\_contact\_speed（Flight 7 直播，sourced，只是真實上限的下限）；中止只能由健康監測讀到的訊號觸發（監督裁定 20） | C11、C32 | 接觸 #4 部分（模組不綁座標系，目前只用在 C11 與 bench，「致命」誇大；缺平面速度與靜摩擦屬實）；監督器 #6 確認 |
 | C91 | P0 | 流體、熱力與氣動的數值漏洞：`fluid/slosh.rs` 側向項漏乘 cos θ、擺長不隨液位更新、xi11 每次重算；`thermo/tank.rs` 蒸發不看飽和壓、移除內能而非氣相焓（蒸發反而加熱液體）、無除零保護；`aero/newtonian.rs` 低馬赫 NaN；`thermo/stagnation.rs` 零速 NaN；`gnc/entry.rs` 外插或除零 | 每個函式在報告指出的輸入下不再產生 NaN；貯箱蒸發依 Clausius–Clapeyron 與 h\_g，能量守恆測試通過；單擺大角度解與數值解比對 | C20、C22、C50 | 確認（#7、#8 量級約 0.1%、#10 M < 1 改等熵式或回傳 None、#11） |
 | C92 | P1 | 積分與剛體：`rigid_body` 缺 −İω、質心移動項、噴射阻尼與 m ≤ 0 保護，RK4 中間階段四元數未正規化；`bench.rs`、`determinism.rs` 把外力凍結在 RK4 之外（退化成一階）、用 ECI 速度當空速、地球半徑 6,371 km 與 6,378.137 km 混用、呼叫錯的 L0 建構函式、接觸算在丟棄的副本上（核對 #12：determinism 的重力在 RK4 內求值，只凍結阻力；C42 的情境描述要改正）；P2：`aero/table.rs` 與 `thermo/conduction.rs` 熱路徑配置記憶體、`sensors.rs` 取樣時間累積漂移與負延遲 | RK4 收斂階數測試為 4；全專案只剩一個地球半徑常數；四元數長時間積分單位範數漂移 ≤ 1e−12；熱路徑零配置（以配置計數測試）；感測器取樣時間用整數步數計算 | C04、C07、C48、C54 | #9 確認；#12 部分（bench 只量耗時）；#13 確認，P2 |
 | C93 | P2 | 前端 Worker：`sim.worker.ts` 達單 tick 上限後不截斷 owedMs、setTimeScale 不驗證；`client.ts` 初始化後的錯誤全部遺失；`channel.ts` 序號溢位成負索引 | 分頁休眠後恢復即時；非法時間倍率被拒絕；執行期錯誤傳到畫面；序號環繞測試通過 | C02 | #14 確認 |
