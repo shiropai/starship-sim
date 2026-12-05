@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from build123d import Align, Box, Cylinder, Location, Pos, export_gltf
+from build123d import Unit, Align, Box, Cylinder, Location, Pos, export_gltf
 
 root = Path(__file__).resolve().parents[2]
 dims = yaml.safe_load(open(root / "data/models/dimensions.yaml"))["dimensions"]
@@ -53,7 +53,7 @@ solid = members[0].fuse(*members[1:]).clean()
 solid = solid - Box(4 * a, 4 * a, 10.0, align=(Align.CENTER, Align.CENTER, Align.MAX))
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
-export_gltf(solid, str(out / "tower_cad.glb"), binary=True, linear_deflection=0.05, angular_deflection=0.3)
+export_gltf(solid, str(out / "tower_cad.glb"), binary=True, unit=Unit.M, linear_deflection=0.05, angular_deflection=0.3)
 bb = solid.bounding_box(optimal=True)
 verts, tris = solid.tessellate(0.05, 0.3)
 key = [(round(v.X, 4), round(v.Y, 4), round(v.Z, 4)) for v in verts]

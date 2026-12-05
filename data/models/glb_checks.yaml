@@ -1,0 +1,25 @@
+# C63 (M0, ruling 21): checks the GLB validator runs on the delivered files
+# themselves (tools/cad/check_glb.mjs, C63_glb_pipeline.test.ts).
+#   height_from: dimensions.yaml key; the GLB's Y extent (glTF is Y-up, metres)
+#                must match it within `tolerance` (0.5 %, ruling 21 §2.1).
+#   size_m:      expected X/Y/Z extent [m] for test geometry (not vehicle data).
+#   require:     metrics that must hold (finished files only; the raw CAD
+#                exports have neither tangents nor a [0, 1] UV layout).
+#   known_failures: checks that fail today, each with the checkpoint that
+#                fixes it; the test fails if the list is wrong either way.
+tolerance: 0.005
+files:
+  web/public/models/sample_part.glb:
+    size_m: [1.15, 0.40, 1.00]
+    nodes: [sample_part, ring, hinge_pin]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0 }
+  web/public/models/super_heavy_cad.glb:
+    height_from: super_heavy.height
+  web/public/models/ship_cad.glb:
+    height_from: ship.height
+  web/public/models/raptor3_sl_cad.glb:
+    height_from: raptor3.height
+  web/public/models/tower_cad.glb:
+    height_from: tower.height
+    known_failures:
+      - { check: height, checkpoint: C123, why: "Y extent 149.352 m vs tower.height 146.304 m (+2.1 %): the skeleton tower stacks parts above the sourced height." }

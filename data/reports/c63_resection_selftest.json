@@ -1,0 +1,88 @@
+{
+ "note": "C63 resection self-test (ruling 21 4): synthetic exact projections of Super Heavy skeleton features with Gaussian pick noise; pass = reprojection RMS <= 1.5 sigma_pick in every trial (threshold fixed before the run); sigma_pick and RMS are 2-D distances (per axis sigma_pick / sqrt 2). Not yet on rendered images.",
+ "threshold_rms_over_sigma": 1.5,
+ "all_pass": true,
+ "cases": [
+  {
+   "sigma_pick_px": 0.5,
+   "mode": "free_f",
+   "points": 19,
+   "trials": 40,
+   "worst_rms_over_sigma": 1.269,
+   "worst_camera_position_error_m": 19.9,
+   "pass": true
+  },
+  {
+   "sigma_pick_px": 0.5,
+   "mode": "free_f_radial",
+   "points": 19,
+   "trials": 40,
+   "worst_rms_over_sigma": 1.131,
+   "worst_camera_position_error_m": 28.71,
+   "pass": true
+  },
+  {
+   "sigma_pick_px": 0.5,
+   "mode": "exif_f_4pt",
+   "points": 4,
+   "trials": 40,
+   "worst_rms_over_sigma": 0.967,
+   "worst_camera_position_error_m": 14.56,
+   "pass": true
+  },
+  {
+   "sigma_pick_px": 1.0,
+   "mode": "free_f",
+   "points": 19,
+   "trials": 40,
+   "worst_rms_over_sigma": 1.257,
+   "worst_camera_position_error_m": 21.55,
+   "pass": true
+  },
+  {
+   "sigma_pick_px": 1.0,
+   "mode": "free_f_radial",
+   "points": 19,
+   "trials": 40,
+   "worst_rms_over_sigma": 1.092,
+   "worst_camera_position_error_m": 68.03,
+   "pass": true
+  },
+  {
+   "sigma_pick_px": 1.0,
+   "mode": "exif_f_4pt",
+   "points": 4,
+   "trials": 40,
+   "worst_rms_over_sigma": 1.326,
+   "worst_camera_position_error_m": 38.62,
+   "pass": true
+  },
+  {
+   "sigma_pick_px": 2.0,
+   "mode": "free_f",
+   "points": 19,
+   "trials": 40,
+   "worst_rms_over_sigma": 1.141,
+   "worst_camera_position_error_m": 68.9,
+   "pass": true
+  },
+  {
+   "sigma_pick_px": 2.0,
+   "mode": "free_f_radial",
+   "points": 19,
+   "trials": 40,
+   "worst_rms_over_sigma": 1.082,
+   "worst_camera_position_error_m": 60.73,
+   "pass": true
+  },
+  {
+   "sigma_pick_px": 2.0,
+   "mode": "exif_f_4pt",
+   "points": 4,
+   "trials": 40,
+   "worst_rms_over_sigma": 0.878,
+   "worst_camera_position_error_m": 33.79,
+   "pass": true
+  }
+ ]
+}

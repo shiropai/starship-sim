@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from build123d import (Align, Axis, Box, BuildLine, BuildPart, BuildSketch, Cylinder, Locations, Mode, Plane, Polyline,
+from build123d import (Unit, Align, Axis, Box, BuildLine, BuildPart, BuildSketch, Cylinder, Locations, Mode, Plane, Polyline,
                        Pos, make_face, revolve, export_gltf)
 
 root = Path(__file__).resolve().parents[2]
@@ -70,9 +70,9 @@ info = {}
 for name, key in (("raptor3_sl", "raptor3.area_ratio"), ("rvac3", "rvac3.area_ratio")):
     eps = d(key)
     part, re, L, top = engine(eps)
-    export_gltf(part, str(out / f"{name}_cad.glb"), binary=True, linear_deflection=0.002, angular_deflection=0.1)
+    export_gltf(part, str(out / f"{name}_cad.glb"), binary=True, unit=Unit.M, linear_deflection=0.002, angular_deflection=0.1)
     q = quarter(part)
-    export_gltf(q, str(out / f"{name}_quarter_cad.glb"), binary=True, linear_deflection=0.002, angular_deflection=0.1)
+    export_gltf(q, str(out / f"{name}_quarter_cad.glb"), binary=True, unit=Unit.M, linear_deflection=0.002, angular_deflection=0.1)
     bb = part.bounding_box()
     info[name] = {
         "area_ratio_input": eps,

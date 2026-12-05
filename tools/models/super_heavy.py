@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from build123d import Align, Box, BuildPart, Cylinder, Location, Locations, Pos, Rot, export_gltf
+from build123d import Unit, Align, Box, BuildPart, Cylinder, Location, Locations, Pos, Rot, export_gltf
 
 root = Path(__file__).resolve().parents[2]
 dims = yaml.safe_load(open(root / "data/models/dimensions.yaml"))["dimensions"]
@@ -57,7 +57,7 @@ with BuildPart() as engine_part:
 model = body.part + fin_part.part + engine_part.part
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
-export_gltf(model, str(out / "super_heavy_cad.glb"), binary=True, linear_deflection=0.01, angular_deflection=0.2)
+export_gltf(model, str(out / "super_heavy_cad.glb"), binary=True, unit=Unit.M, linear_deflection=0.01, angular_deflection=0.2)
 bb = body.part.bounding_box()
 info = {
     "body": {"diameter": bb.size.X, "diameter_y": bb.size.Y, "height": bb.size.Z, "zmin": bb.min.Z},

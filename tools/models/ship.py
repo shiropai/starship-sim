@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from build123d import Align, Box, BuildPart, BuildSketch, Cone, Cylinder, Locations, Mode, Plane, Polygon, Pos, extrude, export_gltf
+from build123d import Unit, Align, Box, BuildPart, BuildSketch, Cone, Cylinder, Locations, Mode, Plane, Polygon, Pos, extrude, export_gltf
 
 root = Path(__file__).resolve().parents[2]
 dims = yaml.safe_load(open(root / "data/models/dimensions.yaml"))["dimensions"]
@@ -58,7 +58,7 @@ for p in parts:
     model = model + p
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
-export_gltf(model, str(out / "ship_cad.glb"), binary=True, linear_deflection=0.01, angular_deflection=0.2)
+export_gltf(model, str(out / "ship_cad.glb"), binary=True, unit=Unit.M, linear_deflection=0.01, angular_deflection=0.2)
 bb = body.part.bounding_box()
 fb = [p.bounding_box() for p in parts]
 info = {

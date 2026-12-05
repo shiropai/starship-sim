@@ -92,3 +92,20 @@ jobs:
       - run: python -I tools/models/tower.py out/models
       - run: node tools/cad/validate.mjs out/models/tower_cad.glb
       - run: python -I tools/models/compare_json.py out/models/tower.json web/public/models/tower.json
+      # C63 (M0, ruling 21): pinned headless Blender, checked by SHA-256
+      # (https://download.blender.org/release/Blender5.3/blender-5.3.0.sha256).
+      - name: Install Blender 5.3.0 (SHA-256 pinned)
+        run: |
+          curl -sSfL --retry 4 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+          echo "dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05  /tmp/blender.tar.xz" | sha256sum -c -
+          mkdir -p /tmp/blender && tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 >/dev/null
+          /tmp/blender/blender --version | head -1
+      # Re-export the finished sample through Blender and compare its metrics
+      # with the committed deliverable; then check every delivered GLB.
+      - run: BLENDER=/tmp/blender/blender python -I tools/cad/pipeline.py out/cad_blender
+      - run: test "$(python -c "import json; print(json.load(open('out/cad_blender/sample_part.manifest.json'))['route'])")" = cad+blender
+      - run: node tools/cad/compare_glb.mjs out/cad_blender/sample_part.glb web/public/models/sample_part.glb
+      - run: node tools/cad/check_glb.mjs .
+      # Camera resection self-test on synthetic images (ruling 21 §4); exits 1 on failure.
+      - run: python -I tools/cad/camera_resect.py out/c63_resection_selftest.json
