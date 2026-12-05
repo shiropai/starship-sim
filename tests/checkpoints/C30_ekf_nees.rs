@@ -5,12 +5,14 @@
 //! (Bar-Shalom, Li & Kirubarajan, "Estimation with Applications to Tracking
 //! and Navigation", §5.4). χ² quantiles via the Wilson–Hilferty approximation.
 //! Scenario (test inputs): LEO at 400 km, accelerometer noise 0.01 m/s²,
-//! 1 Hz position fixes with σ = 10 m, 600 s.
+//! 1 Hz position fixes with σ = 10 m, 600 s. The truth is generated
+//! physically (noisy accelerometer samples fed to the filter), not from the
+//! filter's process-noise model, so a wrong Q fails the χ² test.
 
 use nalgebra::{Matrix6, Vector3};
 use starship_core::determinism::SplitMix64;
 use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
-use starship_core::gnc::ekf::{propagate, Ekf, State};
+use starship_core::gnc::ekf::{propagate, psd_from_sample_sigma, Ekf, State};
 
 /// χ² quantile (Wilson–Hilferty); z is the standard-normal quantile.
 fn chi2_quantile(k: f64, z: f64) -> f64 {
@@ -36,26 +38,19 @@ fn c30_anees_inside_95_percent_interval() {
         for i in 0..6 {
             truth[i] += p0[(i, i)].sqrt() * rng.gaussian();
         }
-        let mut f = Ekf { x: x_nom, p: p0, sigma_a, sigma_r };
+        let mut f = Ekf { x: x_nom, p: p0, accel_psd: psd_from_sample_sigma(sigma_a, dt), sigma_r };
         let mut ci = 0;
         for k in 1..=steps {
-            // Truth: deterministic propagation plus the exact discrete increment of
-            // continuous white acceleration noise (covariance q[dt³/3, dt²/2; dt²/2, dt]),
-            // i.e. the process model the filter assumes.
+            // Truth (external audit #5, #24: no longer the filter's own noise
+            // model): the vehicle coasts with zero specific force; the
+            // accelerometer returns one noisy sample per step (σ_a per axis,
+            // held over dt), and the filter integrates that measurement.
             truth = propagate(&truth, &Vector3::zeros(), dt);
-            let q = sigma_a * sigma_a;
-            let (c11, c21) = ((q * dt * dt * dt / 3.0).sqrt(), q * dt * dt / 2.0);
-            let c21 = c21 / c11;
-            let c22 = (q * dt - c21 * c21).sqrt();
-            for ax in 0..3 {
-                let (g1, g2) = (rng.gaussian(), rng.gaussian());
-                truth[ax] += c11 * g1;
-                truth[ax + 3] += c21 * g1 + c22 * g2;
-            }
-            f.predict(&Vector3::zeros(), dt);
+            let a_meas = Vector3::new(rng.gaussian(), rng.gaussian(), rng.gaussian()) * sigma_a;
+            f.predict(&a_meas, dt);
             if k % 10 == 0 {
                 let z = Vector3::new(truth[0], truth[1], truth[2]) + Vector3::new(rng.gaussian(), rng.gaussian(), rng.gaussian()) * sigma_r;
-                f.update_position(&z);
+                assert!(f.update_position(&z));
             }
             if ci < checks.len() && k == checks[ci] {
                 let e = truth - f.x;

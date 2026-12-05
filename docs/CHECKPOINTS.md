@@ -98,6 +98,7 @@
 | C85 | V3 推估參數 | ✅（含非正規／模擬數據） 2026-12-04 | `tests/checkpoints/C85_v3_estimates.test.ts` | V3 缺來源的值依規則 7 由 V2 推估、標 simulated：Block 3 助推器乾重 274,651 kg（V2 結構依長度 72/71 縮放、換成 Raptor 3 引擎；輸入的 V2 乾重 275 t 是 unofficial；不確定度無法推導，標「未量化」），附 method、derived_from、search_log、替換對象。V3 Ship 乾重因 V2 值本身未知，無法推估，維持 unverified 並記錄 search_log（由 C34／C28 負責）。官方 V3 值（S3a 推力與乾重、S15 高度與推進劑量）全部維持 sourced，沒有被推估值取代；V3 飛行在 §16.6 分配表中只出現在 A6 留出驗證。替換報告 data/reports/v3_replacements.json 列出每個推估值、替換對象與受影響的 checkpoint；稽核器要求 simulated 值一定附不確定度與替換對象 |
 | C86 | 第一準則規則 7 | ✅ 2026-12-04 | `tests/checkpoints/C86_flagged_values.test.ts`, `tests/checkpoints/C86_flagged_values.e2e.ts` | 新狀態 unofficial（來源網址、取得日期、search_log）與 simulated（method、derived_from、search_log），缺欄位即擋下；標記沿 derived_from、depends_on、analog_of 傳遞。只有二手來源（Wikipedia、媒體）的 31 個值改為 unofficial，刪除與 3+3 配置矛盾的 ship.max_thrust_block3。報告 data/reports/flagged_values.json 列出全部標註值，首頁常駐「使用中的非正規／模擬數據」清單（E2E 比對兩者一致）。C52：simulated 不得當驗證參考、unofficial 只能做只報告的比對、derived 值的輸入不得再當驗證（審查 S2-1）。讀到 unofficial 值的 ✅ checkpoint 標「✅（含非正規／模擬數據）」（目前 C29） |
 | C87 | V2 參數補齊（規格書 §16.7，程式審查 6 R6-1；排在 C28 之前） | ✅（含非正規／模擬數據） 2026-12-04 | `tests/checkpoints/C87_v2_parameters.test.ts` | V2 參數集 14 個角色都有依據或有人負責。Block 2 Ship RVac 數改為推導值 3：S5a（Flight 11 官方頁）寫「six Raptor engines」，時間軸「LANDING BURN 3 TO 2 ENGINES」證明 3 顆海平面引擎，6 − 3 = 3（一手文字優先於直播量測）。Block 2 助推器推進劑量與 Ship 乾重查過 SpaceX 載具頁與飛行頁、FAA 2025 EA（2022 PEA 與升級包絡，非 Block 2 專屬）、LC-39A EIS、NTRS、AIAA 都沒有，維基百科的矛盾值（3,400／3,650 t）與「需更好來源」的 85 t 不採用，數值清為空，各有逐值 search_log，分別由 C28（A1 校準）與 C34（A3 校準）負責。V2 尺寸多數仍只有維基百科來源（unofficial） |
+| C88 | 導引與導航數學錯誤（規格書 §16.9，外部稽核 #2、#5） | 進行中（測試已寫好並在本機通過，等 CI 全綠才打勾） | `tests/checkpoints/C88_guidance_navigation_math.rs`（另 C30 測試改用 PSD） | (1) 入軌導引的 residual 航跡角改為減去徑向與平面外分量後的真角度（e109207），新增任意 γ 的關機條件 `Cutoff`：閉迴路導引到 γ = +5° 與 −3°，半徑、速度、γ 誤差 < 1e−3 m、1e−4 m/s、6e−14 rad，遠／近地點與由 (r, v, γ) 解析算出的值差 < 1 mm（門檻 1 m、0.01 m/s、1e−6 rad、1 m，跑之前定）。(2) EKF 過程雜訊改為 PSD（m²/s³），連續白雜訊 Q = q[dt³/3, dt²/2; dt²/2, dt]；從 P = 0 推 10 s，速度變異 / qT 與位置變異 / (qT³/3) 偏差 ≤ 3e−11，步長 1 s 與 0.01 s 結果相同（門檻 1e−6）。C30 改用 PSD 後 ANEES 5.84–6.23，仍在 [5.08, 7.00] 內。(3) 創新協方差奇異時 `update_position` 回傳 false、狀態與協方差不變，不再 panic。測試的載具與狀態都是測試輸入，不是 Starship 數值 |
 
 ## 新增（2026-11-30，使用者要求，規格書 §13.5）
 
@@ -152,7 +153,6 @@
 
 | 編號 | 優先 | 內容 | 狀態 |
 |---|---|---|---|
-| C88 | P0 | 導引與導航數學錯誤 | 待做 |
 | C89 | P0 | Raptor 推力室膨脹比自相矛盾 | 待做 |
 | C90 | P0 | 接觸與捕捉的假物理（塔臂監督器 P0；接觸模型 P1，須在接上自轉地球或移動塔臂（C31、C36）之前完成） | 待做 |
 | C91 | P0 | 流體、熱力與氣動的數值漏洞 | 待做 |

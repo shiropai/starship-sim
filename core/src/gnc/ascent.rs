@@ -46,6 +46,21 @@ impl Target {
         let cos_g = (h / (self.r_cutoff * v)).min(1.0);
         (v, acos(cos_g))
     }
+
+    /// Cutoff conditions as a [`Cutoff`] (ascending branch).
+    pub fn cutoff(&self) -> Cutoff {
+        let (v, gamma) = self.cutoff_conditions();
+        Cutoff { r: self.r_cutoff, v, gamma }
+    }
+}
+
+/// Burn-out conditions: radius [m], speed [m/s] and flight-path angle [rad],
+/// any sign (external audit #2 / C88: non-zero and negative targets).
+#[derive(Clone, Copy, Debug)]
+pub struct Cutoff {
+    pub r: f64,
+    pub v: f64,
+    pub gamma: f64,
 }
 
 /// Unit normal of the plane through `r` with inclination `inc`, chosen closest to the current angular momentum.
@@ -125,8 +140,8 @@ pub fn frame(s: &State, n: &Vector3<f64>) -> (Vector3<f64>, Vector3<f64>, Vector
     (h, r, *n)
 }
 
-fn residual(c: &State, n: &Vector3<f64>, tgt: &Target) -> Vector4<f64> {
-    let (v_t, g_t) = tgt.cutoff_conditions();
+fn residual_cutoff(c: &State, n: &Vector3<f64>, cut: &Cutoff) -> Vector4<f64> {
+    let (v_t, g_t) = (cut.v, cut.gamma);
     let rn = c.r.norm();
     let vr = c.v.dot(&c.r) / rn;
     let vn = c.v.dot(n);
@@ -134,7 +149,7 @@ fn residual(c: &State, n: &Vector3<f64>, tgt: &Target) -> Vector4<f64> {
     // components (external audit #2; the radial part made gamma = atan(sin γ)).
     let vh = (c.v - vn * n - vr * (c.r / rn)).norm();
     let gamma = atan2(vr, vh);
-    Vector4::new((rn - tgt.r_cutoff) / 1e3, (c.v.norm() - v_t) / 10.0, (gamma - g_t) * 100.0, vn / 10.0)
+    Vector4::new((rn - cut.r) / 1e3, (c.v.norm() - v_t) / 10.0, (gamma - g_t) * 100.0, vn / 10.0)
 }
 
 /// Physically derived starting point for [`solve`] (review 12 R12-1),
@@ -147,14 +162,19 @@ fn residual(c: &State, n: &Vector3<f64>, tgt: &Target) -> Vector4<f64> {
 /// parametrisation); linear term zero. Iterated because the gravity loss
 /// depends on the burn time.
 pub fn initial_guess(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle) -> Vector4<f64> {
-    let (v_t, g_t) = tgt.cutoff_conditions();
+    initial_guess_cutoff(s, n, &tgt.cutoff(), veh)
+}
+
+/// As [`initial_guess`], for explicit burn-out conditions.
+pub fn initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle) -> Vector4<f64> {
+    let (v_t, g_t) = (cut.v, cut.gamma);
     let rn = s.r.norm();
     let vr = s.v.dot(&s.r) / rn;
     let vn = s.v.dot(n);
     let vh = (s.v - vn * n - vr * s.r / rn).norm();
     let (vh_t, vr_t) = (v_t * cos(g_t), v_t * sin(g_t));
     let ve = veh.thrust / veh.mdot;
-    let r_mean = 0.5 * (rn + tgt.r_cutoff);
+    let r_mean = 0.5 * (rn + cut.r);
     let mut t = 0.5 * s.m / veh.mdot;
     let (mut tilt, mut side) = (0.0, 0.0);
     for _ in 0..20 {
@@ -172,10 +192,15 @@ pub fn initial_guess(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle) -
 
 /// Solve steering parameters and time-to-go from state `s` (Newton, FD Jacobian).
 pub fn solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Option<Vector4<f64>> {
+    solve_cutoff(s, n, &tgt.cutoff(), veh, guess, dt)
+}
+
+/// As [`solve`], for explicit burn-out conditions (any flight-path angle).
+pub fn solve_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Option<Vector4<f64>> {
     let fr = frame(s, n);
     let mut p = guess;
     for _ in 0..50 {
-        let f0 = residual(&predict(s, &fr, &p, p[3], veh, dt), n, tgt);
+        let f0 = residual_cutoff(&predict(s, &fr, &p, p[3], veh, dt), n, cut);
         if f0.norm() < 1e-9 {
             return Some(p);
         }
@@ -184,7 +209,7 @@ pub fn solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Ve
             let mut q = p;
             let h = if k == 3 { 1e-3 } else { 1e-6 };
             q[k] += h;
-            let fk = residual(&predict(s, &fr, &q, q[3], veh, dt), n, tgt);
+            let fk = residual_cutoff(&predict(s, &fr, &q, q[3], veh, dt), n, cut);
             j.set_column(k, &((fk - f0) / h));
         }
         let step = j.lu().solve(&(-f0))?;
@@ -193,7 +218,7 @@ pub fn solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Ve
             return None;
         }
     }
-    let f = residual(&predict(s, &fr, &p, p[3], veh, dt), n, tgt);
+    let f = residual_cutoff(&predict(s, &fr, &p, p[3], veh, dt), n, cut);
     if f.norm() < 1e-6 { Some(p) } else { None }
 }
 
@@ -221,7 +246,7 @@ mod tests {
         for gamma_deg in [0.5f64, 10.0, 35.0, 60.0] {
             let g = gamma_deg.to_radians();
             let s = State { r: Vector3::new(6.55e6, 0.0, 0.0), v: Vector3::new(2000.0 * crate::math::sin(g), 2000.0 * crate::math::cos(g), 150.0), m: 1.0 };
-            let res = residual(&s, &n, &tgt);
+            let res = residual_cutoff(&s, &n, &tgt.cutoff());
             assert!((res[2] / 100.0 + g_t - g).abs() < 1e-12, "gamma {gamma_deg}");
         }
     }

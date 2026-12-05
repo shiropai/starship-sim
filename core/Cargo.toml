@@ -228,3 +228,7 @@ path = "../tests/checkpoints/C82_gnc_rate.rs"
 [[test]]
 name = "C28_ascent_calibration"
 path = "../tests/checkpoints/C28_ascent_calibration.rs"
+
+[[test]]
+name = "C88_guidance_navigation_math"
+path = "../tests/checkpoints/C88_guidance_navigation_math.rs"

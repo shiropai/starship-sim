@@ -18,14 +18,14 @@ const cargo = read('core/Cargo.toml');
 const vitestCfg = read('vitest.config.ts');
 const pwCfg = read('playwright.config.ts');
 const ci = read('.github/workflows/ci.yml');
-const TOTAL = 87; // spec rev 241 §16.7 added C87
+const TOTAL = 124; // spec rev 332 §16.9 added C88–C124
 const ids = Array.from({ length: TOTAL }, (_, i) => `C${String(i + 1).padStart(2, '0')}`);
 
 interface Row { id: string; cells: string[] }
 function tableRows(): Row[] {
   return doc
     .split('\n')
-    .filter((l) => /^\| C\d\d \|/.test(l))
+    .filter((l) => /^\| C\d{2,3} \|/.test(l))
     .map((l) => {
       const cells = l.split('|').slice(1, -1).map((c) => c.trim());
       return { id: cells[0], cells };
@@ -40,10 +40,13 @@ const passed = rows.filter((r) => r.cells[2]?.startsWith('✅'));
 // ends disagree; tests keep running, never ticked.
 const pendingBasis = rows.filter((r) => r.cells[2]?.startsWith('待補依據') || r.cells[2]?.startsWith('進行中') || r.cells[2]?.startsWith('只報告'));
 const remaining = rows.filter((r) => r.cells[2] === '待做' || r.cells[2]?.startsWith('卡住'));
+// §16.9 plan table (C88–C124): | id | priority | content | status |. A row
+// leaves it for the main table once work on it starts.
+const planned = rows.filter((r) => /^P\d/.test(r.cells[1] ?? '') && r.cells[3] === '待做');
 
 describe('C56 progress audit', () => {
   it('lists every checkpoint exactly once with a status', () => {
-    const seen = [...passed, ...pendingBasis, ...remaining].map((r) => r.id);
+    const seen = [...passed, ...pendingBasis, ...remaining, ...planned].map((r) => r.id);
     for (const id of ids) {
       expect(seen.filter((x) => x === id).length, id).toBe(1);
     }
@@ -69,8 +72,8 @@ describe('C56 progress audit', () => {
 
   it('counts ticks that use unofficial or simulated data separately (spec §16.1 rule 7)', () => {
     const flaggedTicks = passed.filter((r) => r.cells[2].startsWith('✅（含非正規／模擬數據）')).map((r) => r.id);
-    console.log(`C56: ✅ ${passed.length - flaggedTicks.length}, ✅（含非正規／模擬數據） ${flaggedTicks.length} (${flaggedTicks.join(', ')}), 待補依據 ${pendingBasis.length}, remaining ${remaining.length} of ${TOTAL}`);
-    expect(passed.length + pendingBasis.length + remaining.length).toBe(TOTAL);
+    console.log(`C56: ✅ ${passed.length - flaggedTicks.length}, ✅（含非正規／模擬數據） ${flaggedTicks.length} (${flaggedTicks.join(', ')}), 待補依據 ${pendingBasis.length}, remaining ${remaining.length}, planned ${planned.length} of ${TOTAL}`);
+    expect(passed.length + pendingBasis.length + remaining.length + planned.length).toBe(TOTAL);
   });
 
   it('CI runs every kind of checkpoint test', () => {
@@ -82,7 +85,7 @@ describe('C56 progress audit', () => {
   it('no test file belongs to a checkpoint not marked passed', () => {
     const passedIds = new Set([...passed, ...pendingBasis].map((r) => r.id));
     for (const f of readdirSync(root + 'tests/checkpoints')) {
-      const id = f.slice(0, 3);
+      const id = f.match(/^C\d+/)?.[0] ?? f;
       if (f.startsWith('C56_')) continue; // this audit itself
       expect(passedIds.has(id), `${f} exists but ${id} is not marked ✅`).toBe(true);
     }

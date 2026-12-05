@@ -32,12 +32,22 @@ pub fn propagate(x: &State, a: &Vector3<f64>, dt: f64) -> State {
     x + dt / 6.0 * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
 }
 
+/// PSD [m²/s³] of white noise whose samples, taken every `dt` [s], have
+/// standard deviation `sigma` [m/s²]: q = σ²·dt (the variance of the
+/// velocity increment over dt is then σ²·dt², as for one held sample).
+pub fn psd_from_sample_sigma(sigma: f64, dt: f64) -> f64 {
+    sigma * sigma * dt
+}
+
 #[derive(Clone, Debug)]
 pub struct Ekf {
     pub x: State,
     pub p: Matrix6<f64>,
-    /// Accelerometer white-noise σ [m/s²] (per axis), position-fix σ [m].
-    pub sigma_a: f64,
+    /// Accelerometer white-noise power spectral density [m²/s³] per axis
+    /// (spec C88). An accelerometer giving samples with standard deviation
+    /// σ [m/s²] at interval dt has PSD σ²·dt (see [`psd_from_sample_sigma`]).
+    pub accel_psd: f64,
+    /// Position-fix σ [m].
     pub sigma_r: f64,
 }
 
@@ -49,8 +59,11 @@ impl Ekf {
         let g = gravity_gradient(&r);
         fm.fixed_view_mut::<3, 3>(0, 3).copy_from(&(Matrix3::identity() * dt));
         fm.fixed_view_mut::<3, 3>(3, 0).copy_from(&(g * dt));
-        // Process noise of white acceleration noise (per axis).
-        let q = self.sigma_a * self.sigma_a;
+        // Process noise of continuous white acceleration noise with PSD q
+        // [m²/s³] (per axis): Q = q [dt³/3, dt²/2; dt²/2, dt] (spec C88; the
+        // former field was a per-sample σ in m/s² used as if it were a PSD,
+        // external audit #5).
+        let q = self.accel_psd;
         let mut qm = Matrix6::<f64>::zeros();
         for i in 0..3 {
             qm[(i, i)] = q * dt * dt * dt / 3.0;
@@ -62,16 +75,20 @@ impl Ekf {
         self.p = fm * self.p * fm.transpose() + qm;
     }
 
-    pub fn update_position(&mut self, z: &Vector3<f64>) {
+    /// Position-fix update. Returns false (and leaves the state unchanged)
+    /// if the innovation covariance cannot be inverted (external audit #5).
+    pub fn update_position(&mut self, z: &Vector3<f64>) -> bool {
         let mut h = Matrix3x6::<f64>::zeros();
         h.fixed_view_mut::<3, 3>(0, 0).copy_from(&Matrix3::identity());
         let r = Matrix3::identity() * self.sigma_r * self.sigma_r;
         let s = h * self.p * h.transpose() + r;
-        let k: SMatrix<f64, 6, 3> = self.p * h.transpose() * s.try_inverse().unwrap();
+        let Some(s_inv) = s.try_inverse() else { return false };
+        let k: SMatrix<f64, 6, 3> = self.p * h.transpose() * s_inv;
         let innov = z - Vector3::new(self.x[0], self.x[1], self.x[2]);
         self.x += k * innov;
         // Joseph form keeps P symmetric positive definite.
         let ikh = Matrix6::identity() - k * h;
         self.p = ikh * self.p * ikh.transpose() + k * r * k.transpose();
+        true
     }
 }
