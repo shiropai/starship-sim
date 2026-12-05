@@ -208,6 +208,16 @@ earth:
     sources: [ WGS84 ]
     kind: physical
 
+calibration_priors:
+  # Ruling 15 item 1: prior ranges of the spec 16.6 A1/A3 calibration
+  # parameters. Test ranges derived from physics, not vehicle values.
+  ship_dry_mass_block2_min: { value: 9780, unit: kg, status: design, kind: numerical, evidence: "Ruling 15: six engines' dry mass, 6 x raptor.raptor2.dry_mass (1,630 kg, sourced); RVac 2 is heavier, so this is a lower bound." }
+  ship_dry_mass_block2_max: { value: 225000, unit: kg, status: design, kind: numerical, evidence: "Ruling 15 / ruling 13: largest Ship V2 dry mass that still reaches the Flight 11 target orbit in C49 (bisection, report only)." }
+  booster_dry_mass_block2_min: { value: 53790, unit: kg, status: design, kind: numerical, evidence: "Ruling 15: 33 x raptor.raptor2.dry_mass (1,630 kg, sourced)." }
+  booster_dry_mass_block2_max: { value: 1664400, unit: kg, status: design, kind: numerical, evidence: "Ruling 15, first bound (tools/calibration/booster_dry_bound.py, report only): the largest dry mass for which 33 Raptor 2 at full throttle (L1 model: 696.2 kg/s each, vacuum Isp 350.1 s as an optimistic bound) for 152 s (Flight 7 MECO, sourced) can give the Flight 7 webcast speed at MECO (1,200.8 m/s) plus the gravity loss integrated along the webcast altitude (1,260 m/s), with 3,650 t booster propellant and the lightest Ship (9.8 t + 1,500 t propellant, unofficial); drag ignored. With 3,400 t propellant it is 1,734 t. Very loose (no drag, vacuum Isp); the C28 ascent simulation with drag replaces it." }
+  throttle_min: { value: 0.4, unit: "1", status: design, kind: numerical, evidence: "Ruling 15: lower edge = raptor throttle_min 0.4 (unofficial)." }
+  throttle_max: { value: 1.0, unit: "1", status: design, kind: numerical, evidence: "Ruling 15: full throttle." }
+
 tvc:
   gimbal_limit:
     value: 10.5

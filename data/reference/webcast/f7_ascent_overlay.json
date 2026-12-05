@@ -1,0 +1,851 @@
+{
+"video": "f7_ascent_1080.mp4",
+"rows": [
+{
+"t_video": 0.0,
+"T": 13.0,
+"speed_kmh": 143,
+"altitude_km": 0
+},
+{
+"t_video": 1.0,
+"T": 14.0,
+"speed_kmh": 159,
+"altitude_km": null
+},
+{
+"t_video": 2.0,
+"T": 15.0,
+"speed_kmh": 175,
+"altitude_km": 0
+},
+{
+"t_video": 3.0,
+"T": 16.0,
+"speed_kmh": 191,
+"altitude_km": 0
+},
+{
+"t_video": 4.0,
+"T": 17.0,
+"speed_kmh": 208,
+"altitude_km": 0
+},
+{
+"t_video": 5.0,
+"T": 18.0,
+"speed_kmh": 225,
+"altitude_km": 0
+},
+{
+"t_video": 6.0,
+"T": 19.0,
+"speed_kmh": 242,
+"altitude_km": 0
+},
+{
+"t_video": 7.0,
+"T": 20.0,
+"speed_kmh": 259,
+"altitude_km": null
+},
+{
+"t_video": 8.0,
+"T": 21.0,
+"speed_kmh": 278,
+"altitude_km": 0
+},
+{
+"t_video": 9.0,
+"T": 22.0,
+"speed_kmh": 295,
+"altitude_km": 0
+},
+{
+"t_video": 10.0,
+"T": 23.0,
+"speed_kmh": 313,
+"altitude_km": 0
+},
+{
+"t_video": 11.0,
+"T": 24.0,
+"speed_kmh": 332,
+"altitude_km": 1
+},
+{
+"t_video": 12.0,
+"T": 25.0,
+"speed_kmh": 351,
+"altitude_km": 1
+},
+{
+"t_video": 13.0,
+"T": 26.0,
+"speed_kmh": 370,
+"altitude_km": 1
+},
+{
+"t_video": 14.0,
+"T": 27.0,
+"speed_kmh": 390,
+"altitude_km": 1
+},
+{
+"t_video": 15.0,
+"T": 28.0,
+"speed_kmh": 409,
+"altitude_km": 1
+},
+{
+"t_video": 16.0,
+"T": 29.0,
+"speed_kmh": 428,
+"altitude_km": 1
+},
+{
+"t_video": 17.0,
+"T": 30.0,
+"speed_kmh": 447,
+"altitude_km": 1
+},
+{
+"t_video": 18.0,
+"T": 31.0,
+"speed_kmh": 468,
+"altitude_km": 1
+},
+{
+"t_video": 19.0,
+"T": 32.0,
+"speed_kmh": 489,
+"altitude_km": 1
+},
+{
+"t_video": 20.0,
+"T": 33.0,
+"speed_kmh": 909,
+"altitude_km": 2
+},
+{
+"t_video": 21.0,
+"T": 34.0,
+"speed_kmh": 531,
+"altitude_km": 2
+},
+{
+"t_video": 22.0,
+"T": 35.0,
+"speed_kmh": 953,
+"altitude_km": 2
+},
+{
+"t_video": 23.0,
+"T": 36.0,
+"speed_kmh": 975,
+"altitude_km": 2
+},
+{
+"t_video": 24.0,
+"T": 37.0,
+"speed_kmh": 998,
+"altitude_km": 2
+},
+{
+"t_video": 25.0,
+"T": 38.0,
+"speed_kmh": 620,
+"altitude_km": 2
+},
+{
+"t_video": 26.0,
+"T": 39.0,
+"speed_kmh": 642,
+"altitude_km": 3
+},
+{
+"t_video": 27.0,
+"T": 40.0,
+"speed_kmh": 665,
+"altitude_km": 3
+},
+{
+"t_video": 28.0,
+"T": 41.0,
+"speed_kmh": 686,
+"altitude_km": 3
+},
+{
+"t_video": 29.0,
+"T": 42.0,
+"speed_kmh": 709,
+"altitude_km": 3
+},
+{
+"t_video": 30.0,
+"T": 43.0,
+"speed_kmh": 731,
+"altitude_km": 3
+},
+{
+"t_video": 31.0,
+"T": 44.0,
+"speed_kmh": 753,
+"altitude_km": 3
+},
+{
+"t_video": 32.0,
+"T": 45.0,
+"speed_kmh": 775,
+"altitude_km": 4
+},
+{
+"t_video": 33.0,
+"T": 46.0,
+"speed_kmh": 796,
+"altitude_km": 4
+},
+{
+"t_video": 34.0,
+"T": 47.0,
+"speed_kmh": 818,
+"altitude_km": 4
+},
+{
+"t_video": 35.0,
+"T": 48.0,
+"speed_kmh": 840,
+"altitude_km": 4
+},
+{
+"t_video": 36.0,
+"T": 49.0,
+"speed_kmh": 861,
+"altitude_km": 5
+},
+{
+"t_video": 37.0,
+"T": 50.0,
+"speed_kmh": 882,
+"altitude_km": 5
+},
+{
+"t_video": 38.0,
+"T": 51.0,
+"speed_kmh": 904,
+"altitude_km": 5
+},
+{
+"t_video": 39.0,
+"T": 52.0,
+"speed_kmh": 926,
+"altitude_km": 5
+},
+{
+"t_video": 40.0,
+"T": 53.0,
+"speed_kmh": 946,
+"altitude_km": 6
+},
+{
+"t_video": 41.0,
+"T": 54.0,
+"speed_kmh": 966,
+"altitude_km": 6
+},
+{
+"t_video": 42.0,
+"T": 55.0,
+"speed_kmh": 986,
+"altitude_km": 6
+},
+{
+"t_video": 43.0,
+"T": 56.0,
+"speed_kmh": 1005,
+"altitude_km": 6
+},
+{
+"t_video": 44.0,
+"T": 57.0,
+"speed_kmh": 1024,
+"altitude_km": 7
+},
+{
+"t_video": 45.0,
+"T": 58.0,
+"speed_kmh": 1043,
+"altitude_km": 7
+},
+{
+"t_video": 46.0,
+"T": 59.0,
+"speed_kmh": 1061,
+"altitude_km": 7
+},
+{
+"t_video": 47.0,
+"T": 60.0,
+"speed_kmh": 1080,
+"altitude_km": 7
+},
+{
+"t_video": 48.0,
+"T": 61.0,
+"speed_kmh": 1100,
+"altitude_km": 8
+},
+{
+"t_video": 49.0,
+"T": 62.0,
+"speed_kmh": 1119,
+"altitude_km": 8
+},
+{
+"t_video": 50.0,
+"T": 63.0,
+"speed_kmh": 1138,
+"altitude_km": 8
+},
+{
+"t_video": 51.0,
+"T": 64.0,
+"speed_kmh": 1159,
+"altitude_km": 9
+},
+{
+"t_video": 52.0,
+"T": 65.0,
+"speed_kmh": 1179,
+"altitude_km": 9
+},
+{
+"t_video": 53.0,
+"T": 66.0,
+"speed_kmh": 1200,
+"altitude_km": 9
+},
+{
+"t_video": 54.0,
+"T": 67.0,
+"speed_kmh": 1222,
+"altitude_km": 10
+},
+{
+"t_video": 55.0,
+"T": 68.0,
+"speed_kmh": 1244,
+"altitude_km": 10
+},
+{
+"t_video": 56.0,
+"T": 69.0,
+"speed_kmh": 1267,
+"altitude_km": 10
+},
+{
+"t_video": 57.0,
+"T": 70.0,
+"speed_kmh": 1291,
+"altitude_km": 11
+},
+{
+"t_video": 58.0,
+"T": 71.0,
+"speed_kmh": 1314,
+"altitude_km": 11
+},
+{
+"t_video": 59.0,
+"T": 72.0,
+"speed_kmh": 1339,
+"altitude_km": 11
+},
+{
+"t_video": 60.0,
+"T": 73.0,
+"speed_kmh": 1365,
+"altitude_km": 12
+},
+{
+"t_video": 61.0,
+"T": 74.0,
+"speed_kmh": 1390,
+"altitude_km": 12
+},
+{
+"t_video": 62.0,
+"T": 75.0,
+"speed_kmh": 1417,
+"altitude_km": 12
+},
+{
+"t_video": 63.0,
+"T": 76.0,
+"speed_kmh": 1444,
+"altitude_km": 13
+},
+{
+"t_video": 64.0,
+"T": 77.0,
+"speed_kmh": 1472,
+"altitude_km": 13
+},
+{
+"t_video": 65.0,
+"T": 78.0,
+"speed_kmh": 1499,
+"altitude_km": 14
+},
+{
+"t_video": 66.0,
+"T": 79.0,
+"speed_kmh": 1529,
+"altitude_km": 14
+},
+{
+"t_video": 67.0,
+"T": 80.0,
+"speed_kmh": 1558,
+"altitude_km": 14
+},
+{
+"t_video": 68.0,
+"T": 81.0,
+"speed_kmh": 1590,
+"altitude_km": 15
+},
+{
+"t_video": 69.0,
+"T": 82.0,
+"speed_kmh": 1621,
+"altitude_km": 15
+},
+{
+"t_video": 70.0,
+"T": 83.0,
+"speed_kmh": 1655,
+"altitude_km": 16
+},
+{
+"t_video": 71.0,
+"T": 84.0,
+"speed_kmh": 1689,
+"altitude_km": 16
+},
+{
+"t_video": 72.0,
+"T": 85.0,
+"speed_kmh": 1723,
+"altitude_km": 16
+},
+{
+"t_video": 73.0,
+"T": 86.0,
+"speed_kmh": 1755,
+"altitude_km": 17
+},
+{
+"t_video": 74.0,
+"T": 87.0,
+"speed_kmh": 1789,
+"altitude_km": 17
+},
+{
+"t_video": 75.0,
+"T": 88.0,
+"speed_kmh": 1822,
+"altitude_km": 18
+},
+{
+"t_video": 76.0,
+"T": 89.0,
+"speed_kmh": 1856,
+"altitude_km": 18
+},
+{
+"t_video": 77.0,
+"T": 90.0,
+"speed_kmh": 1890,
+"altitude_km": 19
+},
+{
+"t_video": 78.0,
+"T": 91.0,
+"speed_kmh": 1925,
+"altitude_km": 19
+},
+{
+"t_video": 79.0,
+"T": 92.0,
+"speed_kmh": 1960,
+"altitude_km": 20
+},
+{
+"t_video": 80.0,
+"T": 93.0,
+"speed_kmh": 1993,
+"altitude_km": 20
+},
+{
+"t_video": 81.0,
+"T": 94.0,
+"speed_kmh": 2029,
+"altitude_km": 21
+},
+{
+"t_video": 82.0,
+"T": 95.0,
+"speed_kmh": 2064,
+"altitude_km": 21
+},
+{
+"t_video": 83.0,
+"T": 96.0,
+"speed_kmh": 2098,
+"altitude_km": 22
+},
+{
+"t_video": 84.0,
+"T": 97.0,
+"speed_kmh": 2134,
+"altitude_km": 22
+},
+{
+"t_video": 85.0,
+"T": 98.0,
+"speed_kmh": 2168,
+"altitude_km": 23
+},
+{
+"t_video": 86.0,
+"T": 99.0,
+"speed_kmh": 2203,
+"altitude_km": 23
+},
+{
+"t_video": 87.0,
+"T": 100.0,
+"speed_kmh": 2239,
+"altitude_km": 24
+},
+{
+"t_video": 88.0,
+"T": 101.0,
+"speed_kmh": 2275,
+"altitude_km": 24
+},
+{
+"t_video": 89.0,
+"T": 102.0,
+"speed_kmh": 2310,
+"altitude_km": 25
+},
+{
+"t_video": 90.0,
+"T": 103.0,
+"speed_kmh": 2347,
+"altitude_km": 26
+},
+{
+"t_video": 91.0,
+"T": 104.0,
+"speed_kmh": 2382,
+"altitude_km": 26
+},
+{
+"t_video": 92.0,
+"T": 105.0,
+"speed_kmh": 2418,
+"altitude_km": 27
+},
+{
+"t_video": 93.0,
+"T": 106.0,
+"speed_kmh": 2456,
+"altitude_km": 27
+},
+{
+"t_video": 94.0,
+"T": 107.0,
+"speed_kmh": 2492,
+"altitude_km": 28
+},
+{
+"t_video": 95.0,
+"T": 108.0,
+"speed_kmh": 2529,
+"altitude_km": 28
+},
+{
+"t_video": 96.0,
+"T": 109.0,
+"speed_kmh": 2567,
+"altitude_km": 29
+},
+{
+"t_video": 97.0,
+"T": 110.0,
+"speed_kmh": 2604,
+"altitude_km": 30
+},
+{
+"t_video": 98.0,
+"T": 111.0,
+"speed_kmh": 2641,
+"altitude_km": 30
+},
+{
+"t_video": 99.0,
+"T": 112.0,
+"speed_kmh": 2679,
+"altitude_km": 31
+},
+{
+"t_video": 100.0,
+"T": 113.0,
+"speed_kmh": 2715,
+"altitude_km": 31
+},
+{
+"t_video": 101.0,
+"T": 114.0,
+"speed_kmh": 2754,
+"altitude_km": 32
+},
+{
+"t_video": 102.0,
+"T": 115.0,
+"speed_kmh": 2790,
+"altitude_km": 32
+},
+{
+"t_video": 103.0,
+"T": 116.0,
+"speed_kmh": 2829,
+"altitude_km": 33
+},
+{
+"t_video": 104.0,
+"T": 117.0,
+"speed_kmh": 2867,
+"altitude_km": 34
+},
+{
+"t_video": 105.0,
+"T": 118.0,
+"speed_kmh": 2907,
+"altitude_km": 34
+},
+{
+"t_video": 106.0,
+"T": 119.0,
+"speed_kmh": 2945,
+"altitude_km": 35
+},
+{
+"t_video": 107.0,
+"T": 120.0,
+"speed_kmh": 2983,
+"altitude_km": 36
+},
+{
+"t_video": 108.0,
+"T": 121.0,
+"speed_kmh": 3024,
+"altitude_km": 36
+},
+{
+"t_video": 109.0,
+"T": 122.0,
+"speed_kmh": 3062,
+"altitude_km": 37
+},
+{
+"t_video": 110.0,
+"T": 123.0,
+"speed_kmh": 3102,
+"altitude_km": 38
+},
+{
+"t_video": 111.0,
+"T": 124.0,
+"speed_kmh": 3142,
+"altitude_km": 38
+},
+{
+"t_video": 112.0,
+"T": 125.0,
+"speed_kmh": 3179,
+"altitude_km": 39
+},
+{
+"t_video": 113.0,
+"T": 126.0,
+"speed_kmh": 3213,
+"altitude_km": 39
+},
+{
+"t_video": 114.0,
+"T": 127.0,
+"speed_kmh": 3261,
+"altitude_km": 40
+},
+{
+"t_video": 115.0,
+"T": 128.0,
+"speed_kmh": 3302,
+"altitude_km": 41
+},
+{
+"t_video": 116.0,
+"T": 129.0,
+"speed_kmh": 3341,
+"altitude_km": 41
+},
+{
+"t_video": 117.0,
+"T": 130.0,
+"speed_kmh": 3380,
+"altitude_km": 42
+},
+{
+"t_video": 118.0,
+"T": 131.0,
+"speed_kmh": 3421,
+"altitude_km": 43
+},
+{
+"t_video": 119.0,
+"T": 132.0,
+"speed_kmh": 3462,
+"altitude_km": 44
+},
+{
+"t_video": 120.0,
+"T": 133.0,
+"speed_kmh": 3502,
+"altitude_km": 44
+},
+{
+"t_video": 121.0,
+"T": 134.0,
+"speed_kmh": 3545,
+"altitude_km": 45
+},
+{
+"t_video": 122.0,
+"T": 135.0,
+"speed_kmh": 3588,
+"altitude_km": 46
+},
+{
+"t_video": 123.0,
+"T": 136.0,
+"speed_kmh": 3629,
+"altitude_km": 46
+},
+{
+"t_video": 124.0,
+"T": 137.0,
+"speed_kmh": 3671,
+"altitude_km": 47
+},
+{
+"t_video": 125.0,
+"T": 138.0,
+"speed_kmh": 3713,
+"altitude_km": 48
+},
+{
+"t_video": 126.0,
+"T": 139.0,
+"speed_kmh": 3756,
+"altitude_km": 48
+},
+{
+"t_video": 127.0,
+"T": 140.0,
+"speed_kmh": 3797,
+"altitude_km": 49
+},
+{
+"t_video": 128.0,
+"T": 141.0,
+"speed_kmh": 3840,
+"altitude_km": 90
+},
+{
+"t_video": 129.0,
+"T": 142.0,
+"speed_kmh": 3884,
+"altitude_km": 90
+},
+{
+"t_video": 130.0,
+"T": 143.0,
+"speed_kmh": 3926,
+"altitude_km": 91
+},
+{
+"t_video": 131.0,
+"T": 144.0,
+"speed_kmh": 3969,
+"altitude_km": 52
+},
+{
+"t_video": 132.0,
+"T": 145.0,
+"speed_kmh": 4013,
+"altitude_km": 93
+},
+{
+"t_video": 133.0,
+"T": 146.0,
+"speed_kmh": 4056,
+"altitude_km": 93
+},
+{
+"t_video": 134.0,
+"T": 147.0,
+"speed_kmh": 4100,
+"altitude_km": 94
+},
+{
+"t_video": 135.0,
+"T": 148.0,
+"speed_kmh": 4143,
+"altitude_km": 95
+},
+{
+"t_video": 136.0,
+"T": 149.0,
+"speed_kmh": 4187,
+"altitude_km": 95
+},
+{
+"t_video": 137.0,
+"T": 150.0,
+"speed_kmh": 4232,
+"altitude_km": 96
+},
+{
+"t_video": 138.0,
+"T": 151.0,
+"speed_kmh": 4279,
+"altitude_km": 97
+},
+{
+"t_video": 139.0,
+"T": 152.0,
+"speed_kmh": 4323,
+"altitude_km": 97
+},
+{
+"t_video": 140.0,
+"T": 153.0,
+"speed_kmh": 4368,
+"altitude_km": 98
+}
+]
+}
