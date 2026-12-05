@@ -263,7 +263,11 @@ fn c28_flight7_ascent_calibration_report_only() {
     let acc = |t: f64| (wc.speed(t + 2.0) - wc.speed(t - 2.0)) / 4.0;
     let tmin = (44..=75).map(|t| t as f64).min_by(|a, b| acc(*a).partial_cmp(&acc(*b)).unwrap()).unwrap();
     let tend = (tmin as i64 + 5..=110).map(|t| t as f64).find(|t| acc(*t + 3.0) - acc(*t) < 0.15).unwrap();
-    let windows: Vec<f64> = (0..=8).map(|i| T_START + (meco - 1.0 - T_START) * i as f64 / 8.0).collect();
+    // C96: MECO is now the webcast engine-icon time (T+155.1 s); the speed
+    // readings end at T+153 s, so the last window stops at the earlier of the
+    // two (no extrapolation past the data).
+    let t_end = (meco - 1.0).min(*wc.t.last().unwrap());
+    let windows: Vec<f64> = (0..=8).map(|i| T_START + (t_end - T_START) * i as f64 / 8.0).collect();
     let obs: Vec<f64> = windows.iter().map(|t| wc.speed(*t)).collect();
     let r = 4.5f64;
     let model = Model {
@@ -389,7 +393,7 @@ fn c28_flight7_ascent_calibration_report_only() {
     let fb_hi = fit(1.0, Some(hi_m0));
     println!("C28: fallback, liftoff mass {:.0} t: {fb_lo}", lo_m0 / 1e3);
     println!("C28: fallback, liftoff mass {:.0} t: {fb_hi}", hi_m0 / 1e3);
-    println!("C28: breaks T+{tmin} / T+{tend} (Flight 7 max-q event T+{max_q}); 8 windows T+{T_START}..T+{}", meco - 1.0);
+    println!("C28: breaks T+{tmin} / T+{tend} from the webcast acceleration (Flight 7 max-q event T+{max_q}, Wikipedia, report only); 8 windows T+{T_START}..T+{t_end}");
     let report = serde_json::json!({
         "status": "report only: the full fit is not identifiable or the fallback ends disagree (spec 16.6); C87 propellant load and the Flight 11 validation are pending",
         "model": "segments: fixed throttle to the first break, fixed throttle in the max-q bucket, acceleration hold to MECO (webcast shows (F - D)/m about 18.3 m/s2 constant from T+90)",

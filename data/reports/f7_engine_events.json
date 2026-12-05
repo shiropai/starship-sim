@@ -1,0 +1,94 @@
+{
+ "note": "Flight 7 engine-icon transitions from the official webcast (tools/f7_engine_events.py). t_plus_s = mission time of the change.",
+ "videos": {
+  "f7_ascent_1080.mp4": {
+   "clock_reading_frame0_s": 13,
+   "clock_tick_phase_s": 0.454,
+   "clock_phase_spread_10_90_s": 0.335,
+   "ticks": 52,
+   "offset_s": 13.546,
+   "booster_dots": 33,
+   "booster": [
+    {
+     "from": 33,
+     "to": 3,
+     "t_plus_s": 155.1,
+     "fade_s": 1.4
+    },
+    {
+     "from": 3,
+     "to": 12,
+     "t_plus_s": 165.25,
+     "fade_s": 1.2
+    },
+    {
+     "from": 12,
+     "to": 3,
+     "t_plus_s": 208.29,
+     "fade_s": 0.23
+    },
+    {
+     "from": 3,
+     "to": 0,
+     "t_plus_s": 218.53,
+     "fade_s": 0.2
+    }
+   ],
+   "ship_dots": 6,
+   "ship": [
+    {
+     "from": 0,
+     "to": 1,
+     "t_plus_s": 97.85,
+     "fade_s": 4.94
+    },
+    {
+     "from": 1,
+     "to": 0,
+     "t_plus_s": 123.61,
+     "fade_s": 0.0
+    },
+    {
+     "from": 0,
+     "to": 6,
+     "t_plus_s": 161.98,
+     "fade_s": 0.03
+    }
+   ]
+  },
+  "f7_catch_1080.mp4": {
+   "clock_reading_frame0_s": 360,
+   "clock_tick_phase_s": 0.436,
+   "clock_phase_spread_10_90_s": 0.399,
+   "ticks": 38,
+   "offset_s": 360.564,
+   "booster_dots": 33,
+   "booster": [
+    {
+     "from": 0,
+     "to": 13,
+     "t_plus_s": 391.11,
+     "fade_s": 1.2
+    },
+    {
+     "from": 13,
+     "to": 3,
+     "t_plus_s": 397.32,
+     "fade_s": 0.23
+    },
+    {
+     "from": 3,
+     "to": 1,
+     "t_plus_s": 419.44,
+     "fade_s": 12.85
+    },
+    {
+     "from": 1,
+     "to": 0,
+     "t_plus_s": 426.91,
+     "fade_s": 10.28
+    }
+   ]
+  }
+ }
+}

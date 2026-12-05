@@ -126,6 +126,24 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "path": "flights.flight7.events.max_q",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "path": "flights.flight7.events.hot_stage_jettison",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "path": "flights.flight7.events.booster_transonic",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
    "path": "flights.flight7.events.ship_loss_of_telemetry",
    "status": "unofficial",
    "via": []

@@ -9,8 +9,9 @@
 //! floor ~3.5e−6 from bilinear interpolation of the L1 combustion tables,
 //! docs/findings/C82_l0_node_convergence.rs.txt); the L1 tables are now
 //! interpolated with monotone cubic (PCHIP). C82 is in progress (step-size
-//! Richardson study and GNC rate follow); L1 turbomachinery inputs are still
-//! unverified `placeholder` values, so this measures interpolation error only.
+//! Richardson study and GNC rate follow). C95: no input is read from an
+//! unverified `placeholder` (all L1 inputs now have analog, calibrated or
+//! design values); this measures interpolation error only.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
@@ -22,7 +23,10 @@ fn vehicle() -> Value {
 }
 fn val(doc: &Value, path: &str) -> f64 {
     let v = path.split('.').fold(doc, |v, k| &v[k]);
-    v["value"].as_f64().or(v["placeholder"].as_f64()).unwrap_or_else(|| panic!("{path}"))
+    // C95 (verification #28): C82 is in progress, so it may not read an
+    // unverified placeholder (spec §16.2); every input must have a value.
+    assert_ne!(v["status"].as_str(), Some("unverified"), "{path} is unverified");
+    v["value"].as_f64().unwrap_or_else(|| panic!("{path}: no value"))
 }
 fn base(doc: &Value) -> L1Params {
     let l1 = |k: &str| val(doc, &format!("raptor.raptor3.l1.{k}"));

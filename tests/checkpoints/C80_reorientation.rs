@@ -58,4 +58,25 @@ fn c80_tn_d3789_relations() {
     }
     // Geyser regime gives no collection time.
     assert!(settle_time(1e-3, 0.05, 1e4, 0.5, 0.1, 1e-9).is_none());
+
+    // C95 (external audit §4.2 item 1, verification #23): every acceleration
+    // above lies in the geyser regime, so the monotonicity check never ran.
+    // Below the geyser limit (We < 4) and above the critical Bond number the
+    // same tank has a collection time; there it must fall with acceleration,
+    // and the check must actually run (at least three points).
+    let mut checked = 0;
+    let mut last = f64::INFINITY;
+    for a in [1.0e-6, 1.5e-6, 2.0e-6, 2.5e-6] {
+        let bo = bond_number(drho, a, r, sigma);
+        let v0 = ullage_velocity(a, r, bo);
+        let we = weber(leading_edge_accel(v0, r), 2.0, r, beta);
+        let t = settle_time(a, r, bo, 2.0, 1.0, beta);
+        println!("C80 (C95): a {a:e} m/s²: Bo {bo:.3}, We {we:.3} → settle time {t:?}");
+        assert!(bo > BO_CRIT && we < 4.0, "test point must lie in the non-geyser regime");
+        let t = t.expect("non-geyser point must have a collection time");
+        assert!(t < last, "settle time must fall with acceleration");
+        last = t;
+        checked += 1;
+    }
+    assert!(checked >= 3);
 }

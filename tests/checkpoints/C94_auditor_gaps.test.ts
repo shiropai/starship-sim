@@ -57,12 +57,15 @@ describe('C94 auditor gaps', () => {
   it('the reports cover every data file and name the audited items', () => {
     const sec: string[] = JSON.parse(readFileSync(`${root}data/reports/secondary_only.json`, 'utf8')).paths;
     for (const p of [
-      'vehicle.yaml:flights.flight7.events.meco', // #15 (a): S6a has no timeline
       'ascent.yaml:target.perigee_min', // #15 (b): ascent.yaml was not scanned
       'ascent.yaml:target.perigee_max',
       'vehicle.yaml:flights.flight11.orbit.inclination', // #15 (c): S5b not yet read
     ])
       expect(sec, p).toContain(p);
+    // #15 (a): the Flight 7 event times were listed here until C96 measured
+    // them from the webcast; none may be sourced on S6/S6a again.
+    const ev = parse(readFileSync(`${root}data/vehicle.yaml`, 'utf8')).flights.flight7.events as Record<string, { status: string; sources: string[] }>;
+    for (const [k, e] of Object.entries(ev)) if (e.status === 'sourced') expect(e.sources.some((x) => x === 'S6' || x === 'S6a'), k).toBe(false);
     const tile = (parse(readFileSync(`${root}data/sensors.yaml`, 'utf8')).sensors as { id: string }[]).findIndex((s) => s.id === 'ss_tile_temp_windward');
     expect(sec).toContain(`sensors.yaml:sensors[${tile}].basis`); // TV news only
     const flagged: { file: string; path: string; via: string[] }[] = JSON.parse(readFileSync(`${root}data/reports/flagged_values.json`, 'utf8')).values;

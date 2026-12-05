@@ -3,15 +3,6 @@
  "paths": [
   "vehicle.yaml:flights.flight11.orbit.apogee_altitude",
   "vehicle.yaml:flights.flight11.orbit.inclination",
-  "vehicle.yaml:flights.flight7.events.max_q",
-  "vehicle.yaml:flights.flight7.events.meco",
-  "vehicle.yaml:flights.flight7.events.hot_staging",
-  "vehicle.yaml:flights.flight7.events.boostback_start",
-  "vehicle.yaml:flights.flight7.events.boostback_end",
-  "vehicle.yaml:flights.flight7.events.hot_stage_jettison",
-  "vehicle.yaml:flights.flight7.events.booster_transonic",
-  "vehicle.yaml:flights.flight7.events.booster_landing_burn_start",
-  "vehicle.yaml:flights.flight7.events.booster_catch",
   "ascent.yaml:target.perigee_min",
   "ascent.yaml:target.perigee_max",
   "sensors.yaml:sensors[16].basis"
