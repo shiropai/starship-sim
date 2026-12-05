@@ -6,6 +6,8 @@ use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::G0;
 use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
 use starship_core::PHYSICS_DT;
+#[path = "../support/gates.rs"]
+mod gates;
 
 #[test]
 fn c04_vacuum_free_fall_10s() {
@@ -23,5 +25,6 @@ fn c04_vacuum_free_fall_10s() {
     let err = (drop_sim - drop_exact).abs();
     println!("C04: t = {t} s, sim drop = {drop_sim:.9} m, exact = {drop_exact:.9} m, |err| = {err:.3e} m");
     assert!((t - 10.0).abs() < 1e-12);
+    gates::gate("C04.free_fall_error", err);
     assert!(err < 1e-3, "free-fall error {err} m ≥ 1 mm");
 }

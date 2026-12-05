@@ -14,6 +14,8 @@
 use nalgebra::Vector3;
 use starship_core::aero::newtonian::{force_over_q as newton, sphere};
 use starship_core::aero::rarefied::{bridge, force_over_q, Bridge};
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn bridge_params() -> Bridge {
     let d: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap();
@@ -73,6 +75,7 @@ fn c15_fm_panels_reproduce_fm_sphere() {
         worst = worst.max(rel);
         println!("C15: FM sphere s {s}, τ {tau}: panels CD {cd:.5}, closed form {cd_a:.5} ({rel:.1e})");
     }
+    gates::gate("C15.free_molecular_worst_rel", worst);
     assert!(worst < 1e-3);
 }
 

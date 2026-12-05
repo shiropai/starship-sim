@@ -11,6 +11,8 @@ use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::{J2, MU_EARTH, R_EARTH_EQ};
 use starship_core::env::gravity::{accel, point_mass};
 use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn yaml_dt(key: &str) -> f64 {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
@@ -65,6 +67,7 @@ fn c60_conservation_at_runtime_steps() {
         for j2 in [false, true] {
             let (de, dh) = run(dt, j2);
             println!("C60: {label} dt = {dt} s, {}: max |ΔE/E| = {de:.2e}, max |Δh/h| = {dh:.2e}", if j2 { "J2 (E incl. J2 potential, h_z)" } else { "point mass (E, |h|)" });
+            gates::gate("C60.max_conservation_drift", de.max(dh));
             assert!(de <= 1e-6 && dh <= 1e-6, "{label} dt {dt} j2 {j2}: drift {de:.2e}/{dh:.2e}");
         }
     }

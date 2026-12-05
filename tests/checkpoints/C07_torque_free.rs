@@ -7,6 +7,8 @@
 use nalgebra::{Matrix3, Vector3};
 use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
 use starship_core::PHYSICS_DT;
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn run(w0: Vector3<f64>, seconds: f64) -> (Vec<BodyState>, Matrix3<f64>) {
     let inertia = Matrix3::from_diagonal(&Vector3::new(1.0, 2.0, 3.0));
@@ -41,6 +43,8 @@ fn c07_conservation() {
         dl = dl.max((s.angular_momentum_eci(&inertia) - l0).norm() / l0.norm());
     }
     println!("C07: 100 s, max |ΔE/E| = {de:.3e}, max |ΔL|/|L| = {dl:.3e}");
+    gates::gate("C07.energy_rel_drift", de);
+    gates::gate("C07.angmom_rel_drift", dl);
     assert!(de < 1e-6);
     assert!(dl < 1e-6);
 }

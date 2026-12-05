@@ -9,6 +9,8 @@
 use nalgebra::Vector3;
 use starship_core::aero::newtonian::{force_over_q, sphere};
 use starship_core::aero::table::CoeffTable;
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn source(mach: f64, alpha_deg: f64, beta_deg: f64) -> f64 {
     // Normal-force coefficient of an ellipsoid-like body (scaled sphere mesh), test geometry.
@@ -70,6 +72,7 @@ fn c16_continuous_across_cells() {
         }
     }
     println!("C16: largest change across a cell boundary over ±1e−9 = {worst:.2e}");
+    gates::gate("C16.cell_boundary_jump", worst);
     assert!(worst < 1e-6);
 }
 

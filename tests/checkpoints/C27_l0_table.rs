@@ -10,6 +10,8 @@ use serde_yaml::Value;
 use starship_core::env::us1976::P0;
 use starship_core::raptor::l0::L0Table;
 use starship_core::raptor::l1::{design_turbines, solve_off_design, L1Params};
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn vehicle() -> Value {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
@@ -79,6 +81,8 @@ fn c27_l0_matches_l1_over_domain() {
         points.len(),
         f40 / 1e3
     );
+    gates::gate("C27.thrust_worst_rel", worst_f);
+    gates::gate("C27.mass_flow_worst_rel", worst_m);
     assert!(worst_f < 5e-3 && worst_m < 5e-3);
     assert!(table.eval(tmin - 1e-6, 0.0).is_none() && table.eval(1.0 + 1e-6, 0.0).is_none(), "no extrapolation");
 }

@@ -12,6 +12,8 @@
 
 use starship_core::env::constants::STEFAN_BOLTZMANN;
 use starship_core::env::us1976::at_geometric;
+#[path = "../support/gates.rs"]
+mod gates;
 use starship_core::thermo::stagnation::{
     radiative_equilibrium_flux, tauber_swept_cylinder, TAUBER_SWEEP_FACTOR, TAUBER_SWEPT_CYL_C,
 };
@@ -49,6 +51,7 @@ fn c76_implementation_equals_eq41() {
         }
     }
     println!("C76: eq. (41) implementation vs written-out formula, worst relative difference {worst:.1e}");
+    gates::gate("C76.eq41_implementation", worst);
     assert!(worst <= 1e-12);
 }
 

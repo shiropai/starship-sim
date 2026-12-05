@@ -3,6 +3,8 @@
 //! Table I at every reference row (data/reference/us1976_table1.yaml).
 
 use starship_core::env::us1976::{at_geometric, m0};
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn parse_rows() -> Vec<(f64, f64, f64, f64, String)> {
     let text = include_str!("../../data/reference/us1976_table1.yaml");
@@ -50,6 +52,7 @@ fn c09_matches_official_table() {
         }
     }
     println!("C09: worst relative error {:.2e} ({} at {} m)", worst.0, worst.2, worst.1);
+    gates::gate("C09.worst_rel_error", worst.0);
 }
 
 #[test]

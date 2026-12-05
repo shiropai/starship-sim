@@ -1,0 +1,44 @@
+# C82 part 3: regression gates (review 1 P3-2). A spec threshold far above
+# the measured value cannot catch a regression, so next to it the test also
+# checks a gate of about ten times the value measured when the gate was set
+# (10 x actual, rounded up to one significant figure). A gate is only added
+# where it is tighter than the spec threshold. Changing a gate needs the same
+# care as changing a threshold: write why in the commit. Checked by
+# tests/checkpoints/C82_regression_gates.test.ts.
+gates:
+  C04.free_fall_error: { test: C04_free_fall.rs, spec: 0.001, actual: 5.303e-11, gate: 6e-10, unit: "m" }
+  C05.energy_rel_drift: { test: C05_orbit_conservation.rs, spec: 0.0001, actual: 3.864e-14, gate: 4e-13, unit: "1" }
+  C05.angmom_rel_drift: { test: C05_orbit_conservation.rs, spec: 0.0001, actual: 1.923e-14, gate: 2e-13, unit: "1" }
+  C07.energy_rel_drift: { test: C07_torque_free.rs, spec: 1e-06, actual: 3.818e-14, gate: 4e-13, unit: "1" }
+  C07.angmom_rel_drift: { test: C07_torque_free.rs, spec: 1e-06, actual: 5.08e-14, gate: 6e-13, unit: "1" }
+  C08.rocket_equation_rel_error: { test: C08_variable_mass.rs, spec: 0.0001, actual: 9.128e-13, gate: 1e-11, unit: "1" }
+  C09.worst_rel_error: { test: C09_us1976.rs, spec: 0.001, actual: 5.99e-05, gate: 6e-04, unit: "1" }
+  C14.worst_rel_error: { test: C14_newtonian_stagnation.rs, spec: 0.01, actual: 7.6e-05, gate: 8e-04, unit: "1" }
+  C15.free_molecular_worst_rel: { test: C15_rarefied_bridge.rs, spec: 0.001, actual: 7.5e-06, gate: 8e-05, unit: "1" }
+  C16.cell_boundary_jump: { test: C16_coefficient_table.rs, spec: 1e-06, actual: 3.59e-11, gate: 4e-10, unit: "1" }
+  C18.worst_rel_error: { test: C18_conduction.rs, spec: 0.01, actual: 8.39e-05, gate: 9e-04, unit: "1" }
+  C18.energy_balance: { test: C18_conduction.rs, spec: 1e-09, actual: 9.5e-14, gate: 1e-12, unit: "1" }
+  C20.worst_rel_error: { test: C20_slosh_frequency.rs, spec: 0.01, actual: 6.25e-08, gate: 7e-07, unit: "1" }
+  C21.colebrook_worst_rel: { test: C21_feedline_dp.rs, spec: 0.01, actual: 8.77e-16, gate: 9e-15, unit: "1" }
+  C21.pressure_drop_rel: { test: C21_feedline_dp.rs, spec: 0.01, actual: 2.02e-16, gate: 3e-15, unit: "1" }
+  C24.area_ratio_worst_rel: { test: C24_nozzle_area_mach.rs, spec: 0.001, actual: 2.07e-15, gate: 3e-14, unit: "1" }
+  C25.shaft_power_residual_lox: { test: C25_raptor_l1_balance.rs, spec: 1e-09, actual: 3.4e-16, gate: 4e-15, unit: "1" }
+  C25.shaft_power_residual_ch4: { test: C25_raptor_l1_balance.rs, spec: 1e-09, actual: 2.5e-15, gate: 3e-14, unit: "1" }
+  C27.thrust_worst_rel: { test: C27_l0_table.rs, spec: 0.005, actual: 2.49e-06, gate: 3e-05, unit: "1" }
+  C27.mass_flow_worst_rel: { test: C27_l0_table.rs, spec: 0.005, actual: 4.75e-06, gate: 5e-05, unit: "1" }
+  C29.angmom_rel: { test: C29_hot_staging_split.rs, spec: 1e-12, actual: 1.1e-16, gate: 2e-15, unit: "1" }
+  C19.closed_tank_mass_drift: { test: C19_tank_closed.rs, spec: 1e-06, actual: 3.7e-12, gate: 4e-11, unit: "1" }
+  C19.closed_tank_energy_drift: { test: C19_tank_closed.rs, spec: 1e-06, actual: 9.2e-13, gate: 1e-11, unit: "1" }
+  C19.open_tank_energy_closure: { test: C19_tank_closed.rs, spec: 1e-06, actual: 4.9e-12, gate: 5e-11, unit: "1" }
+  C19.open_tank_mass_closure: { test: C19_tank_closed.rs, spec: 1e-09, actual: 2.9e-12, gate: 3e-11, unit: "1" }
+  C57.area_ratio_worst_rel: { test: C57_nozzle_chamber_gamma.rs, spec: 1e-06, actual: 9.31e-15, gate: 1e-13, unit: "1" }
+  C60.max_conservation_drift: { test: C60_runtime_step_conservation.rs, spec: 1e-06, actual: 5.1e-13, gate: 6e-12, unit: "1" }
+  C81.bridge_worst_abs: { test: C81_wilmoth_bridge.rs, spec: 1e-12, actual: 3.9e-16, gate: 4e-15, unit: "1" }
+  C76.rotating_energy_drift: { test: C76_rotating_earth.rs, spec: 1e-10, actual: 2.8e-15, gate: 3e-14, unit: "1" }
+  C76.rotating_vs_inertial_position: { test: C76_rotating_earth.rs, spec: 1, actual: 8.43e-08, gate: 9e-07, unit: "m" }
+  C76.rotating_vs_inertial_velocity: { test: C76_rotating_earth.rs, spec: 0.001, actual: 1.4e-10, gate: 2e-09, unit: "m/s" }
+  C76.planar_altitude: { test: C76_rotating_earth.rs, spec: 1, actual: 1.21e-08, gate: 2e-07, unit: "m" }
+  C76.planar_range: { test: C76_rotating_earth.rs, spec: 1, actual: 1.99e-07, gate: 2e-06, unit: "m" }
+  C76.planar_speed: { test: C76_rotating_earth.rs, spec: 0.001, actual: 1.64e-09, gate: 2e-08, unit: "m/s" }
+  C76.eq41_implementation: { test: C76_swept_cylinder_heating.rs, spec: 1e-12, actual: 5.2e-16, gate: 6e-15, unit: "1" }
+  C23.molar_mass_worst_rel: { test: C23_combustion_table.test.ts, spec: 0.01, actual: 0.000437, gate: 5e-03, unit: "1" }

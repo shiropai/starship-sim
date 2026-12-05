@@ -9,6 +9,8 @@
 
 use nalgebra::Vector3;
 use starship_core::aero::newtonian::{cp_max, force_over_q, panel_cp, sphere};
+#[path = "../support/gates.rs"]
+mod gates;
 
 /// Independent path: normal-shock jump, then isentropic stagnation behind it.
 fn cp_max_two_step(m1: f64, g: f64) -> f64 {
@@ -48,5 +50,6 @@ fn c14_stagnation_panel_and_sphere_drag() {
         worst = worst.max(e1.max(e2));
         println!("C14: M {m}: Cp,max {cpm:.5}, stagnation panel {cp_stag:.5} ({e1:.1e}); sphere CD {cd:.5} vs Cp,max/2 {:.5} ({e2:.1e})", 0.5 * cpm);
     }
+    gates::gate("C14.worst_rel_error", worst);
     assert!(worst < 0.01);
 }

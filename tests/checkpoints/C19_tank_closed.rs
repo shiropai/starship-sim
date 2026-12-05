@@ -14,6 +14,8 @@
 //! cp, vapour cv, latent internal energy, liquid density, gas constant.
 
 use starship_core::thermo::tank::{step, step_open, Flows, TankProps, TankState};
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn props() -> TankProps {
     let d: serde_yaml::Value =
@@ -52,6 +54,8 @@ fn c19_closed_tank_conserves_mass_and_energy() {
         de = de.max((s.energy(&p) - expect).abs() / expect.abs());
     }
     println!("C19: 1 h heated closed tank: evaporated {:.1} kg, T_l {:.3} K, T_g {:.2} K, p {:.0} → {:.0} Pa; max mass drift {dm:.1e}, max energy drift {de:.1e}", s0.m_l - s.m_l, s.t_l, s.t_g, s0.pressure(&p), s.pressure(&p));
+    gates::gate("C19.closed_tank_mass_drift", dm);
+    gates::gate("C19.closed_tank_energy_drift", de);
     assert!(dm < 1e-6 && de < 1e-6);
     assert!(s.m_l < s0.m_l, "heating must evaporate liquid");
 
@@ -97,6 +101,8 @@ fn c19_open_tank_first_law_closes() {
         s.pressure(&p),
         s.t_g
     );
+    gates::gate("C19.open_tank_energy_closure", de);
+    gates::gate("C19.open_tank_mass_closure", dm);
     assert!(de < 1e-6 && dm < 1e-9);
     // Draining with no pressurant and no heat: the ullage expands, pressure falls.
     let mut d = s0;

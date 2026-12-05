@@ -6,6 +6,8 @@
 
 use starship_core::raptor::chamber_gamma::{GAMMA_SOURCE, GAMMA_S, OF, PC_BAR};
 use starship_core::raptor::nozzle::{area_ratio, chamber_gamma, mach_from_area_ratio};
+#[path = "../support/gates.rs"]
+mod gates;
 
 const EPS: f64 = 34.34;
 
@@ -45,6 +47,7 @@ fn c57_nozzle_with_table_gamma_matches_analytic() {
         }
     }
     println!("C57: worst |A/A*(M_e) − ε|/ε over {} table points = {worst:.2e}", OF.len() * PC_BAR.len());
+    gates::gate("C57.area_ratio_worst_rel", worst);
     assert!(worst <= 1e-6);
     assert!(chamber_gamma(5.0, 253.0).is_none(), "outside the table must not extrapolate");
 }

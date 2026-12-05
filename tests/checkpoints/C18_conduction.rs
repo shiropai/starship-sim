@@ -11,6 +11,8 @@
 //! the tile properties used in flight come with C76.
 
 use starship_core::thermo::conduction::Wall;
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn erfc(x: f64) -> f64 {
     // Independent series / asymptotic evaluation (no shared code with core).
@@ -67,6 +69,8 @@ fn c18_semi_infinite_constant_flux() {
     let e = w.energy(t0);
     let e_rel = (e - q * t_end).abs() / (q * t_end);
     println!("C18: surface rise {:.2} K (exact {:.2} K); worst relative error over the heated layer {worst:.2e}; energy balance {e_rel:.1e}", w.t[0] - t0, exact(xs[0]) - t0);
+    gates::gate("C18.worst_rel_error", worst);
+    gates::gate("C18.energy_balance", e_rel);
     assert!(worst < 0.01);
     assert!(e_rel < 1e-9);
 }

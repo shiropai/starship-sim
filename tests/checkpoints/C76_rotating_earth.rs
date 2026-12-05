@@ -16,6 +16,8 @@ use nalgebra::Vector3;
 use starship_core::env::constants::{MU_EARTH, OMEGA_EARTH, R_EARTH_EQ};
 use starship_core::gnc::entry::{density, step as step2, EntryModel, EntryState};
 use starship_core::gnc::entry3d::{deriv, from_spherical, jacobi_point_mass, omega, step, Aero3, Env3, State3};
+#[path = "../support/gates.rs"]
+mod gates;
 
 const NO_AERO: Aero3 = Aero3 { mass: 1.0, sref: 0.0, cl: 0.0, cd: 0.0 };
 
@@ -30,6 +32,7 @@ fn c76_energy_integral_in_rotating_frame() {
         worst = worst.max(((jacobi_point_mass(&s, 1.0) - e0) / e0).abs());
     }
     println!("C76: rotating-frame energy integral, worst relative drift over 3000 s: {worst:.1e}");
+    gates::gate("C76.rotating_energy_drift", worst);
     assert!(worst < 1e-10);
 }
 
@@ -61,6 +64,8 @@ fn c76_matches_inertial_integration() {
     let v_e = rot(&v) - w.cross(&r_e);
     let (dr, dv) = ((r_e - s.r).norm(), (v_e - s.v).norm());
     println!("C76: rotating vs inertial after {t} s (J2 on): |Δr| {dr:.2e} m, |Δv| {dv:.2e} m/s");
+    gates::gate("C76.rotating_vs_inertial_position", dr);
+    gates::gate("C76.rotating_vs_inertial_velocity", dv);
     assert!(dr < 1.0 && dv < 1e-3);
 }
 
@@ -83,6 +88,9 @@ fn c76_reduces_to_planar_model() {
     let range = R_EARTH_EQ * s.r.y.atan2(s.r.x);
     let (dh, dx, dv) = ((h - p.h).abs(), (range - p.range).abs(), (s.v.norm() - p.v).abs());
     println!("C76: 3-DOF (Ω = 0) vs planar after 600 s: h {:.0} m, v {:.1} m/s; |Δh| {dh:.2e} m, |Δrange| {dx:.2e} m, |Δv| {dv:.2e} m/s", p.h, p.v);
+    gates::gate("C76.planar_altitude", dh);
+    gates::gate("C76.planar_range", dx);
+    gates::gate("C76.planar_speed", dv);
     assert!(dh < 1.0 && dx < 1.0 && dv < 1e-3);
 }
 

@@ -4,6 +4,8 @@
 //! and roughness values are a test sweep, not vehicle data.
 
 use starship_core::fluid::pipe::{friction_factor, pressure_drop, RE_LAMINAR};
+#[path = "../support/gates.rs"]
+mod gates;
 
 /// Colebrook solved by bisection on x = 1/√f: g(x) = x + 2 log10(ε/3.7D + 2.51 x / Re).
 fn colebrook_exact(re: f64, rr: f64) -> f64 {
@@ -29,6 +31,7 @@ fn c21_friction_factor_matches_colebrook() {
         }
     }
     println!("C21: worst |f − f_Colebrook| / f_Colebrook = {worst:.2e}");
+    gates::gate("C21.colebrook_worst_rel", worst);
     assert!(worst < 1e-2);
 }
 
@@ -48,6 +51,7 @@ fn c21_pressure_drop_is_darcy_weisbach() {
     let dp_exact = colebrook_exact(re, eps / d) * (l / d) * 0.5 * rho * v * v;
     let rel = ((dp - dp_exact) / dp_exact).abs();
     println!("C21: Re = {re:.3e}, Δp = {dp:.3} Pa, exact = {dp_exact:.3} Pa, rel = {rel:.2e}");
+    gates::gate("C21.pressure_drop_rel", rel);
     assert!(rel < 1e-2);
     // Reversing the flow reverses the sign of Δp.
     assert_eq!(pressure_drop(rho, mu, -v, d, l, eps), -dp);

@@ -11,6 +11,8 @@ use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::MU_EARTH;
 use starship_core::env::gravity::point_mass;
 use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn energy(s: &BodyState) -> f64 {
     0.5 * s.v.norm_squared() - MU_EARTH / s.r.norm()
@@ -40,6 +42,8 @@ fn c05_circular_orbit_100_revs() {
         dh_max = dh_max.max(((s.r.cross(&s.v).norm() - h0) / h0).abs());
     }
     println!("C05: {steps} steps, {:.2} revs, max |ΔE/E| = {de_max:.3e}, max |Δh/h| = {dh_max:.3e}", t / period);
+    gates::gate("C05.energy_rel_drift", de_max);
+    gates::gate("C05.angmom_rel_drift", dh_max);
     assert!(de_max < 1e-4);
     assert!(dh_max < 1e-4);
 }

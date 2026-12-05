@@ -5,6 +5,8 @@
 use nalgebra::{Matrix3, Vector3};
 use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
 use starship_core::PHYSICS_DT;
+#[path = "../support/gates.rs"]
+mod gates;
 
 #[test]
 fn c08_rocket_equation() {
@@ -33,5 +35,6 @@ fn c08_rocket_equation() {
     let rel = ((dv_sim - dv_exact) / dv_exact).abs();
     println!("C08: burn {burn} s, m_f = {:.6} kg, Δv sim = {dv_sim:.6} m/s, Tsiolkovsky = {dv_exact:.6} m/s (nominal {dv_nominal:.6}), rel err = {rel:.3e}", s.m);
     assert!((s.m - mf).abs() < 1e-6);
+    gates::gate("C08.rocket_equation_rel_error", rel);
     assert!(rel < 1e-4);
 }

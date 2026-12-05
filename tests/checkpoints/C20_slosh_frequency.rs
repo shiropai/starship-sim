@@ -5,6 +5,8 @@
 
 use starship_core::fluid::slosh::{first_mode_omega, xi11, SloshPendulum};
 use starship_core::PHYSICS_DT;
+#[path = "../support/gates.rs"]
+mod gates;
 
 #[test]
 fn c20_first_root_matches_sp106_table() {
@@ -48,6 +50,7 @@ fn c20_time_domain_model_matches_analytic_frequency() {
             println!("C20: g = {g:>7.3}, h/a = {:.3}: ω analytic = {w:.6} rad/s, model = {wm:.6} rad/s, rel = {rel:.2e}", depth / radius);
         }
     }
+    gates::gate("C20.worst_rel_error", worst);
     assert!(worst < 1e-2);
 }
 

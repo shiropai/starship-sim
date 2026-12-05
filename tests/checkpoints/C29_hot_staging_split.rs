@@ -11,6 +11,8 @@
 use nalgebra::{Matrix3, Quaternion, Vector3};
 use starship_core::physics::BodyState;
 use starship_core::vehicle::staging::{hot_staging_running, separate, stack_inertia, Part};
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn sourced_count(doc: &serde_yaml::Value, key: &str) -> u32 {
     let n = &doc["super_heavy"][key];
@@ -61,6 +63,7 @@ fn c29_split_conserves_momentum_and_engines() {
     let dl = (l_after - l_before).norm() / l_before.norm();
     let com_after = (out[0].m * out[0].r + out[1].m * out[1].r) / (out[0].m + out[1].m);
     println!("C29: Δp/p {dp:.1e}, ΔL/L {dl:.1e}, CoM shift {:.1e} m; booster running {}/{} (inner {inner})", (com_after - stack.r).norm(), booster.running.len(), total);
+    gates::gate("C29.angmom_rel", dl);
     assert!(dp < 1e-12 && dl < 1e-12);
     assert!((out[0].m + out[1].m - stack.m).abs() < 1e-6);
     assert_eq!(booster.running.len() as u32, keep);

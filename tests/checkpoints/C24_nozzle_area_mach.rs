@@ -5,6 +5,8 @@
 //! test sweep; the engine's real γ comes from the combustion table (C23).
 
 use starship_core::raptor::nozzle::{area_ratio, mach_from_area_ratio, pressure_ratio, temperature_ratio, thrust_coefficient};
+#[path = "../support/gates.rs"]
+mod gates;
 
 const RAPTOR_BOOSTER_AREA_RATIO: f64 = 34.34; // vehicle.yaml, S3
 
@@ -36,6 +38,7 @@ fn c24_inverse_matches_analytic_relation() {
     }
     let me = mach_from_area_ratio(RAPTOR_BOOSTER_AREA_RATIO, 1.2, true);
     println!("C24: worst |A/A*(M) − ε|/ε = {worst:.2e}; ε = 34.34, γ = 1.2 → M_e = {me:.6}");
+    gates::gate("C24.area_ratio_worst_rel", worst);
     assert!(worst < 1e-3);
 }
 

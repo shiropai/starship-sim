@@ -8,6 +8,8 @@
 //! the table cited; P_b(Knm) = ½ exactly; the coefficient blend is eq. (1).
 
 use starship_core::aero::rarefied::{bridge, Bridge};
+#[path = "../support/gates.rs"]
+mod gates;
 
 #[test]
 fn c81_bridge_is_eq4_with_paper_constants() {
@@ -44,5 +46,6 @@ fn c81_bridge_is_eq4_with_paper_constants() {
         worst = worst.max((bridge(kn, &b) - want).abs());
     }
     println!("C81: erf-log bridge vs independent eq. (4): worst |ΔP_b| {worst:.1e}; P_b(Knm) = 0.5");
+    gates::gate("C81.bridge_worst_abs", worst);
     assert!(worst < 1e-12);
 }

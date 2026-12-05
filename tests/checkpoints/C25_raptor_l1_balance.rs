@@ -14,6 +14,8 @@
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
 use starship_core::raptor::l1::{calibrate_chamber_pressure, design_turbines, solve, L1Params};
+#[path = "../support/gates.rs"]
+mod gates;
 
 fn vehicle() -> Value {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
@@ -111,6 +113,8 @@ fn c25_raptor3_sea_level_balance() {
     let res_o = (s.power_turbine_ox - s.power_pump_ox).abs() / s.power_pump_ox;
     let res_f = (s.power_turbine_fuel - s.power_pump_fuel).abs() / s.power_pump_fuel;
     println!("C25: shaft power residuals LOX {res_o:.1e}, CH4 {res_f:.1e}");
+    gates::gate("C25.shaft_power_residual_lox", res_o);
+    gates::gate("C25.shaft_power_residual_ch4", res_f);
     assert!(res_o < 1e-9 && res_f < 1e-9);
 
     // Mass conservation at every node.

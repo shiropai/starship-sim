@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
+import { gate } from '../support/gates';
 
 interface Row {
   of: number;
@@ -29,5 +30,6 @@ it('C23 grid covers O/F 3.6 and both codes agree within 1 %', () => {
     expect(dT, `T at O/F ${r.of}, ${r.pc_bar} bar`).toBeLessThan(0.01);
     expect(dM, `MW at O/F ${r.of}, ${r.pc_bar} bar`).toBeLessThan(0.01);
   }
+  gate('C23.molar_mass_worst_rel', worstMW);
   console.log(`C23: ${rows.length} points, worst ΔT ${worstT.toExponential(2)}, worst ΔMW ${worstMW.toExponential(2)}`);
 });
