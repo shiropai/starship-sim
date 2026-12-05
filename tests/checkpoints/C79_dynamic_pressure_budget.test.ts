@@ -4,8 +4,9 @@
 // Pass: every term in data/sensors.yaml equals the formula applied to its
 // inputs (to the rounding written in the file), the total is their root sum
 // square, sigma_rho/rho follows from the quoted TM-2008-215633 Table 3-14
-// extremes (about +/-3 sigma) interpolated to the altitude where PRA-63 has the
-// budget density, and the three terms are reported separately.
+// extremes (about +/-3 sigma) interpolated to the max-q altitude, the max-q
+// state is the Flight 7 webcast state of data/reports/f7_max_q.json (C94), and
+// the three terms are reported separately.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -22,19 +23,32 @@ describe('C79 dynamic-pressure error budget (R13-1)', () => {
     expect(doc.sensors.indexOf(q)).toBe(24);
   });
 
+  it('the max-q state is the Flight 7 webcast state (C94, verification #17)', () => {
+    const rep = JSON.parse(readFileSync(fileURLToPath(new URL('../../data/reports/f7_max_q.json', import.meta.url)), 'utf8')).cases;
+    const mid = (k: string) => (rep.round[k] + rep.trunc[k]) / 2;
+    expect(Math.abs(b.max_q_altitude.value - mid('altitude_m'))).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(b.speed.value - mid('speed_m_s'))).toBeLessThanOrEqual(0.05);
+    expect(b.max_q_altitude.sources).toEqual(['F7_WEBCAST']);
+    // US Standard Atmosphere 1976 troposphere at the max-q altitude.
+    const h = b.max_q_altitude.value, g0 = 9.80665, R = 287.05287;
+    const T = 288.15 - 0.0065 * h;
+    const rho = (101325 * (T / 288.15) ** (g0 / (R * 0.0065))) / (R * T);
+    expect(Math.abs(b.rho.value - rho)).toBeLessThan(5e-5);
+    // The illustrative state must not come back.
+    expect(b.rho.value).not.toBe(0.3);
+    expect(b.speed.value).not.toBe(450);
+  });
+
   it('sigma_rho/rho follows from the quoted KSC density extremes', () => {
-    // PRA-63 (Table 3-11): density 0.333021 kg/m3 at 12 km and 0.254326 at 14 km.
-    const z = 12 + 2 * Math.log(b.rho.value / 0.333021) / Math.log(0.254326 / 0.333021);
-    expect(z).toBeGreaterThan(12.7);
-    expect(z).toBeLessThan(12.9);
-    // Table 3-14 KSC: 10 km +3.0 / -6.8 %, 15 km +7.0 / -9.7 % (about +/-3 sigma).
-    const f = (z - 10) / 5;
-    const hi = 3.0 + f * (7.0 - 3.0);
-    const lo = 6.8 + f * (9.7 - 6.8);
+    const tab = parse(readFileSync(fileURLToPath(new URL('../../data/reference/tm2008_ksc_density_extremes.yaml', import.meta.url)), 'utf8')).rows as { altitude_km: number; max_percent: number; min_percent: number }[];
+    const z = b.max_q_altitude.value / 1000;
+    const i = tab.findIndex((r, k) => r.altitude_km <= z && tab[k + 1].altitude_km > z);
+    const f = (z - tab[i].altitude_km) / (tab[i + 1].altitude_km - tab[i].altitude_km);
+    const hi = tab[i].max_percent + f * (tab[i + 1].max_percent - tab[i].max_percent);
+    const lo = -(tab[i].min_percent + f * (tab[i + 1].min_percent - tab[i].min_percent));
     const sigma = Math.max(hi, lo) / 3 / 100;
     expect(Math.abs(sigma - b.sigma_rho_rel.value)).toBeLessThan(0.0005);
-    expect(b.sigma_rho_rel.pages).toContain('+3.0 / -6.8');
-    expect(b.sigma_rho_rel.pages).toContain('+7.0 / -9.7');
+    expect(b.sigma_rho_rel.pages).toContain(`${tab[i].altitude_km} km +${tab[i].max_percent.toFixed(1)} / ${tab[i].min_percent.toFixed(1)}`);
   });
 
   it('each term is the formula applied to its inputs, total is the root sum square', () => {

@@ -4,11 +4,12 @@
 // simulated) or is unverified with a value-specific search_log and
 // pending_checkpoints that name not-yet-ticked checkpoints owning it; no
 // unverified V2 role keeps a number; C73's audit passes for vehicle.yaml.
+import { auditDataFile } from '../support/data_audit';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { auditParams, lookup } from '../../web/src/data/audit';
+import { lookup } from '../../web/src/data/audit';
 import { CONFIGS } from '../../web/src/config';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -18,7 +19,7 @@ const status = new Map<string, string>();
 for (const l of log.split('\n')) if (/^\| C\d\d \|/.test(l) && !status.has(l.split('|')[1].trim())) status.set(l.split('|')[1].trim(), l.split('|')[3].trim());
 
 it('C87 every V2 role has a basis or an owned, logged gap', () => {
-  const r = auditParams(doc);
+  const r = auditDataFile('vehicle', doc);
   expect(r.errors).toEqual([]);
   expect(r.violations).toEqual([]);
   const gaps: string[] = [];

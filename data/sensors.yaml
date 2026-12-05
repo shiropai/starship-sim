@@ -3,6 +3,10 @@ meta:
   schema_version: 1
   description: 模擬感測器目錄（C53）。讀值由模擬器物理狀態產生，不是 SpaceX 遙測。available=false 表示對應的物理模組尚未整合，畫面顯示 --。
 sources:
+  F7_WEBCAST:
+    title: "SpaceX, Starship's Seventh Flight Test official webcast replay (X post 1879288668101497144); booster ascent SPEED (km/h) and ALTITUDE (km) overlay read at 1 s, T+13 to T+153 s, in data/reference/webcast/f7_ascent_overlay.json; max-q state by tools/f7_max_q.py (data/reports/f7_max_q.json)"
+    url: https://x.com/SpaceX/status/1879288668101497144
+    kind: primary
   FOX26_F4:
     title: 'FOX 26 Houston (Chris Boex, 2024-06-06): SpaceX Starship survives ''toasty'' fourth test flight – barely'
     url: https://www.fox26houston.com/news/spacex-starship-launch-fourth-test-flight-060624
@@ -327,7 +331,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. Sample rate stays unverified: set by the data-acquisition system, not the transducer."
+      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -383,7 +387,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. Sample rate stays unverified: set by the data-acquisition system, not the transducer."
+      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -437,7 +441,7 @@ sensors:
       reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
       pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
       similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
-      note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. Sample rate stays unverified (the transmitter states a 300 ms response time, not a sampling rate)."
+      note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. The transmitter states a 300 ms response time, not a sampling rate; the sample-rate basis is in sample_rate."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -491,7 +495,7 @@ sensors:
       reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
       pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
       similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
-      note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. Sample rate stays unverified (the transmitter states a 300 ms response time, not a sampling rate)."
+      note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. The transmitter states a 300 ms response time, not a sampling rate; the sample-rate basis is in sample_rate."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -1154,7 +1158,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. Sample rate stays unverified: set by the data-acquisition system, not the transducer."
+      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1210,7 +1214,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. Sample rate stays unverified: set by the data-acquisition system, not the transducer."
+      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1264,7 +1268,7 @@ sensors:
       reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
       pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
       similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
-      note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. Sample rate stays unverified (the transmitter states a 300 ms response time, not a sampling rate)."
+      note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. The transmitter states a 300 ms response time, not a sampling rate; the sample-rate basis is in sample_rate."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1411,37 +1415,39 @@ sensors:
       placeholder: 100000
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     noise_sigma:
-      value: 4
+      value: 5
       unit: Pa
       status: simulated
       kind: physical
-      method: "Propagation of the navigation speed noise: sigma_q = rho v sigma_v with sigma_v = 0.03 m/s (OEM729 analog) at the max-q state of the C29 ascent (rho about 0.3 kg/m3, v about 450 m/s): 0.3 x 450 x 0.03 = 4 Pa."
-      derived_from: [ "sensors[13].noise_sigma" ]
-      uncertainty: "White noise from the navigation speed only. The wind and density errors are slowly varying biases, not white noise; they are budgeted in bias_budget below (review 13, R13-1) and are far larger."
+      method: "Propagation of the navigation speed noise: sigma_q = rho v sigma_v with sigma_v = 0.03 m/s (OEM729 analog) at the Flight 7 max-q state (bias_budget.rho, bias_budget.speed): 0.4885 x 316.5 x 0.03 = 4.6 Pa, written rounded to 5 Pa."
+      derived_from: [ "sensors[13].noise_sigma", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
+      uncertainty: "White noise from the navigation speed only. The wind and density errors are slowly varying biases, not white noise; they are budgeted in bias_budget below (review 13, R13-1) and are far larger. Flight 7 is a V2 ascent; the V3 max-q state is not yet simulated."
       replace_with: "Published air-data accuracy (not public)."
       search_log: "C79 2026-12-05: the dynamic pressure is a computed air-data signal (q = rho v^2 / 2 from the navigation speed and the atmosphere model), not a transducer; no Starship air-data hardware is published. (noise)"
     bias_budget:
-      note: "Review 13 (R13-1). The flight computer estimates q = rho_model |v_nav - w_model|^2 / 2, so sigma_q^2 = (rho v sigma_v)^2 + (rho v sigma_w)^2 + (q sigma_rho/rho)^2 (first-order propagation; sigma_w is the error of the wind component along the velocity). Evaluated at the same illustrative max-q state as noise_sigma (rho 0.3 kg/m3, v 450 m/s, q = 30,375 Pa; simulated, not a flown state). The simulator has no wind model yet and uses the same atmosphere for truth and for the flight computer, so these two errors are zero in a run today; separating truth and flight-computer atmosphere and wind is listed as pending (C76 dispersions)."
+      note: "Review 13 (R13-1). The flight computer estimates q = rho_model |v_nav - w_model|^2 / 2, so sigma_q^2 = (rho v sigma_v)^2 + (rho v sigma_w)^2 + (q sigma_rho/rho)^2 (first-order propagation; sigma_w is the error of the wind component along the velocity). Evaluated at the Flight 7 max-q state measured from the official webcast (C94, supervisor verification #17; it replaced the illustrative state rho 0.3 kg/m3, v 450 m/s that carried a derived_from it did not come from): q = 0.4885 x 316.5^2 / 2 = 24,469 Pa. Flight 7 is a V2 ascent; the V3 state replaces it when a full V3 ascent is simulated. The simulator has no wind model yet and uses the same atmosphere for truth and for the flight computer, so these two errors are zero in a run today; separating truth and flight-computer atmosphere and wind is listed as pending (C76 dispersions)."
+      max_q_altitude:
+        value: 8612
+        unit: m
+        status: sourced
+        kind: physical
+        sources: [ F7_WEBCAST ]
+        note: "Geometric altitude at maximum rho v^2 / 2 on the Flight 7 ascent (T+63 s; S6 has the 'max q' callout at T+62 s). tools/f7_max_q.py: midpoint of the two readings of the integer-km overlay, rounded (8,438 m) or truncated (8,785 m); half-width 174 m (uniform, 1 sigma 100 m, GUM 4.3.7)."
       rho:
-        value: 0.3
+        value: 0.4885
         unit: kg/m^3
-        status: simulated
+        status: derived
         kind: physical
-        method: "Illustrative max-q density used by review 13 and by noise_sigma; the altitude where the KSC reference atmosphere (TM-2008-215633 Table 3-11, PRA-63) has this density is 12.8 km (log interpolation between 0.333 kg/m3 at 12 km and 0.254 kg/m3 at 14 km)."
-        derived_from: [ "sensors[13].noise_sigma" ]
-        uncertainty: "The real max-q state of a Starship V3 ascent is not published."
-        replace_with: "Max-q state of a full V3 ascent from liftoff (not yet simulated)."
-        search_log: "R13-1 2026-12-05: SpaceX webcasts call out max-q but do not show density; no published V3 max-q altitude and speed pair."
+        formula: "US Standard Atmosphere 1976 troposphere: T = 288.15 - 0.0065 h, p = 101325 (T / 288.15)^(g0 / (R 0.0065)), rho = p / (R T) at h = max_q_altitude"
+        derived_from: [ "sensors[24].bias_budget.max_q_altitude" ]
+        note: "The altitude half-width 174 m gives +/-1.7 %. Standard atmosphere, not the Flight 7 day atmosphere (that difference is the sigma_rho_rel term)."
       speed:
-        value: 450
+        value: 316.5
         unit: m/s
-        status: simulated
+        status: sourced
         kind: physical
-        method: "Illustrative max-q speed used by review 13 and by noise_sigma."
-        derived_from: [ "sensors[13].noise_sigma" ]
-        uncertainty: "The real max-q state of a Starship V3 ascent is not published."
-        replace_with: "Max-q state of a full V3 ascent from liftoff (not yet simulated)."
-        search_log: "R13-1 2026-12-05: SpaceX webcasts call out max-q but no published V3 max-q speed was found."
+        sources: [ F7_WEBCAST ]
+        note: "Overlay speed at the max-q time from a 4th-degree fit of 71 readings T+40 to T+110 s (fit rms 4.0 km/h), midpoint of the rounded (317.9 m/s) and truncated (315.1 m/s) altitude cases (tools/f7_max_q.py). Earth-relative; equal to the airspeed with no wind."
       sigma_wind:
         value: 1.5
         unit: m/s
@@ -1453,52 +1459,52 @@ sensors:
         similarity: "Same class of real measurement (同級真實量測): the published accuracy of the wind profile a launch range measures on launch day; SpaceX does not publish how its flight computer models wind and this is not a claim that it uses these systems."
         note: "Measurement error only. Wind change between the last profile and the time of flight is not included and would add to this."
       sigma_rho_rel:
-        value: 0.028
+        value: 0.0162
         unit: '1'
         status: analog
         kind: physical
         sources: [ NASA_TM_2008_215633 ]
         reference_system: "KSC/Patrick AFB Range Reference Atmosphere (PRA-63) climatology"
-        pages: "TM-2008-215633 p. 3-15 (PDF p. 240), Table 3-14: KSC density maximum and minimum, about +/-3 sigma per the text on p. 3-12, as percent deviation from PRA-63: 10 km +3.0 / -6.8 %, 15 km +7.0 / -9.7 %."
+        pages: "TM-2008-215633 p. 3-15 (PDF p. 240), Table 3-14: KSC density maximum and minimum, about +/-3 sigma per the text on p. 3-12, as percent deviation from PRA-63: 8 km +3.1 / -4.0 %, 10 km +3.0 / -6.8 %."
         similarity: "Analog site (同級真實資料): Cape Canaveral climatology (28.5 N) for a Starbase (26.0 N) launch, both subtropical Gulf/Atlantic coastal sites; Earth-GRAM at Starbase would replace it."
-        method: "Linear interpolation of Table 3-14 to 12.8 km gives +5.2 / -8.4 %; the larger magnitude divided by 3 (the table extremes approximate +/-3 sigma) gives 2.8 %."
+        method: "Linear interpolation of Table 3-14 to max_q_altitude 8.61 km gives +3.07 / -4.86 %; the larger magnitude divided by 3 (the table extremes approximate +/-3 sigma) gives 1.62 %."
       terms:
         speed_noise:
-          value: 4.05
+          value: 4.64
           unit: Pa
           status: simulated
           kind: physical
-          method: "rho v sigma_v = 0.3 x 450 x 0.03"
-          derived_from: [ "sensors[13].noise_sigma" ]
-          uncertainty: "Scales with the illustrative max-q state."
+          method: "rho v sigma_v = 0.4885 x 316.5 x 0.03"
+          derived_from: [ "sensors[13].noise_sigma", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
+          uncertainty: "Scales with the max-q state (Flight 7, V2)."
           replace_with: "Same formula at the simulated V3 max-q state."
           search_log: "R13-1 2026-12-05 (q speed-noise term): derived from the OEM729 speed noise; no published Starship air-data accuracy."
         wind:
-          value: 202.5
+          value: 232
           unit: Pa
           status: simulated
           kind: physical
-          method: "rho v sigma_w = 0.3 x 450 x 1.5"
+          method: "rho v sigma_w = 0.4885 x 316.5 x 1.5"
           uncertainty: "Measurement error of the launch-day wind profile only; wind change between the profile and flight would add to it."
           replace_with: "The flight computer wind-model error (not public)."
           derived_from: [ "sensors[24].bias_budget.sigma_wind", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
           search_log: "R13-1 2026-12-05: (q wind term): derived from the KSC wind-profile accuracy; SpaceX does not publish its wind model."
         density:
-          value: 851
+          value: 396
           unit: Pa
           status: simulated
           kind: physical
-          method: "q sigma_rho/rho = 30,375 x 0.028"
+          method: "q sigma_rho/rho = 24,469 x 0.0162"
           uncertainty: "Uses KSC climatology as an analog for Starbase."
           replace_with: "Earth-GRAM density dispersion at Starbase at the V3 max-q altitude."
           derived_from: [ "sensors[24].bias_budget.sigma_rho_rel", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
           search_log: "R13-1 2026-12-05: (q density term): derived from the KSC density extremes; no Starbase density dispersion table found."
         total:
-          value: 875
+          value: 459
           unit: Pa
           status: simulated
           kind: physical
-          method: "Root sum square of the three terms (2.9 % of q). The density term dominates, then wind; the navigation noise is negligible."
+          method: "Root sum square of the three terms (1.9 % of q). The density term dominates, then wind; the navigation noise is negligible."
           uncertainty: "First-order propagation, terms assumed independent."
           replace_with: "Monte Carlo of the flight-computer q estimate against separate truth atmosphere and wind (C76)."
           derived_from: [ "sensors[24].bias_budget.terms.speed_noise", "sensors[24].bias_budget.terms.wind", "sensors[24].bias_budget.terms.density" ]

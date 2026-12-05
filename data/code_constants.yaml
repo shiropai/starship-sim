@@ -6,6 +6,8 @@
 #   unit       – unit conversion (Pa↔bar, m↔km, atm)
 #   numerical  – solver tolerance, finite-difference step or scaling; not physics
 #   sourced    – a published constant; `ref` names where (yaml path or document)
+#   analog     – a design criterion or correlation from another system (C94:
+#                Re 1200, Bo 0.84, TN D-3789 small-tank coefficients), with `ref`
 #   pending    – a physical number without a basis; `checkpoint` is 待補依據 / 待做
 # A new literal, or a changed count, fails C73 until it is listed here.
 whole_file:
@@ -33,16 +35,16 @@ literals:
     "0.25": { count: 1, kind: math, why: "Swamee–Jain explicit friction factor (starting guess)" }
     "0.9": { count: 1, kind: math, why: "Swamee–Jain exponent" }
     "2.51": { count: 1, kind: math, why: "Colebrook equation constant" }
-    "1200.0": { count: 1, kind: sourced, ref: "NASA SP-125 (Huzel & Huang 1971) §7 p.283 (PDF p.292): flow assumed laminar for Re < 1200 (analog; a conservative design criterion for feed lines, not a physical transition value; C80)" }
+    "1200.0": { count: 1, kind: analog, ref: "NASA SP-125 (Huzel & Huang 1971) §7 p.283 (PDF p.292): flow assumed laminar for Re < 1200 (analog; a conservative design criterion for feed lines, not a physical transition value; C80)" }
     "3.7": { count: 2, kind: math, why: "Colebrook / Swamee–Jain constant" }
     "5.74": { count: 1, kind: math, why: "Swamee–Jain constant" }
     "64.0": { count: 1, kind: math, why: "Hagen–Poiseuille laminar friction 64/Re" }
   core/src/fluid/settling.rs:
-    "0.84": { count: 1, kind: sourced, ref: "NASA TN D-2267 critical Bond number (radius based), used in TN D-3789 eq. (2); equals vehicle.yaml sim.settling_bond_threshold (C80 test)" }
-    "4.0": { count: 1, kind: sourced, ref: "NASA TN D-3789 fig. 9: no geyser for We < 4" }
-    "0.48": { count: 1, kind: sourced, ref: "NASA TN D-3789 eq. (2) coefficient" }
-    "4.7": { count: 1, kind: sourced, ref: "NASA TN D-3789 eq. (2) exponent divisor" }
-    "3.8": { count: 1, kind: sourced, ref: "NASA TN D-3789 eq. (1) coefficient" }
+    "0.84": { count: 1, kind: analog, ref: "Small-tank drop-tower data: NASA TN D-2267 critical Bond number (radius based), used in TN D-3789 eq. (2); equals vehicle.yaml sim.settling_bond_threshold (C80 test)" }
+    "4.0": { count: 1, kind: analog, ref: "Small-tank drop-tower correlation, NASA TN D-3789 fig. 9: no geyser for We < 4" }
+    "0.48": { count: 1, kind: analog, ref: "Small-tank correlation, NASA TN D-3789 eq. (2) coefficient" }
+    "4.7": { count: 1, kind: analog, ref: "Small-tank correlation, NASA TN D-3789 eq. (2) exponent divisor" }
+    "3.8": { count: 1, kind: analog, ref: "Small-tank correlation, NASA TN D-3789 eq. (1) coefficient" }
   core/src/fluid/slosh.rs:
     "6.0": { count: 2, kind: math, why: "RK4 weight 1/6" }
   core/src/gnc/ascent.rs:
@@ -125,3 +127,4 @@ literals:
 # checks each pattern still occurs in its file.
 manual:
   - { file: core/src/gnc/entry.rs, pattern: "iyd: 172", kind: pending, checkpoint: C76, why: "NRLMSISE day of year hard-coded; real flight date and space-weather indices in C76" }
+  - { file: core/src/tower/supervisor.rs, pattern: "ang_l < 1.0 && ang_r < 1.0", kind: pending, checkpoint: C90, why: "Arms-closed threshold 1 deg is invented; the float scan skips 1.0 (external audit §2.3 item 3, C94). Replaced by the tower supervisor rewrite (C90)." }

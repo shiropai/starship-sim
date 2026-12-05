@@ -11,6 +11,7 @@
 // their pending checkpoints, which must be 待補依據; every float literal in the
 // physics code (core/src) is listed in data/code_constants.yaml with its basis,
 // and a literal marked pending belongs to a checkpoint that is not ✅.
+import { auditDataFile } from '../support/data_audit';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
@@ -22,7 +23,7 @@ const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properti
 
 it('C73 no physical quantity without a basis, kind on every value', () => {
   for (const f of FILES) {
-    const r = auditParams(parse(readFileSync(`${root}data/${f}.yaml`, 'utf8')));
+    const r = auditDataFile(f);
     expect(r.errors, f).toEqual([]);
     expect(r.violations, f).toEqual([]);
     console.log(`C73: ${f}.yaml ${JSON.stringify(r.counts)}`);
@@ -60,9 +61,11 @@ it('C73 placeholders are read only by tests of not-yet-ticked checkpoints (待�
 });
 
 it('C73 secondary-only list is current', () => {
-  const r = auditParams(parse(readFileSync(`${root}data/vehicle.yaml`, 'utf8')));
+  // C94: all data files, not only vehicle.yaml; a cited-but-unread primary counts as secondary.
+  const paths = FILES.flatMap((f) => auditDataFile(f).secondaryOnly.map((p) => `${f}.yaml:${p}`));
+  const r = { secondaryOnly: paths };
   const out = `${root}data/reports/secondary_only.json`;
-  const text = JSON.stringify({ note: 'Sourced values whose every source is secondary (C73; C62 fails on displayed values in this list).', paths: r.secondaryOnly }, null, 1) + '\n';
+  const text = JSON.stringify({ note: 'Sourced values whose every source is secondary or a cited primary not yet read, in every data file (C73, C94; C62 fails on displayed values in this list).', paths: r.secondaryOnly }, null, 1) + '\n';
   // Review 4 R4-4: a missing file fails; only an explicit update writes it.
   if (process.env.UPDATE_SECONDARY_LIST) writeFileSync(out, text);
   expect(existsSync(out), 'data/reports/secondary_only.json missing (run with UPDATE_SECONDARY_LIST=1)').toBe(true);
@@ -79,7 +82,7 @@ const statusOf = (() => {
 
 it('C73 values resting on unverified inputs block only 待補依據 checkpoints', () => {
   for (const f of FILES) {
-    for (const e of auditParams(parse(readFileSync(`${root}data/${f}.yaml`, 'utf8'))).restsOnUnverified) {
+    for (const e of auditDataFile(f).restsOnUnverified) {
       expect(e.pending.length, e.path).toBeGreaterThan(0);
       for (const c of e.pending) expect(statusOf(c).startsWith('待補依據'), `${e.path}: ${c} must be 待補依據`).toBe(true);
       console.log(`C73: ${e.path} rests on ${e.inputs.join(', ')} → ${e.pending.join(', ')} 待補依據`);
@@ -106,7 +109,8 @@ it('C73 every float literal in the physics code is listed with its basis', () =>
   for (const [file, lits] of Object.entries(cc.literals as Record<string, Record<string, { count: number; kind: string; checkpoint?: string }>>)) {
     for (const [v, e] of Object.entries(lits)) {
       (listed[file] ??= {})[v] = e.count;
-      expect(['math', 'unit', 'numerical', 'sourced', 'pending']).toContain(e.kind);
+      expect(['math', 'unit', 'numerical', 'sourced', 'analog', 'pending']).toContain(e.kind);
+      if (e.kind === 'analog') expect((e as { ref?: string }).ref, `${file} ${v}: analog constant needs ref`).toBeTruthy();
       if (e.kind === 'pending') {
         pending++;
         expect(e.checkpoint && !statusOf(e.checkpoint).startsWith('✅'), `${file} ${v}: pending constant needs a checkpoint that is not ✅`).toBe(true);

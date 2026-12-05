@@ -99,6 +99,7 @@
 | C86 | 第一準則規則 7 | ✅ 2026-12-04 | `tests/checkpoints/C86_flagged_values.test.ts`, `tests/checkpoints/C86_flagged_values.e2e.ts` | 新狀態 unofficial（來源網址、取得日期、search_log）與 simulated（method、derived_from、search_log），缺欄位即擋下；標記沿 derived_from、depends_on、analog_of 傳遞。只有二手來源（Wikipedia、媒體）的 31 個值改為 unofficial，刪除與 3+3 配置矛盾的 ship.max_thrust_block3。報告 data/reports/flagged_values.json 列出全部標註值，首頁常駐「使用中的非正規／模擬數據」清單（E2E 比對兩者一致）。C52：simulated 不得當驗證參考、unofficial 只能做只報告的比對、derived 值的輸入不得再當驗證（審查 S2-1）。讀到 unofficial 值的 ✅ checkpoint 標「✅（含非正規／模擬數據）」（目前 C29） |
 | C87 | V2 參數補齊（規格書 §16.7，程式審查 6 R6-1；排在 C28 之前） | ✅（含非正規／模擬數據） 2026-12-04 | `tests/checkpoints/C87_v2_parameters.test.ts` | V2 參數集 14 個角色都有依據或有人負責。Block 2 Ship RVac 數改為推導值 3：S5a（Flight 11 官方頁）寫「six Raptor engines」，時間軸「LANDING BURN 3 TO 2 ENGINES」證明 3 顆海平面引擎，6 − 3 = 3（一手文字優先於直播量測）。Block 2 助推器推進劑量與 Ship 乾重查過 SpaceX 載具頁與飛行頁、FAA 2025 EA（2022 PEA 與升級包絡，非 Block 2 專屬）、LC-39A EIS、NTRS、AIAA 都沒有，維基百科的矛盾值（3,400／3,650 t）與「需更好來源」的 85 t 不採用，數值清為空，各有逐值 search_log，分別由 C28（A1 校準）與 C34（A3 校準）負責。V2 尺寸多數仍只有維基百科來源（unofficial） |
 | C88 | 導引與導航數學錯誤（規格書 §16.9，外部稽核 #2、#5） | 進行中（測試已寫好並在本機通過，等 CI 全綠才打勾） | `tests/checkpoints/C88_guidance_navigation_math.rs`（另 C30 測試改用 PSD） | (1) 入軌導引的 residual 航跡角改為減去徑向與平面外分量後的真角度（e109207），新增任意 γ 的關機條件 `Cutoff`：閉迴路導引到 γ = +5° 與 −3°，半徑、速度、γ 誤差 < 1e−3 m、1e−4 m/s、6e−14 rad，遠／近地點與由 (r, v, γ) 解析算出的值差 < 1 mm（門檻 1 m、0.01 m/s、1e−6 rad、1 m，跑之前定）。(2) EKF 過程雜訊改為 PSD（m²/s³），連續白雜訊 Q = q[dt³/3, dt²/2; dt²/2, dt]；從 P = 0 推 10 s，速度變異 / qT 與位置變異 / (qT³/3) 偏差 ≤ 3e−11，步長 1 s 與 0.01 s 結果相同（門檻 1e−6）。C30 改用 PSD 後 ANEES 5.84–6.23，仍在 [5.08, 7.00] 內。(3) 創新協方差奇異時 `update_position` 回傳 false、狀態與協方差不變，不再 panic。測試的載具與狀態都是測試輸入，不是 Starship 數值 |
+| C94 | 稽核器漏洞（規格書 §16.9，外部稽核 §2.3，監督核對 #15–#18） | 進行中（測試已寫好並在本機通過，等 CI 全綠才打勾） | `tests/checkpoints/C94_auditor_gaps.test.ts` | 每個漏洞一個反例測試，都先在舊稽核器上確認失敗（9 項中 6 項紅，另 3 項檢查新產生的報告內容）：(1) `lookup` 看得懂 `sensors[13].noise_sigma`；(2) simulated 的 derived\_from 不存在時報錯；(3) 依賴鏈跨檔追蹤，sourced 的 depends\_on 也追：entry.yaml 的 12 個太空天氣值因依賴維基百科發射時刻而被標記（via 有內容）；(4) simulated 值記錄它依賴的標記值；(5) primary\_cited\_not\_yet\_read 當成二手來源。C73 的二手清單改掃全部 6 個資料檔：從 0 筆變 14 筆（Flight 7 的 9 個事件時間，S6a 沒有時間軸所以改只掛 S6，等 C96 由直播重新量測；ascent.yaml 的 perigee\_min／max；Flight 11 軌道 2 筆；sensors 的 FOX 26 依據）；標記清單 54 筆，15 筆有 via。sensors\[24\] 的示意最大動壓狀態（ρ 0.3、v 450，假的 derived\_from）改用 Flight 7 官方直播疊字實測：T+63 s、高度 8,612 m（疊字整數 km，四捨五入與截斷兩種讀法取中點，±174 m）、速度 316.5 m/s、US1976 密度 0.4885 kg/m³、q 24.5 kPa（`tools/f7_max_q.py`，`data/reports/f7_max_q.json`）；q 誤差預算重算為 459 Pa（密度 396、風 232、導航 4.6）。13 筆過期的「Sample rate stays unverified」註解改正。code\_constants 的 Re 1200、Bo 0.84、TN D-3789 小貯箱係數改標 analog；supervisor.rs 的 1° 閉合門檻登記為待補（C90） |
 
 ## 新增（2026-11-30，使用者要求，規格書 §13.5）
 
@@ -158,7 +159,6 @@
 | C91 | P0 | 流體、熱力與氣動的數值漏洞 | 待做 |
 | C92 | P1 | 積分與剛體 | 待做 |
 | C93 | P2 | 前端 Worker | 待做 |
-| C94 | P0 | 稽核器漏洞（§2.3） | 待做 |
 | C95 | P0（C80、C30、C50、C82 先做）／P1（其餘） | 無效測試（§4.2） | 待做 |
 | C96 | P0 | 發射場與時間 | 待做 |
 | C97 | P0 | 載具總體數據 | 待做 |

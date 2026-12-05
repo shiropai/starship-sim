@@ -4,15 +4,15 @@
 // (spec §16.3) replaces them with sourced or derived values (first: the
 // webcast entry-interface states), so the old "no sourced value" check is
 // replaced by: no physical value may be design.
+import { auditDataFile } from '../support/data_audit';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { auditParams } from '../../web/src/data/audit';
 
 it('C50 data/entry.yaml: every value labelled, no physical value is design', () => {
   const doc = parse(readFileSync(fileURLToPath(new URL('../../data/entry.yaml', import.meta.url)), 'utf8'));
-  const r = auditParams(doc);
+  const r = auditDataFile('entry', doc);
   expect(r.errors).toEqual([]);
   const designPhysical: string[] = [];
   const walk = (o: unknown, path: string) => {

@@ -45,10 +45,12 @@ fn c76_density_dispersion_table_and_interpolation() {
     }
     assert!(sigma_rel(&r, -0.1).is_none() && sigma_rel(&r, 90.1).is_none());
     let peak = r.iter().map(|x| sigma_rel(&r, x.altitude_km).unwrap()).fold(0.0, f64::max);
-    println!("C76: KSC density sigma 1.07–{:.2} % (0–90 km); 12.8 km: {:.2} %", peak * 100.0, sigma_rel(&r, 12.8).unwrap() * 100.0);
+    println!("C76: KSC density sigma 1.07–{:.2} % (0–90 km)", peak * 100.0);
 
     let s: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(format!("{}/../data/sensors.yaml", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap();
     let q = s["sensors"].as_sequence().unwrap().iter().find(|x| x["id"].as_str() == Some("ss_dynamic_pressure")).unwrap();
     let used = q["bias_budget"]["sigma_rho_rel"]["value"].as_f64().unwrap();
-    assert!((sigma_rel(&r, 12.8).unwrap() - used).abs() < 5e-4);
+    // C94: the budget is evaluated at the Flight 7 max-q altitude (webcast).
+    let z_km = q["bias_budget"]["max_q_altitude"]["value"].as_f64().unwrap() / 1000.0;
+    assert!((sigma_rel(&r, z_km).unwrap() - used).abs() < 5e-4);
 }

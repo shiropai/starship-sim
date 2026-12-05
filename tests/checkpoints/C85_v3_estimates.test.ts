@@ -7,11 +7,12 @@
 // appear in the §16.6 allocation only as hold-out validation (A6), never as
 // calibration data; data/reports/v3_replacements.json lists each simulated
 // V3 value, what replaces it, and the checkpoints affected, and is current.
+import { auditDataFile } from '../support/data_audit';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { auditParams, lookup } from '../../web/src/data/audit';
+import { lookup } from '../../web/src/data/audit';
 import { CONFIGS } from '../../web/src/config';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -20,7 +21,7 @@ const reg = parse(readFileSync(`${root}data/validation.yaml`, 'utf8'));
 type P = { value: number | null; status: string; method?: string; derived_from?: string[]; uncertainty?: string; replace_with?: string; search_log?: string; pending_checkpoints?: string[] };
 
 it('C85 simulated V3 values are complete and official values untouched', () => {
-  expect(auditParams(doc).errors).toEqual([]);
+  expect(auditDataFile('vehicle', doc).errors).toEqual([]);
   const v3 = CONFIGS.configs.v3.roles;
   let sim = 0;
   for (const r of v3) {

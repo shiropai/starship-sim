@@ -1,6 +1,7 @@
 // C03 — Data audit of data/vehicle.yaml (spec §13.3).
 // Pass: every physical parameter has a source URL; anything without one is
 // marked design or unverified; otherwise the test fails.
+import { auditDataFile } from '../support/data_audit';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -11,7 +12,7 @@ const file = fileURLToPath(new URL('../../data/vehicle.yaml', import.meta.url));
 
 describe('C03 data audit', () => {
   it('vehicle.yaml passes the audit', () => {
-    const r = auditParams(parse(readFileSync(file, 'utf8')));
+    const r = auditDataFile('vehicle', parse(readFileSync(file, 'utf8')));
     expect(r.errors).toEqual([]);
     expect(r.counts.sourced).toBeGreaterThan(0);
   });

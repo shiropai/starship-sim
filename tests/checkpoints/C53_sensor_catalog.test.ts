@@ -5,11 +5,11 @@
 // positive sample rate and range; every number passes the C03 audit; each
 // sensor's basis is either sourced (with a source id that resolves to a URL)
 // or design (with a note). Readings are simulated, never SpaceX telemetry.
+import { auditDataFile } from '../support/data_audit';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { auditParams } from '../../web/src/data/audit';
 
 const doc = parse(readFileSync(fileURLToPath(new URL('../../data/sensors.yaml', import.meta.url)), 'utf8'));
 type P = { value: number; unit: string; status: string };
@@ -21,7 +21,7 @@ interface Sensor {
 const sensors: Sensor[] = doc.sensors;
 
 export function sensorErrors(d: { sources: Record<string, { url: string }>; sensors: Sensor[] }): string[] {
-  const errs = auditParams(d).errors;
+  const errs = auditDataFile('sensors', d).errors;
   const ids = new Set<string>();
   for (const s of d.sensors) {
     if (ids.has(s.id)) errs.push(`${s.id}: duplicate id`);

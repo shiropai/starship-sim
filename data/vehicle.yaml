@@ -1261,16 +1261,19 @@ flights:
     configuration: "Block 2 (B14-1 / S33)"
     config_id: block2
     sources: [ S6, S6a ]
+    # C94 (external audit #15): S6a has no timeline, so the event times rest on
+    # S6 (Wikipedia) alone and are listed as secondary-only until C96 measures
+    # them from the official webcast.
     events:
-      max_q: { value: 62, unit: s, status: sourced, sources: [ S6, S6a ], note: "Throttle down for max q.", kind: physical }
-      meco: { value: 152, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
-      hot_staging: { value: 160, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
-      boostback_start: { value: 164, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
-      boostback_end: { value: 218, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
-      hot_stage_jettison: { value: 222, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
-      booster_transonic: { value: 386, unit: s, status: sourced, sources: [ S6, S6a ], kind: physical }
-      booster_landing_burn_start: { value: 391, unit: s, status: sourced, sources: [ S6, S6a ], note: "All 13 engines ignited.", kind: physical }
-      booster_catch: { value: 415, unit: s, status: sourced, sources: [ S6, S6a ], note: "Landing burn shutdown and tower catch.", kind: physical }
+      max_q: { value: 62, unit: s, status: sourced, sources: [ S6 ], note: "Throttle down for max q.", kind: physical }
+      meco: { value: 152, unit: s, status: sourced, sources: [ S6 ], kind: physical }
+      hot_staging: { value: 160, unit: s, status: sourced, sources: [ S6 ], kind: physical }
+      boostback_start: { value: 164, unit: s, status: sourced, sources: [ S6 ], kind: physical }
+      boostback_end: { value: 218, unit: s, status: sourced, sources: [ S6 ], kind: physical }
+      hot_stage_jettison: { value: 222, unit: s, status: sourced, sources: [ S6 ], kind: physical }
+      booster_transonic: { value: 386, unit: s, status: sourced, sources: [ S6 ], kind: physical }
+      booster_landing_burn_start: { value: 391, unit: s, status: sourced, sources: [ S6 ], note: "All 13 engines ignited.", kind: physical }
+      booster_catch: { value: 415, unit: s, status: sourced, sources: [ S6 ], note: "Landing burn shutdown and tower catch.", kind: physical }
       ship_loss_of_telemetry: { value: 506, unit: s, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Flight 7 loss of Ship telemetry time (Wikipedia S6): S6a has narrative only (about 8.5 min), no timeline. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session." }
     orbit:
       apogee_altitude: { value: 1.46e+5, unit: m, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Flight 7 apogee (Wikipedia S6): S6a gives no trajectory numbers. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session." }

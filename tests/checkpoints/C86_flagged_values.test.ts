@@ -6,10 +6,10 @@
 // current (C86_flagged_values.e2e.ts checks the screen shows the same list);
 // every ✅ checkpoint whose test reads an unofficial value is marked
 // 「✅（含非正規／模擬數據）」.
+import { auditDataFile } from '../support/data_audit';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
-import { parse } from 'yaml';
 import { auditParams } from '../../web/src/data/audit';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -44,14 +44,14 @@ it('C86 rejects unflagged shortcuts', () => {
 
 it('C86 every search log is specific to its value (review R5-1)', () => {
   for (const f of FILES) {
-    const r = auditParams(parse(readFileSync(`${root}data/${f}.yaml`, 'utf8')));
+    const r = auditDataFile(f);
     expect(r.errors, f).toEqual([]);
     expect(r.warnings, f).toEqual([]);
   }
 });
 
 it('C86 flagged-value report is current', () => {
-  const all = FILES.flatMap((f) => auditParams(parse(readFileSync(`${root}data/${f}.yaml`, 'utf8'))).flagged.map((e) => ({ file: `data/${f}.yaml`, ...e })));
+  const all = FILES.flatMap((f) => auditDataFile(f).flagged.map((e) => ({ file: `data/${f}.yaml`, ...e })));
   const out = `${root}data/reports/flagged_values.json`;
   const text = JSON.stringify({ note: 'Every unofficial or simulated value and everything resting on it (spec §16.1 rule 7, C86).', values: all }, null, 1) + '\n';
   if (process.env.UPDATE_FLAGGED_LIST) writeFileSync(out, text);

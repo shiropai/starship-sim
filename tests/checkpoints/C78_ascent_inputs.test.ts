@@ -3,17 +3,17 @@
 // stand-in value (no `value: null` entry), labels no physical quantity design, takes thrust and Isp from
 // the L1 engine model (simulated, with method and inputs) and the separation
 // state from the Flight 11 webcast (sourced, F11_WEBCAST).
+import { auditDataFile } from '../support/data_audit';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { auditParams } from '../../web/src/data/audit';
 
 const text: string = readFileSync(fileURLToPath(new URL('../../data/ascent.yaml', import.meta.url)), 'utf8');
 const doc = parse(text);
 
 it('C78 ascent inputs have a physical basis', () => {
-  const r = auditParams(doc);
+  const r = auditDataFile('ascent', doc);
   expect(r.errors).toEqual([]);
   expect(r.violations).toEqual([]);
   // Every parameter has a value and no stand-in key (walk the parsed object,

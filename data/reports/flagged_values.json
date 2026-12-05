@@ -29,7 +29,10 @@
    "file": "data/vehicle.yaml",
    "path": "super_heavy.dry_mass_block3",
    "status": "simulated",
-   "via": []
+   "via": [
+    "super_heavy.dry_mass_block2",
+    "super_heavy.height_block2"
+   ]
   },
   {
    "file": "data/vehicle.yaml",
@@ -141,9 +144,57 @@
   },
   {
    "file": "data/entry.yaml",
+   "path": "space_weather.flight10.f107",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight10.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight10.f107a",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight10.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight10.ap",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight10.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
    "path": "space_weather.flight11.launch_utc_seconds_of_day",
    "status": "unofficial",
    "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight11.f107",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight11.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight11.f107a",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight11.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight11.ap",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight11.launch_utc_seconds_of_day"
+   ]
   },
   {
    "file": "data/entry.yaml",
@@ -153,9 +204,57 @@
   },
   {
    "file": "data/entry.yaml",
+   "path": "space_weather.flight13.f107",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight13.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight13.f107a",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight13.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight13.ap",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight13.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
    "path": "space_weather.flight15.launch_utc_seconds_of_day",
    "status": "unofficial",
    "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight15.f107",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight15.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight15.f107a",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight15.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight15.ap",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight15.launch_utc_seconds_of_day"
+   ]
   },
   {
    "file": "data/ascent.yaml",
@@ -185,7 +284,9 @@
    "file": "data/ascent.yaml",
    "path": "initial_state.latitude",
    "status": "simulated",
-   "via": []
+   "via": [
+    "launch_site.starbase_latitude"
+   ]
   },
   {
    "file": "data/sensors.yaml",
@@ -231,18 +332,6 @@
   },
   {
    "file": "data/sensors.yaml",
-   "path": "sensors[24].bias_budget.rho",
-   "status": "simulated",
-   "via": []
-  },
-  {
-   "file": "data/sensors.yaml",
-   "path": "sensors[24].bias_budget.speed",
-   "status": "simulated",
-   "via": []
-  },
-  {
-   "file": "data/sensors.yaml",
    "path": "sensors[24].bias_budget.terms.speed_noise",
    "status": "simulated",
    "via": []
@@ -263,7 +352,11 @@
    "file": "data/sensors.yaml",
    "path": "sensors[24].bias_budget.terms.total",
    "status": "simulated",
-   "via": []
+   "via": [
+    "sensors[24].bias_budget.terms.speed_noise",
+    "sensors[24].bias_budget.terms.wind",
+    "sensors[24].bias_budget.terms.density"
+   ]
   }
  ]
 }

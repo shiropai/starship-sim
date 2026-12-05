@@ -1,0 +1,93 @@
+// C94 — auditor gaps (spec §16.9 C94; external audit §2.3, supervisor
+// verification #15–#18). One counterexample per reported gap, each of which
+// passed silently through the old auditor; thresholds are exact (each gap
+// must be caught).
+// Pass: (1) array paths such as sensors[13].noise_sigma resolve; (2) a
+// simulated value with a derived_from that does not exist is an error;
+// (3) a sourced value whose depends_on rests on an unofficial value is
+// flagged, also across files (entry.yaml space weather → launch time);
+// (4) a simulated value records what it rests on (via); (5) a source of kind
+// primary_cited_not_yet_read counts as secondary; (6) the secondary-only and
+// flagged reports cover every data file and name the items of the external
+// audit; the flagged report has entries with a non-empty via; (7) the
+// analog design criteria in code_constants.yaml are labelled analog and the
+// supervisor's 1.0 deg arms-closed threshold is registered.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { auditParams, lookup } from '../../web/src/data/audit';
+import { auditDataFile } from '../support/data_audit';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const S = { P: { url: 'https://example.org/p', kind: 'primary' }, W: { url: 'https://example.org/w', kind: 'secondary' }, U: { url: 'https://example.org/u', kind: 'primary_cited_not_yet_read' } };
+const unofficial = { value: 1, unit: 's', status: 'unofficial', kind: 'physical', sources: ['W'], retrieved: '2026-12-05', search_log: 'searched X for the launch time' };
+const sim = (from: string[], log: string) => ({ value: 2, unit: 's', status: 'simulated', kind: 'physical', method: 'm', derived_from: from, uncertainty: 'u', replace_with: 'r', search_log: log });
+
+describe('C94 auditor gaps', () => {
+  it('resolves array paths (sensors[N].field)', () => {
+    const doc = { sensors: [{ noise_sigma: { value: 3 } }] };
+    expect(lookup(doc, 'sensors[0].noise_sigma')).toEqual({ value: 3 });
+    expect(lookup(doc, 'sensors.0.noise_sigma')).toEqual({ value: 3 });
+  });
+
+  it('a simulated value with a missing derived_from input is an error', () => {
+    const r = auditParams({ sources: S, a: unofficial, b: sim(['nowhere.value'], 'log b') });
+    expect(r.errors.some((e) => e.includes('b: unknown input nowhere.value'))).toBe(true);
+  });
+
+  it('a sourced value resting on an unofficial one through depends_on is flagged, across files', () => {
+    const other = { sources: S, launch: unofficial };
+    const doc = { sources: S, f107: { value: 100, unit: 'sfu', status: 'sourced', kind: 'physical', sources: ['P'], depends_on: ['launch'] } };
+    const r = auditParams(doc, [other]);
+    expect(r.errors).toEqual([]);
+    expect(r.flagged).toEqual([{ path: 'f107', status: 'sourced (inherits)', via: ['launch'] }]);
+  });
+
+  it('a simulated value records the flagged inputs it rests on', () => {
+    const r = auditParams({ sources: S, a: unofficial, b: sim(['a'], 'log b') });
+    expect(r.flagged.find((f) => f.path === 'b')?.via).toEqual(['a']);
+  });
+
+  it('a cited primary that was not read counts as secondary', () => {
+    const r = auditParams({ sources: S, x: { value: 1, unit: 'm', status: 'sourced', kind: 'physical', sources: ['W', 'U'] }, y: { value: 1, unit: 'm', status: 'sourced', kind: 'physical', sources: ['W', 'P'] } });
+    expect(r.secondaryOnly).toEqual(['x']);
+  });
+
+  it('the reports cover every data file and name the audited items', () => {
+    const sec: string[] = JSON.parse(readFileSync(`${root}data/reports/secondary_only.json`, 'utf8')).paths;
+    for (const p of [
+      'vehicle.yaml:flights.flight7.events.meco', // #15 (a): S6a has no timeline
+      'ascent.yaml:target.perigee_min', // #15 (b): ascent.yaml was not scanned
+      'ascent.yaml:target.perigee_max',
+      'vehicle.yaml:flights.flight11.orbit.inclination', // #15 (c): S5b not yet read
+    ])
+      expect(sec, p).toContain(p);
+    const tile = (parse(readFileSync(`${root}data/sensors.yaml`, 'utf8')).sensors as { id: string }[]).findIndex((s) => s.id === 'ss_tile_temp_windward');
+    expect(sec).toContain(`sensors.yaml:sensors[${tile}].basis`); // TV news only
+    const flagged: { file: string; path: string; via: string[] }[] = JSON.parse(readFileSync(`${root}data/reports/flagged_values.json`, 'utf8')).values;
+    const files = new Set(flagged.map((f) => f.file));
+    for (const f of ['data/vehicle.yaml', 'data/entry.yaml', 'data/ascent.yaml', 'data/sensors.yaml']) expect(files.has(f), f).toBe(true);
+    for (const fl of [10, 11, 13, 15])
+      for (const k of ['f107', 'f107a', 'ap'])
+        expect(flagged.find((f) => f.path === `space_weather.flight${fl}.${k}`)?.via, `flight${fl} ${k}`).toEqual([`space_weather.flight${fl}.launch_utc_seconds_of_day`]);
+    expect(flagged.filter((f) => f.via.length > 0).length).toBeGreaterThan(0);
+    console.log(`C94: secondary-only ${sec.length}, flagged ${flagged.length} (${flagged.filter((f) => f.via.length > 0).length} with via)`);
+  });
+
+  it('every data file passes the cross-file audit (no dangling dependency)', () => {
+    for (const f of ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties']) expect(auditDataFile(f).errors, f).toEqual([]);
+  });
+
+  it('code constants: analog criteria labelled analog, supervisor 1.0 registered', () => {
+    const cc = parse(readFileSync(`${root}data/code_constants.yaml`, 'utf8'));
+    expect(cc.literals['core/src/fluid/pipe.rs']['1200.0'].kind).toBe('analog');
+    for (const v of ['0.84', '4.0', '0.48', '4.7', '3.8']) expect(cc.literals['core/src/fluid/settling.rs'][v].kind, v).toBe('analog');
+    expect((cc.manual as { file: string; pattern: string }[]).some((m) => m.file === 'core/src/tower/supervisor.rs' && m.pattern.includes('1.0'))).toBe(true);
+  });
+
+  it('no stale "Sample rate stays unverified" notes on sensors whose rate has a basis', () => {
+    const s = parse(readFileSync(`${root}data/sensors.yaml`, 'utf8')).sensors as Record<string, { status?: string; note?: string }>[];
+    for (const x of s) if (x.sample_rate?.status !== 'unverified') expect(JSON.stringify(x)).not.toContain('Sample rate stays unverified');
+  });
+});

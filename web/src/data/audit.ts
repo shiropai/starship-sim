@@ -56,10 +56,10 @@ export interface AuditResult {
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-/** Value at a dotted path, or undefined. */
+/** Value at a dotted path (array elements as `a[3].b` or `a.3.b`), or undefined. */
 export function lookup(doc: unknown, path: string): unknown {
   let v: unknown = doc;
-  for (const k of path.split('.')) {
+  for (const k of path.replace(/\[(\d+)\]/g, '.$1').split('.')) {
     if (Array.isArray(v) && /^\d+$/.test(k)) {
       v = v[Number(k)];
       continue;
@@ -70,7 +70,15 @@ export function lookup(doc: unknown, path: string): unknown {
   return v;
 }
 
-export function auditParams(doc: unknown): AuditResult {
+/** Source kinds that do not count as a primary basis (C94: a cited but unread primary is not read). */
+const NOT_PRIMARY: ReadonlySet<unknown> = new Set(['secondary', 'primary_cited_not_yet_read']);
+
+/**
+ * Audit one data file. `context` holds the other data files: a dependency path
+ * that is not in `doc` is resolved in them (C94: ascent.yaml and entry.yaml
+ * rest on vehicle.yaml values, and the flag chain must follow them).
+ */
+export function auditParams(doc: unknown, context: unknown[] = []): AuditResult {
   const errors: string[] = [];
   const counts: Record<Status, number> = { sourced: 0, design: 0, unverified: 0, calibrated: 0, derived: 0, analog: 0, unofficial: 0, simulated: 0 };
   const violations: string[] = [];
@@ -87,6 +95,23 @@ export function auditParams(doc: unknown): AuditResult {
     if (typeof url !== 'string' || !/^https?:\/\//.test(url)) errors.push(`sources.${id}: missing http(s) url`);
   }
   const knownSource = (id: unknown) => typeof id === 'string' && id in sources;
+  const resolve = (path: string): unknown => {
+    const own = lookup(doc, path);
+    if (own !== undefined) return own;
+    for (const c of context) {
+      const t = lookup(c, path);
+      if (t !== undefined) return t;
+    }
+    return undefined;
+  };
+  const depsOf = (n: Obj): unknown[] => {
+    const next: unknown[] = [];
+    if (Array.isArray(n.derived_from)) next.push(...n.derived_from);
+    if (Array.isArray(n.depends_on)) next.push(...n.depends_on);
+    if (typeof n.analog_of === 'string') next.push(n.analog_of);
+    if (Array.isArray(n.assumptions)) n.assumptions.forEach((a) => isObj(a) && Array.isArray(a.depends_on) && next.push(...a.depends_on));
+    return next;
+  };
 
   const checkSourceList = (path: string, list: unknown) => {
     if (list === undefined) return [];
@@ -140,7 +165,6 @@ export function auditParams(doc: unknown): AuditResult {
         if (!Array.isArray(node.sources) || node.sources.length === 0) errors.push(`${path}: unofficial parameter has no source URL`);
         need('retrieved');
         need('search_log');
-        flagged.push({ path, status, via: [] });
       }
       if (status === 'simulated') {
         if (value === null) errors.push(`${path}: simulated parameter has no value`);
@@ -150,28 +174,35 @@ export function auditParams(doc: unknown): AuditResult {
         need('uncertainty');
         need('replace_with');
         if (!Array.isArray(node.derived_from) || node.derived_from.length === 0) errors.push(`${path}: simulated parameter lists no derived_from inputs`);
-        flagged.push({ path, status, via: [] });
       }
-      if (status === 'calibrated' || status === 'derived' || status === 'analog' || status === 'simulated') {
-        // Flag inheritance (rule 7): resting on an unofficial/simulated input.
+      // C94: every dependency must exist (derived_from, depends_on, analog_of, assumptions).
+      for (const d of depsOf(node)) {
+        const t = typeof d === 'string' ? resolve(d) : undefined;
+        if (!isObj(t) || !('value' in t)) {
+          if (status === 'derived' || status === 'calibrated') continue; // reported below with their own wording
+          errors.push(`${path}: unknown input ${String(d)}`);
+        }
+      }
+      // Flag inheritance (rule 7, C94): any value resting, through any chain
+      // of dependencies in any data file, on an unofficial/simulated input.
+      // An unofficial value is itself a root; a simulated one is flagged and
+      // also records what it rests on.
+      if (status !== 'unverified') {
         const via: string[] = [];
         const seen = new Set<string>();
         const up = (n: Obj) => {
-          const next: unknown[] = [];
-          if (Array.isArray(n.derived_from)) next.push(...n.derived_from);
-          if (typeof n.analog_of === 'string') next.push(n.analog_of);
-          if (Array.isArray(n.assumptions)) n.assumptions.forEach((a) => isObj(a) && Array.isArray(a.depends_on) && next.push(...a.depends_on));
-          for (const d of next) {
+          for (const d of depsOf(n)) {
             if (typeof d !== 'string' || seen.has(d)) continue;
             seen.add(d);
-            const t = lookup(doc, d);
+            const t = resolve(d);
             if (!isObj(t)) continue;
             if (t.status === 'unofficial' || t.status === 'simulated') via.push(d);
             up(t);
           }
         };
         up(node);
-        if (via.length > 0 && status !== 'simulated') flagged.push({ path, status: `${status} (inherits)`, via });
+        if (status === 'unofficial' || status === 'simulated') flagged.push({ path, status, via });
+        else if (via.length > 0) flagged.push({ path, status: `${status} (inherits)`, via });
       }
       if (status === 'calibrated' || status === 'derived') {
         const deps = new Set<string>();
@@ -184,7 +215,7 @@ export function auditParams(doc: unknown): AuditResult {
         const visit = (d: string) => {
           if (seen.has(d)) return;
           seen.add(d);
-          const t = lookup(doc, d);
+          const t = resolve(d);
           if (!isObj(t)) return;
           if (t.status === 'unverified') bad.push(d);
           const next: unknown[] = [];
@@ -215,7 +246,7 @@ export function auditParams(doc: unknown): AuditResult {
         const from = node.derived_from;
         if (!Array.isArray(from) || from.length === 0) errors.push(`${path}: derived parameter lists no derived_from inputs`);
         else for (const d of from) {
-          const t = typeof d === 'string' ? lookup(doc, d) : undefined;
+          const t = typeof d === 'string' ? resolve(d) : undefined;
           if (!isObj(t) || !('value' in t)) errors.push(`${path}: unknown input ${String(d)}`);
           else if (t.kind === 'physical' && t.status !== 'sourced' && t.status !== 'derived')
             violations.push(`${path}: derived from ${String(d)}, which is ${String(t.status)}`);
@@ -226,7 +257,7 @@ export function auditParams(doc: unknown): AuditResult {
         if (value === null) errors.push(`${path}: sourced parameter has no value`);
         if (list.length === 0) errors.push(`${path}: sourced parameter has no source`);
         const kinds = list.map((id) => (isObj(sources[id as string]) ? (sources[id as string] as Obj).kind : undefined));
-        if (list.length > 0 && kinds.every((k) => k === 'secondary')) secondaryOnly.push(path);
+        if (list.length > 0 && kinds.every((k) => NOT_PRIMARY.has(k))) secondaryOnly.push(path);
       }
       if (status === 'calibrated') {
         if (value === null) errors.push(`${path}: calibrated parameter has no value`);
@@ -246,7 +277,7 @@ export function auditParams(doc: unknown): AuditResult {
               return;
             }
             for (const d of deps) {
-              const target = typeof d === 'string' ? lookup(doc, d) : undefined;
+              const target = typeof d === 'string' ? resolve(d) : undefined;
               if (!isObj(target) || !('value' in target)) errors.push(`${path}.assumptions[${i}]: unknown parameter ${String(d)}`);
             }
           });
@@ -254,11 +285,16 @@ export function auditParams(doc: unknown): AuditResult {
       }
       if (value === null && status !== 'unverified') errors.push(`${path}: null value must be unverified`);
       for (const [k, v] of Object.entries(node)) {
-        if (!['value', 'unit', 'status', 'sources', 'note', 'assumptions', 'kind', 'placeholder', 'formula', 'derived_from', 'calibrated_against', 'analog_of', 'reference_system', 'pages', 'similarity', 'evidence', 'pending_checkpoints', 'retrieved', 'search_log', 'method', 'uncertainty', 'replaces', 'replace_with'].includes(k)) walk(v, `${path}.${k}`);
+        if (!['value', 'unit', 'status', 'sources', 'note', 'assumptions', 'kind', 'placeholder', 'formula', 'derived_from', 'calibrated_against', 'analog_of', 'reference_system', 'pages', 'similarity', 'evidence', 'pending_checkpoints', 'retrieved', 'search_log', 'method', 'uncertainty', 'replaces', 'replace_with', 'depends_on'].includes(k)) walk(v, `${path}.${k}`);
       }
       return;
     }
-    if ('sources' in node) checkSourceList(path, node.sources);
+    if ('sources' in node) {
+      // A basis record ({status, sources} without a value, e.g. sensors[N].basis) counts too (C94).
+      const list = checkSourceList(path, node.sources);
+      const kinds = list.map((id) => (isObj(sources[id as string]) ? (sources[id as string] as Obj).kind : undefined));
+      if (node.status === 'sourced' && list.length > 0 && kinds.every((k) => NOT_PRIMARY.has(k))) secondaryOnly.push(path);
+    }
     for (const [k, v] of Object.entries(node)) {
       if (k === 'sources') continue;
       walk(v, path ? `${path}.${k}` : k);

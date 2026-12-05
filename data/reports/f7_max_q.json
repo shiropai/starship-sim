@@ -1,0 +1,22 @@
+{
+ "note": "Flight 7 max-q state from the webcast overlay (tools/f7_max_q.py); 'round' and 'trunc' bracket the unknown altitude rounding of the overlay.",
+ "speed_points": 71,
+ "speed_fit_rms_kmh": 4.04,
+ "altitude_points": 71,
+ "cases": {
+  "round": {
+   "t_plus_s": 63.3,
+   "altitude_m": 8438,
+   "speed_m_s": 317.9,
+   "density_kg_m3": 0.4987,
+   "q_Pa": 25208
+  },
+  "trunc": {
+   "t_plus_s": 62.8,
+   "altitude_m": 8785,
+   "speed_m_s": 315.1,
+   "density_kg_m3": 0.4785,
+   "q_Pa": 23750
+  }
+ }
+}
