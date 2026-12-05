@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 328 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 328**，匯出時間 2026-12-05 09:52 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 329 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 329**，匯出時間 2026-12-05 10:02 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1266,6 +1266,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督裁定 15 | 時間軸與導引 checkpoint 的未公開輸入（C28、C31、C34、C35、C50） | [ruling-2026-12-05-o-timeline-inputs.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-o-timeline-inputs.md) | §16.6 寫入先驗範圍、量表觀測量、乾重兩端退路、TVC 類比與敏感度、A4 再入攻角量測；程式交建置執行緒 |
 | 程式審查 14 | 審查 13 修正、C76 第 5 部分、C82 第 3–4 部分、C12、C63、C64（1ff0d36..48c2349） | [test-review-2026-12-05-j.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-j.md) | 無必修；三項小修交建置執行緒，無規格修改 |
 | 監督裁定 16 | 從直播 3D 姿態球讀再入攻角 | [ruling-2026-12-05-p-aoa-icon.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-p-aoa-icon.md) | 驗證條件與攻角定義寫入 §16.6 A4；程式交建置執行緒 |
+| 監督裁定 17 | 上升段阻力係數（C28，A1）；裁定 16 攻角退路、裁定 15 助推器乾重上限 | [ruling-2026-12-05-q-ascent-cd.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-q-ascent-cd.md) | Cd 類比曲線與敏感度寫入 §16.6 A1；攻角兩分支、乾重上限交建置執行緒 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1334,7 +1335,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 
 | ID | 構型 / 項目 | 校準 | 留出驗證 | 可調參數 | 邊界條件 | 門檻 | 依據 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A1 | V2 上升時間軸（C28） | Flight 7 | Flight 11（不得用來調任何參數） | super\_heavy.dry\_mass\_block2（助推器乾重）；待建：super\_heavy.throttle\_profile\_block2（節流剖面，3 段固定節流值）。共 4 個參數；觀測量與可辨識性見本節「校準觀測量」。先驗範圍 unverified，補齊前不得校準。推進劑量不是可調參數（程式審查 7 R7-1） | 起飛狀態：助推器推進劑量由 C87 從 Flight 7 直播量測（sourced，附不確定度）；量測完成前用有標註的 unofficial 範圍，C28 只報告 | Max-Q 時間 ±3%；MECO→熱分離間隔依上方時間門檻；MECO 絕對時間只報告；C76／C77 量測完成前只報告 | Nicholas 方案 1；核對 #5 S5-1、#8 S8-1、#9 S9-2 |
+| A1 | V2 上升時間軸（C28） | Flight 7 | Flight 11（不得用來調任何參數） | super\_heavy.dry\_mass\_block2（助推器乾重）；待建：super\_heavy.throttle\_profile\_block2（節流剖面，3 段固定節流值）。共 4 個參數；觀測量與可辨識性見本節「校準觀測量」。先驗範圍 unverified，補齊前不得校準。推進劑量不是可調參數（程式審查 7 R7-1）。上升段阻力係數也不是可調參數（監督裁定 17）：採類比實測曲線（analog，依細長比、頭錐、Reynolds 數、突出物的相似性挑選，飛行重建優於風洞，例如 Saturn V AS-501～AS-506、Ares I-X；選定後不可因校準結果更換），有動力底部阻力優先；不確定度取類比離散與 SU2（Mach 0.8、1.2、2、4，Euler 加平板摩擦，只報告）差異中較大者。校準時把 Cd 乘 1 ± 不確定度各跑一次，結論改變的參數改為只報告並標「受上升段 Cd 類比影響」 | 起飛狀態：助推器推進劑量由 C87 從 Flight 7 直播量測（sourced，附不確定度）；量測完成前用有標註的 unofficial 範圍，C28 只報告 | Max-Q 時間 ±3%；MECO→熱分離間隔依上方時間門檻；MECO 絕對時間只報告；C76／C77 量測完成前只報告 | Nicholas 方案 1；核對 #5 S5-1、#8 S8-1、#9 S9-2 |
 | A2 | V2 助推器返回與捕捉（C31） | Flight 7 | Flight 8（2025-03-06，B15）\[S12\] | 待建：super\_heavy.boostback\_reserve\_block2（boostback 預留推進劑，先驗範圍 unverified） | 熱分離狀態（同次飛行遙測） | 熱分離→boostback 結束、boostback 結束→捕捉，各依上方時間門檻；絕對時間只報告 | 核對 #6 S6-2、#8 S8-2、#9 S9-2；Flight 5 屬 Block 1，不用 |
 | A3 | V2 Ship 上升到 SECO（C34） | Flight 10（2025-08-26，Ship 37）\[S11\] | Flight 11 | ship.dry\_mass\_block2（Ship 乾重；C87 若能由直播量出就改為量測值並移出本欄）；待建：ship.throttle\_profile\_block2（Ship 節流剖面，2 段固定節流值）。共 3 個參數；觀測量與可辨識性見本節「校準觀測量」。先驗範圍 unverified | 熱分離狀態（同次飛行遙測） | 熱分離→SECO 依上方時間門檻；SECO 絕對時間、遠地點、傾角只報告 | 核對 #8 S8-1、S8-2、#9 S9-2；Flight 7、8 的 Ship 在 SECO 前失效，不能校準 |
 | A4 | V2 再入與翻轉（C35） | Flight 10 \[S11\] | Flight 11 | 沿用 A3 的 Ship 乾重；氣動與加熱依 C76 物理模型，不得用時間軸調整。再入攻角是量測輸入：由同一次飛行直播的 Ship 姿態球反解機體軸方向，與速度向量求夾角，標 unofficial 並寫 search\_log，不可拿來擬合時間軸，也不可由襟翼姿態推估（裁定 15）。攻角是機體軸與速度向量的夾角（速度方向由航跡角與由傾角、緯度推得的速度方位角組成），側滑一併報告。姿態球透視反解要先通過裁定 16 的驗證：鏡頭模型固定性與投影形式檢驗；在 Flight 10 的已知姿態（發射台與起飛時俯仰 90°、最大動壓附近俯仰約等於航跡角）報告誤差；正負號以遮擋或時間連續性決定並逐格記錄；不確定度由像素解析度經 Jacobian 傳遞並計入驗證系統誤差，條件數太差的畫面依寫明的門檻排除。驗證誤差大於 10° 時，攻角改為只報告，C35 在攻角範圍兩端各跑一次（裁定 16） | 進入介面狀態（A10，同次飛行遙測） | 再入→翻轉、翻轉→引擎 3 降 2，各依上方時間門檻；絕對時間只報告 | 核對 #8 S8-2、#9 S9-2 |
