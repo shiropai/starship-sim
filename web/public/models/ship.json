@@ -1,0 +1,46 @@
+{
+ "body": {
+  "diameter": 9.0,
+  "diameter_y": 9.0,
+  "height": 52.0
+ },
+ "flaps": [
+  {
+   "zmin": 35.0,
+   "zmax": 41.9,
+   "ymin": 4.5,
+   "ymax": 6.6,
+   "xmin": -0.425,
+   "xmax": 0.425
+  },
+  {
+   "zmin": 0.0,
+   "zmax": 13.0,
+   "ymin": 4.5,
+   "ymax": 8.3,
+   "xmin": -0.425,
+   "xmax": 0.425
+  },
+  {
+   "zmin": 35.0,
+   "zmax": 41.9,
+   "ymin": -6.6,
+   "ymax": -4.5,
+   "xmin": -0.425,
+   "xmax": 0.425
+  },
+  {
+   "zmin": 0.0,
+   "zmax": 13.0,
+   "ymin": -8.3,
+   "ymax": -4.5,
+   "xmin": -0.425,
+   "xmax": 0.425
+  }
+ ],
+ "tile_zone": {
+  "center_azimuth_deg": 0.0,
+  "arc_deg": 180.0,
+  "side": "+x (windward)"
+ }
+}

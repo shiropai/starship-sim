@@ -18,6 +18,10 @@ photos:
     url: https://x.com/i/broadcasts/2brajgZlOKRMka
     frame: "official Flight 15 webcast, 1080p, broadcast 2950 s (T-0:23): V3 stack on Pad 2, hot-staging ring and grid fins; crop x 830-1030, y 360-520"
     view: "side view from the ground, camera below the ring (slight upward look)"
+  F15_SHIP_CATCH:
+    url: https://x.com/i/broadcasts/2brajgZlOKRMka
+    frame: "official Flight 15 webcast, 1080p, broadcast 84188 s (T+22:33:34): drone view of Ship 42 held by the Pad 2 tower arms; crop x 900-1320, y 200-800"
+    view: "side view, roughly level, overcast; the forward flap on the left is seen close to planform"
   F5_CATCH_DRONE:
     url: https://content.spacex.com/cms-assets/assets/Flight5_Booster_Catch_Andy_Drone_20241013_1080_Short_e1547e5356.mp4
     frame: "official SpaceX Flight 5 booster-catch drone video (linked from the Flight 5 page), 1080p 60 fps, 22 s"
@@ -159,3 +163,103 @@ dimensions:
       scale_basis: "Super Heavy diameter 9 m = 66 px, as above"
       measurement: "ring top to the front fin centre = 35.75 px"
       uncertainty: "1 sigma 0.3 m (slight upward camera angle)"
+  ship.forward_flap_root:
+    value: 6.9
+    unit: m
+    photo_estimate:
+      scale_px: 85
+      scale_m: 9.0
+      measured_px: 65
+      photo: F15_SHIP_CATCH
+      scale_basis: "Ship diameter 9 m = 85 px (median over rows 330-415, spread 0.5 px); check: nose to base 487 px = 51.6 m vs 52 m (S15), -0.8 %"
+      measurement: "forward flap root along the body, leading-edge root to trailing-edge root = 65 px"
+      uncertainty: "1 sigma 0.5 m; flap orientation relative to the camera not known (projected length)"
+  ship.forward_flap_span:
+    value: 2.1
+    unit: m
+    photo_estimate:
+      scale_px: 85
+      scale_m: 9.0
+      measured_px: 20
+      photo: F15_SHIP_CATCH
+      scale_basis: "Ship diameter 9 m = 85 px (median over rows 330-415, spread 0.5 px); check: nose to base 487 px = 51.6 m vs 52 m (S15), -0.8 %"
+      measurement: "body edge to flap tip = 20 px"
+      uncertainty: "1 sigma 0.3 m; projected, a lower bound if the flap is not in the image plane"
+  ship.forward_flap_tip:
+    value: 2.1
+    unit: m
+    photo_estimate:
+      scale_px: 85
+      scale_m: 9.0
+      measured_px: 20
+      photo: F15_SHIP_CATCH
+      scale_basis: "Ship diameter 9 m = 85 px (median over rows 330-415, spread 0.5 px); check: nose to base 487 px = 51.6 m vs 52 m (S15), -0.8 %"
+      measurement: "outer (tip) edge length = 20 px"
+      uncertainty: "1 sigma 0.3 m"
+  ship.aft_flap_root:
+    value: 13.0
+    unit: m
+    photo_estimate:
+      scale_px: 60
+      scale_m: 9.0
+      measured_px: 86.7
+      photo: F15_STACK
+      scale_basis: "Ship diameter 9 m = 60 px in the Flight 15 stack still (crop x 830-1010), body edges at 3x zoom columns 240 and 420"
+      measurement: "aft flap root along the body (3x zoom 690 to 950) = 86.7 px"
+      uncertainty: "1 sigma 0.6 m (edge +/-5 zoom px); planform seen face-on (flaps extend left and right)"
+  ship.aft_flap_span:
+    value: 3.8
+    unit: m
+    photo_estimate:
+      scale_px: 60
+      scale_m: 9.0
+      measured_px: 25.3
+      photo: F15_STACK
+      scale_basis: "Ship diameter 9 m = 60 px in the Flight 15 stack still (crop x 830-1010), body edges at 3x zoom columns 240 and 420"
+      measurement: "body edge to flap tip, mean of left 72 and right 80 zoom px = 25.3 px"
+      uncertainty: "1 sigma 0.3 m (left and right differ by 0.4 m)"
+  ship.aft_flap_tip:
+    value: 8.0
+    unit: m
+    photo_estimate:
+      scale_px: 60
+      scale_m: 9.0
+      measured_px: 53.3
+      photo: F15_STACK
+      scale_basis: "Ship diameter 9 m = 60 px in the Flight 15 stack still (crop x 830-1010), body edges at 3x zoom columns 240 and 420"
+      measurement: "outer edge (3x zoom 790 to 950) = 53.3 px"
+      uncertainty: "1 sigma 0.6 m"
+  ship.tile_arc_deg:
+    value: 180
+    unit: deg
+    photo_estimate:
+      photo: F15_STACK
+      scale_px: 1
+      scale_m: 180
+      measured_px: 1
+      capped: false
+      scale_basis: "windward view of the stack: the black tile surface spans the full visible width of the Ship"
+      measurement: "black tiles from the left to the right limb of the body = 1 (half circumference visible)"
+      uncertainty: "lower bound: a full-width black band in a side view means at least 180 deg; the exact edge is not visible"
+  ship.flap_thickness:
+    value: 0.85
+    unit: m
+    photo_estimate:
+      scale_px: 85
+      scale_m: 9.0
+      measured_px: 8
+      photo: F15_SHIP_CATCH
+      scale_basis: "Ship diameter 9 m = 85 px, as for the forward flap"
+      measurement: "right aft flap seen edge-on, rows 445-520, dark band columns 178 to 185 = 8 px (its 75 px height, 7.9 m, matches the 8.0 m aft-flap tip from the stack still)"
+      uncertainty: "1 sigma 0.2 m (edges +/-2 px; slight obliquity widens it, so an upper bound); used for all four flaps"
+  ship.nose_length:
+    value: 10.1
+    unit: m
+    photo_estimate:
+      scale_px: 85
+      scale_m: 9.0
+      measured_px: 95
+      photo: F15_SHIP_CATCH
+      scale_basis: "Ship diameter 9 m = 85 px, as for the forward flap"
+      measurement: "nose tip (row 45) to where the body edge becomes straight (row 140) = 95 px"
+      uncertainty: "1 sigma 0.5 m (the end of the curve is gradual); profile shape not measured, modelled as a cone"

@@ -83,3 +83,6 @@ jobs:
       - run: python -I tools/models/super_heavy.py out/models
       - run: node tools/cad/validate.mjs out/models/super_heavy_cad.glb
       - run: python -I tools/models/compare_json.py out/models/super_heavy.json web/public/models/super_heavy.json
+      - run: python -I tools/models/ship.py out/models
+      - run: node tools/cad/validate.mjs out/models/ship_cad.glb
+      - run: python -I tools/models/compare_json.py out/models/ship.json web/public/models/ship.json
