@@ -6,6 +6,8 @@ Usage: tools/.venv/bin/python -I tools/webcast_overlay.py VIDEO.mp4 LAYOUT OUT.j
 LAYOUT is the overlay geometry of the broadcast:
   720p  - 1280x720 replay, Flight 10 layout (speed x 57-157, altitude
           x 182-252, clock x 582-752, all y 643-675)
+  720p_ascent - same broadcast during booster ascent, vehicle numbers on the
+          right (speed x 1030-1110, altitude x 1148-1218, y 645-675)
 
 Each crop is upscaled 3x, converted to grey, inverted and read by
 tesseract as one line (digits; altitude also '.', clock also ':'). The
@@ -26,6 +28,7 @@ from pathlib import Path
 
 LAYOUTS = {
     "720p": {"speed": (100, 32, 57, 643), "altitude": (70, 32, 182, 643), "clock": (170, 32, 582, 643)},
+    "720p_ascent": {"speed": (80, 30, 1030, 645), "altitude": (70, 30, 1148, 645), "clock": (170, 32, 582, 643)},
 }
 WHITELIST = {"speed": "0123456789", "altitude": "0123456789.", "clock": "0123456789:"}
 
