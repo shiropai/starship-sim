@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 332 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 332**，匯出時間 2026-12-05 14:24 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 335 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 335**，匯出時間 2026-12-05 14:26 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1271,6 +1271,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 稽核逐項核對 | 外部稽核報告 29 項（main c7c4c3a） | [audit-verification-2026-12-05.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/audit-verification-2026-12-05.md) | 8 項 Bug 確認、3 項高估、1 項不成立（C49 負推進劑）；判定與優先等級寫入 §16.9 |
 | 監督裁定 18 | 3D 模型高仿門檻 | [ruling-2026-12-05-r-3d-fidelity.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-r-3d-fidelity.md) | C65–C68 改稱尺寸骨架；新增 C120–C124 高仿幾何，排在 C70 之前 |
 | 程式審查 15 | C28 上升校準、Cd 類比、攻角補充（a6f083e..c7c4c3a） | [test-review-2026-12-05-k.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-k.md) | R15-2 的 u(M) 寫入 §16.6 A1；R15-1、R15-3 交建置執行緒 |
+| 監督裁定 19 | C99 Raptor L1 類比重建 | [ruling-2026-12-05-s-c99-l1-rebuild.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-s-c99-l1-rebuild.md) | 兩個比值門檻、逐項更換順序、重跑與 C26 規則寫入 §16.9 C99 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1451,7 +1452,7 @@ Nicholas 12/4 決定（取代 12/3 的「V2 為主軸、V2 與 V3 可選」）�
 | C96 | P0 | 發射場與時間：發射台座標改用 FAA 2022 PEA 與 2025/04 Final Tiered EA 的 WGS84 座標；Flight 7 事件時間由已下載的官方直播疊字重新量測，撤掉只掛空連結 S6a 的 sourced；Flight 10、11、13、15 的 UTC 發射時刻改由官方直播時戳、FAA NOTAM 或 Space-Track TLE 歷元確認（Flight 11 距 UTC 午夜只有 4.3 分鐘）；計畫時間軸（All Times Approximate）改標計畫值，不當實測；Flight 11 軌道根數實際讀 JSR #850 並與 CelesTrak 交叉比對；ascent.yaml 的 perigee\_min、perigee\_max 補一手來源；太空天氣指數依新發射時刻重算 | 每個值都是 sourced（附頁碼或時間戳）或明確降級；C73 不再有只靠 Wikipedia 的 sourced | C76、C77、C94 | #15、#22 確認；Flight 7 事件時間是 A1 校準航次，最急 |
 | C97 | P0 | 載具總體數據：V2、V3 尺寸、推力、推進劑總量改核對 SpaceX 官方頁、FAA 2025/04 Tiered EA、2026/01 LC-39A Final EIS、2026/02 RTLS Tiered EA；最低節流 40% 另找一手來源 | 報告列出的 20 筆 unofficial 逐筆查過，找到一手就改 sourced，找不到寫 search\_log | C85、C87 | 報告建議，核對未逐筆列出 |
 | C98 | P1 | Starbase 大氣與風：以 NOAA IGRA v2 站 USM00072250（Brownsville）實測剖面取代 KSC PRA-63；MERRA-2 或 ERA5 補 35–80 km；HWM14（Drob et al. 2015）高層風；MIL-HDBK-1797 Dryden、von Kármán 亂流與 1-cos 陣風 | 資料入庫並附版本與下載日期；密度散布統計可由原始資料重算；C105 使用這些資料 | 無 | #21 部分（已標 analog，但有更好的一手來源，依規則 6 更換） |
-| C99 | P1 | Raptor L1 類比重建（§2.4）：目前堆疊（2019 幾何、1973 SSME 效率、1981 無氣膜冷卻甲烷夾套、1971 噴注壓降、沸點密度）導致預燃室 1,195／1,210 bar、甲烷泵出口 1,740 bar、距折返只有 0.53 K、RVac 2 面積比大於 RVac 3、V2 真空比衝高於 V3。改查現代文獻：RS-25 Block II 與 P&W ATD 渦輪泵、NASA IPD 全流量分級燃燒論文、RD-170／180 富氧預燃室、NASA 過冷 LOX／LCH4 物性、含氣膜冷卻的甲烷再生冷卻壓降 | 重建後泵出口與預燃室壓力落在所選類比引擎的已展示範圍內，或依 §16.1 規則 9 標模型調整並說明；設計點離折返的裕度寫入報告；新增物理合理性門檻：泵出口壓力與 Pc 的比值（目前約 4.9，SSME 約 2.2）和 SSME、RD-180 等有來源的值比較，超出時依規則 6 重新搜尋現代類比並重做裁定 8 第 4.1 點的搜尋。RVac 2、RVac 3 與 V2、V3 比衝倒掛是共用喉部假設造成的，列為模型限制並在頁面顯示，直到重建解決。這項會改動 MA-002 與監督裁定 2–11 的前提，開始前需要監督裁定 | C25、C45、C75 | #19 確認（新信號，比 0.53 K 更直接）；#20 部分（已記錄在 C84 發現） |
+| C99 | P1 | Raptor L1 類比重建（§2.4）：目前堆疊（2019 幾何、1973 SSME 效率、1981 無氣膜冷卻甲烷夾套、1971 噴注壓降、沸點密度）導致預燃室 1,195／1,210 bar、甲烷泵出口 1,740 bar、距折返只有 0.53 K、RVac 2 面積比大於 RVac 3、V2 真空比衝高於 V3。改查現代文獻：RS-25 Block II 與 P&W ATD 渦輪泵、NASA IPD 全流量分級燃燒論文、RD-170／180 富氧預燃室、NASA 過冷 LOX／LCH4 物性、含氣膜冷卻的甲烷再生冷卻壓降 | 重建後泵出口與預燃室壓力落在所選類比引擎的已展示範圍內，或依 §16.1 規則 9 標模型調整並說明；設計點離折返的裕度寫入報告；物理合理性門檻（監督裁定 19，先於任何更換寫定）：泵出口壓力／Pc（兩台泵各算，目前約 4.9，SSME 約 2.2）與渦輪壓比（兩台渦輪各算，C25 設計點約 2.8）都要在參考引擎範圍上限 × 1.25（數值設定）以內；參考值取自附頁碼的公開文件，至少含 SSME 與 RD-170／RD-180（例如 NATO RTO-EN-AVT-150），先寫進資料檔才能開始更換；超出時不得調數值硬塞，依規則 9 標模型調整並寫出超出量。類比依序逐項查找，找到有頁碼的值就以「技術年代與循環更接近」為理由更換，不看結果好壞，每項寫 search\_log：渦輪泵效率（RS-25 Block II、P&W ATD、IPD，重做裁定 8 第 4.1 點）、推進劑入口狀態（NASA 過冷 LOX／LCH4；Raptor 過冷有一手說法才採用，否則維持沸點並標 analog）、冷卻夾套壓降（膜冷卻甲烷再生冷卻；找不到維持 0.977 並記錄偏差方向）、噴注器壓降（比 SP-125 更新的分級燃燒設計值）。一次換一項，每項記錄設計溫度、折返裕度、兩個比值與 C25、C26、C45、C84 關鍵輸出（只說明影響，不決定換不換）。裁定 2–11 的方法（MA-002、固定幾何阻塞渦輪、設計溫度選法、折返與分支規則、F-4、富燃平衡模型）不變，換完後依原選法重新推導設計溫度；C25、C27、C45、C46、C47、C75、C84 改回待補依據，重跑且 CI 全綠後再打勾；MA-002 調整量與「超出類比不確定度」標示依新結果重寫，落在類比不確定度內就移除。C26 是唯一的獨立驗證（A14），必須維持 ±3%，超出時照實記錄成驗證失敗交監督，不得再調整拉回。RVac 2、RVac 3 與 V2、V3 比衝倒掛是共用喉部假設造成的，列為模型限制並在頁面顯示，直到有 Raptor 2 或 3 的喉部來源（裁定 19 第 3.5 點，本項不改共用喉部）。參考值蒐集可與 P0 並行 | C25、C45、C75 | #19 確認（新信號，比 0.53 K 更直接）；#20 部分（已記錄在 C84 發現） |
 | C100 | P1 | entry.yaml 的 17 個佔位值：參考面積與鼻錐半徑由已 sourced 尺寸與 ship\_nose\_profile 推導；進入介面值（entry.yaml 已有）接進 C50；翻轉高度由直播量測；落區由 FAA、MARAD 印度洋公告計算；熱流上限用已推導的 358 kW/m²；蒙地卡羅散布另找依據 | entry.yaml 沒有 unverified 佔位值被程式讀取 | C50、C76 | 報告建議；C50 讀佔位值見 #28 |
 | C101 | P1 | 氣動類比：稀薄流改用 NASA Shuttle Orbiter、X-38、Orion 的 DSMC 橋接論文（Moss、Glass、Greene，有明確參考長度）取代 Viking 球錐；上升段改查 Ares I、SLS 風洞與飛試數據；對 Starship 實際外形（含襟翼、格柵翼、羽流）跑黏性 RANS（SU2） | 每個係數表附來源與相似性理由；SU2 結果附網格收斂證據；與監督裁定 17 的 Cd 類比規則一致 | C28、C81 | #21 部分 |
 | C102 | P1（GNSS）／P2（其餘） | 感測器與塔：SLS、Orion DFI 與 Space Shuttle OFI、MADS 補進 search\_log（程式審查 14 R14-1）；換成單一航太級 IMU 規格書與無 600 m/s 限速的太空 GNSS（例如 NASA Navigator），取代拼裝規格與 OEM729；熱電偶與液位計改用適用的規格；塔臂運動學由 Flight 5、7、8、15 多機位官方捕捉影片做立體標定 | sensors.yaml、tower.yaml 沒有 unverified 佔位值被程式讀取；每個規格來自單一文件 | C53、C54、C69 | #21：OEM729 有 600 m/s 出口管制限速，在軌道速度不能用，確認（監督先前漏掉） |
@@ -1513,7 +1514,7 @@ C65–C68 維持打勾，但名稱改為「尺寸骨架」：它們只檢查尺�
 | 1 | 階段 0 的 P0：C94、C95（C80、C30、C50、C82）、C88、C89、C90（塔臂監督器）、C91 | 先修稽核器與無效測試，讓之後的綠燈可信 |
 | 2 | 階段 1 的 P0：C96（Flight 7 事件時間最急）、C97（與 1 並行） | 資料工作不依賴程式修正 |
 | 3 | 階段 2 的 P0 排程：C112 的 README 與首頁說明立即寫上 | 整合本身依賴 4–5 |
-| 4 | P1：C92、C90（接觸模型）、C95 其餘、C99（先取得監督裁定）、C102（GNSS）、C98、C96 的 UTC 時刻、C104、C105、C100、C101 | WGS84 與自轉地球在整合前完成 |
+| 4 | P1：C92、C90（接觸模型）、C95 其餘、C99（依監督裁定 19）、C102（GNSS）、C98、C96 的 UTC 時刻、C104、C105、C100、C101 | WGS84 與自轉地球在整合前完成 |
 | 5 | 階段 2：C106–C111 → C112 | C112 依賴前面全部 |
 | 6 | 階段 3：C114–C119 跟著階段 2；P2：C93、C113、C102 其餘、C103 |  |
 | 7 | 3D 高仿：C120–C124（各自先交細節清單），與 1–6 平行 | 通過後才做 C70、C71、C72、C39、C40、C44 |
