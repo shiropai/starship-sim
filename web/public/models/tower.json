@@ -1,0 +1,13 @@
+{
+ "height_with_rod": 149.352,
+ "base_z": 0.0,
+ "height_structure": 146.304,
+ "side_outer": 14.1,
+ "bays": 43,
+ "bay_height": 3.402418604651163,
+ "solids": 1,
+ "is_valid": true,
+ "triangles": 7156,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0
+}

@@ -100,6 +100,10 @@ sources:
     title: "SpaceX: Starship vehicle page (read 2026-12-04): system 124 m, 9 m; Starship 52 m, 1,600 t propellant, 1,614 tf, six engines (3 Raptor + 3 RVac); Super Heavy 72 m, 3,650 t, 8,240 tf, 33 Raptors (13 center maneuverable, 20 outer); Raptor 1.3 m diameter, 2.9 m height, 250 tf. Unversioned (current vehicle)."
     url: https://www.spacex.com/vehicles/starship/
     kind: primary
+  FAA_PEA2022:
+    title: "FAA, Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site (June 2022), section 2.1.4.3 Integration Towers, p. 34 (PDF p. 43)"
+    url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    kind: primary
   FAA_EA2025:
     title: "FAA, Final Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site (April 2025), Table 2 p.10: launch-vehicle specifications (2022 PEA and 'upgraded' envelopes)"
     url: https://www.faa.gov/media/94346
@@ -199,6 +203,22 @@ earth:
     status: sourced
     sources: [ WGS84 ]
     kind: physical
+
+tower:
+  height:
+    value: 146.304
+    unit: m
+    status: sourced
+    sources: [ FAA_PEA2022 ]
+    kind: physical
+    note: "C68: 'Each tower would be approximately 480 feet tall with a 10-foot lightning rod on top' (one by Pad A, one by proposed Pad B); 480 ft = 146.304 m, without the rod. Approximate, as proposed in 2022."
+  lightning_rod:
+    value: 3.048
+    unit: m
+    status: sourced
+    sources: [ FAA_PEA2022 ]
+    kind: physical
+    note: "C68: 10 ft lightning rod on top of each tower (same sentence)."
 
 aerothermo:
   tauber_swept_cylinder_c:

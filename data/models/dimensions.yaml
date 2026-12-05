@@ -22,6 +22,10 @@ photos:
     url: https://x.com/i/broadcasts/2brajgZlOKRMka
     frame: "official Flight 15 webcast, 1080p, broadcast 84188 s (T+22:33:34): drone view of Ship 42 held by the Pad 2 tower arms; crop x 900-1320, y 200-800"
     view: "side view, roughly level, overcast; the forward flap on the left is seen close to planform"
+  F15_TOWER:
+    url: https://x.com/i/broadcasts/2brajgZlOKRMka
+    frame: "official Flight 15 webcast, 1080p, broadcast 84132 s (T+22:32:38): drone view of the Pad 2 tower holding Ship 42; crop x 780-1080, y 200-1060"
+    view: "oblique from above; one tower face seen nearly face-on; tower base hidden by the overlay"
   F5_CATCH_DRONE:
     url: https://content.spacex.com/cms-assets/assets/Flight5_Booster_Catch_Andy_Drone_20241013_1080_Short_e1547e5356.mp4
     frame: "official SpaceX Flight 5 booster-catch drone video (linked from the Flight 5 page), 1080p 60 fps, 22 s"
@@ -38,6 +42,8 @@ dimensions:
   super_heavy.diameter: { value: 9.0, unit: m, from: super_heavy.diameter }
   super_heavy.height: { value: 72.0, unit: m, from: super_heavy.height_block3 }
   ship.diameter: { value: 9.0, unit: m, from: ship.diameter }
+  tower.height: { value: 146.304, unit: m, from: tower.height }
+  tower.lightning_rod: { value: 3.048, unit: m, from: tower.lightning_rod }
   raptor3.throat_radius: { value: 0.1107948, unit: m, from: raptor.raptor3.l1.throat_radius }
   raptor3.area_ratio: { value: 34.34, unit: "1", from: raptor.raptor3.l1.nozzle_area_ratio }
   rvac3.area_ratio: { value: 81.56705721, unit: "1", from: raptor.rvac3.area_ratio }
@@ -272,3 +278,47 @@ dimensions:
     convention:
       source: "NASA SP-8120, Liquid Rocket Engine Nozzles (1976), NTRS 19770009165, p. 12: bell length is specified as a percent of a 15-degree-half-angle cone of the same area ratio, e.g. an 80 % bell"
       note: "Raptor bell lengths are not published; the common 80 % bell is used for the shape only. Exit diameters follow from the throat and area ratio, not from this fraction."
+  tower.side:
+    value: 14.1
+    unit: m
+    photo_estimate:
+      scale_px: 56
+      scale_m: 9.0
+      measured_px: 88
+      photo: F15_TOWER
+      scale_basis: "Ship diameter 9 m = 56 px at crop row 250 (Ship held next to the tower, same range)"
+      measurement: "outer edges of the tower truss at crop row 250, columns 68 to 155 = 88 px"
+      uncertainty: "the face looks face-on (one face's X bracing visible), so taken as the side; if seen at an angle the side is down to 10.0 m. Pad 1 (F7 still) gave 15.1 m apparent. 1 sigma 0.5 m for the reading"
+  tower.column_width:
+    value: 1.3
+    unit: m
+    photo_estimate:
+      scale_px: 56
+      scale_m: 9.0
+      measured_px: 8
+      photo: F15_TOWER
+      scale_basis: "Ship diameter 9 m = 56 px at crop row 250 (Ship held next to the tower, same range)"
+      measurement: "left corner column at crop row 250, columns 70 to 78 = 8 px"
+      uncertainty: "1 sigma 0.3 m (edges +/-2 px)"
+  tower.brace_width:
+    value: 0.5
+    unit: m
+    photo_estimate:
+      scale_px: 56
+      scale_m: 9.0
+      measured_px: 3
+      photo: F15_TOWER
+      scale_basis: "Ship diameter 9 m = 56 px at crop row 250 (Ship held next to the tower, same range)"
+      measurement: "diagonal brace width across the member = 3 px"
+      uncertainty: "1 sigma 0.2 m (at the resolution limit)"
+  tower.brace_spacing:
+    value: 3.38
+    unit: m
+    photo_estimate:
+      scale_px: 56
+      scale_m: 9.0
+      measured_px: 21
+      photo: F15_TOWER
+      scale_basis: "Ship diameter 9 m = 56 px at crop row 250, as above"
+      measurement: "vertical spacing of the repeated diagonal braces on the visible face (crop rows 383 to 530, 7 braces) = 21 px"
+      uncertainty: "1 sigma 0.3 m; the view is oblique from above, which shortens vertical spacings slightly (an underestimate of a few percent)"
