@@ -5,7 +5,8 @@
 // and Roache's Grid Convergence Index of the fine-grid drag coefficient
 // (Celik et al. 2008 procedure, safety factor 1.25) is below the design
 // threshold sim.cfd_gci_threshold. The GCI is recomputed here independently
-// from the three raw drag values in cfd/results/c12_gci.json.
+// from the three raw drag values in cfd/results/c12_gci.json. The safety
+// factor is 1.25 only inside the asymptotic range (Roache ratio within 5 % of 1).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
@@ -28,7 +29,16 @@ it('C12 fine-grid GCI below the design threshold', () => {
   const e32 = m3.cd - m2.cd;
   expect(e32 / e21).toBeGreaterThan(0); // monotone convergence
   const order = Math.abs(Math.log(Math.abs(e32 / e21))) / Math.log(r);
-  const gci = (1.25 * Math.abs((m1.cd - m2.cd) / m1.cd)) / (r ** order - 1);
+  // Asymptotic range (Roache; review 14 R14-3): GCI_32 / (r^p GCI_21) within
+  // 5 % of 1 allows the 1.25 safety factor, otherwise Fs = 3.
+  const gci32 = (1.25 * Math.abs((m2.cd - m3.cd) / m2.cd)) / (r ** order - 1);
+  const gci21 = (1.25 * Math.abs((m1.cd - m2.cd) / m1.cd)) / (r ** order - 1);
+  const asym = gci32 / (r ** order * gci21);
+  const fs = Math.abs(asym - 1) <= 0.05 ? 1.25 : 3;
+  console.log(`C12: asymptotic-range ratio ${asym.toFixed(4)} → safety factor ${fs}`);
+  expect(Math.abs(asym - res.asymptotic_ratio)).toBeLessThan(1e-12);
+  expect(res.safety_factor).toBe(fs);
+  const gci = (fs * Math.abs((m1.cd - m2.cd) / m1.cd)) / (r ** order - 1);
   console.log(`C12: CD ${m3.cd.toFixed(5)} / ${m2.cd.toFixed(5)} / ${m1.cd.toFixed(5)} (coarse→fine), r ${r.toFixed(3)}, observed order ${order.toFixed(2)}, GCI_fine ${(100 * gci).toFixed(3)} % (limit ${100 * thr.value} %)`);
   expect(Math.abs(gci - res.gci_fine)).toBeLessThan(1e-12);
   expect(gci).toBeLessThan(thr.value);

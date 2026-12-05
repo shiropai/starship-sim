@@ -29,5 +29,8 @@
  "observed_order": 0.5032034166752526,
  "monotone": true,
  "extrapolated": 1.2110922784655347,
+ "gci_coarse": 0.006760507124988657,
+ "asymptotic_ratio": 1.0015925676044228,
+ "safety_factor": 1.25,
  "gci_fine": 0.0047622134725581996
 }

@@ -29,8 +29,14 @@ p = abs(math.log(abs(e32 / e21))) / math.log(r21)  # constant r
 ext = (r21 ** p * f1 - f2) / (r21 ** p - 1)
 ea21 = abs((f1 - f2) / f1)
 gci_fine = 1.25 * ea21 / (r21 ** p - 1)
+# Asymptotic-range check (Roache; review 14 R14-3): GCI_32 / (r^p GCI_21) ~ 1.
+# The 1.25 safety factor is used only if it is within 5 % of 1, else Fs = 3.
+gci_32 = 1.25 * abs((f2 - f3) / f2) / (r32 ** p - 1)
+asym = gci_32 / (r21 ** p * gci_fine)
+fs = 1.25 if abs(asym - 1) <= 0.05 else 3.0
+gci_fine = fs * ea21 / (r21 ** p - 1)
 res = {"case": "inviscid Mach 3 circular cylinder (test case)", "quantity": "CD", "meshes": meshes,
        "r21": r21, "r32": r32, "observed_order": p, "monotone": e32 / e21 > 0, "extrapolated": ext,
-       "gci_fine": gci_fine}
+       "gci_coarse": gci_32, "asymptotic_ratio": asym, "safety_factor": fs, "gci_fine": gci_fine}
 json.dump(res, open(out, "w"), indent=1)
 print(json.dumps(res, indent=1))

@@ -400,11 +400,11 @@ sensors:
       unit: Hz
       status: simulated
       kind: physical
-      method: "Rule 7 (spec 16.1), C79 / R13-3: the analog level transmitter (AMI Model 175, see noise_sigma) responds in 300 ms (product page), so it cannot deliver independent readings faster than about 3 per second; sampling at 10 Hz gives three samples per response time, enough to follow the transmitter output."
+      method: "Sampling design, not a hardware specification (review 14 R14-1). Rule 7 (spec 16.1), C79 / R13-3: the analog level transmitter (AMI Model 175, see noise_sigma) responds in 300 ms (product page), so it cannot deliver independent readings faster than about 3 per second; sampling at 10 Hz gives three samples per response time, enough to follow the transmitter output."
       derived_from: [ "sensors[6].noise_sigma" ]
       uncertainty: "The flight sampling rate of a propellant level measurement is not published; any rate above about 3.3 Hz resolves the 300 ms transmitter response, so 10 Hz is a choice inside that range."
       replace_with: "A published level-sensor sampling rate for a launch vehicle."
-      search_log: "C79 2026-12-05 (sh_lox_level rate): Ares I-X DFI list (Huebner et al. IAC-09-D2.6.5 Table 1) has no level class; Goushcha 2024 covers pressures only; no Starship level telemetry rate published."
+      search_log: "C79 2026-12-05 (sh_lox_level rate): Ares I-X DFI list (Huebner et al. IAC-09-D2.6.5 Table 1) has no level class; Goushcha 2024 covers pressures only; no Starship level telemetry rate published. Also checked 2026-12-05 (review 14 R14-1): SLS/Artemis I DFI (Goushcha 2024, NTRS 20230017174: pressure sensor rates only, static < 100 Hz, unsteady 100 Hz-5 kHz); Orion EFT-1 DFI papers (NTRS 20160010019, 20150020957: thermocouple and IR data, no sampling rates stated); Space Shuttle OFI/MADS (CR-185571 Independent Orbiter Assessment of the instrumentation, NTRS 19900001612: no sampling rates; Goushcha 2024 p. 9: Shuttle external-tank pressures at 1 and 10 Hz only). No level or actuator-position rate found."
     range_min:
       value: 0
       unit: '%'
@@ -454,11 +454,11 @@ sensors:
       unit: Hz
       status: simulated
       kind: physical
-      method: "Rule 7 (spec 16.1), C79 / R13-3: the analog level transmitter (AMI Model 175, see noise_sigma) responds in 300 ms (product page), so it cannot deliver independent readings faster than about 3 per second; sampling at 10 Hz gives three samples per response time, enough to follow the transmitter output."
+      method: "Sampling design, not a hardware specification (review 14 R14-1). Rule 7 (spec 16.1), C79 / R13-3: the analog level transmitter (AMI Model 175, see noise_sigma) responds in 300 ms (product page), so it cannot deliver independent readings faster than about 3 per second; sampling at 10 Hz gives three samples per response time, enough to follow the transmitter output."
       derived_from: [ "sensors[7].noise_sigma" ]
       uncertainty: "The flight sampling rate of a propellant level measurement is not published; any rate above about 3.3 Hz resolves the 300 ms transmitter response, so 10 Hz is a choice inside that range."
       replace_with: "A published level-sensor sampling rate for a launch vehicle."
-      search_log: "C79 2026-12-05 (sh_ch4_level rate): Ares I-X DFI list (Huebner et al. IAC-09-D2.6.5 Table 1) has no level class; Goushcha 2024 covers pressures only; no Starship level telemetry rate published."
+      search_log: "C79 2026-12-05 (sh_ch4_level rate): Ares I-X DFI list (Huebner et al. IAC-09-D2.6.5 Table 1) has no level class; Goushcha 2024 covers pressures only; no Starship level telemetry rate published. Also checked 2026-12-05 (review 14 R14-1): SLS/Artemis I DFI (Goushcha 2024, NTRS 20230017174: pressure sensor rates only, static < 100 Hz, unsteady 100 Hz-5 kHz); Orion EFT-1 DFI papers (NTRS 20160010019, 20150020957: thermocouple and IR data, no sampling rates stated); Space Shuttle OFI/MADS (CR-185571 Independent Orbiter Assessment of the instrumentation, NTRS 19900001612: no sampling rates; Goushcha 2024 p. 9: Shuttle external-tank pressures at 1 and 10 Hz only). No level or actuator-position rate found."
     range_min:
       value: 0
       unit: '%'
@@ -620,11 +620,11 @@ sensors:
       unit: Hz
       status: simulated
       kind: physical
-      method: "Rule 7 (spec 16.1), C79 / R13-3: actuator position is control feedback, read once per GNC cycle; the simulator runs GNC at 50 Hz (vehicle.yaml sim.gnc_rate). The analog resolver (see noise_sigma) is read through a tracking converter, which does not limit the rate."
+      method: "Sampling design, not a hardware specification (review 14 R14-1). Rule 7 (spec 16.1), C79 / R13-3: actuator position is control feedback, read once per GNC cycle; the simulator runs GNC at 50 Hz (vehicle.yaml sim.gnc_rate). The analog resolver (see noise_sigma) is read through a tracking converter, which does not limit the rate."
       derived_from: [ "sensors[10].noise_sigma" ]
       uncertainty: "Equal to the simulator's GNC rate (a numerical setting), not a published hardware rate."
       replace_with: "A published control-surface position sampling rate."
-      search_log: "C79 2026-12-05 (sh_gridfin_angle rate): Ares I-X DFI list has no actuator-position class with a rate; GD-OTS resolver handbook gives excitation frequency, not a sampling rate; no Starship value published."
+      search_log: "C79 2026-12-05 (sh_gridfin_angle rate): Ares I-X DFI list has no actuator-position class with a rate; GD-OTS resolver handbook gives excitation frequency, not a sampling rate; no Starship value published. Also checked 2026-12-05 (review 14 R14-1): SLS/Artemis I DFI (Goushcha 2024, NTRS 20230017174: pressure sensor rates only, static < 100 Hz, unsteady 100 Hz-5 kHz); Orion EFT-1 DFI papers (NTRS 20160010019, 20150020957: thermocouple and IR data, no sampling rates stated); Space Shuttle OFI/MADS (CR-185571 Independent Orbiter Assessment of the instrumentation, NTRS 19900001612: no sampling rates; Goushcha 2024 p. 9: Shuttle external-tank pressures at 1 and 10 Hz only). No level or actuator-position rate found."
     range_min:
       value: -180
       unit: deg
@@ -1227,11 +1227,11 @@ sensors:
       unit: Hz
       status: simulated
       kind: physical
-      method: "Rule 7 (spec 16.1), C79 / R13-3: the analog level transmitter (AMI Model 175, see noise_sigma) responds in 300 ms (product page), so it cannot deliver independent readings faster than about 3 per second; sampling at 10 Hz gives three samples per response time, enough to follow the transmitter output."
+      method: "Sampling design, not a hardware specification (review 14 R14-1). Rule 7 (spec 16.1), C79 / R13-3: the analog level transmitter (AMI Model 175, see noise_sigma) responds in 300 ms (product page), so it cannot deliver independent readings faster than about 3 per second; sampling at 10 Hz gives three samples per response time, enough to follow the transmitter output."
       derived_from: [ "sensors[21].noise_sigma" ]
       uncertainty: "The flight sampling rate of a propellant level measurement is not published; any rate above about 3.3 Hz resolves the 300 ms transmitter response, so 10 Hz is a choice inside that range."
       replace_with: "A published level-sensor sampling rate for a launch vehicle."
-      search_log: "C79 2026-12-05 (ss_header_lox_level rate): Ares I-X DFI list (Huebner et al. IAC-09-D2.6.5 Table 1) has no level class; Goushcha 2024 covers pressures only; no Starship level telemetry rate published."
+      search_log: "C79 2026-12-05 (ss_header_lox_level rate): Ares I-X DFI list (Huebner et al. IAC-09-D2.6.5 Table 1) has no level class; Goushcha 2024 covers pressures only; no Starship level telemetry rate published. Also checked 2026-12-05 (review 14 R14-1): SLS/Artemis I DFI (Goushcha 2024, NTRS 20230017174: pressure sensor rates only, static < 100 Hz, unsteady 100 Hz-5 kHz); Orion EFT-1 DFI papers (NTRS 20160010019, 20150020957: thermocouple and IR data, no sampling rates stated); Space Shuttle OFI/MADS (CR-185571 Independent Orbiter Assessment of the instrumentation, NTRS 19900001612: no sampling rates; Goushcha 2024 p. 9: Shuttle external-tank pressures at 1 and 10 Hz only). No level or actuator-position rate found."
     range_min:
       value: 0
       unit: '%'
@@ -1281,11 +1281,11 @@ sensors:
       unit: Hz
       status: simulated
       kind: physical
-      method: "Rule 7 (spec 16.1), C79 / R13-3: actuator position is control feedback, read once per GNC cycle; the simulator runs GNC at 50 Hz (vehicle.yaml sim.gnc_rate). The analog resolver (see noise_sigma) is read through a tracking converter, which does not limit the rate."
+      method: "Sampling design, not a hardware specification (review 14 R14-1). Rule 7 (spec 16.1), C79 / R13-3: actuator position is control feedback, read once per GNC cycle; the simulator runs GNC at 50 Hz (vehicle.yaml sim.gnc_rate). The analog resolver (see noise_sigma) is read through a tracking converter, which does not limit the rate."
       derived_from: [ "sensors[22].noise_sigma" ]
       uncertainty: "Equal to the simulator's GNC rate (a numerical setting), not a published hardware rate."
       replace_with: "A published control-surface position sampling rate."
-      search_log: "C79 2026-12-05 (ss_flap_fwd_left_angle rate): Ares I-X DFI list has no actuator-position class with a rate; GD-OTS resolver handbook gives excitation frequency, not a sampling rate; no Starship value published."
+      search_log: "C79 2026-12-05 (ss_flap_fwd_left_angle rate): Ares I-X DFI list has no actuator-position class with a rate; GD-OTS resolver handbook gives excitation frequency, not a sampling rate; no Starship value published. Also checked 2026-12-05 (review 14 R14-1): SLS/Artemis I DFI (Goushcha 2024, NTRS 20230017174: pressure sensor rates only, static < 100 Hz, unsteady 100 Hz-5 kHz); Orion EFT-1 DFI papers (NTRS 20160010019, 20150020957: thermocouple and IR data, no sampling rates stated); Space Shuttle OFI/MADS (CR-185571 Independent Orbiter Assessment of the instrumentation, NTRS 19900001612: no sampling rates; Goushcha 2024 p. 9: Shuttle external-tank pressures at 1 and 10 Hz only). No level or actuator-position rate found."
     range_min:
       value: -180
       unit: deg
