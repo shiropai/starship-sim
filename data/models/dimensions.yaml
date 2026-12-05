@@ -38,6 +38,9 @@ dimensions:
   super_heavy.diameter: { value: 9.0, unit: m, from: super_heavy.diameter }
   super_heavy.height: { value: 72.0, unit: m, from: super_heavy.height_block3 }
   ship.diameter: { value: 9.0, unit: m, from: ship.diameter }
+  raptor3.throat_radius: { value: 0.1107948, unit: m, from: raptor.raptor3.l1.throat_radius }
+  raptor3.area_ratio: { value: 34.34, unit: "1", from: raptor.raptor3.l1.nozzle_area_ratio }
+  rvac3.area_ratio: { value: 81.56705721, unit: "1", from: raptor.rvac3.area_ratio }
   ship.height: { value: 52.0, unit: m, from: ship.height_block3 }
   raptor3.height: { value: 2.9, unit: m, from: raptor.raptor3.height }
   tower.top_above_booster_top:
@@ -263,3 +266,9 @@ dimensions:
       scale_basis: "Ship diameter 9 m = 85 px, as for the forward flap"
       measurement: "nose tip (row 45) to where the body edge becomes straight (row 140) = 95 px"
       uncertainty: "1 sigma 0.5 m (the end of the curve is gradual); profile shape not measured, modelled as a cone"
+  raptor.bell_length_fraction:
+    value: 0.8
+    unit: "1"
+    convention:
+      source: "NASA SP-8120, Liquid Rocket Engine Nozzles (1976), NTRS 19770009165, p. 12: bell length is specified as a percent of a 15-degree-half-angle cone of the same area ratio, e.g. an 80 % bell"
+      note: "Raptor bell lengths are not published; the common 80 % bell is used for the shape only. Exit diameters follow from the throat and area ratio, not from this fraction."

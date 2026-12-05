@@ -86,3 +86,6 @@ jobs:
       - run: python -I tools/models/ship.py out/models
       - run: node tools/cad/validate.mjs out/models/ship_cad.glb
       - run: python -I tools/models/compare_json.py out/models/ship.json web/public/models/ship.json
+      - run: python -I tools/models/raptor.py out/models
+      - run: node tools/cad/validate.mjs out/models/raptor3_sl_cad.glb out/models/rvac3_cad.glb out/models/raptor3_sl_quarter_cad.glb out/models/rvac3_quarter_cad.glb
+      - run: python -I tools/models/compare_json.py out/models/raptor.json web/public/models/raptor.json

@@ -72,7 +72,7 @@
 | C64 | G | 進行中（本機通過，等 CI） | `tests/checkpoints/C64_dimensions.test.ts` | data/models/dimensions.yaml：4 份官方參考畫面（Flight 7 直播捕捉畫面、Flight 5 官方空拍、Flight 10／15 再入機上鏡頭），各附網址與時間；5 個尺寸取自 vehicle.yaml 的 sourced 值（直徑 9 m、助推器 72 m、Ship 52 m、Raptor 3 高 2.9 m）；3 個依照片估計（以助推器直徑 9 m = 44 px 為尺，tools/models/measure_still.py）：塔頂高於助推器頂 14.1 m（1σ 0.5 m）、桁架視寬 15.1 m（方塔邊長 10.7–15.1 m，方位角不明）、臂投影長 36.8 m（真實長度的下限） |
 | C65 | G | 進行中（本機通過，等 CI） | `tests/checkpoints/C65_super_heavy_model.test.ts` | tools/models/super_heavy.py（build123d）只讀 dimensions.yaml：箭體直徑 9 m、高 72 m（S15）、熱分離環高 3.27 m、3 片格柵翼（數量 sourced：SpaceX V3 公告 S3a「從四片減為三片，每片大 50%」；徑向 3.75 m、寬 3.58 m、厚 1.47 m，Flight 15 直播照片估計）、33 具引擎（中央 3＋中圈 10＝S15 的 13 具可擺動、外圈 20；圈半徑 0.86／2.37／3.85 m，Flight 7 引擎艙照片估計，外圈受 4.5 m 裙邊限制取 3.85 m，所以「引擎都在裙內」不是獨立檢驗；照片讀值 3.98 m 高於上限 1.2σ，記為發現：V3 裙部或鐘形口尺寸可能和 Block 2 不同；圈半徑是 Block 2 照片、V3 沿用，數量與 13＋20 分配由 S15 佐證）；Raptor 3 直徑 1.3 m、高 2.9 m（S15）。GLB 驗證 0 錯誤，CI 重建並比對 |
 | C66 | G | 進行中（本機通過，等 CI） | `tests/checkpoints/C66_ship_model.test.ts` | tools/models/ship.py 只讀 dimensions.yaml：直徑 9 m、高 52 m（S15；照片核對 51.6 m，−0.8%）、鼻錐 10.1 m（以圓錐近似）；4 片襟翼（S13/S14 數量 sourced）：前襟翼根 6.9 m、展 2.1 m、梢 2.1 m（Flight 15 捕捉畫面），後襟翼根 13.0 m、展 3.8 m、梢 8.0 m（Flight 15 堆疊畫面），厚 0.85 m（後襟翼側視，梢長 7.9 m 與堆疊畫面 8.0 m 吻合）；隔熱瓦區在迎風面 180°（照片下限）。GLB 驗證 0 錯誤，CI 重建並比對 |
-| C67 | G | 待做 | |
+| C67 | G | 進行中（本機通過，等 CI）（含校準值：RVac 3 面積比） | `tests/checkpoints/C67_raptor_cad.test.ts` | tools/models/raptor.py：喉部半徑 0.1108 m 與面積比（海平面 34.34 analog、RVac 81.57 calibrated）直接取自引擎模型，幾何量回的面積比與輸入差 < 0.1%；海平面版出口直徑 1.30 m、總高 2.9 m，與官方 1.3 m、2.9 m（S15）一致（差 0.06%、0%）；RVac 出口直徑 2.00 m、高 3.95 m 為推導值（未公開）。鐘形長度用 NASA SP-8120 p.12 的 80% 鐘形慣例（只影響外形），壁面為拋物面近似；1/4 剖面各移除 25% 體積（供 C38）。4 個 GLB 驗證 0 錯誤，CI 重建並比對 |
 | C68 | G | 待做 | |
 | C69 | G | 待做 | |
 | C70 | G | 待做 | |

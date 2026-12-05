@@ -1,7 +1,9 @@
 // C64 — reference photos and the dimension table (spec §15.5).
 // Pass: every photo has an http(s) URL and a frame/description; every
-// dimension is either `from` a sourced vehicle.yaml value (and equals it) or a
-// `photo_estimate` naming an existing photo, a scale basis and an uncertainty;
+// dimension is either `from` a vehicle.yaml value with a basis (sourced, derived,
+// analog or calibrated; it equals that value) or a
+// `photo_estimate` naming an existing photo, a scale basis and an uncertainty,
+// or a `convention` (a published design convention with page, shape only);
 // no dimension has both or neither; photo estimates state their pixel
 // measurement; the scale-based values agree with the stated pixel counts
 // (measured_px × scale_m / scale_px) within 0.05 m (values rounded to 0.1 m or better), or lie below it when the
@@ -26,10 +28,16 @@ describe('C64 dimension table', () => {
   for (const [k, d] of Object.entries<any>(t.dimensions)) {
     it(k, () => {
       expect(typeof d.value).toBe('number');
-      expect(Boolean(d.from) !== Boolean(d.photo_estimate)).toBe(true);
+      expect([d.from, d.photo_estimate, d.convention].filter(Boolean).length).toBe(1);
+      if (d.convention) {
+        expect(String(d.convention.source)).toMatch(/p\. \d+/);
+        return;
+      }
       if (d.from) {
         const v = at(d.from);
-        expect(v?.status).toBe('sourced');
+        // Model dimensions may also rest on derived, analog or calibrated values
+        // (e.g. the Raptor throat, C67); they keep the status of their source.
+        expect(['sourced', 'derived', 'analog', 'calibrated']).toContain(v?.status);
         expect(v.value).toBe(d.value);
         expect(v.unit).toBe(d.unit);
       } else {

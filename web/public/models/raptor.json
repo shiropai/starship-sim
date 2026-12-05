@@ -1,0 +1,24 @@
+{
+ "raptor3_sl": {
+  "area_ratio_input": 34.34,
+  "throat_radius": 0.1107948,
+  "exit_radius_geometry": 0.6492613093814799,
+  "bell_length": 1.6076674969487572,
+  "envelope_height": 1.2923325030512427,
+  "total_height": 2.9,
+  "max_diameter": 1.3007385147629598,
+  "wall_display_thickness": 0.001107948,
+  "quarter_volume_fraction": 0.75
+ },
+ "rvac3": {
+  "area_ratio_input": 81.56705721,
+  "throat_radius": 0.1107948,
+  "exit_radius_geometry": 1.0006375008367332,
+  "bell_length": 2.6567505362136012,
+  "envelope_height": 1.2923325030512427,
+  "total_height": 3.9490830392648437,
+  "max_diameter": 2.0034908976734664,
+  "wall_display_thickness": 0.001107948,
+  "quarter_volume_fraction": 0.7499999999999992
+ }
+}
