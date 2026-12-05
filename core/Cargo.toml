@@ -216,3 +216,7 @@ path = "../tests/checkpoints/C76_swept_cylinder_heating.rs"
 [[test]]
 name = "C76_rotating_earth"
 path = "../tests/checkpoints/C76_rotating_earth.rs"
+
+[[test]]
+name = "C76_density_dispersion"
+path = "../tests/checkpoints/C76_density_dispersion.rs"

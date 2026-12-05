@@ -7,6 +7,10 @@ sources:
     title: "NASA Ames TPSX Material Properties Database, RCG Coating (Material id 7, NASA Ames Thermal Protection Materials; last modified 2001-10-01, property rows 2006-01-05), read 2026-12-05"
     url: https://tpsx.arc.nasa.gov/Material?id=7
     kind: primary
+  NASA_TM_2008_215633:
+    title: "NASA/TM-2008-215633, Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, 2008 Revision (NTRS 20090022159), Table 3-14 p. 3-15 (PDF p. 240), read 2026-12-05"
+    url: https://ntrs.nasa.gov/citations/20090022159
+    kind: primary
   CELESTRAK_SW:
     title: "CelesTrak space weather data SW-All.csv (daily Kp/Ap from GFZ Potsdam, F10.7 from NRC Canada/Penticton; columns AP_AVG, F10.7_OBS, F10.7_OBS_CENTER81), downloaded 2026-12-05; rows used are copied to data/reference/space_weather/celestrak_sw_rows.csv"
     url: https://celestrak.org/SpaceData/SW-All.csv
@@ -124,6 +128,8 @@ space_weather:
     f107: { value: 119.3, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight15.launch_utc_seconds_of_day ], note: "F10.7_OBS of 2026-11-13, the day before the entry day 2026-11-14 UTC: MSIS input 'daily F10.7 flux for previous day', observed (not 1 AU adjusted) flux per the header. Entry at 20:49:16 UTC." }
     f107a: { value: 111.3, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight15.launch_utc_seconds_of_day ], note: "F10.7_OBS_CENTER81 of 2026-11-14 (81-day average centred on the entry day)." }
     ap: { value: 3, unit: "1", status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight15.launch_utc_seconds_of_day ], note: "AP_AVG (daily Ap) of 2026-11-14; MSIS AP(1) with switch 9 = 1." }
+dispersions:
+  note: "C76: density dispersion for the entry Monte Carlo. Earth-GRAM was not available to this project; its Range Reference Atmosphere climatology for Cape Canaveral (PRA-63) is used through TM-2008-215633 Table 3-14 (KSC columns, transcribed with page in data/reference/tm2008_ksc_density_extremes.yaml), as review 13 allowed for R13-1. Analog site: Cape Canaveral (28.5 N) for Starbase (26.0 N). sigma(h) = max(|max|, |min|)/3 (the extremes approximate +/-3 sigma, p. 3-12), linear in altitude between rows (env::dispersion); no data above 90 km (unverified there)."
 monte_carlo:
   runs: { value: 100, unit: "1", status: design, kind: numerical, evidence: "Statistics: 0 failures in N runs bounds the failure probability below 3/N at 95 % (rule of three); pending C82." }
   sigma_fpa: { value: null, unit: deg, status: unverified, kind: physical, placeholder: 0.1, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }

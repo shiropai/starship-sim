@@ -1,0 +1,27 @@
+# NASA/TM-2008-215633 (Terrestrial Environment (Climatic) Criteria Guidelines,
+# 2008 Revision, NTRS 20090022159), Table 3-14, p. 3-15 (PDF p. 240):
+# "Atmospheric density maximum (+3s) and minimum (-3s) versus altitude for KSC
+# and VAFB", KSC columns, percent deviation from the Patrick Reference
+# Atmosphere PRA-63. Transcribed from the text layer (pdftotext -layout) on
+# 2026-12-05 (C76). Altitude is geometric above MSL.
+source: https://ntrs.nasa.gov/citations/20090022159
+table: 3-14
+page: "3-15"
+rows:
+  - { altitude_km: 0, max_percent: 12.0, min_percent: -3.6 }
+  - { altitude_km: 2, max_percent: 6.1, min_percent: -3.0 }
+  - { altitude_km: 4, max_percent: 3.7, min_percent: -2.1 }
+  - { altitude_km: 6, max_percent: 3.2, min_percent: -2.2 }
+  - { altitude_km: 8, max_percent: 3.1, min_percent: -4.0 }
+  - { altitude_km: 10, max_percent: 3.0, min_percent: -6.8 }
+  - { altitude_km: 15, max_percent: 7.0, min_percent: -9.7 }
+  - { altitude_km: 20, max_percent: 4.5, min_percent: -6.1 }
+  - { altitude_km: 25, max_percent: 5.9, min_percent: -6.1 }
+  - { altitude_km: 30, max_percent: 7.8, min_percent: -7.3 }
+  - { altitude_km: 35, max_percent: 10.3, min_percent: -10.6 }
+  - { altitude_km: 40, max_percent: 12.5, min_percent: -14.8 }
+  - { altitude_km: 50, max_percent: 16.3, min_percent: -21.3 }
+  - { altitude_km: 60, max_percent: 19.4, min_percent: -25.4 }
+  - { altitude_km: 70, max_percent: 23.6, min_percent: -25.1 }
+  - { altitude_km: 80, max_percent: 19.0, min_percent: -18.9 }
+  - { altitude_km: 90, max_percent: 10.9, min_percent: -11.8 }
