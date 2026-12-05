@@ -524,6 +524,12 @@ pub fn solve_with_pass_limit(p: &L1Params, p_amb: f64, max_passes: usize) -> Res
 /// F_vac, F at `p_amb`). In steady state thrust is fixed by Pc, the throat
 /// and the nozzle; the network decides whether that Pc can be sustained.
 pub fn thrust_chamber(p: &L1Params, p_amb: f64) -> Result<(f64, f64, f64, f64, f64), L1Error> {
+    // The main-chamber CF table was generated for the 2019 area ratio only
+    // (external audit #3): any other ratio would get the wrong CF but the
+    // right back-pressure term, so refuse it instead of returning a wrong value.
+    if (p.area_ratio - t::EPS_2019).abs() > 1e-9 * t::EPS_2019 {
+        return Err(L1Error::OutOfTable("MAIN_CF_VAC area ratio", p.area_ratio, t::EPS_2019));
+    }
     let pc_bar = p.chamber_pressure / 1e5;
     let of = p.mixture_ratio;
     let cstar_ideal = lerp2("MAIN_CSTAR", &t::MAIN_OF, &t::MAIN_PC_BAR, &t::MAIN_CSTAR, of, pc_bar)?;
@@ -698,4 +704,23 @@ pub fn solve_off_design(p: &L1Params, p_amb: f64, d: &TurbineDesign) -> Result<(
     let (ro, rf) = (crate::math::exp(y[0]), crate::math::exp(y[1]));
     let q = with_of(p, ro, rf);
     Ok((solution_at(&q, p_amb, y[2] * p_ref, y[3] * p_ref)?, ro, rf))
+}
+
+#[cfg(test)]
+mod audit_tests {
+    use super::*;
+
+    /// External audit #3: a nozzle area ratio other than the table's must be
+    /// refused, not silently computed with the 2019 CF.
+    #[test]
+    fn thrust_chamber_refuses_other_area_ratios() {
+        let p = L1Params {
+            throat_area: 0.04, area_ratio: 40.0, chamber_pressure: 3.0e7, mixture_ratio: 3.6, cstar_efficiency: 0.98, cf_efficiency: 0.97,
+            film_fraction: 0.01, opb_mixture_ratio: 40.0, fpb_mixture_ratio: 0.4, eta_pump_ox: 0.75, eta_pump_fuel: 0.75, eta_turbine_ox: 0.75,
+            eta_turbine_fuel: 0.75, k_main_injector: 0.15, k_preburner_injector: 0.15, k_cooling_jacket: 0.9, pump_inlet_ox: 1.5e5, pump_inlet_fuel: 1.3e5,
+        };
+        assert!(matches!(thrust_chamber(&p, 0.0), Err(L1Error::OutOfTable(_, _, _))));
+        let ok = L1Params { area_ratio: t::EPS_2019, ..p };
+        assert!(thrust_chamber(&ok, 0.0).is_ok());
+    }
 }

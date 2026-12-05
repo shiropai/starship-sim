@@ -130,7 +130,9 @@ fn residual(c: &State, n: &Vector3<f64>, tgt: &Target) -> Vector4<f64> {
     let rn = c.r.norm();
     let vr = c.v.dot(&c.r) / rn;
     let vn = c.v.dot(n);
-    let vh = (c.v - vn * n).norm();
+    // Horizontal in-plane speed: remove both the out-of-plane and the radial
+    // components (external audit #2; the radial part made gamma = atan(sin γ)).
+    let vh = (c.v - vn * n - vr * (c.r / rn)).norm();
     let gamma = atan2(vr, vh);
     Vector4::new((rn - tgt.r_cutoff) / 1e3, (c.v.norm() - v_t) / 10.0, (gamma - g_t) * 100.0, vn / 10.0)
 }
@@ -202,4 +204,25 @@ pub fn orbit(s: &State) -> (f64, f64, f64) {
     let e = e_vec.norm();
     let p = h.norm_squared() / MU_EARTH;
     (p / (1.0 - e), p / (1.0 + e), acos(h.z / h.norm()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// External audit #2: the flight-path angle in the residual must be the
+    /// true angle between the velocity and the local horizontal, also when it
+    /// is large and the velocity has an out-of-plane part.
+    #[test]
+    fn residual_uses_the_true_flight_path_angle() {
+        let tgt = Target { r_apogee: 6.6e6, r_perigee: 6.5e6, inclination: 0.0, r_cutoff: 6.55e6 };
+        let (_, g_t) = tgt.cutoff_conditions();
+        let n = Vector3::new(0.0, 0.0, 1.0);
+        for gamma_deg in [0.5f64, 10.0, 35.0, 60.0] {
+            let g = gamma_deg.to_radians();
+            let s = State { r: Vector3::new(6.55e6, 0.0, 0.0), v: Vector3::new(2000.0 * crate::math::sin(g), 2000.0 * crate::math::cos(g), 150.0), m: 1.0 };
+            let res = residual(&s, &n, &tgt);
+            assert!((res[2] / 100.0 + g_t - g).abs() < 1e-12, "gamma {gamma_deg}");
+        }
+    }
 }

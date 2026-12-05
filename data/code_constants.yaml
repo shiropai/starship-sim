@@ -87,6 +87,7 @@ literals:
     "0.02": { count: 1, kind: numerical, why: "First pseudo-arclength step of the off-design continuation (ruling 6 F-2)" }
     "0.05": { count: 1, kind: numerical, why: "Largest pseudo-arclength step of the off-design continuation; unknowns are ln(O/F), pressure ratios and the path parameter, all of order 1" }
     "1e-12": { count: 4, kind: numerical, why: "Bisection / design-iteration tolerances" }
+    "1e-9": { count: 1, kind: numerical, why: "Relative tolerance for matching the CF table area ratio (audit #3 guard)" }
     "1e-13": { count: 2, kind: numerical, why: "Fixed-point convergence tolerance" }
     "1e-3": { count: 1, kind: numerical, why: "LOOP_GAIN_EPS: PowerInfeasible needs loop gain >= 1 - 1e-3; balanced C45 cases reach 0.9966, power-limited stops 0.9997 (supervisor ruling 5 E-3, checked in C45)" }
     "1e-7": { count: 4, kind: numerical, why: "Relative finite-difference step in preburner pressure: Jacobian of the accelerated inner solve and of the loop gain (supervisor ruling 4)" }
