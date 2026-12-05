@@ -1,6 +1,7 @@
 import { parse } from 'yaml';
 import vehicleYaml from '../../../data/vehicle.yaml?raw';
-import { auditParams, lookup } from '../data/audit';
+import { lookup } from '../data/audit';
+import { auditWithContext } from '../data/allData';
 import operableJson from '../../../data/reports/operable_of_range.json';
 
 interface Param {
@@ -25,7 +26,7 @@ const STATUS_LABEL: Record<Param['status'], string> = {
 
 const doc = parse(vehicleYaml);
 /** C86 (spec §16.1 rule 7): every unofficial/simulated value and everything resting on it. */
-export const FLAGGED = auditParams(doc).flagged;
+export const FLAGGED = auditWithContext('vehicle.yaml').flagged;
 const flaggedPaths = new Set(FLAGGED.map((f) => f.path));
 
 /** One engine-bench readout. Spec §1: no value → "--"; model-derived values show their assumptions (C58). */

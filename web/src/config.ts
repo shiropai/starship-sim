@@ -8,7 +8,8 @@
  */
 import { parse } from 'yaml';
 import vehicleYaml from '../../data/vehicle.yaml?raw';
-import { auditParams, lookup } from './data/audit';
+import { lookup } from './data/audit';
+import { auditWithContext } from './data/allData';
 
 export type ConfigId = 'block2' | 'v3';
 export const CONFIG_IDS: readonly ConfigId[] = ['block2', 'v3'];
@@ -55,7 +56,7 @@ const DOC = parse(vehicleYaml);
 export const CONFIGS = loadConfigs(DOC);
 export const DEFAULT_CONFIG: ConfigId = CONFIGS.default;
 
-const FLAGGED = new Map(auditParams(DOC).flagged.map((f) => [f.path, f.status]));
+const FLAGGED = new Map(auditWithContext('vehicle.yaml').flagged.map((f) => [f.path, f.status]));
 
 /** Roles of a configuration resting on unofficial or simulated data (spec §16.7 item 6). */
 export function estimatedItems(id: ConfigId): { path: string; role: string; status: string }[] {

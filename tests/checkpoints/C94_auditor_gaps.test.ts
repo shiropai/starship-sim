@@ -18,6 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { auditParams, lookup } from '../../web/src/data/audit';
 import { auditDataFile } from '../support/data_audit';
+import { auditWithContext } from '../../web/src/data/allData';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const S = { P: { url: 'https://example.org/p', kind: 'primary' }, W: { url: 'https://example.org/w', kind: 'secondary' }, U: { url: 'https://example.org/u', kind: 'primary_cited_not_yet_read' } };
@@ -137,5 +138,17 @@ describe('C94 auditor gaps', () => {
   it('no stale "Sample rate stays unverified" notes on sensors whose rate has a basis', () => {
     const s = parse(readFileSync(`${root}data/sensors.yaml`, 'utf8')).sensors as Record<string, { status?: string; note?: string }>[];
     for (const x of s) if (x.sample_rate?.status !== 'unverified') expect(JSON.stringify(x)).not.toContain('Sample rate stays unverified');
+  });
+
+  it('R17-1: the page audits with every data file as context and its flags match the report', () => {
+    for (const f of ['web/src/config.ts', 'web/src/engine-ui/EnginePanel.tsx']) {
+      const src = readFileSync(`${root}${f}`, 'utf8');
+      expect(src, f).not.toMatch(/auditParams\(/);
+      expect(src, f).toContain("auditWithContext('vehicle.yaml')");
+    }
+    const report = (JSON.parse(readFileSync(`${root}data/reports/flagged_values.json`, 'utf8')).values as { file: string; path: string; status: string; via: string[] }[])
+      .filter((v) => v.file === 'data/vehicle.yaml')
+      .map(({ path, status, via }) => ({ path, status, via }));
+    expect(auditWithContext('vehicle.yaml').flagged).toEqual(report);
   });
 });

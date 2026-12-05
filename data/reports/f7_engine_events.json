@@ -4,15 +4,16 @@
   "f7_ascent_1080.mp4": {
    "clock_reading_frame0_s": 13,
    "clock": {
-    "alpha": 13.55920794993403,
-    "beta": 1.0001130945509196,
+    "alpha": 13.55901699800394,
+    "beta": 1.0001532445014167,
     "ticks": 219,
     "expected_ticks": 219.1,
     "missing_or_extra": 0,
     "gap_min_s": 0.634,
     "gap_max_s": 2.369,
-    "resid_rms_s": 0.06,
-    "resid_max_s": 0.389
+    "rejected_3sigma": 3,
+    "resid_rms_s": 0.048,
+    "resid_max_s": 0.13
    },
    "offset_s": 13.559,
    "booster_dots": 33,
@@ -20,7 +21,7 @@
     {
      "from": 33,
      "to": 3,
-     "t_plus_s": 155.13,
+     "t_plus_s": 155.14,
      "fade_s": 1.4,
      "accepted": true
     },
@@ -41,7 +42,7 @@
     {
      "from": 3,
      "to": 0,
-     "t_plus_s": 218.57,
+     "t_plus_s": 218.58,
      "fade_s": 0.2,
      "accepted": true
     }
@@ -54,15 +55,15 @@
      "t_plus_s": 97.87,
      "fade_s": 4.94,
      "accepted": false,
-     "rejected_because": "engine count not used by the vehicle; fade longer than 2 s"
+     "rejected_because": "engine count not used on Flight 7; fade longer than 2 s"
     },
     {
      "from": 1,
      "to": 0,
-     "t_plus_s": 123.63,
+     "t_plus_s": 123.64,
      "fade_s": 0.0,
      "accepted": false,
-     "rejected_because": "engine count not used by the vehicle"
+     "rejected_because": "engine count not used on Flight 7"
     },
     {
      "from": 0,
@@ -76,17 +77,18 @@
   "f7_catch_1080.mp4": {
    "clock_reading_frame0_s": 360,
    "clock": {
-    "alpha": 360.59565348147385,
-    "beta": 0.9997996020197826,
+    "alpha": 360.6028333487467,
+    "beta": 0.999539842598235,
     "ticks": 91,
     "expected_ticks": 89.1,
     "missing_or_extra": -2,
     "gap_min_s": 0.434,
     "gap_max_s": 1.134,
-    "resid_rms_s": 0.064,
-    "resid_max_s": 0.404
+    "rejected_3sigma": 1,
+    "resid_rms_s": 0.048,
+    "resid_max_s": 0.1
    },
-   "offset_s": 360.596,
+   "offset_s": 360.603,
    "booster_dots": 33,
    "booster": [
     {
@@ -106,18 +108,18 @@
     {
      "from": 3,
      "to": 1,
-     "t_plus_s": 419.46,
+     "t_plus_s": 419.45,
      "fade_s": 12.85,
      "accepted": false,
-     "rejected_because": "engine count not used by the vehicle; fade longer than 2 s"
+     "rejected_because": "engine count not used on Flight 7; fade longer than 2 s"
     },
     {
      "from": 1,
      "to": 0,
-     "t_plus_s": 426.93,
+     "t_plus_s": 426.92,
      "fade_s": 10.28,
      "accepted": false,
-     "rejected_because": "engine count not used by the vehicle; fade longer than 2 s"
+     "rejected_because": "engine count not used on Flight 7; fade longer than 2 s"
     }
    ]
   }

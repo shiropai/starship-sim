@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain .mjs tool without type declarations
-import { checkSchedule, scheduleRows } from '../../tools/spec_lint.mjs';
+import { checkSchedule, checkStatus, scheduleRows } from '../../tools/spec_lint.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p: string) => readFileSync(root + p, 'utf8');
@@ -115,5 +115,10 @@ describe('C56 progress audit', () => {
     const spec = read('docs/SPEC.md');
     expect(scheduleRows(spec).length).toBe(TOTAL);
     expect(checkSchedule(spec, TOTAL)).toEqual([]);
+  });
+
+  // Spec rev 353: a row §16.9 marks 完成 must be ✅ here, 只報告 must be 只報告.
+  it('CHECKPOINTS.md statuses agree with §16.9 (完成, 只報告)', () => {
+    expect(checkStatus(read('docs/SPEC.md'), doc)).toEqual([]);
   });
 });

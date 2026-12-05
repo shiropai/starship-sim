@@ -57,12 +57,22 @@ def clock_fit(video, r0):
     ticks = np.array([k for k in range(len(d)) if d[k] >= 100 and d[k] == d[max(0, k - w):k + w + 1].max()]) / FPS
     gaps = np.diff(ticks)
     n = np.r_[0, np.cumsum(np.rint(gaps))]
-    beta, alpha0 = np.polyfit(ticks, n, 1)
-    resid = n - (alpha0 + beta * ticks)
+    # Review 17 R17-2: drop second jumps whose residual exceeds 3 sigma
+    # (broadcast frames that show the new second late), refit until stable.
+    keep = np.ones(len(ticks), bool)
+    for _ in range(10):
+        beta, alpha0 = np.polyfit(ticks[keep], n[keep], 1)
+        resid = n - (alpha0 + beta * ticks)
+        new = np.abs(resid) <= 3 * resid[keep].std()
+        if (new == keep).all():
+            break
+        keep = new
+    rejected = int((~keep).sum())
+    resid = resid[keep]
     expected = (len(m) / FPS) - 1
     return {"alpha": float(r0 + 1 + alpha0), "beta": float(beta), "ticks": int(len(ticks)), "expected_ticks": round(expected, 1),
             "missing_or_extra": int(round(expected)) - len(ticks), "gap_min_s": round(float(gaps.min()), 3), "gap_max_s": round(float(gaps.max()), 3),
-            "resid_rms_s": round(float(np.sqrt(np.mean(resid ** 2))), 3), "resid_max_s": round(float(np.abs(resid).max()), 3)}
+            "rejected_3sigma": rejected, "resid_rms_s": round(float(np.sqrt(np.mean(resid ** 2))), 3), "resid_max_s": round(float(np.abs(resid).max()), 3)}
 
 
 def centres(img, thresh=200, min_area=20):
@@ -117,17 +127,21 @@ def transitions(counts, tmap):
     return ev
 
 
-# Plausibility (re-audit #29): engine counts the vehicles actually use, and a
-# switch completes within 2 s. Booster: 33 ascent, 3 centre, 12 or 13
-# boostback / landing burn. Ship: 0, 3 sea-level, 6 all. Other transitions
-# (background showing through hollow icons, fading after the catch) are kept
-# in the report as rejected, never used.
-ALLOWED = {"booster": {0, 3, 12, 13, 33}, "ship": {0, 3, 6}}
+# Plausibility (re-audit #29, review 17 R17-2). Two criteria:
+#  * generic: a switch completes within 2 s (icons that fade for longer, as
+#    after the catch, are not an engine event);
+#  * Flight 7 only (ALLOWED_F7, bound to this tool, which reads only the
+#    Flight 7 webcast): the engine counts that flight used, from the S6a
+#    narrative and the vehicle: booster 33 ascent, 3 centre, 12 boostback
+#    (S6a: 12 of 13), 13 landing burn, 0; Ship 0, 3 sea-level, 6 all. Another
+#    flight needs its own list (e.g. a different boostback engine count).
+# Rejected transitions stay in the report, never used.
+ALLOWED_F7 = {"booster": {0, 3, 12, 13, 33}, "ship": {0, 3, 6}}
 
 
 def judge(kind, evs):
     for e in evs:
-        bad = [r for r, c in (("engine count not used by the vehicle", e["from"] not in ALLOWED[kind] or e["to"] not in ALLOWED[kind]),
+        bad = [r for r, c in (("engine count not used on Flight 7", e["from"] not in ALLOWED_F7[kind] or e["to"] not in ALLOWED_F7[kind]),
                               ("fade longer than 2 s", e["fade_s"] > 2.0)) if c]
         e["accepted"] = not bad
         if bad:
