@@ -43,6 +43,10 @@ sources:
     title: "NASA/TM-2008-215633, Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, 2008 Revision (NTRS 20090022159), read 2026-12-05"
     url: https://ntrs.nasa.gov/citations/20090022159
     kind: primary
+  GDOTS_PANCAKE:
+    title: "General Dynamics Ordnance and Tactical Systems, Pancake Resolvers Handbook (V Line, built to MIL-R-23417 and MIL-STD-202 for military and space programs), read 2026-12-05"
+    url: https://www.gd-ots.com/wp-content/uploads/2020/02/Pancake-Resolvers-Handbook_NAV_R.pdf
+    kind: primary
 sensors:
   - id: sh_nav_altitude
     vehicle: super_heavy
@@ -579,26 +583,38 @@ sensors:
       placeholder: 100
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: -180
       unit: deg
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: -45
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - GDOTS_PANCAKE
+      reference_system: "GD-OTS RP007-010BBFA-M0V single-speed (1X) pancake resolver, 360° angular range"
+      pages: "GD-OTS Pancake Resolvers Handbook p.29 (data page RP007): RP007-010BBFA-M0V speed 1, angular range 360°, accuracy 10′ (maximum error in shaft angle over the operating range, definition p.13); V Line built to MIL-R-23417 and MIL-STD-202 (p.4)"
+      similarity: "Same class of real hardware (同級真實硬體): a full-circle resolver is the standard position feedback for an actuator whose travel exceeds an RVDT's ±60° (review 13 R13-2); SpaceX does not publish its actuator sensors and this is not a claim that it uses this part."
+      note: "C79 / R13-2: 360° range of the analog resolver, written as ±180°; covers the flap travel −10° to 100° and any grid-fin deflection."
     range_max:
-      value: null
+      value: 180
       unit: deg
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 45
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - GDOTS_PANCAKE
+      reference_system: "GD-OTS RP007-010BBFA-M0V single-speed (1X) pancake resolver, 360° angular range"
+      pages: "GD-OTS Pancake Resolvers Handbook p.29 (data page RP007): RP007-010BBFA-M0V speed 1, angular range 360°, accuracy 10′ (maximum error in shaft angle over the operating range, definition p.13); V Line built to MIL-R-23417 and MIL-STD-202 (p.4)"
+      similarity: "Same class of real hardware (同級真實硬體): a full-circle resolver is the standard position feedback for an actuator whose travel exceeds an RVDT's ±60° (review 13 R13-2); SpaceX does not publish its actuator sensors and this is not a claim that it uses this part."
+      note: "C79 / R13-2: 360° range of the analog resolver, written as ±180°."
     noise_sigma:
-      value: null
+      value: 0.0962
       unit: deg
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.05
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - GDOTS_PANCAKE
+      reference_system: "GD-OTS RP007-010BBFA-M0V single-speed (1X) pancake resolver, 360° angular range"
+      pages: "GD-OTS Pancake Resolvers Handbook p.29 (data page RP007): RP007-010BBFA-M0V speed 1, angular range 360°, accuracy 10′ (maximum error in shaft angle over the operating range, definition p.13); V Line built to MIL-R-23417 and MIL-STD-202 (p.4)"
+      similarity: "Same class of real hardware (同級真實硬體): a full-circle resolver is the standard position feedback for an actuator whose travel exceeds an RVDT's ±60° (review 13 R13-2); SpaceX does not publish its actuator sensors and this is not a claim that it uses this part."
+      note: "C79 / R13-2: maximum error ±10′ = ±0.1667°; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is uniform, sigma = a/√3 = 0.0962°. Resolver only; the resolver-to-digital converter error is not included."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1190,26 +1206,38 @@ sensors:
       placeholder: 100
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: -180
       unit: deg
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: -10
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - GDOTS_PANCAKE
+      reference_system: "GD-OTS RP007-010BBFA-M0V single-speed (1X) pancake resolver, 360° angular range"
+      pages: "GD-OTS Pancake Resolvers Handbook p.29 (data page RP007): RP007-010BBFA-M0V speed 1, angular range 360°, accuracy 10′ (maximum error in shaft angle over the operating range, definition p.13); V Line built to MIL-R-23417 and MIL-STD-202 (p.4)"
+      similarity: "Same class of real hardware (同級真實硬體): a full-circle resolver is the standard position feedback for an actuator whose travel exceeds an RVDT's ±60° (review 13 R13-2); SpaceX does not publish its actuator sensors and this is not a claim that it uses this part."
+      note: "C79 / R13-2: 360° range of the analog resolver, written as ±180°; covers the flap travel −10° to 100° and any grid-fin deflection."
     range_max:
-      value: null
+      value: 180
       unit: deg
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - GDOTS_PANCAKE
+      reference_system: "GD-OTS RP007-010BBFA-M0V single-speed (1X) pancake resolver, 360° angular range"
+      pages: "GD-OTS Pancake Resolvers Handbook p.29 (data page RP007): RP007-010BBFA-M0V speed 1, angular range 360°, accuracy 10′ (maximum error in shaft angle over the operating range, definition p.13); V Line built to MIL-R-23417 and MIL-STD-202 (p.4)"
+      similarity: "Same class of real hardware (同級真實硬體): a full-circle resolver is the standard position feedback for an actuator whose travel exceeds an RVDT's ±60° (review 13 R13-2); SpaceX does not publish its actuator sensors and this is not a claim that it uses this part."
+      note: "C79 / R13-2: 360° range of the analog resolver, written as ±180°."
     noise_sigma:
-      value: null
+      value: 0.0962
       unit: deg
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.05
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - GDOTS_PANCAKE
+      reference_system: "GD-OTS RP007-010BBFA-M0V single-speed (1X) pancake resolver, 360° angular range"
+      pages: "GD-OTS Pancake Resolvers Handbook p.29 (data page RP007): RP007-010BBFA-M0V speed 1, angular range 360°, accuracy 10′ (maximum error in shaft angle over the operating range, definition p.13); V Line built to MIL-R-23417 and MIL-STD-202 (p.4)"
+      similarity: "Same class of real hardware (同級真實硬體): a full-circle resolver is the standard position feedback for an actuator whose travel exceeds an RVDT's ±60° (review 13 R13-2); SpaceX does not publish its actuator sensors and this is not a claim that it uses this part."
+      note: "C79 / R13-2: maximum error ±10′ = ±0.1667°; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is uniform, sigma = a/√3 = 0.0962°. Resolver only; the resolver-to-digital converter error is not included."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
