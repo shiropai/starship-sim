@@ -4,7 +4,8 @@
 // `photo_estimate` naming an existing photo, a scale basis and an uncertainty;
 // no dimension has both or neither; photo estimates state their pixel
 // measurement; the scale-based values agree with the stated pixel counts
-// (9 m per 44 px) within 0.1 m.
+// (measured_px × scale_m / scale_px) within 0.05 m (values rounded to 0.1 m or better), or lie below it when the
+// estimate is marked capped by a geometric constraint.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -35,8 +36,9 @@ describe('C64 dimension table', () => {
         const e = d.photo_estimate;
         expect(t.photos[e.photo]).toBeDefined();
         for (const f of ['scale_basis', 'measurement', 'uncertainty']) expect(String(e[f]).length, f).toBeGreaterThan(10);
-        const px = Number(/= (\d+) px/.exec(e.measurement)?.[1]);
-        expect(Math.abs((px * 9) / 44 - d.value)).toBeLessThan(0.1);
+        const fromPx = (e.measured_px * e.scale_m) / e.scale_px;
+        if (e.capped) expect(d.value).toBeLessThan(fromPx);
+        else expect(Math.abs(fromPx - d.value)).toBeLessThan(0.05);
       }
     });
   }

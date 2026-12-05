@@ -79,3 +79,7 @@ jobs:
       - run: python -I tools/cad/pipeline.py out/cad
       - run: test "$(python -c "import json; print(json.load(open('out/cad/sample_part.manifest.json'))['route'])")" = cad-only
       - run: node tools/cad/validate.mjs out/cad/sample_part.glb out/cad/sample_part_cad.glb
+      - run: pip install pyyaml
+      - run: python -I tools/models/super_heavy.py out/models
+      - run: node tools/cad/validate.mjs out/models/super_heavy_cad.glb
+      - run: python -I tools/models/compare_json.py out/models/super_heavy.json web/public/models/super_heavy.json

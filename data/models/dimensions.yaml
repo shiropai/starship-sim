@@ -10,6 +10,14 @@ photos:
     url: https://x.com/SpaceX/status/1879288668101497144
     frame: "official Flight 7 webcast replay, 1080p, broadcast 2825 s (T+6:58.6): drone view of the Super Heavy booster held by the Pad 1 tower arms; crop x 600-1200, y 60-760"
     view: "side view, camera roughly level with the arms, distance unknown; booster and tower at about the same range"
+  F7_ENGINE_BAY:
+    url: https://x.com/SpaceX/status/1879288668101497144
+    frame: "official Flight 7 webcast replay, 1080p, broadcast 2793 s (T+6:26.6): Block 2 Super Heavy engine bay seen from below during the landing burn; crop x 780-1080, y 410-710"
+    view: "from below, slightly oblique; horizontal axis used (least foreshortened)"
+  F15_STACK:
+    url: https://x.com/i/broadcasts/2brajgZlOKRMka
+    frame: "official Flight 15 webcast, 1080p, broadcast 2950 s (T-0:23): V3 stack on Pad 2, hot-staging ring and grid fins; crop x 830-1030, y 360-520"
+    view: "side view from the ground, camera below the ring (slight upward look)"
   F5_CATCH_DRONE:
     url: https://content.spacex.com/cms-assets/assets/Flight5_Booster_Catch_Andy_Drone_20241013_1080_Short_e1547e5356.mp4
     frame: "official SpaceX Flight 5 booster-catch drone video (linked from the Flight 5 page), 1080p 60 fps, 22 s"
@@ -32,6 +40,9 @@ dimensions:
     value: 14.1
     unit: m
     photo_estimate:
+      scale_px: 44
+      scale_m: 9.0
+      measured_px: 69
       photo: F7_CATCH_STILL
       scale_basis: "Super Heavy diameter 9 m (vehicle.yaml super_heavy.diameter) = 44 px (median of 20 rows, edge threshold 25 grey levels; spread 0.5 px)"
       measurement: "tower structure top (row 239) to booster top (row 308) = 69 px vertical"
@@ -40,6 +51,9 @@ dimensions:
     value: 15.1
     unit: m
     photo_estimate:
+      scale_px: 44
+      scale_m: 9.0
+      measured_px: 74
       photo: F7_CATCH_STILL
       scale_basis: "Super Heavy diameter 9 m = 44 px, as above"
       measurement: "outer edges of the truss below the lower arm level (row 450): columns 131 to 204 = 74 px"
@@ -48,7 +62,100 @@ dimensions:
     value: 36.8
     unit: m
     photo_estimate:
+      scale_px: 44
+      scale_m: 9.0
+      measured_px: 180
       photo: F7_CATCH_STILL
       scale_basis: "Super Heavy diameter 9 m = 44 px, as above"
       measurement: "tower right face (column 204) to the upper arm tip (column 384, row 322) = 180 px"
       uncertainty: "projected length, a lower bound on the true reach (the arm points partly toward the camera); scale 2.3 %"
+  raptor3.diameter: { value: 1.3, unit: m, from: raptor.raptor3.diameter }
+  super_heavy.engine_ring_radius_center:
+    value: 0.86
+    unit: m
+    photo_estimate:
+      scale_px: 131
+      scale_m: 4.5
+      measured_px: 25
+      photo: F7_ENGINE_BAY
+      scale_basis: "aft skirt outer diameter 9 m = 262 px (columns 15 to 277 of the crop); Block 2 booster, V3 layout assumed the same (33 engines, 13 centre + 20 outer, S15)"
+      measurement: "mean distance of the three centre bells from their centroid = 25 px"
+      uncertainty: "1 sigma 0.1 m (bell centres +/-3 px); Block 2 photo used for V3"
+  super_heavy.engine_ring_radius_middle:
+    value: 2.37
+    unit: m
+    photo_estimate:
+      scale_px: 131
+      scale_m: 4.5
+      measured_px: 69
+      photo: F7_ENGINE_BAY
+      scale_basis: "aft skirt outer diameter 9 m = 262 px, as above"
+      measurement: "half the horizontal distance between the outermost bells of the 10-engine ring = 69 px"
+      uncertainty: "1 sigma 0.1 m; Block 2 photo used for V3"
+  super_heavy.engine_ring_radius_outer:
+    value: 3.85
+    unit: m
+    photo_estimate:
+      scale_px: 131
+      scale_m: 4.5
+      measured_px: 116
+      photo: F7_ENGINE_BAY
+      scale_basis: "aft skirt outer diameter 9 m = 262 px, as above"
+      capped: true
+      measurement: "half the horizontal distance between the outermost bells of the 20-engine ring = 116 px (3.98 m); the bells must fit inside the 4.5 m skirt with their 0.65 m radius, so the value is capped at 3.85 m, 1.2 sigma below the reading"
+      uncertainty: "1 sigma 0.11 m; Block 2 photo used for V3; capped by the skirt (geometric constraint)"
+  super_heavy.hot_stage_ring_height:
+    value: 3.27
+    unit: m
+    photo_estimate:
+      scale_px: 66
+      scale_m: 9.0
+      measured_px: 24
+      photo: F15_STACK
+      scale_basis: "Super Heavy diameter 9 m = 66 px at crop row 72 (+/-1.5 px)"
+      measurement: "top to bottom of the ring lattice = 24 px"
+      uncertainty: "1 sigma 0.2 m (edges +/-1 px, scale 2.3 %)"
+  super_heavy.grid_fin_radial_extent:
+    value: 3.75
+    unit: m
+    photo_estimate:
+      scale_px: 66
+      scale_m: 9.0
+      measured_px: 27.5
+      photo: F15_STACK
+      scale_basis: "Super Heavy diameter 9 m = 66 px, as above"
+      measurement: "right-hand fin seen edge-on, booster wall to fin tip = 27.5 px"
+      uncertainty: "1 sigma 0.2 m"
+  super_heavy.grid_fin_width:
+    value: 3.58
+    unit: m
+    photo_estimate:
+      scale_px: 66
+      scale_m: 9.0
+      measured_px: 26.25
+      photo: F15_STACK
+      scale_basis: "Super Heavy diameter 9 m = 66 px, as above"
+      measurement: "front fin seen face-on, left to right edge = 26.25 px"
+      uncertainty: "1 sigma 0.2 m"
+  super_heavy.grid_fin_depth:
+    value: 1.47
+    unit: m
+    photo_estimate:
+      scale_px: 66
+      scale_m: 9.0
+      measured_px: 10.75
+      photo: F15_STACK
+      scale_basis: "Super Heavy diameter 9 m = 66 px, as above"
+      measurement: "front fin top to bottom edge = 10.75 px"
+      uncertainty: "1 sigma 0.15 m"
+  super_heavy.grid_fin_center_below_top:
+    value: 4.88
+    unit: m
+    photo_estimate:
+      scale_px: 66
+      scale_m: 9.0
+      measured_px: 35.75
+      photo: F15_STACK
+      scale_basis: "Super Heavy diameter 9 m = 66 px, as above"
+      measurement: "ring top to the front fin centre = 35.75 px"
+      uncertainty: "1 sigma 0.3 m (slight upward camera angle)"

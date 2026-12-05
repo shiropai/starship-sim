@@ -675,6 +675,13 @@ raptor:
       sources: [ S15 ]
       kind: physical
       note: "S15 Raptor 'HEIGHT 2.9 m / 9.5 ft' (250 tf engine = Raptor 3)."
+    diameter:
+      value: 1.3
+      unit: m
+      status: sourced
+      sources: [ S15 ]
+      kind: physical
+      note: "S15 Raptor 'DIAMETER 1.3 m' (250 tf engine = Raptor 3). C64/C65: the Flight 7 engine-bay still gives 1.26 m for the bell (photo check)."
     thrust_to_weight:
       value: 163.96
       unit: "1"
