@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 353 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 353**，匯出時間 2026-12-05 19:27 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 355 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 355**，匯出時間 2026-12-05 19:28 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1278,6 +1278,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督裁定 21 | 3D 流程：M0→M1→Raptor→資產→R1–R4、照片比對（PnP、IoU、Chamfer）、C65–C68 退回待補依據 | [ruling-2026-12-05-u-3d-pipeline.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-u-3d-pipeline.md) | §16.9 3D 表與照片比對規則 |
 | 監督裁定 22 | Checkpoint 結構：單一優先等級、單一歸屬、依賴無環、C112 分段、hot\_staging 定義、C115 改全任務 E2E | [ruling-2026-12-05-v-checkpoint-structure.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-v-checkpoint-structure.md) | §16.9 全面重排（共 140 個）；§16.6 A1 熱分離定義 |
 | 程式審查 16 | C88、C30 打勾成立；C94 退回進行中；C90 三處必修；C91 第 1 部分小修 | [test-review-2026-12-05-l.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-l.md) | C32 通過條件改為「抵達前至少 commit\_margin 中止」，無接觸移到 C128 與 C36；§16.9 C90、C91、C94、C128 已改 |
+| 程式審查 17 | 覆檢遺留修正（0349da4）與規格 rev 350 排程檢查：#16–#20、#24–#30 正確；R17-1 前端仍單檔稽核（必修）；R17-2 時鐘擬合離群值、引擎數白名單 | [test-review-2026-12-05-m.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-m.md) | §16.9 C94、C96 核實欄已加；C23、C50 依賴與 lint 的完成與 ✅ 一致檢查已於 rev 353 處理 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1457,9 +1458,9 @@ Nicholas 12/5 指示：先依覆檢報告修改流程，再回來執行任務；
 | C89 | P0 | Raptor 推力室：推力係數與背壓用同一面積比；RVac 表涵蓋 §16.6 範圍；rvac\_cf\_vac 接進 L0、L1；面積比檢查改成非有限值也拒絕 | 改面積比時兩項一起變；NaN 或表外輸入回報錯誤 | C25、C84 | 稽核 #3 確認；覆檢 #16 確認 |
 | C90 | P0 | 塔臂監督器（裁定 22 的 C90a）：移除寫死速度、偷看 fault\_time、未用欄位、單側追蹤誤差、自創 1.0° 門檻；依裁定 20 移除依預測接觸速度中止的判定 | 中止只由健康監測訊號觸發；五種故障的中止發生在抵達前至少 commit\_margin；正常案例判 Captured，接觸速度只報告並與 Flight 7 觀測下限並列。審查 16 R16-2：LateFault 的接觸速度取抵達時的值（註明臂未完全閉合）；接觸速度等於 Flight 7 量測值是構造結果，測試與報告照實寫；阻尼器自檢結果放進 Measurement，run 不讀阻尼器真值 | 無 | 稽核 #6 確認；裁定 20 |
 | C91 | P0 | 數值漏洞：slosh 側向項乘 cos θ；newtonian 在 M < 1 改等熵式或回傳 None；stagnation 零速；entry 外插與除零；tank 除零保護（貯箱熱力學移到 C134） | 報告指出的輸入下不再產生 NaN；單擺大角度解與數值解比對；set\_depth 在深度趨近 0 或 g = 0 時回傳錯誤；cp\_max 與已知值比對（M = 0.5、γ = 1.4 時 Cp₀ = 1.0641），不與自身公式比對（審查 16 R16-3） | 無 | 稽核 #7、#10、#11 確認 |
-| C94 | P0 | 稽核器：derived 與 calibrated 上斷裂的 depends\_on 與 analog\_of；restsOnUnverified 改用 depsOf；只有 primary 與 standard 算一手；跨檔路徑加檔名前綴或歧義時報錯；前端與 C58 傳 context；sensors.yaml 的 basis 分類（14 處產品選擇維持、6 處「官方直播顯示」改 unofficial 並附直播時間戳、4 處 LN-200 改 analog），稽核器檢查 basis；f7\_max\_q.py 列入 C74 | 每個漏洞各有一個反例測試被擋下 | C73、C86 | 稽核 #15–#18 確認；覆檢 #19、#20、#24 確認，#21–#23 部分；審查 16 R16-1：打勾撤回，退回進行中，覆檢 #19–#23 每項附一個在舊稽核器上失敗的反例後重新打勾 |
+| C94 | P0 | 稽核器：derived 與 calibrated 上斷裂的 depends\_on 與 analog\_of；restsOnUnverified 改用 depsOf；只有 primary 與 standard 算一手；跨檔路徑加檔名前綴或歧義時報錯；前端與 C58 傳 context；sensors.yaml 的 basis 分類（14 處產品選擇維持、6 處「官方直播顯示」改 unofficial 並附直播時間戳、4 處 LN-200 改 analog），稽核器檢查 basis；f7\_max\_q.py 列入 C74 | 每個漏洞各有一個反例測試被擋下 | C73、C86 | 稽核 #15–#18 確認；覆檢 #19、#20、#24 確認，#21–#23 部分；審查 16 R16-1：打勾撤回，退回進行中，覆檢 #19–#23 每項附一個在舊稽核器上失敗的反例後重新打勾；審查 17 R17-1：前端（config.ts、EnginePanel.tsx）仍單檔稽核，改與測試共用全部資料檔的 context，並測試頁面旗標清單與 flagged\_values.json 一致，修完且 CI 全綠後 C88、C94 才重新打勾 |
 | C95 | P0 | 無效測試的 P0 部分（裁定 22 的 C95a）：C80、C30、C50、C82（已改）；C50 改對稱帶（0.75 × 峰值 > 上限才判超限，名目 473.5 kW/m² 應判帶內）；C30 處理圓軌道並加高估雜訊案例（χ² 下界）；C80 刪除死碼迴圈；C82 報告文字更新；做完即打勾 | 每項有能因壞實作變紅的測試 | C73、C56 | 稽核 #23、#24、#28 確認；覆檢 #25–#27 確認 |
-| C96 | P0 | Flight 7 事件時間與發射台座標（裁定 22 的 C96a）：FAA 2022 PEA 與 2025/04 Tiered EA 的 WGS84 座標；時鐘相位偵測加防抖與遮罩；圖示合理性檢查（擋下 T+97.85、123.61 s 的 Ship 誤檢與捕捉後的關機誤報）；hot\_staging 依裁定 22 第 5 點（162.0 s，−1.7 s／+0.2 s，見 §16.6 A1） | 30 s 片段跳秒偽訊號率 < 5%；誤判事件被測試擋下；座標 sourced | C94 | 稽核 #15、#22 確認；覆檢 #28–#30 確認 |
+| C96 | P0 | Flight 7 事件時間與發射台座標（裁定 22 的 C96a）：FAA 2022 PEA 與 2025/04 Tiered EA 的 WGS84 座標；時鐘相位偵測加防抖與遮罩；圖示合理性檢查（擋下 T+97.85、123.61 s 的 Ship 誤檢與捕捉後的關機誤報）；hot\_staging 依裁定 22 第 5 點（162.0 s，−1.7 s／+0.2 s，見 §16.6 A1） | 30 s 片段跳秒偽訊號率 < 5%；誤判事件被測試擋下；座標 sourced | C94 | 稽核 #15、#22 確認；覆檢 #28–#30 確認；審查 17 R17-2：時鐘擬合以 3σ 剔除離群跳秒並報告剔除點數；引擎數白名單綁定 Flight 7，或改用與引擎數無關的條件（淡出時間、新引擎數持續至少 1 s），被拒絕的事件逐一目視確認 |
 | C97 | P0 | 載具總體數據：20 筆 unofficial 逐筆查 SpaceX 官方頁、FAA 2025/04 Tiered EA、2026/01 LC-39A EIS、2026/02 RTLS EA；最低節流 40% 另找一手來源；文件數字同步（README、§13 總數、C23 與 C57 的說明） | 找到一手改 sourced，找不到寫 search\_log；文件數字與 CHECKPOINTS.md 一致 | C85、C87 | 稽核報告建議；覆檢 #31 確認 |
 | C63 | P0 | 3D 管線與驗證工具（M0，裁定 21 第 2.1 點）：1 unit = 1 m、Y-up、套用變換後輸出、命名節點與樞軸；驗證器直接解析 GLB（公尺外框與骨架尺寸差 ≤ 0.5%、三角形數、draw call、UV 在 \[0, 1\]、切線、封閉實體無非流形邊、檔案大小）；CI 安裝固定版本無頭 Blender（附 SHA-256），手做部分提交 .blend 與匯出腳本並由 CI 重新匯出；在 C39 等級的中階筆電實測三角形與 draw call 吞吐量，反推即時 LOD 預算寫進規格；相機反求工具（見下方照片比對）用合成渲染自測 | 範例零件的 GLB 通過全部檢查；預算寫入規格；相機工具自測重投影 RMS ≤ 1.5 σ\_pick | 無 | 覆檢 #1、#6–#9、#11、#12 確認；裁定 21 |
 
