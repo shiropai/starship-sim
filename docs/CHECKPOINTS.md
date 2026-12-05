@@ -57,7 +57,7 @@
 | 編號 | 階段 | 狀態 | 備註 |
 |---|---|---|---|
 | C51 | B | 待做 | |
-| C12 | D | 進行中（本機通過，等 CI） | `tests/checkpoints/C12_mesh_convergence.test.ts` | 無黏 Mach 3 圓柱前體（測試案例），N = 40/80/160 結構 O 網格（細化比 2）。SLAU2 在 N160 卡在殘差 1e−2（試過 CFL 1、凍結限制器、Venkat k 1），改用 JST 中心格式後三個網格都收斂到 1e−9（2584／4699／9109 步）；CD 1.20186 → 1.20458 → 1.20650 單調收斂，觀察階數 0.50（激波使精度降階），外插值 1.21109，細網格 GCI 0.48%，低於設定門檻 1%（門檻未改）。cfd/c12/euler.cfg 記錄格式更換的經過 |
+| C12 | D | ✅ 2026-12-05（CI 全綠於 f045469） | `tests/checkpoints/C12_mesh_convergence.test.ts` | 無黏 Mach 3 圓柱前體（測試案例），N = 40/80/160 結構 O 網格（細化比 2）。SLAU2 在 N160 卡在殘差 1e−2（試過 CFL 1、凍結限制器、Venkat k 1），改用 JST 中心格式後三個網格都收斂到 1e−9（2584／4699／9109 步）；CD 1.20186 → 1.20458 → 1.20650 單調收斂，觀察階數 0.50（激波使精度降階），外插值 1.21109，細網格 GCI 0.48%，低於設定門檻 1%（門檻未改）。cfd/c12/euler.cfg 記錄格式更換的經過 |
 | C28 | E | 待做 | |
 | C31 | E | 待做 | |
 | C33 | E | 待做 | |
@@ -68,7 +68,7 @@
 | C41 | F | 待做 | |
 | C55 | F | 待做 | |
 | C38 | F | 待做 | |
-| C63 | G | 進行中（本機通過，等 CI） | `tests/checkpoints/C63_toolchain.test.ts` | build123d 0.14.0（tools/.venv）建範例零件（法蘭環，測試幾何）→ 無介面 Blender 5.3 套 PBR 材質後匯出 glb；兩個檔案都通過 Khronos glTF 驗證器（2.0.0-dev.3.10）0 錯誤 0 警告。Blender 不在時 tools/cad/pipeline.py 自動改用 CAD 匯出（純 CAD 路線），CI 新增 cad 工作在沒有 Blender 的 runner 上跑這條路線並驗證 |
+| C63 | G | ✅ 2026-12-05（CI 全綠於 fb747da，含沒有 Blender 的純 CAD 路線） | `tests/checkpoints/C63_toolchain.test.ts` | build123d 0.14.0（tools/.venv）建範例零件（法蘭環，測試幾何）→ 無介面 Blender 5.3 套 PBR 材質後匯出 glb；兩個檔案都通過 Khronos glTF 驗證器（2.0.0-dev.3.10）0 錯誤 0 警告。Blender 不在時 tools/cad/pipeline.py 自動改用 CAD 匯出（純 CAD 路線），CI 新增 cad 工作在沒有 Blender 的 runner 上跑這條路線並驗證 |
 | C64 | G | 待做 | |
 | C65 | G | 待做 | |
 | C66 | G | 待做 | |
