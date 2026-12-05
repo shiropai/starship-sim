@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain .mjs tool without type declarations
-import { RULES, lintSpec } from '../../tools/spec_lint.mjs';
+import { RULES, checkSchedule, lintSpec } from '../../tools/spec_lint.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const spec = readFileSync(root + 'docs/SPEC.md', 'utf8');
@@ -49,5 +49,31 @@ describe('spec lint', () => {
     expect(lintSpec('### 15.3 x\n舊句（已失效，見 §16.6）。助推器捕捉只有一次\n').map((h: { rule: string }) => h.rule)).toEqual(['R5']);
     expect(lintSpec('### 16.5 x\n- 「助推器捕捉只有」\n')).toEqual([]);
     expect(lintSpec('### 16.6 x\n| A1 | 用 Flight 7 校準 |\n')).toEqual([]);
+  });
+});
+
+describe('§16.9 schedule graph (ruling 22; supervisor on rev 347)', () => {
+  const sched = (rows: string) =>
+    `### 16.9 x\n\n| 編號 | 優先 | 內容 | 依賴 |\n| --- | --- | --- | --- |\n${rows}\n### 17 y\n`;
+  const ok = '| C01 | 完成 | a | 無 |\n| C02 | P0 | b | C01 |\n| C03 | P1 | c | C02 |\n| C04 | 併入 | d | C03 |';
+
+  it('docs/SPEC.md: every id has one row, no cycle, no priority inversion', () => {
+    expect(checkSchedule(spec)).toEqual([]);
+  });
+
+  it('accepts a valid graph', () => {
+    expect(checkSchedule(sched(ok), 4)).toEqual([]);
+  });
+
+  it('catches a missing id, a duplicate, a cycle, an inversion and a merged dependency', () => {
+    expect(checkSchedule(sched(ok), 5).join()).toMatch(/C05: no §16.9 row/);
+    expect(checkSchedule(sched(ok + '\n| C03 | P1 | x | 無 |'), 4).join()).toMatch(/C03 listed twice/);
+    const cyc = '| C01 | P1 | a | C02 |\n| C02 | P1 | b | C01 |';
+    expect(checkSchedule(sched(cyc), 2).join()).toMatch(/cycle/);
+    const inv = '| C01 | P0 | a | C02 |\n| C02 | P1 | b | 無 |';
+    expect(checkSchedule(sched(inv), 2).join()).toMatch(/lower-priority C02/);
+    const merged = '| C01 | 併入 | a | C02 |\n| C02 | P1 | b | 無 |\n| C03 | P1 | c | C01 |';
+    expect(checkSchedule(sched(merged), 3).join()).toMatch(/merged C01/);
+    expect(checkSchedule(sched('| C01 | P3 | a | 無 |'), 1).join()).toMatch(/priority/);
   });
 });

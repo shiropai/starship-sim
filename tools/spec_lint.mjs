@@ -64,10 +64,93 @@ export function lintSpec(text) {
   return hits;
 }
 
+// Schedule graph (spec §16.9 structure rules 1–3, ruling 22, supervisor on
+// rev 347): every id C01..C{TOTAL} has exactly one row in a §16.9 table whose
+// first column is 編號 and that has 優先 and 依賴 columns. 優先 is P0, P1, P2,
+// 完成, 只報告 or 併入. 依賴 is 無 or a list of ids. A 併入 row names its owner
+// in 依賴. No dependency on a 併入 id, no cycle, and no dependency on a lower
+// priority (完成 and 只報告 count as satisfied).
+export const SCHEDULE_TOTAL = 140;
+const PRIORITIES = ['P0', 'P1', 'P2', '完成', '只報告', '併入'];
+const RANK = { P0: 0, P1: 1, P2: 2, 完成: -1, 只報告: -1 };
+
+export function scheduleRows(text) {
+  const lines = text.split('\n');
+  const start = lines.findIndex((l) => /^###\s+16\.9\b/.test(l));
+  if (start < 0) return [];
+  const rows = [];
+  let cols = null;
+  for (let i = start + 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^#{1,3}\s/.test(l)) break; // next ### or higher section
+    if (!l.startsWith('|')) { cols = null; continue; }
+    const cells = l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
+    if (!cols) { cols = cells; continue; }
+    if (/^-+$/.test(cells[0].replace(/[:\s]/g, ''))) continue;
+    const pi = cols.indexOf('優先');
+    const di = cols.indexOf('依賴');
+    if (cols[0] !== '編號' || pi < 0 || di < 0) continue;
+    const m = /^C(\d+)$/.exec(cells[0]);
+    rows.push({
+      line: i + 1,
+      id: cells[0],
+      n: m ? Number(m[1]) : NaN,
+      priority: cells[pi],
+      deps: cells[di] === '無' ? [] : [...cells[di].matchAll(/C\d+/g)].map((x) => x[0]),
+      depsRaw: cells[di],
+    });
+  }
+  return rows;
+}
+
+export function checkSchedule(text, total = SCHEDULE_TOTAL) {
+  const errs = [];
+  const rows = scheduleRows(text);
+  const byId = new Map();
+  for (const r of rows) {
+    if (!Number.isInteger(r.n) || r.n < 1 || r.n > total) errs.push(`line ${r.line}: bad id ${r.id}`);
+    if (byId.has(r.id)) errs.push(`line ${r.line}: ${r.id} listed twice`);
+    byId.set(r.id, r);
+    if (!PRIORITIES.includes(r.priority)) errs.push(`${r.id}: priority 「${r.priority}」 not one of ${PRIORITIES.join(' ')}`);
+    if (r.depsRaw !== '無' && r.deps.length === 0) errs.push(`${r.id}: 依賴 must be 無 or ids`);
+    if (r.priority === '併入' && r.deps.length === 0) errs.push(`${r.id}: 併入 row names no owner`);
+  }
+  for (let n = 1; n <= total; n++) {
+    const id = `C${String(n).padStart(2, '0')}`;
+    if (!byId.has(id)) errs.push(`${id}: no §16.9 row`);
+  }
+  for (const r of rows) {
+    for (const d of r.deps) {
+      const t = byId.get(d);
+      if (!t) { errs.push(`${r.id}: depends on unknown ${d}`); continue; }
+      if (d === r.id) errs.push(`${r.id}: depends on itself`);
+      if (t.priority === '併入') errs.push(`${r.id}: depends on merged ${d}; name its owner`);
+      const a = RANK[r.priority];
+      const b = RANK[t.priority];
+      if (a !== undefined && a >= 0 && b !== undefined && b > a) errs.push(`${r.id} (${r.priority}) depends on lower-priority ${d} (${t.priority})`);
+    }
+  }
+  // Cycle check (DFS, colours) over every row.
+  const colour = new Map();
+  const visit = (id, path) => {
+    colour.set(id, 1);
+    for (const d of byId.get(id)?.deps ?? []) {
+      if (!byId.has(d)) continue;
+      if (colour.get(d) === 1) errs.push(`cycle: ${[...path, id, d].join(' → ')}`);
+      else if (!colour.get(d)) visit(d, [...path, id]);
+    }
+    colour.set(id, 2);
+  };
+  for (const id of byId.keys()) if (!colour.get(id)) visit(id, []);
+  return errs;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.argv[2] ?? 'docs/SPEC.md';
   const hits = lintSpec(readFileSync(file, 'utf8'));
   for (const h of hits) console.log(`${file}:${h.line}: ${h.rule} ${h.why}: 「${h.match}」`);
-  console.log(`${hits.length} hit(s)`);
-  process.exit(hits.length ? 1 : 0);
+  const graph = checkSchedule(readFileSync(file, 'utf8'));
+  for (const e of graph) console.log(`${file}: schedule: ${e}`);
+  console.log(`${hits.length + graph.length} hit(s)`);
+  process.exit(hits.length + graph.length ? 1 : 0);
 }
