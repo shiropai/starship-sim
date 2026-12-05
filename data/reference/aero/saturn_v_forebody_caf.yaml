@@ -1,8 +1,9 @@
 # Analog drag data for C28 (supervisor ruling 17): Saturn V forebody axial
 # force coefficient versus Mach number, AS-502 and AS-503 curve (solid line;
 # AS-501 had base flow deflectors and is not used).
-# Source: The Boeing Company, Saturn V Aerothermodynamics Flight Evaluation
-# Summary AS-501 through AS-503, D5-15796-1 (June 19, 1969), NTRS 20160013592,
+# Source: Saturn V Aerothermodynamics Flight Evaluation
+# Summary AS-501 through AS-503, document D5-15796-1 (June 19, 1969; contract
+# NAS8-5608, Southeast Division), NTRS 20160013592,
 # Figure 2-8 "Apollo Saturn V Forebody Axial Force Coefficient", p. 2-14
 # (PDF p. 36). F_AF = C_AF A_ref q, D_ref = 10.06 m. Text p. 2-13: the
 # predicted forebody coefficients are based on wind-tunnel data; total axial
