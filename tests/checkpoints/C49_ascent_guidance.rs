@@ -180,3 +180,25 @@ fn c49_tolerances_rest_on_converged_errors() {
         }
     }
 }
+
+#[test]
+fn c49_largest_dry_mass_that_reaches_orbit_report_only() {
+    // Supervisor note on ruling 13: bisection for the largest Ship dry mass
+    // with which the target is still reached (cutoff mass >= dry mass),
+    // between the last reaching and first non-reaching scan points; report-only.
+    for key in ["vehicle", "vehicle_v3"] {
+        let (_, prop) = scan(key);
+        let reaches = |dry: f64| run_with(key, 2.0, 0.05, dry + prop)[6] >= dry;
+        let (mut lo, mut hi) = (160000.0, 250000.0);
+        assert!(reaches(lo) && !reaches(hi));
+        while hi - lo > 100.0 {
+            let m = 0.5 * (lo + hi);
+            if reaches(m) {
+                lo = m
+            } else {
+                hi = m
+            }
+        }
+        println!("C49 [{key}] largest dry mass that still reaches the Flight 11 target: {:.1} t (propellant {:.0} t, no pre-separation use)", lo / 1e3, prop / 1e3);
+    }
+}
