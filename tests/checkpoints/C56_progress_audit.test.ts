@@ -10,6 +10,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error -- plain .mjs tool without type declarations
+import { checkSchedule, scheduleRows } from '../../tools/spec_lint.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p: string) => readFileSync(root + p, 'utf8');
@@ -106,44 +108,12 @@ describe('C56 progress audit', () => {
   // form a graph without cycles, and no checkpoint depends on one of lower
   // priority (P0 before P1 before P2).
   it('§16.9 dependency graph has no cycle and no priority inversion', () => {
-    const spec = read('docs/SPEC.md').split('\n');
-    const start = spec.findIndex((l) => l.startsWith('### 16.9'));
-    const end = spec.findIndex((l, i) => i > start && /^### /.test(l));
-    const pri = new Map<string, number>();
-    const deps = new Map<string, string[]>();
-    for (const l of spec.slice(start, end < 0 ? undefined : end)) {
-      const c = l.split('|').slice(1, -1).map((x) => x.trim());
-      let id: string | undefined, p: string | undefined, d: string | undefined;
-      if (c.length >= 5 && /^C\d+$/.test(c[0]) && /^P\d/.test(c[1])) [id, p, d] = [c[0], c[1], c.length >= 6 ? c[4] : c[3]];
-      else if (c.length === 5 && /^C\d+/.test(c[1]) && /^P\d/.test(c[2])) [id, p, d] = [c[1], c[2], c[4]];
-      if (!id || !p) continue;
-      for (const one of id.split(/[、,]\s*/)) {
-        pri.set(one, Number(p[1]));
-        deps.set(one, [...(d ?? '').matchAll(/C\d+/g)].map((m) => m[0]));
-      }
-    }
-    expect(pri.size).toBeGreaterThan(50);
-    // Priority inversion: a row may only depend on rows of equal or higher priority.
-    const inversions: string[] = [];
-    for (const [id, ds] of deps) for (const d of ds) if (pri.has(d) && pri.get(d)! > pri.get(id)!) inversions.push(`${id} (P${pri.get(id)}) -> ${d} (P${pri.get(d)})`);
-    expect(inversions).toEqual([]);
-    // Cycles (depth-first search with colours).
-    const colour = new Map<string, number>();
-    const cycles: string[] = [];
-    const visit = (n: string, stack: string[]) => {
-      colour.set(n, 1);
-      for (const d of deps.get(n) ?? []) {
-        if (colour.get(d) === 1) cycles.push([...stack, n, d].join(' -> '));
-        else if (!colour.has(d)) visit(d, [...stack, n]);
-      }
-      colour.set(n, 2);
-    };
-    for (const n of deps.keys()) if (!colour.has(n)) visit(n, []);
-    expect(cycles).toEqual([]);
-    // Every id should have a machine-readable row; the spec is adding the
-    // rows for the legacy ids (C01–C87). Until it has them, report the gap.
-    const without = ids.filter((x) => !pri.has(x));
-    console.log(`C56: §16.9 dependency rows ${pri.size}, ${without.length} ids without a row`);
-    if (pri.size >= TOTAL) expect(without).toEqual([]);
+    // Spec rev 350: every id C01..C{TOTAL} has exactly one §16.9 row (phase
+    // tables, the id-first 3D table and the legacy-id table). The parser and
+    // the checks (missing id, duplicate, cycle, inversion, dependency on a
+    // merged row) are shared with tools/spec_lint.mjs.
+    const spec = read('docs/SPEC.md');
+    expect(scheduleRows(spec).length).toBe(TOTAL);
+    expect(checkSchedule(spec, TOTAL)).toEqual([]);
   });
 });
