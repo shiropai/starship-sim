@@ -47,6 +47,14 @@ sources:
     title: "General Dynamics Ordnance and Tactical Systems, Pancake Resolvers Handbook (V Line, built to MIL-R-23417 and MIL-STD-202 for military and space programs), read 2026-12-05"
     url: https://www.gd-ots.com/wp-content/uploads/2020/02/Pancake-Resolvers-Handbook_NAV_R.pdf
     kind: primary
+  HUEBNER_IAC09:
+    title: "Huebner, Richards and Smith (NASA LaRC), IAC-09-D2.6.5, A Perspective on Development Flight Instrumentation and Flight Test Analysis Plans for Ares I-X (2009), NTRS 20090037049, read 2026-12-05"
+    url: https://ntrs.nasa.gov/citations/20090037049
+    kind: primary
+  GOUSHCHA_DFI:
+    title: "Goushcha (NASA LaRC), Developmental Flight Instrumentation: Review of Space Shuttle, Ares I-X, and Artemis I (AIAA SciTech 2024), NTRS 20230017174, read 2026-12-05"
+    url: https://ntrs.nasa.gov/citations/20230017174
+    kind: primary
 sensors:
   - id: sh_nav_altitude
     vehicle: super_heavy
@@ -270,12 +278,17 @@ sensors:
     signal: tank.lox.p_ullage
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category static pressure (50 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Ullage pressure is a quasi-static tank measurement, the same class as the DFI static pressures. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: Goushcha p.7 reports the flown Ares I-X external static pressures at about 10 Hz (p.4: Artemis I static pressures below 100 Hz), so 50 sits inside the flown range. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 0.0
       unit: Pa
@@ -321,12 +334,17 @@ sensors:
     signal: tank.ch4.p_ullage
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category static pressure (50 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Ullage pressure is a quasi-static tank measurement, the same class as the DFI static pressures. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: Goushcha p.7 reports the flown Ares I-X external static pressures at about 10 Hz (p.4: Artemis I static pressures below 100 Hz), so 50 sits inside the flown range. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 0.0
       unit: Pa
@@ -474,12 +492,17 @@ sensors:
     signal: raptor.sh_center.pc
     available: true
     sample_rate:
-      value: null
+      value: 1200
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category unsteady pressure (1200 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Chamber pressure carries combustion and feed-system oscillations, so it is taken as an unsteady pressure rather than a static one. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: Goushcha p.7: flown Ares I-X low-frequency unsteady pressures about 650 Hz; p.4: Artemis I unsteady pressures 100 Hz to 5 kHz. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 0.0
       unit: Pa
@@ -525,12 +548,17 @@ sensors:
     signal: raptor.sh_center.t_opb
     available: true
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 200
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category thermal (50 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Thermocouples and calorimeters were the Ares I-X thermal DFI class. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: The Ares I-X thermal DFI included 50 calorimeters with embedded thermocouples and gas temperature probes (Brooks, TFAWS 2011, NTRS 20110015755, PDF p.5); no flown thermal rate is published in these papers, so the list value is used. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 73.15
       unit: K
@@ -627,12 +655,17 @@ sensors:
     signal: thermo.sh_aft_skin
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 20
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category thermal (50 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Thermocouples and calorimeters were the Ares I-X thermal DFI class. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: The Ares I-X thermal DFI included 50 calorimeters with embedded thermocouples and gas temperature probes (Brooks, TFAWS 2011, NTRS 20110015755, PDF p.5); no flown thermal rate is published in these papers, so the list value is used. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 73.15
       unit: K
@@ -891,12 +924,17 @@ sensors:
     signal: thermo.ss_tile_surface
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 20
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category thermal (50 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Thermocouples and calorimeters were the Ares I-X thermal DFI class. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: The Ares I-X thermal DFI included 50 calorimeters with embedded thermocouples and gas temperature probes (Brooks, TFAWS 2011, NTRS 20110015755, PDF p.5); no flown thermal rate is published in these papers, so the list value is used. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 1143.15
       unit: K
@@ -944,12 +982,17 @@ sensors:
     signal: thermo.ss_tile_backface
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 20
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category thermal (50 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Thermocouples and calorimeters were the Ares I-X thermal DFI class. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: The Ares I-X thermal DFI included 50 calorimeters with embedded thermocouples and gas temperature probes (Brooks, TFAWS 2011, NTRS 20110015755, PDF p.5); no flown thermal rate is published in these papers, so the list value is used. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 73.15
       unit: K
@@ -995,12 +1038,17 @@ sensors:
     signal: thermo.ss_stag_q
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 20
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category thermal (50 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Thermocouples and calorimeters were the Ares I-X thermal DFI class. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: The Ares I-X thermal DFI included 50 calorimeters with embedded thermocouples and gas temperature probes (Brooks, TFAWS 2011, NTRS 20110015755, PDF p.5); no flown thermal rate is published in these papers, so the list value is used. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 0.0
       unit: W/m^2
@@ -1046,12 +1094,17 @@ sensors:
     signal: tank.lox.p_ullage
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category static pressure (50 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Ullage pressure is a quasi-static tank measurement, the same class as the DFI static pressures. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: Goushcha p.7 reports the flown Ares I-X external static pressures at about 10 Hz (p.4: Artemis I static pressures below 100 Hz), so 50 sits inside the flown range. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 0.0
       unit: Pa
@@ -1097,12 +1150,17 @@ sensors:
     signal: tank.ch4.p_ullage
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category static pressure (50 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Ullage pressure is a quasi-static tank measurement, the same class as the DFI static pressures. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: Goushcha p.7 reports the flown Ares I-X external static pressures at about 10 Hz (p.4: Artemis I static pressures below 100 Hz), so 50 sits inside the flown range. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 0.0
       unit: Pa
@@ -1250,12 +1308,17 @@ sensors:
     signal: raptor.ss_rvac1.pc
     available: true
     sample_rate:
-      value: null
+      value: 1200
       unit: Hz
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 1000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - HUEBNER_IAC09
+        - GOUSHCHA_DFI
+      reference_system: "NASA Ares I-X development flight instrumentation (DFI), category unsteady pressure (1200 per second)"
+      pages: "Huebner et al. IAC-09-D2.6.5 p.3, Table 1 (Ares I-X preliminary DFI measurement list, Feb. 2006): sample rate per second: strain 50, static pressure 50, air data 50, unsteady pressure 1200, microphones 6000, vibration/acceleration 1200, thermal 50, inertial 1200, discrete 10"
+      similarity: "Same class of real measurement system (同級真實量測系統): NASA launch-vehicle development flight instrumentation, review 13 R13-3. Chamber pressure carries combustion and feed-system oscillations, so it is taken as an unsteady pressure rather than a static one. SpaceX does not publish its sample rates and this is not a claim about them."
+      note: "C79 / R13-3: Goushcha p.7: flown Ares I-X low-frequency unsteady pressures about 650 Hz; p.4: Artemis I unsteady pressures 100 Hz to 5 kHz. Table 1 is the preliminary list; the flown list was cut to fit 12 Mbps (same page)."
     range_min:
       value: 0.0
       unit: Pa
