@@ -4,6 +4,10 @@
 meta:
   schema_version: 1
 sources:
+  NASA_TND5916:
+    title: "NASA TN D-5916 (1970), Friction and Wear of Steels in Air and Vacuum, NTRS 19700031870"
+    url: https://ntrs.nasa.gov/citations/19700031870
+    kind: primary
   F7_WEBCAST:
     title: "SpaceX, Starship's Seventh Flight Test official webcast replay (X post 1879288668101497144), booster catch section broadcast 2767-2857 s (1080p); booster SPEED overlay (km/h) read at 30 frames/s with tools/webcast_telemetry-style crop (x 360-470, y 910-950, brightness threshold 215); readings in data/reference/webcast/f7_catch_speed_overlay.json; mission clock from the overlay (T = t_video + 360.6 s, +/-0.1 s)"
     url: https://x.com/SpaceX/status/1879288668101497144
@@ -22,6 +26,10 @@ supervisor:
   hard_impact_speed: { value: null, unit: m/s, status: unverified, note: "Arm–vehicle contact faster than this counts as a hard impact. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 0.5 }
 scenario:
   approach_time: { value: null, unit: s, status: unverified, note: "Time from tracking start to arrival at the catch point in the test approach. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 12 }
+contact:
+  friction_coefficient: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.6, note: "C77: arm-rail to catch-pin friction. The surface condition (lubricated or dry, hardness of the two steels) is not public, and steel-on-steel friction spans a wide range: in air, NASA TN D-5916 (p. 6, Fig. 1; p. 11) measured maximum sliding friction of 0.6 for soft 1020 sliders on plates harder than DPH 350, 0.97 at a 3-lb load on DPH 450, and 0.4-0.5 for 52100 on itself (citing Buckley); lubricated steel is several times lower. Without the interface condition no single value can be chosen, so it stays unverified; the dry-air bounds below are for sensitivity studies only.", search_log: "C77 2026-12-05 (arm friction): SpaceX publishes nothing on the chopstick rails or catch pins; searched NTRS for steel-on-steel friction (TN D-5916; NACA TN 2460 cited 0.79 static for clean dry steel, not opened) and NIST J. Res. 46 (1951) static friction of lubricated metal pairs." }
+  friction_dry_air_low: { value: 0.5, unit: "1", status: analog, kind: physical, sources: [ NASA_TND5916 ], reference_system: "Bowden-Tabor sliding tests of steel sliders on steel plates", pages: "TN D-5916 p. 11: 52100 steel sliding on itself in air, friction 0.5 (citing Buckley); p. 6: soft 1020 sliders on plates harder than DPH 350 level off at 0.6 in air", similarity: "Same material pair class (同級真實材料): steel on steel; the Starship interface is not public.", note: "C77: lower end of the dry steel-on-steel sliding friction in air found in this report, for sensitivity studies." }
+  friction_dry_air_high: { value: 0.97, unit: "1", status: analog, kind: physical, sources: [ NASA_TND5916 ], reference_system: "Bowden-Tabor sliding tests of steel sliders on steel plates", pages: "TN D-5916 p. 11: maximum friction coefficients 0.97 in air and 1.04 in vacuum for a 1020 slider on a DPH 450 4340 plate at a 3-lb load", similarity: "Same material pair class (同級真實材料): steel on steel; the Starship interface is not public.", note: "C77: upper end of dry steel-on-steel sliding friction in air for sensitivity studies." }
 measured:
   note: "C77 part 1 (spec 16.6 A11, Pad 1 tower, Flight 7): booster speed through the catch from the official webcast overlay, report only. The overlay speed is a magnitude (vertical plus horizontal), Earth-relative. Fits by tools/catch_speed.py (least squares, 3-sigma clipping); reproduced by C77_catch_speed.test.ts. Arm angles, rates and delays are not measurable from the official views found so far (side-on drone and webcast shots, Flight 5 SpaceX drone video and Flight 7 webcast): see docs/findings/C77_tower_catch.md."
   flight7_decel_3_engine: { value: 4.132, unit: m/s^2, status: sourced, kind: physical, sources: [ F7_WEBCAST ], note: "Mean deceleration T+399 to T+409 (speed 180 to 40 km/h), 282 readings, 1 sigma 0.003 m/s2 (fit), residual 0.45 km/h." }
