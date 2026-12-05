@@ -1,0 +1,21 @@
+# C28 / supervisor ruling 17: relative uncertainty of the ascent drag analog
+# (Saturn V forebody C_AF, data/reference/aero/saturn_v_forebody_caf.yaml).
+# Ruling 17: the larger of the spread between analogs (only one usable
+# analog was found: the Ares I-X flight reconstruction has no numeric axis)
+# and the difference between the analog and the SU2 cross-check at Mach 0.8,
+# 1.2, 2 and 4.
+# SU2 cross-check (tools/aero/stack_cd_compare.py ogive_F1_): axisymmetric
+# inviscid forebody pressure drag of the Starship V3 stack with the measured
+# nose profile (data/models/ship_nose_profile.yaml; cfd/c28/stack_ogive.geo,
+# base mesh, residual 1e-9) plus Van Driest II skin friction (NASA TN D-6945)
+# at the Flight 7 webcast altitude for each Mach number.
+# A straight-cone nose was tried first and rejected: its subsonic drag grows
+# with mesh refinement (Mach 0.6: 0.048 -> 0.064), a sharp-corner artefact.
+comparison:
+  - { mach: 0.8, su2_pressure: 0.0104, friction: 0.0737, su2_total: 0.0842, saturn_v: 0.198, relative_difference: -0.575 }
+  - { mach: 1.2, su2_pressure: 0.3194, friction: 0.0716, su2_total: 0.3910, saturn_v: 0.560, relative_difference: -0.302 }
+  - { mach: 2.0, su2_pressure: 0.3484, friction: 0.0719, su2_total: 0.4203, saturn_v: 0.4345, relative_difference: -0.033 }
+  - { mach: 4.0, su2_pressure: 0.3006, friction: 0.0861, su2_total: 0.3867, saturn_v: 0.297, relative_difference: 0.301 }
+relative_uncertainty: 0.575
+direction: "SU2 models a smooth body of revolution (no flaps, grid fins, chines, raceways, hot-staging ring openings); Starship's protuberances add drag, so the true C_A is more likely above the smooth-body value, i.e. closer to or above the Saturn V curve at subsonic and transonic Mach numbers (ruling 17: bias direction stated)."
+note: "The largest difference is subsonic (Mach 0.8), where the analog includes Saturn V protuberances and the smooth SU2 body has almost only friction. A1 runs the calibration with C_AF x (1 - 0.575) and x (1 + 0.575)."

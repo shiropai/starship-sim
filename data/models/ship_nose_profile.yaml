@@ -1,0 +1,18 @@
+# C28 / C66: Ship V3 nose profile (radius versus distance from the tip),
+# photo estimate. Photo: data/models/dimensions.yaml photos.F15_SHIP_CATCH
+# (official Flight 15 webcast, broadcast 84188 s, T+22:33:34), crop x 900-1320,
+# y 200-800. Scale: Ship diameter 9 m = 85 px (median over rows 330-415).
+# Method: for each crop row from the tip (row 45) the right-hand silhouette
+# edge (grey level differs from the sky by more than 25) minus the body axis
+# (column 137, centre of the straight body below); the left side carries the
+# forward flap and is not used. Rows every 4 px (0.42 m).
+# Uncertainty: +-1 px on the edge (0.11 m) and the axis; the camera looks
+# slightly down, which foreshortens x by a few percent (not corrected).
+photo: F15_SHIP_CATCH
+scale_px: 85
+scale_m: 9.0
+tip_row: 45
+axis_column: 137
+rows_px: [48, 52, 56, 60, 64, 68, 72, 76, 80, 84, 88, 92, 96, 100, 104, 108, 112, 116, 120, 124, 128, 132, 140, 148]
+radius_m: [0.85, 1.16, 1.48, 1.69, 1.91, 2.12, 2.33, 2.44, 2.65, 2.86, 3.07, 3.18, 3.39, 3.49, 3.60, 3.71, 3.81, 3.92, 4.02, 4.13, 4.24, 4.34, 4.45, 4.50]
+note: "The last point is set to the body radius 4.5 m (measured 4.55 m, within one pixel). Tip radius about 0.8 m: the nose is an ogive with a blunt tip, not the cone used for the first SU2 runs."

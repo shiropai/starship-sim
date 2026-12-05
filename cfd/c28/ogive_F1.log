@@ -1,0 +1,4 @@
+ogive F 1 M 0.8 iter        13333 rms       -9.000584738 CD      0.01040789886
+ogive F 1 M 1.2 iter         1697 rms       -9.003380414 CD       0.3193880182
+ogive F 1 M 2.0 iter         1213 rms       -9.014826001 CD        0.348415155
+ogive F 1 M 4.0 iter         1017 rms       -9.021738297 CD       0.3005757382
