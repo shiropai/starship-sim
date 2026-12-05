@@ -16,3 +16,33 @@ pub const ATM: f64 = 101_325.0;
 pub fn sutton_graves(k: f64, p_s: f64, r_n: f64, h_s: f64, h_w: f64) -> f64 {
     k * (p_s / ATM / r_n).sqrt() * (h_s - h_w)
 }
+
+/// Tauber (NASA TP-2914, 1989) eq. (41) constant for the stagnation line of a
+/// swept infinite cylinder [SI: W/m² with ρ in kg/m³, r in m, V in m/s].
+/// Mirrored in data/vehicle.yaml aerothermo.tauber_swept_cylinder_c (C76).
+pub const TAUBER_SWEPT_CYL_C: f64 = 1.29e-4;
+/// Sweep factor coefficient in eq. (41) and in h_aw (the same 0.18).
+pub const TAUBER_SWEEP_FACTOR: f64 = 0.18;
+
+/// Convective heat flux [W/m²] on the stagnation line of a swept infinite
+/// cylinder, Tauber TP-2914 eq. (41) (p. 7):
+///   q = C (ρ∞/r)^0.5 (1 − 0.18 sin²Λ) V³ (1 − h_w/h_aw) cos Λ,
+///   h_aw = h∞ + 0.5 V² (1 − 0.18 sin²Λ),
+/// for free-stream density `rho` [kg/m³], speed `v` [m/s], cylinder radius
+/// `r` [m], sweep angle `sweep` [rad] (0 = flow normal to the axis), and
+/// free-stream and wall enthalpies [J/kg]. Error band: the report shows the
+/// stagnation correlations inside the ±25 % shock-tube data spread up to
+/// 14 km/s (Fig. 3); the decision record 0009 carries it to this model.
+pub fn tauber_swept_cylinder(rho: f64, v: f64, r: f64, sweep: f64, h_inf: f64, h_w: f64) -> f64 {
+    let s = crate::math::sin(sweep);
+    let f = 1.0 - TAUBER_SWEEP_FACTOR * s * s;
+    let h_aw = h_inf + 0.5 * v * v * f;
+    TAUBER_SWEPT_CYL_C * (rho / r).sqrt() * f * v * v * v * (1.0 - h_w / h_aw) * crate::math::cos(sweep)
+}
+
+/// Radiative-equilibrium heat flux [W/m²] that holds a surface of total
+/// emissivity `eps` at temperature `t` [K]: q = ε σ T⁴ (conduction into the
+/// tile neglected, which makes the limit conservative).
+pub fn radiative_equilibrium_flux(eps: f64, t: f64) -> f64 {
+    eps * crate::env::constants::STEFAN_BOLTZMANN * t * t * t * t
+}

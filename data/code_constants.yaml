@@ -22,6 +22,7 @@ literals:
     "6_378_137.0": { count: 1, kind: sourced, ref: "vehicle.yaml earth.equatorial_radius" }
     "7.292115e-5": { count: 1, kind: sourced, ref: "vehicle.yaml earth.rotation_rate" }
     "9.80665": { count: 1, kind: sourced, ref: "Standard gravity, defined value (CGPM 1901; US1976 eq. constants)" }
+    "5.670374419e-8": { count: 1, kind: sourced, ref: "Stefan–Boltzmann constant, CODATA 2018 exact (NIST CODATA)" }
   core/src/env/gravity.rs:
     "1.5": { count: 1, kind: math, why: "J2 acceleration closed form (3/2)" }
     "3.0": { count: 1, kind: math, why: "J2 z-component (3 − 5 z²/r²)" }
@@ -107,6 +108,8 @@ literals:
   core/src/thermo/stagnation.rs:
     "0.1113": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.sutton_graves_k_air (NASA TR R-376 Table II)" }
     "101_325.0": { count: 1, kind: unit, why: "Pa per atm (Sutton–Graves uses atm)" }
+    "1.29e-4": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_swept_cylinder_c (NASA TP-2914 eq. 41)" }
+    "0.18": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_sweep_factor (NASA TP-2914 eq. 41)" }
   core/src/thermo/tank.rs:
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
   core/src/tower/supervisor.rs:

@@ -164,6 +164,10 @@ sources:
     title: "Sutton & Graves, A General Stagnation-Point Convective-Heating Equation for Arbitrary Gas Mixtures, NASA TR R-376 (1971)"
     url: https://ntrs.nasa.gov/citations/19720003329
     kind: primary
+  TAUBER_TP2914:
+    title: "Tauber, A Review of High-Speed, Convective, Heat-Transfer Computation Methods, NASA TP-2914 (1989), NTRS 19890017745"
+    url: https://ntrs.nasa.gov/citations/19890017745
+    kind: primary
   WGS84:
     title: "NGA TR8350.2, Department of Defense World Geodetic System 1984, 3rd ed."
     url: https://earth-info.nga.mil/php/download.php?file=coord-wgs84
@@ -197,6 +201,20 @@ earth:
     kind: physical
 
 aerothermo:
+  tauber_swept_cylinder_c:
+    value: 1.29e-4
+    unit: "W·s³/(m²·m³)·(m⁴/kg)^0.5"
+    status: sourced
+    sources: [ TAUBER_TP2914 ]
+    note: "C76: constant of the swept infinite-cylinder stagnation-line heating correlation, Tauber NASA TP-2914 (1989) eq. (41), p. 7 (PDF p. 11); SI units (rho kg/m3, r m, V m/s, q W/m2). Mirrored in core/src/thermo/stagnation.rs (C76 checks the sync)."
+    kind: physical
+  tauber_sweep_factor:
+    value: 0.18
+    unit: "1"
+    status: sourced
+    sources: [ TAUBER_TP2914 ]
+    note: "C76: the 0.18 in (1 - 0.18 sin^2 Lambda) of eq. (41) and of h_aw, TP-2914 p. 7."
+    kind: physical
   sutton_graves_k_air:
     value: 0.1113
     unit: "kg/(s·m^1.5·atm^0.5)"
