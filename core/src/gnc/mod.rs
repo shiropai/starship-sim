@@ -3,3 +3,4 @@
 pub mod ascent;
 pub mod ekf;
 pub mod entry;
+pub mod entry3d;

@@ -1,0 +1,141 @@
+//! C76 — entry over a rotating Earth (spec §16.3 C76: 旋轉地球).
+//! Pass: (1) without aerodynamics or J2 the rotating-frame energy integral
+//! v²/2 − μ/r − |Ω×r|²/2 drifts < 1e−10 (relative) over 3,000 s; (2) the same
+//! motion integrated in an inertial frame and rotated into ECEF agrees within
+//! 1 m in position and 1 mm/s in velocity; (3) with Ω = 0, J2 = 0 and zero
+//! bank, the 3-DOF model reproduces the planar entry model of C50
+//! (gnc::entry) within 1 m in altitude and range and 1 mm/s in speed after
+//! 600 s of an aerodynamic entry; (4) the speed, flight-path-angle and heading
+//! rates projected from the vector model equal the spherical equations of Lu
+//! & Rao (AIAA 2004-0702, eqs. 4–6, dimensional form, heading from north)
+//! within 1e−9 relative, with the centrifugal term of eq. (5) taken as
+//! + sin γ cos ψ sin φ (derivation below); the sign printed in the paper (−)
+//! is reported, not used.
+
+use nalgebra::Vector3;
+use starship_core::env::constants::{MU_EARTH, OMEGA_EARTH, R_EARTH_EQ};
+use starship_core::gnc::entry::{density, step as step2, EntryModel, EntryState};
+use starship_core::gnc::entry3d::{deriv, from_spherical, jacobi_point_mass, omega, step, Aero3, Env3, State3};
+
+const NO_AERO: Aero3 = Aero3 { mass: 1.0, sref: 0.0, cl: 0.0, cd: 0.0 };
+
+#[test]
+fn c76_energy_integral_in_rotating_frame() {
+    let env = Env3 { spin: 1.0, j2: 0.0 };
+    let mut s = from_spherical(20f64.to_radians(), -100f64.to_radians(), R_EARTH_EQ + 400e3, 7300.0, 0.5f64.to_radians(), 70f64.to_radians());
+    let e0 = jacobi_point_mass(&s, 1.0);
+    let mut worst = 0.0f64;
+    for _ in 0..3000 {
+        s = step(&s, &NO_AERO, 0.0, env, &|_| 0.0, 1.0);
+        worst = worst.max(((jacobi_point_mass(&s, 1.0) - e0) / e0).abs());
+    }
+    println!("C76: rotating-frame energy integral, worst relative drift over 3000 s: {worst:.1e}");
+    assert!(worst < 1e-10);
+}
+
+#[test]
+fn c76_matches_inertial_integration() {
+    let env = Env3 { spin: 1.0, j2: 1.0 };
+    let s0 = from_spherical(26f64.to_radians(), -97f64.to_radians(), R_EARTH_EQ + 120e3, 7400.0, -1f64.to_radians(), 95f64.to_radians());
+    let (dt, n) = (0.5, 4000);
+    let mut s = s0;
+    for _ in 0..n {
+        s = step(&s, &NO_AERO, 0.0, env, &|_| 0.0, dt);
+    }
+    // Inertial frame coincides with ECEF at t = 0.
+    let w = omega(1.0);
+    let (mut r, mut v) = (s0.r, s0.v + w.cross(&s0.r));
+    let f = |r: &Vector3<f64>| starship_core::env::gravity::accel(r);
+    for _ in 0..n {
+        let (k1r, k1v) = (v, f(&r));
+        let (k2r, k2v) = (v + k1v * (0.5 * dt), f(&(r + k1r * (0.5 * dt))));
+        let (k3r, k3v) = (v + k2v * (0.5 * dt), f(&(r + k2r * (0.5 * dt))));
+        let (k4r, k4v) = (v + k3v * dt, f(&(r + k3r * dt)));
+        r += (k1r + (k2r + k3r) * 2.0 + k4r) * (dt / 6.0);
+        v += (k1v + (k2v + k3v) * 2.0 + k4v) * (dt / 6.0);
+    }
+    let t = dt * n as f64;
+    let (c, sn) = ((OMEGA_EARTH * t).cos(), (OMEGA_EARTH * t).sin());
+    let rot = |x: &Vector3<f64>| Vector3::new(c * x.x + sn * x.y, -sn * x.x + c * x.y, x.z);
+    let r_e = rot(&r);
+    let v_e = rot(&v) - w.cross(&r_e);
+    let (dr, dv) = ((r_e - s.r).norm(), (v_e - s.v).norm());
+    println!("C76: rotating vs inertial after {t} s (J2 on): |Δr| {dr:.2e} m, |Δv| {dv:.2e} m/s");
+    assert!(dr < 1.0 && dv < 1e-3);
+}
+
+#[test]
+fn c76_reduces_to_planar_model() {
+    let (mass, sref, cl, cd) = (100_000.0, 400.0, 0.4, 0.8);
+    let planar = EntryModel { mass, sref, cl, cd, nose_radius: 1.0, wall_enthalpy: 0.0, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0 };
+    let a = Aero3 { mass, sref, cl, cd };
+    let env = Env3 { spin: 0.0, j2: 0.0 };
+    let (h0, v0, g0) = (121_920.0, 7400.0, -0.8f64.to_radians());
+    let mut p = EntryState { h: h0, range: 0.0, v: v0, gamma: g0 };
+    let mut s = from_spherical(0.0, 0.0, R_EARTH_EQ + h0, v0, g0, 90f64.to_radians());
+    let rho = |r: &Vector3<f64>| density(r.norm() - R_EARTH_EQ);
+    let dt = 0.05;
+    for _ in 0..12_000 {
+        p = step2(&p, 0.0, &planar, dt);
+        s = step(&s, &a, 0.0, env, &rho, dt);
+    }
+    let h = s.r.norm() - R_EARTH_EQ;
+    let range = R_EARTH_EQ * s.r.y.atan2(s.r.x);
+    let (dh, dx, dv) = ((h - p.h).abs(), (range - p.range).abs(), (s.v.norm() - p.v).abs());
+    println!("C76: 3-DOF (Ω = 0) vs planar after 600 s: h {:.0} m, v {:.1} m/s; |Δh| {dh:.2e} m, |Δrange| {dx:.2e} m, |Δv| {dv:.2e} m/s", p.h, p.v);
+    assert!(dh < 1.0 && dx < 1.0 && dv < 1e-3);
+}
+
+/// Speed, flight-path-angle and heading rates from the spherical equations
+/// (Lu & Rao 2004 eqs. 4–6 in dimensional form). `sign5` is the sign of the
+/// sin γ cos ψ sin φ term of eq. (5).
+fn lu_rao(lat: f64, r: f64, v: f64, g: f64, psi: f64, lift: f64, drag: f64, sigma: f64, sign5: f64) -> [f64; 3] {
+    let w = OMEGA_EARTH;
+    let gr = MU_EARTH / (r * r);
+    let (sg, cg, sp, cp, sf, cf) = (g.sin(), g.cos(), psi.sin(), psi.cos(), lat.sin(), lat.cos());
+    let vd = -drag - gr * sg + w * w * r * cf * (sg * cf - cg * sf * cp);
+    let gd = (lift * sigma.cos() + (v * v / r - gr) * cg) / v + 2.0 * w * cf * sp + w * w * r * cf * (cg * cf + sign5 * sg * cp * sf) / v;
+    let pd = (lift * sigma.sin() / cg + v * v / r * cg * sp * lat.tan()) / v - 2.0 * w * (g.tan() * cp * cf - sf) + w * w * r / (v * cg) * sp * sf * cf;
+    [vd, gd, pd]
+}
+
+/// The same rates projected from the vector model by finite differences of
+/// (V, γ, ψ) along the derivative.
+fn projected(lat: f64, lon: f64, r: f64, v: f64, g: f64, psi: f64, a: &Aero3, rho: f64, sigma: f64) -> [f64; 3] {
+    let s = from_spherical(lat, lon, r, v, g, psi);
+    let d = deriv(&s, a, sigma, Env3 { spin: 1.0, j2: 0.0 }, &|_| rho);
+    let polar = |s: &State3| {
+        let up = s.r.normalize();
+        let east = Vector3::new(-up.y, up.x, 0.0).normalize();
+        let north = up.cross(&east);
+        let vn = s.v.norm();
+        [vn, (s.v.dot(&up) / vn).asin(), s.v.dot(&east).atan2(s.v.dot(&north))]
+    };
+    let h = 1e-3;
+    let fwd = polar(&State3 { r: s.r + d.r * h, v: s.v + d.v * h });
+    let bwd = polar(&State3 { r: s.r - d.r * h, v: s.v - d.v * h });
+    [(fwd[0] - bwd[0]) / (2.0 * h), (fwd[1] - bwd[1]) / (2.0 * h), (fwd[2] - bwd[2]) / (2.0 * h)]
+}
+
+#[test]
+fn c76_vector_model_equals_spherical_equations() {
+    // Centrifugal acceleration Ω²r cosφ (cosφ û − sinφ n̂); its component on
+    // ∂v̂/∂γ = cosγ û − sinγ (cosψ n̂ + sinψ ê) is Ω²r cosφ (cosγ cosφ + sinγ cosψ sinφ).
+    let a = Aero3 { mass: 100_000.0, sref: 400.0, cl: 0.4, cd: 0.8 };
+    let (mut worst, mut worst_printed) = (0.0f64, 0.0f64);
+    for (k, &(lat, psi, g, sigma)) in [(20.0, 70.0, -1.0, 0.0), (-35.0, 200.0, 3.0, 40.0), (50.0, 320.0, -10.0, -60.0), (5.0, 10.0, 20.0, 90.0)].iter().enumerate() {
+        let (lat, psi, g, sigma): (f64, f64, f64, f64) = (f64::to_radians(lat), f64::to_radians(psi), f64::to_radians(g), f64::to_radians(sigma));
+        let (r, v, rho) = (R_EARTH_EQ + 70e3, 6000.0, 1e-4);
+        let q = 0.5 * rho * v * v * a.sref / a.mass;
+        let p = projected(lat, 0.3 * k as f64, r, v, g, psi, &a, rho, sigma);
+        let l = lu_rao(lat, r, v, g, psi, q * a.cl, q * a.cd, sigma, 1.0);
+        let lp = lu_rao(lat, r, v, g, psi, q * a.cl, q * a.cd, sigma, -1.0);
+        for i in 0..3 {
+            let scale = l[i].abs().max(1e-6);
+            worst = worst.max((p[i] - l[i]).abs() / scale);
+            worst_printed = worst_printed.max((p[i] - lp[i]).abs() / scale);
+        }
+    }
+    println!("C76: vector model vs Lu & Rao eqs. 4–6 (+ sign in eq. 5): worst relative difference {worst:.1e}; with the printed − sign: {worst_printed:.1e}");
+    assert!(worst < 1e-9);
+}

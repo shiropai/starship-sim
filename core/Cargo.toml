@@ -212,3 +212,7 @@ path = "../tests/checkpoints/C75_cooling_jacket_sensitivity.rs"
 [[test]]
 name = "C76_swept_cylinder_heating"
 path = "../tests/checkpoints/C76_swept_cylinder_heating.rs"
+
+[[test]]
+name = "C76_rotating_earth"
+path = "../tests/checkpoints/C76_rotating_earth.rs"

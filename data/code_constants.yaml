@@ -55,6 +55,8 @@ literals:
   core/src/gnc/ekf.rs:
     "3.0": { count: 2, kind: math, why: "Discrete white-noise process covariance (dt³/3)" }
     "6.0": { count: 1, kind: math, why: "dt³/6 term (C30)" }
+  core/src/gnc/entry3d.rs:
+    "6.0": { count: 2, kind: math, why: "RK4 weights (1/6)" }
   core/src/gnc/entry.rs:
     "1000.0": { count: 1, kind: unit, why: "m → km for NRLMSISE input" }
     "12.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE local solar time hard-coded (review 2 B, review 4)" }
