@@ -7,6 +7,30 @@ sources:
     title: "NASA Ames TPSX Material Properties Database, RCG Coating (Material id 7, NASA Ames Thermal Protection Materials; last modified 2001-10-01, property rows 2006-01-05), read 2026-12-05"
     url: https://tpsx.arc.nasa.gov/Material?id=7
     kind: primary
+  CELESTRAK_SW:
+    title: "CelesTrak space weather data SW-All.csv (daily Kp/Ap from GFZ Potsdam, F10.7 from NRC Canada/Penticton; columns AP_AVG, F10.7_OBS, F10.7_OBS_CENTER81), downloaded 2026-12-05; rows used are copied to data/reference/space_weather/celestrak_sw_rows.csv"
+    url: https://celestrak.org/SpaceData/SW-All.csv
+    kind: primary
+  MSIS_FORTRAN:
+    title: "NRLMSISE-00 official Fortran, nrlmsise00_sub.for (NASA SPDF), GTD7 header comments lines 44-46 and 70-72"
+    url: https://spdf.gsfc.nasa.gov/pub/models/old_nonpublic/old_models_from_nssdc/atmospheric/msis/nrlmsise00/nrlmsise00_sub.for
+    kind: primary
+  WIKI_F10:
+    title: "Wikipedia: Starship flight test 10 (rev. 1380573683), infobox launch date August 26, 2025, 23:30 UTC"
+    url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_10&oldid=1380573683
+    kind: secondary
+  WIKI_F11:
+    title: "Wikipedia: Starship flight test 11 (rev. 1388907374), infobox launch date October 13, 2025 23:23 UTC"
+    url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_11&oldid=1388907374
+    kind: secondary
+  WIKI_F13:
+    title: "Wikipedia: Starship flight test 13 (rev. 1380239583), infobox launch date July 24, 2026, 22:51:00 UTC"
+    url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_13&oldid=1380239583
+    kind: secondary
+  WIKI_F15:
+    title: "Wikipedia: Starship flight 15 (rev. 1389404105), infobox launch date November 13, 2026, 22:47:36 UTC"
+    url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_15&oldid=1389404105
+    kind: secondary
   JOOSTEN_1985:
     title: "Joosten (NASA JSC), Descent Guidance and Mission Planning for Space Shuttle (1985), NTRS 19850008593, read 2026-12-05"
     url: https://ntrs.nasa.gov/citations/19850008593
@@ -78,6 +102,28 @@ interface_states:
     altitude_rate: { value: -91.9, unit: m/s, status: sourced, kind: physical, sources: [ F15_WEBCAST ], note: "Slope of the quadratic altitude fit at the crossing; 1 sigma 0.25 m/s from the least-squares covariance." }
     flight_path_angle: { value: -0.707, unit: deg, status: derived, kind: physical, formula: "gamma = asin(altitude_rate / speed)", derived_from: [ interface_states.flight15.altitude_rate, interface_states.flight15.speed ], note: "1 sigma 0.0019 deg (first-order propagation). Relative to the local horizontal in the Earth-fixed frame (the speed is Earth-relative)." }
   flight15_spacex_entry_event: { value: 79846, unit: s, status: sourced, kind: physical, sources: [ F15_PAGE ], note: "SpaceX timeline 'STARSHIP ENTRY' 22:10:46 (approximate). It is 546 s after the 121.92 km crossing, when the overlay reads 84.4 km (T+22:10:40, broadcast section 82354-82834 s), so SpaceX's entry event is not the 400,000 ft interface; report only." }
+space_weather:
+  note: "C76: actual space-weather inputs of NRLMSISE-00 for each flight's entry day (UTC), from the CelesTrak SW-All file. Entry UTC = launch UTC (unofficial, Wikipedia) + entry-interface mission time (interface_states). Used only for the same flight."
+  flight10:
+    launch_utc_seconds_of_day: { value: 84600, unit: s, status: unofficial, kind: physical, sources: [ WIKI_F10 ], retrieved: 2026-12-05, note: "Launch 2025-08-26 23:30:00 UTC (Wikipedia infobox). Entry UTC = launch + interface_states.flight10.t_plus.", search_log: "C76 2026-12-05 (flight10 launch UTC): SpaceX flight pages give the date only and the webcast shows mission time only; no primary UTC launch time found." }
+    f107: { value: 202.3, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight10.launch_utc_seconds_of_day ], note: "F10.7_OBS of 2025-08-26, the day before the entry day 2025-08-27 UTC: MSIS input 'daily F10.7 flux for previous day', observed (not 1 AU adjusted) flux per the header. Entry at 00:11:33 UTC: an error of more than 11.5 min in the launch time would move it to the previous day." }
+    f107a: { value: 155.4, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight10.launch_utc_seconds_of_day ], note: "F10.7_OBS_CENTER81 of 2025-08-27 (81-day average centred on the entry day)." }
+    ap: { value: 6, unit: "1", status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight10.launch_utc_seconds_of_day ], note: "AP_AVG (daily Ap) of 2025-08-27; MSIS AP(1) with switch 9 = 1." }
+  flight11:
+    launch_utc_seconds_of_day: { value: 84180, unit: s, status: unofficial, kind: physical, sources: [ WIKI_F11 ], retrieved: 2026-12-05, note: "Launch 2025-10-13 23:23:00 UTC (Wikipedia infobox). Entry UTC = launch + interface_states.flight11.t_plus.", search_log: "C76 2026-12-05 (flight11 launch UTC): SpaceX flight pages give the date only and the webcast shows mission time only; no primary UTC launch time found." }
+    f107: { value: 141.4, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight11.launch_utc_seconds_of_day ], note: "F10.7_OBS of 2025-10-13, the day before the entry day 2025-10-14 UTC: MSIS input 'daily F10.7 flux for previous day', observed (not 1 AU adjusted) flux per the header. Entry at 00:04:18 UTC: an error of more than 4.3 min in the launch time would move it to the previous day." }
+    f107a: { value: 144.3, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight11.launch_utc_seconds_of_day ], note: "F10.7_OBS_CENTER81 of 2025-10-14 (81-day average centred on the entry day)." }
+    ap: { value: 7, unit: "1", status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight11.launch_utc_seconds_of_day ], note: "AP_AVG (daily Ap) of 2025-10-14; MSIS AP(1) with switch 9 = 1." }
+  flight13:
+    launch_utc_seconds_of_day: { value: 82260, unit: s, status: unofficial, kind: physical, sources: [ WIKI_F13 ], retrieved: 2026-12-05, note: "Launch 2026-07-24 22:51:00 UTC (Wikipedia infobox). Entry UTC = launch + interface_states.flight13.t_plus.", search_log: "C76 2026-12-05 (flight13 launch UTC): SpaceX flight pages give the date only and the webcast shows mission time only; no primary UTC launch time found." }
+    f107: { value: 147.6, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight13.launch_utc_seconds_of_day ], note: "F10.7_OBS of 2026-07-23, the day before the entry day 2026-07-24 UTC: MSIS input 'daily F10.7 flux for previous day', observed (not 1 AU adjusted) flux per the header. Entry at 23:32:49 UTC, 27 min before the day changes." }
+    f107a: { value: 129.4, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight13.launch_utc_seconds_of_day ], note: "F10.7_OBS_CENTER81 of 2026-07-24 (81-day average centred on the entry day)." }
+    ap: { value: 7, unit: "1", status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight13.launch_utc_seconds_of_day ], note: "AP_AVG (daily Ap) of 2026-07-24; MSIS AP(1) with switch 9 = 1." }
+  flight15:
+    launch_utc_seconds_of_day: { value: 82056, unit: s, status: unofficial, kind: physical, sources: [ WIKI_F15 ], retrieved: 2026-12-05, note: "Launch 2026-11-13 22:47:36 UTC (Wikipedia infobox). Entry UTC = launch + interface_states.flight15.t_plus.", search_log: "C76 2026-12-05 (flight15 launch UTC): SpaceX flight pages give the date only and the webcast shows mission time only; no primary UTC launch time found." }
+    f107: { value: 119.3, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight15.launch_utc_seconds_of_day ], note: "F10.7_OBS of 2026-11-13, the day before the entry day 2026-11-14 UTC: MSIS input 'daily F10.7 flux for previous day', observed (not 1 AU adjusted) flux per the header. Entry at 20:49:16 UTC." }
+    f107a: { value: 111.3, unit: sfu, status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight15.launch_utc_seconds_of_day ], note: "F10.7_OBS_CENTER81 of 2026-11-14 (81-day average centred on the entry day)." }
+    ap: { value: 3, unit: "1", status: sourced, kind: physical, sources: [ CELESTRAK_SW, MSIS_FORTRAN ], depends_on: [ space_weather.flight15.launch_utc_seconds_of_day ], note: "AP_AVG (daily Ap) of 2026-11-14; MSIS AP(1) with switch 9 = 1." }
 monte_carlo:
   runs: { value: 100, unit: "1", status: design, kind: numerical, evidence: "Statistics: 0 failures in N runs bounds the failure probability below 3/N at 95 % (rule of three); pending C82." }
   sigma_fpa: { value: null, unit: deg, status: unverified, kind: physical, placeholder: 0.1, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }

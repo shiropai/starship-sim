@@ -140,6 +140,30 @@
    "via": []
   },
   {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight10.launch_utc_seconds_of_day",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight11.launch_utc_seconds_of_day",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight13.launch_utc_seconds_of_day",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight15.launch_utc_seconds_of_day",
+   "status": "unofficial",
+   "via": []
+  },
+  {
    "file": "data/ascent.yaml",
    "path": "vehicle.thrust",
    "status": "simulated",
