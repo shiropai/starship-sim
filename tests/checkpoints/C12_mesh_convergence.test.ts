@@ -1,6 +1,7 @@
 // C12 — Mesh convergence: three grid densities (spec §13.3).
 // Pass: the SU2 runs of the test case (inviscid Mach 3 circular cylinder,
-// structured O-grids N = 40/80/160, refinement ratio 2) converge monotonically,
+// structured O-grids N = 40/80/160, refinement ratio 2, JST scheme; every run
+// reached RMS density residual 1e-9) converge monotonically,
 // and Roache's Grid Convergence Index of the fine-grid drag coefficient
 // (Celik et al. 2008 procedure, safety factor 1.25) is below the design
 // threshold sim.cfd_gci_threshold. The GCI is recomputed here independently

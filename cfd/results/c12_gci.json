@@ -1,0 +1,33 @@
+{
+ "case": "inviscid Mach 3 circular cylinder (test case)",
+ "quantity": "CD",
+ "meshes": [
+  {
+   "N": 160,
+   "cells": 51200,
+   "cd": 1.206495806,
+   "iterations": 9109,
+   "converged": true
+  },
+  {
+   "N": 80,
+   "cells": 12800,
+   "cd": 1.204577435,
+   "iterations": 4699,
+   "converged": true
+  },
+  {
+   "N": 40,
+   "cells": 3200,
+   "cd": 1.201858418,
+   "iterations": 2584,
+   "converged": true
+  }
+ ],
+ "r21": 2.0,
+ "r32": 2.0,
+ "observed_order": 0.5032034166752526,
+ "monotone": true,
+ "extrapolated": 1.2110922784655347,
+ "gci_fine": 0.0047622134725581996
+}
