@@ -48,6 +48,9 @@ export function App() {
   return (
     <main style={{ fontFamily: 'ui-monospace, Menlo, monospace', padding: 24, color: '#e6e6e6', background: '#05070a', minHeight: '100vh' }}>
       <h1 style={{ fontSize: 18, fontWeight: 600 }}>Starship Sim · M0（非官方，依公開資料）</h1>
+      <p data-testid="integration-status" style={{ color: '#f0b429' }}>
+        尚未整合：各物理、導引與引擎模組目前分別通過自己的測試，還沒有接成一次完整任務模擬（外部稽核後的規格書 §16.9，整合排在 C104–C112）。這個頁面只示範時間軸與快照通道。
+      </p>
       <p>
         模擬時間：<span data-testid="sim-time" data-t={t ?? ''}>{formatT(t)}</span>
       </p>
