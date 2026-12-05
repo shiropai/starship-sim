@@ -1,0 +1,7508 @@
+{
+"video": "f7_catch_1080.mp4 (X post 1879288668101497144, broadcast 2767-2857 s, 1080p)",
+"clock": "T = t_video + 360.6 (+/-0.1 s): overlay clock T+00:06:00 at t_video 0, tick to 06:01 at frame 11",
+"crop": "speed x 360-470, y 910-950, threshold 215",
+"rows": [
+{
+"frame": 1,
+"t_video": 25.0,
+"speed_kmh": 1504
+},
+{
+"frame": 2,
+"t_video": 25.0333,
+"speed_kmh": 1504
+},
+{
+"frame": 3,
+"t_video": 25.0667,
+"speed_kmh": 1502
+},
+{
+"frame": 4,
+"t_video": 25.1,
+"speed_kmh": 1500
+},
+{
+"frame": 5,
+"t_video": 25.1333,
+"speed_kmh": 1497
+},
+{
+"frame": 6,
+"t_video": 25.1667,
+"speed_kmh": 1495
+},
+{
+"frame": 7,
+"t_video": 25.2,
+"speed_kmh": 1492
+},
+{
+"frame": 8,
+"t_video": 25.2333,
+"speed_kmh": 1490
+},
+{
+"frame": 9,
+"t_video": 25.2667,
+"speed_kmh": 1488
+},
+{
+"frame": 10,
+"t_video": 25.3,
+"speed_kmh": 1487
+},
+{
+"frame": 11,
+"t_video": 25.3333,
+"speed_kmh": 1485
+},
+{
+"frame": 12,
+"t_video": 25.3667,
+"speed_kmh": 1483
+},
+{
+"frame": 13,
+"t_video": 25.4,
+"speed_kmh": 1481
+},
+{
+"frame": 14,
+"t_video": 25.4333,
+"speed_kmh": 1479
+},
+{
+"frame": 15,
+"t_video": 25.4667,
+"speed_kmh": 1477
+},
+{
+"frame": 16,
+"t_video": 25.5,
+"speed_kmh": 1475
+},
+{
+"frame": 17,
+"t_video": 25.5333,
+"speed_kmh": 1474
+},
+{
+"frame": 18,
+"t_video": 25.5667,
+"speed_kmh": 1471
+},
+{
+"frame": 19,
+"t_video": 25.6,
+"speed_kmh": 1469
+},
+{
+"frame": 20,
+"t_video": 25.6333,
+"speed_kmh": 1467
+},
+{
+"frame": 21,
+"t_video": 25.6667,
+"speed_kmh": 1465
+},
+{
+"frame": 22,
+"t_video": 25.7,
+"speed_kmh": 1463
+},
+{
+"frame": 23,
+"t_video": 25.7333,
+"speed_kmh": 1461
+},
+{
+"frame": 24,
+"t_video": 25.7667,
+"speed_kmh": 1459
+},
+{
+"frame": 25,
+"t_video": 25.8,
+"speed_kmh": 1456
+},
+{
+"frame": 26,
+"t_video": 25.8333,
+"speed_kmh": 1454
+},
+{
+"frame": 27,
+"t_video": 25.8667,
+"speed_kmh": 1452
+},
+{
+"frame": 28,
+"t_video": 25.9,
+"speed_kmh": 1451
+},
+{
+"frame": 29,
+"t_video": 25.9333,
+"speed_kmh": 1449
+},
+{
+"frame": 30,
+"t_video": 25.9667,
+"speed_kmh": 1447
+},
+{
+"frame": 31,
+"t_video": 26.0,
+"speed_kmh": 1444
+},
+{
+"frame": 32,
+"t_video": 26.0333,
+"speed_kmh": 1442
+},
+{
+"frame": 33,
+"t_video": 26.0667,
+"speed_kmh": 1440
+},
+{
+"frame": 34,
+"t_video": 26.1,
+"speed_kmh": 1439
+},
+{
+"frame": 35,
+"t_video": 26.1333,
+"speed_kmh": 1437
+},
+{
+"frame": 36,
+"t_video": 26.1667,
+"speed_kmh": 1435
+},
+{
+"frame": 37,
+"t_video": 26.2,
+"speed_kmh": 1433
+},
+{
+"frame": 38,
+"t_video": 26.2333,
+"speed_kmh": 1430
+},
+{
+"frame": 39,
+"t_video": 26.2667,
+"speed_kmh": 1429
+},
+{
+"frame": 40,
+"t_video": 26.3,
+"speed_kmh": 1427
+},
+{
+"frame": 41,
+"t_video": 26.3333,
+"speed_kmh": 1425
+},
+{
+"frame": 42,
+"t_video": 26.3667,
+"speed_kmh": 1423
+},
+{
+"frame": 43,
+"t_video": 26.4,
+"speed_kmh": 1421
+},
+{
+"frame": 44,
+"t_video": 26.4333,
+"speed_kmh": 1419
+},
+{
+"frame": 45,
+"t_video": 26.4667,
+"speed_kmh": 1415
+},
+{
+"frame": 46,
+"t_video": 26.5,
+"speed_kmh": 1415
+},
+{
+"frame": 47,
+"t_video": 26.5333,
+"speed_kmh": 1414
+},
+{
+"frame": 48,
+"t_video": 26.5667,
+"speed_kmh": 1409
+},
+{
+"frame": 49,
+"t_video": 26.6,
+"speed_kmh": 1407
+},
+{
+"frame": 50,
+"t_video": 26.6333,
+"speed_kmh": 1407
+},
+{
+"frame": 51,
+"t_video": 26.6667,
+"speed_kmh": 1404
+},
+{
+"frame": 52,
+"t_video": 26.7,
+"speed_kmh": 1404
+},
+{
+"frame": 53,
+"t_video": 26.7333,
+"speed_kmh": 1400
+},
+{
+"frame": 54,
+"t_video": 26.7667,
+"speed_kmh": 1400
+},
+{
+"frame": 55,
+"t_video": 26.8,
+"speed_kmh": 1398
+},
+{
+"frame": 56,
+"t_video": 26.8333,
+"speed_kmh": 1394
+},
+{
+"frame": 57,
+"t_video": 26.8667,
+"speed_kmh": 1393
+},
+{
+"frame": 58,
+"t_video": 26.9,
+"speed_kmh": 1391
+},
+{
+"frame": 59,
+"t_video": 26.9333,
+"speed_kmh": 1389
+},
+{
+"frame": 60,
+"t_video": 26.9667,
+"speed_kmh": 1387
+},
+{
+"frame": 61,
+"t_video": 27.0,
+"speed_kmh": 1385
+},
+{
+"frame": 62,
+"t_video": 27.0333,
+"speed_kmh": 1384
+},
+{
+"frame": 63,
+"t_video": 27.0667,
+"speed_kmh": 1382
+},
+{
+"frame": 64,
+"t_video": 27.1,
+"speed_kmh": 1381
+},
+{
+"frame": 65,
+"t_video": 27.1333,
+"speed_kmh": 1379
+},
+{
+"frame": 66,
+"t_video": 27.1667,
+"speed_kmh": 1377
+},
+{
+"frame": 67,
+"t_video": 27.2,
+"speed_kmh": 1375
+},
+{
+"frame": 68,
+"t_video": 27.2333,
+"speed_kmh": 1374
+},
+{
+"frame": 69,
+"t_video": 27.2667,
+"speed_kmh": 1372
+},
+{
+"frame": 70,
+"t_video": 27.3,
+"speed_kmh": 1371
+},
+{
+"frame": 71,
+"t_video": 27.3333,
+"speed_kmh": 1369
+},
+{
+"frame": 72,
+"t_video": 27.3667,
+"speed_kmh": 1367
+},
+{
+"frame": 73,
+"t_video": 27.4,
+"speed_kmh": 1365
+},
+{
+"frame": 74,
+"t_video": 27.4333,
+"speed_kmh": 1364
+},
+{
+"frame": 75,
+"t_video": 27.4667,
+"speed_kmh": 1362
+},
+{
+"frame": 76,
+"t_video": 27.5,
+"speed_kmh": 1361
+},
+{
+"frame": 77,
+"t_video": 27.5333,
+"speed_kmh": 1360
+},
+{
+"frame": 78,
+"t_video": 27.5667,
+"speed_kmh": 1360
+},
+{
+"frame": 79,
+"t_video": 27.6,
+"speed_kmh": 1356
+},
+{
+"frame": 80,
+"t_video": 27.6333,
+"speed_kmh": 1354
+},
+{
+"frame": 81,
+"t_video": 27.6667,
+"speed_kmh": 1352
+},
+{
+"frame": 82,
+"t_video": 27.7,
+"speed_kmh": 1351
+},
+{
+"frame": 83,
+"t_video": 27.7333,
+"speed_kmh": 1348
+},
+{
+"frame": 84,
+"t_video": 27.7667,
+"speed_kmh": 1346
+},
+{
+"frame": 85,
+"t_video": 27.8,
+"speed_kmh": 1345
+},
+{
+"frame": 86,
+"t_video": 27.8333,
+"speed_kmh": 1343
+},
+{
+"frame": 87,
+"t_video": 27.8667,
+"speed_kmh": 1341
+},
+{
+"frame": 88,
+"t_video": 27.9,
+"speed_kmh": 1340
+},
+{
+"frame": 89,
+"t_video": 27.9333,
+"speed_kmh": 1338
+},
+{
+"frame": 90,
+"t_video": 27.9667,
+"speed_kmh": 1336
+},
+{
+"frame": 91,
+"t_video": 28.0,
+"speed_kmh": 1335
+},
+{
+"frame": 92,
+"t_video": 28.0333,
+"speed_kmh": 1333
+},
+{
+"frame": 93,
+"t_video": 28.0667,
+"speed_kmh": 1332
+},
+{
+"frame": 94,
+"t_video": 28.1,
+"speed_kmh": 1330
+},
+{
+"frame": 95,
+"t_video": 28.1333,
+"speed_kmh": 1329
+},
+{
+"frame": 96,
+"t_video": 28.1667,
+"speed_kmh": 1327
+},
+{
+"frame": 97,
+"t_video": 28.2,
+"speed_kmh": 1325
+},
+{
+"frame": 98,
+"t_video": 28.2333,
+"speed_kmh": 1324
+},
+{
+"frame": 99,
+"t_video": 28.2667,
+"speed_kmh": 1323
+},
+{
+"frame": 100,
+"t_video": 28.3,
+"speed_kmh": 1321
+},
+{
+"frame": 101,
+"t_video": 28.3333,
+"speed_kmh": 1320
+},
+{
+"frame": 102,
+"t_video": 28.3667,
+"speed_kmh": 1319
+},
+{
+"frame": 103,
+"t_video": 28.4,
+"speed_kmh": 1317
+},
+{
+"frame": 104,
+"t_video": 28.4333,
+"speed_kmh": 1316
+},
+{
+"frame": 105,
+"t_video": 28.4667,
+"speed_kmh": 1314
+},
+{
+"frame": 106,
+"t_video": 28.5,
+"speed_kmh": 1313
+},
+{
+"frame": 107,
+"t_video": 28.5333,
+"speed_kmh": 1312
+},
+{
+"frame": 108,
+"t_video": 28.5667,
+"speed_kmh": 1310
+},
+{
+"frame": 109,
+"t_video": 28.6,
+"speed_kmh": 1309
+},
+{
+"frame": 110,
+"t_video": 28.6333,
+"speed_kmh": 1307
+},
+{
+"frame": 111,
+"t_video": 28.6667,
+"speed_kmh": 1306
+},
+{
+"frame": 112,
+"t_video": 28.7,
+"speed_kmh": 1305
+},
+{
+"frame": 113,
+"t_video": 28.7333,
+"speed_kmh": 1304
+},
+{
+"frame": 114,
+"t_video": 28.7667,
+"speed_kmh": 1302
+},
+{
+"frame": 115,
+"t_video": 28.8,
+"speed_kmh": 1301
+},
+{
+"frame": 116,
+"t_video": 28.8333,
+"speed_kmh": 1299
+},
+{
+"frame": 117,
+"t_video": 28.8667,
+"speed_kmh": 1298
+},
+{
+"frame": 118,
+"t_video": 28.9,
+"speed_kmh": 1297
+},
+{
+"frame": 119,
+"t_video": 28.9333,
+"speed_kmh": 1296
+},
+{
+"frame": 120,
+"t_video": 28.9667,
+"speed_kmh": 1294
+},
+{
+"frame": 121,
+"t_video": 29.0,
+"speed_kmh": 1293
+},
+{
+"frame": 122,
+"t_video": 29.0333,
+"speed_kmh": 1292
+},
+{
+"frame": 123,
+"t_video": 29.0667,
+"speed_kmh": 1290
+},
+{
+"frame": 124,
+"t_video": 29.1,
+"speed_kmh": 1289
+},
+{
+"frame": 125,
+"t_video": 29.1333,
+"speed_kmh": 1288
+},
+{
+"frame": 126,
+"t_video": 29.1667,
+"speed_kmh": 1287
+},
+{
+"frame": 127,
+"t_video": 29.2,
+"speed_kmh": 1284
+},
+{
+"frame": 128,
+"t_video": 29.2333,
+"speed_kmh": 1282
+},
+{
+"frame": 129,
+"t_video": 29.2667,
+"speed_kmh": 1281
+},
+{
+"frame": 130,
+"t_video": 29.3,
+"speed_kmh": 1281
+},
+{
+"frame": 131,
+"t_video": 29.3333,
+"speed_kmh": 1280
+},
+{
+"frame": 132,
+"t_video": 29.3667,
+"speed_kmh": 1277
+},
+{
+"frame": 133,
+"t_video": 29.4,
+"speed_kmh": 1277
+},
+{
+"frame": 134,
+"t_video": 29.4333,
+"speed_kmh": 1276
+},
+{
+"frame": 135,
+"t_video": 29.4667,
+"speed_kmh": 1275
+},
+{
+"frame": 136,
+"t_video": 29.5,
+"speed_kmh": 1274
+},
+{
+"frame": 137,
+"t_video": 29.5333,
+"speed_kmh": 1271
+},
+{
+"frame": 138,
+"t_video": 29.5667,
+"speed_kmh": 1270
+},
+{
+"frame": 139,
+"t_video": 29.6,
+"speed_kmh": 1270
+},
+{
+"frame": 140,
+"t_video": 29.6333,
+"speed_kmh": 1267
+},
+{
+"frame": 141,
+"t_video": 29.6667,
+"speed_kmh": 1267
+},
+{
+"frame": 142,
+"t_video": 29.7,
+"speed_kmh": 1266
+},
+{
+"frame": 143,
+"t_video": 29.7333,
+"speed_kmh": 1265
+},
+{
+"frame": 144,
+"t_video": 29.7667,
+"speed_kmh": 1264
+},
+{
+"frame": 145,
+"t_video": 29.8,
+"speed_kmh": 1262
+},
+{
+"frame": 146,
+"t_video": 29.8333,
+"speed_kmh": 1261
+},
+{
+"frame": 147,
+"t_video": 29.8667,
+"speed_kmh": 1259
+},
+{
+"frame": 148,
+"t_video": 29.9,
+"speed_kmh": 1258
+},
+{
+"frame": 149,
+"t_video": 29.9333,
+"speed_kmh": 1258
+},
+{
+"frame": 150,
+"t_video": 29.9667,
+"speed_kmh": 1255
+},
+{
+"frame": 151,
+"t_video": 30.0,
+"speed_kmh": 1254
+},
+{
+"frame": 152,
+"t_video": 30.0333,
+"speed_kmh": 1253
+},
+{
+"frame": 153,
+"t_video": 30.0667,
+"speed_kmh": 1253
+},
+{
+"frame": 154,
+"t_video": 30.1,
+"speed_kmh": 1252
+},
+{
+"frame": 155,
+"t_video": 30.1333,
+"speed_kmh": 1249
+},
+{
+"frame": 156,
+"t_video": 30.1667,
+"speed_kmh": 1249
+},
+{
+"frame": 157,
+"t_video": 30.2,
+"speed_kmh": 1248
+},
+{
+"frame": 158,
+"t_video": 30.2333,
+"speed_kmh": 1247
+},
+{
+"frame": 159,
+"t_video": 30.2667,
+"speed_kmh": 1245
+},
+{
+"frame": 160,
+"t_video": 30.3,
+"speed_kmh": 1244
+},
+{
+"frame": 161,
+"t_video": 30.3333,
+"speed_kmh": 1243
+},
+{
+"frame": 162,
+"t_video": 30.3667,
+"speed_kmh": 1241
+},
+{
+"frame": 163,
+"t_video": 30.4,
+"speed_kmh": 1240
+},
+{
+"frame": 164,
+"t_video": 30.4333,
+"speed_kmh": 1239
+},
+{
+"frame": 165,
+"t_video": 30.4667,
+"speed_kmh": 1238
+},
+{
+"frame": 166,
+"t_video": 30.5,
+"speed_kmh": 1238
+},
+{
+"frame": 167,
+"t_video": 30.5333,
+"speed_kmh": 1237
+},
+{
+"frame": 168,
+"t_video": 30.5667,
+"speed_kmh": 1236
+},
+{
+"frame": 169,
+"t_video": 30.6,
+"speed_kmh": 1235
+},
+{
+"frame": 170,
+"t_video": 30.6333,
+"speed_kmh": 1234
+},
+{
+"frame": 171,
+"t_video": 30.6667,
+"speed_kmh": 1233
+},
+{
+"frame": 172,
+"t_video": 30.7,
+"speed_kmh": 1233
+},
+{
+"frame": 173,
+"t_video": 30.7333,
+"speed_kmh": 1231
+},
+{
+"frame": 174,
+"t_video": 30.7667,
+"speed_kmh": 1230
+},
+{
+"frame": 175,
+"t_video": 30.8,
+"speed_kmh": 1229
+},
+{
+"frame": 176,
+"t_video": 30.8333,
+"speed_kmh": 1227
+},
+{
+"frame": 177,
+"t_video": 30.8667,
+"speed_kmh": 1226
+},
+{
+"frame": 178,
+"t_video": 30.9,
+"speed_kmh": 1226
+},
+{
+"frame": 179,
+"t_video": 30.9333,
+"speed_kmh": 1224
+},
+{
+"frame": 180,
+"t_video": 30.9667,
+"speed_kmh": 1222
+},
+{
+"frame": 181,
+"t_video": 31.0,
+"speed_kmh": 1221
+},
+{
+"frame": 182,
+"t_video": 31.0333,
+"speed_kmh": 1219
+},
+{
+"frame": 183,
+"t_video": 31.0667,
+"speed_kmh": 1218
+},
+{
+"frame": 184,
+"t_video": 31.1,
+"speed_kmh": 1217
+},
+{
+"frame": 185,
+"t_video": 31.1333,
+"speed_kmh": 1215
+},
+{
+"frame": 186,
+"t_video": 31.1667,
+"speed_kmh": 1213
+},
+{
+"frame": 187,
+"t_video": 31.2,
+"speed_kmh": 1211
+},
+{
+"frame": 188,
+"t_video": 31.2333,
+"speed_kmh": 1209
+},
+{
+"frame": 189,
+"t_video": 31.2667,
+"speed_kmh": 1208
+},
+{
+"frame": 190,
+"t_video": 31.3,
+"speed_kmh": 1206
+},
+{
+"frame": 191,
+"t_video": 31.3333,
+"speed_kmh": 1204
+},
+{
+"frame": 192,
+"t_video": 31.3667,
+"speed_kmh": 1202
+},
+{
+"frame": 193,
+"t_video": 31.4,
+"speed_kmh": 1200
+},
+{
+"frame": 194,
+"t_video": 31.4333,
+"speed_kmh": 1198
+},
+{
+"frame": 195,
+"t_video": 31.4667,
+"speed_kmh": 1197
+},
+{
+"frame": 196,
+"t_video": 31.5,
+"speed_kmh": 1195
+},
+{
+"frame": 197,
+"t_video": 31.5333,
+"speed_kmh": 1192
+},
+{
+"frame": 198,
+"t_video": 31.5667,
+"speed_kmh": 1189
+},
+{
+"frame": 199,
+"t_video": 31.6,
+"speed_kmh": 1187
+},
+{
+"frame": 200,
+"t_video": 31.6333,
+"speed_kmh": 1185
+},
+{
+"frame": 201,
+"t_video": 31.6667,
+"speed_kmh": 1183
+},
+{
+"frame": 202,
+"t_video": 31.7,
+"speed_kmh": 1181
+},
+{
+"frame": 203,
+"t_video": 31.7333,
+"speed_kmh": 1177
+},
+{
+"frame": 204,
+"t_video": 31.7667,
+"speed_kmh": 1174
+},
+{
+"frame": 205,
+"t_video": 31.8,
+"speed_kmh": 1171
+},
+{
+"frame": 206,
+"t_video": 31.8333,
+"speed_kmh": 1168
+},
+{
+"frame": 207,
+"t_video": 31.8667,
+"speed_kmh": 1166
+},
+{
+"frame": 208,
+"t_video": 31.9,
+"speed_kmh": 1164
+},
+{
+"frame": 209,
+"t_video": 31.9333,
+"speed_kmh": 1162
+},
+{
+"frame": 210,
+"t_video": 31.9667,
+"speed_kmh": 1157
+},
+{
+"frame": 211,
+"t_video": 32.0,
+"speed_kmh": 1153
+},
+{
+"frame": 212,
+"t_video": 32.0333,
+"speed_kmh": 1150
+},
+{
+"frame": 213,
+"t_video": 32.0667,
+"speed_kmh": 1146
+},
+{
+"frame": 214,
+"t_video": 32.1,
+"speed_kmh": 1141
+},
+{
+"frame": 215,
+"t_video": 32.1333,
+"speed_kmh": 1141
+},
+{
+"frame": 216,
+"t_video": 32.1667,
+"speed_kmh": 1136
+},
+{
+"frame": 217,
+"t_video": 32.2,
+"speed_kmh": 1132
+},
+{
+"frame": 218,
+"t_video": 32.2333,
+"speed_kmh": 1128
+},
+{
+"frame": 219,
+"t_video": 32.2667,
+"speed_kmh": 1124
+},
+{
+"frame": 220,
+"t_video": 32.3,
+"speed_kmh": 1121
+},
+{
+"frame": 221,
+"t_video": 32.3333,
+"speed_kmh": 1118
+},
+{
+"frame": 222,
+"t_video": 32.3667,
+"speed_kmh": 1113
+},
+{
+"frame": 223,
+"t_video": 32.4,
+"speed_kmh": 1108
+},
+{
+"frame": 224,
+"t_video": 32.4333,
+"speed_kmh": 1104
+},
+{
+"frame": 225,
+"t_video": 32.4667,
+"speed_kmh": 1100
+},
+{
+"frame": 226,
+"t_video": 32.5,
+"speed_kmh": 1096
+},
+{
+"frame": 227,
+"t_video": 32.5333,
+"speed_kmh": 1093
+},
+{
+"frame": 228,
+"t_video": 32.5667,
+"speed_kmh": 1087
+},
+{
+"frame": 229,
+"t_video": 32.6,
+"speed_kmh": 1082
+},
+{
+"frame": 230,
+"t_video": 32.6333,
+"speed_kmh": 1077
+},
+{
+"frame": 231,
+"t_video": 32.6667,
+"speed_kmh": 1069
+},
+{
+"frame": 232,
+"t_video": 32.7,
+"speed_kmh": 1069
+},
+{
+"frame": 233,
+"t_video": 32.7333,
+"speed_kmh": 1060
+},
+{
+"frame": 234,
+"t_video": 32.7667,
+"speed_kmh": 1060
+},
+{
+"frame": 235,
+"t_video": 32.8,
+"speed_kmh": 1054
+},
+{
+"frame": 236,
+"t_video": 32.8333,
+"speed_kmh": 1049
+},
+{
+"frame": 237,
+"t_video": 32.8667,
+"speed_kmh": 1044
+},
+{
+"frame": 238,
+"t_video": 32.9,
+"speed_kmh": 1040
+},
+{
+"frame": 239,
+"t_video": 32.9333,
+"speed_kmh": 1036
+},
+{
+"frame": 240,
+"t_video": 32.9667,
+"speed_kmh": 1023
+},
+{
+"frame": 241,
+"t_video": 33.0,
+"speed_kmh": 1017
+},
+{
+"frame": 242,
+"t_video": 33.0333,
+"speed_kmh": 1012
+},
+{
+"frame": 243,
+"t_video": 33.0667,
+"speed_kmh": 1007
+},
+{
+"frame": 244,
+"t_video": 33.1,
+"speed_kmh": 1003
+},
+{
+"frame": 245,
+"t_video": 33.1333,
+"speed_kmh": 1003
+},
+{
+"frame": 246,
+"t_video": 33.1667,
+"speed_kmh": 990
+},
+{
+"frame": 247,
+"t_video": 33.2,
+"speed_kmh": 990
+},
+{
+"frame": 248,
+"t_video": 33.2333,
+"speed_kmh": 979
+},
+{
+"frame": 249,
+"t_video": 33.2667,
+"speed_kmh": 974
+},
+{
+"frame": 250,
+"t_video": 33.3,
+"speed_kmh": 970
+},
+{
+"frame": 251,
+"t_video": 33.3333,
+"speed_kmh": 963
+},
+{
+"frame": 252,
+"t_video": 33.3667,
+"speed_kmh": 956
+},
+{
+"frame": 253,
+"t_video": 33.4,
+"speed_kmh": 950
+},
+{
+"frame": 254,
+"t_video": 33.4333,
+"speed_kmh": 944
+},
+{
+"frame": 255,
+"t_video": 33.4667,
+"speed_kmh": 939
+},
+{
+"frame": 256,
+"t_video": 33.5,
+"speed_kmh": 935
+},
+{
+"frame": 257,
+"t_video": 33.5333,
+"speed_kmh": 926
+},
+{
+"frame": 258,
+"t_video": 33.5667,
+"speed_kmh": 919
+},
+{
+"frame": 259,
+"t_video": 33.6,
+"speed_kmh": 912
+},
+{
+"frame": 260,
+"t_video": 33.6333,
+"speed_kmh": 906
+},
+{
+"frame": 261,
+"t_video": 33.6667,
+"speed_kmh": 900
+},
+{
+"frame": 262,
+"t_video": 33.7,
+"speed_kmh": 895
+},
+{
+"frame": 263,
+"t_video": 33.7333,
+"speed_kmh": 886
+},
+{
+"frame": 264,
+"t_video": 33.7667,
+"speed_kmh": 878
+},
+{
+"frame": 265,
+"t_video": 33.8,
+"speed_kmh": 870
+},
+{
+"frame": 266,
+"t_video": 33.8333,
+"speed_kmh": 863
+},
+{
+"frame": 267,
+"t_video": 33.8667,
+"speed_kmh": 857
+},
+{
+"frame": 268,
+"t_video": 33.9,
+"speed_kmh": 852
+},
+{
+"frame": 269,
+"t_video": 33.9333,
+"speed_kmh": 842
+},
+{
+"frame": 270,
+"t_video": 33.9667,
+"speed_kmh": 834
+},
+{
+"frame": 271,
+"t_video": 34.0,
+"speed_kmh": 826
+},
+{
+"frame": 272,
+"t_video": 34.0333,
+"speed_kmh": 819
+},
+{
+"frame": 273,
+"t_video": 34.0667,
+"speed_kmh": 813
+},
+{
+"frame": 274,
+"t_video": 34.1,
+"speed_kmh": 807
+},
+{
+"frame": 275,
+"t_video": 34.1333,
+"speed_kmh": 798
+},
+{
+"frame": 276,
+"t_video": 34.1667,
+"speed_kmh": 789
+},
+{
+"frame": 277,
+"t_video": 34.2,
+"speed_kmh": 781
+},
+{
+"frame": 278,
+"t_video": 34.2333,
+"speed_kmh": 774
+},
+{
+"frame": 279,
+"t_video": 34.2667,
+"speed_kmh": 768
+},
+{
+"frame": 280,
+"t_video": 34.3,
+"speed_kmh": 762
+},
+{
+"frame": 281,
+"t_video": 34.3333,
+"speed_kmh": 7353
+},
+{
+"frame": 282,
+"t_video": 34.3667,
+"speed_kmh": 744
+},
+{
+"frame": 283,
+"t_video": 34.4,
+"speed_kmh": 737
+},
+{
+"frame": 284,
+"t_video": 34.4333,
+"speed_kmh": 730
+},
+{
+"frame": 285,
+"t_video": 34.4667,
+"speed_kmh": 723
+},
+{
+"frame": 286,
+"t_video": 34.5,
+"speed_kmh": 709
+},
+{
+"frame": 287,
+"t_video": 34.5333,
+"speed_kmh": 709
+},
+{
+"frame": 288,
+"t_video": 34.5667,
+"speed_kmh": 701
+},
+{
+"frame": 289,
+"t_video": 34.6,
+"speed_kmh": 693
+},
+{
+"frame": 290,
+"t_video": 34.6333,
+"speed_kmh": 687
+},
+{
+"frame": 291,
+"t_video": 34.6667,
+"speed_kmh": 681
+},
+{
+"frame": 292,
+"t_video": 34.7,
+"speed_kmh": 676
+},
+{
+"frame": 293,
+"t_video": 34.7333,
+"speed_kmh": 666
+},
+{
+"frame": 294,
+"t_video": 34.7667,
+"speed_kmh": 657
+},
+{
+"frame": 295,
+"t_video": 34.8,
+"speed_kmh": 649
+},
+{
+"frame": 296,
+"t_video": 34.8333,
+"speed_kmh": 641
+},
+{
+"frame": 297,
+"t_video": 34.8667,
+"speed_kmh": 635
+},
+{
+"frame": 298,
+"t_video": 34.9,
+"speed_kmh": 629
+},
+{
+"frame": 299,
+"t_video": 34.9333,
+"speed_kmh": 619
+},
+{
+"frame": 300,
+"t_video": 34.9667,
+"speed_kmh": 611
+},
+{
+"frame": 301,
+"t_video": 35.0,
+"speed_kmh": 603
+},
+{
+"frame": 302,
+"t_video": 35.0333,
+"speed_kmh": 996
+},
+{
+"frame": 303,
+"t_video": 35.0667,
+"speed_kmh": 89
+},
+{
+"frame": 304,
+"t_video": 35.1,
+"speed_kmh": 84
+},
+{
+"frame": 305,
+"t_video": 35.1333,
+"speed_kmh": 978
+},
+{
+"frame": 306,
+"t_video": 35.1667,
+"speed_kmh": 970
+},
+{
+"frame": 307,
+"t_video": 35.2,
+"speed_kmh": 996
+},
+{
+"frame": 308,
+"t_video": 35.2333,
+"speed_kmh": 549
+},
+{
+"frame": 309,
+"t_video": 35.2667,
+"speed_kmh": 544
+},
+{
+"frame": 310,
+"t_video": 35.3,
+"speed_kmh": 939
+},
+{
+"frame": 311,
+"t_video": 35.3333,
+"speed_kmh": 930
+},
+{
+"frame": 312,
+"t_video": 35.3667,
+"speed_kmh": 922
+},
+{
+"frame": 313,
+"t_video": 35.4,
+"speed_kmh": 915
+},
+{
+"frame": 314,
+"t_video": 35.4333,
+"speed_kmh": 909
+},
+{
+"frame": 315,
+"t_video": 35.4667,
+"speed_kmh": 903
+},
+{
+"frame": 316,
+"t_video": 35.5,
+"speed_kmh": 498
+},
+{
+"frame": 317,
+"t_video": 35.5333,
+"speed_kmh": 489
+},
+{
+"frame": 318,
+"t_video": 35.5667,
+"speed_kmh": 481
+},
+{
+"frame": 319,
+"t_video": 35.6,
+"speed_kmh": 474
+},
+{
+"frame": 320,
+"t_video": 35.6333,
+"speed_kmh": 468
+},
+{
+"frame": 321,
+"t_video": 35.6667,
+"speed_kmh": 462
+},
+{
+"frame": 322,
+"t_video": 35.7,
+"speed_kmh": 462
+},
+{
+"frame": 323,
+"t_video": 35.7333,
+"speed_kmh": 448
+},
+{
+"frame": 324,
+"t_video": 35.7667,
+"speed_kmh": 440
+},
+{
+"frame": 325,
+"t_video": 35.8,
+"speed_kmh": 433
+},
+{
+"frame": 326,
+"t_video": 35.8333,
+"speed_kmh": 427
+},
+{
+"frame": 327,
+"t_video": 35.8667,
+"speed_kmh": 421
+},
+{
+"frame": 328,
+"t_video": 35.9,
+"speed_kmh": 416
+},
+{
+"frame": 329,
+"t_video": 35.9333,
+"speed_kmh": 408
+},
+{
+"frame": 330,
+"t_video": 35.9667,
+"speed_kmh": 400
+},
+{
+"frame": 331,
+"t_video": 36.0,
+"speed_kmh": 393
+},
+{
+"frame": 332,
+"t_video": 36.0333,
+"speed_kmh": 387
+},
+{
+"frame": 333,
+"t_video": 36.0667,
+"speed_kmh": 382
+},
+{
+"frame": 334,
+"t_video": 36.1,
+"speed_kmh": 377
+},
+{
+"frame": 335,
+"t_video": 36.1333,
+"speed_kmh": 368
+},
+{
+"frame": 336,
+"t_video": 36.1667,
+"speed_kmh": 361
+},
+{
+"frame": 337,
+"t_video": 36.2,
+"speed_kmh": 353
+},
+{
+"frame": 338,
+"t_video": 36.2333,
+"speed_kmh": 347
+},
+{
+"frame": 339,
+"t_video": 36.2667,
+"speed_kmh": 347
+},
+{
+"frame": 340,
+"t_video": 36.3,
+"speed_kmh": 336
+},
+{
+"frame": 341,
+"t_video": 36.3333,
+"speed_kmh": 328
+},
+{
+"frame": 342,
+"t_video": 36.3667,
+"speed_kmh": 320
+},
+{
+"frame": 343,
+"t_video": 36.4,
+"speed_kmh": 313
+},
+{
+"frame": 344,
+"t_video": 36.4333,
+"speed_kmh": 307
+},
+{
+"frame": 345,
+"t_video": 36.4667,
+"speed_kmh": 301
+},
+{
+"frame": 346,
+"t_video": 36.5,
+"speed_kmh": 296
+},
+{
+"frame": 347,
+"t_video": 36.5333,
+"speed_kmh": 289
+},
+{
+"frame": 348,
+"t_video": 36.5667,
+"speed_kmh": 283
+},
+{
+"frame": 349,
+"t_video": 36.6,
+"speed_kmh": 277
+},
+{
+"frame": 350,
+"t_video": 36.6333,
+"speed_kmh": 272
+},
+{
+"frame": 351,
+"t_video": 36.6667,
+"speed_kmh": 267
+},
+{
+"frame": 352,
+"t_video": 36.7,
+"speed_kmh": 263
+},
+{
+"frame": 353,
+"t_video": 36.7333,
+"speed_kmh": 258
+},
+{
+"frame": 354,
+"t_video": 36.7667,
+"speed_kmh": 254
+},
+{
+"frame": 355,
+"t_video": 36.8,
+"speed_kmh": 250
+},
+{
+"frame": 356,
+"t_video": 36.8333,
+"speed_kmh": 246
+},
+{
+"frame": 357,
+"t_video": 36.8667,
+"speed_kmh": 243
+},
+{
+"frame": 358,
+"t_video": 36.9,
+"speed_kmh": 240
+},
+{
+"frame": 359,
+"t_video": 36.9333,
+"speed_kmh": 237
+},
+{
+"frame": 360,
+"t_video": 36.9667,
+"speed_kmh": 234
+},
+{
+"frame": 361,
+"t_video": 37.0,
+"speed_kmh": 232
+},
+{
+"frame": 362,
+"t_video": 37.0333,
+"speed_kmh": 229
+},
+{
+"frame": 363,
+"t_video": 37.0667,
+"speed_kmh": 22
+},
+{
+"frame": 364,
+"t_video": 37.1,
+"speed_kmh": 225
+},
+{
+"frame": 365,
+"t_video": 37.1333,
+"speed_kmh": 223
+},
+{
+"frame": 366,
+"t_video": 37.1667,
+"speed_kmh": 221
+},
+{
+"frame": 367,
+"t_video": 37.2,
+"speed_kmh": 219
+},
+{
+"frame": 368,
+"t_video": 37.2333,
+"speed_kmh": 217
+},
+{
+"frame": 369,
+"t_video": 37.2667,
+"speed_kmh": 216
+},
+{
+"frame": 370,
+"t_video": 37.3,
+"speed_kmh": 215
+},
+{
+"frame": 371,
+"t_video": 37.3333,
+"speed_kmh": 213
+},
+{
+"frame": 372,
+"t_video": 37.3667,
+"speed_kmh": 212
+},
+{
+"frame": 373,
+"t_video": 37.4,
+"speed_kmh": 210
+},
+{
+"frame": 374,
+"t_video": 37.4333,
+"speed_kmh": 209
+},
+{
+"frame": 375,
+"t_video": 37.4667,
+"speed_kmh": 208
+},
+{
+"frame": 376,
+"t_video": 37.5,
+"speed_kmh": 207
+},
+{
+"frame": 377,
+"t_video": 37.5333,
+"speed_kmh": 206
+},
+{
+"frame": 378,
+"t_video": 37.5667,
+"speed_kmh": 205
+},
+{
+"frame": 379,
+"t_video": 37.6,
+"speed_kmh": 204
+},
+{
+"frame": 380,
+"t_video": 37.6333,
+"speed_kmh": 203
+},
+{
+"frame": 381,
+"t_video": 37.6667,
+"speed_kmh": 203
+},
+{
+"frame": 382,
+"t_video": 37.7,
+"speed_kmh": 202
+},
+{
+"frame": 383,
+"t_video": 37.7333,
+"speed_kmh": 201
+},
+{
+"frame": 384,
+"t_video": 37.7667,
+"speed_kmh": 201
+},
+{
+"frame": 385,
+"t_video": 37.8,
+"speed_kmh": 200
+},
+{
+"frame": 386,
+"t_video": 37.8333,
+"speed_kmh": 199
+},
+{
+"frame": 387,
+"t_video": 37.8667,
+"speed_kmh": 199
+},
+{
+"frame": 388,
+"t_video": 37.9,
+"speed_kmh": 198
+},
+{
+"frame": 389,
+"t_video": 37.9333,
+"speed_kmh": 198
+},
+{
+"frame": 390,
+"t_video": 37.9667,
+"speed_kmh": 197
+},
+{
+"frame": 391,
+"t_video": 38.0,
+"speed_kmh": 197
+},
+{
+"frame": 392,
+"t_video": 38.0333,
+"speed_kmh": 196
+},
+{
+"frame": 393,
+"t_video": 38.0667,
+"speed_kmh": 196
+},
+{
+"frame": 394,
+"t_video": 38.1,
+"speed_kmh": 195
+},
+{
+"frame": 395,
+"t_video": 38.1333,
+"speed_kmh": 194
+},
+{
+"frame": 396,
+"t_video": 38.1667,
+"speed_kmh": 194
+},
+{
+"frame": 397,
+"t_video": 38.2,
+"speed_kmh": 194
+},
+{
+"frame": 398,
+"t_video": 38.2333,
+"speed_kmh": 193
+},
+{
+"frame": 399,
+"t_video": 38.2667,
+"speed_kmh": 193
+},
+{
+"frame": 400,
+"t_video": 38.3,
+"speed_kmh": 192
+},
+{
+"frame": 401,
+"t_video": 38.3333,
+"speed_kmh": 192
+},
+{
+"frame": 402,
+"t_video": 38.3667,
+"speed_kmh": 191
+},
+{
+"frame": 403,
+"t_video": 38.4,
+"speed_kmh": 191
+},
+{
+"frame": 404,
+"t_video": 38.4333,
+"speed_kmh": 190
+},
+{
+"frame": 405,
+"t_video": 38.4667,
+"speed_kmh": 190
+},
+{
+"frame": 406,
+"t_video": 38.5,
+"speed_kmh": 189
+},
+{
+"frame": 407,
+"t_video": 38.5333,
+"speed_kmh": 189
+},
+{
+"frame": 408,
+"t_video": 38.5667,
+"speed_kmh": 188
+},
+{
+"frame": 409,
+"t_video": 38.6,
+"speed_kmh": 188
+},
+{
+"frame": 410,
+"t_video": 38.6333,
+"speed_kmh": 187
+},
+{
+"frame": 411,
+"t_video": 38.6667,
+"speed_kmh": 187
+},
+{
+"frame": 412,
+"t_video": 38.7,
+"speed_kmh": 187
+},
+{
+"frame": 413,
+"t_video": 38.7333,
+"speed_kmh": 186
+},
+{
+"frame": 414,
+"t_video": 38.7667,
+"speed_kmh": 186
+},
+{
+"frame": 415,
+"t_video": 38.8,
+"speed_kmh": 185
+},
+{
+"frame": 416,
+"t_video": 38.8333,
+"speed_kmh": 184
+},
+{
+"frame": 417,
+"t_video": 38.8667,
+"speed_kmh": 184
+},
+{
+"frame": 418,
+"t_video": 38.9,
+"speed_kmh": 183
+},
+{
+"frame": 419,
+"t_video": 38.9333,
+"speed_kmh": 183
+},
+{
+"frame": 420,
+"t_video": 38.9667,
+"speed_kmh": 182
+},
+{
+"frame": 421,
+"t_video": 39.0,
+"speed_kmh": 182
+},
+{
+"frame": 422,
+"t_video": 39.0333,
+"speed_kmh": 182
+},
+{
+"frame": 423,
+"t_video": 39.0667,
+"speed_kmh": 181
+},
+{
+"frame": 424,
+"t_video": 39.1,
+"speed_kmh": 180
+},
+{
+"frame": 425,
+"t_video": 39.1333,
+"speed_kmh": 180
+},
+{
+"frame": 426,
+"t_video": 39.1667,
+"speed_kmh": 179
+},
+{
+"frame": 427,
+"t_video": 39.2,
+"speed_kmh": 179
+},
+{
+"frame": 428,
+"t_video": 39.2333,
+"speed_kmh": 178
+},
+{
+"frame": 429,
+"t_video": 39.2667,
+"speed_kmh": 178
+},
+{
+"frame": 430,
+"t_video": 39.3,
+"speed_kmh": 178
+},
+{
+"frame": 431,
+"t_video": 39.3333,
+"speed_kmh": 177
+},
+{
+"frame": 432,
+"t_video": 39.3667,
+"speed_kmh": 176
+},
+{
+"frame": 433,
+"t_video": 39.4,
+"speed_kmh": 176
+},
+{
+"frame": 434,
+"t_video": 39.4333,
+"speed_kmh": 176
+},
+{
+"frame": 435,
+"t_video": 39.4667,
+"speed_kmh": 175
+},
+{
+"frame": 436,
+"t_video": 39.5,
+"speed_kmh": 174
+},
+{
+"frame": 437,
+"t_video": 39.5333,
+"speed_kmh": 174
+},
+{
+"frame": 438,
+"t_video": 39.5667,
+"speed_kmh": 173
+},
+{
+"frame": 439,
+"t_video": 39.6,
+"speed_kmh": 173
+},
+{
+"frame": 440,
+"t_video": 39.6333,
+"speed_kmh": 172
+},
+{
+"frame": 441,
+"t_video": 39.6667,
+"speed_kmh": 172
+},
+{
+"frame": 442,
+"t_video": 39.7,
+"speed_kmh": 171
+},
+{
+"frame": 443,
+"t_video": 39.7333,
+"speed_kmh": 171
+},
+{
+"frame": 444,
+"t_video": 39.7667,
+"speed_kmh": 170
+},
+{
+"frame": 445,
+"t_video": 39.8,
+"speed_kmh": 170
+},
+{
+"frame": 446,
+"t_video": 39.8333,
+"speed_kmh": 169
+},
+{
+"frame": 447,
+"t_video": 39.8667,
+"speed_kmh": 169
+},
+{
+"frame": 448,
+"t_video": 39.9,
+"speed_kmh": 169
+},
+{
+"frame": 449,
+"t_video": 39.9333,
+"speed_kmh": 168
+},
+{
+"frame": 450,
+"t_video": 39.9667,
+"speed_kmh": 168
+},
+{
+"frame": 451,
+"t_video": 40.0,
+"speed_kmh": 166
+},
+{
+"frame": 452,
+"t_video": 40.0333,
+"speed_kmh": 166
+},
+{
+"frame": 453,
+"t_video": 40.0667,
+"speed_kmh": 166
+},
+{
+"frame": 454,
+"t_video": 40.1,
+"speed_kmh": 165
+},
+{
+"frame": 455,
+"t_video": 40.1333,
+"speed_kmh": 164
+},
+{
+"frame": 456,
+"t_video": 40.1667,
+"speed_kmh": 164
+},
+{
+"frame": 457,
+"t_video": 40.2,
+"speed_kmh": 163
+},
+{
+"frame": 458,
+"t_video": 40.2333,
+"speed_kmh": 163
+},
+{
+"frame": 459,
+"t_video": 40.2667,
+"speed_kmh": 162
+},
+{
+"frame": 460,
+"t_video": 40.3,
+"speed_kmh": 162
+},
+{
+"frame": 461,
+"t_video": 40.3333,
+"speed_kmh": 161
+},
+{
+"frame": 462,
+"t_video": 40.3667,
+"speed_kmh": 161
+},
+{
+"frame": 463,
+"t_video": 40.4,
+"speed_kmh": 160
+},
+{
+"frame": 464,
+"t_video": 40.4333,
+"speed_kmh": 160
+},
+{
+"frame": 465,
+"t_video": 40.4667,
+"speed_kmh": 159
+},
+{
+"frame": 466,
+"t_video": 40.5,
+"speed_kmh": 159
+},
+{
+"frame": 467,
+"t_video": 40.5333,
+"speed_kmh": 158
+},
+{
+"frame": 468,
+"t_video": 40.5667,
+"speed_kmh": 158
+},
+{
+"frame": 469,
+"t_video": 40.6,
+"speed_kmh": 157
+},
+{
+"frame": 470,
+"t_video": 40.6333,
+"speed_kmh": 157
+},
+{
+"frame": 471,
+"t_video": 40.6667,
+"speed_kmh": 156
+},
+{
+"frame": 472,
+"t_video": 40.7,
+"speed_kmh": 156
+},
+{
+"frame": 473,
+"t_video": 40.7333,
+"speed_kmh": 155
+},
+{
+"frame": 474,
+"t_video": 40.7667,
+"speed_kmh": 155
+},
+{
+"frame": 475,
+"t_video": 40.8,
+"speed_kmh": 154
+},
+{
+"frame": 476,
+"t_video": 40.8333,
+"speed_kmh": 154
+},
+{
+"frame": 477,
+"t_video": 40.8667,
+"speed_kmh": 153
+},
+{
+"frame": 478,
+"t_video": 40.9,
+"speed_kmh": 153
+},
+{
+"frame": 479,
+"t_video": 40.9333,
+"speed_kmh": 153
+},
+{
+"frame": 480,
+"t_video": 40.9667,
+"speed_kmh": 152
+},
+{
+"frame": 481,
+"t_video": 41.0,
+"speed_kmh": 152
+},
+{
+"frame": 482,
+"t_video": 41.0333,
+"speed_kmh": 151
+},
+{
+"frame": 483,
+"t_video": 41.0667,
+"speed_kmh": 151
+},
+{
+"frame": 484,
+"t_video": 41.1,
+"speed_kmh": 150
+},
+{
+"frame": 485,
+"t_video": 41.1333,
+"speed_kmh": 150
+},
+{
+"frame": 486,
+"t_video": 41.1667,
+"speed_kmh": 149
+},
+{
+"frame": 487,
+"t_video": 41.2,
+"speed_kmh": 149
+},
+{
+"frame": 488,
+"t_video": 41.2333,
+"speed_kmh": 148
+},
+{
+"frame": 489,
+"t_video": 41.2667,
+"speed_kmh": 148
+},
+{
+"frame": 490,
+"t_video": 41.3,
+"speed_kmh": 148
+},
+{
+"frame": 491,
+"t_video": 41.3333,
+"speed_kmh": 147
+},
+{
+"frame": 492,
+"t_video": 41.3667,
+"speed_kmh": 146
+},
+{
+"frame": 493,
+"t_video": 41.4,
+"speed_kmh": 146
+},
+{
+"frame": 494,
+"t_video": 41.4333,
+"speed_kmh": 145
+},
+{
+"frame": 495,
+"t_video": 41.4667,
+"speed_kmh": 145
+},
+{
+"frame": 496,
+"t_video": 41.5,
+"speed_kmh": 145
+},
+{
+"frame": 497,
+"t_video": 41.5333,
+"speed_kmh": 144
+},
+{
+"frame": 498,
+"t_video": 41.5667,
+"speed_kmh": 143
+},
+{
+"frame": 499,
+"t_video": 41.6,
+"speed_kmh": 143
+},
+{
+"frame": 500,
+"t_video": 41.6333,
+"speed_kmh": 142
+},
+{
+"frame": 501,
+"t_video": 41.6667,
+"speed_kmh": 142
+},
+{
+"frame": 502,
+"t_video": 41.7,
+"speed_kmh": 142
+},
+{
+"frame": 503,
+"t_video": 41.7333,
+"speed_kmh": 141
+},
+{
+"frame": 504,
+"t_video": 41.7667,
+"speed_kmh": 141
+},
+{
+"frame": 505,
+"t_video": 41.8,
+"speed_kmh": 140
+},
+{
+"frame": 506,
+"t_video": 41.8333,
+"speed_kmh": 140
+},
+{
+"frame": 507,
+"t_video": 41.8667,
+"speed_kmh": 139
+},
+{
+"frame": 508,
+"t_video": 41.9,
+"speed_kmh": 138
+},
+{
+"frame": 509,
+"t_video": 41.9333,
+"speed_kmh": 138
+},
+{
+"frame": 510,
+"t_video": 41.9667,
+"speed_kmh": 137
+},
+{
+"frame": 511,
+"t_video": 42.0,
+"speed_kmh": 137
+},
+{
+"frame": 512,
+"t_video": 42.0333,
+"speed_kmh": 137
+},
+{
+"frame": 513,
+"t_video": 42.0667,
+"speed_kmh": 136
+},
+{
+"frame": 514,
+"t_video": 42.1,
+"speed_kmh": 135
+},
+{
+"frame": 515,
+"t_video": 42.1333,
+"speed_kmh": 135
+},
+{
+"frame": 516,
+"t_video": 42.1667,
+"speed_kmh": 134
+},
+{
+"frame": 517,
+"t_video": 42.2,
+"speed_kmh": 134
+},
+{
+"frame": 518,
+"t_video": 42.2333,
+"speed_kmh": 134
+},
+{
+"frame": 519,
+"t_video": 42.2667,
+"speed_kmh": 133
+},
+{
+"frame": 520,
+"t_video": 42.3,
+"speed_kmh": 132
+},
+{
+"frame": 521,
+"t_video": 42.3333,
+"speed_kmh": 132
+},
+{
+"frame": 522,
+"t_video": 42.3667,
+"speed_kmh": 131
+},
+{
+"frame": 523,
+"t_video": 42.4,
+"speed_kmh": 131
+},
+{
+"frame": 524,
+"t_video": 42.4333,
+"speed_kmh": 130
+},
+{
+"frame": 525,
+"t_video": 42.4667,
+"speed_kmh": 130
+},
+{
+"frame": 526,
+"t_video": 42.5,
+"speed_kmh": 129
+},
+{
+"frame": 527,
+"t_video": 42.5333,
+"speed_kmh": 129
+},
+{
+"frame": 528,
+"t_video": 42.5667,
+"speed_kmh": 128
+},
+{
+"frame": 529,
+"t_video": 42.6,
+"speed_kmh": 128
+},
+{
+"frame": 530,
+"t_video": 42.6333,
+"speed_kmh": 128
+},
+{
+"frame": 531,
+"t_video": 42.6667,
+"speed_kmh": 127
+},
+{
+"frame": 532,
+"t_video": 42.7,
+"speed_kmh": 126
+},
+{
+"frame": 533,
+"t_video": 42.7333,
+"speed_kmh": 126
+},
+{
+"frame": 534,
+"t_video": 42.7667,
+"speed_kmh": 125
+},
+{
+"frame": 535,
+"t_video": 42.8,
+"speed_kmh": 125
+},
+{
+"frame": 536,
+"t_video": 42.8333,
+"speed_kmh": 124
+},
+{
+"frame": 537,
+"t_video": 42.8667,
+"speed_kmh": 124
+},
+{
+"frame": 538,
+"t_video": 42.9,
+"speed_kmh": 123
+},
+{
+"frame": 539,
+"t_video": 42.9333,
+"speed_kmh": 123
+},
+{
+"frame": 540,
+"t_video": 42.9667,
+"speed_kmh": 122
+},
+{
+"frame": 541,
+"t_video": 43.0,
+"speed_kmh": 122
+},
+{
+"frame": 542,
+"t_video": 43.0333,
+"speed_kmh": 121
+},
+{
+"frame": 543,
+"t_video": 43.0667,
+"speed_kmh": 121
+},
+{
+"frame": 544,
+"t_video": 43.1,
+"speed_kmh": 121
+},
+{
+"frame": 545,
+"t_video": 43.1333,
+"speed_kmh": 120
+},
+{
+"frame": 546,
+"t_video": 43.1667,
+"speed_kmh": 120
+},
+{
+"frame": 547,
+"t_video": 43.2,
+"speed_kmh": 119
+},
+{
+"frame": 548,
+"t_video": 43.2333,
+"speed_kmh": 119
+},
+{
+"frame": 549,
+"t_video": 43.2667,
+"speed_kmh": 118
+},
+{
+"frame": 550,
+"t_video": 43.3,
+"speed_kmh": 118
+},
+{
+"frame": 551,
+"t_video": 43.3333,
+"speed_kmh": 117
+},
+{
+"frame": 552,
+"t_video": 43.3667,
+"speed_kmh": 117
+},
+{
+"frame": 553,
+"t_video": 43.4,
+"speed_kmh": 116
+},
+{
+"frame": 554,
+"t_video": 43.4333,
+"speed_kmh": 116
+},
+{
+"frame": 555,
+"t_video": 43.4667,
+"speed_kmh": 115
+},
+{
+"frame": 556,
+"t_video": 43.5,
+"speed_kmh": 115
+},
+{
+"frame": 557,
+"t_video": 43.5333,
+"speed_kmh": 114
+},
+{
+"frame": 558,
+"t_video": 43.5667,
+"speed_kmh": 114
+},
+{
+"frame": 559,
+"t_video": 43.6,
+"speed_kmh": 113
+},
+{
+"frame": 560,
+"t_video": 43.6333,
+"speed_kmh": 113
+},
+{
+"frame": 561,
+"t_video": 43.6667,
+"speed_kmh": 112
+},
+{
+"frame": 562,
+"t_video": 43.7,
+"speed_kmh": 112
+},
+{
+"frame": 563,
+"t_video": 43.7333,
+"speed_kmh": 111
+},
+{
+"frame": 564,
+"t_video": 43.7667,
+"speed_kmh": 111
+},
+{
+"frame": 565,
+"t_video": 43.8,
+"speed_kmh": 110
+},
+{
+"frame": 566,
+"t_video": 43.8333,
+"speed_kmh": 110
+},
+{
+"frame": 567,
+"t_video": 43.8667,
+"speed_kmh": 109
+},
+{
+"frame": 568,
+"t_video": 43.9,
+"speed_kmh": 109
+},
+{
+"frame": 569,
+"t_video": 43.9333,
+"speed_kmh": 108
+},
+{
+"frame": 570,
+"t_video": 43.9667,
+"speed_kmh": 108
+},
+{
+"frame": 571,
+"t_video": 44.0,
+"speed_kmh": 107
+},
+{
+"frame": 572,
+"t_video": 44.0333,
+"speed_kmh": 107
+},
+{
+"frame": 573,
+"t_video": 44.0667,
+"speed_kmh": 106
+},
+{
+"frame": 574,
+"t_video": 44.1,
+"speed_kmh": 106
+},
+{
+"frame": 575,
+"t_video": 44.1333,
+"speed_kmh": 105
+},
+{
+"frame": 576,
+"t_video": 44.1667,
+"speed_kmh": 105
+},
+{
+"frame": 577,
+"t_video": 44.2,
+"speed_kmh": 104
+},
+{
+"frame": 578,
+"t_video": 44.2333,
+"speed_kmh": 104
+},
+{
+"frame": 579,
+"t_video": 44.2667,
+"speed_kmh": 104
+},
+{
+"frame": 580,
+"t_video": 44.3,
+"speed_kmh": 103
+},
+{
+"frame": 581,
+"t_video": 44.3333,
+"speed_kmh": 103
+},
+{
+"frame": 582,
+"t_video": 44.3667,
+"speed_kmh": 102
+},
+{
+"frame": 583,
+"t_video": 44.4,
+"speed_kmh": 101
+},
+{
+"frame": 584,
+"t_video": 44.4333,
+"speed_kmh": 101
+},
+{
+"frame": 585,
+"t_video": 44.4667,
+"speed_kmh": 100
+},
+{
+"frame": 586,
+"t_video": 44.5,
+"speed_kmh": 100
+},
+{
+"frame": 587,
+"t_video": 44.5333,
+"speed_kmh": 99
+},
+{
+"frame": 588,
+"t_video": 44.5667,
+"speed_kmh": 99
+},
+{
+"frame": 589,
+"t_video": 44.6,
+"speed_kmh": 98
+},
+{
+"frame": 590,
+"t_video": 44.6333,
+"speed_kmh": 98
+},
+{
+"frame": 591,
+"t_video": 44.6667,
+"speed_kmh": 98
+},
+{
+"frame": 592,
+"t_video": 44.7,
+"speed_kmh": 97
+},
+{
+"frame": 593,
+"t_video": 44.7333,
+"speed_kmh": 97
+},
+{
+"frame": 594,
+"t_video": 44.7667,
+"speed_kmh": 96
+},
+{
+"frame": 595,
+"t_video": 44.8,
+"speed_kmh": 96
+},
+{
+"frame": 596,
+"t_video": 44.8333,
+"speed_kmh": 95
+},
+{
+"frame": 597,
+"t_video": 44.8667,
+"speed_kmh": 95
+},
+{
+"frame": 598,
+"t_video": 44.9,
+"speed_kmh": 94
+},
+{
+"frame": 599,
+"t_video": 44.9333,
+"speed_kmh": 94
+},
+{
+"frame": 600,
+"t_video": 44.9667,
+"speed_kmh": 93
+},
+{
+"frame": 601,
+"t_video": 45.0,
+"speed_kmh": 93
+},
+{
+"frame": 602,
+"t_video": 45.0333,
+"speed_kmh": 92
+},
+{
+"frame": 603,
+"t_video": 45.0667,
+"speed_kmh": 91
+},
+{
+"frame": 604,
+"t_video": 45.1,
+"speed_kmh": 91
+},
+{
+"frame": 605,
+"t_video": 45.1333,
+"speed_kmh": 91
+},
+{
+"frame": 606,
+"t_video": 45.1667,
+"speed_kmh": 90
+},
+{
+"frame": 607,
+"t_video": 45.2,
+"speed_kmh": 89
+},
+{
+"frame": 608,
+"t_video": 45.2333,
+"speed_kmh": 89
+},
+{
+"frame": 609,
+"t_video": 45.2667,
+"speed_kmh": 89
+},
+{
+"frame": 610,
+"t_video": 45.3,
+"speed_kmh": 89
+},
+{
+"frame": 611,
+"t_video": 45.3333,
+"speed_kmh": 88
+},
+{
+"frame": 612,
+"t_video": 45.3667,
+"speed_kmh": 87
+},
+{
+"frame": 613,
+"t_video": 45.4,
+"speed_kmh": 87
+},
+{
+"frame": 614,
+"t_video": 45.4333,
+"speed_kmh": 87
+},
+{
+"frame": 615,
+"t_video": 45.4667,
+"speed_kmh": 86
+},
+{
+"frame": 616,
+"t_video": 45.5,
+"speed_kmh": 85
+},
+{
+"frame": 617,
+"t_video": 45.5333,
+"speed_kmh": 85
+},
+{
+"frame": 618,
+"t_video": 45.5667,
+"speed_kmh": 84
+},
+{
+"frame": 619,
+"t_video": 45.6,
+"speed_kmh": 84
+},
+{
+"frame": 620,
+"t_video": 45.6333,
+"speed_kmh": 84
+},
+{
+"frame": 621,
+"t_video": 45.6667,
+"speed_kmh": 83
+},
+{
+"frame": 622,
+"t_video": 45.7,
+"speed_kmh": 83
+},
+{
+"frame": 623,
+"t_video": 45.7333,
+"speed_kmh": 82
+},
+{
+"frame": 624,
+"t_video": 45.7667,
+"speed_kmh": 81
+},
+{
+"frame": 625,
+"t_video": 45.8,
+"speed_kmh": 81
+},
+{
+"frame": 626,
+"t_video": 45.8333,
+"speed_kmh": 80
+},
+{
+"frame": 627,
+"t_video": 45.8667,
+"speed_kmh": 80
+},
+{
+"frame": 628,
+"t_video": 45.9,
+"speed_kmh": 80
+},
+{
+"frame": 629,
+"t_video": 45.9333,
+"speed_kmh": 79
+},
+{
+"frame": 630,
+"t_video": 45.9667,
+"speed_kmh": 78
+},
+{
+"frame": 631,
+"t_video": 46.0,
+"speed_kmh": 78
+},
+{
+"frame": 632,
+"t_video": 46.0333,
+"speed_kmh": 78
+},
+{
+"frame": 633,
+"t_video": 46.0667,
+"speed_kmh": 78
+},
+{
+"frame": 634,
+"t_video": 46.1,
+"speed_kmh": 77
+},
+{
+"frame": 635,
+"t_video": 46.1333,
+"speed_kmh": 76
+},
+{
+"frame": 636,
+"t_video": 46.1667,
+"speed_kmh": 75
+},
+{
+"frame": 637,
+"t_video": 46.2,
+"speed_kmh": 75
+},
+{
+"frame": 638,
+"t_video": 46.2333,
+"speed_kmh": 75
+},
+{
+"frame": 639,
+"t_video": 46.2667,
+"speed_kmh": 74
+},
+{
+"frame": 640,
+"t_video": 46.3,
+"speed_kmh": 74
+},
+{
+"frame": 641,
+"t_video": 46.3333,
+"speed_kmh": 73
+},
+{
+"frame": 642,
+"t_video": 46.3667,
+"speed_kmh": 72
+},
+{
+"frame": 643,
+"t_video": 46.4,
+"speed_kmh": 72
+},
+{
+"frame": 644,
+"t_video": 46.4333,
+"speed_kmh": 71
+},
+{
+"frame": 645,
+"t_video": 46.4667,
+"speed_kmh": 71
+},
+{
+"frame": 646,
+"t_video": 46.5,
+"speed_kmh": 70
+},
+{
+"frame": 647,
+"t_video": 46.5333,
+"speed_kmh": 70
+},
+{
+"frame": 648,
+"t_video": 46.5667,
+"speed_kmh": 69
+},
+{
+"frame": 649,
+"t_video": 46.6,
+"speed_kmh": 69
+},
+{
+"frame": 650,
+"t_video": 46.6333,
+"speed_kmh": 68
+},
+{
+"frame": 651,
+"t_video": 46.6667,
+"speed_kmh": 68
+},
+{
+"frame": 652,
+"t_video": 46.7,
+"speed_kmh": 67
+},
+{
+"frame": 653,
+"t_video": 46.7333,
+"speed_kmh": 67
+},
+{
+"frame": 654,
+"t_video": 46.7667,
+"speed_kmh": 66
+},
+{
+"frame": 655,
+"t_video": 46.8,
+"speed_kmh": 65
+},
+{
+"frame": 656,
+"t_video": 46.8333,
+"speed_kmh": 65
+},
+{
+"frame": 657,
+"t_video": 46.8667,
+"speed_kmh": 65
+},
+{
+"frame": 658,
+"t_video": 46.9,
+"speed_kmh": 64
+},
+{
+"frame": 659,
+"t_video": 46.9333,
+"speed_kmh": 63
+},
+{
+"frame": 660,
+"t_video": 46.9667,
+"speed_kmh": 63
+},
+{
+"frame": 661,
+"t_video": 47.0,
+"speed_kmh": 62
+},
+{
+"frame": 662,
+"t_video": 47.0333,
+"speed_kmh": 62
+},
+{
+"frame": 663,
+"t_video": 47.0667,
+"speed_kmh": 61
+},
+{
+"frame": 664,
+"t_video": 47.1,
+"speed_kmh": 61
+},
+{
+"frame": 665,
+"t_video": 47.1333,
+"speed_kmh": 60
+},
+{
+"frame": 666,
+"t_video": 47.1667,
+"speed_kmh": 60
+},
+{
+"frame": 667,
+"t_video": 47.2,
+"speed_kmh": 99
+},
+{
+"frame": 668,
+"t_video": 47.2333,
+"speed_kmh": 99
+},
+{
+"frame": 669,
+"t_video": 47.2667,
+"speed_kmh": 98
+},
+{
+"frame": 670,
+"t_video": 47.3,
+"speed_kmh": 98
+},
+{
+"frame": 671,
+"t_video": 47.3333,
+"speed_kmh": 7
+},
+{
+"frame": 672,
+"t_video": 47.3667,
+"speed_kmh": 7
+},
+{
+"frame": 673,
+"t_video": 47.4,
+"speed_kmh": 96
+},
+{
+"frame": 674,
+"t_video": 47.4333,
+"speed_kmh": 96
+},
+{
+"frame": 675,
+"t_video": 47.4667,
+"speed_kmh": 99
+},
+{
+"frame": 676,
+"t_video": 47.5,
+"speed_kmh": 99
+},
+{
+"frame": 677,
+"t_video": 47.5333,
+"speed_kmh": 54
+},
+{
+"frame": 678,
+"t_video": 47.5667,
+"speed_kmh": 94
+},
+{
+"frame": 679,
+"t_video": 47.6,
+"speed_kmh": 93
+},
+{
+"frame": 680,
+"t_video": 47.6333,
+"speed_kmh": 93
+},
+{
+"frame": 681,
+"t_video": 47.6667,
+"speed_kmh": 92
+},
+{
+"frame": 682,
+"t_video": 47.7,
+"speed_kmh": 52
+},
+{
+"frame": 683,
+"t_video": 47.7333,
+"speed_kmh": 91
+},
+{
+"frame": 684,
+"t_video": 47.7667,
+"speed_kmh": 91
+},
+{
+"frame": 685,
+"t_video": 47.8,
+"speed_kmh": 90
+},
+{
+"frame": 686,
+"t_video": 47.8333,
+"speed_kmh": 90
+},
+{
+"frame": 687,
+"t_video": 47.8667,
+"speed_kmh": 49
+},
+{
+"frame": 688,
+"t_video": 47.9,
+"speed_kmh": 49
+},
+{
+"frame": 689,
+"t_video": 47.9333,
+"speed_kmh": 48
+},
+{
+"frame": 690,
+"t_video": 47.9667,
+"speed_kmh": 48
+},
+{
+"frame": 691,
+"t_video": 48.0,
+"speed_kmh": 47
+},
+{
+"frame": 692,
+"t_video": 48.0333,
+"speed_kmh": 47
+},
+{
+"frame": 693,
+"t_video": 48.0667,
+"speed_kmh": 46
+},
+{
+"frame": 694,
+"t_video": 48.1,
+"speed_kmh": 46
+},
+{
+"frame": 695,
+"t_video": 48.1333,
+"speed_kmh": 45
+},
+{
+"frame": 696,
+"t_video": 48.1667,
+"speed_kmh": 45
+},
+{
+"frame": 697,
+"t_video": 48.2,
+"speed_kmh": 44
+},
+{
+"frame": 698,
+"t_video": 48.2333,
+"speed_kmh": 44
+},
+{
+"frame": 699,
+"t_video": 48.2667,
+"speed_kmh": 43
+},
+{
+"frame": 700,
+"t_video": 48.3,
+"speed_kmh": 43
+},
+{
+"frame": 701,
+"t_video": 48.3333,
+"speed_kmh": 42
+},
+{
+"frame": 702,
+"t_video": 48.3667,
+"speed_kmh": 42
+},
+{
+"frame": 703,
+"t_video": 48.4,
+"speed_kmh": 41
+},
+{
+"frame": 704,
+"t_video": 48.4333,
+"speed_kmh": 40
+},
+{
+"frame": 705,
+"t_video": 48.4667,
+"speed_kmh": 40
+},
+{
+"frame": 706,
+"t_video": 48.5,
+"speed_kmh": 40
+},
+{
+"frame": 707,
+"t_video": 48.5333,
+"speed_kmh": 39
+},
+{
+"frame": 708,
+"t_video": 48.5667,
+"speed_kmh": 38
+},
+{
+"frame": 709,
+"t_video": 48.6,
+"speed_kmh": 38
+},
+{
+"frame": 710,
+"t_video": 48.6333,
+"speed_kmh": 38
+},
+{
+"frame": 711,
+"t_video": 48.6667,
+"speed_kmh": 37
+},
+{
+"frame": 712,
+"t_video": 48.7,
+"speed_kmh": 37
+},
+{
+"frame": 713,
+"t_video": 48.7333,
+"speed_kmh": 37
+},
+{
+"frame": 714,
+"t_video": 48.7667,
+"speed_kmh": 36
+},
+{
+"frame": 715,
+"t_video": 48.8,
+"speed_kmh": 35
+},
+{
+"frame": 716,
+"t_video": 48.8333,
+"speed_kmh": 35
+},
+{
+"frame": 717,
+"t_video": 48.8667,
+"speed_kmh": 34
+},
+{
+"frame": 718,
+"t_video": 48.9,
+"speed_kmh": 34
+},
+{
+"frame": 719,
+"t_video": 48.9333,
+"speed_kmh": 33
+},
+{
+"frame": 720,
+"t_video": 48.9667,
+"speed_kmh": 33
+},
+{
+"frame": 721,
+"t_video": 49.0,
+"speed_kmh": 33
+},
+{
+"frame": 722,
+"t_video": 49.0333,
+"speed_kmh": 33
+},
+{
+"frame": 723,
+"t_video": 49.0667,
+"speed_kmh": 32
+},
+{
+"frame": 724,
+"t_video": 49.1,
+"speed_kmh": 32
+},
+{
+"frame": 725,
+"t_video": 49.1333,
+"speed_kmh": 32
+},
+{
+"frame": 726,
+"t_video": 49.1667,
+"speed_kmh": 30
+},
+{
+"frame": 727,
+"t_video": 49.2,
+"speed_kmh": 30
+},
+{
+"frame": 728,
+"t_video": 49.2333,
+"speed_kmh": 30
+},
+{
+"frame": 729,
+"t_video": 49.2667,
+"speed_kmh": 29
+},
+{
+"frame": 730,
+"t_video": 49.3,
+"speed_kmh": 29
+},
+{
+"frame": 731,
+"t_video": 49.3333,
+"speed_kmh": 28
+},
+{
+"frame": 732,
+"t_video": 49.3667,
+"speed_kmh": 28
+},
+{
+"frame": 733,
+"t_video": 49.4,
+"speed_kmh": 27
+},
+{
+"frame": 734,
+"t_video": 49.4333,
+"speed_kmh": 27
+},
+{
+"frame": 735,
+"t_video": 49.4667,
+"speed_kmh": 26
+},
+{
+"frame": 736,
+"t_video": 49.5,
+"speed_kmh": 26
+},
+{
+"frame": 737,
+"t_video": 49.5333,
+"speed_kmh": 26
+},
+{
+"frame": 738,
+"t_video": 49.5667,
+"speed_kmh": 25
+},
+{
+"frame": 739,
+"t_video": 49.6,
+"speed_kmh": 25
+},
+{
+"frame": 740,
+"t_video": 49.6333,
+"speed_kmh": 24
+},
+{
+"frame": 741,
+"t_video": 49.6667,
+"speed_kmh": 24
+},
+{
+"frame": 742,
+"t_video": 49.7,
+"speed_kmh": 24
+},
+{
+"frame": 743,
+"t_video": 49.7333,
+"speed_kmh": 23
+},
+{
+"frame": 744,
+"t_video": 49.7667,
+"speed_kmh": 23
+},
+{
+"frame": 745,
+"t_video": 49.8,
+"speed_kmh": 22
+},
+{
+"frame": 746,
+"t_video": 49.8333,
+"speed_kmh": 22
+},
+{
+"frame": 747,
+"t_video": 49.8667,
+"speed_kmh": 22
+},
+{
+"frame": 748,
+"t_video": 49.9,
+"speed_kmh": 21
+},
+{
+"frame": 749,
+"t_video": 49.9333,
+"speed_kmh": 21
+},
+{
+"frame": 750,
+"t_video": 49.9667,
+"speed_kmh": 20
+},
+{
+"frame": 751,
+"t_video": 50.0,
+"speed_kmh": 20
+},
+{
+"frame": 752,
+"t_video": 50.0333,
+"speed_kmh": 19
+},
+{
+"frame": 753,
+"t_video": 50.0667,
+"speed_kmh": 19
+},
+{
+"frame": 754,
+"t_video": 50.1,
+"speed_kmh": 19
+},
+{
+"frame": 755,
+"t_video": 50.1333,
+"speed_kmh": 18
+},
+{
+"frame": 756,
+"t_video": 50.1667,
+"speed_kmh": 18
+},
+{
+"frame": 757,
+"t_video": 50.2,
+"speed_kmh": 18
+},
+{
+"frame": 758,
+"t_video": 50.2333,
+"speed_kmh": 17
+},
+{
+"frame": 759,
+"t_video": 50.2667,
+"speed_kmh": 17
+},
+{
+"frame": 760,
+"t_video": 50.3,
+"speed_kmh": 17
+},
+{
+"frame": 761,
+"t_video": 50.3333,
+"speed_kmh": 16
+},
+{
+"frame": 762,
+"t_video": 50.3667,
+"speed_kmh": 16
+},
+{
+"frame": 763,
+"t_video": 50.4,
+"speed_kmh": 16
+},
+{
+"frame": 764,
+"t_video": 50.4333,
+"speed_kmh": 16
+},
+{
+"frame": 765,
+"t_video": 50.4667,
+"speed_kmh": 15
+},
+{
+"frame": 766,
+"t_video": 50.5,
+"speed_kmh": 15
+},
+{
+"frame": 767,
+"t_video": 50.5333,
+"speed_kmh": 15
+},
+{
+"frame": 768,
+"t_video": 50.5667,
+"speed_kmh": 15
+},
+{
+"frame": 769,
+"t_video": 50.6,
+"speed_kmh": 15
+},
+{
+"frame": 770,
+"t_video": 50.6333,
+"speed_kmh": 14
+},
+{
+"frame": 771,
+"t_video": 50.6667,
+"speed_kmh": 14
+},
+{
+"frame": 772,
+"t_video": 50.7,
+"speed_kmh": 14
+},
+{
+"frame": 773,
+"t_video": 50.7333,
+"speed_kmh": 14
+},
+{
+"frame": 774,
+"t_video": 50.7667,
+"speed_kmh": 14
+},
+{
+"frame": 775,
+"t_video": 50.8,
+"speed_kmh": 13
+},
+{
+"frame": 776,
+"t_video": 50.8333,
+"speed_kmh": 13
+},
+{
+"frame": 777,
+"t_video": 50.8667,
+"speed_kmh": 13
+},
+{
+"frame": 778,
+"t_video": 50.9,
+"speed_kmh": 13
+},
+{
+"frame": 779,
+"t_video": 50.9333,
+"speed_kmh": 13
+},
+{
+"frame": 780,
+"t_video": 50.9667,
+"speed_kmh": 13
+},
+{
+"frame": 781,
+"t_video": 51.0,
+"speed_kmh": 12
+},
+{
+"frame": 782,
+"t_video": 51.0333,
+"speed_kmh": 12
+},
+{
+"frame": 783,
+"t_video": 51.0667,
+"speed_kmh": 12
+},
+{
+"frame": 784,
+"t_video": 51.1,
+"speed_kmh": 12
+},
+{
+"frame": 785,
+"t_video": 51.1333,
+"speed_kmh": 12
+},
+{
+"frame": 786,
+"t_video": 51.1667,
+"speed_kmh": 11
+},
+{
+"frame": 787,
+"t_video": 51.2,
+"speed_kmh": 11
+},
+{
+"frame": 788,
+"t_video": 51.2333,
+"speed_kmh": 11
+},
+{
+"frame": 789,
+"t_video": 51.2667,
+"speed_kmh": 11
+},
+{
+"frame": 790,
+"t_video": 51.3,
+"speed_kmh": 11
+},
+{
+"frame": 791,
+"t_video": 51.3333,
+"speed_kmh": 10
+},
+{
+"frame": 792,
+"t_video": 51.3667,
+"speed_kmh": 10
+},
+{
+"frame": 793,
+"t_video": 51.4,
+"speed_kmh": 10
+},
+{
+"frame": 794,
+"t_video": 51.4333,
+"speed_kmh": 10
+},
+{
+"frame": 795,
+"t_video": 51.4667,
+"speed_kmh": 10
+},
+{
+"frame": 796,
+"t_video": 51.5,
+"speed_kmh": 10
+},
+{
+"frame": 797,
+"t_video": 51.5333,
+"speed_kmh": 9
+},
+{
+"frame": 798,
+"t_video": 51.5667,
+"speed_kmh": 9
+},
+{
+"frame": 799,
+"t_video": 51.6,
+"speed_kmh": 9
+},
+{
+"frame": 800,
+"t_video": 51.6333,
+"speed_kmh": 9
+},
+{
+"frame": 801,
+"t_video": 51.6667,
+"speed_kmh": 9
+},
+{
+"frame": 802,
+"t_video": 51.7,
+"speed_kmh": 9
+},
+{
+"frame": 803,
+"t_video": 51.7333,
+"speed_kmh": 9
+},
+{
+"frame": 804,
+"t_video": 51.7667,
+"speed_kmh": 9
+},
+{
+"frame": 805,
+"t_video": 51.8,
+"speed_kmh": 9
+},
+{
+"frame": 806,
+"t_video": 51.8333,
+"speed_kmh": 9
+},
+{
+"frame": 807,
+"t_video": 51.8667,
+"speed_kmh": 9
+},
+{
+"frame": 808,
+"t_video": 51.9,
+"speed_kmh": 9
+},
+{
+"frame": 809,
+"t_video": 51.9333,
+"speed_kmh": 9
+},
+{
+"frame": 810,
+"t_video": 51.9667,
+"speed_kmh": 9
+},
+{
+"frame": 811,
+"t_video": 52.0,
+"speed_kmh": 9
+},
+{
+"frame": 812,
+"t_video": 52.0333,
+"speed_kmh": 8
+},
+{
+"frame": 813,
+"t_video": 52.0667,
+"speed_kmh": 8
+},
+{
+"frame": 814,
+"t_video": 52.1,
+"speed_kmh": 8
+},
+{
+"frame": 815,
+"t_video": 52.1333,
+"speed_kmh": 8
+},
+{
+"frame": 816,
+"t_video": 52.1667,
+"speed_kmh": 8
+},
+{
+"frame": 817,
+"t_video": 52.2,
+"speed_kmh": 8
+},
+{
+"frame": 818,
+"t_video": 52.2333,
+"speed_kmh": 8
+},
+{
+"frame": 819,
+"t_video": 52.2667,
+"speed_kmh": 8
+},
+{
+"frame": 820,
+"t_video": 52.3,
+"speed_kmh": 8
+},
+{
+"frame": 821,
+"t_video": 52.3333,
+"speed_kmh": 8
+},
+{
+"frame": 822,
+"t_video": 52.3667,
+"speed_kmh": 7
+},
+{
+"frame": 823,
+"t_video": 52.4,
+"speed_kmh": 7
+},
+{
+"frame": 824,
+"t_video": 52.4333,
+"speed_kmh": 7
+},
+{
+"frame": 825,
+"t_video": 52.4667,
+"speed_kmh": 6
+},
+{
+"frame": 826,
+"t_video": 52.5,
+"speed_kmh": 6
+},
+{
+"frame": 827,
+"t_video": 52.5333,
+"speed_kmh": 6
+},
+{
+"frame": 828,
+"t_video": 52.5667,
+"speed_kmh": 5
+},
+{
+"frame": 829,
+"t_video": 52.6,
+"speed_kmh": 5
+},
+{
+"frame": 830,
+"t_video": 52.6333,
+"speed_kmh": 4
+},
+{
+"frame": 831,
+"t_video": 52.6667,
+"speed_kmh": 4
+},
+{
+"frame": 832,
+"t_video": 52.7,
+"speed_kmh": 4
+},
+{
+"frame": 833,
+"t_video": 52.7333,
+"speed_kmh": 4
+},
+{
+"frame": 834,
+"t_video": 52.7667,
+"speed_kmh": 3
+},
+{
+"frame": 835,
+"t_video": 52.8,
+"speed_kmh": 3
+},
+{
+"frame": 836,
+"t_video": 52.8333,
+"speed_kmh": 3
+},
+{
+"frame": 837,
+"t_video": 52.8667,
+"speed_kmh": 2
+},
+{
+"frame": 838,
+"t_video": 52.9,
+"speed_kmh": 2
+},
+{
+"frame": 839,
+"t_video": 52.9333,
+"speed_kmh": 2
+},
+{
+"frame": 840,
+"t_video": 52.9667,
+"speed_kmh": 2
+},
+{
+"frame": 841,
+"t_video": 53.0,
+"speed_kmh": 2
+},
+{
+"frame": 842,
+"t_video": 53.0333,
+"speed_kmh": 2
+},
+{
+"frame": 843,
+"t_video": 53.0667,
+"speed_kmh": 2
+},
+{
+"frame": 844,
+"t_video": 53.1,
+"speed_kmh": 1
+},
+{
+"frame": 845,
+"t_video": 53.1333,
+"speed_kmh": 1
+},
+{
+"frame": 846,
+"t_video": 53.1667,
+"speed_kmh": 2
+},
+{
+"frame": 847,
+"t_video": 53.2,
+"speed_kmh": 2
+},
+{
+"frame": 848,
+"t_video": 53.2333,
+"speed_kmh": 2
+},
+{
+"frame": 849,
+"t_video": 53.2667,
+"speed_kmh": 2
+},
+{
+"frame": 850,
+"t_video": 53.3,
+"speed_kmh": 2
+},
+{
+"frame": 851,
+"t_video": 53.3333,
+"speed_kmh": 2
+},
+{
+"frame": 852,
+"t_video": 53.3667,
+"speed_kmh": 2
+},
+{
+"frame": 853,
+"t_video": 53.4,
+"speed_kmh": 2
+},
+{
+"frame": 854,
+"t_video": 53.4333,
+"speed_kmh": 2
+},
+{
+"frame": 855,
+"t_video": 53.4667,
+"speed_kmh": 2
+},
+{
+"frame": 856,
+"t_video": 53.5,
+"speed_kmh": 2
+},
+{
+"frame": 857,
+"t_video": 53.5333,
+"speed_kmh": 3
+},
+{
+"frame": 858,
+"t_video": 53.5667,
+"speed_kmh": 3
+},
+{
+"frame": 859,
+"t_video": 53.6,
+"speed_kmh": 3
+},
+{
+"frame": 860,
+"t_video": 53.6333,
+"speed_kmh": 3
+},
+{
+"frame": 861,
+"t_video": 53.6667,
+"speed_kmh": 3
+},
+{
+"frame": 862,
+"t_video": 53.7,
+"speed_kmh": 3
+},
+{
+"frame": 863,
+"t_video": 53.7333,
+"speed_kmh": 3
+},
+{
+"frame": 864,
+"t_video": 53.7667,
+"speed_kmh": 2
+},
+{
+"frame": 865,
+"t_video": 53.8,
+"speed_kmh": 2
+},
+{
+"frame": 866,
+"t_video": 53.8333,
+"speed_kmh": 2
+},
+{
+"frame": 867,
+"t_video": 53.8667,
+"speed_kmh": 2
+},
+{
+"frame": 868,
+"t_video": 53.9,
+"speed_kmh": 2
+},
+{
+"frame": 869,
+"t_video": 53.9333,
+"speed_kmh": 2
+},
+{
+"frame": 870,
+"t_video": 53.9667,
+"speed_kmh": 2
+},
+{
+"frame": 871,
+"t_video": 54.0,
+"speed_kmh": 2
+},
+{
+"frame": 872,
+"t_video": 54.0333,
+"speed_kmh": 2
+},
+{
+"frame": 873,
+"t_video": 54.0667,
+"speed_kmh": 2
+},
+{
+"frame": 874,
+"t_video": 54.1,
+"speed_kmh": 1
+},
+{
+"frame": 875,
+"t_video": 54.1333,
+"speed_kmh": 1
+},
+{
+"frame": 876,
+"t_video": 54.1667,
+"speed_kmh": 1
+},
+{
+"frame": 877,
+"t_video": 54.2,
+"speed_kmh": 1
+},
+{
+"frame": 878,
+"t_video": 54.2333,
+"speed_kmh": 1
+},
+{
+"frame": 879,
+"t_video": 54.2667,
+"speed_kmh": 1
+},
+{
+"frame": 880,
+"t_video": 54.3,
+"speed_kmh": 1
+},
+{
+"frame": 881,
+"t_video": 54.3333,
+"speed_kmh": 1
+},
+{
+"frame": 882,
+"t_video": 54.3667,
+"speed_kmh": 1
+},
+{
+"frame": 883,
+"t_video": 54.4,
+"speed_kmh": 0
+},
+{
+"frame": 884,
+"t_video": 54.4333,
+"speed_kmh": 0
+},
+{
+"frame": 885,
+"t_video": 54.4667,
+"speed_kmh": 0
+},
+{
+"frame": 886,
+"t_video": 54.5,
+"speed_kmh": 0
+},
+{
+"frame": 887,
+"t_video": 54.5333,
+"speed_kmh": 0
+},
+{
+"frame": 888,
+"t_video": 54.5667,
+"speed_kmh": 0
+},
+{
+"frame": 889,
+"t_video": 54.6,
+"speed_kmh": 0
+},
+{
+"frame": 890,
+"t_video": 54.6333,
+"speed_kmh": 0
+},
+{
+"frame": 891,
+"t_video": 54.6667,
+"speed_kmh": 0
+},
+{
+"frame": 892,
+"t_video": 54.7,
+"speed_kmh": 0
+},
+{
+"frame": 893,
+"t_video": 54.7333,
+"speed_kmh": 0
+},
+{
+"frame": 894,
+"t_video": 54.7667,
+"speed_kmh": 0
+},
+{
+"frame": 895,
+"t_video": 54.8,
+"speed_kmh": 0
+},
+{
+"frame": 896,
+"t_video": 54.8333,
+"speed_kmh": 0
+},
+{
+"frame": 897,
+"t_video": 54.8667,
+"speed_kmh": 0
+},
+{
+"frame": 898,
+"t_video": 54.9,
+"speed_kmh": 0
+},
+{
+"frame": 899,
+"t_video": 54.9333,
+"speed_kmh": 0
+},
+{
+"frame": 900,
+"t_video": 54.9667,
+"speed_kmh": 0
+},
+{
+"frame": 901,
+"t_video": 55.0,
+"speed_kmh": 0
+},
+{
+"frame": 902,
+"t_video": 55.0333,
+"speed_kmh": 0
+},
+{
+"frame": 903,
+"t_video": 55.0667,
+"speed_kmh": 0
+},
+{
+"frame": 904,
+"t_video": 55.1,
+"speed_kmh": 0
+},
+{
+"frame": 905,
+"t_video": 55.1333,
+"speed_kmh": 0
+},
+{
+"frame": 906,
+"t_video": 55.1667,
+"speed_kmh": 0
+},
+{
+"frame": 907,
+"t_video": 55.2,
+"speed_kmh": 0
+},
+{
+"frame": 908,
+"t_video": 55.2333,
+"speed_kmh": 0
+},
+{
+"frame": 909,
+"t_video": 55.2667,
+"speed_kmh": 0
+},
+{
+"frame": 910,
+"t_video": 55.3,
+"speed_kmh": 0
+},
+{
+"frame": 911,
+"t_video": 55.3333,
+"speed_kmh": 0
+},
+{
+"frame": 912,
+"t_video": 55.3667,
+"speed_kmh": 0
+},
+{
+"frame": 913,
+"t_video": 55.4,
+"speed_kmh": 0
+},
+{
+"frame": 914,
+"t_video": 55.4333,
+"speed_kmh": 0
+},
+{
+"frame": 915,
+"t_video": 55.4667,
+"speed_kmh": 1
+},
+{
+"frame": 916,
+"t_video": 55.5,
+"speed_kmh": 1
+},
+{
+"frame": 917,
+"t_video": 55.5333,
+"speed_kmh": 0
+},
+{
+"frame": 918,
+"t_video": 55.5667,
+"speed_kmh": 0
+},
+{
+"frame": 919,
+"t_video": 55.6,
+"speed_kmh": 0
+},
+{
+"frame": 920,
+"t_video": 55.6333,
+"speed_kmh": null
+},
+{
+"frame": 921,
+"t_video": 55.6667,
+"speed_kmh": 0
+},
+{
+"frame": 922,
+"t_video": 55.7,
+"speed_kmh": null
+},
+{
+"frame": 923,
+"t_video": 55.7333,
+"speed_kmh": 0
+},
+{
+"frame": 924,
+"t_video": 55.7667,
+"speed_kmh": 0
+},
+{
+"frame": 925,
+"t_video": 55.8,
+"speed_kmh": 0
+},
+{
+"frame": 926,
+"t_video": 55.8333,
+"speed_kmh": 1
+},
+{
+"frame": 927,
+"t_video": 55.8667,
+"speed_kmh": 1
+},
+{
+"frame": 928,
+"t_video": 55.9,
+"speed_kmh": 1
+},
+{
+"frame": 929,
+"t_video": 55.9333,
+"speed_kmh": 1
+},
+{
+"frame": 930,
+"t_video": 55.9667,
+"speed_kmh": 1
+},
+{
+"frame": 931,
+"t_video": 56.0,
+"speed_kmh": 1
+},
+{
+"frame": 932,
+"t_video": 56.0333,
+"speed_kmh": 1
+},
+{
+"frame": 933,
+"t_video": 56.0667,
+"speed_kmh": 1
+},
+{
+"frame": 934,
+"t_video": 56.1,
+"speed_kmh": 1
+},
+{
+"frame": 935,
+"t_video": 56.1333,
+"speed_kmh": null
+},
+{
+"frame": 936,
+"t_video": 56.1667,
+"speed_kmh": null
+},
+{
+"frame": 937,
+"t_video": 56.2,
+"speed_kmh": null
+},
+{
+"frame": 938,
+"t_video": 56.2333,
+"speed_kmh": 0
+},
+{
+"frame": 939,
+"t_video": 56.2667,
+"speed_kmh": 0
+},
+{
+"frame": 940,
+"t_video": 56.3,
+"speed_kmh": 0
+},
+{
+"frame": 941,
+"t_video": 56.3333,
+"speed_kmh": 0
+},
+{
+"frame": 942,
+"t_video": 56.3667,
+"speed_kmh": 0
+},
+{
+"frame": 943,
+"t_video": 56.4,
+"speed_kmh": 0
+},
+{
+"frame": 944,
+"t_video": 56.4333,
+"speed_kmh": 0
+},
+{
+"frame": 945,
+"t_video": 56.4667,
+"speed_kmh": 0
+},
+{
+"frame": 946,
+"t_video": 56.5,
+"speed_kmh": 0
+},
+{
+"frame": 947,
+"t_video": 56.5333,
+"speed_kmh": 0
+},
+{
+"frame": 948,
+"t_video": 56.5667,
+"speed_kmh": 0
+},
+{
+"frame": 949,
+"t_video": 56.6,
+"speed_kmh": 0
+},
+{
+"frame": 950,
+"t_video": 56.6333,
+"speed_kmh": 0
+},
+{
+"frame": 951,
+"t_video": 56.6667,
+"speed_kmh": 0
+},
+{
+"frame": 952,
+"t_video": 56.7,
+"speed_kmh": 0
+},
+{
+"frame": 953,
+"t_video": 56.7333,
+"speed_kmh": 0
+},
+{
+"frame": 954,
+"t_video": 56.7667,
+"speed_kmh": 0
+},
+{
+"frame": 955,
+"t_video": 56.8,
+"speed_kmh": 0
+},
+{
+"frame": 956,
+"t_video": 56.8333,
+"speed_kmh": 0
+},
+{
+"frame": 957,
+"t_video": 56.8667,
+"speed_kmh": 0
+},
+{
+"frame": 958,
+"t_video": 56.9,
+"speed_kmh": 0
+},
+{
+"frame": 959,
+"t_video": 56.9333,
+"speed_kmh": 0
+},
+{
+"frame": 960,
+"t_video": 56.9667,
+"speed_kmh": 0
+},
+{
+"frame": 961,
+"t_video": 57.0,
+"speed_kmh": 0
+},
+{
+"frame": 962,
+"t_video": 57.0333,
+"speed_kmh": 0
+},
+{
+"frame": 963,
+"t_video": 57.0667,
+"speed_kmh": 0
+},
+{
+"frame": 964,
+"t_video": 57.1,
+"speed_kmh": 0
+},
+{
+"frame": 965,
+"t_video": 57.1333,
+"speed_kmh": 0
+},
+{
+"frame": 966,
+"t_video": 57.1667,
+"speed_kmh": 0
+},
+{
+"frame": 967,
+"t_video": 57.2,
+"speed_kmh": 0
+},
+{
+"frame": 968,
+"t_video": 57.2333,
+"speed_kmh": 0
+},
+{
+"frame": 969,
+"t_video": 57.2667,
+"speed_kmh": 0
+},
+{
+"frame": 970,
+"t_video": 57.3,
+"speed_kmh": 0
+},
+{
+"frame": 971,
+"t_video": 57.3333,
+"speed_kmh": 0
+},
+{
+"frame": 972,
+"t_video": 57.3667,
+"speed_kmh": 0
+},
+{
+"frame": 973,
+"t_video": 57.4,
+"speed_kmh": 0
+},
+{
+"frame": 974,
+"t_video": 57.4333,
+"speed_kmh": 0
+},
+{
+"frame": 975,
+"t_video": 57.4667,
+"speed_kmh": 0
+},
+{
+"frame": 976,
+"t_video": 57.5,
+"speed_kmh": 0
+},
+{
+"frame": 977,
+"t_video": 57.5333,
+"speed_kmh": 0
+},
+{
+"frame": 978,
+"t_video": 57.5667,
+"speed_kmh": 0
+},
+{
+"frame": 979,
+"t_video": 57.6,
+"speed_kmh": 0
+},
+{
+"frame": 980,
+"t_video": 57.6333,
+"speed_kmh": 0
+},
+{
+"frame": 981,
+"t_video": 57.6667,
+"speed_kmh": 0
+},
+{
+"frame": 982,
+"t_video": 57.7,
+"speed_kmh": 0
+},
+{
+"frame": 983,
+"t_video": 57.7333,
+"speed_kmh": 0
+},
+{
+"frame": 984,
+"t_video": 57.7667,
+"speed_kmh": 0
+},
+{
+"frame": 985,
+"t_video": 57.8,
+"speed_kmh": 0
+},
+{
+"frame": 986,
+"t_video": 57.8333,
+"speed_kmh": 0
+},
+{
+"frame": 987,
+"t_video": 57.8667,
+"speed_kmh": 0
+},
+{
+"frame": 988,
+"t_video": 57.9,
+"speed_kmh": 0
+},
+{
+"frame": 989,
+"t_video": 57.9333,
+"speed_kmh": 0
+},
+{
+"frame": 990,
+"t_video": 57.9667,
+"speed_kmh": 0
+},
+{
+"frame": 991,
+"t_video": 58.0,
+"speed_kmh": 0
+},
+{
+"frame": 992,
+"t_video": 58.0333,
+"speed_kmh": 0
+},
+{
+"frame": 993,
+"t_video": 58.0667,
+"speed_kmh": 0
+},
+{
+"frame": 994,
+"t_video": 58.1,
+"speed_kmh": 0
+},
+{
+"frame": 995,
+"t_video": 58.1333,
+"speed_kmh": 0
+},
+{
+"frame": 996,
+"t_video": 58.1667,
+"speed_kmh": 0
+},
+{
+"frame": 997,
+"t_video": 58.2,
+"speed_kmh": 0
+},
+{
+"frame": 998,
+"t_video": 58.2333,
+"speed_kmh": 0
+},
+{
+"frame": 999,
+"t_video": 58.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1000,
+"t_video": 58.3,
+"speed_kmh": 0
+},
+{
+"frame": 1001,
+"t_video": 58.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1002,
+"t_video": 58.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1003,
+"t_video": 58.4,
+"speed_kmh": 0
+},
+{
+"frame": 1004,
+"t_video": 58.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1005,
+"t_video": 58.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1006,
+"t_video": 58.5,
+"speed_kmh": 0
+},
+{
+"frame": 1007,
+"t_video": 58.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1008,
+"t_video": 58.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1009,
+"t_video": 58.6,
+"speed_kmh": 0
+},
+{
+"frame": 1010,
+"t_video": 58.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1011,
+"t_video": 58.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1012,
+"t_video": 58.7,
+"speed_kmh": 0
+},
+{
+"frame": 1013,
+"t_video": 58.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1014,
+"t_video": 58.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1015,
+"t_video": 58.8,
+"speed_kmh": 0
+},
+{
+"frame": 1016,
+"t_video": 58.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1017,
+"t_video": 58.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1018,
+"t_video": 58.9,
+"speed_kmh": 0
+},
+{
+"frame": 1019,
+"t_video": 58.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1020,
+"t_video": 58.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1021,
+"t_video": 59.0,
+"speed_kmh": 0
+},
+{
+"frame": 1022,
+"t_video": 59.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1023,
+"t_video": 59.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1024,
+"t_video": 59.1,
+"speed_kmh": 0
+},
+{
+"frame": 1025,
+"t_video": 59.1333,
+"speed_kmh": 0
+},
+{
+"frame": 1026,
+"t_video": 59.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1027,
+"t_video": 59.2,
+"speed_kmh": 0
+},
+{
+"frame": 1028,
+"t_video": 59.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1029,
+"t_video": 59.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1030,
+"t_video": 59.3,
+"speed_kmh": 0
+},
+{
+"frame": 1031,
+"t_video": 59.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1032,
+"t_video": 59.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1033,
+"t_video": 59.4,
+"speed_kmh": 0
+},
+{
+"frame": 1034,
+"t_video": 59.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1035,
+"t_video": 59.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1036,
+"t_video": 59.5,
+"speed_kmh": 0
+},
+{
+"frame": 1037,
+"t_video": 59.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1038,
+"t_video": 59.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1039,
+"t_video": 59.6,
+"speed_kmh": 0
+},
+{
+"frame": 1040,
+"t_video": 59.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1041,
+"t_video": 59.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1042,
+"t_video": 59.7,
+"speed_kmh": 0
+},
+{
+"frame": 1043,
+"t_video": 59.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1044,
+"t_video": 59.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1045,
+"t_video": 59.8,
+"speed_kmh": 0
+},
+{
+"frame": 1046,
+"t_video": 59.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1047,
+"t_video": 59.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1048,
+"t_video": 59.9,
+"speed_kmh": 0
+},
+{
+"frame": 1049,
+"t_video": 59.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1050,
+"t_video": 59.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1051,
+"t_video": 60.0,
+"speed_kmh": 0
+},
+{
+"frame": 1052,
+"t_video": 60.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1053,
+"t_video": 60.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1054,
+"t_video": 60.1,
+"speed_kmh": 0
+},
+{
+"frame": 1055,
+"t_video": 60.1333,
+"speed_kmh": 0
+},
+{
+"frame": 1056,
+"t_video": 60.1667,
+"speed_kmh": null
+},
+{
+"frame": 1057,
+"t_video": 60.2,
+"speed_kmh": null
+},
+{
+"frame": 1058,
+"t_video": 60.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1059,
+"t_video": 60.2667,
+"speed_kmh": null
+},
+{
+"frame": 1060,
+"t_video": 60.3,
+"speed_kmh": null
+},
+{
+"frame": 1061,
+"t_video": 60.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1062,
+"t_video": 60.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1063,
+"t_video": 60.4,
+"speed_kmh": 0
+},
+{
+"frame": 1064,
+"t_video": 60.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1065,
+"t_video": 60.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1066,
+"t_video": 60.5,
+"speed_kmh": 0
+},
+{
+"frame": 1067,
+"t_video": 60.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1068,
+"t_video": 60.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1069,
+"t_video": 60.6,
+"speed_kmh": 0
+},
+{
+"frame": 1070,
+"t_video": 60.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1071,
+"t_video": 60.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1072,
+"t_video": 60.7,
+"speed_kmh": 0
+},
+{
+"frame": 1073,
+"t_video": 60.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1074,
+"t_video": 60.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1075,
+"t_video": 60.8,
+"speed_kmh": 0
+},
+{
+"frame": 1076,
+"t_video": 60.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1077,
+"t_video": 60.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1078,
+"t_video": 60.9,
+"speed_kmh": 0
+},
+{
+"frame": 1079,
+"t_video": 60.9333,
+"speed_kmh": 1
+},
+{
+"frame": 1080,
+"t_video": 60.9667,
+"speed_kmh": 1
+},
+{
+"frame": 1081,
+"t_video": 61.0,
+"speed_kmh": 1
+},
+{
+"frame": 1082,
+"t_video": 61.0333,
+"speed_kmh": 1
+},
+{
+"frame": 1083,
+"t_video": 61.0667,
+"speed_kmh": 1
+},
+{
+"frame": 1084,
+"t_video": 61.1,
+"speed_kmh": 1
+},
+{
+"frame": 1085,
+"t_video": 61.1333,
+"speed_kmh": 1
+},
+{
+"frame": 1086,
+"t_video": 61.1667,
+"speed_kmh": 1
+},
+{
+"frame": 1087,
+"t_video": 61.2,
+"speed_kmh": 1
+},
+{
+"frame": 1088,
+"t_video": 61.2333,
+"speed_kmh": 1
+},
+{
+"frame": 1089,
+"t_video": 61.2667,
+"speed_kmh": 1
+},
+{
+"frame": 1090,
+"t_video": 61.3,
+"speed_kmh": 1
+},
+{
+"frame": 1091,
+"t_video": 61.3333,
+"speed_kmh": 1
+},
+{
+"frame": 1092,
+"t_video": 61.3667,
+"speed_kmh": 1
+},
+{
+"frame": 1093,
+"t_video": 61.4,
+"speed_kmh": 1
+},
+{
+"frame": 1094,
+"t_video": 61.4333,
+"speed_kmh": 1
+},
+{
+"frame": 1095,
+"t_video": 61.4667,
+"speed_kmh": 1
+},
+{
+"frame": 1096,
+"t_video": 61.5,
+"speed_kmh": 1
+},
+{
+"frame": 1097,
+"t_video": 61.5333,
+"speed_kmh": 1
+},
+{
+"frame": 1098,
+"t_video": 61.5667,
+"speed_kmh": 1
+},
+{
+"frame": 1099,
+"t_video": 61.6,
+"speed_kmh": 1
+},
+{
+"frame": 1100,
+"t_video": 61.6333,
+"speed_kmh": 1
+},
+{
+"frame": 1101,
+"t_video": 61.6667,
+"speed_kmh": 1
+},
+{
+"frame": 1102,
+"t_video": 61.7,
+"speed_kmh": 1
+},
+{
+"frame": 1103,
+"t_video": 61.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1104,
+"t_video": 61.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1105,
+"t_video": 61.8,
+"speed_kmh": 0
+},
+{
+"frame": 1106,
+"t_video": 61.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1107,
+"t_video": 61.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1108,
+"t_video": 61.9,
+"speed_kmh": 0
+},
+{
+"frame": 1109,
+"t_video": 61.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1110,
+"t_video": 61.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1111,
+"t_video": 62.0,
+"speed_kmh": 0
+},
+{
+"frame": 1112,
+"t_video": 62.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1113,
+"t_video": 62.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1114,
+"t_video": 62.1,
+"speed_kmh": 0
+},
+{
+"frame": 1115,
+"t_video": 62.1333,
+"speed_kmh": 0
+},
+{
+"frame": 1116,
+"t_video": 62.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1117,
+"t_video": 62.2,
+"speed_kmh": 0
+},
+{
+"frame": 1118,
+"t_video": 62.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1119,
+"t_video": 62.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1120,
+"t_video": 62.3,
+"speed_kmh": 0
+},
+{
+"frame": 1121,
+"t_video": 62.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1122,
+"t_video": 62.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1123,
+"t_video": 62.4,
+"speed_kmh": 0
+},
+{
+"frame": 1124,
+"t_video": 62.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1125,
+"t_video": 62.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1126,
+"t_video": 62.5,
+"speed_kmh": 0
+},
+{
+"frame": 1127,
+"t_video": 62.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1128,
+"t_video": 62.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1129,
+"t_video": 62.6,
+"speed_kmh": 0
+},
+{
+"frame": 1130,
+"t_video": 62.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1131,
+"t_video": 62.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1132,
+"t_video": 62.7,
+"speed_kmh": 0
+},
+{
+"frame": 1133,
+"t_video": 62.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1134,
+"t_video": 62.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1135,
+"t_video": 62.8,
+"speed_kmh": 0
+},
+{
+"frame": 1136,
+"t_video": 62.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1137,
+"t_video": 62.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1138,
+"t_video": 62.9,
+"speed_kmh": 0
+},
+{
+"frame": 1139,
+"t_video": 62.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1140,
+"t_video": 62.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1141,
+"t_video": 63.0,
+"speed_kmh": 0
+},
+{
+"frame": 1142,
+"t_video": 63.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1143,
+"t_video": 63.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1144,
+"t_video": 63.1,
+"speed_kmh": 0
+},
+{
+"frame": 1145,
+"t_video": 63.1333,
+"speed_kmh": 0
+},
+{
+"frame": 1146,
+"t_video": 63.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1147,
+"t_video": 63.2,
+"speed_kmh": 0
+},
+{
+"frame": 1148,
+"t_video": 63.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1149,
+"t_video": 63.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1150,
+"t_video": 63.3,
+"speed_kmh": 0
+},
+{
+"frame": 1151,
+"t_video": 63.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1152,
+"t_video": 63.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1153,
+"t_video": 63.4,
+"speed_kmh": 0
+},
+{
+"frame": 1154,
+"t_video": 63.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1155,
+"t_video": 63.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1156,
+"t_video": 63.5,
+"speed_kmh": null
+},
+{
+"frame": 1157,
+"t_video": 63.5333,
+"speed_kmh": null
+},
+{
+"frame": 1158,
+"t_video": 63.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1159,
+"t_video": 63.6,
+"speed_kmh": null
+},
+{
+"frame": 1160,
+"t_video": 63.6333,
+"speed_kmh": null
+},
+{
+"frame": 1161,
+"t_video": 63.6667,
+"speed_kmh": null
+},
+{
+"frame": 1162,
+"t_video": 63.7,
+"speed_kmh": null
+},
+{
+"frame": 1163,
+"t_video": 63.7333,
+"speed_kmh": null
+},
+{
+"frame": 1164,
+"t_video": 63.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1165,
+"t_video": 63.8,
+"speed_kmh": null
+},
+{
+"frame": 1166,
+"t_video": 63.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1167,
+"t_video": 63.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1168,
+"t_video": 63.9,
+"speed_kmh": 0
+},
+{
+"frame": 1169,
+"t_video": 63.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1170,
+"t_video": 63.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1171,
+"t_video": 64.0,
+"speed_kmh": 0
+},
+{
+"frame": 1172,
+"t_video": 64.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1173,
+"t_video": 64.0667,
+"speed_kmh": null
+},
+{
+"frame": 1174,
+"t_video": 64.1,
+"speed_kmh": null
+},
+{
+"frame": 1175,
+"t_video": 64.1333,
+"speed_kmh": null
+},
+{
+"frame": 1176,
+"t_video": 64.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1177,
+"t_video": 64.2,
+"speed_kmh": 0
+},
+{
+"frame": 1178,
+"t_video": 64.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1179,
+"t_video": 64.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1180,
+"t_video": 64.3,
+"speed_kmh": 0
+},
+{
+"frame": 1181,
+"t_video": 64.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1182,
+"t_video": 64.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1183,
+"t_video": 64.4,
+"speed_kmh": 0
+},
+{
+"frame": 1184,
+"t_video": 64.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1185,
+"t_video": 64.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1186,
+"t_video": 64.5,
+"speed_kmh": 0
+},
+{
+"frame": 1187,
+"t_video": 64.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1188,
+"t_video": 64.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1189,
+"t_video": 64.6,
+"speed_kmh": 0
+},
+{
+"frame": 1190,
+"t_video": 64.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1191,
+"t_video": 64.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1192,
+"t_video": 64.7,
+"speed_kmh": 0
+},
+{
+"frame": 1193,
+"t_video": 64.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1194,
+"t_video": 64.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1195,
+"t_video": 64.8,
+"speed_kmh": 0
+},
+{
+"frame": 1196,
+"t_video": 64.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1197,
+"t_video": 64.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1198,
+"t_video": 64.9,
+"speed_kmh": 0
+},
+{
+"frame": 1199,
+"t_video": 64.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1200,
+"t_video": 64.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1201,
+"t_video": 65.0,
+"speed_kmh": 0
+},
+{
+"frame": 1202,
+"t_video": 65.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1203,
+"t_video": 65.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1204,
+"t_video": 65.1,
+"speed_kmh": 0
+},
+{
+"frame": 1205,
+"t_video": 65.1333,
+"speed_kmh": 0
+},
+{
+"frame": 1206,
+"t_video": 65.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1207,
+"t_video": 65.2,
+"speed_kmh": 0
+},
+{
+"frame": 1208,
+"t_video": 65.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1209,
+"t_video": 65.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1210,
+"t_video": 65.3,
+"speed_kmh": 0
+},
+{
+"frame": 1211,
+"t_video": 65.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1212,
+"t_video": 65.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1213,
+"t_video": 65.4,
+"speed_kmh": 0
+},
+{
+"frame": 1214,
+"t_video": 65.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1215,
+"t_video": 65.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1216,
+"t_video": 65.5,
+"speed_kmh": 0
+},
+{
+"frame": 1217,
+"t_video": 65.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1218,
+"t_video": 65.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1219,
+"t_video": 65.6,
+"speed_kmh": 0
+},
+{
+"frame": 1220,
+"t_video": 65.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1221,
+"t_video": 65.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1222,
+"t_video": 65.7,
+"speed_kmh": 0
+},
+{
+"frame": 1223,
+"t_video": 65.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1224,
+"t_video": 65.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1225,
+"t_video": 65.8,
+"speed_kmh": 0
+},
+{
+"frame": 1226,
+"t_video": 65.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1227,
+"t_video": 65.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1228,
+"t_video": 65.9,
+"speed_kmh": 0
+},
+{
+"frame": 1229,
+"t_video": 65.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1230,
+"t_video": 65.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1231,
+"t_video": 66.0,
+"speed_kmh": 0
+},
+{
+"frame": 1232,
+"t_video": 66.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1233,
+"t_video": 66.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1234,
+"t_video": 66.1,
+"speed_kmh": 0
+},
+{
+"frame": 1235,
+"t_video": 66.1333,
+"speed_kmh": 0
+},
+{
+"frame": 1236,
+"t_video": 66.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1237,
+"t_video": 66.2,
+"speed_kmh": 0
+},
+{
+"frame": 1238,
+"t_video": 66.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1239,
+"t_video": 66.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1240,
+"t_video": 66.3,
+"speed_kmh": 0
+},
+{
+"frame": 1241,
+"t_video": 66.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1242,
+"t_video": 66.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1243,
+"t_video": 66.4,
+"speed_kmh": 0
+},
+{
+"frame": 1244,
+"t_video": 66.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1245,
+"t_video": 66.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1246,
+"t_video": 66.5,
+"speed_kmh": 0
+},
+{
+"frame": 1247,
+"t_video": 66.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1248,
+"t_video": 66.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1249,
+"t_video": 66.6,
+"speed_kmh": 0
+},
+{
+"frame": 1250,
+"t_video": 66.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1251,
+"t_video": 66.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1252,
+"t_video": 66.7,
+"speed_kmh": 0
+},
+{
+"frame": 1253,
+"t_video": 66.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1254,
+"t_video": 66.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1255,
+"t_video": 66.8,
+"speed_kmh": 0
+},
+{
+"frame": 1256,
+"t_video": 66.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1257,
+"t_video": 66.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1258,
+"t_video": 66.9,
+"speed_kmh": 0
+},
+{
+"frame": 1259,
+"t_video": 66.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1260,
+"t_video": 66.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1261,
+"t_video": 67.0,
+"speed_kmh": 0
+},
+{
+"frame": 1262,
+"t_video": 67.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1263,
+"t_video": 67.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1264,
+"t_video": 67.1,
+"speed_kmh": 0
+},
+{
+"frame": 1265,
+"t_video": 67.1333,
+"speed_kmh": 0
+},
+{
+"frame": 1266,
+"t_video": 67.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1267,
+"t_video": 67.2,
+"speed_kmh": 0
+},
+{
+"frame": 1268,
+"t_video": 67.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1269,
+"t_video": 67.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1270,
+"t_video": 67.3,
+"speed_kmh": 0
+},
+{
+"frame": 1271,
+"t_video": 67.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1272,
+"t_video": 67.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1273,
+"t_video": 67.4,
+"speed_kmh": 0
+},
+{
+"frame": 1274,
+"t_video": 67.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1275,
+"t_video": 67.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1276,
+"t_video": 67.5,
+"speed_kmh": 0
+},
+{
+"frame": 1277,
+"t_video": 67.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1278,
+"t_video": 67.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1279,
+"t_video": 67.6,
+"speed_kmh": 0
+},
+{
+"frame": 1280,
+"t_video": 67.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1281,
+"t_video": 67.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1282,
+"t_video": 67.7,
+"speed_kmh": 0
+},
+{
+"frame": 1283,
+"t_video": 67.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1284,
+"t_video": 67.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1285,
+"t_video": 67.8,
+"speed_kmh": 0
+},
+{
+"frame": 1286,
+"t_video": 67.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1287,
+"t_video": 67.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1288,
+"t_video": 67.9,
+"speed_kmh": 0
+},
+{
+"frame": 1289,
+"t_video": 67.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1290,
+"t_video": 67.9667,
+"speed_kmh": null
+},
+{
+"frame": 1291,
+"t_video": 68.0,
+"speed_kmh": null
+},
+{
+"frame": 1292,
+"t_video": 68.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1293,
+"t_video": 68.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1294,
+"t_video": 68.1,
+"speed_kmh": null
+},
+{
+"frame": 1295,
+"t_video": 68.1333,
+"speed_kmh": null
+},
+{
+"frame": 1296,
+"t_video": 68.1667,
+"speed_kmh": null
+},
+{
+"frame": 1297,
+"t_video": 68.2,
+"speed_kmh": null
+},
+{
+"frame": 1298,
+"t_video": 68.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1299,
+"t_video": 68.2667,
+"speed_kmh": null
+},
+{
+"frame": 1300,
+"t_video": 68.3,
+"speed_kmh": null
+},
+{
+"frame": 1301,
+"t_video": 68.3333,
+"speed_kmh": null
+},
+{
+"frame": 1302,
+"t_video": 68.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1303,
+"t_video": 68.4,
+"speed_kmh": 0
+},
+{
+"frame": 1304,
+"t_video": 68.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1305,
+"t_video": 68.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1306,
+"t_video": 68.5,
+"speed_kmh": 0
+},
+{
+"frame": 1307,
+"t_video": 68.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1308,
+"t_video": 68.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1309,
+"t_video": 68.6,
+"speed_kmh": 0
+},
+{
+"frame": 1310,
+"t_video": 68.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1311,
+"t_video": 68.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1312,
+"t_video": 68.7,
+"speed_kmh": 0
+},
+{
+"frame": 1313,
+"t_video": 68.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1314,
+"t_video": 68.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1315,
+"t_video": 68.8,
+"speed_kmh": 0
+},
+{
+"frame": 1316,
+"t_video": 68.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1317,
+"t_video": 68.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1318,
+"t_video": 68.9,
+"speed_kmh": 0
+},
+{
+"frame": 1319,
+"t_video": 68.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1320,
+"t_video": 68.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1321,
+"t_video": 69.0,
+"speed_kmh": 0
+},
+{
+"frame": 1322,
+"t_video": 69.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1323,
+"t_video": 69.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1324,
+"t_video": 69.1,
+"speed_kmh": 0
+},
+{
+"frame": 1325,
+"t_video": 69.1333,
+"speed_kmh": null
+},
+{
+"frame": 1326,
+"t_video": 69.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1327,
+"t_video": 69.2,
+"speed_kmh": 0
+},
+{
+"frame": 1328,
+"t_video": 69.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1329,
+"t_video": 69.2667,
+"speed_kmh": null
+},
+{
+"frame": 1330,
+"t_video": 69.3,
+"speed_kmh": 0
+},
+{
+"frame": 1331,
+"t_video": 69.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1332,
+"t_video": 69.3667,
+"speed_kmh": null
+},
+{
+"frame": 1333,
+"t_video": 69.4,
+"speed_kmh": null
+},
+{
+"frame": 1334,
+"t_video": 69.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1335,
+"t_video": 69.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1336,
+"t_video": 69.5,
+"speed_kmh": 0
+},
+{
+"frame": 1337,
+"t_video": 69.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1338,
+"t_video": 69.5667,
+"speed_kmh": null
+},
+{
+"frame": 1339,
+"t_video": 69.6,
+"speed_kmh": null
+},
+{
+"frame": 1340,
+"t_video": 69.6333,
+"speed_kmh": null
+},
+{
+"frame": 1341,
+"t_video": 69.6667,
+"speed_kmh": null
+},
+{
+"frame": 1342,
+"t_video": 69.7,
+"speed_kmh": null
+},
+{
+"frame": 1343,
+"t_video": 69.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1344,
+"t_video": 69.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1345,
+"t_video": 69.8,
+"speed_kmh": 0
+},
+{
+"frame": 1346,
+"t_video": 69.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1347,
+"t_video": 69.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1348,
+"t_video": 69.9,
+"speed_kmh": 0
+},
+{
+"frame": 1349,
+"t_video": 69.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1350,
+"t_video": 69.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1351,
+"t_video": 70.0,
+"speed_kmh": 0
+},
+{
+"frame": 1352,
+"t_video": 70.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1353,
+"t_video": 70.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1354,
+"t_video": 70.1,
+"speed_kmh": 0
+},
+{
+"frame": 1355,
+"t_video": 70.1333,
+"speed_kmh": 0
+},
+{
+"frame": 1356,
+"t_video": 70.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1357,
+"t_video": 70.2,
+"speed_kmh": 0
+},
+{
+"frame": 1358,
+"t_video": 70.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1359,
+"t_video": 70.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1360,
+"t_video": 70.3,
+"speed_kmh": 0
+},
+{
+"frame": 1361,
+"t_video": 70.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1362,
+"t_video": 70.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1363,
+"t_video": 70.4,
+"speed_kmh": 0
+},
+{
+"frame": 1364,
+"t_video": 70.4333,
+"speed_kmh": null
+},
+{
+"frame": 1365,
+"t_video": 70.4667,
+"speed_kmh": null
+},
+{
+"frame": 1366,
+"t_video": 70.5,
+"speed_kmh": 0
+},
+{
+"frame": 1367,
+"t_video": 70.5333,
+"speed_kmh": 0
+},
+{
+"frame": 1368,
+"t_video": 70.5667,
+"speed_kmh": 0
+},
+{
+"frame": 1369,
+"t_video": 70.6,
+"speed_kmh": 0
+},
+{
+"frame": 1370,
+"t_video": 70.6333,
+"speed_kmh": 0
+},
+{
+"frame": 1371,
+"t_video": 70.6667,
+"speed_kmh": 0
+},
+{
+"frame": 1372,
+"t_video": 70.7,
+"speed_kmh": 0
+},
+{
+"frame": 1373,
+"t_video": 70.7333,
+"speed_kmh": 0
+},
+{
+"frame": 1374,
+"t_video": 70.7667,
+"speed_kmh": 0
+},
+{
+"frame": 1375,
+"t_video": 70.8,
+"speed_kmh": 0
+},
+{
+"frame": 1376,
+"t_video": 70.8333,
+"speed_kmh": 0
+},
+{
+"frame": 1377,
+"t_video": 70.8667,
+"speed_kmh": 0
+},
+{
+"frame": 1378,
+"t_video": 70.9,
+"speed_kmh": 0
+},
+{
+"frame": 1379,
+"t_video": 70.9333,
+"speed_kmh": 0
+},
+{
+"frame": 1380,
+"t_video": 70.9667,
+"speed_kmh": 0
+},
+{
+"frame": 1381,
+"t_video": 71.0,
+"speed_kmh": 0
+},
+{
+"frame": 1382,
+"t_video": 71.0333,
+"speed_kmh": 0
+},
+{
+"frame": 1383,
+"t_video": 71.0667,
+"speed_kmh": 0
+},
+{
+"frame": 1384,
+"t_video": 71.1,
+"speed_kmh": 0
+},
+{
+"frame": 1385,
+"t_video": 71.1333,
+"speed_kmh": 0
+},
+{
+"frame": 1386,
+"t_video": 71.1667,
+"speed_kmh": 0
+},
+{
+"frame": 1387,
+"t_video": 71.2,
+"speed_kmh": 0
+},
+{
+"frame": 1388,
+"t_video": 71.2333,
+"speed_kmh": 0
+},
+{
+"frame": 1389,
+"t_video": 71.2667,
+"speed_kmh": 0
+},
+{
+"frame": 1390,
+"t_video": 71.3,
+"speed_kmh": 0
+},
+{
+"frame": 1391,
+"t_video": 71.3333,
+"speed_kmh": 0
+},
+{
+"frame": 1392,
+"t_video": 71.3667,
+"speed_kmh": 0
+},
+{
+"frame": 1393,
+"t_video": 71.4,
+"speed_kmh": 0
+},
+{
+"frame": 1394,
+"t_video": 71.4333,
+"speed_kmh": 0
+},
+{
+"frame": 1395,
+"t_video": 71.4667,
+"speed_kmh": 0
+},
+{
+"frame": 1396,
+"t_video": 71.5,
+"speed_kmh": 0
+},
+{
+"frame": 1397,
+"t_video": 71.5333,
+"speed_kmh": null
+},
+{
+"frame": 1398,
+"t_video": 71.5667,
+"speed_kmh": null
+},
+{
+"frame": 1399,
+"t_video": 71.6,
+"speed_kmh": null
+},
+{
+"frame": 1400,
+"t_video": 71.6333,
+"speed_kmh": null
+},
+{
+"frame": 1401,
+"t_video": 71.6667,
+"speed_kmh": null
+},
+{
+"frame": 1402,
+"t_video": 71.7,
+"speed_kmh": null
+},
+{
+"frame": 1403,
+"t_video": 71.7333,
+"speed_kmh": null
+},
+{
+"frame": 1404,
+"t_video": 71.7667,
+"speed_kmh": null
+},
+{
+"frame": 1405,
+"t_video": 71.8,
+"speed_kmh": null
+},
+{
+"frame": 1406,
+"t_video": 71.8333,
+"speed_kmh": null
+},
+{
+"frame": 1407,
+"t_video": 71.8667,
+"speed_kmh": null
+},
+{
+"frame": 1408,
+"t_video": 71.9,
+"speed_kmh": null
+},
+{
+"frame": 1409,
+"t_video": 71.9333,
+"speed_kmh": null
+},
+{
+"frame": 1410,
+"t_video": 71.9667,
+"speed_kmh": null
+},
+{
+"frame": 1411,
+"t_video": 72.0,
+"speed_kmh": null
+},
+{
+"frame": 1412,
+"t_video": 72.0333,
+"speed_kmh": null
+},
+{
+"frame": 1413,
+"t_video": 72.0667,
+"speed_kmh": null
+},
+{
+"frame": 1414,
+"t_video": 72.1,
+"speed_kmh": null
+},
+{
+"frame": 1415,
+"t_video": 72.1333,
+"speed_kmh": null
+},
+{
+"frame": 1416,
+"t_video": 72.1667,
+"speed_kmh": null
+},
+{
+"frame": 1417,
+"t_video": 72.2,
+"speed_kmh": null
+},
+{
+"frame": 1418,
+"t_video": 72.2333,
+"speed_kmh": null
+},
+{
+"frame": 1419,
+"t_video": 72.2667,
+"speed_kmh": null
+},
+{
+"frame": 1420,
+"t_video": 72.3,
+"speed_kmh": null
+},
+{
+"frame": 1421,
+"t_video": 72.3333,
+"speed_kmh": null
+},
+{
+"frame": 1422,
+"t_video": 72.3667,
+"speed_kmh": null
+},
+{
+"frame": 1423,
+"t_video": 72.4,
+"speed_kmh": null
+},
+{
+"frame": 1424,
+"t_video": 72.4333,
+"speed_kmh": null
+},
+{
+"frame": 1425,
+"t_video": 72.4667,
+"speed_kmh": null
+},
+{
+"frame": 1426,
+"t_video": 72.5,
+"speed_kmh": null
+},
+{
+"frame": 1427,
+"t_video": 72.5333,
+"speed_kmh": null
+},
+{
+"frame": 1428,
+"t_video": 72.5667,
+"speed_kmh": null
+},
+{
+"frame": 1429,
+"t_video": 72.6,
+"speed_kmh": null
+},
+{
+"frame": 1430,
+"t_video": 72.6333,
+"speed_kmh": null
+},
+{
+"frame": 1431,
+"t_video": 72.6667,
+"speed_kmh": null
+},
+{
+"frame": 1432,
+"t_video": 72.7,
+"speed_kmh": null
+},
+{
+"frame": 1433,
+"t_video": 72.7333,
+"speed_kmh": null
+},
+{
+"frame": 1434,
+"t_video": 72.7667,
+"speed_kmh": null
+},
+{
+"frame": 1435,
+"t_video": 72.8,
+"speed_kmh": null
+},
+{
+"frame": 1436,
+"t_video": 72.8333,
+"speed_kmh": null
+},
+{
+"frame": 1437,
+"t_video": 72.8667,
+"speed_kmh": null
+},
+{
+"frame": 1438,
+"t_video": 72.9,
+"speed_kmh": null
+},
+{
+"frame": 1439,
+"t_video": 72.9333,
+"speed_kmh": null
+},
+{
+"frame": 1440,
+"t_video": 72.9667,
+"speed_kmh": null
+},
+{
+"frame": 1441,
+"t_video": 73.0,
+"speed_kmh": null
+},
+{
+"frame": 1442,
+"t_video": 73.0333,
+"speed_kmh": null
+},
+{
+"frame": 1443,
+"t_video": 73.0667,
+"speed_kmh": null
+},
+{
+"frame": 1444,
+"t_video": 73.1,
+"speed_kmh": null
+},
+{
+"frame": 1445,
+"t_video": 73.1333,
+"speed_kmh": null
+},
+{
+"frame": 1446,
+"t_video": 73.1667,
+"speed_kmh": null
+},
+{
+"frame": 1447,
+"t_video": 73.2,
+"speed_kmh": null
+},
+{
+"frame": 1448,
+"t_video": 73.2333,
+"speed_kmh": null
+},
+{
+"frame": 1449,
+"t_video": 73.2667,
+"speed_kmh": null
+},
+{
+"frame": 1450,
+"t_video": 73.3,
+"speed_kmh": null
+},
+{
+"frame": 1451,
+"t_video": 73.3333,
+"speed_kmh": null
+},
+{
+"frame": 1452,
+"t_video": 73.3667,
+"speed_kmh": null
+},
+{
+"frame": 1453,
+"t_video": 73.4,
+"speed_kmh": null
+},
+{
+"frame": 1454,
+"t_video": 73.4333,
+"speed_kmh": null
+},
+{
+"frame": 1455,
+"t_video": 73.4667,
+"speed_kmh": null
+},
+{
+"frame": 1456,
+"t_video": 73.5,
+"speed_kmh": null
+},
+{
+"frame": 1457,
+"t_video": 73.5333,
+"speed_kmh": null
+},
+{
+"frame": 1458,
+"t_video": 73.5667,
+"speed_kmh": null
+},
+{
+"frame": 1459,
+"t_video": 73.6,
+"speed_kmh": null
+},
+{
+"frame": 1460,
+"t_video": 73.6333,
+"speed_kmh": null
+},
+{
+"frame": 1461,
+"t_video": 73.6667,
+"speed_kmh": null
+},
+{
+"frame": 1462,
+"t_video": 73.7,
+"speed_kmh": null
+},
+{
+"frame": 1463,
+"t_video": 73.7333,
+"speed_kmh": null
+},
+{
+"frame": 1464,
+"t_video": 73.7667,
+"speed_kmh": null
+},
+{
+"frame": 1465,
+"t_video": 73.8,
+"speed_kmh": null
+},
+{
+"frame": 1466,
+"t_video": 73.8333,
+"speed_kmh": null
+},
+{
+"frame": 1467,
+"t_video": 73.8667,
+"speed_kmh": null
+},
+{
+"frame": 1468,
+"t_video": 73.9,
+"speed_kmh": null
+},
+{
+"frame": 1469,
+"t_video": 73.9333,
+"speed_kmh": null
+},
+{
+"frame": 1470,
+"t_video": 73.9667,
+"speed_kmh": null
+},
+{
+"frame": 1471,
+"t_video": 74.0,
+"speed_kmh": null
+},
+{
+"frame": 1472,
+"t_video": 74.0333,
+"speed_kmh": null
+},
+{
+"frame": 1473,
+"t_video": 74.0667,
+"speed_kmh": null
+},
+{
+"frame": 1474,
+"t_video": 74.1,
+"speed_kmh": null
+},
+{
+"frame": 1475,
+"t_video": 74.1333,
+"speed_kmh": null
+},
+{
+"frame": 1476,
+"t_video": 74.1667,
+"speed_kmh": null
+},
+{
+"frame": 1477,
+"t_video": 74.2,
+"speed_kmh": null
+},
+{
+"frame": 1478,
+"t_video": 74.2333,
+"speed_kmh": null
+},
+{
+"frame": 1479,
+"t_video": 74.2667,
+"speed_kmh": null
+},
+{
+"frame": 1480,
+"t_video": 74.3,
+"speed_kmh": null
+},
+{
+"frame": 1481,
+"t_video": 74.3333,
+"speed_kmh": null
+},
+{
+"frame": 1482,
+"t_video": 74.3667,
+"speed_kmh": null
+},
+{
+"frame": 1483,
+"t_video": 74.4,
+"speed_kmh": null
+},
+{
+"frame": 1484,
+"t_video": 74.4333,
+"speed_kmh": null
+},
+{
+"frame": 1485,
+"t_video": 74.4667,
+"speed_kmh": null
+},
+{
+"frame": 1486,
+"t_video": 74.5,
+"speed_kmh": null
+},
+{
+"frame": 1487,
+"t_video": 74.5333,
+"speed_kmh": null
+},
+{
+"frame": 1488,
+"t_video": 74.5667,
+"speed_kmh": null
+},
+{
+"frame": 1489,
+"t_video": 74.6,
+"speed_kmh": null
+},
+{
+"frame": 1490,
+"t_video": 74.6333,
+"speed_kmh": null
+},
+{
+"frame": 1491,
+"t_video": 74.6667,
+"speed_kmh": null
+},
+{
+"frame": 1492,
+"t_video": 74.7,
+"speed_kmh": null
+},
+{
+"frame": 1493,
+"t_video": 74.7333,
+"speed_kmh": null
+},
+{
+"frame": 1494,
+"t_video": 74.7667,
+"speed_kmh": null
+},
+{
+"frame": 1495,
+"t_video": 74.8,
+"speed_kmh": null
+},
+{
+"frame": 1496,
+"t_video": 74.8333,
+"speed_kmh": null
+},
+{
+"frame": 1497,
+"t_video": 74.8667,
+"speed_kmh": null
+},
+{
+"frame": 1498,
+"t_video": 74.9,
+"speed_kmh": null
+},
+{
+"frame": 1499,
+"t_video": 74.9333,
+"speed_kmh": null
+},
+{
+"frame": 1500,
+"t_video": 74.9667,
+"speed_kmh": null
+}
+],
+"offset_s": 360.6
+}
