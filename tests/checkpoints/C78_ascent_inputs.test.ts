@@ -9,15 +9,26 @@ import { expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { auditParams } from '../../web/src/data/audit';
 
-const text = readFileSync(fileURLToPath(new URL('../../data/ascent.yaml', import.meta.url)), 'utf8');
+const text: string = readFileSync(fileURLToPath(new URL('../../data/ascent.yaml', import.meta.url)), 'utf8');
 const doc = parse(text);
 
 it('C78 ascent inputs have a physical basis', () => {
   const r = auditParams(doc);
   expect(r.errors).toEqual([]);
   expect(r.violations).toEqual([]);
-  // Every parameter has a value (no unverified stand-ins left).
-  expect(/value: null/.test(text)).toBe(false);
+  // Every parameter has a value and no stand-in key (walk the parsed object,
+  // not the raw text, so quoting or other spellings cannot slip through).
+  const bad: string[] = [];
+  const walk = (n: unknown, path: string) => {
+    if (n && typeof n === 'object' && !Array.isArray(n)) {
+      const o = n as Record<string, unknown>;
+      if ('value' in o && (o.value === null || o.value === undefined)) bad.push(`${path}: value is null`);
+      if (['place', 'holder'].join('') in o) bad.push(`${path}: stand-in key`);
+      for (const [k, v] of Object.entries(o)) walk(v, path ? `${path}.${k}` : k);
+    }
+  };
+  walk(doc, '');
+  expect(bad).toEqual([]);
   for (const v of ['vehicle', 'vehicle_v3']) {
     for (const k of ['thrust', 'isp_vac']) {
       expect(doc[v][k].status, `${v}.${k}`).toBe('simulated');
