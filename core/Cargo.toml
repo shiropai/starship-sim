@@ -186,6 +186,10 @@ name = "C75_injector_dp"
 path = "../tests/checkpoints/C75_injector_dp.rs"
 
 [[test]]
+name = "C82_step_convergence"
+path = "../tests/checkpoints/C82_step_convergence.rs"
+
+[[test]]
 name = "C82_numerical_convergence"
 path = "../tests/checkpoints/C82_numerical_convergence.rs"
 

@@ -1246,7 +1246,7 @@ sim:
     status: design
     note: "Spec §2.2."
     kind: numerical
-    evidence: Pending C82 (Richardson step convergence on a real trajectory). C60 already checks conservation at this step.
+    evidence: "C82 part 2 (supervisor ruling 14, data/reports/convergence_steps.json): RK4 order 3.90-4.00 on the open-loop Ship V3 burn (steps 30 s / 2^k, four pairs above 100 x the measured round-off floor); the closed-loop C49 run differs by 2.0e-6 m between 1 ms and 0.5 ms (round-off). C60 checks conservation at this step."
   gnc_rate:
     value: 50
     unit: Hz
@@ -1260,7 +1260,7 @@ sim:
     status: design
     note: "Vacuum coast step (spec §2.2 rev 188)."
     kind: numerical
-    evidence: Pending C82 (Richardson step convergence). C60 already checks conservation at 50 ms.
+    evidence: "C82 part 2 (ruling 14): RK4 order 4.19-4.05 over one 400 km J2 orbit (steps 51.2 s / 2^k, four pairs above 100 x the measured round-off floor); end-position error at 50 ms 2.0e-6 m (round-off). C60 checks conservation at 50 ms."
   max_time_scale_powered:
     value: 10
     unit: "1"
