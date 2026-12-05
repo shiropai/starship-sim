@@ -60,3 +60,22 @@ jobs:
       # Reruns every generator (NASA CEA, Cantera, CoolProp, NRLMSISE-00
       # BLOCK DATA, C13 comparison) and fails if a committed result differs.
       - run: python -I tools/regenerate_offline.py
+
+  cad:
+    name: CAD toolchain, pure-CAD route (C63)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: pip install build123d==0.14.0
+      - run: npm ci
+      # No Blender on the runner: the pipeline must fall back to CAD only.
+      - run: python -I tools/cad/pipeline.py out/cad
+      - run: test "$(python -c "import json; print(json.load(open('out/cad/sample_part.manifest.json'))['route'])")" = cad-only
+      - run: node tools/cad/validate.mjs out/cad/sample_part.glb out/cad/sample_part_cad.glb

@@ -1,0 +1,9 @@
+{
+ "route": "cad+blender",
+ "build123d": "0.14.0",
+ "blender": "Blender 5.3.0",
+ "files": {
+  "cad": "sample_part_cad.glb",
+  "final": "sample_part.glb"
+ }
+}

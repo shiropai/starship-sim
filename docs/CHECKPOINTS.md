@@ -68,7 +68,7 @@
 | C41 | F | 待做 | |
 | C55 | F | 待做 | |
 | C38 | F | 待做 | |
-| C63 | G | 待做 | |
+| C63 | G | 進行中（本機通過，等 CI） | `tests/checkpoints/C63_toolchain.test.ts` | build123d 0.14.0（tools/.venv）建範例零件（法蘭環，測試幾何）→ 無介面 Blender 5.3 套 PBR 材質後匯出 glb；兩個檔案都通過 Khronos glTF 驗證器（2.0.0-dev.3.10）0 錯誤 0 警告。Blender 不在時 tools/cad/pipeline.py 自動改用 CAD 匯出（純 CAD 路線），CI 新增 cad 工作在沒有 Blender 的 runner 上跑這條路線並驗證 |
 | C64 | G | 待做 | |
 | C65 | G | 待做 | |
 | C66 | G | 待做 | |
