@@ -1,18 +1,15 @@
 //! C49 — Ascent guidance convergence, vacuum phase, no perturbations (spec §13.6).
 //! Pass: closed-loop guidance (re-solved every 2 s) drives the vehicle from
 //! a post-staging state to cutoff on the target orbit: apogee 192 km and
-//! inclination 26.5° (Flight 11, S5 via vehicle.yaml) and perigee 0 km
-//! (design: inside the sourced −6…4 km range), within the design thresholds.
+//! inclination 26.5° (Flight 11, S5 via vehicle.yaml) and perigee −1 km
+//! (midpoint of the S5 range −6…4 km), within the tolerances.
 //! C78: thrust and Isp come from the L1 Raptor 2 model (simulated), the
 //! initial state from the Flight 11 webcast just before separation (sourced /
-//! derived); the deliberate out-of-plane error and the tolerances are
-//! numerical design values; the initial mass and the cutoff altitude are
-//! The initial mass is scanned over the whole Ship dry-mass range (ruling
+//! derived), the cutoff altitude from the same webcast at SECO; the
+//! deliberate out-of-plane error and the tolerances are numerical design
+//! values (tolerances backed by a step-refinement study). The initial mass is scanned over the whole Ship dry-mass range (ruling
 //! 13); the same scenario runs with the V3 vehicle (vehicle_v3: Raptor 3 +
 //! RVac 3, simulated per C85, V2 Flight 11 boundary conditions).
-//! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
-//! read from their `placeholder` only so the mechanics regression keeps running;
-//! the result is not a physical validation until the inputs get a basis.
 
 use nalgebra::Vector3;
 use starship_core::env::constants::R_EARTH_EQ;
@@ -25,7 +22,7 @@ fn sourced(doc: &serde_yaml::Value, path: &[&str]) -> f64 {
         v = &v[*k];
     }
     assert_eq!(v["status"].as_str(), Some("sourced"));
-    v["value"].as_f64().or(v["placeholder"].as_f64()).unwrap()
+    v["value"].as_f64().unwrap()
 }
 
 fn yaml(name: &str) -> serde_yaml::Value {
