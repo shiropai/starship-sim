@@ -100,6 +100,10 @@ sources:
     title: "SpaceX: Starship vehicle page (read 2026-12-04): system 124 m, 9 m; Starship 52 m, 1,600 t propellant, 1,614 tf, six engines (3 Raptor + 3 RVac); Super Heavy 72 m, 3,650 t, 8,240 tf, 33 Raptors (13 center maneuverable, 20 outer); Raptor 1.3 m diameter, 2.9 m height, 250 tf. Unversioned (current vehicle)."
     url: https://www.spacex.com/vehicles/starship/
     kind: primary
+  NSTS1988_MPS:
+    title: "NASA, NSTS 1988 News Reference Manual, Main Propulsion System (Space Shuttle), KSC Science web copy (Internet Archive capture, read 2026-12-05)"
+    url: https://web.archive.org/web/2016/https://science.ksc.nasa.gov/shuttle/technology/sts-newsref/sts-mps.html
+    kind: primary
   FAA_PEA2022:
     title: "FAA, Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site (June 2022), section 2.1.4.3 Integration Towers, p. 34 (PDF p. 43)"
     url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
@@ -203,6 +207,30 @@ earth:
     status: sourced
     sources: [ WGS84 ]
     kind: physical
+
+tvc:
+  gimbal_limit:
+    value: 10.5
+    unit: deg
+    status: analog
+    kind: physical
+    sources: [ NSTS1988_MPS ]
+    reference_system: "Space Shuttle main engine (RS-25/SSME) thrust vector control"
+    pages: "NSTS 1988 News Reference Manual, Main Propulsion System: each engine can be gimbaled plus or minus 10.5 degrees in the yaw axis and plus or minus 10.5 degrees in the pitch axis, by hydraulically powered gimbal actuators"
+    similarity: "Same class (同級真實硬體): large staged-combustion booster engine gimballed for launch-vehicle TVC; the Raptor gimbal range is not published (supervisor ruling 15, item 3). Used for Super Heavy and Ship sea-level engines."
+    note: "Ruling 15: the C28, C31 and C34 scenarios also run with 0.5x and 1.5x this value (sensitivity_low/high) and report gimbal saturation; saturated segments are report only."
+  gimbal_limit_sensitivity_low:
+    value: 5.25
+    unit: deg
+    status: design
+    kind: numerical
+    evidence: "Ruling 15 item 3: sensitivity case, 50 % of the analog gimbal limit (test range, not a vehicle value)."
+  gimbal_limit_sensitivity_high:
+    value: 15.75
+    unit: deg
+    status: design
+    kind: numerical
+    evidence: "Ruling 15 item 3: sensitivity case, 150 % of the analog gimbal limit (test range, not a vehicle value)."
 
 tower:
   height:
