@@ -10,8 +10,9 @@
 //! C95 (external audit §4.2 item 4, verification #28): the heat-flux limit is
 //! the derived radiative-equilibrium limit limits.heat_flux_tps (358 kW/m²,
 //! C76), no longer the unverified 1,000 kW/m² placeholder. With decision 0009
-//! (±25 % heating band) each peak is classified: "below" if 1.25 × peak ≤
-//! limit, "above" if peak > limit, otherwise "within band". Flip miss and
+//! (symmetric ±25 % heating band) each peak is classified: "below" if
+//! 1.25 × peak ≤ limit, "above" if 0.75 × peak > limit, otherwise "within
+//! band". Flip miss and
 //! dynamic pressure must pass in every run; the heat verdicts are recorded in
 //! data/reports/c50_entry_heat.json (the test fails if the limit or the
 //! verdicts change without the report being regenerated).
@@ -108,7 +109,9 @@ fn c50_nominal_and_monte_carlo() {
     assert!(e["limits"]["heat_flux"].is_null(), "the unverified 1 MW/m² placeholder must not come back");
     assert_eq!(e["limits"]["heat_flux_tps"]["status"].as_str(), Some("analog"));
     let heat_lim = e["limits"]["heat_flux_tps"]["value"].as_f64().unwrap();
-    let verdict = |q: f64| if 1.25 * q <= heat_lim { "below" } else if q > heat_lim { "above" } else { "within band" };
+    // Decision 0009's band is symmetric (re-audit #25): certainly above only
+    // if even 0.75 × peak exceeds the limit.
+    let verdict = |q: f64| if 1.25 * q <= heat_lim { "below" } else if 0.75 * q > heat_lim { "above" } else { "within band" };
 
     let nom = fly(&e, &model, &model, s0);
     println!("C50: nominal: flip miss {:.1} m, peak heat {:.0} kW/m² ({} the {:.0} kW/m² limit), peak q {:.1} kPa", nom.miss, nom.heat_max / 1e3, verdict(nom.heat_max), heat_lim / 1e3, nom.q_max / 1e3);
@@ -150,7 +153,7 @@ fn c50_nominal_and_monte_carlo() {
     assert_eq!(fails, 0);
     println!("C50: heat verdicts (decision 0009 band): nominal {}, Monte Carlo above {n_above}, within band {n_band}, below {n_below}", verdict(nom.heat_max));
     let text = format!(
-        "{{\n \"note\": \"C50 heat-flux verdicts against limits.heat_flux_tps with decision 0009 (+/-25 %): below if 1.25 x peak <= limit, above if peak > limit. Inputs (angle of attack, mass, nose radius) are still unverified placeholders, so this is a report of the mechanics regression, not a physical verdict (C50 is pending a basis).\",\n \"limit_W_m2\": {heat_lim:.0},\n \"nominal_peak_W_m2\": {:.0},\n \"nominal_verdict\": \"{}\",\n \"monte_carlo\": {{\"runs\": {runs}, \"above\": {n_above}, \"within_band\": {n_band}, \"below\": {n_below}, \"worst_peak_W_m2\": {worst_heat:.0}}}\n}}\n",
+        "{{\n \"note\": \"C50 heat-flux verdicts against limits.heat_flux_tps with decision 0009 (+/-25 %): below if 1.25 x peak <= limit, above if 0.75 x peak > limit, otherwise within band. Inputs (angle of attack, mass, nose radius) are still unverified placeholders, so this is a report of the mechanics regression, not a physical verdict (C50 is pending a basis).\",\n \"limit_W_m2\": {heat_lim:.0},\n \"nominal_peak_W_m2\": {:.0},\n \"nominal_verdict\": \"{}\",\n \"monte_carlo\": {{\"runs\": {runs}, \"above\": {n_above}, \"within_band\": {n_band}, \"below\": {n_below}, \"worst_peak_W_m2\": {worst_heat:.0}}}\n}}\n",
         nom.heat_max,
         verdict(nom.heat_max)
     );

@@ -4,9 +4,11 @@
 //! Pass: (1) the supervisor cannot see the fault time: the same fault
 //! injected at two times before closing is detected after the same delay
 //! (to one 10 ms step); (2) the contact speed is the integrated vehicle
-//! descent, equal to the measured Flight 7 final approach speed at arrival
-//! (to 1e−9 m/s) and changing when the measured deceleration changes, not a
-//! written-in 0.2 m/s; (3) the tracking monitor is two-sided: an arm running
+//! descent; its start speed is chosen so that it returns the measured
+//! Flight 7 final approach speed at arrival, so equality with that value
+//! (to 1e−9 m/s) holds BY CONSTRUCTION and is only a check of the
+//! integration, not a prediction (review 16 R16-2); it is not a written-in
+//! 0.2 m/s; a LateFault reports the arrival speed; (3) the tracking monitor is two-sided: an arm running
 //! ahead of the command aborts; (4) commit_margin is used by the supervisor:
 //! a fault after the last wave-off time gives LateFault; there is no abort
 //! on predicted contact speed (ruling 20: the limit has no source), so a
@@ -81,6 +83,8 @@ fn c90_commit_margin_used_and_no_speed_abort() {
     let late = run(&s, Injection { fault: Fault::CommLoss, time: s.approach_time - 0.5 * s.commit_margin });
     println!("C90: comm loss {:.2} s before arrival → {:?}", 0.5 * s.commit_margin, late.phase);
     assert_eq!(late.phase, Phase::LateFault);
+    // Review 16 R16-2: the vehicle still arrives; the contact speed is the arrival speed.
+    assert!((late.contact_speed - s.arrival_speed).abs() < 1e-9, "{}", late.contact_speed);
     let fast = Settings { arrival_speed: 3.0, ..s };
     let o = run(&fast, Injection { fault: Fault::None, time: f64::INFINITY });
     assert_eq!(o.phase, Phase::Captured);

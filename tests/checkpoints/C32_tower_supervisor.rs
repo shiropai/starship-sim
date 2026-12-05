@@ -1,10 +1,11 @@
 //! C32 — Tower arm state machine: five tower-end faults (spec §13.3, §6.5).
 //! Pass: for each injected fault — close delay (0.5, 1, 2 s), single arm
 //! stuck, damper failure, tower sensor failure, communication loss — the
-//! supervisor aborts (wave-off) at least `commit_margin` before arrival, so
-//! there is no arm–vehicle contact after the abort; with no fault the
-//! vehicle is captured and the contact speed is reported next to the
-//! Flight 7 observed lower bound of the hard-impact limit (ruling 20). All settings are
+//! supervisor aborts (wave-off) at least `commit_margin` before arrival
+//! (review 16 R16-2: "no contact after the abort" and the damper's physical
+//! effect need a divert and contact model and move to C128 / C36); with no
+//! fault the vehicle is captured and the contact speed is reported next to
+//! the Flight 7 observed lower bound of the hard-impact limit (ruling 20). All settings are
 //! values from data/tower.yaml (C90: the supervisor no longer sees the fault
 //! or its time; contact speed comes from the measured Flight 7 final
 //! descent).
@@ -54,6 +55,5 @@ fn c32_every_tower_fault_aborts_safely() {
         println!("C32: {name:<34} → {:?} at {:?} s ({lead:.2} s before arrival): {}", o.phase, o.abort_time, o.reason.unwrap_or("-"));
         assert_eq!(o.phase, Phase::Abort, "{name} did not abort");
         assert!(lead >= s.commit_margin, "{name}: abort only {lead:.2} s before arrival");
-        assert_eq!(o.contact_speed, 0.0, "{name}: contact happened");
     }
 }

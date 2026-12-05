@@ -18,8 +18,11 @@
 //! Contact speed: the vehicle descends with the constant deceleration of the
 //! measured Flight 7 final approach (tower.yaml measured.flight7_decel_final)
 //! and reaches the catch point at `approach_time` with the measured final
-//! approach speed (measured.flight7_final_approach_speed); the speed is
-//! integrated step by step, not written in, and only reported: the
+//! approach speed (measured.flight7_final_approach_speed). The start speed
+//! is chosen so that the integration returns exactly that measured value at
+//! arrival: the contact speed equals the Flight 7 measurement BY
+//! CONSTRUCTION (review 16 R16-2), it is not a prediction, and it is only
+//! reported: the
 //! hard-impact limit has no source, so there is no abort on predicted
 //! contact speed (supervisor ruling 20). Every threshold comes from
 //! data/tower.yaml.
@@ -115,6 +118,9 @@ struct Measurement {
     last_comm: f64,
     ang_l: f64,
     ang_r: f64,
+    /// Result of the damper self-test run at tracking start (review 16 R16-2:
+    /// the supervisor sees the test result, not the damper's true state).
+    damper_self_test_ok: bool,
 }
 
 struct Supervisor {
@@ -128,6 +134,9 @@ struct Supervisor {
 impl Supervisor {
     /// Returns a failure reason, if any monitor trips.
     fn monitor(&mut self, s: &Settings, m: &Measurement) -> Option<&'static str> {
+        if !m.damper_self_test_ok {
+            return Some("damper self-test failed");
+        }
         if m.t - m.last_sensor > s.sensor_timeout {
             return Some("tower sensor data timeout");
         }
@@ -160,11 +169,10 @@ pub fn run(s: &Settings, inj: Injection) -> Outcome {
     // brings it to the measured arrival speed at approach_time.
     let mut v = s.arrival_speed + s.final_decel * s.approach_time;
     let steps = (s.approach_time / DT).round() as usize;
-    // Damper self-test at tracking start (plant answers; supervisor sees pass/fail).
-    let active0 = inj.time <= 0.0;
-    if active0 && damper < s.damper_min_healthy {
-        return Outcome { phase: Phase::Abort, abort_time: Some(0.0), commit_time: commit, contact_speed: 0.0, reason: Some("damper self-test failed") };
-    }
+    // Damper self-test at tracking start: the plant measures the damping
+    // fraction once; a fault starting later is not seen (its physics belongs
+    // to the contact model, C128 / C36).
+    let damper_self_test_ok = !(inj.time <= 0.0 && damper < s.damper_min_healthy);
     for k in 1..=steps {
         let t = k as f64 * DT;
         let active = t >= inj.time;
@@ -197,10 +205,14 @@ pub fn run(s: &Settings, inj: Injection) -> Outcome {
                 ang_r = actuator(ang_r, cmd_r, s);
             }
         }
-        let m = Measurement { t, last_sensor, last_comm, ang_l, ang_r };
+        let m = Measurement { t, last_sensor, last_comm, ang_l, ang_r, damper_self_test_ok };
         if let Some(reason) = sup.monitor(s, &m) {
             let phase = if s.approach_time - t >= s.commit_margin { Phase::Abort } else { Phase::LateFault };
-            let contact = if phase == Phase::Abort { 0.0 } else { v };
+            // A late fault cannot be waved off: the vehicle arrives anyway, so
+            // report the speed at arrival (review 16 R16-2), with the arms not
+            // fully closed. After an abort the vehicle diverts; there is no
+            // divert model yet, so 0 means "no contact modelled" (C128 / C36).
+            let contact = if phase == Phase::Abort { 0.0 } else { v - s.final_decel * (s.approach_time - t) };
             return Outcome { phase, abort_time: Some(t), commit_time: commit, contact_speed: contact, reason: Some(reason) };
         }
     }

@@ -71,6 +71,26 @@ impl TankState {
     }
 }
 
+/// Why a tank step was refused (C91: these inputs used to divide by zero).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum TankError {
+    /// The liquid fills the tank (no ullage volume).
+    NoUllage,
+    /// A mass or temperature is negative or not finite.
+    InvalidState,
+}
+
+fn check(s: &TankState, p: &TankProps) -> Result<(), TankError> {
+    let finite = s.m_l.is_finite() && s.t_l.is_finite() && s.m_g.is_finite() && s.t_g.is_finite();
+    if !finite || s.m_l < 0.0 || s.m_g < 0.0 || s.t_l <= 0.0 || s.t_g <= 0.0 {
+        return Err(TankError::InvalidState);
+    }
+    if !(s.ullage_volume(p) > 0.0) {
+        return Err(TankError::NoUllage);
+    }
+    Ok(())
+}
+
 fn deriv(s: &TankState, p: &TankProps, q_l: f64, q_g: f64, f: &Flows) -> [f64; 4] {
     let mdot = if s.m_l > 0.0 { p.f_evap * q_l.max(0.0) / p.latent } else { 0.0 };
     let pr = s.pressure(p);
@@ -78,15 +98,25 @@ fn deriv(s: &TankState, p: &TankProps, q_l: f64, q_g: f64, f: &Flows) -> [f64; 4
     let e_g = p.c_v * (s.t_g - p.t_ref) + p.latent;
     let dvl = -(mdot + f.mdot_out) / p.rho_l;
     // m_l c_l dT_l/dt = Q_l − ṁ_ev Δ − ṁ_out p/ρ_l − p dV_l/dt
-    let dtl = (q_l - mdot * p.latent - f.mdot_out * pr / p.rho_l - pr * dvl) / (s.m_l * p.c_l);
+    // An empty node has no temperature to change (C91: was 0/0).
+    let dtl = if s.m_l > 0.0 { (q_l - mdot * p.latent - f.mdot_out * pr / p.rho_l - pr * dvl) / (s.m_l * p.c_l) } else { 0.0 };
     // m_g c_v dT_g/dt = Q_g + ṁ_ev (e_l + Δ − e_g) + ṁ_p (h_p − e_g) − p dV_g/dt
-    let dtg = (q_g + mdot * (e_l + p.latent - e_g) + f.mdot_press * (f.h_press - e_g) + pr * dvl) / (s.m_g * p.c_v);
+    let dtg = if s.m_g > 0.0 { (q_g + mdot * (e_l + p.latent - e_g) + f.mdot_press * (f.h_press - e_g) + pr * dvl) / (s.m_g * p.c_v) } else { 0.0 };
     [-mdot - f.mdot_out, dtl, mdot + f.mdot_press, dtg]
 }
 
 /// RK4 step of `dt` with heat inputs to liquid and gas [W], closed tank.
 pub fn step(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64) -> TankState {
     step_open(s, p, dt, q_l, q_g, &Flows::default())
+}
+
+/// As [`step_open`], but refuses a state with no ullage or an invalid
+/// mass or temperature instead of producing NaN or infinity (C91).
+pub fn try_step_open(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64, f: &Flows) -> Result<TankState, TankError> {
+    check(s, p)?;
+    let n = step_open(s, p, dt, q_l, q_g, f);
+    check(&n, p)?;
+    Ok(n)
 }
 
 /// RK4 step of `dt` with heat inputs and boundary flows (C80).

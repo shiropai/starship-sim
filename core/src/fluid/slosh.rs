@@ -90,9 +90,21 @@ impl SloshPendulum {
 
     /// Re-tune the length to the current liquid depth (the depth falls as
     /// the tank drains; external audit: the length was frozen at construction).
-    pub fn set_depth(&mut self, g: f64, radius: f64, depth: f64) {
+    /// Returns an error (and keeps the old length) for a non-positive or
+    /// non-finite g, radius or depth, where the length would be infinite or
+    /// 0/0 (review 16 R16-3: an empty tank or zero acceleration has no
+    /// pendulum mode).
+    pub fn set_depth(&mut self, g: f64, radius: f64, depth: f64) -> Result<(), &'static str> {
+        if !(g > 0.0 && radius > 0.0 && depth > 0.0) || !(g + radius + depth).is_finite() {
+            return Err("slosh pendulum needs g, radius and depth > 0");
+        }
         let w = first_mode_omega(g, radius, depth);
-        self.length = g / (w * w);
+        let length = g / (w * w);
+        if !length.is_finite() {
+            return Err("slosh pendulum length not finite");
+        }
+        self.length = length;
+        Ok(())
     }
 
     fn accel(&self, theta: f64, theta_dot: f64, g_axial: f64, a_lateral: f64) -> f64 {
