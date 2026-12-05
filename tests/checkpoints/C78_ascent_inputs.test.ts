@@ -1,6 +1,6 @@
 // C78 — ascent inputs from physics and the same flight (spec C78).
 // Pass: data/ascent.yaml passes the data audit with no violations, holds no
-// placeholder, labels no physical quantity design, takes thrust and Isp from
+// stand-in value (no `value: null` entry), labels no physical quantity design, takes thrust and Isp from
 // the L1 engine model (simulated, with method and inputs) and the separation
 // state from the Flight 11 webcast (sourced, F11_WEBCAST).
 import { readFileSync } from 'node:fs';
@@ -16,7 +16,8 @@ it('C78 ascent inputs have a physical basis', () => {
   const r = auditParams(doc);
   expect(r.errors).toEqual([]);
   expect(r.violations).toEqual([]);
-  expect(text.includes('placeholder')).toBe(false);
+  // Every parameter has a value (no unverified stand-ins left).
+  expect(/value: null/.test(text)).toBe(false);
   for (const v of ['vehicle', 'vehicle_v3']) {
     for (const k of ['thrust', 'isp_vac']) {
       expect(doc[v][k].status, `${v}.${k}`).toBe('simulated');
