@@ -195,6 +195,36 @@
   },
   {
    "file": "data/sensors.yaml",
+   "path": "sensors[6].sample_rate",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[7].sample_rate",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[10].sample_rate",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[21].sample_rate",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[22].sample_rate",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
    "path": "sensors[24].sample_rate",
    "status": "simulated",
    "via": []

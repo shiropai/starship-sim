@@ -396,12 +396,15 @@ sensors:
     signal: tank.lox.fill
     available: false
     sample_rate:
-      value: null
+      value: 10
       unit: Hz
-      status: unverified
+      status: simulated
       kind: physical
-      placeholder: 10
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      method: "Rule 7 (spec 16.1), C79 / R13-3: the analog level transmitter (AMI Model 175, see noise_sigma) responds in 300 ms (product page), so it cannot deliver independent readings faster than about 3 per second; sampling at 10 Hz gives three samples per response time, enough to follow the transmitter output."
+      derived_from: [ "sensors[6].noise_sigma" ]
+      uncertainty: "The flight sampling rate of a propellant level measurement is not published; any rate above about 3.3 Hz resolves the 300 ms transmitter response, so 10 Hz is a choice inside that range."
+      replace_with: "A published level-sensor sampling rate for a launch vehicle."
+      search_log: "C79 2026-12-05 (sh_lox_level rate): Ares I-X DFI list (Huebner et al. IAC-09-D2.6.5 Table 1) has no level class; Goushcha 2024 covers pressures only; no Starship level telemetry rate published."
     range_min:
       value: 0
       unit: '%'
@@ -447,12 +450,15 @@ sensors:
     signal: tank.ch4.fill
     available: false
     sample_rate:
-      value: null
+      value: 10
       unit: Hz
-      status: unverified
+      status: simulated
       kind: physical
-      placeholder: 10
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      method: "Rule 7 (spec 16.1), C79 / R13-3: the analog level transmitter (AMI Model 175, see noise_sigma) responds in 300 ms (product page), so it cannot deliver independent readings faster than about 3 per second; sampling at 10 Hz gives three samples per response time, enough to follow the transmitter output."
+      derived_from: [ "sensors[7].noise_sigma" ]
+      uncertainty: "The flight sampling rate of a propellant level measurement is not published; any rate above about 3.3 Hz resolves the 300 ms transmitter response, so 10 Hz is a choice inside that range."
+      replace_with: "A published level-sensor sampling rate for a launch vehicle."
+      search_log: "C79 2026-12-05 (sh_ch4_level rate): Ares I-X DFI list (Huebner et al. IAC-09-D2.6.5 Table 1) has no level class; Goushcha 2024 covers pressures only; no Starship level telemetry rate published."
     range_min:
       value: 0
       unit: '%'
@@ -610,12 +616,15 @@ sensors:
     signal: gnc.gridfin1
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: simulated
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      method: "Rule 7 (spec 16.1), C79 / R13-3: actuator position is control feedback, read once per GNC cycle; the simulator runs GNC at 50 Hz (vehicle.yaml sim.gnc_rate). The analog resolver (see noise_sigma) is read through a tracking converter, which does not limit the rate."
+      derived_from: [ "sensors[10].noise_sigma" ]
+      uncertainty: "Equal to the simulator's GNC rate (a numerical setting), not a published hardware rate."
+      replace_with: "A published control-surface position sampling rate."
+      search_log: "C79 2026-12-05 (sh_gridfin_angle rate): Ares I-X DFI list has no actuator-position class with a rate; GD-OTS resolver handbook gives excitation frequency, not a sampling rate; no Starship value published."
     range_min:
       value: -180
       unit: deg
@@ -1214,12 +1223,15 @@ sensors:
     signal: tank.header_lox.fill
     available: false
     sample_rate:
-      value: null
+      value: 10
       unit: Hz
-      status: unverified
+      status: simulated
       kind: physical
-      placeholder: 10
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      method: "Rule 7 (spec 16.1), C79 / R13-3: the analog level transmitter (AMI Model 175, see noise_sigma) responds in 300 ms (product page), so it cannot deliver independent readings faster than about 3 per second; sampling at 10 Hz gives three samples per response time, enough to follow the transmitter output."
+      derived_from: [ "sensors[21].noise_sigma" ]
+      uncertainty: "The flight sampling rate of a propellant level measurement is not published; any rate above about 3.3 Hz resolves the 300 ms transmitter response, so 10 Hz is a choice inside that range."
+      replace_with: "A published level-sensor sampling rate for a launch vehicle."
+      search_log: "C79 2026-12-05 (ss_header_lox_level rate): Ares I-X DFI list (Huebner et al. IAC-09-D2.6.5 Table 1) has no level class; Goushcha 2024 covers pressures only; no Starship level telemetry rate published."
     range_min:
       value: 0
       unit: '%'
@@ -1265,12 +1277,15 @@ sensors:
     signal: gnc.flap_fl
     available: false
     sample_rate:
-      value: null
+      value: 50
       unit: Hz
-      status: unverified
+      status: simulated
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      method: "Rule 7 (spec 16.1), C79 / R13-3: actuator position is control feedback, read once per GNC cycle; the simulator runs GNC at 50 Hz (vehicle.yaml sim.gnc_rate). The analog resolver (see noise_sigma) is read through a tracking converter, which does not limit the rate."
+      derived_from: [ "sensors[22].noise_sigma" ]
+      uncertainty: "Equal to the simulator's GNC rate (a numerical setting), not a published hardware rate."
+      replace_with: "A published control-surface position sampling rate."
+      search_log: "C79 2026-12-05 (ss_flap_fwd_left_angle rate): Ares I-X DFI list has no actuator-position class with a rate; GD-OTS resolver handbook gives excitation frequency, not a sampling rate; no Starship value published."
     range_min:
       value: -180
       unit: deg
