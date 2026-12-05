@@ -224,3 +224,7 @@ path = "../tests/checkpoints/C76_density_dispersion.rs"
 [[test]]
 name = "C82_gnc_rate"
 path = "../tests/checkpoints/C82_gnc_rate.rs"
+
+[[test]]
+name = "C28_ascent_calibration"
+path = "../tests/checkpoints/C28_ascent_calibration.rs"
