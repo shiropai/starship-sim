@@ -397,12 +397,10 @@ super_heavy:
   grid_fin_count:
     value: 3
     unit: "1"
-    status: unofficial
-    sources: [ S1 ]
-    note: "Arranged 90°/90°/180°."
+    status: sourced
+    sources: [ S3a ]
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Grid-fin count (Wikipedia S1): not stated on S15 or any flight page read. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
+    note: "S3a (SpaceX Updates, Starship V3, read 2026-12-05): 'The number of grid fins has been reduced from four to three, with each fin now 50% larger'. Arrangement 90/90/180 deg is from Wikipedia (S1, not used for the count)."
   grid_fins_with_catch_hardpoints:
     value: 2
     unit: "1"

@@ -51,12 +51,6 @@
   },
   {
    "file": "data/vehicle.yaml",
-   "path": "super_heavy.grid_fin_count",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
    "path": "super_heavy.grid_fins_with_catch_hardpoints",
    "status": "unofficial",
    "via": []
