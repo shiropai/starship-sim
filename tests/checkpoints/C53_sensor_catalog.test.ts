@@ -3,8 +3,9 @@
 // Ship and the categories temperature, pressure, acceleration, angular rate
 // and level; every sensor has a unit, location, simulator signal and a
 // positive sample rate and range; every number passes the C03 audit; each
-// sensor's basis is either sourced (with a source id that resolves to a URL)
-// or design (with a note). Readings are simulated, never SpaceX telemetry.
+// sensor's basis is a product choice (with a note) or a sourced, unofficial
+// (webcast timestamp) or analog statement with a source that resolves to a
+// URL (re-audit #23). Readings are simulated, never SpaceX telemetry.
 import { auditDataFile } from '../support/data_audit';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -34,12 +35,10 @@ export function sensorErrors(d: { sources: Record<string, { url: string }>; sens
     if (!(n(s.sample_rate)! > 0)) errs.push(`${s.id}: sample rate must be > 0`);
     if (!(n(s.range_min)! < n(s.range_max)!)) errs.push(`${s.id}: range_min must be < range_max`);
     if (!(s.noise_sigma?.value >= 0)) errs.push(`${s.id}: noise must be ≥ 0`);
-    if (s.basis?.status === 'sourced') {
-      if (!s.basis.sources?.length) errs.push(`${s.id}: sourced basis without sources`);
-      for (const id of s.basis.sources ?? []) if (!d.sources[id]?.url?.startsWith('http')) errs.push(`${s.id}: source ${id} has no URL`);
-    } else if (s.basis?.status === 'design') {
-      if (!s.basis.note) errs.push(`${s.id}: design basis needs a note`);
-    } else errs.push(`${s.id}: basis must be sourced or design`);
+    // Re-audit #23: product_choice (the simulator chose to fit it), or a
+    // sourced / unofficial / analog statement; the shared auditor checks the fields.
+    if (!['product_choice', 'sourced', 'unofficial', 'analog'].includes(s.basis?.status)) errs.push(`${s.id}: basis must be product_choice, sourced, unofficial or analog`);
+    for (const id of s.basis?.sources ?? []) if (!d.sources[id]?.url?.startsWith('http')) errs.push(`${s.id}: source ${id} has no URL`);
   }
   return errs;
 }

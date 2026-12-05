@@ -82,7 +82,13 @@ impl Ekf {
         h.fixed_view_mut::<3, 3>(0, 0).copy_from(&Matrix3::identity());
         let r = Matrix3::identity() * self.sigma_r * self.sigma_r;
         let s = h * self.p * h.transpose() + r;
-        let Some(s_inv) = s.try_inverse() else { return false };
+        // S must be symmetric positive definite: Cholesky fails on a singular,
+        // indefinite or NaN S (re-audit #17; try_inverse let NaN through).
+        let Some(ch) = s.cholesky() else { return false };
+        let s_inv = ch.inverse();
+        if !s_inv.iter().all(|x| x.is_finite()) {
+            return false;
+        }
         let k: SMatrix<f64, 6, 3> = self.p * h.transpose() * s_inv;
         let innov = z - Vector3::new(self.x[0], self.x[1], self.x[2]);
         self.x += k * innov;

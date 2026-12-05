@@ -527,7 +527,8 @@ pub fn thrust_chamber(p: &L1Params, p_amb: f64) -> Result<(f64, f64, f64, f64, f
     // The main-chamber CF table was generated for the 2019 area ratio only
     // (external audit #3): any other ratio would get the wrong CF but the
     // right back-pressure term, so refuse it instead of returning a wrong value.
-    if (p.area_ratio - t::EPS_2019).abs() > 1e-9 * t::EPS_2019 {
+    // Written as !(… <= …) so a NaN area ratio is refused too (re-audit #16).
+    if !((p.area_ratio - t::EPS_2019).abs() <= 1e-9 * t::EPS_2019) {
         return Err(L1Error::OutOfTable("MAIN_CF_VAC area ratio", p.area_ratio, t::EPS_2019));
     }
     let pc_bar = p.chamber_pressure / 1e5;
@@ -722,5 +723,8 @@ mod audit_tests {
         assert!(matches!(thrust_chamber(&p, 0.0), Err(L1Error::OutOfTable(_, _, _))));
         let ok = L1Params { area_ratio: t::EPS_2019, ..p };
         assert!(thrust_chamber(&ok, 0.0).is_ok());
+        // Re-audit #16: NaN must be refused too.
+        let nan = L1Params { area_ratio: f64::NAN, ..p };
+        assert!(matches!(thrust_chamber(&nan, 0.0), Err(L1Error::OutOfTable(_, _, _))));
     }
 }

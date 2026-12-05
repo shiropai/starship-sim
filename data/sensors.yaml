@@ -109,8 +109,12 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
       note: "C79: single-point L1/L2 position accuracy 1.2 m RMS (RMS = standard deviation for zero-mean error) used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
     basis:
-      status: design
-      note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+      status: unofficial
+      sources: [ F7_WEBCAST ]
+      timestamp: "T+00:01:03 (Flight 7 replay: booster ALTITUDE (km) in the webcast telemetry overlay)"
+      retrieved: "2026-12-05"
+      search_log: "Re-audit #23 2026-12-05 (sh_nav_altitude basis): the official webcast overlay shows this booster quantity, so the vehicle measures or estimates it; no SpaceX text states the instrument, its range or its accuracy (flight pages S5a, S6a, S10-S15 checked)."
+      note: "The webcast overlay shows the booster ALTITUDE (km) (T+00:01:03); it proves the quantity exists on board, not the sensor or its performance. Range and noise keep their own bases below."
   - id: sh_nav_speed
     vehicle: super_heavy
     category: navigation
@@ -156,8 +160,12 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
       note: "C79: velocity accuracy < 0.03 m/s RMS (an RMS value is a standard deviation for zero-mean error, so it is used directly as 1-sigma)."
     basis:
-      status: design
-      note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+      status: unofficial
+      sources: [ F7_WEBCAST ]
+      timestamp: "T+00:01:03 (Flight 7 replay: booster SPEED (km/h) in the webcast telemetry overlay)"
+      retrieved: "2026-12-05"
+      search_log: "Re-audit #23 2026-12-05 (sh_nav_speed basis): the official webcast overlay shows this booster quantity, so the vehicle measures or estimates it; no SpaceX text states the instrument, its range or its accuracy (flight pages S5a, S6a, S10-S15 checked)."
+      note: "The webcast overlay shows the booster SPEED (km/h) (T+00:01:03); it proves the quantity exists on board, not the sensor or its performance. Range and noise keep their own bases below."
   - id: sh_imu_accel_axial
     vehicle: super_heavy
     category: acceleration
@@ -211,7 +219,10 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a FOG navigation IMU with MEMS accelerometers, like the LN-200 used for this sensor's range and rate (the NovAtel LN-200 page lists MEMS accelerometers but no velocity random walk); SpaceX does not publish which IMU it flies."
       note: "C79: white noise per 200 Hz sample from the velocity random walk: N = 0.018/60 = 3.0e-4 m/s/sqrt(s), sigma = N/sqrt(dt) = 3.0e-4/sqrt(0.005) = 4.24e-3 m/s^2 (same conversion as the gyro angle random walk). Range stays the LN-200's 40 g; the ISA-100C's 10 g is not used."
     basis:
-      status: design
+      status: analog
+      sources: [ NOVATEL_LN200 ]
+      reference_system: "Northrop Grumman LN-200 fibre-optic-gyro IMU (NovAtel IMU-LN200 specifications)"
+      similarity: "Same class of real aerospace hardware (同級真實硬體): a navigation-grade strapdown IMU; no public source says SpaceX uses this model."
       note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
   - id: sh_imu_rate_pitch
     vehicle: super_heavy
@@ -266,7 +277,10 @@ sensors:
       pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
       similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
     basis:
-      status: design
+      status: analog
+      sources: [ NOVATEL_LN200 ]
+      reference_system: "Northrop Grumman LN-200 fibre-optic-gyro IMU (NovAtel IMU-LN200 specifications)"
+      similarity: "Same class of real aerospace hardware (同級真實硬體): a navigation-grade strapdown IMU; no public source says SpaceX uses this model."
       note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
     arw:
       value: 0.07
@@ -333,7 +347,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
   - id: sh_ch4_ullage_pressure
     vehicle: super_heavy
@@ -389,7 +403,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
   - id: sh_lox_level
     vehicle: super_heavy
@@ -443,8 +457,12 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
       note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. The transmitter states a 300 ms response time, not a sampling rate; the sample-rate basis is in sample_rate."
     basis:
-      status: design
-      note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+      status: unofficial
+      sources: [ F7_WEBCAST ]
+      timestamp: "T+00:01:03 (Flight 7 replay: booster LOX fill bar in the webcast telemetry overlay)"
+      retrieved: "2026-12-05"
+      search_log: "Re-audit #23 2026-12-05 (sh_lox_level basis): the official webcast overlay shows this booster quantity, so the vehicle measures or estimates it; no SpaceX text states the instrument, its range or its accuracy (flight pages S5a, S6a, S10-S15 checked)."
+      note: "The webcast overlay shows the booster LOX fill bar (T+00:01:03); it proves the quantity exists on board, not the sensor or its performance. Range and noise keep their own bases below."
   - id: sh_ch4_level
     vehicle: super_heavy
     category: level
@@ -497,8 +515,12 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
       note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. The transmitter states a 300 ms response time, not a sampling rate; the sample-rate basis is in sample_rate."
     basis:
-      status: design
-      note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+      status: unofficial
+      sources: [ F7_WEBCAST ]
+      timestamp: "T+00:01:03 (Flight 7 replay: booster CH4 fill bar in the webcast telemetry overlay)"
+      retrieved: "2026-12-05"
+      search_log: "Re-audit #23 2026-12-05 (sh_ch4_level basis): the official webcast overlay shows this booster quantity, so the vehicle measures or estimates it; no SpaceX text states the instrument, its range or its accuracy (flight pages S5a, S6a, S10-S15 checked)."
+      note: "The webcast overlay shows the booster CH4 fill bar (T+00:01:03); it proves the quantity exists on board, not the sensor or its performance. Range and noise keep their own bases below."
   - id: sh_center_engine_pc
     vehicle: super_heavy
     category: pressure
@@ -553,7 +575,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 10,000 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型，燃燒室壓力本身是校準值（C58）。
   - id: sh_center_engine_opb_temp
     vehicle: super_heavy
@@ -609,7 +631,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Values from NIST Monograph 175, which quotes ASTM E230-87 (review 12 R12-2); the current ASTM E230 edition was not accessible."
       note: "C79: ±0.75 % of 750 °C (about the preburner gas temperature) = ±5.62 K; sigma = a/√3 (uniform bound, GUM JCGM 100:2008 §4.3.7). Oxidizer-rich hot gas attacks bare Type K; a sheathed probe is assumed (not quantified)."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值為 L1 模型推導值。
   - id: sh_gridfin_angle
     vehicle: super_heavy
@@ -663,7 +685,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a full-circle resolver is the standard position feedback for an actuator whose travel exceeds an RVDT's ±60° (review 13 R13-2); SpaceX does not publish its actuator sensors and this is not a claim that it uses this part."
       note: "C79 / R13-2: maximum error ±10′ = ±0.1667°; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is uniform, sigma = a/√3 = 0.0962°. Resolver only; the resolver-to-digital converter error is not included."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
   - id: sh_aft_skin_temp
     vehicle: super_heavy
@@ -719,7 +741,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Values from NIST Monograph 175, which quotes ASTM E230-87 (review 12 R12-2); the current ASTM E230 edition was not accessible."
       note: "C79: ±2.2 °C (the bound up to 293 °C; above it ±0.75 % applies and is larger); sigma = a/√3 (uniform bound, GUM JCGM 100:2008 §4.3.7)."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
   - id: ss_nav_altitude
     vehicle: ship
@@ -766,8 +788,12 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
       note: "C79: single-point L1/L2 position accuracy 1.2 m RMS (RMS = standard deviation for zero-mean error) used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
     basis:
-      status: design
-      note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+      status: unofficial
+      sources: [ F7_WEBCAST ]
+      timestamp: "T+00:03:20 (Flight 7 replay: Ship ALTITUDE (km) in the webcast telemetry overlay)"
+      retrieved: "2026-12-05"
+      search_log: "Re-audit #23 2026-12-05 (ss_nav_altitude basis): the official webcast overlay shows this Ship quantity, so the vehicle measures or estimates it; no SpaceX text states the instrument, its range or its accuracy (flight pages S5a, S6a, S10-S15 checked)."
+      note: "The webcast overlay shows the Ship ALTITUDE (km) (T+00:03:20); it proves the quantity exists on board, not the sensor or its performance. Range and noise keep their own bases below."
   - id: ss_nav_speed
     vehicle: ship
     category: navigation
@@ -813,8 +839,12 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
       note: "C79: velocity accuracy < 0.03 m/s RMS (an RMS value is a standard deviation for zero-mean error, so it is used directly as 1-sigma)."
     basis:
-      status: design
-      note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
+      status: unofficial
+      sources: [ F7_WEBCAST ]
+      timestamp: "T+00:03:20 (Flight 7 replay: Ship SPEED (km/h) in the webcast telemetry overlay)"
+      retrieved: "2026-12-05"
+      search_log: "Re-audit #23 2026-12-05 (ss_nav_speed basis): the official webcast overlay shows this Ship quantity, so the vehicle measures or estimates it; no SpaceX text states the instrument, its range or its accuracy (flight pages S5a, S6a, S10-S15 checked)."
+      note: "The webcast overlay shows the Ship SPEED (km/h) (T+00:03:20); it proves the quantity exists on board, not the sensor or its performance. Range and noise keep their own bases below."
   - id: ss_imu_accel_axial
     vehicle: ship
     category: acceleration
@@ -868,7 +898,10 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a FOG navigation IMU with MEMS accelerometers, like the LN-200 used for this sensor's range and rate (the NovAtel LN-200 page lists MEMS accelerometers but no velocity random walk); SpaceX does not publish which IMU it flies."
       note: "C79: white noise per 200 Hz sample from the velocity random walk: N = 0.018/60 = 3.0e-4 m/s/sqrt(s), sigma = N/sqrt(dt) = 3.0e-4/sqrt(0.005) = 4.24e-3 m/s^2 (same conversion as the gyro angle random walk). Range stays the LN-200's 40 g; the ISA-100C's 10 g is not used."
     basis:
-      status: design
+      status: analog
+      sources: [ NOVATEL_LN200 ]
+      reference_system: "Northrop Grumman LN-200 fibre-optic-gyro IMU (NovAtel IMU-LN200 specifications)"
+      similarity: "Same class of real aerospace hardware (同級真實硬體): a navigation-grade strapdown IMU; no public source says SpaceX uses this model."
       note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
   - id: ss_imu_rate_roll
     vehicle: ship
@@ -923,7 +956,10 @@ sensors:
       pages: "NovAtel OEM7 docs, IMU-LN200 sensor specifications (read 2026-12-04): gyro dynamic range 1420 °/s, angular random walk 0.07 °/√hr; accelerometer dynamic range 40 g; IMU measurement rate 200 Hz"
       similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
     basis:
-      status: design
+      status: analog
+      sources: [ NOVATEL_LN200 ]
+      reference_system: "Northrop Grumman LN-200 fibre-optic-gyro IMU (NovAtel IMU-LN200 specifications)"
+      similarity: "Same class of real aerospace hardware (同級真實硬體): a navigation-grade strapdown IMU; no public source says SpaceX uses this model."
       note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
     arw:
       value: 0.07
@@ -1048,7 +1084,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Values from NIST Monograph 175, which quotes ASTM E230-87 (review 12 R12-2); the current ASTM E230 edition was not accessible."
       note: "C79: ±2.2 °C (the bound up to 293 °C; above it ±0.75 % applies and is larger); sigma = a/√3 (uniform bound, GUM JCGM 100:2008 §4.3.7)."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。物理由 C18 一維傳導提供，整合後才有值。
   - id: ss_stag_heat_flux
     vehicle: ship
@@ -1104,7 +1140,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): water-cooled Gardon gauges of this family are the standard instrument for high heat fluxes in arc-jet and entry testing; not a claim about SpaceX instrumentation."
       note: "C79: repeatability ±1/2 % of the 500 Btu/(ft2 s) range; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The ±2 % non-linearity is a bias, not modelled as noise."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。物理由 C17 Sutton–Graves 提供，整合後才有值。
   - id: ss_lox_ullage_pressure
     vehicle: ship
@@ -1160,7 +1196,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
   - id: ss_ch4_ullage_pressure
     vehicle: ship
@@ -1216,7 +1252,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
   - id: ss_header_lox_level
     vehicle: ship
@@ -1270,7 +1306,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
       note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. The transmitter states a 300 ms response time, not a sampling rate; the sample-rate basis is in sample_rate."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
   - id: ss_flap_fwd_left_angle
     vehicle: ship
@@ -1324,7 +1360,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a full-circle resolver is the standard position feedback for an actuator whose travel exceeds an RVDT's ±60° (review 13 R13-2); SpaceX does not publish its actuator sensors and this is not a claim that it uses this part."
       note: "C79 / R13-2: maximum error ±10′ = ±0.1667°; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is uniform, sigma = a/√3 = 0.0962°. Resolver only; the resolver-to-digital converter error is not included."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
   - id: ss_rvac_pc
     vehicle: ship
@@ -1380,7 +1416,7 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 10,000 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型（RVac 假設與海平面引擎共用燃燒室，C46）。
   - id: ss_dynamic_pressure
     vehicle: ship
@@ -1510,5 +1546,5 @@ sensors:
           derived_from: [ "sensors[24].bias_budget.terms.speed_noise", "sensors[24].bias_budget.terms.wind", "sensors[24].bias_budget.terms.density" ]
           search_log: "R13-1 2026-12-05: (q total bias): root sum square of the three terms; no published Starship air-data accuracy."
     basis:
-      status: design
+      status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。由速度與大氣密度推算，不是直接量測。

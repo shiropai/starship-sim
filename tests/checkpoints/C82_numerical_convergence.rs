@@ -91,7 +91,7 @@ fn c82_l0_node_convergence() {
     }
     let (ef, em) = worst_error(&b, &__d, tmin, n_yaml);
     assert!(ef < 1e-3 && em < 1e-3, "yaml node count {n_yaml}: errors {ef:e}, {em:e}");
-    let text = format!("{{\n \"note\": \"C82: L0 throttle-node convergence (linear interpolation of the L1 network; midpoint errors, sea level and vacuum). Interpolation error only; L1 inputs partly unverified.\",\n \"yaml_nodes\": {n_yaml},\n \"cases\": [\n{}\n ]\n}}\n", rows.join(",\n"));
+    let text = format!("{{\n \"note\": \"C82: L0 throttle-node convergence (linear interpolation of the L1 network; midpoint errors, sea level and vacuum). Interpolation error only (all L1 inputs have analog, calibrated or design values; none is an unverified placeholder).\",\n \"yaml_nodes\": {n_yaml},\n \"cases\": [\n{}\n ]\n}}\n", rows.join(",\n"));
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/convergence_l0_nodes.json");
     if std::env::var("UPDATE_CONVERGENCE").is_ok() {
         std::fs::write(path, &text).unwrap();

@@ -1,37 +1,49 @@
 {
- "note": "Flight 7 engine-icon transitions from the official webcast (tools/f7_engine_events.py). t_plus_s = mission time of the change.",
+ "note": "Flight 7 engine-icon transitions from the official webcast (tools/f7_engine_events.py). t_plus_s = mission time of the change; only accepted transitions may be used.",
  "videos": {
   "f7_ascent_1080.mp4": {
    "clock_reading_frame0_s": 13,
-   "clock_tick_phase_s": 0.454,
-   "clock_phase_spread_10_90_s": 0.335,
-   "ticks": 52,
-   "offset_s": 13.546,
+   "clock": {
+    "alpha": 13.55920794993403,
+    "beta": 1.0001130945509196,
+    "ticks": 219,
+    "expected_ticks": 219.1,
+    "missing_or_extra": 0,
+    "gap_min_s": 0.634,
+    "gap_max_s": 2.369,
+    "resid_rms_s": 0.06,
+    "resid_max_s": 0.389
+   },
+   "offset_s": 13.559,
    "booster_dots": 33,
    "booster": [
     {
      "from": 33,
      "to": 3,
-     "t_plus_s": 155.1,
-     "fade_s": 1.4
+     "t_plus_s": 155.13,
+     "fade_s": 1.4,
+     "accepted": true
     },
     {
      "from": 3,
      "to": 12,
-     "t_plus_s": 165.25,
-     "fade_s": 1.2
+     "t_plus_s": 165.28,
+     "fade_s": 1.2,
+     "accepted": true
     },
     {
      "from": 12,
      "to": 3,
-     "t_plus_s": 208.29,
-     "fade_s": 0.23
+     "t_plus_s": 208.33,
+     "fade_s": 0.23,
+     "accepted": true
     },
     {
      "from": 3,
      "to": 0,
-     "t_plus_s": 218.53,
-     "fade_s": 0.2
+     "t_plus_s": 218.57,
+     "fade_s": 0.2,
+     "accepted": true
     }
    ],
    "ship_dots": 6,
@@ -39,54 +51,73 @@
     {
      "from": 0,
      "to": 1,
-     "t_plus_s": 97.85,
-     "fade_s": 4.94
+     "t_plus_s": 97.87,
+     "fade_s": 4.94,
+     "accepted": false,
+     "rejected_because": "engine count not used by the vehicle; fade longer than 2 s"
     },
     {
      "from": 1,
      "to": 0,
-     "t_plus_s": 123.61,
-     "fade_s": 0.0
+     "t_plus_s": 123.63,
+     "fade_s": 0.0,
+     "accepted": false,
+     "rejected_because": "engine count not used by the vehicle"
     },
     {
      "from": 0,
      "to": 6,
-     "t_plus_s": 161.98,
-     "fade_s": 0.03
+     "t_plus_s": 162.01,
+     "fade_s": 0.03,
+     "accepted": true
     }
    ]
   },
   "f7_catch_1080.mp4": {
    "clock_reading_frame0_s": 360,
-   "clock_tick_phase_s": 0.436,
-   "clock_phase_spread_10_90_s": 0.399,
-   "ticks": 38,
-   "offset_s": 360.564,
+   "clock": {
+    "alpha": 360.59565348147385,
+    "beta": 0.9997996020197826,
+    "ticks": 91,
+    "expected_ticks": 89.1,
+    "missing_or_extra": -2,
+    "gap_min_s": 0.434,
+    "gap_max_s": 1.134,
+    "resid_rms_s": 0.064,
+    "resid_max_s": 0.404
+   },
+   "offset_s": 360.596,
    "booster_dots": 33,
    "booster": [
     {
      "from": 0,
      "to": 13,
-     "t_plus_s": 391.11,
-     "fade_s": 1.2
+     "t_plus_s": 391.14,
+     "fade_s": 1.2,
+     "accepted": true
     },
     {
      "from": 13,
      "to": 3,
-     "t_plus_s": 397.32,
-     "fade_s": 0.23
+     "t_plus_s": 397.34,
+     "fade_s": 0.23,
+     "accepted": true
     },
     {
      "from": 3,
      "to": 1,
-     "t_plus_s": 419.44,
-     "fade_s": 12.85
+     "t_plus_s": 419.46,
+     "fade_s": 12.85,
+     "accepted": false,
+     "rejected_because": "engine count not used by the vehicle; fade longer than 2 s"
     },
     {
      "from": 1,
      "to": 0,
-     "t_plus_s": 426.91,
-     "fade_s": 10.28
+     "t_plus_s": 426.93,
+     "fade_s": 10.28,
+     "accepted": false,
+     "rejected_because": "engine count not used by the vehicle; fade longer than 2 s"
     }
    ]
   }

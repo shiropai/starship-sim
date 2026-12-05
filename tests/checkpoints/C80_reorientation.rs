@@ -41,20 +41,16 @@ fn c80_tn_d3789_relations() {
     assert!(ullage_velocity(1e-3, r, 0.8401) < 1e-3 * 0.48 * (1e-3f64 * r).sqrt());
     let big = ullage_velocity(1e-3, r, 1e4);
     assert!((big / (0.48 * (1e-3f64 * r).sqrt()) - 1.0).abs() < 1e-12);
-    // A 9 m LOX tank: report regimes and times for a 2 m leading-edge travel and 1 m depth.
-    let mut last = f64::INFINITY;
+    // A 9 m LOX tank, 2 m leading-edge travel and 1 m depth: at these
+    // accelerations every case geysers (We ≥ 4), so there is no collection
+    // time; the monotonicity check is the non-geyser block below (re-audit #27).
     for a in [1e-5, 1e-4, 1e-3, 1e-2] {
         let bo = bond_number(drho, a, r, sigma);
         let v0 = ullage_velocity(a, r, bo);
         let we = weber(leading_edge_accel(v0, r), 2.0, r, beta);
-        let t = settle_time(a, r, bo, 2.0, 1.0, beta);
-        println!("C80: a {a:e} m/s²: Bo {bo:.3e}, V0 {v0:.3e} m/s, We {we:.3e} → settle time {:?}", t);
-        if let Some(t) = t {
-            assert!(t < last, "settle time must fall with acceleration");
-            last = t;
-        } else {
-            assert!(we >= 4.0, "None only for geysering");
-        }
+        println!("C80: a {a:e} m/s²: Bo {bo:.3e}, V0 {v0:.3e} m/s, We {we:.3e} (geyser)");
+        assert!(we >= 4.0);
+        assert!(settle_time(a, r, bo, 2.0, 1.0, beta).is_none());
     }
     // Geyser regime gives no collection time.
     assert!(settle_time(1e-3, 0.05, 1e4, 0.5, 0.1, 1e-9).is_none());

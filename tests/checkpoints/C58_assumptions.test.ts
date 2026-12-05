@@ -1,3 +1,4 @@
+import { auditDataFile } from '../support/data_audit';
 // C58 — Every model-derived value states its assumptions (spec §15.4).
 // Pass: every `calibrated` value in data/vehicle.yaml carries a non-empty
 // `assumptions` list whose dependencies are real parameters, the auditor
@@ -21,7 +22,7 @@ function calibrated(node: unknown, path = ''): [string, Record<string, unknown>]
 
 describe('C58 assumptions on model-derived values', () => {
   it('vehicle.yaml passes the audit including the assumptions rule', () => {
-    expect(auditParams(doc).errors).toEqual([]);
+    expect(auditDataFile('vehicle', doc).errors).toEqual([]);
   });
 
   it('every calibrated value lists assumptions with real dependencies', () => {

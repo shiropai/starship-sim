@@ -10,8 +10,9 @@
 //! 2 and #24): an exact two-body Kepler orbit written out in this file (not
 //! the filter's RK4), with noisy accelerometer samples fed to the filter, so a
 //! wrong Q fails the χ² test. The test must also fail for a broken filter: a
-//! filter assuming a process PSD 100× too small or a position σ 3× too small
-//! must leave the interval at some epoch (thresholds fixed before the run).
+//! filter assuming a process PSD 100× too small or large, or a position σ 3×
+//! too small or large, must leave the interval at some epoch (thresholds
+//! fixed before the run); the Kepler reference handles circular orbits.
 use nalgebra::{Matrix6, Vector3};
 use starship_core::determinism::SplitMix64;
 use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
@@ -35,8 +36,10 @@ fn kepler(x: &State, dt: f64) -> State {
     let e_vec = v.cross(&h) / MU_EARTH - r / rn;
     let e = e_vec.norm();
     let a = 1.0 / (2.0 / rn - v.norm_squared() / MU_EARTH);
-    // Perifocal frame: p toward periapsis, q in plane.
-    let p_hat = e_vec / e;
+    // Perifocal frame: p toward periapsis, q in plane. A circular orbit has
+    // no periapsis; any in-plane direction works, so take r̂ (re-audit #26:
+    // e_vec / e divided by zero).
+    let p_hat = if e > 1e-12 { e_vec / e } else { r / rn };
     let q_hat = h.normalize().cross(&p_hat);
     let cos_nu = r.dot(&p_hat) / rn;
     let sin_nu = r.dot(&q_hat) / rn;
@@ -119,6 +122,12 @@ fn c30_kepler_reference_is_exact() {
     let rk = (0..56000).fold(x0, |s, _| propagate(&s, &Vector3::zeros(), 0.01));
     let k = kepler(&x0, 560.0);
     assert!((Vector3::new(rk[0] - k[0], rk[1] - k[1], rk[2] - k[2])).norm() < 1e-3);
+    // Exactly circular orbit (e = 0): finite, and back to the start after one period.
+    let xc = State::new(r0, 0.0, 0.0, 0.0, (MU_EARTH / r0).sqrt(), 0.0);
+    let period = 2.0 * core::f64::consts::PI * (r0 * r0 * r0 / MU_EARTH).sqrt();
+    let c = kepler(&xc, period);
+    assert!(c.iter().all(|v| v.is_finite()));
+    assert!((Vector3::new(c[0] - xc[0], c[1] - xc[1], c[2] - xc[2])).norm() < 1e-3);
 }
 
 #[test]
@@ -137,7 +146,9 @@ fn c30_anees_inside_95_percent_interval() {
 #[test]
 fn c30_wrong_noise_model_fails() {
     let (lo, hi) = interval();
-    for (psd, sr) in [(0.01, 1.0), (1.0, 1.0 / 3.0)] {
+    // Under- and over-estimated noise (re-audit #26: the over-estimated cases
+    // test the lower bound of the interval).
+    for (psd, sr) in [(0.01, 1.0), (1.0, 1.0 / 3.0), (100.0, 1.0), (1.0, 3.0)] {
         let (a, _) = anees(psd, sr);
         println!("C30: filter with PSD x{psd}, sigma_r x{sr:.3}: ANEES {a:.2?}");
         assert!(a.iter().any(|x| *x <= lo || *x >= hi), "a wrong noise model passed the consistency test");

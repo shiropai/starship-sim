@@ -4,7 +4,8 @@
 //! flight-path angles (+5° and −3°): radius within 1 m, speed within
 //! 0.01 m/s, γ within 1e−6 rad, and the osculating apogee/perigee equal the
 //! values computed analytically from (r, v, γ) by vis-viva and angular
-//! momentum within 1 m; (2) the EKF process noise is a PSD in m²/s³: from
+//! momentum within 1 m; the cutoff out-of-plane speed is below 1e−6 m/s and,
+//! started in the plane, the inclination is below 1e−9 rad (re-audit #18); (2) the EKF process noise is a PSD in m²/s³: from
 //! P = 0, the velocity variance after T seconds is q·T and the position
 //! variance q·T³/3 (relative 1e−6, far from Earth so the gravity gradient is
 //! negligible), independent of the step size (1 s vs 0.01 s); (3) a singular
@@ -17,10 +18,10 @@ use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
 use starship_core::gnc::ascent::{frame, initial_guess_cutoff, orbit, predict, solve_cutoff, Cutoff, State, Vehicle};
 use starship_core::gnc::ekf::{psd_from_sample_sigma, Ekf, State as NavState};
 
-fn fly(cut: &Cutoff) -> State {
+fn fly(cut: &Cutoff, v_out: f64) -> State {
     let veh = Vehicle { thrust: 1.5e6, mdot: 1.5e6 / (370.0 * 9.80665) };
     let r0 = R_EARTH_EQ + 120e3;
-    let mut s = State { r: Vector3::new(r0, 0.0, 0.0), v: Vector3::new(100.0, 3000.0, 20.0), m: 1.0e5 };
+    let mut s = State { r: Vector3::new(r0, 0.0, 0.0), v: Vector3::new(100.0, 3000.0, v_out), m: 1.0e5 };
     let n = Vector3::new(0.0, 0.0, 1.0);
     let (cycle, dt) = (2.0, 0.1);
     let mut p: Vector4<f64> = initial_guess_cutoff(&s, &n, cut, &veh);
@@ -43,7 +44,7 @@ fn fly(cut: &Cutoff) -> State {
 fn c88_ascent_reaches_non_zero_flight_path_angles() {
     for gamma_deg in [5.0f64, -3.0] {
         let cut = Cutoff { r: R_EARTH_EQ + 200e3, v: 7600.0, gamma: gamma_deg.to_radians() };
-        let s = fly(&cut);
+        let s = fly(&cut, 20.0);
         let rn = s.r.norm();
         let vr = s.v.dot(&s.r) / rn;
         let gamma = (vr / s.v.norm()).asin();
@@ -52,7 +53,7 @@ fn c88_ascent_reaches_non_zero_flight_path_angles() {
         let h = cut.r * cut.v * cut.gamma.cos();
         let e = (1.0 - h * h / (MU_EARTH * a)).sqrt();
         let (ra_an, rp_an) = (a * (1.0 + e), a * (1.0 - e));
-        let (ra, rp, _) = orbit(&s);
+        let (ra, rp, inc) = orbit(&s);
         println!(
             "C88: target γ {gamma_deg}°: r err {:.3} m, v err {:.4} m/s, γ err {:.2e} rad; apogee err {:.3} m, perigee err {:.3} m (analytic {:.1} / {:.1} km)",
             rn - cut.r, s.v.norm() - cut.v, gamma - cut.gamma, ra - ra_an, rp - rp_an,
@@ -62,6 +63,14 @@ fn c88_ascent_reaches_non_zero_flight_path_angles() {
         assert!((s.v.norm() - cut.v).abs() < 0.01);
         assert!((gamma - cut.gamma).abs() < 1e-6);
         assert!((ra - ra_an).abs() < 1.0 && (rp - rp_an).abs() < 1.0);
+        // Re-audit #18: the cutoff velocity lies in the target plane (the
+        // out-of-plane speed is driven to zero) ...
+        assert!(s.v.z.abs() < 1e-6, "out-of-plane speed {}", s.v.z);
+        // ... and with no initial out-of-plane motion the orbit plane is the
+        // target plane itself (normal +z, inclination 0).
+        let (_, _, inc0) = orbit(&fly(&cut, 0.0));
+        println!("C88: out-of-plane speed at cutoff {:.1e} m/s (start 20 m/s; inclination {inc:.2e} rad because the position left the plane); start in plane: inclination {inc0:.1e} rad", s.v.z);
+        assert!(inc0.abs() < 1e-9);
     }
 }
 
@@ -92,4 +101,9 @@ fn c88_singular_innovation_covariance_returns_false() {
     assert!(!ok);
     assert_eq!(f.x, x);
     assert_eq!(f.p, Matrix6::zeros());
+    // Re-audit #17: a NaN or indefinite innovation covariance is refused too.
+    let mut g = Ekf { x, p: Matrix6::identity() * f64::NAN, accel_psd: 0.0, sigma_r: 1.0 };
+    assert!(!g.update_position(&Vector3::new(R_EARTH_EQ, 0.0, 0.0)));
+    let mut h = Ekf { x, p: -Matrix6::identity() * 100.0, accel_psd: 0.0, sigma_r: 1.0 };
+    assert!(!h.update_position(&Vector3::new(R_EARTH_EQ, 0.0, 0.0)));
 }

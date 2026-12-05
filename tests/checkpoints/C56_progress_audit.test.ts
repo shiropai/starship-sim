@@ -18,7 +18,7 @@ const cargo = read('core/Cargo.toml');
 const vitestCfg = read('vitest.config.ts');
 const pwCfg = read('playwright.config.ts');
 const ci = read('.github/workflows/ci.yml');
-const TOTAL = 124; // spec rev 332 §16.9 added C88–C124
+const TOTAL = 140; // spec rev 347 §16.9: C88–C140
 const ids = Array.from({ length: TOTAL }, (_, i) => `C${String(i + 1).padStart(2, '0')}`);
 
 interface Row { id: string; cells: string[] }
@@ -42,11 +42,13 @@ const pendingBasis = rows.filter((r) => r.cells[2]?.startsWith('待補依據') |
 const remaining = rows.filter((r) => r.cells[2] === '待做' || r.cells[2]?.startsWith('卡住'));
 // §16.9 plan table (C88–C124): | id | priority | content | status |. A row
 // leaves it for the main table once work on it starts.
-const planned = rows.filter((r) => /^P\d/.test(r.cells[1] ?? '') && r.cells[3] === '待做');
+const planned = rows.filter((r) => /^(P\d|—)/.test(r.cells[1] ?? '') && (r.cells[3] === '待做' || r.cells[3]?.startsWith('併入')));
+// Merged ids (spec rev 347 rule 2): kept as a row whose status starts with 併入, never ticked.
+const mergedMain = rows.filter((r) => !/^(P\d|—)/.test(r.cells[1] ?? '') && r.cells[2]?.startsWith('併入'));
 
 describe('C56 progress audit', () => {
   it('lists every checkpoint exactly once with a status', () => {
-    const seen = [...passed, ...pendingBasis, ...remaining, ...planned].map((r) => r.id);
+    const seen = [...passed, ...pendingBasis, ...remaining, ...planned, ...mergedMain].map((r) => r.id);
     for (const id of ids) {
       expect(seen.filter((x) => x === id).length, id).toBe(1);
     }
@@ -73,7 +75,7 @@ describe('C56 progress audit', () => {
   it('counts ticks that use unofficial or simulated data separately (spec §16.1 rule 7)', () => {
     const flaggedTicks = passed.filter((r) => r.cells[2].startsWith('✅（含非正規／模擬數據）')).map((r) => r.id);
     console.log(`C56: ✅ ${passed.length - flaggedTicks.length}, ✅（含非正規／模擬數據） ${flaggedTicks.length} (${flaggedTicks.join(', ')}), 待補依據 ${pendingBasis.length}, remaining ${remaining.length}, planned ${planned.length} of ${TOTAL}`);
-    expect(passed.length + pendingBasis.length + remaining.length + planned.length).toBe(TOTAL);
+    expect(passed.length + pendingBasis.length + remaining.length + planned.length + mergedMain.length).toBe(TOTAL);
   });
 
   it('CI runs every kind of checkpoint test', () => {
@@ -98,5 +100,50 @@ describe('C56 progress audit', () => {
     }
     // The specific mislabel this checkpoint was created to fix.
     expect(remaining.find((r) => r.id === 'C26')?.cells[2]).not.toBe('卡住');
+  });
+
+  // Spec rev 347 §16.9 rule 3 (ruling 22): the dependency columns of §16.9
+  // form a graph without cycles, and no checkpoint depends on one of lower
+  // priority (P0 before P1 before P2).
+  it('§16.9 dependency graph has no cycle and no priority inversion', () => {
+    const spec = read('docs/SPEC.md').split('\n');
+    const start = spec.findIndex((l) => l.startsWith('### 16.9'));
+    const end = spec.findIndex((l, i) => i > start && /^### /.test(l));
+    const pri = new Map<string, number>();
+    const deps = new Map<string, string[]>();
+    for (const l of spec.slice(start, end < 0 ? undefined : end)) {
+      const c = l.split('|').slice(1, -1).map((x) => x.trim());
+      let id: string | undefined, p: string | undefined, d: string | undefined;
+      if (c.length >= 5 && /^C\d+$/.test(c[0]) && /^P\d/.test(c[1])) [id, p, d] = [c[0], c[1], c.length >= 6 ? c[4] : c[3]];
+      else if (c.length === 5 && /^C\d+/.test(c[1]) && /^P\d/.test(c[2])) [id, p, d] = [c[1], c[2], c[4]];
+      if (!id || !p) continue;
+      for (const one of id.split(/[、,]\s*/)) {
+        pri.set(one, Number(p[1]));
+        deps.set(one, [...(d ?? '').matchAll(/C\d+/g)].map((m) => m[0]));
+      }
+    }
+    expect(pri.size).toBeGreaterThan(50);
+    // Priority inversion: a row may only depend on rows of equal or higher priority.
+    const inversions: string[] = [];
+    for (const [id, ds] of deps) for (const d of ds) if (pri.has(d) && pri.get(d)! > pri.get(id)!) inversions.push(`${id} (P${pri.get(id)}) -> ${d} (P${pri.get(d)})`);
+    expect(inversions).toEqual([]);
+    // Cycles (depth-first search with colours).
+    const colour = new Map<string, number>();
+    const cycles: string[] = [];
+    const visit = (n: string, stack: string[]) => {
+      colour.set(n, 1);
+      for (const d of deps.get(n) ?? []) {
+        if (colour.get(d) === 1) cycles.push([...stack, n, d].join(' -> '));
+        else if (!colour.has(d)) visit(d, [...stack, n]);
+      }
+      colour.set(n, 2);
+    };
+    for (const n of deps.keys()) if (!colour.has(n)) visit(n, []);
+    expect(cycles).toEqual([]);
+    // Every id should have a machine-readable row; the spec is adding the
+    // rows for the legacy ids (C01–C87). Until it has them, report the gap.
+    const without = ids.filter((x) => !pri.has(x));
+    console.log(`C56: §16.9 dependency rows ${pri.size}, ${without.length} ids without a row`);
+    if (pri.size >= TOTAL) expect(without).toEqual([]);
   });
 });

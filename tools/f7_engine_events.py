@@ -9,14 +9,11 @@ VIDEO_DIR holds the two sections of the official Flight 7 replay used before
 f7_catch_1080.mp4 (T+360 to T+450 s), 1920x1080 at 30000/1001 frames/s.
 
 Method (fixed before reading the event times):
-  * Mission clock: the T+HH:MM:SS text (crop x 860-1060, y 955-995) is
-    thresholded at grey 200 and every frame where more than 30 text pixels
-    change is a clock tick. The fractional part of the tick times is taken
-    as the median over the first 30 s; the clock shows whole seconds and is
-    assumed to truncate, so the mission time of a frame is
-    T = t_video + (R0 + 1) - phase, R0 being the clock reading of frame 0
-    (13 s and 360 s, from data/reference/webcast/f7_ascent_overlay.json and
-    data/tower.yaml). The spread of the tick phase is reported.
+  * Mission clock: see clock_fit (debounced ticks over the whole section,
+    least-squares T = alpha + beta t_video; R0 = clock reading of frame 0,
+    13 s and 360 s from data/reference/webcast/f7_ascent_overlay.json and
+    data/tower.yaml; truncating clock assumed). Tick count against the
+    expected one and the fit residuals are reported.
   * Booster engine icon (33 dots, crop x 20-200, y 900-1070): dot centres
     are the connected bright (> 200) regions of a frame with all 33 lit
     (T+63 s); a dot is lit when the mean grey of its centre 5x5 pixels is
@@ -43,12 +40,29 @@ def frames(video, x, y, w, h, ss=None, t=None):
     return a.reshape(-1, h, w)
 
 
-def clock_phase(video):
-    c = frames(video, 860, 955, 200, 40, t=30) > 200
-    d = (c[1:] != c[:-1]).sum((1, 2))
-    ticks = (np.nonzero(d > 30)[0] + 1) / FPS
-    ph = ticks % 1.0
-    return float(np.median(ph)), float(np.percentile(ph, 90) - np.percentile(ph, 10)), len(ticks)
+def clock_fit(video, r0):
+    """Mission-time map T = alpha + beta * t_video from the clock ticks.
+
+    The T+ text (crop x 860-1060, y 955-995) is thresholded at grey 200; d(k)
+    is the number of text pixels that change between frames k-1 and k. A tick
+    is a frame with d >= 100 that is the largest d within +/-0.35 s (re-audit
+    #28: the old rule d > 30 also counted background flicker, 52 ticks in
+    30 s). The n-th tick (n = 0, 1, ...) is the clock changing to r0 + 1 + n,
+    assuming a truncating clock, and T is fitted by least squares over the
+    whole section (the video time base runs 1000/1001 slower than the clock,
+    so a single phase would drift 0.2 s over 220 s)."""
+    m = frames(video, 860, 955, 200, 40) > 200
+    d = np.r_[0, (m[1:] != m[:-1]).sum((1, 2))]
+    w = int(0.35 * FPS)
+    ticks = np.array([k for k in range(len(d)) if d[k] >= 100 and d[k] == d[max(0, k - w):k + w + 1].max()]) / FPS
+    gaps = np.diff(ticks)
+    n = np.r_[0, np.cumsum(np.rint(gaps))]
+    beta, alpha0 = np.polyfit(ticks, n, 1)
+    resid = n - (alpha0 + beta * ticks)
+    expected = (len(m) / FPS) - 1
+    return {"alpha": float(r0 + 1 + alpha0), "beta": float(beta), "ticks": int(len(ticks)), "expected_ticks": round(expected, 1),
+            "missing_or_extra": int(round(expected)) - len(ticks), "gap_min_s": round(float(gaps.min()), 3), "gap_max_s": round(float(gaps.max()), 3),
+            "resid_rms_s": round(float(np.sqrt(np.mean(resid ** 2))), 3), "resid_max_s": round(float(np.abs(resid).max()), 3)}
 
 
 def centres(img, thresh=200, min_area=20):
@@ -80,7 +94,7 @@ def lit_counts(stack, cs):
     return np.array([sum(f[y - 2:y + 3, x - 2:x + 3].mean() > 150 for y, x in idx) for f in stack])
 
 
-def transitions(counts, offset):
+def transitions(counts, tmap):
     """Plateaus: runs of one engine count lasting at least 1 s. Between two
     consecutive plateaus a -> b the icons fade over a few frames; the event
     is the first frame whose count is nearer b than a (time of that frame
@@ -99,28 +113,46 @@ def transitions(counts, offset):
         if a == b:
             continue
         m = next(i for i in range(j0, k1 + 1) if abs(counts[i] - b) < abs(counts[i] - a))
-        ev.append({"from": a, "to": b, "t_plus_s": round(offset + (m - 0.5) / FPS, 2), "fade_s": round((k1 - j0) / FPS, 2)})
+        ev.append({"from": a, "to": b, "t_plus_s": round(tmap((m - 0.5) / FPS), 2), "fade_s": round((k1 - j0) / FPS, 2)})
     return ev
+
+
+# Plausibility (re-audit #29): engine counts the vehicles actually use, and a
+# switch completes within 2 s. Booster: 33 ascent, 3 centre, 12 or 13
+# boostback / landing burn. Ship: 0, 3 sea-level, 6 all. Other transitions
+# (background showing through hollow icons, fading after the catch) are kept
+# in the report as rejected, never used.
+ALLOWED = {"booster": {0, 3, 12, 13, 33}, "ship": {0, 3, 6}}
+
+
+def judge(kind, evs):
+    for e in evs:
+        bad = [r for r, c in (("engine count not used by the vehicle", e["from"] not in ALLOWED[kind] or e["to"] not in ALLOWED[kind]),
+                              ("fade longer than 2 s", e["fade_s"] > 2.0)) if c]
+        e["accepted"] = not bad
+        if bad:
+            e["rejected_because"] = "; ".join(bad)
+    return evs
 
 
 def main(vdir, out):
     vdir = Path(vdir)
-    res = {"note": "Flight 7 engine-icon transitions from the official webcast (tools/f7_engine_events.py). t_plus_s = mission time of the change.", "videos": {}}
-    booster = ship = None
-    for name, r0, ref_t in (("f7_ascent_1080.mp4", 13, 63.0 - 13.56), ("f7_catch_1080.mp4", 360, None)):
+    res = {"note": "Flight 7 engine-icon transitions from the official webcast (tools/f7_engine_events.py). t_plus_s = mission time of the change; only accepted transitions may be used.", "videos": {}}
+    booster = None
+    for name, r0 in (("f7_ascent_1080.mp4", 13), ("f7_catch_1080.mp4", 360)):
         v = vdir / name
-        phase, spread, n = clock_phase(v)
-        offset = r0 + 1 - phase
+        fit = clock_fit(v, r0)
+        tmap = lambda t, f=fit: f["alpha"] + f["beta"] * t
         b = frames(v, 20, 900, 180, 170)
         if booster is None:
-            booster = centres(b[int(round(ref_t * FPS))])
-        rec = {"clock_reading_frame0_s": r0, "clock_tick_phase_s": round(phase, 3), "clock_phase_spread_10_90_s": round(spread, 3), "ticks": n,
-               "offset_s": round(offset, 3), "booster_dots": len(booster), "booster": transitions(lit_counts(b, booster), offset)}
+            booster = centres(b[int(round((63.0 - fit["alpha"]) / fit["beta"] * FPS))])
+        rec = {"clock_reading_frame0_s": r0, "clock": fit, "offset_s": round(fit["alpha"], 3),
+               "booster_dots": len(booster), "booster": judge("booster", transitions(lit_counts(b, booster), tmap))}
         if name.startswith("f7_ascent"):
             s = frames(v, 1720, 900, 190, 170)
-            ship = centres(s[int(round((200.0 - offset) * FPS))])  # Ship burning, all 6 lit
+            ship = centres(s[int(round((200.0 - fit["alpha"]) / fit["beta"] * FPS))])  # Ship burning, all 6 lit
             rec["ship_dots"] = len(ship)
-            rec["ship"] = transitions(lit_counts(s, ship), offset)
+            rec["ship"] = judge("ship", transitions(lit_counts(s, ship), tmap))
         res["videos"][name] = rec
     json.dump(res, open(out, "w"), indent=1)
     open(out, "a").write("\n")

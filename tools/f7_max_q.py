@@ -2,7 +2,9 @@
 (C94 / supervisor verification #17: replaces the illustrative max-q state
 rho 0.3 kg/m3, v 450 m/s of sensors[24].bias_budget).
 
-Usage: tools/.venv/bin/python -I tools/f7_max_q.py OUT.json
+Usage: tools/.venv/bin/python -I tools/f7_max_q.py [OVERLAY.json] OUT.json
+(OVERLAY defaults to data/reference/webcast/f7_ascent_overlay.json; C74
+reruns it offline, re-audit #24.)
 
 Input: data/reference/webcast/f7_ascent_overlay.json (booster speed km/h and
 altitude km read at 1 s from the Flight 7 replay, tools/webcast_overlay.py).
@@ -40,8 +42,9 @@ def rho_us1976(h):
     return p / (r * t)
 
 
-def main(out):
-    rows = json.load(open(root / "data/reference/webcast/f7_ascent_overlay.json"))["rows"]
+def main(*args):
+    src, out = (args[0], args[1]) if len(args) == 2 else (root / "data/reference/webcast/f7_ascent_overlay.json", args[0])
+    rows = json.load(open(src))["rows"]
     t = np.array([r["T"] for r in rows], float)
     s = np.array([np.nan if r["speed_kmh"] is None else r["speed_kmh"] for r in rows], float)
     a = np.array([np.nan if r["altitude_km"] is None else r["altitude_km"] for r in rows], float)

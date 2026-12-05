@@ -39,7 +39,7 @@ describe('C94 auditor gaps', () => {
   it('a sourced value resting on an unofficial one through depends_on is flagged, across files', () => {
     const other = { sources: S, launch: unofficial };
     const doc = { sources: S, f107: { value: 100, unit: 'sfu', status: 'sourced', kind: 'physical', sources: ['P'], depends_on: ['launch'] } };
-    const r = auditParams(doc, [other]);
+    const r = auditParams(doc, { 'other.yaml': other });
     expect(r.errors).toEqual([]);
     expect(r.flagged).toEqual([{ path: 'f107', status: 'sourced (inherits)', via: ['launch'] }]);
   });
@@ -52,6 +52,48 @@ describe('C94 auditor gaps', () => {
   it('a cited primary that was not read counts as secondary', () => {
     const r = auditParams({ sources: S, x: { value: 1, unit: 'm', status: 'sourced', kind: 'physical', sources: ['W', 'U'] }, y: { value: 1, unit: 'm', status: 'sourced', kind: 'physical', sources: ['W', 'P'] } });
     expect(r.secondaryOnly).toEqual(['x']);
+  });
+
+  // Re-audit #19–#23 (review 16 R16-1): each case passed the old auditor.
+  const der = (extra: object) => ({ value: 1, unit: 'm', status: 'derived', kind: 'physical', formula: 'x', derived_from: ['src'], ...extra });
+  const src = { value: 1, unit: 'm', status: 'sourced', kind: 'physical', sources: ['P'] };
+  it('#19 a broken depends_on / analog_of of a derived or calibrated value is an error', () => {
+    for (const extra of [{ depends_on: ['missing.value'] }, { analog_of: 'missing.value' }]) {
+      const r = auditParams({ sources: S, src, d: der(extra) });
+      expect(r.errors.some((e) => e.includes('d: unknown input missing.value')), JSON.stringify(extra)).toBe(true);
+    }
+  });
+
+  it('#20 restsOnUnverified follows depends_on and analog_of', () => {
+    const unv = { value: null, unit: 'm', status: 'unverified', kind: 'physical' };
+    for (const extra of [{ depends_on: ['u'] }, { analog_of: 'u' }]) {
+      const r = auditParams({ sources: S, src, u: unv, d: der(extra) });
+      expect(r.restsOnUnverified.map((x) => x.path), JSON.stringify(extra)).toContain('d');
+    }
+  });
+
+  it('#21 only primary and standard sources count as primary', () => {
+    const S2 = { ...S, X: { url: 'https://example.org/x', kind: 'unofficial' }, N: { url: 'https://example.org/n' }, T: { url: 'https://example.org/t', kind: 'standard' } };
+    const r = auditParams({ sources: S2, a: { ...src, sources: ['X'] }, b: { ...src, sources: ['N'] }, c: { ...src, sources: ['T'] } });
+    expect(r.secondaryOnly).toEqual(['a', 'b']);
+  });
+
+  it('#22 cross-file paths: explicit file names resolve, ambiguous bare paths are errors', () => {
+    const v = { sources: S, x: src };
+    const w = { sources: S, x: src };
+    const named = auditParams({ sources: S, d: der({ derived_from: ['v.yaml:x'] }) }, { 'v.yaml': v });
+    expect(named.errors).toEqual([]);
+    const amb = auditParams({ sources: S, d: der({ derived_from: ['x'] }) }, { 'v.yaml': v, 'w.yaml': w });
+    expect(amb.errors.some((e) => e.includes('x: ambiguous path'))).toBe(true);
+  });
+
+  it('#23 an instrument basis is a product choice or a sourced/unofficial/analog statement', () => {
+    const bad = auditParams({ sources: S, s: [{ id: 'a', basis: { status: 'design', note: 'n' } }] });
+    expect(bad.errors.some((e) => e.includes('basis: status must be'))).toBe(true);
+    const noTs = auditParams({ sources: S, s: [{ id: 'a', basis: { status: 'unofficial', sources: ['P'], note: 'n', retrieved: 'r', search_log: 'l' } }] });
+    expect(noTs.errors.some((e) => e.includes('unofficial basis states no timestamp'))).toBe(true);
+    const ok = auditParams({ sources: S, s: [{ id: 'a', basis: { status: 'product_choice', note: 'n' } }] });
+    expect(ok.errors).toEqual([]);
   });
 
   it('the reports cover every data file and name the audited items', () => {

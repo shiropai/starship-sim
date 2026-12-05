@@ -102,6 +102,19 @@ fn accel(s: &State, u: &Vector3<f64>, veh: &Vehicle) -> Vector3<f64> {
     -MU_EARTH / (rn * rn * rn) * s.r + veh.thrust / s.m * u
 }
 
+/// Speed in the local horizontal plane with the part along the horizontal
+/// projection of the plane normal `n` removed (`vr` = v·r̂).
+fn horizontal_in_plane(v: &Vector3<f64>, r_hat: &Vector3<f64>, n: &Vector3<f64>, vr: f64) -> f64 {
+    let v_hor = v - vr * r_hat;
+    let n_hor = n - n.dot(r_hat) * r_hat;
+    let nn = n_hor.norm();
+    if nn == 0.0 {
+        return v_hor.norm();
+    }
+    let n_hor = n_hor / nn;
+    (v_hor - v_hor.dot(&n_hor) * n_hor).norm()
+}
+
 /// Steering direction at time τ into the cycle.
 pub fn steer(frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p: &Vector4<f64>, tau: f64) -> Vector3<f64> {
     let (h, r, n) = frame;
@@ -145,9 +158,10 @@ fn residual_cutoff(c: &State, n: &Vector3<f64>, cut: &Cutoff) -> Vector4<f64> {
     let rn = c.r.norm();
     let vr = c.v.dot(&c.r) / rn;
     let vn = c.v.dot(n);
-    // Horizontal in-plane speed: remove both the out-of-plane and the radial
-    // components (external audit #2; the radial part made gamma = atan(sin γ)).
-    let vh = (c.v - vn * n - vr * (c.r / rn)).norm();
+    // Horizontal in-plane speed: remove the radial component first, then the
+    // component along the horizontal projection of n (external audit #2;
+    // re-audit #18: n is not exactly horizontal when r·n ≠ 0).
+    let vh = horizontal_in_plane(&c.v, &(c.r / rn), n, vr);
     let gamma = atan2(vr, vh);
     Vector4::new((rn - cut.r) / 1e3, (c.v.norm() - v_t) / 10.0, (gamma - g_t) * 100.0, vn / 10.0)
 }
@@ -171,7 +185,7 @@ pub fn initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Veh
     let rn = s.r.norm();
     let vr = s.v.dot(&s.r) / rn;
     let vn = s.v.dot(n);
-    let vh = (s.v - vn * n - vr * s.r / rn).norm();
+    let vh = horizontal_in_plane(&s.v, &(s.r / rn), n, vr);
     let (vh_t, vr_t) = (v_t * cos(g_t), v_t * sin(g_t));
     let ve = veh.thrust / veh.mdot;
     let r_mean = 0.5 * (rn + cut.r);

@@ -54,6 +54,7 @@ JOBS = [
     ("tools/fluid_properties.py", [], ["data/fluid_properties.yaml"]),
     ("tools/fuel_rich_partial.py", [], ["data/reports/fuel_rich_partial_tables.json"]),
     ("tools/msis_blockdata_to_rust.py", ["@MSIS@"], ["core/src/env/nrlmsise00/data.rs"]),
+    ("tools/f7_max_q.py", ["data/reference/webcast/f7_ascent_overlay.json"], ["data/reports/f7_max_q.json"]),
     ("cfd/c13/compare.py", ["@C13_SURFACE@", "cfd/c13/exp"], ["cfd/results/c13_onera_m6.json"]),
 ]
 

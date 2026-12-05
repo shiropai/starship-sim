@@ -56,7 +56,7 @@
 
 | 編號 | 階段 | 狀態 | 備註 |
 |---|---|---|---|
-| C51 | B | 待做 | |
+| C51 | B | 併入 C72 | |
 | C12 | D | ✅ 2026-12-05（CI 全綠於 f045469） | `tests/checkpoints/C12_mesh_convergence.test.ts` | 無黏 Mach 3 圓柱前體（測試案例），N = 40/80/160 結構 O 網格（細化比 2）。SLAU2 在 N160 卡在殘差 1e−2（試過 CFL 1、凍結限制器、Venkat k 1），改用 JST 中心格式後三個網格都收斂到 1e−9（2584／4699／9109 步）；CD 1.20186 → 1.20458 → 1.20650 單調收斂，觀察階數 0.50（激波使精度降階），外插值 1.21109，細網格 GCI 0.48%，低於設定門檻 1%（門檻未改）。cfd/c12/euler.cfg 記錄格式更換的經過。審查 14 R14-3：Roache 漸近範圍比值 GCI₃₂／(r^p·GCI₂₁) = 1.0016，在 1 的 5% 內，安全係數 1.25 成立（寫入 c12_gci.json 並由測試重算；超出 5% 會自動改用 3） |
 | C28 | E | 只報告（乾重不可辨識；含非正規數據） | `tests/checkpoints/C28_ascent_calibration.rs` | A1 校準（Flight 7）：33 具 Raptor 2（L1/L0 模型）、Saturn V 類比阻力（裁定 17，不確定度 57.5%）與有動力底部力、航跡角取自直播高度擬合；從 T+30 起算（之前高度讀數只有整數 km）。直播顯示 T+90 至 MECO 的 (F−D)/m 固定約 18.3 m/s²，所以第 3 段改為加速度保持（1 個參數）。8 段速度增量擬合 4 個參數：秩 4 但最大 |ρ| 0.964（≥ 0.95，不可辨識）。依 §16.6 退路，把起飛質量固定在先驗兩端只擬合節流：低端 4,964 t 殘差 6.4 m/s（每段 Δv 的 4.8%），節流 0.85／0.77、加速度保持 18.3 m/s²；高端 7,039 t 推力不足（節流頂到 1.0，殘差 31%）。兩端不一致，改為只報告。Cd ×(1±0.575) 對 4 參數擬合的結論影響小（質量差 < 1%）。報告 data/reports/c28_calibration.json；C87 推進劑量與 Flight 11 驗證完成前維持只報告 |
 | C31 | E | 待做 | |
@@ -68,15 +68,15 @@
 | C41 | F | 待做 | |
 | C55 | F | 待做 | |
 | C38 | F | 待做 | |
-| C63 | G | ✅ 2026-12-05（CI 全綠於 fb747da，含沒有 Blender 的純 CAD 路線） | `tests/checkpoints/C63_toolchain.test.ts` | build123d 0.14.0（tools/.venv）建範例零件（法蘭環，測試幾何）→ 無介面 Blender 5.3 套 PBR 材質後匯出 glb；兩個檔案都通過 Khronos glTF 驗證器（2.0.0-dev.3.10）0 錯誤 0 警告。Blender 不在時 tools/cad/pipeline.py 自動改用 CAD 匯出（純 CAD 路線），CI 新增 cad 工作在沒有 Blender 的 runner 上跑這條路線並驗證 |
-| C64 | G | ✅ 2026-12-05（CI 全綠於 48c2349） | `tests/checkpoints/C64_dimensions.test.ts` | data/models/dimensions.yaml：4 份官方參考畫面（Flight 7 直播捕捉畫面、Flight 5 官方空拍、Flight 10／15 再入機上鏡頭），各附網址與時間；5 個尺寸取自 vehicle.yaml 的 sourced 值（直徑 9 m、助推器 72 m、Ship 52 m、Raptor 3 高 2.9 m）；3 個依照片估計（以助推器直徑 9 m = 44 px 為尺，tools/models/measure_still.py）：塔頂高於助推器頂 14.1 m（1σ 0.5 m）、桁架視寬 15.1 m（方塔邊長 10.7–15.1 m，方位角不明）、臂投影長 36.8 m（真實長度的下限） |
-| C65 | G | ✅ 2026-12-05（CI 全綠於 8b90921 與監督小修 297a974） | `tests/checkpoints/C65_super_heavy_model.test.ts` | tools/models/super_heavy.py（build123d）只讀 dimensions.yaml：箭體直徑 9 m、高 72 m（S15）、熱分離環高 3.27 m、3 片格柵翼（數量 sourced：SpaceX V3 公告 S3a「從四片減為三片，每片大 50%」；徑向 3.75 m、寬 3.58 m、厚 1.47 m，Flight 15 直播照片估計）、33 具引擎（中央 3＋中圈 10＝S15 的 13 具可擺動、外圈 20；圈半徑 0.86／2.37／3.85 m，Flight 7 引擎艙照片估計，外圈受 4.5 m 裙邊限制取 3.85 m，所以「引擎都在裙內」不是獨立檢驗；照片讀值 3.98 m 高於上限 1.2σ，記為發現：V3 裙部或鐘形口尺寸可能和 Block 2 不同；圈半徑是 Block 2 照片、V3 沿用，數量與 13＋20 分配由 S15 佐證）；Raptor 3 直徑 1.3 m、高 2.9 m（S15）。GLB 驗證 0 錯誤，CI 重建並比對 |
-| C66 | G | ✅ 2026-12-05（CI 全綠於 59e5a49） | `tests/checkpoints/C66_ship_model.test.ts` | tools/models/ship.py 只讀 dimensions.yaml：直徑 9 m、高 52 m（S15；照片核對 51.6 m，−0.8%）、鼻錐 10.1 m（以圓錐近似）；4 片襟翼（S13/S14 數量 sourced）：前襟翼根 6.9 m、展 2.1 m、梢 2.1 m（Flight 15 捕捉畫面），後襟翼根 13.0 m、展 3.8 m、梢 8.0 m（Flight 15 堆疊畫面），厚 0.85 m（後襟翼側視，梢長 7.9 m 與堆疊畫面 8.0 m 吻合）；隔熱瓦區在迎風面 180°（照片下限）。GLB 驗證 0 錯誤，CI 重建並比對 |
-| C67 | G | ✅ 2026-12-05（CI 全綠於 b8206d7；含校準值：RVac 3 面積比） | `tests/checkpoints/C67_raptor_cad.test.ts` | tools/models/raptor.py：喉部半徑 0.1108 m 與面積比（海平面 34.34 analog、RVac 81.57 calibrated）直接取自引擎模型，幾何量回的面積比與輸入差 < 0.1%；海平面版出口直徑 1.30 m、總高 2.9 m，與官方 1.3 m、2.9 m（S15）一致（差 0.06%、0%）；RVac 出口直徑 2.00 m、高 3.95 m 為推導值（未公開）。鐘形長度用 NASA SP-8120 p.12 的 80% 鐘形慣例（只影響外形），壁面為拋物面近似；1/4 剖面各移除 25% 體積（供 C38）。4 個 GLB 驗證 0 錯誤，CI 重建並比對 |
-| C68 | G | 進行中（第 1 部分塔身本機通過；發射台待做） | `tests/checkpoints/C68_tower_model.test.ts` | tools/models/tower.py：塔高 480 ft = 146.3 m 加 10 ft 避雷針（FAA 2022 PEA §2.1.4.3 p.34，sourced，原文為「約」）；邊長 14.1 m、角柱 1.3 m、斜撐 0.5 m、斜撐間距 3.38 m（43 節）取自 Flight 15 捕捉畫面（以 Ship 直徑 9 m = 56 px 為尺；若塔面不是正對鏡頭，邊長可低到 10.0 m）。全部構件熔合成單一有效實體，三角網格每條邊恰被兩個三角形共用（無破面、無非流形邊），底部在地面。黑色包覆（FAA）留給 C70 材質。GLB 驗證 0 錯誤，CI 重建並比對 |
-| C69 | G | 待做 | |
-| C70 | G | 待做 | |
-| C71 | G | 待做 | |
+| C63 | G | 進行中（規格 rev 347 重新定義為 M0：GLB 公尺單位與驗證器，裁定 21；原 ✅ 2026-12-05） | `tests/checkpoints/C63_toolchain.test.ts` | build123d 0.14.0（tools/.venv）建範例零件（法蘭環，測試幾何）→ 無介面 Blender 5.3 套 PBR 材質後匯出 glb；兩個檔案都通過 Khronos glTF 驗證器（2.0.0-dev.3.10）0 錯誤 0 警告。Blender 不在時 tools/cad/pipeline.py 自動改用 CAD 匯出（純 CAD 路線），CI 新增 cad 工作在沒有 Blender 的 runner 上跑這條路線並驗證 裁定 21：原交付的 GLB 全部縮小 1,000 倍，測試只讀 JSON；M0 重做管線與直接讀 GLB 的驗證器。 |
+| C64 | G | 待補依據（規格 rev 347 重新定義為 M1 外觀細節清單，裁定 21；原 ✅ 2026-12-05） | `tests/checkpoints/C64_dimensions.test.ts` | data/models/dimensions.yaml：4 份官方參考畫面（Flight 7 直播捕捉畫面、Flight 5 官方空拍、Flight 10／15 再入機上鏡頭），各附網址與時間；5 個尺寸取自 vehicle.yaml 的 sourced 值（直徑 9 m、助推器 72 m、Ship 52 m、Raptor 3 高 2.9 m）；3 個依照片估計（以助推器直徑 9 m = 44 px 為尺，tools/models/measure_still.py）：塔頂高於助推器頂 14.1 m（1σ 0.5 m）、桁架視寬 15.1 m（方塔邊長 10.7–15.1 m，方位角不明）、臂投影長 36.8 m（真實長度的下限） dimensions.yaml 的數值仍是尺寸基準；M1 另加細節清單與材質庫。 |
+| C65 | G | 待補依據（裁定 21：GLB 縮小 1,000 倍、測試只讀 JSON；資產 checkpoint 重做 GLB 時一併重新打勾；原 ✅ 2026-12-05） | `tests/checkpoints/C65_super_heavy_model.test.ts` | tools/models/super_heavy.py（build123d）只讀 dimensions.yaml：箭體直徑 9 m、高 72 m（S15）、熱分離環高 3.27 m、3 片格柵翼（數量 sourced：SpaceX V3 公告 S3a「從四片減為三片，每片大 50%」；徑向 3.75 m、寬 3.58 m、厚 1.47 m，Flight 15 直播照片估計）、33 具引擎（中央 3＋中圈 10＝S15 的 13 具可擺動、外圈 20；圈半徑 0.86／2.37／3.85 m，Flight 7 引擎艙照片估計，外圈受 4.5 m 裙邊限制取 3.85 m，所以「引擎都在裙內」不是獨立檢驗；照片讀值 3.98 m 高於上限 1.2σ，記為發現：V3 裙部或鐘形口尺寸可能和 Block 2 不同；圈半徑是 Block 2 照片、V3 沿用，數量與 13＋20 分配由 S15 佐證）；Raptor 3 直徑 1.3 m、高 2.9 m（S15）。GLB 驗證 0 錯誤，CI 重建並比對 裁定 21：作廢的是 GLB，dimensions.yaml 仍有效；測試要改讀對應資產的 GLB。 |
+| C66 | G | 待補依據（裁定 21：GLB 縮小 1,000 倍、測試只讀 JSON；資產 checkpoint 重做 GLB 時一併重新打勾；原 ✅ 2026-12-05） | `tests/checkpoints/C66_ship_model.test.ts` | tools/models/ship.py 只讀 dimensions.yaml：直徑 9 m、高 52 m（S15；照片核對 51.6 m，−0.8%）、鼻錐 10.1 m（以圓錐近似）；4 片襟翼（S13/S14 數量 sourced）：前襟翼根 6.9 m、展 2.1 m、梢 2.1 m（Flight 15 捕捉畫面），後襟翼根 13.0 m、展 3.8 m、梢 8.0 m（Flight 15 堆疊畫面），厚 0.85 m（後襟翼側視，梢長 7.9 m 與堆疊畫面 8.0 m 吻合）；隔熱瓦區在迎風面 180°（照片下限）。GLB 驗證 0 錯誤，CI 重建並比對 裁定 21：作廢的是 GLB，dimensions.yaml 仍有效；測試要改讀對應資產的 GLB。 |
+| C67 | G | 待補依據（裁定 21：GLB 縮小 1,000 倍、測試只讀 JSON；資產 checkpoint 重做 GLB 時一併重新打勾；原 ✅ 2026-12-05） | `tests/checkpoints/C67_raptor_cad.test.ts` | tools/models/raptor.py：喉部半徑 0.1108 m 與面積比（海平面 34.34 analog、RVac 81.57 calibrated）直接取自引擎模型，幾何量回的面積比與輸入差 < 0.1%；海平面版出口直徑 1.30 m、總高 2.9 m，與官方 1.3 m、2.9 m（S15）一致（差 0.06%、0%）；RVac 出口直徑 2.00 m、高 3.95 m 為推導值（未公開）。鐘形長度用 NASA SP-8120 p.12 的 80% 鐘形慣例（只影響外形），壁面為拋物面近似；1/4 剖面各移除 25% 體積（供 C38）。4 個 GLB 驗證 0 錯誤，CI 重建並比對 裁定 21：作廢的是 GLB，dimensions.yaml 仍有效；測試要改讀對應資產的 GLB。 |
+| C68 | G | 待補依據（裁定 21；第 2 部分併入 C123） | `tests/checkpoints/C68_tower_model.test.ts` | tools/models/tower.py：塔高 480 ft = 146.3 m 加 10 ft 避雷針（FAA 2022 PEA §2.1.4.3 p.34，sourced，原文為「約」）；邊長 14.1 m、角柱 1.3 m、斜撐 0.5 m、斜撐間距 3.38 m（43 節）取自 Flight 15 捕捉畫面（以 Ship 直徑 9 m = 56 px 為尺；若塔面不是正對鏡頭，邊長可低到 10.0 m）。全部構件熔合成單一有效實體，三角網格每條邊恰被兩個三角形共用（無破面、無非流形邊），底部在地面。黑色包覆（FAA）留給 C70 材質。GLB 驗證 0 錯誤，CI 重建並比對 裁定 21：GLB 縮小 1,000 倍；發射台與第 2 部分併入 C123。 |
+| C69 | G | 併入 C124 | |
+| C70 | G | 併入 C64 與各資產 | |
+| C71 | G | 併入各資產 | |
 | C72 | G | 待做 | |
 | C39 | G | 待做 | |
 | C40 | G | 待做 | |
@@ -98,8 +98,8 @@
 | C85 | V3 推估參數 | ✅（含非正規／模擬數據） 2026-12-04 | `tests/checkpoints/C85_v3_estimates.test.ts` | V3 缺來源的值依規則 7 由 V2 推估、標 simulated：Block 3 助推器乾重 274,651 kg（V2 結構依長度 72/71 縮放、換成 Raptor 3 引擎；輸入的 V2 乾重 275 t 是 unofficial；不確定度無法推導，標「未量化」），附 method、derived_from、search_log、替換對象。V3 Ship 乾重因 V2 值本身未知，無法推估，維持 unverified 並記錄 search_log（由 C34／C28 負責）。官方 V3 值（S3a 推力與乾重、S15 高度與推進劑量）全部維持 sourced，沒有被推估值取代；V3 飛行在 §16.6 分配表中只出現在 A6 留出驗證。替換報告 data/reports/v3_replacements.json 列出每個推估值、替換對象與受影響的 checkpoint；稽核器要求 simulated 值一定附不確定度與替換對象 |
 | C86 | 第一準則規則 7 | ✅ 2026-12-04 | `tests/checkpoints/C86_flagged_values.test.ts`, `tests/checkpoints/C86_flagged_values.e2e.ts` | 新狀態 unofficial（來源網址、取得日期、search_log）與 simulated（method、derived_from、search_log），缺欄位即擋下；標記沿 derived_from、depends_on、analog_of 傳遞。只有二手來源（Wikipedia、媒體）的 31 個值改為 unofficial，刪除與 3+3 配置矛盾的 ship.max_thrust_block3。報告 data/reports/flagged_values.json 列出全部標註值，首頁常駐「使用中的非正規／模擬數據」清單（E2E 比對兩者一致）。C52：simulated 不得當驗證參考、unofficial 只能做只報告的比對、derived 值的輸入不得再當驗證（審查 S2-1）。讀到 unofficial 值的 ✅ checkpoint 標「✅（含非正規／模擬數據）」（目前 C29） |
 | C87 | V2 參數補齊（規格書 §16.7，程式審查 6 R6-1；排在 C28 之前） | ✅（含非正規／模擬數據） 2026-12-04 | `tests/checkpoints/C87_v2_parameters.test.ts` | V2 參數集 14 個角色都有依據或有人負責。Block 2 Ship RVac 數改為推導值 3：S5a（Flight 11 官方頁）寫「six Raptor engines」，時間軸「LANDING BURN 3 TO 2 ENGINES」證明 3 顆海平面引擎，6 − 3 = 3（一手文字優先於直播量測）。Block 2 助推器推進劑量與 Ship 乾重查過 SpaceX 載具頁與飛行頁、FAA 2025 EA（2022 PEA 與升級包絡，非 Block 2 專屬）、LC-39A EIS、NTRS、AIAA 都沒有，維基百科的矛盾值（3,400／3,650 t）與「需更好來源」的 85 t 不採用，數值清為空，各有逐值 search_log，分別由 C28（A1 校準）與 C34（A3 校準）負責。V2 尺寸多數仍只有維基百科來源（unofficial） |
-| C88 | 導引與導航數學錯誤（規格書 §16.9，外部稽核 #2、#5） | ✅ 2026-12-05（CI 全綠於 4a7afb0） | `tests/checkpoints/C88_guidance_navigation_math.rs`（另 C30 測試改用 PSD） | (1) 入軌導引的 residual 航跡角改為減去徑向與平面外分量後的真角度（e109207），新增任意 γ 的關機條件 `Cutoff`：閉迴路導引到 γ = +5° 與 −3°，半徑、速度、γ 誤差 < 1e−3 m、1e−4 m/s、6e−14 rad，遠／近地點與由 (r, v, γ) 解析算出的值差 < 1 mm（門檻 1 m、0.01 m/s、1e−6 rad、1 m，跑之前定）。(2) EKF 過程雜訊改為 PSD（m²/s³），連續白雜訊 Q = q[dt³/3, dt²/2; dt²/2, dt]；從 P = 0 推 10 s，速度變異 / qT 與位置變異 / (qT³/3) 偏差 ≤ 3e−11，步長 1 s 與 0.01 s 結果相同（門檻 1e−6）。C30 改用 PSD 後 ANEES 5.84–6.23，仍在 [5.08, 7.00] 內。(3) 創新協方差奇異時 `update_position` 回傳 false、狀態與協方差不變，不再 panic。測試的載具與狀態都是測試輸入，不是 Starship 數值 |
-| C94 | 稽核器漏洞（規格書 §16.9，外部稽核 §2.3，監督核對 #15–#18） | ✅ 2026-12-05（CI 全綠於 4a7afb0） | `tests/checkpoints/C94_auditor_gaps.test.ts` | 每個漏洞一個反例測試，都先在舊稽核器上確認失敗（9 項中 6 項紅，另 3 項檢查新產生的報告內容）：(1) `lookup` 看得懂 `sensors[13].noise_sigma`；(2) simulated 的 derived\_from 不存在時報錯；(3) 依賴鏈跨檔追蹤，sourced 的 depends\_on 也追：entry.yaml 的 12 個太空天氣值因依賴維基百科發射時刻而被標記（via 有內容）；(4) simulated 值記錄它依賴的標記值；(5) primary\_cited\_not\_yet\_read 當成二手來源。C73 的二手清單改掃全部 6 個資料檔：從 0 筆變 14 筆（Flight 7 的 9 個事件時間，S6a 沒有時間軸所以改只掛 S6，等 C96 由直播重新量測；ascent.yaml 的 perigee\_min／max；Flight 11 軌道 2 筆；sensors 的 FOX 26 依據）；標記清單 54 筆，15 筆有 via。sensors\[24\] 的示意最大動壓狀態（ρ 0.3、v 450，假的 derived\_from）改用 Flight 7 官方直播疊字實測：T+63 s、高度 8,612 m（疊字整數 km，四捨五入與截斷兩種讀法取中點，±174 m）、速度 316.5 m/s、US1976 密度 0.4885 kg/m³、q 24.5 kPa（`tools/f7_max_q.py`，`data/reports/f7_max_q.json`）；q 誤差預算重算為 459 Pa（密度 396、風 232、導航 4.6）。13 筆過期的「Sample rate stays unverified」註解改正。code\_constants 的 Re 1200、Bo 0.84、TN D-3789 小貯箱係數改標 analog；supervisor.rs 的 1° 閉合門檻登記為待補（C90） |
+| C88 | 導引與導航數學錯誤（規格書 §16.9，外部稽核 #2、#5） | 進行中（規格 rev 347 加入 Cholesky 與傾角斷言；修正後等 CI 全綠再打勾） | `tests/checkpoints/C88_guidance_navigation_math.rs`（另 C30 測試改用 PSD） | (1) 入軌導引的 residual 航跡角改為減去徑向與平面外分量後的真角度（e109207），新增任意 γ 的關機條件 `Cutoff`：閉迴路導引到 γ = +5° 與 −3°，半徑、速度、γ 誤差 < 1e−3 m、1e−4 m/s、6e−14 rad，遠／近地點與由 (r, v, γ) 解析算出的值差 < 1 mm（門檻 1 m、0.01 m/s、1e−6 rad、1 m，跑之前定）。(2) EKF 過程雜訊改為 PSD（m²/s³），連續白雜訊 Q = q[dt³/3, dt²/2; dt²/2, dt]；從 P = 0 推 10 s，速度變異 / qT 與位置變異 / (qT³/3) 偏差 ≤ 3e−11，步長 1 s 與 0.01 s 結果相同（門檻 1e−6）。C30 改用 PSD 後 ANEES 5.84–6.23，仍在 [5.08, 7.00] 內。(3) 創新協方差奇異時 `update_position` 回傳 false、狀態與協方差不變，不再 panic。測試的載具與狀態都是測試輸入，不是 Starship 數值 |
+| C94 | 稽核器漏洞（規格書 §16.9，外部稽核 §2.3，監督核對 #15–#18） | 進行中（審查 16 R16-1 退回；覆檢 #19–#23 已修，等 CI 全綠再打勾） | `tests/checkpoints/C94_auditor_gaps.test.ts` | 每個漏洞一個反例測試，都先在舊稽核器上確認失敗（9 項中 6 項紅，另 3 項檢查新產生的報告內容）：(1) `lookup` 看得懂 `sensors[13].noise_sigma`；(2) simulated 的 derived\_from 不存在時報錯；(3) 依賴鏈跨檔追蹤，sourced 的 depends\_on 也追：entry.yaml 的 12 個太空天氣值因依賴維基百科發射時刻而被標記（via 有內容）；(4) simulated 值記錄它依賴的標記值；(5) primary\_cited\_not\_yet\_read 當成二手來源。C73 的二手清單改掃全部 6 個資料檔：從 0 筆變 14 筆（Flight 7 的 9 個事件時間，S6a 沒有時間軸所以改只掛 S6，等 C96 由直播重新量測；ascent.yaml 的 perigee\_min／max；Flight 11 軌道 2 筆；sensors 的 FOX 26 依據）；標記清單 54 筆，15 筆有 via。sensors\[24\] 的示意最大動壓狀態（ρ 0.3、v 450，假的 derived\_from）改用 Flight 7 官方直播疊字實測：T+63 s、高度 8,612 m（疊字整數 km，四捨五入與截斷兩種讀法取中點，±174 m）、速度 316.5 m/s、US1976 密度 0.4885 kg/m³、q 24.5 kPa（`tools/f7_max_q.py`，`data/reports/f7_max_q.json`）；q 誤差預算重算為 459 Pa（密度 396、風 232、導航 4.6）。13 筆過期的「Sample rate stays unverified」註解改正。code\_constants 的 Re 1200、Bo 0.84、TN D-3789 小貯箱係數改標 analog；supervisor.rs 的 1° 閉合門檻登記為待補（C90） |
 | C96 | 發射場與時間（規格書 §16.9） | 進行中（第 1 部分 Flight 7 事件時間完成，等 CI；其餘待做） | `tests/checkpoints/C96_flight7_event_times.test.ts` | 第 1 部分（P0，A1 校準航次最急）：Flight 7 事件時間原本掛 [S6, S6a] 標 sourced，但 S6a 沒有時間軸，實際只靠維基百科。改由官方直播逐格量測（`tools/f7_engine_events.py`，`data/reports/f7_engine_events.json`）：任務時鐘由疊字跳秒的相位定出（假設截斷顯示，相位分散 0.34–0.40 s），助推器 33 顆、Ship 6 顆引擎圖示逐格判斷亮滅。結果：MECO T+155.1 s（維基 152；速度疊字在 154.4 s 停止加速、155.5 s 到頂，互相印證）、熱分離 Ship 引擎全亮 162.0 s（維基 160；助推器速度 160.3 s 開始下降，點火程序最多早 1.7 s）、返航點火 3→12 顆 165.25 s、返航結束 3→0 顆 218.53 s、著陸點火 0→13 顆 391.11 s、捕捉（速度歸零，同 C77）415.0 s。直播看不到的三項（max-q 節流、熱分離環拋棄、跨音速）改標 unofficial 並記錄搜尋。C28 依新 MECO 重算（觀測窗終點取 MECO−1 s 與速度讀數最後一筆的較小者）。剩下：發射台 WGS84 座標、各航次 UTC 發射時刻、計畫時間軸改標計畫值、Flight 11 軌道根數、perigee 範圍、太空天氣重算 |
 | C90 | 接觸與捕捉的假物理（規格書 §16.9；監督核對 #6；監督裁定 20） | 進行中（塔臂監督器 P0 部分完成，等 CI；接觸模型 P1 待做） | `tests/checkpoints/C90_tower_supervisor_physics.rs` | 塔臂監督器重寫：分成真值設備與監督器，監督器只看得到每 10 ms 的感測器與通訊時間戳、兩臂角度與開始追蹤時的阻尼器自檢結果，讀不到注入的故障與時間（同一故障在 2 s 與 4 s 注入，偵測延遲 0.39／0.40 s，差一步以內）；追蹤誤差改雙側（臂跑太快也中止）；commit\_margin 真正使用（承諾點後才偵測到的故障判 LateFault）；閉合判定改用 tower.yaml 的 arms.closed\_tolerance（unverified），刪除寫死的 1.0°、0.2、3.0；接觸速度由 Flight 7 直播量得的最終減速 1.223 m/s² 積分到量得的接近速度 0.53 m/s。依裁定 20：預測接觸速度超過硬撞上限就中止的判定移除（上限沒有來源，且 Flight 7 以約 0.53 m/s 成功捕捉，已排除 0.5 m/s 的佔位值），hard\_impact\_speed 刪除佔位值並記錄搜尋，另立 measured.observed\_successful\_contact\_speed（sourced，0.53 m/s，讀數約 0.3–0.8 m/s）作為上限的下限，只報告。C90 測試的監督器設定是測試輸入，不讀佔位值。剩下（P1）：接觸模型改 ECEF／移動有限平面、靜摩擦、掠擦接觸偵測 |
 | C91 | 流體、熱力與氣動的數值漏洞（規格書 §16.9，外部稽核 #7、#8、#10、#11） | 進行中（第 1 部分完成，等 CI；貯箱蒸發待做） | `tests/checkpoints/C91_numerical_guards.rs` | 第 1 部分，每項都先確認舊程式失敗：(1) 晃動單擺側向項補乘 cos θ：側向 0.5 g 時平衡角 −0.463648 rad = −atan(0.5)（舊式得 −asin(0.5) = −0.5236）；60° 自由擺週期與完全橢圓積分（AGM）精確解相對差 < 1e−6；擺長可隨液位更新（`set_depth`）；ξ₁₁ 只算一次後快取。(2) `cp_max` 在 M < 1 改用等熵式（舊的正激波皮托式在 M < 0.378 得 NaN），M = 0 為 1，M = 1 兩式一致，M 0–35 全部有限。(3) Tauber 式 (41) 在 V = 0、h∞ = 0 回傳 0（舊式 0/0）。(4) 再入預測器在翻轉高度之上停住時回傳原狀態，不再外插（舊程式外插出 −231,728 m/s）。剩下：貯箱蒸發改依 Clausius–Clapeyron 與氣相焓 h\_g、除零保護（第 2 部分） |
@@ -153,39 +153,55 @@
 
 ## 新增（2026-12-05，外部稽核報告與 3D 高仿，規格書 §16.9）
 
-外部稽核報告、監督逐項核對與監督裁定 18 排成 C88–C124，總數 124。優先等級與順序以規格書 §16.9 為準。依裁定 18，C65–C68 改稱「尺寸骨架」，維持打勾。監督確認為循環驗證或死碼斷言的 C20、C30、C61、C80 改回待補依據，等 C95 修好。
+外部稽核、覆檢報告與監督裁定 19–22 排成 C88–C140，總數 140（規格 rev 347）。優先等級、依賴與順序以規格書 §16.9 為準。「併入 Cxx」的列保留編號但不單獨打勾。依裁定 21，C65–C68 的 GLB 作廢、改回待補依據；C63 重新定義為 M0、C64 為 M1。
 
 | 編號 | 優先 | 內容 | 狀態 |
 |---|---|---|---|
-| C89 | P0 | Raptor 推力室膨脹比自相矛盾 | 待做 |
-| C92 | P1 | 積分與剛體 | 待做 |
-| C93 | P2 | 前端 Worker | 待做 |
-| C95 | P0（C80、C30、C50、C82 先做）／P1（其餘） | 無效測試（§4.2） | 待做 |
+| C89 | P0 | Raptor 推力室 | 待做 |
+| C92 | P1 | 積分器 | 待做 |
+| C93 | P2 | 清理 | 待做 |
+| C95 | P0 | 無效測試的 P0 部分 | 待做 |
 | C97 | P0 | 載具總體數據 | 待做 |
-| C98 | P1 | Starbase 大氣與風 | 待做 |
-| C99 | P1 | Raptor L1 類比重建（§2.4） | 待做 |
+| C98 | P1 | Starbase 大氣與風資料 | 待做 |
+| C99 | P1 | Raptor L1 類比重建，依監督裁定 19 | 待做 |
 | C100 | P1 | entry.yaml 的 17 個佔位值 | 待做 |
-| C101 | P1 | 氣動類比 | 待做 |
-| C102 | P1（GNSS）／P2（其餘） | 感測器與塔 | 待做 |
-| C103 | P2 | 其他類比與量測 | 待做 |
-| C104 | P1（整合前必須完成） | 地球模型 | 待做 |
+| C101 | P1 | 氣動類比資料 | 待做 |
+| C102 | P1 | 太空級 GNSS 取代有 600 m/s 出口管制限速的 OEM729 | 待做 |
+| C103 | — | 拆散或併入（規格 rev 347） | 併入 C108、C64、C134 |
+| C104 | P1 | 地球模型 | 待做 |
 | C105 | P1 | 大氣與風 | 待做 |
 | C106 | P1 | 剛體與結構 | 待做 |
-| C107 | P1 | 全速域氣動 | 待做 |
-| C108 | P1 | 加熱與 TPS | 待做 |
-| C109 | P1 | 推進暫態 | 待做 |
-| C110 | P1 | 流體與貯箱 | 待做 |
-| C111 | P1 | GNC 與感測器 | 待做 |
-| C112 | P0 | 整合模擬器 | 待做 |
-| C113 | P2 | 單元與邊界測試 | 待做 |
-| C114 | P1 | 多物理耦合測試 | 待做 |
-| C115 | P0 | 全任務閉迴路 6DOF | 待做 |
+| C107 | P1 | 全速域係數表 | 待做 |
+| C108 | P1 | 再入加熱 | 待做 |
+| C109 | P1 | 啟停暫態與 NPSH | 待做 |
+| C110 | P1 | 晃動回耦合 6DOF | 待做 |
+| C111 | P1 | 姿態控制與大氣段導引 | 待做 |
+| C112 | P1 | 整合第一段，上升段垂直切片 | 待做 |
+| C113 | P2 | 邊界與 property 測試 | 待做 |
+| C114 | — | 拆散或併入（規格 rev 347） | 併入各子系統 |
+| C115 | P1 | 全任務 E2E | 待做 |
 | C116 | P1 | 非理想環境蒙地卡羅 | 待做 |
-| C117 | P1 | 故障注入 | 待做 |
-| C118 | P1 | 推進暫態與包絡 | 待做 |
-| C119 | P0 | 嚴格留出驗證 | 待做 |
-| C120 | P1 | 高仿幾何：Super Heavy（細節清單、面數、同視角比對 IoU ≥ 0.95、Nicholas 目視確認） | 待做 |
-| C121 | P1 | 高仿幾何：Ship（細節清單、面數、同視角比對 IoU ≥ 0.95、Nicholas 目視確認） | 待做 |
-| C122 | P1 | 高仿幾何：Raptor 3 與 RVac 3（細節清單、面數、同視角比對 IoU ≥ 0.95、Nicholas 目視確認） | 待做 |
-| C123 | P1 | 高仿幾何：發射塔與發射台（細節清單、面數、同視角比對 IoU ≥ 0.95、Nicholas 目視確認） | 待做 |
-| C124 | P1 | 高仿幾何：捕捉臂與滑車（細節清單、面數、同視角比對 IoU ≥ 0.95、Nicholas 目視確認） | 待做 |
+| C117 | P1 | 推進故障注入 | 待做 |
+| C118 | — | 拆散或併入（規格 rev 347） | 併入 C109 |
+| C119 | P1 | 嚴格留出驗證 | 待做 |
+| C120 | P1 | Super Heavy V3 | 待做 |
+| C121 | P1 | Ship V3 | 待做 |
+| C122 | P1 | Raptor 3 與 RVac 3 外觀資產 | 待做 |
+| C123 | P1 | 塔、發射台與快速斷接臂 | 待做 |
+| C124 | P1 | 捕捉臂與滑車 | 待做 |
+| C125 | P1 | Raptor 3 內部剖面 | 待做 |
+| C126 | P1 | 環境與相機 | 待做 |
+| C127 | P1 | 特效與音效 | 待做 |
+| C128 | P1 | 接觸模型 | 待做 |
+| C129 | P1 | 其餘無效測試 | 待做 |
+| C130 | P1 | 發射時刻與軌道 | 待做 |
+| C131 | P1 | 稀薄流力矩、熱分離羽流衝擊與羽流誘導分離、發射台地面效應 | 待做 |
+| C132 | P1 | TPS 傳導與熱滲入 | 待做 |
+| C133 | P1 | 噴流分離、TVC 與熄火 | 待做 |
+| C134 | P1 | 貯箱熱力與管路 | 待做 |
+| C135 | P1 | 助推器返航、著陸與捕捉 | 待做 |
+| C136 | P1 | Ship 再入與翻轉 | 待做 |
+| C137 | P1 | EKF 與感測器誤差 | 待做 |
+| C138 | P1 | 整合後續各段 | 待做 |
+| C139 | P1 | 其他故障注入 | 待做 |
+| C140 | P2 | 其餘感測器規格 | 待做 |

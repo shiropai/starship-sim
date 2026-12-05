@@ -20,8 +20,9 @@ const ev = v.flights.flight7.events as Record<string, { value: number; status: s
 const rep = JSON.parse(readFileSync(`${root}data/reports/f7_engine_events.json`, 'utf8')).videos;
 const asc = rep['f7_ascent_1080.mp4'];
 const cat = rep['f7_catch_1080.mp4'];
-const find = (list: { from: number; to: number; t_plus_s: number }[], from: number, to: number) => {
-  const e = list.find((x) => x.from === from && x.to === to);
+type Tr = { from: number; to: number; t_plus_s: number; accepted: boolean };
+const find = (list: Tr[], from: number, to: number) => {
+  const e = list.find((x) => x.accepted && x.from === from && x.to === to);
   expect(e, `transition ${from} -> ${to}`).toBeDefined();
   return e!.t_plus_s;
 };
@@ -42,10 +43,18 @@ describe('C96 Flight 7 event times', () => {
     expect(asc.booster_dots).toBe(33);
     expect(asc.ship_dots).toBe(6);
     const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(0.01);
+    // Re-audit #28: debounced clock, tick count within 5 % of the expected one.
+    for (const r of [asc, cat]) expect(Math.abs(r.clock.missing_or_extra)).toBeLessThanOrEqual(0.05 * r.clock.expected_ticks);
+    // Re-audit #29: implausible icon readings are rejected, never used.
+    const rejected = [...asc.ship, ...asc.booster, ...cat.booster].filter((e: Tr) => !e.accepted);
+    expect(rejected.some((e: Tr) => e.t_plus_s > 97 && e.t_plus_s < 99)).toBe(true); // background through the hollow Ship icon
+    expect(rejected.some((e: Tr) => e.t_plus_s > 419)).toBe(true); // icons fading after the catch
+    for (const e of [...asc.ship, ...asc.booster, ...cat.booster] as Tr[]) if (e.accepted) expect([0, 3, 6, 12, 13, 33]).toContain(e.to);
     near(ev.meco.value, find(asc.booster, 33, 3));
     near(ev.boostback_start.value, find(asc.booster, 3, 12));
     near(ev.boostback_end.value, find(asc.booster, 3, 0));
     expect(Math.abs(ev.hot_staging.value - find(asc.ship, 0, 6))).toBeLessThanOrEqual(0.05);
+    expect((ev.hot_staging as unknown as { uncertainty: string }).uncertainty).toContain('-1.7 s / +0.2 s');
     near(ev.booster_landing_burn_start.value, find(cat.booster, 0, 13));
     near(ev.booster_catch.value, tower.measured.flight7_speed_zero_time.value);
     // The clock offset of the catch section agrees with the one C77 used (T = t_video + 360.6 s, +/-0.1 s).

@@ -14,5 +14,5 @@ export function dataDoc(f: string): unknown {
   return cache.get(f);
 }
 export function auditDataFile(f: string, doc: unknown = dataDoc(f)): AuditResult {
-  return auditParams(doc, DATA_FILES.filter((o) => o !== f).map(dataDoc));
+  return auditParams(doc, Object.fromEntries(DATA_FILES.filter((o) => o !== f).map((o) => [`${o}.yaml`, dataDoc(o)])));
 }
