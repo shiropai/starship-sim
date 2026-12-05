@@ -2,7 +2,31 @@
 # fixed before the guidance was run; none are SpaceX data.
 meta:
   schema_version: 1
-sources: {}
+sources:
+  JOOSTEN_1985:
+    title: "Joosten (NASA JSC), Descent Guidance and Mission Planning for Space Shuttle (1985), NTRS 19850008593, read 2026-12-05"
+    url: https://ntrs.nasa.gov/citations/19850008593
+    kind: primary
+  F10_WEBCAST:
+    title: "SpaceX, Starship Flight 10 official webcast replay (X broadcast 1lPKqvNwLREGb); entry section broadcast 5379-5739 s (720p), ship SPEED (km/h), ALTITUDE (km) and T+ clock read by tools/webcast_overlay.py at 1 frame/s; readings in data/reference/webcast/f10_entry_overlay.json"
+    url: https://x.com/i/broadcasts/1lPKqvNwLREGb
+    kind: primary
+  F11_WEBCAST:
+    title: "SpaceX, Starship's Eleventh Flight Test official webcast replay (X broadcast 1mrGmBjyEZgJy); entry section broadcast 4305-4785 s (720p), read as for Flight 10; readings in data/reference/webcast/f11_entry_overlay.json"
+    url: https://x.com/i/broadcasts/1mrGmBjyEZgJy
+    kind: primary
+  F13_WEBCAST:
+    title: "SpaceX, Starship's Thirteenth Flight Test official webcast replay (X broadcast 1AJEmmYdMDnJL, embedded on the SpaceX Flight 13 page); entry section broadcast 4386-4866 s (720p), read as for Flight 10; readings in data/reference/webcast/f13_entry_overlay.json"
+    url: https://x.com/i/broadcasts/1AJEmmYdMDnJL
+    kind: primary
+  F15_WEBCAST:
+    title: "SpaceX, Starship Flight 15 official webcast replay (X broadcast 2brajgZlOKRMka, embedded on the SpaceX Flight 15 page); entry section broadcast 81904-82414 s (720p), read as for Flight 10; readings in data/reference/webcast/f15_entry_overlay.json. Orbit check frame: broadcast 60000 s shows T+15:50:25, SPEED 26433 km/h, ALTITUDE 259 km"
+    url: https://x.com/i/broadcasts/2brajgZlOKRMka
+    kind: primary
+  F15_PAGE:
+    title: "SpaceX, Starship Flight 15 page, flight timeline (all times approximate): STARSHIP ENTRY 22:10:46, read 2026-12-05"
+    url: https://www.spacex.com/launches/starship-flight-15
+    kind: primary
 vehicle:
   entry_mass: { value: null, unit: kg, status: unverified, note: "Ship dry mass (Block 2: unverified) plus landing propellant; not public. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 120000 }
   reference_area: { value: null, unit: m^2, status: unverified, note: "Planform length × diameter (52.1 m × 9 m, both sourced in vehicle.yaml). C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 468.9 }
@@ -19,6 +43,34 @@ limits:
   flip_miss: { value: null, unit: m, status: unverified, note: "Range error the landing burn and flip can still correct before the catch. Review 4 R4-3: the correctable range error is a vehicle capability (thrust, mass, propellant, aero), a physical quantity; unverified until it can be derived from landing-burn data (C76).", kind: physical, placeholder: 1000 }
   heat_flux: { value: null, unit: W/m^2, status: unverified, kind: physical, placeholder: 1000000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
   dynamic_pressure: { value: null, unit: Pa, status: unverified, kind: physical, placeholder: 30000, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
+interface_states:
+  note: "C76 / spec 16.6 A10: entry-interface state of each flight, used only as the boundary condition of the same flight (report only). Entry interface = 121.92 km (400,000 ft) crossing, see interface_altitude. Overlay speed is Earth-relative: on Flight 15 in orbit the overlay showed 26,433 km/h (7,342 m/s) at 259 km (T+15:50:25); an inertial speed that low at 259 km would need a semi-major axis 1/a = 2/r - v^2/mu with r = 6,371 + 259 km gives a = 6,009 km, below the Earth's radius, which is impossible for a vehicle still in orbit 6 h later, so the overlay speed is not inertial. Its value matches the inertial circular speed (7,754 m/s) minus the Earth's surface rotation at mid latitudes. The altitude reference (ellipsoid or sphere) is not stated."
+  interface_altitude: { value: 121920, unit: m, status: analog, kind: physical, sources: [ JOOSTEN_1985 ], reference_system: "Space Shuttle entry interface", pages: "Joosten 1985 p.114 (PDF p.2): entry conditions are defined by the flight-path angle and inertial velocity at entry interface (400 000 feet altitude)", similarity: "Same convention for a lifting orbital entry vehicle; SpaceX does not publish an entry-interface altitude. 400,000 ft = 121.92 km exactly.", note: "C76: used only to fix where the webcast state is read." }
+  flight10:
+    config: block2
+    t_plus: { value: 2492.8, unit: s, status: sourced, kind: physical, sources: [ F10_WEBCAST ], note: "Mission time of the 121.92 km crossing from a quadratic least-squares fit of 218 altitude readings (110-135 km, integer km) against the overlay clock; 1 sigma 2.9 s (the overlay does not say whether it rounds or truncates altitude: +/-0.5 km uniform over |hdot|). Reproduced by tools/entry_interface.py and C76_entry_interface.test.ts." }
+    speed: { value: 7415.5, unit: m/s, status: sourced, kind: physical, sources: [ F10_WEBCAST ], note: "Overlay speed at the crossing from a line fitted to the readings within +/-30 s (1 km/h steps); fit 1 sigma 0.01 m/s. Earth-relative, not inertial: see meta note on the overlay speed." }
+    altitude_rate: { value: -100.9, unit: m/s, status: sourced, kind: physical, sources: [ F10_WEBCAST ], note: "Slope of the quadratic altitude fit at the crossing; 1 sigma 0.3 m/s from the least-squares covariance." }
+    flight_path_angle: { value: -0.78, unit: deg, status: derived, kind: physical, formula: "gamma = asin(altitude_rate / speed)", derived_from: [ interface_states.flight10.altitude_rate, interface_states.flight10.speed ], note: "1 sigma 0.0023 deg (first-order propagation). Relative to the local horizontal in the Earth-fixed frame (the speed is Earth-relative)." }
+  flight11:
+    config: block2
+    t_plus: { value: 2477.5, unit: s, status: sourced, kind: physical, sources: [ F11_WEBCAST ], note: "Mission time of the 121.92 km crossing from a quadratic least-squares fit of 234 altitude readings (110-135 km, integer km) against the overlay clock; 1 sigma 2.9 s (the overlay does not say whether it rounds or truncates altitude: +/-0.5 km uniform over |hdot|). Reproduced by tools/entry_interface.py and C76_entry_interface.test.ts." }
+    speed: { value: 7417.0, unit: m/s, status: sourced, kind: physical, sources: [ F11_WEBCAST ], note: "Overlay speed at the crossing from a line fitted to the readings within +/-30 s (1 km/h steps); fit 1 sigma 0.01 m/s. Earth-relative, not inertial: see meta note on the overlay speed." }
+    altitude_rate: { value: -100.3, unit: m/s, status: sourced, kind: physical, sources: [ F11_WEBCAST ], note: "Slope of the quadratic altitude fit at the crossing; 1 sigma 0.28 m/s from the least-squares covariance." }
+    flight_path_angle: { value: -0.775, unit: deg, status: derived, kind: physical, formula: "gamma = asin(altitude_rate / speed)", derived_from: [ interface_states.flight11.altitude_rate, interface_states.flight11.speed ], note: "1 sigma 0.0022 deg (first-order propagation). Relative to the local horizontal in the Earth-fixed frame (the speed is Earth-relative)." }
+  flight13:
+    config: v3
+    t_plus: { value: 2509.1, unit: s, status: sourced, kind: physical, sources: [ F13_WEBCAST ], note: "Mission time of the 121.92 km crossing from a quadratic least-squares fit of 202 altitude readings (110-135 km, integer km) against the overlay clock; 1 sigma 2.5 s (the overlay does not say whether it rounds or truncates altitude: +/-0.5 km uniform over |hdot|). Reproduced by tools/entry_interface.py and C76_entry_interface.test.ts." }
+    speed: { value: 7413.6, unit: m/s, status: sourced, kind: physical, sources: [ F13_WEBCAST ], note: "Overlay speed at the crossing from a line fitted to the readings within +/-30 s (1 km/h steps); fit 1 sigma 0.01 m/s. Earth-relative, not inertial: see meta note on the overlay speed." }
+    altitude_rate: { value: -116.8, unit: m/s, status: sourced, kind: physical, sources: [ F13_WEBCAST ], note: "Slope of the quadratic altitude fit at the crossing; 1 sigma 0.36 m/s from the least-squares covariance." }
+    flight_path_angle: { value: -0.903, unit: deg, status: derived, kind: physical, formula: "gamma = asin(altitude_rate / speed)", derived_from: [ interface_states.flight13.altitude_rate, interface_states.flight13.speed ], note: "1 sigma 0.0028 deg (first-order propagation). Relative to the local horizontal in the Earth-fixed frame (the speed is Earth-relative)." }
+  flight15:
+    config: v3
+    t_plus: { value: 79300.3, unit: s, status: sourced, kind: physical, sources: [ F15_WEBCAST ], note: "Mission time of the 121.92 km crossing from a quadratic least-squares fit of 250 altitude readings (110-135 km, integer km) against the overlay clock; 1 sigma 3.1 s (the overlay does not say whether it rounds or truncates altitude: +/-0.5 km uniform over |hdot|). Reproduced by tools/entry_interface.py and C76_entry_interface.test.ts." }
+    speed: { value: 7453.5, unit: m/s, status: sourced, kind: physical, sources: [ F15_WEBCAST ], note: "Overlay speed at the crossing from a line fitted to the readings within +/-30 s (1 km/h steps); fit 1 sigma 0.01 m/s. Earth-relative, not inertial: see meta note on the overlay speed." }
+    altitude_rate: { value: -91.9, unit: m/s, status: sourced, kind: physical, sources: [ F15_WEBCAST ], note: "Slope of the quadratic altitude fit at the crossing; 1 sigma 0.25 m/s from the least-squares covariance." }
+    flight_path_angle: { value: -0.707, unit: deg, status: derived, kind: physical, formula: "gamma = asin(altitude_rate / speed)", derived_from: [ interface_states.flight15.altitude_rate, interface_states.flight15.speed ], note: "1 sigma 0.0019 deg (first-order propagation). Relative to the local horizontal in the Earth-fixed frame (the speed is Earth-relative)." }
+  flight15_spacex_entry_event: { value: 79846, unit: s, status: sourced, kind: physical, sources: [ F15_PAGE ], note: "SpaceX timeline 'STARSHIP ENTRY' 22:10:46 (approximate). It is 546 s after the 121.92 km crossing, when the overlay reads 84.4 km (T+22:10:40, broadcast section 82354-82834 s), so SpaceX's entry event is not the 400,000 ft interface; report only." }
 monte_carlo:
   runs: { value: 100, unit: "1", status: design, kind: numerical, evidence: "Statistics: 0 failures in N runs bounds the failure probability below 3/N at 95 % (rule of three); pending C82." }
   sigma_fpa: { value: null, unit: deg, status: unverified, kind: physical, placeholder: 0.1, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }

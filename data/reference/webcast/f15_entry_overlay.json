@@ -1,0 +1,3072 @@
+{
+"video": "f15_entry_a_720.mp4",
+"layout": "720p",
+"columns": {
+"frame": "1 per second",
+"speed": "km/h",
+"altitude": "km",
+"clock": "T+ seconds"
+},
+"rows": [
+{
+"frame": 1,
+"speed": 26665,
+"altitude": 159.0,
+"clock": 78930
+},
+{
+"frame": 2,
+"speed": 26665,
+"altitude": 159.0,
+"clock": 78931
+},
+{
+"frame": 3,
+"speed": 26666,
+"altitude": 159.0,
+"clock": 78932
+},
+{
+"frame": 4,
+"speed": 26666,
+"altitude": 159.0,
+"clock": 78933
+},
+{
+"frame": 5,
+"speed": 26667,
+"altitude": 159.0,
+"clock": 78934
+},
+{
+"frame": 6,
+"speed": 26667,
+"altitude": 159.0,
+"clock": 78935
+},
+{
+"frame": 7,
+"speed": 26668,
+"altitude": 159.0,
+"clock": 78936
+},
+{
+"frame": 8,
+"speed": 26668,
+"altitude": 159.0,
+"clock": 78937
+},
+{
+"frame": 9,
+"speed": 26668,
+"altitude": 158.0,
+"clock": 78938
+},
+{
+"frame": 10,
+"speed": 26669,
+"altitude": 158.0,
+"clock": 78939
+},
+{
+"frame": 11,
+"speed": 26669,
+"altitude": 158.0,
+"clock": 78940
+},
+{
+"frame": 12,
+"speed": 26670,
+"altitude": 158.0,
+"clock": 78941
+},
+{
+"frame": 13,
+"speed": 26670,
+"altitude": 158.0,
+"clock": 78942
+},
+{
+"frame": 14,
+"speed": 26671,
+"altitude": 158.0,
+"clock": 78943
+},
+{
+"frame": 15,
+"speed": 26671,
+"altitude": 158.0,
+"clock": 78944
+},
+{
+"frame": 16,
+"speed": 26672,
+"altitude": 158.0,
+"clock": 78945
+},
+{
+"frame": 17,
+"speed": 26672,
+"altitude": 158.0,
+"clock": 78946
+},
+{
+"frame": 18,
+"speed": 26673,
+"altitude": 157.0,
+"clock": 78947
+},
+{
+"frame": 19,
+"speed": 26673,
+"altitude": 157.0,
+"clock": 78948
+},
+{
+"frame": 20,
+"speed": 26674,
+"altitude": 157.0,
+"clock": 78949
+},
+{
+"frame": 21,
+"speed": 26674,
+"altitude": 157.0,
+"clock": 78950
+},
+{
+"frame": 22,
+"speed": 26675,
+"altitude": 157.0,
+"clock": 78951
+},
+{
+"frame": 23,
+"speed": 26675,
+"altitude": 157.0,
+"clock": 78952
+},
+{
+"frame": 24,
+"speed": 26676,
+"altitude": 157.0,
+"clock": 78953
+},
+{
+"frame": 25,
+"speed": 26676,
+"altitude": 157.0,
+"clock": 78954
+},
+{
+"frame": 26,
+"speed": 26677,
+"altitude": 157.0,
+"clock": 78955
+},
+{
+"frame": 27,
+"speed": 26677,
+"altitude": 156.0,
+"clock": 78956
+},
+{
+"frame": 28,
+"speed": 26678,
+"altitude": 156.0,
+"clock": 78957
+},
+{
+"frame": 29,
+"speed": 26678,
+"altitude": 156.0,
+"clock": 78958
+},
+{
+"frame": 30,
+"speed": 26679,
+"altitude": 156.0,
+"clock": 78959
+},
+{
+"frame": 31,
+"speed": 26679,
+"altitude": 156.0,
+"clock": 78960
+},
+{
+"frame": 32,
+"speed": 26680,
+"altitude": 156.0,
+"clock": 78961
+},
+{
+"frame": 33,
+"speed": 26680,
+"altitude": 156.0,
+"clock": 78962
+},
+{
+"frame": 34,
+"speed": 26680,
+"altitude": 156.0,
+"clock": 78963
+},
+{
+"frame": 35,
+"speed": 26681,
+"altitude": 156.0,
+"clock": 78964
+},
+{
+"frame": 36,
+"speed": 26681,
+"altitude": 156.0,
+"clock": 78965
+},
+{
+"frame": 37,
+"speed": 26682,
+"altitude": 155.0,
+"clock": 78966
+},
+{
+"frame": 38,
+"speed": 26682,
+"altitude": 155.0,
+"clock": 78967
+},
+{
+"frame": 39,
+"speed": 26683,
+"altitude": 155.0,
+"clock": 78968
+},
+{
+"frame": 40,
+"speed": 26683,
+"altitude": 155.0,
+"clock": 78969
+},
+{
+"frame": 41,
+"speed": 26684,
+"altitude": 155.0,
+"clock": 78970
+},
+{
+"frame": 42,
+"speed": 26684,
+"altitude": 155.0,
+"clock": 78971
+},
+{
+"frame": 43,
+"speed": 26685,
+"altitude": 155.0,
+"clock": 78972
+},
+{
+"frame": 44,
+"speed": 26685,
+"altitude": 155.0,
+"clock": 78973
+},
+{
+"frame": 45,
+"speed": 26686,
+"altitude": 155.0,
+"clock": 78974
+},
+{
+"frame": 46,
+"speed": 26686,
+"altitude": 154.0,
+"clock": 78975
+},
+{
+"frame": 47,
+"speed": 26687,
+"altitude": 154.0,
+"clock": 78976
+},
+{
+"frame": 48,
+"speed": 26687,
+"altitude": 154.0,
+"clock": 78977
+},
+{
+"frame": 49,
+"speed": 26687,
+"altitude": 154.0,
+"clock": 78978
+},
+{
+"frame": 50,
+"speed": 26688,
+"altitude": 154.0,
+"clock": 78979
+},
+{
+"frame": 51,
+"speed": 26688,
+"altitude": 154.0,
+"clock": 78980
+},
+{
+"frame": 52,
+"speed": 26689,
+"altitude": 154.0,
+"clock": 78981
+},
+{
+"frame": 53,
+"speed": 26689,
+"altitude": 154.0,
+"clock": 78982
+},
+{
+"frame": 54,
+"speed": 26690,
+"altitude": 154.0,
+"clock": 78983
+},
+{
+"frame": 55,
+"speed": 26690,
+"altitude": 154.0,
+"clock": 78984
+},
+{
+"frame": 56,
+"speed": 26691,
+"altitude": 153.0,
+"clock": 78985
+},
+{
+"frame": 57,
+"speed": 26691,
+"altitude": 153.0,
+"clock": 78986
+},
+{
+"frame": 58,
+"speed": 26692,
+"altitude": 153.0,
+"clock": 78987
+},
+{
+"frame": 59,
+"speed": 26692,
+"altitude": 153.0,
+"clock": 78988
+},
+{
+"frame": 60,
+"speed": 26693,
+"altitude": 153.0,
+"clock": 78989
+},
+{
+"frame": 61,
+"speed": 26693,
+"altitude": 153.0,
+"clock": 78990
+},
+{
+"frame": 62,
+"speed": 26693,
+"altitude": 153.0,
+"clock": 78991
+},
+{
+"frame": 63,
+"speed": 26694,
+"altitude": 153.0,
+"clock": 78992
+},
+{
+"frame": 64,
+"speed": 26695,
+"altitude": 153.0,
+"clock": 78993
+},
+{
+"frame": 65,
+"speed": 26695,
+"altitude": 153.0,
+"clock": 78994
+},
+{
+"frame": 66,
+"speed": 26696,
+"altitude": 152.0,
+"clock": 78995
+},
+{
+"frame": 67,
+"speed": 26696,
+"altitude": 152.0,
+"clock": 78996
+},
+{
+"frame": 68,
+"speed": 26697,
+"altitude": 152.0,
+"clock": 78997
+},
+{
+"frame": 69,
+"speed": 26697,
+"altitude": 152.0,
+"clock": 78998
+},
+{
+"frame": 70,
+"speed": 26698,
+"altitude": 152.0,
+"clock": 78999
+},
+{
+"frame": 71,
+"speed": 26698,
+"altitude": 152.0,
+"clock": 79000
+},
+{
+"frame": 72,
+"speed": 26699,
+"altitude": 152.0,
+"clock": 79001
+},
+{
+"frame": 73,
+"speed": 26699,
+"altitude": 152.0,
+"clock": 79002
+},
+{
+"frame": 74,
+"speed": 26699,
+"altitude": 152.0,
+"clock": 79003
+},
+{
+"frame": 75,
+"speed": 26700,
+"altitude": 151.0,
+"clock": 79004
+},
+{
+"frame": 76,
+"speed": 26700,
+"altitude": 151.0,
+"clock": 79005
+},
+{
+"frame": 77,
+"speed": 26701,
+"altitude": 151.0,
+"clock": 79006
+},
+{
+"frame": 78,
+"speed": 26701,
+"altitude": 151.0,
+"clock": 79007
+},
+{
+"frame": 79,
+"speed": 26702,
+"altitude": 151.0,
+"clock": 79008
+},
+{
+"frame": 80,
+"speed": 26702,
+"altitude": 151.0,
+"clock": 79009
+},
+{
+"frame": 81,
+"speed": 26703,
+"altitude": 151.0,
+"clock": 79010
+},
+{
+"frame": 82,
+"speed": 26703,
+"altitude": 151.0,
+"clock": 79011
+},
+{
+"frame": 83,
+"speed": 26704,
+"altitude": 151.0,
+"clock": 79012
+},
+{
+"frame": 84,
+"speed": 26704,
+"altitude": 150.0,
+"clock": 79013
+},
+{
+"frame": 85,
+"speed": 26705,
+"altitude": 150.0,
+"clock": 79014
+},
+{
+"frame": 86,
+"speed": 26705,
+"altitude": 150.0,
+"clock": 79015
+},
+{
+"frame": 87,
+"speed": 26706,
+"altitude": 150.0,
+"clock": 79016
+},
+{
+"frame": 88,
+"speed": 26706,
+"altitude": 150.0,
+"clock": 79017
+},
+{
+"frame": 89,
+"speed": 26707,
+"altitude": 150.0,
+"clock": 79018
+},
+{
+"frame": 90,
+"speed": 26707,
+"altitude": 150.0,
+"clock": 79019
+},
+{
+"frame": 91,
+"speed": 26708,
+"altitude": 150.0,
+"clock": 79020
+},
+{
+"frame": 92,
+"speed": 26708,
+"altitude": 150.0,
+"clock": 79021
+},
+{
+"frame": 93,
+"speed": 26708,
+"altitude": 150.0,
+"clock": 79022
+},
+{
+"frame": 94,
+"speed": 26709,
+"altitude": 149.0,
+"clock": 79023
+},
+{
+"frame": 95,
+"speed": 26709,
+"altitude": 149.0,
+"clock": 79024
+},
+{
+"frame": 96,
+"speed": 26710,
+"altitude": 149.0,
+"clock": 79025
+},
+{
+"frame": 97,
+"speed": 26710,
+"altitude": 149.0,
+"clock": 79026
+},
+{
+"frame": 98,
+"speed": 26711,
+"altitude": 149.0,
+"clock": 79027
+},
+{
+"frame": 99,
+"speed": 26711,
+"altitude": 149.0,
+"clock": 79028
+},
+{
+"frame": 100,
+"speed": 26712,
+"altitude": 149.0,
+"clock": 79029
+},
+{
+"frame": 101,
+"speed": 26712,
+"altitude": 149.0,
+"clock": 79030
+},
+{
+"frame": 102,
+"speed": 26713,
+"altitude": 149.0,
+"clock": 79031
+},
+{
+"frame": 103,
+"speed": 26713,
+"altitude": 148.0,
+"clock": 79032
+},
+{
+"frame": 104,
+"speed": 26714,
+"altitude": 148.0,
+"clock": 79033
+},
+{
+"frame": 105,
+"speed": 26714,
+"altitude": 148.0,
+"clock": 79034
+},
+{
+"frame": 106,
+"speed": 26715,
+"altitude": 148.0,
+"clock": 79035
+},
+{
+"frame": 107,
+"speed": 26715,
+"altitude": 148.0,
+"clock": 79036
+},
+{
+"frame": 108,
+"speed": 26716,
+"altitude": 148.0,
+"clock": 79037
+},
+{
+"frame": 109,
+"speed": 26716,
+"altitude": 148.0,
+"clock": 79038
+},
+{
+"frame": 110,
+"speed": 26717,
+"altitude": 148.0,
+"clock": 79039
+},
+{
+"frame": 111,
+"speed": 26717,
+"altitude": 148.0,
+"clock": 79040
+},
+{
+"frame": 112,
+"speed": 26717,
+"altitude": 148.0,
+"clock": 79041
+},
+{
+"frame": 113,
+"speed": 26718,
+"altitude": 147.0,
+"clock": 79042
+},
+{
+"frame": 114,
+"speed": 26718,
+"altitude": 147.0,
+"clock": 79043
+},
+{
+"frame": 115,
+"speed": 26719,
+"altitude": 147.0,
+"clock": 79044
+},
+{
+"frame": 116,
+"speed": 26719,
+"altitude": 147.0,
+"clock": 79045
+},
+{
+"frame": 117,
+"speed": 26720,
+"altitude": 147.0,
+"clock": 79046
+},
+{
+"frame": 118,
+"speed": 26720,
+"altitude": 147.0,
+"clock": 79047
+},
+{
+"frame": 119,
+"speed": 26721,
+"altitude": 147.0,
+"clock": 79048
+},
+{
+"frame": 120,
+"speed": 26721,
+"altitude": 147.0,
+"clock": 79049
+},
+{
+"frame": 121,
+"speed": 26722,
+"altitude": 147.0,
+"clock": 79050
+},
+{
+"frame": 122,
+"speed": 26722,
+"altitude": 147.0,
+"clock": 79051
+},
+{
+"frame": 123,
+"speed": 26723,
+"altitude": 146.0,
+"clock": 79052
+},
+{
+"frame": 124,
+"speed": 26723,
+"altitude": 146.0,
+"clock": 79053
+},
+{
+"frame": 125,
+"speed": 26724,
+"altitude": 146.0,
+"clock": 79054
+},
+{
+"frame": 126,
+"speed": 26724,
+"altitude": 146.0,
+"clock": 79055
+},
+{
+"frame": 127,
+"speed": 26725,
+"altitude": 146.0,
+"clock": 79056
+},
+{
+"frame": 128,
+"speed": 26725,
+"altitude": 146.0,
+"clock": 79057
+},
+{
+"frame": 129,
+"speed": 26725,
+"altitude": 146.0,
+"clock": 79058
+},
+{
+"frame": 130,
+"speed": 26726,
+"altitude": 146.0,
+"clock": 79059
+},
+{
+"frame": 131,
+"speed": 26726,
+"altitude": 146.0,
+"clock": 79060
+},
+{
+"frame": 132,
+"speed": 26727,
+"altitude": 145.0,
+"clock": 79061
+},
+{
+"frame": 133,
+"speed": 26727,
+"altitude": 145.0,
+"clock": 79062
+},
+{
+"frame": 134,
+"speed": 26728,
+"altitude": 145.0,
+"clock": 79063
+},
+{
+"frame": 135,
+"speed": 26728,
+"altitude": 145.0,
+"clock": 79064
+},
+{
+"frame": 136,
+"speed": 26729,
+"altitude": 145.0,
+"clock": 79065
+},
+{
+"frame": 137,
+"speed": 26729,
+"altitude": 145.0,
+"clock": 79066
+},
+{
+"frame": 138,
+"speed": 26730,
+"altitude": 145.0,
+"clock": 79067
+},
+{
+"frame": 139,
+"speed": 26730,
+"altitude": 145.0,
+"clock": 79068
+},
+{
+"frame": 140,
+"speed": 26731,
+"altitude": 145.0,
+"clock": 79069
+},
+{
+"frame": 141,
+"speed": 26731,
+"altitude": 145.0,
+"clock": 79070
+},
+{
+"frame": 142,
+"speed": 26732,
+"altitude": 144.0,
+"clock": 79071
+},
+{
+"frame": 143,
+"speed": 26732,
+"altitude": 144.0,
+"clock": 79072
+},
+{
+"frame": 144,
+"speed": 26732,
+"altitude": 144.0,
+"clock": 79073
+},
+{
+"frame": 145,
+"speed": 26733,
+"altitude": 144.0,
+"clock": 79074
+},
+{
+"frame": 146,
+"speed": 26733,
+"altitude": 144.0,
+"clock": 79075
+},
+{
+"frame": 147,
+"speed": 26734,
+"altitude": 144.0,
+"clock": 79076
+},
+{
+"frame": 148,
+"speed": 26734,
+"altitude": 144.0,
+"clock": 79077
+},
+{
+"frame": 149,
+"speed": 26735,
+"altitude": 144.0,
+"clock": 79078
+},
+{
+"frame": 150,
+"speed": 26735,
+"altitude": 144.0,
+"clock": 79079
+},
+{
+"frame": 151,
+"speed": 26736,
+"altitude": 144.0,
+"clock": 79080
+},
+{
+"frame": 152,
+"speed": 26736,
+"altitude": 143.0,
+"clock": 79081
+},
+{
+"frame": 153,
+"speed": 26737,
+"altitude": 143.0,
+"clock": 79082
+},
+{
+"frame": 154,
+"speed": 26737,
+"altitude": 143.0,
+"clock": 79083
+},
+{
+"frame": 155,
+"speed": 26738,
+"altitude": 143.0,
+"clock": 79084
+},
+{
+"frame": 156,
+"speed": 26738,
+"altitude": 143.0,
+"clock": 79085
+},
+{
+"frame": 157,
+"speed": 26738,
+"altitude": 143.0,
+"clock": 79086
+},
+{
+"frame": 158,
+"speed": 26739,
+"altitude": 143.0,
+"clock": 79087
+},
+{
+"frame": 159,
+"speed": 26739,
+"altitude": 143.0,
+"clock": 79088
+},
+{
+"frame": 160,
+"speed": 26740,
+"altitude": 143.0,
+"clock": 79089
+},
+{
+"frame": 161,
+"speed": 26740,
+"altitude": 142.0,
+"clock": 79090
+},
+{
+"frame": 162,
+"speed": 26741,
+"altitude": 142.0,
+"clock": 79091
+},
+{
+"frame": 163,
+"speed": 26741,
+"altitude": 142.0,
+"clock": 79092
+},
+{
+"frame": 164,
+"speed": 26742,
+"altitude": 142.0,
+"clock": 79093
+},
+{
+"frame": 165,
+"speed": 26742,
+"altitude": 142.0,
+"clock": 79094
+},
+{
+"frame": 166,
+"speed": 26743,
+"altitude": 142.0,
+"clock": 79095
+},
+{
+"frame": 167,
+"speed": 26743,
+"altitude": 142.0,
+"clock": 79096
+},
+{
+"frame": 168,
+"speed": 26744,
+"altitude": 142.0,
+"clock": 79097
+},
+{
+"frame": 169,
+"speed": 26744,
+"altitude": 142.0,
+"clock": 79098
+},
+{
+"frame": 170,
+"speed": 26744,
+"altitude": 142.0,
+"clock": 79099
+},
+{
+"frame": 171,
+"speed": 26745,
+"altitude": 141.0,
+"clock": 79100
+},
+{
+"frame": 172,
+"speed": 26745,
+"altitude": 141.0,
+"clock": 79101
+},
+{
+"frame": 173,
+"speed": 26745,
+"altitude": 141.0,
+"clock": 79102
+},
+{
+"frame": 174,
+"speed": 26745,
+"altitude": 141.0,
+"clock": 79103
+},
+{
+"frame": 175,
+"speed": 26746,
+"altitude": 141.0,
+"clock": 79104
+},
+{
+"frame": 176,
+"speed": 26747,
+"altitude": 141.0,
+"clock": 79105
+},
+{
+"frame": 177,
+"speed": 26748,
+"altitude": 141.0,
+"clock": 79106
+},
+{
+"frame": 178,
+"speed": 26748,
+"altitude": 141.0,
+"clock": 79107
+},
+{
+"frame": 179,
+"speed": 26749,
+"altitude": 141.0,
+"clock": 79108
+},
+{
+"frame": 180,
+"speed": 26749,
+"altitude": 141.0,
+"clock": 79109
+},
+{
+"frame": 181,
+"speed": 26750,
+"altitude": 140.0,
+"clock": 79110
+},
+{
+"frame": 182,
+"speed": 26750,
+"altitude": 140.0,
+"clock": 79111
+},
+{
+"frame": 183,
+"speed": 26750,
+"altitude": 140.0,
+"clock": 79112
+},
+{
+"frame": 184,
+"speed": 26751,
+"altitude": 140.0,
+"clock": 79113
+},
+{
+"frame": 185,
+"speed": 26751,
+"altitude": 140.0,
+"clock": 79114
+},
+{
+"frame": 186,
+"speed": 26752,
+"altitude": 140.0,
+"clock": 79115
+},
+{
+"frame": 187,
+"speed": 26752,
+"altitude": 140.0,
+"clock": 79116
+},
+{
+"frame": 188,
+"speed": 26753,
+"altitude": 140.0,
+"clock": 79117
+},
+{
+"frame": 189,
+"speed": 26753,
+"altitude": 140.0,
+"clock": 79118
+},
+{
+"frame": 190,
+"speed": 26754,
+"altitude": 140.0,
+"clock": 79119
+},
+{
+"frame": 191,
+"speed": 26754,
+"altitude": 139.0,
+"clock": 79120
+},
+{
+"frame": 192,
+"speed": 26755,
+"altitude": 139.0,
+"clock": 79121
+},
+{
+"frame": 193,
+"speed": 26755,
+"altitude": 139.0,
+"clock": 79122
+},
+{
+"frame": 194,
+"speed": 26755,
+"altitude": 139.0,
+"clock": 79123
+},
+{
+"frame": 195,
+"speed": 26756,
+"altitude": 139.0,
+"clock": 79124
+},
+{
+"frame": 196,
+"speed": 26756,
+"altitude": 139.0,
+"clock": 79125
+},
+{
+"frame": 197,
+"speed": 26757,
+"altitude": 139.0,
+"clock": 79126
+},
+{
+"frame": 198,
+"speed": 26757,
+"altitude": 139.0,
+"clock": 79127
+},
+{
+"frame": 199,
+"speed": 26758,
+"altitude": 139.0,
+"clock": 79128
+},
+{
+"frame": 200,
+"speed": 26758,
+"altitude": 139.0,
+"clock": 79129
+},
+{
+"frame": 201,
+"speed": 26759,
+"altitude": 138.0,
+"clock": 79130
+},
+{
+"frame": 202,
+"speed": 26759,
+"altitude": 138.0,
+"clock": 79131
+},
+{
+"frame": 203,
+"speed": 26760,
+"altitude": 138.0,
+"clock": 79132
+},
+{
+"frame": 204,
+"speed": 26760,
+"altitude": 138.0,
+"clock": 79133
+},
+{
+"frame": 205,
+"speed": 26760,
+"altitude": 138.0,
+"clock": 79134
+},
+{
+"frame": 206,
+"speed": 26761,
+"altitude": 138.0,
+"clock": 79135
+},
+{
+"frame": 207,
+"speed": 26761,
+"altitude": 138.0,
+"clock": 79136
+},
+{
+"frame": 208,
+"speed": 26762,
+"altitude": 138.0,
+"clock": 79137
+},
+{
+"frame": 209,
+"speed": 26762,
+"altitude": 138.0,
+"clock": 79138
+},
+{
+"frame": 210,
+"speed": 26763,
+"altitude": 138.0,
+"clock": 79139
+},
+{
+"frame": 211,
+"speed": 26763,
+"altitude": 137.0,
+"clock": 79140
+},
+{
+"frame": 212,
+"speed": 26764,
+"altitude": 137.0,
+"clock": 79141
+},
+{
+"frame": 213,
+"speed": 26764,
+"altitude": 137.0,
+"clock": 79142
+},
+{
+"frame": 214,
+"speed": 26765,
+"altitude": 137.0,
+"clock": 79143
+},
+{
+"frame": 215,
+"speed": 26765,
+"altitude": 137.0,
+"clock": 79144
+},
+{
+"frame": 216,
+"speed": 26765,
+"altitude": 137.0,
+"clock": 79145
+},
+{
+"frame": 217,
+"speed": 26766,
+"altitude": 137.0,
+"clock": 79146
+},
+{
+"frame": 218,
+"speed": 26766,
+"altitude": 137.0,
+"clock": 79147
+},
+{
+"frame": 219,
+"speed": 26767,
+"altitude": 137.0,
+"clock": 79148
+},
+{
+"frame": 220,
+"speed": 26767,
+"altitude": 137.0,
+"clock": 79149
+},
+{
+"frame": 221,
+"speed": 26768,
+"altitude": 136.0,
+"clock": 79150
+},
+{
+"frame": 222,
+"speed": 26768,
+"altitude": 136.0,
+"clock": 79151
+},
+{
+"frame": 223,
+"speed": 26769,
+"altitude": 136.0,
+"clock": null
+},
+{
+"frame": 224,
+"speed": 26769,
+"altitude": 136.0,
+"clock": 79153
+},
+{
+"frame": 225,
+"speed": 26770,
+"altitude": 136.0,
+"clock": 79154
+},
+{
+"frame": 226,
+"speed": 26770,
+"altitude": 136.0,
+"clock": 79155
+},
+{
+"frame": 227,
+"speed": 26770,
+"altitude": 136.0,
+"clock": 79156
+},
+{
+"frame": 228,
+"speed": 26771,
+"altitude": 136.0,
+"clock": 79157
+},
+{
+"frame": 229,
+"speed": 26771,
+"altitude": 136.0,
+"clock": 79158
+},
+{
+"frame": 230,
+"speed": 26772,
+"altitude": 136.0,
+"clock": 79159
+},
+{
+"frame": 231,
+"speed": 26772,
+"altitude": 135.0,
+"clock": 79160
+},
+{
+"frame": 232,
+"speed": 26773,
+"altitude": 135.0,
+"clock": 79161
+},
+{
+"frame": 233,
+"speed": 26773,
+"altitude": 135.0,
+"clock": 79162
+},
+{
+"frame": 234,
+"speed": 26774,
+"altitude": 135.0,
+"clock": 79163
+},
+{
+"frame": 235,
+"speed": 26774,
+"altitude": 135.0,
+"clock": 79164
+},
+{
+"frame": 236,
+"speed": 26774,
+"altitude": 135.0,
+"clock": 79165
+},
+{
+"frame": 237,
+"speed": 26775,
+"altitude": 135.0,
+"clock": 79166
+},
+{
+"frame": 238,
+"speed": 26775,
+"altitude": 135.0,
+"clock": 79167
+},
+{
+"frame": 239,
+"speed": 26776,
+"altitude": 135.0,
+"clock": 79168
+},
+{
+"frame": 240,
+"speed": 26776,
+"altitude": 135.0,
+"clock": 79169
+},
+{
+"frame": 241,
+"speed": 26777,
+"altitude": 134.0,
+"clock": 79170
+},
+{
+"frame": 242,
+"speed": 26777,
+"altitude": 134.0,
+"clock": 79171
+},
+{
+"frame": 243,
+"speed": 26778,
+"altitude": 134.0,
+"clock": 79172
+},
+{
+"frame": 244,
+"speed": 26778,
+"altitude": 134.0,
+"clock": 79173
+},
+{
+"frame": 245,
+"speed": 26779,
+"altitude": 134.0,
+"clock": 79174
+},
+{
+"frame": 246,
+"speed": 26779,
+"altitude": 134.0,
+"clock": 79175
+},
+{
+"frame": 247,
+"speed": 26779,
+"altitude": 134.0,
+"clock": 79176
+},
+{
+"frame": 248,
+"speed": 26780,
+"altitude": 134.0,
+"clock": 79177
+},
+{
+"frame": 249,
+"speed": 26780,
+"altitude": 134.0,
+"clock": 79178
+},
+{
+"frame": 250,
+"speed": 26781,
+"altitude": 134.0,
+"clock": 79179
+},
+{
+"frame": 251,
+"speed": 26781,
+"altitude": 133.0,
+"clock": 79180
+},
+{
+"frame": 252,
+"speed": 26782,
+"altitude": 133.0,
+"clock": 79181
+},
+{
+"frame": 253,
+"speed": 26782,
+"altitude": 133.0,
+"clock": 79182
+},
+{
+"frame": 254,
+"speed": 26783,
+"altitude": 133.0,
+"clock": 79183
+},
+{
+"frame": 255,
+"speed": 26783,
+"altitude": 133.0,
+"clock": 79184
+},
+{
+"frame": 256,
+"speed": 26783,
+"altitude": 133.0,
+"clock": 79185
+},
+{
+"frame": 257,
+"speed": 26784,
+"altitude": 133.0,
+"clock": 79186
+},
+{
+"frame": 258,
+"speed": 26784,
+"altitude": 133.0,
+"clock": 79187
+},
+{
+"frame": 259,
+"speed": 26785,
+"altitude": 133.0,
+"clock": 79188
+},
+{
+"frame": 260,
+"speed": 26785,
+"altitude": 133.0,
+"clock": 79189
+},
+{
+"frame": 261,
+"speed": 26786,
+"altitude": 32.0,
+"clock": 79190
+},
+{
+"frame": 262,
+"speed": 26786,
+"altitude": 132.0,
+"clock": 79191
+},
+{
+"frame": 263,
+"speed": 26787,
+"altitude": 132.0,
+"clock": 79192
+},
+{
+"frame": 264,
+"speed": 26787,
+"altitude": 132.0,
+"clock": 79193
+},
+{
+"frame": 265,
+"speed": 26787,
+"altitude": 32.0,
+"clock": 79194
+},
+{
+"frame": 266,
+"speed": 26788,
+"altitude": 32.0,
+"clock": 79195
+},
+{
+"frame": 267,
+"speed": 26788,
+"altitude": 132.0,
+"clock": 79196
+},
+{
+"frame": 268,
+"speed": 26789,
+"altitude": 132.0,
+"clock": 79197
+},
+{
+"frame": 269,
+"speed": 26789,
+"altitude": 132.0,
+"clock": 79198
+},
+{
+"frame": 270,
+"speed": 26790,
+"altitude": 132.0,
+"clock": 79199
+},
+{
+"frame": 271,
+"speed": 26790,
+"altitude": 131.0,
+"clock": 79200
+},
+{
+"frame": 272,
+"speed": 26790,
+"altitude": 131.0,
+"clock": 79201
+},
+{
+"frame": 273,
+"speed": 26791,
+"altitude": 131.0,
+"clock": 79202
+},
+{
+"frame": 274,
+"speed": 26791,
+"altitude": 131.0,
+"clock": 79203
+},
+{
+"frame": 275,
+"speed": 26792,
+"altitude": 131.0,
+"clock": 79204
+},
+{
+"frame": 276,
+"speed": 26792,
+"altitude": 131.0,
+"clock": 79205
+},
+{
+"frame": 277,
+"speed": 26793,
+"altitude": 131.0,
+"clock": 79206
+},
+{
+"frame": 278,
+"speed": 26793,
+"altitude": 31.0,
+"clock": 79207
+},
+{
+"frame": 279,
+"speed": 26794,
+"altitude": 131.0,
+"clock": null
+},
+{
+"frame": 280,
+"speed": 26794,
+"altitude": 131.0,
+"clock": 79209
+},
+{
+"frame": 281,
+"speed": 26794,
+"altitude": 130.0,
+"clock": 79210
+},
+{
+"frame": 282,
+"speed": 26795,
+"altitude": 130.0,
+"clock": 79211
+},
+{
+"frame": 283,
+"speed": 26795,
+"altitude": 130.0,
+"clock": 79212
+},
+{
+"frame": 284,
+"speed": 26796,
+"altitude": 130.0,
+"clock": 79213
+},
+{
+"frame": 285,
+"speed": 26796,
+"altitude": 130.0,
+"clock": 79214
+},
+{
+"frame": 286,
+"speed": 26797,
+"altitude": 130.0,
+"clock": 79215
+},
+{
+"frame": 287,
+"speed": 26797,
+"altitude": 130.0,
+"clock": 79216
+},
+{
+"frame": 288,
+"speed": 26797,
+"altitude": 130.0,
+"clock": 79217
+},
+{
+"frame": 289,
+"speed": 26797,
+"altitude": 130.0,
+"clock": 79218
+},
+{
+"frame": 290,
+"speed": 26798,
+"altitude": 130.0,
+"clock": 79219
+},
+{
+"frame": 291,
+"speed": 26799,
+"altitude": 130.0,
+"clock": 79220
+},
+{
+"frame": 292,
+"speed": 26799,
+"altitude": 129.0,
+"clock": 79221
+},
+{
+"frame": 293,
+"speed": 26800,
+"altitude": 129.0,
+"clock": 79222
+},
+{
+"frame": 294,
+"speed": 26800,
+"altitude": 129.0,
+"clock": 79223
+},
+{
+"frame": 295,
+"speed": 26801,
+"altitude": 129.0,
+"clock": 79224
+},
+{
+"frame": 296,
+"speed": 26801,
+"altitude": 129.0,
+"clock": 79225
+},
+{
+"frame": 297,
+"speed": 26801,
+"altitude": 129.0,
+"clock": 79226
+},
+{
+"frame": 298,
+"speed": 26802,
+"altitude": 129.0,
+"clock": 79227
+},
+{
+"frame": 299,
+"speed": 26802,
+"altitude": 129.0,
+"clock": 79228
+},
+{
+"frame": 300,
+"speed": 26803,
+"altitude": 129.0,
+"clock": 79229
+},
+{
+"frame": 301,
+"speed": 26803,
+"altitude": 129.0,
+"clock": 79230
+},
+{
+"frame": 302,
+"speed": 26804,
+"altitude": 128.0,
+"clock": 79231
+},
+{
+"frame": 303,
+"speed": 26804,
+"altitude": 128.0,
+"clock": 79232
+},
+{
+"frame": 304,
+"speed": 26804,
+"altitude": 128.0,
+"clock": 79233
+},
+{
+"frame": 305,
+"speed": 26805,
+"altitude": 128.0,
+"clock": 79234
+},
+{
+"frame": 306,
+"speed": 26805,
+"altitude": 128.0,
+"clock": 79235
+},
+{
+"frame": 307,
+"speed": 26806,
+"altitude": 128.0,
+"clock": 79236
+},
+{
+"frame": 308,
+"speed": 26806,
+"altitude": 128.0,
+"clock": 79237
+},
+{
+"frame": 309,
+"speed": 26807,
+"altitude": 128.0,
+"clock": 79238
+},
+{
+"frame": 310,
+"speed": 26807,
+"altitude": 128.0,
+"clock": 79239
+},
+{
+"frame": 311,
+"speed": 26807,
+"altitude": 128.0,
+"clock": 79240
+},
+{
+"frame": 312,
+"speed": 26808,
+"altitude": 127.0,
+"clock": 79241
+},
+{
+"frame": 313,
+"speed": 26808,
+"altitude": 127.0,
+"clock": 79242
+},
+{
+"frame": 314,
+"speed": 26809,
+"altitude": 127.0,
+"clock": 79243
+},
+{
+"frame": 315,
+"speed": 26809,
+"altitude": 127.0,
+"clock": 79244
+},
+{
+"frame": 316,
+"speed": 26810,
+"altitude": 127.0,
+"clock": 79245
+},
+{
+"frame": 317,
+"speed": 26810,
+"altitude": 127.0,
+"clock": 79246
+},
+{
+"frame": 318,
+"speed": 26810,
+"altitude": 127.0,
+"clock": 79247
+},
+{
+"frame": 319,
+"speed": 26811,
+"altitude": 127.0,
+"clock": 79248
+},
+{
+"frame": 320,
+"speed": 26811,
+"altitude": 127.0,
+"clock": 79249
+},
+{
+"frame": 321,
+"speed": 26812,
+"altitude": 127.0,
+"clock": 79250
+},
+{
+"frame": 322,
+"speed": 26812,
+"altitude": 127.0,
+"clock": 79251
+},
+{
+"frame": 323,
+"speed": 26813,
+"altitude": 126.0,
+"clock": 79252
+},
+{
+"frame": 324,
+"speed": 26813,
+"altitude": 126.0,
+"clock": 79253
+},
+{
+"frame": 325,
+"speed": 26813,
+"altitude": 126.0,
+"clock": 79254
+},
+{
+"frame": 326,
+"speed": 26814,
+"altitude": 126.0,
+"clock": 79255
+},
+{
+"frame": 327,
+"speed": 26814,
+"altitude": 126.0,
+"clock": 79256
+},
+{
+"frame": 328,
+"speed": 26815,
+"altitude": 126.0,
+"clock": 79257
+},
+{
+"frame": 329,
+"speed": 26815,
+"altitude": 126.0,
+"clock": 79258
+},
+{
+"frame": 330,
+"speed": 26816,
+"altitude": 126.0,
+"clock": 79259
+},
+{
+"frame": 331,
+"speed": 26816,
+"altitude": 126.0,
+"clock": 79260
+},
+{
+"frame": 332,
+"speed": 26816,
+"altitude": 126.0,
+"clock": 79267
+},
+{
+"frame": 333,
+"speed": 26817,
+"altitude": 125.0,
+"clock": 79262
+},
+{
+"frame": 334,
+"speed": 26817,
+"altitude": 125.0,
+"clock": 79623
+},
+{
+"frame": 335,
+"speed": 26818,
+"altitude": 125.0,
+"clock": 79264
+},
+{
+"frame": 336,
+"speed": 26818,
+"altitude": 125.0,
+"clock": 79265
+},
+{
+"frame": 337,
+"speed": 26818,
+"altitude": 125.0,
+"clock": 79266
+},
+{
+"frame": 338,
+"speed": 26819,
+"altitude": 125.0,
+"clock": 79267
+},
+{
+"frame": 339,
+"speed": 26819,
+"altitude": 125.0,
+"clock": 79268
+},
+{
+"frame": 340,
+"speed": 26820,
+"altitude": 125.0,
+"clock": 79269
+},
+{
+"frame": 341,
+"speed": 26820,
+"altitude": 125.0,
+"clock": 79270
+},
+{
+"frame": 342,
+"speed": 26821,
+"altitude": 125.0,
+"clock": 79271
+},
+{
+"frame": 343,
+"speed": 26821,
+"altitude": 125.0,
+"clock": null
+},
+{
+"frame": 344,
+"speed": 26821,
+"altitude": 124.0,
+"clock": 79273
+},
+{
+"frame": 345,
+"speed": 26822,
+"altitude": 124.0,
+"clock": 79274
+},
+{
+"frame": 346,
+"speed": 26822,
+"altitude": 124.0,
+"clock": 79275
+},
+{
+"frame": 347,
+"speed": 26823,
+"altitude": 124.0,
+"clock": 79276
+},
+{
+"frame": 348,
+"speed": 26823,
+"altitude": 124.0,
+"clock": 79277
+},
+{
+"frame": 349,
+"speed": 26824,
+"altitude": 124.0,
+"clock": 79278
+},
+{
+"frame": 350,
+"speed": 26824,
+"altitude": 124.0,
+"clock": 79279
+},
+{
+"frame": 351,
+"speed": 26824,
+"altitude": 124.0,
+"clock": 79280
+},
+{
+"frame": 352,
+"speed": 26825,
+"altitude": 124.0,
+"clock": 79281
+},
+{
+"frame": 353,
+"speed": 26825,
+"altitude": 124.0,
+"clock": 79282
+},
+{
+"frame": 354,
+"speed": 26826,
+"altitude": 124.0,
+"clock": 79283
+},
+{
+"frame": 355,
+"speed": 26826,
+"altitude": 123.0,
+"clock": 79284
+},
+{
+"frame": 356,
+"speed": 26826,
+"altitude": 123.0,
+"clock": 79285
+},
+{
+"frame": 357,
+"speed": 26827,
+"altitude": 123.0,
+"clock": 79286
+},
+{
+"frame": 358,
+"speed": 26827,
+"altitude": 123.0,
+"clock": 79287
+},
+{
+"frame": 359,
+"speed": 26828,
+"altitude": 123.0,
+"clock": 79288
+},
+{
+"frame": 360,
+"speed": 26828,
+"altitude": 123.0,
+"clock": 79289
+},
+{
+"frame": 361,
+"speed": 26829,
+"altitude": 123.0,
+"clock": 79290
+},
+{
+"frame": 362,
+"speed": 26829,
+"altitude": 123.0,
+"clock": 79291
+},
+{
+"frame": 363,
+"speed": 26829,
+"altitude": 123.0,
+"clock": 79292
+},
+{
+"frame": 364,
+"speed": 26830,
+"altitude": 123.0,
+"clock": 79293
+},
+{
+"frame": 365,
+"speed": 26830,
+"altitude": 123.0,
+"clock": 79294
+},
+{
+"frame": 366,
+"speed": 26831,
+"altitude": 122.0,
+"clock": 79295
+},
+{
+"frame": 367,
+"speed": 26831,
+"altitude": 122.0,
+"clock": 79296
+},
+{
+"frame": 368,
+"speed": 26831,
+"altitude": 122.0,
+"clock": 79297
+},
+{
+"frame": 369,
+"speed": 26832,
+"altitude": 122.0,
+"clock": 79298
+},
+{
+"frame": 370,
+"speed": 26832,
+"altitude": 122.0,
+"clock": 79299
+},
+{
+"frame": 371,
+"speed": 26833,
+"altitude": 122.0,
+"clock": 79300
+},
+{
+"frame": 372,
+"speed": 26833,
+"altitude": 122.0,
+"clock": 79301
+},
+{
+"frame": 373,
+"speed": 26833,
+"altitude": 122.0,
+"clock": 79302
+},
+{
+"frame": 374,
+"speed": 26834,
+"altitude": 122.0,
+"clock": 79303
+},
+{
+"frame": 375,
+"speed": 26834,
+"altitude": 122.0,
+"clock": 79304
+},
+{
+"frame": 376,
+"speed": 26835,
+"altitude": 121.0,
+"clock": 79305
+},
+{
+"frame": 377,
+"speed": 26835,
+"altitude": 121.0,
+"clock": 79306
+},
+{
+"frame": 378,
+"speed": 26836,
+"altitude": 121.0,
+"clock": 79307
+},
+{
+"frame": 379,
+"speed": 26836,
+"altitude": 12.0,
+"clock": 79308
+},
+{
+"frame": 380,
+"speed": 26836,
+"altitude": 12.0,
+"clock": 79309
+},
+{
+"frame": 381,
+"speed": 26837,
+"altitude": 121.0,
+"clock": 79310
+},
+{
+"frame": 382,
+"speed": 26837,
+"altitude": 121.0,
+"clock": null
+},
+{
+"frame": 383,
+"speed": 26838,
+"altitude": 121.0,
+"clock": 79312
+},
+{
+"frame": 384,
+"speed": 26838,
+"altitude": 121.0,
+"clock": 79313
+},
+{
+"frame": 385,
+"speed": 26838,
+"altitude": 121.0,
+"clock": 79314
+},
+{
+"frame": 386,
+"speed": 26839,
+"altitude": 121.0,
+"clock": 79315
+},
+{
+"frame": 387,
+"speed": 26839,
+"altitude": 120.0,
+"clock": 79316
+},
+{
+"frame": 388,
+"speed": 26840,
+"altitude": 120.0,
+"clock": 79317
+},
+{
+"frame": 389,
+"speed": 26840,
+"altitude": 120.0,
+"clock": 79318
+},
+{
+"frame": 390,
+"speed": 26840,
+"altitude": 120.0,
+"clock": 79319
+},
+{
+"frame": 391,
+"speed": 26841,
+"altitude": 120.0,
+"clock": 79320
+},
+{
+"frame": 392,
+"speed": 26841,
+"altitude": 120.0,
+"clock": 79321
+},
+{
+"frame": 393,
+"speed": 26842,
+"altitude": 120.0,
+"clock": 79322
+},
+{
+"frame": 394,
+"speed": 26842,
+"altitude": 120.0,
+"clock": 79323
+},
+{
+"frame": 395,
+"speed": 26842,
+"altitude": 120.0,
+"clock": 79324
+},
+{
+"frame": 396,
+"speed": 26843,
+"altitude": 120.0,
+"clock": null
+},
+{
+"frame": 397,
+"speed": 26843,
+"altitude": 120.0,
+"clock": 79326
+},
+{
+"frame": 398,
+"speed": 26844,
+"altitude": 119.0,
+"clock": 79327
+},
+{
+"frame": 399,
+"speed": 26844,
+"altitude": 119.0,
+"clock": 79328
+},
+{
+"frame": 400,
+"speed": 26844,
+"altitude": 119.0,
+"clock": 79329
+},
+{
+"frame": 401,
+"speed": 26845,
+"altitude": 119.0,
+"clock": 79330
+},
+{
+"frame": 402,
+"speed": 26845,
+"altitude": 119.0,
+"clock": 79331
+},
+{
+"frame": 403,
+"speed": 26846,
+"altitude": 119.0,
+"clock": 79332
+},
+{
+"frame": 404,
+"speed": 26846,
+"altitude": 119.0,
+"clock": 79333
+},
+{
+"frame": 405,
+"speed": 26846,
+"altitude": 119.0,
+"clock": 79334
+},
+{
+"frame": 406,
+"speed": 26847,
+"altitude": 119.0,
+"clock": 79335
+},
+{
+"frame": 407,
+"speed": 26847,
+"altitude": 119.0,
+"clock": 79336
+},
+{
+"frame": 408,
+"speed": 26848,
+"altitude": 119.0,
+"clock": 79337
+},
+{
+"frame": 409,
+"speed": 26848,
+"altitude": 118.0,
+"clock": 79338
+},
+{
+"frame": 410,
+"speed": 26848,
+"altitude": 118.0,
+"clock": 79339
+},
+{
+"frame": 411,
+"speed": 26849,
+"altitude": 118.0,
+"clock": 79340
+},
+{
+"frame": 412,
+"speed": 26849,
+"altitude": 118.0,
+"clock": null
+},
+{
+"frame": 413,
+"speed": 26849,
+"altitude": 118.0,
+"clock": 79342
+},
+{
+"frame": 414,
+"speed": 26849,
+"altitude": 118.0,
+"clock": 79343
+},
+{
+"frame": 415,
+"speed": 26850,
+"altitude": 118.0,
+"clock": 79344
+},
+{
+"frame": 416,
+"speed": 26851,
+"altitude": 118.0,
+"clock": 79345
+},
+{
+"frame": 417,
+"speed": 26851,
+"altitude": 118.0,
+"clock": 79346
+},
+{
+"frame": 418,
+"speed": 26852,
+"altitude": 118.0,
+"clock": 79347
+},
+{
+"frame": 419,
+"speed": 26852,
+"altitude": 118.0,
+"clock": 79348
+},
+{
+"frame": 420,
+"speed": 26852,
+"altitude": 118.0,
+"clock": 79349
+},
+{
+"frame": 421,
+"speed": 26853,
+"altitude": 117.0,
+"clock": 79350
+},
+{
+"frame": 422,
+"speed": 26853,
+"altitude": 117.0,
+"clock": 79351
+},
+{
+"frame": 423,
+"speed": 26854,
+"altitude": 117.0,
+"clock": 79352
+},
+{
+"frame": 424,
+"speed": 26854,
+"altitude": 117.0,
+"clock": 79353
+},
+{
+"frame": 425,
+"speed": 26854,
+"altitude": 117.0,
+"clock": 79354
+},
+{
+"frame": 426,
+"speed": 26855,
+"altitude": 117.0,
+"clock": 79355
+},
+{
+"frame": 427,
+"speed": 26855,
+"altitude": 117.0,
+"clock": 79356
+},
+{
+"frame": 428,
+"speed": 26855,
+"altitude": 117.0,
+"clock": 79357
+},
+{
+"frame": 429,
+"speed": 26856,
+"altitude": 117.0,
+"clock": 79358
+},
+{
+"frame": 430,
+"speed": 26856,
+"altitude": 117.0,
+"clock": 79359
+},
+{
+"frame": 431,
+"speed": 26857,
+"altitude": 117.0,
+"clock": 79360
+},
+{
+"frame": 432,
+"speed": 26857,
+"altitude": 116.0,
+"clock": null
+},
+{
+"frame": 433,
+"speed": 26857,
+"altitude": 116.0,
+"clock": 79362
+},
+{
+"frame": 434,
+"speed": 26858,
+"altitude": 116.0,
+"clock": 79363
+},
+{
+"frame": 435,
+"speed": 26858,
+"altitude": 116.0,
+"clock": 79364
+},
+{
+"frame": 436,
+"speed": 26859,
+"altitude": 116.0,
+"clock": 79365
+},
+{
+"frame": 437,
+"speed": 26859,
+"altitude": 116.0,
+"clock": 79366
+},
+{
+"frame": 438,
+"speed": 26859,
+"altitude": 116.0,
+"clock": 79367
+},
+{
+"frame": 439,
+"speed": 26860,
+"altitude": 116.0,
+"clock": 79368
+},
+{
+"frame": 440,
+"speed": 26860,
+"altitude": 116.0,
+"clock": 79369
+},
+{
+"frame": 441,
+"speed": 26861,
+"altitude": 116.0,
+"clock": 79370
+},
+{
+"frame": 442,
+"speed": 26861,
+"altitude": 116.0,
+"clock": 79371
+},
+{
+"frame": 443,
+"speed": 26861,
+"altitude": 115.0,
+"clock": 79372
+},
+{
+"frame": 444,
+"speed": 26862,
+"altitude": 115.0,
+"clock": 79373
+},
+{
+"frame": 445,
+"speed": 26862,
+"altitude": 115.0,
+"clock": 79374
+},
+{
+"frame": 446,
+"speed": 26862,
+"altitude": 115.0,
+"clock": 79375
+},
+{
+"frame": 447,
+"speed": 26863,
+"altitude": 115.0,
+"clock": 79376
+},
+{
+"frame": 448,
+"speed": 26863,
+"altitude": 115.0,
+"clock": 79377
+},
+{
+"frame": 449,
+"speed": 26864,
+"altitude": null,
+"clock": 79378
+},
+{
+"frame": 450,
+"speed": 26864,
+"altitude": null,
+"clock": 79379
+},
+{
+"frame": 451,
+"speed": 26864,
+"altitude": 115.0,
+"clock": 79380
+},
+{
+"frame": 452,
+"speed": 26865,
+"altitude": 115.0,
+"clock": 79381
+},
+{
+"frame": 453,
+"speed": 26865,
+"altitude": 115.0,
+"clock": 79382
+},
+{
+"frame": 454,
+"speed": 26865,
+"altitude": 115.0,
+"clock": 79383
+},
+{
+"frame": 455,
+"speed": 26866,
+"altitude": 114.0,
+"clock": 79384
+},
+{
+"frame": 456,
+"speed": 26866,
+"altitude": 114.0,
+"clock": 79385
+},
+{
+"frame": 457,
+"speed": 26867,
+"altitude": 114.0,
+"clock": 79386
+},
+{
+"frame": 458,
+"speed": 26867,
+"altitude": 114.0,
+"clock": 79387
+},
+{
+"frame": 459,
+"speed": 26867,
+"altitude": 114.0,
+"clock": 79388
+},
+{
+"frame": 460,
+"speed": 26868,
+"altitude": 114.0,
+"clock": 79389
+},
+{
+"frame": 461,
+"speed": 26868,
+"altitude": 114.0,
+"clock": 79390
+},
+{
+"frame": 462,
+"speed": 26868,
+"altitude": 114.0,
+"clock": 79391
+},
+{
+"frame": 463,
+"speed": 26869,
+"altitude": 114.0,
+"clock": 79392
+},
+{
+"frame": 464,
+"speed": 26869,
+"altitude": 114.0,
+"clock": 79393
+},
+{
+"frame": 465,
+"speed": 26870,
+"altitude": 114.0,
+"clock": 79394
+},
+{
+"frame": 466,
+"speed": 26870,
+"altitude": 114.0,
+"clock": 79395
+},
+{
+"frame": 467,
+"speed": 26870,
+"altitude": 113.0,
+"clock": 79396
+},
+{
+"frame": 468,
+"speed": 26871,
+"altitude": 113.0,
+"clock": 79397
+},
+{
+"frame": 469,
+"speed": 26871,
+"altitude": 113.0,
+"clock": 79398
+},
+{
+"frame": 470,
+"speed": 26871,
+"altitude": 113.0,
+"clock": 79399
+},
+{
+"frame": 471,
+"speed": 26872,
+"altitude": 113.0,
+"clock": 79400
+},
+{
+"frame": 472,
+"speed": 26872,
+"altitude": 113.0,
+"clock": 79401
+},
+{
+"frame": 473,
+"speed": 26873,
+"altitude": 113.0,
+"clock": 79402
+},
+{
+"frame": 474,
+"speed": 26873,
+"altitude": 113.0,
+"clock": 79403
+},
+{
+"frame": 475,
+"speed": 26873,
+"altitude": 113.0,
+"clock": 79404
+},
+{
+"frame": 476,
+"speed": 26874,
+"altitude": 113.0,
+"clock": 79405
+},
+{
+"frame": 477,
+"speed": 26874,
+"altitude": 113.0,
+"clock": 79406
+},
+{
+"frame": 478,
+"speed": 26874,
+"altitude": 12.0,
+"clock": 79407
+},
+{
+"frame": 479,
+"speed": 26875,
+"altitude": 12.0,
+"clock": 79408
+},
+{
+"frame": 480,
+"speed": 26875,
+"altitude": 12.0,
+"clock": 79409
+},
+{
+"frame": 481,
+"speed": 26875,
+"altitude": 12.0,
+"clock": 79410
+},
+{
+"frame": 482,
+"speed": 26876,
+"altitude": 12.0,
+"clock": 79411
+},
+{
+"frame": 483,
+"speed": 26876,
+"altitude": 12.0,
+"clock": 79412
+},
+{
+"frame": 484,
+"speed": 26877,
+"altitude": 12.0,
+"clock": 79413
+},
+{
+"frame": 485,
+"speed": 26877,
+"altitude": 12.0,
+"clock": 79414
+},
+{
+"frame": 486,
+"speed": 26877,
+"altitude": 12.0,
+"clock": 79415
+},
+{
+"frame": 487,
+"speed": 26878,
+"altitude": 12.0,
+"clock": 79416
+},
+{
+"frame": 488,
+"speed": 26878,
+"altitude": 12.0,
+"clock": 79417
+},
+{
+"frame": 489,
+"speed": 26878,
+"altitude": 12.0,
+"clock": 79418
+},
+{
+"frame": 490,
+"speed": 26879,
+"altitude": 11.0,
+"clock": 79419
+},
+{
+"frame": 491,
+"speed": 26879,
+"altitude": 11.0,
+"clock": 79420
+},
+{
+"frame": 492,
+"speed": 26879,
+"altitude": 11.0,
+"clock": 79421
+},
+{
+"frame": 493,
+"speed": 26880,
+"altitude": 11.0,
+"clock": 79422
+},
+{
+"frame": 494,
+"speed": 26880,
+"altitude": 111.0,
+"clock": 79423
+},
+{
+"frame": 495,
+"speed": 26881,
+"altitude": 11.0,
+"clock": 79424
+},
+{
+"frame": 496,
+"speed": 26881,
+"altitude": 11.0,
+"clock": 79425
+},
+{
+"frame": 497,
+"speed": 26881,
+"altitude": 11.0,
+"clock": 79426
+},
+{
+"frame": 498,
+"speed": 26882,
+"altitude": 111.0,
+"clock": 79427
+},
+{
+"frame": 499,
+"speed": 26882,
+"altitude": 11.0,
+"clock": 79428
+},
+{
+"frame": 500,
+"speed": 26882,
+"altitude": 1.0,
+"clock": 79429
+},
+{
+"frame": 501,
+"speed": 26883,
+"altitude": 11.0,
+"clock": 79430
+},
+{
+"frame": 502,
+"speed": 26883,
+"altitude": 110.0,
+"clock": 79431
+},
+{
+"frame": 503,
+"speed": 26883,
+"altitude": 110.0,
+"clock": 79432
+},
+{
+"frame": 504,
+"speed": 26884,
+"altitude": 110.0,
+"clock": 79433
+},
+{
+"frame": 505,
+"speed": 26884,
+"altitude": 110.0,
+"clock": 79434
+},
+{
+"frame": 506,
+"speed": 26884,
+"altitude": 110.0,
+"clock": 79435
+},
+{
+"frame": 507,
+"speed": 26885,
+"altitude": 110.0,
+"clock": 79436
+},
+{
+"frame": 508,
+"speed": 26885,
+"altitude": 110.0,
+"clock": 79437
+},
+{
+"frame": 509,
+"speed": 26885,
+"altitude": 110.0,
+"clock": 79438
+},
+{
+"frame": 510,
+"speed": 26886,
+"altitude": 110.0,
+"clock": 79439
+}
+]
+}
