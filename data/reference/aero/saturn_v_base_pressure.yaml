@@ -1,0 +1,38 @@
+# Analog base-drag data for C28 (supervisor ruling 17: powered base data
+# preferred): Saturn V S-IC base pressure differential (P_b - P_inf) with the
+# engines firing, versus altitude.
+# Source: Saturn V Aerothermodynamics Flight Evaluation Summary AS-501
+# through AS-503, document D5-15796-1 (June 19, 1969), NTRS 20160013592,
+# Figure 2-9 "S-IC Base Pressure Differential", p. 2-15 (PDF p. 37): three
+# heat-shield gauges (D0035-106, D0036-106, D0043-106), flights AS-501 to 503.
+# Base axial force (text p. 2-13): F_Ab = -0.798 (P_b - P_inf) A_ref,
+# D_ref = 10.06 m.
+# Read by eye from the bottom panel (gauge D0043-106, where the three flights
+# agree), 2026-12-05; values in N/cm2 (1 N/cm2 = 10 kPa). Reading uncertainty
+# about +-0.03 N/cm2; the spread between the three gauges (top and middle
+# panels) is up to about +-0.15 N/cm2 between 2 and 30 km and is the larger
+# uncertainty.
+source: https://ntrs.nasa.gov/citations/20160013592
+figure: "2-9"
+page: "2-15"
+gauge: D0043-106
+gauge_spread_n_per_cm2: 0.15
+rows:
+  - { altitude_km: 0, dp_n_per_cm2: -0.10 }
+  - { altitude_km: 2, dp_n_per_cm2: -0.25 }
+  - { altitude_km: 4, dp_n_per_cm2: -0.36 }
+  - { altitude_km: 5.5, dp_n_per_cm2: -0.38 }
+  - { altitude_km: 7, dp_n_per_cm2: -0.30 }
+  - { altitude_km: 8.5, dp_n_per_cm2: -0.12 }
+  - { altitude_km: 10, dp_n_per_cm2: 0.02 }
+  - { altitude_km: 12, dp_n_per_cm2: 0.22 }
+  - { altitude_km: 15, dp_n_per_cm2: 0.38 }
+  - { altitude_km: 18, dp_n_per_cm2: 0.40 }
+  - { altitude_km: 20, dp_n_per_cm2: 0.38 }
+  - { altitude_km: 25, dp_n_per_cm2: 0.30 }
+  - { altitude_km: 30, dp_n_per_cm2: 0.19 }
+  - { altitude_km: 35, dp_n_per_cm2: 0.10 }
+  - { altitude_km: 40, dp_n_per_cm2: 0.07 }
+  - { altitude_km: 45, dp_n_per_cm2: 0.04 }
+  - { altitude_km: 50, dp_n_per_cm2: 0.01 }
+  - { altitude_km: 60, dp_n_per_cm2: 0.00 }
