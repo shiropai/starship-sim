@@ -168,6 +168,18 @@
    "path": "initial_state.latitude",
    "status": "simulated",
    "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[24].sample_rate",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[24].noise_sigma",
+   "status": "simulated",
+   "via": []
   }
  ]
 }

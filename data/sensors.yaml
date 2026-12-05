@@ -1261,19 +1261,22 @@ sensors:
     signal: air.q
     available: true
     sample_rate:
-      value: null
+      value: 100
       unit: Hz
-      status: unverified
+      status: simulated
       kind: physical
-      placeholder: 50
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      method: "Computed at the navigation output rate: the analog GNSS receiver (NovAtel OEM729) outputs position and velocity at up to 100 Hz."
+      derived_from: [ "sensors[1].sample_rate" ]
+      uncertainty: "Same as the analog receiver rate."
+      replace_with: "The flight computer air-data rate (not public)."
+      search_log: "C79 2026-12-05: the dynamic pressure is a computed air-data signal (q = rho v^2 / 2 from the navigation speed and the atmosphere model), not a transducer; no Starship air-data hardware is published. (rate)"
     range_min:
       value: null
       unit: Pa
       status: unverified
       kind: physical
       placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      note: "Computed signal (q >= 0); its display range is not a hardware value."
     range_max:
       value: null
       unit: Pa
@@ -1282,12 +1285,15 @@ sensors:
       placeholder: 100000
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     noise_sigma:
-      value: null
+      value: 4
       unit: Pa
-      status: unverified
+      status: simulated
       kind: physical
-      placeholder: 20
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      method: "Propagation of the navigation speed noise: sigma_q = rho v sigma_v with sigma_v = 0.03 m/s (OEM729 analog) at the max-q state of the C29 ascent (rho about 0.3 kg/m3, v about 450 m/s): 0.3 x 450 x 0.03 = 4 Pa."
+      derived_from: [ "sensors[13].noise_sigma" ]
+      uncertainty: "Excludes the density error of the atmosphere model (a bias, dispersed by Earth-GRAM in C76), which is larger than this noise."
+      replace_with: "Published air-data accuracy (not public)."
+      search_log: "C79 2026-12-05: the dynamic pressure is a computed air-data signal (q = rho v^2 / 2 from the navigation speed and the atmosphere model), not a transducer; no Starship air-data hardware is published. (noise)"
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。由速度與大氣密度推算，不是直接量測。
