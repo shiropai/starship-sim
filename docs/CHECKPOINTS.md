@@ -69,7 +69,7 @@
 | C55 | F | 待做 | |
 | C38 | F | 待做 | |
 | C63 | G | ✅ 2026-12-05（CI 全綠於 fb747da，含沒有 Blender 的純 CAD 路線） | `tests/checkpoints/C63_toolchain.test.ts` | build123d 0.14.0（tools/.venv）建範例零件（法蘭環，測試幾何）→ 無介面 Blender 5.3 套 PBR 材質後匯出 glb；兩個檔案都通過 Khronos glTF 驗證器（2.0.0-dev.3.10）0 錯誤 0 警告。Blender 不在時 tools/cad/pipeline.py 自動改用 CAD 匯出（純 CAD 路線），CI 新增 cad 工作在沒有 Blender 的 runner 上跑這條路線並驗證 |
-| C64 | G | 待做 | |
+| C64 | G | 進行中（本機通過，等 CI） | `tests/checkpoints/C64_dimensions.test.ts` | data/models/dimensions.yaml：4 份官方參考畫面（Flight 7 直播捕捉畫面、Flight 5 官方空拍、Flight 10／15 再入機上鏡頭），各附網址與時間；5 個尺寸取自 vehicle.yaml 的 sourced 值（直徑 9 m、助推器 72 m、Ship 52 m、Raptor 3 高 2.9 m）；3 個依照片估計（以助推器直徑 9 m = 44 px 為尺，tools/models/measure_still.py）：塔頂高於助推器頂 14.1 m（1σ 0.5 m）、桁架視寬 15.1 m（方塔邊長 10.7–15.1 m，方位角不明）、臂投影長 36.8 m（真實長度的下限） |
 | C65 | G | 待做 | |
 | C66 | G | 待做 | |
 | C67 | G | 待做 | |

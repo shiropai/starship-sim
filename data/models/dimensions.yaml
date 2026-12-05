@@ -1,0 +1,54 @@
+# C64 — reference photos and dimension table for the 3D models (spec §15.5).
+# Every dimension is either taken from data/vehicle.yaml (`from`, a sourced
+# value) or estimated from an official photo or video frame (`photo_estimate`,
+# shown in the UI as 「依照片估計」) with the photo, the scale basis and the
+# measurement uncertainty. Video stills are cited by URL and broadcast time;
+# the video files stay outside the repository. Pixel measurements were made
+# on the decoded frame with tools/models/measure_still.py.
+photos:
+  F7_CATCH_STILL:
+    url: https://x.com/SpaceX/status/1879288668101497144
+    frame: "official Flight 7 webcast replay, 1080p, broadcast 2825 s (T+6:58.6): drone view of the Super Heavy booster held by the Pad 1 tower arms; crop x 600-1200, y 60-760"
+    view: "side view, camera roughly level with the arms, distance unknown; booster and tower at about the same range"
+  F5_CATCH_DRONE:
+    url: https://content.spacex.com/cms-assets/assets/Flight5_Booster_Catch_Andy_Drone_20241013_1080_Short_e1547e5356.mp4
+    frame: "official SpaceX Flight 5 booster-catch drone video (linked from the Flight 5 page), 1080p 60 fps, 22 s"
+    view: "side view, moving camera"
+  F10_ENTRY:
+    url: https://x.com/i/broadcasts/1lPKqvNwLREGb
+    frame: "official Flight 10 webcast, broadcast 5379-6279 s: onboard views of the Ship flaps and heat shield during entry"
+    view: "onboard wide-angle cameras (fisheye distortion; not used for dimensions yet)"
+  F15_ENTRY:
+    url: https://x.com/i/broadcasts/2brajgZlOKRMka
+    frame: "official Flight 15 webcast, broadcast 81904-82834 s: onboard views of the V3 Ship flap and tiles during entry"
+    view: "onboard wide-angle cameras (fisheye distortion; not used for dimensions yet)"
+dimensions:
+  super_heavy.diameter: { value: 9.0, unit: m, from: super_heavy.diameter }
+  super_heavy.height: { value: 72.0, unit: m, from: super_heavy.height_block3 }
+  ship.diameter: { value: 9.0, unit: m, from: ship.diameter }
+  ship.height: { value: 52.0, unit: m, from: ship.height_block3 }
+  raptor3.height: { value: 2.9, unit: m, from: raptor.raptor3.height }
+  tower.top_above_booster_top:
+    value: 14.1
+    unit: m
+    photo_estimate:
+      photo: F7_CATCH_STILL
+      scale_basis: "Super Heavy diameter 9 m (vehicle.yaml super_heavy.diameter) = 44 px (median of 20 rows, edge threshold 25 grey levels; spread 0.5 px)"
+      measurement: "tower structure top (row 239) to booster top (row 308) = 69 px vertical"
+      uncertainty: "1 sigma 0.5 m: scale +/-1 px of 44 (2.3 %), each edge +/-1 px (0.3 m), camera pitch not known (small for a level view)"
+  tower.truss_apparent_width:
+    value: 15.1
+    unit: m
+    photo_estimate:
+      photo: F7_CATCH_STILL
+      scale_basis: "Super Heavy diameter 9 m = 44 px, as above"
+      measurement: "outer edges of the truss below the lower arm level (row 450): columns 131 to 204 = 74 px"
+      uncertainty: "apparent width only: a square truss seen at an unknown azimuth shows between 1 and sqrt(2) times its side, so the side is 10.7-15.1 m; scale 2.3 %"
+  tower.arm_reach_projected:
+    value: 36.8
+    unit: m
+    photo_estimate:
+      photo: F7_CATCH_STILL
+      scale_basis: "Super Heavy diameter 9 m = 44 px, as above"
+      measurement: "tower right face (column 204) to the upper arm tip (column 384, row 322) = 180 px"
+      uncertainty: "projected length, a lower bound on the true reach (the arm points partly toward the camera); scale 2.3 %"
