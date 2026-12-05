@@ -31,6 +31,18 @@ sources:
     title: "American Magnetics Inc., Model 175 capacitance liquid level transmitter, product page (accuracy ±0.1 % of span, linearity ±0.1 % of span, response time 300 ms; LOX/LH2 probe options on the sensors page), read 2026-12-05"
     url: https://www.americanmagnetics.com/175.php
     kind: primary
+  NASA_TDRWP_2019:
+    title: "Barbré et al. (NASA MSFC Natural Environments Branch, 2019), J7.4 Analyses of Kennedy Space Center Tropospheric Doppler Radar Wind Profiler Data for Space Launch System Program Certification, NTRS 20190000737, read 2026-12-05"
+    url: https://ntrs.nasa.gov/citations/20190000737
+    kind: primary
+  SCHUMANN_1999:
+    title: "Schumann, Taylor, Merceret and Wilfong (1999), Performance Characteristics of the Kennedy Space Center 50-MHz Doppler Radar Wind Profiler Using the Median Filter/First-Guess Data Reduction Algorithm, J. Atmos. Oceanic Technol. 16, 532-549 (NASA KSC Applied Meteorology Unit copy), read 2026-12-05"
+    url: https://kscweather.ksc.nasa.gov/amu/files/journals/jaot-1999b.pdf
+    kind: primary
+  NASA_TM_2008_215633:
+    title: "NASA/TM-2008-215633, Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, 2008 Revision (NTRS 20090022159), read 2026-12-05"
+    url: https://ntrs.nasa.gov/citations/20090022159
+    kind: primary
 sensors:
   - id: sh_nav_altitude
     vehicle: super_heavy
@@ -1291,9 +1303,92 @@ sensors:
       kind: physical
       method: "Propagation of the navigation speed noise: sigma_q = rho v sigma_v with sigma_v = 0.03 m/s (OEM729 analog) at the max-q state of the C29 ascent (rho about 0.3 kg/m3, v about 450 m/s): 0.3 x 450 x 0.03 = 4 Pa."
       derived_from: [ "sensors[13].noise_sigma" ]
-      uncertainty: "Excludes the density error of the atmosphere model (a bias, dispersed by Earth-GRAM in C76), which is larger than this noise."
+      uncertainty: "White noise from the navigation speed only. The wind and density errors are slowly varying biases, not white noise; they are budgeted in bias_budget below (review 13, R13-1) and are far larger."
       replace_with: "Published air-data accuracy (not public)."
       search_log: "C79 2026-12-05: the dynamic pressure is a computed air-data signal (q = rho v^2 / 2 from the navigation speed and the atmosphere model), not a transducer; no Starship air-data hardware is published. (noise)"
+    bias_budget:
+      note: "Review 13 (R13-1). The flight computer estimates q = rho_model |v_nav - w_model|^2 / 2, so sigma_q^2 = (rho v sigma_v)^2 + (rho v sigma_w)^2 + (q sigma_rho/rho)^2 (first-order propagation; sigma_w is the error of the wind component along the velocity). Evaluated at the same illustrative max-q state as noise_sigma (rho 0.3 kg/m3, v 450 m/s, q = 30,375 Pa; simulated, not a flown state). The simulator has no wind model yet and uses the same atmosphere for truth and for the flight computer, so these two errors are zero in a run today; separating truth and flight-computer atmosphere and wind is listed as pending (C76 dispersions)."
+      rho:
+        value: 0.3
+        unit: kg/m^3
+        status: simulated
+        kind: physical
+        method: "Illustrative max-q density used by review 13 and by noise_sigma; the altitude where the KSC reference atmosphere (TM-2008-215633 Table 3-11, PRA-63) has this density is 12.8 km (log interpolation between 0.333 kg/m3 at 12 km and 0.254 kg/m3 at 14 km)."
+        derived_from: [ "sensors[13].noise_sigma" ]
+        uncertainty: "The real max-q state of a Starship V3 ascent is not published."
+        replace_with: "Max-q state of a full V3 ascent from liftoff (not yet simulated)."
+        search_log: "R13-1 2026-12-05: SpaceX webcasts call out max-q but do not show density; no published V3 max-q altitude and speed pair."
+      speed:
+        value: 450
+        unit: m/s
+        status: simulated
+        kind: physical
+        method: "Illustrative max-q speed used by review 13 and by noise_sigma."
+        derived_from: [ "sensors[13].noise_sigma" ]
+        uncertainty: "The real max-q state of a Starship V3 ascent is not published."
+        replace_with: "Max-q state of a full V3 ascent from liftoff (not yet simulated)."
+        search_log: "R13-1 2026-12-05: SpaceX webcasts call out max-q but no published V3 max-q speed was found."
+      sigma_wind:
+        value: 1.5
+        unit: m/s
+        status: analog
+        kind: physical
+        sources: [ NASA_TDRWP_2019, SCHUMANN_1999 ]
+        reference_system: "Day-of-launch wind measured at the Eastern Range by balloon (Jimsphere/AMPS) or the KSC 50 MHz Doppler radar wind profiler"
+        pages: "NTRS 20190000737 p. 2, Table 1: wind accuracy criterion 1.5 m/s RMS component difference, rationale 'Accuracy of heritage balloon and DRWP systems', 2.70-15.25 km. Schumann et al. 1999 p. 539, Table 2: 50 MHz profiler vs Jimsphere RMS component differences 1.39-1.89 m/s; two Jimspheres 50 min apart differ by 1.7 m/s."
+        similarity: "Same class of real measurement (同級真實量測): the published accuracy of the wind profile a launch range measures on launch day; SpaceX does not publish how its flight computer models wind and this is not a claim that it uses these systems."
+        note: "Measurement error only. Wind change between the last profile and the time of flight is not included and would add to this."
+      sigma_rho_rel:
+        value: 0.028
+        unit: '1'
+        status: analog
+        kind: physical
+        sources: [ NASA_TM_2008_215633 ]
+        reference_system: "KSC/Patrick AFB Range Reference Atmosphere (PRA-63) climatology"
+        pages: "TM-2008-215633 p. 3-15 (PDF p. 240), Table 3-14: KSC density maximum and minimum, about +/-3 sigma per the text on p. 3-12, as percent deviation from PRA-63: 10 km +3.0 / -6.8 %, 15 km +7.0 / -9.7 %."
+        similarity: "Analog site (同級真實資料): Cape Canaveral climatology (28.5 N) for a Starbase (26.0 N) launch, both subtropical Gulf/Atlantic coastal sites; Earth-GRAM at Starbase would replace it."
+        method: "Linear interpolation of Table 3-14 to 12.8 km gives +5.2 / -8.4 %; the larger magnitude divided by 3 (the table extremes approximate +/-3 sigma) gives 2.8 %."
+      terms:
+        speed_noise:
+          value: 4.05
+          unit: Pa
+          status: simulated
+          kind: physical
+          method: "rho v sigma_v = 0.3 x 450 x 0.03"
+          derived_from: [ "sensors[13].noise_sigma" ]
+          uncertainty: "Scales with the illustrative max-q state."
+          replace_with: "Same formula at the simulated V3 max-q state."
+          search_log: "R13-1 2026-12-05 (q speed-noise term): derived from the OEM729 speed noise; no published Starship air-data accuracy."
+        wind:
+          value: 202.5
+          unit: Pa
+          status: simulated
+          kind: physical
+          method: "rho v sigma_w = 0.3 x 450 x 1.5"
+          uncertainty: "Measurement error of the launch-day wind profile only; wind change between the profile and flight would add to it."
+          replace_with: "The flight computer wind-model error (not public)."
+          derived_from: [ "sensors[24].bias_budget.sigma_wind", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
+          search_log: "R13-1 2026-12-05: (q wind term): derived from the KSC wind-profile accuracy; SpaceX does not publish its wind model."
+        density:
+          value: 851
+          unit: Pa
+          status: simulated
+          kind: physical
+          method: "q sigma_rho/rho = 30,375 x 0.028"
+          uncertainty: "Uses KSC climatology as an analog for Starbase."
+          replace_with: "Earth-GRAM density dispersion at Starbase at the V3 max-q altitude."
+          derived_from: [ "sensors[24].bias_budget.sigma_rho_rel", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
+          search_log: "R13-1 2026-12-05: (q density term): derived from the KSC density extremes; no Starbase density dispersion table found."
+        total:
+          value: 875
+          unit: Pa
+          status: simulated
+          kind: physical
+          method: "Root sum square of the three terms (2.9 % of q). The density term dominates, then wind; the navigation noise is negligible."
+          uncertainty: "First-order propagation, terms assumed independent."
+          replace_with: "Monte Carlo of the flight-computer q estimate against separate truth atmosphere and wind (C76)."
+          derived_from: [ "sensors[24].bias_budget.terms.speed_noise", "sensors[24].bias_budget.terms.wind", "sensors[24].bias_budget.terms.density" ]
+          search_log: "R13-1 2026-12-05: (q total bias): root sum square of the three terms; no published Starship air-data accuracy."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。由速度與大氣密度推算，不是直接量測。

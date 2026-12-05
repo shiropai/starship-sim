@@ -180,6 +180,42 @@
    "path": "sensors[24].noise_sigma",
    "status": "simulated",
    "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[24].bias_budget.rho",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[24].bias_budget.speed",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[24].bias_budget.terms.speed_noise",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[24].bias_budget.terms.wind",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[24].bias_budget.terms.density",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "path": "sensors[24].bias_budget.terms.total",
+   "status": "simulated",
+   "via": []
   }
  ]
 }
