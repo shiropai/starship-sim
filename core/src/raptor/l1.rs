@@ -520,21 +520,43 @@ pub fn solve_with_pass_limit(p: &L1Params, p_amb: f64, max_passes: usize) -> Res
     Err(L1Error::NotConverged)
 }
 
+/// Ideal (CEA, shifting equilibrium) vacuum thrust coefficient at mixture
+/// ratio `of`, chamber pressure `pc_bar` [bar] and nozzle area ratio `eps`
+/// (C89): monotone cubic in O/F and Pc on each area-ratio slice of the CEA
+/// table (as MAIN_CF_VAC), then monotone cubic in ln ε across the slices.
+/// Errors outside the table and for non-finite input (bracket refuses NaN).
+pub fn cf_vac_ideal(of: f64, pc_bar: f64, eps: f64) -> Result<f64, L1Error> {
+    use super::rvac_tables as rt;
+    let (j, v) = bracket(&rt::EPS, eps).ok_or(L1Error::OutOfTable("CF_VAC area ratio", eps, pc_bar))?;
+    let mut by_eps = [0.0; 11];
+    for (k, out) in by_eps.iter_mut().enumerate() {
+        let mut z = [[0.0; 17]; 7];
+        for (o, row) in z.iter_mut().enumerate() {
+            for (q, cell) in row.iter_mut().enumerate() {
+                *cell = rt::CF_VAC[o][q][k];
+            }
+        }
+        *out = lerp2("CF_VAC", &rt::OF, &rt::PC_BAR, &z, of, pc_bar)?;
+    }
+    let mut ln_eps = [0.0; 11];
+    for (k, e) in rt::EPS.iter().enumerate() {
+        ln_eps[k] = crate::math::ln(*e);
+    }
+    let u = (crate::math::ln(eps) - ln_eps[j]) / (ln_eps[j + 1] - ln_eps[j]);
+    let _ = v;
+    Ok(pchip1(&ln_eps, &by_eps, j, u))
+}
+
 /// Thrust-chamber performance alone (no turbomachinery): (ṁ, c*, CF_vac,
 /// F_vac, F at `p_amb`). In steady state thrust is fixed by Pc, the throat
 /// and the nozzle; the network decides whether that Pc can be sustained.
 pub fn thrust_chamber(p: &L1Params, p_amb: f64) -> Result<(f64, f64, f64, f64, f64), L1Error> {
-    // The main-chamber CF table was generated for the 2019 area ratio only
-    // (external audit #3): any other ratio would get the wrong CF but the
-    // right back-pressure term, so refuse it instead of returning a wrong value.
-    // Written as !(… <= …) so a NaN area ratio is refused too (re-audit #16).
-    if !((p.area_ratio - t::EPS_2019).abs() <= 1e-9 * t::EPS_2019) {
-        return Err(L1Error::OutOfTable("MAIN_CF_VAC area ratio", p.area_ratio, t::EPS_2019));
-    }
     let pc_bar = p.chamber_pressure / 1e5;
     let of = p.mixture_ratio;
     let cstar_ideal = lerp2("MAIN_CSTAR", &t::MAIN_OF, &t::MAIN_PC_BAR, &t::MAIN_CSTAR, of, pc_bar)?;
-    let cf_vac_ideal = lerp2("MAIN_CF_VAC", &t::MAIN_OF, &t::MAIN_PC_BAR, &t::MAIN_CF_VAC, of, pc_bar)?;
+    // C89 (external audit #3): CF_vac at the engine's own area ratio, so the
+    // vacuum thrust and the back-pressure term p_amb·ε·A_t use the same ε.
+    let cf_vac_ideal = cf_vac_ideal(of, pc_bar, p.area_ratio)?;
     let cstar = p.cstar_efficiency * cstar_ideal;
     let cf_vac = p.cf_efficiency * cf_vac_ideal;
     let mdot = p.chamber_pressure * p.throat_area / cstar;
@@ -711,12 +733,12 @@ pub fn solve_off_design(p: &L1Params, p_amb: f64, d: &TurbineDesign) -> Result<(
 mod audit_tests {
     use super::*;
 
-    /// External audit #3: a nozzle area ratio other than the table's must be
-    /// refused, not silently computed with the 2019 CF.
+    /// External audit #3 / C89: an area ratio outside the CF table must be
+    /// refused (any ratio inside it now gets its own CF).
     #[test]
     fn thrust_chamber_refuses_other_area_ratios() {
         let p = L1Params {
-            throat_area: 0.04, area_ratio: 40.0, chamber_pressure: 3.0e7, mixture_ratio: 3.6, cstar_efficiency: 0.98, cf_efficiency: 0.97,
+            throat_area: 0.04, area_ratio: 300.0, chamber_pressure: 3.0e7, mixture_ratio: 3.6, cstar_efficiency: 0.98, cf_efficiency: 0.97,
             film_fraction: 0.01, opb_mixture_ratio: 40.0, fpb_mixture_ratio: 0.4, eta_pump_ox: 0.75, eta_pump_fuel: 0.75, eta_turbine_ox: 0.75,
             eta_turbine_fuel: 0.75, k_main_injector: 0.15, k_preburner_injector: 0.15, k_cooling_jacket: 0.9, pump_inlet_ox: 1.5e5, pump_inlet_fuel: 1.3e5,
         };

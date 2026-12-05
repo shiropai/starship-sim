@@ -46,7 +46,7 @@ dimensions:
   tower.lightning_rod: { value: 3.048, unit: m, from: tower.lightning_rod }
   raptor3.throat_radius: { value: 0.1107948, unit: m, from: raptor.raptor3.l1.throat_radius }
   raptor3.area_ratio: { value: 34.34, unit: "1", from: raptor.raptor3.l1.nozzle_area_ratio }
-  rvac3.area_ratio: { value: 81.56705721, unit: "1", from: raptor.rvac3.area_ratio }
+  rvac3.area_ratio: { value: 81.55184692, unit: "1", from: raptor.rvac3.area_ratio }
   ship.height: { value: 52.0, unit: m, from: ship.height_block3 }
   raptor3.height: { value: 2.9, unit: m, from: raptor.raptor3.height }
   tower.top_above_booster_top:

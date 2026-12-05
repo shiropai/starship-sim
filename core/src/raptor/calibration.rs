@@ -37,25 +37,11 @@ pub fn thrust_log_sensitivity(p: &L1Params, k: Knob, p_amb: f64) -> Result<f64, 
 }
 
 /// Ideal vacuum CF of the RVac nozzle at chamber pressure `pc` [Pa] and area
-/// ratio `eps`; bilinear in Pc and ln ε on the CEA table. `None` outside it.
+/// ratio `eps`, at the family O/F 3.6 (S3). C89: the same table and
+/// interpolation as the L1 thrust chamber (`l1::cf_vac_ideal`). `None`
+/// outside the table or for non-finite input.
 pub fn rvac_cf_vac(pc: f64, eps: f64) -> Option<f64> {
-    let pcb = pc / 1e5;
-    let find = |g: &[f64], x: f64| -> Option<(usize, f64)> {
-        if x < g[0] || x > g[g.len() - 1] {
-            return None;
-        }
-        let mut i = 0;
-        while i + 2 < g.len() && x > g[i + 1] {
-            i += 1;
-        }
-        Some((i, x))
-    };
-    let (i, _) = find(&rt::PC_BAR, pcb)?;
-    let (j, _) = find(&rt::EPS, eps)?;
-    let u = (pcb - rt::PC_BAR[i]) / (rt::PC_BAR[i + 1] - rt::PC_BAR[i]);
-    let v = (ln(eps) - ln(rt::EPS[j])) / (ln(rt::EPS[j + 1]) - ln(rt::EPS[j]));
-    let c = |a: usize, b: usize| rt::CF_VAC[a][b];
-    Some((1.0 - u) * (1.0 - v) * c(i, j) + u * (1.0 - v) * c(i + 1, j) + (1.0 - u) * v * c(i, j + 1) + u * v * c(i + 1, j + 1))
+    super::l1::cf_vac_ideal(3.6, pc / 1e5, eps).ok()
 }
 
 /// RVac vacuum thrust [N] for a chamber shared with the sea-level engine.

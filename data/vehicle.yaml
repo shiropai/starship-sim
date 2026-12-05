@@ -1005,7 +1005,7 @@ raptor:
       note: "275 tf for the vacuum variant (RVac 3), up from 258 tf (S3 body text quoting the SpaceX 2026-05-12 V3 update). The S3 infobox lists it on the Raptor 3 row as '(vacuum)'; it is NOT the sea-level engine's vacuum thrust."
       kind: physical
     area_ratio:
-      value: 81.56705721
+      value: 81.55184692
       unit: "1"
       status: calibrated
       sources: [ S3, S3a ]
@@ -1161,7 +1161,7 @@ raptor:
       kind: physical
 
     area_ratio:
-      value: 117.9691444
+      value: 117.9317894
       unit: "1"
       status: calibrated
       sources: [ S3, S3a ]

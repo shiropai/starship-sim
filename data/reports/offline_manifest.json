@@ -11,10 +11,10 @@
   "core/src/env/nrlmsise00/data.rs": "38fcd79f89aa7b805fbafc7cb33e832284677159e35d291508a9755f02692da3",
   "core/src/raptor/chamber_gamma.rs": "5daff836853c0e79582a78746caacea7dc4b50da7fb3ba7684f04c56e5fe05a8",
   "core/src/raptor/l1_tables.rs": "5e90da58be0abc1ddefd72e39bf5c2e1d98323cc702c1053a78c2ca700181e78",
-  "core/src/raptor/rvac_tables.rs": "fa287c94595b71a0c5230837f6201574c768f6b1d32e83ccc5ec42ce9486c88c",
+  "core/src/raptor/rvac_tables.rs": "038c604e95eef8e25685db5193e978d943f3fdea4567b1e7ef37fac6366102a3",
   "data/combustion/ch4_lox_chamber.json": "c4a7c220f94788a3a90731ac24c398b4f07ebac1dea89543144ecf3c87ae7213",
   "data/combustion/raptor_l1_tables.json": "6b32dbfc9fe3f4ec4d5ae8dd514b28c2eb35fe45d9a84169c812af9c9eaa4da8",
-  "data/combustion/rvac_cf_table.json": "78af42c32602c0b7f0bdf823c3f369aef509d7db173358a5e46065f2adbcfdcf",
+  "data/combustion/rvac_cf_table.json": "ffa8195541d40abaf26270f0ea42cc9729b1d153e28155da2c42e20a9e934d88",
   "data/fluid_properties.yaml": "ed749282868a9f710fc8072a53cd944ed2d00289b1cb03a3594010c66dae39fb",
   "data/reference/webcast/f7_ascent_overlay.json": "e398609ed7b6f5debd96bb25a01a83b1f8a0b6836a1ac35c9337d7124c85ca3f",
   "data/reports/f7_max_q.json": "634dd4c8b4bf1359840066a60521423aa812ee9385ab9a47110e4ed8629a048f",
@@ -30,7 +30,7 @@
   "tools/fuel_rich_partial.py": "3225c1a2a8938679c87a1a78c6e8b2fa7e4d0e0604ee1663e11d50c1ccb7c2a7",
   "tools/msis_blockdata_to_rust.py": "3e33f436ea6a5c9c8bb365e4fca84a0ce0bf7fa67da0be6639e398409c91493e",
   "tools/raptor_l1_tables.py": "4d76ebe2087dfb849fdcc956bfaf6d1425eb9e98620a43f6430616996a5af5f7",
-  "tools/rvac_cf_table.py": "16f19c0fd9f60091c42ac16cf42c278129f4da1db00a2e1903b82d1f0373d050",
+  "tools/rvac_cf_table.py": "da880df350bf6f8bfaaaf7ac154c54e609284e322e4d8ee8f47c218b166c082c",
   "tools/sensitivity_inlet_temperature.py": "df8cd40acb6a39682b3b3201e820877941f5c61fdbfc22df129e550424c00182",
   "tools/subcooling_cstar.py": "249d6aa443f9bc8bd634d905c6459197580a52b45109096b9ea0b0a2888a3f31"
  }
