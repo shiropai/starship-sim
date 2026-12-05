@@ -1271,7 +1271,7 @@ sim:
     status: design
     note: "Spec §2.2."
     kind: numerical
-    evidence: "Pending C82 (compare with the highest controlled mode: C20 slosh frequency, TVC bandwidth)."
+    evidence: "C82 part 4 (C82_gnc_rate): the first slosh mode of a full 9 m tank (SP-106 eq. 2.19) even at the IMU full scale of 40 g is 2.0 Hz, under one tenth of the 25 Hz Nyquist frequency. Same rate as the Ares I navigation-to-flight-control interface (Norris, Tao and Hall, Analysis of Ares 1 Ascent Navigation Options, NTRS 20080048254 p. 2: attitude and rate to Flight Control at 50 Hz); its 25 Hz Nyquist equals the highest frequency the Ares I-X flight control could resolve (Brandon et al., Ares-I-X Stability and Control Flight Test, NTRS 20080040163 p. 8, modes up to 25 Hz including the first 4 bending pairs). The simulator uses rigid bodies, so bending modes are not controlled modes here; TVC actuator bandwidth is unverified (spec 5.2)."
   coast_dt:
     value: 5e-2
     unit: s
