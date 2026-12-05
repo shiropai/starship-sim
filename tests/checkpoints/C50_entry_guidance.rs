@@ -7,6 +7,14 @@
 //! dispersions). All settings are design values in data/entry.yaml, fixed
 //! before the runs; aero coefficients come from the modified-Newtonian panel
 //! model (C14) of a cylinder with the sourced Ship length and diameter.
+//! C95 (external audit §4.2 item 4, verification #28): the heat-flux limit is
+//! the derived radiative-equilibrium limit limits.heat_flux_tps (358 kW/m²,
+//! C76), no longer the unverified 1,000 kW/m² placeholder. With decision 0009
+//! (±25 % heating band) each peak is classified: "below" if 1.25 × peak ≤
+//! limit, "above" if peak > limit, otherwise "within band". Flip miss and
+//! dynamic pressure must pass in every run; the heat verdicts are recorded in
+//! data/reports/c50_entry_heat.json (the test fails if the limit or the
+//! verdicts change without the report being regenerated).
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
@@ -96,16 +104,21 @@ fn c50_nominal_and_monte_carlo() {
         v: val(&e, "entry", "interface_speed"),
         gamma: val(&e, "entry", "interface_fpa").to_radians(),
     };
-    let (miss_lim, heat_lim, q_lim) = (val(&e, "limits", "flip_miss"), val(&e, "limits", "heat_flux"), val(&e, "limits", "dynamic_pressure"));
+    let (miss_lim, q_lim) = (val(&e, "limits", "flip_miss"), val(&e, "limits", "dynamic_pressure"));
+    assert!(e["limits"]["heat_flux"].is_null(), "the unverified 1 MW/m² placeholder must not come back");
+    assert_eq!(e["limits"]["heat_flux_tps"]["status"].as_str(), Some("analog"));
+    let heat_lim = e["limits"]["heat_flux_tps"]["value"].as_f64().unwrap();
+    let verdict = |q: f64| if 1.25 * q <= heat_lim { "below" } else if q > heat_lim { "above" } else { "within band" };
 
     let nom = fly(&e, &model, &model, s0);
-    println!("C50: nominal: flip miss {:.1} m, peak heat {:.0} kW/m², peak q {:.1} kPa", nom.miss, nom.heat_max / 1e3, nom.q_max / 1e3);
-    assert!(nom.miss.abs() <= miss_lim && nom.heat_max <= heat_lim && nom.q_max <= q_lim);
+    println!("C50: nominal: flip miss {:.1} m, peak heat {:.0} kW/m² ({} the {:.0} kW/m² limit), peak q {:.1} kPa", nom.miss, nom.heat_max / 1e3, verdict(nom.heat_max), heat_lim / 1e3, nom.q_max / 1e3);
+    assert!(nom.miss.abs() <= miss_lim && nom.q_max <= q_lim);
 
     let runs = val(&e, "monte_carlo", "runs") as usize;
     let mut rng = SplitMix64(50);
     let (mut worst_miss, mut worst_heat, mut worst_q) = (0.0f64, 0.0f64, 0.0f64);
     let mut fails = 0;
+    let (mut n_above, mut n_band, mut n_below) = (0, 0, 0);
     for _ in 0..runs {
         let mut truth = model;
         truth.density_scale = 1.0 + val(&e, "monte_carlo", "density_scale") * rng.next_signed();
@@ -118,8 +131,13 @@ fn c50_nominal_and_monte_carlo() {
         worst_miss = worst_miss.max(r.miss.abs());
         worst_heat = worst_heat.max(r.heat_max);
         worst_q = worst_q.max(r.q_max);
-        if r.miss.abs() > miss_lim || r.heat_max > heat_lim || r.q_max > q_lim {
+        if r.miss.abs() > miss_lim || r.q_max > q_lim {
             fails += 1;
+        }
+        match verdict(r.heat_max) {
+            "below" => n_below += 1,
+            "above" => n_above += 1,
+            _ => n_band += 1,
         }
     }
     println!(
@@ -130,4 +148,15 @@ fn c50_nominal_and_monte_carlo() {
         q_lim / 1e3
     );
     assert_eq!(fails, 0);
+    println!("C50: heat verdicts (decision 0009 band): nominal {}, Monte Carlo above {n_above}, within band {n_band}, below {n_below}", verdict(nom.heat_max));
+    let text = format!(
+        "{{\n \"note\": \"C50 heat-flux verdicts against limits.heat_flux_tps with decision 0009 (+/-25 %): below if 1.25 x peak <= limit, above if peak > limit. Inputs (angle of attack, mass, nose radius) are still unverified placeholders, so this is a report of the mechanics regression, not a physical verdict (C50 is pending a basis).\",\n \"limit_W_m2\": {heat_lim:.0},\n \"nominal_peak_W_m2\": {:.0},\n \"nominal_verdict\": \"{}\",\n \"monte_carlo\": {{\"runs\": {runs}, \"above\": {n_above}, \"within_band\": {n_band}, \"below\": {n_below}, \"worst_peak_W_m2\": {worst_heat:.0}}}\n}}\n",
+        nom.heat_max,
+        verdict(nom.heat_max)
+    );
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/c50_entry_heat.json");
+    if std::env::var("UPDATE_C50").is_ok() {
+        std::fs::write(path, &text).unwrap();
+    }
+    assert_eq!(std::fs::read_to_string(path).unwrap_or_default(), text, "c50_entry_heat.json out of date (UPDATE_C50=1)");
 }

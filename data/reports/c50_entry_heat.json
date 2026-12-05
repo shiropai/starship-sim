@@ -1,0 +1,7 @@
+{
+ "note": "C50 heat-flux verdicts against limits.heat_flux_tps with decision 0009 (+/-25 %): below if 1.25 x peak <= limit, above if peak > limit. Inputs (angle of attack, mass, nose radius) are still unverified placeholders, so this is a report of the mechanics regression, not a physical verdict (C50 is pending a basis).",
+ "limit_W_m2": 358000,
+ "nominal_peak_W_m2": 473521,
+ "nominal_verdict": "above",
+ "monte_carlo": {"runs": 100, "above": 100, "within_band": 0, "below": 0, "worst_peak_W_m2": 489729}
+}
