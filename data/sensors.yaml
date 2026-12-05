@@ -27,6 +27,10 @@ sources:
     title: "NIST Monograph 175 (Burns et al., 1993), Temperature-Electromotive Force Reference Functions and Tables for the Letter-Designated Thermocouple Types Based on the ITS-90; quotes the ASTM E230-87 initial calibration tolerances"
     url: https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph175.pdf
     kind: primary
+  AMI_175:
+    title: "American Magnetics Inc., Model 175 capacitance liquid level transmitter, product page (accuracy ±0.1 % of span, linearity ±0.1 % of span, response time 300 ms; LOX/LH2 probe options on the sensors page), read 2026-12-05"
+    url: https://www.americanmagnetics.com/175.php
+    kind: primary
 sensors:
   - id: sh_nav_altitude
     vehicle: super_heavy
@@ -359,26 +363,38 @@ sensors:
       placeholder: 10
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0
       unit: '%'
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - AMI_175
+      reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
+      pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
+      similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
+      note: "C79: empty end of the calibrated span."
     range_max:
-      value: null
+      value: 100
       unit: '%'
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - AMI_175
+      reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
+      pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
+      similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
+      note: "C79: full end of the calibrated span."
     noise_sigma:
-      value: null
+      value: 0.0577
       unit: '%'
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.2
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - AMI_175
+      reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
+      pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
+      similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
+      note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. Sample rate stays unverified (the transmitter states a 300 ms response time, not a sampling rate)."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -398,26 +414,38 @@ sensors:
       placeholder: 10
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0
       unit: '%'
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - AMI_175
+      reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
+      pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
+      similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
+      note: "C79: empty end of the calibrated span."
     range_max:
-      value: null
+      value: 100
       unit: '%'
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - AMI_175
+      reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
+      pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
+      similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
+      note: "C79: full end of the calibrated span."
     noise_sigma:
-      value: null
+      value: 0.0577
       unit: '%'
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.2
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - AMI_175
+      reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
+      pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
+      similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
+      note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. Sample rate stays unverified (the transmitter states a 300 ms response time, not a sampling rate)."
     basis:
       status: design
       note: 官方直播畫面顯示此類數值，但尚未取得可引用的文字來源，暫標 design。
@@ -1099,26 +1127,38 @@ sensors:
       placeholder: 10
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     range_min:
-      value: null
+      value: 0
       unit: '%'
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - AMI_175
+      reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
+      pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
+      similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
+      note: "C79: empty end of the calibrated span."
     range_max:
-      value: null
+      value: 100
       unit: '%'
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - AMI_175
+      reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
+      pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
+      similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
+      note: "C79: full end of the calibrated span."
     noise_sigma:
-      value: null
+      value: 0.0577
       unit: '%'
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.2
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
+      sources:
+        - AMI_175
+      reference_system: "American Magnetics Model 175 capacitance level transmitter with a cryogenic capacitance probe"
+      pages: "AMI Model 175 page: accuracy ±0.1 % of span; linearity ±0.1 % of span (0.25 % with cable-type probe); response time 300 ms. Sensors page: probes up to 19.5 ft single section (longer multi-section on request); special assembly for liquid oxygen or hydrogen"
+      similarity: "Same class of real hardware (同級真實硬體): capacitance level gauging of cryogenic propellant; SpaceX does not publish its tank level instrumentation and this is not a claim about it. A 50 m class tank needs a multi-section probe (available on request), so the span accuracy is an analog."
+      note: "C79: accuracy ±0.1 % of span; sigma = a/√3 (GUM JCGM 100:2008 §4.3.7). Level, not mass: converting to propellant mass needs the tank geometry and density. Sample rate stays unverified (the transmitter states a 300 ms response time, not a sampling rate)."
     basis:
       status: design
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
