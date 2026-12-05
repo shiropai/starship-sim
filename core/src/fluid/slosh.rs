@@ -10,8 +10,13 @@
 //!
 //! The pendulum length that reproduces this frequency is L = g / ω². Baffle
 //! damping is a design parameter (spec §3.9 C), zero by default.
+//!
+//! Pendulum equation in the tank frame accelerating with axial g and lateral
+//! a (C91, external audit #7): L θ̈ = −g sin θ − a cos θ − 2ζωL θ̇, so a
+//! constant lateral acceleration gives the equilibrium tan θ = −a/g. The
+//! length follows the liquid depth through [`SloshPendulum::set_depth`].
 
-use crate::math::{sin, tanh};
+use crate::math::{cos, sin, tanh};
 
 /// J₀ and J₁ by power series (accurate to double precision for |x| < 8).
 fn bessel_j01(x: f64) -> (f64, f64) {
@@ -36,8 +41,15 @@ fn bessel_j1_prime(x: f64) -> f64 {
     j0 - j1 / x
 }
 
-/// First positive root of J₁′, found by bisection on [1.5, 2.2].
+/// First positive root of J₁′ (computed once, then cached; external audit:
+/// it used to be re-solved on every call).
 pub fn xi11() -> f64 {
+    static XI11: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
+    *XI11.get_or_init(xi11_bisection)
+}
+
+/// Bisection for the first positive root of J₁′ on [1.5, 2.2].
+fn xi11_bisection() -> f64 {
     let (mut lo, mut hi) = (1.5f64, 2.2f64);
     let flo = bessel_j1_prime(lo);
     for _ in 0..200 {
@@ -76,9 +88,16 @@ impl SloshPendulum {
         Self { length: g / (w * w), zeta, theta: 0.0, theta_dot: 0.0 }
     }
 
+    /// Re-tune the length to the current liquid depth (the depth falls as
+    /// the tank drains; external audit: the length was frozen at construction).
+    pub fn set_depth(&mut self, g: f64, radius: f64, depth: f64) {
+        let w = first_mode_omega(g, radius, depth);
+        self.length = g / (w * w);
+    }
+
     fn accel(&self, theta: f64, theta_dot: f64, g_axial: f64, a_lateral: f64) -> f64 {
         let w = (g_axial.max(0.0) / self.length).sqrt();
-        -(g_axial / self.length) * sin(theta) - a_lateral / self.length - 2.0 * self.zeta * w * theta_dot
+        -(g_axial / self.length) * sin(theta) - (a_lateral / self.length) * cos(theta) - 2.0 * self.zeta * w * theta_dot
     }
 
     /// RK4 step under axial acceleration `g_axial` and lateral tank acceleration `a_lateral`.

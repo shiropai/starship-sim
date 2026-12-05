@@ -37,6 +37,11 @@ pub fn tauber_swept_cylinder(rho: f64, v: f64, r: f64, sweep: f64, h_inf: f64, h
     let s = crate::math::sin(sweep);
     let f = 1.0 - TAUBER_SWEEP_FACTOR * s * s;
     let h_aw = h_inf + 0.5 * v * v * f;
+    // C91 (external audit #11): no recovery enthalpy (h∞ = 0 and V = 0)
+    // means no convective heating, not 0/0.
+    if h_aw <= 0.0 {
+        return 0.0;
+    }
     TAUBER_SWEPT_CYL_C * (rho / r).sqrt() * f * v * v * v * (1.0 - h_w / h_aw) * crate::math::cos(sweep)
 }
 

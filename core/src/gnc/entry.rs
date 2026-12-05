@@ -83,7 +83,13 @@ pub fn predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64
     let mut s = *s0;
     for _ in 0..200_000 {
         let n = step(&s, sigma, m, dt);
-        if n.h <= h_flip || n.v < 1.0 {
+        if n.v < 1.0 && n.h > h_flip {
+            // C91 (external audit #11): stopped above the flip altitude;
+            // return the state as it is instead of extrapolating to h_flip.
+            return n;
+        }
+        if n.h <= h_flip {
+            // s.h > h_flip >= n.h, so the denominator is positive.
             let f = (s.h - h_flip) / (s.h - n.h);
             return EntryState { h: h_flip, range: s.range + f * (n.range - s.range), v: s.v + f * (n.v - s.v), gamma: s.gamma + f * (n.gamma - s.gamma) };
         }

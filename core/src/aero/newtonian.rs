@@ -10,10 +10,21 @@
 use crate::math::{cos, pow, sin};
 use nalgebra::Vector3;
 
-/// Stagnation pressure coefficient behind a normal shock (Rayleigh pitot).
+/// Stagnation pressure coefficient: behind a normal shock (Rayleigh pitot)
+/// for M ≥ 1; isentropic compression for M < 1 (no shock; C91, external
+/// audit #10: the pitot formula has a negative base below M ≈ 0.378 and gave
+/// NaN). The two agree at M = 1; M = 0 gives the incompressible limit 1.
 pub fn cp_max(mach: f64, gamma: f64) -> f64 {
-    let m2 = mach * mach;
+    let mach = mach.abs();
     let g = gamma;
+    if mach < 1.0 {
+        if mach == 0.0 {
+            return 1.0;
+        }
+        let m2 = mach * mach;
+        return (pow(1.0 + 0.5 * (g - 1.0) * m2, g / (g - 1.0)) - 1.0) / (0.5 * g * m2);
+    }
+    let m2 = mach * mach;
     let a = pow((g + 1.0) * (g + 1.0) * m2 / (4.0 * g * m2 - 2.0 * (g - 1.0)), g / (g - 1.0));
     let b = (1.0 - g + 2.0 * g * m2) / (g + 1.0);
     (a * b - 1.0) / (0.5 * g * m2)
