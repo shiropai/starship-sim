@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 321 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 321**，匯出時間 2026-12-05 00:45 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 322 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 322**，匯出時間 2026-12-05 00:47 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1215,7 +1215,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | C79 | E | 感測器規格改用同級真實航太硬體的公開規格表（標明「同級真實硬體」，不宣稱 SpaceX 使用） | 每個感測器參數附規格表來源；C53、C54 重新通過 | M |
 | C80 | F、P3-3 | 沉降臨界 Bond 數改用 NASA TN D-2267 的 0.84（該值是接觸角 0°、圓柱倒置 180° 的界面穩定臨界值，用作「出口已沉降」判據屬延伸使用，須註明適用條件並以 C61 做敏感度分析）；沉降時間用 NASA Lewis 落塔關聯式；C19 補出流與 pV 功；測試物性改用 NIST、Cantera、TPSX | C19 第一定律閉合；C22、C61 重新通過 | M |
 | C81 | G | 稀薄過渡區橋接改用 Wilmoth、Blanchard、Moss（1998，NTRS 20040095951）原文常數；另為 §3.9 A 的噴流干擾（熱分離衝擊、著陸點火氣流分離）選定已發表的實驗關聯式，寫明作者、年份、出處與適用範圍 | 常數與原文逐字一致；C15 重新通過；噴流干擾關聯式有出處與適用範圍，超出範圍時標示外插 | S |
-| C82 | H、P3-2 | 數值設定佐證：1 ms／50 ms 步長以真實軌跡做 Richardson 收斂；GNC 50 Hz 對照最高受控模態；L0 25 節點插值誤差收斂；每個門檻旁加回歸門檻（約實際值 10 倍） | 收斂報告存在；回歸門檻全部生效；§5.2 控制增益附增益與相位裕度證據 | M |
+| C82 | H、P3-2 | 數值設定佐證：1 ms／50 ms 步長以真實軌跡做 Richardson 收斂；GNC 50 Hz 對照最高受控模態；L0 25 節點插值誤差收斂；每個門檻旁加回歸門檻（約實際值 10 倍） | 收斂報告存在；回歸門檻全部生效。步長的 Richardson 判準（監督裁定 14）：Richardson 階數只在截斷誤差明顯大於捨入時才有意義，所以階數只在誤差至少高於捨入下限 100 倍的步長組檢查；捨入下限由測試自行量測（最小兩個步長中較大的誤差），不可寫死；至少兩組，階數 3.5–4.5。滑行段步長 12.8–1.6 s。有動力段另加開迴路案例：Ship V3、Flight 11 分離狀態、轉向參數固定為分離時的導引解、燃燒 300 s，步長 30／15／7.5／3.75 s 量階數，判準同上。閉迴路案例保留，只報告「1 ms 誤差 < 1 m」與「截斷誤差低於捨入下限」。開迴路案例通過且 CI 全綠後，第 2 部分算完成；§5.2 控制增益附增益與相位裕度證據 | M |
 
 **已由實作執行緒處理**：P1-1（Flight 15 寫入 vehicle.yaml，SpaceX 官方頁 S10）、P1-2（Raptor 校準檢查改名為求解器收斂，門檻 1e−6）、P2-4（C49 輸入移入 data/ascent.yaml，C29 改用合成數值）。P2-4 移入的值仍標 design，由 C78 依第一準則補齊。
 
@@ -1262,6 +1262,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督裁定 13 | C49 初始質量 | [ruling-2026-12-05-m-c49-mass.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-m-c49-mass.md) | C49 不採用直播 1/a 擬合的 m₀，改以乾重範圍做導引收斂檢查；擬合結果交 C34 參考。程式交建置執行緒 |
 | 程式審查 12 | 裁定 12 的實作、C79 熱電偶、規格 rev 319（至 015b216） | [test-review-2026-12-05-h.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-h.md) | 規格 rev 319 通過；程式項目交建置執行緒 |
 | 程式審查 13 | C78 重新打勾、C79 液位與動壓（91f0710、73da430、51fdcb6、46d74fc） | [test-review-2026-12-05-i.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-i.md) | 無規格修改；程式項目交建置執行緒 |
+| 監督裁定 14 | C82 第 2 部分步長收斂判準（ed248fe） | [ruling-2026-12-05-n-c82-step.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-n-c82-step.md) | 判準寫入 §16.3 C82（捨入下限 100 倍以上才檢查階數、有動力段開迴路案例）；程式交建置執行緒 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
