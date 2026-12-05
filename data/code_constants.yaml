@@ -66,7 +66,7 @@ literals:
     "86_000.0": { count: 1, kind: sourced, ref: "US1976 upper limit of the geometric-altitude tables (86 km), switch to NRLMSISE above" }
     "97.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE longitude hard-coded" }
   core/src/lib.rs:
-    "1.0e-3": { count: 1, kind: numerical, ref: "vehicle.yaml sim.physics_dt (evidence pending C82)" }
+    "1.0e-3": { count: 1, kind: numerical, ref: "vehicle.yaml sim.physics_dt (evidence: C82 part 2 step convergence)" }
   core/src/physics/rk4.rs:
     "6.0": { count: 5, kind: math, why: "RK4 weight 1/6" }
   core/src/raptor/calibration.rs:
