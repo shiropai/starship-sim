@@ -236,3 +236,7 @@ path = "../tests/checkpoints/C88_guidance_navigation_math.rs"
 [[test]]
 name = "C91_numerical_guards"
 path = "../tests/checkpoints/C91_numerical_guards.rs"
+
+[[test]]
+name = "C90_tower_supervisor_physics"
+path = "../tests/checkpoints/C90_tower_supervisor_physics.rs"

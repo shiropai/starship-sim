@@ -86,7 +86,10 @@ describe('C94 auditor gaps', () => {
     const cc = parse(readFileSync(`${root}data/code_constants.yaml`, 'utf8'));
     expect(cc.literals['core/src/fluid/pipe.rs']['1200.0'].kind).toBe('analog');
     for (const v of ['0.84', '4.0', '0.48', '4.7', '3.8']) expect(cc.literals['core/src/fluid/settling.rs'][v].kind, v).toBe('analog');
-    expect((cc.manual as { file: string; pattern: string }[]).some((m) => m.file === 'core/src/tower/supervisor.rs' && m.pattern.includes('1.0'))).toBe(true);
+    // The 1.0 deg arms-closed threshold is registered while it exists; C90 replaced it by tower.yaml arms.closed_tolerance.
+    const sup = readFileSync(`${root}core/src/tower/supervisor.rs`, 'utf8');
+    const registered = (cc.manual as { file: string; pattern: string }[]).some((m) => m.file === 'core/src/tower/supervisor.rs' && m.pattern.includes('1.0'));
+    expect(registered || !/< 1\.0/.test(sup)).toBe(true);
   });
 
   it('no stale "Sample rate stays unverified" notes on sensors whose rate has a basis', () => {

@@ -121,10 +121,8 @@ literals:
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
   core/src/tower/supervisor.rs:
     "0.01": { count: 1, kind: numerical, why: "Supervisor cycle 10 ms (spec §6.5)" }
-    "0.2": { count: 2, kind: pending, checkpoint: C77, why: "Damper-failure fraction and contact-speed formula 0.2/damper are invented (review 2 D, review 4); replaced by the spring–damper model in C77" }
-    "3.0": { count: 3, kind: pending, checkpoint: C77, why: "3×lag settling, +3 s run margin, 3 m/s unclosed-arm contact speed are invented; C77" }
+    "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual:
   - { file: core/src/gnc/entry.rs, pattern: "iyd: 172", kind: pending, checkpoint: C76, why: "NRLMSISE day of year hard-coded; real flight date and space-weather indices in C76" }
-  - { file: core/src/tower/supervisor.rs, pattern: "ang_l < 1.0 && ang_r < 1.0", kind: pending, checkpoint: C90, why: "Arms-closed threshold 1 deg is invented; the float scan skips 1.0 (external audit §2.3 item 3, C94). Replaced by the tower supervisor rewrite (C90)." }
