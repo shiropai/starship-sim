@@ -9,7 +9,7 @@
 //   - allocation rules (R10) do not apply inside §16.4 and §16.6, where
 //     the allocation is defined or indexed.
 // Usage: node tools/spec_lint.mjs [docs/SPEC.md]   (exit 1 on any hit)
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const S = '[^。；|\\n]'; // stay inside one clause / table cell
@@ -145,11 +145,33 @@ export function checkSchedule(text, total = SCHEDULE_TOTAL) {
   return errs;
 }
 
+// §16.9 完成 and 只報告 rows agree with docs/CHECKPOINTS.md (supervisor on
+// rev 350): a 完成 row must be ✅ there and a 只報告 row must be 只報告. The
+// other direction is not checked: a ✅ id can carry new P0/P1 work (C63, C64).
+export function checkStatus(specText, checkpointsText) {
+  const status = new Map();
+  for (const l of checkpointsText.split('\n')) {
+    const m = /^\| (C\d{2,3}) \|/.exec(l);
+    if (!m) continue;
+    const c = l.split('|').slice(1, -1).map((x) => x.trim());
+    if (!status.has(m[1])) status.set(m[1], c[2] ?? '');
+  }
+  const errs = [];
+  for (const r of scheduleRows(specText)) {
+    const s = status.get(r.id);
+    if (r.priority === '完成' && !s?.startsWith('✅')) errs.push(`${r.id}: §16.9 says 完成 but CHECKPOINTS.md says 「${s ?? 'missing'}」`);
+    if (r.priority === '只報告' && !s?.startsWith('只報告')) errs.push(`${r.id}: §16.9 says 只報告 but CHECKPOINTS.md says 「${s ?? 'missing'}」`);
+  }
+  return errs;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.argv[2] ?? 'docs/SPEC.md';
   const hits = lintSpec(readFileSync(file, 'utf8'));
   for (const h of hits) console.log(`${file}:${h.line}: ${h.rule} ${h.why}: 「${h.match}」`);
   const graph = checkSchedule(readFileSync(file, 'utf8'));
+  const cpFile = process.argv[3] ?? 'docs/CHECKPOINTS.md';
+  if (existsSync(cpFile)) graph.push(...checkStatus(readFileSync(file, 'utf8'), readFileSync(cpFile, 'utf8')));
   for (const e of graph) console.log(`${file}: schedule: ${e}`);
   console.log(`${hits.length + graph.length} hit(s)`);
   process.exit(hits.length + graph.length ? 1 : 0);
