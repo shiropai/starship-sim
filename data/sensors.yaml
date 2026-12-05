@@ -19,6 +19,10 @@ sources:
     title: "Raptor Scientific (Medtherm), 64 Series heat flux transducers product page, read 2026-12-05"
     url: https://raptor-scientific.com/products/64-series-heat-flux-transducers/
     kind: primary
+  NOVATEL_ISA100C:
+    title: "NovAtel OEM7 documentation: IMU-ISA-100C sensor specifications (D100402 v6A), read 2026-12-05"
+    url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/ISA_100C_Performance.htm
+    kind: primary
   NOVATEL_OEM729:
     title: "NovAtel OEM7 documentation: OEM729 performance specifications (D100402 v6A), read 2026-12-05"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_Receiver/OEM729_Performance_Specs.htm
@@ -192,14 +196,16 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
       note: "C79: accelerometer dynamic range ±40 g (g = 9.80665 m/s²)."
     noise_sigma:
-      value: null
+      value: 0.00424
       unit: m/s^2
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.01
-      note: "C79: the analog spec gives accelerometer bias repeatability (0.3 mg) but no velocity random walk, so the white-noise level stays unverified."
-      search_log: 'C79 search 2026-12-04 (sh_imu_accel_axial): NovAtel IMU-LN200 spec page lists accelerometer range and bias only; the Northrop Grumman LN-200S datasheet PDF link (cdn.northropgrumman.com) returned "page not found"; no velocity random walk found yet.'
-      pending_checkpoints: [ C79 ]
+      sources:
+        - NOVATEL_ISA100C
+      reference_system: "NovAtel IMU-ISA-100C (FOG gyros, MEMS accelerometers) as published on the NovAtel OEM7 documentation page"
+      pages: "NovAtel OEM7 docs, IMU-ISA-100C sensor specifications (read 2026-12-05): accelerometer technology MEMS, dynamic range 10 g, bias instability 0.1 mg, velocity random walk (typical) 0.018 m/s/sqrt(hr); IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a FOG navigation IMU with MEMS accelerometers, like the LN-200 used for this sensor's range and rate (the NovAtel LN-200 page lists MEMS accelerometers but no velocity random walk); SpaceX does not publish which IMU it flies."
+      note: "C79: white noise per 200 Hz sample from the velocity random walk: N = 0.018/60 = 3.0e-4 m/s/sqrt(s), sigma = N/sqrt(dt) = 3.0e-4/sqrt(0.005) = 4.24e-3 m/s^2 (same conversion as the gyro angle random walk). Range stays the LN-200's 40 g; the ISA-100C's 10 g is not used."
     basis:
       status: design
       note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
@@ -838,14 +844,16 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): a navigation-grade FOG IMU of the kind used on launch vehicles; SpaceX does not publish which IMU it flies and this is not a claim that it uses the LN-200."
       note: "C79: accelerometer dynamic range ±40 g (g = 9.80665 m/s²)."
     noise_sigma:
-      value: null
+      value: 0.00424
       unit: m/s^2
-      status: unverified
+      status: analog
       kind: physical
-      placeholder: 0.01
-      note: "C79: the analog spec gives accelerometer bias repeatability (0.3 mg) but no velocity random walk, so the white-noise level stays unverified."
-      search_log: 'C79 search 2026-12-04 (ss_imu_accel_axial): NovAtel IMU-LN200 spec page lists accelerometer range and bias only; the Northrop Grumman LN-200S datasheet PDF link (cdn.northropgrumman.com) returned "page not found"; no velocity random walk found yet.'
-      pending_checkpoints: [ C79 ]
+      sources:
+        - NOVATEL_ISA100C
+      reference_system: "NovAtel IMU-ISA-100C (FOG gyros, MEMS accelerometers) as published on the NovAtel OEM7 documentation page"
+      pages: "NovAtel OEM7 docs, IMU-ISA-100C sensor specifications (read 2026-12-05): accelerometer technology MEMS, dynamic range 10 g, bias instability 0.1 mg, velocity random walk (typical) 0.018 m/s/sqrt(hr); IMU measurement rate 200 Hz"
+      similarity: "Same class of real hardware (同級真實硬體): a FOG navigation IMU with MEMS accelerometers, like the LN-200 used for this sensor's range and rate (the NovAtel LN-200 page lists MEMS accelerometers but no velocity random walk); SpaceX does not publish which IMU it flies."
+      note: "C79: white noise per 200 Hz sample from the velocity random walk: N = 0.018/60 = 3.0e-4 m/s/sqrt(s), sigma = N/sqrt(dt) = 3.0e-4/sqrt(0.005) = 4.24e-3 m/s^2 (same conversion as the gyro angle random walk). Range stays the LN-200's 40 g; the ISA-100C's 10 g is not used."
     basis:
       status: design
       note: 感測器規格採同級真實航太硬體（LN-200 光纖陀螺 IMU）的公開規格；沒有公開資料指出 SpaceX 使用此型號。
