@@ -123,3 +123,30 @@ fn c89_rvac_uses_the_l1_thrust_chamber_and_l0() {
     let l0 = L0Table::from_l1_design(&rv, &d, val(&doc, "raptor.raptor3.l0.throttle_min"), 7).unwrap();
     assert!((l0.exit_area - eps * p.throat_area).abs() < 1e-12);
 }
+
+/// Review 18 R18-1: the table interpolation between ε (and Pc) nodes agrees
+/// with CEA computed directly there (data/reports/cf_interpolation_check.json,
+/// tools/cf_interp_check.py, rerun by C74) within 0.1 % (fixed beforehand),
+/// including the calibrated RVac 2 and RVac 3 area ratios.
+#[test]
+fn c89_interpolation_between_nodes_matches_cea() {
+    let r: serde_json::Value = serde_json::from_str(include_str!("../../data/reports/cf_interpolation_check.json")).unwrap();
+    assert_eq!(r["threshold_rel"].as_f64(), Some(1e-3));
+    let doc = vehicle();
+    let rv = [val(&doc, "raptor.rvac2.area_ratio"), val(&doc, "raptor.rvac3.area_ratio")];
+    let mut worst = (0.0f64, 0.0, 0.0, 0.0);
+    let mut seen_rvac = 0;
+    for p in r["points"].as_array().unwrap() {
+        let (of, pc, eps, cea) = (p["of"].as_f64().unwrap(), p["pc_bar"].as_f64().unwrap(), p["eps"].as_f64().unwrap(), p["cf_vac_cea"].as_f64().unwrap());
+        if rv.iter().any(|x| (x - eps).abs() < 1e-9) {
+            seen_rvac += 1;
+        }
+        let d = (cf_vac_ideal(of, pc, eps).unwrap() / cea - 1.0).abs();
+        if d > worst.0 {
+            worst = (d, of, pc, eps);
+        }
+    }
+    println!("C89: interpolation vs CEA between nodes, worst {:.2e} at O/F {}, Pc {} bar, ε {:.2}", worst.0, worst.1, worst.2, worst.3);
+    assert_eq!(seen_rvac, 18, "both calibrated RVac area ratios at 9 O/F-Pc points");
+    assert!(worst.0 <= 1e-3);
+}
