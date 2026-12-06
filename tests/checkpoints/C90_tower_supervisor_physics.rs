@@ -14,12 +14,12 @@
 //! on predicted contact speed (ruling 20: the limit has no source), so a
 //! fast approach is still captured and its speed reported; (5) the closed
 //! tolerance is a setting, not a literal 1.0. Supervisor settings here are
-//! test inputs (C90 may not read placeholders).
+//! test inputs (C90 may not read stand-in numbers of unverified values).
 
 use starship_core::tower::supervisor::{closing_time, run, Fault, Injection, Phase, Settings};
 
 /// Test inputs for the supervisor logic (C90 is in progress and may not read
-/// unverified placeholders, spec §16.2); the vehicle descent uses the
+/// unverified stand-in numbers, spec §16.2); the vehicle descent uses the
 /// sourced Flight 7 measurements from tower.yaml.
 fn settings() -> Settings {
     let d: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/tower.yaml")).unwrap()).unwrap();
