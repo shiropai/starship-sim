@@ -3,13 +3,13 @@
  "values": [
   {
    "file": "data/vehicle.yaml",
-   "path": "launch_site.starbase_latitude",
+   "path": "launch_site.pad2_site_latitude",
    "status": "unofficial",
    "via": []
   },
   {
    "file": "data/vehicle.yaml",
-   "path": "launch_site.starbase_longitude",
+   "path": "launch_site.pad2_site_longitude",
    "status": "unofficial",
    "via": []
   },
@@ -126,6 +126,18 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "path": "flights.flight11.orbit.apogee_altitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "path": "flights.flight11.orbit.inclination",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
    "path": "flights.flight7.events.max_q",
    "status": "unofficial",
    "via": []
@@ -153,96 +165,6 @@
    "path": "flights.flight7.orbit.apogee_altitude",
    "status": "unofficial",
    "via": []
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight10.launch_utc_seconds_of_day",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight10.f107",
-   "status": "sourced (inherits)",
-   "via": [
-    "space_weather.flight10.launch_utc_seconds_of_day"
-   ]
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight10.f107a",
-   "status": "sourced (inherits)",
-   "via": [
-    "space_weather.flight10.launch_utc_seconds_of_day"
-   ]
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight10.ap",
-   "status": "sourced (inherits)",
-   "via": [
-    "space_weather.flight10.launch_utc_seconds_of_day"
-   ]
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight11.launch_utc_seconds_of_day",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight11.f107",
-   "status": "sourced (inherits)",
-   "via": [
-    "space_weather.flight11.launch_utc_seconds_of_day"
-   ]
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight11.f107a",
-   "status": "sourced (inherits)",
-   "via": [
-    "space_weather.flight11.launch_utc_seconds_of_day"
-   ]
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight11.ap",
-   "status": "sourced (inherits)",
-   "via": [
-    "space_weather.flight11.launch_utc_seconds_of_day"
-   ]
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight13.launch_utc_seconds_of_day",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight13.f107",
-   "status": "sourced (inherits)",
-   "via": [
-    "space_weather.flight13.launch_utc_seconds_of_day"
-   ]
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight13.f107a",
-   "status": "sourced (inherits)",
-   "via": [
-    "space_weather.flight13.launch_utc_seconds_of_day"
-   ]
-  },
-  {
-   "file": "data/entry.yaml",
-   "path": "space_weather.flight13.ap",
-   "status": "sourced (inherits)",
-   "via": [
-    "space_weather.flight13.launch_utc_seconds_of_day"
-   ]
   },
   {
    "file": "data/entry.yaml",
@@ -303,7 +225,28 @@
    "path": "initial_state.latitude",
    "status": "simulated",
    "via": [
-    "launch_site.starbase_latitude"
+    "flights.flight11.orbit.inclination"
+   ]
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "target.perigee_min",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "target.perigee_max",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "target.perigee_altitude",
+   "status": "simulated",
+   "via": [
+    "target.perigee_min",
+    "target.perigee_max"
    ]
   },
   {

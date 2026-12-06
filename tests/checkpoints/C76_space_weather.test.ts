@@ -4,7 +4,9 @@
 // CelesTrak row supplies f107a (F10.7_OBS_CENTER81) and ap (AP_AVG), and
 // f107 is F10.7_OBS of the previous day (the NRLMSISE-00 input definitions,
 // official Fortran header); values equal the stored CSV rows exactly; the
-// launch time is flagged unofficial and the indices depend on it.
+// indices depend on the launch time, which is sourced from the SpaceX
+// mission page for Flights 10, 11, 13 and unofficial (GCAT) for Flight 15
+// (C130, Gemini G-02).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -24,7 +26,7 @@ describe('C76 space weather at entry', () => {
   for (const [k, d] of Object.entries(launchDate)) {
     it(`${k}: indices of the entry day`, () => {
       const sw = doc.space_weather[k];
-      expect(sw.launch_utc_seconds_of_day.status).toBe('unofficial');
+      expect(sw.launch_utc_seconds_of_day.status).toBe(k === 'flight15' ? 'unofficial' : 'sourced');
       const ms = Date.parse(`${d}T00:00:00Z`) + (sw.launch_utc_seconds_of_day.value + doc.interface_states[k].t_plus.value) * 1000;
       const day = new Date(ms).toISOString().slice(0, 10);
       const prev = new Date(Date.parse(`${day}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);

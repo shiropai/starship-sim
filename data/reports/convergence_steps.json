@@ -1,7 +1,7 @@
 {
  "note": "C82 part 2 (supervisor ruling 14): RK4 step convergence. Error = end-position difference to the finest step; observed order = log2(e(2h)/e(h)); orders are checked only where both errors exceed 100 x the round-off floor measured by the test (the larger error of the two smallest steps). Closed-loop powered case (C49 run): truncation below round-off at every step tried.",
-  "powered_open_loop": {"steps_s": [30, 15, 7.5, 3.75, 1.875, 0.9375, 0.46875, 0.234375, 0.1171875, 0.05859375, 0.029296875], "end_position_error_m": [1.362e1, 9.094e-1, 5.787e-2, 3.634e-3, 2.275e-4, 1.442e-5, 1.105e-6, 2.560e-7, 1.947e-7, 3.330e-7, 1.104e-7], "observed_order": [3.905, 3.974, 3.993, 3.997, 3.980, 3.706, 2.110, 0.395, -0.775, 1.592], "round_off_floor_m": 3.330e-7, "orders_above_100x_floor": [3.905, 3.974, 3.993, 3.997]},
+  "powered_open_loop": {"steps_s": [30, 15, 7.5, 3.75, 1.875, 0.9375, 0.46875, 0.234375, 0.1171875, 0.05859375, 0.029296875], "end_position_error_m": [1.362e1, 9.094e-1, 5.787e-2, 3.634e-3, 2.276e-4, 1.443e-5, 1.107e-6, 2.517e-7, 1.889e-7, 3.228e-7, 1.056e-7], "observed_order": [3.905, 3.974, 3.993, 3.997, 3.979, 3.705, 2.137, 0.414, -0.773, 1.612], "round_off_floor_m": 3.228e-7, "orders_above_100x_floor": [3.905, 3.974, 3.993, 3.997]},
   "coast": {"steps_s": [51.2, 25.6, 12.8, 6.4, 3.2, 1.6, 0.8, 0.4, 0.2, 0.1, 0.05], "end_position_error_m": [1.477e1, 8.096e-1, 4.705e-2, 2.827e-3, 1.710e-4, 8.294e-6, 1.850e-6, 2.705e-6, 1.461e-6, 2.944e-6, 1.983e-6], "observed_order": [4.189, 4.105, 4.057, 4.047, 4.366, 2.165, -0.548, 0.889, -1.011, 0.571], "round_off_floor_m": 2.944e-6, "orders_above_100x_floor": [4.189, 4.105, 4.057]},
-  "closed_loop": {"error_at_physics_dt_vs_half_m": 2.011e-6},
+  "closed_loop": {"error_at_physics_dt_vs_half_m": 1.989e-6},
   "coast_error_at_coast_dt_m": 1.983e-6
 }

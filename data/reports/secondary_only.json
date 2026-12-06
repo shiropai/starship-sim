@@ -1,10 +1,6 @@
 {
  "note": "Sourced values whose every source is secondary or a cited primary not yet read, in every data file (C73, C94; C62 fails on displayed values in this list).",
  "paths": [
-  "vehicle.yaml:flights.flight11.orbit.apogee_altitude",
-  "vehicle.yaml:flights.flight11.orbit.inclination",
-  "ascent.yaml:target.perigee_min",
-  "ascent.yaml:target.perigee_max",
   "sensors.yaml:sensors[16].basis"
  ]
 }

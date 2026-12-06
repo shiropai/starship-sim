@@ -1,8 +1,9 @@
 //! C49 — Ascent guidance convergence, vacuum phase, no perturbations (spec §13.6).
 //! Pass: closed-loop guidance (re-solved every 2 s) drives the vehicle from
 //! a post-staging state to cutoff on the target orbit: apogee 192 km and
-//! inclination 26.5° (Flight 11, S5 via vehicle.yaml) and perigee −1 km
-//! (midpoint of the S5 range −6…4 km), within the tolerances.
+//! inclination 26.4° (Flight 11, JSR #850 / GCAT via vehicle.yaml, unofficial
+//! since C130) and perigee −1 km (midpoint of the JSR #850 estimate −6…4 km),
+//! within the tolerances.
 //! C78: thrust and Isp come from the L1 Raptor 2 model (simulated), the
 //! initial state from the Flight 11 webcast just before separation (sourced /
 //! derived), the cutoff altitude from the same webcast at SECO; the
@@ -16,12 +17,14 @@ use starship_core::env::constants::R_EARTH_EQ;
 use starship_core::gnc::ascent::{frame, initial_guess, orbit, predict, solve, target_plane_normal, State, Target, Vehicle};
 
 
-fn sourced(doc: &serde_yaml::Value, path: &[&str]) -> f64 {
+/// Flight 11 target orbit: an independent post-flight estimate (JSR #850,
+/// unofficial since C130 / Gemini G-02; never a validation reference).
+fn flight11_orbit(doc: &serde_yaml::Value, path: &[&str]) -> f64 {
     let mut v = doc;
     for k in path {
         v = &v[*k];
     }
-    assert_eq!(v["status"].as_str(), Some("sourced"));
+    assert_eq!(v["status"].as_str(), Some("unofficial"));
     v["value"].as_f64().unwrap()
 }
 
@@ -52,8 +55,8 @@ fn scan(vehicle_key: &str) -> (Vec<f64>, f64) {
 fn run_with(vehicle_key: &str, cycle: f64, dt: f64, m0: f64) -> [f64; 7] {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
     let doc: serde_yaml::Value = serde_yaml::from_str(&text).unwrap();
-    let apogee = sourced(&doc, &["flights", "flight11", "orbit", "apogee_altitude"]);
-    let inc = sourced(&doc, &["flights", "flight11", "orbit", "inclination"]).to_radians();
+    let apogee = flight11_orbit(&doc, &["flights", "flight11", "orbit", "apogee_altitude"]);
+    let inc = flight11_orbit(&doc, &["flights", "flight11", "orbit", "inclination"]).to_radians();
     let a: serde_yaml::Value =
         serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/ascent.yaml")).unwrap()).unwrap();
     let d = |x: &str, y: &str| {

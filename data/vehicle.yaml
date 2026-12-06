@@ -53,9 +53,9 @@ sources:
     url: https://www.spacex.com/launches/starship-flight-11
     kind: primary
   S5b:
-    title: "Jonathan's Space Report No. 850 (orbit values cited by S5)"
+    title: "Jonathan's Space Report No. 850 (2025-10-18), lines 44-45: 'Ship completed a successful burn to an orbit of ( -1 plus or minus 5 ) x 192 km x 26 deg'; line 278 table row 'U04 -1 x 192 x 26.5?'; GCAT auxcat.tsv A11645 gives 26.40 deg (independent estimate, OQUAL=J). Read by the supervisor word for word (G-02-review-1)"
     url: https://planet4589.org/space/jsr/back/news.850.txt
-    kind: primary_cited_not_yet_read
+    kind: unofficial
   S6:
     title: "Wikipedia: Starship flight test 7 (rev. 1384564285)"
     url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_7&oldid=1384564285
@@ -144,10 +144,18 @@ sources:
     title: "Wikipedia: SpaceX Raptor, rev. 1175790264 (2023-09-17), infobox throttle_range 40-100 % (removed in later revisions, e.g. S3 rev. 1388563210 has it empty)"
     url: https://en.wikipedia.org/w/index.php?title=SpaceX_Raptor&oldid=1175790264
     kind: unofficial
-  WIKI_STARBASE:
-    title: "Wikipedia: SpaceX Starbase, rev. 1389610862 (2026-12-04), page coordinates 25.997 N, 97.157 W"
-    url: https://en.wikipedia.org/w/index.php?title=SpaceX_Starbase&oldid=1389610862
-    kind: unofficial
+  FAA_OEAAA_2021_4185:
+    title: "FAA OE/AAA, Notice of Proposed Construction or Alteration, Aeronautical Study Number 2021-ASW-4185-OE (SpaceX launch tower, Starbase Pad 1; determination letter 03/19/2021; case status now Terminated): item 9 Latitude 25 59 45.95 N, item 10 Longitude 97 9 16.94 W, item 17 structure height 479 ft AGL (469 ft tower + 10 ft lightning rod), item 16 site elevation 9 ft. Read in the browser on 2026-12-06 (Gemini G-03, supervisor review G-03-review-1)"
+    url: https://oeaaa.faa.gov/oeaaa/asn-display/asn-case-display-page.html?asn=2021-ASW-4185-OE
+    kind: primary
+  FCC_ELS_STA_2026:
+    title: "FCC OET Experimental Licensing System, SpaceX STA filings 1174-EX-ST-2026 (Starship Orbital Return Demo) and 1679-EX-ST-2026 (Starship Flight 15), site 'Starbase TX Orbital Pad', North 25 59 48 West 97 9 18 (whole seconds); attachment 411697 of 1679-EX-ST-2026 verified word for word by the supervisor (G-03-review-1)"
+    url: https://apps.fcc.gov/els/
+    kind: primary
+  USACE_SWG_2013_00381:
+    title: "USACE Galveston District Public Notice SWG-2013-00381 (4 March 2021), p. 1: SpaceX vertical launch facility, NAD 83 latitude 25.996 N, longitude -97.154 (site representative point, 0.001 deg)"
+    url: https://www.swg.usace.army.mil/Portals/26/docs/regulatory/PN%20March/PN_201300381.pdf
+    kind: primary
   SSME_FPL1982:
     title: "Johnson & Colbo, Full power level development of the Space Shuttle main engine (conference paper, June 1982), NTRS 19820051474: 'full power level (109 percent rated power)' (NTRS abstract; full text not on NTRS)"
     url: https://ntrs.nasa.gov/citations/19820051474
@@ -306,24 +314,39 @@ aerothermo:
     note: "C81: centre of the transitional regime (P_b = 1/2). Review 8 minor 1: WBM1998 (all 6 pages read, figures included) does not state the length on which Kn∞ is based; its DSMC references [3]-[6] define the trajectories and must be read before the bridge is wired into the entry simulation (C35/C76). Diameter (9 m) vs length (~50 m) would shift the transition by a factor of ~5.5, and the Knm spread across shapes (0.0475-0.4894) must be propagated in the C35 entry report."
 
 launch_site:
+  note: "C96 (Gemini G-03, supervisor review G-03-review-1, integrated 2026-12-06). Pad 1 (OLP-A, launch tower 1; Flights 1-11) from the FAA OE/AAA case of its launch tower. Datum: the OE/AAA notice gives no datum on the page; FAA Form 7460-1 coordinates are NAD83, which differs from WGS84 by about 1-2 m here, far below the other uncertainties (recorded, not corrected). Cross-checks: FCC STA site point (69.8 m away, whole-second resolution) and USACE SWG-2013-00381 (71.3 m, 0.001 deg). The former Wikipedia coordinates (25.997, -97.157) were 250 m off and are removed."
   starbase_latitude:
-    value: 25.997
+    value: 25.996097
     unit: deg
-    status: unofficial
+    status: sourced
     kind: physical
-    sources: [ WIKI_STARBASE ]
-    retrieved: 2026-12-05
-    note: "Site coordinates of the Wikipedia article (not pad-specific; the pads are within a few hundred metres, < 0.005 deg). Unofficial: never a validation reference (rule 7)."
-    search_log: "Supervisor ruling 12 (2026-12-05), Starbase launch-pad coordinates: FAA 2022 Final PEA (Boca Chica), FAA 2025 tiered EA (FAA_EA2025) and FAA_KSC_EIS give no pad coordinates (text searched for degree values and 'latitude'); the FCC Experimental Licensing System records (apps.fcc.gov/els, fcc.report) refused access (HTTP 403) from this session. Only unofficial: Wikipedia 'SpaceX Starbase' rev. 1389610862 page coordinates. C96 recheck 2026-12-06: FAA 2022 Final PEA main text, its Appendix B noise assessment (KBR TN 20-02 rev. 2021, AppendixB_NoiseAssessment.pdf) and the 2025 tiered EA Appendix B (faa.gov/media/94366) searched again for latitude, longitude and degree values: none (the noise models cite SpaceX trajectory files, not coordinates)."
+    sources: [ FAA_OEAAA_2021_4185, FCC_ELS_STA_2026, USACE_SWG_2013_00381 ]
+    note: "Pad 1 launch tower, OE/AAA item 9 (25 59 45.95 N), NAD83 (about 1-2 m from WGS84). Confirmed in the browser 2026-12-06."
   starbase_longitude:
-    value: -97.157
+    value: -97.154706
+    unit: deg
+    status: sourced
+    kind: physical
+    sources: [ FAA_OEAAA_2021_4185, FCC_ELS_STA_2026, USACE_SWG_2013_00381 ]
+    note: "Pad 1 launch tower, OE/AAA item 10 (97 9 16.94 W), NAD83. Confirmed in the browser 2026-12-06."
+  pad2_site_latitude:
+    value: 25.996667
     unit: deg
     status: unofficial
     kind: physical
-    sources: [ WIKI_STARBASE ]
-    retrieved: 2026-12-05
-    note: "Site coordinates of the Wikipedia article (not pad-specific; the pads are within a few hundred metres, < 0.005 deg). Unofficial: never a validation reference (rule 7)."
-    search_log: "Supervisor ruling 12 (2026-12-05), Starbase launch-pad coordinates: FAA 2022 Final PEA (Boca Chica), FAA 2025 tiered EA (FAA_EA2025) and FAA_KSC_EIS give no pad coordinates (text searched for degree values and 'latitude'); the FCC Experimental Licensing System records (apps.fcc.gov/els, fcc.report) refused access (HTTP 403) from this session. Only unofficial: Wikipedia 'SpaceX Starbase' rev. 1389610862 page coordinates. (longitude) C96 recheck 2026-12-06: FAA 2022 Final PEA main text, its Appendix B noise assessment (KBR TN 20-02 rev. 2021, AppendixB_NoiseAssessment.pdf) and the 2025 tiered EA Appendix B (faa.gov/media/94366) searched again for latitude, longitude and degree values: none (the noise models cite SpaceX trajectory files, not coordinates)."
+    sources: [ FCC_ELS_STA_2026 ]
+    retrieved: 2026-12-06
+    note: "Stand-in for Pad 2 (OLP-B; V3 Flights 12-15): the FCC 'Starbase TX Orbital Pad' site point (25 59 48 N, whole seconds), which covers both pads and is not Pad 2 itself (review G-03-review-1 item 3). Flagged until a Pad 2 coordinate is found."
+    search_log: "G-03 2026-12-06 (Pad 2 latitude): FAA OE/AAA (no Tower 2 case found by public search), FCC ELS 2026 Flight 12-15 filings (one site point for both pads), USACE SWG-2013-00381 (site point), TCEQ WQ0005462000 (map link only, not the application), EPA ECHO, FAA TFR FDC 6/7129 (airspace polygon only), USCG safety zones (Massey's test site) checked; no Pad 2 point. Next: OE/AAA cases of 2022-2025 by sponsor Space Exploration Technologies."
+  pad2_site_longitude:
+    value: -97.155
+    unit: deg
+    status: unofficial
+    kind: physical
+    sources: [ FCC_ELS_STA_2026 ]
+    retrieved: 2026-12-06
+    note: "Stand-in for Pad 2 (OLP-B): the FCC 'Starbase TX Orbital Pad' site point (97 9 18 W, whole seconds), not Pad 2 itself."
+    search_log: "G-03 2026-12-06 (Pad 2 longitude): same records as pad2_site_latitude (OE/AAA, FCC ELS, USACE, TCEQ, EPA ECHO, FAA TFR, USCG); none gives a separate Pad 2 longitude."
 
 super_heavy:
   diameter:
@@ -1188,26 +1211,26 @@ flights:
     sources: [ S5, S5a ]
     note: "Event times are SpaceX's published timeline, labelled 'All Times Approximate' (S5a), not measured telemetry."
     events:
-      max_q: { value: 62, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      meco: { value: 157, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      hot_staging: { value: 159, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      boostback_start: { value: 169, unit: s, status: sourced, sources: [ S5, S5a ], note: "S5a: boostback used 12 of the 13 planned engines (S5 says 9 of 10).", kind: physical }
-      boostback_end: { value: 218, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      hot_stage_jettison: { value: 220, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      booster_landing_burn_start: { value: 380, unit: s, status: sourced, sources: [ S5, S5a ], note: "Gulf of Mexico, no catch.", kind: physical }
-      booster_landing_burn_end: { value: 396, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      seco: { value: 538, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      raptor_relight: { value: 2269, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      entry: { value: 2863, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      transonic: { value: 3810, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      subsonic: { value: 3832, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      ship_landing_burn_start: { value: 3958, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      ship_flip: { value: 3960, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      ship_burn_3_to_2: { value: 3969, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
-      splashdown: { value: 3985, unit: s, status: sourced, sources: [ S5, S5a ], kind: physical }
+      max_q: { value: 62, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      meco: { value: 157, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      hot_staging: { value: 159, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      boostback_start: { value: 169, unit: s, status: sourced, sources: [ S5a ], note: "S5a: boostback used 12 of the 13 planned engines (S5 says 9 of 10).", kind: physical, planned: true }
+      boostback_end: { value: 218, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      hot_stage_jettison: { value: 220, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      booster_landing_burn_start: { value: 380, unit: s, status: sourced, sources: [ S5a ], note: "Gulf of Mexico, no catch.", kind: physical, planned: true }
+      booster_landing_burn_end: { value: 396, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      seco: { value: 538, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      raptor_relight: { value: 2269, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      entry: { value: 2863, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      transonic: { value: 3810, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      subsonic: { value: 3832, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      ship_landing_burn_start: { value: 3958, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      ship_flip: { value: 3960, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      ship_burn_3_to_2: { value: 3969, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
+      splashdown: { value: 3985, unit: s, status: sourced, sources: [ S5a ], kind: physical, planned: true }
     orbit:
-      apogee_altitude: { value: 1.92e+5, unit: m, status: sourced, sources: [ S5, S5b ], kind: physical }
-      inclination: { value: 26.5, unit: deg, status: sourced, sources: [ S5, S5b ], kind: physical }
+      apogee_altitude: { value: 1.92e+5, unit: m, status: unofficial, sources: [ S5b ], kind: physical, retrieved: 2026-12-06, note: "JSR No. 850 independent post-flight estimate (192 km). Flight 11 was suborbital and not catalogued by USSPACECOM.", search_log: "C130 / G-02 2026-12-06 (Flight 11 apogee): SpaceX Flight 11 page ('achieved its planned velocity and trajectory', no numbers), CelesTrak/USSPACECOM SATCAT (not catalogued, suborbital), GCAT satcat.tsv (absent; auxcat A11645 only); only JSR No. 850 gives 192 km." }
+      inclination: { value: 26.4, unit: deg, status: unofficial, sources: [ S5b ], kind: physical, retrieved: 2026-12-06, note: "Review G-02-review-1: the sources disagree (JSR text 26, JSR table '26.5?', GCAT 26.40); 26.4 (GCAT) with an uncertainty covering 26.0-26.5 deg (uniform, u = 0.25/sqrt 3 = 0.14 deg).", search_log: "C130 / G-02 2026-12-06 (Flight 11 inclination): SpaceX Flight 11 page (no orbit numbers), CelesTrak/USSPACECOM (not catalogued), JSR No. 850 text and table, GCAT auxcat.tsv; no primary source." }
   flight12:
     date: "2026-05-22"
     configuration: "V3 (first V3 / Raptor 3 flight), Pad 2"
@@ -1215,15 +1238,15 @@ flights:
     sources: [ S13 ]
     note: "Off-nominal flight (S13): one booster Raptor 3 shut down on ascent, the booster's boostback ended early and it splashed down hard; the Ship lost one RVac 3 during its ascent burn yet reached its planned trajectory. Usable only as a report-only engine-failure comparison case, never for nominal calibration (review S7-1). Times are SpaceX's published timeline, 'All Times Approximate'; the booster boostback and landing-burn lines are the plan and are not entered."
     events:
-      max_q: { value: 45, unit: s, status: sourced, sources: [ S13 ], kind: physical }
-      meco: { value: 142, unit: s, status: sourced, sources: [ S13 ], kind: physical }
-      hot_staging: { value: 144, unit: s, status: sourced, sources: [ S13 ], kind: physical }
-      seco: { value: 491, unit: s, status: sourced, sources: [ S13 ], kind: physical }
-      entry: { value: 2867, unit: s, status: sourced, sources: [ S13 ], kind: physical }
-      transonic: { value: 3749, unit: s, status: sourced, sources: [ S13 ], kind: physical }
-      subsonic: { value: 3788, unit: s, status: sourced, sources: [ S13 ], kind: physical }
-      ship_landing_burn_start: { value: 3906, unit: s, status: sourced, sources: [ S13 ], kind: physical }
-      ship_flip: { value: 3908, unit: s, status: sourced, sources: [ S13 ], kind: physical }
+      max_q: { value: 45, unit: s, status: sourced, sources: [ S13 ], kind: physical, planned: true }
+      meco: { value: 142, unit: s, status: sourced, sources: [ S13 ], kind: physical, planned: true }
+      hot_staging: { value: 144, unit: s, status: sourced, sources: [ S13 ], kind: physical, planned: true }
+      seco: { value: 491, unit: s, status: sourced, sources: [ S13 ], kind: physical, planned: true }
+      entry: { value: 2867, unit: s, status: sourced, sources: [ S13 ], kind: physical, planned: true }
+      transonic: { value: 3749, unit: s, status: sourced, sources: [ S13 ], kind: physical, planned: true }
+      subsonic: { value: 3788, unit: s, status: sourced, sources: [ S13 ], kind: physical, planned: true }
+      ship_landing_burn_start: { value: 3906, unit: s, status: sourced, sources: [ S13 ], kind: physical, planned: true }
+      ship_flip: { value: 3908, unit: s, status: sourced, sources: [ S13 ], kind: physical, planned: true }
   flight13:
     date: "2026-07-24"
     configuration: "V3 (second V3 flight)"
@@ -1231,15 +1254,15 @@ flights:
     sources: [ S14 ]
     note: "S14: all 33 booster engines on ascent; boostback ended early and only a subset relit for the landing burn (hard splashdown), so the booster lines of the timeline are the plan and are not entered. Ship: full-duration ascent on all six Raptors to the planned velocity and trajectory, soft intact splashdown. Times are SpaceX's published timeline, 'All Times Approximate'."
     events:
-      max_q: { value: 58, unit: s, status: sourced, sources: [ S14 ], kind: physical }
-      meco: { value: 138, unit: s, status: sourced, sources: [ S14 ], kind: physical }
-      hot_staging: { value: 141, unit: s, status: sourced, sources: [ S14 ], kind: physical }
-      seco: { value: 485, unit: s, status: sourced, sources: [ S14 ], kind: physical }
-      entry: { value: 2850, unit: s, status: sourced, sources: [ S14 ], kind: physical }
-      transonic: { value: 3743, unit: s, status: sourced, sources: [ S14 ], kind: physical }
-      subsonic: { value: 3781, unit: s, status: sourced, sources: [ S14 ], kind: physical }
-      ship_landing_burn_start: { value: 3901, unit: s, status: sourced, sources: [ S14 ], kind: physical }
-      ship_flip: { value: 3903, unit: s, status: sourced, sources: [ S14 ], kind: physical }
+      max_q: { value: 58, unit: s, status: sourced, sources: [ S14 ], kind: physical, planned: true }
+      meco: { value: 138, unit: s, status: sourced, sources: [ S14 ], kind: physical, planned: true }
+      hot_staging: { value: 141, unit: s, status: sourced, sources: [ S14 ], kind: physical, planned: true }
+      seco: { value: 485, unit: s, status: sourced, sources: [ S14 ], kind: physical, planned: true }
+      entry: { value: 2850, unit: s, status: sourced, sources: [ S14 ], kind: physical, planned: true }
+      transonic: { value: 3743, unit: s, status: sourced, sources: [ S14 ], kind: physical, planned: true }
+      subsonic: { value: 3781, unit: s, status: sourced, sources: [ S14 ], kind: physical, planned: true }
+      ship_landing_burn_start: { value: 3901, unit: s, status: sourced, sources: [ S14 ], kind: physical, planned: true }
+      ship_flip: { value: 3903, unit: s, status: sourced, sources: [ S14 ], kind: physical, planned: true }
   flight15:
     date: "2026-11-13"
     configuration: "V3 / Block 3 (Booster 22 / Ship 42 per S10b), Pad 2"
@@ -1247,19 +1270,19 @@ flights:
     sources: [ S10, S10b ]
     note: "First Ship catch (S10). Times are SpaceX's published timeline, 'All Times Approximate'; the booster lines of that timeline are the plan — the booster actually aborted and diverted offshore (S10), so they are not entered. Booster and Ship catch details beyond the times are not public."
     events:
-      max_q: { value: 58, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      meco: { value: 139, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      hot_staging: { value: 141, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      seco: { value: 489, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      deorbit_burn_start: { value: 77757, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      entry: { value: 79846, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      transonic: { value: 80974, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      subsonic: { value: 81013, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      ship_landing_burn_start: { value: 81136, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      ship_flip: { value: 81138, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      ship_burn_3_to_2: { value: 81146, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      ship_burn_2_to_1: { value: 81153, unit: s, status: sourced, sources: [ S10 ], kind: physical }
-      ship_catch: { value: 81154, unit: s, status: sourced, sources: [ S10 ], note: "Landing burn shutdown and catch (S10 timeline); S10 narrative confirms the catch happened.", kind: physical }
+      max_q: { value: 58, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      meco: { value: 139, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      hot_staging: { value: 141, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      seco: { value: 489, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      deorbit_burn_start: { value: 77757, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      entry: { value: 79846, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      transonic: { value: 80974, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      subsonic: { value: 81013, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      ship_landing_burn_start: { value: 81136, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      ship_flip: { value: 81138, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      ship_burn_3_to_2: { value: 81146, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      ship_burn_2_to_1: { value: 81153, unit: s, status: sourced, sources: [ S10 ], kind: physical, planned: true }
+      ship_catch: { value: 81154, unit: s, status: sourced, sources: [ S10 ], note: "Landing burn shutdown and catch (S10 timeline); S10 narrative confirms the catch happened.", kind: physical, planned: true }
   flight7:
     date: "2025-01-16"
     configuration: "Block 2 (B14-1 / S33)"
@@ -1270,16 +1293,16 @@ flights:
     # (F7_WEBCAST, tools/f7_engine_events.py) where the webcast shows them.
     # Wikipedia (S6) values are kept in the notes for comparison only.
     events:
-      max_q: { value: 62, unit: s, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, note: "Throttle down for max q (Wikipedia). Not shown by the webcast engine icons (they show on/off, not throttle). Report-only cross-check: the maximum of rho v^2 / 2 from the webcast speed and altitude with US1976 is at T+63 s (data/reports/f7_max_q.json).", search_log: "C96 2026-12-05 (Flight 7 max-q time): SpaceX page S6a has no timeline; the official webcast engine icons show engines on/off only, and the overlay has no throttle or callout text, so the throttle-down time cannot be read from it." }
-      meco: { value: 155.14, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, note: "Booster engine icon 33 -> 3 lit (first frame nearer 3 than 33; icons fade over 1.4 s, 154.4-155.8 s). Cross-check: the booster speed overlay stops rising at 9 km/h per 0.2 s at T+154.4 s and peaks at T+155.5 s. Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+152 s." }
-      hot_staging: { value: 162.0, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, uncertainty: "-1.7 s / +0.2 s (ruling 22 point 5: event = Ship engine ignition; the booster speed starts to fall 1.7 s earlier)", note: "Ship engine icon 0 -> 6 lit at T+162.01 s. The booster speed overlay starts to fall at T+160.3 s (Ship plume on the booster), so the Ship ignition sequence starts up to 1.7 s before the icons fill. Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+160 s." }
-      boostback_start: { value: 165.28, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, note: "Booster engine icon 3 -> 12 lit (fade 1.2 s). 12 engines agrees with the S6a narrative (12 of 13). Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+164 s." }
-      boostback_end: { value: 218.58, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, note: "Booster engine icon 3 -> 0 lit (fade 0.2 s); the burn steps down 12 -> 3 at T+208.33 s first. Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+218 s." }
-      hot_stage_jettison: { value: 222, unit: s, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, note: "Wikipedia S6.", search_log: "C96 2026-12-05 (Flight 7 hot-stage jettison time): S6a has no timeline; the webcast overlay has no indicator for the jettison and the broadcast view at that time does not show it." }
-      booster_transonic: { value: 386, unit: s, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, note: "Wikipedia S6. Could be derived from the webcast speed and altitude with a standard-atmosphere speed of sound; not yet done (the catch-section overlay reading has speed only).", search_log: "C96 2026-12-05 (Flight 7 booster transonic time): S6a has no timeline; the webcast overlay shows speed and altitude but no Mach number or callout text." }
-      booster_landing_burn_start: { value: 391.14, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, note: "Booster engine icon 0 -> 13 lit (fade 1.2 s); 13 -> 3 at T+397.34 s. Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+391 s." }
-      booster_catch: { value: 415.0, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, note: "First 0 km/h speed reading after which the overlay stays <= 1 km/h for 1 s (same as tower.yaml flight7_speed_zero_time, C77). Wikipedia S6 gives T+415 s." }
-      ship_loss_of_telemetry: { value: 506, unit: s, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Flight 7 loss of Ship telemetry time (Wikipedia S6): S6a has narrative only (about 8.5 min), no timeline. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session." }
+      max_q: { value: 62, unit: s, status: unofficial, sources: [ S6 ], kind: physical, planned: true, retrieved: 2026-11-30, note: "Throttle down for max q (Wikipedia). Not shown by the webcast engine icons (they show on/off, not throttle). Report-only cross-check: the maximum of rho v^2 / 2 from the webcast speed and altitude with US1976 is at T+63 s (data/reports/f7_max_q.json).", search_log: "C96 2026-12-05 (Flight 7 max-q time): SpaceX page S6a has no timeline; the official webcast engine icons show engines on/off only, and the overlay has no throttle or callout text, so the throttle-down time cannot be read from it." }
+      meco: { value: 155.14, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, planned: true, note: "Booster engine icon 33 -> 3 lit (first frame nearer 3 than 33; icons fade over 1.4 s, 154.4-155.8 s). Cross-check: the booster speed overlay stops rising at 9 km/h per 0.2 s at T+154.4 s and peaks at T+155.5 s. Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+152 s." }
+      hot_staging: { value: 162.0, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, planned: true, uncertainty: "-1.7 s / +0.2 s (ruling 22 point 5: event = Ship engine ignition; the booster speed starts to fall 1.7 s earlier)", note: "Ship engine icon 0 -> 6 lit at T+162.01 s. The booster speed overlay starts to fall at T+160.3 s (Ship plume on the booster), so the Ship ignition sequence starts up to 1.7 s before the icons fill. Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+160 s." }
+      boostback_start: { value: 165.28, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, planned: true, note: "Booster engine icon 3 -> 12 lit (fade 1.2 s). 12 engines agrees with the S6a narrative (12 of 13). Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+164 s." }
+      boostback_end: { value: 218.58, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, planned: true, note: "Booster engine icon 3 -> 0 lit (fade 0.2 s); the burn steps down 12 -> 3 at T+208.33 s first. Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+218 s." }
+      hot_stage_jettison: { value: 222, unit: s, status: unofficial, sources: [ S6 ], kind: physical, planned: true, retrieved: 2026-11-30, note: "Wikipedia S6.", search_log: "C96 2026-12-05 (Flight 7 hot-stage jettison time): S6a has no timeline; the webcast overlay has no indicator for the jettison and the broadcast view at that time does not show it." }
+      booster_transonic: { value: 386, unit: s, status: unofficial, sources: [ S6 ], kind: physical, planned: true, retrieved: 2026-11-30, note: "Wikipedia S6. Could be derived from the webcast speed and altitude with a standard-atmosphere speed of sound; not yet done (the catch-section overlay reading has speed only).", search_log: "C96 2026-12-05 (Flight 7 booster transonic time): S6a has no timeline; the webcast overlay shows speed and altitude but no Mach number or callout text." }
+      booster_landing_burn_start: { value: 391.14, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, planned: true, note: "Booster engine icon 0 -> 13 lit (fade 1.2 s); 13 -> 3 at T+397.34 s. Mission time from a least-squares fit of the overlay clock ticks over the whole section (assumed truncating; 219 of 219 expected ticks, 3 late ticks rejected at 3 sigma, residual rms 0.05 s). Wikipedia S6 gives T+391 s." }
+      booster_catch: { value: 415.0, unit: s, status: sourced, sources: [ F7_WEBCAST ], kind: physical, planned: true, note: "First 0 km/h speed reading after which the overlay stays <= 1 km/h for 1 s (same as tower.yaml flight7_speed_zero_time, C77). Wikipedia S6 gives T+415 s." }
+      ship_loss_of_telemetry: { value: 506, unit: s, status: unofficial, sources: [ S6 ], kind: physical, planned: true, retrieved: 2026-11-30, search_log: "Flight 7 loss of Ship telemetry time (Wikipedia S6): S6a has narrative only (about 8.5 min), no timeline. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session." }
     orbit:
       apogee_altitude: { value: 1.46e+5, unit: m, status: unofficial, sources: [ S6 ], kind: physical, retrieved: 2026-11-30, search_log: "Flight 7 apogee (Wikipedia S6): S6a gives no trajectory numbers. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session." }
 

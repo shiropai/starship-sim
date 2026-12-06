@@ -99,12 +99,15 @@ describe('C94 auditor gaps', () => {
 
   it('the reports cover every data file and name the audited items', () => {
     const sec: string[] = JSON.parse(readFileSync(`${root}data/reports/secondary_only.json`, 'utf8')).paths;
-    for (const p of [
-      'ascent.yaml:target.perigee_min', // #15 (b): ascent.yaml was not scanned
-      'ascent.yaml:target.perigee_max',
-      'vehicle.yaml:flights.flight11.orbit.inclination', // #15 (c): S5b not yet read
-    ])
-      expect(sec, p).toContain(p);
+    // #15 (b), (c): the perigee range (ascent.yaml, not scanned before) and
+    // the Flight 11 orbit (S5b not read) were listed here until C130 (Gemini
+    // G-02) relabelled them unofficial; they may not be sourced again.
+    const asc = parse(readFileSync(`${root}data/ascent.yaml`, 'utf8')).target;
+    expect(asc.perigee_min.status).toBe('unofficial');
+    expect(asc.perigee_max.status).toBe('unofficial');
+    const orb = parse(readFileSync(`${root}data/vehicle.yaml`, 'utf8')).flights.flight11.orbit;
+    expect(orb.inclination.status).toBe('unofficial');
+    for (const p of ['ascent.yaml:target.perigee_min', 'vehicle.yaml:flights.flight11.orbit.inclination']) expect(sec).not.toContain(p);
     // #15 (a): the Flight 7 event times were listed here until C96 measured
     // them from the webcast; none may be sourced on S6/S6a again.
     const ev = parse(readFileSync(`${root}data/vehicle.yaml`, 'utf8')).flights.flight7.events as Record<string, { status: string; sources: string[] }>;
@@ -114,9 +117,13 @@ describe('C94 auditor gaps', () => {
     const flagged: { file: string; path: string; via: string[] }[] = JSON.parse(readFileSync(`${root}data/reports/flagged_values.json`, 'utf8')).values;
     const files = new Set(flagged.map((f) => f.file));
     for (const f of ['data/vehicle.yaml', 'data/entry.yaml', 'data/ascent.yaml', 'data/sensors.yaml']) expect(files.has(f), f).toBe(true);
-    for (const fl of [10, 11, 13, 15])
-      for (const k of ['f107', 'f107a', 'ap'])
-        expect(flagged.find((f) => f.path === `space_weather.flight${fl}.${k}`)?.via, `flight${fl} ${k}`).toEqual([`space_weather.flight${fl}.launch_utc_seconds_of_day`]);
+    // Cross-file depends_on is followed: Flight 15's launch time is still
+    // unofficial (GCAT), so its indices are flagged with a via; Flights 10, 11
+    // and 13 got primary launch times in C130 and are no longer flagged.
+    const sw = flagged.filter((f) => f.path.startsWith('space_weather.') && !f.path.endsWith('launch_utc_seconds_of_day'));
+    expect(sw.length).toBe(3); // f107, f107a, ap of the one flight with an unofficial launch time
+    for (const f of sw) expect(f.via, f.path).toEqual([f.path.replace(/[^.]+$/, 'launch_utc_seconds_of_day')]);
+    for (const fl of [10, 11, 13]) expect(flagged.some((f) => f.path.startsWith(`space_weather.flight${fl}.`)), `flight${fl}`).toBe(false);
     expect(flagged.filter((f) => f.via.length > 0).length).toBeGreaterThan(0);
     console.log(`C94: secondary-only ${sec.length}, flagged ${flagged.length} (${flagged.filter((f) => f.via.length > 0).length} with via)`);
   });

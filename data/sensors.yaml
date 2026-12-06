@@ -27,9 +27,9 @@ sources:
     title: "NovAtel OEM7 documentation: IMU-ISA-100C sensor specifications (D100402 v6A), read 2026-12-05"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/ISA_100C_Performance.htm
     kind: primary
-  NOVATEL_OEM729:
-    title: "NovAtel OEM7 documentation: OEM729 performance specifications (D100402 v6A), read 2026-12-05"
-    url: https://docs.novatel.com/OEM7/Content/Technical_Specs_Receiver/OEM729_Performance_Specs.htm
+  L3HARRIS_TRUTRAK_M_HDA:
+    title: "L3Harris Technologies, TRUTRAK-M HDA: M-Code GPS receiver for high dynamic applications, spec sheet L31349 (11/2025), p. 1: PVT 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s, PR < 2.59 m, DRR < 0.03 m/s, Time < 52 ns (statistic not stated); TTFF cold <= 120 s, reacquisition <= 5 s after a 30 s outage; dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; 'space launch vehicles and orbital platforms'; NON-EXPORT CONTROLLED. Gemini G-06, read word for word by the supervisor (G-06-review-1)"
+    url: https://www.l3harris.com/sites/default/files/2025-12/L3Harris-TruTrak-M-HDA-spec-sheet.pdf
     kind: primary
   NIST_MONO175:
     title: "NIST Monograph 175 (Burns et al., 1993), Temperature-Electromotive Force Reference Functions and Tables for the Letter-Designated Thermocouple Types Based on the ITS-90; quotes the ASTM E230-87 initial calibration tolerances"
@@ -73,41 +73,49 @@ sensors:
     signal: nav.altitude
     available: true
     sample_rate:
-      value: 100
+      value: 10
       unit: Hz
       status: analog
       kind: physical
       sources:
-        - NOVATEL_OEM729
-      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
-      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
-      note: "C79: maximum position/velocity output rate of the analog receiver."
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "C102: PVT output rate of the analog receiver (L31349 p. 1)."
     range_min:
-      value: null
-      unit: m
-      status: unverified
-      kind: physical
-      placeholder: -100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-    range_max:
-      value: null
-      unit: m
-      status: unverified
-      kind: physical
-      placeholder: 200000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-    noise_sigma:
-      value: 1.2
+      value: 0
       unit: m
       status: analog
       kind: physical
       sources:
-        - NOVATEL_OEM729
-      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
-      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
-      note: "C79: single-point L1/L2 position accuracy 1.2 m RMS (RMS = standard deviation for zero-mean error) used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "Usable from the Earth surface (L31349 overview: from the surface to orbital altitudes)."
+    range_max:
+      value: 8000000
+      unit: m
+      status: analog
+      kind: physical
+      sources:
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "Altitude up to 8000 km (L31349 p. 1)."
+    noise_sigma:
+      value: 11.55
+      unit: m
+      status: analog
+      kind: physical
+      sources:
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "C102: position accuracy < 20 m with no stated statistic; sigma = a / sqrt 3 = 11.55 m (GUM 4.3.7, the sensors.yaml rule), noted as an assumption (review G-06-review-1). Report-only sensitivity: sigma = a = 20 m (C102). Vertical error is usually larger than horizontal; the sensitivity case covers it."
     basis:
       status: unofficial
       sources: [ F7_WEBCAST ]
@@ -124,41 +132,49 @@ sensors:
     signal: nav.speed
     available: true
     sample_rate:
-      value: 100
+      value: 10
       unit: Hz
       status: analog
       kind: physical
       sources:
-        - NOVATEL_OEM729
-      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
-      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
-      note: "C79: maximum position/velocity output rate of the analog receiver."
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "C102: PVT output rate of the analog receiver (L31349 p. 1)."
     range_min:
-      value: null
-      unit: m/s
-      status: unverified
-      kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-    range_max:
-      value: null
-      unit: m/s
-      status: unverified
-      kind: physical
-      placeholder: 3000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-    noise_sigma:
-      value: 0.03
+      value: 0
       unit: m/s
       status: analog
       kind: physical
       sources:
-        - NOVATEL_OEM729
-      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
-      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
-      note: "C79: velocity accuracy < 0.03 m/s RMS (an RMS value is a standard deviation for zero-mean error, so it is used directly as 1-sigma)."
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "Usable at rest on the pad (L31349 overview)."
+    range_max:
+      value: 10000
+      unit: m/s
+      status: analog
+      kind: physical
+      sources:
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "Maximum velocity > 10 km/s (L31349 p. 1); 10 km/s is a lower bound of the capability, above any Starship speed."
+    noise_sigma:
+      value: 0.52
+      unit: m/s
+      status: analog
+      kind: physical
+      sources:
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "C102: velocity accuracy < 0.9 m/s with no stated statistic; sigma = a / sqrt 3 = 0.52 m/s (GUM 4.3.7), noted as an assumption (review G-06-review-1). Report-only sensitivity: sigma = a = 0.9 m/s (C102)."
     basis:
       status: unofficial
       sources: [ F7_WEBCAST ]
@@ -752,41 +768,49 @@ sensors:
     signal: nav.altitude
     available: true
     sample_rate:
-      value: 100
+      value: 10
       unit: Hz
       status: analog
       kind: physical
       sources:
-        - NOVATEL_OEM729
-      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
-      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
-      note: "C79: maximum position/velocity output rate of the analog receiver."
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "C102: PVT output rate of the analog receiver (L31349 p. 1)."
     range_min:
-      value: null
-      unit: m
-      status: unverified
-      kind: physical
-      placeholder: -100
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-    range_max:
-      value: null
-      unit: m
-      status: unverified
-      kind: physical
-      placeholder: 400000
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-    noise_sigma:
-      value: 1.2
+      value: 0
       unit: m
       status: analog
       kind: physical
       sources:
-        - NOVATEL_OEM729
-      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
-      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
-      note: "C79: single-point L1/L2 position accuracy 1.2 m RMS (RMS = standard deviation for zero-mean error) used as the altitude 1-sigma (the data sheet gives one combined figure; vertical error is usually larger, not quantified)."
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "Usable from the Earth surface (L31349 overview: from the surface to orbital altitudes)."
+    range_max:
+      value: 8000000
+      unit: m
+      status: analog
+      kind: physical
+      sources:
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "Altitude up to 8000 km (L31349 p. 1)."
+    noise_sigma:
+      value: 11.55
+      unit: m
+      status: analog
+      kind: physical
+      sources:
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "C102: position accuracy < 20 m with no stated statistic; sigma = a / sqrt 3 = 11.55 m (GUM 4.3.7, the sensors.yaml rule), noted as an assumption (review G-06-review-1). Report-only sensitivity: sigma = a = 20 m (C102). Vertical error is usually larger than horizontal; the sensitivity case covers it."
     basis:
       status: unofficial
       sources: [ F7_WEBCAST ]
@@ -803,41 +827,49 @@ sensors:
     signal: nav.speed
     available: true
     sample_rate:
-      value: 100
+      value: 10
       unit: Hz
       status: analog
       kind: physical
       sources:
-        - NOVATEL_OEM729
-      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
-      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
-      note: "C79: maximum position/velocity output rate of the analog receiver."
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "C102: PVT output rate of the analog receiver (L31349 p. 1)."
     range_min:
-      value: null
-      unit: m/s
-      status: unverified
-      kind: physical
-      placeholder: 0
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-    range_max:
-      value: null
-      unit: m/s
-      status: unverified
-      kind: physical
-      placeholder: 8500
-      note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
-    noise_sigma:
-      value: 0.03
+      value: 0
       unit: m/s
       status: analog
       kind: physical
       sources:
-        - NOVATEL_OEM729
-      reference_system: "NovAtel OEM729 GNSS receiver (OEM7 family)"
-      pages: "OEM729 performance specifications: single point L1/L2 1.2 m RMS; velocity accuracy < 0.03 m/s RMS; measurements and position up to 100 Hz; export licensing limits operation to 600 m/s"
-      similarity: "Same class of real hardware (同級真實硬體): a dual-frequency GNSS receiver. Starship's real receiver is not subject to the 600 m/s export limit of this commercial unit, so the analog supplies accuracy and rate only, never the range (ranges stay unverified)."
-      note: "C79: velocity accuracy < 0.03 m/s RMS (an RMS value is a standard deviation for zero-mean error, so it is used directly as 1-sigma)."
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "Usable at rest on the pad (L31349 overview)."
+    range_max:
+      value: 10000
+      unit: m/s
+      status: analog
+      kind: physical
+      sources:
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "Maximum velocity > 10 km/s (L31349 p. 1); 10 km/s is a lower bound of the capability, above any Starship speed."
+    noise_sigma:
+      value: 0.52
+      unit: m/s
+      status: analog
+      kind: physical
+      sources:
+        - L3HARRIS_TRUTRAK_M_HDA
+      reference_system: "L3Harris TruTrak-M HDA M-Code GPS receiver (spec sheet L31349, 11/2025)"
+      pages: "L31349 p. 1: PVT output 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated); dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; for space launch vehicles and orbital platforms"
+      similarity: "Same class of real hardware (同級真實硬體): a launch-vehicle GNSS receiver without the commercial 600 m/s / 18 km limits (C102, replacing the OEM729, whose export limit makes it unusable at orbital speed). A performance-class analog, not a claim that SpaceX uses this military M-code unit."
+      note: "C102: velocity accuracy < 0.9 m/s with no stated statistic; sigma = a / sqrt 3 = 0.52 m/s (GUM 4.3.7), noted as an assumption (review G-06-review-1). Report-only sensitivity: sigma = a = 0.9 m/s (C102)."
     basis:
       status: unofficial
       sources: [ F7_WEBCAST ]
@@ -1427,11 +1459,11 @@ sensors:
     signal: air.q
     available: true
     sample_rate:
-      value: 100
+      value: 10
       unit: Hz
       status: simulated
       kind: physical
-      method: "Computed at the navigation output rate: the analog GNSS receiver (NovAtel OEM729) outputs position and velocity at up to 100 Hz."
+      method: "Computed at the navigation output rate: the analog GNSS receiver (L3Harris TruTrak-M HDA, C102) outputs PVT at 10 Hz."
       derived_from: [ "sensors[1].sample_rate" ]
       uncertainty: "Same as the analog receiver rate."
       replace_with: "The flight computer air-data rate (not public)."
@@ -1451,11 +1483,11 @@ sensors:
       placeholder: 100000
       note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)."
     noise_sigma:
-      value: 5
+      value: 80
       unit: Pa
       status: simulated
       kind: physical
-      method: "Propagation of the navigation speed noise: sigma_q = rho v sigma_v with sigma_v = 0.03 m/s (OEM729 analog) at the Flight 7 max-q state (bias_budget.rho, bias_budget.speed): 0.4885 x 316.5 x 0.03 = 4.6 Pa, written rounded to 5 Pa."
+      method: "Propagation of the navigation speed noise: sigma_q = rho v sigma_v with sigma_v = 0.52 m/s (TruTrak-M HDA analog, C102) at the Flight 7 max-q state (bias_budget.rho, bias_budget.speed): 0.4885 x 316.5 x 0.52 = 80.4 Pa, written rounded to 80 Pa."
       derived_from: [ "sensors[13].noise_sigma", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
       uncertainty: "White noise from the navigation speed only. The wind and density errors are slowly varying biases, not white noise; they are budgeted in bias_budget below (review 13, R13-1) and are far larger. Flight 7 is a V2 ascent; the V3 max-q state is not yet simulated."
       replace_with: "Published air-data accuracy (not public)."
@@ -1506,15 +1538,15 @@ sensors:
         method: "Linear interpolation of Table 3-14 to max_q_altitude 8.61 km gives +3.07 / -4.86 %; the larger magnitude divided by 3 (the table extremes approximate +/-3 sigma) gives 1.62 %."
       terms:
         speed_noise:
-          value: 4.64
+          value: 80.4
           unit: Pa
           status: simulated
           kind: physical
-          method: "rho v sigma_v = 0.4885 x 316.5 x 0.03"
+          method: "rho v sigma_v = 0.4885 x 316.5 x 0.52"
           derived_from: [ "sensors[13].noise_sigma", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
           uncertainty: "Scales with the max-q state (Flight 7, V2)."
           replace_with: "Same formula at the simulated V3 max-q state."
-          search_log: "R13-1 2026-12-05 (q speed-noise term): derived from the OEM729 speed noise; no published Starship air-data accuracy."
+          search_log: "R13-1 2026-12-05 (q speed-noise term): derived from the GNSS speed noise (TruTrak-M HDA analog since C102); no published Starship air-data accuracy."
         wind:
           value: 232
           unit: Pa
@@ -1536,11 +1568,11 @@ sensors:
           derived_from: [ "sensors[24].bias_budget.sigma_rho_rel", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
           search_log: "R13-1 2026-12-05: (q density term): derived from the KSC density extremes; no Starbase density dispersion table found."
         total:
-          value: 459
+          value: 466
           unit: Pa
           status: simulated
           kind: physical
-          method: "Root sum square of the three terms (1.9 % of q). The density term dominates, then wind; the navigation noise is negligible."
+          method: "Root sum square of the three terms (1.9 % of q). The density term dominates, then wind, then the navigation noise (C102: 80 Pa with the TruTrak-M HDA analog)."
           uncertainty: "First-order propagation, terms assumed independent."
           replace_with: "Monte Carlo of the flight-computer q estimate against separate truth atmosphere and wind (C76)."
           derived_from: [ "sensors[24].bias_budget.terms.speed_noise", "sensors[24].bias_budget.terms.wind", "sensors[24].bias_budget.terms.density" ]
