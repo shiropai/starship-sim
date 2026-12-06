@@ -314,7 +314,7 @@ launch_site:
     sources: [ WIKI_STARBASE ]
     retrieved: 2026-12-05
     note: "Site coordinates of the Wikipedia article (not pad-specific; the pads are within a few hundred metres, < 0.005 deg). Unofficial: never a validation reference (rule 7)."
-    search_log: "Supervisor ruling 12 (2026-12-05), Starbase launch-pad coordinates: FAA 2022 Final PEA (Boca Chica), FAA 2025 tiered EA (FAA_EA2025) and FAA_KSC_EIS give no pad coordinates (text searched for degree values and 'latitude'); the FCC Experimental Licensing System records (apps.fcc.gov/els, fcc.report) refused access (HTTP 403) from this session. Only unofficial: Wikipedia 'SpaceX Starbase' rev. 1389610862 page coordinates."
+    search_log: "Supervisor ruling 12 (2026-12-05), Starbase launch-pad coordinates: FAA 2022 Final PEA (Boca Chica), FAA 2025 tiered EA (FAA_EA2025) and FAA_KSC_EIS give no pad coordinates (text searched for degree values and 'latitude'); the FCC Experimental Licensing System records (apps.fcc.gov/els, fcc.report) refused access (HTTP 403) from this session. Only unofficial: Wikipedia 'SpaceX Starbase' rev. 1389610862 page coordinates. C96 recheck 2026-12-06: FAA 2022 Final PEA main text, its Appendix B noise assessment (KBR TN 20-02 rev. 2021, AppendixB_NoiseAssessment.pdf) and the 2025 tiered EA Appendix B (faa.gov/media/94366) searched again for latitude, longitude and degree values: none (the noise models cite SpaceX trajectory files, not coordinates)."
   starbase_longitude:
     value: -97.157
     unit: deg
@@ -323,7 +323,7 @@ launch_site:
     sources: [ WIKI_STARBASE ]
     retrieved: 2026-12-05
     note: "Site coordinates of the Wikipedia article (not pad-specific; the pads are within a few hundred metres, < 0.005 deg). Unofficial: never a validation reference (rule 7)."
-    search_log: "Supervisor ruling 12 (2026-12-05), Starbase launch-pad coordinates: FAA 2022 Final PEA (Boca Chica), FAA 2025 tiered EA (FAA_EA2025) and FAA_KSC_EIS give no pad coordinates (text searched for degree values and 'latitude'); the FCC Experimental Licensing System records (apps.fcc.gov/els, fcc.report) refused access (HTTP 403) from this session. Only unofficial: Wikipedia 'SpaceX Starbase' rev. 1389610862 page coordinates. (longitude)"
+    search_log: "Supervisor ruling 12 (2026-12-05), Starbase launch-pad coordinates: FAA 2022 Final PEA (Boca Chica), FAA 2025 tiered EA (FAA_EA2025) and FAA_KSC_EIS give no pad coordinates (text searched for degree values and 'latitude'); the FCC Experimental Licensing System records (apps.fcc.gov/els, fcc.report) refused access (HTTP 403) from this session. Only unofficial: Wikipedia 'SpaceX Starbase' rev. 1389610862 page coordinates. (longitude) C96 recheck 2026-12-06: FAA 2022 Final PEA main text, its Appendix B noise assessment (KBR TN 20-02 rev. 2021, AppendixB_NoiseAssessment.pdf) and the 2025 tiered EA Appendix B (faa.gov/media/94366) searched again for latitude, longitude and degree values: none (the noise models cite SpaceX trajectory files, not coordinates)."
 
 super_heavy:
   diameter:
