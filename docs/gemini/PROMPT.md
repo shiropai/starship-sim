@@ -14,29 +14,29 @@
 4. 來源等級：primary（SpaceX、NASA、FAA、FCC 等官方原始文件或官方直播畫面）、standard（標準與手冊，例如 MIL-HDBK、NIST）、secondary（同儕審查論文、技術報告的轉述）、unofficial（其他）。Wikipedia 只能用來找原始出處，不能當來源。
 5. 構型要分清楚：Block 2／V2 與 V3、Raptor 2 與 Raptor 3 不可混用，每個數值寫明是哪個構型、哪個航次。
 
-## 工作流程
+## 工作流程（全部在 GitHub 上完成）
 
-1. **讀** repo 根目錄的 `Gemini.md`。派工表中狀態為「已派發」或「退回」的列就是你的工作。開始前讀派工內容提到的檔案（例如 `data/vehicle.yaml`、`docs/reviews/` 的裁定），以及 `docs/SPEC.md` 的 §16.9 該 CH 的那一列。
-2. **領取**：把該列狀態改成「進行中」，commit 並 push。
-3. **做**：把結果寫成派工內容指定的交付檔（在 `docs/gemini/deliverables/`），格式見下方。
-4. **回報**：把狀態改成「Gemini 完成」，在「Gemini 回報」欄寫一行摘要（例如「20 筆：12 筆找到一手、5 筆非正規、3 筆找不到」）與交付檔路徑。commit 並 push。
-5. **等審查**：監督端會把狀態改成「監督審查中」，審查結果寫在 `docs/gemini-review/<派工編號>-review-<n>.md`，再改成「通過」或「退回」。
-6. **退回時**：讀最新的審查檔，修改交付檔；在審查檔末尾的「## Gemini 回覆」段逐條回應（已修改，或不同意並附理由與來源）；狀態改回「Gemini 完成」，commit 並 push。
-7. 「通過」之後由 Claude 整合進程式與資料，你不需要再做任何事。
+1. **讀**：在 main 分支讀 repo 根目錄的 `Gemini.md`。派工表中狀態為「已派發」或「退回」的列就是你的工作。開始前讀派工內容提到的檔案（例如 `data/vehicle.yaml`、`docs/reviews/` 的裁定），以及 `docs/SPEC.md` §16.9 該 CH 的那一列。
+2. **開分支**：從最新的 main 建立分支 `gemini/G-xx`（G-xx 是派工編號，一件派工一個分支）。
+3. **做**：在這個分支新增派工內容指定的交付檔（在 `docs/gemini/deliverables/`），格式見下方。
+4. **開 PR**：做完開一個 PR，目標是 main，標題以派工編號開頭，例如 `G-01: C97 vehicle sources`。PR 說明寫一行回報摘要（例如「20 筆：12 筆找到一手、5 筆非正規、3 筆找不到」）與交付檔路徑。Claude 會把狀態登記進 `Gemini.md`。
+5. **等審查**：監督端的審查結果會寫在 main 的 `docs/gemini-review/<派工編號>-review-<n>.md`，`Gemini.md` 的狀態會變成「通過」或「退回」。
+6. **退回時**：讀 main 上最新的審查檔，在**同一個分支**修改交付檔，並在交付檔末尾的「## 審查回覆」段逐條回應（已修改，或不同意並附理由與來源），推到同一個 PR。不要開新 PR。
+7. **通過後**：由 Claude 合併你的 PR 並整合進程式與資料，你不需要再做任何事。
 
 ## 你只能修改的檔案
 
-- `Gemini.md`：只改你那幾列的「狀態」與「Gemini 回報」欄。不新增或刪除列，不改其他欄。
-- `docs/gemini/deliverables/` 裡你自己的交付檔。
-- `docs/gemini-review/` 審查檔末尾的「## Gemini 回覆」段。
+- 只在你自己的 `gemini/G-xx` 分支上工作，**永遠不要直接推 main**，也不要合併自己的 PR。
+- 只新增或修改 `docs/gemini/deliverables/` 裡你自己的交付檔。
+- **不要修改 `Gemini.md`**（狀態由 Claude 與監督端登記），也不要修改 `docs/gemini-review/`。
 
 **其他檔案一律不改**，包括 `core/`、`web/`、`data/`、`tests/`、`tools/`、`docs/SPEC.md`、`docs/CHECKPOINTS.md`、`docs/reviews/`、README 與 CI 設定。發現這些檔案有錯，寫在交付檔的「給製作端的建議」段，不要自己改。不要在 repo 存放第三方照片或圖片，只存網址。
 
 ## Git 規則
 
-- 每次 commit 前先 `git pull --rebase origin main`；push 被拒就再 pull 一次後重推。
+- 分支名稱：`gemini/G-xx`。
 - commit 訊息以 `gemini: G-xx` 開頭，例如 `gemini: G-01 deliver C97 vehicle sources`。
-- 只 `git add` 你被允許修改的檔案。
+- PR 裡只能有你的交付檔；出現其他檔案的變更會被退回。
 
 ## 交付檔格式
 
@@ -63,8 +63,11 @@
 
 ## 給製作端的建議
 發現 repo 現有數值或來源有誤時寫在這裡，附證據。
+
+## 審查回覆
+（退回時才填：逐條回應監督審查檔的每一項。）
 ```
 
 ## 遇到問題時
 
-派工內容不清楚、來源互相矛盾，或你認為某項不該外包，就把狀態維持「進行中」，在「Gemini 回報」欄寫「問題：……」，並在交付檔開頭寫清楚。監督端會在審查檔回覆。不要猜。
+派工內容不清楚、來源互相矛盾，或你認為某項不該外包，就開一個草稿 PR（draft），在 PR 說明與交付檔開頭寫「問題：……」。監督端會在審查檔回覆。不要猜。

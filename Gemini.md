@@ -4,23 +4,26 @@
 
 ## 流程
 
-1. **派工（Claude 規格端）**：在下方「派工表」新增一列，狀態寫「已派發」，並在「派工內容」寫清楚範圍、交付檔路徑與通過條件。
-2. **執行（Gemini）**：領取時把狀態改成「進行中」。交付物寫在 `docs/gemini/deliverables/`，做完把狀態改成「Gemini 完成」，在「Gemini 回報」欄寫摘要與交付檔路徑。
-3. **審查（監督端）**：把狀態改成「監督審查中」，審查結果寫在 `docs/gemini-review/<派工編號>-review-<n>.md`，再把狀態改成「通過」或「退回」，並在「監督意見」欄寫一行結論與審查檔路徑。
-4. **退回時（Gemini）**：讀審查檔，修改交付物，在同一個審查檔末尾的「Gemini 回覆」段逐條回應，狀態改回「Gemini 完成」。
-5. **整合（Claude 製作端）**：只有「通過」的交付物才會被製作端寫進 `data/`、程式或測試，並在 CHECKPOINTS.md 依原規則打勾。整合後狀態改成「已整合」。Gemini 不打勾，也不改 checkpoint 狀態。
+Gemini 只在 GitHub 上工作，不碰 Nicholas 的桌面。每件派工用自己的分支與 PR，Gemini 永遠不直接推 main，所以不會和製作端在 main 的推送衝突。
 
-狀態只能是：已派發、進行中、Gemini 完成、監督審查中、通過、退回、已整合。
+1. **派工（Claude 規格端）**：在 main 的派工表新增一列，狀態寫「已派發」，寫清楚範圍、交付檔路徑與通過條件。
+2. **執行（Gemini）**：從最新的 main 開分支 `gemini/G-xx`，只在這個分支新增交付檔（`docs/gemini/deliverables/`）。做完開一個 PR 到 main，標題以 `G-xx` 開頭，PR 說明寫回報摘要。Gemini 不改 `Gemini.md`，以免各 PR 互相衝突。
+3. **登記（Claude）**：看到 PR 後，在 main 的派工表把狀態改成「Gemini 完成」，把 PR 連結與 Gemini 的摘要填進「Gemini 回報」欄。
+4. **審查（監督端）**：狀態改「監督審查中」，審查結果寫在 main 的 `docs/gemini-review/<派工編號>-review-<n>.md`，再改成「通過」或「退回」，並在「監督意見」欄寫一行結論與審查檔路徑。
+5. **退回時（Gemini）**：讀 main 上的最新審查檔，在同一個分支修改交付檔，並在交付檔末尾的「## 審查回覆」段逐條回應，推到同一個 PR。Claude 再把狀態改回「Gemini 完成」。
+6. **合併與整合（Claude 製作端）**：狀態為「通過」後，由協調端請製作端合併該 PR、拉回 Nicholas 的 Mac，再把數值寫進 `data/`、程式或測試，依原規則打勾，狀態改「已整合」。Gemini 不打勾，也不改 checkpoint 狀態。
+
+狀態只能是：已派發、進行中、Gemini 完成、監督審查中、通過、退回、已整合。（「進行中」由 Claude 在看到 Gemini 開的分支或草稿 PR 時填。）
 
 ## 權限
 
-| 角色 | 可以寫的檔案 |
+| 角色 | 可以寫的地方 |
 | --- | --- |
-| Gemini | `Gemini.md` 派工表中自己那幾列的「狀態」與「Gemini 回報」欄；`docs/gemini/deliverables/` 內自己的交付檔；`docs/gemini-review/` 審查檔末尾的「Gemini 回覆」段 |
-| 監督端 | `docs/gemini-review/`；派工表的「狀態」與「監督意見」欄 |
-| Claude | 其他所有檔案（規格、資料、程式、測試、CHECKPOINTS.md）；派工表新增列 |
+| Gemini | 自己的 `gemini/G-xx` 分支上、`docs/gemini/deliverables/` 內自己的交付檔；對 main 的 PR |
+| 監督端 | main 的 `docs/gemini-review/`；派工表的「狀態」與「監督意見」欄 |
+| Claude | main 上的其他所有檔案（規格、資料、程式、測試、CHECKPOINTS.md）；派工表新增列與「Gemini 回報」欄；合併通過的 PR |
 
-Gemini 不得修改 `core/`、`web/`、`data/`、`tests/`、`tools/`、`docs/SPEC.md`、`docs/CHECKPOINTS.md`、`docs/reviews/`、README 與 CI 設定。
+Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`data/`、`tests/`、`tools/`、`docs/SPEC.md`、`docs/CHECKPOINTS.md`、`docs/reviews/`、`docs/gemini-review/`、README 與 CI 設定。
 
 ## 外包範圍分析（規格 rev 363 §16.9，共 140 個 CH）
 
