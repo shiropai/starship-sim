@@ -13,6 +13,8 @@
 //! unverified `placeholder` (all L1 inputs now have analog, calibrated or
 //! design values); this measures interpolation error only.
 
+#[path = "../support/c95_checks.rs"]
+mod c95_checks;
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
 use starship_core::raptor::l0::L0Table;
@@ -24,9 +26,8 @@ fn vehicle() -> Value {
 fn val(doc: &Value, path: &str) -> f64 {
     let v = path.split('.').fold(doc, |v, k| &v[k]);
     // C95 (verification #28): C82 is in progress, so it may not read an
-    // unverified placeholder (spec §16.2); every input must have a value.
-    assert_ne!(v["status"].as_str(), Some("unverified"), "{path} is unverified");
-    v["value"].as_f64().unwrap_or_else(|| panic!("{path}: no value"))
+    // unverified value's stand-in (spec §16.2); shared check, C95 tests it.
+    c95_checks::checked_value(v, path).unwrap()
 }
 fn base(doc: &Value) -> L1Params {
     let l1 = |k: &str| val(doc, &format!("raptor.raptor3.l1.{k}"));

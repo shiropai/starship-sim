@@ -10,6 +10,8 @@
 //! inputs; liquid-oxygen density and surface tension come from
 //! data/fluid_properties.yaml.
 
+#[path = "../support/c95_checks.rs"]
+mod c95_checks;
 use starship_core::fluid::settling::bond_number;
 use starship_core::fluid::settling::reorientation::{leading_edge_accel, settle_time, ullage_velocity, weber, BO_CRIT};
 
@@ -60,19 +62,15 @@ fn c80_tn_d3789_relations() {
     // Below the geyser limit (We < 4) and above the critical Bond number the
     // same tank has a collection time; there it must fall with acceleration,
     // and the check must actually run (at least three points).
-    let mut checked = 0;
-    let mut last = f64::INFINITY;
-    for a in [1.0e-6, 1.5e-6, 2.0e-6, 2.5e-6] {
+    let accels = [1.0e-6, 1.5e-6, 2.0e-6, 2.5e-6];
+    for &a in &accels {
         let bo = bond_number(drho, a, r, sigma);
         let v0 = ullage_velocity(a, r, bo);
         let we = weber(leading_edge_accel(v0, r), 2.0, r, beta);
-        let t = settle_time(a, r, bo, 2.0, 1.0, beta);
-        println!("C80 (C95): a {a:e} m/s²: Bo {bo:.3}, We {we:.3} → settle time {t:?}");
+        println!("C80 (C95): a {a:e} m/s²: Bo {bo:.3}, We {we:.3} → settle time {:?}", settle_time(a, r, bo, 2.0, 1.0, beta));
         assert!(bo > BO_CRIT && we < 4.0, "test point must lie in the non-geyser regime");
-        let t = t.expect("non-geyser point must have a collection time");
-        assert!(t < last, "settle time must fall with acceleration");
-        last = t;
-        checked += 1;
     }
-    assert!(checked >= 3);
+    // Shared check (C95 feeds it a reversed implementation and expects a failure).
+    let n = c95_checks::check_settle_monotone(&accels, |a| settle_time(a, r, bond_number(drho, a, r, sigma), 2.0, 1.0, beta)).unwrap();
+    assert!(n >= 3);
 }

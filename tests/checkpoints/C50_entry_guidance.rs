@@ -20,6 +20,8 @@
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
 
+#[path = "../support/c95_checks.rs"]
+mod c95_checks;
 use nalgebra::Vector3;
 use starship_core::aero::newtonian::{cylinder, force_over_q};
 use starship_core::determinism::SplitMix64;
@@ -111,7 +113,7 @@ fn c50_nominal_and_monte_carlo() {
     let heat_lim = e["limits"]["heat_flux_tps"]["value"].as_f64().unwrap();
     // Decision 0009's band is symmetric (re-audit #25): certainly above only
     // if even 0.75 × peak exceeds the limit.
-    let verdict = |q: f64| if 1.25 * q <= heat_lim { "below" } else if 0.75 * q > heat_lim { "above" } else { "within band" };
+    let verdict = |q: f64| c95_checks::heat_verdict(q, heat_lim);
 
     let nom = fly(&e, &model, &model, s0);
     println!("C50: nominal: flip miss {:.1} m, peak heat {:.0} kW/m² ({} the {:.0} kW/m² limit), peak q {:.1} kPa", nom.miss, nom.heat_max / 1e3, verdict(nom.heat_max), heat_lim / 1e3, nom.q_max / 1e3);

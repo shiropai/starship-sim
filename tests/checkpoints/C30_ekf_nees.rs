@@ -61,7 +61,7 @@ fn kepler(x: &State, dt: f64) -> State {
 
 /// ANEES at the check epochs. `psd_scale` and `sr_scale` scale the noise the
 /// filter assumes (1, 1 = correct); the truth always uses the real noise.
-fn anees(psd_scale: f64, sr_scale: f64) -> (Vec<f64>, [usize; 5]) {
+pub fn anees(psd_scale: f64, sr_scale: f64) -> (Vec<f64>, [usize; 5]) {
     let runs = 50;
     let (sigma_a, sigma_r, dt): (f64, f64, f64) = (0.01, 10.0, 0.1);
     let steps = 6000; // 600 s
@@ -101,7 +101,7 @@ fn anees(psd_scale: f64, sr_scale: f64) -> (Vec<f64>, [usize; 5]) {
     (sums.iter().map(|s| s / runs as f64).collect(), checks)
 }
 
-fn interval() -> (f64, f64) {
+pub fn interval() -> (f64, f64) {
     let (runs, n) = (50.0, 6.0);
     (chi2_quantile(runs * n, -1.959964) / runs, chi2_quantile(runs * n, 1.959964) / runs)
 }
