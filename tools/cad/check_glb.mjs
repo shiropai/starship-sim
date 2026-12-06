@@ -14,7 +14,8 @@ export function checkGlbFiles(root) {
     const rel = (a, b) => Math.abs(a / b - 1);
     if (want.size_m) want.size_m.forEach((v, i) => rel(m.size_m[i], v) > cfg.tolerance && failed.push(`size_${'xyz'[i]}`));
     if (want.height_from) {
-      const h = dims[want.height_from].value;
+      const keys = Array.isArray(want.height_from) ? want.height_from : [want.height_from];
+      const h = keys.reduce((a, k) => a + dims[k].value, 0);
       if (rel(m.size_m[1], h) > cfg.tolerance) failed.push('height');
     }
     if (want.nodes) for (const n of want.nodes) if (!m.nodes.includes(n)) failed.push(`node ${n}`);

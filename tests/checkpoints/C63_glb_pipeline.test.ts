@@ -10,7 +10,11 @@
 // finished sample part was made by the Blender route with the Blender
 // version CI pins (5.3.0, SHA-256 checked in ci.yml); (4) the camera
 // resection tool passes its self-test on synthetic images (reprojection RMS
-// <= 1.5 sigma_pick in every trial, ruling 21 §4; CI reruns it).
+// <= 1.5 sigma_pick in every trial, ruling 21 §4; CI reruns it); (5) the
+// end-to-end self-test on Blender-rendered images passes for 3 cameras and
+// sigma_pick 1 and 2 px: RMS <= 1.5 sigma_pick, silhouette IoU >= IoU_max =
+// (A - P delta)/(A + P delta) with delta = sqrt 2 sigma_pick, Chamfer <=
+// sqrt 2 sigma_pick (ruling 23; CI reruns it with the pinned Blender).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -115,5 +119,20 @@ describe('C63 GLB pipeline (M0)', () => {
     expect(r.cases.some((c: { mode: string; points: number }) => c.mode === 'exif_f_4pt' && c.points === 4)).toBe(true);
     const ci = readFileSync(`${root}/.github/workflows/ci.yml`, 'utf8');
     expect(ci).toContain('python -I tools/cad/camera_resect.py');
+  });
+
+  it('end-to-end self-test on Blender-rendered images passed (ruling 23)', () => {
+    const r = JSON.parse(readFileSync(`${root}/data/reports/c63_render_selftest.json`, 'utf8'));
+    expect(r.cases.length).toBe(6);
+    for (const c of r.cases) {
+      const tag = `camera ${c.camera} sigma ${c.sigma_pick_px}`;
+      expect(c.markers_visible, tag).toBeGreaterThanOrEqual(6);
+      expect(c.rms_px, tag).toBeLessThanOrEqual(1.5 * c.sigma_pick_px);
+      expect(c.chamfer_limit_px, tag).toBeCloseTo(Math.SQRT2 * c.sigma_pick_px, 3);
+      expect(c.chamfer_px, tag).toBeLessThanOrEqual(c.chamfer_limit_px);
+      expect(c.iou, tag).toBeGreaterThanOrEqual(c.iou_max);
+    }
+    const ci = readFileSync(`${root}/.github/workflows/ci.yml`, 'utf8');
+    expect(ci).toContain('python -I tools/cad/render_selftest.py /tmp/blender/blender');
   });
 });

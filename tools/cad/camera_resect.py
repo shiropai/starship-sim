@@ -144,6 +144,9 @@ def resect(X, u, size, f=None, radial=False):
     if f is None:
         if len(X) < 6:
             raise ValueError("unknown focal length needs >= 6 points")
+        sv = np.linalg.svd(X - X.mean(0), compute_uv=False)
+        if sv[2] < 1e-6 * sv[0]:
+            raise ValueError("points are coplanar; the focal length needs >= 6 non-coplanar points")
         rvec, t, f0 = dlt(X, u, size)
         # The DLT scale of t is fixed by refitting with f free.
         p0 = np.r_[rvec, t, f0, 0.0]
@@ -165,6 +168,10 @@ def resect(X, u, size, f=None, radial=False):
             if best is None or cost < best[1]:
                 best = (p, cost)
         p = best[0]
+    if p[6] < 0:
+        # (R, t, f) and (Rz(pi) R, Rz(pi) t, -f) project identically; keep f > 0.
+        Rz = np.diag([-1.0, -1.0, 1.0])
+        p = np.r_[rot_to_vec(Rz @ rodrigues(p[:3])), Rz @ p[3:6], -p[6], p[7]]
     rms = float(np.sqrt(((project(p, X, size) - u) ** 2).sum(1).mean()))
     return {"rvec": p[:3].tolist(), "t": p[3:6].tolist(), "f": float(p[6]), "k1": float(p[7]), "rms_px": rms}
 
