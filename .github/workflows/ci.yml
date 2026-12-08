@@ -94,10 +94,27 @@ jobs:
       - run: python -I tools/models/compare_json.py out/models/tower.json web/public/models/tower.json
       # C63 (M0, ruling 21): pinned headless Blender, checked by SHA-256
       # (https://download.blender.org/release/Blender5.3/blender-5.3.0.sha256).
+      # The archive is cached by its SHA-256; on a cache miss it is fetched from
+      # download.blender.org or, if that refuses (it returned 403 to runners on
+      # 2026-12-08), from official Blender mirrors. Every copy must match the
+      # same SHA-256.
+      - name: Cache Blender 5.3.0 archive
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender.tar.xz
+          key: blender-5.3.0-linux-x64-dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
       - name: Install Blender 5.3.0 (SHA-256 pinned)
         run: |
-          curl -sSfL --retry 4 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
-          echo "dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05  /tmp/blender.tar.xz" | sha256sum -c -
+          SHA=dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
+          F=blender-5.3.0-linux-x64.tar.xz
+          if ! echo "$SHA  /tmp/blender.tar.xz" | sha256sum -c - 2>/dev/null; then
+            for base in https://download.blender.org/release/Blender5.3 https://mirror.clarkson.edu/blender/release/Blender5.3 https://ftp.nluug.nl/pub/graphics/blender/release/Blender5.3; do
+              curl -sSfL --retry 3 -o /tmp/blender.tar.xz "$base/$F" && echo "$SHA  /tmp/blender.tar.xz" | sha256sum -c - && break
+              echo "download from $base failed or did not match the SHA-256"
+              rm -f /tmp/blender.tar.xz
+            done
+          fi
+          echo "$SHA  /tmp/blender.tar.xz" | sha256sum -c -
           mkdir -p /tmp/blender && tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 ffmpeg >/dev/null
           /tmp/blender/blender --version | head -1
