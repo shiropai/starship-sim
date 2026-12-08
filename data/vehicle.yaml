@@ -20,6 +20,26 @@ meta:
   accessed: "2026-11-30"
 
 sources:
+  SPACEX_STARSHIP_20250530:
+    title: "SpaceX, Starship vehicle page, Wayback Machine snapshot 2025-05-30 16:13:42 (Block 2 era), Starship table: 'PROPELLANT CAPACITY 1,500 t / 3.3 Mlb' (also HEIGHT 52 m). Read in the browser 2026-12-08 (Gemini G-01, review G-01-review-2)"
+    url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
+    kind: primary
+  SPACEX_STARSHIP_20240928:
+    title: "SpaceX, Starship vehicle page, Wayback Machine snapshot 2024-09-28 12:32:35 (V1 era), Starship table: 'PROPELLANT CAPACITY 1,200 t / 2.6 Mlb' (HEIGHT 50 m). Read in the browser 2026-12-08; cross-check only"
+    url: https://web.archive.org/web/20240928123235/https://www.spacex.com/vehicles/starship/
+    kind: primary
+  SPACEX_F7_CMS_20250115:
+    title: "SpaceX, Starship's Seventh Flight Test mission content (content.spacex.com API), Wayback Machine snapshot 2025-01-15 08:13:54: 'Redesigns to the propulsion system, including a 25 percent increase in propellant volume'. Read in the browser 2026-12-08; cross-check only"
+    url: https://web.archive.org/web/20250115081354/https://content.spacex.com/api/spacex-website/missions/starship-flight-7
+    kind: primary
+  SPACEX_X_20240803:
+    title: "@SpaceX on X, 2024-08-03 16:29:59 UTC: 'Raptor 3 (sea level variant) Thrust: 280tf Specific impulse: 350s Engine mass: 1525kg Engine + vehicle-side commodities and hardware mass : 1720kg'. Read on x.com in the browser 2026-12-08 (Gemini G-01, review G-01-review-2)"
+    url: https://x.com/SpaceX/status/1819772716339339664
+    kind: primary
+  BLM1994:
+    title: "R. C. Blanchard, K. T. Larman, C. D. Moats, Rarefied-Flow Shuttle Aerodynamics Flight Model, J. Spacecraft and Rockets 31(4) 550-556 (1994), NTRS 19960023958: p. 553 eqs. (15)-(16) bridging functions from 12 Shuttle flights (STS-6 to STS-40), Fig. 11 C_N/C_A vs Kn. Predecessor NASA TM-107698 (1993-02, NTRS 19930010787) p. 9 prints the normal constant as 0.2998 (journal 0.29981) and its OCR text layer shows the exponents as 1\"7128 / 1\"8410. Gemini G-05, supervisor review G-05-review-2"
+    url: https://ntrs.nasa.gov/api/citations/19960023958/downloads/19960023958.pdf
+    kind: primary
   F7_WEBCAST:
     title: "SpaceX, Starship's Seventh Flight Test official webcast replay (X post 1879288668101497144); sections T+13 to T+233 s and T+360 to T+450 s (1080p, outside the repository). Engine icons and mission clock read frame by frame with tools/f7_engine_events.py (data/reports/f7_engine_events.json); booster speed overlay in data/reference/webcast/f7_ascent_overlay.json and f7_catch_speed_overlay.json"
     url: https://x.com/SpaceX/status/1879288668101497144
@@ -176,10 +196,6 @@ sources:
     title: "Wikipedia: Starship flight 15 (secondary; launch 2026-11-13 22:47:36 UTC from Pad 2, Booster 22 / Ship 42, Block 3)"
     url: https://en.wikipedia.org/wiki/Starship_flight_15
     kind: secondary
-  BENZINGA_2024:
-    title: "Benzinga (Aug 2024): SpaceX's Raptor 1/2/3 comparison table, 'Source: SpaceX' (Raptor 3: thrust 280tf, specific impulse 350s, engine mass 1525kg; read 2026-12-01)"
-    url: https://www.benzinga.com/news/24/08/40158736/spacex-ceo-elon-musk-showcases-starships-new-raptor-engine-with-more-thrust-and-less-mass-getting-cl
-    kind: secondary
   TRR376:
     title: "Sutton & Graves, A General Stagnation-Point Convective-Heating Equation for Arbitrary Gas Mixtures, NASA TR R-376 (1971)"
     url: https://ntrs.nasa.gov/citations/19720003329
@@ -312,6 +328,16 @@ aerothermo:
     pages: "WBM1998 Table 2 p.6 (Viking: ΔKn 6.2146, Knm 0.1805, RMS 4.3 %)"
     similarity: "Viking is the blunt body in the paper with flight data (and the widest, flattest forebody, 70°); Pathfinder gives the same 0.1804. Mars'01 (0.4894), Stardust (0.0756) and Microprobe (0.0475) show the spread across shapes, so Starship's own centre is not known: analog, not Starship data."
     note: "C81: centre of the transitional regime (P_b = 1/2). Review 8 minor 1: WBM1998 (all 6 pages read, figures included) does not state the length on which Kn∞ is based; its DSMC references [3]-[6] define the trajectories and must be read before the bridge is wired into the entry simulation (C35/C76). Diameter (9 m) vs length (~50 m) would shift the transition by a factor of ~5.5, and the Knm spread across shapes (0.0475-0.4894) must be propagated in the C35 entry report."
+  bridge_shuttle_cn:
+    note: "C107 / Gemini G-05: Shuttle normal-force bridging C̄_N = exp[-a (b - log10 Kn)^c] (BLM1994 eq. 15). Analog: Shuttle at alpha 35-45 deg, Mach 15-30, L_ref 12.058 m; Starship enters belly-first at a different attitude, so the C107 sensitivity across bridges is report-only."
+    a: { value: 0.29981, unit: "1", status: analog, kind: physical, sources: [ BLM1994 ], reference_system: "Space Shuttle Orbiter, HiRAP flight accelerations, 12 flights", pages: "BLM1994 p. 553 eq. (15); TM-107698 p. 9 prints 0.2998 (journal 0.29981 used)", similarity: "Lifting winged entry vehicle at high angle of attack through the same transition regime; shape and attitude differ from Starship (analog, sensitivity in C107)." }
+    b: { value: 1.3849, unit: "1", status: analog, kind: physical, sources: [ BLM1994 ], reference_system: "Space Shuttle Orbiter, HiRAP flight accelerations, 12 flights", pages: "BLM1994 p. 553 eq. (15)", similarity: "As bridge_shuttle_cn.a." }
+    c: { value: 1.7128, unit: "1", status: analog, kind: physical, sources: [ BLM1994 ], reference_system: "Space Shuttle Orbiter, HiRAP flight accelerations, 12 flights", pages: "BLM1994 p. 553 eq. (15) (exponent read from the page image; TM-107698 p. 9 agrees)", similarity: "As bridge_shuttle_cn.a." }
+  bridge_shuttle_ca:
+    note: "C107 / Gemini G-05: Shuttle axial-force bridging C̄_A = exp[-a (b - log10 Kn)^c] (BLM1994 eq. 16); separate from the normal force because viscous shear grows faster with rarefaction."
+    a: { value: 0.2262, unit: "1", status: analog, kind: physical, sources: [ BLM1994 ], reference_system: "Space Shuttle Orbiter, HiRAP flight accelerations, 12 flights", pages: "BLM1994 p. 553 eq. (16)", similarity: "As bridge_shuttle_cn.a." }
+    b: { value: 1.2042, unit: "1", status: analog, kind: physical, sources: [ BLM1994 ], reference_system: "Space Shuttle Orbiter, HiRAP flight accelerations, 12 flights", pages: "BLM1994 p. 553 eq. (16)", similarity: "As bridge_shuttle_cn.a." }
+    c: { value: 1.841, unit: "1", status: analog, kind: physical, sources: [ BLM1994 ], reference_system: "Space Shuttle Orbiter, HiRAP flight accelerations, 12 flights", pages: "BLM1994 p. 553 eq. (16) (exponent 1.8410 read from the page image; TM-107698 p. 9 agrees)", similarity: "As bridge_shuttle_cn.a." }
 
 launch_site:
   note: "C96 (Gemini G-03, supervisor review G-03-review-1, integrated 2026-12-06). Pad 1 (OLP-A, launch tower 1; Flights 1-11) from the FAA OE/AAA case of its launch tower. Datum: the OE/AAA notice gives no datum on the page; FAA Form 7460-1 coordinates are NAD83, which differs from WGS84 by about 1-2 m here, far below the other uncertainties (recorded, not corrected). Cross-checks: FCC STA site point (69.8 m away, whole-second resolution) and USACE SWG-2013-00381 (71.3 m, 0.001 deg). The former Wikipedia coordinates (25.997, -97.157) were 250 m off and are removed."
@@ -529,12 +555,10 @@ ship:
   propellant_mass:
     value: 1500000.0
     unit: kg
-    status: unofficial
-    sources: [ S2 ]
-    note: "Tanks section, no block label; infobox lists it for Block 2."
+    status: sourced
+    sources: [ SPACEX_STARSHIP_20250530 ]
+    note: "Block 2 Ship (C97, Gemini G-01, review G-01-review-2): the SpaceX vehicle page of the Block 2 era lists 'PROPELLANT CAPACITY 1,500 t' for Starship (snapshot 2025-05-30, read 2026-12-08). Cross-check: the V1 page (snapshot 2024-09-28) lists 1,200 t and the Flight 7 mission text gives a '25 percent increase in propellant volume' for Block 2; 1,200 t x 1.25 = 1,500 t, assuming the same densities and O/F (SPACEX_STARSHIP_20240928, SPACEX_F7_CMS_20250115)."
     kind: physical
-    retrieved: 2026-11-30
-    search_log: "Block 2 Ship propellant 1,500 t (Wikipedia S2): S15 gives 1,600 t for the current (V3) Ship; FAA_EA2025 lists 1,500 t only as the 2022 PEA envelope. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session. C97 2026-12-06: FAA, SpaceX Starship-Super Heavy at LC-39A Final EIS Volume I (January 2026, faa.gov/space/stakeholder_engagement/spacex_starship_ksc, PDF p. 89, section 2.1) gives only the envelope (up to 35 + 9 Raptor engines, Super Heavy up to 4,100 t and Starship up to 2,650 t of propellant, 103 MN lift-off thrust), not this value."
   lox_mass:
     value: 1170000.0
     unit: kg
@@ -1064,28 +1088,24 @@ raptor:
       note: "306 tf is an April 2024 Musk target, not a measured value."
       kind: physical
   raptor3_2024_target:
-    # SpaceX's August 2024 Raptor comparison (reported by Benzinga and others,
-    # attributed to SpaceX on X). It describes the 280 tf target design, not the
+    # SpaceX's August 2024 Raptor comparison (the @SpaceX post of 2024-08-03,
+    # read on x.com 2026-12-08; previously cited through Benzinga). It describes the 280 tf target design, not the
     # 250 tf engine that flew — a different configuration, used only as a
     # report-only cross-check (C46).
     thrust_sl:
       value: 2.746e+6
       unit: N
-      status: unofficial
-      sources: [ BENZINGA_2024 ]
-      note: "280 tf target."
+      status: sourced
+      sources: [ SPACEX_X_20240803 ]
+      note: "280 tf target (sea level variant), 280 x 9.80665 kN. Configuration differs from the 250 tf flight engine: report-only cross-check (C46). Source upgraded from Benzinga to the original @SpaceX post (G-01; read on x.com 2026-12-08)."
       kind: physical
-      retrieved: 2026-12-01
-      search_log: "2024 Raptor 3 target 280 tf (Benzinga table): SpaceX S3a gives 250 tf for the flown engine; no primary source for the 280 tf target. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
     isp_unlabelled:
       value: 350.0
       unit: s
-      status: unofficial
-      sources: [ BENZINGA_2024 ]
-      note: "Table row 'Specific impulse 350s' (read 2026-12-01). The table does not say sea level or vacuum, and it describes the 280 tf target design: report-only comparison, never a gate."
+      status: sourced
+      sources: [ SPACEX_X_20240803 ]
+      note: "350 s; the post labels the engine sea level variant but does not say whether the Isp is at sea level or in vacuum (note kept, review G-01-review-2). Report-only, never a gate. Source upgraded from Benzinga to the original @SpaceX post (G-01; read on x.com 2026-12-08)."
       kind: physical
-      retrieved: 2026-12-01
-      search_log: "2024 table Isp 350 s (Benzinga): no SpaceX, FAA, NTRS or AIAA value for Raptor 3 Isp. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session."
   raptor2:
     thrust_sl:
       value: 2.256e+6

@@ -101,7 +101,7 @@ describe('C52 calibration/validation audit', () => {
     ['V3 model checked against a Block 2 flight', [{ ...v26, model_config: 'v3', references: [{ ref: 'flights.flight11.events.meco', config: 'v3' }] }]],
     ['missing test file', [{ ...v26, test: 'tests/checkpoints/nope.rs' }]],
     ['validating against data a derived value used (S2-1)', [{ ...v26, references: [{ ref: 'raptor.family.isp_unlabelled_2019', config: 'raptor_2019' }] }]],
-    ['a gated validation against unofficial data (C86)', [{ ...v26, model_config: 'raptor3_2024_target', references: [{ ref: 'raptor.raptor3_2024_target.isp_unlabelled', config: 'raptor3_2024_target' }] }]],
+    ['a gated validation against unofficial data (C86)', [{ ...v26, model_config: 'raptor3_2024_target', references: [{ ref: 'raptor.raptor3.throttle_min_fraction', config: 'raptor3_2024_target' }] }]],
   ])('rejects %s', (_n, vals) => {
     expect(auditValidations(vehicle, vals as Validation[]).length).toBeGreaterThan(0);
   });

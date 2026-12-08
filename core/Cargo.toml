@@ -248,3 +248,7 @@ path = "../tests/checkpoints/C89_thrust_chamber_area_ratio.rs"
 [[test]]
 name = "C95_tests_catch_bad_implementations"
 path = "../tests/checkpoints/C95_tests_catch_bad_implementations.rs"
+
+[[test]]
+name = "C107_shuttle_bridge"
+path = "../tests/checkpoints/C107_shuttle_bridge.rs"

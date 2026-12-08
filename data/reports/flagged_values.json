@@ -66,12 +66,6 @@
   },
   {
    "file": "data/vehicle.yaml",
-   "path": "ship.propellant_mass",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
    "path": "ship.lox_mass",
    "status": "unofficial",
    "via": []
@@ -110,18 +104,6 @@
    "file": "data/vehicle.yaml",
    "path": "raptor.raptor3.l1.turbine_inlet_temperature_fpb",
    "status": "simulated",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.raptor3_2024_target.thrust_sl",
-   "status": "unofficial",
-   "via": []
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.raptor3_2024_target.isp_unlabelled",
-   "status": "unofficial",
    "via": []
   },
   {

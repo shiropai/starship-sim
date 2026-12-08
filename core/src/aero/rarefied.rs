@@ -47,6 +47,22 @@ pub fn bridge(kn: f64, b: &Bridge) -> f64 {
     0.5 * (1.0 + erf(SQRT_PI / b.delta_kn * ln(kn / b.kn_m)))
 }
 
+/// Shuttle flight-derived bridging function (Blanchard, Larman & Moats 1994,
+/// JSR 31(4), eqs. 15-16; Gemini G-05): C̄ = exp[−a (b − log10 Kn)^c] for
+/// log10 Kn < b, otherwise 1. Normal and axial force use separate (a, b, c)
+/// (C107): C = C_cont + (C_fm − C_cont) C̄. Returns None for a non-finite or
+/// non-positive Knudsen number.
+pub fn blanchard_bridge(kn: f64, a: f64, b: f64, c: f64) -> Option<f64> {
+    if !(kn > 0.0) || !kn.is_finite() {
+        return None;
+    }
+    let x = crate::math::log10(kn);
+    if x >= b {
+        return Some(1.0);
+    }
+    Some(crate::math::exp(-a * crate::math::pow(b - x, c)))
+}
+
 /// Force / dynamic pressure [m²] on `panels` for flow direction `v_hat`,
 /// Mach `mach` (continuum γ), speed ratio `s`, wall-temperature ratio `tau`,
 /// Knudsen number `kn`, bridging parameters `b`.
