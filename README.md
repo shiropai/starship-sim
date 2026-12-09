@@ -88,6 +88,7 @@ CI（`.github/workflows/ci.yml`）跑三個工作：Rust 測試、前端測試�
 MIT 授權只涵蓋本 repo 的程式碼與本專案自己產生的資料，以下不在範圍內，各依原權利人的條款：
 - SpaceX 的名稱、商標、標誌、照片與影片（本專案非官方，與 SpaceX 無關，不使用 SpaceX 標誌）；
 - 第三方文件與資料：NASA、FAA 文件、期刊論文、維基百科與媒體報導（`data/` 只引用數值並附來源）；
-- 第三方程式庫依各自授權（例如 NASA CEA 為 Apache-2.0、CoolProp 為 MIT、Cantera 為 BSD-3-Clause）。
+- 第三方程式庫依各自授權（例如 NASA CEA 為 Apache-2.0、CoolProp 為 MIT、Cantera 為 BSD-3-Clause）；
+- 外部工具只以命令呼叫、不併入本 repo，清單見 [`docs/THIRD_PARTY.md`](docs/THIRD_PARTY.md)（例如 Sculta 為 GPL-3.0，只用於旋轉體 LOD，監督裁定 24）。
 
 程式碼只參考或引用授權相容的開源專案（MIT、Apache-2.0、BSD），GPL／AGPL 專案只讀不抄（規格書 §16.8）。

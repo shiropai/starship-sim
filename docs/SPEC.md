@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 363 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 363**，匯出時間 2026-12-06 00:50 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 364 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 364**，匯出時間 2026-12-06 00:50 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1281,6 +1281,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 程式審查 17 | 覆檢遺留修正（0349da4）與規格 rev 350 排程檢查：#16–#20、#24–#30 正確；R17-1 前端仍單檔稽核（必修）；R17-2 時鐘擬合離群值、引擎數白名單 | [test-review-2026-12-05-m.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-05-m.md) | §16.9 C94、C96 核實欄已加；C23、C50 依賴與 lint 的完成與 ✅ 一致檢查已於 rev 353 處理 |
 | 監督裁定 23 | σ\_pick 為二維距離 RMS（合併自由度）；IoU 的 δ 與 Chamfer 門檻改 √2 σ\_pick；C63 要做 Blender 渲染的端到端自測；塔高 2.1% 是比較寫錯（含避雷針） | [ruling-2026-12-05-w-sigma-pick.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-w-sigma-pick.md) | §16.9 照片比對規則與 C63 通過條件已改 |
 | 程式審查 18 | C88、C90、C91、C94 打勾成立；C89 退回進行中（R18-1 面積比內插誤差證據）；C95 要有自己的測試（R18-2）；C63 端到端自測通過，只差實機 LOD 預算；C96 座標維持 unofficial | [test-review-2026-12-06-a.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-06-a.md) | §16.9 C89、C95 通過條件與 C96 核實欄已改 |
+| 監督裁定 24 | 外部建模工具 Sculta（GPL-3.0）只可選用於旋轉體零件的 LOD1／LOD2；主管線仍是 build123d＋Blender | [ruling-2026-12-09-x-sculta.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-09-x-sculta.md) | §16.9 3D 段落「Sculta 選用路線」（誤差門檻先寫定）；docs/THIRD\_PARTY.md 與 README 授權段；程式待 C63 預算與 C71 後實作 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1532,6 +1533,8 @@ C114 改「併入」各子系統（結構規則 4）；C118 改「併入 C109」
 **面數**：§8.5 的 30–60 萬面指每個箭體的烘焙用高模，不含以實例化掛載的引擎；引擎高模另計。即時 LOD0／1／2 的面數、draw call 與檔案大小上限由 C63 的實測反推後寫進規格，覆檢報告的數字只當起點。33 顆與 6 顆引擎一律 GPU 實例化，掛在命名掛點節點。
 
 每個資產 checkpoint 交出：高模、LOD0／1／2、UV、烘焙法線與 AO、PBR、壓縮 GLB、相機比對、Nicholas 目視確認。
+
+**Sculta 選用路線**（監督裁定 24）：高模與 STEP 一律由 build123d 從 dimensions.yaml 產生。旋轉體零件（噴管鐘形、燃燒室、圓柱段等）的 LOD1／LOD2 可改用外部指令呼叫 Sculta 依段數重建，讀同一份尺寸資料，不另寫尺寸；GPL 程式與範本不進 repo，版本釘住 commit 與 SHA-256（見 docs/THIRD\_PARTY.md），同一參數重跑須產生位元組相同的 GLB 並有測試。同一個 LOD 必須也能用 Blender 產生並通過同樣檢查，CI 預設走 Blender 路線。**誤差門檻（跑之前寫定）**：LOD k 對高模的雙向 Hausdorff 距離 h\_k ≤ 2 d\_k tan(θ/2) / H\_px，其中 d\_k 是該 LOD 的切換距離、θ 是垂直視角、H\_px 是視窗高度像素，三者取自 C63／C71 實測後寫進規格的值；段數取能通過的最小值，體積差只報告（試用的 16 段 −2.5% 不是門檻）。LOD 測試直接讀 GLB 並通過 glb\_checks。若 2027-01-09 前沒有零件實際用到 Sculta 的 LOD，就移除這條路線並在報告中寫明。
 
 M0 是 C63，列在階段 0。
 
