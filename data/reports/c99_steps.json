@@ -1,0 +1,21 @@
+{
+  "note": "C99 replacement log (ruling 19 §4): one analog replaced per step; recorded to show the effect, never to decide a replacement. Raptor at its rated design point, SSME references at 104.5 % RPL.",
+  "steps": [
+    {
+      "change": "none (baseline before ruling 19 §3 replacements)",
+      "fuel_pump_discharge_over_pc": 4.739,
+      "gate_pump_over_pc": 3.041,
+      "gate_turbine_pr": 2.4,
+      "ox_pump_discharge_over_pc": 3.762,
+      "step": 0,
+      "turbine_pr_fuel": 2.8446,
+      "turbine_pr_ox": 2.7922,
+      "within_gates": [
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ]
+}

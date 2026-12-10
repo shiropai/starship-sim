@@ -252,3 +252,7 @@ path = "../tests/checkpoints/C95_tests_catch_bad_implementations.rs"
 [[test]]
 name = "C107_shuttle_bridge"
 path = "../tests/checkpoints/C107_shuttle_bridge.rs"
+
+[[test]]
+name = "C99_l1_plausibility"
+path = "../tests/checkpoints/C99_l1_plausibility.rs"
