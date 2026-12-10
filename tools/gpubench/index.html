@@ -1,13 +1,16 @@
 <!doctype html>
-<!-- C63 (ruling 21 item 2.1): WebGPU triangle and draw-call throughput bench.
-     Renders off-screen at 1920x1080 with depth test and a Lambert shader and
-     times whole frames (encode + submit + GPU done) with
-     queue.onSubmittedWorkDone, so the vsync cap does not hide the cost.
-     Results go to window.benchResult (JSON) for tools/gpubench/run notes. -->
+<!-- C63 (ruling 21 item 2.1, ruling 25 item 2): WebGPU triangle and
+     draw-call throughput bench. Renders off-screen at 1920x1080 with depth
+     test and a Lambert shader. Per frame it records the GPU time of the render
+     pass with timestamp-query (when the adapter offers it) and, separately,
+     the CPU time to encode and submit; frame cost = max of the two. Each
+     point: warm-up, then 3 repetitions of 300 frames; median and p95 per
+     repetition. Results go to window.benchResult (JSON); run with the
+     machine on mains power. -->
 <meta charset="utf-8"><title>C63 GPU bench</title>
 <pre id="out">running…</pre>
 <script type="module">
-const W = 1920, H = 1080, FRAMES = 30, WARMUP = 5;
+const W = 1920, H = 1080, FRAMES = 300, REPS = 3, WARMUP = 30;
 const out = document.getElementById('out');
 const log = (s) => { out.textContent += '\n' + s; };
 
@@ -52,7 +55,11 @@ function sphere(tris) {
 async function main() {
   const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
   if (!adapter) { window.benchResult = { error: 'no WebGPU adapter' }; log('no WebGPU'); return; }
-  const device = await adapter.requestDevice();
+  const hasTs = adapter.features.has('timestamp-query');
+  const device = await adapter.requestDevice({ requiredFeatures: hasTs ? ['timestamp-query'] : [] });
+  const qset = hasTs ? device.createQuerySet({ type: 'timestamp', count: 2 * FRAMES }) : null;
+  const qres = hasTs ? device.createBuffer({ size: 16 * FRAMES, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }) : null;
+  const qread = hasTs ? device.createBuffer({ size: 16 * FRAMES, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }) : null;
   const info = adapter.info ?? {};
   const color = device.createTexture({ size: [W, H], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT });
   const depth = device.createTexture({ size: [W, H], format: 'depth24plus', usage: GPUTextureUsage.RENDER_ATTACHMENT });
@@ -89,45 +96,75 @@ async function main() {
     device.queue.writeBuffer(vb, 0, s.v); device.queue.writeBuffer(ib, 0, s.i);
     return { vb, ib, count: s.i.length, tris: s.tris };
   }
-  async function frameMs(m, nObj) {
-    const run = () => {
-      const enc = device.createCommandEncoder();
-      const pass = enc.beginRenderPass({
-        colorAttachments: [{ view: color.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }],
-        depthStencilAttachment: { view: depth.createView(), depthLoadOp: 'clear', depthStoreOp: 'store', depthClearValue: 1 },
-      });
-      pass.setPipeline(pipeline);
-      for (let k = 0; k < nObj; k++) {
-        // a separate draw per object, as for distinct meshes (no instancing)
-        pass.setBindGroup(0, bind, [k * STRIDE]);
-        pass.setVertexBuffer(0, m.vb); pass.setIndexBuffer(m.ib, 'uint32');
-        pass.drawIndexed(m.count);
-      }
-      pass.end(); device.queue.submit([enc.finish()]);
-      return device.queue.onSubmittedWorkDone();
+  const stats = (a) => { const b = [...a].sort((x, y) => x - y); const q = (p) => b[Math.min(b.length - 1, Math.floor(p * b.length))];
+    return { median: +q(0.5).toFixed(4), p95: +q(0.95).toFixed(4) }; };
+  function encode(m, nObj, frame) {
+    const enc = device.createCommandEncoder();
+    const desc = {
+      colorAttachments: [{ view: color.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }],
+      depthStencilAttachment: { view: depth.createView(), depthLoadOp: 'clear', depthStoreOp: 'store', depthClearValue: 1 },
     };
-    for (let i = 0; i < WARMUP; i++) await run();
-    const times = [];
-    for (let i = 0; i < FRAMES; i++) { const t0 = performance.now(); await run(); times.push(performance.now() - t0); }
-    times.sort((a, b) => a - b);
-    return times[Math.floor(times.length / 2)];
+    if (hasTs && frame >= 0) desc.timestampWrites = { querySet: qset, beginningOfPassWriteIndex: 2 * frame, endOfPassWriteIndex: 2 * frame + 1 };
+    const pass = enc.beginRenderPass(desc);
+    pass.setPipeline(pipeline);
+    for (let k = 0; k < nObj; k++) {
+      // a separate draw per object, as for distinct meshes (no instancing)
+      pass.setBindGroup(0, bind, [k * STRIDE]);
+      pass.setVertexBuffer(0, m.vb); pass.setIndexBuffer(m.ib, 'uint32');
+      pass.drawIndexed(m.count);
+    }
+    pass.end();
+    return enc;
+  }
+  // One point: warm-up, then REPS x FRAMES frames. Returns per-rep stats of
+  // GPU pass time (timestamp-query), CPU encode+submit time, and their max.
+  async function measure(m, nObj) {
+    for (let i = 0; i < WARMUP; i++) { device.queue.submit([encode(m, nObj, -1).finish()]); }
+    await device.queue.onSubmittedWorkDone();
+    const reps = [];
+    for (let r = 0; r < REPS; r++) {
+      const cpu = [];
+      for (let f = 0; f < FRAMES; f++) {
+        const t0 = performance.now();
+        const enc = encode(m, nObj, f);
+        device.queue.submit([enc.finish()]);
+        cpu.push(performance.now() - t0);
+        // one frame in flight at a time, like a vsync-paced renderer
+        await device.queue.onSubmittedWorkDone();
+      }
+      let gpu = null;
+      if (hasTs) {
+        const enc = device.createCommandEncoder();
+        enc.resolveQuerySet(qset, 0, 2 * FRAMES, qres, 0);
+        enc.copyBufferToBuffer(qres, 0, qread, 0, 16 * FRAMES);
+        device.queue.submit([enc.finish()]);
+        await qread.mapAsync(GPUMapMode.READ);
+        const t = new BigInt64Array(qread.getMappedRange().slice(0));
+        qread.unmap();
+        gpu = [];
+        for (let f = 0; f < FRAMES; f++) gpu.push(Number(t[2 * f + 1] - t[2 * f]) / 1e6);
+      }
+      const frame = cpu.map((c, i) => Math.max(c, gpu ? gpu[i] : 0));
+      reps.push({ gpu_ms: gpu ? stats(gpu) : null, cpu_submit_ms: stats(cpu), frame_ms: stats(frame),
+                  gpu_min_step_ms: gpu ? +Math.min(...gpu.map((x, i) => i ? Math.abs(x - gpu[i - 1]) : Infinity).filter((d) => d > 0)).toFixed(6) : null });
+    }
+    return reps;
   }
   const res = { adapter: { vendor: info.vendor, architecture: info.architecture, device: info.device, description: info.description },
-                userAgent: navigator.userAgent, target: [W, H], frames: FRAMES, tris: [], draws: [] };
-  // (1) triangle throughput: 100 objects, triangles per object rising.
-  for (const per of [1e3, 1e4, 3e4, 1e5, 2e5, 4e5]) {
-    const m = mesh(per); writeGrid(100, 0.18);
-    const ms = await frameMs(m, 100);
-    res.tris.push({ objects: 100, tris_per_object: m.tris, total_tris: m.tris * 100, median_ms: +ms.toFixed(3) });
-    log(`tris ${m.tris * 100}: ${ms.toFixed(2)} ms`);
-  }
-  // (2) draw-call throughput: 100-triangle objects, count rising.
-  const small = mesh(100);
-  for (const n of [100, 500, 1000, 2000, 5000, 10000, 20000]) {
+                timestamp_query: hasTs, userAgent: navigator.userAgent, target: [W, H], frames: FRAMES, reps: REPS, warmup: WARMUP, points: [] };
+  // Grid of points so t = t0 + a N_tri + b N_draw can be fitted jointly:
+  // triangles per object x object (draw) count.
+  const meshes = {};
+  for (const per of [100, 2000, 20000, 100000]) meshes[per] = mesh(per);
+  const plan = [];
+  for (const per of [100, 2000, 20000, 100000]) for (const n of [100, 1000, 5000, 10000])
+    if (meshes[per].tris * n <= 1.2e8) plan.push([per, n]);
+  for (const [per, n] of plan) {
+    const m = meshes[per];
     writeGrid(n, Math.min(0.18, 2.5 / Math.sqrt(n)));
-    const ms = await frameMs(small, n);
-    res.draws.push({ draws: n, tris_per_object: small.tris, median_ms: +ms.toFixed(3) });
-    log(`draws ${n}: ${ms.toFixed(2)} ms`);
+    const reps = await measure(m, n);
+    res.points.push({ tris_per_object: m.tris, draws: n, total_tris: m.tris * n, reps });
+    log(`${n} draws x ${m.tris} tris: frame median ${reps.map((r) => r.frame_ms.median).join(' / ')} ms`);
   }
   window.benchResult = res; log('done');
 }

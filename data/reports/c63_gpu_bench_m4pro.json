@@ -1,104 +1,734 @@
 {
+ "machine": {
+  "model": "Apple M4 Pro, 16-core GPU (system_profiler), 24 GB",
+  "power": "AC power, battery 100 % (pmset)",
+  "browser": "159.0.8154.6",
+  "launcher": "Playwright headed Chromium with --enable-unsafe-webgpu --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows",
+  "date": "2026-12-11"
+ },
+ "method": "tools/gpubench/index.html (ruling 25 item 2): off-screen 1920x1080, depth test, back-face culling, Lambert; one drawIndexed per object (no instancing); per frame GPU render-pass time by timestamp-query and CPU encode+submit time by performance.now (0.1 ms resolution in this browser); frame cost = max(GPU, CPU); per point 30 warm-up frames then 3 repetitions x 300 frames, one frame in flight; median and p95 per repetition. Fit t = t0 + a N_tri + b N_draw by least squares over the per-repetition medians (39 samples), with standard errors.",
+ "status": "Reference-device class per ruling 25: this M4 Pro is NOT a reference device; these numbers feed the interim analog scaling (ruling 25 item 1 b) only and cannot tick C39.",
  "adapter": {
   "vendor": "apple",
   "architecture": "metal-3",
   "device": "",
   "description": ""
  },
- "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.35363.2 Chrome/156.0.8078.129 Safari/537.36",
+ "timestamp_query": true,
  "target": [
   1920,
   1080
  ],
- "frames": 30,
- "tris": [
-  {
-   "objects": 100,
-   "tris_per_object": 968,
-   "total_tris": 96800,
-   "median_ms": 0.5
-  },
-  {
-   "objects": 100,
-   "tris_per_object": 10082,
-   "total_tris": 1008200,
-   "median_ms": 0.7
-  },
-  {
-   "objects": 100,
-   "tris_per_object": 29768,
-   "total_tris": 2976800,
-   "median_ms": 1.4
-  },
-  {
-   "objects": 100,
-   "tris_per_object": 100352,
-   "total_tris": 10035200,
-   "median_ms": 2.5
-  },
-  {
-   "objects": 100,
-   "tris_per_object": 199712,
-   "total_tris": 19971200,
-   "median_ms": 4.2
-  },
-  {
-   "objects": 100,
-   "tris_per_object": 399618,
-   "total_tris": 39961800,
-   "median_ms": 7.4
-  }
- ],
- "draws": [
-  {
-   "draws": 100,
-   "tris_per_object": 98,
-   "median_ms": 0.3
-  },
-  {
-   "draws": 500,
-   "tris_per_object": 98,
-   "median_ms": 0.4
-  },
-  {
-   "draws": 1000,
-   "tris_per_object": 98,
-   "median_ms": 0.7
-  },
-  {
-   "draws": 2000,
-   "tris_per_object": 98,
-   "median_ms": 1.1
-  },
-  {
-   "draws": 5000,
-   "tris_per_object": 98,
-   "median_ms": 3
-  },
-  {
-   "draws": 10000,
-   "tris_per_object": 98,
-   "median_ms": 5.2
-  },
-  {
-   "draws": 20000,
-   "tris_per_object": 98,
-   "median_ms": 10.1
-  }
- ],
- "machine": {
-  "model": "Apple M4 Pro (16-core GPU per system_profiler), 24 GB",
-  "display": "3024x1964 Retina (bench renders off-screen 1920x1080)",
-  "browser": "Claude desktop built-in browser (Chromium 156, WebGPU)",
-  "date": "2026-12-11",
-  "power": "not recorded"
+ "fit_frame": {
+  "t0_ms": 0.0995,
+  "a_ms_per_million_tris": 0.1912,
+  "b_us_per_draw": 0.1477,
+  "se_t0_ms": 0.0649,
+  "se_a_ms_per_million_tris": 0.0013,
+  "se_b_us_per_draw": 0.013,
+  "rms_residual_ms": 0.272,
+  "max_abs_residual_ms": 0.6164,
+  "samples": 39
  },
- "method": "tools/gpubench/index.html: off-screen 1920x1080, depth test, back-face culling, Lambert shader; one drawIndexed per object with its own dynamic uniform offset (no instancing); median of 30 whole frames (encode+submit+onSubmittedWorkDone) after 5 warm-up; performance.now resolution 0.1 ms in this browser",
- "fit": {
-  "ms_per_million_tris": 0.1707,
-  "tris_intercept_ms": 0.677,
-  "us_per_draw": 0.496,
-  "draws_intercept_ms": 0.236,
-  "note": "least squares over all points; budgets are not derived here: the device class and frame share are value settings awaiting the supervisor (C63, ruling 21 item 2.1)"
- }
+ "fit_gpu": {
+  "t0_ms": 0.0491,
+  "a_ms_per_million_tris": 0.1923,
+  "b_us_per_draw": 0.1357,
+  "se_t0_ms": 0.0837,
+  "se_a_ms_per_million_tris": 0.0017,
+  "se_b_us_per_draw": 0.0167,
+  "rms_residual_ms": 0.3509,
+  "max_abs_residual_ms": 0.98,
+  "samples": 39
+ },
+ "fit_cpu_submit": {
+  "t0_ms": 0.0202,
+  "a_ms_per_million_tris": -0.0004,
+  "b_us_per_draw": 0.1212,
+  "se_t0_ms": 0.0135,
+  "se_a_ms_per_million_tris": 0.0003,
+  "se_b_us_per_draw": 0.0027,
+  "rms_residual_ms": 0.0566,
+  "max_abs_residual_ms": 0.1739,
+  "samples": 39
+ },
+ "points": [
+  {
+   "tris_per_object": 98,
+   "draws": 100,
+   "total_tris": 9800,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 0.0317,
+      "p95": 0.2757
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 0.0323,
+      "p95": 0.2799
+     },
+     "gpu_min_step_ms": 1e-06
+    },
+    {
+     "gpu_ms": {
+      "median": 0.0315,
+      "p95": 0.2449
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 0.0323,
+      "p95": 0.2478
+     },
+     "gpu_min_step_ms": 1e-06
+    },
+    {
+     "gpu_ms": {
+      "median": 0.0318,
+      "p95": 0.2144
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 0.0327,
+      "p95": 0.2144
+     },
+     "gpu_min_step_ms": 1e-06
+    }
+   ]
+  },
+  {
+   "tris_per_object": 98,
+   "draws": 1000,
+   "total_tris": 98000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 0.0718,
+      "p95": 0.09
+     },
+     "cpu_submit_ms": {
+      "median": 0.2,
+      "p95": 0.3
+     },
+     "frame_ms": {
+      "median": 0.2,
+      "p95": 0.4
+     },
+     "gpu_min_step_ms": 4e-05
+    },
+    {
+     "gpu_ms": {
+      "median": 0.0723,
+      "p95": 0.4406
+     },
+     "cpu_submit_ms": {
+      "median": 0.3,
+      "p95": 0.4
+     },
+     "frame_ms": {
+      "median": 0.3,
+      "p95": 0.5
+     },
+     "gpu_min_step_ms": 4.1e-05
+    },
+    {
+     "gpu_ms": {
+      "median": 0.0722,
+      "p95": 0.414
+     },
+     "cpu_submit_ms": {
+      "median": 0.3,
+      "p95": 0.4
+     },
+     "frame_ms": {
+      "median": 0.3,
+      "p95": 0.5
+     },
+     "gpu_min_step_ms": 1e-06
+    }
+   ]
+  },
+  {
+   "tris_per_object": 98,
+   "draws": 5000,
+   "total_tris": 490000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 0.2965,
+      "p95": 0.8216
+     },
+     "cpu_submit_ms": {
+      "median": 0.7,
+      "p95": 0.8
+     },
+     "frame_ms": {
+      "median": 0.7,
+      "p95": 0.8336
+     },
+     "gpu_min_step_ms": 4.1e-05
+    },
+    {
+     "gpu_ms": {
+      "median": 0.2963,
+      "p95": 0.8174
+     },
+     "cpu_submit_ms": {
+      "median": 0.8,
+      "p95": 0.8
+     },
+     "frame_ms": {
+      "median": 0.8,
+      "p95": 0.8525
+     },
+     "gpu_min_step_ms": 4.1e-05
+    },
+    {
+     "gpu_ms": {
+      "median": 0.2963,
+      "p95": 0.824
+     },
+     "cpu_submit_ms": {
+      "median": 0.7,
+      "p95": 0.8
+     },
+     "frame_ms": {
+      "median": 0.7,
+      "p95": 0.8419
+     },
+     "gpu_min_step_ms": 1e-06
+    }
+   ]
+  },
+  {
+   "tris_per_object": 98,
+   "draws": 10000,
+   "total_tris": 980000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 0.6146,
+      "p95": 1.7127
+     },
+     "cpu_submit_ms": {
+      "median": 1.2,
+      "p95": 1.3
+     },
+     "frame_ms": {
+      "median": 1.2,
+      "p95": 1.7127
+     },
+     "gpu_min_step_ms": 4.1e-05
+    },
+    {
+     "gpu_ms": {
+      "median": 1.5324,
+      "p95": 1.7123
+     },
+     "cpu_submit_ms": {
+      "median": 1.2,
+      "p95": 1.3
+     },
+     "frame_ms": {
+      "median": 1.5324,
+      "p95": 1.7123
+     },
+     "gpu_min_step_ms": 0.000125
+    },
+    {
+     "gpu_ms": {
+      "median": 1.5392,
+      "p95": 1.7119
+     },
+     "cpu_submit_ms": {
+      "median": 1.2,
+      "p95": 1.3
+     },
+     "frame_ms": {
+      "median": 1.5392,
+      "p95": 1.7119
+     },
+     "gpu_min_step_ms": 4.3e-05
+    }
+   ]
+  },
+  {
+   "tris_per_object": 2048,
+   "draws": 100,
+   "total_tris": 204800,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 0.1006,
+      "p95": 0.1045
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 0.1006,
+      "p95": 0.1046
+     },
+     "gpu_min_step_ms": 1e-06
+    },
+    {
+     "gpu_ms": {
+      "median": 0.1022,
+      "p95": 0.1043
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 0.1022,
+      "p95": 0.1044
+     },
+     "gpu_min_step_ms": 1e-06
+    },
+    {
+     "gpu_ms": {
+      "median": 0.1022,
+      "p95": 0.1044
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 0.1022,
+      "p95": 0.1044
+     },
+     "gpu_min_step_ms": 1e-06
+    }
+   ]
+  },
+  {
+   "tris_per_object": 2048,
+   "draws": 1000,
+   "total_tris": 2048000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 0.7493,
+      "p95": 0.7587
+     },
+     "cpu_submit_ms": {
+      "median": 0.1,
+      "p95": 0.2
+     },
+     "frame_ms": {
+      "median": 0.7493,
+      "p95": 0.7587
+     },
+     "gpu_min_step_ms": 1e-06
+    },
+    {
+     "gpu_ms": {
+      "median": 0.7499,
+      "p95": 0.7588
+     },
+     "cpu_submit_ms": {
+      "median": 0.1,
+      "p95": 0.2
+     },
+     "frame_ms": {
+      "median": 0.7499,
+      "p95": 0.7588
+     },
+     "gpu_min_step_ms": 1e-06
+    },
+    {
+     "gpu_ms": {
+      "median": 0.7506,
+      "p95": 0.7587
+     },
+     "cpu_submit_ms": {
+      "median": 0.1,
+      "p95": 0.2
+     },
+     "frame_ms": {
+      "median": 0.7506,
+      "p95": 0.7587
+     },
+     "gpu_min_step_ms": 4.2e-05
+    }
+   ]
+  },
+  {
+   "tris_per_object": 2048,
+   "draws": 5000,
+   "total_tris": 10240000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 3.019,
+      "p95": 3.0763
+     },
+     "cpu_submit_ms": {
+      "median": 0.6,
+      "p95": 0.7
+     },
+     "frame_ms": {
+      "median": 3.019,
+      "p95": 3.0763
+     },
+     "gpu_min_step_ms": 0.000207
+    },
+    {
+     "gpu_ms": {
+      "median": 3.0184,
+      "p95": 3.0829
+     },
+     "cpu_submit_ms": {
+      "median": 0.6,
+      "p95": 0.7
+     },
+     "frame_ms": {
+      "median": 3.0184,
+      "p95": 3.0829
+     },
+     "gpu_min_step_ms": 0.000125
+    },
+    {
+     "gpu_ms": {
+      "median": 3.0085,
+      "p95": 3.086
+     },
+     "cpu_submit_ms": {
+      "median": 0.6,
+      "p95": 0.7
+     },
+     "frame_ms": {
+      "median": 3.0085,
+      "p95": 3.086
+     },
+     "gpu_min_step_ms": 8.3e-05
+    }
+   ]
+  },
+  {
+   "tris_per_object": 2048,
+   "draws": 10000,
+   "total_tris": 20480000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 5.5931,
+      "p95": 5.7023
+     },
+     "cpu_submit_ms": {
+      "median": 1.2,
+      "p95": 1.3
+     },
+     "frame_ms": {
+      "median": 5.5931,
+      "p95": 5.7023
+     },
+     "gpu_min_step_ms": 0.001332
+    },
+    {
+     "gpu_ms": {
+      "median": 5.6117,
+      "p95": 5.8527
+     },
+     "cpu_submit_ms": {
+      "median": 1.2,
+      "p95": 1.3
+     },
+     "frame_ms": {
+      "median": 5.6117,
+      "p95": 5.8527
+     },
+     "gpu_min_step_ms": 0.000292
+    },
+    {
+     "gpu_ms": {
+      "median": 5.5688,
+      "p95": 5.9921
+     },
+     "cpu_submit_ms": {
+      "median": 1.2,
+      "p95": 1.4
+     },
+     "frame_ms": {
+      "median": 5.5688,
+      "p95": 5.9921
+     },
+     "gpu_min_step_ms": 0.000251
+    }
+   ]
+  },
+  {
+   "tris_per_object": 20000,
+   "draws": 100,
+   "total_tris": 2000000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 0.5327,
+      "p95": 0.6959
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 0.5327,
+      "p95": 0.6959
+     },
+     "gpu_min_step_ms": 2e-06
+    },
+    {
+     "gpu_ms": {
+      "median": 0.54,
+      "p95": 0.5599
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 0.54,
+      "p95": 0.5599
+     },
+     "gpu_min_step_ms": 4.2e-05
+    },
+    {
+     "gpu_ms": {
+      "median": 0.5338,
+      "p95": 0.5558
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 0.5338,
+      "p95": 0.5558
+     },
+     "gpu_min_step_ms": 1e-06
+    }
+   ]
+  },
+  {
+   "tris_per_object": 20000,
+   "draws": 1000,
+   "total_tris": 20000000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 4.3471,
+      "p95": 4.4966
+     },
+     "cpu_submit_ms": {
+      "median": 0.2,
+      "p95": 0.3
+     },
+     "frame_ms": {
+      "median": 4.3471,
+      "p95": 4.4966
+     },
+     "gpu_min_step_ms": 0.000125
+    },
+    {
+     "gpu_ms": {
+      "median": 4.3556,
+      "p95": 4.4058
+     },
+     "cpu_submit_ms": {
+      "median": 0.1,
+      "p95": 0.2
+     },
+     "frame_ms": {
+      "median": 4.3556,
+      "p95": 4.4058
+     },
+     "gpu_min_step_ms": 0.000166
+    },
+    {
+     "gpu_ms": {
+      "median": 4.3644,
+      "p95": 4.4063
+     },
+     "cpu_submit_ms": {
+      "median": 0.1,
+      "p95": 0.2
+     },
+     "frame_ms": {
+      "median": 4.3644,
+      "p95": 4.4063
+     },
+     "gpu_min_step_ms": 8.3e-05
+    }
+   ]
+  },
+  {
+   "tris_per_object": 20000,
+   "draws": 5000,
+   "total_tris": 100000000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 20.4276,
+      "p95": 20.5634
+     },
+     "cpu_submit_ms": {
+      "median": 0.6,
+      "p95": 0.7
+     },
+     "frame_ms": {
+      "median": 20.4276,
+      "p95": 20.5634
+     },
+     "gpu_min_step_ms": 4.3e-05
+    },
+    {
+     "gpu_ms": {
+      "median": 20.465,
+      "p95": 20.5718
+     },
+     "cpu_submit_ms": {
+      "median": 0.6,
+      "p95": 0.7
+     },
+     "frame_ms": {
+      "median": 20.465,
+      "p95": 20.5718
+     },
+     "gpu_min_step_ms": 1e-06
+    },
+    {
+     "gpu_ms": {
+      "median": 20.4815,
+      "p95": 20.5759
+     },
+     "cpu_submit_ms": {
+      "median": 0.6,
+      "p95": 0.7
+     },
+     "frame_ms": {
+      "median": 20.4815,
+      "p95": 20.5759
+     },
+     "gpu_min_step_ms": 0.000375
+    }
+   ]
+  },
+  {
+   "tris_per_object": 100352,
+   "draws": 100,
+   "total_tris": 10035200,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 2.0517,
+      "p95": 2.068
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 2.0517,
+      "p95": 2.068
+     },
+     "gpu_min_step_ms": 0.000124
+    },
+    {
+     "gpu_ms": {
+      "median": 2.048,
+      "p95": 2.0681
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 2.048,
+      "p95": 2.0681
+     },
+     "gpu_min_step_ms": 4.1e-05
+    },
+    {
+     "gpu_ms": {
+      "median": 2.0499,
+      "p95": 2.067
+     },
+     "cpu_submit_ms": {
+      "median": 0,
+      "p95": 0.1
+     },
+     "frame_ms": {
+      "median": 2.0499,
+      "p95": 2.067
+     },
+     "gpu_min_step_ms": 4.3e-05
+    }
+   ]
+  },
+  {
+   "tris_per_object": 100352,
+   "draws": 1000,
+   "total_tris": 100352000,
+   "reps": [
+    {
+     "gpu_ms": {
+      "median": 18.8156,
+      "p95": 18.936
+     },
+     "cpu_submit_ms": {
+      "median": 0.1,
+      "p95": 0.2
+     },
+     "frame_ms": {
+      "median": 18.8156,
+      "p95": 18.936
+     },
+     "gpu_min_step_ms": 0.000292
+    },
+    {
+     "gpu_ms": {
+      "median": 18.8417,
+      "p95": 18.9441
+     },
+     "cpu_submit_ms": {
+      "median": 0.1,
+      "p95": 0.2
+     },
+     "frame_ms": {
+      "median": 18.8417,
+      "p95": 18.9441
+     },
+     "gpu_min_step_ms": 0.001627
+    },
+    {
+     "gpu_ms": {
+      "median": 18.8371,
+      "p95": 18.9451
+     },
+     "cpu_submit_ms": {
+      "median": 0.1,
+      "p95": 0.2
+     },
+     "frame_ms": {
+      "median": 18.8371,
+      "p95": 18.9451
+     },
+     "gpu_min_step_ms": 0.000291
+    }
+   ]
+  }
+ ],
+ "supersedes": "969c549 version (performance.now around onSubmittedWorkDone, 30 frames), withdrawn by ruling 25 item 2"
 }
