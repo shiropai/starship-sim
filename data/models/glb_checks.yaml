@@ -20,6 +20,6 @@ files:
   web/public/models/raptor3_sl_cad.glb:
     height_from: raptor3.height
   web/public/models/tower_cad.glb:
-    # Ruling 23: the sourced 480 ft (146.304 m) excludes the 10 ft (3.048 m)
-    # lightning rod on top (FAA 2022 PEA, vehicle.yaml note); the model has it.
+    # Ruling 23 / code review 19: the sourced 469 ft (142.9512 m, OE/AAA) excludes
+    # the 10 ft (3.048 m) lightning rod on top (vehicle.yaml note); the model has it.
     height_from: [tower.height, tower.lightning_rod]

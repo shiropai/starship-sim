@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 368 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 368**，匯出時間 2026-12-10 18:12 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 371 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 371**，匯出時間 2026-12-10 18:13 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1282,6 +1282,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督裁定 23 | σ\_pick 為二維距離 RMS（合併自由度）；IoU 的 δ 與 Chamfer 門檻改 √2 σ\_pick；C63 要做 Blender 渲染的端到端自測；塔高 2.1% 是比較寫錯（含避雷針） | [ruling-2026-12-05-w-sigma-pick.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-05-w-sigma-pick.md) | §16.9 照片比對規則與 C63 通過條件已改 |
 | 程式審查 18 | C88、C90、C91、C94 打勾成立；C89 退回進行中（R18-1 面積比內插誤差證據）；C95 要有自己的測試（R18-2）；C63 端到端自測通過，只差實機 LOD 預算；C96 座標維持 unofficial | [test-review-2026-12-06-a.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-06-a.md) | §16.9 C89、C95 通過條件與 C96 核實欄已改 |
 | 監督裁定 24 | 外部建模工具 Sculta（GPL-3.0）只可選用於旋轉體零件的 LOD1／LOD2；主管線仍是 build123d＋Blender | [ruling-2026-12-09-x-sculta.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-09-x-sculta.md) | §16.9 3D 段落「Sculta 選用路線」（誤差門檻先寫定）；docs/THIRD\_PARTY.md 與 README 授權段；程式待 C63 預算與 C71 後實作 |
+| 程式審查 19 | Gemini 第一批整合、CI 修正、規格 rev 363–364、技能安裝（6b5454e..05b8c29）：C96、C130 打勾成立；R19-1 塔高改以 OE/AAA 469 ft 為主、PEA 480 ft 交叉核對並記不確定度；R19-2 C107 比值改稱迴歸檢查；R19-3 匯出時間、C112 的 V3 用 Pad 2、裁定 24 測試時機 | [test-review-2026-12-10-a.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-10-a.md) | C63、C112 與 3D 段落「Sculta 選用路線」已改；tower.height 改 OE/AAA |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1465,7 +1466,7 @@ Nicholas 12/5 指示：先依覆檢報告修改流程，再回來執行任務；
 | C95 | P0 | 無效測試的 P0 部分（裁定 22 的 C95a）：C80、C30、C50、C82（已改）；C50 改對稱帶（0.75 × 峰值 > 上限才判超限，名目 473.5 kW/m² 應判帶內）；C30 處理圓軌道並加高估雜訊案例（χ² 下界）；C80 刪除死碼迴圈；C82 報告文字更新；做完即打勾 | 每項有能因壞實作變紅的測試；C95 自己的測試 C95\_tests\_catch\_bad\_implementations 對 C30、C50、C80、C82 各注入已知壞實作並斷言對應檢查判失敗（審查 18 R18-2）：C30 錯誤雜訊模型（低估與高估兩方向）、C50 舊的單側帶、C80 整理時間隨加速度增加的設定時間函式、C82 讀佔位值的輸入；不重跑那四個測試，也不用引用他檔打勾的例外 | C73、C56 | 稽核 #23、#24、#28 確認；覆檢 #25–#27 確認 |
 | C96 | P0 | Flight 7 事件時間與發射台座標（裁定 22 的 C96a）：FAA 2022 PEA 與 2025/04 Tiered EA 的 WGS84 座標；時鐘相位偵測加防抖與遮罩；圖示合理性檢查（擋下 T+97.85、123.61 s 的 Ship 誤檢與捕捉後的關機誤報）；hot\_staging 依裁定 22 第 5 點（162.0 s，−1.7 s／+0.2 s，見 §16.6 A1） | 30 s 片段跳秒偽訊號率 < 5%；誤判事件被測試擋下；座標 sourced | C94 | 稽核 #15、#22 確認；覆檢 #28–#30 確認；審查 17 R17-2：時鐘擬合以 3σ 剔除離群跳秒並報告剔除點數；引擎數白名單綁定 Flight 7，或改用與引擎數無關的條件（淡出時間、新引擎數持續至少 1 s），被拒絕的事件逐一目視確認；審查 18：FAA 2022 PEA、其附錄 B 與 2025 EA 附錄 B 都沒有發射台座標，已記入 search\_log，座標維持 unofficial；可再查 FCC 實驗執照申請（發射台天線座標）與 FAA 空域公告 |
 | C97 | P0 | 載具總體數據：20 筆 unofficial 逐筆查 SpaceX 官方頁、FAA 2025/04 Tiered EA、2026/01 LC-39A EIS、2026/02 RTLS EA；最低節流 40% 另找一手來源；文件數字同步（README、§13 總數、C23 與 C57 的說明） | 找到一手改 sourced，找不到寫 search\_log；文件數字與 CHECKPOINTS.md 一致 | C85、C87 | 稽核報告建議；覆檢 #31 確認 |
-| C63 | P0 | 3D 管線與驗證工具（M0，裁定 21 第 2.1 點）：1 unit = 1 m、Y-up、套用變換後輸出、命名節點與樞軸；驗證器直接解析 GLB（公尺外框與骨架尺寸差 ≤ 0.5%、三角形數、draw call、UV 在 \[0, 1\]、切線、封閉實體無非流形邊、檔案大小）；CI 安裝固定版本無頭 Blender（附 SHA-256），手做部分提交 .blend 與匯出腳本並由 CI 重新匯出；在 C39 等級的中階筆電實測三角形與 draw call 吞吐量，反推即時 LOD 預算寫進規格；相機反求工具（見下方照片比對）用合成渲染自測 | 範例零件的 GLB 通過全部檢查；預算寫入規格；相機工具自測重投影 RMS ≤ 1.5 σ\_pick；端到端自測（裁定 23 第 2 點）：用釘住版本的 Blender 在已知相機下渲染骨架，從渲染圖標點，走完反求、重渲染、IoU 與 Chamfer，IoU 達該圖 IoU\_max 且 Chamfer ≤ √2 σ\_pick；檢查值不符時先確認比的是同一個量（塔高含避雷針為 146.304 + 3.048 m，或只比塔身外框），塔高差不列為 C123 已知失敗 | 無 | 覆檢 #1、#6–#9、#11、#12 確認；裁定 21、23 |
+| C63 | P0 | 3D 管線與驗證工具（M0，裁定 21 第 2.1 點）：1 unit = 1 m、Y-up、套用變換後輸出、命名節點與樞軸；驗證器直接解析 GLB（公尺外框與骨架尺寸差 ≤ 0.5%、三角形數、draw call、UV 在 \[0, 1\]、切線、封閉實體無非流形邊、檔案大小）；CI 安裝固定版本無頭 Blender（附 SHA-256），手做部分提交 .blend 與匯出腳本並由 CI 重新匯出；在 C39 等級的中階筆電實測三角形與 draw call 吞吐量，反推即時 LOD 預算寫進規格；相機反求工具（見下方照片比對）用合成渲染自測 | 範例零件的 GLB 通過全部檢查；預算寫入規格；相機工具自測重投影 RMS ≤ 1.5 σ\_pick；端到端自測（裁定 23 第 2 點）：用釘住版本的 Blender 在已知相機下渲染骨架，從渲染圖標點，走完反求、重渲染、IoU 與 Chamfer，IoU 達該圖 IoU\_max 且 Chamfer ≤ √2 σ\_pick；檢查值不符時先確認比的是同一個量（塔高含避雷針為 142.9512 + 3.048 m（OE/AAA；PEA 2022 的 146.304 m 為交叉核對，差 3.3528 m 記為 C123 的不確定度，程式審查 19 R19-1），或只比塔身外框），塔高差不列為 C123 已知失敗 | 無 | 覆檢 #1、#6–#9、#11、#12 確認；裁定 21、23 |
 
 #### 階段 1：P1 基礎與資料
 
@@ -1473,7 +1474,7 @@ Nicholas 12/5 指示：先依覆檢報告修改流程，再回來執行任務；
 | --- | --- | --- | --- | --- | --- |
 | C104 | P1 | 地球模型：WGS84、ECI↔ECEF、J3／J4 與 EGM2008 截斷、日月三體、太陽輻射壓、大氣隨地球自轉；全專案一套地球常數 | 與 WGS84、IERS、EGM2008 公開值比對 | C06 | 稽核第三章確認 |
 | C105 | P1 | 大氣與風（含原 C76 第 6 部分）：86 km 連續過渡、Sutherland、平均自由程、真值與飛控名目大氣分離（R14-2）、風場與亂流、發射日期與太陽活動從設定讀取 | 86 km 密度與導數連續；亂流頻譜符合 MIL-HDBK-1797 | C98、C09、C10 | 稽核第三章確認 |
-| C112 | P1 | 整合第一段，上升段垂直切片（裁定 22 第 2 點）：L0、6DOF、上升導引接進 Sim::step，從 T−60 s 跑到熱分離；設定被讀取，快照擴充；README 照實寫接到哪一段 | 呼叫計數測試證明每步呼叫各模組；物理輸出只報告，依 §16.6 的驗證等相關子系統完成後才做 | C104、C105、C88、C89、C91 | 稽核 #1 確認 |
+| C112 | P1 | 整合第一段，上升段垂直切片（裁定 22 第 2 點）：L0、6DOF、上升導引接進 Sim::step，從 T−60 s 跑到熱分離；設定被讀取，快照擴充；README 照實寫接到哪一段；V3（Flight 12–15）上升段的初始條件用 launch\_site.pad2\_site\_\*（unofficial，旗標往下傳遞），不沿用 Pad 1 座標，測試要檢查（程式審查 19 R19-3） | 呼叫計數測試證明每步呼叫各模組；物理輸出只報告，依 §16.6 的驗證等相關子系統完成後才做 | C104、C105、C88、C89、C91 | 稽核 #1 確認 |
 | C98 | P1 | Starbase 大氣與風資料：NOAA IGRA v2 USM00072250、MERRA-2 或 ERA5、HWM14、MIL-HDBK-1797 | 資料入庫並附版本與下載日期；散布統計可由原始資料重算 | 無 | 稽核 #21 部分 |
 | C130 | P1 | 發射時刻與軌道（裁定 22 的 C96b）：Flight 10、11、13、15 UTC 發射時刻改由官方直播時戳、FAA NOTAM 或 Space-Track TLE 歷元確認；計畫時間軸標計畫值；Flight 11 軌道讀 JSR #850 並與 CelesTrak 比對；ascent.yaml perigee 補一手來源；太空天氣重算 | 每個值 sourced 或明確降級；C73 不再有只靠 Wikipedia 的 sourced | C96 | 稽核 #22 確認 |
 | C99 | P1 | Raptor L1 類比重建，依監督裁定 19（參考值蒐集可與 P0 並行） | 依裁定 19 | C25、C45、C75 | 稽核 #19、#20；裁定 19 |
@@ -1534,7 +1535,7 @@ C114 改「併入」各子系統（結構規則 4）；C118 改「併入 C109」
 
 每個資產 checkpoint 交出：高模、LOD0／1／2、UV、烘焙法線與 AO、PBR、壓縮 GLB、相機比對、Nicholas 目視確認。
 
-**Sculta 選用路線**（監督裁定 24）：高模與 STEP 一律由 build123d 從 dimensions.yaml 產生。旋轉體零件（噴管鐘形、燃燒室、圓柱段等）的 LOD1／LOD2 可改用外部指令呼叫 Sculta 依段數重建，讀同一份尺寸資料，不另寫尺寸；GPL 程式與範本不進 repo，版本釘住 commit 與 SHA-256（見 docs/THIRD\_PARTY.md），同一參數重跑須產生位元組相同的 GLB 並有測試。同一個 LOD 必須也能用 Blender 產生並通過同樣檢查，CI 預設走 Blender 路線。**誤差門檻（跑之前寫定）**：LOD k 對高模的雙向 Hausdorff 距離 h\_k ≤ 2 d\_k tan(θ/2) / H\_px，其中 d\_k 是該 LOD 的切換距離、θ 是垂直視角、H\_px 是視窗高度像素，三者取自 C63／C71 實測後寫進規格的值；段數取能通過的最小值，體積差只報告（試用的 16 段 −2.5% 不是門檻）。LOD 測試直接讀 GLB 並通過 glb\_checks。若 2027-01-09 前沒有零件實際用到 Sculta 的 LOD，就移除這條路線並在報告中寫明。
+**Sculta 選用路線**（監督裁定 24）：高模與 STEP 一律由 build123d 從 dimensions.yaml 產生。旋轉體零件（噴管鐘形、燃燒室、圓柱段等）的 LOD1／LOD2 可改用外部指令呼叫 Sculta 依段數重建，讀同一份尺寸資料，不另寫尺寸；GPL 程式與範本不進 repo，版本釘住 commit 與 SHA-256（見 docs/THIRD\_PARTY.md），同一參數重跑須產生位元組相同的 GLB 並有測試（重跑與 1 px 兩項測試在第一個實際使用 Sculta 的零件時一併加入，程式審查 19 R19-3）。同一個 LOD 必須也能用 Blender 產生並通過同樣檢查，CI 預設走 Blender 路線。**誤差門檻（跑之前寫定）**：LOD k 對高模的雙向 Hausdorff 距離 h\_k ≤ 2 d\_k tan(θ/2) / H\_px，其中 d\_k 是該 LOD 的切換距離、θ 是垂直視角、H\_px 是視窗高度像素，三者取自 C63／C71 實測後寫進規格的值；段數取能通過的最小值，體積差只報告（試用的 16 段 −2.5% 不是門檻）。LOD 測試直接讀 GLB 並通過 glb\_checks。若 2027-01-09 前沒有零件實際用到 Sculta 的 LOD，就移除這條路線並在報告中寫明。
 
 M0 是 C63，列在階段 0。
 

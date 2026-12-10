@@ -42,7 +42,7 @@ dimensions:
   super_heavy.diameter: { value: 9.0, unit: m, from: super_heavy.diameter }
   super_heavy.height: { value: 72.0, unit: m, from: super_heavy.height_block3 }
   ship.diameter: { value: 9.0, unit: m, from: ship.diameter }
-  tower.height: { value: 146.304, unit: m, from: tower.height }
+  tower.height: { value: 142.9512, unit: m, from: tower.height }
   tower.lightning_rod: { value: 3.048, unit: m, from: tower.lightning_rod }
   raptor3.throat_radius: { value: 0.1107948, unit: m, from: raptor.raptor3.l1.throat_radius }
   raptor3.area_ratio: { value: 34.34, unit: "1", from: raptor.raptor3.l1.nozzle_area_ratio }

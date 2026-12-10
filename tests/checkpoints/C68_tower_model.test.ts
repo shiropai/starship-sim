@@ -1,6 +1,7 @@
 // C68 part 1 — launch-and-catch tower truss (spec §15.5).
-// Pass: the tower built by tools/models/tower.py stands 480 ft (146.304 m,
-// FAA PEA 2022 p. 34, "approximately") plus the 10 ft rod, within 0.5 %; its
+// Pass: the tower built by tools/models/tower.py stands 469 ft (142.9512 m,
+// FAA OE/AAA 2021-ASW-4185-OE; PEA 2022 480 ft is the cross-check, code
+// review 19) plus the 10 ft rod, within 0.5 %; its
 // side equals the photo estimate; it is one valid solid whose tessellation is
 // closed (every edge shared by exactly two triangles: no boundary and no
 // non-manifold edges, i.e. no open faces); the base is at ground level; the

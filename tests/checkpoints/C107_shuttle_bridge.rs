@@ -5,8 +5,12 @@
 //! Moats 1994 eqs. 15-16) and the Fig. 11 end values at alpha 40 deg
 //! (continuum C_N 1.108787, C_A 0.054915; free molecular C_N 1.456293,
 //! C_A 1.608540, test inputs from the G-05 deliverable, recomputed by the
-//! supervisor), C_N/C_A at Kn = 1e-5 ... 1e1 equals the seven Fig. 11 values
-//! 19.38, 16.13, 9.35, 4.06, 1.86, 1.11, 0.90 to 0.005 (their rounding);
+//! supervisor), C_N/C_A at Kn = 1e-5 ... 1e1 equals the seven values the
+//! deliverable computed with the same constants (G-05 says they agree with
+//! the Fig. 11 curve), 19.38, 16.13, 9.35, 4.06, 1.86, 1.11, 0.90, to 0.005
+//! (their rounding). This is a regression check of the implementation, not
+//! independent evidence for the constants (code review 19, R19-2); that
+//! evidence is the TM-107698 text layer and the 1994 page images;
 //! (2) the bridge is 1 at and above log10 Kn = b, below 1 under it, and
 //! monotone in Kn; (3) a non-positive or non-finite Kn returns None;
 //! (4) the Orion DSMC reference table (Moss et al. 2006, transcribed from
@@ -39,7 +43,7 @@ fn c107_fig11_ratio_points() {
         let kn = 10f64.powi(i as i32 - 5);
         let n = cn_c + (cn_f - cn_c) * blanchard_bridge(kn, an, bn, cn).unwrap();
         let a = ca_c + (ca_f - ca_c) * blanchard_bridge(kn, aa, ba, ca).unwrap();
-        println!("C107: Kn 1e{}: C_N/C_A {:.3} (Fig. 11 {w})", i as i32 - 5, n / a);
+        println!("C107: Kn 1e{}: C_N/C_A {:.3} (G-05 computed {w})", i as i32 - 5, n / a);
         assert!((n / a - w).abs() <= 0.005, "Kn 1e{}: {} vs {w}", i as i32 - 5, n / a);
     }
 }
