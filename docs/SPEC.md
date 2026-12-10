@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 371 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 371**，匯出時間 2026-12-10 18:13 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 372 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 372**，匯出時間 2026-12-10 22:05 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1283,6 +1283,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 程式審查 18 | C88、C90、C91、C94 打勾成立；C89 退回進行中（R18-1 面積比內插誤差證據）；C95 要有自己的測試（R18-2）；C63 端到端自測通過，只差實機 LOD 預算；C96 座標維持 unofficial | [test-review-2026-12-06-a.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-06-a.md) | §16.9 C89、C95 通過條件與 C96 核實欄已改 |
 | 監督裁定 24 | 外部建模工具 Sculta（GPL-3.0）只可選用於旋轉體零件的 LOD1／LOD2；主管線仍是 build123d＋Blender | [ruling-2026-12-09-x-sculta.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-09-x-sculta.md) | §16.9 3D 段落「Sculta 選用路線」（誤差門檻先寫定）；docs/THIRD\_PARTY.md 與 README 授權段；程式待 C63 預算與 C71 後實作 |
 | 程式審查 19 | Gemini 第一批整合、CI 修正、規格 rev 363–364、技能安裝（6b5454e..05b8c29）：C96、C130 打勾成立；R19-1 塔高改以 OE/AAA 469 ft 為主、PEA 480 ft 交叉核對並記不確定度；R19-2 C107 比值改稱迴歸檢查；R19-3 匯出時間、C112 的 V3 用 Pad 2、裁定 24 測試時機 | [test-review-2026-12-10-a.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-10-a.md) | C63、C112 與 3D 段落「Sculta 選用路線」已改；tower.height 改 OE/AAA |
+| 監督裁定 25 | C63 執行期預算：參考裝置 M1 8 核與 Iris Xe 96 EU（取較慢者），過渡以兩套公開基準換算 M4 Pro（類比，只供規劃）；基準改用 timestamp-query、3×300 幀、擬合 t = t0 + a·N\_tri + b·N\_draw；16.7 ms 規劃分配 | [ruling-2026-12-10-y-c63-gpu-budget.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-10-y-c63-gpu-budget.md) | C39 參考裝置與分配已寫入；基準方法已改（b355c06） |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1551,7 +1552,7 @@ M0 是 C63，列在階段 0。
 | C72 | R1 | P1 | 渲染器與場景對齊（併入 C51）：Three.js（WebGPU 加 WebGL2 回退）、解碼器、COOP／COEP；載入全部資產（引擎實例化）；模型原點、質心、推力點、樞軸與物理座標差 ≤ 1 cm | C120、C121、C123、C124 |
 | C126 | R2 | P1 | 環境與相機：Starbase 地形與海面、Rayleigh 加 Mie 大氣散射、太陽位置、五種相機。地球外觀用開源資料（Nicholas 12/8），每項附網址、版本、下載日期與授權條款，授權未確認前標「待查證」，不得提交：(1) 參考模型：NASA「Earth 3D Model」GLB（Earth\_1\_12756.glb，12.32 MB）與「Earth with Clouds」GLB（EarthClouds\_1\_12756.glb，18.05 MB，credit NASA VTAD），頁面未寫授權與貼圖解析度，只當外觀比對參考；它是直徑 12,756 km 的正球，幾何一律改用 C104 的 WGS84 橢球；(2) 地表貼圖：NASA Blue Marble Next Generation（含地形與海底陰影，逐月合成，全解析度 500 m，21600×21600 分塊 GeoTIFF），依任務月份選月份；(3) 發射場近景地形：Copernicus DEM GLO-30（30 m，DSM，Copernicus 授權免費，需依其引用格式標示）；(4) 候選、待查授權：海底地形 GEBCO 網格、夜間燈光 NASA Black Marble、雲層。高度場與貼圖都以 WGS84 經緯度對齊。監督對 rev 365 的補充：(a) GLO-30 高度以 EGM2008 大地水準面為基準，對齊 C104 前由製作端用 EGM2008 起伏轉成 WGS84 橢球高；(b) GLO-30 是 DSM，來自 2011–2015 年的 TanDEM-X 資料，早於軌道發射台建成，發射台與塔的幾何只來自 C120–C123 的模型，DSM 中的結構物要遮罩並壓平；(c) 對齊門檻為 1 角秒（在 26°N 約南北 30.9 m、東西 27.8 m），測試從交付的 raster 讀 geotransform（依檔案宣告的像素慣例，不手打數值），比對渲染出的發射台位置與 C96 的 OE／AAA 座標；(d) Blue Marble NG 磁磚達數 GB，原始資產不進 git，改用以網址、版本與 SHA-256 釘住的下載腳本（同 Blender 的做法），衍生的執行期貼圖遵守 C63 的執行期預算；(e) 所有 C126 地球資產（含雲層與夜間燈光）只供外觀，不得作為物理輸入（地形不給軌跡用、反照率不給熱分析用），飛行日的雲圖必須引用產品名稱與日期 | C72 |
 | C127 | R3 | P1 | 特效與音效：代表物理量的部分（噴流膨脹與馬赫盤、電漿亮度、結霜高度）由模擬輸出驅動並附公式來源；純美術參數標「美術設定」，不回饋物理 | C126 |
-| C39 | R4 | P1 | 效能（照原定義） | C127 |
+| C39 | R4 | P1 | 效能（照原定義）。中階筆電＝內顯筆電，參考裝置 Apple M1（8 核 GPU）與 Intel Iris Xe（96 EU），取兩者較慢者；只能在真實參考裝置實測後打勾，否則只報告。16.7 ms 規劃分配：幾何含陰影 5.0、體積噴流與粒子 6.0、大氣與後處理 2.4、保留 3.3 ms；超支只能在同總額內經新裁定重分配（監督裁定 25） | C127 |
 | C40 | R4 | P1 | 美術與無標誌審查（照原定義） | C127 |
 | C38 | — | P1 | 1/4 剖面顏色對應（照原定義） | C125 |
 | C62 | — | P1 | 發佈前稽核（照原定義），排在 C44 之前 | C39、C40 |
