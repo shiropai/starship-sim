@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 364 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 364**，匯出時間 2026-12-06 00:50 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 365 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 365**，匯出時間 2026-12-10 18:11 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1548,7 +1548,7 @@ M0 是 C63，列在階段 0。
 | C123 | M6 | P1 | 塔、發射台與快速斷接臂（含原 C68 第 2 部分）：X 型斜撐、OLM、QD 臂、管線與軌道；依材質合併網格 | C64 |
 | C124 | M7 | P1 | 捕捉臂與滑車（含原 C69）：樞軸與行程由 tower.yaml 參數驅動，不依賴 C102；量測更新 tower.yaml 後自動對齊 | C64 |
 | C72 | R1 | P1 | 渲染器與場景對齊（併入 C51）：Three.js（WebGPU 加 WebGL2 回退）、解碼器、COOP／COEP；載入全部資產（引擎實例化）；模型原點、質心、推力點、樞軸與物理座標差 ≤ 1 cm | C120、C121、C123、C124 |
-| C126 | R2 | P1 | 環境與相機：Starbase 地形與海面、Rayleigh 加 Mie 大氣散射、太陽位置、五種相機 | C72 |
+| C126 | R2 | P1 | 環境與相機：Starbase 地形與海面、Rayleigh 加 Mie 大氣散射、太陽位置、五種相機。地球外觀用開源資料（Nicholas 12/8），每項附網址、版本、下載日期與授權條款，授權未確認前標「待查證」，不得提交：(1) 參考模型：NASA「Earth 3D Model」GLB（Earth\_1\_12756.glb，12.32 MB）與「Earth with Clouds」GLB（EarthClouds\_1\_12756.glb，18.05 MB，credit NASA VTAD），頁面未寫授權與貼圖解析度，只當外觀比對參考；它是直徑 12,756 km 的正球，幾何一律改用 C104 的 WGS84 橢球；(2) 地表貼圖：NASA Blue Marble Next Generation（含地形與海底陰影，逐月合成，全解析度 500 m，21600×21600 分塊 GeoTIFF），依任務月份選月份；(3) 發射場近景地形：Copernicus DEM GLO-30（30 m，DSM，Copernicus 授權免費，需依其引用格式標示）；(4) 候選、待查授權：海底地形 GEBCO 網格、夜間燈光 NASA Black Marble、雲層。高度場與貼圖都以 WGS84 經緯度對齊，發射台位置與 C96 座標差 ≤ 1 個 DEM 格點 | C72 |
 | C127 | R3 | P1 | 特效與音效：代表物理量的部分（噴流膨脹與馬赫盤、電漿亮度、結霜高度）由模擬輸出驅動並附公式來源；純美術參數標「美術設定」，不回饋物理 | C126 |
 | C39 | R4 | P1 | 效能（照原定義） | C127 |
 | C40 | R4 | P1 | 美術與無標誌審查（照原定義） | C127 |

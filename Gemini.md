@@ -53,6 +53,12 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 
 延後（不在第二批）：C120–C124 的照片比對獨立稽核，要等對應的 3D 資產完成後才能做。
 
+### 第三批（已派發，2026-12-10，Nicholas 12/8 要求）
+
+| 派工編號 | CH | 外包的部分 | 理由 |
+| --- | --- | --- | --- |
+| G-13 | C126（P1） | 地球外觀開源資料（NASA 地球 GLB、Blue Marble、Copernicus DEM、GEBCO、Black Marble）的授權、版本與規格查證，另找參考來源 | 純授權與來源查證；地球渲染與 WGS84 對齊由製作端做 |
+
 ### 不外包
 
 - 核心程式與測試：C88–C95、C104–C107、C109–C113、C128、C129、C131–C139、C93。
@@ -77,3 +83,4 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 | G-10 | C79、C140 | `data/sensors.yaml` 中仍是 unverified 或只有類比的感測器（IMU 加速度計白雜訊、熱電偶、液位計、壓力感測器的取樣率與量程等），逐筆找公開規格書（優先航太級，例如 SLS、Orion、Shuttle 的儀器文件），找不到的寫 search_log。通過條件：每筆附規格書名稱、文件編號、頁碼與原文摘錄，並寫明類比的性質（同級硬體，不代表 SpaceX 使用） | `docs/gemini/deliverables/G-10_C79_C140_sensor_specs.md` | 已派發 | | |
 | G-11 | C64 | 五組 3D 資產（Super Heavy V3、Ship V3、Raptor 3 與 RVac 3、發射塔與發射台、捕捉臂與滑車）的外觀細節清單：依公開照片逐項列出看得到的細節（例如格柵翼、熱分離環開孔、管線槽、焊縫、隔熱瓦分區、襟翼鉸鏈、X 型斜撐），每項附照片網址、拍攝時間與照片中的位置。通過條件：每組資產至少 4 張參考照片（側面、底部或引擎艙、近景、官方直播），每個細節至少一張照片可見；repo 只存網址與文字，不存第三方照片（裁定 21 第 5 點） | `docs/gemini/deliverables/G-11_C64_detail_list.md` | 已派發 | | |
 | G-12 | C40、C62 | 獨立複核：(1) 依規格 §8.5 與裁定 18、21 檢查目前的模型與頁面是否出現 SpaceX 標誌或商標；(2) 依 C62 抽查 `data/reports/secondary_only.json` 與 `flagged_values.json` 中的每一筆，確認標註與來源一致。通過條件：每個發現附檔案路徑與行號或頁面位置；只回報，不改檔案 | `docs/gemini/deliverables/G-12_C40_C62_audit.md` | 已派發 | | |
+| G-13 | C126 | 地球外觀開源資料的授權與規格查證（Nicholas 12/8 要求用開源地球 3D 模型，規格 rev 365 C126）：(1) NASA「Earth 3D Model」Earth_1_12756.glb 與「Earth with Clouds」EarthClouds_1_12756.glb 的授權（NASA 媒體使用規範是否適用）、貼圖解析度與底圖來源；(2) NASA Blue Marble Next Generation 的使用條款與正式 credit 寫法；(3) Copernicus DEM GLO-30 授權條款原文與 Starbase（約 25.99°N, 97.15°W）所在圖塊是否在 Public 版；(4) GEBCO 最新網格、NASA Black Marble 夜間燈光、雲層圖的授權、版本與下載網址；(5) 另找至少兩個開源地球模型或貼圖作參考。通過條件：每項附授權原文摘錄與網址；授權不明的標【找不到】並寫 search_log | `docs/gemini/deliverables/G-13_C126_earth_sources.md` | 已派發 | | |
