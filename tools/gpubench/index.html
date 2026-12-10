@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- C63 (ruling 21 item 2.1): WebGPU triangle and draw-call throughput bench.
+     Renders off-screen at 1920x1080 with depth test and a Lambert shader and
+     times whole frames (encode + submit + GPU done) with
+     queue.onSubmittedWorkDone, so the vsync cap does not hide the cost.
+     Results go to window.benchResult (JSON) for tools/gpubench/run notes. -->
+<meta charset="utf-8"><title>C63 GPU bench</title>
+<pre id="out">running…</pre>
+<script type="module">
+const W = 1920, H = 1080, FRAMES = 30, WARMUP = 5;
+const out = document.getElementById('out');
+const log = (s) => { out.textContent += '\n' + s; };
+
+const shader = `
+struct U { mvp: mat4x4f, model: mat4x4f };
+@group(0) @binding(0) var<uniform> u: U;
+struct VO { @builtin(position) p: vec4f, @location(0) n: vec3f };
+@vertex fn vs(@location(0) pos: vec3f, @location(1) nrm: vec3f) -> VO {
+  var o: VO; o.p = u.mvp * vec4f(pos, 1); o.n = (u.model * vec4f(nrm, 0)).xyz; return o;
+}
+@fragment fn fs(i: VO) -> @location(0) vec4f {
+  let l = max(dot(normalize(i.n), normalize(vec3f(0.4, 0.8, 0.5))), 0.0);
+  return vec4f(vec3f(0.2 + 0.8 * l), 1);
+}`;
+
+function perspective(fovy, aspect, n, f) {
+  const t = 1 / Math.tan(fovy / 2);
+  return [t / aspect,0,0,0, 0,t,0,0, 0,0,f/(n-f),-1, 0,0,n*f/(n-f),0];
+}
+function mul(a, b) { const r = new Array(16).fill(0);
+  for (let c = 0; c < 4; c++) for (let rr = 0; rr < 4; rr++) for (let k = 0; k < 4; k++) r[c*4+rr] += a[k*4+rr] * b[c*4+k]; return r; }
+function translate(x, y, z) { return [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]; }
+
+// Sphere of about `tris` triangles (lat-long), unit radius: many small,
+// front- and back-facing triangles like a real hull.
+function sphere(tris) {
+  const seg = Math.max(3, Math.round(Math.sqrt(tris / 2)));
+  const pos = [], idx = [];
+  for (let i = 0; i <= seg; i++) for (let j = 0; j <= seg; j++) {
+    const th = Math.PI * i / seg, ph = 2 * Math.PI * j / seg;
+    pos.push(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph));
+  }
+  for (let i = 0; i < seg; i++) for (let j = 0; j < seg; j++) {
+    const a = i * (seg + 1) + j, b = a + seg + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const v = new Float32Array(pos.length * 2);
+  for (let k = 0; k < pos.length / 3; k++) v.set([pos[3*k], pos[3*k+1], pos[3*k+2], pos[3*k], pos[3*k+1], pos[3*k+2]], 6 * k);
+  return { v, i: new Uint32Array(idx), tris: idx.length / 3 };
+}
+
+async function main() {
+  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
+  if (!adapter) { window.benchResult = { error: 'no WebGPU adapter' }; log('no WebGPU'); return; }
+  const device = await adapter.requestDevice();
+  const info = adapter.info ?? {};
+  const color = device.createTexture({ size: [W, H], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT });
+  const depth = device.createTexture({ size: [W, H], format: 'depth24plus', usage: GPUTextureUsage.RENDER_ATTACHMENT });
+  const module = device.createShaderModule({ code: shader });
+  const layout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX, buffer: { type: 'uniform', hasDynamicOffset: true } }] });
+  const pipeline = device.createRenderPipeline({
+    layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
+    vertex: { module, entryPoint: 'vs', buffers: [{ arrayStride: 24, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }, { shaderLocation: 1, offset: 12, format: 'float32x3' }] }] },
+    fragment: { module, entryPoint: 'fs', targets: [{ format: 'rgba8unorm' }] },
+    primitive: { topology: 'triangle-list', cullMode: 'back' },
+    depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' },
+  });
+  const proj = perspective(Math.PI / 4, W / H, 0.1, 100);
+  const STRIDE = 256, MAXOBJ = 20000;
+  const ubuf = device.createBuffer({ size: STRIDE * MAXOBJ, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const bind = device.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer: ubuf, size: 128 } }] });
+  // Object k sits on a grid filling the view at depth 8..10.
+  function writeGrid(n, scale) {
+    const data = new Float32Array(STRIDE / 4 * n);
+    const cols = Math.ceil(Math.sqrt(n * W / H)), rows = Math.ceil(n / cols);
+    for (let k = 0; k < n; k++) {
+      const x = ((k % cols) + 0.5) / cols * 2 - 1, y = (Math.floor(k / cols) + 0.5) / rows * 2 - 1;
+      const m = translate(x * 3.7 * 1.0, y * 2.1, -9);
+      const s = [scale,0,0,0, 0,scale,0,0, 0,0,scale,0, 0,0,0,1];
+      const model = mul(m, s);
+      data.set(mul(proj, model), (STRIDE / 4) * k); data.set(model, (STRIDE / 4) * k + 16);
+    }
+    device.queue.writeBuffer(ubuf, 0, data);
+  }
+  function mesh(tris) {
+    const s = sphere(tris);
+    const vb = device.createBuffer({ size: s.v.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+    const ib = device.createBuffer({ size: s.i.byteLength, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(vb, 0, s.v); device.queue.writeBuffer(ib, 0, s.i);
+    return { vb, ib, count: s.i.length, tris: s.tris };
+  }
+  async function frameMs(m, nObj) {
+    const run = () => {
+      const enc = device.createCommandEncoder();
+      const pass = enc.beginRenderPass({
+        colorAttachments: [{ view: color.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }],
+        depthStencilAttachment: { view: depth.createView(), depthLoadOp: 'clear', depthStoreOp: 'store', depthClearValue: 1 },
+      });
+      pass.setPipeline(pipeline);
+      for (let k = 0; k < nObj; k++) {
+        // a separate draw per object, as for distinct meshes (no instancing)
+        pass.setBindGroup(0, bind, [k * STRIDE]);
+        pass.setVertexBuffer(0, m.vb); pass.setIndexBuffer(m.ib, 'uint32');
+        pass.drawIndexed(m.count);
+      }
+      pass.end(); device.queue.submit([enc.finish()]);
+      return device.queue.onSubmittedWorkDone();
+    };
+    for (let i = 0; i < WARMUP; i++) await run();
+    const times = [];
+    for (let i = 0; i < FRAMES; i++) { const t0 = performance.now(); await run(); times.push(performance.now() - t0); }
+    times.sort((a, b) => a - b);
+    return times[Math.floor(times.length / 2)];
+  }
+  const res = { adapter: { vendor: info.vendor, architecture: info.architecture, device: info.device, description: info.description },
+                userAgent: navigator.userAgent, target: [W, H], frames: FRAMES, tris: [], draws: [] };
+  // (1) triangle throughput: 100 objects, triangles per object rising.
+  for (const per of [1e3, 1e4, 3e4, 1e5, 2e5, 4e5]) {
+    const m = mesh(per); writeGrid(100, 0.18);
+    const ms = await frameMs(m, 100);
+    res.tris.push({ objects: 100, tris_per_object: m.tris, total_tris: m.tris * 100, median_ms: +ms.toFixed(3) });
+    log(`tris ${m.tris * 100}: ${ms.toFixed(2)} ms`);
+  }
+  // (2) draw-call throughput: 100-triangle objects, count rising.
+  const small = mesh(100);
+  for (const n of [100, 500, 1000, 2000, 5000, 10000, 20000]) {
+    writeGrid(n, Math.min(0.18, 2.5 / Math.sqrt(n)));
+    const ms = await frameMs(small, n);
+    res.draws.push({ draws: n, tris_per_object: small.tris, median_ms: +ms.toFixed(3) });
+    log(`draws ${n}: ${ms.toFixed(2)} ms`);
+  }
+  window.benchResult = res; log('done');
+}
+main().catch((e) => { window.benchResult = { error: String(e) }; log(String(e)); });
+</script>

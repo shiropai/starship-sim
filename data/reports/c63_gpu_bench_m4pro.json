@@ -1,0 +1,104 @@
+{
+ "adapter": {
+  "vendor": "apple",
+  "architecture": "metal-3",
+  "device": "",
+  "description": ""
+ },
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.35363.2 Chrome/156.0.8078.129 Safari/537.36",
+ "target": [
+  1920,
+  1080
+ ],
+ "frames": 30,
+ "tris": [
+  {
+   "objects": 100,
+   "tris_per_object": 968,
+   "total_tris": 96800,
+   "median_ms": 0.5
+  },
+  {
+   "objects": 100,
+   "tris_per_object": 10082,
+   "total_tris": 1008200,
+   "median_ms": 0.7
+  },
+  {
+   "objects": 100,
+   "tris_per_object": 29768,
+   "total_tris": 2976800,
+   "median_ms": 1.4
+  },
+  {
+   "objects": 100,
+   "tris_per_object": 100352,
+   "total_tris": 10035200,
+   "median_ms": 2.5
+  },
+  {
+   "objects": 100,
+   "tris_per_object": 199712,
+   "total_tris": 19971200,
+   "median_ms": 4.2
+  },
+  {
+   "objects": 100,
+   "tris_per_object": 399618,
+   "total_tris": 39961800,
+   "median_ms": 7.4
+  }
+ ],
+ "draws": [
+  {
+   "draws": 100,
+   "tris_per_object": 98,
+   "median_ms": 0.3
+  },
+  {
+   "draws": 500,
+   "tris_per_object": 98,
+   "median_ms": 0.4
+  },
+  {
+   "draws": 1000,
+   "tris_per_object": 98,
+   "median_ms": 0.7
+  },
+  {
+   "draws": 2000,
+   "tris_per_object": 98,
+   "median_ms": 1.1
+  },
+  {
+   "draws": 5000,
+   "tris_per_object": 98,
+   "median_ms": 3
+  },
+  {
+   "draws": 10000,
+   "tris_per_object": 98,
+   "median_ms": 5.2
+  },
+  {
+   "draws": 20000,
+   "tris_per_object": 98,
+   "median_ms": 10.1
+  }
+ ],
+ "machine": {
+  "model": "Apple M4 Pro (16-core GPU per system_profiler), 24 GB",
+  "display": "3024x1964 Retina (bench renders off-screen 1920x1080)",
+  "browser": "Claude desktop built-in browser (Chromium 156, WebGPU)",
+  "date": "2026-12-11",
+  "power": "not recorded"
+ },
+ "method": "tools/gpubench/index.html: off-screen 1920x1080, depth test, back-face culling, Lambert shader; one drawIndexed per object with its own dynamic uniform offset (no instancing); median of 30 whole frames (encode+submit+onSubmittedWorkDone) after 5 warm-up; performance.now resolution 0.1 ms in this browser",
+ "fit": {
+  "ms_per_million_tris": 0.1707,
+  "tris_intercept_ms": 0.677,
+  "us_per_draw": 0.496,
+  "draws_intercept_ms": 0.236,
+  "note": "least squares over all points; budgets are not derived here: the device class and frame share are value settings awaiting the supervisor (C63, ruling 21 item 2.1)"
+ }
+}
