@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 365 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 365**，匯出時間 2026-12-10 18:11 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 368 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 368**，匯出時間 2026-12-10 18:12 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -885,7 +885,7 @@ A: A
 
 ## 13. Claude Project 流程表與 checkpoint
 
-這一節把整個專案拆成在 Claude Project 裡執行的工作線。每條工作線是一個 thread，每個節點是一個 checkpoint，共 82 個（C01–C44 在 13.3，C45–C47 在 13.5，C48–C52 在 13.6，C53–C55 在 13.7，C56–C62 在 15.4，C63–C72 在 15.5，C73–C82 在 16.3）。每個 checkpoint 都有自己的自動化測試，測試在 CI 跑綠才算通過，下一個依賴它的 checkpoint 才能開始。所有 checkpoint 都受第一準則（16.1）約束。
+這一節把整個專案拆成在 Claude Project 裡執行的工作線。每條工作線是一個 thread，每個節點是一個 checkpoint，共 82 個（C01–C44 在 13.3，C45–C47 在 13.5，C48–C52 在 13.6，C53–C55 在 13.7，C56–C62 在 15.4，C63–C72 在 15.5，C73–C82 在 16.3）；外部稽核後擴充為 140 個，C83–C140 在 §16.9，最新狀態以 docs/CHECKPOINTS.md 為準。每個 checkpoint 都有自己的自動化測試，測試在 CI 跑綠才算通過，下一個依賴它的 checkpoint 才能開始。所有 checkpoint 都受第一準則（16.1）約束。
 
 測試參考值只有三種來源：解析解、公開標準或官方程式（如 US1976、NASA CEA）、第 1 節附來源的飛行紀錄（S1–S10）。Ship 塔臂捕捉已有 Flight 15 實例，C36 至少比對時間軸；其他沒有公開資料可比對的項目只測守恆與一致性，並標明 unverified，不自造對照數字。
 
@@ -1108,7 +1108,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | C20 | 與 NASA SP-106 差 6e−8 | 符合 |
 | C21 | 與 Colebrook 精確解差 9e−16 | 符合 |
 | C22 | Bond 數兩側正確切換 | 符合（門檻為設計參數，第一準則後由 C80 改用 TN D-2267，敏感度測試排入 C61） |
-| C23 | Cantera 與 NASA CEA 溫度最多差 0.12% | 符合；推進劑入口溫度用沸點，已標設計參數，第一準則後由 C75 改找過冷溫度來源（敏感度測試排入 C61） |
+| C23 | Cantera 與 NASA CEA 溫度最多差 0.12% | 符合；推進劑入口溫度用沸點，已標設計參數，第一準則後改由 C99 依裁定 19 的過冷查表提供（規格 rev 353；敏感度測試排入 C61） |
 | C24 | 與解析式差 2e−15 | 符合，但比熱比 γ 仍用掃描值，改用 C23 燃燒表 γ 排入 C57 |
 | C25 | 推力 2,452.0 kN，功率與質量守恆殘差 < 1e−12 | 守恆部分符合；推力是校正檢查，本來就會對上。**要注意**：喉部幾何取自 FAA 文件裡 2019 年的引擎，卻拿來算 Raptor 3，所以 344 bar 的成立前提是「Raptor 3 喉部和 2019 年引擎相同」，這一點未公開。在 `vehicle.yaml` 寫明前提、引擎台加註明，排入 C58 |
 
@@ -1548,7 +1548,7 @@ M0 是 C63，列在階段 0。
 | C123 | M6 | P1 | 塔、發射台與快速斷接臂（含原 C68 第 2 部分）：X 型斜撐、OLM、QD 臂、管線與軌道；依材質合併網格 | C64 |
 | C124 | M7 | P1 | 捕捉臂與滑車（含原 C69）：樞軸與行程由 tower.yaml 參數驅動，不依賴 C102；量測更新 tower.yaml 後自動對齊 | C64 |
 | C72 | R1 | P1 | 渲染器與場景對齊（併入 C51）：Three.js（WebGPU 加 WebGL2 回退）、解碼器、COOP／COEP；載入全部資產（引擎實例化）；模型原點、質心、推力點、樞軸與物理座標差 ≤ 1 cm | C120、C121、C123、C124 |
-| C126 | R2 | P1 | 環境與相機：Starbase 地形與海面、Rayleigh 加 Mie 大氣散射、太陽位置、五種相機。地球外觀用開源資料（Nicholas 12/8），每項附網址、版本、下載日期與授權條款，授權未確認前標「待查證」，不得提交：(1) 參考模型：NASA「Earth 3D Model」GLB（Earth\_1\_12756.glb，12.32 MB）與「Earth with Clouds」GLB（EarthClouds\_1\_12756.glb，18.05 MB，credit NASA VTAD），頁面未寫授權與貼圖解析度，只當外觀比對參考；它是直徑 12,756 km 的正球，幾何一律改用 C104 的 WGS84 橢球；(2) 地表貼圖：NASA Blue Marble Next Generation（含地形與海底陰影，逐月合成，全解析度 500 m，21600×21600 分塊 GeoTIFF），依任務月份選月份；(3) 發射場近景地形：Copernicus DEM GLO-30（30 m，DSM，Copernicus 授權免費，需依其引用格式標示）；(4) 候選、待查授權：海底地形 GEBCO 網格、夜間燈光 NASA Black Marble、雲層。高度場與貼圖都以 WGS84 經緯度對齊，發射台位置與 C96 座標差 ≤ 1 個 DEM 格點 | C72 |
+| C126 | R2 | P1 | 環境與相機：Starbase 地形與海面、Rayleigh 加 Mie 大氣散射、太陽位置、五種相機。地球外觀用開源資料（Nicholas 12/8），每項附網址、版本、下載日期與授權條款，授權未確認前標「待查證」，不得提交：(1) 參考模型：NASA「Earth 3D Model」GLB（Earth\_1\_12756.glb，12.32 MB）與「Earth with Clouds」GLB（EarthClouds\_1\_12756.glb，18.05 MB，credit NASA VTAD），頁面未寫授權與貼圖解析度，只當外觀比對參考；它是直徑 12,756 km 的正球，幾何一律改用 C104 的 WGS84 橢球；(2) 地表貼圖：NASA Blue Marble Next Generation（含地形與海底陰影，逐月合成，全解析度 500 m，21600×21600 分塊 GeoTIFF），依任務月份選月份；(3) 發射場近景地形：Copernicus DEM GLO-30（30 m，DSM，Copernicus 授權免費，需依其引用格式標示）；(4) 候選、待查授權：海底地形 GEBCO 網格、夜間燈光 NASA Black Marble、雲層。高度場與貼圖都以 WGS84 經緯度對齊。監督對 rev 365 的補充：(a) GLO-30 高度以 EGM2008 大地水準面為基準，對齊 C104 前由製作端用 EGM2008 起伏轉成 WGS84 橢球高；(b) GLO-30 是 DSM，來自 2011–2015 年的 TanDEM-X 資料，早於軌道發射台建成，發射台與塔的幾何只來自 C120–C123 的模型，DSM 中的結構物要遮罩並壓平；(c) 對齊門檻為 1 角秒（在 26°N 約南北 30.9 m、東西 27.8 m），測試從交付的 raster 讀 geotransform（依檔案宣告的像素慣例，不手打數值），比對渲染出的發射台位置與 C96 的 OE／AAA 座標；(d) Blue Marble NG 磁磚達數 GB，原始資產不進 git，改用以網址、版本與 SHA-256 釘住的下載腳本（同 Blender 的做法），衍生的執行期貼圖遵守 C63 的執行期預算；(e) 所有 C126 地球資產（含雲層與夜間燈光）只供外觀，不得作為物理輸入（地形不給軌跡用、反照率不給熱分析用），飛行日的雲圖必須引用產品名稱與日期 | C72 |
 | C127 | R3 | P1 | 特效與音效：代表物理量的部分（噴流膨脹與馬赫盤、電漿亮度、結霜高度）由模擬輸出驅動並附公式來源；純美術參數標「美術設定」，不回饋物理 | C126 |
 | C39 | R4 | P1 | 效能（照原定義） | C127 |
 | C40 | R4 | P1 | 美術與無標誌審查（照原定義） | C127 |
