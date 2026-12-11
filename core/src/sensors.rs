@@ -4,6 +4,15 @@
 //! Noise is zero-mean Gaussian (Box–Muller on SplitMix64), fully determined by
 //! the seed. Sampling happens at the sensor's own rate; between samples the
 //! last reading is held. All parameters come from data/sensors.yaml (design).
+//!
+//! Model limit (C93 S-1, zero-order hold of the truth): the simulator hands
+//! the sensor one truth value per physics step. When the sensor is faster than
+//! the physics step (e.g. 1200 Hz against 1 ms steps), every sample taken in
+//! the same step sees that same truth and differs only by its noise. The error
+//! this adds to a sample is bounded by how much the signal changes within one
+//! step: |e| ≤ max|d truth/dt| · Δt_physics (for 1 ms steps, 10⁻³ s times the
+//! signal's largest rate of change). This is a limit of the 1 ms physics step,
+//! not of the sampling schedule.
 
 use crate::determinism::SplitMix64;
 use crate::math::{cos, ln};
@@ -52,7 +61,15 @@ impl Sensor {
     }
 
     /// One measurement of `truth` (no sampling-rate logic), used per sample.
+    ///
+    /// Panics on a negative or non-finite latency (C93 S-2): it used to be
+    /// rounded to 0 samples and accepted silently.
     pub fn measure(&mut self, truth: f64) -> f64 {
+        assert!(
+            self.spec.latency >= 0.0 && self.spec.latency.is_finite(),
+            "sensor latency must be finite and ≥ 0 s, got {}",
+            self.spec.latency
+        );
         let lag = (self.spec.latency * self.spec.sample_rate).round() as usize;
         self.delay.push_back(truth);
         let delayed = if self.delay.len() > lag { self.delay.pop_front().unwrap() } else { *self.delay.front().unwrap() };

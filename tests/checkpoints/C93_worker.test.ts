@@ -9,10 +9,13 @@
 //     main thread as an error message and stops the loop;
 // (4) snapshot sequence wrap: the channel still hands over every snapshot after
 //     its 32-bit sequence counter passes 2^31 (negative) and 2^32 (back to 0).
+// (5) worker errors after ready, uncaught worker exceptions and undecodable
+//     messages all reach the main thread (client.ts).
 // Thresholds are exact counts, fixed before running.
 import { describe, expect, it } from 'vitest';
 import { SLOTS, SnapshotReader, SnapshotWriter, channelBytes } from '../../web/src/sim/channel';
 import { MAX_TIME_SCALE, checkTimeScale, payOwedTime, type FromWorker } from '../../web/src/sim/protocol';
+import { SimClient, type WorkerLike } from '../../web/src/sim/client';
 import { DT_MS, MAX_STEPS_PER_TICK, PUBLISH_MS, createSimWorker, type WorkerSim } from '../../web/src/sim/sim.worker';
 
 const LEN = 4;
@@ -148,5 +151,55 @@ describe('C93 snapshot sequence wraps without losing a snapshot', () => {
       expect(r.readLatest(out), `publish ${i}: read`).toBe(true);
       expect(Array.from(out), `publish ${i}: value`).toEqual(new Array(LEN).fill(i));
     }
+  });
+});
+
+describe('C93 worker errors reach the main thread (client.ts)', () => {
+  /** A fake Worker the test drives by hand. */
+  function fakeWorker() {
+    const w: WorkerLike & { sent: unknown[] } = {
+      onmessage: null,
+      onerror: null,
+      onmessageerror: null,
+      sent: [],
+      postMessage(m) {
+        this.sent.push(m);
+      },
+      terminate() {},
+    };
+    return w;
+  }
+  const msg = (data: FromWorker) => ({ data }) as MessageEvent<FromWorker>;
+
+  it('an error message after ready is kept and passed to listeners', async () => {
+    const w = fakeWorker();
+    const c = new SimClient(() => w);
+    const seen: string[] = [];
+    c.onError((m) => seen.push(m));
+    w.onmessage!(msg({ type: 'ready', snapshotLen: 4, shared: false }));
+    await expect(c.ready).resolves.toEqual({ shared: false });
+    w.onmessage!(msg({ type: 'error', message: 'step failed' }));
+    expect(c.error).toBe('step failed');
+    expect(seen).toEqual(['step failed']);
+  });
+
+  it('an uncaught worker exception rejects ready and is reported', async () => {
+    const w = fakeWorker();
+    const c = new SimClient(() => w);
+    const seen: string[] = [];
+    c.onError((m) => seen.push(m));
+    expect(w.onerror).not.toBeNull();
+    w.onerror!({ message: 'wasm trap' } as ErrorEvent);
+    await expect(c.ready).rejects.toThrow('wasm trap');
+    expect(c.error).toBe('wasm trap');
+    expect(seen).toEqual(['wasm trap']);
+  });
+
+  it('an undecodable message is reported', () => {
+    const w = fakeWorker();
+    const c = new SimClient(() => w);
+    expect(w.onmessageerror).not.toBeNull();
+    w.onmessageerror!({} as MessageEvent);
+    expect(c.error).toBe('worker message could not be decoded');
   });
 });

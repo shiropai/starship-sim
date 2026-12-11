@@ -131,3 +131,19 @@ fn c93_old_running_sum_schedule_is_caught() {
     println!("C93: old running-sum schedule at {rate} Hz: {bad} of {STEPS} steps hold the wrong sample");
     assert!(bad > 0, "the drift check would not catch the old schedule");
 }
+
+/// C93 S-2: a negative or non-finite latency is an error. The old code
+/// rounded it to 0 samples (`as usize` saturates) and measured silently.
+#[test]
+fn c93_negative_or_nan_latency_is_rejected() {
+    for bad in [-0.010, -1e-9, f64::NAN, f64::INFINITY] {
+        let r = std::panic::catch_unwind(|| {
+            let mut s = sensor(50, bad);
+            s.measure(1.0)
+        });
+        assert!(r.is_err(), "latency {bad} was accepted");
+    }
+    // A valid latency still measures.
+    let mut s = sensor(50, 0.020);
+    assert!(s.measure(1.0).is_finite());
+}
