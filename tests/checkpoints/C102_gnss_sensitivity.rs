@@ -159,11 +159,15 @@ fn report() -> serde_json::Value {
         ("a", "【推導】 bound read as 1 sigma (G-06-review-1 item 1, conservative end)", 1.0),
     ];
     let mut out = Vec::new();
+    let mut one_sigma: Option<(Vec<f64>, f64)> = None;
     for (name, basis, div) in cases {
         // The file's rounded values stand for the a / sqrt 3 case.
         let (sr, sv) = if name == "a/sqrt3" { (sr_file, sv_file) } else { (POS_BOUND_M / div, VEL_BOUND_M_S / div) };
         let a = anees(sr, sr_file);
         let t = total(sv);
+        if name == "a" {
+            one_sigma = Some((a.clone(), t - base));
+        }
         println!("C102 {name}: sigma_r {sr:.2} m, sigma_v {sv:.3} m/s; q total {t:.1} Pa ({:+.1} Pa); ANEES {a:.3?} (95 % interval [{lo:.3}, {hi:.3}])", t - base);
         out.push(json!({
             "case": name,
@@ -184,8 +188,31 @@ fn report() -> serde_json::Value {
             },
         }));
     }
+    // Supervisor note on D-05 (Duet.md, 2026-12-11; docs/duet-review/D-05-review-1.md):
+    // the report states what the 1 sigma reading would mean for the EKF and for
+    // C30's model limits. Every number in the text comes from the run above.
+    let (a1, dq1) = one_sigma.expect("case a");
+    let (amin, amax) = a1.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(m, n), x| (m.min(*x), n.max(*x)));
+    let all_above = a1.iter().all(|x| *x >= hi);
+    let ekf_text = if all_above {
+        format!(
+            "If the datasheet's {POS_BOUND_M} m is a 1 sigma value, the EKF's current setting (sigma_r = {sr_file} m, the GUM §4.3.7 reading) is overconfident: ANEES is {:.1}–{:.1} at every epoch, {:.1}–{:.1} times the upper end ({:.3}) of the 95 % interval.",
+            amin, amax, amin / hi, amax / hi, hi
+        )
+    } else {
+        format!("If the datasheet's {POS_BOUND_M} m is a 1 sigma value, ANEES ranges {:.1}–{:.1} against the 95 % interval [{:.3}, {:.3}]; not above the interval at every epoch.", amin, amax, lo, hi)
+    };
+    let findings = json!({
+        "ekf_if_bound_is_1_sigma": ekf_text,
+        "c30_model_limit": format!(
+            "C30's NEES consistency holds only under the a/sqrt3 reading of the {POS_BOUND_M} m bound; the spec sheet states no statistic, so C30 does not show that the filter is consistent if the bound is 1 sigma. Until the statistic is known, C30's model limits should say so."
+        ),
+        "c79_if_bound_is_1_sigma": format!("The C79 dynamic-pressure budget changes by {:+.1} Pa ({:+.1} % of the a/sqrt3 total of {:.1} Pa).", dq1, 100.0 * dq1 / base, base),
+        "who_writes_c30_limit": "The C30 model-limit text lives in docs/CHECKPOINTS.md, outside Duet's files; this report carries the statement for the producer to copy.",
+    });
     json!({
         "checkpoint": "C102",
+        "findings": findings,
         "generator": "tests/checkpoints/C102_gnss_sensitivity.rs via tools/c102_gnss_sensitivity.sh (UPDATE_C102=1)",
         "report_only": "No number here is a pass threshold (Duet D-05).",
         "datasheet": {

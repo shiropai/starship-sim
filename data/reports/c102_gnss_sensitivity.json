@@ -137,6 +137,12 @@
     "orbit": "400 km circular LEO coast, exact two-body truth",
     "runs": 50
   },
+  "findings": {
+    "c30_model_limit": "C30's NEES consistency holds only under the a/sqrt3 reading of the 20 m bound; the spec sheet states no statistic, so C30 does not show that the filter is consistent if the bound is 1 sigma. Until the statistic is known, C30's model limits should say so.",
+    "c79_if_bound_is_1_sigma": "The C79 dynamic-pressure budget changes by +13.6 Pa (+2.9 % of the a/sqrt3 total of 466.2 Pa).",
+    "ekf_if_bound_is_1_sigma": "If the datasheet's 20 m is a 1 sigma value, the EKF's current setting (sigma_r = 11.55 m, the GUM §4.3.7 reading) is overconfident: ANEES is 10.7–15.6 at every epoch, 1.5–2.2 times the upper end (6.998) of the 95 % interval.",
+    "who_writes_c30_limit": "The C30 model-limit text lives in docs/CHECKPOINTS.md, outside Duet's files; this report carries the statement for the producer to copy."
+  },
   "generator": "tests/checkpoints/C102_gnss_sensitivity.rs via tools/c102_gnss_sensitivity.sh (UPDATE_C102=1)",
   "report_only": "No number here is a pass threshold (Duet D-05)."
 }
