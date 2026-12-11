@@ -1,0 +1,181 @@
+{
+  "note": "C63 run-time geometry budget (ruling 25 §3, amendment y2, supplement y3). 【類比】 planning only: R is a public-benchmark scaling, not a reference-device measurement; cannot tick C39. Fit over per-repetition medians; the C39 gate is on the full-scene p95.",
+  "geometry_budget_reference_ms": 5,
+  "r_max": 5.4096,
+  "fit": {
+    "t0_ms": 0.0995,
+    "a_ms_per_million_tris": 0.1912,
+    "b_us_per_draw": 0.1477,
+    "rms_residual_ms": 0.272
+  },
+  "formula": "N_tri = (5.0 / R - t0 - k b N_draw) / (k a); k = 1 colour pass, k = 2 adds a shadow pass at full cost (upper bound)",
+  "budget": {
+    "budget_m4pro_ms": 0.9243,
+    "rows": [
+      {
+        "passes": 1,
+        "draws_per_pass": 100,
+        "million_tris_per_pass": 4.236
+      },
+      {
+        "passes": 1,
+        "draws_per_pass": 200,
+        "million_tris_per_pass": 4.159
+      },
+      {
+        "passes": 1,
+        "draws_per_pass": 500,
+        "million_tris_per_pass": 3.927
+      },
+      {
+        "passes": 1,
+        "draws_per_pass": 1000,
+        "million_tris_per_pass": 3.541
+      },
+      {
+        "passes": 1,
+        "draws_per_pass": 2000,
+        "million_tris_per_pass": 2.769
+      },
+      {
+        "passes": 2,
+        "draws_per_pass": 100,
+        "million_tris_per_pass": 2.08
+      },
+      {
+        "passes": 2,
+        "draws_per_pass": 200,
+        "million_tris_per_pass": 2.002
+      },
+      {
+        "passes": 2,
+        "draws_per_pass": 500,
+        "million_tris_per_pass": 1.771
+      },
+      {
+        "passes": 2,
+        "draws_per_pass": 1000,
+        "million_tris_per_pass": 1.384
+      },
+      {
+        "passes": 2,
+        "draws_per_pass": 2000,
+        "million_tris_per_pass": 0.612
+      }
+    ]
+  },
+  "report_only": {
+    "r_min_iris_xe": {
+      "r": 4.37,
+      "budget_m4pro_ms": 1.1442,
+      "rows": [
+        {
+          "passes": 1,
+          "draws_per_pass": 100,
+          "million_tris_per_pass": 5.386
+        },
+        {
+          "passes": 1,
+          "draws_per_pass": 200,
+          "million_tris_per_pass": 5.309
+        },
+        {
+          "passes": 1,
+          "draws_per_pass": 500,
+          "million_tris_per_pass": 5.077
+        },
+        {
+          "passes": 1,
+          "draws_per_pass": 1000,
+          "million_tris_per_pass": 4.691
+        },
+        {
+          "passes": 1,
+          "draws_per_pass": 2000,
+          "million_tris_per_pass": 3.919
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 100,
+          "million_tris_per_pass": 2.655
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 200,
+          "million_tris_per_pass": 2.577
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 500,
+          "million_tris_per_pass": 2.346
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 1000,
+          "million_tris_per_pass": 1.959
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 2000,
+          "million_tris_per_pass": 1.187
+        }
+      ]
+    },
+    "fit_plus_one_se": {
+      "budget_m4pro_ms": 0.9243,
+      "rows": [
+        {
+          "passes": 1,
+          "draws_per_pass": 100,
+          "million_tris_per_pass": 3.864
+        },
+        {
+          "passes": 1,
+          "draws_per_pass": 200,
+          "million_tris_per_pass": 3.78
+        },
+        {
+          "passes": 1,
+          "draws_per_pass": 500,
+          "million_tris_per_pass": 3.53
+        },
+        {
+          "passes": 1,
+          "draws_per_pass": 1000,
+          "million_tris_per_pass": 3.113
+        },
+        {
+          "passes": 1,
+          "draws_per_pass": 2000,
+          "million_tris_per_pass": 2.278
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 100,
+          "million_tris_per_pass": 1.89
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 200,
+          "million_tris_per_pass": 1.807
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 500,
+          "million_tris_per_pass": 1.556
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 1000,
+          "million_tris_per_pass": 1.139
+        },
+        {
+          "passes": 2,
+          "draws_per_pass": 2000,
+          "million_tris_per_pass": 0.304
+        }
+      ]
+    },
+    "fit_residual_vs_budget": 0.294
+  }
+}
