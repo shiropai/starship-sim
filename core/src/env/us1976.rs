@@ -125,8 +125,13 @@ pub fn try_geopotential(z: f64) -> Result<f64, InputError> {
 }
 
 /// Checked `at_geometric`: `z` must be finite and inside the model's
-/// −5 km … 86 km (the same range `at_geometric` already enforces; module
-/// header). Legal results are those of `at_geometric`.
+/// −5 km … 86 km, the same range `at_geometric` already enforces. Source
+/// (NTRS 19770009539, read 2026-12-11): the lower end is the first row of
+/// Table I, "Geometric Altitude, Metric Units", Z = −5000 m (report p. 51,
+/// PDF p. 66); the upper end is the top of the defined temperature profile,
+/// H₇ = 84.8520 km′ in Table 4 (report p. 3, PDF p. 19), which Table 5
+/// (report p. 4, PDF p. 20) gives as Z₇ = 86 km. Legal results are those of
+/// `at_geometric`.
 pub fn try_at_geometric(z: f64) -> Result<Atmos, InputError> {
     finite("z", z)?;
     let a = at_geometric(z).ok_or(InputError::OutOfDomain("z"))?;

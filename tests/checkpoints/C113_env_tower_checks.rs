@@ -13,12 +13,17 @@
 //!       - a legal value must return Ok with every number finite, or
 //!         Err(NonFiniteResult) when the model itself overflows;
 //!       - never a panic, never a NaN or ∞ returned as a value.
-//!     Domains: us1976 −5 km ≤ z ≤ 86 km (the model's range, module header)
-//!     and z > −r₀ for the geopotential formula; dispersion table extent
-//!     (TM-2008-215633 Table 3-14, p. 3-15, 0–90 km) and strictly increasing
-//!     rows; NRLMSISE-00 |GLAT| ≤ 90° 【推導】 (the model's documented ranges
-//!     are 【找不到】 here, see the PR); supervisor settings from its formulas
-//!     (tower/supervisor.rs, D-08 block).
+//!     Domains: us1976 −5 km ≤ z ≤ 86 km (NOAA-S/T 76-1562 Table I first
+//!     row, p. 51, and Tables 4–5, pp. 3–4) and z > −r₀ for the geopotential
+//!     formula; dispersion table extent (TM-2008-215633 Table 3-14, p. 3-15,
+//!     0–90 km) and strictly increasing rows; NRLMSISE-00 |GLAT| ≤ 90°
+//!     【推導】 (the GTD7 header gives no numeric range for ALT, F10.7 or Ap);
+//!     supervisor settings from its formulas (tower/supervisor.rs, D-08
+//!     block).
+//!  1b. NRLMSISE-00 day of year: DDD = IYD mod 1000 must be 1 … 366 (GTD7
+//!     header line 37, nrlmsise00_sub.for); days 0, 367, 999 and a negative
+//!     IYD return Err(OutOfDomain("iyd")); days 1, 365, 366 and a year prefix
+//!     (2026172) return Ok with the bits of `gtd7`.
 //!  2. With legal inputs every checked function returns Ok with exactly the
 //!     bits of the unchecked function (results for legal inputs unchanged).
 //!  3. The unchecked functions really misbehave on the same illegal inputs
@@ -303,6 +308,24 @@ fn c113_env_and_tower_legal_results_are_bit_identical() {
         }
     }
     assert_eq!(try_closing_time(&s).unwrap().to_bits(), closing_time(&s).to_bits());
+}
+
+#[test]
+fn c113_msis_day_of_year_is_checked() {
+    let a: Vec<f64> = msis_args().iter().map(|x| x.1).collect();
+    let sw = Switches::default();
+    let at = |iyd: i32| Input { iyd, ..msis_input(&a) };
+    for iyd in [0, 367, 999, -1, -172, 1000, 2026000] {
+        assert_eq!(try_gtd7(&at(iyd), &sw), Err(InputError::OutOfDomain("iyd")), "iyd {iyd}");
+    }
+    for iyd in [1, 172, 365, 366, 2026172] {
+        let (c, u) = (try_gtd7(&at(iyd), &sw).unwrap(), gtd7(&at(iyd), &sw));
+        assert_eq!(bits(&msis(&c)), bits(&msis(&u)), "iyd {iyd}");
+    }
+    // The year is ignored (header line 38), so 2026172 is day 172.
+    assert_eq!(bits(&msis(&gtd7(&at(2026172), &sw))), bits(&msis(&gtd7(&at(172), &sw))));
+    // Unchecked, a day that does not exist still returns finite numbers.
+    assert!(msis(&gtd7(&at(999), &sw)).iter().all(|x| x.is_finite()));
 }
 
 #[test]
