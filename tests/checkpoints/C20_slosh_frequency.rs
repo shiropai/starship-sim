@@ -67,3 +67,78 @@ fn c20_baffle_damping_decays() {
     }
     assert!(peak_late < 0.01 * 0.05, "damped slosh did not decay: {peak_late}");
 }
+
+/// J₁′(x) from the power series of J₁ (Abramowitz & Stegun, NBS AMS 55,
+/// 1964, eq. 9.1.10), summed term by term. Independent of the core code.
+fn j1_prime_series(x: f64) -> f64 {
+    let h = x / 2.0;
+    let (mut sum, mut term) = (0.0f64, 0.5f64); // k = 0: (2k+1)/2 · h^{2k} / (k!(k+1)!)
+    for k in 0..40u32 {
+        let kf = k as f64;
+        sum += term;
+        // next term ratio: −h² (2k+3) / ((2k+1)(k+1)(k+2))
+        term *= -h * h * (2.0 * kf + 3.0) / ((2.0 * kf + 1.0) * (kf + 1.0) * (kf + 2.0));
+    }
+    sum
+}
+
+/// First positive zero of J₁′ by bisection on the series (independent of core).
+fn xi11_independent() -> f64 {
+    let (mut lo, mut hi) = (1.5f64, 2.5f64);
+    for _ in 0..200 {
+        let mid = 0.5 * (lo + hi);
+        if j1_prime_series(lo) * j1_prime_series(mid) <= 0.0 { hi = mid } else { lo = mid }
+    }
+    0.5 * (lo + hi)
+}
+
+/// SP-106 eq. 2.19 (Abramson 1966, p. 22) evaluated independently in the test.
+fn omega_independent(xi: f64, g: f64, a: f64, h: f64) -> f64 {
+    (g / a * xi * (xi * h / a).tanh()).sqrt()
+}
+
+/// C129: C20 compared only the time-domain model against the core's own
+/// `first_mode_omega`, which shares ξ₁₁ and the formula with the model.
+/// Now both are checked against references that do not come from core/src:
+///   * ξ₁₁ against the published table value j′₁,₁ = 1.84118 (Abramowitz &
+///     Stegun, NBS AMS 55, 1964, Table 9.5; page not checked from here) and
+///     against an independent series + bisection root;
+///   * ω against SP-106 eq. 2.19 evaluated in this file with that root.
+/// 【找不到】 SP-106's experimental frequency data (its figures comparing
+/// theory with tests) could not be read from this environment, so the
+/// reference is the published analytic result, not the experiments.
+/// Deliberately broken versions (as in C95) must be caught.
+#[test]
+fn c20_frequency_matches_independent_sp106_and_table_root() {
+    let xi_ind = xi11_independent();
+    let xi_core = xi11();
+    println!("C20: ξ11 core = {xi_core:.9}, series = {xi_ind:.9}, A&S Table 9.5 = 1.84118");
+    assert!((xi_ind - 1.84118).abs() < 5e-6, "independent root disagrees with the A&S table");
+    assert!((xi_core - xi_ind).abs() < 1e-9);
+    // Broken root: first zero of J₁ (3.8317) in place of J₁′ must be caught.
+    assert!((3.8317f64 - xi_ind).abs() > 5e-4);
+
+    let radius = 4.5; // test input
+    let (mut worst_formula, mut worst_model) = (0.0f64, 0.0f64);
+    let (mut worst_broken_tanh, mut worst_broken_root) = (0.0f64, 0.0f64);
+    for &g in &[9.80665, 20.0, 40.0] {
+        for &depth in &[0.5, 2.0, 4.5, 20.0] {
+            let w_ref = omega_independent(xi_ind, g, radius, depth);
+            worst_formula = worst_formula.max(((first_mode_omega(g, radius, depth) - w_ref) / w_ref).abs());
+            let mut p = SloshPendulum::for_cylinder(g, radius, depth, 0.0);
+            worst_model = worst_model.max(((measured_omega(&mut p, g, 60.0) - w_ref) / w_ref).abs());
+            // Broken 1: depth factor dropped (deep-tank formula everywhere).
+            let b1 = (g / radius * xi_ind).sqrt();
+            worst_broken_tanh = worst_broken_tanh.max(((b1 - w_ref) / w_ref).abs());
+            // Broken 2: J₁ zero instead of J₁′ zero.
+            let b2 = omega_independent(3.8317, g, radius, depth);
+            worst_broken_root = worst_broken_root.max(((b2 - w_ref) / w_ref).abs());
+        }
+    }
+    println!("C20: core formula vs independent {worst_formula:.2e}; time-domain model vs independent {worst_model:.2e}");
+    println!("C20: broken (no tanh) {worst_broken_tanh:.2e}; broken (J1 root) {worst_broken_root:.2e}");
+    assert!(worst_formula < 1e-12);
+    assert!(worst_model < 1e-2);
+    assert!(worst_broken_tanh >= 1e-2, "dropped depth factor was not caught");
+    assert!(worst_broken_root >= 1e-2, "wrong Bessel root was not caught");
+}

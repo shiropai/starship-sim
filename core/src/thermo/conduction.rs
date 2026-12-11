@@ -42,20 +42,38 @@ impl Wall {
     }
 
     /// Advance by `dt` with surface heat flux `q_in` [W/m²] (Crank–Nicolson).
+    ///
+    /// C93 S-4: no heap allocation per step. The tridiagonal system lives in
+    /// per-thread scratch vectors that are only grown, so after the first step
+    /// of a given size a step allocates nothing. Every value is computed by the
+    /// same expressions in the same order as before, so results are bit-identical.
     pub fn step(&mut self, dt: f64, q_in: f64) {
+        thread_local! {
+            static SCRATCH: core::cell::RefCell<[Vec<f64>; 4]> =
+                const { core::cell::RefCell::new([Vec::new(), Vec::new(), Vec::new(), Vec::new()]) };
+        }
+        SCRATCH.with(|cell| {
+            let mut guard = cell.borrow_mut();
+            let [a, b, c, d] = &mut *guard;
+            self.step_with(dt, q_in, a, b, c, d);
+        });
+    }
+
+    fn step_with(&mut self, dt: f64, q_in: f64, a: &mut Vec<f64>, b: &mut Vec<f64>, c: &mut Vec<f64>, d: &mut Vec<f64>) {
         let n = self.t.len();
-        let cap: Vec<f64> = (0..n).map(|i| self.rho[i] * self.cp[i] * self.dx[i] / dt).collect();
-        let gs: Vec<f64> = (0..n - 1).map(|i| self.g(i)).collect();
-        let (mut a, mut b, mut c, mut d) = (vec![0.0; n], vec![0.0; n], vec![0.0; n], vec![0.0; n]);
+        for v in [&mut *a, &mut *b, &mut *c, &mut *d] {
+            v.resize(n, 0.0);
+        }
         for i in 0..n {
-            let gl = if i > 0 { gs[i - 1] } else { 0.0 };
-            let gr = if i + 1 < n { gs[i] } else { 0.0 };
+            let cap = self.rho[i] * self.cp[i] * self.dx[i] / dt;
+            let gl = if i > 0 { self.g(i - 1) } else { 0.0 };
+            let gr = if i + 1 < n { self.g(i) } else { 0.0 };
             a[i] = -0.5 * gl;
             c[i] = -0.5 * gr;
-            b[i] = cap[i] + 0.5 * (gl + gr);
+            b[i] = cap + 0.5 * (gl + gr);
             let tl = if i > 0 { self.t[i - 1] } else { 0.0 };
             let tr = if i + 1 < n { self.t[i + 1] } else { 0.0 };
-            d[i] = cap[i] * self.t[i] + 0.5 * (gl * (tl - self.t[i]) + gr * (tr - self.t[i]));
+            d[i] = cap * self.t[i] + 0.5 * (gl * (tl - self.t[i]) + gr * (tr - self.t[i]));
         }
         d[0] += q_in;
         // Thomas algorithm
