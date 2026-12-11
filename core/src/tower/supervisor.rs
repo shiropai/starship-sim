@@ -92,6 +92,10 @@ pub struct Outcome {
 }
 
 const DT: f64 = 0.01;
+/// Guard on simulated time [s]: closing-time search stops here (arms that
+/// never close are a configuration error), and a checked run refuses an
+/// approach longer than this (C113, Duet D-08: the step count would not fit).
+const MAX_T: f64 = 1e4;
 
 /// One actuator step: first-order lag with a rate limit.
 fn actuator(ang: f64, cmd: f64, s: &Settings) -> f64 {
@@ -101,14 +105,21 @@ fn actuator(ang: f64, cmd: f64, s: &Settings) -> f64 {
 /// Time the healthy arms need to go from fully open to `closed_tolerance`,
 /// found by running the actuator model (no settling rule of thumb).
 pub fn closing_time(s: &Settings) -> f64 {
+    closing_time_within_guard(s).expect("arms never close")
+}
+
+/// The closing-time search; None when the arms are not closed by `MAX_T`.
+fn closing_time_within_guard(s: &Settings) -> Option<f64> {
     let mut ang = s.open_angle;
     let mut t = 0.0;
     while ang >= s.closed_tolerance {
         ang = actuator(ang, 0.0, s);
         t += DT;
-        assert!(t < 1e4, "arms never close");
+        if !(t < MAX_T) {
+            return None;
+        }
     }
-    t
+    Some(t)
 }
 
 /// Supervisor view of one 10 ms sample.
@@ -225,3 +236,78 @@ pub fn run(s: &Settings, inj: Injection) -> Outcome {
         reason: if closed { None } else { Some("vehicle arrived with arms not closed") },
     }
 }
+
+// ---- C113 part 2 (Duet D-08): checked entry points --------------------------
+// Same `try_*` pattern as D-06; the error type is the crate's existing
+// `InputError` (crate::gnc::check). Every domain below follows from the
+// formulas in this file or from the meaning given in the field's own doc:
+// * actuator: (cmd − ang) / actuator_lag, clamped to ±max_yaw_rate
+//   → actuator_lag > 0, max_yaw_rate > 0;
+// * the lag approaches the command only asymptotically, so "closed" needs
+//   closed_tolerance > 0, and the arms start open: open_angle > closed_tolerance;
+// * monitors compare elapsed times and errors with limits
+//   → tracking_error_limit, sensor_timeout, comm_timeout > 0, commit_margin ≥ 0;
+// * damper_min_healthy is a fraction of nominal damping → ≥ 0;
+// * approach_time > 0, and ≤ MAX_T so that the step count is bounded;
+// * arrival_speed is a speed → ≥ 0; final_decel only has to be finite;
+// * a fault's delay ≥ 0 and damping fraction ≥ 0; its start time not NaN.
+use crate::gnc::check::{finite, non_negative, positive, InputError};
+
+impl Settings {
+    /// Check every field (see the list above).
+    pub fn check(&self) -> Result<(), InputError> {
+        finite("open_angle", self.open_angle)?;
+        positive("max_yaw_rate", self.max_yaw_rate)?;
+        positive("actuator_lag", self.actuator_lag)?;
+        positive("closed_tolerance", self.closed_tolerance)?;
+        if !(self.open_angle > self.closed_tolerance) {
+            return Err(InputError::OutOfDomain("open_angle"));
+        }
+        non_negative("damper_min_healthy", self.damper_min_healthy)?;
+        positive("tracking_error_limit", self.tracking_error_limit)?;
+        positive("sensor_timeout", self.sensor_timeout)?;
+        positive("comm_timeout", self.comm_timeout)?;
+        non_negative("commit_margin", self.commit_margin)?;
+        positive("approach_time", self.approach_time)?;
+        if !(self.approach_time <= MAX_T) {
+            return Err(InputError::OutOfDomain("approach_time"));
+        }
+        finite("final_decel", self.final_decel)?;
+        non_negative("arrival_speed", self.arrival_speed)?;
+        Ok(())
+    }
+}
+
+impl Injection {
+    /// Check the fault's start time and parameter (see the list above).
+    pub fn check(&self) -> Result<(), InputError> {
+        // ±∞ is a legal start time: +∞ means "no fault" (C32, C90 pass it),
+        // −∞ "from the start". Only NaN, which no comparison accepts, is refused.
+        if self.time.is_nan() {
+            return Err(InputError::NotFinite("time"));
+        }
+        match self.fault {
+            Fault::CloseDelay(d) => non_negative("fault.delay", d),
+            Fault::DamperFailure(f) => non_negative("fault.damping_fraction", f),
+            _ => Ok(()),
+        }
+    }
+}
+
+/// Checked `closing_time`: valid settings, and arms that close within the
+/// `MAX_T` guard (where `closing_time` panics).
+pub fn try_closing_time(s: &Settings) -> Result<f64, InputError> {
+    s.check()?;
+    closing_time_within_guard(s).ok_or(InputError::NonFiniteResult("closing_time"))
+}
+
+/// Checked `run`: valid settings and injection, arms that can close; the
+/// outcome's times and speed must be finite. Legal results are those of `run`.
+pub fn try_run(s: &Settings, inj: Injection) -> Result<Outcome, InputError> {
+    try_closing_time(s)?;
+    inj.check()?;
+    let o = run(s, inj);
+    let times = [o.commit_time, o.contact_speed, o.abort_time.unwrap_or(0.0)];
+    if times.iter().all(|x| x.is_finite()) { Ok(o) } else { Err(InputError::NonFiniteResult("run")) }
+}
+
