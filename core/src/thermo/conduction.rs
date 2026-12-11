@@ -5,6 +5,9 @@
 //! back face: adiabatic. Material properties per cell (k, ρ, c_p) come from
 //! the caller (sourced or design values in vehicle.yaml), none are built in.
 
+use crate::gnc::check;
+use crate::gnc::InputError;
+
 #[derive(Clone, Debug)]
 pub struct Wall {
     /// Cell thicknesses [m].
@@ -91,5 +94,99 @@ impl Wall {
     /// Stored energy per area relative to `t_ref` [J/m²].
     pub fn energy(&self, t_ref: f64) -> f64 {
         (0..self.t.len()).map(|i| self.rho[i] * self.cp[i] * self.dx[i] * (self.t[i] - t_ref)).sum()
+    }
+}
+
+// ---------------------------------------------------------------------------
+// C113 (Duet D-11): checked entry points. The unchecked functions above keep
+// their signatures and results; the `try_*` versions return an error instead
+// of a panic (no cells, mismatched arrays) or a NaN/∞ temperature, and give
+// the bits of the unchecked function for legal inputs.
+
+
+impl Wall {
+    /// The wall's arrays: at least one cell, all the same length; cell widths,
+    /// conductivities, densities and heat capacities finite and > 0;
+    /// temperatures finite and > 0 K (absolute temperature).
+    fn check(&self) -> Result<(), InputError> {
+        let n = self.t.len();
+        if n == 0 {
+            return Err(InputError::OutOfDomain("cells"));
+        }
+        if self.dx.len() != n || self.k.len() != n || self.rho.len() != n || self.cp.len() != n {
+            return Err(InputError::OutOfDomain("wall arrays"));
+        }
+        for (name, v) in [("dx", &self.dx), ("k", &self.k), ("rho", &self.rho), ("cp", &self.cp), ("t", &self.t)] {
+            for &x in v.iter() {
+                check::positive(name, x)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Checked [`Wall::uniform`]: thickness, k, ρ, c_p > 0; T₀ > 0 K; at
+    /// least one cell; the cell width thickness/cells must come out > 0.
+    pub fn try_uniform(thickness: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Result<Self, InputError> {
+        check::positive("thickness", thickness)?;
+        if cells == 0 {
+            return Err(InputError::OutOfDomain("cells"));
+        }
+        for (name, x) in [("k", k), ("rho", rho), ("cp", cp), ("t0", t0)] {
+            check::positive(name, x)?;
+        }
+        let w = Self::uniform(thickness, cells, k, rho, cp, t0);
+        w.check().map_err(|_| InputError::NonFiniteResult("dx"))?;
+        Ok(w)
+    }
+
+    /// Checked [`Wall::graded`]: first width dx₀ and ratio r > 0; k, ρ, c_p > 0;
+    /// T₀ > 0 K; at least one cell; every width dx₀·rⁱ must stay finite and > 0.
+    pub fn try_graded(dx0: f64, r: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Result<Self, InputError> {
+        check::positive("dx0", dx0)?;
+        check::positive("r", r)?;
+        if cells == 0 {
+            return Err(InputError::OutOfDomain("cells"));
+        }
+        for (name, x) in [("k", k), ("rho", rho), ("cp", cp), ("t0", t0)] {
+            check::positive(name, x)?;
+        }
+        let w = Self::graded(dx0, r, cells, k, rho, cp, t0);
+        w.check().map_err(|_| InputError::NonFiniteResult("dx"))?;
+        Ok(w)
+    }
+
+    /// Checked [`Wall::centres`]: a valid wall; the positions must be finite.
+    pub fn try_centres(&self) -> Result<Vec<f64>, InputError> {
+        self.check()?;
+        let c = self.centres();
+        check::finite_result("centres", c.iter())?;
+        Ok(c)
+    }
+
+    /// Checked [`Wall::step`]: a valid wall, dt > 0, finite surface flux. The
+    /// new temperatures must be finite and > 0 K; otherwise the wall is left
+    /// as it was and an error is returned.
+    pub fn try_step(&mut self, dt: f64, q_in: f64) -> Result<(), InputError> {
+        self.check()?;
+        check::positive("dt", dt)?;
+        check::finite("q_in", q_in)?;
+        let before = self.t.clone();
+        self.step(dt, q_in);
+        if self.t.iter().all(|x| x.is_finite() && *x > 0.0) {
+            Ok(())
+        } else {
+            self.t = before;
+            Err(InputError::NonFiniteResult("t"))
+        }
+    }
+
+    /// Checked [`Wall::energy`]: a valid wall, finite reference temperature,
+    /// finite result.
+    pub fn try_energy(&self, t_ref: f64) -> Result<f64, InputError> {
+        self.check()?;
+        check::finite("t_ref", t_ref)?;
+        let e = self.energy(t_ref);
+        check::finite_result("energy", [e].iter())?;
+        Ok(e)
     }
 }
