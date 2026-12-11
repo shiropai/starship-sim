@@ -256,3 +256,7 @@ path = "../tests/checkpoints/C107_shuttle_bridge.rs"
 [[test]]
 name = "C99_l1_plausibility"
 path = "../tests/checkpoints/C99_l1_plausibility.rs"
+
+[[test]]
+name = "C104_horizons_reference"
+path = "../tests/checkpoints/C104_horizons_reference.rs"
