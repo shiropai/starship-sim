@@ -20,6 +20,7 @@ mod data;
 
 use crate::math::{cos, exp, ln, pow, sin};
 use data::{PARM7, PAVGM, PDM, PTM};
+use crate::gnc::check::{finite, finite_all, InputError};
 
 const DGTR: f64 = 1.74533e-2;
 const DR: f64 = 1.72142e-2;
@@ -196,6 +197,48 @@ pub fn gtd7(input: &Input, sw: &Switches) -> Output {
         dm28: 0.0,
     };
     gtd7_impl(input, 48, &mut st)
+}
+
+// ---- C113 part 2 (Duet D-08): checked entry points --------------------------
+// Same `try_*` pattern as D-06; error type is the crate's existing
+// `InputError` (crate::gnc::check), see us1976.rs.
+//
+// What is checked, and on what basis:
+// * every real input (SEC, ALT, GLAT, GLONG, STL, F107A, F107, AP(1..7)) and
+//   every switch value is finite: the Fortran has no use for NaN or ±∞ and
+//   they propagate into every output;
+// * |GLAT| ≤ 90°: the definition of geodetic latitude 【推導】;
+// * every output (D(1..9), T(1..2)) is finite: an input that is finite but
+//   drives the model to overflow is refused, not returned as NaN or ∞.
+// The documented input ranges of the model itself (day of year, altitude
+// range, F10.7 and Ap ranges) are 【找不到】 in this environment: the
+// official source header (nrlmsise00_sub.for, NRL, spdf.gsfc.nasa.gov) could
+// not be read on 2026-12-11. They are not guessed here (Duet D-08 PR).
+
+impl Switches {
+    /// Checked `from_sv`: every switch value must be finite.
+    pub fn try_from_sv(sv: &[f64; 25]) -> Result<Self, InputError> {
+        finite_all("sv", sv.iter())?;
+        Ok(Self::from_sv(sv))
+    }
+}
+
+/// Checked `gtd7`; see the list above. Legal results are those of `gtd7`.
+pub fn try_gtd7(input: &Input, sw: &Switches) -> Result<Output, InputError> {
+    finite("sec", input.sec)?;
+    finite("alt", input.alt)?;
+    finite("glat", input.glat)?;
+    finite("glong", input.glong)?;
+    finite("stl", input.stl)?;
+    finite("f107a", input.f107a)?;
+    finite("f107", input.f107)?;
+    finite_all("ap", input.ap.iter())?;
+    finite_all("switches", sw.sw.iter().chain(sw.swc.iter()))?;
+    if !(input.glat.abs() <= 90.0) {
+        return Err(InputError::OutOfDomain("glat"));
+    }
+    let out = gtd7(input, sw);
+    if out.d.iter().chain(out.t.iter()).all(|x| x.is_finite()) { Ok(out) } else { Err(InputError::NonFiniteResult("gtd7")) }
 }
 
 const ZN3: [f64; 5] = [32.5, 20.0, 15.0, 10.0, 0.0];
