@@ -27,14 +27,15 @@ pub struct Sensor {
     rng: SplitMix64,
     spare: Option<f64>,
     delay: VecDeque<f64>,
-    next_sample_t: f64,
+    /// Index of the next sample to take.
+    next_k: u64,
     last: Option<f64>,
 }
 
 impl Sensor {
     pub fn new(spec: SensorSpec, seed: u64) -> Self {
         assert!(spec.sample_rate > 0.0 && spec.noise_sigma >= 0.0 && spec.range_min < spec.range_max);
-        Self { spec, rng: SplitMix64(seed), spare: None, delay: VecDeque::new(), next_sample_t: 0.0, last: None }
+        Self { spec, rng: SplitMix64(seed), spare: None, delay: VecDeque::new(), next_k: 0, last: None }
     }
 
     fn gaussian(&mut self) -> f64 {
@@ -66,12 +67,43 @@ impl Sensor {
     }
 
     /// Feed the simulator truth at time `t`; returns the held reading (None
-    /// before the first sample).
+    /// before the first sample). The tolerance absorbs the rounding of a `t`
+    /// built as steps × dt.
     pub fn update(&mut self, t: f64, truth: f64) -> Option<f64> {
-        if t + 1e-12 >= self.next_sample_t {
-            self.last = Some(self.measure(truth));
-            self.next_sample_t += 1.0 / self.spec.sample_rate;
+        let k_due = ((t + 1e-12) * self.spec.sample_rate).floor();
+        if k_due >= 0.0 {
+            self.take_due(k_due as u64, truth);
         }
         self.last
+    }
+
+    /// Integer schedule: feed the truth at physics step `step` of a fixed-step
+    /// simulation running `steps_per_second` steps per second. Sample k is due
+    /// at the first step n with n ≥ k · steps_per_second / sample_rate. Exact
+    /// (no tolerance) while step · sample_rate is an integer below 2^53, which
+    /// holds for every rate in data/sensors.yaml (whole hertz).
+    pub fn update_step(&mut self, step: u64, steps_per_second: u64, truth: f64) -> Option<f64> {
+        assert!(steps_per_second > 0);
+        let k_due = (step as f64 * self.spec.sample_rate / steps_per_second as f64).floor() as u64;
+        self.take_due(k_due, truth);
+        self.last
+    }
+
+    /// Take every sample from `next_k` through `k_due` with the current truth.
+    fn take_due(&mut self, k_due: u64, truth: f64) {
+        if k_due < self.next_k {
+            return;
+        }
+        let lag = (self.spec.latency * self.spec.sample_rate).round() as u64;
+        let n = (k_due - self.next_k + 1).min(lag + 1);
+        for _ in 0..n {
+            self.last = Some(self.measure(truth));
+        }
+        self.next_k = k_due + 1;
+    }
+
+    /// Number of samples the schedule has passed (taken or skipped after a gap).
+    pub fn samples_due(&self) -> u64 {
+        self.next_k
     }
 }
