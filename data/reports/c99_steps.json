@@ -53,6 +53,34 @@
       "c26": "unchanged: +2.00 % (C26 uses Pc, A*, c* only, not the turbomachinery)",
       "c45": "fails: no design point at the design temperatures",
       "c84": "unchanged: Raptor 2 F_sl 2256.0 kN, F_vac 2530.0 kN (thrust chamber only)"
+    },
+    {
+      "step": 2,
+      "change": "ruling 19 §3.2: propellant inlet state 90 K LOX / 112 K LCH4 (1981 ALRC study ground rules; C23 tables at the normal boiling points) -> sub-cooled NASA GRC analogs 66.67 K LOX (NASA/TM-2010-216247) / 92.5 K LCH4 (NASA/TM-2010-216246) (G-04 rows 19-21). All combustion and L1 tables regenerated through tools/propellant_state.py (reactant enthalpy, densities 1252.13 / 449.07 kg/m3 from the NIST EOS); pump inlet pressure lower bounds p_vap + rho g NPSH recomputed (0.6470 / 0.4551 bar).",
+      "ox_rich_design_K": 932.0,
+      "fuel_rich_design_K": 1159.99,
+      "closes_at_design_temperatures": true,
+      "lowest_closing_fuel_rich_K": null,
+      "diagnostic_lowest_closing_ox_rich_K": null,
+      "ox_pump_discharge_over_pc": 2.642,
+      "fuel_pump_discharge_over_pc": 3.619,
+      "turbine_pr_ox": 1.9626,
+      "turbine_pr_fuel": 1.9977,
+      "gate_pump_over_pc": 3.041,
+      "gate_turbine_pr": 2.4,
+      "within_gates": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "fold_K": 1099.4158,
+      "margin_to_fold_K": 60.57,
+      "note": "The design point closes again at the design temperatures; the fold moved from 1159.46 K to 1099.42 K, so the design value now sits 60.57 K above it (ruling 7 wants it within 1 K; the design temperature is rederived after all replacements, §4). Only the fuel pump discharge / Pc (3.619) is above its gate 3.041.",
+      "c25": "fails: the calibrated Pc moved to 357.04 bar (vehicle.yaml 356.95 bar, derived value now stale); 2019 check +2.16 %",
+      "c26": "+2.16 % (536.4 vs 525.0 kg/s), within ±3 %",
+      "c45": "60 cases balance (loop gain 0.35-0.77); fails the fold/1 K test (60.57 K above the fold) and the stored campaign report; full-power-level fuel-rich inlet 1203.24 K (+92.1 K over the 1111.1 K study criterion, report-only)",
+      "c84": "calibration moved: Raptor 2 Pc 329.86 bar (was 329.78), RVac 2 area ratio 118.380 (was 117.932); the stored values are stale"
     }
   ]
 }

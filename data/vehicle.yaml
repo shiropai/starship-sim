@@ -144,6 +144,14 @@ sources:
     title: "Space Shuttle Main Engine Orientation (BC98-04), Rocketdyne Propulsion & Power (Boeing), June 1998"
     url: http://large.stanford.edu/courses/2011/ph240/nguyen1/docs/SSME_PRESENTATION.pdf
     kind: primary
+  NASA_TM_2010_216247:
+    title: "T. M. Tomsik, M. L. Meyer, Liquid Oxygen Propellant Densification Production and Performance Test Results With a Large-Scale Flight-Weight Propellant Tank for the X33 RLV, NASA/TM-2010-216247, NASA GRC, May 2010"
+    url: https://ntrs.nasa.gov/api/citations/20100035154/downloads/20100035154.pdf
+    kind: primary
+  NASA_TM_2010_216246:
+    title: "T. M. Tomsik et al., A Densified Liquid Methane Delivery System for the Altair Ascent Stage, NASA/TM-2010-216246 (AIAA-2010-1904), May 2010"
+    url: https://ntrs.nasa.gov/api/citations/20100022148/downloads/20100022148.pdf
+    kind: primary
   SP8107:
     title: "NASA SP-8107, Turbopump Systems for Liquid Rocket Engines (1974), Tables I-III: chief features of operational turbopumps, pumps and turbines (incl. SSME EPL, mid-1973 data)"
     url: https://ntrs.nasa.gov/citations/19750012398
@@ -665,27 +673,27 @@ raptor:
       note: "Unversioned on S3 (78% O2 / 22% CH4 by mass). FAA_APPG p.1 §2.0 gives the same engine O/F 3.60 for the 2019 booster engine."
       kind: physical
     propellant_inlet_temperature_ox:
-      value: 90.0
+      value: 66.67
       unit: K
       status: analog
       kind: physical
-      sources: [ NASA_CR_LOXHC1981 ]
-      reference_system: "ALRC 1981 oxygen/hydrocarbon engine study, parametric power-cycle ground rules"
-      pages: "NTRS 19810014653 Table III (guidelines for parametric power cycle study): propellant pump inlet temperature LOX 90 K (163 R)"
-      similarity: "LOX/CH4 staged-combustion booster engine study, the same table that gives the pump-inlet NPSH used for pump_inlet_ox (supervisor ruling 8). Raptor itself uses sub-cooled (densified) LOX whose temperature is not public."
-      search_log: "C75 propellant inlet temperature (LOX), 2026-12-04: SpaceX pages S3a, S13-S15 and FAA_EA2025 / FAA_KSC_EIS give no propellant temperature; NTRS and AIAA (Crossref) give none for Raptor; only unofficial statements that Raptor uses densified propellants. Analog taken from the 1981 LOX/HC study ground rules."
-      note: "The C23 combustion tables use the CEA O2(L) reference state at the normal boiling point (90.19 K), 0.19 K from this value; c* changes by -0.20 % over the whole 35 K range down to the triple point (data/reports/subcooling_cstar.json), so the difference is negligible. Densified LOX would lower c* by at most that bracket."
+      sources: [ NASA_TM_2010_216247 ]
+      reference_system: "NASA GRC X-33 RLV large-scale densified LOX production and tank test (subcooled to 120 R)"
+      pages: "NASA/TM-2010-216247 §1.2 p.15 (PDF p.19) and abstract p.4 (PDF p.8): LOX subcooled from the normal boiling point to 120 R (66.67 K), density +9.7 %"
+      similarity: "Densified LOX for a large reusable launch vehicle, produced by a reduced-pressure LN2 boiling heat exchanger; the most representative public engineering value while Raptor's sub-cooled temperature is not public. Analog, not Raptor data. Was the 1981 ALRC study ground rule 90 K (NTRS 19810014653 Table III) until C99 step 2."
+      search_log: "C75 propellant inlet temperature (LOX), 2026-12-04: SpaceX pages S3a, S13-S15 and FAA_EA2025 / FAA_KSC_EIS give no propellant temperature; NTRS and AIAA (Crossref) give none for Raptor; only unofficial statements that Raptor uses densified propellants. Analog taken from the 1981 LOX/HC study ground rules. C99 step 2 (ruling 19 §3.2, 2026-12-11): Gemini G-04 rows 19-21 (accepted in G-04-review-2): SpaceX states only 'sub-cooled methane and oxygen' (Starship Users Guide Rev 1.0, 2020-03, p.1), no temperature; switched to the NASA GRC sub-cooled analog as the newer, densified-propellant reference, regardless of the result."
+      note: "Used by every combustion and L1 table generator through tools/propellant_state.py (CEA O2(L) data at 90.17 K shifted by the NIST-EOS liquid enthalpy change; densities and vapour pressure from the same EOS). Supersedes the earlier choice of the normal boiling point for the C23 tables."
     propellant_inlet_temperature_fuel:
-      value: 112.0
+      value: 92.5
       unit: K
       status: analog
       kind: physical
-      sources: [ NASA_CR_LOXHC1981 ]
-      reference_system: "ALRC 1981 oxygen/hydrocarbon engine study, parametric power-cycle ground rules"
-      pages: "NTRS 19810014653 Table III: propellant pump inlet temperature LCH4 112 K (201 R)"
-      similarity: "LOX/CH4 staged-combustion booster engine study, the same table that gives the pump-inlet NPSH used for pump_inlet_fuel (supervisor ruling 8). Raptor itself uses sub-cooled liquid methane whose temperature is not public."
-      search_log: "C75 propellant inlet temperature (CH4), 2026-12-04: SpaceX pages S3a, S13-S15 and FAA_EA2025 / FAA_KSC_EIS give no methane temperature; NTRS and AIAA (Crossref) give none for Raptor. Analog taken from the 1981 LOX/HC study ground rules."
-      note: "C23 uses the CEA CH4(L) reference state at the normal boiling point (111.67 K), 0.33 K from this value; see propellant_inlet_temperature_ox for the c* bracket."
+      sources: [ NASA_TM_2010_216246 ]
+      reference_system: "NASA GRC/KSC/MSFC Altair ascent-stage densified liquid methane delivery system (166.5 R)"
+      pages: "NASA/TM-2010-216246 (AIAA-2010-1904) p.6 (PDF p.10), Table 1 (PDF p.11), Table 3 (PDF p.13), p.17 (PDF p.21): LCH4 densified to 166.5 R (92.5 K), 1.8 K above the triple point"
+      similarity: "Liquid methane for space propulsion densified close to its triple point; the most representative public engineering value while Raptor's sub-cooled temperature is not public. Analog, not Raptor data. Was the 1981 ALRC study ground rule 112 K (NTRS 19810014653 Table III) until C99 step 2."
+      search_log: "C75 propellant inlet temperature (CH4), 2026-12-04: SpaceX pages S3a, S13-S15 and FAA_EA2025 / FAA_KSC_EIS give no methane temperature; NTRS and AIAA (Crossref) give none for Raptor. Analog taken from the 1981 LOX/HC study ground rules. C99 step 2 (ruling 19 §3.2, 2026-12-11): Gemini G-04 rows 19-21 (accepted in G-04-review-2): SpaceX states only 'sub-cooled methane and oxygen' (Starship Users Guide Rev 1.0, 2020-03, p.1), no temperature; switched to the NASA GRC sub-cooled analog as the newer, densified-propellant reference, regardless of the result."
+      note: "Used through tools/propellant_state.py as for the oxidiser (CEA CH4(L) data at 111.643 K shifted by the NIST-EOS liquid enthalpy change). The G-04 density 451.6 kg/m3 is the Altair tank figure; the tables use the EOS value at 92.5 K (449.07 kg/m3), as G-04 recommends."
     chamber_pressure_2019:
       value: 2.53e+7
       unit: Pa
@@ -1046,8 +1054,8 @@ raptor:
         similarity: "Same propellant (LOX/CH4, methane-cooled), chamber pressure 5000 vs 5177 psia, thrust 2669 vs about 2450 kN, coolant fraction 1.0 (all fuel through the jacket, as in full flow): the closest published analog (supervisor ruling 8)."
         uncertainty: "Not quantified. Two opposite biases (ruling 8): (1) Raptor 3's Pc is above the table top and ΔP/Pc rises steeply with Pc (0.28 at 3000 psia, 0.98 at 5000 psia), so the true value may be higher; not extrapolated. (2) The study has no film cooling while this model has 1.2 % film (raptor.family.film_fraction_2019), so the true value may be lower. Report-only sensitivity at 0.52 / 0.75 / 0.98: data/reports/sensitivity_cooling_jacket.json."
         note: "Regenerative-cooling Δp / Pc (added to the fuel-pump discharge pressure)."
-      pump_inlet_ox: { value: 155351, unit: Pa, status: analog, kind: physical, sources: [ NASA_CR_LOXHC1981 ], reference_system: "ALRC 1981 oxygen/hydrocarbon engine study, parametric power-cycle ground rules", pages: "NTRS 19810014653 Table III (guidelines for parametric power cycle study): NPSH at engine inlet LOX 5 m (16 ft), pump inlet temperature LOX 90 K; p = p_vap(90 K) 0.9935 bar + 1142.1 kg/m3 x 9.80665 x 5 m = 1.554 bar", similarity: "LOX pump of a staged-combustion LOX/hydrocarbon booster engine study (same propellants as Raptor).", note: "Lower bound: the pump's required minimum inlet pressure (vapour pressure at the study's inlet temperature + ρ g NPSH, CoolProp NIST EOS). The real inlet pressure is tank ullage + liquid head − line losses (C21), higher than this; using the lower bound slightly overstates pump power (conservative). Replace by the tank-pressure route once a tank pressure is sourced (spec C75)." }
-      pump_inlet_fuel: { value: 133092, unit: Pa, status: analog, kind: physical, sources: [ NASA_CR_LOXHC1981 ], reference_system: "ALRC 1981 oxygen/hydrocarbon engine study, parametric power-cycle ground rules", pages: "NTRS 19810014653 Table III: NPSH at engine inlet LCH4 7 m (23 ft), pump inlet temperature LCH4 112 K; p = p_vap(112 K) 1.0413 bar + 421.87 kg/m3 x 9.80665 x 7 m = 1.331 bar", similarity: "Methane pump of a staged-combustion LOX/CH4 engine study (same propellants as Raptor).", note: "Lower bound: the pump's required minimum inlet pressure (vapour pressure at the study's inlet temperature + ρ g NPSH, CoolProp NIST EOS). The real inlet pressure is tank ullage + liquid head − line losses (C21), higher than this; using the lower bound slightly overstates pump power (conservative). Replace by the tank-pressure route once a tank pressure is sourced (spec C75)." }
+      pump_inlet_ox: { value: 64702, unit: Pa, status: analog, kind: physical, sources: [ NASA_CR_LOXHC1981 ], reference_system: "ALRC 1981 oxygen/hydrocarbon engine study, parametric power-cycle ground rules", pages: "NTRS 19810014653 Table III (guidelines for parametric power cycle study): NPSH at engine inlet LOX 5 m (16 ft); inlet temperature raptor.family.propellant_inlet_temperature_ox 66.67 K (C99 step 2, NASA/TM-2010-216247); p = p_vap(66.67 K) 3.306 kPa + 1252.13 kg/m3 x 9.80665 x 5 m = 0.6470 bar (was 1.554 bar at the 1981 study temperature 90 K)", similarity: "LOX pump of a staged-combustion LOX/hydrocarbon booster engine study (same propellants as Raptor).", note: "Lower bound: the pump's required minimum inlet pressure (vapour pressure at the study's inlet temperature + ρ g NPSH, CoolProp NIST EOS). The real inlet pressure is tank ullage + liquid head − line losses (C21), higher than this; using the lower bound slightly overstates pump power (conservative). Replace by the tank-pressure route once a tank pressure is sourced (spec C75)." }
+      pump_inlet_fuel: { value: 45512, unit: Pa, status: analog, kind: physical, sources: [ NASA_CR_LOXHC1981 ], reference_system: "ALRC 1981 oxygen/hydrocarbon engine study, parametric power-cycle ground rules", pages: "NTRS 19810014653 Table III: NPSH at engine inlet LCH4 7 m (23 ft); inlet temperature raptor.family.propellant_inlet_temperature_fuel 92.5 K (C99 step 2, NASA/TM-2010-216246); p = p_vap(92.5 K) 14.685 kPa + 449.07 kg/m3 x 9.80665 x 7 m = 0.4551 bar (was 1.331 bar at 112 K)", similarity: "Methane pump of a staged-combustion LOX/CH4 engine study (same propellants as Raptor).", note: "Lower bound: the pump's required minimum inlet pressure (vapour pressure at the study's inlet temperature + ρ g NPSH, CoolProp NIST EOS). The real inlet pressure is tank ullage + liquid head − line losses (C21), higher than this; using the lower bound slightly overstates pump power (conservative). Replace by the tank-pressure route once a tank pressure is sourced (spec C75)." }
   rvac3:
     thrust_vac:
       value: 2.697e+6
