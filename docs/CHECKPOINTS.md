@@ -78,7 +78,7 @@
 | C70 | G | 併入 C64 與各資產 | |
 | C71 | G | 併入各資產 | |
 | C72 | G | 待做 | |
-| C39 | G | 進行中（換算係數 R 已寫定，等完整場景；只報告，見備註） | `tests/checkpoints/C39_scaling_factor.test.ts` | 監督裁定 25 修正：無參考筆電，以 M4 Pro 實測 × R 判定並標【類比】。R 在看任何場景結果前寫定（data/reference/gpu/c39_scaling.yaml，Notebookcheck 2026-12-11）：3DMark Wild Life Extreme Unlimited 與 GFXBench 5.0 Aztec Ruins High Offscreen 兩套，M1 為 3.35／3.03，Iris Xe 為 4.37／5.41，R = 5.41（Iris Xe），M4 Pro 上 p95 門檻 3.09 ms。同一裝置的基準差 M1 1.11 倍、Iris Xe 1.24 倍；四個比值全部合計差 1.79 倍，超過 1.5 倍，裁定文字可兩種讀法，已請監督判定 |
+| C39 | G | 進行中（換算係數 R 已寫定，等完整場景；只報告，見備註） | `tests/checkpoints/C39_scaling_factor.test.ts` | 監督裁定 25 修正：無參考筆電，以 M4 Pro 實測 × R 判定並標【類比】。R 在看任何場景結果前寫定（data/reference/gpu/c39_scaling.yaml，Notebookcheck 2026-12-11）：3DMark Wild Life Extreme Unlimited 與 GFXBench 5.0 Aztec Ruins High Offscreen 兩套，M1 為 3.35／3.03，Iris Xe 為 4.37／5.41，R = 5.41（Iris Xe），M4 Pro 上 p95 門檻 3.09 ms。同一裝置的基準差 M1 1.11 倍、Iris Xe 1.24 倍；監督補充裁定（y3）採逐裝置比較，兩台都可靠，由 Iris Xe 決定：R_max 5.41、R_min 4.37；M4 Pro 完整場景 p95 ≤ 3.09 ms 通過、3.09–3.82 ms 只報告、> 3.82 ms 不通過（在 16.7 ms 總額內重分配後重測） |
 | C40 | G | 待做 | |
 | C43 | G | 待做 | |
 | C62 | G | 待做 | |

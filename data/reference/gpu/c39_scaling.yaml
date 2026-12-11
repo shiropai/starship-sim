@@ -38,3 +38,10 @@ supplementary:
   other_suites_checked:
     - "Geekbench OpenCL chart (browser.geekbench.com/opencl-benchmarks, 2026-12-11): has M1 and Iris Xe, but the 'Apple M4 Pro' row does not give the GPU core count; compute, not graphics. Not used."
     - "Notebookcheck comparison pages (…247598.0.html) are behind a Cloudflare check in this browser; the per-GPU pages above are not."
+# Supervisor ruling 25 supplement (y3, 2026-12-11): spread compared per
+# reference device (M1 1.11x, Iris Xe 1.24x, both reliable); Iris Xe decides
+# C39: R_max 5.41, R_min 4.37. Bands for the M4 Pro full-scene p95:
+# <= 3.09 ms pass (✅（含類比數據）), 3.09-3.82 ms report-only, > 3.82 ms fail.
+report_only:
+  m4_pro_wild_life_extreme_single_result: "The M4 Pro Wild Life Extreme Unlimited value is one result, not a median over several laptops; it does not set R (GFXBench Aztec does)."
+  r_from_iris_xe_minimum: { wild_life_extreme_unlimited: 7.859, gfxbench_aztec_high_offscreen: 6.754, note: "M4 Pro median / Iris Xe minimum (16143/2054, 236.4/35). Iris Xe laptops run at 15-28 W, so the spread is wide; listed only, the median was fixed beforehand." }
