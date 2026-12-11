@@ -1,7 +1,8 @@
 // C56 — Progress audit (spec §15.4).
 // Pass: docs/CHECKPOINTS.md agrees with the spec and with what CI runs:
 //  * every checkpoint C01–C72 is listed exactly once (passed table or remaining table);
-//  * every ✅ row names test files that exist, start with its id, state a "Pass"
+//  * every ✅ row names test files that exist (a 進行中 row assigned to Duet
+//    may name none until its pull request is merged), start with its id, state a "Pass"
 //    criterion, and are actually executed by CI (Cargo [[test]], vitest include,
 //    Playwright testMatch, and the CI workflow commands);
 //  * no test file exists for a checkpoint that is not marked ✅ or 待補依據 (spec §16.2);
@@ -60,7 +61,11 @@ describe('C56 progress audit', () => {
   it('passed checkpoints have existing, CI-executed tests with a Pass criterion', () => {
     for (const r of [...passed, ...pendingBasis]) {
       const files = [...r.cells[3].matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/^tests\/checkpoints\//, ''));
-      expect(files.length, `${r.id} names no test`).toBeGreaterThan(0);
+      // A 進行中 row assigned to Duet (Duet.md) may name no test yet: its tests
+      // live on the open duet/D-xx pull request until it is merged. Any test
+      // the row does name is still checked below.
+      const duetPending = r.cells[2].startsWith('進行中') && /^—（Duet/.test(r.cells[3]);
+      if (!duetPending) expect(files.length, `${r.id} names no test`).toBeGreaterThan(0);
       expect(r.cells[4]?.length ?? 0, `${r.id} has no result`).toBeGreaterThan(0);
       for (const f of files) {
         const path = `tests/checkpoints/${f}`;
