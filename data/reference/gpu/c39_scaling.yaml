@@ -1,0 +1,40 @@
+# C39 / C63 scaling factor R (supervisor ruling 25 and its 2026-12-11 amendment).
+# R = M4 Pro score / reference-device score, per benchmark and reference
+# device; C39 uses the largest R. Fixed before any full-scene result exists.
+# Status: analog (【類比】): not measured on a reference device.
+#
+# Choice made before computing R: one graphics test per independent suite,
+# the one nearest the simulator's target (off-screen rendering at 1440p,
+# high quality), and the median over the systems Notebookcheck lists for the
+# GPU. Other tests on the same pages are recorded as supplementary and do
+# not set R.
+source:
+  publisher: Notebookcheck (aggregated per-GPU results across the laptops it tested)
+  accessed: 2026-12-11
+  pages:
+    m4_pro_16c: { url: "https://www.notebookcheck.net/Apple-M4-Pro-16-Core-GPU-Benchmarks-and-Specs.937474.0.html", page_dates: "GPU listed 30.10.2024; page shows 08.12.2026" }
+    m1: { url: "https://www.notebookcheck.net/Apple-M1-GPU-Benchmarks-and-Specs.503610.0.html", page_dates: "GPU listed 10.11.2020; page shows 09.12.2026", note: "The page covers the M1 GPU as a whole: 8 cores, 7 in the entry MacBook Air. Medians may include 7-core systems, which lowers the M1 score and so raises R (conservative)." }
+    iris_xe_96eu: { url: "https://www.notebookcheck.net/Intel-Tiger-Lake-U-Xe-Graphics-G7-96EUs-GPU-Benchmarks-and-Specs.462145.0.html", page_dates: "GPU listed 15.08.2020; page shows 09.12.2026", note: "Tiger Lake-U and later U-series laptops, 15-28 W; Windows (DirectX/Vulkan), the Apple GPUs run Metal." }
+benchmarks:
+  wild_life_extreme_unlimited:
+    suite: "UL 3DMark Wild Life Extreme Unlimited (off-screen 2560x1440; Vulkan on Windows, Metal on Apple); version not shown on the pages"
+    unit: points
+    m4_pro_16c: { median: 16143, note: "single result listed (no min/avg/max)" }
+    m1: { min: 4144, avg: 4696, median: 4821, max: 4997 }
+    iris_xe_96eu: { min: 2054, avg: 3545, median: 3692, max: 4304 }
+  gfxbench_aztec_high_offscreen:
+    suite: "Kishonti GFXBench 5.0 Aztec Ruins High Tier Offscreen (2560x1440)"
+    unit: fps
+    m4_pro_16c: { min: 234.5, avg: 236.4, median: 236.4, max: 238.2 }
+    m1: { min: 60.9, avg: 74.3, median: 78.1, max: 81.7 }
+    iris_xe_96eu: { min: 35, avg: 44.9, median: 43.7, max: 57.8 }
+supplementary:
+  gfxbench_aztec_normal_offscreen:
+    suite: "GFXBench 5.0 Aztec Ruins Normal Tier Offscreen (1920x1080); same suite as above, not independent"
+    unit: fps
+    m4_pro_16c: { median: 640.5 }
+    m1: { median: 206 }
+    iris_xe_96eu: { median: 104.3 }
+  other_suites_checked:
+    - "Geekbench OpenCL chart (browser.geekbench.com/opencl-benchmarks, 2026-12-11): has M1 and Iris Xe, but the 'Apple M4 Pro' row does not give the GPU core count; compute, not graphics. Not used."
+    - "Notebookcheck comparison pages (…247598.0.html) are behind a Cloudflare check in this browser; the per-GPU pages above are not."
