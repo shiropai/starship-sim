@@ -264,3 +264,7 @@ path = "../tests/checkpoints/C93_sensor_schedule.rs"
 [[test]]
 name = "C93_conduction_alloc"
 path = "../tests/checkpoints/C93_conduction_alloc.rs"
+
+[[test]]
+name = "C113_input_checks"
+path = "../tests/checkpoints/C113_input_checks.rs"

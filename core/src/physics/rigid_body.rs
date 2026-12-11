@@ -91,3 +91,119 @@ pub fn derivative(s: &BodyState, inertia: &Matrix3<f64>, inertia_inv: &Matrix3<f
     let dq = s.q * omega * 0.5;
     BodyDeriv { dr: s.v, dv, dq, dw, dm: loads.mdot }
 }
+
+// ---------------------------------------------------------------------------
+// C113: checked entry points. The unchecked functions above keep their
+// signatures and results (the integrator and contact code call them); the
+// `try_*` versions return an error instead of NaN or a silently accepted value.
+
+/// Why a checked rigid-body entry point refused its arguments (C113).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InputError {
+    /// The named argument is NaN or ±∞.
+    NotFinite(&'static str),
+    /// The named argument is finite but outside the domain (mass ≤ 0, zero quaternion).
+    OutOfDomain(&'static str),
+    /// The arguments are valid but the result overflowed; nothing was changed.
+    NonFiniteResult(&'static str),
+}
+
+fn finite_all<'a, I: IntoIterator<Item = &'a f64>>(name: &'static str, xs: I) -> Result<(), InputError> {
+    if xs.into_iter().all(|x| x.is_finite()) { Ok(()) } else { Err(InputError::NotFinite(name)) }
+}
+
+fn finite_result<'a, I: IntoIterator<Item = &'a f64>>(name: &'static str, xs: I) -> Result<(), InputError> {
+    if xs.into_iter().all(|x| x.is_finite()) { Ok(()) } else { Err(InputError::NonFiniteResult(name)) }
+}
+
+fn positive(name: &'static str, x: f64) -> Result<(), InputError> {
+    finite_all(name, [x].iter())?;
+    if x > 0.0 { Ok(()) } else { Err(InputError::OutOfDomain(name)) }
+}
+
+fn state_values(s: &BodyState) -> impl Iterator<Item = &f64> {
+    s.r.iter().chain(s.v.iter()).chain(s.q.coords.iter()).chain(s.w.iter()).chain(core::iter::once(&s.m))
+}
+
+impl BodyState {
+    /// Checked state: every component finite, mass > 0, attitude quaternion non-zero.
+    pub fn check(&self) -> Result<(), InputError> {
+        finite_all("state", state_values(self))?;
+        positive("state.m", self.m)?;
+        if !(self.q.norm() > 0.0) {
+            return Err(InputError::OutOfDomain("state.q"));
+        }
+        Ok(())
+    }
+
+    /// Checked [`BodyState::new`].
+    pub fn try_new(r: Vector3<f64>, v: Vector3<f64>, m: f64) -> Result<Self, InputError> {
+        let s = Self::new(r, v, m);
+        s.check()?;
+        Ok(s)
+    }
+
+    /// Checked [`BodyState::attitude`]: a zero or non-finite quaternion has no attitude.
+    pub fn try_attitude(&self) -> Result<UnitQuaternion<f64>, InputError> {
+        finite_all("state.q", self.q.coords.iter())?;
+        if !(self.q.norm() > 0.0) {
+            return Err(InputError::OutOfDomain("state.q"));
+        }
+        let u = self.attitude();
+        finite_result("attitude", u.coords.iter())?;
+        Ok(u)
+    }
+
+    /// Checked [`BodyState::add_scaled`]: finite step; the result must keep mass > 0.
+    pub fn try_add_scaled(&self, d: &BodyDeriv, h: f64) -> Result<Self, InputError> {
+        self.check()?;
+        finite_all("deriv", d.dr.iter().chain(d.dv.iter()).chain(d.dq.coords.iter()).chain(d.dw.iter()).chain(core::iter::once(&d.dm)))?;
+        finite_all("h", [h].iter())?;
+        let n = self.add_scaled(d, h);
+        finite_result("add_scaled", state_values(&n))?;
+        if !(n.m > 0.0) {
+            return Err(InputError::OutOfDomain("add_scaled: mass ≤ 0"));
+        }
+        Ok(n)
+    }
+
+    /// Checked [`BodyState::normalize`]: a zero or non-finite quaternion
+    /// cannot be normalised (the unchecked version leaves it as it is).
+    pub fn try_normalize(&mut self) -> Result<(), InputError> {
+        self.check()?;
+        let mut n = *self;
+        n.normalize();
+        finite_result("normalize", n.q.coords.iter())?;
+        *self = n;
+        Ok(())
+    }
+
+    /// Checked [`BodyState::rotational_energy`].
+    pub fn try_rotational_energy(&self, inertia: &Matrix3<f64>) -> Result<f64, InputError> {
+        self.check()?;
+        finite_all("inertia", inertia.iter())?;
+        let e = self.rotational_energy(inertia);
+        finite_result("rotational_energy", [e].iter())?;
+        Ok(e)
+    }
+
+    /// Checked [`BodyState::angular_momentum_eci`].
+    pub fn try_angular_momentum_eci(&self, inertia: &Matrix3<f64>) -> Result<Vector3<f64>, InputError> {
+        self.check()?;
+        finite_all("inertia", inertia.iter())?;
+        let h = self.angular_momentum_eci(inertia);
+        finite_result("angular_momentum_eci", h.iter())?;
+        Ok(h)
+    }
+}
+
+/// Checked [`derivative`]: state checked (mass > 0), inertia, inverse inertia and loads finite.
+pub fn try_derivative(s: &BodyState, inertia: &Matrix3<f64>, inertia_inv: &Matrix3<f64>, loads: &Loads) -> Result<BodyDeriv, InputError> {
+    s.check()?;
+    finite_all("inertia", inertia.iter())?;
+    finite_all("inertia_inv", inertia_inv.iter())?;
+    finite_all("loads", loads.force_eci.iter().chain(loads.accel_eci.iter()).chain(loads.torque_body.iter()).chain(core::iter::once(&loads.mdot)))?;
+    let d = derivative(s, inertia, inertia_inv, loads);
+    finite_result("derivative", d.dr.iter().chain(d.dv.iter()).chain(d.dq.coords.iter()).chain(d.dw.iter()).chain(core::iter::once(&d.dm)))?;
+    Ok(d)
+}
