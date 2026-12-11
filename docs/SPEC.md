@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 373 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 373**，匯出時間 2026-12-11 02:01 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 374 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 374**，匯出時間 2026-12-11 02:09 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1285,6 +1285,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 程式審查 19 | Gemini 第一批整合、CI 修正、規格 rev 363–364、技能安裝（6b5454e..05b8c29）：C96、C130 打勾成立；R19-1 塔高改以 OE/AAA 469 ft 為主、PEA 480 ft 交叉核對並記不確定度；R19-2 C107 比值改稱迴歸檢查；R19-3 匯出時間、C112 的 V3 用 Pad 2、裁定 24 測試時機 | [test-review-2026-12-10-a.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-10-a.md) | C63、C112 與 3D 段落「Sculta 選用路線」已改；tower.height 改 OE/AAA |
 | 監督裁定 25 | C63 執行期預算：參考裝置 M1 8 核與 Iris Xe 96 EU（取較慢者），過渡以兩套公開基準換算 M4 Pro（類比，只供規劃）；基準改用 timestamp-query、3×300 幀、擬合 t = t0 + a·N\_tri + b·N\_draw；16.7 ms 規劃分配 | [ruling-2026-12-10-y-c63-gpu-budget.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-10-y-c63-gpu-budget.md) | C39 參考裝置與分配已寫入；基準方法已改（b355c06） |
 | 監督裁定 25 修正 | 沒有參考筆電：C39 改以 M4 Pro p95 ≤ 16.7 ms ÷ R 判定（R 取兩套以上公開基準的最大比值，相差 >1.5 倍則只報告），通過標「✅（含類比數據）」 | [ruling-2026-12-11-y2-c63-gpu-budget-amend.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-11-y2-c63-gpu-budget-amend.md) | §16.9 C39 已改 |
+| 監督裁定 25 補充 | R 的 1.5 倍差距逐台參考裝置比較；Iris Xe 決定（R\_max 5.41、R\_min 4.37）；C39 三區間（≤ 3.09 ms 通過、3.09–3.82 ms 只報告、> 3.82 ms 不通過）；C99 中間態不得用來挑效率，全換完仍失敗送診斷報告 | [ruling-2026-12-11-y3-c39-spread.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-11-y3-c39-spread.md) | §16.9 C39、C99 已改 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1479,7 +1480,7 @@ Nicholas 12/5 指示：先依覆檢報告修改流程，再回來執行任務；
 | C112 | P1 | 整合第一段，上升段垂直切片（裁定 22 第 2 點）：L0、6DOF、上升導引接進 Sim::step，從 T−60 s 跑到熱分離；設定被讀取，快照擴充；README 照實寫接到哪一段；V3（Flight 12–15）上升段的初始條件用 launch\_site.pad2\_site\_\*（unofficial，旗標往下傳遞），不沿用 Pad 1 座標，測試要檢查（程式審查 19 R19-3） | 呼叫計數測試證明每步呼叫各模組；物理輸出只報告，依 §16.6 的驗證等相關子系統完成後才做 | C104、C105、C88、C89、C91 | 稽核 #1 確認 |
 | C98 | P1 | Starbase 大氣與風資料：NOAA IGRA v2 USM00072250、MERRA-2 或 ERA5、HWM14、MIL-HDBK-1797 | 資料入庫並附版本與下載日期；散布統計可由原始資料重算 | 無 | 稽核 #21 部分 |
 | C130 | P1 | 發射時刻與軌道（裁定 22 的 C96b）：Flight 10、11、13、15 UTC 發射時刻改由官方直播時戳、FAA NOTAM 或 Space-Track TLE 歷元確認；計畫時間軸標計畫值；Flight 11 軌道讀 JSR #850 並與 CelesTrak 比對；ascent.yaml perigee 補一手來源；太空天氣重算 | 每個值 sourced 或明確降級；C73 不再有只靠 Wikipedia 的 sourced | C96 | 稽核 #22 確認 |
-| C99 | P1 | Raptor L1 類比重建，依監督裁定 19（參考值蒐集可與 P0 並行） | 依裁定 19 | C25、C45、C75 | 稽核 #19、#20；裁定 19 |
+| C99 | P1 | Raptor L1 類比重建，依監督裁定 19（參考值蒐集可與 P0 並行） | 依裁定 19；每次只換一個類比並記錄，全部換完再推導；中間態（例如步驟 1 換上 BC98-04 效率後無設計點）不得用來挑選或回退任何效率；全部換完仍無設計點或超出合理性門檻時，不得調整效率或門檻，改寫診斷報告（哪個平衡條件無解、差多少）送監督裁定（裁定 25 補充第 4 點） | C25、C45、C75 | 稽核 #19、#20；裁定 19 |
 | C102 | P1 | 太空級 GNSS 取代有 600 m/s 出口管制限速的 OEM729 | sensors.yaml 的 GNSS 規格來自單一太空級文件 | 無 | 稽核 #21 確認 |
 | C100 | P1 | entry.yaml 的 17 個佔位值（唯一負責） | 程式不讀 entry.yaml 的佔位值 | C76 | 稽核報告建議 |
 | C101 | P1 | 氣動類比資料：稀薄流改用 Shuttle、X-38、Orion DSMC 橋接論文；上升段查 Ares I、SLS；只負責資料，係數表在 C107 | 每個來源附頁碼與相似性理由 | C28、C81 | 稽核 #21 部分；覆檢 #37（資料到模型，非重複） |
@@ -1553,7 +1554,7 @@ M0 是 C63，列在階段 0。
 | C72 | R1 | P1 | 渲染器與場景對齊（併入 C51）：Three.js（WebGPU 加 WebGL2 回退）、解碼器、COOP／COEP；載入全部資產（引擎實例化）；模型原點、質心、推力點、樞軸與物理座標差 ≤ 1 cm | C120、C121、C123、C124 |
 | C126 | R2 | P1 | 環境與相機：Starbase 地形與海面、Rayleigh 加 Mie 大氣散射、太陽位置、五種相機。地球外觀用開源資料（Nicholas 12/8），每項附網址、版本、下載日期與授權條款，授權未確認前標「待查證」，不得提交：(1) 參考模型：NASA「Earth 3D Model」GLB（Earth\_1\_12756.glb，12.32 MB）與「Earth with Clouds」GLB（EarthClouds\_1\_12756.glb，18.05 MB，credit NASA VTAD），頁面未寫授權與貼圖解析度，只當外觀比對參考；它是直徑 12,756 km 的正球，幾何一律改用 C104 的 WGS84 橢球；(2) 地表貼圖：NASA Blue Marble Next Generation（含地形與海底陰影，逐月合成，全解析度 500 m，21600×21600 分塊 GeoTIFF），依任務月份選月份；(3) 發射場近景地形：Copernicus DEM GLO-30（30 m，DSM，Copernicus 授權免費，需依其引用格式標示）；(4) 候選、待查授權：海底地形 GEBCO 網格、夜間燈光 NASA Black Marble、雲層。高度場與貼圖都以 WGS84 經緯度對齊。監督對 rev 365 的補充：(a) GLO-30 高度以 EGM2008 大地水準面為基準，對齊 C104 前由製作端用 EGM2008 起伏轉成 WGS84 橢球高；(b) GLO-30 是 DSM，來自 2011–2015 年的 TanDEM-X 資料，早於軌道發射台建成，發射台與塔的幾何只來自 C120–C123 的模型，DSM 中的結構物要遮罩並壓平；(c) 對齊門檻為 1 角秒（在 26°N 約南北 30.9 m、東西 27.8 m），測試從交付的 raster 讀 geotransform（依檔案宣告的像素慣例，不手打數值），比對渲染出的發射台位置與 C96 的 OE／AAA 座標；(d) Blue Marble NG 磁磚達數 GB，原始資產不進 git，改用以網址、版本與 SHA-256 釘住的下載腳本（同 Blender 的做法），衍生的執行期貼圖遵守 C63 的執行期預算；(e) 所有 C126 地球資產（含雲層與夜間燈光）只供外觀，不得作為物理輸入（地形不給軌跡用、反照率不給熱分析用），飛行日的雲圖必須引用產品名稱與日期 | C72 |
 | C127 | R3 | P1 | 特效與音效：代表物理量的部分（噴流膨脹與馬赫盤、電漿亮度、結霜高度）由模擬輸出驅動並附公式來源；純美術參數標「美術設定」，不回饋物理 | C126 |
-| C39 | R4 | P1 | 效能（照原定義）。中階筆電＝內顯筆電，參考裝置 Apple M1（8 核 GPU）與 Intel Iris Xe（96 EU），取兩者較慢者；Nicholas 沒有參考筆電（12/11），依裁定 25 修正與 12/3 例外改用標【類比】的換算：在 M4 Pro 實測中檔畫質完整場景，以 timestamp-query、3×300 幀量整幀時間，p95 ≤ 16.7 ms ÷ R 才通過。R 在看場景結果前寫定：取至少兩套獨立、公開、跨平台的圖形基準（三種 GPU 都有結果，每筆附來源、測試名、版本與日期），每套算 M4 Pro 分數 ÷ 參考裝置分數，取所有基準與兩台參考裝置中最大的 R；不得用 TFLOPS 或核心數推算。各基準 R 的最大與最小相差超過 1.5 倍，或換算時間落在門檻 ±R 不確定度內，C39 只報告不打勾。通過標「✅（含類比數據）」，報告寫明 R、來源、不確定度與「未在參考裝置實測」。之後有人在參考裝置跑 tools/gpubench 與完整場景，就以實測取代並重新判定。幾何預算換算成三角形與 draw call 數時用最大 R，相關 LOD 與資產決策一律傳遞【類比】旗標，換算結果只供規劃，不得用來打勾其他 checkpoint。16.7 ms 規劃分配：幾何含陰影 5.0、體積噴流與粒子 6.0、大氣與後處理 2.4、保留 3.3 ms；超支只能在同總額內經新裁定重分配（監督裁定 25） | C127 |
+| C39 | R4 | P1 | 效能（照原定義）。中階筆電＝內顯筆電，參考裝置 Apple M1（8 核 GPU）與 Intel Iris Xe（96 EU），取兩者較慢者；Nicholas 沒有參考筆電（12/11），依裁定 25 修正與 12/3 例外改用標【類比】的換算：在 M4 Pro 實測中檔畫質完整場景，以 timestamp-query、3×300 幀量整幀時間，p95 ≤ 16.7 ms ÷ R 才通過。R 在看場景結果前寫定：取至少兩套獨立、公開、跨平台的圖形基準（三種 GPU 都有結果，每筆附來源、測試名、版本與日期），每套算 M4 Pro 分數 ÷ 參考裝置分數，取所有基準與兩台參考裝置中最大的 R；不得用 TFLOPS 或核心數推算。「相差超過 1.5 倍」逐台參考裝置比較各基準的 R（裁定 25 補充）：M1 為 3.35 與 3.03（1.11 倍）、Iris Xe 為 4.37 與 5.41（1.24 倍），都可靠；C39 由較慢的 Iris Xe 決定，R\_max = 5.41、R\_min = 4.37。M4 Pro 完整場景 p95 ≤ 3.09 ms（16.7 ÷ R\_max）通過；3.09–3.82 ms（16.7 ÷ R\_min）只報告不打勾；> 3.82 ms 不通過，須在 16.7 ms 總額內重分配後重測。報告寫明 M4 Pro 的 Wild Life Extreme 只有 1 筆，並附用 Iris Xe 最低值換算的 R（只報告）；Notebookcheck 屬 secondary。通過標「✅（含類比數據）」，報告寫明 R、來源、不確定度與「未在參考裝置實測」。之後有人在參考裝置跑 tools/gpubench 與完整場景，就以實測取代並重新判定。幾何預算換算成三角形與 draw call 數時用最大 R，相關 LOD 與資產決策一律傳遞【類比】旗標，換算結果只供規劃，不得用來打勾其他 checkpoint。16.7 ms 規劃分配：幾何含陰影 5.0、體積噴流與粒子 6.0、大氣與後處理 2.4、保留 3.3 ms；超支只能在同總額內經新裁定重分配（監督裁定 25） | C127 |
 | C40 | R4 | P1 | 美術與無標誌審查（照原定義） | C127 |
 | C38 | — | P1 | 1/4 剖面顏色對應（照原定義） | C125 |
 | C62 | — | P1 | 發佈前稽核（照原定義），排在 C44 之前 | C39、C40 |
