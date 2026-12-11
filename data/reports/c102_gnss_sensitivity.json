@@ -1,0 +1,142 @@
+{
+  "c79_inputs": {
+    "density_term_pa": 396.4,
+    "file_total_pa": 466.2,
+    "q_pa": 24467.1,
+    "rho_kg_m3": 0.4885,
+    "speed_m_s": 316.5,
+    "state": "Flight 7 max-q state from sensors.yaml ss_dynamic_pressure.bias_budget (V2 ascent; the V3 state is not yet simulated)",
+    "wind_term_pa": 231.9
+  },
+  "cases": [
+    {
+      "basis": "【推導】 bound read as a 95 % (2 sigma) value",
+      "c79_dynamic_pressure": {
+        "speed_noise_pa": 69.6,
+        "total_change_pa": -1.7,
+        "total_pa": 464.5,
+        "total_percent_of_q": 1.9
+      },
+      "case": "a/2",
+      "ekf_anees": {
+        "anees": [
+          5.005,
+          4.982,
+          5.206,
+          4.97,
+          4.781
+        ],
+        "epochs_s": [
+          60.0,
+          180.0,
+          300.0,
+          420.0,
+          600.0
+        ],
+        "filter_assumes_sigma_position_m": 11.55,
+        "inside_95_percent_interval": [
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      "sigma_position_m": 10.0,
+      "sigma_velocity_m_s": 0.45
+    },
+    {
+      "basis": "file value: GUM §4.3.7 uniform reading of a bound with no statistic",
+      "c79_dynamic_pressure": {
+        "speed_noise_pa": 80.4,
+        "total_change_pa": 0.0,
+        "total_pa": 466.2,
+        "total_percent_of_q": 1.91
+      },
+      "case": "a/sqrt3",
+      "ekf_anees": {
+        "anees": [
+          6.187,
+          5.799,
+          5.95,
+          5.628,
+          5.443
+        ],
+        "epochs_s": [
+          60.0,
+          180.0,
+          300.0,
+          420.0,
+          600.0
+        ],
+        "filter_assumes_sigma_position_m": 11.55,
+        "inside_95_percent_interval": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "sigma_position_m": 11.55,
+      "sigma_velocity_m_s": 0.52
+    },
+    {
+      "basis": "【推導】 bound read as 1 sigma (G-06-review-1 item 1, conservative end)",
+      "c79_dynamic_pressure": {
+        "speed_noise_pa": 139.1,
+        "total_change_pa": 13.6,
+        "total_pa": 479.8,
+        "total_percent_of_q": 1.96
+      },
+      "case": "a",
+      "ekf_anees": {
+        "anees": [
+          15.56,
+          12.268,
+          11.879,
+          10.865,
+          10.703
+        ],
+        "epochs_s": [
+          60.0,
+          180.0,
+          300.0,
+          420.0,
+          600.0
+        ],
+        "filter_assumes_sigma_position_m": 11.55,
+        "inside_95_percent_interval": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "sigma_position_m": 20.0,
+      "sigma_velocity_m_s": 0.9
+    }
+  ],
+  "checkpoint": "C102",
+  "datasheet": {
+    "position_bound_m": 20.0,
+    "pvt_rate_hz": 10.0,
+    "source": "L3HARRIS_TRUTRAK_M_HDA (L31349 p. 1, G-06-review-1)",
+    "statistic": "not stated in the spec sheet",
+    "velocity_bound_m_s": 0.9
+  },
+  "ekf_scenario": {
+    "accelerometer_sigma_m_s2": 0.01,
+    "anees_95_percent_interval": [
+      5.078,
+      6.998
+    ],
+    "duration_s": 600.0,
+    "from": "C30 scenario (tests/checkpoints/C30_ekf_nees.rs) with GNSS fixes at the datasheet PVT rate",
+    "orbit": "400 km circular LEO coast, exact two-body truth",
+    "runs": 50
+  },
+  "generator": "tests/checkpoints/C102_gnss_sensitivity.rs via tools/c102_gnss_sensitivity.sh (UPDATE_C102=1)",
+  "report_only": "No number here is a pass threshold (Duet D-05)."
+}
