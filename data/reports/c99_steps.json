@@ -81,6 +81,62 @@
       "c26": "+2.16 % (536.4 vs 525.0 kg/s), within ±3 %",
       "c45": "60 cases balance (loop gain 0.35-0.77); fails the fold/1 K test (60.57 K above the fold) and the stored campaign report; full-power-level fuel-rich inlet 1203.24 K (+92.1 K over the 1111.1 K study criterion, report-only)",
       "c84": "calibration moved: Raptor 2 Pc 329.86 bar (was 329.78), RVac 2 area ratio 118.380 (was 117.932); the stored values are stale"
+    },
+    {
+      "step": 3,
+      "change": "ruling 19 §3.3: cooling-jacket ΔP/Pc: no film-cooled high-pressure methane value found (G-04 row 22); stays 0.977, search_log added, deviation direction recorded as two opposite biases (higher Pc raises it, film cooling lowers it). No value changed.",
+      "ox_rich_design_K": 932.0,
+      "fuel_rich_design_K": 1159.99,
+      "closes_at_design_temperatures": true,
+      "lowest_closing_fuel_rich_K": null,
+      "diagnostic_lowest_closing_ox_rich_K": null,
+      "ox_pump_discharge_over_pc": 2.642,
+      "fuel_pump_discharge_over_pc": 3.619,
+      "turbine_pr_ox": 1.9626,
+      "turbine_pr_fuel": 1.9977,
+      "gate_pump_over_pc": 3.041,
+      "gate_turbine_pr": 2.4,
+      "within_gates": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "fold_K": 1099.4158,
+      "margin_to_fold_K": 60.57,
+      "note": "Identical to step 2: nothing in the model changed.",
+      "c25": "fails: the calibrated Pc moved to 357.04 bar (vehicle.yaml 356.95 bar, derived value now stale); 2019 check +2.16 %",
+      "c26": "+2.16 % (536.4 vs 525.0 kg/s), within ±3 %",
+      "c45": "60 cases balance (loop gain 0.35-0.77); fails the fold/1 K test (60.57 K above the fold) and the stored campaign report; full-power-level fuel-rich inlet 1203.24 K (+92.1 K over the 1111.1 K study criterion, report-only)",
+      "c84": "calibration moved: Raptor 2 Pc 329.86 bar (was 329.78), RVac 2 area ratio 118.380 (was 117.932); the stored values are stale"
+    },
+    {
+      "step": 4,
+      "change": "ruling 19 §3.4: k_main_injector 0.15 (SP-125 liquid-injector rule, 1971) -> 0.078 (SSME Block IIA hot-gas side, BC98-04 slide 19, G-04 row 23); k_preburner_injector stays 0.15, re-sourced to SSME Block IIA 0.108-0.192 and NASA MSFC 2000/2010 (G-04 row 24).",
+      "ox_rich_design_K": 932.0,
+      "fuel_rich_design_K": 1159.99,
+      "closes_at_design_temperatures": true,
+      "lowest_closing_fuel_rich_K": null,
+      "diagnostic_lowest_closing_ox_rich_K": null,
+      "ox_pump_discharge_over_pc": 2.2983,
+      "fuel_pump_discharge_over_pc": 3.2753,
+      "turbine_pr_ox": 1.7886,
+      "turbine_pr_fuel": 1.8539,
+      "gate_pump_over_pc": 3.041,
+      "gate_turbine_pr": 2.4,
+      "within_gates": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "fold_K": 1065.6223,
+      "margin_to_fold_K": 94.37,
+      "note": "Last replacement of ruling 19 §3 (§3.5 shared throat is not changed, listed as a limitation). The fuel pump discharge / Pc 3.275 is still above its gate 3.041 (7.7 % over); the other three are inside. The design temperature has not been rederived yet (§4).",
+      "c25": "fails as in step 2: calibrated Pc 357.04 bar vs stored 356.95 bar (stale derived value)",
+      "c26": "+2.16 %, within ±3 % (the injector change does not enter C26)",
+      "c45": "design point 94.37 K above the fold 1065.62 K; full-power-level turbine inlets 1007.36 K ox-rich, 1199.27 K fuel-rich (+88.2 K over the 1111.1 K study criterion, report-only); fold/1 K test fails until the design temperature is rederived",
+      "c84": "as in step 2 (thrust chamber only): Raptor 2 Pc 329.86 bar, RVac 2 area ratio 118.380 (stored values stale)"
     }
   ]
 }
