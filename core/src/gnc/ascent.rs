@@ -12,9 +12,15 @@
 //! target plane. Unknowns (a, b, c, t_go) are found by Newton iteration with a
 //! finite-difference Jacobian on an RK4 prediction of the burn.
 
+use super::check::{self, InputError};
 use crate::env::constants::MU_EARTH;
 use crate::math::{acos, atan2, cos, sin};
 use nalgebra::{Matrix4, Vector3, Vector4};
+
+/// Largest number of RK4 steps a burn prediction may take (C113, numerical
+/// guard, not physics): 10⁶ steps is 10⁵ s at dt = 0.1 s, far beyond any
+/// burn, and stops a huge t or a tiny dt from running without end.
+pub const MAX_PREDICT_STEPS: usize = 1_000_000;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Vehicle {
@@ -228,7 +234,9 @@ pub fn solve_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle, gu
         }
         let step = j.lu().solve(&(-f0))?;
         p += step;
-        if p[3] <= 0.0 {
+        // C113: a Newton step to t_go ≤ 0 (or NaN) or to more than
+        // MAX_PREDICT_STEPS prediction steps is a failed solve, not a hang.
+        if !(p[3] > 0.0) || !((p[3] / dt).ceil() <= MAX_PREDICT_STEPS as f64) {
             return None;
         }
     }
@@ -243,6 +251,164 @@ pub fn orbit(s: &State) -> (f64, f64, f64) {
     let e = e_vec.norm();
     let p = h.norm_squared() / MU_EARTH;
     (p / (1.0 - e), p / (1.0 + e), acos(h.z / h.norm()))
+}
+
+// ---------------------------------------------------------------------------
+// C113: checked entry points. Each validates its arguments, calls the
+// unchecked function above unchanged (so legal inputs give bit-identical
+// results) and refuses a non-finite result instead of returning it.
+
+fn check_state(s: &State) -> Result<(), InputError> {
+    check::nonzero("state.r", &s.r)?;
+    check::finite_all("state.v", s.v.iter())?;
+    check::positive("state.m", s.m)
+}
+
+fn check_vehicle(veh: &Vehicle) -> Result<(), InputError> {
+    check::non_negative("vehicle.thrust", veh.thrust)?;
+    check::non_negative("vehicle.mdot", veh.mdot)
+}
+
+fn check_frame(fr: &(Vector3<f64>, Vector3<f64>, Vector3<f64>)) -> Result<(), InputError> {
+    check::nonzero("frame.h", &fr.0)?;
+    check::nonzero("frame.r", &fr.1)?;
+    check::finite_all("frame.n", fr.2.iter())
+}
+
+fn check_cutoff(cut: &Cutoff) -> Result<(), InputError> {
+    check::positive("cutoff.r", cut.r)?;
+    check::non_negative("cutoff.v", cut.v)?;
+    check::finite("cutoff.gamma", cut.gamma)
+}
+
+impl Target {
+    fn check(&self) -> Result<(), InputError> {
+        check::positive("target.r_perigee", self.r_perigee)?;
+        check::positive("target.r_apogee", self.r_apogee)?;
+        check::positive("target.r_cutoff", self.r_cutoff)?;
+        check::finite("target.inclination", self.inclination)?;
+        if self.r_apogee < self.r_perigee {
+            return Err(InputError::OutOfDomain("target.r_apogee"));
+        }
+        Ok(())
+    }
+
+    /// Checked [`Target::cutoff_conditions`]: radii finite and > 0, apogee ≥
+    /// perigee, and r_cutoff inside the ellipse's reach (otherwise v² < 0).
+    pub fn try_cutoff_conditions(&self) -> Result<(f64, f64), InputError> {
+        self.check()?;
+        let (v, g) = self.cutoff_conditions();
+        check::finite_result("cutoff_conditions", [v, g].iter())?;
+        Ok((v, g))
+    }
+
+    /// Checked [`Target::cutoff`].
+    pub fn try_cutoff(&self) -> Result<Cutoff, InputError> {
+        let (v, gamma) = self.try_cutoff_conditions()?;
+        Ok(Cutoff { r: self.r_cutoff, v, gamma })
+    }
+}
+
+/// Checked [`target_plane_normal`]: r and r × v must be non-zero (the plane of motion must exist).
+pub fn try_target_plane_normal(r: &Vector3<f64>, v: &Vector3<f64>, inc: f64) -> Result<Vector3<f64>, InputError> {
+    check::nonzero("r", r)?;
+    check::finite_all("v", v.iter())?;
+    check::finite("inc", inc)?;
+    check::nonzero("r x v", &r.cross(v))?;
+    let n = target_plane_normal(r, v, inc);
+    check::finite_result("target_plane_normal", n.iter())?;
+    Ok(n)
+}
+
+/// Checked [`steer`]: the steering vector must have a direction.
+pub fn try_steer(frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p: &Vector4<f64>, tau: f64) -> Result<Vector3<f64>, InputError> {
+    check_frame(frame)?;
+    check::finite_all("p", p.iter())?;
+    check::finite("tau", tau)?;
+    let u = steer(frame, p, tau);
+    check::finite_result("steer", u.iter())?;
+    Ok(u)
+}
+
+/// Checked [`predict`]: mass > 0, burn time ≥ 0, step dt > 0, and the burn
+/// must not use up the whole mass (m − ṁ t > 0).
+pub fn try_predict(s0: &State, frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p: &Vector4<f64>, t: f64, veh: &Vehicle, dt: f64) -> Result<State, InputError> {
+    check_state(s0)?;
+    check_frame(frame)?;
+    check::finite_all("p", p.iter())?;
+    check::non_negative("t", t)?;
+    check_vehicle(veh)?;
+    check::positive("dt", dt)?;
+    if !((t / dt).ceil() <= MAX_PREDICT_STEPS as f64) {
+        return Err(InputError::OutOfDomain("t / dt (more than MAX_PREDICT_STEPS)"));
+    }
+    if !(s0.m - veh.mdot * t > 0.0) {
+        return Err(InputError::OutOfDomain("t (burn uses up the mass)"));
+    }
+    let s = predict(s0, frame, p, t, veh, dt);
+    check::finite_result("predict", s.r.iter().chain(s.v.iter()).chain([s.m].iter()))?;
+    Ok(s)
+}
+
+/// Checked [`frame`]: r and n must be non-zero and not parallel.
+pub fn try_frame(s: &State, n: &Vector3<f64>) -> Result<(Vector3<f64>, Vector3<f64>, Vector3<f64>), InputError> {
+    check_state(s)?;
+    check::nonzero("n", n)?;
+    let f = frame(s, n);
+    check::finite_result("frame", f.0.iter().chain(f.1.iter()))?;
+    Ok(f)
+}
+
+/// Checked [`initial_guess`].
+pub fn try_initial_guess(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle) -> Result<Vector4<f64>, InputError> {
+    try_initial_guess_cutoff(s, n, &tgt.try_cutoff()?, veh)
+}
+
+/// Checked [`initial_guess_cutoff`]: thrust and ṁ must be > 0 (exhaust speed thrust/ṁ).
+pub fn try_initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle) -> Result<Vector4<f64>, InputError> {
+    check_state(s)?;
+    check::nonzero("n", n)?;
+    check_cutoff(cut)?;
+    check::positive("vehicle.thrust", veh.thrust)?;
+    check::positive("vehicle.mdot", veh.mdot)?;
+    let g = initial_guess_cutoff(s, n, cut, veh);
+    check::finite_result("initial_guess", g.iter())?;
+    Ok(g)
+}
+
+/// Checked [`solve`]: `Err` for illegal arguments, `Ok(None)` when Newton does not converge.
+pub fn try_solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Result<Option<Vector4<f64>>, InputError> {
+    try_solve_cutoff(s, n, &tgt.try_cutoff()?, veh, guess, dt)
+}
+
+/// Checked [`solve_cutoff`].
+pub fn try_solve_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Result<Option<Vector4<f64>>, InputError> {
+    check_state(s)?;
+    check::nonzero("n", n)?;
+    check_cutoff(cut)?;
+    check::positive("vehicle.thrust", veh.thrust)?;
+    check::positive("vehicle.mdot", veh.mdot)?;
+    check::finite_all("guess", guess.iter())?;
+    check::positive("dt", dt)?;
+    check::nonzero("n x r", &n.cross(&s.r))?;
+    if !(guess[3] > 0.0) {
+        return Err(InputError::OutOfDomain("guess.t_go"));
+    }
+    if !((guess[3] / dt).ceil() <= MAX_PREDICT_STEPS as f64) {
+        return Err(InputError::OutOfDomain("guess.t_go / dt (more than MAX_PREDICT_STEPS)"));
+    }
+    Ok(solve_cutoff(s, n, cut, veh, guess, dt).filter(|p| p.iter().all(|x| x.is_finite())))
+}
+
+/// Checked [`orbit`]: needs r ≠ 0 and a non-zero angular momentum; a
+/// parabolic orbit (infinite apogee) is reported as a non-finite result.
+pub fn try_orbit(s: &State) -> Result<(f64, f64, f64), InputError> {
+    // The whole state is checked, the mass included, though orbit() ignores m.
+    check_state(s)?;
+    check::nonzero("r x v", &s.r.cross(&s.v))?;
+    let o = orbit(s);
+    check::finite_result("orbit", [o.0, o.1, o.2].iter())?;
+    Ok(o)
 }
 
 #[cfg(test)]

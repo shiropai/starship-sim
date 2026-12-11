@@ -2,6 +2,7 @@
 //! point-mass gravity plus measured (noisy) specific force, updated with
 //! position fixes. Noise levels come from the sensor catalog / design values.
 
+use super::check::{self, InputError};
 use crate::env::constants::MU_EARTH;
 use nalgebra::{Matrix3, Matrix6, Matrix3x6, SMatrix, Vector3, Vector6};
 
@@ -78,6 +79,11 @@ impl Ekf {
     /// Position-fix update. Returns false (and leaves the state unchanged)
     /// if the innovation covariance cannot be inverted (external audit #5).
     pub fn update_position(&mut self, z: &Vector3<f64>) -> bool {
+        // C113: a non-finite fix would pass the Cholesky test (S does not
+        // depend on z) and write NaN into the state; refuse it instead.
+        if !z.iter().all(|x| x.is_finite()) {
+            return false;
+        }
         let mut h = Matrix3x6::<f64>::zeros();
         h.fixed_view_mut::<3, 3>(0, 0).copy_from(&Matrix3::identity());
         let r = Matrix3::identity() * self.sigma_r * self.sigma_r;
@@ -97,4 +103,60 @@ impl Ekf {
         self.p = ikh * self.p * ikh.transpose() + k * r * k.transpose();
         true
     }
+
+    fn check(&self) -> Result<(), InputError> {
+        check::finite_all("ekf.x", self.x.iter())?;
+        check::nonzero("ekf.x position", &Vector3::new(self.x[0], self.x[1], self.x[2]))?;
+        check::finite_all("ekf.p", self.p.iter())?;
+        check::non_negative("ekf.accel_psd", self.accel_psd)?;
+        check::positive("ekf.sigma_r", self.sigma_r)
+    }
+
+    /// Checked [`Ekf::predict`] (C113): state, covariance and PSD finite,
+    /// specific force finite, dt > 0; on error the filter is unchanged.
+    pub fn try_predict(&mut self, a_meas: &Vector3<f64>, dt: f64) -> Result<(), InputError> {
+        self.check()?;
+        check::finite_all("a_meas", a_meas.iter())?;
+        check::positive("dt", dt)?;
+        let mut n = self.clone();
+        n.predict(a_meas, dt);
+        check::finite_result("ekf.predict", n.x.iter().chain(n.p.iter()))?;
+        *self = n;
+        Ok(())
+    }
+
+    /// Checked [`Ekf::update_position`] (C113): σ_r > 0, finite fix; an
+    /// innovation covariance that is not positive definite is an error too.
+    /// On error the filter is unchanged.
+    pub fn try_update_position(&mut self, z: &Vector3<f64>) -> Result<(), InputError> {
+        self.check()?;
+        check::finite_all("z", z.iter())?;
+        let mut n = self.clone();
+        if !n.update_position(z) {
+            return Err(InputError::OutOfDomain("innovation covariance not positive definite"));
+        }
+        check::finite_result("ekf.update_position", n.x.iter().chain(n.p.iter()))?;
+        *self = n;
+        Ok(())
+    }
+}
+
+/// Checked [`propagate`] (C113): r ≠ 0, finite state and force, dt > 0.
+pub fn try_propagate(x: &State, a: &Vector3<f64>, dt: f64) -> Result<State, InputError> {
+    check::finite_all("x", x.iter())?;
+    check::nonzero("x position", &Vector3::new(x[0], x[1], x[2]))?;
+    check::finite_all("a", a.iter())?;
+    check::positive("dt", dt)?;
+    let n = propagate(x, a, dt);
+    check::finite_result("propagate", n.iter())?;
+    Ok(n)
+}
+
+/// Checked [`psd_from_sample_sigma`] (C113): σ ≥ 0, dt > 0.
+pub fn try_psd_from_sample_sigma(sigma: f64, dt: f64) -> Result<f64, InputError> {
+    check::non_negative("sigma", sigma)?;
+    check::positive("dt", dt)?;
+    let q = psd_from_sample_sigma(sigma, dt);
+    check::finite_result("psd", [q].iter())?;
+    Ok(q)
 }
