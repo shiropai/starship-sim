@@ -1,0 +1,51 @@
+# R. C. Blanchard, K. T. Larman, C. D. Moats, Rarefied-Flow Shuttle
+# Aerodynamics Flight Model, J. Spacecraft and Rockets 31(4) 550-556 (1994),
+# NTRS 19960023958 (source id BLM1994 in data/vehicle.yaml and
+# data/aero_analogs.yaml). Fig. 11 (journal p. 554, PDF p. 6): "Model
+# comparison with wind-tunnel and computational data", C_N/C_A against Kn
+# (reference length: mean aerodynamic chord), alpha 40 deg, body flap and
+# elevon 0 deg. Text p. 555: the wind-tunnel points are Orbiter Project data
+# on a 1.0 % model in a hypersonic shock tunnel, Mach up to 16, viscous
+# interaction parameter up to 0.06, "up to Kn ~ 0.002", no real-gas effects;
+# the squares are DSMC on a flat plate (thickness and nose radius 0.5 m,
+# length 12 m) by Dogra & Moss (the paper's ref. 21).
+# D-12 (C101). Digitized 2026-12-11 by Duet; the capture record is below and
+# the scripts are in tools/ next to this file.
+source: https://ntrs.nasa.gov/api/citations/19960023958/downloads/19960023958.pdf
+capture:
+  pdf_sha256: cdd193d0864e3877be688e8c2ab70aaa8d09f0a6d7d9742d2d24abd1009725d1
+  pdf_bytes: 596570
+  render: "pdftoppm -r 600 -f 6 -l 6 (5084 x 6600 px), crop box (2960, 2140, 4860, 3220) = 1900 x 1080 px"
+  axes: "tools/fig11_axes.py: 7 decade ticks of the x axis (log10 Kn -5..1, at the axis line, which is rotated by 0.76 deg in the scan) and 6 ticks of the y axis (0..25); affine map fitted by least squares to the 13 ticks"
+  calibration_max_abs_residual: { log10_kn: 0.011, cn_over_ca: 0.031 }
+  scale: { px_per_decade: 285.2, px_per_unit: 34.94 }
+  markers: "tools/fig11_digitize.py with tools/fig11_seeds.json: an outline template (circle or square) is moved around a starting point placed by eye; searched over +-8 px in 0.5 px steps and over the half-sizes listed in the seeds; two scores, run as 'python -I tools/fig11_digitize.py fig11.png tools/fig11_seeds.json dark' (fit A) and '... contrast' (fit B): (A) dark fraction on the outline, (B) dark on the outline minus dark 4 px inside it, so the thick model curve that crosses several circles pulls (B) less. The value is fit (B)."
+  uncertainty_rule: "per axis: calibration max residual + max(2 px, |fit A - fit B|) / scale. A bound, not a standard deviation (both terms are maxima, not spreads)."
+columns: [id, dataset, log10_kn, cn_over_ca, u_log10_kn, u_cn_over_ca, fit_a_px, fit_b_px]
+rows:
+  - [WT1, wind_tunnel, -4.070, 16.49, 0.018, 0.09, [373.7, 355.2], [372.2, 355.7]]
+  - [WT2, wind_tunnel, -3.470, 13.12, 0.027, 0.32, [538.7, 481.3], [543.2, 471.3]]
+  - [WT3, wind_tunnel, -3.105, 10.65, 0.018, 0.09, [645.2, 558.3], [647.2, 556.3]]
+  - [WT4, wind_tunnel, -2.931, 10.48, 0.018, 0.09, [696.7, 561.3], [696.7, 561.3]]
+  - [WT5, wind_tunnel, -3.027, 9.94, 0.022, 0.15, [672.3, 584.7], [669.3, 580.7]]
+  - [WT6, wind_tunnel, -2.679, 7.70, 0.029, 0.13, [763.7, 661.3], [768.7, 657.8]]
+  - [DSMC1, dsmc_flat_plate, -1.954, 4.65, 0.018, 0.09, [975.2, 761.5], [975.2, 761.5]]
+  - [DSMC2, dsmc_flat_plate, -0.581, 1.94, 0.018, 0.09, [1366.7, 851.2], [1366.7, 851.2]]
+  - [DSMC3, dsmc_flat_plate, 0.168, 1.47, 0.018, 0.09, [1580.3, 867.0], [1580.3, 865.0]]
+  - [DSMC4, dsmc_flat_plate, 0.617, 1.29, 0.018, 0.12, [1708.0, 872.7], [1708.5, 869.7]]
+# The model curve of the figure, traced at the decade ticks with
+# tools/fig11_curve.py (centre of the dark run on the column; 1e-5 sits on the
+# y axis and 1e-2 under the DSMC1 square, so neither is read). A check of the
+# calibration against an independent number: the curve is eqs. (15)-(16).
+# C107 states the values the G-05 deliverable computed with the same
+# constants: 16.13, 9.35, 1.86, 1.11, 0.90 at these Kn. The traced 1e-4 point
+# is 0.30 (1.9 %) above it; the others are within 0.08. Report-only here (C101
+# is data only; the bridge and its end values belong to C107).
+model_curve_trace:
+  columns: [log10_kn, cn_over_ca, dark_run_rows]
+  rows:
+    - [-4, 16.43, [352, 363]]
+    - [-3, 9.43, [592, 605]]
+    - [-1, 1.86, [852, 859]]
+    - [0, 1.10, [876, 881]]
+    - [1, 0.91, [878, 885]]
