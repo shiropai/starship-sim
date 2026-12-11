@@ -14,7 +14,7 @@
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
-use starship_core::raptor::l1::{design_turbines, solve, L1Params};
+use starship_core::raptor::l1::{design_turbines, solve, L1Error, L1Params};
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 
@@ -74,15 +74,66 @@ fn params(doc: &Value) -> L1Params {
     }
 }
 
-/// Design-point ratios [ox pump / Pc, fuel pump / Pc, ox turbine PR, fuel turbine PR].
-fn design_ratios(doc: &Value) -> [f64; 4] {
-    let mut p = params(doc);
-    let l1 = |k: &str| val(doc, &format!("raptor.raptor3.l1.{k}"));
-    let d = design_turbines(&p, P0, l1("turbine_inlet_temperature_opb"), l1("turbine_inlet_temperature_fpb")).expect("MA-002 design point");
+/// Design-point state for the replacement log (ruling 19 §4). The design
+/// temperatures stay at the vehicle.yaml values until every replacement is
+/// done (§4: rederived afterwards). If the design point does not close there,
+/// the lowest fuel-rich design temperature that closes it is found (scan up
+/// in 5 K, then bisect to 0.01 K) and the ratios are given there, so the log
+/// shows how far the replacement moved the engine.
+struct State {
+    t_opb_design: f64,
+    t_fpb_design: f64,
+    closes_at_design: bool,
+    /// Lowest closing fuel-rich temperature (ox-rich at its design value), if any in the table.
+    t_fpb_lowest_closing: Option<f64>,
+    /// Diagnostic only, when no fuel-rich temperature closes: lowest closing
+    /// ox-rich temperature with the fuel-rich one at its design value.
+    t_opb_lowest_closing: Option<f64>,
+    ratios: [f64; 4],
+}
+
+fn ratios_at(p0: &L1Params, t_opb: f64, t_fpb: f64) -> Result<[f64; 4], L1Error> {
+    let d = design_turbines(p0, P0, t_opb, t_fpb)?;
+    let mut p = p0.clone();
     p.opb_mixture_ratio = d.opb_mixture_ratio;
     p.fpb_mixture_ratio = d.fpb_mixture_ratio;
-    let s = solve(&p, P0).unwrap();
-    [s.p_pump_ox_out / p.chamber_pressure, s.p_pump_fuel_out / p.chamber_pressure, s.pr_turbine_ox, s.pr_turbine_fuel]
+    let s = solve(&p, P0)?;
+    Ok([s.p_pump_ox_out / p.chamber_pressure, s.p_pump_fuel_out / p.chamber_pressure, s.pr_turbine_ox, s.pr_turbine_fuel])
+}
+
+/// Lowest temperature in [lo, lo + 1000] at which `closes` holds, scanning up
+/// in 5 K and bisecting to 0.01 K; None if the table ends first.
+fn lowest_closing(lo: f64, closes: impl Fn(f64) -> Result<[f64; 4], L1Error>) -> Option<f64> {
+    let mut hi = lo;
+    loop {
+        match closes(hi) {
+            Ok(_) => break,
+            Err(L1Error::OutOfTable(..)) => return None,
+            Err(_) => hi += 5.0,
+        }
+        if hi > lo + 1000.0 { return None; }
+    }
+    let mut l = (hi - 5.0).max(lo);
+    while hi - l > 0.01 {
+        let m = 0.5 * (l + hi);
+        if closes(m).is_ok() { hi = m } else { l = m }
+    }
+    Some(hi)
+}
+
+fn design_state(doc: &Value) -> State {
+    let p = params(doc);
+    let l1 = |k: &str| val(doc, &format!("raptor.raptor3.l1.{k}"));
+    let (to, tf) = (l1("turbine_inlet_temperature_opb"), l1("turbine_inlet_temperature_fpb"));
+    let base = State { t_opb_design: to, t_fpb_design: tf, closes_at_design: false, t_fpb_lowest_closing: None, t_opb_lowest_closing: None, ratios: [f64::NAN; 4] };
+    if let Ok(r) = ratios_at(&p, to, tf) {
+        return State { closes_at_design: true, ratios: r, ..base };
+    }
+    if let Some(t) = lowest_closing(tf, |t| ratios_at(&p, to, t)) {
+        return State { t_fpb_lowest_closing: Some(t), ratios: ratios_at(&p, to, t).unwrap(), ..base };
+    }
+    let t = lowest_closing(to, |t| ratios_at(&p, t, tf)).expect("no closing design point in either preburner table");
+    State { t_opb_lowest_closing: Some(t), ratios: ratios_at(&p, t, tf).unwrap(), ..base }
 }
 
 #[test]
@@ -97,30 +148,37 @@ fn c99_reference_gates() {
     assert!(rd >= 2.40 - 1e-12 && rd < pump_hi);
 }
 
+/// The last step of data/reports/c99_steps.json must match the model as it
+/// stands; earlier steps are the frozen record of the replacements already
+/// made (each was checked by this test when it was the last one).
 #[test]
-fn c99_step0_report_matches_model() {
+fn c99_latest_step_matches_model() {
     let doc = yaml("data/vehicle.yaml");
     let r = yaml("data/reference/raptor/c99_reference_engines.yaml");
     let (g_pump, g_pr, _, _) = gates(&r);
-    let x = design_ratios(&doc);
+    let st = design_state(&doc);
+    let x = st.ratios;
     let pass = [x[0] <= g_pump, x[1] <= g_pump, x[2] <= g_pr, x[3] <= g_pr];
-    println!("C99 step 0: ox pump/Pc {:.4}, fuel pump/Pc {:.4} (gate {g_pump:.3}); PR ox {:.4}, fuel {:.4} (gate {g_pr:.2}); within gates {pass:?}", x[0], x[1], x[2], x[3]);
-    let path = format!("{ROOT}/data/reports/c99_steps.json");
-    let entry = serde_json::json!({
-        "step": 0,
-        "change": "none (baseline before ruling 19 §3 replacements)",
-        "ox_pump_discharge_over_pc": (x[0] * 1e4).round() / 1e4,
-        "fuel_pump_discharge_over_pc": (x[1] * 1e4).round() / 1e4,
-        "turbine_pr_ox": (x[2] * 1e4).round() / 1e4,
-        "turbine_pr_fuel": (x[3] * 1e4).round() / 1e4,
-        "gate_pump_over_pc": (g_pump * 1e4).round() / 1e4,
+    println!("C99 latest: design ox-rich {:.2} K / fuel-rich {:.2} K closes {}; lowest closing fuel-rich {:?} K, ox-rich (diagnostic) {:?} K; ox pump/Pc {:.4}, fuel pump/Pc {:.4} (gate {g_pump:.3}); PR ox {:.4}, fuel {:.4} (gate {g_pr:.2}); within gates {pass:?}", st.t_opb_design, st.t_fpb_design, st.closes_at_design, st.t_fpb_lowest_closing, st.t_opb_lowest_closing, x[0], x[1], x[2], x[3]);
+    let r4 = |v: f64| (v * 1e4).round() / 1e4;
+    let model = serde_json::json!({
+        "ox_rich_design_K": st.t_opb_design,
+        "fuel_rich_design_K": st.t_fpb_design,
+        "closes_at_design_temperatures": st.closes_at_design,
+        "lowest_closing_fuel_rich_K": st.t_fpb_lowest_closing.map(|t| (t * 100.0).round() / 100.0),
+        "diagnostic_lowest_closing_ox_rich_K": st.t_opb_lowest_closing.map(|t| (t * 100.0).round() / 100.0),
+        "ox_pump_discharge_over_pc": r4(x[0]),
+        "fuel_pump_discharge_over_pc": r4(x[1]),
+        "turbine_pr_ox": r4(x[2]),
+        "turbine_pr_fuel": r4(x[3]),
+        "gate_pump_over_pc": r4(g_pump),
         "gate_turbine_pr": g_pr,
         "within_gates": pass,
     });
-    if std::env::var("UPDATE_C99").is_ok() {
-        let doc = serde_json::json!({ "note": "C99 replacement log (ruling 19 §4): one analog replaced per step; recorded to show the effect, never to decide a replacement. Raptor at its rated design point, SSME references at 104.5 % RPL.", "steps": [entry] });
-        std::fs::write(&path, serde_json::to_string_pretty(&doc).unwrap() + "\n").unwrap();
+    let path = format!("{ROOT}/data/reports/c99_steps.json");
+    let stored: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let last = stored["steps"].as_array().unwrap().last().unwrap();
+    for (k, v) in model.as_object().unwrap() {
+        assert_eq!(&last[k], v, "c99_steps.json last step, field {k}: stored {} vs model {v}", last[k]);
     }
-    let stored: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path).expect("run with UPDATE_C99=1")).unwrap();
-    assert_eq!(stored["steps"][0], entry, "data/reports/c99_steps.json step 0 is stale");
 }

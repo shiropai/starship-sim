@@ -15,7 +15,44 @@
         false,
         false,
         false
-      ]
+      ],
+      "ox_rich_design_K": 932.0,
+      "fuel_rich_design_K": 1159.99,
+      "closes_at_design_temperatures": true,
+      "fold_K": 1159.4609,
+      "margin_to_fold_K": 0.53,
+      "c25": "OPB 1146.2 bar 932 K (PR 2.792), FPB 1167.7 bar 1160 K (PR 2.845), pumps LOX 88.7 MW, CH4 88.3 MW",
+      "c26": "Pc 253 bar -> 535.5 kg/s vs FAA-implied 525.0 kg/s (+2.00 %), within ±3 %",
+      "c45": "60 cases balance; full-power-level fuel-rich inlet +107.2 K over the 1111.1 K study criterion (report-only)",
+      "c84": "Raptor 2 Pc 329.78 bar -> F_sl 2256.0 kN; RVac 2 F_vac 2530.0 kN"
+    },
+    {
+      "step": 1,
+      "change": "ruling 19 §3.1: turbopump efficiencies SP-8107 (1973) -> SSME Block IIA BC98-04 (1998): eta_pump_ox 0.781->0.718 (main stage), eta_pump_fuel 0.741->0.750, eta_turbine_ox 0.729->0.746, eta_turbine_fuel 0.79->0.811 (G-04 rows 14-17)",
+      "ox_rich_design_K": 932.0,
+      "fuel_rich_design_K": 1159.99,
+      "closes_at_design_temperatures": false,
+      "lowest_closing_fuel_rich_K": null,
+      "diagnostic_lowest_closing_ox_rich_K": 963.17,
+      "ox_pump_discharge_over_pc": 3.177,
+      "fuel_pump_discharge_over_pc": 4.154,
+      "turbine_pr_ox": 2.4023,
+      "turbine_pr_fuel": 2.3755,
+      "gate_pump_over_pc": 3.041,
+      "gate_turbine_pr": 2.4,
+      "within_gates": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "fold_K": null,
+      "margin_to_fold_K": null,
+      "note": "The design point no longer closes at the design temperatures (ox-rich 932 K, fuel-rich 1159.99 K): loop gain reaches 1 on the LOX shaft. No fuel-rich temperature in the preburner table closes it (1250 K: loop gain 1; above ~1350 K out of table). The cause is the LOX pump efficiency drop 0.781 -> 0.718; reverting only that one closes it, reverting any of the other three does not. Diagnostic only (not a design choice; ruling 3 keeps ox-rich at 932 K and §4 rederives the design temperature after all replacements): with fuel-rich at 1159.99 K the lowest closing ox-rich temperature is 963.17 K; the ratios above are at that point.",
+      "c25": "fails: no design point at the design temperatures (PowerInfeasible, loop gain 1)",
+      "c26": "unchanged: +2.00 % (C26 uses Pc, A*, c* only, not the turbomachinery)",
+      "c45": "fails: no design point at the design temperatures",
+      "c84": "unchanged: Raptor 2 F_sl 2256.0 kN, F_vac 2530.0 kN (thrust chamber only)"
     }
   ]
 }
