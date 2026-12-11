@@ -23,11 +23,11 @@ fn c06_j2_nodal_precession() {
     let inc = 45f64.to_radians();
     let v = (MU_EARTH / a).sqrt();
     let inertia = Matrix3::identity();
-    let mut s = BodyState::new(
+    let mut s = BodyState::try_new(
         Vector3::new(a, 0.0, 0.0),
         Vector3::new(0.0, v * inc.cos(), v * inc.sin()),
         1.0,
-    );
+    ).unwrap();
     let h = 1.0;
     let t_end = 10.0 * 86_400.0;
     let steps = (t_end / h) as usize;

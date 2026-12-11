@@ -27,7 +27,7 @@ fn c05_circular_orbit_100_revs() {
     let steps = (100.0 * period / h).ceil() as usize;
 
     let inertia = Matrix3::identity();
-    let mut s = BodyState::new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v0, 0.0), 1.0);
+    let mut s = BodyState::try_new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v0, 0.0), 1.0).unwrap();
     let e0 = energy(&s);
     let h0 = s.r.cross(&s.v).norm();
     let (mut de_max, mut dh_max) = (0.0f64, 0.0f64);

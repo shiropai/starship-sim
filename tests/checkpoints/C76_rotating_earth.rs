@@ -14,8 +14,8 @@
 
 use nalgebra::Vector3;
 use starship_core::env::constants::{MU_EARTH, OMEGA_EARTH, R_EARTH_EQ};
-use starship_core::gnc::entry::{density, step as step2, EntryModel, EntryState};
-use starship_core::gnc::entry3d::{deriv, from_spherical, jacobi_point_mass, omega, step, Aero3, Env3, State3};
+use starship_core::gnc::entry::{try_density, try_step as step2, EntryModel, EntryState};
+use starship_core::gnc::entry3d::{deriv, try_from_spherical, try_jacobi_point_mass, try_omega, try_step, Aero3, Env3, State3};
 #[path = "../support/gates.rs"]
 mod gates;
 
@@ -24,12 +24,12 @@ const NO_AERO: Aero3 = Aero3 { mass: 1.0, sref: 0.0, cl: 0.0, cd: 0.0 };
 #[test]
 fn c76_energy_integral_in_rotating_frame() {
     let env = Env3 { spin: 1.0, j2: 0.0 };
-    let mut s = from_spherical(20f64.to_radians(), -100f64.to_radians(), R_EARTH_EQ + 400e3, 7300.0, 0.5f64.to_radians(), 70f64.to_radians());
-    let e0 = jacobi_point_mass(&s, 1.0);
+    let mut s = try_from_spherical(20f64.to_radians(), -100f64.to_radians(), R_EARTH_EQ + 400e3, 7300.0, 0.5f64.to_radians(), 70f64.to_radians()).unwrap();
+    let e0 = try_jacobi_point_mass(&s, 1.0).unwrap();
     let mut worst = 0.0f64;
     for _ in 0..3000 {
-        s = step(&s, &NO_AERO, 0.0, env, &|_| 0.0, 1.0);
-        worst = worst.max(((jacobi_point_mass(&s, 1.0) - e0) / e0).abs());
+        s = try_step(&s, &NO_AERO, 0.0, env, &|_| 0.0, 1.0).unwrap();
+        worst = worst.max(((try_jacobi_point_mass(&s, 1.0).unwrap() - e0) / e0).abs());
     }
     println!("C76: rotating-frame energy integral, worst relative drift over 3000 s: {worst:.1e}");
     gates::gate("C76.rotating_energy_drift", worst);
@@ -39,14 +39,14 @@ fn c76_energy_integral_in_rotating_frame() {
 #[test]
 fn c76_matches_inertial_integration() {
     let env = Env3 { spin: 1.0, j2: 1.0 };
-    let s0 = from_spherical(26f64.to_radians(), -97f64.to_radians(), R_EARTH_EQ + 120e3, 7400.0, -1f64.to_radians(), 95f64.to_radians());
+    let s0 = try_from_spherical(26f64.to_radians(), -97f64.to_radians(), R_EARTH_EQ + 120e3, 7400.0, -1f64.to_radians(), 95f64.to_radians()).unwrap();
     let (dt, n) = (0.5, 4000);
     let mut s = s0;
     for _ in 0..n {
-        s = step(&s, &NO_AERO, 0.0, env, &|_| 0.0, dt);
+        s = try_step(&s, &NO_AERO, 0.0, env, &|_| 0.0, dt).unwrap();
     }
     // Inertial frame coincides with ECEF at t = 0.
-    let w = omega(1.0);
+    let w = try_omega(1.0).unwrap();
     let (mut r, mut v) = (s0.r, s0.v + w.cross(&s0.r));
     let f = |r: &Vector3<f64>| starship_core::env::gravity::accel(r);
     for _ in 0..n {
@@ -77,12 +77,12 @@ fn c76_reduces_to_planar_model() {
     let env = Env3 { spin: 0.0, j2: 0.0 };
     let (h0, v0, g0) = (121_920.0, 7400.0, -0.8f64.to_radians());
     let mut p = EntryState { h: h0, range: 0.0, v: v0, gamma: g0 };
-    let mut s = from_spherical(0.0, 0.0, R_EARTH_EQ + h0, v0, g0, 90f64.to_radians());
-    let rho = |r: &Vector3<f64>| density(r.norm() - R_EARTH_EQ);
+    let mut s = try_from_spherical(0.0, 0.0, R_EARTH_EQ + h0, v0, g0, 90f64.to_radians()).unwrap();
+    let rho = |r: &Vector3<f64>| try_density(r.norm() - R_EARTH_EQ).unwrap();
     let dt = 0.05;
     for _ in 0..12_000 {
-        p = step2(&p, 0.0, &planar, dt);
-        s = step(&s, &a, 0.0, env, &rho, dt);
+        p = step2(&p, 0.0, &planar, dt).unwrap();
+        s = try_step(&s, &a, 0.0, env, &rho, dt).unwrap();
     }
     let h = s.r.norm() - R_EARTH_EQ;
     let range = R_EARTH_EQ * s.r.y.atan2(s.r.x);
@@ -110,7 +110,7 @@ fn lu_rao(lat: f64, r: f64, v: f64, g: f64, psi: f64, lift: f64, drag: f64, sigm
 /// The same rates projected from the vector model by finite differences of
 /// (V, γ, ψ) along the derivative.
 fn projected(lat: f64, lon: f64, r: f64, v: f64, g: f64, psi: f64, a: &Aero3, rho: f64, sigma: f64) -> [f64; 3] {
-    let s = from_spherical(lat, lon, r, v, g, psi);
+    let s = try_from_spherical(lat, lon, r, v, g, psi).unwrap();
     let d = deriv(&s, a, sigma, Env3 { spin: 1.0, j2: 0.0 }, &|_| rho);
     let polar = |s: &State3| {
         let up = s.r.normalize();

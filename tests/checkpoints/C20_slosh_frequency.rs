@@ -3,7 +3,7 @@
 //! Abramson, NASA SP-106 (1966), eq. 2.19 (report p. 22), within 1 %.
 //! Tank radius / fill depths / accelerations are test inputs, not vehicle data.
 
-use starship_core::fluid::slosh::{first_mode_omega, xi11, SloshPendulum};
+use starship_core::fluid::slosh::{try_first_mode_omega, xi11, SloshPendulum};
 use starship_core::PHYSICS_DT;
 #[path = "../support/gates.rs"]
 mod gates;
@@ -24,7 +24,7 @@ fn measured_omega(p: &mut SloshPendulum, g: f64, seconds: f64) -> f64 {
     let mut crossings = Vec::new();
     let mut prev = p.theta;
     for i in 0..steps {
-        p.step(PHYSICS_DT, g, 0.0);
+        p.try_step(PHYSICS_DT, g, 0.0).unwrap();
         if prev < 0.0 && p.theta >= 0.0 {
             let f = -prev / (p.theta - prev);
             crossings.push((i as f64 + f) * PHYSICS_DT);
@@ -42,8 +42,8 @@ fn c20_time_domain_model_matches_analytic_frequency() {
     let mut worst = 0.0f64;
     for &g in &[9.80665, 20.0, 40.0] {
         for &depth in &[0.5, 2.0, 4.5, 20.0] {
-            let w = first_mode_omega(g, radius, depth);
-            let mut p = SloshPendulum::for_cylinder(g, radius, depth, 0.0);
+            let w = try_first_mode_omega(g, radius, depth).unwrap();
+            let mut p = SloshPendulum::try_for_cylinder(g, radius, depth, 0.0).unwrap();
             let wm = measured_omega(&mut p, g, 60.0);
             let rel = ((wm - w) / w).abs();
             worst = worst.max(rel);
@@ -56,11 +56,11 @@ fn c20_time_domain_model_matches_analytic_frequency() {
 
 #[test]
 fn c20_baffle_damping_decays() {
-    let mut p = SloshPendulum::for_cylinder(9.80665, 4.5, 4.5, 0.05);
+    let mut p = SloshPendulum::try_for_cylinder(9.80665, 4.5, 4.5, 0.05).unwrap();
     p.theta = 0.01;
     let mut peak_late = 0.0f64;
     for i in 0..60_000 {
-        p.step(PHYSICS_DT, 9.80665, 0.0);
+        p.try_step(PHYSICS_DT, 9.80665, 0.0).unwrap();
         if i > 50_000 {
             peak_late = peak_late.max(p.theta.abs());
         }
@@ -124,8 +124,8 @@ fn c20_frequency_matches_independent_sp106_and_table_root() {
     for &g in &[9.80665, 20.0, 40.0] {
         for &depth in &[0.5, 2.0, 4.5, 20.0] {
             let w_ref = omega_independent(xi_ind, g, radius, depth);
-            worst_formula = worst_formula.max(((first_mode_omega(g, radius, depth) - w_ref) / w_ref).abs());
-            let mut p = SloshPendulum::for_cylinder(g, radius, depth, 0.0);
+            worst_formula = worst_formula.max(((try_first_mode_omega(g, radius, depth).unwrap() - w_ref) / w_ref).abs());
+            let mut p = SloshPendulum::try_for_cylinder(g, radius, depth, 0.0).unwrap();
             worst_model = worst_model.max(((measured_omega(&mut p, g, 60.0) - w_ref) / w_ref).abs());
             // Broken 1: depth factor dropped (deep-tank formula everywhere).
             let b1 = (g / radius * xi_ind).sqrt();

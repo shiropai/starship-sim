@@ -47,12 +47,12 @@ pub struct Env3 {
 }
 
 /// Earth rotation vector [rad/s] (ECEF +Z), scaled by `spin`.
-pub fn omega(spin: f64) -> Vector3<f64> {
+pub(crate) fn omega(spin: f64) -> Vector3<f64> {
     Vector3::new(0.0, 0.0, OMEGA_EARTH * spin)
 }
 
 /// Aerodynamic acceleration for density `rho` [kg/m³] and bank `sigma` [rad].
-pub fn aero_accel(s: &State3, a: &Aero3, rho: f64, sigma: f64) -> Vector3<f64> {
+pub(crate) fn aero_accel(s: &State3, a: &Aero3, rho: f64, sigma: f64) -> Vector3<f64> {
     let vn = s.v.norm();
     if vn == 0.0 || rho == 0.0 {
         return Vector3::zeros();
@@ -81,7 +81,7 @@ pub fn deriv<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env
 }
 
 /// One RK4 step of size `dt` [s].
-pub fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env: Env3, rho_at: &F, dt: f64) -> State3 {
+pub(crate) fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env: Env3, rho_at: &F, dt: f64) -> State3 {
     let add = |s: &State3, k: &State3, h: f64| State3 { r: s.r + k.r * h, v: s.v + k.v * h };
     let k1 = deriv(s, a, sigma, env, rho_at);
     let k2 = deriv(&add(s, &k1, 0.5 * dt), a, sigma, env, rho_at);
@@ -96,7 +96,7 @@ pub fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env:
 /// Jacobi-type energy in the rotating frame with point-mass gravity:
 /// v²/2 − μ/r − |Ω×r|²/2, constant when there are no aerodynamic forces and
 /// no J2 (the C76 test runs with Env3 { j2: 0 }).
-pub fn jacobi_point_mass(s: &State3, spin: f64) -> f64 {
+pub(crate) fn jacobi_point_mass(s: &State3, spin: f64) -> f64 {
     let w = omega(spin);
     0.5 * s.v.norm_squared() - crate::env::constants::MU_EARTH / s.r.norm() - 0.5 * w.cross(&s.r).norm_squared()
 }
@@ -104,7 +104,7 @@ pub fn jacobi_point_mass(s: &State3, spin: f64) -> f64 {
 /// Position and Earth-relative velocity from geocentric latitude `lat`,
 /// longitude `lon` [rad], radius `r` [m], speed `v` [m/s], flight-path angle
 /// `gamma` and heading `psi` (from north, clockwise) [rad].
-pub fn from_spherical(lat: f64, lon: f64, r: f64, v: f64, gamma: f64, psi: f64) -> State3 {
+pub(crate) fn from_spherical(lat: f64, lon: f64, r: f64, v: f64, gamma: f64, psi: f64) -> State3 {
     use crate::math::{cos, sin};
     let up = Vector3::new(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat));
     let east = Vector3::new(-sin(lon), cos(lon), 0.0);

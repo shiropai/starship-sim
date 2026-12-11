@@ -49,14 +49,14 @@ fn c29_split_conserves_momentum_and_engines() {
     };
     let parts = [booster.clone(), ship];
     let i_stack = stack_inertia(&parts);
-    let mut stack = BodyState::new(Vector3::new(10.0, 2.0, 3.0), Vector3::new(1.0, 2.0, 3.0), mb + ms);
+    let mut stack = BodyState::try_new(Vector3::new(10.0, 2.0, 3.0), Vector3::new(1.0, 2.0, 3.0), mb + ms).unwrap();
     stack.q = Quaternion::new(0.9, 0.1, -0.3, 0.2).normalize();
     stack.w = Vector3::new(0.1, -0.2, 0.3);
 
     let out = separate(&stack, &parts);
     let p_before = stack.m * stack.v;
     let p_after: Vector3<f64> = out.iter().map(|b| b.m * b.v).sum();
-    let l = |b: &BodyState, i: &Matrix3<f64>| b.r.cross(&(b.m * b.v)) + b.attitude() * (i * b.w);
+    let l = |b: &BodyState, i: &Matrix3<f64>| b.r.cross(&(b.m * b.v)) + b.try_attitude().unwrap() * (i * b.w);
     let l_before = l(&stack, &i_stack);
     let l_after = l(&out[0], &parts[0].inertia) + l(&out[1], &parts[1].inertia);
     let dp = (p_after - p_before).norm() / p_before.norm();

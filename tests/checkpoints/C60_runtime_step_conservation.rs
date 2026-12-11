@@ -25,7 +25,7 @@ fn initial() -> (BodyState, f64) {
     let r0 = R_EARTH_EQ + 400e3;
     let inc = 51.6f64.to_radians();
     let v = (MU_EARTH / r0).sqrt();
-    let s = BodyState::new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v * inc.cos(), v * inc.sin()), 1.0);
+    let s = BodyState::try_new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v * inc.cos(), v * inc.sin()), 1.0).unwrap();
     (s, 2.0 * std::f64::consts::PI * (r0.powi(3) / MU_EARTH).sqrt())
 }
 

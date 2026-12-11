@@ -22,7 +22,7 @@ fn ground() -> Plane {
 }
 
 fn energy(c: &Case, s: &BodyState) -> f64 {
-    let ke = 0.5 * s.m * s.v.norm_squared() + s.rotational_energy(&c.inertia);
+    let ke = 0.5 * s.m * s.v.norm_squared() + s.try_rotational_energy(&c.inertia).unwrap();
     let pe = s.m * G0 * s.r.z;
     ke + pe + plane_contact(s, &c.points, &ground(), &c.params).stored_energy
 }
@@ -90,7 +90,7 @@ fn tol(c: &Case) -> f64 {
 fn c11_resting_vehicle_settles_to_static_equilibrium() {
     let (k, c) = (1.0e7, 2.0e5);
     let case = box_case(k, c);
-    let s0 = BodyState::new(Vector3::new(0.0, 0.0, 0.5 + 0.01), Vector3::zeros(), case.m);
+    let s0 = BodyState::try_new(Vector3::new(0.0, 0.0, 0.5 + 0.01), Vector3::zeros(), case.m).unwrap();
     let (s, max_rise, _) = run(&case, s0, 5.0, SUBSTEPS);
     // Four identical springs share the weight: δ = m g / (4 k).
     let z_eq = 0.5 - case.m * G0 / (4.0 * k);
@@ -105,7 +105,7 @@ fn c11_resting_vehicle_settles_to_static_equilibrium() {
 #[test]
 fn c11_bouncing_and_tumbling_never_gains_energy() {
     let case = box_case(1.0e7, 2.0e4);
-    let mut s0 = BodyState::new(Vector3::new(0.0, 0.0, 2.0), Vector3::new(1.0, 0.0, 0.0), case.m);
+    let mut s0 = BodyState::try_new(Vector3::new(0.0, 0.0, 2.0), Vector3::new(1.0, 0.0, 0.0), case.m).unwrap();
     s0.w = Vector3::new(0.8, -0.5, 0.3); // lands on one corner, then the others
     let (s, max_rise, hist) = run(&case, s0, 10.0, SUBSTEPS);
     let lost = hist[0] - *hist.last().unwrap();
@@ -123,7 +123,7 @@ fn c11_substeps_keep_stiff_contact_stable() {
     let m_corner = 250.0;
     let c = 2.0 * 0.05 * (k * m_corner).sqrt();
     let case = box_case(k, c);
-    let s0 = BodyState::new(Vector3::new(0.0, 0.0, 0.6), Vector3::zeros(), case.m);
+    let s0 = BodyState::try_new(Vector3::new(0.0, 0.0, 0.6), Vector3::zeros(), case.m).unwrap();
     let (s_sub, rise_sub, _) = run(&case, s0, 2.0, SUBSTEPS);
     let (_, rise_plain, _) = run(&case, s0, 2.0, 1);
     let z_eq = 0.5 - case.m * G0 / (4.0 * k);

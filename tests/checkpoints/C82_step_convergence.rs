@@ -17,7 +17,7 @@
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
 use starship_core::env::gravity::accel;
-use starship_core::gnc::ascent::{frame, initial_guess, predict, solve, target_plane_normal, State, Target, Vehicle};
+use starship_core::gnc::ascent::{try_frame, try_initial_guess, try_predict, try_solve, try_target_plane_normal, State, Target, Vehicle};
 use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
 
 fn yaml(name: &str) -> serde_yaml::Value {
@@ -41,7 +41,7 @@ fn setup() -> (State, Vector3<f64>, Target, Vehicle, f64) {
     let lat = value(&a, "initial_state.latitude").to_radians();
     let r0 = (R_EARTH_EQ + value(&a, "initial_state.altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
     let up = r0.normalize();
-    let n0 = target_plane_normal(&r0, &Vector3::new(0.0, 1.0, 0.0), inc);
+    let n0 = try_target_plane_normal(&r0, &Vector3::new(0.0, 1.0, 0.0), inc).unwrap();
     let hor = n0.cross(&up).normalize();
     let fpa = value(&a, "initial_state.flight_path").to_radians();
     let vel = value(&a, "initial_state.speed") * (fpa.cos() * hor + fpa.sin() * up);
@@ -52,23 +52,23 @@ fn setup() -> (State, Vector3<f64>, Target, Vehicle, f64) {
 /// Open loop: steering frozen at the guidance solution at separation, 300 s.
 fn powered_open(dt: f64) -> Vector3<f64> {
     let (s, n0, tgt, veh, _) = setup();
-    let p = solve(&s, &n0, &tgt, &veh, initial_guess(&s, &n0, &tgt, &veh), 0.01).expect("guidance at separation");
-    predict(&s, &frame(&s, &n0), &p, 300.0, &veh, dt).r
+    let p = try_solve(&s, &n0, &tgt, &veh, try_initial_guess(&s, &n0, &tgt, &veh).unwrap(), 0.01).unwrap().expect("guidance at separation");
+    try_predict(&s, &try_frame(&s, &n0).unwrap(), &p, 300.0, &veh, dt).unwrap().r
 }
 
 /// Closed loop: the C49 run, guidance re-solved every 2 s, to cutoff.
 fn powered_closed(dt: f64) -> Vector3<f64> {
     let (mut s, _, tgt, veh, inc) = setup();
     let cycle = 2.0;
-    let mut p = initial_guess(&s, &target_plane_normal(&s.r, &s.v, inc), &tgt, &veh);
+    let mut p = try_initial_guess(&s, &try_target_plane_normal(&s.r, &s.v, inc).unwrap(), &tgt, &veh).unwrap();
     loop {
-        let n = target_plane_normal(&s.r, &s.v, inc);
-        p = solve(&s, &n, &tgt, &veh, p, dt).expect("guidance");
-        let fr = frame(&s, &n);
+        let n = try_target_plane_normal(&s.r, &s.v, inc).unwrap();
+        p = try_solve(&s, &n, &tgt, &veh, p, dt).unwrap().expect("guidance");
+        let fr = try_frame(&s, &n).unwrap();
         if p[3] <= cycle {
-            return predict(&s, &fr, &p, p[3], &veh, dt).r;
+            return try_predict(&s, &fr, &p, p[3], &veh, dt).unwrap().r;
         }
-        s = predict(&s, &fr, &p, cycle, &veh, dt);
+        s = try_predict(&s, &fr, &p, cycle, &veh, dt).unwrap();
         p[0] += p[1] * cycle;
         p[3] -= cycle;
     }
@@ -78,7 +78,7 @@ fn coast(dt: f64) -> Vector3<f64> {
     let r0 = R_EARTH_EQ + 400e3;
     let inc = 51.6f64.to_radians();
     let v = (MU_EARTH / r0).sqrt();
-    let mut s = BodyState::new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v * inc.cos(), v * inc.sin()), 1.0);
+    let mut s = BodyState::try_new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v * inc.cos(), v * inc.sin()), 1.0).unwrap();
     let period = 2.0 * std::f64::consts::PI * (r0.powi(3) / MU_EARTH).sqrt();
     let t_end = (period / 51.2).floor() * 51.2; // a common end time for every step // a common end time for every step
     let steps = (t_end / dt).round() as usize;

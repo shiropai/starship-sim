@@ -14,7 +14,7 @@ fn run(w0: Vector3<f64>, seconds: f64) -> (Vec<BodyState>, Matrix3<f64>) {
     let inertia = Matrix3::from_diagonal(&Vector3::new(1.0, 2.0, 3.0));
     let inv = inertia.try_inverse().unwrap();
     let loads = Loads::default();
-    let mut s = BodyState::new(Vector3::zeros(), Vector3::zeros(), 1.0);
+    let mut s = BodyState::try_new(Vector3::zeros(), Vector3::zeros(), 1.0).unwrap();
     s.w = w0;
     let steps = (seconds / PHYSICS_DT) as usize;
     let mut out = Vec::with_capacity(steps / 100 + 1);
@@ -39,8 +39,8 @@ fn c07_conservation() {
     let mut de = 0.0f64;
     let mut dl = 0.0f64;
     for s in &hist {
-        de = de.max(((s.rotational_energy(&inertia) - e0) / e0).abs());
-        dl = dl.max((s.angular_momentum_eci(&inertia) - l0).norm() / l0.norm());
+        de = de.max(((s.try_rotational_energy(&inertia).unwrap() - e0) / e0).abs());
+        dl = dl.max((s.try_angular_momentum_eci(&inertia).unwrap() - l0).norm() / l0.norm());
     }
     println!("C07: 100 s, max |ΔE/E| = {de:.3e}, max |ΔL|/|L| = {dl:.3e}");
     gates::gate("C07.energy_rel_drift", de);
