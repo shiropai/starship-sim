@@ -137,6 +137,34 @@
       "c26": "+2.16 %, within ±3 % (the injector change does not enter C26)",
       "c45": "design point 94.37 K above the fold 1065.62 K; full-power-level turbine inlets 1007.36 K ox-rich, 1199.27 K fuel-rich (+88.2 K over the 1111.1 K study criterion, report-only); fold/1 K test fails until the design temperature is rederived",
       "c84": "as in step 2 (thrust chamber only): Raptor 2 Pc 329.86 bar, RVac 2 area ratio 118.380 (stored values stale)"
+    },
+    {
+      "step": 5,
+      "change": "ruling 19 §4 rederivation after all replacements: Raptor 3 Pc recalibrated 356.95 -> 357.04 bar (C25), fuel-rich design temperature rederived by the unchanged method of rulings 3-8 (lowest value closing the nominal envelope and the full-power-level point on the low-pressure branch) 1159.99 -> 1065.79 K; also recalibrated: Raptor 2 Pc 329.86 bar, RVac 3 area ratio 81.753, RVac 2 area ratio 118.380, cf_efficiency_2019 0.9662 (C47).",
+      "ox_rich_design_K": 932.0,
+      "fuel_rich_design_K": 1065.79,
+      "closes_at_design_temperatures": true,
+      "lowest_closing_fuel_rich_K": null,
+      "diagnostic_lowest_closing_ox_rich_K": null,
+      "ox_pump_discharge_over_pc": 3.7898,
+      "fuel_pump_discharge_over_pc": 4.7668,
+      "turbine_pr_ox": 2.6534,
+      "turbine_pr_fuel": 3.057,
+      "gate_pump_over_pc": 3.041,
+      "gate_turbine_pr": 2.4,
+      "within_gates": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "fold_K": 1065.7747,
+      "margin_to_fold_K": 0.02,
+      "note": "All four ratios exceed the gates at the rederived design point. The method picks the lowest closing temperature, which sits 0.02 K above the design-point fold (loop gain 0.939 at rated, 0.999 at the full power level); next to the fold the preburner pressures and turbine pressure ratios rise steeply. Diagnostic scan (fuel-rich temperature, ox-rich 932 K; ratios ox pump / fuel pump / PR ox / PR fuel): 1065.79 K 3.79/4.77/2.65/3.06; 1080 K 3.09/4.07/2.19/2.49; 1100 K 2.78/3.75/2.01/2.24; 1160 K 2.30/3.28/1.79/1.85; 1200 K 2.15/3.12/1.73/1.71; 1250 K 2.21/3.19/1.78/1.64; 1300 K out of the preburner table. The fuel pump ratio stays above 3.041 everywhere in the table (minimum about 3.12 near 1200 K). See docs/findings/c99-plausibility-diagnostic.md.",
+      "c25": "passes the calibration check (357.04 bar); 2019 check +2.16 %",
+      "c26": "+2.16 % (536.4 vs 525.0 kg/s), within ±3 %: independent validation holds",
+      "c45": "60 cases balance (loop gain 0.50-1.03; O/F 3.2 and 3.3 on the high-pressure branch, F-4 stable); design 0.02 K above the fold; full-power-level turbine inlets 1035.0 K ox-rich, 1129.3 K fuel-rich (+18.2 K over the 1111.1 K study criterion, report-only)",
+      "c84": "Raptor 2 Pc 329.86 bar, RVac 2 area ratio 118.380 (recalibrated)"
     }
   ]
 }

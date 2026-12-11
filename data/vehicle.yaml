@@ -759,13 +759,13 @@ raptor:
       note: "p.4 §4.0: 'the nominal 349.6 lbf-s/lbm engine specific impulse' of the PERCORP solution (correlated to test results). The report does not say sea level or vacuum: report-only cross-check in C26, never a gate."
       kind: physical
     cf_efficiency_2019:
-      value: 0.9644
+      value: 0.9662
       unit: "1"
       status: derived
       kind: physical
       formula: "eta_CF = Isp_2019 / Isp_vac,model(eta_CF = 1), with Isp_2019 = 349.6 s read as the vacuum value and the model evaluated at the 2019 FAA operating point (Pc, throat, area ratio 34.34, c* efficiency 98.6 %, O/F 3.60, NASA CEA shifting equilibrium). Recomputed and checked by C26."
       derived_from: [ raptor.family.isp_unlabelled_2019, raptor.family.chamber_pressure_2019, raptor.family.throat_radius_2019, raptor.family.nozzle_area_ratio_booster, raptor.family.cstar_efficiency_2019, raptor.family.mixture_ratio ]
-      note: "Supervisor review 3 (R3-1) / decision 0006: read as sea level, 349.6 s would mean a vacuum Isp of 375.8 s, above the ideal shifting-equilibrium limit 367.6 s, so only the vacuum reading is thermodynamically possible. FAA_APPG gives no other back pressure for the PERCORP Isp."
+      note: "Supervisor review 3 (R3-1) / decision 0006: read as sea level, 349.6 s would mean a vacuum Isp of 375.8 s, above the ideal shifting-equilibrium limit 367.0 s (367.6 s before the sub-cooled inlet state of C99 step 2), so only the vacuum reading is thermodynamically possible. FAA_APPG gives no other back pressure for the PERCORP Isp."
     length:
       value: 3.1
       unit: m
@@ -885,7 +885,7 @@ raptor:
       # everything below is a simulator setting (design) except the chamber
       # pressure, which is calibrated to thrust_sl (spec §13.5).
       chamber_pressure_100:
-        value: 3.569518282e+7
+        value: 3.570362444e+7
         unit: Pa
         status: calibrated
         sources: [ S3, S3a ]
@@ -995,16 +995,16 @@ raptor:
         similarity: "Fuel-rich staged-combustion turbine at the highest operational pressure in SP-8107; H2 rather than CH4 fuel."
         note: "MA-002: the analog fuel-rich design temperature. With SP-8107 efficiencies the design point does not close at this value (needs at least 1037.8 K), see turbine_inlet_temperature_fpb."
       turbine_inlet_temperature_fpb:
-        value: 1159.99
+        value: 1065.79
         unit: K
         status: simulated
         kind: physical
-        method: "MA-002 / spec §16.1 rule 9 / supervisor rulings 3, 4, 6, 7 and 8 (2026-12-04): ox-rich design temperature kept at its analog (932 K; the fuel-rich shaft is the bottleneck, ruling 3). Fuel-rich design temperature = lowest value at which, on the low-pressure branch (loop gain < 1, the branch L1 keeps; the F-4 shaft-speed analysis found both branches dynamically stable, ruling 9), the rated nominal envelope (O/F 3.6: throttle 40-100 %, back pressure, ramps) and the full-power-level point (109 % rated Pc, sea level, SSME FPL analog) all balance; bisection to 0.01 K. Since ruling 8 the inputs include the cooling-jacket analog ΔP/Pc = 0.977 and the NPSH-based pump inlet pressures; with them the value is 1159.99 K (was 1037.90 K with the 0.15 placeholder). The O/F sweep does not take part in the choice (ruling 4 D-1); its points that lie on the high-pressure branch are listed in data/reports/operable_of_range.json. The design point folds just below this value (C45 reports the fold)."
-        derived_from: [ raptor.raptor3.l1.turbine_inlet_temperature_fpb_analog, raptor.raptor3.l1.eta_pump_ox, raptor.raptor3.l1.eta_pump_fuel, raptor.raptor3.l1.eta_turbine_ox, raptor.raptor3.l1.eta_turbine_fuel, raptor.raptor3.l1.turbine_inlet_temperature_opb, raptor.raptor3.selftest.full_power_level, raptor.raptor3.l1.k_cooling_jacket, raptor.raptor3.l1.pump_inlet_ox, raptor.raptor3.l1.pump_inlet_fuel ]
-        uncertainty: "The 131.84 K adjustment EXCEEDS the analog uncertainty: with the ruling 8 inputs the review 9 R9-4 sensitivity (data/reports/sensitivity_turbomachinery.json) moves the lowest closable value by 31.4 K over the closing same-class SP-8107 efficiency cases, and 3 of the 8 cases (low LOX-pump, fuel-pump and fuel-turbine efficiency) have no design point anywhere in the fuel-rich preburner table (scanned to its top, 1302-1353 K) (84 K with the earlier 0.15 jacket placeholder). The cooling-jacket ΔP has an unquantified uncertainty with biases in both directions (k_cooling_jacket); report-only sensitivity: data/reports/sensitivity_cooling_jacket.json."
+        method: "MA-002 / spec §16.1 rule 9 / supervisor rulings 3, 4, 6, 7 and 8 (2026-12-04): ox-rich design temperature kept at its analog (932 K; the fuel-rich shaft is the bottleneck, ruling 3). Fuel-rich design temperature = lowest value at which, on the low-pressure branch (loop gain < 1, the branch L1 keeps; the F-4 shaft-speed analysis found both branches dynamically stable, ruling 9), the rated nominal envelope (O/F 3.6: throttle 40-100 %, back pressure, ramps) and the full-power-level point (109 % rated Pc, sea level, SSME FPL analog) all balance; bisection to 0.01 K. Since ruling 8 the inputs include the cooling-jacket analog ΔP/Pc = 0.977 and the NPSH-based pump inlet pressures (1159.99 K; 1037.90 K with the 0.15 placeholder). Supervisor ruling 19 §4 (C99, 2026-12-11): rederived by the same method after the analog replacements (SSME Block IIA efficiencies, sub-cooled inlet state, SSME hot-gas main injector Δp; data/reports/c99_steps.json): 1065.79 K (check: C99 c99_design_temperature_is_rederived). The O/F sweep does not take part in the choice (ruling 4 D-1); its points that lie on the high-pressure branch are listed in data/reports/operable_of_range.json. The design point folds just below this value (C45 reports the fold)."
+        derived_from: [ raptor.raptor3.l1.turbine_inlet_temperature_fpb_analog, raptor.raptor3.l1.eta_pump_ox, raptor.raptor3.l1.eta_pump_fuel, raptor.raptor3.l1.eta_turbine_ox, raptor.raptor3.l1.eta_turbine_fuel, raptor.raptor3.l1.turbine_inlet_temperature_opb, raptor.raptor3.selftest.full_power_level, raptor.raptor3.l1.k_cooling_jacket, raptor.raptor3.l1.pump_inlet_ox, raptor.raptor3.l1.pump_inlet_fuel, raptor.raptor3.l1.k_main_injector, raptor.family.propellant_inlet_temperature_ox, raptor.family.propellant_inlet_temperature_fuel ]
+        uncertainty: "After the C99 replacements the adjustment is 37.64 K above the SSME analog (1028.15 K). The C75 efficiency sensitivity (data/reports/sensitivity_turbomachinery.json) still uses the SP-8107 same-class ranges (pumps 69.6-78.1 %, turbines 72.9-79.0 %); over them the lowest closable value spreads 91.7 K and 2 of 8 cases close nowhere in the table. Whether those ranges still apply now that the efficiencies are SSME Block IIA (BC98-04; the fuel turbine 81.1 % lies above the old range) is asked of the supervisor; until then the flag below is kept. Before C99: 131.84 K adjustment vs 31.4 K spread. The cooling-jacket ΔP has an unquantified uncertainty with biases in both directions (k_cooling_jacket); report-only sensitivity: data/reports/sensitivity_cooling_jacket.json."
         replace_with: "A published Raptor fuel-rich turbine inlet temperature (sourced)."
         search_log: "MA-002 search 2026-12-04, Raptor fuel-rich turbine inlet temperature: SpaceX pages S3a, S13-S15 give none; FAA_APPG (2019) gives chamber data only; NTRS searches (SSME power balance, IPD, full-flow staged combustion) give SSME/IPD values, used as the analog; AIAA via Crossref: no Raptor turbine data. Ruling 3 (2026-12-04): IPD reports on NTRS give no fuel-rich temperature; Rocketdyne 1990 (NTRS 19910018906 p.22) gives a Soviet fuel-rich design maximum of 2160 R (1200 K), a ground rule, not an operating value."
-        note: "⚠ 模型調整（超出類比不確定度） MA-002: 131.84 K above the SSME analog (1028.15 K), more than the analog uncertainty (31.4 K spread over the closing efficiency cases, 3 of 8 cases not closing; ruling 8 item 4.3). Finding: with this set of analogs (1973 SSME efficiencies, 1981 methane cooling design, 932 K ox-rich) the model engine needs a fuel-rich turbine inlet of about 1160 K at rated conditions and about 1218 K at the full power level; since Raptor 3 does run at 357 bar, at least one of its efficiencies, cooling design or turbine materials is clearly better than these analogs."
+        note: "⚠ 模型調整（超出類比不確定度，待監督依 C99 結果重判） MA-002: 37.64 K above the SSME analog (1028.15 K) after the ruling 19 replacements (was 131.84 K). Finding before C99: with the 1973 SSME efficiencies, 1981 methane cooling design and 932 K ox-rich the model engine needed about 1160 K; with the newer analogs (1998 SSME Block IIA turbopumps, sub-cooled propellants, gas-gas main injector) it needs about 1066 K at rated conditions and 1129 K at the full power level."
       turbine_inlet_temperature_limit_fuel_rich:
         value: null
         unit: K
@@ -1076,7 +1076,7 @@ raptor:
       note: "275 tf for the vacuum variant (RVac 3), up from 258 tf (S3 body text quoting the SpaceX 2026-05-12 V3 update). The S3 infobox lists it on the Raptor 3 row as '(vacuum)'; it is NOT the sea-level engine's vacuum thrust."
       kind: physical
     area_ratio:
-      value: 81.55184692
+      value: 81.75303812
       unit: "1"
       status: calibrated
       sources: [ S3, S3a ]
@@ -1196,7 +1196,7 @@ raptor:
         analog_of: raptor.family.cf_efficiency_2019
         pages: "FAA_APPG p.1, p.2 Table 1, p.4 §4.0 (derivation in decision 0006 / review 3 R3-1)"
       chamber_pressure_100:
-        value: 3.29780474e+7
+        value: 3.298576254e+7
         unit: Pa
         status: calibrated
         sources: [ S3, S3a ]
@@ -1228,7 +1228,7 @@ raptor:
       kind: physical
 
     area_ratio:
-      value: 117.9317894
+      value: 118.3798669
       unit: "1"
       status: calibrated
       sources: [ S3, S3a ]

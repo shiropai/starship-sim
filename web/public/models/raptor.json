@@ -11,14 +11,14 @@
   "quarter_volume_fraction": 0.75
  },
  "rvac3": {
-  "area_ratio_input": 81.55184692,
+  "area_ratio_input": 81.75303812,
   "throat_radius": 0.1107948,
-  "exit_radius_geometry": 1.0005441991001036,
-  "bell_length": 2.6564719707563724,
+  "exit_radius_geometry": 1.0017776272482992,
+  "bell_length": 2.6601545439696137,
   "envelope_height": 1.2923325030512427,
-  "total_height": 3.9488044738076153,
-  "max_diameter": 2.0033042942002073,
+  "total_height": 3.952487047020856,
+  "max_diameter": 2.0057711504965985,
   "wall_display_thickness": 0.001107948,
-  "quarter_volume_fraction": 0.7500000000000001
+  "quarter_volume_fraction": 0.7499999999999999
  }
 }

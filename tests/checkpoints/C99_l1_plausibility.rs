@@ -182,3 +182,60 @@ fn c99_latest_step_matches_model() {
         assert_eq!(&last[k], v, "c99_steps.json last step, field {k}: stored {} vs model {v}", last[k]);
     }
 }
+
+/// Ruling 19 §4: after the replacements the fuel-rich design temperature is
+/// rederived by the unchanged method of rulings 3-8 (vehicle.yaml
+/// turbine_inlet_temperature_fpb.method): the lowest value at which the
+/// design point closes and, on the low-pressure branch (loop gain < 1), the
+/// rated nominal envelope (throttle, back pressure, ramps; not the O/F sweep,
+/// ruling 4 D-1) and the full-power-level point all balance; scan in 1 K, then
+/// bisect to 0.01 K and round up to the next 0.01 K. The ox-rich design
+/// temperature stays at its analog (ruling 3).
+fn envelope_closes(p: &L1Params, doc: &Value, t_opb: f64, t_fpb: f64) -> bool {
+    use starship_core::raptor::selftest::{generate, run_design, Campaign, Sweep};
+    let Ok(d) = design_turbines(p, P0, t_opb, t_fpb) else { return false };
+    let s = |k: &str| val(doc, &format!("raptor.raptor3.selftest.{k}"));
+    let c = Campaign {
+        throttle_min: val(doc, "raptor.raptor3.l0.throttle_min"),
+        throttle_steps: s("throttle_steps") as usize,
+        p_amb_sea_level: P0,
+        back_pressure_steps: s("back_pressure_steps") as usize,
+        of_min: s("of_min"),
+        of_max: s("of_max"),
+        of_steps: s("of_steps") as usize,
+        ramp_steps: s("ramp_steps") as usize,
+        full_power_level: s("full_power_level"),
+    };
+    let cases: Vec<_> = generate(&c, p.mixture_ratio).into_iter().filter(|c| c.sweep != Sweep::MixtureRatio).collect();
+    match run_design(p, &d, &cases) {
+        Ok(r) => r.iter().all(|x| x.loop_gain < 1.0),
+        Err(_) => false,
+    }
+}
+
+fn rederived_fuel_rich_design_temperature(doc: &Value) -> Option<f64> {
+    let p = params(doc);
+    let to = val(doc, "raptor.raptor3.l1.turbine_inlet_temperature_opb");
+    let mut t = 900.0;
+    while !envelope_closes(&p, doc, to, t) {
+        t += 1.0;
+        if t > 1600.0 {
+            return None;
+        }
+    }
+    let (mut lo, mut hi) = (t - 1.0, t);
+    while hi - lo > 0.001 {
+        let m = 0.5 * (lo + hi);
+        if envelope_closes(&p, doc, to, m) { hi = m } else { lo = m }
+    }
+    Some((hi * 100.0).ceil() / 100.0)
+}
+
+#[test]
+fn c99_design_temperature_is_rederived() {
+    let doc = yaml("data/vehicle.yaml");
+    let t = rederived_fuel_rich_design_temperature(&doc).expect("no fuel-rich design temperature closes the envelope");
+    let stored = val(&doc, "raptor.raptor3.l1.turbine_inlet_temperature_fpb");
+    println!("C99: rederived fuel-rich design temperature {t:.2} K; vehicle.yaml {stored:.2} K");
+    assert!((t - stored).abs() < 0.005, "vehicle.yaml turbine_inlet_temperature_fpb is stale: method gives {t:.2} K");
+}
