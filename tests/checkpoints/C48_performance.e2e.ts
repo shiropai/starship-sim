@@ -37,9 +37,11 @@ test('C48 powered step ≤ 40 µs and coast ≥ 1250× in three browser engines 
   console.log(`C48: ${JSON.stringify(results)} → slowest powered step ${slowest} µs, slowest coast ${minCoast}×`);
   expect(budgetProblems(results)).toEqual([]);
   // Deliberately broken results (as in C95) must be rejected by the same check.
+  // The broken values are fixed multiples of the gates, not of what this run
+  // measured, so the control does not depend on how fast the CI machine is.
   const broken: [string, Record<string, { us: number; coast: number }>][] = [
-    ['powered step 3× slower', { ...results, firefox: { ...results.firefox, us: 3 * slowest } }],
-    ['coast at 500×', { ...results, webkit: { ...results.webkit, coast: 500 } }],
+    ['powered step at twice the gate', { ...results, firefox: { ...results.firefox, us: 2 * POWERED_US } }],
+    ['coast at half the gate', { ...results, webkit: { ...results.webkit, coast: COAST_FACTOR / 2 } }],
     ['no measurement', { ...results, chromium: { us: NaN, coast: NaN } }],
   ];
   for (const [name, b] of broken) expect(budgetProblems(b).length, name).toBeGreaterThan(0);
