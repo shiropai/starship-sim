@@ -16,6 +16,7 @@
 //! constant lateral acceleration gives the equilibrium tan θ = −a/g. The
 //! length follows the liquid depth through [`SloshPendulum::set_depth`].
 
+use super::check::{self, InputError};
 use crate::math::{cos, sin, tanh};
 
 /// J₀ and J₁ by power series (accurate to double precision for |x| < 8).
@@ -124,5 +125,47 @@ impl SloshPendulum {
         let a4 = self.accel(x3, v3, g_axial, a_lateral);
         self.theta = x0 + dt / 6.0 * (v0 + 2.0 * v1 + 2.0 * v2 + v3);
         self.theta_dot = v0 + dt / 6.0 * (a1 + 2.0 * a2 + 2.0 * a3 + a4);
+    }
+}
+
+/// Checked [`first_mode_omega`] (C113): g, radius and depth finite and > 0.
+pub fn try_first_mode_omega(g: f64, radius: f64, depth: f64) -> Result<f64, InputError> {
+    check::positive("g", g)?;
+    check::positive("radius", radius)?;
+    check::positive("depth", depth)?;
+    let w = first_mode_omega(g, radius, depth);
+    check::finite_result("first_mode_omega", [w].iter())?;
+    Ok(w)
+}
+
+impl SloshPendulum {
+    /// Checked [`SloshPendulum::for_cylinder`]: as [`try_first_mode_omega`],
+    /// damping ratio ≥ 0; the length must be finite and > 0.
+    pub fn try_for_cylinder(g: f64, radius: f64, depth: f64, zeta: f64) -> Result<Self, InputError> {
+        try_first_mode_omega(g, radius, depth)?;
+        check::non_negative("zeta", zeta)?;
+        let p = Self::for_cylinder(g, radius, depth, zeta);
+        check::finite_result("for_cylinder", [p.length].iter())?;
+        if !(p.length > 0.0) {
+            return Err(InputError::NonFiniteResult("for_cylinder"));
+        }
+        Ok(p)
+    }
+
+    /// Checked [`SloshPendulum::step`]: pendulum length > 0, ζ ≥ 0, angles
+    /// finite, dt > 0, accelerations finite; on error the pendulum is unchanged.
+    pub fn try_step(&mut self, dt: f64, g_axial: f64, a_lateral: f64) -> Result<(), InputError> {
+        check::positive("pendulum.length", self.length)?;
+        check::non_negative("pendulum.zeta", self.zeta)?;
+        check::finite("pendulum.theta", self.theta)?;
+        check::finite("pendulum.theta_dot", self.theta_dot)?;
+        check::positive("dt", dt)?;
+        check::finite("g_axial", g_axial)?;
+        check::finite("a_lateral", a_lateral)?;
+        let mut n = *self;
+        n.step(dt, g_axial, a_lateral);
+        check::finite_result("slosh step", [n.theta, n.theta_dot].iter())?;
+        *self = n;
+        Ok(())
     }
 }

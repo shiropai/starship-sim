@@ -7,6 +7,8 @@
 //! hysteresis band are design parameters (spec §13.3 C22): they are passed in,
 //! not hard-coded, and no fluid property values live in this file.
 
+use super::check::{self, InputError};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Settling {
     Settled,
@@ -46,10 +48,44 @@ impl SettlingMonitor {
     }
 }
 
+/// Checked [`bond_number`] (C113): Δρ ≥ 0, L > 0, σ > 0, all finite (a < 0 is
+/// clamped to 0 by design, as in the unchecked version).
+pub fn try_bond_number(drho: f64, a: f64, l: f64, sigma: f64) -> Result<f64, InputError> {
+    check::non_negative("drho", drho)?;
+    check::finite("a", a)?;
+    check::positive("l", l)?;
+    check::positive("sigma", sigma)?;
+    let bo = bond_number(drho, a, l, sigma);
+    check::finite_result("bond_number", [bo].iter())?;
+    Ok(bo)
+}
+
+impl SettlingMonitor {
+    /// Checked [`SettlingMonitor::new`]: threshold > 0, 0 ≤ band < 1 (the
+    /// unchecked version panics).
+    pub fn try_new(threshold: f64, band: f64, initial: Settling) -> Result<Self, InputError> {
+        check::positive("threshold", threshold)?;
+        check::non_negative("band", band)?;
+        if !(band < 1.0) {
+            return Err(InputError::OutOfDomain("band"));
+        }
+        Ok(Self::new(threshold, band, initial))
+    }
+
+    /// Checked [`SettlingMonitor::update`]: a NaN, infinite or negative Bond
+    /// number is an error and leaves the state as it was (the unchecked
+    /// version silently keeps the state on NaN).
+    pub fn try_update(&mut self, bo: f64) -> Result<Settling, InputError> {
+        check::non_negative("bo", bo)?;
+        Ok(self.update(bo))
+    }
+}
+
 /// Liquid reorientation under a settling acceleration — NASA TN D-3789
 /// (Salzman & Masica 1967, Lewis drop tower), radius-based Bond number
 /// Bo = Δρ a R²/σ (C80).
 pub mod reorientation {
+    use super::check::{self, InputError};
     use crate::math::pow;
 
     /// Critical Bond number of eq. (2) (TN D-2267 value, also used by TN D-3789).
@@ -117,6 +153,68 @@ pub mod reorientation {
             Some(time) => BurnSettling::Settled { time },
             None => BurnSettling::Unverified { weber: we },
         }
+    }
+
+    /// Checked [`ullage_velocity`] (C113): a ≥ 0, R > 0, Bo ≥ 0.
+    pub fn try_ullage_velocity(a: f64, r: f64, bo: f64) -> Result<f64, InputError> {
+        check::non_negative("a", a)?;
+        check::positive("r", r)?;
+        check::non_negative("bo", bo)?;
+        let v = ullage_velocity(a, r, bo);
+        check::finite_result("ullage_velocity", [v].iter())?;
+        Ok(v)
+    }
+
+    /// Checked [`leading_edge_accel`]: V0 ≥ 0, R > 0.
+    pub fn try_leading_edge_accel(v0: f64, r: f64) -> Result<f64, InputError> {
+        check::non_negative("v0", v0)?;
+        check::positive("r", r)?;
+        let a = leading_edge_accel(v0, r);
+        check::finite_result("leading_edge_accel", [a].iter())?;
+        Ok(a)
+    }
+
+    /// Checked [`weber`]: a_L, x_L ≥ 0, R > 0, β > 0.
+    pub fn try_weber(a_l: f64, x_l: f64, r: f64, beta: f64) -> Result<f64, InputError> {
+        check::non_negative("a_l", a_l)?;
+        check::non_negative("x_l", x_l)?;
+        check::positive("r", r)?;
+        check::positive("beta", beta)?;
+        let we = weber(a_l, x_l, r, beta);
+        check::finite_result("weber", [we].iter())?;
+        Ok(we)
+    }
+
+    fn check_burn(a: f64, r: f64, bo: f64, x_l: f64, h: f64, beta: f64) -> Result<(), InputError> {
+        check::non_negative("a", a)?;
+        check::positive("r", r)?;
+        check::non_negative("bo", bo)?;
+        check::non_negative("x_l", x_l)?;
+        check::non_negative("h", h)?;
+        check::positive("beta", beta)
+    }
+
+    /// Checked [`settle_time`]: `Err` for illegal arguments, `Ok(None)` for
+    /// the two physical outcomes the unchecked version reports as None.
+    pub fn try_settle_time(a: f64, r: f64, bo: f64, x_l: f64, h: f64, beta: f64) -> Result<Option<f64>, InputError> {
+        check_burn(a, r, bo, x_l, h, beta)?;
+        let t = settle_time(a, r, bo, x_l, h, beta);
+        if let Some(t) = t {
+            check::finite_result("settle_time", [t].iter())?;
+        }
+        Ok(t)
+    }
+
+    /// Checked [`burn_settling`].
+    pub fn try_burn_settling(a: f64, r: f64, bo: f64, x_l: f64, h: f64, beta: f64) -> Result<BurnSettling, InputError> {
+        check_burn(a, r, bo, x_l, h, beta)?;
+        let v = burn_settling(a, r, bo, x_l, h, beta);
+        match v {
+            BurnSettling::Settled { time } => check::finite_result("burn_settling", [time].iter())?,
+            BurnSettling::Unverified { weber } => check::finite_result("burn_settling", [weber].iter())?,
+            BurnSettling::NoReorientation => {}
+        }
+        Ok(v)
     }
 
     /// Mission-level list of ignitions whose settling is not verified
