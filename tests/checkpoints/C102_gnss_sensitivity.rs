@@ -30,7 +30,7 @@ use nalgebra::{Matrix6, Vector3};
 use serde_json::json;
 use starship_core::determinism::SplitMix64;
 use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
-use starship_core::gnc::ekf::{psd_from_sample_sigma, Ekf, State};
+use starship_core::gnc::ekf::{try_psd_from_sample_sigma, Ekf, State};
 
 /// L31349 p. 1 (G-06-review-1, read word for word by the supervisor).
 const POS_BOUND_M: f64 = 20.0;
@@ -98,14 +98,14 @@ fn anees(sigma_true: f64, sigma_filter: f64) -> Vec<f64> {
         for i in 0..6 {
             truth[i] += p0[(i, i)].sqrt() * rng.gaussian();
         }
-        let mut f = Ekf { x: x_nom, p: p0, accel_psd: psd_from_sample_sigma(sigma_a, dt), sigma_r: sigma_filter };
+        let mut f = Ekf { x: x_nom, p: p0, accel_psd: try_psd_from_sample_sigma(sigma_a, dt).unwrap(), sigma_r: sigma_filter };
         let mut ci = 0;
         for k in 1..=CHECKS[CHECKS.len() - 1] {
             truth = kepler(&truth, dt);
             let a_meas = Vector3::new(rng.gaussian(), rng.gaussian(), rng.gaussian()) * sigma_a;
-            f.predict(&a_meas, dt);
+            f.try_predict(&a_meas, dt).unwrap();
             let z = Vector3::new(truth[0], truth[1], truth[2]) + Vector3::new(rng.gaussian(), rng.gaussian(), rng.gaussian()) * sigma_true;
-            assert!(f.update_position(&z));
+            assert!(f.try_update_position(&z).is_ok());
             if ci < CHECKS.len() && k == CHECKS[ci] {
                 let e = truth - f.x;
                 sums[ci] += (e.transpose() * f.p.try_inverse().unwrap() * e)[(0, 0)];
