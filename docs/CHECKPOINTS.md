@@ -108,6 +108,8 @@
 | C99 | Raptor L1 類比重建（規格書 §16.9，監督裁定 19；Gemini G-04，監督審查 G-04-review-2） | 進行中（第 1 部分：參考值與門檻、更換前基準） | `tests/checkpoints/C99_l1_plausibility.rs` | 參考值寫入 data/reference/raptor/c99_reference_engines.yaml（SSME BC98-04 104.5% RPL、RD-170 NATO 講義、蘇聯準則）；門檻 泵出口／Pc ≤ 3.04（2.433 × 1.25）、渦輪壓比 ≤ 2.40（1.92 × 1.25），RD-170 的 > 2.40 只是下界。更換前基準（data/reports/c99_steps.json 第 0 步）：LOX 泵 3.762、燃料泵 4.739、渦輪壓比 2.792／2.845，四項都超出門檻。第 2 部分起依裁定 19 §3 順序逐項更換（渦輪泵效率、入口狀態、冷卻壓降、噴注器壓降），每步記錄 |
 | C107 | 全速域係數表（規格書 §16.9；第 1 部分：Shuttle 稀薄流橋接，Gemini G-05，監督審查 G-05-review-2） | 進行中（第 1 部分完成；全速域係數表、各組橋接的敏感度分析待做） | `tests/checkpoints/C107_shuttle_bridge.rs` | Blanchard、Larman、Moats 1994（JSR 31(4)，NTRS 19960023958）由 12 次 Shuttle 飛行加速度得出的法向、軸向分開橋接式 C̄ = exp[−a (b − log10 Kn)^c] 寫進 vehicle.yaml（aerothermo.bridge\_shuttle\_cn／ca，analog；法向常數依期刊版 0.29981，前身報告 TM-107698 印 0.2998），程式 `rarefied::blanchard_bridge`（Kn 非正或非有限回傳 None）。以 Fig. 11 的 α 40° 端點值重算 C\_N/C\_A 七點 19.383、16.125、9.354、4.064、1.864、1.110、0.904，與圖上 19.38…0.90 相差 ≤ 0.005（門檻事先定）。Orion 參考表（Moss 等 2006，NTRS 20060056443）20 點逐格對照 PDF 影像（Table 2、4、5、6）後寫入 `data/reference/aero/orion_moss2006.yaml`，Cm,cg 由 250 km 的 −0.177 到 75 km 的 −0.0003（Mehta 等 2015 的轉錄順序顛倒，不採用）。剩下：全速域係數表、Starship 攻角下各組橋接參數的敏感度（只報告） |
 | C98 | Starbase 大氣與風資料（規格書 §16.9） | 進行中（Duet D-09） | —（Duet D-09；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
+| C108 | 再入加熱（規格書 §16.9） | 進行中（Duet D-13） | —（Duet D-13；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
+| C101 | 氣動類比資料（規格書 §16.9） | 進行中（Duet D-12） | —（Duet D-12；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
 | C93 | 清理（規格書 §16.9） | 進行中（Duet D-03, PR #7） | —（Duet D-03, PR #7；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
 | C102 | 太空級 GNSS 取代有 600 m/s 出口管制限速的 OEM729（規格書 §16.9） | 進行中（Duet 待派工） | —（Duet 待派工；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
 | C104 | 地球模型（規格書 §16.9） | 進行中（Duet D-01, PR #9） | —（Duet D-01, PR #9；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
@@ -171,11 +173,9 @@
 |---|---|---|---|
 | C92 | P1 | 積分器 | 待做 |
 | C100 | P1 | entry.yaml 的 17 個佔位值 | 待做 |
-| C101 | P1 | 氣動類比資料 | 待做 |
 | C103 | — | 拆散或併入（規格 rev 347） | 併入 C108、C64、C134 |
 | C105 | P1 | 大氣與風 | 待做 |
 | C106 | P1 | 剛體與結構 | 待做 |
-| C108 | P1 | 再入加熱 | 待做 |
 | C109 | P1 | 啟停暫態與 NPSH | 待做 |
 | C110 | P1 | 晃動回耦合 6DOF | 待做 |
 | C111 | P1 | 姿態控制與大氣段導引 | 待做 |
