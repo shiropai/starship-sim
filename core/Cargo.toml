@@ -280,3 +280,7 @@ path = "../tests/checkpoints/C102_gnss_sensitivity.rs"
 [[test]]
 name = "C113_thermo_sensor_vehicle_checks"
 path = "../tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs"
+
+[[test]]
+name = "C104_horizons_reference"
+path = "../tests/checkpoints/C104_horizons_reference.rs"
