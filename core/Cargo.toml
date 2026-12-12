@@ -258,5 +258,29 @@ name = "C99_l1_plausibility"
 path = "../tests/checkpoints/C99_l1_plausibility.rs"
 
 [[test]]
+name = "C93_sensor_schedule"
+path = "../tests/checkpoints/C93_sensor_schedule.rs"
+
+[[test]]
+name = "C93_conduction_alloc"
+path = "../tests/checkpoints/C93_conduction_alloc.rs"
+
+[[test]]
+name = "C113_input_checks"
+path = "../tests/checkpoints/C113_input_checks.rs"
+
+[[test]]
+name = "C113_env_tower_checks"
+path = "../tests/checkpoints/C113_env_tower_checks.rs"
+
+[[test]]
+name = "C102_gnss_sensitivity"
+path = "../tests/checkpoints/C102_gnss_sensitivity.rs"
+
+[[test]]
+name = "C113_thermo_sensor_vehicle_checks"
+path = "../tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs"
+
+[[test]]
 name = "C104_horizons_reference"
 path = "../tests/checkpoints/C104_horizons_reference.rs"

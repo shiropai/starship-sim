@@ -21,6 +21,24 @@ import { auditParams } from '../../web/src/data/audit';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties'];
 
+// D-07: a checkpoint id is "C" followed by all its digits (C02, C73, C102, C130).
+// Before D-07 the id was f.slice(0, 3) and the CHECKPOINTS.md rows were matched
+// with /^\| C\d\d \|/, so C102_x.rs was looked up as C10 and statusOf('C104')
+// was always empty.
+function checkpointId(file: string): string {
+  return file.match(/^C\d+/)?.[0] ?? '';
+}
+
+function checkpointStatus(log: string): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const l of log.split('\n')) if (/^\| C\d+ \|/.test(l) && !m.has(l.split('|')[1].trim())) m.set(l.split('|')[1].trim(), l.split('|')[3].trim());
+  return m;
+}
+
+function pendingCheckpoints(log: string): Set<string> {
+  return new Set(log.split('\n').filter((l) => /^\| C\d+ \|/.test(l)).filter((l) => /^(待補依據|進行中)/.test(l.split('|')[3].trim())).map((l) => l.split('|')[1].trim()));
+}
+
 it('C73 no physical quantity without a basis, kind on every value', () => {
   for (const f of FILES) {
     const r = auditDataFile(f);
@@ -52,11 +70,11 @@ it('C73 placeholders are read only by tests of not-yet-ticked checkpoints (待�
     expect(readFileSync(f, 'utf8').includes('placeholder'), `${f} reads placeholders`).toBe(false);
   }
   const log = readFileSync(`${root}docs/CHECKPOINTS.md`, 'utf8');
-  const pending = new Set(log.split('\n').filter((l) => /^\| C\d\d \|/.test(l)).filter((l) => /^(待補依據|進行中)/.test(l.split('|')[3].trim())).map((l) => l.split('|')[1].trim()));
+  const pending = pendingCheckpoints(log);
   for (const f of readdirSync(`${root}tests/checkpoints`)) {
     if (f.startsWith('C73_') || f.startsWith('C03_')) continue;
     if (readFileSync(`${root}tests/checkpoints/${f}`, 'utf8').includes('placeholder'))
-      expect(pending.has(f.slice(0, 3)), `${f} reads placeholders but ${f.slice(0, 3)} is not 待補依據`).toBe(true);
+      expect(pending.has(checkpointId(f)), `${f} reads placeholders but ${checkpointId(f)} is not 待補依據`).toBe(true);
   }
 });
 
@@ -75,8 +93,7 @@ it('C73 secondary-only list is current', () => {
 
 const statusOf = (() => {
   const log = readFileSync(`${root}docs/CHECKPOINTS.md`, 'utf8');
-  const m = new Map<string, string>();
-  for (const l of log.split('\n')) if (/^\| C\d\d \|/.test(l) && !m.has(l.split('|')[1].trim())) m.set(l.split('|')[1].trim(), l.split('|')[3].trim());
+  const m = checkpointStatus(log);
   return (id: string) => m.get(id) ?? '';
 })();
 
@@ -126,4 +143,29 @@ it('C73 every float literal in the physics code is listed with its basis', () =>
     }
   }
   console.log(`C73: ${Object.values(found).reduce((a, d) => a + Object.keys(d).length, 0)} distinct literals in ${Object.keys(found).length} files, ${pending} pending a physical basis`);
+});
+
+it('C73 reads three-digit checkpoint ids in full (D-07)', () => {
+  expect(checkpointId('C102_x.rs')).toBe('C102');
+  expect(checkpointId('C102_x.rs')).not.toBe('C10');
+  expect(checkpointId('C10_x.rs')).toBe('C10');
+  expect(checkpointId('C03_x.test.ts')).toBe('C03');
+  expect(checkpointId('README.md')).toBe('');
+  // The old reading, kept here only as the broken implementation this test must reject.
+  const oldId = (f: string) => f.slice(0, 3);
+  expect(oldId('C102_x.rs')).not.toBe(checkpointId('C102_x.rs'));
+  // A pending three-digit row counts; a pending C10 row does not answer for C102 and the reverse.
+  const sample = '| C10 | a | 進行中 | t | n |\n| C102 | b | ✅ | t | n |\n| C104 | c | 待補依據 | t | n |\n';
+  expect(pendingCheckpoints(sample)).toEqual(new Set(['C10', 'C104']));
+  expect(pendingCheckpoints(sample).has(checkpointId('C102_x.rs'))).toBe(false);
+  expect(checkpointStatus(sample).get('C102')).toBe('✅');
+  // On the real log the two-digit rows read exactly as before D-07.
+  const log = readFileSync(`${root}docs/CHECKPOINTS.md`, 'utf8');
+  const oldPending = new Set(log.split('\n').filter((l) => /^\| C\d\d \|/.test(l)).filter((l) => /^(待補依據|進行中)/.test(l.split('|')[3].trim())).map((l) => l.split('|')[1].trim()));
+  expect(new Set([...pendingCheckpoints(log)].filter((k) => /^C\d\d$/.test(k)))).toEqual(oldPending);
+  const oldStatus = new Map<string, string>();
+  for (const l of log.split('\n')) if (/^\| C\d\d \|/.test(l) && !oldStatus.has(l.split('|')[1].trim())) oldStatus.set(l.split('|')[1].trim(), l.split('|')[3].trim());
+  expect(new Map([...checkpointStatus(log)].filter(([k]) => /^C\d\d$/.test(k)))).toEqual(oldStatus);
+  expect(statusOf('C104')).not.toBe('');
+  for (const f of readdirSync(`${root}tests/checkpoints`)) if (/^C\d\d_/.test(f)) expect(checkpointId(f), f).toBe(oldId(f));
 });

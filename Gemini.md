@@ -65,6 +65,12 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 | --- | --- | --- | --- |
 | G-14 | C104（P1） | WGS84、IERS 2010、EGM2008、日月星曆與太陽常數的原文摘錄與頁碼 | Duet 的環境讀不到這些一手文件（PR #9 問題 4）；純來源查證 |
 
+### 第五批（已派發，2026-12-12）
+
+| 派工編號 | CH | 外包的部分 | 理由 |
+| --- | --- | --- | --- |
+| G-15 | C108（P1） | Tauber & Sutton 1991 原文取得；Sutton & Hartung 1990（TM-102652）輻射加熱表的獨立轉錄 | 監督 D-13 審查 1：掃描文字的表格要由兩方獨立轉錄比對（Duet D-28 做另一份）；純來源查證 |
+
 ### 不外包
 
 - 核心程式與測試：C88–C95、C104–C107、C109–C113、C128、C129、C131–C139、C93。
@@ -91,3 +97,4 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 | G-12 | C40、C62 | 獨立複核：(1) 依規格 §8.5 與裁定 18、21 檢查目前的模型與頁面是否出現 SpaceX 標誌或商標；(2) 依 C62 抽查 `data/reports/secondary_only.json` 與 `flagged_values.json` 中的每一筆，確認標註與來源一致。通過條件：每個發現附檔案路徑與行號或頁面位置；只回報，不改檔案 | `docs/gemini/deliverables/G-12_C40_C62_audit.md` | 已派發 | | |
 | G-13 | C126 | 地球外觀開源資料的授權與規格查證（Nicholas 12/8 要求用開源地球 3D 模型，規格 rev 365 C126）：(1) NASA「Earth 3D Model」Earth_1_12756.glb 與「Earth with Clouds」EarthClouds_1_12756.glb 的授權（NASA 媒體使用規範是否適用）、貼圖解析度與底圖來源；(2) NASA Blue Marble Next Generation 的使用條款與正式 credit 寫法；(3) Copernicus DEM GLO-30 授權條款原文與 Starbase（約 25.99°N, 97.15°W）所在圖塊是否在 Public 版；(4) GEBCO 最新網格、NASA Black Marble 夜間燈光、雲層圖的授權、版本與下載網址；(5) 另找至少兩個開源地球模型或貼圖作參考。通過條件：每項附授權原文摘錄與網址；授權不明的標【找不到】並寫 search_log | `docs/gemini/deliverables/G-13_C126_earth_sources.md` | 已派發 | | |
 | G-14 | C104 | 為 Duet D-01（地球模型）提供原文摘錄，附頁碼或表號：(1) NGA TR8350.2（WGS84）的定義常數 a、1/f、GM、ω 與導出量 b、e² 的表值；(2) IERS Conventions 2010（TN36）的地球自轉角 ERA 公式與章節頁碼；(3) EGM2008 官方係數檔的正規化 C̄20、C̄30、C̄40 數值與其參考常數；(4) 低精度日月星曆（Meeus《Astronomical Algorithms》或 Montenbruck & Gill《Satellite Orbits》）的公式與係數表、版次與頁碼；(5) 太陽常數（TSI）的公開來源。通過條件：每項附原文摘錄、文件版本、頁碼與網址；讀不到的標【找不到】並寫 search_log | `docs/gemini/deliverables/G-14_C104_earth_constants.md` | 已派發 | | |
+| G-15 | C108 | 為 Duet D-28（激波層輻射加熱）提供來源：(1) 設法取得 Tauber, M. E. & Sutton, K. (1991), "Stagnation-point radiative heating relations for Earth and Mars entries", Journal of Spacecraft and Rockets 28(1) 的原文，摘錄地球大氣的關聯式、係數表與原文寫的速度、密度、鼻半徑適用範圍（附頁碼）；(2) 獨立轉錄 Sutton & Hartung 1990（NASA TM-102652）中輻射加熱的係數表，逐格附頁碼與表號，不參考 Duet 的轉錄；(3) Apollo 4（Ried 1972）或 FIRE II 飛試輻射熱流數據的出處與頁碼。通過條件：每項附原文摘錄、版本、頁碼與網址；讀不到的標【找不到】並寫 search_log；轉錄表由監督與 Duet D-28 的轉錄逐格比對 | `docs/gemini/deliverables/G-15_C108_radiative_heating.md` | 已派發 | | |
