@@ -284,3 +284,7 @@ path = "../tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs"
 [[test]]
 name = "C108_transition_catalytic"
 path = "../tests/checkpoints/C108_transition_catalytic.rs"
+
+[[test]]
+name = "C105_atmosphere_transition"
+path = "../tests/checkpoints/C105_atmosphere_transition.rs"

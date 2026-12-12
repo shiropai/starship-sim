@@ -123,6 +123,34 @@ pub struct Input {
     pub ap: [f64; 7],
 }
 
+/// Day inputs of GTD7 that come from the run's settings rather than from the
+/// trajectory (C105, Duet D-16): date, universal time and solar and magnetic
+/// activity. Nothing here has a default; the caller reads them from its
+/// configuration (for example `data/entry.yaml` `space_weather`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SpaceWeather {
+    /// Year and day as YYDDD (year ignored by the model).
+    pub iyd: i32,
+    /// Universal time [s].
+    pub sec: f64,
+    /// 81-day average F10.7.
+    pub f107a: f64,
+    /// Previous-day F10.7.
+    pub f107: f64,
+    /// AP(1) = daily Ap; AP(2..7) = 3-hour history used when switch 9 = −1.
+    pub ap: [f64; 7],
+}
+
+impl Input {
+    /// GTD7 input at altitude `alt_km` above (`glat`, `glong`) [deg] for the
+    /// given day inputs. Local apparent solar time is STL = SEC/3600 +
+    /// GLONG/15, the consistent value the Fortran header asks for (GTD7
+    /// header, "NOTES ON INPUT VARIABLES", lines 61–68 of nrlmsise00_sub.for).
+    pub fn from_space_weather(sw: &SpaceWeather, alt_km: f64, glat: f64, glong: f64) -> Input {
+        Input { iyd: sw.iyd, sec: sw.sec, alt: alt_km, glat, glong, stl: sw.sec / 3600.0 + glong / 15.0, f107a: sw.f107a, f107: sw.f107, ap: sw.ap }
+    }
+}
+
 /// Outputs of GTD7 in the Fortran's default CGS units.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Output {
