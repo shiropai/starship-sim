@@ -1,0 +1,218 @@
+# C100 (Duet D-21): source check of every placeholder in data/entry.yaml.
+# Records only. data/entry.yaml and the program are not changed here; wiring a
+# candidate into entry.yaml is C76 (production side).
+#
+# verdict:
+#   sourced_in_file   - entry.yaml already holds a sourced/derived/analog value for the same
+#                       quantity under another key; `in_file` names it and `candidate` repeats it.
+#   derived           - candidate computed from sourced inputs; `formula` and `inputs` given.
+#   analog            - candidate from a comparable real system; `similarity` says why and where it fails.
+#   superseded        - entry.yaml already replaced the placeholder's role with a sourced/analog model.
+#   primary_cited_not_yet_read - a primary source is known but was not read; no number.
+#   unverified        - nothing usable found; no number; `search_log` lists what was checked.
+# Every record with a number cites title, publisher, date, url and page.
+# Gemini G-07 (same scope) was not delivered when this file was written; the cross-check is open.
+meta:
+  dispatch: D-21
+  checkpoint: C100
+  written: 2026-12-12
+  entry_yaml_main_commit: 4b3a10d
+  gemini_cross_check: "pending: docs/gemini/deliverables/G-07_C100_entry_placeholders.md not delivered on 2026-12-12"
+
+sources:
+  SPACEX_STARSHIP_PAGE:
+    title: "SpaceX, Starship vehicle page (unversioned, current vehicle): 'STARSHIP ... HEIGHT 52 m', 'DIAMETER 9 m'. Already cited in data/vehicle.yaml as S15 (read 2026-12-04)"
+    publisher: SpaceX
+    date: "read 2026-12-04 (vehicle.yaml S15)"
+    url: https://www.spacex.com/vehicles/starship/
+  JOOSTEN_1985:
+    title: "B. K. Joosten, Descent Guidance and Mission Planning for Space Shuttle, Space Shuttle Technical Conference, Part 1, 1985, NTRS 19850008593; PDF 12 pages, SHA-256 d6c883630c99a45943706c588865385c37ba5ac32de27377c8da872dda288d39"
+    publisher: NASA Johnson Space Center
+    date: 1985
+    url: https://ntrs.nasa.gov/citations/19850008593
+  TAUBER_TP2914:
+    title: "M. E. Tauber, A Review of High-Speed, Convective, Heat-Transfer Computation Methods, NASA TP-2914, 1989, eq. (41) p. 7 (PDF p. 11), NTRS 19890017745 (already cited as vehicle.yaml TAUBER_TP2914 and used in core/src/thermo/stagnation.rs)"
+    publisher: NASA
+    date: 1989-07
+    url: https://ntrs.nasa.gov/citations/19890017745
+  GLENN_TP2002_211556:
+    title: "B. J. McBride, M. J. Zehe, S. Gordon, NASA Glenn Coefficients for Calculating Thermodynamic Properties of Individual Species, NASA/TP-2002-211556, NTRS 20020085330; PDF 295 pages, SHA-256 0ab4154b0fdeac29581f8d047a4cb6836c138c0b41da8f28990ef7d3e2756765"
+    publisher: NASA Glenn Research Center
+    date: 2002
+    url: https://ntrs.nasa.gov/citations/20020085330
+  SUTTON_GRAVES_TR_R376:
+    title: "Sutton & Graves, A General Stagnation-Point Convective-Heating Equation for Arbitrary Gas Mixtures, NASA TR R-376, 1971: air taken as 0.2320 O2 - 0.7680 N2 by mass for K = 0.1113 (Table II), as cited in core/src/thermo/stagnation.rs; vehicle.yaml TRR376"
+    publisher: NASA
+    date: 1971
+    url: https://ntrs.nasa.gov/citations/19720003329
+  YOUNG_UNDERWOOD_1983:
+    title: "J. C. Young, J. M. Underwood, The Development of Aerodynamic Uncertainties for the Space Shuttle Orbiter, Shuttle Performance: Lessons Learned, Part 2 (NASA Langley Research Center), 1983, NTRS 19840002097; PDF 17 pages, SHA-256 1260a26ba70e122504ab69d9e57486091ea6462eb26f9a0a026e7a7c747f898f"
+    publisher: NASA Johnson Space Center
+    date: 1983-10
+    url: https://ntrs.nasa.gov/citations/19840002097
+  GAMBLE_1985:
+    title: "J. D. Gamble, D. R. Cooke, J. M. Underwood, H. W. Stone Jr., D. C. Schlosser, The Development and Application of Aerodynamic Uncertainties and Flight Test Verification for the Space Shuttle Orbiter, Space Shuttle Technical Conference, Part 1, 1985, NTRS 19850008601; PDF 31 pages, SHA-256 50a8cc993c445841bfe3aa81e97e0e3c021286384e3391e784fd1bc9c8ca0868"
+    publisher: NASA Johnson Space Center
+    date: 1985
+    url: https://ntrs.nasa.gov/citations/19850008601
+  BIBB_2011:
+    title: "K. L. Bibb, E. L. Walker, G. J. Brauckmann, P. E. Robinson, Development of the Orion Crew Module Static Aerodynamic Database, Part I: Hypersonic, AIAA 2011-3506, NTRS 20110013644; PDF 23 pages, SHA-256 7ed19f75fbd21fee836d4d1143deedd359849082cf1745c743e738f756ed1646"
+    publisher: NASA / AIAA
+    date: 2011
+    url: https://ntrs.nasa.gov/citations/20110013644
+
+records:
+  - path: vehicle.entry_mass
+    placeholder: 120000
+    unit: kg
+    verdict: unverified
+    candidate: null
+    search_log: "D-21 2026-12-12: entry mass = V3 Ship dry mass + landing propellant + payload; none is public. vehicle.yaml ship.dry_mass_block2 is itself unverified with a search log (C87 2026-12-04: SpaceX Starship page, FAA 2025 Boca Chica EA Table 2, FAA LC-39A EIS 2.1.2, SpaceX flight pages, NTRS 'SpaceX Starship' 18 records, AIAA via Crossref: no dry mass) and G-01 rows 11-14 (accepted in G-01-review-2) re-checked the SpaceX page and Updates, the FAA 2025/04 Tiered EA, the 2026/01 LC-39A Final EIS and the 2026/02 Additional Trajectories and RTLS Final Tiered EA. D-21 adds: web search 'FAA environmental assessment Starship ship dry mass propellant metric tons Starbase 2025' (FAA pages only; www.faa.gov is not reachable from this session, so the RTLS Tiered EA PDF could not be re-read here). No V3 Ship dry or landing mass found."
+
+  - path: vehicle.reference_area
+    placeholder: 468.9
+    unit: m^2
+    verdict: derived
+    candidate: { value: 468, unit: m^2 }
+    formula: "S = L x D (side planform of the cylinder; flaps and nose taper ignored)"
+    inputs:
+      - { name: L, value: 52, unit: m, source: SPACEX_STARSHIP_PAGE, pages: "STARSHIP HEIGHT 52 m (page has no page numbers; quoted in vehicle.yaml S15)" }
+      - { name: D, value: 9, unit: m, source: SPACEX_STARSHIP_PAGE, pages: "DIAMETER 9 m; also vehicle.yaml ship.diameter (sourced)" }
+    note: "【推導】 The placeholder 468.9 used 52.1 m, the Block 2 height (vehicle.yaml ship.height_block2, unofficial, Wikipedia). The product shows V3 only, and SpaceX gives 52 m for the current (V3) Ship, so the V3 candidate is 52 x 9 = 468 m^2. The rectangle is an approximation: the real planform with the nose cone and the four flaps is not published. The reference area must match whatever area the aero coefficients are normalized by (C101/C76)."
+
+  - path: vehicle.angle_of_attack
+    placeholder: 60
+    unit: deg
+    verdict: unverified
+    candidate: null
+    search_log: "D-21 2026-12-12: no SpaceX statement of the Ship's entry angle of attack found. Web search 'Starship ship reentry angle of attack degrees SpaceX official' returned only third-party pages and video uploads. Considered and rejected as an analog: the Space Shuttle flew 40 deg at Mach > 14 (JOOSTEN_1985 p. 113, PDF p. 1, 'a 40 deg angle of attack is flown during the high-speed flight regime (Mach > 14)'), but the Orbiter is a winged body trimmed for L/D near 1 with a 2.5 g limit; the Ship is a cylinder flying belly-first with four flaps, so the Shuttle number does not carry over. A future source could be the attitude read from the official webcast vehicle graphic, if SpaceX shows it to scale."
+
+  - path: vehicle.nose_radius
+    placeholder: 4.5
+    unit: m
+    verdict: derived
+    candidate: { value: 4.5, unit: m }
+    formula: "r = D / 2: the windward side of a belly-first cylinder is the stagnation line of a swept infinite cylinder of radius D/2 (TAUBER_TP2914 eq. (41), sweep = 90 deg - angle of attack)"
+    inputs:
+      - { name: D, value: 9, unit: m, source: SPACEX_STARSHIP_PAGE, pages: "DIAMETER 9 m; vehicle.yaml ship.diameter (sourced)" }
+      - { name: model, value: null, unit: "-", source: TAUBER_TP2914, pages: "eq. (41), p. 7: q = C (rho/r)^0.5 (1 - 0.18 sin^2 Lambda) V^3 (1 - h_w/h_aw) cos Lambda" }
+    note: "【推導】 4.5 m is the cylinder radius, valid as the radius of the swept-cylinder formula (already implemented as thermo::stagnation::tauber_swept_cylinder). Used in Sutton-Graves as a sphere nose radius (gnc/entry.rs today) it is an assumption; C76 should use the swept-cylinder form with the angle of attack, which is itself unverified."
+
+  - path: vehicle.wall_enthalpy
+    placeholder: 1000000
+    unit: J/kg
+    verdict: derived
+    candidate: { value: 1519000, unit: J/kg, at_wall_temperature_K: 1640 }
+    formula: "h_w(T) = sum_i y_i [H_i(T) - H_i(298.15 K)] / M_i, H_i/(R T) = -a1 T^-2 + a2 ln(T)/T + a3 + a4 T/2 + a5 T^2/3 + a6 T^3/4 + a7 T^4/5 + b1/T (GLENN eq. (2), p. 2); frozen N2/O2 at the wall"
+    inputs:
+      - { name: R, value: 8.314510, unit: J/(mol K), source: GLENN_TP2002_211556, pages: "Appendix A symbols, p. 7 (PDF p. 15)" }
+      - { name: y_N2, value: 0.7680, unit: "1", source: SUTTON_GRAVES_TR_R376, pages: "Table II air composition, as cited in core/src/thermo/stagnation.rs" }
+      - { name: y_O2, value: 0.2320, unit: "1", source: SUTTON_GRAVES_TR_R376, pages: "Table II air composition, as cited in core/src/thermo/stagnation.rs" }
+      - { name: T_w, value: 1640, unit: K, source: in_file, pages: "entry.yaml limits.tile_temperature_limit (analog, TPSX RCG multiple-use limit)" }
+    coefficients:
+      N2:
+        molar_mass_g_mol: 28.01340
+        pages: "Appendix D p. 156 (PDF p. 164); molar mass Table B1 p. 24 (PDF p. 32)"
+        range_200_1000: [ 2.210371497e+04, -3.818461820e+02, 6.082738360e+00, -8.530914410e-03, 1.384646189e-05, -9.625793620e-09, 2.519705809e-12, 7.108460860e+02 ]
+        range_1000_6000: [ 5.877124060e+05, -2.239249073e+03, 6.066949220e+00, -6.139685500e-04, 1.491806679e-07, -1.923105485e-11, 1.061954386e-15, 1.283210415e+04 ]
+        table_b1_298: { cp_J_molK: 29.124, h298_minus_h0_kJ_mol: 8.670, pages: "Table B1 p. 24 (PDF p. 32)" }
+      O2:
+        molar_mass_g_mol: 31.99880
+        pages: "Appendix D p. 166 (PDF p. 174); molar mass Table B1 p. 26 (PDF p. 34)"
+        range_200_1000: [ -3.425563420e+04, 4.847000970e+02, 1.119010961e+00, 4.293889240e-03, -6.836300520e-07, -2.023372700e-09, 1.039040018e-12, -3.391454870e+03 ]
+        range_1000_6000: [ -1.037939022e+06, 2.344830282e+03, 1.819732036e+00, 1.267847582e-03, -2.188067988e-07, 2.053719572e-11, -8.193467050e-16, -1.689010929e+04 ]
+        table_b1_298: { cp_J_molK: 29.378, h298_minus_h0_kJ_mol: 8.680, pages: "Table B1 p. 26 (PDF p. 34)" }
+    note: "【推導】 The value depends on the wall temperature, which is a design choice for C76: 1.519 MJ/kg at the analog tile limit 1640 K (hot wall, lowest convective flux), about 0 at 298 K (cold wall, highest flux). The 1 MJ/kg placeholder corresponds to roughly 1280 K by the same formula. Reference state: the code uses h_s = V^2/2 (free-stream enthalpy taken as 0), while h_w here is relative to 298.15 K; the free stream at entry altitudes is ~200-270 K, which shifts h_w by under 0.1 MJ/kg."
+
+  - path: entry.interface_altitude
+    placeholder: 120000
+    unit: m
+    verdict: sourced_in_file
+    in_file: interface_states.interface_altitude
+    candidate: { value: 121920, unit: m }
+    sources_note: "entry.yaml interface_states.interface_altitude: analog, JOOSTEN_1985 p. 114 (PDF p. 2), 400,000 ft"
+    note: "The same file already defines entry interface as the 121.92 km crossing (Space Shuttle convention) for the per-flight states; the placeholder 120 km disagrees with it."
+
+  - path: entry.interface_speed
+    placeholder: 7300
+    unit: m/s
+    verdict: sourced_in_file
+    in_file: interface_states.flight15.speed
+    candidate: { value: 7453.5, unit: m/s }
+    also_in_file: { interface_states.flight13.speed: 7413.6 }
+    note: "Webcast overlay readings at the 121.92 km crossing for the two V3 flights in entry.yaml (Flight 13: 7413.6 m/s, Flight 15: 7453.5 m/s). Earth-relative, not inertial (entry.yaml interface_states note). Flight 15 is listed as the candidate because it is the latest V3 flight; which flight C76 uses is its choice."
+
+  - path: entry.interface_fpa
+    placeholder: -1.5
+    unit: deg
+    verdict: sourced_in_file
+    in_file: interface_states.flight15.flight_path_angle
+    candidate: { value: -0.707, unit: deg }
+    also_in_file: { interface_states.flight13.flight_path_angle: -0.903 }
+    note: "Derived in entry.yaml from the webcast altitude rate and speed (gamma = asin(hdot/V)), relative to the local horizontal in the Earth-fixed frame. The placeholder -1.5 deg is twice as steep as both V3 flights."
+
+  - path: entry.target_range
+    placeholder: 2200000
+    unit: m
+    verdict: unverified
+    candidate: null
+    search_log: "D-21 2026-12-12: no published ground range from entry interface to a catch tower. The flights in entry.yaml (10, 11, 13, 15) give the interface time, speed and flight-path angle from the webcast, but the overlay carries no position, and SpaceX flight pages give no ground track. A derivation would need the ground track (C76 trajectory reconstruction), which is outside D-21 (no program changes)."
+
+  - path: entry.flip_altitude
+    placeholder: 1000
+    unit: m
+    verdict: unverified
+    candidate: null
+    search_log: "D-21 2026-12-12: SpaceX pages give no flip altitude. The webcast overlay readings in data/reference/webcast/f1x_entry_overlay.json cover the entry sections only (they end at the broadcast times given in entry.yaml sources), not the landing burn. A candidate could be read from the overlay altitude at the start of the landing flip in the official webcasts; that is a new webcast reading, not done here."
+
+  - path: limits.flip_miss
+    placeholder: 1000
+    unit: m
+    verdict: unverified
+    candidate: null
+    search_log: "D-21 2026-12-12: a vehicle capability (landing-burn thrust, mass, propellant, flap authority); entry.yaml note R4-3 already says it needs landing-burn data (C76). No source states the Ship's correctable range error. Not derivable here because entry_mass and the landing propellant are unverified."
+
+  - path: limits.dynamic_pressure
+    placeholder: 30000
+    unit: Pa
+    verdict: unverified
+    candidate: null
+    search_log: "D-21 2026-12-12: no Starship entry dynamic-pressure limit published. JOOSTEN_1985 p. 117 (PDF p. 5) says only that for the Shuttle 'during lower speed portions of the entry (3500 to 2500 ft/s), dynamic pressure becomes a constraint because of its effects on wing loading and aerosurface hinge moments', with the boundary drawn in its Figure 6 in drag-acceleration space; no number is given in the text, and a winged-orbiter hinge-moment limit would not carry over to the Ship. The Shuttle load-factor design limit (2.5 g, p. 117) is a different quantity."
+
+  - path: limits.heat_flux
+    removed_from_entry_yaml: true
+    placeholder: 1000000
+    unit: W/m^2
+    verdict: superseded
+    candidate: null
+    in_file: limits.heat_flux_tps
+    note: "One of the 17 placeholders counted by the audit. C95 removed it; entry.yaml limits.heat_flux_tps (analog, 358 kW/m^2 = eps sigma T^4 from TPSX RCG emissivity and multiple-use temperature limit) replaces it. Nothing left to verify."
+
+  - path: monte_carlo.sigma_fpa
+    placeholder: 0.1
+    unit: deg
+    verdict: unverified
+    candidate: null
+    search_log: "D-21 2026-12-12: no Starship entry-interface dispersion published. The four flights in entry.yaml span -0.707 to -0.903 deg, but they are different missions, not a dispersion about one target. NTRS API queries 'Orion entry interface flight path angle dispersion Monte Carlo' (0 results) and 'space shuttle entry interface dispersions flight path angle' (1 result, 19750021093, TPS weight study, not dispersions). JOOSTEN_1985 Figures 2-3 show the Shuttle entry corridor and target lines, not a dispersion."
+
+  - path: monte_carlo.sigma_speed
+    placeholder: 20
+    unit: m/s
+    verdict: unverified
+    candidate: null
+    search_log: "D-21 2026-12-12: as monte_carlo.sigma_fpa (same NTRS queries, same result). The webcast speed at the crossing has a fit sigma of 0.01 m/s (entry.yaml interface_states), which is measurement scatter, not a navigation or deorbit-burn dispersion."
+
+  - path: monte_carlo.density_scale
+    placeholder: 0.1
+    unit: "1"
+    verdict: superseded
+    candidate: null
+    in_file: dispersions
+    note: "entry.yaml dispersions (C76) already defines the density dispersion from NASA/TM-2008-215633 Table 3-14 (KSC columns, data/reference/tm2008_ksc_density_extremes.yaml) through env::dispersion, sigma(h) = max(|max|,|min|)/3. The uniform +/-10 % placeholder has no role left once C76 uses that model; nothing to source."
+
+  - path: monte_carlo.aero_scale
+    placeholder: 0.05
+    unit: "1"
+    verdict: unverified
+    candidate: null
+    search_log: "D-21 2026-12-12: no Starship aero uncertainty published. Read: YOUNG_UNDERWOOD_1983 (Shuttle tolerances and variations; text and figures cover pitching moment and lateral-directional derivatives, Figs. 5 and 7-12, no lift or drag uncertainty); GAMBLE_1985 (flight-control-system use of the same variations; no lift or drag numbers in the text); BIBB_2011 (Orion hypersonic database: only uncertainty components, Table 2 grid sigma CL 0.0004, CD 0.002 and Table 3 altitude/code-to-code sigma CL 0.0018, CD 0.0022, absolute coefficients for a blunt capsule; the total is in the Orion Aerodatabase Formulation document, which is not public). data/aero_analogs.yaml ARES_A106_UQ2010 (D-29) is an ascent database. No usable relative lift/drag uncertainty for a slender body at high angle of attack."
