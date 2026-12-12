@@ -239,7 +239,9 @@ describe('C101 aerodynamic analog data', () => {
 //      of Fig. 19 equal those of Fig. 20 and Fig. 21 those of Fig. 22 within
 //      the summed uncertainties; UDBMnet is zero at the lower Mach numbers in
 //      Figs. 19-20 (p. 7): at Mach <= 0.9 it is within its uncertainty of 0.
-// (11) Chosen after the first run, disclosed: the check written first was
+// (11) Regression check, not validation (supervisor D-29-review-1, fix 1):
+//      it guards the extracted values against change and validates nothing.
+//      Chosen after the first run, disclosed: the check written first was
 //      Eq. (14) as printed, Total = RSS of the four plotted components. It
 //      fails at all 96 points (the plotted Total is 4-40 % higher), and the
 //      remainder is the plotted UEXP to within the reading: the plotted Total
@@ -384,7 +386,7 @@ describe('C101 ARES_A106_UQ2010 uncertainty figures (D-29)', () => {
     ]);
   });
 
-  it('the plotted Total is the RSS with UEXP counted twice (Figs. 19, 21, 23, 24), not Eq. (14) as printed', () => {
+  it('(11) regression check, not validation: the extracted Total matches the RSS with UEXP counted twice (Figs. 19, 21, 23, 24) and not Eq. (14) as printed', () => {
     const t = a106();
     for (const g of t.figures) {
       const once = a106TotalProblems(g, 1);
