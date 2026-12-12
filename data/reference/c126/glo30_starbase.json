@@ -1,0 +1,156 @@
+{
+  "note": "Written by tools/c126_terrain.py. Appearance only (spec C126 note (e)).",
+  "inputs": {
+    "Copernicus_DSM_COG_10_N26_00_W098_00_DEM.tif": "669e6bda32bc75879cce8409a571547a3f652431a2c8ed075d05dc355260a7db",
+    "Copernicus_DSM_COG_10_N25_00_W098_00_DEM.tif": "143ff952cb858698b33b98e03ccce2dbec7b1179e5c1f4d00721faa50f171872",
+    "Copernicus_DSM_COG_10_N26_00_W098_00_WBM.tif": "5e3e27cfc126422020a0ccf12455b4c7eced510c1342a2072e7ee4c888e1537c",
+    "Copernicus_DSM_COG_10_N25_00_W098_00_WBM.tif": "a5f66897596cf6924a0ba4aa2cef53b12ec5e817596ed3616bdca75fca623588",
+    "us_nga_egm08_25.tif": "4191d471eefebf24091b56dbc604353cb3b8cf8cc70e448bb9ae56a272bef17a"
+  },
+  "pad_lon_deg": -97.154706,
+  "pad_lat_deg": 25.996097,
+  "pad_source": "data/vehicle.yaml launch_site.starbase_longitude / starbase_latitude (C96)",
+  "window_pixels": 161,
+  "pad_pixel_row": 80,
+  "pad_pixel_col": 80,
+  "pad_pixel_in_n25_tile": {
+    "row": 14,
+    "col": 3043
+  },
+  "pad_pixel_in_n26_tile": {
+    "row": 3614,
+    "col": 3043
+  },
+  "source_tiles": [
+    {
+      "file": "Copernicus_DSM_COG_10_N26_00_W098_00_DEM.tif",
+      "tiepoint": [
+        0.0,
+        0.0,
+        0.0,
+        -98.0,
+        27.0,
+        0.0
+      ],
+      "pixel_scale": [
+        0.0002777777777777778,
+        0.0002777777777777778,
+        0.0
+      ],
+      "raster_type": 2,
+      "width": 3600,
+      "height": 3600
+    },
+    {
+      "file": "Copernicus_DSM_COG_10_N25_00_W098_00_DEM.tif",
+      "tiepoint": [
+        0.0,
+        0.0,
+        0.0,
+        -98.0,
+        26.0,
+        0.0
+      ],
+      "pixel_scale": [
+        0.0002777777777777778,
+        0.0002777777777777778,
+        0.0
+      ],
+      "raster_type": 2,
+      "width": 3600,
+      "height": 3600
+    }
+  ],
+  "tiepoint": [
+    0.0,
+    0.0,
+    0.0,
+    -97.17694444444444,
+    26.018333333333334,
+    0.0
+  ],
+  "pixel_scale": [
+    0.0002777777777777778,
+    0.0002777777777777778,
+    0.0
+  ],
+  "raster_type": 2,
+  "ellipsoid": {
+    "a_m": 6378137.0,
+    "inv_f": 298.257223563,
+    "source": "GLO-30 tile GeoKeys 2057 and 2059, copied into the outputs"
+  },
+  "vertical_datum": "EGM2008 geoid (EPSG:3855), heights as delivered",
+  "ellipsoid_heights": "h = H + N, N bilinear in us_nga_egm08_25.tif (datasets.yaml egm2008_grid)",
+  "egm2008_excerpt": {
+    "source": "us_nga_egm08_25.tif (datasets.yaml egm2008_grid), float32 values as stored",
+    "raster_type": 2,
+    "first_node_lon_deg": -97.20833333333334,
+    "first_node_lat_deg": 26.04166666666667,
+    "node_spacing_deg": [
+      0.041666666666666664,
+      0.041666666666666664
+    ],
+    "grid_row0": 1535,
+    "grid_col0": 1987,
+    "values_m": [
+      [
+        -22.64613914489746,
+        -22.602367401123047,
+        -22.5703125
+      ],
+      [
+        -22.576244354248047,
+        -22.532997131347656,
+        -22.501676559448242
+      ],
+      [
+        -22.50758171081543,
+        -22.464237213134766,
+        -22.433483123779297
+      ]
+    ]
+  },
+  "undulation_at_pad_m": -22.51758072641288,
+  "undulation_window_min_m": -22.574244626363104,
+  "undulation_window_max_m": -22.46451581013998,
+  "mask": {
+    "radius_m": 300.0,
+    "ring_width_m": 90.0,
+    "flat_height_m": -21.686203209940576,
+    "ring_pixels": 218,
+    "masked_pixels": 331,
+    "metres_per_degree": [
+      110787.93275418652,
+      100121.02281869718
+    ]
+  },
+  "stats": {
+    "land_pixels": 11835,
+    "ocean_pixels": 10161,
+    "land_min_m": -2.7036046981811523,
+    "land_max_m": 6.5499467849731445
+  },
+  "outputs": {
+    "dem_egm2008": {
+      "file": "data/reference/c126/glo30_starbase_dem_egm2008.tif",
+      "sha256": "4ba24260cd5ce26dfbc415437d438ee940506189a4d700a6c69e27766c2d80ec",
+      "bytes": 104330
+    },
+    "wbm": {
+      "file": "data/reference/c126/glo30_starbase_wbm.tif",
+      "sha256": "0fff954e08e165b66f96d8e26d1fa7cec1fbc73f0c4206ee0bff3d712d80e760",
+      "bytes": 26577
+    },
+    "mask": {
+      "file": "data/reference/c126/glo30_starbase_structure_mask.tif",
+      "sha256": "b6ae05535cb8895fbaa17c139e477ac2f22bcf9e706a39169ebace051653d281",
+      "bytes": 26365
+    },
+    "dem_wgs84_masked": {
+      "file": "data/reference/c126/glo30_starbase_dem_wgs84_masked.tif",
+      "sha256": "b9b2cbc3855a433df9f511cd3d2b8b92297adf80f0f24468cc13e94a72dc021f",
+      "bytes": 104364
+    }
+  }
+}
