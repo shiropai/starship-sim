@@ -1,8 +1,12 @@
 //! C105 part 1 (Duet D-16): atmosphere across 86 km, viscosity and mean free
 //! path, truth and flight-computer atmospheres, day inputs from settings.
 //!
-//! Thresholds were fixed before the first run; each is derived where it is
-//! used. Reference values come from the U.S. Standard Atmosphere, 1976
+//! Each threshold is derived where it is used. Two choices came after a run
+//! and say so: the viscosity/mean-free-path check feeds the formulas the
+//! tables' own printed inputs (a first version used our model's T and P, whose
+//! 6e-5 pressure difference at 80 km is not print rounding), and the h²
+//! convergence test was added after a probe of the slope jump at several h;
+//! its window comes from the stencil order, not from the probe. Reference values come from the U.S. Standard Atmosphere, 1976
 //! (NOAA-S/T 76-1562, NTRS 19770009539), read from the page images: Table II
 //! (mean free path) and Table III (dynamic viscosity), geometric-altitude
 //! pages. Page numbers are printed report pages, PDF pages in brackets.
