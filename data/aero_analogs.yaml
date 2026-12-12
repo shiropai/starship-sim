@@ -1,0 +1,318 @@
+# C101 (spec §16.9): aerodynamic analog data for Starship V3, data only.
+# D-12 (Duet). The coefficient tables and the aerodynamic model that use
+# these data are C107 (production engineer); nothing here is read by
+# core/src/aero/ or by the C107 tests.
+#
+# Every entry under `rarefied` and `ascent` is an analog: data of another
+# vehicle (Shuttle Orbiter, Orion, X-38, Ares I-X, SLS), not Starship V3.
+# Each entry names its sources, the pages and figures read, the reference
+# system, why it is similar (shape, Mach, Kn, Re), and where it applies.
+# Entries the Gemini G-05 deliverable (docs/gemini/deliverables/
+# G-05_C101_aero_analogs.md) already put into the data are not copied: the
+# entry points to the existing path in `existing` and cites the same source
+# id. A source not read by this deliverable has kind
+# primary_cited_not_yet_read and carries no number.
+# Digitized points and their capture records: data/reference/aero_analogs/.
+
+meta:
+  checkpoint: C101
+  dispatch: D-12
+  date: 2026-12-11
+  g05_rows: "G-05 rows 1-2 -> rarefied.shuttle_blm1994; 3 -> rarefied.shuttle_sin2; 4-5 -> rarefied.orion_moss2006; 6 -> rarefied.orion_bibb2011; 7-8 -> rarefied.x38; 9 -> rarefied.wilmoth_erf_log; 10 -> ascent.ares_i_du_wie_whorton; 11 -> ascent.ares_i_official_tables; 12 -> ascent.sls_official_tables; 13 -> ascent.sls_shea2020"
+
+sources:
+  BLM1994:
+    title: "R. C. Blanchard, K. T. Larman, C. D. Moats, Rarefied-Flow Shuttle Aerodynamics Flight Model, J. Spacecraft and Rockets 31(4) 550-556 (1994), NTRS 19960023958. Same source id and URL as data/vehicle.yaml sources.BLM1994. Read in full (8 pages); Fig. 11 digitized by D-12"
+    url: https://ntrs.nasa.gov/api/citations/19960023958/downloads/19960023958.pdf
+    kind: primary
+  WBM1998:
+    title: "Wilmoth, Blanchard & Moss, Rarefied Transitional Bridging of Blunt Body Aerodynamics, 21st International Symposium on Rarefied Gas Dynamics, Marseille 1998 (NTRS 20040095951). Same source id as data/vehicle.yaml sources.WBM1998"
+    url: https://ntrs.nasa.gov/citations/20040095951
+    kind: primary
+  MBG2006:
+    title: "J. N. Moss, K. A. Boyles, F. A. Greene, Orion Aerodynamics for Hypersonic Free Molecular to Continuum Conditions, AIAA 2006-8081 (NTRS 20060056443). Transcribed by G-05 into data/reference/aero/orion_moss2006.yaml"
+    url: https://ntrs.nasa.gov/api/citations/20060056443/downloads/20060056443.pdf
+    kind: primary
+  BB1986:
+    title: "R. C. Blanchard, G. M. Buck, Rarefied-Flow Aerodynamics and Thermosphere Structure from Shuttle Flight Measurements, J. Spacecraft and Rockets 23(1) 18-24 (1986), NTRS 19860039292 (bibliographic record only, no PDF on NTRS). Not read"
+    url: https://ntrs.nasa.gov/citations/19860039292
+    kind: primary_cited_not_yet_read
+  BIBB2011:
+    title: "K. L. Bibb, E. L. Walker, G. J. Brauckmann, P. E. Robinson, Development of the Orion Crew Module Static Aerodynamic Database, Part I: Hypersonic, AIAA 2011-3506 (NTRS 20110013644). Cited by G-05 row 6; not read by D-12"
+    url: https://ntrs.nasa.gov/citations/20110013644
+    kind: primary_cited_not_yet_read
+  JIANG2022:
+    title: "Jiang, Wang, Li, Mao, Nonlinear Modeling Study of Aerodynamic Characteristics of an X38-like Vehicle at Strong Viscous Interaction Regions, Entropy 24(6) 836 (2022). Cited by G-05 row 7; not read by D-12 (the host is not reachable from this environment)"
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
+    kind: primary_cited_not_yet_read
+  SCOTT2000:
+    title: "C. D. Scott, Applications of Low Density Flow Techniques and Catalytic Recombination at the Johnson Space Center, NASA JSC talk, 2000-07-09 (NTRS 20110000799). Read: the NTRS file is the one-page abstract only; it mentions X-38 aeroheating but gives no aerodynamic data"
+    url: https://ntrs.nasa.gov/citations/20110000799
+    kind: primary
+  AIX_DATABOOK2011:
+    title: "S. X. S. Bauer, S. E. Krist, W. B. Compton (NASA Langley), Generation of the Ares I-X Flight Test Vehicle Aerodynamic Data Book and Comparison To Flight, 49th AIAA Aerospace Sciences Meeting, January 2011 (NTRS 20110005493). Read pp. 1-4 and 17-18; Fig. 15 digitized (x axis only) by D-12"
+    url: https://ntrs.nasa.gov/api/citations/20110005493/downloads/20110005493.pdf
+    kind: primary
+  ARES_A106_UQ2010:
+    title: "H. P. Houlden, A. L. Favaregh, M. J. Hemsch, Quantification of the Uncertainties for the Ares I A106 Ascent Aerodynamic Database, 2010 (NTRS 20100036626, 19 pages). Downloaded; only p. 1 and the text layer were looked at. Its uncertainty plots carry absolute scales (e.g. C_NF/C_YF uncertainty axis 0 to 0.020); not read or digitized here"
+    url: https://ntrs.nasa.gov/api/citations/20100036626/downloads/20100036626.pdf
+    kind: primary_cited_not_yet_read
+  DWW2008:
+    title: "H. Du, B. Wie, M. Whorton, Dynamical Modeling and Control Simulation of a Large Flexible Launch Vehicle, AIAA conference paper draft, 2008-02-03 (NTRS 20080048218). Cited by G-05 row 10 (report-only: the paper does not say where its aerodynamic curves come from); not read by D-12"
+    url: https://ntrs.nasa.gov/citations/20080048218
+    kind: primary_cited_not_yet_read
+  SLS_PINIER2014:
+    title: "J. T. Pinier, D. W. Bennett, J. A. Blevins, G. E. Erickson, N. M. Favaregh, H. P. Houlden, W. G. Tomek, Space Launch System Ascent Static Aerodynamic Database Development, AIAA SciTech 2014 (NTRS 20140008834). Read pp. 1-4 (notice to the reader, facility, model, Reynolds number)"
+    url: https://ntrs.nasa.gov/api/citations/20140008834/downloads/20140008834.pdf
+    kind: primary
+  SHEA2020:
+    title: "Shea et al., Ascent Aerodynamic Force and Moment Database Development for the Space Launch System (NTRS 20200002382). Cited by G-05 row 13; not read by D-12"
+    url: https://ntrs.nasa.gov/citations/20200002382
+    kind: primary_cited_not_yet_read
+
+rarefied:
+  shuttle_blm1994:
+    status: analog
+    sources: [ BLM1994 ]
+    reference_system: "Space Shuttle Orbiter, alpha 40 deg, body flap and elevons 0 deg; reference length the mean aerodynamic chord"
+    figure: "Fig. 11 (C_N/C_A against Kn: model curve, wind-tunnel circles, DSMC flat-plate squares)"
+    pages: "p. 554 Fig. 11 (PDF p. 6); p. 555 left and right columns (wind-tunnel and DSMC data described); p. 553 eqs. (15)-(16) for the curve"
+    similarity: "Shape: a lifting winged body at high angle of attack; Starship V3 enters belly-first at a different attitude and has no wing, so only the trend of C_N/C_A through the transition regime is comparable. Mach: wind tunnel up to 16, flight 15-30 (same hypersonic regime as Starship entry). Kn: 1e-5 to 1e1 on the plot (continuum to free molecular). Re: not stated for the tunnel; the tunnel has no real-gas effects (p. 555)."
+    applicability: "Rarefied-transition C_N/C_A trend checks for the C107 bridge (report-only). Not a Starship coefficient."
+    existing: [ "vehicle.yaml:aerothermo.bridge_shuttle_cn", "vehicle.yaml:aerothermo.bridge_shuttle_ca" ]
+    digitized: "data/reference/aero_analogs/blm1994_fig11.yaml"
+    alpha:
+      value: 40
+      unit: deg
+      status: sourced
+      kind: physical
+      sources: [ BLM1994 ]
+      note: "Fig. 11 legend and p. 555 text (alpha = 40 deg, delta_bf = delta_el = 0)"
+    wind_tunnel_mach_max:
+      value: 16
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ BLM1994 ]
+      note: "p. 555: Orbiter Project data on a 1.0 % model in a hypersonic shock tunnel, Mach numbers up to 16"
+    wind_tunnel_model_scale:
+      value: 0.01
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ BLM1994 ]
+      note: "p. 555: 1.0 % scale model"
+    wind_tunnel_viscous_interaction_max:
+      value: 0.06
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ BLM1994 ]
+      note: "p. 555: viscous interaction parameter values up to 0.06"
+    wind_tunnel_kn_max:
+      value: 0.002
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ BLM1994 ]
+      note: "p. 555: 'up to Kn ~ 0.002' (approximate in the text; the largest digitized wind-tunnel Kn is 0.0021, row WT6)"
+    dsmc_plate_length:
+      value: 12
+      unit: m
+      status: sourced
+      kind: physical
+      sources: [ BLM1994 ]
+      note: "p. 555: DSMC (Dogra & Moss, ref. 21) on a flat plate of length 12 m, about the Orbiter reference length"
+    dsmc_plate_thickness_and_nose_radius:
+      value: 0.5
+      unit: m
+      status: sourced
+      kind: physical
+      sources: [ BLM1994 ]
+      note: "p. 555: 'a flat plate of thickness and nose radius of 0.5 m'"
+
+  shuttle_sin2:
+    status: analog
+    sources: [ WBM1998, BB1986 ]
+    reference_system: "Space Shuttle Orbiter flight accelerations (Blanchard & Buck 1986), general sin^2 bridge as stated by WBM1998"
+    figure: "WBM1998 Sec. 2 eqs. 2-3 (general form only)"
+    pages: "WBM1998 p. 2 eqs. 2-3 and p. 6 ref. [8]; BB1986 not read"
+    similarity: "Same vehicle class and Kn range as shuttle_blm1994 (Kn 1e-3 to 1e1 on the Orbiter reference length); an older fit of the same flight programme."
+    applicability: "Only the form P_b = sin^2[pi (a1 + a2 log10 Kn)] is read (WBM1998). The Shuttle constants a1, a2 are in BB1986, which is not read; G-05 took 3/8 and 1/8 from a secondary source, so no number is entered here."
+    a1:
+      value: null
+      unit: "1"
+      status: unverified
+      kind: physical
+      sources: [ BB1986 ]
+      search_log: "D-12 2026-12-11: NTRS record 19860039292 has no PDF; G-05 searched NTRS, AIAA ARC and the web for the 1986 paper (G-05 search_log #3) and found the constant a1 = 3/8 only in a secondary thesis (Geul 2017). Not entered."
+    a2:
+      value: null
+      unit: "1"
+      status: unverified
+      kind: physical
+      sources: [ BB1986 ]
+      search_log: "D-12 2026-12-11: as for a1; the slope a2 = 1/8 of the Shuttle sin^2 bridge is quoted only by the secondary Geul 2017, never from BB1986 itself. Not entered."
+
+  wilmoth_erf_log:
+    status: analog
+    sources: [ WBM1998 ]
+    reference_system: "Viking, Pathfinder, Mars'01, Stardust, Microprobe (DSMC and flight)"
+    figure: "WBM1998 eqs. 1-4, Tables 1-2"
+    pages: "WBM1998 p. 6 Table 2"
+    similarity: "Blunt bodies through the same transition regime; the spread of Kn_m across shapes (0.0475-0.4894) is the point of the entry. Already in the data with its analog fields."
+    applicability: "Cross-reference only; see the existing entries."
+    existing: [ "vehicle.yaml:aerothermo.bridge_delta_kn", "vehicle.yaml:aerothermo.bridge_kn_m" ]
+
+  orion_moss2006:
+    status: analog
+    sources: [ MBG2006 ]
+    reference_system: "Orion crew module, D_b 5.0292 m, V 7.6 km/s, alpha -26 deg"
+    figure: "Tables 2, 4, 5, 6"
+    pages: "pp. 9, 11, 12"
+    similarity: "Blunt capsule from free molecular (Kn 111) to continuum (Kn 0.0003); hypersonic. Starship is a slender body at high alpha, so only the shape of the bridge in Kn is compared."
+    applicability: "Cross-reference only; the transcribed table is data/reference/aero/orion_moss2006.yaml (read by the C107 test, so not touched here)."
+    existing: [ "data/reference/aero/orion_moss2006.yaml" ]
+
+  orion_bibb2011:
+    status: analog
+    sources: [ BIBB2011 ]
+    reference_system: "Orion crew module, hypersonic static aerodynamic database"
+    figure: "not read"
+    pages: "not read by D-12 (G-05 row 6 cites its applicability range)"
+    similarity: "Continuum hypersonic end point of a blunt capsule; would anchor the continuum side of a bridge only."
+    applicability: "No number entered until the paper is read."
+
+  x38:
+    status: analog
+    sources: [ JIANG2022, SCOTT2000 ]
+    reference_system: "X-38 (V201/CRV) or an X-38-like lifting body"
+    figure: "none read"
+    pages: "SCOTT2000: the one-page abstract (no data); JIANG2022: not read"
+    similarity: "A lifting body closer to Starship's entry attitude than the Shuttle would be, if a NASA bridge existed."
+    applicability: "No NASA rarefied bridge for X-38 was found; JIANG2022 (DSMC/CFD for an X-38-like body) is not read. No number."
+    bridge_kn_m:
+      value: null
+      unit: "1"
+      status: unverified
+      kind: physical
+      sources: [ JIANG2022 ]
+      search_log: "D-12 2026-12-11: NTRS API queries 'X-38 rarefied aerodynamics' and 'X-38 direct simulation Monte Carlo' return only 20110000799 (Scott 2000, abstract, no data). G-05 search_log #8 also checked NTRS 20010014165, 20000063489, 20040105562, 20100033241. The PMC copy of JIANG2022 is not reachable from this environment."
+
+ascent:
+  ares_ix_databook:
+    status: analog
+    sources: [ AIX_DATABOOK2011 ]
+    reference_system: "Ares I-X Flight Test Vehicle (five-segment-length first stage, upper stage simulator, CM/LAS simulator), flight of 2009-10-28"
+    figure: "Fig. 15 (C_AF against Mach: FTV database, flight reconstruction, USM3D CFD)"
+    pages: "p. 18 Fig. 15 and its text; p. 2-4 vehicle description"
+    similarity: "Shape: slender axisymmetric launch stack with a long cylinder, as Starship V3 on Super Heavy; it differs in fineness ratio, nose and protuberances. Mach: 0 to 5 on the plot (Starship ascent crosses the same transonic range). Re: flight values (the reconstruction is from flight). Kn: continuum."
+    applicability: "Only the Mach number of the transonic C_AF peak, because the C_AF axis has no numbers. Use: a cross-check of where the C107 ascent drag peaks, report-only."
+    digitized: "data/reference/aero_analogs/aresix_fig15.yaml"
+    mach_at_caf_peak_flight:
+      value: 1.19
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ AIX_DATABOOK2011 ]
+      reference_system: "Ares I-X FTV flight reconstruction (red curve), power-on base force from flight instrumentation"
+      pages: "p. 18 Fig. 15"
+      similarity: "Transonic axial-force peak of a slender launch stack in flight; Starship's own peak Mach depends on its shape and is not known from public data."
+      uncertainty: "±0.05 Mach (bound: 2 px plateau half-width 0.02, label fit 0.006, label centring 0.02), see the capture record"
+    mach_at_caf_peak_database:
+      value: 1.40
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ AIX_DATABOOK2011 ]
+      reference_system: "Ares I-X FTV aerodynamic database (black curve), wind tunnel based"
+      pages: "p. 18 Fig. 15"
+      similarity: "As mach_at_caf_peak_flight; the database peak sits higher in Mach than the flight peak (p. 18 text: CFD and database differ below Mach 3)."
+      uncertainty: "±0.05 Mach (bound), same rule as mach_at_caf_peak_flight"
+
+  ares_i_official_tables:
+    status: analog
+    sources: [ ARES_A106_UQ2010 ]
+    reference_system: "Ares I A106 ascent aerodynamic database (1 % model, Boeing PSWT and NASA LaRC UPWT)"
+    figure: "not read"
+    pages: "p. 1 (abstract) only"
+    similarity: "Same vehicle family as Ares I-X; would give absolute ascent coefficients if they were public."
+    applicability: "Absolute coefficient tables are not public (G-05 row 11). The uncertainty plots of ARES_A106_UQ2010 do have scales and are a candidate for a later dispatch."
+    absolute_coefficients:
+      value: null
+      unit: "1"
+      status: unverified
+      kind: physical
+      sources: [ ARES_A106_UQ2010 ]
+      search_log: "D-12 2026-12-11: NTRS API 'Ares I aerodynamic database wind tunnel' lists 20080024105, 20100036626, 20110013667, 20110004213, 20110004207, 20120016802, 20100024482, 20110013666; G-05 row 11 reports the public versions remove absolute values (SBU/ITAR). No absolute Ares I table entered."
+
+  ares_i_du_wie_whorton:
+    status: analog
+    sources: [ DWW2008 ]
+    reference_system: "Ares I crew launch vehicle (SAVANT simulation model)"
+    figure: "not read (G-05 cites Figs. 17-21)"
+    pages: "not read by D-12"
+    similarity: "Ares I ascent; G-05 marks it report-only because the paper does not say where its curves come from."
+    applicability: "No number entered."
+
+  sls_pinier2014:
+    status: analog
+    sources: [ SLS_PINIER2014 ]
+    reference_system: "SLS-10003 0.8 % scale wind tunnel model, Boeing Polysonic Wind Tunnel"
+    figure: "Figs. 1-4 (facility and model), Figs. 8-19 (coefficients with absolute values removed)"
+    pages: "p. 1 notice to the reader (absolute values removed, SBU); p. 3 facility Mach range; p. 4 Reynolds number"
+    similarity: "Shape: a large launch stack with a long core; SLS has side boosters, Starship V3 has none. Mach: the database covers Mach 0.3 to 5 of ascent. Re: tunnel Re is two orders of magnitude below flight (p. 4), the same gap any sub-scale Starship test would have."
+    applicability: "Test ranges only; the coefficients are not public."
+    tunnel_mach_min:
+      value: 0.45
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ SLS_PINIER2014 ]
+      note: "p. 3: PSWT operates from M = 0.45 to 1.6 with the transonic cart"
+    tunnel_mach_max:
+      value: 5.5
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ SLS_PINIER2014 ]
+      note: "p. 3: without the cart, the higher supersonic range from M = 1.6 to 5.5"
+    tunnel_reynolds_per_foot:
+      value: 2.0e+6
+      unit: "1/ft"
+      status: sourced
+      kind: physical
+      sources: [ SLS_PINIER2014 ]
+      note: "p. 4: 'around 2 x 10^6 /ft', based on the core stage diameter of the 0.8 % model; two orders of magnitude below flight"
+    model_scale:
+      value: 0.008
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ SLS_PINIER2014 ]
+      note: "p. 4: 0.8 %-scale SLS-10003 model"
+
+  sls_official_tables:
+    status: analog
+    sources: [ SLS_PINIER2014 ]
+    reference_system: "SLS ascent static aerodynamic database"
+    figure: "Figs. 8-19 (no absolute values)"
+    pages: "p. 1 notice to the reader"
+    similarity: "As sls_pinier2014."
+    applicability: "Not public; nothing entered."
+    absolute_coefficients:
+      value: null
+      unit: "1"
+      status: unverified
+      kind: physical
+      sources: [ SLS_PINIER2014 ]
+      search_log: "D-12 2026-12-11: NTRS API 'Space Launch System ascent aerodynamic database' lists 20140008834, 20200002382, 20140004086, 20230018339, 20190001990, 20230017496, 20160007692; 20140008834 p. 1 states absolute values were removed from plots (SBU). No absolute SLS table entered."
+
+  sls_shea2020:
+    status: analog
+    sources: [ SHEA2020 ]
+    reference_system: "SLS Block 1B Crew (SLS-28k), 1.3 % model and FUN3D"
+    figure: "not read"
+    pages: "not read by D-12 (G-05 row 13)"
+    similarity: "As sls_pinier2014; G-05 notes its percentages are of the plot range, not of the coefficients."
+    applicability: "No number entered."
