@@ -2,7 +2,8 @@
  * Every parameter file under data/, keyed by file name, so the page audits a
  * file with the others as context (review 17 R17-1: config.ts and
  * EnginePanel.tsx used the single-file audit, which misses dependencies that
- * cross files). Same set as tests/support/data_audit.ts DATA_FILES.
+ * cross files). Same set as tests/support/data_audit.ts DATA_FILES, checked by
+ * tests/lint/data_docs_sync.test.ts (D-32).
  */
 import { parse } from 'yaml';
 import { auditParams, type AuditResult } from './audit';
@@ -12,6 +13,7 @@ import ascent from '../../../data/ascent.yaml?raw';
 import tower from '../../../data/tower.yaml?raw';
 import sensors from '../../../data/sensors.yaml?raw';
 import fluid from '../../../data/fluid_properties.yaml?raw';
+import aeroAnalogs from '../../../data/aero_analogs.yaml?raw';
 
 export const DATA_DOCS: Record<string, unknown> = {
   'vehicle.yaml': parse(vehicle),
@@ -20,6 +22,7 @@ export const DATA_DOCS: Record<string, unknown> = {
   'tower.yaml': parse(tower),
   'sensors.yaml': parse(sensors),
   'fluid_properties.yaml': parse(fluid),
+  'aero_analogs.yaml': parse(aeroAnalogs),
 };
 
 /** Audit one data file with all others as context. */
