@@ -18,7 +18,7 @@ use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
 use starship_core::env::gravity::accel;
 use starship_core::gnc::ascent::{try_frame, try_initial_guess, try_predict, try_solve, try_target_plane_normal, State, Target, Vehicle};
-use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
 
 fn yaml(name: &str) -> serde_yaml::Value {
     serde_yaml::from_str(&std::fs::read_to_string(format!("{}/../data/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap()
@@ -84,7 +84,7 @@ fn coast(dt: f64) -> Vector3<f64> {
     let steps = (t_end / dt).round() as usize;
     let inertia = Matrix3::identity();
     for i in 0..steps {
-        s = rk4_step(i as f64 * dt, &s, dt, |_, x| derivative(x, &inertia, &inertia, &Loads { accel_eci: accel(&x.r), ..Default::default() }));
+        s = rk4_step(i as f64 * dt, &s, dt, |_, x| try_derivative(x, &inertia, &inertia, &Loads { accel_eci: accel(&x.r), ..Default::default() }).unwrap());
     }
     s.r
 }

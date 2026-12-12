@@ -10,7 +10,7 @@
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::{J2, MU_EARTH, R_EARTH_EQ};
 use starship_core::env::gravity::accel;
-use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
 
 fn raan(s: &BodyState) -> f64 {
     let h = s.r.cross(&s.v);
@@ -40,7 +40,7 @@ fn c06_j2_nodal_precession() {
         let prev = s;
         s = rk4_step(t, &s, h, |_, x| {
             let loads = Loads { accel_eci: accel(&x.r), ..Default::default() };
-            derivative(x, &inertia, &inertia, &loads)
+            try_derivative(x, &inertia, &inertia, &loads).unwrap()
         });
         let t_new = (i + 1) as f64 * h;
         if prev.r.z < 0.0 && s.r.z >= 0.0 {

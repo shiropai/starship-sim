@@ -5,7 +5,7 @@
 //! Inertia diag(1, 2, 3) kg·m² is a test input.
 
 use nalgebra::{Matrix3, Vector3};
-use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
 use starship_core::PHYSICS_DT;
 #[path = "../support/gates.rs"]
 mod gates;
@@ -20,7 +20,7 @@ fn run(w0: Vector3<f64>, seconds: f64) -> (Vec<BodyState>, Matrix3<f64>) {
     let mut out = Vec::with_capacity(steps / 100 + 1);
     let mut t = 0.0;
     for i in 0..steps {
-        s = rk4_step(t, &s, PHYSICS_DT, |_, x| derivative(x, &inertia, &inv, &loads));
+        s = rk4_step(t, &s, PHYSICS_DT, |_, x| try_derivative(x, &inertia, &inv, &loads).unwrap());
         t = (i + 1) as f64 * PHYSICS_DT;
         if i % 100 == 0 {
             out.push(s);

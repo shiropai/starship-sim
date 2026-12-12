@@ -5,7 +5,7 @@
 
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::G0;
-use starship_core::physics::{contact_signature, derivative, plane_contact, rk4_substeps_events, BodyState, ContactParams, Loads, Plane};
+use starship_core::physics::{contact_signature, try_derivative, plane_contact, rk4_substeps_events, BodyState, ContactParams, Loads, Plane};
 use starship_core::PHYSICS_DT;
 
 const SUBSTEPS: u32 = 10; // 0.1 ms
@@ -49,7 +49,7 @@ fn run(c: &Case, mut s: BodyState, seconds: f64, substeps: u32) -> (BodyState, f
                     torque_body: cl.torque_body,
                     mdot: 0.0,
                 };
-                derivative(x, &c.inertia, &inv, &loads)
+                try_derivative(x, &c.inertia, &inv, &loads).unwrap()
             },
             |x| contact_signature(x, &c.points, &ground(), &c.params),
         );

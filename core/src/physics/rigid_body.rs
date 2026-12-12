@@ -83,7 +83,7 @@ impl BodyState {
 
 /// Equations of motion: Newton for translation, Euler for rotation,
 /// quaternion kinematics q̇ = ½ q ⊗ (0, ω).
-pub fn derivative(s: &BodyState, inertia: &Matrix3<f64>, inertia_inv: &Matrix3<f64>, loads: &Loads) -> BodyDeriv {
+pub(crate) fn derivative(s: &BodyState, inertia: &Matrix3<f64>, inertia_inv: &Matrix3<f64>, loads: &Loads) -> BodyDeriv {
     let dv = loads.force_eci / s.m + loads.accel_eci;
     let iw = inertia * s.w;
     let dw = inertia_inv * (loads.torque_body - s.w.cross(&iw));

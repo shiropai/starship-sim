@@ -623,4 +623,25 @@ mod tests {
         assert!(!f.update_position(&Vector3::new(f64::NAN, 0.0, 0.0)));
         assert_eq!(f.x, x0);
     }
+
+    /// D-10 review 1: C88's singular cases σ_r = 0 and P = NaN are now refused
+    /// by `try_update_position`'s input checks before the Cholesky guard is
+    /// reached, so feed them to the unchecked `update_position` directly and
+    /// check that the guard itself still returns false and leaves the filter
+    /// unchanged (inputs as in C88_guidance_navigation_math.rs).
+    #[test]
+    fn c88_cholesky_guard_still_refuses_singular_cases_without_the_input_checks() {
+        let x = ekf::State::new(R_EARTH_EQ, 0.0, 0.0, 0.0, 7000.0, 0.0);
+        // σ_r = 0 and P = 0: S = 0 is singular.
+        let mut f = ekf::Ekf { x, p: Matrix6::zeros(), accel_psd: 0.0, sigma_r: 0.0 };
+        assert!(!f.update_position(&Vector3::new(R_EARTH_EQ + 5.0, 0.0, 0.0)));
+        assert_eq!(f.x, x);
+        assert_eq!(f.p, Matrix6::zeros());
+        // P = NaN with σ_r = 1: S is NaN.
+        let p_nan = Matrix6::identity() * f64::NAN;
+        let mut g = ekf::Ekf { x, p: p_nan, accel_psd: 0.0, sigma_r: 1.0 };
+        assert!(!g.update_position(&Vector3::new(R_EARTH_EQ, 0.0, 0.0)));
+        assert_eq!(g.x, x);
+        assert_eq!(bits(g.p.as_slice()), bits(p_nan.as_slice()));
+    }
 }
