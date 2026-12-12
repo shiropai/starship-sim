@@ -8,10 +8,9 @@
 #
 # licence.status:
 #   confirmed  the licence text was read at the source named in licence.read_at;
-#   待查證      not confirmed; no data or reduced result of it is committed. One
-#              flagged exception, raised as a question in the D-20 pull request:
-#              egm2008_coefficients, whose 25 synthesized check values are in
-#              egm2008_check.json (see that entry's `committed`).
+#   待查證      not confirmed; no data, reduced data file or value at a point
+#              derived from it is committed (supervisor ruling D-20-review-1,
+#              ruling 2). Only summary statistics of a check are recorded here.
 
 meta:
   dispatch: D-20
@@ -63,7 +62,7 @@ datasets:
       status: confirmed
       name: Public Domain
       read_at: "https://cdn.proj.org/us_nga_README.txt (EGM2008 entry) and the file's TIFF Copyright tag"
-    committed: "the 3 x 3 grid nodes that the window's interpolation touches (glo30_starbase.json egm2008_excerpt, float32 values as stored), N folded into the reduced terrain, and the grid values at the 25 check points in egm2008_check.json"
+    committed: "the 3 x 3 grid nodes that the window's interpolation touches (glo30_starbase.json egm2008_excerpt, float32 values as stored), N folded into the reduced terrain, "
 
   - id: bmng
     title: "NASA Blue Marble: Next Generation with topography and bathymetry shading, monthly composites of 2004 (world.topo.bathy.2004MM)"
@@ -88,15 +87,17 @@ datasets:
     licence:
       status: 待查證
       note: "No licence or terms of use found on the ICGEM pages read (2026-12-12). EGM2008 is a US Government (NGA) product and the PROJ grid derived from it is marked Public Domain (egm2008_grid), but NGA's own statement for the coefficients could not be read (meta.blocked_hosts)."
-    committed: "nothing of the coefficients. Flagged exception: the 25 synthesized geoid heights and their differences from the grid in egm2008_check.json, raised as a question in the D-20 pull request; removed if the supervisor rules that they count as data of a 待查證 dataset."
+    committed: "nothing: neither the coefficients nor the values synthesized from them (ruling D-20-review-1, ruling 2). tools/c126_egm2008_check.py writes egm2008_check.json into the download cache; it may be committed, with a citation, once NGA's licence or usage statement has been read in the original (to be read by Gemini or the production side in a browser)."
 
   - id: egm2008_reference_point
     title: Independent reference value of the EGM2008 geoid height at the pad
     status: done with a flagged offset
     sources_unreachable: "NGA's official test values (earth-info.nga.mil) and GeographicLib's GeoidEval (geographiclib.sourceforge.io): meta.blocked_hosts. The PROJ grid itself was produced by GeographicLib, so a GeographicLib value would not have been independent of it either."
     method: "tools/c126_egm2008_check.py: spherical harmonic synthesis of egm2008_coefficients to degree 2190 at a 5 x 5 lattice (pad +- 1 deg, step 0.5 deg), N = T / gamma with the normal field fitted to the GLO-30 WGS84 ellipsoid (Barthelmes, Definition of functionals of the geopotential and their calculation from spherical harmonic models, GFZ STR09/02 revised 2013, doi:10.2312/GFZ.b103-0902-26, eqs. 108-111, 118, 121-124). Thresholds fixed before the run: lattice residual after removing the mean <= 0.03 m; J2 of the fitted normal field within 5e-9 of data/vehicle.yaml."
-    result: "egm2008_check.json: shape residual 0.0044 m (pass); J2 difference -1.8e-10 (pass); constant difference grid - synthesis = -0.406 m (mean), -0.407 m at the pad."
-    offset_flag: "【推導】 The constant -0.41 m is the zero-degree term W0-U0 / gamma that NGA's grid includes and the ICGEM convention omits (ICGEM FAQ Q16 eq. 24 and Q18; STR09/02 eq. 118). Its value in NGA's convention could not be read from an NGA source here, so absolute agreement is not claimed; this is a question in the D-20 pull request."
+    result: "run of 2026-12-12 (egm2008_check.json, kept in the download cache, not committed): shape residual 0.0044 m (pass; accepted as a shape check by ruling D-20-review-1, ruling 1); J2 difference -1.8e-10 (pass); constant difference grid - synthesis = -0.406 m (mean), -0.407 m at the pad."
+    absolute_check: "to do before C126 is ticked, not part of this PR (ruling 1): compare with NGA's published EGM2008 test values, read by Gemini or the production side in a browser."
+    zero_degree: "N0 = (GM - GM0)/(R gamma) - (W0 - U0)/gamma (ruling D-20-review-1, ruling 1), computed by tools/c126_egm2008_check.py. W0 = 62636856.0 m2 s-2, uncertainty 0.5 m2 s-2, zero-tide: IERS Conventions (2010), IERS Technical Note No. 36, G. Petit and B. Luzum (eds.), BKG Frankfurt am Main 2010, chapter 1, Table 1.1, p. 18 (value from Groten 2004), https://www.iers.org/TN36, file tn36_015.pdf read 2026-12-12. GM of EGM2008 = 3.986004415e14 m3 s-2: header of egm2008_coefficients (earth_gravity_constant). GM0 = 3.986004418e14 m3 s-2: data/vehicle.yaml earth.mu (WGS84). U0 and gamma: 【推導】 computed from the WGS84 defining constants (a, 1/f from the GLO-30 GeoKeys; GM0, omega from data/vehicle.yaml) with the normal field of STR09/02, because NIMA TR8350.2 could not be read here (earth-info.nga.mil resets the connection); U0 = 62636851.7146 m2 s-2, gamma at the pad = 9.79025 m s-2. Result: GM part -0.0048 m (already contained in the synthesis through C00), W0 - U0 part -0.4377 m, N0 = -0.4425 m. Expected grid - synthesis = W0 - U0 part = -0.4377 m against the observed -0.4057 m (mean) and -0.4066 m (pad): misses by 0.032 m and 0.031 m, above the 0.03 m of ruling 1. The uncertainty of W0 alone is 0.05 m in N0."
+    offset_flag: "未解釋的系統差 The constant grid - synthesis of about -0.41 m is close to the zero-degree term computed from cited constants but misses it by 0.031-0.032 m, above the 0.03 m allowed by ruling D-20-review-1 (see zero_degree). The shape check (residual 0.0044 m) stands; the absolute value of the geoid height is not verified here (absolute_check)."
 
   - id: not_done
     note: "GEBCO grids, NASA Black Marble and clouds: licence undecided, not done (D-20 row). The 'Earth 3D Model' GLB references of the C126 row are outside part 1."

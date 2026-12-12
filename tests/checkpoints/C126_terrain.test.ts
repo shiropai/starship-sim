@@ -14,13 +14,14 @@
 //  1. Manifest: every dataset has a licence field whose status is `confirmed`
 //     or `待查證` (D-20 row); a confirmed licence names where it was read; every
 //     download is https with a 64-hex SHA-256 and a positive size and names a
-//     dataset of the manifest; no committed file comes from a 待查證 dataset,
-//     the one flagged exception being egm2008_check.json, which the manifest
-//     must name in that dataset's `committed` field.
+//     dataset of the manifest; no committed file comes from a 待查證 dataset
+//     (supervisor ruling D-20-review-1, ruling 2: nothing derived from the
+//     EGM2008 coefficients either, so egm2008_check.json is not committed).
 //  2. Committed outputs: each raster's size and SHA-256 equal those recorded in
 //     glo30_starbase.json; data/reference/c126 holds under 1 MB in all (D-20
 //     row: small reduced results only).
-//  3. Reproducibility chain: the input SHA-256 recorded by both tools equal the
+//  3. Reproducibility chain: the input SHA-256 recorded by the terrain tool
+//     (and by the synthesis check, when its output is present) equal the
 //     manifest's pinned SHA-256 of those downloads.
 //  4. Alignment (spec C126 note (c), threshold 1 arcsecond): the geotransform
 //     is read from each delivered raster (ModelTiepoint, ModelPixelScale and
@@ -43,18 +44,27 @@
 //     to data/vehicle.yaml earth.equatorial_radius); masked pixels equal the
 //     median of the land pixels of the ring [radius, radius + width) within
 //     1e-4 m.
-//  8. Independent reference (D-20 row): the synthesis check reports, at all
+//  8. Independent reference (D-20 row; ruling D-20-review-1). Its output,
+//     egm2008_check.json, is not committed while the coefficients' licence is
+//     待查證 (ruling 2): tools/c126_egm2008_check.py writes it to the download
+//     cache, and this test reads it from $C126_EGM2008_CHECK or
+//     ~/.cache/starship-sim/c126/egm2008_check.json. When the file is absent
+//     (as in CI) the test is reported as skipped (授權待查證), never as passed.
+//     When present: the synthesis check reports, at all
 //     25 lattice points, grid minus synthesis; after removing the mean the
 //     largest residual is at most 0.03 m and at the pad at most 0.03 m; the
 //     fitted normal field's J2 is within 5e-9 of data/vehicle.yaml. The
-//     constant part (about -0.41 m, the W0-U0 zero-degree term) is reported,
-//     not passed: the manifest must carry the 【推導】 offset flag while it
-//     exceeds 0.03 m, and the committed numbers must equal those recomputed
-//     here from the 25 points.
+//     constant part (about -0.41 m) is not an absolute check (ruling 1): the
+//     zero-degree term -(W0 - U0)/gamma, with W0 the IERS Conventions (2010)
+//     value cited in the manifest, must be computed; offset_flag starts with
+//     【推導】 when it matches the constant within 0.03 m at the mean and at
+//     the pad, and with 未解釋的系統差 otherwise. The summary numbers must
+//     equal those recomputed here from the 25 points.
 //  9. Appearance only (note (e)): nothing in core/src or web/src reads
 //     data/reference/c126.
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -144,12 +154,19 @@ const meta = JSON.parse(readText(DIR + 'glo30_starbase.json')) as Rec & {
   undulation_at_pad_m: number; mask: { radius_m: number; ring_width_m: number; flat_height_m: number };
   stats: { land_min_m: number; land_max_m: number };
 };
-const check = JSON.parse(readText(DIR + 'egm2008_check.json')) as {
+const CHECK_PATH = process.env.C126_EGM2008_CHECK ?? `${homedir()}/.cache/starship-sim/c126/egm2008_check.json`;
+const HAVE_CHECK = existsSync(CHECK_PATH);
+type Check = {
   inputs: Record<string, string>; thresholds: Record<string, number>;
   normal_field: { J: Record<string, number> };
   points: { lat_deg: number; lon_deg: number; n_synthesis_m: number; n_grid_m: number; difference_m: number }[];
   mean_difference_m: number; max_residual_after_mean_m: number; pad_difference_m: number;
+  zero_degree_term?: {
+    w0_m2s2: number; u0_m2s2: number; gamma_pad_ms2: number; gm_part_m: number; w0_u0_part_m: number;
+    mean_minus_expected_m: number; pad_minus_expected_m: number; threshold_m: number; label: string;
+  };
 };
+const check: Check | null = HAVE_CHECK ? (JSON.parse(readFileSync(CHECK_PATH, 'utf8')) as Check) : null;
 const vehicle = readText('data/vehicle.yaml');
 const yamlValue = (key: string) => Number(new RegExp(`\\n  ${key}:\\n    value: ([-0-9.e]+)`).exec(vehicle)![1]);
 const PAD = { lon: yamlValue('starbase_longitude'), lat: yamlValue('starbase_latitude') };
@@ -178,12 +195,13 @@ function rule1(m: { datasets: Rec[]; downloads: Rec[] }, committed: string[]): s
     if (!((dl.bytes as number) > 0)) errs.push(`${dl.id}: bad size`);
     if (!ids.has(dl.dataset as string)) errs.push(`${dl.id}: unknown dataset`);
   }
-  // Committed files must come from confirmed datasets; the only allowed
-  // exception is egm2008_check.json, named in that dataset's `committed`.
-  const exceptionNamed = m.datasets.some((d) => pending.has(d.id as string) && /egm2008_check\.json/.test(String(d.committed)));
+  // Committed files must come from confirmed datasets: nothing of BMNG, of
+  // the EGM2008 coefficients, or derived from them (ruling 2).
   for (const f of committed) {
-    if (/^bmng|world\.topo|\.gfc$/i.test(f)) errs.push(`${f}: data of a 待查證 dataset committed`);
-    if (f === 'egm2008_check.json' && !exceptionNamed) errs.push('egm2008_check.json committed without the flagged exception');
+    if (/^bmng|world\.topo|\.gfc$|egm2008_check/i.test(f)) errs.push(`${f}: data of a 待查證 dataset committed`);
+  }
+  for (const d of m.datasets) {
+    if (pending.has(d.id as string) && !/^nothing/.test(String(d.committed ?? ''))) errs.push(`${d.id}: 待查證 but commits something`);
   }
   return errs;
 }
@@ -306,7 +324,7 @@ function rule7(wbm: Raster, mask: Raster, out: Raster, m: typeof meta, pad: { la
   return errs;
 }
 
-function rule8(ch: typeof check, j2Repo: number, m: { datasets: Rec[] }): string[] {
+function rule8(ch: Check, j2Repo: number, m: { datasets: Rec[] }): string[] {
   const errs: string[] = [];
   if (ch.points.length !== 25) errs.push(`${ch.points.length} points`);
   for (const p of ch.points) if (Math.abs(p.n_grid_m - p.n_synthesis_m - p.difference_m) > 1e-9) errs.push('difference is not grid - synthesis');
@@ -319,7 +337,22 @@ function rule8(ch: typeof check, j2Repo: number, m: { datasets: Rec[] }): string
   if (Math.abs(pad.difference_m - mean) > 0.03) errs.push('pad residual');
   if (Math.abs(ch.normal_field.J['2'] - j2Repo) > 5e-9) errs.push('J2 differs from vehicle.yaml');
   const ref = m.datasets.find((d) => d.id === 'egm2008_reference_point');
-  if (Math.abs(mean) > 0.03 && !/【推導】/.test(String(ref?.offset_flag ?? ''))) errs.push('offset exceeds 0.03 m without the flag');
+  if (Math.abs(mean) > 0.03 && !/【推導】|未解釋的系統差/.test(String(ref?.offset_flag ?? ''))) errs.push('offset exceeds 0.03 m without the flag');
+  // Ruling 1: the zero-degree term computed from cited constants decides the
+  // label. W0 is the IERS Conventions (2010) value cited in the manifest.
+  const z = ch.zero_degree_term;
+  if (!z) return [...errs, 'no zero-degree term computed'];
+  const w0Cited = Number(/W0 = ([0-9.]+) m2 s-2/.exec(String(ref?.zero_degree ?? ''))?.[1]);
+  if (z.w0_m2s2 !== w0Cited) errs.push(`W0 ${z.w0_m2s2} is not the value cited in the manifest (${w0Cited})`);
+  const part = -(z.w0_m2s2 - z.u0_m2s2) / z.gamma_pad_ms2;
+  if (Math.abs(part - z.w0_u0_part_m) > 1e-12) errs.push('W0 - U0 part is not -(W0 - U0)/gamma');
+  const off = Math.max(Math.abs(mean - part), Math.abs(pad.difference_m - part));
+  if (Math.abs(off - Math.max(Math.abs(z.mean_minus_expected_m), Math.abs(z.pad_minus_expected_m))) > 1e-9) errs.push('agreement differs from the points');
+  const label = off <= 0.03 ? '【推導】' : '未解釋的系統差';
+  if (z.label !== label) errs.push(`label ${z.label}, expected ${label}`);
+  const flag = String(ref?.offset_flag ?? '');
+  if (!flag.startsWith(label)) errs.push(`offset_flag does not start with ${label}`);
+  if (label === '未解釋的系統差' && /absolute (value|agreement) (is )?verified/i.test(flag)) errs.push('absolute value claimed');
   return errs;
 }
 
@@ -347,8 +380,9 @@ describe('C126 part 1: Starbase terrain data pipeline', () => {
     (bad2.downloads[0] as Rec).sha256 = 'abc';
     expect(rule1(bad2, committedNames).length).toBeGreaterThan(0);
     expect(rule1(manifest, [...committedNames, 'world.topo.bathy.200401.tif']).length).toBeGreaterThan(0);
+    expect(rule1(manifest, [...committedNames, 'egm2008_check.json']).length).toBeGreaterThan(0);
     const bad3 = clone(manifest);
-    for (const d of bad3.datasets) if (d.id === 'egm2008_coefficients') d.committed = 'nothing';
+    for (const d of bad3.datasets) if (d.id === 'egm2008_coefficients') d.committed = 'the synthesized check values';
     expect(rule1(bad3, committedNames).length).toBeGreaterThan(0);
   });
 
@@ -363,7 +397,7 @@ describe('C126 part 1: Starbase terrain data pipeline', () => {
   });
 
   it('3. tool inputs are the pinned downloads', () => {
-    expect(rule3(manifest.downloads, [meta.inputs, check.inputs])).toEqual([]);
+    expect(rule3(manifest.downloads, check ? [meta.inputs, check.inputs] : [meta.inputs])).toEqual([]);
     expect(rule3(manifest.downloads, [{ ...meta.inputs, 'us_nga_egm08_25.tif': '0'.repeat(64) }]).length).toBeGreaterThan(0);
   });
 
@@ -414,7 +448,8 @@ describe('C126 part 1: Starbase terrain data pipeline', () => {
     expect(rule7(rasters.wbm, rasters.mask, unflat, meta, PAD).length).toBeGreaterThan(0);
   });
 
-  it('8. independent reference: EGM2008 coefficients synthesis against the grid', () => {
+  it.skipIf(!HAVE_CHECK)(`8. independent reference: EGM2008 coefficients synthesis against the grid${HAVE_CHECK ? '' : ' — 略過（授權待查證）: egm2008_check.json is not committed'}`, () => {
+    const check = JSON.parse(readFileSync(CHECK_PATH, 'utf8')) as Check;
     expect(rule8(check, J2_REPO, manifest)).toEqual([]);
     const tilted = clone(check);
     tilted.points.forEach((p, i) => { p.difference_m += 0.01 * i; p.n_grid_m += 0.01 * i; });
@@ -423,9 +458,24 @@ describe('C126 part 1: Starbase terrain data pipeline', () => {
     const noFlag = clone(manifest);
     for (const d of noFlag.datasets) if (d.id === 'egm2008_reference_point') delete d.offset_flag;
     expect(rule8(check, J2_REPO, noFlag).length).toBeGreaterThan(0);
+    // Ruling 1 broken cases: a 【推導】 flag while the term misses by more than
+    // 0.03 m (or the reverse), a W0 other than the cited one, no term at all.
+    const z = check.zero_degree_term!;
+    const otherFlag = clone(manifest);
+    const wrongLabel = z.label === '【推導】' ? '未解釋的系統差' : '【推導】';
+    for (const d of otherFlag.datasets) if (d.id === 'egm2008_reference_point') d.offset_flag = `${wrongLabel} test`;
+    expect(rule8(check, J2_REPO, otherFlag).length).toBeGreaterThan(0);
+    const wrongW0 = clone(check);
+    wrongW0.zero_degree_term!.w0_m2s2 += 0.88;
+    expect(rule8(wrongW0, J2_REPO, manifest).length).toBeGreaterThan(0);
+    const noTerm = clone(check);
+    delete noTerm.zero_degree_term;
+    expect(rule8(noTerm, J2_REPO, manifest).length).toBeGreaterThan(0);
     // Report the constant part (not a pass condition).
-    console.info(`C126: EGM2008 grid - synthesis = ${check.mean_difference_m.toFixed(3)} m (zero-degree term), shape residual ${check.max_residual_after_mean_m.toFixed(4)} m`);
+    console.info(`C126: EGM2008 grid - synthesis = ${check.mean_difference_m.toFixed(3)} m, expected from W0 - U0 ${z.w0_u0_part_m.toFixed(3)} m (${z.label}), shape residual ${check.max_residual_after_mean_m.toFixed(4)} m`);
   });
+
+  if (!HAVE_CHECK) console.info(`C126 rule 8: 略過（授權待查證）. ${CHECK_PATH} is absent; it is not committed (ruling D-20-review-1, ruling 2). Not a pass.`);
 
   it('9. appearance only: no simulation source reads the C126 data', () => {
     const sources = [...walk('core/src'), ...walk('web/src')].map((path) => ({ path, text: readText(path) }));

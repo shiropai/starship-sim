@@ -37,8 +37,12 @@ Constants: WGS84 a and 1/f read from the GLO-30 tile's GeoKeys (GeogSemiMajorAxi
 GeogInvFlattening); GM and omega from data/vehicle.yaml (earth.mu,
 earth.rotation_rate, WGS84); model GM and R from the gfc header.
 
-Usage: python3 tools/c126_egm2008_check.py --gfc EGM2008.gfc [--cache DIR]
-Writes data/reference/c126/egm2008_check.json.
+Usage: python3 tools/c126_egm2008_check.py --gfc EGM2008.gfc [--cache DIR] [--out FILE]
+Writes <cache>/egm2008_check.json by default, outside the repository: the
+coefficients' licence is 待查證, so the values derived from them are not
+committed (supervisor ruling D-20-review-1, ruling 2). The C126 test reads the
+file from there, or from $C126_EGM2008_CHECK, and reports the check as skipped
+when it is absent.
 """
 from __future__ import annotations
 
@@ -54,12 +58,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from c126_geotiff import GeoTiff  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "data", "reference", "c126", "egm2008_check.json")
 
 # Pass thresholds, fixed before the comparison was run (D-20 working notes).
 LATTICE_RESIDUAL_MAX_M = 0.03
 PAD_AGREEMENT_M = 0.03
 J2_REPO_TOL = 5e-9
+# Zero-degree term (supervisor ruling D-20-review-1, ruling 1): the computed
+# term must agree with the observed constant difference to within 0.03 m, else
+# the difference is labelled 未解釋的系統差. Threshold set by the ruling.
+ZERO_DEGREE_AGREEMENT_M = 0.03
+
+# Potential of the geoid, W0 = 62636856.0 m2 s-2, uncertainty 0.5 m2 s-2
+# ("zero tide" convention for geopotential quantities). Source: IERS
+# Conventions (2010), IERS Technical Note No. 36, G. Petit and B. Luzum (eds.),
+# Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main
+# 2010, chapter 1, Table 1.1 "IERS numerical standards", p. 18 (value from
+# Groten 2004). File tn36_015.pdf from www.iers.org, read 2026-12-12,
+# SHA-256 d0d601fecdb061b460608a9a7f87bd6cbc5d11ce59a7415f3c9125b67c3fe4b7.
+W0_IERS2010 = 62636856.0
+W0_IERS2010_SIGMA = 0.5
 
 
 def sha256(path: str) -> str:
@@ -248,6 +265,7 @@ def main() -> None:
     ap.add_argument("--gfc", required=True)
     ap.add_argument("--cache", default=os.path.expanduser("~/.cache/starship-sim/c126"))
     ap.add_argument("--nmax", type=int, default=None)
+    ap.add_argument("--out", default=None, help="default: <cache>/egm2008_check.json")
     args = ap.parse_args()
 
     tile = GeoTiff(os.path.join(args.cache, "Copernicus_DSM_COG_10_N25_00_W098_00_DEM.tif"))
@@ -299,6 +317,26 @@ def main() -> None:
     resid = max(abs(x - mean) for x in diffs)
     pad = points[len(points) // 2]
     gm_part = (gm_w - gm_u) / (pad["gamma_ms2"] * geodetic_to_geocentric(math.radians(pad_lat), a, inv_f)[0])
+    # Zero-degree term N0 = (GM - GM0)/(R gamma) - (W0 - U0)/gamma (ruling 1).
+    # The synthesis already contains the GM part through C00, so the grid minus
+    # synthesis should equal the W0 - U0 part alone. U0 and gamma here come from
+    # the normal field fitted to the WGS84 defining constants (STR09/02), not
+    # read from NIMA TR8350.2, which could not be reached: 【推導】.
+    w0_part = -(W0_IERS2010 - nf["U0"]) / pad["gamma_ms2"]
+    zero_degree = {
+        "w0_m2s2": W0_IERS2010, "w0_sigma_m2s2": W0_IERS2010_SIGMA,
+        "u0_m2s2": nf["U0"], "gamma_pad_ms2": pad["gamma_ms2"],
+        "gm_part_m": gm_part, "w0_u0_part_m": w0_part, "n0_m": gm_part + w0_part,
+        "n0_sigma_from_w0_m": W0_IERS2010_SIGMA / pad["gamma_ms2"],
+        "expected_grid_minus_synthesis_m": w0_part,
+        "mean_minus_expected_m": mean - w0_part,
+        "pad_minus_expected_m": pad["difference_m"] - w0_part,
+        "n0_minus_mean_m": gm_part + w0_part - mean,
+        "threshold_m": ZERO_DEGREE_AGREEMENT_M,
+    }
+    zero_degree["label"] = ("【推導】" if max(abs(zero_degree["mean_minus_expected_m"]),
+                                         abs(zero_degree["pad_minus_expected_m"])) <= ZERO_DEGREE_AGREEMENT_M
+                            else "未解釋的系統差")
     out = {
         "note": "Written by tools/c126_egm2008_check.py. N_synthesis: ICGEM convention (STR09/02 eq. 118; "
                 "GM part of the zero-degree term included through C00, W0-U0 part not, ICGEM FAQ Q16/Q18).",
@@ -318,13 +356,15 @@ def main() -> None:
         "mean_difference_m": mean,
         "max_residual_after_mean_m": resid,
         "pad_difference_m": pad["difference_m"],
+        "zero_degree_term": zero_degree,
     }
-    with open(OUT, "w", encoding="utf8") as fh:
+    out_path = args.out or os.path.join(args.cache, "egm2008_check.json")
+    with open(out_path, "w", encoding="utf8") as fh:
         json.dump(out, fh, indent=2)
         fh.write("\n")
     print(json.dumps({k: out[k] for k in ("normal_field", "legendre_closed_form_max_error", "legendre_orthonormality_max_error",
                                           "gm_part_of_zero_degree_term_m", "mean_difference_m",
-                                          "max_residual_after_mean_m", "pad_difference_m")}, indent=2))
+                                          "max_residual_after_mean_m", "pad_difference_m", "zero_degree_term")}, indent=2))
 
 
 if __name__ == "__main__":
