@@ -22,6 +22,19 @@
 //       - the median absolute difference is at most 0.5 unit.
 //     A parser that misreads a column, a unit (tenths), the wind convention
 //     or the level code fails this.
+//     Result and ruling: the coverage condition is met; the other two are
+//     not (about 30-54 % within 1 unit, median 0.9-1.9 units). Supervisor
+//     review D-09-review-1 (2026-12-11) kept these thresholds and asked
+//     first for the cause to be found with the IGRA derived product and the
+//     QC flags; only if no rule reproduces NCEI exactly does this test
+//     report the two conditions instead of failing on them, flagged
+//     未解釋的系統差 (unexplained systematic difference). No rule did (log in
+//     data/reports/c98_ncei_comparison.json, written by
+//     tools/c98_ncei_compare.py). So this test now: still requires the
+//     coverage condition; recomputes the four rows here and requires the
+//     committed report to state exactly these numbers and whether each
+//     threshold is met; and requires the flag to be present exactly while
+//     a threshold is not met. The thresholds themselves are unchanged.
 //  3. Hydrostatic consistency (physics, independent of the tool): for each
 //     pair of adjacent standard levels from 1000 to 10 hPa, the mean
 //     thickness from the hypsometric equation, Δz = (R T̄ / g₀′) ln(p₁/p₂)
@@ -49,6 +62,8 @@ interface Level { level: string; pressure_pa: number | null; all_months: Summary
 const stats = JSON.parse(read('data/atmosphere/starbase/igra_usm00072250_stats.json')) as { meta: Record<string, unknown>; counts: { soundings: number; by_hour: Record<string, number> }; levels: Level[] };
 const monthly = JSON.parse(read('data/reports/c98_igra_monthly.json')) as { meta: Record<string, unknown>; means: Record<string, [number, number]> };
 const nceiText = read('data/atmosphere/starbase/igra_monthly_ncei_usm00072250.txt');
+interface Row { unit: string; ncei_means: number; matched: number; within1: number; median_abs: number; max_abs: number; same_count: number; threshold_met: Record<string, boolean> }
+const comparison = JSON.parse(read('data/reports/c98_ncei_comparison.json')) as { meta: Record<string, unknown>; rows: Record<string, Row>; investigation: unknown[] };
 
 it('C98 IGRA statistics carry their provenance and follow from the committed tool', () => {
   const m = stats.meta;
@@ -66,7 +81,7 @@ it('C98 IGRA statistics carry their provenance and follow from the committed too
   expect(monthly.meta.ncei_reference_sha256, 'NCEI extract edited by hand').toBe(sha(nceiText));
 });
 
-it('C98 recomputed monthly means agree with NCEI\'s own monthly means', () => {
+it('C98 recomputed monthly means against NCEI\'s own: coverage required, agreement reported (未解釋的系統差)', () => {
   const ncei = new Map<string, number>();
   for (const line of nceiText.split('\n')) {
     if (!line) continue;
@@ -79,7 +94,11 @@ it('C98 recomputed monthly means agree with NCEI\'s own monthly means', () => {
     const value = Number(rec.slice(25, 31));
     ncei.set(`${v}|${hh}|${year}|${month}|${level}`, value);
   }
+  expect(comparison.meta.generator_sha256, 'tools/c98_ncei_compare.py changed without rerunning it').toBe(sha(read('tools/c98_ncei_compare.py')));
+  expect(comparison.meta.ncei_reference_sha256).toBe(sha(nceiText));
+  expect(comparison.meta.recomputed_generator_sha256).toBe(monthly.meta.generator_sha256);
   const report: Record<string, unknown> = {};
+  let allMet = true;
   for (const v of ['ghgt', 'temp', 'uwnd', 'vwnd']) {
     const keys = [...ncei.keys()].filter((k) => k.startsWith(`${v}|`));
     expect(keys.length, v).toBeGreaterThan(1000);
@@ -92,12 +111,24 @@ it('C98 recomputed monthly means agree with NCEI\'s own monthly means', () => {
     const matched = diffs.length / keys.length;
     const within1 = diffs.filter((d) => d <= 1).length / diffs.length;
     const median = diffs[Math.floor(diffs.length / 2)];
-    report[v] = { ncei: keys.length, matched, within1, median, max: diffs[diffs.length - 1] };
+    const max = diffs[diffs.length - 1];
+    report[v] = { ncei: keys.length, matched, within1, median, max };
+    // Required (threshold fixed before the first run, met).
     expect(matched, `${v} coverage`).toBeGreaterThanOrEqual(0.95);
-    expect(within1, `${v} share within 1 unit`).toBeGreaterThanOrEqual(0.95);
-    expect(median, `${v} median |diff|`).toBeLessThanOrEqual(0.5);
+    // Reported: the committed report states these numbers and verdicts.
+    const row = comparison.rows[v];
+    expect(row.ncei_means, v).toBe(keys.length);
+    for (const [name, got] of [['matched', matched], ['within1', within1], ['median_abs', median], ['max_abs', max]] as const) {
+      expect(Math.abs((row[name] as number) - got), `${v} ${name} in the report`).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(got)));
+    }
+    const met = { 'matched >= 0.95': matched >= 0.95, 'within1 >= 0.95': within1 >= 0.95, 'median_abs <= 0.5': median <= 0.5 };
+    expect(row.threshold_met, v).toEqual(met);
+    allMet &&= Object.values(met).every(Boolean);
   }
-  console.log('C98 NCEI monthly-means comparison', JSON.stringify(report));
+  // The flag stays exactly as long as a threshold is not met.
+  expect(comparison.meta.flag === '未解釋的系統差', 'flag 未解釋的系統差 present exactly while a threshold is not met').toBe(!allMet);
+  expect(comparison.investigation.length).toBeGreaterThanOrEqual(3);
+  console.log('C98 NCEI monthly-means comparison (report only for within1 and median, 未解釋的系統差)', JSON.stringify(report));
 });
 
 it('C98 mean heights and temperatures satisfy the hypsometric equation', () => {

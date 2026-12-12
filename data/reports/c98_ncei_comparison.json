@@ -1,0 +1,302 @@
+{
+ "meta": {
+  "checkpoint": "C98",
+  "dispatch": "Duet D-09",
+  "generator": "tools/c98_ncei_compare.py",
+  "generator_sha256": "1d5f28e39705191c3a15c6fba4c65b69bcf3013c169909c944680a1a28c73ed5",
+  "ruling": "docs/duet-review/D-09-review-1.md (2026-12-11): thresholds unchanged; (c) did not find an exact rule, so (b)",
+  "flag": "未解釋的系統差",
+  "ncei_reference_sha256": "81ea808a173890f7ea75ad93d8a2cd024bd6ded88b4ff96af421f679f7338a39",
+  "recomputed_generator_sha256": "0c6c4c657d3c43183db134ccea1e582aa7073ce15ee307a48c88e9937f1ad800",
+  "difference": "recomputed mean - NCEI mean, NCEI units",
+  "level_key": "hPa; 9999 = surface"
+ },
+ "rows": {
+  "ghgt": {
+   "unit": "m",
+   "ncei_means": 8301,
+   "matched": 1.0,
+   "within1": 0.4328394169377183,
+   "median_abs": 1.2666666666664241,
+   "max_abs": 47.6071428571413,
+   "same_count": 0.9997590651728707,
+   "threshold_met": {
+    "matched >= 0.95": true,
+    "within1 >= 0.95": false,
+    "median_abs <= 0.5": false
+   }
+  },
+  "temp": {
+   "unit": "0.1 degC",
+   "ncei_means": 8301,
+   "matched": 1.0,
+   "within1": 0.544512709312131,
+   "median_abs": 0.8999999999999773,
+   "max_abs": 45.61538461538461,
+   "same_count": 0.9997590651728707,
+   "threshold_met": {
+    "matched >= 0.95": true,
+    "within1 >= 0.95": false,
+    "median_abs <= 0.5": false
+   }
+  },
+  "uwnd": {
+   "unit": "0.1 m/s",
+   "ncei_means": 8291,
+   "matched": 1.0,
+   "within1": 0.3133518272825956,
+   "median_abs": 1.8861272496103538,
+   "max_abs": 85.90572725743755,
+   "same_count": 0.9998793872874201,
+   "threshold_met": {
+    "matched >= 0.95": true,
+    "within1 >= 0.95": false,
+    "median_abs <= 0.5": false
+   }
+  },
+  "vwnd": {
+   "unit": "0.1 m/s",
+   "ncei_means": 8291,
+   "matched": 1.0,
+   "within1": 0.3043058738391026,
+   "median_abs": 1.9339557043365314,
+   "max_abs": 45.91677602789095,
+   "same_count": 0.9998793872874201,
+   "threshold_met": {
+    "matched >= 0.95": true,
+    "within1 >= 0.95": false,
+    "median_abs <= 0.5": false
+   }
+  }
+ },
+ "signed_median_by_level": {
+  "ghgt": {
+   "9999": 0.0,
+   "1000": -0.13793103448276156,
+   "925": -0.5,
+   "850": -0.566666666666606,
+   "700": -0.5483870967741495,
+   "500": -0.7096774193551028,
+   "400": -1.066666666666606,
+   "300": -1.516129032257595,
+   "250": -1.6451612903219939,
+   "200": -1.5806451612897945,
+   "150": -1.1034482758623199,
+   "100": -0.6296296296313812,
+   "70": -0.25806451612879755,
+   "50": -0.16129032257958897,
+   "30": 0.13333333333503106,
+   "20": 0.10344827586231986,
+   "10": -0.2962962962956226,
+   "7": 0.0
+  },
+  "temp": {
+   "9999": -2.290322580645153,
+   "1000": -2.677419354838719,
+   "925": -0.6666666666666572,
+   "850": 0.3333333333333428,
+   "700": -0.36666666666666714,
+   "500": -0.2666666666666657,
+   "400": -0.46666666666666856,
+   "300": -0.4193548387096939,
+   "250": -0.09677419354841277,
+   "200": 0.2999999999999545,
+   "150": 0.39999999999997726,
+   "100": 0.36666666666667425,
+   "70": 0.034482758620697496,
+   "50": 0.0,
+   "30": 0.1785714285714448,
+   "20": 0.034482758620697496,
+   "10": 0.034482758620697496,
+   "7": 0.5
+  },
+  "uwnd": {
+   "9999": 0.5904961502402166,
+   "1000": 0.9770223750678468,
+   "925": 0.574669427136107,
+   "850": 0.6985270811518292,
+   "700": 0.8333145539258595,
+   "500": 0.6201914346856086,
+   "400": 0.47173068852382016,
+   "300": 0.08423786305257863,
+   "250": 0.07303391248962043,
+   "200": -0.08132887760922358,
+   "150": 0.31314911270892765,
+   "100": 0.09467589249501884,
+   "70": 0.11253940849059063,
+   "50": 0.18875004499507142,
+   "30": 0.12567069220502702,
+   "20": 0.16644530818032877,
+   "10": -0.005460274621995609,
+   "7": -0.13677616167581164
+  },
+  "vwnd": {
+   "9999": -0.10720818925233999,
+   "1000": -2.8367793410042275,
+   "925": -1.8061948438033042,
+   "850": -1.0836012791865848,
+   "700": -0.11612318759759788,
+   "500": 0.44232358625819757,
+   "400": -0.011564299453326043,
+   "300": -0.37892693789946463,
+   "250": -0.5431165588937201,
+   "200": -0.5916682049074069,
+   "150": -0.8036143473254782,
+   "100": -0.13387015757099618,
+   "70": 0.0727217046848665,
+   "50": 0.13849877778888064,
+   "30": 0.14238769694282993,
+   "20": -0.1273655756837142,
+   "10": 0.07992277611054899,
+   "7": 0.008716822076316078
+  }
+ },
+ "largest": [
+  {
+   "key": "uwnd|00|2023|01|7",
+   "recomputed": [
+    39.905727257437555,
+    10
+   ],
+   "ncei": [
+    -46,
+    10
+   ]
+  },
+  {
+   "key": "uwnd|00|2015|02|200",
+   "recomputed": [
+    350.1209269408982,
+    28
+   ],
+   "ncei": [
+    401,
+    28
+   ]
+  },
+  {
+   "key": "uwnd|12|2015|02|200",
+   "recomputed": [
+    374.23737775654774,
+    28
+   ],
+   "ncei": [
+    424,
+    28
+   ]
+  },
+  {
+   "key": "ghgt|12|2024|01|20",
+   "recomputed": [
+    26251.60714285714,
+    28
+   ],
+   "ncei": [
+    26204,
+    28
+   ]
+  },
+  {
+   "key": "vwnd|12|2012|12|1000",
+   "recomputed": [
+    24.083223972109053,
+    31
+   ],
+   "ncei": [
+    70,
+    31
+   ]
+  },
+  {
+   "key": "temp|12|2011|02|9999",
+   "recomputed": [
+    148.3846153846154,
+    26
+   ],
+   "ncei": [
+    194,
+    26
+   ]
+  },
+  {
+   "key": "uwnd|00|2020|01|7",
+   "recomputed": [
+    -8.953863542118247,
+    11
+   ],
+   "ncei": [
+    -54,
+    11
+   ]
+  },
+  {
+   "key": "vwnd|12|2022|05|9999",
+   "recomputed": [
+    -27.675902058717597,
+    31
+   ],
+   "ncei": [
+    17,
+    31
+   ]
+  },
+  {
+   "key": "uwnd|12|2009|01|150",
+   "recomputed": [
+    239.12083151605154,
+    24
+   ],
+   "ncei": [
+    281,
+    24
+   ]
+  },
+  {
+   "key": "vwnd|12|2015|10|200",
+   "recomputed": [
+    21.45178696265847,
+    31
+   ],
+   "ncei": [
+    63,
+    31
+   ]
+  }
+ ],
+ "investigation": [
+  {
+   "step": "NCEI rule as documented",
+   "source": "IGRA 2 product description supplement (igra2-product-description-supplement.pdf, NCEI), p. 81, section 4.1.2: values within 2 hours of the nominal time; if more than one value on a date and time, the one closest to the nominal hour, the earlier one if two are equally close; a mean needs at least 10 values; ghgt and temp averaged as in the sounding files; u = -V sin D, v = -V cos D. https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/doc/",
+   "tried": "release time within 120 min of 00 or 12 UTC, with and without per-date de-duplication (closest, earlier on a tie), month keyed by the header date or by the nominal date",
+   "result": "count 0.9998 (no de-duplication) and 0.9918 (with); exact 0.2265 and 0.226; within 1 unit 0.399. The selection reproduces NCEI's observation counts; the values do not."
+  },
+  {
+   "step": "QC flags (igra2-data-format.txt, GPH flag column 22, TEMP flag column 28)",
+   "tried": "accept only flag A; only flag B; only A or B (blank = not checked left out)",
+   "result": "A only: coverage 0.4997, exact 0.158. B only and A or B: coverage 0.9855, exact 0.215. Every restriction agrees worse than accepting blank, A and B."
+  },
+  {
+   "step": "IGRA derived product",
+   "source": "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/derived-por/USM00072250-drvd.txt.zip, downloaded 2026-12-12, 169843729 bytes, SHA-256 ab935c232a6d7be59377f63c5d1b63a90c9c50749132af81263fbbf87dc37cec; format igra2-derived-format.txt (same doc directory)",
+   "tried": "the same selection applied to the derived sounding values: reported height REPGPH, calculated height CALCGPH, temperature (tenths K - 2731.5), UWND, VWND",
+   "result": "REPGPH count 0.692, exact 0.237, within 1 unit 0.382; CALCGPH 0.692 / 0.208 / 0.343; temperature 0.717 / 0.260 / 0.457; u 0.692 / 0.146 / 0.273; v 0.692 / 0.133 / 0.260. The derived product matches NCEI's counts far worse than the sounding file, so NCEI's monthly means are not computed from it."
+  },
+  {
+   "step": "By year",
+   "tried": "exact share for each year 2006-2025 with the documented rule",
+   "result": "between 0.204 and 0.247 in every year, with no trend; counts agree in every year (0.998-1.000). A revision of recent soundings only would show as a trend; there is none."
+  },
+  {
+   "step": "Month boundary",
+   "tried": "the largest difference, u at 7 hPa, 00 UTC, January 2023: recomputed 39.9 against NCEI -46 (0.1 m/s), both from 10 observations; checked whether keying 00 UTC soundings by their release date (23 UTC the day before) could explain it",
+   "result": "no: the 1 February 2023 00 UTC sounding (released 23:11 on 31 January) has no 7 hPa level, so moving soundings across the month boundary cannot reproduce NCEI's value with the same count."
+  }
+ ],
+ "derived_product": {
+  "url": "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/derived-por/USM00072250-drvd.txt.zip",
+  "accessed": "2026-12-12",
+  "bytes": 169843729,
+  "sha256": "ab935c232a6d7be59377f63c5d1b63a90c9c50749132af81263fbbf87dc37cec"
+ },
+ "conclusion": "No rule tried reproduces NCEI's monthly means exactly. The documented selection reproduces NCEI's observation counts (99.98 %) but not the values, so NCEI averaged different values for the same soundings. 【推導】 The likeliest cause is that NCEI computed the monthly-por files from an earlier processing state of the soundings than the data-por file of 2026-11-17; NCEI's documentation does not say which state it used, so this is not confirmed. The differences are 3 to 4 orders of magnitude smaller than a misread column or unit would give, and test 3 (hypsometric equation, independent of NCEI) confirms the parsing; but an unexplained difference is not a pass. C98 carries the flag 未解釋的系統差 when ticked (D-09-review-1)."
+}
