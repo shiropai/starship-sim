@@ -63,8 +63,7 @@ it('C86 flagged-value report is current', () => {
 it('C86 checkpoints using unofficial values are marked', () => {
   const flagged = JSON.parse(readFileSync(`${root}data/reports/flagged_values.json`, 'utf8')).values.map((v: { path: string }) => v.path);
   const log = readFileSync(`${root}docs/CHECKPOINTS.md`, 'utf8');
-  const status = new Map<string, string>();
-  for (const l of log.split('\n')) if (/^\| C\d\d \|/.test(l) && !status.has(l.split('|')[1].trim())) status.set(l.split('|')[1].trim(), l.split('|')[3].trim());
+  const status = checkpointStatus(log);
   for (const f of readdirSync(`${root}tests/checkpoints`)) {
     if (f.startsWith('C86_') || f.startsWith('C73_') || f.startsWith('C52_') || f.startsWith('C03_')) continue;
     const src = readFileSync(`${root}tests/checkpoints/${f}`, 'utf8');
@@ -74,7 +73,44 @@ it('C86 checkpoints using unofficial values are marked', () => {
       const parent = parts[parts.length - 2] ?? '';
       return src.includes(`"${tail}"`) && (src.includes(`"${parent}"`) || src.includes(p)) || src.includes(`'${p}'`) || src.includes(`"${p}"`);
     });
-    const st = status.get(f.slice(0, 3)) ?? '';
+    const st = status.get(checkpointId(f)) ?? '';
     if (uses.length > 0 && st.startsWith('✅')) expect(st.startsWith('✅（含非正規／模擬數據）'), `${f} reads ${uses.join(', ')}`).toBe(true);
   }
+});
+
+// D-07: a checkpoint id is "C" followed by all its digits (C02, C86, C102, C130).
+// Before D-07 the id was f.slice(0, 3) and the CHECKPOINTS.md rows were matched
+// with /^\| C\d\d \|/, so C102_x.rs was checked against C10 and no
+// three-digit row was read at all.
+function checkpointId(file: string): string {
+  return file.match(/^C\d+/)?.[0] ?? '';
+}
+
+function checkpointStatus(log: string): Map<string, string> {
+  const status = new Map<string, string>();
+  for (const l of log.split('\n')) if (/^\| C\d+ \|/.test(l) && !status.has(l.split('|')[1].trim())) status.set(l.split('|')[1].trim(), l.split('|')[3].trim());
+  return status;
+}
+
+it('C86 reads three-digit checkpoint ids in full (D-07)', () => {
+  expect(checkpointId('C102_x.rs')).toBe('C102');
+  expect(checkpointId('C102_x.rs')).not.toBe('C10');
+  expect(checkpointId('C10_x.rs')).toBe('C10');
+  expect(checkpointId('C02_snapshot_channel.e2e.ts')).toBe('C02');
+  expect(checkpointId('README.md')).toBe('');
+  // The old reading, kept here only as the broken implementation this test must reject.
+  const oldId = (f: string) => f.slice(0, 3);
+  expect(oldId('C102_x.rs')).not.toBe(checkpointId('C102_x.rs'));
+  // A three-digit row is read, and a C10 row does not answer for C102.
+  const st = checkpointStatus('| C10 | a | ✅ | t | n |\n| C102 | b | 進行中 | t | n |\n');
+  expect(st.get('C102')).toBe('進行中');
+  expect(st.get('C10')).toBe('✅');
+  // On the real log the two-digit rows read exactly as before D-07.
+  const log = readFileSync(`${root}docs/CHECKPOINTS.md`, 'utf8');
+  const old = new Map<string, string>();
+  for (const l of log.split('\n')) if (/^\| C\d\d \|/.test(l) && !old.has(l.split('|')[1].trim())) old.set(l.split('|')[1].trim(), l.split('|')[3].trim());
+  const now = checkpointStatus(log);
+  expect(new Map([...now].filter(([k]) => /^C\d\d$/.test(k)))).toEqual(old);
+  expect(now.has('C102') && now.has('C130')).toBe(true);
+  for (const f of readdirSync(`${root}tests/checkpoints`)) if (/^C\d\d_/.test(f)) expect(checkpointId(f), f).toBe(oldId(f));
 });
