@@ -274,5 +274,9 @@ name = "C113_env_tower_checks"
 path = "../tests/checkpoints/C113_env_tower_checks.rs"
 
 [[test]]
+name = "C102_gnss_sensitivity"
+path = "../tests/checkpoints/C102_gnss_sensitivity.rs"
+
+[[test]]
 name = "C113_thermo_sensor_vehicle_checks"
 path = "../tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs"
