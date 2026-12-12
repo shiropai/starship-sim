@@ -409,3 +409,80 @@ fn c28_flight7_ascent_calibration_report_only() {
     assert_eq!(report["full_fit"]["nominal"]["converged"], true);
     assert_eq!(std::fs::read_to_string(&path).unwrap_or_default(), text, "data/reports/c28_calibration.json is out of date (UPDATE_C28=1)");
 }
+
+/// C129 part 2 (external audit 2026-12-05 §4.2 item 3): the calibration test
+/// above passes on any converged fit whose snapshot matches. This test checks
+/// the internal consistency of the same `Model::speeds` integrator, with no
+/// reported quantity used as a threshold: with drag, base force and gravity
+/// switched off (zero C_AF and base tables, a level flight path so sin γ = 0,
+/// constant altitude so the engines see one pressure) and a fixed throttle, the
+/// speed must follow the rocket equation (momentum conservation for a
+/// constant-exhaust-velocity rocket, Tsiolkovsky):
+///   v(t) − v(t0) = c ln(m0 / (m0 − N ṁ (t − t0))),  c = F / ṁ per engine.
+/// `speeds` is forward Euler with the mass at the start of each step, so each
+/// step falls short of the exact increment by c (x²/2 + x³/3 + …) with
+/// x = N ṁ dt / m; for x ≤ 1/2 that shortfall is at most c x², so
+///   0 ≤ v_exact − v_euler ≤ c Σ_steps x²,
+/// evaluated in the test over the same steps. Fixed before running.
+/// Deliberately broken integrators (as in C95) must leave the bound.
+#[test]
+fn c28_integrator_follows_rocket_equation_without_drag_and_gravity() {
+    let doc = yaml("data/vehicle.yaml");
+    let l0 = raptor2(&doc);
+    // Level flight at 10 km (test input): sin γ = 0 for t ≥ 13 s, h constant.
+    let h0 = 10_000.0;
+    let wc = Webcast { t: (25..=35).map(|t| t as f64).collect(), v: vec![500.0; 11], h_coef: vec![h0] };
+    let n = val(&doc, "super_heavy.engine_count");
+    let zero = vec![(0.0, 0.0), (1000.0, 0.0)];
+    let model = Model { l0, n, a_ref: 1.0, caf: zero.clone(), base: zero, wc, breaks: [1e9, 1e9], meco: T_START + 41.0 };
+    let tau = 0.9; // fixed throttle, test input
+    let m0 = 4.5e6; // stack mass at T+30, test input
+    let dt = 0.05; // the integrator's own step (Model::speeds)
+    let at: Vec<f64> = (0..=8).map(|k| T_START + 5.0 * k as f64).collect();
+    let v = model.speeds(&[m0, tau, tau, 0.0], 1.0, &at).expect("model left its domain");
+    assert_eq!(v.len(), 9);
+    let p = at_geometric(h0).unwrap().pressure;
+    let (f, md) = model.l0.eval(tau, p).unwrap();
+    let c = f / md;
+    let mdot = n * md;
+    // Output k ≥ 1 is taken after 100 k steps, output 0 after the first step.
+    let steps = |k: usize| if k == 0 { 1 } else { 100 * k };
+    let mass = |s: usize| m0 - mdot * dt * s as f64;
+    // Error bound from the Euler steps between output 0 and output k:
+    // shortfall per step = c (−ln(1 − x) − x) ≤ c x² for x ≤ 1/2.
+    let bound = |k: usize| (steps(0)..steps(k)).map(|s| { let x = mdot * dt / mass(s); c * x * x }).sum::<f64>();
+    let euler = |acc: &dyn Fn(f64) -> f64, mdot_used: f64, k: usize| {
+        // in-test Euler with the same step count, for the broken versions
+        let (mut vv, mut m) = (0.0, mass(steps(0)));
+        for _ in steps(0)..steps(k) {
+            vv += acc(m) * dt;
+            m -= mdot_used * dt;
+        }
+        vv
+    };
+    let mut worst = 0.0f64;
+    for k in 1..=8 {
+        let exact = c * (mass(steps(0)) / mass(steps(k))).ln();
+        let got = v[k] - v[0];
+        let short = exact - got;
+        worst = worst.max(short / bound(k));
+        println!("C28: rocket equation check, T+{:.0}: Δv model {got:.4} m/s, exact {exact:.4} m/s, shortfall {short:.3e} (bound {:.3e})", at[k], bound(k));
+        assert!(short >= -1e-9 * exact && short <= bound(k), "T+{}: Δv {got} vs rocket equation {exact}", at[k]);
+    }
+    println!("C28: worst shortfall / bound = {worst:.3}");
+    // Broken 1: mass never decreases (propellant not burnt).
+    // Broken 2: one engine's mass flow subtracted instead of N engines'.
+    // Broken 3: thrust of one engine instead of N.
+    let k = 8;
+    let exact = c * (mass(steps(0)) / mass(steps(k))).ln();
+    let thrust = n * f;
+    for (name, dv) in [
+        ("mass constant", euler(&|m| thrust / m, 0.0, k)),
+        ("one engine's mass flow", euler(&|m| thrust / m, md, k)),
+        ("one engine's thrust", euler(&|m| f / m, mdot, k)),
+    ] {
+        let short = exact - dv;
+        println!("C28: broken ({name}): Δv {dv:.3} m/s vs exact {exact:.3} m/s");
+        assert!(!(short >= -1e-9 * exact && short <= bound(k)), "broken integrator ({name}) was not caught");
+    }
+}

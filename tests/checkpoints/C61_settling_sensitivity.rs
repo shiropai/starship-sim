@@ -73,3 +73,50 @@ fn c61_bond_threshold_sensitivity() {
     }
     assert_eq!(std::fs::read_to_string(path).unwrap_or_default(), text, "sensitivity_bond.json out of date");
 }
+
+/// Settle time of the same ramp, but with the Bond number and the switch-on
+/// level supplied by the caller (used for the broken versions below).
+/// None if it never settles within the same 10⁴ s horizon as `settle_time`.
+fn settle_time_with(bond: impl Fn(f64, f64, f64, f64) -> f64, switch_on: f64) -> Option<f64> {
+    let (drho, sigma) = lox();
+    let dt = 1e-3;
+    (0..10_000_000u64).map(|i| i as f64 * dt).find(|&t| bond(drho, 1e-3 * t, 0.5, sigma) > switch_on)
+}
+
+/// C129 part 2 (external audit 2026-12-05 §4.2 item 2): the ±20 % sweep alone
+/// is a tautology for a linear ramp. The settle time itself is now checked
+/// against an analytic value computed in this file, independent of core:
+///   Bo(t) = Δρ · k t · L² / σ  (Bond number, definition as in
+///   core/src/fluid/settling.rs and NASA TN D-2267's radius-based Bo),
+///   Settled when Bo > Bo* (1 + band), so t* = Bo* (1 + band) σ / (Δρ k L²),
+/// with k = 1e−3 m/s³ and L = 0.5 m (test inputs). The simulated time is the
+/// first grid time after t*, so t* ≤ t_sim < t* + dt (dt = 1 ms), and each
+/// sweep case must match its own t*. Tolerance fixed before running: one dt.
+/// Deliberately broken versions (as in C95) must leave that window.
+#[test]
+fn c61_settle_time_matches_analytic_ramp_crossing() {
+    let doc = yaml();
+    let thr = doc["sim"]["settling_bond_threshold"]["value"].as_f64().unwrap();
+    let band = doc["sim"]["settling_hysteresis_band"]["value"].as_f64().unwrap();
+    let (drho, sigma) = lox();
+    let (k, l, dt) = (1e-3, 0.5, 1e-3);
+    let analytic = |th: f64| th * (1.0 + band) * sigma / (drho * k * l * l);
+    let inside = |t: f64, ts: f64| t >= ts && t < ts + dt;
+    for f in [0.8, 1.0, 1.2] {
+        let ts = analytic(thr * f);
+        let t = settle_time(thr * f, band);
+        println!("C61: threshold ×{f}: simulated {t:.4} s, analytic crossing {ts:.6} s");
+        assert!(inside(t, ts), "×{f}: simulated {t} s outside [{ts}, {ts} + dt)");
+    }
+    let ts = analytic(thr);
+    // Broken 1: Bond number with L instead of L².
+    let b1 = settle_time_with(|d, a, l, s| d * a * l / s, thr * (1.0 + band));
+    // Broken 2: switch-on at the bare threshold (hysteresis ignored).
+    let b2 = settle_time_with(|d, a, l, s| d * a * l * l / s, thr);
+    // Broken 3: σ and Δρ swapped.
+    let b3 = settle_time_with(|d, a, l, s| s * a * l * l / d, thr * (1.0 + band));
+    for (name, t) in [("L instead of L²", b1), ("no hysteresis", b2), ("σ and Δρ swapped", b3)] {
+        println!("C61: broken ({name}) settles at {t:?} s vs analytic {ts:.6} s");
+        assert!(t.map_or(true, |t| !inside(t, ts)), "broken settling ({name}) was not caught");
+    }
+}

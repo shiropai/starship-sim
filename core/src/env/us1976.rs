@@ -104,3 +104,38 @@ fn layer(tb: f64, pb: f64, l: f64, dh: f64, k: f64) -> (f64, f64) {
         (t, pb * crate::math::pow(tb / t, k / l))
     }
 }
+
+// ---- C113 part 2 (Duet D-08): checked entry points --------------------------
+// Same `try_*` pattern as D-06 (accepted in docs/duet-review/D-06-review-1.md).
+// The error type is the crate's existing `InputError` (crate::gnc::check);
+// D-06 review asks for one crate-level type later (with D-10), so this module
+// adds no new one.
+use crate::gnc::check::{finite, InputError};
+
+/// Checked `geopotential`: `z` must be finite and above −r₀, where the
+/// formula H = r₀ Z / (r₀ + Z) has its pole (report equation for H, the
+/// formula itself); a non-finite result is an error.
+pub fn try_geopotential(z: f64) -> Result<f64, InputError> {
+    finite("z", z)?;
+    if !(R0 + z > 0.0) {
+        return Err(InputError::OutOfDomain("z"));
+    }
+    let h = geopotential(z);
+    if h.is_finite() { Ok(h) } else { Err(InputError::NonFiniteResult("geopotential")) }
+}
+
+/// Checked `at_geometric`: `z` must be finite and inside the model's
+/// −5 km … 86 km, the same range `at_geometric` already enforces. Source
+/// (NTRS 19770009539, read 2026-12-11): the lower end is the first row of
+/// Table I, "Geometric Altitude, Metric Units", Z = −5000 m (report p. 51,
+/// PDF p. 66); the upper end is the top of the defined temperature profile,
+/// H₇ = 84.8520 km′ in Table 4 (report p. 3, PDF p. 19), which Table 5
+/// (report p. 4, PDF p. 20) gives as Z₇ = 86 km. Legal results are those of
+/// `at_geometric`.
+pub fn try_at_geometric(z: f64) -> Result<Atmos, InputError> {
+    finite("z", z)?;
+    let a = at_geometric(z).ok_or(InputError::OutOfDomain("z"))?;
+    let all = [a.temperature, a.pressure, a.density, a.speed_of_sound];
+    if all.iter().all(|x| x.is_finite()) { Ok(a) } else { Err(InputError::NonFiniteResult("at_geometric")) }
+}
+
