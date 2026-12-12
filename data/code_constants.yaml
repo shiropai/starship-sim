@@ -27,6 +27,10 @@ literals:
     "5.670374419e-8": { count: 1, kind: sourced, ref: "Stefan–Boltzmann constant, CODATA 2018 exact (NIST CODATA)" }
   core/src/env/dispersion.rs:
     "300.0": { count: 1, kind: unit, why: "percent to fraction (100) and the table's +/-3 sigma extremes to 1 sigma (3)" }
+    "1000.0": { count: 2, kind: unit, why: "m to km for the NRLMSISE-00 input and the dispersion table altitude" }
+    "80_000.0": { count: 1, kind: analog, ref: "Lower edge of the cos² fairing band (C105). Method: Earth-GRAM 2024 User Guide, NASA/TM-20240008432, §2.11.4 eqs (30)-(32), p. 27-28. Edge 【推導】: US1976 (NOAA-S/T 76-1562) p. 9 well-mixed below ~80 km; NRLMSISE-00 source lines 76-78, F10.7/Ap effects not established below 80 km" }
+    "86_000.0": { count: 1, kind: sourced, ref: "Upper edge of the fairing band = top of the US1976 geometric-altitude tables (NOAA-S/T 76-1562, 86 km)" }
+    "90.0": { count: 1, kind: math, why: "Latitude domain check, |geodetic latitude| <= 90 degrees" }
   core/src/env/gravity.rs:
     "1.5": { count: 1, kind: math, why: "J2 acceleration closed form (3/2)" }
     "3.0": { count: 1, kind: math, why: "J2 z-component (3 − 5 z²/r²)" }
@@ -117,6 +121,14 @@ literals:
     "101_325.0": { count: 1, kind: unit, why: "Pa per atm (Sutton–Graves uses atm)" }
     "1.29e-4": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_swept_cylinder_c (NASA TP-2914 eq. 41)" }
     "0.18": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_sweep_factor (NASA TP-2914 eq. 41)" }
+  core/src/thermo/transition.rs:
+    "27.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 (NTRS 20070005149) p. 9: protuberance correlation (Re_theta/Me)(k/delta) = 27 (C108)" }
+    "900.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage length (Re_theta/Me)(L/delta) = 900 (C108)" }
+    "100.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage depth (Re_theta/Me)(D/delta) = 100 (C108)" }
+    "150.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 3: NASP-era smooth-wall criterion Re_theta = 150 Me (range 150-300; named option only) (C108)" }
+  core/src/thermo/catalytic.rs:
+    "0.47": { count: 1, kind: sourced, ref: "Stewart, NASA TM-110383 (1996, NTRS 19960015940) p. 3 eq. 1: Goulard catalytic factor coefficient (C108)" }
+    "3.0": { count: 1, kind: math, why: "Schmidt-number exponent -2/3 in Goulard's eq. 1" }
   core/src/thermo/tank.rs:
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
   core/src/tower/supervisor.rs:

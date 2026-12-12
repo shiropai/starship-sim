@@ -1,0 +1,218 @@
+# C79 / C140 (Duet D-22): source records for the sensor specifications.
+# Records only: data/sensors.yaml and the program are not changed here; writing
+# a candidate into sensors.yaml is D-23 (after D-05 and D-22 merge).
+# Every hardware value is "same class of real hardware" (同級真實硬體): no record
+# claims that SpaceX flies the part named.
+#
+# Part 1 (c79): every parameter in data/sensors.yaml whose status is neither
+#   sourced, analog nor derived, except the GNSS navigation entries (done by
+#   D-05 / C102) and the per-sensor `basis` blocks (which say whether SpaceX
+#   flies such a sensor, not a hardware value).
+# Part 2 (c140): the C140 items of spec §16.9: one aerospace-grade IMU data
+#   sheet for all IMU parameters, thermocouples and level gauges, and the
+#   SLS / Orion / Shuttle instrumentation search log.
+#
+# verdict:
+#   analog     - value from a public spec of the same class of real hardware;
+#                `similarity` says why and where it differs.
+#   derived    - computed from sourced inputs; `formula` and `inputs` given.
+#   unverified - nothing usable found; no number; `search_log` lists what was checked.
+#   primary_cited_not_yet_read - a primary source is known but was not read; no number.
+# Gemini G-10 (same scope) was not delivered when this file was written; the cross-check is open.
+meta:
+  dispatch: D-22
+  checkpoints: [C79, C140]
+  written: 2026-12-12
+  sensors_yaml_main_commit: 4b3a10d
+  gemini_cross_check: "pending: docs/gemini/deliverables/G-10_C79_C140_sensor_specs.md not delivered on 2026-12-12"
+  blocked_hosts: "From this session, these hosts refused the connection (HTTP 403 at the proxy), so documents on them were not downloaded or hashed: cdn.northropgrumman.com (LN-200S and LN-200 family data sheets), prod-edam.honeywellaerospace.com (HG1700 brochure N61-1619-000-001), nvlpubs.nist.gov (NIST Monograph 175), www.nasa.gov and ibiblio.org (Saturn V flight evaluation reports, Shuttle FCS workbook; the workbook was read through the web reader only)."
+
+sources:
+  NOVATEL_HG1700:
+    title: "NovAtel OEM7 documentation D100402 v6A (September 2026), HG1700 IMU performance: tables for the Honeywell HG1700-AG58 and HG1700-AG62"
+    publisher: NovAtel (Hexagon)
+    date: "D100402 v6A, September 2026; read 2026-12-12"
+    url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm
+    read: "web page, read in full 2026-12-12; same OEM7 document (D100402 v6A) as the LN-200 and ISA-100C pages already cited in data/sensors.yaml"
+  HONEYWELL_HG1700:
+    title: "Honeywell Aerospace, HG1700 Inertial Measurement Unit product page"
+    publisher: Honeywell Aerospace
+    date: "read 2026-12-12"
+    url: https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit
+    read: "web page; quotes: accelerometer range 'Varies by configuration from +/- 12 g to +/- 70 g'; gyro range 'Varies by configuration from +/- 358 deg/sec to +/- 1620 deg/sec'; data rate '100 Hz (Guidance) and 600 Hz (Control)'; operating temperature '-54°C to +85°C'; applications 'weaponry, UAVs, stabilized platforms and commercial applications'. The page links a brochure (N61-1619-000-001) on a host this session cannot reach."
+  NOVATEL_LN200:
+    title: "NovAtel OEM7 documentation D100402 v6A (September 2026), LN-200 IMU performance (already data/sensors.yaml NOVATEL_LN200)"
+    publisher: NovAtel (Hexagon)
+    date: "D100402 v6A, September 2026; read 2026-12-12"
+    url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/LN_200_IMU_Performance.htm
+    read: "web page, read 2026-12-12: gyro FOG, dynamic range 1420 °/s, bias repeatability 1.0 °/hr, ARW 0.07 °/√hr; accelerometer MEMS, dynamic range 40 g, bias repeatability 0.3 mg; IMU measurement 200 Hz; no velocity random walk row"
+  NASA_CR190763:
+    title: "L. G. Edwards and M. Haberbusch, Temperature and Pressure Effects on Capacitance Probe Cryogenic Liquid Level Measurement Accuracy, NASA CR-190763 (NASA Lewis Research Center, contract NAS3-25776), NTRS 19940012048; PDF 34 pages, SHA-256 d01a25059ea2dad0f2dd843c503675001716d10b9d5df373f608d950a3db23f8"
+    publisher: NASA Lewis Research Center
+    date: 1993-09
+    url: https://ntrs.nasa.gov/citations/19940012048
+  ATKINS_ARTEMIS_I_2024:
+    title: "T. Atkins, D. M. Gillespie, T. Honeycutt, M. J. Casiano, O. Goushcha et al., Artemis I Flight Instrumentation Data Quality Assessment and Processing, AIAA SciTech 2024, NTRS 20230017158; PDF 16 pages, SHA-256 6bb3045a68d68de77d366bc57f48f675df403754e26bcbe98de3c85ed08b3033"
+    publisher: NASA
+    date: 2024-01
+    url: https://ntrs.nasa.gov/citations/20230017158
+  ANZALONE_SLS_NAV:
+    title: "E. J. Anzalone, N. Hoen, T. Park, C. Weyandt, Hardware Verification and Validation for a Navigation Sensor Software Model in Support of Flight Vehicle Performance Analysis (SLS RINU and RGA models), NTRS 20230009354; PDF 15 pages, SHA-256 0626145fd564289ea9f1db454b1a4e2068085042fb57aeea77b126eb33fd8df9"
+    publisher: NASA Marshall Space Flight Center
+    date: 2020-02
+    url: https://ntrs.nasa.gov/citations/20230009354
+  HOLT_EFT1_BET:
+    title: "G. N. Holt and A. Brown, Orion Exploration Flight Test 1 (EFT-1) Best Estimated Trajectory Development, NTRS 20160001184; PDF 12 pages, SHA-256 930420c183ed1382886b1a568b4c51f410bd109dee3fb6f430d5abc519711e48"
+    publisher: NASA Johnson Space Center
+    date: 2016
+    url: https://ntrs.nasa.gov/citations/20160001184
+  USA007263_FCS_WORKBOOK:
+    title: "FCS/Effectors Workbook, FCS/EFF 21002, USA007263 Rev. B (Space Shuttle crew and flight controller training), read through the web reader from the ibiblio copy of NASA file 383446main_fcs_effectors_workbook_21002.pdf; not downloaded or hashed (host refused)"
+    publisher: United Space Alliance for NASA Johnson Space Center
+    date: 2006-03-07
+    url: https://ibiblio.org/apollo/Shuttle/383446main_fcs_effectors_workbook_21002.pdf
+  JAXA_QTS_2180B:
+    title: "JAXA-QTS-2180B, Temperature Sensors, Platinum, High Reliability, Space Use, General Specification for"
+    publisher: Japan Aerospace Exploration Agency
+    date: 2024-12-20
+    url: https://ssl.tksc.jaxa.jp/eeepitnl/en/qts/q_level_1/QAE2180B.pdf
+  SRM_360T004:
+    title: "Flight Motor Set 360T004 (STS-30R), Volume 1: System Overview, NTRS 19910020949; PDF 170 pages, SHA-256 9f579f3820e1303a80b826776206c10510aa325f1623856687ceff8f13064b66"
+    publisher: Thiokol Corporation for NASA MSFC
+    date: 1991
+    url: https://ntrs.nasa.gov/citations/19910020949
+
+c79:
+  - sensor: sh_lox_level
+    param: sample_rate
+    current_status: simulated
+    current_value: 10
+    unit: Hz
+    verdict: unverified
+    candidate: null
+    search_log: "D-22 2026-12-12 (level sampling rate; adds to the C79 2026-12-05 log in sensors.yaml): NTRS API 'liquid level sensor flight' (33 results: low-g rakes, optical gauges, slush hydrogen; none gives a flight telemetry rate), 'capacitance level probe cryogenic' (1 result, NASA_CR190763: ground test tanks, no sampling rate), 'propellant utilization probe' (no Saturn PU records). Saturn V AS-507 flight evaluation report (MPR-SAT-FE-70-1, 1970-01-30) on www.nasa.gov: host refused the download; the web reader stopped in section 5, before the data-system section. ATKINS_ARTEMIS_I_2024 p. 2 gives sample rates only for unsteady pressure (about 500 Hz) and microphones (about 10 kHz). No launch-vehicle propellant level sampling rate found."
+  - sensor: sh_ch4_level
+    param: sample_rate
+    current_status: simulated
+    current_value: 10
+    unit: Hz
+    verdict: unverified
+    candidate: null
+    search_log: "D-22 2026-12-12: same search as sh_lox_level sample_rate (one instrument class); no published rate."
+  - sensor: ss_header_lox_level
+    param: sample_rate
+    current_status: simulated
+    current_value: 10
+    unit: Hz
+    verdict: unverified
+    candidate: null
+    search_log: "D-22 2026-12-12: same search as sh_lox_level sample_rate (one instrument class); no published rate."
+  - sensor: sh_gridfin_angle
+    param: sample_rate
+    current_status: simulated
+    current_value: 50
+    unit: Hz
+    verdict: unverified
+    candidate: null
+    search_log: "D-22 2026-12-12 (actuator position sampling rate; adds to the C79 2026-12-05 log): USA007263_FCS_WORKBOOK p. 6-1: 'For the elevons, speedbrake, and rudder in OPS 1, 3, and 6, the command compensation occurs at 25 Hz.' and 'Processing for the BF is done at 6.25 Hz.' These are Shuttle GPC command-processing rates; the same workbook says the four LVDT/RVDT position feedbacks close the loop inside the ASA (p. 5-7) and are passed to the GPC for flight control (p. 4-4, p. 6-2), but gives no rate at which the feedback is read, so 25 Hz is not a position sampling rate and is not used. SRM_360T004 (Shuttle SRB nozzle actuators): no measurement rates. NTRS API 'elevon position measurement' (0 results), 'actuator position sample rate flight telemetry thrust vector control' (0). No control-surface position sampling rate found."
+  - sensor: ss_flap_fwd_left_angle
+    param: sample_rate
+    current_status: simulated
+    current_value: 50
+    unit: Hz
+    verdict: unverified
+    candidate: null
+    search_log: "D-22 2026-12-12: same search as sh_gridfin_angle sample_rate (one instrument class); no published rate."
+  - sensor: ss_dynamic_pressure
+    param: sample_rate
+    current_status: simulated
+    current_value: 10
+    unit: Hz
+    verdict: derived
+    candidate: { value: 10, unit: Hz }
+    formula: "f_q = f_nav: q is computed from the navigation speed, so it cannot be updated faster than the navigation output"
+    inputs:
+      - { name: f_nav, value: 10, unit: Hz, source: in_file, path: "sensors.ss_nav_speed.sample_rate", pages: "sensors.yaml L3HARRIS_TRUTRAK_M_HDA, spec sheet L31349 p. 1: PVT 10 Hz (C102, D-05)" }
+    note: "【推導】 A computed air-data signal, not a transducer, so its rate follows from the navigation rate. A flight computer could also compute q from the IMU between GNSS fixes; that design is not public."
+  - sensor: ss_dynamic_pressure
+    param: range_min
+    current_status: unverified
+    current_value: null
+    placeholder: 0
+    unit: Pa
+    verdict: derived
+    candidate: { value: 0, unit: Pa }
+    formula: "q = rho |v - w|^2 / 2 >= 0 (rho > 0)"
+    inputs:
+      - { name: q_definition, value: null, unit: "-", source: in_file, path: "sensors.ss_dynamic_pressure.bias_budget.note", pages: "sensors.yaml ss_dynamic_pressure bias_budget note: 'q = rho_model |v_nav - w_model|^2 / 2'" }
+    note: "【推導】 The lower end of a computed q is zero by definition; no hardware range applies."
+  - sensor: ss_dynamic_pressure
+    param: range_max
+    current_status: unverified
+    current_value: null
+    placeholder: 100000
+    unit: Pa
+    verdict: unverified
+    candidate: null
+    search_log: "D-22 2026-12-12: no Starship air-data hardware or q display range is published (C79 2026-12-05 log). The largest q in data/sensors.yaml is the Flight 7 max-q state, 24,469 Pa (bias_budget), which is a flight state, not an instrument range; the V3 ascent maximum is not simulated yet. An upper end needs either the vehicle's structural q limit (not public; entry limits.dynamic_pressure in entry.yaml is also unverified, see C100) or a product choice above the simulated maximum."
+  - sensor: ss_dynamic_pressure
+    param: noise_sigma
+    current_status: simulated
+    current_value: 80
+    unit: Pa
+    verdict: derived
+    candidate: { value: 80.4, unit: Pa }
+    formula: "sigma_q = rho v sigma_v (first-order propagation of the navigation speed noise)"
+    inputs:
+      - { name: rho, value: 0.4885, unit: kg/m^3, source: in_file, path: "sensors.ss_dynamic_pressure.bias_budget.rho", pages: "sensors.yaml bias_budget.rho (derived, US Standard Atmosphere 1976 at the Flight 7 max-q altitude)" }
+      - { name: v, value: 316.5, unit: m/s, source: in_file, path: "sensors.ss_dynamic_pressure.bias_budget.speed", pages: "sensors.yaml bias_budget.speed (sourced, Flight 7 webcast)" }
+      - { name: sigma_v, value: 0.52, unit: m/s, source: in_file, path: "sensors.ss_nav_speed.noise_sigma", pages: "sensors.yaml ss_nav_speed noise_sigma (analog, L3Harris TruTrak-M HDA, C102)" }
+    note: "【推導】 The calculation already in sensors.yaml (method of noise_sigma), recomputed here: 0.4885 x 316.5 x 0.52 = 80.4 Pa. Its status there is simulated only because the inputs are a V2 (Flight 7) state; the white noise covers the navigation speed only, the wind and density biases stay in bias_budget."
+
+c140:
+  - item: imu_single_data_sheet
+    sensors: [sh_imu_accel_axial, sh_imu_rate_pitch, ss_imu_accel_axial, ss_imu_rate_roll]
+    verdict: analog
+    reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published in NovAtel OEM7 documentation D100402 v6A"
+    similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, with every parameter the simulator needs in one table. SpaceX does not publish which IMU it flies; this is not a claim that it uses the HG1700. Honeywell's page lists weaponry and UAVs, not launch vehicles, as applications; a space-rated unit (LN-200S) has a data sheet on a host this session cannot reach."
+    why: "C140 asks for one data sheet. sensors.yaml today takes range, rate and angle random walk from the LN-200 page and the accelerometer noise from the ISA-100C page, because the NovAtel LN-200 page has no velocity random walk row (re-read 2026-12-12: still none). The HG1700-AG58 table gives gyro range, angle random walk, accelerometer range, velocity random walk and measurement rate together."
+    source: NOVATEL_HG1700
+    pages: "HG1700-AG58 table (single page, no page numbers): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
+    spec:
+      gyro_range: { value: 1074, unit: deg/s }
+      arw: { value: 0.125, unit: deg/sqrt(h) }
+      accel_range_g: { value: 37, unit: g }
+      vrw: { value: 0.02, unit: m/s/sqrt(h) }
+      rate: { value: 100, unit: Hz }
+    candidates:
+      sample_rate: { value: 100, unit: Hz, formula: "rate" }
+      gyro_range_min: { value: -1074, unit: deg/s, formula: "-gyro_range" }
+      gyro_range_max: { value: 1074, unit: deg/s, formula: "gyro_range" }
+      gyro_noise_sigma: { value: 0.0208333, unit: deg/s, formula: "ARW/60 x sqrt(rate) (same conversion as sensors.yaml sh_imu_rate_pitch noise_sigma)" }
+      accel_range_min: { value: -362.84605, unit: m/s^2, formula: "-accel_range_g x 9.80665" }
+      accel_range_max: { value: 362.84605, unit: m/s^2, formula: "accel_range_g x 9.80665" }
+      accel_noise_sigma: { value: 0.00333333, unit: m/s^2, formula: "VRW/60 x sqrt(rate) (same conversion as sensors.yaml sh_imu_accel_axial noise_sigma)" }
+    compared_with_current: "Current (LN-200 + ISA-100C): 200 Hz, ±1420 °/s, ARW 0.07 °/√hr (0.0165 °/s per sample), ±40 g, accel 0.00424 m/s^2 per sample. The HG1700-AG58 is noisier in rate (0.0208 °/s at 100 Hz) and quieter in acceleration (0.00333 m/s^2 at 100 Hz). Which set D-23 writes is its choice; both are analogs."
+    note: "【類比】 Gyro bias drift 1.0 °/hr and accelerometer bias drift 1.0 mg are in the same table, for a bias model if C54 adds one. The HG1700-AG62 table on the same page lacks a velocity random walk row, so AG58 is the single complete variant."
+
+  - item: thermocouples
+    sensors: [sh_center_engine_opb_temp, sh_aft_skin_temp, ss_tile_temp_windward, ss_tile_backface_temp]
+    verdict: unverified
+    candidate: null
+    search_log: "D-22 2026-12-12: no aerospace-grade thermocouple data sheet with a stated tolerance found to replace the ASTM E230-87 tolerances (via NIST Monograph 175) used in sensors.yaml. Checked: web search 'flight qualified thermocouple sensor datasheet aerospace type K accuracy ASTM E230 special limits rocket engine' (vendor catalogues quoting ASTM E230 standard and special limits, SAE AIR46C for gas-turbine thermocouples behind a paywall); JAXA_QTS_2180B (space-use temperature sensors, platinum resistance only, no thermocouples; Table 8 p. 18 gives calibration accuracy, e.g. 'Max. ±0.05°C' at -80, -60 and 100 °C, and leaves the sensor tolerance to each detail specification, p. 14); NTRS API 'EFT-1 thermocouple' (5 results: boundary-layer transition and infrared imaging papers; thermocouple data but no tolerances), 'orbiter instrumentation thermocouple type accuracy MADS' (0). nvlpubs.nist.gov refused the connection, so NIST Monograph 175 could not be re-read in this session; the sensors.yaml values (review 12 R12-2) stand unchanged."
+
+  - item: level_gauges
+    sensors: [sh_lox_level, sh_ch4_level, ss_header_lox_level]
+    verdict: analog
+    reference_system: "Coaxial capacitance level probes in the NASA Lewis Research Center cryogenic test tanks (LN2, LH2), 4-20 mA signal conditioner"
+    similarity: "Same class of real hardware (同級真實硬體) and the nearest aerospace source found: capacitance gauging of cryogenic propellant by NASA, in ground test tanks rather than on a flight vehicle. SpaceX does not publish its tank level instrumentation; this is not a claim about it. The current sensors.yaml value is the AMI Model 175 catalogue accuracy (±0.1 % of span); NASA's rating is ten times looser and NASA also shows that dielectric changes with temperature and pressure dominate the error."
+    source: NASA_CR190763
+    pages: "p. 2 (PDF p. 4): 'Capacitance probes ... are specified to have reasonable inaccuracy (±1%) of span over a wide operating temperature range.' Summary p. 1 (PDF p. 3): dielectric-corrected levels 'agreed within 0.5%' of the temperature-profile level; uncorrected levels 'deviated ... by more than 5%' over 5 to 40 psia."
+    candidates:
+      noise_sigma: { value: 0.57735, unit: "%", formula: "a/sqrt(3), a = 1 % of span (uniform bound, GUM JCGM 100:2008 §4.3.7)" }
+    note: "【類比】 The ±1 % is a specification bound for LN2/LH2 probes; LOX and liquid methane have other dielectric constants, so the >5 % uncorrected error is an indication, not a value for Starship's propellants. Range stays 0-100 % of span. No sampling rate in this report (see the c79 level records)."
+
+  - item: sls_orion_shuttle_search_log
+    verdict: unverified
+    candidate: null
+    search_log: "D-22 2026-12-12, flight instrumentation of NASA vehicles, for any sensor parameter in sensors.yaml: SLS - ANZALONE_SLS_NAV (RINU and RGA models: the sensor error parameters (bias, scale factor, random walk) are compared with vendor values, p. 5 (PDF p. 5), but no value is printed); NTRS 20205006557 Artemis II inertial sensor failure study (abstract only: two Ring-Laser Gyro Assemblies and one RINU, no specs); ATKINS_ARTEMIS_I_2024 p. 2 (unsteady pressure about 500 Hz, microphones about 10 kHz; no temperature, level or position rates); NTRS 20205010358 Artemis-1 pogo DFI assessment (no sample rates or accuracies in the text). Orion - HOLT_EFT1_BET (EFT-1 IMU data filtered at 40 Hz for the trajectory reconstruction, p. 4; GPS pseudorange noise 10 m as a filter setting; no IMU specification); NTRS 20150020957 and 20160010019 (EFT-1 thermocouple and infrared data, no sensor specs). Shuttle - USA007263_FCS_WORKBOOK (aerosurface command processing 25 Hz, body flap 6.25 Hz, p. 6-1; LVDT/RVDT position feedback, no feedback rate); SRM_360T004 (SRB flight motor report: no measurement rates or accuracies found by text search). The C79 2026-12-05 logs in sensors.yaml already list Ares I-X (Huebner IAC-09, Goushcha 2024), Orion EFT-1 DFI and Shuttle OFI/MADS (CR-185571). None of these gives a usable value for the parameters still open."

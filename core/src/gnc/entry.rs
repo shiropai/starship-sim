@@ -33,7 +33,7 @@ pub struct EntryModel {
     pub aero_scale_d: f64,
 }
 
-pub fn density(h: f64) -> f64 {
+pub(crate) fn density(h: f64) -> f64 {
     if h <= 86_000.0 {
         us1976::at_geometric(h.max(-5_000.0)).map(|a| a.density).unwrap_or(0.0)
     } else {
@@ -57,7 +57,7 @@ fn deriv(s: &EntryState, sigma: f64, m: &EntryModel) -> [f64; 4] {
     ]
 }
 
-pub fn step(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64) -> EntryState {
+pub(crate) fn step(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64) -> EntryState {
     let add = |s: &EntryState, k: &[f64; 4], h: f64| EntryState { h: s.h + h * k[0], range: s.range + h * k[1], v: s.v + h * k[2], gamma: s.gamma + h * k[3] };
     let k1 = deriv(s, sigma, m);
     let k2 = deriv(&add(s, &k1, 0.5 * dt), sigma, m);
@@ -71,7 +71,7 @@ pub fn step(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64) -> EntryState {
 }
 
 /// Stagnation heat flux [W/m²] and dynamic pressure [Pa] at a state.
-pub fn loads(s: &EntryState, m: &EntryModel) -> (f64, f64) {
+pub(crate) fn loads(s: &EntryState, m: &EntryModel) -> (f64, f64) {
     let rho = density(s.h) * m.density_scale;
     let q = 0.5 * rho * s.v * s.v;
     // Newtonian stagnation pressure ≈ ρ v² (hypersonic limit); total enthalpy ≈ v²/2.
@@ -80,7 +80,9 @@ pub fn loads(s: &EntryState, m: &EntryModel) -> (f64, f64) {
 }
 
 /// Integrate with fixed bank to `h_flip`; returns the state there (range interpolated).
-pub fn predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64) -> EntryState {
+// Only the in-crate C113 bit-for-bit check calls this now (D-10).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64) -> EntryState {
     let mut s = *s0;
     for _ in 0..200_000 {
         let n = step(&s, sigma, m, dt);
@@ -100,7 +102,9 @@ pub fn predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64
 }
 
 /// Bank angle that makes the predicted range at the flip equal `target`.
-pub fn guidance(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64) -> f64 {
+// Only the in-crate C113 bit-for-bit check calls this now (D-10).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn guidance(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64) -> f64 {
     let range_at = |c: f64| predict(s, acos(c.clamp(-1.0, 1.0)), m, h_flip, 1.0).range;
     let (mut lo, mut hi) = (0.0f64, 1.0f64); // cos σ
     if range_at(hi) < target {
