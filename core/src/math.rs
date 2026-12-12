@@ -63,3 +63,100 @@ pub fn cosh(x: f64) -> f64 {
 pub fn erf(x: f64) -> f64 {
     libm::erf(x)
 }
+
+// ---------------------------------------------------------------------------
+// C113 (Duet D-11): checked versions. The functions above stay as they are
+// (libm returns NaN or ±∞ outside the domain); the `try_*` versions return an
+// error for a NaN or ±∞ argument, an argument outside the function's real
+// domain, or a result that overflows, and otherwise the same bits.
+
+use crate::gnc::InputError;
+
+fn arg(name: &'static str, x: f64) -> Result<f64, InputError> {
+    if x.is_finite() { Ok(x) } else { Err(InputError::NotFinite(name)) }
+}
+
+fn result(name: &'static str, y: f64) -> Result<f64, InputError> {
+    if y.is_finite() { Ok(y) } else { Err(InputError::NonFiniteResult(name)) }
+}
+
+/// eˣ for finite x; overflow (x above about 709.78) is an error.
+pub fn try_exp(x: f64) -> Result<f64, InputError> {
+    result("exp", exp(arg("x", x)?))
+}
+/// ln x for finite x > 0.
+pub fn try_ln(x: f64) -> Result<f64, InputError> {
+    if !(arg("x", x)? > 0.0) {
+        return Err(InputError::OutOfDomain("x"));
+    }
+    result("ln", ln(x))
+}
+/// xʸ for finite x, y with a real result: x < 0 needs an integer y, and
+/// x = 0 needs y ≥ 0 (0 to a negative power is a pole); overflow is an error.
+pub fn try_pow(x: f64, y: f64) -> Result<f64, InputError> {
+    arg("x", x)?;
+    arg("y", y)?;
+    if (x < 0.0 && libm::trunc(y) != y) || (x == 0.0 && y < 0.0) {
+        return Err(InputError::OutOfDomain("x"));
+    }
+    result("pow", pow(x, y))
+}
+/// sin x for finite x.
+pub fn try_sin(x: f64) -> Result<f64, InputError> {
+    result("sin", sin(arg("x", x)?))
+}
+/// cos x for finite x.
+pub fn try_cos(x: f64) -> Result<f64, InputError> {
+    result("cos", cos(arg("x", x)?))
+}
+/// tan x for finite x.
+pub fn try_tan(x: f64) -> Result<f64, InputError> {
+    result("tan", tan(arg("x", x)?))
+}
+/// atan2(y, x) for finite y, x, not both zero (the direction of the zero
+/// vector is undefined; libm returns ±0 or ±π by sign convention).
+pub fn try_atan2(y: f64, x: f64) -> Result<f64, InputError> {
+    arg("y", y)?;
+    arg("x", x)?;
+    if y == 0.0 && x == 0.0 {
+        return Err(InputError::OutOfDomain("y, x"));
+    }
+    result("atan2", atan2(y, x))
+}
+/// asin x for −1 ≤ x ≤ 1.
+pub fn try_asin(x: f64) -> Result<f64, InputError> {
+    if !(-1.0..=1.0).contains(&arg("x", x)?) {
+        return Err(InputError::OutOfDomain("x"));
+    }
+    result("asin", asin(x))
+}
+/// acos x for −1 ≤ x ≤ 1.
+pub fn try_acos(x: f64) -> Result<f64, InputError> {
+    if !(-1.0..=1.0).contains(&arg("x", x)?) {
+        return Err(InputError::OutOfDomain("x"));
+    }
+    result("acos", acos(x))
+}
+/// log₁₀ x for finite x > 0.
+pub fn try_log10(x: f64) -> Result<f64, InputError> {
+    if !(arg("x", x)? > 0.0) {
+        return Err(InputError::OutOfDomain("x"));
+    }
+    result("log10", log10(x))
+}
+/// tanh x for finite x.
+pub fn try_tanh(x: f64) -> Result<f64, InputError> {
+    result("tanh", tanh(arg("x", x)?))
+}
+/// sinh x for finite x; overflow is an error.
+pub fn try_sinh(x: f64) -> Result<f64, InputError> {
+    result("sinh", sinh(arg("x", x)?))
+}
+/// cosh x for finite x; overflow is an error.
+pub fn try_cosh(x: f64) -> Result<f64, InputError> {
+    result("cosh", cosh(arg("x", x)?))
+}
+/// erf x for finite x.
+pub fn try_erf(x: f64) -> Result<f64, InputError> {
+    result("erf", erf(arg("x", x)?))
+}
