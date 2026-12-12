@@ -285,3 +285,53 @@ fn c105_invalid_inputs_are_errors() {
     let t = TrueAtmosphere { cfg, density_sigmas: f64::NAN, rows: extremes() };
     assert!(t.try_at(10_000.0).is_err());
 }
+
+/// Slope jump of a one-sided stencil pair, signed and relative.
+fn slope_jump(g: &dyn Fn(f64) -> f64, z0: f64, h: f64) -> f64 {
+    let (l, r) = one_sided(g, z0, h);
+    (l - r) / r
+}
+
+/// The slope jump measured by `assert_continuous` is stencil truncation, not a
+/// kink: both 3-point stencils are second order, so if the true derivative is
+/// continuous the measured jump falls as h² (ratio 4 per halving of h); a real
+/// kink of size K leaves the jump at K for every h (ratio 1). The window
+/// [3, 5] around 4 comes from the stencil order: it lets the next, O(h³), term
+/// be up to a quarter of the leading one, and rounding (8 ε H/h ≈ 2e-12 at
+/// h = 5 m) is far below the jumps of `assert_continuous` (≥ 1e-7 at
+/// h = 10 m). A kink of any size above rounding gives a ratio near 1 and
+/// fails. The linear fairing (Earth-GRAM eq. 31) is the counterexample: its
+/// jump does not shrink.
+#[test]
+fn c105_slope_jump_vanishes_as_h_squared() {
+    for flight in ["flight10", "flight11", "flight13", "flight15"] {
+        let cfg = site(space_weather(flight));
+        let rho = |z: f64| try_faired(&cfg, z).unwrap().density;
+        let t = |z: f64| try_faired(&cfg, z).unwrap().temperature;
+        for z0 in [FAIR_LOWER_M, FAIR_UPPER_M] {
+            for (name, g) in [("density", &rho as &dyn Fn(f64) -> f64), ("temperature", &t)] {
+                for h in [20.0, 10.0] {
+                    let ratio = slope_jump(g, z0, h) / slope_jump(g, z0, h / 2.0);
+                    println!("C105: {flight} {name} at {z0} m: slope jump ratio h={h}/{} = {ratio:.3}", h / 2.0);
+                    assert!((3.0..=5.0).contains(&ratio), "{flight} {name} at {z0} m: ratio {ratio} not second order");
+                }
+                let j0 = (4.0 * slope_jump(g, z0, 5.0) - slope_jump(g, z0, 10.0)) / 3.0;
+                println!("C105: {flight} {name} at {z0} m: Richardson-extrapolated slope jump {j0:.2e}");
+            }
+        }
+    }
+    let cfg = site(space_weather("flight10"));
+    let us = |z: f64| try_at_geometric(z).unwrap().density;
+    let msis = |z: f64| gtd7(&Input::from_space_weather(&cfg.space_weather, z / 1000.0, cfg.glat_deg, cfg.glong_deg), &Switches::default()).density_si();
+    let lin = |z: f64| {
+        if z > FAIR_UPPER_M {
+            msis(z)
+        } else {
+            let f = (FAIR_UPPER_M - z) / (FAIR_UPPER_M - FAIR_LOWER_M);
+            f * us(z) + (1.0 - f) * msis(z)
+        }
+    };
+    let ratio = slope_jump(&lin, FAIR_UPPER_M, 10.0) / slope_jump(&lin, FAIR_UPPER_M, 5.0);
+    println!("C105: linear fairing slope jump ratio h=10/5 = {ratio:.3}");
+    assert!(!(3.0..=5.0).contains(&ratio), "linear fairing would look continuous: ratio {ratio}");
+}
