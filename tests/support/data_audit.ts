@@ -7,7 +7,7 @@ import { auditParams, type AuditResult } from '../../web/src/data/audit';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 /** Every parameter file under data/ (C94: C73 used to scan vehicle.yaml only for the secondary list). */
-export const DATA_FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties'];
+export const DATA_FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties', 'aero_analogs'];
 const cache = new Map<string, unknown>();
 export function dataDoc(f: string): unknown {
   if (!cache.has(f)) cache.set(f, parse(readFileSync(`${root}data/${f}.yaml`, 'utf8')));
