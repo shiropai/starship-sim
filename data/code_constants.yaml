@@ -117,6 +117,14 @@ literals:
     "101_325.0": { count: 1, kind: unit, why: "Pa per atm (Sutton–Graves uses atm)" }
     "1.29e-4": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_swept_cylinder_c (NASA TP-2914 eq. 41)" }
     "0.18": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_sweep_factor (NASA TP-2914 eq. 41)" }
+  core/src/thermo/transition.rs:
+    "27.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 (NTRS 20070005149) p. 9: protuberance correlation (Re_theta/Me)(k/delta) = 27 (C108)" }
+    "900.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage length (Re_theta/Me)(L/delta) = 900 (C108)" }
+    "100.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage depth (Re_theta/Me)(D/delta) = 100 (C108)" }
+    "150.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 3: NASP-era smooth-wall criterion Re_theta = 150 Me (range 150-300; named option only) (C108)" }
+  core/src/thermo/catalytic.rs:
+    "0.47": { count: 1, kind: sourced, ref: "Stewart, NASA TM-110383 (1996, NTRS 19960015940) p. 3 eq. 1: Goulard catalytic factor coefficient (C108)" }
+    "3.0": { count: 1, kind: math, why: "Schmidt-number exponent -2/3 in Goulard's eq. 1" }
   core/src/thermo/tank.rs:
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
   core/src/tower/supervisor.rs:
