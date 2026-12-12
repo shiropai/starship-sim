@@ -65,7 +65,7 @@ fn xi11_bisection() -> f64 {
 }
 
 /// First-mode natural circular frequency ω [rad/s] (SP-106 eq. 2.19).
-pub fn first_mode_omega(g: f64, radius: f64, depth: f64) -> f64 {
+pub(crate) fn first_mode_omega(g: f64, radius: f64, depth: f64) -> f64 {
     let xi = xi11();
     (g / radius * xi * tanh(xi * depth / radius)).sqrt()
 }
@@ -84,7 +84,7 @@ pub struct SloshPendulum {
 
 impl SloshPendulum {
     /// Pendulum tuned to the first mode of a cylinder under axial acceleration `g`.
-    pub fn for_cylinder(g: f64, radius: f64, depth: f64, zeta: f64) -> Self {
+    pub(crate) fn for_cylinder(g: f64, radius: f64, depth: f64, zeta: f64) -> Self {
         let w = first_mode_omega(g, radius, depth);
         Self { length: g / (w * w), zeta, theta: 0.0, theta_dot: 0.0 }
     }
@@ -114,7 +114,7 @@ impl SloshPendulum {
     }
 
     /// RK4 step under axial acceleration `g_axial` and lateral tank acceleration `a_lateral`.
-    pub fn step(&mut self, dt: f64, g_axial: f64, a_lateral: f64) {
+    pub(crate) fn step(&mut self, dt: f64, g_axial: f64, a_lateral: f64) {
         let (x0, v0) = (self.theta, self.theta_dot);
         let a1 = self.accel(x0, v0, g_axial, a_lateral);
         let (x1, v1) = (x0 + 0.5 * dt * v0, v0 + 0.5 * dt * a1);

@@ -12,8 +12,8 @@
 
 #[path = "../support/c95_checks.rs"]
 mod c95_checks;
-use starship_core::fluid::settling::bond_number;
-use starship_core::fluid::settling::reorientation::{leading_edge_accel, settle_time, ullage_velocity, weber, BO_CRIT};
+use starship_core::fluid::settling::try_bond_number;
+use starship_core::fluid::settling::reorientation::{try_leading_edge_accel, try_settle_time, try_ullage_velocity, try_weber, BO_CRIT};
 
 fn y(p: &str) -> serde_yaml::Value {
     serde_yaml::from_str(&std::fs::read_to_string(format!("{}/../data/{p}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap()
@@ -32,30 +32,30 @@ fn c80_tn_d3789_relations() {
     // Independent evaluation of eqs. (1)-(2).
     let mut worst = 0.0f64;
     for a in [1e-6, 1e-5, 1e-4, 1e-3] {
-        let bo = bond_number(drho, a, r, sigma);
+        let bo = try_bond_number(drho, a, r, sigma).unwrap();
         let v0 = 0.48 * (a * r).powf(0.5) * (1.0 - (0.84 / bo).powf(bo / 4.7));
-        worst = worst.max((ullage_velocity(a, r, bo) - v0).abs() / v0);
-        worst = worst.max((leading_edge_accel(v0, r) - 3.8 * v0 * v0 / r).abs() / (3.8 * v0 * v0 / r));
+        worst = worst.max((try_ullage_velocity(a, r, bo).unwrap() - v0).abs() / v0);
+        worst = worst.max((try_leading_edge_accel(v0, r).unwrap() - 3.8 * v0 * v0 / r).abs() / (3.8 * v0 * v0 / r));
     }
     assert!(worst < 1e-12);
     // Limits of eq. (2).
-    assert_eq!(ullage_velocity(1e-3, r, BO_CRIT), 0.0);
-    assert!(ullage_velocity(1e-3, r, 0.8401) < 1e-3 * 0.48 * (1e-3f64 * r).sqrt());
-    let big = ullage_velocity(1e-3, r, 1e4);
+    assert_eq!(try_ullage_velocity(1e-3, r, BO_CRIT).unwrap(), 0.0);
+    assert!(try_ullage_velocity(1e-3, r, 0.8401).unwrap() < 1e-3 * 0.48 * (1e-3f64 * r).sqrt());
+    let big = try_ullage_velocity(1e-3, r, 1e4).unwrap();
     assert!((big / (0.48 * (1e-3f64 * r).sqrt()) - 1.0).abs() < 1e-12);
     // A 9 m LOX tank, 2 m leading-edge travel and 1 m depth: at these
     // accelerations every case geysers (We ≥ 4), so there is no collection
     // time; the monotonicity check is the non-geyser block below (re-audit #27).
     for a in [1e-5, 1e-4, 1e-3, 1e-2] {
-        let bo = bond_number(drho, a, r, sigma);
-        let v0 = ullage_velocity(a, r, bo);
-        let we = weber(leading_edge_accel(v0, r), 2.0, r, beta);
+        let bo = try_bond_number(drho, a, r, sigma).unwrap();
+        let v0 = try_ullage_velocity(a, r, bo).unwrap();
+        let we = try_weber(try_leading_edge_accel(v0, r).unwrap(), 2.0, r, beta).unwrap();
         println!("C80: a {a:e} m/s²: Bo {bo:.3e}, V0 {v0:.3e} m/s, We {we:.3e} (geyser)");
         assert!(we >= 4.0);
-        assert!(settle_time(a, r, bo, 2.0, 1.0, beta).is_none());
+        assert!(try_settle_time(a, r, bo, 2.0, 1.0, beta).unwrap().is_none());
     }
     // Geyser regime gives no collection time.
-    assert!(settle_time(1e-3, 0.05, 1e4, 0.5, 0.1, 1e-9).is_none());
+    assert!(try_settle_time(1e-3, 0.05, 1e4, 0.5, 0.1, 1e-9).unwrap().is_none());
 
     // C95 (external audit §4.2 item 1, verification #23): every acceleration
     // above lies in the geyser regime, so the monotonicity check never ran.
@@ -64,13 +64,13 @@ fn c80_tn_d3789_relations() {
     // and the check must actually run (at least three points).
     let accels = [1.0e-6, 1.5e-6, 2.0e-6, 2.5e-6];
     for &a in &accels {
-        let bo = bond_number(drho, a, r, sigma);
-        let v0 = ullage_velocity(a, r, bo);
-        let we = weber(leading_edge_accel(v0, r), 2.0, r, beta);
-        println!("C80 (C95): a {a:e} m/s²: Bo {bo:.3}, We {we:.3} → settle time {:?}", settle_time(a, r, bo, 2.0, 1.0, beta));
+        let bo = try_bond_number(drho, a, r, sigma).unwrap();
+        let v0 = try_ullage_velocity(a, r, bo).unwrap();
+        let we = try_weber(try_leading_edge_accel(v0, r).unwrap(), 2.0, r, beta).unwrap();
+        println!("C80 (C95): a {a:e} m/s²: Bo {bo:.3}, We {we:.3} → settle time {:?}", try_settle_time(a, r, bo, 2.0, 1.0, beta).unwrap());
         assert!(bo > BO_CRIT && we < 4.0, "test point must lie in the non-geyser regime");
     }
     // Shared check (C95 feeds it a reversed implementation and expects a failure).
-    let n = c95_checks::check_settle_monotone(&accels, |a| settle_time(a, r, bond_number(drho, a, r, sigma), 2.0, 1.0, beta)).unwrap();
+    let n = c95_checks::check_settle_monotone(&accels, |a| try_settle_time(a, r, try_bond_number(drho, a, r, sigma).unwrap(), 2.0, 1.0, beta).unwrap()).unwrap();
     assert!(n >= 3);
 }

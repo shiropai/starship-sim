@@ -45,7 +45,7 @@ pub struct Target {
 
 impl Target {
     /// Speed and flight-path angle of the target orbit at r_cutoff (ascending).
-    pub fn cutoff_conditions(&self) -> (f64, f64) {
+    pub(crate) fn cutoff_conditions(&self) -> (f64, f64) {
         let a = 0.5 * (self.r_apogee + self.r_perigee);
         let v = (MU_EARTH * (2.0 / self.r_cutoff - 1.0 / a)).sqrt();
         let h = (2.0 * MU_EARTH * self.r_apogee * self.r_perigee / (self.r_apogee + self.r_perigee)).sqrt();
@@ -54,7 +54,9 @@ impl Target {
     }
 
     /// Cutoff conditions as a [`Cutoff`] (ascending branch).
-    pub fn cutoff(&self) -> Cutoff {
+    // Only the in-crate C113 bit-for-bit check calls this now (D-10).
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn cutoff(&self) -> Cutoff {
         let (v, gamma) = self.cutoff_conditions();
         Cutoff { r: self.r_cutoff, v, gamma }
     }
@@ -70,7 +72,7 @@ pub struct Cutoff {
 }
 
 /// Unit normal of the plane through `r` with inclination `inc`, chosen closest to the current angular momentum.
-pub fn target_plane_normal(r: &Vector3<f64>, v: &Vector3<f64>, inc: f64) -> Vector3<f64> {
+pub(crate) fn target_plane_normal(r: &Vector3<f64>, v: &Vector3<f64>, inc: f64) -> Vector3<f64> {
     // n = cos i ẑ + sin i (cos Ω e1 + sin Ω e2) with n·r = 0; solve for Ω numerically by bisection over two roots.
     let h = r.cross(v).normalize();
     let mut best = h;
@@ -122,13 +124,13 @@ fn horizontal_in_plane(v: &Vector3<f64>, r_hat: &Vector3<f64>, n: &Vector3<f64>,
 }
 
 /// Steering direction at time τ into the cycle.
-pub fn steer(frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p: &Vector4<f64>, tau: f64) -> Vector3<f64> {
+pub(crate) fn steer(frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p: &Vector4<f64>, tau: f64) -> Vector3<f64> {
     let (h, r, n) = frame;
     (h + (p[0] + p[1] * tau) * r + p[2] * n).normalize()
 }
 
 /// RK4 burn of duration `t` with fixed steering parameters; returns the cutoff state.
-pub fn predict(s0: &State, frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p: &Vector4<f64>, t: f64, veh: &Vehicle, dt: f64) -> State {
+pub(crate) fn predict(s0: &State, frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p: &Vector4<f64>, t: f64, veh: &Vehicle, dt: f64) -> State {
     let n = (t / dt).ceil().max(1.0) as usize;
     let h = t / n as f64;
     let mut s = *s0;
@@ -153,7 +155,7 @@ pub fn predict(s0: &State, frame: &(Vector3<f64>, Vector3<f64>, Vector3<f64>), p
 }
 
 /// Local guidance frame (in-plane horizontal, radial, plane normal) at `s`.
-pub fn frame(s: &State, n: &Vector3<f64>) -> (Vector3<f64>, Vector3<f64>, Vector3<f64>) {
+pub(crate) fn frame(s: &State, n: &Vector3<f64>) -> (Vector3<f64>, Vector3<f64>, Vector3<f64>) {
     let r = s.r.normalize();
     let h = n.cross(&r).normalize();
     (h, r, *n)
@@ -181,12 +183,14 @@ fn residual_cutoff(c: &State, n: &Vector3<f64>, cut: &Cutoff) -> Vector4<f64> {
 /// burn (both as ratios to the horizontal speed change, the frame's
 /// parametrisation); linear term zero. Iterated because the gravity loss
 /// depends on the burn time.
-pub fn initial_guess(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle) -> Vector4<f64> {
+// Only the in-crate C113 bit-for-bit check calls this now (D-10).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn initial_guess(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle) -> Vector4<f64> {
     initial_guess_cutoff(s, n, &tgt.cutoff(), veh)
 }
 
 /// As [`initial_guess`], for explicit burn-out conditions.
-pub fn initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle) -> Vector4<f64> {
+pub(crate) fn initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle) -> Vector4<f64> {
     let (v_t, g_t) = (cut.v, cut.gamma);
     let rn = s.r.norm();
     let vr = s.v.dot(&s.r) / rn;
@@ -211,12 +215,14 @@ pub fn initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Veh
 }
 
 /// Solve steering parameters and time-to-go from state `s` (Newton, FD Jacobian).
-pub fn solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Option<Vector4<f64>> {
+// Only the in-crate C113 bit-for-bit check calls this now (D-10).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Option<Vector4<f64>> {
     solve_cutoff(s, n, &tgt.cutoff(), veh, guess, dt)
 }
 
 /// As [`solve`], for explicit burn-out conditions (any flight-path angle).
-pub fn solve_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Option<Vector4<f64>> {
+pub(crate) fn solve_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Option<Vector4<f64>> {
     let fr = frame(s, n);
     let mut p = guess;
     for _ in 0..50 {
@@ -245,7 +251,7 @@ pub fn solve_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehicle, gu
 }
 
 /// Apogee and perigee radii and inclination of the osculating orbit.
-pub fn orbit(s: &State) -> (f64, f64, f64) {
+pub(crate) fn orbit(s: &State) -> (f64, f64, f64) {
     let h = s.r.cross(&s.v);
     let e_vec = s.v.cross(&h) / MU_EARTH - s.r.normalize();
     let e = e_vec.norm();

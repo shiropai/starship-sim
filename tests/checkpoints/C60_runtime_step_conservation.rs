@@ -10,7 +10,7 @@
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::{J2, MU_EARTH, R_EARTH_EQ};
 use starship_core::env::gravity::{accel, point_mass};
-use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
 #[path = "../support/gates.rs"]
 mod gates;
 
@@ -25,7 +25,7 @@ fn initial() -> (BodyState, f64) {
     let r0 = R_EARTH_EQ + 400e3;
     let inc = 51.6f64.to_radians();
     let v = (MU_EARTH / r0).sqrt();
-    let s = BodyState::new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v * inc.cos(), v * inc.sin()), 1.0);
+    let s = BodyState::try_new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v * inc.cos(), v * inc.sin()), 1.0).unwrap();
     (s, 2.0 * std::f64::consts::PI * (r0.powi(3) / MU_EARTH).sqrt())
 }
 
@@ -51,7 +51,7 @@ fn run(dt: f64, j2: bool) -> (f64, f64) {
     for i in 0..steps {
         s = rk4_step(i as f64 * dt, &s, dt, |_, x| {
             let a = if j2 { accel(&x.r) } else { point_mass(&x.r) };
-            derivative(x, &inertia, &inertia, &Loads { accel_eci: a, ..Default::default() })
+            try_derivative(x, &inertia, &inertia, &Loads { accel_eci: a, ..Default::default() }).unwrap()
         });
         de = de.max(((energy(&s) - e0) / e0).abs());
         dh = dh.max(((mom(&s) - h0) / h0).abs());
