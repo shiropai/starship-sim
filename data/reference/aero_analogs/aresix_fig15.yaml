@@ -1,0 +1,19 @@
+# S. X. S. Bauer, S. E. Krist, W. B. Compton (NASA Langley), "Generation of
+# the Ares I-X Flight Test Vehicle Aerodynamic Data Book and Comparison To
+# Flight", 49th AIAA Aerospace Sciences Meeting, January 2011 (NTRS
+# 20110005493; source id AIX_DATABOOK2011 in data/aero_analogs.yaml), Fig. 15 p. 18: axial force coefficient C_AF against Mach,
+# FTV database (black), flight reconstruction (red), USM3D CFD (symbols).
+# The y axis carries no numbers in the public paper, so only
+# the Mach number at which each curve peaks is read. D-12 (C101), digitized
+# 2026-12-11 by Duet with tools/aix_fig15.py.
+source: https://ntrs.nasa.gov/api/citations/20110005493/downloads/20110005493.pdf
+capture:
+  render: "pdftoppm -r 300 -f 18 -l 18 (2550 x 3300 px)"
+  x_axis: "centres of the 11 tick labels 0.00..5.00 (row band 2465-2492 px), straight-line fit; max residual 0.006 Mach. Assumes each label is centred on its tick."
+  scale_mach_per_px: 0.003556
+  peak: "first dark (black) or red (R > 200, G < 80, B < 80) pixel from the top in rows 1455-1600, columns 800-1030 (left of the legend box); the peak is the set of columns whose top pixel is within 2 px of the highest one"
+  uncertainty_rule: "half-width of that 2 px plateau (0.02) + label fit residual (0.006) + label-centring assumption (0.02), rounded up to 0.05 Mach. A bound."
+columns: [curve, mach_at_peak, u_mach, plateau_mach]
+rows:
+  - [flight_reconstruction, 1.19, 0.05, [1.168, 1.207]]
+  - [ftv_database, 1.40, 0.05, [1.381, 1.427]]
