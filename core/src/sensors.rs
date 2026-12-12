@@ -15,6 +15,8 @@
 //! not of the sampling schedule.
 
 use crate::determinism::SplitMix64;
+use crate::gnc::check;
+use crate::gnc::InputError;
 use crate::math::{cos, ln};
 use std::collections::VecDeque;
 
@@ -87,11 +89,16 @@ impl Sensor {
     /// before the first sample). The tolerance absorbs the rounding of a `t`
     /// built as steps × dt.
     pub fn update(&mut self, t: f64, truth: f64) -> Option<f64> {
-        let k_due = ((t + 1e-12) * self.spec.sample_rate).floor();
+        let k_due = self.due_index(t);
         if k_due >= 0.0 {
             self.take_due(k_due as u64, truth);
         }
         self.last
+    }
+
+    /// Index of the last sample due at time `t` (floating point).
+    fn due_index(&self, t: f64) -> f64 {
+        ((t + 1e-12) * self.spec.sample_rate).floor()
     }
 
     /// Integer schedule: feed the truth at physics step `step` of a fixed-step
@@ -122,5 +129,92 @@ impl Sensor {
     /// Number of samples the schedule has passed (taken or skipped after a gap).
     pub fn samples_due(&self) -> u64 {
         self.next_k
+    }
+}
+
+// ---------------------------------------------------------------------------
+// C113 (Duet D-11): checked entry points. The unchecked functions above keep
+// their signatures and results (their asserts stay); the `try_*` versions
+// return an error instead of a panic or an overflowing sample counter, and
+// give the bits of the unchecked functions for legal inputs. A refused call
+// leaves the sensor as it was (noise generator, delay line and schedule).
+
+/// The sensor parameters: rate > 0; noise σ, latency and quantum ≥ 0; a finite
+/// range with min < max. The latency in samples, latency·rate, must fit the
+/// u64 sample counter (`take_due` adds one to it); this is a limit of the
+/// integer type, not a physical one.
+fn check_spec(spec: &SensorSpec) -> Result<(), InputError> {
+    check::positive("sample_rate", spec.sample_rate)?;
+    check::non_negative("noise_sigma", spec.noise_sigma)?;
+    check::non_negative("latency", spec.latency)?;
+    check::non_negative("quantum", spec.quantum)?;
+    check::finite("range_min", spec.range_min)?;
+    check::finite("range_max", spec.range_max)?;
+    if !(spec.range_min < spec.range_max) {
+        return Err(InputError::OutOfDomain("range"));
+    }
+    sample_index("latency", spec.latency * spec.sample_rate).map(|_| ())
+}
+
+/// A sample index computed in floating point must be finite and below 2^64,
+/// so that it converts to the u64 counter without saturating and the counter
+/// can still be advanced by one.
+fn sample_index(name: &'static str, k: f64) -> Result<f64, InputError> {
+    if !k.is_finite() {
+        return Err(InputError::NotFinite(name));
+    }
+    if k >= u64::MAX as f64 {
+        return Err(InputError::OutOfDomain(name));
+    }
+    Ok(k)
+}
+
+impl Sensor {
+    /// Checked [`Sensor::new`]: a valid [`SensorSpec`] (see `check_spec`).
+    pub fn try_new(spec: SensorSpec, seed: u64) -> Result<Self, InputError> {
+        check_spec(&spec)?;
+        Ok(Self::new(spec, seed))
+    }
+
+    /// Run `f` on a copy and keep the copy only if `f` succeeded and its
+    /// reading is finite.
+    fn commit<T>(&mut self, f: impl FnOnce(&mut Self) -> T, reading: impl Fn(&T) -> Option<f64>) -> Result<T, InputError> {
+        let mut next = self.clone();
+        let out = f(&mut next);
+        if let Some(v) = reading(&out) {
+            check::finite_result("reading", [v].iter())?;
+        }
+        *self = next;
+        Ok(out)
+    }
+
+    /// Checked [`Sensor::measure`]: a valid spec and a finite truth.
+    pub fn try_measure(&mut self, truth: f64) -> Result<f64, InputError> {
+        check_spec(&self.spec)?;
+        check::finite("truth", truth)?;
+        self.commit(|s| s.measure(truth), |v| Some(*v))
+    }
+
+    /// Checked [`Sensor::update`]: a valid spec, finite time and truth, and a
+    /// sample index t·rate that fits the counter. Times before 0 are legal
+    /// (no sample is due yet), as in [`Sensor::update`].
+    pub fn try_update(&mut self, t: f64, truth: f64) -> Result<Option<f64>, InputError> {
+        check_spec(&self.spec)?;
+        check::finite("t", t)?;
+        check::finite("truth", truth)?;
+        sample_index("t", self.due_index(t))?;
+        self.commit(|s| s.update(t, truth), |v| *v)
+    }
+
+    /// Checked [`Sensor::update_step`]: a valid spec, steps_per_second > 0, a
+    /// finite truth, and a sample index that fits the counter.
+    pub fn try_update_step(&mut self, step: u64, steps_per_second: u64, truth: f64) -> Result<Option<f64>, InputError> {
+        check_spec(&self.spec)?;
+        if steps_per_second == 0 {
+            return Err(InputError::OutOfDomain("steps_per_second"));
+        }
+        check::finite("truth", truth)?;
+        sample_index("step", (step as f64 * self.spec.sample_rate / steps_per_second as f64).floor())?;
+        self.commit(|s| s.update_step(step, steps_per_second, truth), |v| *v)
     }
 }

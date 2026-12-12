@@ -16,6 +16,9 @@
 //!   dU/dt = Q_l + Q_g − ṁ_out (e_l + p/ρ_l) + ṁ_p h_p
 //! exactly — the closure C19 checks. All property values are inputs.
 
+use crate::gnc::check as ck;
+use crate::gnc::InputError;
+
 #[derive(Clone, Copy, Debug)]
 pub struct TankProps {
     /// Liquid heat capacity [J/kg/K], gas cv [J/kg/K], latent internal energy Δ [J/kg].
@@ -78,6 +81,14 @@ pub enum TankError {
     NoUllage,
     /// A mass or temperature is negative or not finite.
     InvalidState,
+    /// A property, flow, heat input or time step was refused (C113, D-11).
+    Input(InputError),
+}
+
+impl From<InputError> for TankError {
+    fn from(e: InputError) -> Self {
+        TankError::Input(e)
+    }
 }
 
 fn check(s: &TankState, p: &TankProps) -> Result<(), TankError> {
@@ -111,8 +122,15 @@ pub fn step(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64) -> TankSt
 }
 
 /// As [`step_open`], but refuses a state with no ullage or an invalid
-/// mass or temperature instead of producing NaN or infinity (C91).
+/// mass or temperature instead of producing NaN or infinity (C91), and
+/// (C113) properties, flows, heat inputs and time steps outside their domain
+/// ([`TankError::Input`]).
 pub fn try_step_open(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64, f: &Flows) -> Result<TankState, TankError> {
+    check_props(p)?;
+    check_flows(f)?;
+    ck::positive("dt", dt)?;
+    ck::finite("q_l", q_l)?;
+    ck::finite("q_g", q_g)?;
     check(s, p)?;
     let n = step_open(s, p, dt, q_l, q_g, f);
     check(&n, p)?;
@@ -131,4 +149,100 @@ pub fn step_open(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64, f: &
         k[i] = (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]) / 6.0;
     }
     add(s, &k, dt)
+}
+
+// ---------------------------------------------------------------------------
+// C113 (Duet D-11): checked entry points with the error type of D-06. The
+// unchecked functions keep their signatures and results; the `try_*`
+// versions give their bits for legal inputs. `try_step_open` above keeps its
+// C91 error type and reports these argument errors as `TankError::Input`.
+
+/// Properties: c_l, c_v, Δ, ρ_l, R, V > 0 (each is a divisor in the model);
+/// 0 ≤ f_evap ≤ 1 (a fraction of the liquid heat); T_r finite.
+fn check_props(p: &TankProps) -> Result<(), InputError> {
+    for (name, x) in [("c_l", p.c_l), ("c_v", p.c_v), ("latent", p.latent), ("rho_l", p.rho_l), ("r_gas", p.r_gas), ("v_tank", p.v_tank)] {
+        ck::positive(name, x)?;
+    }
+    ck::non_negative("f_evap", p.f_evap)?;
+    if p.f_evap > 1.0 {
+        return Err(InputError::OutOfDomain("f_evap"));
+    }
+    ck::finite("t_ref", p.t_ref)
+}
+
+/// Masses ≥ 0, temperatures > 0 K (absolute).
+fn check_state(s: &TankState) -> Result<(), InputError> {
+    ck::non_negative("m_l", s.m_l)?;
+    ck::positive("t_l", s.t_l)?;
+    ck::non_negative("m_g", s.m_g)?;
+    ck::positive("t_g", s.t_g)
+}
+
+/// The liquid must leave room for the ullage gas (V_g > 0).
+fn check_ullage(s: &TankState, p: &TankProps) -> Result<(), InputError> {
+    if s.ullage_volume(p) > 0.0 { Ok(()) } else { Err(InputError::OutOfDomain("ullage")) }
+}
+
+/// Flows into and out of the tank are ≥ 0 (their direction is fixed by the
+/// model); the pressurant enthalpy is finite.
+fn check_flows(f: &Flows) -> Result<(), InputError> {
+    ck::non_negative("mdot_out", f.mdot_out)?;
+    ck::non_negative("mdot_press", f.mdot_press)?;
+    ck::finite("h_press", f.h_press)
+}
+
+fn checked_value(name: &'static str, x: f64) -> Result<f64, InputError> {
+    ck::finite_result(name, [x].iter())?;
+    Ok(x)
+}
+
+impl TankState {
+    /// Checked [`TankState::energy`].
+    pub fn try_energy(&self, p: &TankProps) -> Result<f64, InputError> {
+        check_state(self)?;
+        check_props(p)?;
+        checked_value("energy", self.energy(p))
+    }
+    /// Checked [`TankState::mass`].
+    pub fn try_mass(&self) -> Result<f64, InputError> {
+        check_state(self)?;
+        checked_value("mass", self.mass())
+    }
+    /// Checked [`TankState::ullage_volume`]: the volume must come out > 0.
+    pub fn try_ullage_volume(&self, p: &TankProps) -> Result<f64, InputError> {
+        check_state(self)?;
+        check_props(p)?;
+        check_ullage(self, p)?;
+        checked_value("ullage_volume", self.ullage_volume(p))
+    }
+    /// Checked [`TankState::pressure`]: needs an ullage volume > 0.
+    pub fn try_pressure(&self, p: &TankProps) -> Result<f64, InputError> {
+        check_state(self)?;
+        check_props(p)?;
+        check_ullage(self, p)?;
+        checked_value("pressure", self.pressure(p))
+    }
+    /// Checked [`TankState::outflow_enthalpy`]: needs an ullage volume > 0.
+    pub fn try_outflow_enthalpy(&self, p: &TankProps) -> Result<f64, InputError> {
+        check_state(self)?;
+        check_props(p)?;
+        check_ullage(self, p)?;
+        checked_value("outflow_enthalpy", self.outflow_enthalpy(p))
+    }
+}
+
+/// Checked [`step`]: a valid state with ullage, valid properties, dt > 0,
+/// finite heat inputs. The new state must again be valid (finite, masses ≥ 0,
+/// temperatures > 0 K, ullage > 0); a step too long for that is an error.
+pub fn try_step(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64) -> Result<TankState, InputError> {
+    check_state(s)?;
+    check_props(p)?;
+    check_ullage(s, p)?;
+    ck::positive("dt", dt)?;
+    ck::finite("q_l", q_l)?;
+    ck::finite("q_g", q_g)?;
+    let n = step(s, p, dt, q_l, q_g);
+    let n_ok = check_state(&n).and_then(|_| check_ullage(&n, p));
+    n_ok.map_err(|_| InputError::NonFiniteResult("step"))?;
+    Ok(n)
 }
