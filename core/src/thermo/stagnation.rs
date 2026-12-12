@@ -51,3 +51,77 @@ pub fn tauber_swept_cylinder(rho: f64, v: f64, r: f64, sweep: f64, h_inf: f64, h
 pub fn radiative_equilibrium_flux(eps: f64, t: f64) -> f64 {
     eps * crate::env::constants::STEFAN_BOLTZMANN * t * t * t * t
 }
+
+// ---------------------------------------------------------------------------
+// C113 part 4 (Duet D-31): checked entry points with the error type of D-06.
+// The unchecked functions above keep their signatures and results; each
+// `try_*` returns `InputError` for an illegal argument or a non-finite result
+// and, for legal inputs, exactly the bits of the unchecked function.
+// Domains (stated here, not physical claims beyond the definitions):
+//   - coefficients K, C, nose and cylinder radii: finite and > 0 (√(p/R) and
+//     √(ρ/r) need R, r > 0);
+//   - stagnation pressure, free-stream density, speed: finite and ≥ 0
+//     (√ of a negative is not real; V is the speed, a magnitude);
+//   - enthalpies: finite and ≥ 0 (Sutton & Graves and Tauber use absolute
+//     static or total enthalpy, zero at 0 K); h_s < h_w is legal and gives a
+//     negative (wall-to-gas) flux, as the unchecked function does;
+//   - sweep: finite with |Λ| ≤ π/2 (Tauber's Λ is the angle between the flow
+//     normal and the cylinder normal; beyond 90° cos Λ < 0 is not a sweep);
+//   - emissivity: 0 ≤ ε ≤ 1 (total hemispherical emissivity); temperature:
+//     finite and > 0 (absolute temperature, as in C113 part 3).
+
+use crate::gnc::check as ck;
+use crate::gnc::InputError;
+
+fn finite_result(name: &'static str, q: f64) -> Result<f64, InputError> {
+    if q.is_finite() { Ok(q) } else { Err(InputError::NonFiniteResult(name)) }
+}
+
+fn enthalpy(name: &'static str, h: f64) -> Result<(), InputError> {
+    ck::non_negative(name, h)
+}
+
+/// Checked [`sutton_graves`].
+pub fn try_sutton_graves(k: f64, p_s: f64, r_n: f64, h_s: f64, h_w: f64) -> Result<f64, InputError> {
+    ck::positive("k", k)?;
+    ck::non_negative("p_s", p_s)?;
+    ck::positive("r_n", r_n)?;
+    enthalpy("h_s", h_s)?;
+    enthalpy("h_w", h_w)?;
+    finite_result("q", sutton_graves(k, p_s, r_n, h_s, h_w))
+}
+
+/// Checked [`tauber_swept_cylinder`]; sin and cos go through the checked
+/// math entry points.
+pub fn try_tauber_swept_cylinder(rho: f64, v: f64, r: f64, sweep: f64, h_inf: f64, h_w: f64) -> Result<f64, InputError> {
+    ck::non_negative("rho", rho)?;
+    ck::non_negative("v", v)?;
+    ck::positive("r", r)?;
+    ck::finite("sweep", sweep)?;
+    if sweep.abs() > core::f64::consts::FRAC_PI_2 {
+        return Err(InputError::OutOfDomain("sweep"));
+    }
+    enthalpy("h_inf", h_inf)?;
+    enthalpy("h_w", h_w)?;
+    let s = crate::math::try_sin(sweep)?;
+    let c = crate::math::try_cos(sweep)?;
+    let f = 1.0 - TAUBER_SWEEP_FACTOR * s * s;
+    let h_aw = h_inf + 0.5 * v * v * f;
+    if !h_aw.is_finite() {
+        return Err(InputError::NonFiniteResult("h_aw"));
+    }
+    if h_aw <= 0.0 {
+        return Ok(0.0);
+    }
+    finite_result("q", TAUBER_SWEPT_CYL_C * (rho / r).sqrt() * f * v * v * v * (1.0 - h_w / h_aw) * c)
+}
+
+/// Checked [`radiative_equilibrium_flux`].
+pub fn try_radiative_equilibrium_flux(eps: f64, t: f64) -> Result<f64, InputError> {
+    ck::finite("eps", eps)?;
+    if !(0.0..=1.0).contains(&eps) {
+        return Err(InputError::OutOfDomain("eps"));
+    }
+    ck::positive("t", t)?;
+    finite_result("q", radiative_equilibrium_flux(eps, t))
+}
