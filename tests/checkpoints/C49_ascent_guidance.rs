@@ -14,7 +14,7 @@
 
 use nalgebra::Vector3;
 use starship_core::env::constants::R_EARTH_EQ;
-use starship_core::gnc::ascent::{frame, initial_guess, orbit, predict, solve, target_plane_normal, State, Target, Vehicle};
+use starship_core::gnc::ascent::{try_frame, try_initial_guess, try_orbit, try_predict, try_solve, try_target_plane_normal, State, Target, Vehicle};
 
 
 /// Flight 11 target orbit: an independent post-flight estimate (JSR #850,
@@ -74,7 +74,7 @@ fn run_with(vehicle_key: &str, cycle: f64, dt: f64, m0: f64) -> [f64; 7] {
     let lat = d("initial_state", "latitude").to_radians();
     let r0 = (R_EARTH_EQ + d("initial_state", "altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
     let up = r0.normalize();
-    let n0 = target_plane_normal(&r0, &Vector3::new(0.0, 1.0, 0.0), inc);
+    let n0 = try_target_plane_normal(&r0, &Vector3::new(0.0, 1.0, 0.0), inc).unwrap();
     let hor = n0.cross(&up).normalize();
     let fpa = d("initial_state", "flight_path").to_radians();
     let v0 = d("initial_state", "speed") * (fpa.cos() * hor + fpa.sin() * up) + d("initial_state", "out_of_plane_speed") * n0;
@@ -82,24 +82,24 @@ fn run_with(vehicle_key: &str, cycle: f64, dt: f64, m0: f64) -> [f64; 7] {
     let (apogee_tol, perigee_tol, inc_tol) = (d("tolerances", "apogee"), d("tolerances", "perigee"), d("tolerances", "inclination"));
 
     // Review 12 R12-1: physically derived start, not fixed numbers.
-    let mut p = initial_guess(&s, &target_plane_normal(&s.r, &s.v, inc), &tgt, &veh);
+    let mut p = try_initial_guess(&s, &try_target_plane_normal(&s.r, &s.v, inc).unwrap(), &tgt, &veh).unwrap();
     let mut t = 0.0;
     loop {
-        let n = target_plane_normal(&s.r, &s.v, inc);
-        p = solve(&s, &n, &tgt, &veh, p, dt).expect("guidance failed to converge");
-        let fr = frame(&s, &n);
+        let n = try_target_plane_normal(&s.r, &s.v, inc).unwrap();
+        p = try_solve(&s, &n, &tgt, &veh, p, dt).unwrap().expect("guidance failed to converge");
+        let fr = try_frame(&s, &n).unwrap();
         if p[3] <= cycle {
-            s = predict(&s, &fr, &p, p[3], &veh, dt);
+            s = try_predict(&s, &fr, &p, p[3], &veh, dt).unwrap();
             t += p[3];
             break;
         }
-        s = predict(&s, &fr, &p, cycle, &veh, dt);
+        s = try_predict(&s, &fr, &p, cycle, &veh, dt).unwrap();
         t += cycle;
         p[0] += p[1] * cycle; // re-reference the linear term to the new cycle start
         p[3] -= cycle;
         assert!(t < 2000.0);
     }
-    let (ra, rp, i) = orbit(&s);
+    let (ra, rp, i) = try_orbit(&s).unwrap();
     let (ea, ep, ei) = (ra - tgt.r_apogee, rp - tgt.r_perigee, (i - inc).to_degrees());
     println!(
         "C49 [{vehicle_key}, cycle {cycle} s, dt {dt} s]: cutoff after {t:.1} s, mass {:.0} kg; apogee {:.2} km (err {ea:.1} m), perigee {:.2} km (err {ep:.1} m), inclination {:.4}° (err {ei:.2e}°)",

@@ -16,7 +16,7 @@
 
 use starship_core::aero::newtonian::cp_max;
 use starship_core::fluid::slosh::SloshPendulum;
-use starship_core::gnc::entry::{predict, EntryModel, EntryState};
+use starship_core::gnc::entry::{try_predict, EntryModel, EntryState};
 use starship_core::thermo::stagnation::tauber_swept_cylinder;
 use starship_core::thermo::tank::{try_step_open, Flows, TankError, TankProps, TankState};
 
@@ -26,7 +26,7 @@ fn period(p: &mut SloshPendulum, g: f64, dt: f64) -> f64 {
     let mut crossings = Vec::new();
     let mut prev = p.theta;
     while crossings.len() < 3 {
-        p.step(dt, g, 0.0);
+        p.try_step(dt, g, 0.0).unwrap();
         t += dt;
         if prev > 0.0 && p.theta <= 0.0 {
             crossings.push(t - dt * p.theta / (p.theta - prev));
@@ -48,16 +48,16 @@ fn agm(mut a: f64, mut b: f64) -> f64 {
 #[test]
 fn c91_slosh_lateral_equilibrium_and_large_angle_period() {
     let (g, r, h) = (9.80665, 4.5, 10.0); // test inputs
-    let mut p = SloshPendulum::for_cylinder(g, r, h, 0.2);
+    let mut p = SloshPendulum::try_for_cylinder(g, r, h, 0.2).unwrap();
     let a = 0.5 * g;
     for _ in 0..200_000 {
-        p.step(1e-3, g, a);
+        p.try_step(1e-3, g, a).unwrap();
     }
     let eq = -(a / g).atan();
     println!("C91: lateral a/g 0.5: θ {:.9} rad, atan {:.9}, old asin {:.9}", p.theta, eq, -(a / g).asin());
     assert!((p.theta - eq).abs() < 1e-6);
 
-    let mut f = SloshPendulum::for_cylinder(g, r, h, 0.0);
+    let mut f = SloshPendulum::try_for_cylinder(g, r, h, 0.0).unwrap();
     let th0 = 60f64.to_radians();
     f.theta = th0;
     let w0 = (g / f.length).sqrt();
@@ -112,7 +112,7 @@ fn c91_entry_predictor_does_not_extrapolate() {
     // drag time constant.
     let m = EntryModel { mass: 100.0, sref: 100.0, cl: 0.0, cd: 50.0, nose_radius: 1.0, wall_enthalpy: 0.0, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0 };
     let s0 = EntryState { h: 2_000.0, range: 0.0, v: 5.0, gamma: 0.0 };
-    let r = predict(&s0, 0.0, &m, 100.0, 0.001);
+    let r = try_predict(&s0, 0.0, &m, 100.0, 0.001).unwrap();
     println!("C91: stopped state h {:.1} m, v {:.3} m/s, range {:.1} m", r.h, r.v, r.range);
     assert!(r.h.is_finite() && r.v.is_finite() && r.range.is_finite());
     assert!(r.h > 100.0, "the predictor must not report the flip altitude for a vehicle that stopped above it");

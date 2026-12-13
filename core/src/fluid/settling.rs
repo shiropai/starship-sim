@@ -17,7 +17,7 @@ pub enum Settling {
 
 /// Bond number for density difference `drho` [kg/m³], acceleration `a`
 /// [m/s²] (towards the outlet, ≥ 0), length scale `l` [m], surface tension `sigma` [N/m].
-pub fn bond_number(drho: f64, a: f64, l: f64, sigma: f64) -> f64 {
+pub(crate) fn bond_number(drho: f64, a: f64, l: f64, sigma: f64) -> f64 {
     drho * a.max(0.0) * l * l / sigma
 }
 
@@ -31,12 +31,12 @@ pub struct SettlingMonitor {
 }
 
 impl SettlingMonitor {
-    pub fn new(threshold: f64, band: f64, initial: Settling) -> Self {
+    pub(crate) fn new(threshold: f64, band: f64, initial: Settling) -> Self {
         assert!(threshold > 0.0 && (0.0..1.0).contains(&band));
         Self { threshold, band, state: initial }
     }
 
-    pub fn update(&mut self, bo: f64) -> Settling {
+    pub(crate) fn update(&mut self, bo: f64) -> Settling {
         let hi = self.threshold * (1.0 + self.band);
         let lo = self.threshold * (1.0 - self.band);
         self.state = match self.state {
@@ -94,7 +94,7 @@ pub mod reorientation {
     pub const WE_GEYSER: f64 = 4.0;
 
     /// Ullage (interface) velocity, eq. (2): V0 = 0.48 (aR)^½ [1 − (0.84/Bo)^(Bo/4.7)]; 0 for Bo ≤ 0.84.
-    pub fn ullage_velocity(a: f64, r: f64, bo: f64) -> f64 {
+    pub(crate) fn ullage_velocity(a: f64, r: f64, bo: f64) -> f64 {
         if bo <= BO_CRIT {
             return 0.0;
         }
@@ -102,14 +102,14 @@ pub mod reorientation {
     }
 
     /// Leading-edge acceleration, eq. (1): a_L = 3.8 V0² / R.
-    pub fn leading_edge_accel(v0: f64, r: f64) -> f64 {
+    pub(crate) fn leading_edge_accel(v0: f64, r: f64) -> f64 {
         3.8 * v0 * v0 / r
     }
 
     /// Weber number of the leading edge at impingement, We = V_L² R / β with
     /// β = σ/ρ the specific surface tension (TN D-3789 symbol list), and
     /// V_L = (2 a_L x_L)^½, eq. (11).
-    pub fn weber(a_l: f64, x_l: f64, r: f64, beta: f64) -> f64 {
+    pub(crate) fn weber(a_l: f64, x_l: f64, r: f64, beta: f64) -> f64 {
         2.0 * a_l * x_l * r / beta
     }
 
@@ -117,7 +117,7 @@ pub mod reorientation {
     /// then liquid of depth h collects at V_c = V0 (eq. 5, valid only without a
     /// geyser, We < 4). Returns None when Bo ≤ 0.84 (no reorientation) or a
     /// geyser forms (the paper gives no collection-rate model for We ≥ 4).
-    pub fn settle_time(a: f64, r: f64, bo: f64, x_l: f64, h: f64, beta: f64) -> Option<f64> {
+    pub(crate) fn settle_time(a: f64, r: f64, bo: f64, x_l: f64, h: f64, beta: f64) -> Option<f64> {
         let v0 = ullage_velocity(a, r, bo);
         if v0 <= 0.0 {
             return None;
@@ -143,7 +143,7 @@ pub mod reorientation {
     }
 
     /// Classify one ignition (same inputs as [`settle_time`]).
-    pub fn burn_settling(a: f64, r: f64, bo: f64, x_l: f64, h: f64, beta: f64) -> BurnSettling {
+    pub(crate) fn burn_settling(a: f64, r: f64, bo: f64, x_l: f64, h: f64, beta: f64) -> BurnSettling {
         let v0 = ullage_velocity(a, r, bo);
         if v0 <= 0.0 {
             return BurnSettling::NoReorientation;

@@ -54,9 +54,12 @@ sources:
     url: https://ntrs.nasa.gov/api/citations/20110005493/downloads/20110005493.pdf
     kind: primary
   ARES_A106_UQ2010:
-    title: "H. P. Houlden, A. L. Favaregh, M. J. Hemsch, Quantification of the Uncertainties for the Ares I A106 Ascent Aerodynamic Database, 2010 (NTRS 20100036626, 19 pages). Downloaded; only p. 1 and the text layer were looked at. Its uncertainty plots carry absolute scales (e.g. C_NF/C_YF uncertainty axis 0 to 0.020); not read or digitized here"
+    title: "H. P. Houlden, A. L. Favaregh, M. J. Hemsch, Quantification of the Uncertainties for the Ares I A106 Ascent Aerodynamic Database, 2010 (NTRS 20100036626, 19 pages). D-29 read pp. 1-2 (nomenclature, Eq. (1), test facilities), pp. 4-6 (Eqs. (5)-(7), (10)-(11), (14)) and p. 7 (Sec. VII, concluding remarks), and digitized Figs. 19-24 on pp. 17-19 (total uncertainty and its four components against Mach 0.5-4.5; the C_NF/C_YF axis runs 0 to 0.20)"
     url: https://ntrs.nasa.gov/api/citations/20100036626/downloads/20100036626.pdf
-    kind: primary_cited_not_yet_read
+    kind: primary
+    digitized: "data/reference/aero_analogs/ares_a106_uq_figs19_24.yaml"
+    analog_use: "Ares I (A106 database) transfers to Starship V3 only the composition of the uncertainty (repeatability U_EXP, modelling U_DBMnet, Reynolds increment U_DBM,Re,CFD, interpolation U_DBI) and its shape against Mach (transonic peak, flat above about Mach 2.5). The absolute size of each uncertainty does not transfer (supervisor D-29-review-1, fix 2)."
+    total_check: "The C101 test's check that the plotted Total equals the RSS with U_EXP counted twice (Figs. 19, 21, 23, 24), and that Eq. (14) as printed does not hold, was chosen after looking at the data. It is a regression check that keeps the extraction unchanged, not a validation of the paper or of the extraction (supervisor D-29-review-1, fix 1)."
   DWW2008:
     title: "H. Du, B. Wie, M. Whorton, Dynamical Modeling and Control Simulation of a Large Flexible Launch Vehicle, AIAA conference paper draft, 2008-02-03 (NTRS 20080048218). Cited by G-05 row 10 (report-only: the paper does not say where its aerodynamic curves come from); not read by D-12"
     url: https://ntrs.nasa.gov/citations/20080048218
