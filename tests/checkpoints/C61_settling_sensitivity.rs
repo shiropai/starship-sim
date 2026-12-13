@@ -9,7 +9,7 @@
 //! C80 (2026-12-04): the threshold is the NASA TN D-2267 analog 0.84, the
 //! band a numerical debounce setting; Δρ and σ are liquid oxygen (NIST EOS).
 
-use starship_core::fluid::settling::{bond_number, Settling, SettlingMonitor};
+use starship_core::fluid::settling::{try_bond_number, Settling, SettlingMonitor};
 
 fn yaml() -> serde_yaml::Value {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
@@ -30,11 +30,11 @@ fn lox() -> (f64, f64) {
 /// test inputs; Δρ and σ are liquid oxygen, C80).
 fn settle_time(threshold: f64, band: f64) -> f64 {
     let (drho, sigma) = lox();
-    let mut m = SettlingMonitor::new(threshold, band, Settling::Unsettled);
+    let mut m = SettlingMonitor::try_new(threshold, band, Settling::Unsettled).unwrap();
     let dt = 1e-3;
     for i in 0..10_000_000u64 {
         let t = i as f64 * dt;
-        if m.update(bond_number(drho, 1e-3 * t, 0.5, sigma)) == Settling::Settled {
+        if m.try_update(try_bond_number(drho, 1e-3 * t, 0.5, sigma).unwrap()).unwrap() == Settling::Settled {
             return t;
         }
     }

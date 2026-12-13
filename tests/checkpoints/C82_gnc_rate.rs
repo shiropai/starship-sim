@@ -11,7 +11,7 @@
 //! bending is not modelled (rigid bodies), so it is not a controlled mode
 //! here; the evidence states this.
 
-use starship_core::fluid::slosh::first_mode_omega;
+use starship_core::fluid::slosh::try_first_mode_omega;
 
 fn yaml(p: &str) -> serde_yaml::Value {
     serde_yaml::from_str(&std::fs::read_to_string(format!("{}/../data/{p}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap()
@@ -27,7 +27,7 @@ fn c82_gnc_rate_resolves_slosh() {
     let a_max = imu["range_max"]["value"].as_f64().unwrap();
     assert_eq!(imu["range_max"]["status"].as_str(), Some("analog"));
     // Deep tank (depth = 10 radii): tanh → 1, the highest frequency for a given acceleration.
-    let f = first_mode_omega(a_max, radius, 10.0 * radius) / (2.0 * std::f64::consts::PI);
+    let f = try_first_mode_omega(a_max, radius, 10.0 * radius).unwrap() / (2.0 * std::f64::consts::PI);
     let nyquist = 0.5 * rate;
     println!("C82: GNC {rate} Hz (Nyquist {nyquist} Hz); first slosh mode of a 9 m tank at the IMU full scale {:.0} m/s²: {f:.2} Hz = {:.3} of Nyquist", a_max, f / nyquist);
     assert!(f <= 0.1 * nyquist);

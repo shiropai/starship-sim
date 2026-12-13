@@ -3,7 +3,7 @@
 //! Thrust, exhaust velocity and masses are test inputs (not vehicle values).
 
 use nalgebra::{Matrix3, Vector3};
-use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
 use starship_core::PHYSICS_DT;
 #[path = "../support/gates.rs"]
 mod gates;
@@ -18,14 +18,14 @@ fn c08_rocket_equation() {
     let steps = (burn / PHYSICS_DT).round() as usize;
 
     let inertia = Matrix3::identity();
-    let mut s = BodyState::new(Vector3::zeros(), Vector3::zeros(), m0);
+    let mut s = BodyState::try_new(Vector3::zeros(), Vector3::zeros(), m0).unwrap();
     let mut t = 0.0;
     for i in 0..steps {
         s = rk4_step(t, &s, PHYSICS_DT, |_, x| {
             // Thrust along body +X, rotated into ECI.
-            let f = x.attitude() * Vector3::new(thrust, 0.0, 0.0);
+            let f = x.try_attitude().unwrap() * Vector3::new(thrust, 0.0, 0.0);
             let loads = Loads { force_eci: f, mdot, ..Default::default() };
-            derivative(x, &inertia, &inertia, &loads)
+            try_derivative(x, &inertia, &inertia, &loads).unwrap()
         });
         t = (i + 1) as f64 * PHYSICS_DT;
     }

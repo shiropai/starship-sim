@@ -1,0 +1,10 @@
+# Berry & Horvath, AIAA-2007-0307 (NTRS 20070005149), Fig. 9 p. 9: "Flight-Incipient" markers (7 Orbiter flights, STS-28/55/73/81/94/99/103 per the figure's table; the figure does not say which marker is which flight).
+# px_x,px_y: marker centre in the embedded raster (884 x 600 px), see capture.md. k_over_delta, re_theta_over_me: from the axis calibration in capture.md (log axes).
+px_x,px_y,method,k_over_delta,re_theta_over_me
+211.84,242.48,centroid,0.18448,148.46
+227.45,239.15,centroid,0.20396,153.47
+253.5,248.5,two-disc fit,0.24115,139.82
+250.0,254.0,two-disc fit,0.23579,132.37
+283.19,272.81,centroid,0.29188,109.75
+295.56,283.52,centroid,0.31604,98.64
+305.10,263.10,centroid,0.33604,120.90

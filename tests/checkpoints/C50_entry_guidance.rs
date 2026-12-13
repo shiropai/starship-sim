@@ -25,7 +25,7 @@ mod c95_checks;
 use nalgebra::Vector3;
 use starship_core::aero::newtonian::{cylinder, force_over_q};
 use starship_core::determinism::SplitMix64;
-use starship_core::gnc::entry::{guidance, loads, step, EntryModel, EntryState};
+use starship_core::gnc::entry::{try_guidance, try_loads, try_step, EntryModel, EntryState};
 
 fn yaml(p: &str) -> serde_yaml::Value {
     let text = std::fs::read_to_string(format!("{}/../data/{p}", env!("CARGO_MANIFEST_DIR"))).unwrap();
@@ -58,15 +58,15 @@ fn fly(e: &serde_yaml::Value, nominal: &EntryModel, truth: &EntryModel, s0: Entr
     let h_flip = val(e, "entry", "flip_altitude");
     let mut s = s0;
     let (mut q_max, mut heat_max) = (0.0f64, 0.0f64);
-    let mut sigma = guidance(&s, nominal, target, h_flip);
+    let mut sigma = try_guidance(&s, nominal, target, h_flip).unwrap();
     let dt = 0.1;
     let mut t = 0.0;
     loop {
         if (t / 2.0f64).fract() < 1e-9 || (t / 2.0f64).fract() > 1.0 - 1e-9 {
-            sigma = guidance(&s, nominal, target, h_flip);
+            sigma = try_guidance(&s, nominal, target, h_flip).unwrap();
         }
-        let n = step(&s, sigma, truth, dt);
-        let (heat, q) = loads(&n, truth);
+        let n = try_step(&s, sigma, truth, dt).unwrap();
+        let (heat, q) = try_loads(&n, truth).unwrap();
         heat_max = heat_max.max(heat);
         q_max = q_max.max(q);
         if n.h <= h_flip {

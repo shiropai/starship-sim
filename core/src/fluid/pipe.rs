@@ -28,7 +28,7 @@ pub const RE_LAMINAR: f64 = 1200.0;
 pub const NEWTON_STEPS: u32 = 4;
 
 /// Darcy friction factor for Reynolds number `re` and relative roughness `rr = ε/D`.
-pub fn friction_factor(re: f64, rr: f64) -> f64 {
+pub(crate) fn friction_factor(re: f64, rr: f64) -> f64 {
     assert!(re > 0.0 && rr >= 0.0);
     if re < RE_LAMINAR {
         return 64.0 / re;
@@ -50,7 +50,7 @@ pub fn friction_factor(re: f64, rr: f64) -> f64 {
 }
 
 /// Pressure drop [Pa] over a straight pipe.
-pub fn pressure_drop(rho: f64, mu: f64, velocity: f64, diameter: f64, length: f64, roughness: f64) -> f64 {
+pub(crate) fn pressure_drop(rho: f64, mu: f64, velocity: f64, diameter: f64, length: f64, roughness: f64) -> f64 {
     let re = rho * velocity.abs() * diameter / mu;
     if re == 0.0 {
         return 0.0;

@@ -20,7 +20,7 @@ fn gravity_gradient(r: &Vector3<f64>) -> Matrix3<f64> {
 }
 
 /// RK4 propagation of (r, v) with constant specific force `a` over `dt`.
-pub fn propagate(x: &State, a: &Vector3<f64>, dt: f64) -> State {
+pub(crate) fn propagate(x: &State, a: &Vector3<f64>, dt: f64) -> State {
     let f = |x: &State| -> State {
         let r = Vector3::new(x[0], x[1], x[2]);
         let acc = gravity(&r) + a;
@@ -36,7 +36,7 @@ pub fn propagate(x: &State, a: &Vector3<f64>, dt: f64) -> State {
 /// PSD [m²/s³] of white noise whose samples, taken every `dt` [s], have
 /// standard deviation `sigma` [m/s²]: q = σ²·dt (the variance of the
 /// velocity increment over dt is then σ²·dt², as for one held sample).
-pub fn psd_from_sample_sigma(sigma: f64, dt: f64) -> f64 {
+pub(crate) fn psd_from_sample_sigma(sigma: f64, dt: f64) -> f64 {
     sigma * sigma * dt
 }
 
@@ -53,7 +53,7 @@ pub struct Ekf {
 }
 
 impl Ekf {
-    pub fn predict(&mut self, a_meas: &Vector3<f64>, dt: f64) {
+    pub(crate) fn predict(&mut self, a_meas: &Vector3<f64>, dt: f64) {
         let r = Vector3::new(self.x[0], self.x[1], self.x[2]);
         let mut fm = Matrix6::<f64>::identity();
         // Discrete transition, first order in dt for the Jacobian.
@@ -78,7 +78,7 @@ impl Ekf {
 
     /// Position-fix update. Returns false (and leaves the state unchanged)
     /// if the innovation covariance cannot be inverted (external audit #5).
-    pub fn update_position(&mut self, z: &Vector3<f64>) -> bool {
+    pub(crate) fn update_position(&mut self, z: &Vector3<f64>) -> bool {
         // C113: a non-finite fix would pass the Cholesky test (S does not
         // depend on z) and write NaN into the state; refuse it instead.
         if !z.iter().all(|x| x.is_finite()) {

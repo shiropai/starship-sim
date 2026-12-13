@@ -1,0 +1,283 @@
+// C79 / C140 — sensor specification records (spec §16.9 C79, C140; Duet D-22).
+// Records: data/reference/sensors/c79_c140_records.yaml. data/sensors.yaml and the
+// program are not changed by D-22 (writing the values in is D-23).
+// Pass (fixed before the records were written):
+//  (1) every parameter of data/sensors.yaml whose status is not sourced, analog or
+//      derived has exactly one c79 record, leaving out the GNSS navigation sensors
+//      (D-05 / C102) and the per-sensor `basis` blocks; no record names a
+//      parameter that is not open;
+//  (2) each record's current status, value, placeholder and unit equal sensors.yaml;
+//  (3) a number appears only with verdict analog or derived; unverified and
+//      primary_cited_not_yet_read records have no number and a dated search_log;
+//      analog needs similarity and a source with pages, derived a formula and inputs;
+//  (4) every source has title, publisher, date and an https url; every input names
+//      a listed source or an existing sensors.yaml path, with a page, and an
+//      in-file input repeats the sensors.yaml value;
+//  (5) every analog states 同級真實硬體 and that it is not a claim about SpaceX;
+//  (6) C140 items: one IMU data sheet covering every IMU sensor, a thermocouple
+//      record covering every temperature sensor, a level record covering every
+//      level sensor, and the SLS / Orion / Shuttle search log;
+//  (7) every number is recomputed: dynamic-pressure noise rho v sigma_v (0.05 Pa),
+//      its rate equal to the navigation rate, its lower range 0; the IMU candidates
+//      from the one data sheet (range x g0, white noise ARW/60 sqrt(f), VRW/60
+//      sqrt(f), relative 1e-5) with the same conversion checked against the values
+//      sensors.yaml already holds; the level noise a/sqrt(3) (1e-5).
+// Each rule is also run on a broken copy of the records, which it must reject.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+type Obj = Record<string, unknown>;
+const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
+const read = (p: string) => parse(readFileSync(`${root}${p}`, 'utf8')) as Obj;
+const records = () => read('data/reference/sensors/c79_c140_records.yaml');
+const catalog = read('data/sensors.yaml');
+const sensors = catalog.sensors as Obj[];
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+
+const OK = new Set(['sourced', 'analog', 'derived']);
+const NUMBERED = new Set(['analog', 'derived']);
+const VERDICTS = new Set([...NUMBERED, 'unverified', 'primary_cited_not_yet_read']);
+const G0 = 9.80665; // standard gravity, m/s^2 (sensors.yaml notes use the same value)
+
+const byId = new Map(sensors.map((s) => [s.id as string, s]));
+/** "sensors.<id>.<key>[.<key>...]" in data/sensors.yaml. */
+function atSensor(path: string): unknown {
+  const [head, id, ...rest] = path.split('.');
+  if (head !== 'sensors') return undefined;
+  return rest.reduce<unknown>((o, k) => (isObj(o) ? o[k] : undefined), byId.get(id));
+}
+const valueAt = (path: string) => {
+  const n = atSensor(path);
+  return isObj(n) && 'value' in n ? n.value : n;
+};
+
+function openParams(): string[] {
+  const out: string[] = [];
+  for (const s of sensors) {
+    if (s.category === 'navigation') continue;
+    for (const [k, v] of Object.entries(s)) {
+      if (k === 'basis' || !isObj(v) || !('status' in v)) continue;
+      if (!OK.has(v.status as string)) out.push(`${s.id}.${k}`);
+    }
+  }
+  return out;
+}
+
+const c79 = (d: Obj) => (d.c79 as Obj[]) ?? [];
+const c140 = (d: Obj) => (d.c140 as Obj[]) ?? [];
+const key = (r: Obj) => `${r.sensor}.${r.param}`;
+const all = (d: Obj) => [...c79(d), ...c140(d)];
+
+function rule1(d: Obj): string[] {
+  const e: string[] = [];
+  const want = openParams();
+  const have = c79(d).map(key);
+  for (const p of want) if (have.filter((x) => x === p).length !== 1) e.push(`${p}: ${have.filter((x) => x === p).length} records`);
+  for (const p of have) if (!want.includes(p)) e.push(`${p}: not an open parameter`);
+  return e;
+}
+
+function rule2(d: Obj): string[] {
+  const e: string[] = [];
+  for (const r of c79(d)) {
+    const n = atSensor(`sensors.${key(r)}`);
+    if (!isObj(n)) { e.push(`${key(r)}: not in sensors.yaml`); continue; }
+    if (n.status !== r.current_status) e.push(`${key(r)}: status ${r.current_status} vs ${n.status}`);
+    if ((n.value ?? null) !== (r.current_value ?? null)) e.push(`${key(r)}: value ${r.current_value} vs ${n.value}`);
+    if ((n.placeholder ?? null) !== (r.placeholder ?? null)) e.push(`${key(r)}: placeholder ${r.placeholder} vs ${n.placeholder}`);
+    if (n.unit !== r.unit) e.push(`${key(r)}: unit ${r.unit} vs ${n.unit}`);
+  }
+  return e;
+}
+
+const hasNumber = (r: Obj) =>
+  (isObj(r.candidate) && typeof r.candidate.value === 'number') ||
+  (isObj(r.candidates) && Object.values(r.candidates).some((c) => isObj(c) && typeof c.value === 'number'));
+
+function rule3(d: Obj): string[] {
+  const e: string[] = [];
+  for (const r of all(d)) {
+    const name = (r.item as string) ?? key(r);
+    const v = r.verdict as string;
+    if (!VERDICTS.has(v)) { e.push(`${name}: verdict ${v}`); continue; }
+    if (NUMBERED.has(v) && !hasNumber(r)) e.push(`${name}: ${v} without a number`);
+    if (!NUMBERED.has(v)) {
+      if (hasNumber(r) || r.candidate !== null) e.push(`${name}: ${v} must have candidate null`);
+      if (!(typeof r.search_log === 'string' && /2026-\d\d-\d\d/.test(r.search_log) && r.search_log.length > 80)) e.push(`${name}: no dated search_log`);
+    }
+    if (v === 'analog') {
+      if (!(typeof r.similarity === 'string' && r.similarity.length > 0)) e.push(`${name}: analog without similarity`);
+      if (!(typeof r.source === 'string' && typeof r.pages === 'string' && r.pages.length > 0)) e.push(`${name}: analog without source and pages`);
+    }
+    if (v === 'derived' && !(typeof r.formula === 'string' && Array.isArray(r.inputs) && r.inputs.length > 0)) e.push(`${name}: derived without formula/inputs`);
+  }
+  return e;
+}
+
+function rule4(d: Obj): string[] {
+  const e: string[] = [];
+  const src = (d.sources ?? {}) as Obj;
+  for (const [k, s] of Object.entries(src)) {
+    if (!isObj(s)) { e.push(`${k}: not an object`); continue; }
+    for (const f of ['title', 'publisher']) if (!(typeof s[f] === 'string' && (s[f] as string).length > 0)) e.push(`${k}: no ${f}`);
+    if (s.date === undefined || s.date === null || String(s.date).length === 0) e.push(`${k}: no date`);
+    if (!(typeof s.url === 'string' && s.url.startsWith('https://'))) e.push(`${k}: url not https`);
+  }
+  for (const r of all(d)) {
+    const name = (r.item as string) ?? key(r);
+    if (typeof r.source === 'string' && !(r.source in src)) e.push(`${name}: unknown source ${r.source}`);
+    for (const i of (r.inputs as Obj[] | undefined) ?? []) {
+      if (!(typeof i.pages === 'string' && i.pages.length > 0)) e.push(`${name}/${i.name}: no page`);
+      if (i.source === 'in_file') {
+        const at = atSensor(String(i.path));
+        if (at === undefined) e.push(`${name}/${i.name}: path ${i.path} not in sensors.yaml`);
+        else if (i.value !== null && valueAt(String(i.path)) !== i.value) e.push(`${name}/${i.name}: ${i.value} vs sensors.yaml ${valueAt(String(i.path))}`);
+      } else if (!(String(i.source) in src)) e.push(`${name}/${i.name}: unknown source ${i.source}`);
+    }
+  }
+  return e;
+}
+
+function rule5(d: Obj): string[] {
+  const e: string[] = [];
+  for (const r of all(d).filter((r) => r.verdict === 'analog')) {
+    const s = String(r.similarity);
+    if (!s.includes('同級真實硬體')) e.push(`${r.item ?? key(r)}: analog without 同級真實硬體`);
+    if (!/not a claim/.test(s)) e.push(`${r.item ?? key(r)}: analog without the not-a-claim statement`);
+  }
+  return e;
+}
+
+const item = (d: Obj, name: string) => c140(d).find((r) => r.item === name);
+const idsOf = (cats: string[]) => sensors.filter((s) => cats.includes(s.category as string)).map((s) => s.id as string).sort();
+
+function rule6(d: Obj): string[] {
+  const e: string[] = [];
+  const want: [string, string[] | null][] = [
+    ['imu_single_data_sheet', ['acceleration', 'angular_rate']],
+    ['thermocouples', ['temperature']],
+    ['level_gauges', ['level']],
+    ['sls_orion_shuttle_search_log', null],
+  ];
+  for (const [name, cats] of want) {
+    const r = item(d, name);
+    if (!r) { e.push(`${name}: missing`); continue; }
+    if (cats) {
+      const got = ((r.sensors as string[]) ?? []).slice().sort();
+      if (JSON.stringify(got) !== JSON.stringify(idsOf(cats))) e.push(`${name}: covers ${got.join(',')} vs ${idsOf(cats).join(',')}`);
+    }
+  }
+  const imu = item(d, 'imu_single_data_sheet');
+  if (imu && imu.verdict === 'analog' && typeof imu.source !== 'string') e.push('imu: not one source');
+  return e;
+}
+
+const rel = (a: number, b: number) => Math.abs(a / b - 1);
+function rule7(d: Obj): string[] {
+  const e: string[] = [];
+  const rec = (s: string, p: string) => c79(d).find((r) => r.sensor === s && r.param === p);
+  const cand = (r: Obj | undefined) => (r && isObj(r.candidate) ? (r.candidate.value as number) : NaN);
+  const inp = (r: Obj, n: string) => ((r.inputs as Obj[]).find((i) => i.name === n) ?? {}).value as number;
+
+  const qn = rec('ss_dynamic_pressure', 'noise_sigma');
+  if (qn && qn.verdict === 'derived') {
+    const q = inp(qn, 'rho') * inp(qn, 'v') * inp(qn, 'sigma_v');
+    if (Math.abs(cand(qn) - q) > 0.05) e.push(`q noise ${cand(qn)} vs rho v sigma_v ${q.toFixed(3)}`);
+  }
+  const qr = rec('ss_dynamic_pressure', 'sample_rate');
+  if (qr && qr.verdict === 'derived' && cand(qr) !== valueAt('sensors.ss_nav_speed.sample_rate')) e.push('q rate is not the navigation rate');
+  const q0 = rec('ss_dynamic_pressure', 'range_min');
+  if (q0 && q0.verdict === 'derived' && cand(q0) !== 0) e.push('q range_min is not 0');
+
+  const imu = item(d, 'imu_single_data_sheet');
+  if (imu && imu.verdict === 'analog') {
+    const sp = imu.spec as Record<string, Obj>;
+    const c = imu.candidates as Record<string, Obj>;
+    const f = sp.rate.value as number;
+    const want: Record<string, number> = {
+      sample_rate: f,
+      gyro_range_min: -(sp.gyro_range.value as number),
+      gyro_range_max: sp.gyro_range.value as number,
+      gyro_noise_sigma: ((sp.arw.value as number) / 60) * Math.sqrt(f),
+      accel_range_min: -(sp.accel_range_g.value as number) * G0,
+      accel_range_max: (sp.accel_range_g.value as number) * G0,
+      accel_noise_sigma: ((sp.vrw.value as number) / 60) * Math.sqrt(f),
+    };
+    for (const [k, v] of Object.entries(want)) {
+      const got = c[k]?.value as number;
+      if (!(typeof got === 'number' && rel(got, v) < 1e-5)) e.push(`imu ${k}: ${got} vs ${v}`);
+    }
+  }
+  // The same conversion reproduces the values sensors.yaml already holds (LN-200 ARW, ISA-100C VRW).
+  const gyroNow = valueAt('sensors.sh_imu_rate_pitch.noise_sigma') as number;
+  if (rel(gyroNow, (0.07 / 60) * Math.sqrt(200)) > 1e-5) e.push(`conversion check: sensors.yaml gyro noise ${gyroNow}`);
+  const accNow = valueAt('sensors.sh_imu_accel_axial.noise_sigma') as number;
+  if (rel(accNow, (0.018 / 60) * Math.sqrt(200)) > 2e-3) e.push(`conversion check: sensors.yaml accel noise ${accNow}`);
+
+  const lv = item(d, 'level_gauges');
+  if (lv && lv.verdict === 'analog') {
+    const got = ((lv.candidates as Record<string, Obj>).noise_sigma?.value) as number;
+    if (!(typeof got === 'number' && rel(got, 1 / Math.sqrt(3)) < 1e-5)) e.push(`level noise ${got} vs 1/sqrt(3)`);
+  }
+  return e;
+}
+
+const RULES: [string, (d: Obj) => string[]][] = [
+  ['coverage of open parameters', rule1],
+  ['status, value and unit match', rule2],
+  ['numbers only where sourced', rule3],
+  ['sources, pages and in-file inputs', rule4],
+  ['analogs are not claims about SpaceX', rule5],
+  ['C140 items', rule6],
+  ['numbers recomputed', rule7],
+];
+
+describe('C79 / C140 sensor records (D-22)', () => {
+  it('there are open parameters to record', () => {
+    expect(openParams().length).toBeGreaterThan(0);
+  });
+
+  for (const [name, f] of RULES) {
+    it(`rule: ${name}`, () => {
+      expect(f(records())).toEqual([]);
+    });
+  }
+
+  it('each rule rejects a broken copy', () => {
+    const base = records();
+    const r79 = (d: Obj, s: string, p: string) => c79(d).find((r) => r.sensor === s && r.param === p)!;
+    const breaks: [(d: Obj) => string[], (d: Obj) => void][] = [
+      [rule1, (d) => { d.c79 = c79(d).filter((r) => key(r) !== 'sh_ch4_level.sample_rate'); }],
+      [rule1, (d) => { c79(d).push({ ...clone(r79(d, 'sh_lox_level', 'sample_rate')), param: 'noise_sigma' }); }],
+      [rule2, (d) => { r79(d, 'sh_gridfin_angle', 'sample_rate').current_value = 25; }],
+      [rule2, (d) => { r79(d, 'ss_dynamic_pressure', 'range_max').placeholder = 50000; }],
+      [rule3, (d) => { r79(d, 'sh_gridfin_angle', 'sample_rate').candidate = { value: 25, unit: 'Hz' }; }],
+      [rule3, (d) => { r79(d, 'sh_lox_level', 'sample_rate').search_log = 'none found'; }],
+      [rule3, (d) => { delete item(d, 'level_gauges')!.pages; }],
+      [rule4, (d) => { ((r79(d, 'ss_dynamic_pressure', 'noise_sigma').inputs as Obj[])[0]).pages = ''; }],
+      [rule4, (d) => { ((r79(d, 'ss_dynamic_pressure', 'noise_sigma').inputs as Obj[])[1]).value = 320; }],
+      [rule4, (d) => { ((d.sources as Obj).NASA_CR190763 as Obj).url = 'http://ntrs.nasa.gov/citations/19940012048'; }],
+      [rule5, (d) => { item(d, 'imu_single_data_sheet')!.similarity = 'A navigation-grade IMU like the one SpaceX flies.'; }],
+      [rule6, (d) => { item(d, 'thermocouples')!.sensors = ['sh_center_engine_opb_temp']; }],
+      [rule6, (d) => { d.c140 = c140(d).filter((r) => r.item !== 'sls_orion_shuttle_search_log'); }],
+      [rule7, (d) => { (r79(d, 'ss_dynamic_pressure', 'noise_sigma').candidate as Obj).value = 95; }],
+      [rule7, (d) => { ((item(d, 'imu_single_data_sheet')!.candidates as Obj).gyro_noise_sigma as Obj).value = 0.0165; }],
+      [rule7, (d) => { ((item(d, 'imu_single_data_sheet')!.candidates as Obj).accel_range_max as Obj).value = 392.266; }],
+      [rule7, (d) => { ((item(d, 'level_gauges')!.candidates as Obj).noise_sigma as Obj).value = 0.0577; }],
+    ];
+    for (const [f, br] of breaks) {
+      const d = clone(base);
+      br(d);
+      expect(f(d).length, `${f.name} accepted a broken copy`).toBeGreaterThan(0);
+    }
+  });
+
+  it('report: verdict counts', () => {
+    const n: Record<string, number> = {};
+    for (const r of all(records())) n[r.verdict as string] = (n[r.verdict as string] ?? 0) + 1;
+    console.log('C79/C140 verdicts:', JSON.stringify(n));
+  });
+});
