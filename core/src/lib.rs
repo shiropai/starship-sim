@@ -12,6 +12,7 @@ pub mod gnc;
 pub mod fluid;
 pub mod aero;
 pub mod bench;
+pub mod check;
 pub mod determinism;
 pub mod math;
 pub mod raptor;

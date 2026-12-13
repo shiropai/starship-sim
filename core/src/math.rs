@@ -70,7 +70,7 @@ pub fn erf(x: f64) -> f64 {
 // error for a NaN or ±∞ argument, an argument outside the function's real
 // domain, or a result that overflows, and otherwise the same bits.
 
-use crate::gnc::InputError;
+use crate::check::InputError;
 
 fn arg(name: &'static str, x: f64) -> Result<f64, InputError> {
     if x.is_finite() { Ok(x) } else { Err(InputError::NotFinite(name)) }

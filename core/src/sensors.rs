@@ -15,8 +15,8 @@
 //! not of the sampling schedule.
 
 use crate::determinism::SplitMix64;
-use crate::gnc::check;
-use crate::gnc::InputError;
+use crate::check;
+use crate::check::InputError;
 use crate::math::{cos, ln};
 use std::collections::VecDeque;
 

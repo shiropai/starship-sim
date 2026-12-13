@@ -19,7 +19,7 @@
 //! supervisor note 2026-12-05). The transitional band is not modelled
 //! separately; feed lines run at Re ~ 1e7, where the choice has no effect.
 
-use super::check::{self, InputError};
+use crate::check::{self, InputError};
 use crate::math::{ln, log10, pow};
 
 /// Reynolds number below which flow is treated as laminar (NASA SP-125, analog).

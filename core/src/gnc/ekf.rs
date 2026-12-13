@@ -2,7 +2,7 @@
 //! point-mass gravity plus measured (noisy) specific force, updated with
 //! position fixes. Noise levels come from the sensor catalog / design values.
 
-use super::check::{self, InputError};
+use crate::check::{self, InputError};
 use crate::env::constants::MU_EARTH;
 use nalgebra::{Matrix3, Matrix6, Matrix3x6, SMatrix, Vector3, Vector6};
 
