@@ -121,6 +121,13 @@ literals:
     "101_325.0": { count: 1, kind: unit, why: "Pa per atm (Sutton–Graves uses atm)" }
     "1.29e-4": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_swept_cylinder_c (NASA TP-2914 eq. 41)" }
     "0.18": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_sweep_factor (NASA TP-2914 eq. 41)" }
+  core/src/effects/plume.rs:
+    "2.4": { count: 1, kind: sourced, ref: "J. Fluid Mech. 1000 A60 (2024, arXiv 2404.07329) eq. (5.2): Mach disk L/D = sqrt(eta0/2.4) (C127)" }
+    "5.0": { count: 2, kind: sourced, ref: "JFM 1000 A60 text after eq. (5.2): correlation less valid for eta0 < 5 (ETA0_MIN); and 5 in gamma <= 5/3, the monatomic ideal-gas bound (C127)" }
+    "3.0": { count: 1, kind: math, why: "gamma <= 5/3, the monatomic ideal-gas bound" }
+    "201.0": { count: 1, kind: sourced, ref: "data/reference/c127/tr_r6_fig8a.yaml: largest NASA TR R-6 Fig. 8(a) sonic point, p0/pa 200.6, rounded up (C127)" }
+    "1.4": { count: 1, kind: sourced, ref: "NASA TR R-6 p. 7: jets of the study gamma_j = 1.400 (air) (C127)" }
+    "1e-6": { count: 1, kind: numerical, why: "Slack when matching gamma and exit Mach to the tested values" }
   core/src/thermo/transition.rs:
     "27.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 (NTRS 20070005149) p. 9: protuberance correlation (Re_theta/Me)(k/delta) = 27 (C108)" }
     "900.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage length (Re_theta/Me)(L/delta) = 900 (C108)" }

@@ -13,6 +13,7 @@ pub mod fluid;
 pub mod aero;
 pub mod bench;
 pub mod determinism;
+pub mod effects;
 pub mod math;
 pub mod raptor;
 pub mod sensors;
