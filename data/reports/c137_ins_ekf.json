@@ -1,0 +1,158 @@
+{
+  "A_matched": {
+    "anees": [
+      15.7952,
+      15.2044,
+      14.56,
+      14.8875,
+      14.1248
+    ],
+    "class": "consistent",
+    "dof": 15,
+    "epochs_s": [
+      20.0,
+      40.0,
+      60.0,
+      90.0,
+      120.0
+    ],
+    "interval": [
+      12.863,
+      17.3248
+    ],
+    "runs": 40
+  },
+  "B_mismatch": {
+    "cases": {
+      "gnss_truth11.55_filter20": {
+        "anees": [
+          1.30513,
+          1.53297,
+          1.61799,
+          1.20524,
+          1.24723
+        ],
+        "class": "conservative",
+        "dof": 3,
+        "expected": "conservative",
+        "interval": [
+          2.09573,
+          4.09175
+        ]
+      },
+      "gnss_truth20_filter11.55": {
+        "anees": [
+          9.70253,
+          6.11047,
+          7.85972,
+          7.45401,
+          7.85091
+        ],
+        "class": "overconfident",
+        "dof": 3,
+        "expected": "overconfident",
+        "interval": [
+          2.09573,
+          4.09175
+        ]
+      },
+      "gnss_truth20_filter20": {
+        "anees": [
+          3.49572,
+          2.70964,
+          2.90296,
+          2.6232,
+          2.81909
+        ],
+        "class": "consistent",
+        "dof": 3,
+        "expected": "consistent",
+        "interval": [
+          2.09573,
+          4.09175
+        ]
+      },
+      "gyro_bias_truth10_filter1_deg_h": {
+        "anees": [
+          289.294,
+          288.692,
+          288.154,
+          286.414,
+          285.25
+        ],
+        "class": "overconfident",
+        "dof": 15,
+        "expected": "overconfident",
+        "interval": [
+          12.863,
+          17.3248
+        ]
+      }
+    },
+    "epochs_s": [
+      10.0,
+      20.0,
+      30.0,
+      45.0,
+      60.0
+    ],
+    "runs": 40
+  },
+  "C_blackout": {
+    "anees": [
+      15.7016,
+      15.2811,
+      15.7194,
+      16.413,
+      15.2655,
+      14.9638
+    ],
+    "anees_q0": [
+      15.7642,
+      15.7091,
+      29.0766,
+      160.35,
+      207.792,
+      337.635
+    ],
+    "class": "consistent",
+    "class_q0": "overconfident",
+    "dof": 15,
+    "epochs_s": [
+      30.0,
+      60.0,
+      120.0,
+      186.0,
+      200.0,
+      220.0
+    ],
+    "interval": [
+      12.8142,
+      17.3844
+    ],
+    "monotone": true,
+    "runs": 40,
+    "sigma_pos_m": {
+      "after_resume_3s": 6.31711,
+      "end": 145.046,
+      "start": 3.61792
+    },
+    "source": "AAS 15-134 (NTRS 20150001919) p. 7, Orion EFT-1, analog",
+    "spd": true,
+    "window_s": [
+      33.0,
+      187.0
+    ]
+  },
+  "D_chain": {
+    "final_pointing_deg": 0.223734,
+    "gimbal_limit_deg": 10.5,
+    "inverse_attitude_final_pointing_deg": 171.759,
+    "max_applied_deg": 10.5,
+    "max_command_deg": 37.4574,
+    "nav_error_sigma": 0.472425,
+    "no_saturation_max_deg": 37.39,
+    "saturated_steps": 510,
+    "spd": true
+  }
+}
