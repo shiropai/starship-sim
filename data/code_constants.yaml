@@ -35,6 +35,13 @@ literals:
     "1.5": { count: 1, kind: math, why: "J2 acceleration closed form (3/2)" }
     "3.0": { count: 1, kind: math, why: "J2 z-component (3 − 5 z²/r²)" }
     "5.0": { count: 3, kind: math, why: "J2 closed form (5 z²/r²)" }
+  core/src/env/wind.rs:
+    "1.339": { count: 2, kind: sourced, ref: "von Kármán constant in eqs. 2.89 and 2.92, NASA/TM-2008-215633 §2.3.12 p. 2-99 – 2-100 (NTRS 20090022159); exact value Γ(1/3)/(√π Γ(5/6)) = 1.33898 (C105 part 2)" }
+    "3.0": { count: 3, kind: math, why: "Dryden lateral spectrum 1 + 3(Lω/V)² (TM-2008-215633 eq. 2.108), von Kármán exponent 8/3 (eq. 2.92), and √3 of the lateral filter zero a/√3 (eq. 2.110)" }
+    "5.0": { count: 1, kind: math, why: "von Kármán longitudinal exponent 5/6 (TM-2008-215633 eq. 2.89)" }
+    "6.0": { count: 2, kind: math, why: "von Kármán exponents 5/6 and 11/6 (TM-2008-215633 eqs. 2.89, 2.92)" }
+    "8.0": { count: 1, kind: math, why: "von Kármán lateral numerator 1 + (8/3)(1.339 LΩ)² (TM-2008-215633 eq. 2.92)" }
+    "11.0": { count: 1, kind: math, why: "von Kármán lateral exponent 11/6 (TM-2008-215633 eq. 2.92)" }
   core/src/fluid/pipe.rs:
     "0.25": { count: 1, kind: math, why: "Swamee–Jain explicit friction factor (starting guess)" }
     "0.9": { count: 1, kind: math, why: "Swamee–Jain exponent" }
