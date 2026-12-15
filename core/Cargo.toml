@@ -288,3 +288,7 @@ path = "../tests/checkpoints/C108_transition_catalytic.rs"
 [[test]]
 name = "C105_atmosphere_transition"
 path = "../tests/checkpoints/C105_atmosphere_transition.rs"
+
+[[test]]
+name = "C133_separation"
+path = "../tests/checkpoints/C133_separation.rs"
