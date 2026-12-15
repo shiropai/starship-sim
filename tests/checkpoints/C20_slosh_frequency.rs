@@ -115,8 +115,6 @@ fn c20_frequency_matches_independent_sp106_and_table_root() {
     println!("C20: ξ11 core = {xi_core:.9}, series = {xi_ind:.9}, A&S Table 9.5 = 1.84118");
     assert!((xi_ind - 1.84118).abs() < 5e-6, "independent root disagrees with the A&S table");
     assert!((xi_core - xi_ind).abs() < 1e-9);
-    // Broken root: first zero of J₁ (3.8317) in place of J₁′ must be caught.
-    assert!((3.8317f64 - xi_ind).abs() > 5e-4);
 
     let radius = 4.5; // test input
     let (mut worst_formula, mut worst_model) = (0.0f64, 0.0f64);
@@ -141,4 +139,65 @@ fn c20_frequency_matches_independent_sp106_and_table_root() {
     assert!(worst_model < 1e-2);
     assert!(worst_broken_tanh >= 1e-2, "dropped depth factor was not caught");
     assert!(worst_broken_root >= 1e-2, "wrong Bessel root was not caught");
+}
+
+/// D-70 (2): SP-106 experimental first-mode frequencies, Figure 2.22
+/// (Abramson 1966, NASA SP-106, report p. 47 = PDF p. 54; ref. 2.43), digitized
+/// in data/reference/c20/sp106_fig2_22.yaml. The tank in the experiment is a
+/// circular cylinder with a hemispherical bottom; h is measured from the
+/// lowest point, so eq. 2.19 (flat bottom) is not the same problem.
+///
+/// Bracket 【推導】: the first sloshing eigenvalue is the minimum of the
+/// Rayleigh quotient ∫_V |∇φ|² / ∫_F φ² over φ with ∫_F φ = 0 (F = free
+/// surface). Restricting a trial function of V′ to V ⊂ V′ (same F) keeps the
+/// denominator and does not raise the numerator, so λ(V) ≤ λ(V′), with
+/// ω² = g·λ. For h > a the liquid lies between a flat-bottom
+/// cylinder of depth h − a (inside it) and one of depth h (containing it), all
+/// with the same free surface, hence
+///   ω_flat(h − a) ≤ ω_exp(h) ≤ ω_flat(h).
+/// Only points with h/a > 1.05 are used (for h ≤ a the inner domain is empty).
+/// Tolerance: 0.01 in h/a and 0.01 in ω√(a/g), about one drawn line width
+/// (6 px at 600 dpi, see the yaml). Disclosure: these tolerances were chosen
+/// after the rough digitized values were seen. The experimental uncertainty
+/// of ref. 2.43 is 【找不到】.
+#[test]
+fn c20_sp106_fig2_22_experiment_within_domain_bracket() {
+    let text = include_str!("../../data/reference/c20/sp106_fig2_22.yaml");
+    let num = |line: &str, key: &str| -> f64 {
+        let i = line.find(key).unwrap() + key.len();
+        let rest = line[i..].trim_start();
+        let end = rest.find(|c: char| c == ',' || c == '}').unwrap();
+        rest[..end].trim().parse().unwrap()
+    };
+    let rows: Vec<(f64, f64)> = text
+        .lines()
+        .filter(|l| l.trim_start().starts_with("- { h_over_a:"))
+        .map(|l| (num(l, "h_over_a:"), num(l, "omega_param:")))
+        .collect();
+    assert_eq!(rows.len(), 12, "Figure 2.22 has 12 markers");
+
+    let (g, a, tol) = (9.80665f64, 1.0f64, 0.01f64);
+    let param = |depth: f64| try_first_mode_omega(g, a, depth).unwrap() * (a / g).sqrt();
+    let flat = |xi: f64, depth: f64| (xi * (xi * depth / a).tanh()).sqrt();
+    let deep = |xi: f64, _depth: f64| xi.sqrt();
+    let inside = |f: &dyn Fn(f64) -> f64, h: f64, y: f64| f(h - a - tol) - tol <= y && y <= f(h + tol) + tol;
+
+    let xi_ind = xi11_independent();
+    let (mut used, mut miss_root, mut miss_tanh) = (0, 0, 0);
+    for &(h, y) in rows.iter().filter(|r| r.0 > 1.05) {
+        let (lo, hi) = (param(h - a - tol), param(h + tol));
+        println!("C20: SP-106 Fig 2.22 h/a = {h:.4}: exp {y:.4}, bracket [{lo:.4}, {hi:.4}]");
+        assert!(lo - tol <= y && y <= hi + tol, "h/a = {h}: {y} outside [{lo}, {hi}]");
+        // The core and the independent eq. 2.19 agree at the bracket ends.
+        assert!((param(h + tol) - flat(xi_ind, h + tol)).abs() < 1e-12);
+        used += 1;
+        // Broken 1: J₁ zero (3.8317) in place of J₁′ zero.
+        if !inside(&|d| flat(3.8317, d), h, y) { miss_root += 1 }
+        // Broken 2: depth factor dropped.
+        if !inside(&|d| deep(xi_ind, d), h, y) { miss_tanh += 1 }
+    }
+    println!("C20: {used} experimental points in bracket; broken J1 root misses {miss_root}, broken no-tanh misses {miss_tanh}");
+    assert_eq!(used, 4);
+    assert!(miss_root >= 1, "wrong Bessel root was not caught by the experiment");
+    assert!(miss_tanh >= 1, "dropped depth factor was not caught by the experiment");
 }
