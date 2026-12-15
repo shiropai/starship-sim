@@ -16,6 +16,12 @@ whole_file:
   core/src/bench.rs: { kind: numerical, ref: "Performance harness (C48): fixed workload, results are timings only" }
   core/src/determinism.rs: { kind: math, ref: "SplitMix64 and Box–Muller algorithm constants (C42)" }
 literals:
+  core/src/acoustics/eldred.rs:
+    "0.005": { count: 1, kind: sourced, ref: "NASA SP-8072 (1971) eq. 1, printed p. 28: acoustic efficiency 0.5 % (C127, D-49)" }
+    "120.0": { count: 1, kind: sourced, ref: "NASA SP-8072 eq. 2, printed p. 28: sound power level re 1e-12 W" }
+    "11.0": { count: 1, kind: sourced, ref: "NASA SP-8072 eq. 5, printed p. 29: 10 log 4π as printed" }
+    "10.0": { count: 1, kind: unit, why: "decibels: 10 log10 of a power ratio" }
+    "6.0": { count: 1, kind: math, why: "one-third-octave band edges at f·2^(±1/6)" }
   core/src/aero/newtonian.rs:
     "4.0": { count: 1, kind: math, why: "Rayleigh pitot formula for Cp,max (C14)" }
   core/src/env/constants.rs:

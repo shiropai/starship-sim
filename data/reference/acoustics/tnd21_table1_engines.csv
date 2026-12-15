@@ -1,0 +1,13 @@
+# NASA TN D-21 (Mayes, Lanford, Hubbard, Langley, Aug 1959), "Near-field and
+# far-field noise surveys of solid-fuel rocket engines for a range of nozzle
+# exit pressures", NTRS 19890068228, Table I (printed p. 13, PDF p. 15),
+# read by Duet from the page image (the PDF text layer is garbled).
+# Units as printed: in^2, lb, psia, ft/s. Ve is the nozzle exit velocity
+# computed by the report's appendix method; Me for gamma = 1.22.
+engine,throat_area_in2,exit_area_in2,thrust_lb,chamber_pressure_psia,exit_pressure_psia,exit_velocity_ft_s,exit_mach
+A,2.45,9.82,6120,1541,65.0,7260,2.65
+B,2.45,12.27,7400,2021,61.3,7495,2.82
+C,2.45,27.98,6730,1728,17.3,8065,3.43
+D,2.45,38.04,8125,2160,14.3,8355,3.67
+E,2.45,64.54,7150,1918,6.4,8760,4.07
+F,1.77,6.54,1650,794,37.0,6600,2.59
