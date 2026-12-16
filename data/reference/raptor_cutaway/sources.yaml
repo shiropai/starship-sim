@@ -1,0 +1,310 @@
+# D-80（C125 資料）：Raptor 3 內部構造的公開參考，作為 1/4 剖面的外觀依據。
+# 依「資料查證類通用規則（第七批 R-資料）」與 SPEC C125。
+#
+# 規則：
+# - 只列「有這個部件」與「它在循環裡做什麼」的公開依據；SpaceX 沒有公開 Raptor 3 的內部幾何。
+# - 幾何狀態：
+#     undisclosed      未公開：SpaceX 沒有公開，不得推測尺寸；剖面上顯示「示意，非真實幾何」（SPEC C125）。
+#     simulator_value  模擬器已有的數值（data/vehicle.yaml），照抄其路徑、數值與狀態；不在此處另立數字。
+# - 存在依據狀態：
+#     sourced          來源直接寫出 Raptor 3 有此部件或特性。
+#     inferred         【推導】：來源寫的是全流量分級燃燒循環（或 Raptor 開發階段），由循環推到 Raptor 3。
+#   引用其他引擎（IPD、SSME）的描述時另標【類比】，只說明部件類型，不提供 Raptor 數字。
+# - 所有網頁與 PDF 於 2026-12-16 讀取；NTRS PDF 以 curl 下載後用 pdftotext 抽字，引文照抽出文字（OCR 錯字照錄）。
+
+read_date: '2026-12-16'
+
+documents:
+  spacex_v3_intro:
+    title: Introducing Starship V3
+    publisher: SpaceX
+    date: '2026-05-12'
+    url: https://www.spacex.com/updates#starship-v3
+    location: 「Raptor 3 Change Highlights」小節第 1–3 段
+    read_how: 雲端瀏覽器開啟 Updates 頁，以頁面快照讀該節全文
+  nasa_klem_2017:
+    title: LOX/Methane In-Space Propulsion Systems Technology Status and Gaps
+    publisher: NASA Glenn Research Center（Mark D. Klem），Southwest Emerging Technology Symposium (SETS) 2017
+    date: '2017'
+    url: https://ntrs.nasa.gov/api/citations/20170005557/downloads/20170005557.pdf
+    location: PDF 第 12 頁（投影片「Other Activities」）
+    read_how: curl 下載 PDF，pdftotext 抽字
+    format: pdf
+    bytes: 659673
+    sha256: 581a828d63f4d81478861eeb1ea8cb3f13d04df2f63725b1ce01295a740f6683
+  nasa_ballard_2014:
+    title: Liquid Propulsion Systems – Evolution & Advancements（Launch Vehicle Propulsion & Systems 課程講義）
+    publisher: Rick Ballard，AIAA Liquid Propulsion Technical Committee；NTRS 收錄
+    date: '2014'
+    date_note: 講義本身沒有印日期；2014 取自 NTRS 編號 20140002716 的年份【推導】。
+    url: https://ntrs.nasa.gov/api/citations/20140002716/downloads/20140002716.pdf
+    location: 投影片 4.20「Full-Flow SC Cycle」（PDF 第 72 頁）
+    read_how: curl 下載 PDF，pdftotext 抽字
+    format: pdf
+    bytes: 7443329
+    sha256: ecf163ed16eac37337c253be2858b52fa68747d214f9b931d1a380adb1d0286b
+  nasa_halchak_ch12:
+    title: Chapter 12, Materials for Liquid Propulsion Systems
+    publisher: John A. Halchak, James L. Cannon (NASA MSFC), Corey Brown (Aerojet-Rocketdyne)；NTRS 收錄
+    date: '2016'
+    date_note: 章節本身沒有印日期；2016 取自 NTRS 編號 20160008869 的年份【推導】。
+    url: https://ntrs.nasa.gov/api/citations/20160008869/downloads/20160008869.pdf
+    location: PDF 第 10–11 頁（分級燃燒循環說明，Figure 12-4 前後）
+    read_how: curl 下載 PDF，pdftotext 抽字
+    format: pdf
+    bytes: 6109967
+    sha256: eb6b02e1c6b6a175208d596a1103040a5131138e90b241eae3b3a6a4f123df9a
+  nasa_cook_iac2004:
+    title: Technology Innovations from NASA's Next Generation Launch Technology Program（IAC-04 論文）
+    publisher: Stephen A. Cook, Charles E. Morris Jr., Richard W. Tyson (NASA MSFC)
+    date: '2004'
+    url: https://ntrs.nasa.gov/api/citations/20040170473/downloads/20040170473.pdf?attachment=true
+    location: PDF 第 3–4 頁「Integrated Powerhead Demonstrator」一節
+    read_how: curl 下載 PDF，pdftotext 抽字（掃描檔 OCR，標題印成「TECHSOLOGY」）
+    format: pdf
+    bytes: 17713052
+    sha256: df59b8e1bd92c4fee9fc84583a326db802edc43d1685abbbd2b50fadef3bcfae
+
+# 循環層級的依據。
+cycle:
+  raptor_is_ffsc:
+    status: sourced
+    source: nasa_klem_2017
+    location: PDF 第 12 頁
+    quote: SpaceX – Raptor Development (738 Klbf, full flow staged combustion)
+    scope: Raptor 開發階段（738 klbf），不是 Raptor 3 的推力等級。
+  raptor3_is_ffsc:
+    status: inferred
+    label: 【推導】
+    reason: SpaceX 的 Raptor 3 說明沒有重述循環；Raptor 開發階段為全流量分級燃燒（raptor_is_ffsc），Raptor 3 的說明只列推力、感測器整合、點火系統與質量的改變，沒有提到改換循環，故推定仍為全流量分級燃燒。
+    raptor3_changes:
+      source: spacex_v3_intro
+      location: Raptor 3 Change Highlights 第 2 段
+      quote: Sensors and controllers are now internally integrated and covered by engine thermal protection, eliminating the need for individual engine shrouds on both Starship and Super Heavy. All engine variants will also now feature a redesigned ignition system.
+  ffsc_topology:
+    status: sourced
+    source: nasa_ballard_2014
+    location: 投影片 4.20
+    quote: Full-Flow SC Cycle Two TPAs with Two PBs
+    meaning: 全流量分級燃燒有兩組渦輪泵（TPA）與兩個預燃室（PB）。
+  staged_combustion_flow:
+    status: sourced
+    source: nasa_halchak_ch12
+    location: PDF 第 11 頁
+    quote: The hot gas produced by the preburner powers the turbines for the fuel and oxidizer pumps. Once it has left the turbines, the hot gas moves to the main injector and into the combustion chamber, where it joins the rest of the fuel and oxidizer.
+    note: 這段描述的是單一預燃室的分級燃燒；全流量時兩個預燃室各驅動一組渦輪（ffsc_topology）。
+
+# 剖面上的部件。每項的 existence 說明「有這個部件」的依據，geometry 說明能不能畫出真實尺寸。
+components:
+  main_combustion_chamber:
+    name: 主燃燒室
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.staged_combustion_flow, cycle.raptor3_is_ffsc ]
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      not_in_simulator: 模擬器 L1／L2 沒有燃燒室容積或特徵長度 L*，C125 列的「燃燒室容積」目前無模擬器數值可取。
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文 Raptor 3 小節：沒有燃燒室尺寸或容積。
+        - 2026-12-16 data/vehicle.yaml 的 raptor 區塊：沒有 chamber volume、L* 或燃燒室長度。
+  main_injector:
+    name: 主噴注器
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.staged_combustion_flow, cycle.raptor3_is_ffsc ]
+      analog:
+        label: 【類比】
+        reference_system: IPD（NASA／AFRL 全流量分級燃燒示範引擎，液氧／液氫）
+        source: nasa_cook_iac2004
+        location: PDF 第 4 頁
+        quote: large-scale, gas-gas main injector
+        meaning: 全流量循環的兩股推進劑都先經預燃室成為氣體，主噴注器為氣－氣式；Raptor 3 的噴注器形式未公開。
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文 Raptor 3 小節：沒有噴注器描述。
+  throat:
+    name: 喉部
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.raptor3_is_ffsc ]
+      note: 鐘形噴管必有喉部；此項只為記錄模擬器數值的位置。
+    geometry:
+      status: simulator_value
+      repo_path: raptor.raptor3.l1.throat_radius
+      value: 0.1107948
+      unit: m
+      repo_status: analog
+      label: 【類比】
+      reference_system: 2019 年 Raptor 助推器引擎（FAA Draft PEA Appendix G），Raptor 3 自己的值未公開
+  nozzle_exit:
+    name: 噴管出口
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.raptor3_is_ffsc ]
+    geometry:
+      status: simulator_value
+      repo_path: raptor.raptor3.l1.nozzle_area_ratio
+      value: 34.34
+      unit: '1'
+      repo_status: analog
+      label: 【類比】
+      reference_system: 2019 年 Raptor 助推器引擎（FAA Draft PEA Appendix G），Raptor 3 自己的值未公開
+    exit_diameter_check:
+      label: 【推導】
+      formula: D_e = 2 r_t √ε
+      value: 1.298523
+      unit: m
+      compare_with: raptor.raptor3.diameter
+      tolerance_m: 0.05
+      tolerance_reason: 官方外徑 1.3 m 只給到 0.1 m，容差取半格 0.05 m（看結果前訂定）。
+      note: 由類比喉部半徑與面積比推得的出口直徑與官方外徑一致，只說明兩個類比值彼此相容，不代表 Raptor 3 的喉部已知。
+  nozzle_contour:
+    name: 噴管輪廓
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.raptor3_is_ffsc ]
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      not_in_simulator: 模擬器 L2 是準一維等熵噴管（core/src/raptor/nozzle.rs），只用面積比，沒有輪廓曲線。
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文 Raptor 3 小節：沒有噴管輪廓。
+        - 2026-12-16 core/src/raptor/nozzle.rs：只有面積比與馬赫數關係，沒有 x–r 輪廓。
+  cooling_jacket:
+    name: 再生冷卻夾套（燃燒室與噴管壁內的冷卻通道）
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.raptor3_is_ffsc ]
+      repo_reference: raptor.raptor3.l1.nozzle_area_ratio 的 pages 欄引 FAA_APPG 的「regeneratively-cooled thrust chamber nozzle」（2019 年 Raptor，本次未重讀原文）
+      analog:
+        label: 【類比】
+        reference_system: IPD
+        source: nasa_cook_iac2004
+        location: PDF 第 4 頁
+        quote: a channel-wall nozzle
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文 Raptor 3 小節：沒有冷卻通道描述。
+  oxidizer_rich_preburner:
+    name: 富氧預燃室
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.ffsc_topology, cycle.raptor3_is_ffsc ]
+      analog:
+        label: 【類比】
+        reference_system: IPD
+        source: nasa_cook_iac2004
+        location: PDF 第 4 頁
+        quote: flight-weight. oxy- gen-nch preburner
+        note: OCR 原文如此，原句為 flight-weight oxygen-rich preburner。
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文 Raptor 3 小節：沒有預燃室描述。
+  fuel_rich_preburner:
+    name: 富燃預燃室
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.ffsc_topology, cycle.raptor3_is_ffsc ]
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文 Raptor 3 小節：沒有預燃室描述。
+  oxidizer_turbopump:
+    name: 液氧渦輪泵
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.ffsc_topology, cycle.raptor3_is_ffsc ]
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文 Raptor 3 小節：沒有渦輪泵描述。
+  fuel_turbopump:
+    name: 甲烷渦輪泵
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.ffsc_topology, cycle.raptor3_is_ffsc ]
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文 Raptor 3 小節：沒有渦輪泵描述。
+  hot_gas_ducts:
+    name: 渦輪排氣到主噴注器的熱氣管路
+    existence:
+      status: inferred
+      label: 【推導】
+      basis: [ cycle.staged_combustion_flow, cycle.raptor3_is_ffsc ]
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文 Raptor 3 小節：沒有管路描述。
+  integrated_sensors_controllers:
+    name: 內建感測器與控制器（引擎熱防護覆蓋）
+    existence:
+      status: sourced
+      source: spacex_v3_intro
+      location: Raptor 3 Change Highlights 第 2 段
+      quote: Sensors and controllers are now internally integrated and covered by engine thermal protection
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文：只說已內建並由熱防護覆蓋，沒有位置或尺寸。
+  ignition_system:
+    name: 點火系統
+    existence:
+      status: sourced
+      source: spacex_v3_intro
+      location: Raptor 3 Change Highlights 第 2 段
+      quote: All engine variants will also now feature a redesigned ignition system.
+    geometry:
+      status: undisclosed
+      label: 未公開
+      display: 示意，非真實幾何
+      search_log:
+        - 2026-12-16 SpaceX V3 介紹文：只說點火系統已重新設計，沒有形式、位置或尺寸。
+
+# 剖面外框沿用模擬器已有的官方外形尺寸（不另立數字）。
+envelope:
+  diameter: {repo_path: raptor.raptor3.diameter, value: 1.3, unit: m, repo_status: sourced}
+  height: {repo_path: raptor.raptor3.height, value: 2.9, unit: m, repo_status: sourced}
+
+not_found:
+  official_cutaway_image:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - 2026-12-16 SpaceX V3 介紹文與 Starship 載具頁：沒有 Raptor 3 剖面圖或內部示意圖。
+      - 2026-12-16 SpaceX Flickr 相簿經代理被拒（403），未讀。
+      - 2026-12-16 SpaceX 2026-06-05 歐盟公開說明書（content.spacex.com）經代理被拒（403），以網頁擷取只讀到前段，未見 Raptor 描述。
+    next_step: 若使用者開放 content.spacex.com，可再讀說明書的業務說明章節找 Raptor 循環描述。
