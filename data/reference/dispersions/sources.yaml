@@ -1,0 +1,435 @@
+# C116 / Duet D-58: sources of the dispersion parameters for the C116
+# Monte Carlo (thrust and specific impulse, mass, drag coefficient, density,
+# wind, sensor error). Each parameter names its source, the page or file it
+# comes from and the KIND of statistic the source gives (statistic_kinds
+# below): a 3-sigma value, a sample standard deviation and a bound are not the
+# same thing and must not be swapped when the Monte Carlo draws from them.
+# Rules: 第七批 R-資料 (Duet.md). Nothing here is a Starship or Raptor 3
+# measurement; Starship-specific values that no public source gives are
+# listed as unverified with their search log. Audited by
+# tests/lint/dispersion_sources.test.ts. No data/*.yaml file is changed.
+read_date: "2026-12-16"
+
+statistic_kinds:
+  three_sigma: "±3σ of a stated distribution, as printed by the source"
+  sample_sd: "sample standard deviation (1σ estimate) computed from observations"
+  percentile: "empirical percentile of observations"
+  bound: "an error bound or a largest difference; not a standard deviation and not a probability level"
+  extremes_three_sigma: "maximum (+3σ) and minimum (−3σ) deviation, given separately, as printed by the source"
+  one_sigma_from_uniform_bound: "σ = a/√3 from a bound ±a with no stated distribution (GUM, JCGM 100:2008 §4.3.7, the sensors.yaml rule)"
+  one_sigma_from_random_walk: "white-noise σ per sample from a random-walk coefficient: σ = RW/60 · √f_s"
+  not_stated: "the source gives a number without saying which statistic it is"
+
+documents:
+  hanson_beard_2010:
+    title: "Applying Monte Carlo Simulation to Launch Vehicle Design and Requirements Analysis"
+    author: "J. M. Hanson and B. B. Beard"
+    publisher: "NASA Marshall Space Flight Center (NASA/TP-2010-216447, M-1296)"
+    date: "2010-09"
+    ntrs: "20100038453"
+    url: https://ntrs.nasa.gov/citations/20100038453
+    pdf_url: https://ntrs.nasa.gov/api/citations/20100038453/downloads/20100038453.pdf
+    pdf_bytes: 17569517
+    pdf_sha256: e7a1567f662540ef8d57f94cfda1a9b9ded4439ce6f7387aec49bb6d21fa761a
+    rights: "NTRS copyright.determinationType GOV_PUBLIC_USE_PERMITTED"
+    page_note: "Report page 17 = PDF page 35 (Table 1; the column header reads Dispersed / Values (3σ) on two lines, header_quote gives the second); report page 16 = PDF page 34 (section 2.4.2). Born-digital text layer; Table 1 also checked on a 100 dpi render."
+  rocketdyne_r7450_1968:
+    title: "J-2 Engine Performance Analysis, Flight AS-501 (Apollo 4), S-II and S-IVB Stages"
+    author: "Rocketdyne Engineering (approved by P. D. Castenholz, J-2 Program Manager)"
+    publisher: "Rocketdyne, a Division of North American Rockwell Corporation, report R-7450-1, Contract NAS8-19"
+    date: "1968-05-17"
+    ntrs: "19680026222"
+    url: https://ntrs.nasa.gov/citations/19680026222
+    pdf_url: https://ntrs.nasa.gov/api/citations/19680026222/downloads/19680026222.pdf
+    pdf_bytes: 14593234
+    pdf_sha256: e2ceeb56795e3d79723e2747161183005abcd896eae6bb2a23de6026c7f06db1
+    rights: "NTRS copyright.determinationType GOV_PUBLIC_USE_PERMITTED"
+    page_note: "Scanned report with a poor OCR layer. Title page = PDF page 2; Table 10 (report page 68, printed sideways) = PDF page 78; engine narratives report pages 70 and 74 = PDF pages 80 and 87. All numbers below were read from 150-160 dpi renders of those pages, not from the OCR text."
+
+# Files already in this repository that carry a dispersion statistic with its
+# own source. D-58 copies the numbers the Monte Carlo needs and the test checks
+# that the copies still equal the files.
+repo_sources:
+  tm2008_density:
+    file: data/reference/tm2008_ksc_density_extremes.yaml
+    primary: "NASA/TM-2008-215633, Terrestrial Environment (Climatic) Criteria Guidelines, 2008 Revision, NTRS 20090022159, Table 3-14, p. 3-15 (PDF p. 240), KSC columns"
+    url: https://ntrs.nasa.gov/citations/20090022159
+  igra_starbase:
+    file: data/atmosphere/starbase/igra_usm00072250_stats.json
+    primary: "NOAA NCEI IGRA v2.2, station USM00072250 (Brownsville, TX), soundings 2006-2025, doi:10.7289/V5X63K0Q (Duet D-09, C98)"
+    url: https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-por/USM00072250-data.txt.zip
+    flag: 未解釋的系統差
+    flag_source: "docs/duet-review/D-09-review-2.md and data/reports/c98_ncei_comparison.json: the recomputed monthly means do not reproduce NCEI's own; C105 and every later reader must carry the flag"
+  c28_cd:
+    file: data/reference/aero/c28_cd_uncertainty.yaml
+    primary: "Supervisor ruling 17 (C28): Saturn V forebody C_AF analog against the SU2 cross-check of the Starship V3 stack"
+  ares_a106:
+    file: data/reference/aero_analogs/ares_a106_uq_figs19_24.yaml
+    primary: "Houlden, Favaregh and Hemsch, Quantification of the Uncertainties for the Ares I A106 Ascent Aerodynamic Database, 2010, NTRS 20100036626, Fig. 23 (p. 19) and Eq. (1) (p. 2), digitized by Duet D-29 (C101)"
+    url: https://ntrs.nasa.gov/citations/20100036626
+  sensors:
+    file: data/sensors.yaml
+    primary: "the data sheet named in each sensor's sources list (C79, C102); not re-read in D-58"
+
+parameters:
+  # ---------------------------------------------------------------- propulsion
+  - id: j2x_thrust_sample_3sigma
+    category: thrust
+    status: analog
+    label: 【類比】
+    document: hanson_beard_2010
+    page_pdf: 35
+    statistic: three_sigma
+    distribution: normal
+    value: 0.81
+    printed: "8.1000E-01"
+    unit: "% of mean thrust"
+    quote: "Thrust dispersion 296,000 lbf 8.1000E-01 % Normal"
+    header_quote: "Values (3σ)"
+    analog_of: "Raptor 3 thrust dispersion about its tag value on flight day"
+    similarity: "A pump-fed liquid rocket engine that is hot-fired before flight, so its tag values are measured; the table separates thrust, Isp and mixture ratio as the C116 model does (report section 2.4.2, p. 16)."
+    not_similar: "J-2X is an LOX/LH2 gas-generator engine, not a LOX/CH4 full-flow staged-combustion engine; and Table 1 is titled 'Sample of uncertainty table', i.e. an illustration of the format, not the J-2X program's released dispersion."
+    applicability: "Order of magnitude of a tested engine's flight-day thrust dispersion only. Use with the J-2 flight data below as a cross-check, never as a Raptor 3 value."
+  - id: j2x_isp_sample_3sigma
+    category: specific_impulse
+    status: analog
+    label: 【類比】
+    document: hanson_beard_2010
+    page_pdf: 35
+    statistic: three_sigma
+    distribution: normal
+    value: 0.48
+    printed: "4.8000E-01"
+    unit: "% of mean Isp"
+    quote: "Isp 450 s 4.8000E-01 % Normal"
+    header_quote: "Values (3σ)"
+    analog_of: "Raptor 3 specific-impulse dispersion about its tag value"
+    similarity: "Same table and same reasoning as j2x_thrust_sample_3sigma."
+    not_similar: "Same limits as j2x_thrust_sample_3sigma: other propellants and cycle, and a sample table."
+    applicability: "Order of magnitude only."
+  - id: j2x_mixture_ratio_sample_3sigma
+    category: mixture_ratio
+    status: analog
+    label: 【類比】
+    document: hanson_beard_2010
+    page_pdf: 35
+    statistic: three_sigma
+    distribution: normal
+    value: 0.54
+    printed: "5.4000E-01"
+    unit: "% of mean mixture ratio"
+    quote: "J-2X Mixture ratio dispersion 5.3 N/A 5.4000E-01 % Normal"
+    header_quote: "Values (3σ)"
+    analog_of: "Raptor 3 mixture-ratio dispersion (it sets the propellant residuals)"
+    similarity: "Same table and same reasoning as j2x_thrust_sample_3sigma."
+    not_similar: "Same limits as j2x_thrust_sample_3sigma."
+    applicability: "Order of magnitude only."
+  - id: j2_as501_s2_mainstage
+    category: thrust
+    also_covers: [specific_impulse, mixture_ratio]
+    status: analog
+    label: 【類比】
+    document: rocketdyne_r7450_1968
+    page_pdf: 78
+    statistic: sample_sd
+    statistic_note: "The table gives one value per engine and condition; the dispersions are computed here (derived, 【推導】) as sample standard deviations over the five S-II engines (n = 5, divisor n − 1)."
+    caption_quote: "TABLE 10 MAINSTAGE PERFORMANCE"
+    conditions_quote: "All performances given at 60 seconds from STDV signal."
+    basis_quote: "The values predicted for the flight are based on engine acceptance tests and any significant preflight hardware changes."
+    basis_page_pdf: 76
+    columns: [engine_acceptance, vehicle_acceptance, predicted_flight_tag, flight, flight_actual_conditions]
+    columns_note: "The first four columns are corrected to the report's standard altitude conditions (table footnote: pump inlet pressures and densities, tapoff and heat-exchanger flows, 15 hp auxiliary power, ambient pressure 0.0 psia); the last is at the actual flight conditions."
+    units: { thrust: lbf, mixture_ratio: "1", isp: s }
+    engines:
+      - { position: 1, serial: J2026, thrust: [228766, 231276, 228766, 230251, 232233], mixture_ratio: [5.526, 5.545, 5.526, 5.591, 5.662], isp: [425.4, 425.3, 425.4, 424.9, 424.3] }
+      - { position: 2, serial: J2043, thrust: [226371, 227516, 223266, 223049, 224996], mixture_ratio: [5.587, 5.549, 5.496, 5.473, 5.545], isp: [423.9, 424.4, 424.6, 425.0, 424.4] }
+      - { position: 3, serial: J2030, thrust: [223656, 225831, 223656, 222506, 225060], mixture_ratio: [5.437, 5.389, 5.437, 5.364, 5.407], isp: [425.6, 426.1, 425.6, 426.2, 425.9] }
+      - { position: 4, serial: J2035, thrust: [225108, 226006, 225108, 225716, 227709], mixture_ratio: [5.553, 5.482, 5.553, 5.512, 5.556], isp: [421.2, 421.9, 421.2, 421.6, 421.3] }
+      - { position: 5, serial: J2028, thrust: [226273, 221775, 223753, 221033, 224203], mixture_ratio: [5.498, 5.478, 5.408, 5.465, 5.504], isp: [423.2, 423.3, 423.9, 423.3, 423.1] }
+    narrative:
+      - { serial: J2026, page_pdf: 80, quote: "Predicted flight performance values are the same as engine acceptance values because there were no significant hardware changes preflight that would affect mainstage performance." }
+      - { serial: J2026, page_pdf: 80, quote: "During engine acceptance testing, the mixture ratio varied test-to-test from 5.47 to 5.58.", range: [5.47, 5.58] }
+      - { serial: J2043, page_pdf: 80, quote: "The predicted flight performance was based on engine acceptance data, with compensation for expected performance changes resulting from hardware changes made following vehicle acceptance." }
+      - { serial: J2030, page_pdf: 87, quote: "predicted flight values are the same as engine acceptance. However, actual flight performance came in lower than predicted by -1100 pounds and -0.073 mixture ratio units.", thrust_lbf: -1100, mixture_ratio: -0.073 }
+      - { serial: J2035, page_pdf: 87, quote: "Predicted flight performance values are the same as engine acceptance values because no major hardware changes were made. Thrust was as predicted, and mixture ratio was -0.04 mixture ratio units lower than engine acceptance.", mixture_ratio: -0.04 }
+      - { serial: J2028, page_pdf: 87, quote: "Predicted flight performance was based on engine acceptance values with compensation made for an expected performance shift because of an oxidizer turbopump change following vehicle acceptance." }
+    derived:
+      - name: flight_minus_tag_thrust_percent
+        tag: 【推導】
+        method: "100 (flight − predicted_flight_tag) / predicted_flight_tag per engine, standard altitude conditions; then the sample standard deviation over the five engines (n − 1)"
+        value: { per_engine: [0.649, -0.097, -0.514, 0.270, -1.216], mean: -0.182, sd: 0.721 }
+        unit: "%"
+      - name: flight_minus_tag_isp_percent
+        tag: 【推導】
+        method: "Same as flight_minus_tag_thrust_percent, for Isp"
+        value: { per_engine: [-0.118, 0.094, 0.141, 0.095, -0.142], mean: 0.014, sd: 0.133 }
+        unit: "%"
+      - name: engine_to_engine_acceptance_percent
+        tag: 【推導】
+        method: "sample standard deviation of the five engine-acceptance values divided by their mean (how much one engine differs from the next; the Monte Carlo replaces it with each engine's tag value when tags exist)"
+        value: { thrust_sd: 0.832, isp_sd: 0.424, mixture_ratio_sd: 1.032 }
+        unit: "%"
+    analog_of: "Raptor 3 flight-day performance about its tag (flight − tag) and engine-to-engine spread (acceptance)"
+    similarity: "Real flight and acceptance-test data of a cluster of identical pump-fed liquid engines on one stage (five J-2 on S-II, 33 Raptor on Super Heavy), reduced to a common standard condition, with the same three quantities (thrust, Isp, mixture ratio)."
+    not_similar: "J-2 is a 1960s LOX/LH2 gas-generator engine at about 0.23 MN; Raptor 3 is LOX/CH4 full-flow staged combustion at about 2.7 MN with throttling; five engines are a very small sample, so each sd has a wide confidence interval; the report is a contractor flight evaluation, not a dispersion specification."
+    applicability: "Cross-check of the size of flight-day (flight − tag) dispersions, report only. Not a Raptor 3 value."
+  - id: raptor3_performance_dispersion
+    category: thrust
+    also_covers: [specific_impulse, mixture_ratio]
+    status: unverified
+    note: "【找不到】 No public source gives Raptor 3 (or Raptor 2) acceptance-test or flight dispersions of thrust, Isp or mixture ratio. The two analogs above stand in, labelled 【類比】."
+    search_log:
+      - { date: "2026-12-16", where: "NTRS API", query: "Raptor engine", result: "one unrelated hit (coding theory); no SpaceX engine data" }
+      - { date: "2026-12-16", where: "NTRS API", query: "Merlin engine", result: "no SpaceX engine data" }
+      - { date: "2026-12-16", where: "NTRS API", query: "engine acceptance test / J-2 engine performance / F-1 engine performance / RS-25 performance", result: "J-2 AS-501 flight evaluation found (used above); no Raptor data" }
+      - { date: "2026-12-16", where: "data/vehicle.yaml and data/reference/raptor (repo)", query: "dispersion, sigma, uncertainty of Raptor 3 thrust or Isp", result: "nominal values and model adjustments only; no dispersion" }
+
+  # ---------------------------------------------------------------------- mass
+  - id: lo2_loaded_sample_3sigma
+    category: propellant_mass
+    status: analog
+    label: 【類比】
+    document: hanson_beard_2010
+    page_pdf: 35
+    statistic: three_sigma
+    distribution: normal
+    value: 0.73
+    printed: "7.3000E-01"
+    unit: "% of loaded LOX mass"
+    quote: "LO2 loaded 238,186.68 lbm 7.3000E-01 % Normal"
+    header_quote: "Values (3σ)"
+    analog_of: "Loaded LOX mass of Super Heavy and Ship"
+    similarity: "Cryogenic LOX loading of a large launch-vehicle stage."
+    not_similar: "Ares upper stage, about 108 t of LOX against several hundred tonnes per Starship stage; densified or subcooled loading is not addressed; a sample table."
+    applicability: "Order of magnitude of a loading dispersion only."
+  - id: lh2_loaded_sample_3sigma
+    category: propellant_mass
+    status: analog
+    label: 【類比】
+    document: hanson_beard_2010
+    page_pdf: 35
+    statistic: three_sigma
+    distribution: normal
+    value: 0.57
+    printed: "5.7000E-01"
+    unit: "% of loaded LH2 mass"
+    quote: "LH2 loaded 43,784.32 lbm 5.7000E-01 % Normal"
+    header_quote: "Values (3σ)"
+    analog_of: "Loaded liquid methane mass (no methane loading dispersion was found; see starship_ch4_and_dry_mass)"
+    similarity: "The fuel side of a cryogenic loading of the same stage."
+    not_similar: "Hydrogen, not methane: different density, boil-off and level-sensing behaviour; a sample table."
+    applicability: "Placeholder for the order of magnitude of the fuel loading dispersion only."
+  - id: starship_ch4_and_dry_mass
+    category: dry_mass
+    also_covers: [propellant_mass]
+    status: unverified
+    note: "【找不到】 No public source gives a dispersion of Super Heavy or Ship dry mass, or of liquid-methane loading for any vehicle. data/vehicle.yaml masses carry no dispersion."
+    search_log:
+      - { date: "2026-12-16", where: "NTRS API", query: "launch vehicle mass properties uncertainty dispersion", result: "no results" }
+      - { date: "2026-12-16", where: "NTRS API", query: "dry mass dispersion launch vehicle Monte Carlo", result: "no results" }
+      - { date: "2026-12-16", where: "NTRS 20110014646 (Vause and Starr, Trajectory-Based Loads for the Ares I-X), full text", query: "mass uncertainty values", result: "describes mass uncertainty qualitatively (p. 5); no number" }
+      - { date: "2026-12-16", where: "data/vehicle.yaml (repo)", query: "uncertainty or dispersion on masses", result: "none" }
+
+  # ------------------------------------------------------------------ aero
+  - id: ascent_cd_relative_bound_c28
+    category: drag_coefficient
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: c28_cd
+    statistic: bound
+    value: 0.575
+    unit: "relative (fraction of C_A)"
+    field: relative_uncertainty
+    note: "Ruling 17: the largest relative difference between the Saturn V analog and the SU2 cross-check (Mach 0.8). A bound for a ±band, not a σ; the file states the likely bias direction (true C_A above the smooth-body value)."
+  - id: ares_a106_caf_total_uncertainty
+    category: drag_coefficient
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: ares_a106
+    statistic: bound
+    statistic_note: "Eq. (1): the true coefficient is C ± U, an error bound; its repeatability part U_EXP is a 3σ limit (Eq. (5)). Absolute values do not transfer to Starship (supervisor D-29-review-1); only the shape against Mach does."
+    figure: 23
+    unit: "absolute C_AF"
+    mach_value: [[0.5, 0.08054], [0.8, 0.06899], [0.9, 0.06912], [0.95, 0.06914], [1.05, 0.13374], [1.1, 0.04196], [1.2, 0.04202], [1.4, 0.041], [1.6, 0.04013], [1.8, 0.04013], [2.0, 0.0364], [2.5, 0.03479], [3.0, 0.03365], [3.5, 0.03348], [4.0, 0.03348], [4.5, 0.0336]]
+
+  # --------------------------------------------------------------- density
+  - id: density_ksc_tm2008
+    category: density
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: tm2008_density
+    statistic: extremes_three_sigma
+    quote: "Atmospheric density maximum (+3s) and minimum (-3s) versus altitude for KSC and VAFB"
+    unit: "% deviation from the Patrick Reference Atmosphere PRA-63"
+    altitude_max_min: [[0, 12.0, -3.6], [2, 6.1, -3.0], [4, 3.7, -2.1], [6, 3.2, -2.2], [8, 3.1, -4.0], [10, 3.0, -6.8], [15, 7.0, -9.7], [20, 4.5, -6.1], [25, 5.9, -6.1], [30, 7.8, -7.3], [35, 10.3, -10.6], [40, 12.5, -14.8], [50, 16.3, -21.3], [60, 19.4, -25.4], [70, 23.6, -25.1], [80, 19.0, -18.9], [90, 10.9, -11.8]]
+    similarity: "Kennedy Space Center: a sea-level Gulf/Atlantic subtropical launch site (28.5 N) like Starbase (26.0 N)."
+    not_similar: "Not Starbase; the reference atmosphere is PRA-63, not US1976; the extremes are asymmetric, so a single σ (core/src/env/dispersion.rs takes the larger magnitude / 3) overstates one side."
+  - id: density_starbase_igra
+    category: density
+    status: sourced_in_repo
+    label: 【推導】
+    repo_source: igra_starbase
+    flag: 未解釋的系統差
+    statistic: sample_sd
+    unit: "kg/m^3"
+    note: "Dry-air density p/(R T) from the soundings (water vapour neglected; 【推導】 in the source file). Pressure levels, not altitudes. Carries the D-09 flag."
+    levels_ref: igra_levels
+  - id: wind_starbase_igra
+    category: wind
+    status: sourced_in_repo
+    label: 【推導】
+    repo_source: igra_starbase
+    flag: 未解釋的系統差
+    statistic: sample_sd
+    also_statistic: percentile
+    unit: "m/s"
+    note: "u (toward east) and v (toward north) sample standard deviations and wind-speed percentiles (Hyndman and Fan type 7), all months pooled, 2006-2025. Levels 7 hPa and 5 hPa have few soundings (n below 3000 and 22). Per-level statistics only: the vertical correlation the Monte Carlo needs is not in the file (Hanson and Beard 2010 p. 17 names it: 'Winds are correlated from one altitude to the next')."
+    levels_ref: igra_levels
+  # Copied from the IGRA file, rounded to 4 significant figures; n_u is the
+  # number of u reports at that level.
+  - id: igra_levels
+    category: table
+    status: sourced_in_repo
+    repo_source: igra_starbase
+    statistic: sample_sd
+    units: { n_u: "1", u_sd: m/s, v_sd: m/s, speed_p50: m/s, speed_p95: m/s, speed_p99: m/s, rho_mean: kg/m^3, rho_sd: kg/m^3 }
+    rows:
+      - { level: "surface", n_u: 14756, u_sd: 2.377, v_sd: 3.957, speed_p50: 4.1, speed_p95: 8.7, speed_p99: 10.8, rho_mean: 1.191, rho_sd: 0.03064 }
+      - { level: "1000 hPa", n_u: 14270, u_sd: 3.221, v_sd: 6.141, speed_p50: 7.2, speed_p95: 12.2, speed_p99: 14.9, rho_mean: 1.176, rho_sd: 0.02348 }
+      - { level: "925 hPa", n_u: 14533, u_sd: 3.706, v_sd: 8.39, speed_p50: 8.9, speed_p95: 18.5, speed_p99: 23.7, rho_mean: 1.102, rho_sd: 0.01851 }
+      - { level: "850 hPa", n_u: 14610, u_sd: 4.059, v_sd: 7.541, speed_p50: 7.4, speed_p95: 17.15, speed_p99: 22.0, rho_mean: 1.022, rho_sd: 0.01637 }
+      - { level: "700 hPa", n_u: 14619, u_sd: 6.032, v_sd: 5.496, speed_p50: 6.6, speed_p95: 15.9, speed_p99: 21.1, rho_mean: 0.8642, rho_sd: 0.009569 }
+      - { level: "500 hPa", n_u: 14605, u_sd: 9.636, v_sd: 6.564, speed_p50: 9.7, speed_p95: 26.3, speed_p99: 34.2, rho_mean: 0.6569, rho_sd: 0.007435 }
+      - { level: "400 hPa", n_u: 14581, u_sd: 12.14, v_sd: 8.013, speed_p50: 13.1, speed_p95: 34.2, speed_p99: 42.9, rho_mean: 0.549, rho_sd: 0.00725 }
+      - { level: "300 hPa", n_u: 14538, u_sd: 15.42, v_sd: 10.21, speed_p50: 18.8, speed_p95: 43.91, speed_p99: 55.36, rho_mean: 0.4381, rho_sd: 0.00633 }
+      - { level: "250 hPa", n_u: 14486, u_sd: 17.43, v_sd: 11.69, speed_p50: 22.6, speed_p95: 50.0, speed_p99: 61.2, rho_mean: 0.3802, rho_sd: 0.005313 }
+      - { level: "200 hPa", n_u: 14377, u_sd: 19.1, v_sd: 12.49, speed_p50: 26.0, speed_p95: 53.5, speed_p99: 63.8, rho_mean: 0.3186, rho_sd: 0.004042 }
+      - { level: "150 hPa", n_u: 14307, u_sd: 17.89, v_sd: 10.62, speed_p50: 24.4, speed_p95: 48.0, speed_p99: 56.7, rho_mean: 0.2505, rho_sd: 0.00348 }
+      - { level: "100 hPa", n_u: 13824, u_sd: 13.98, v_sd: 7.168, speed_p50: 14.7, speed_p95: 33.8, speed_p99: 40.6, rho_mean: 0.1739, rho_sd: 0.002748 }
+      - { level: "70 hPa", n_u: 14225, u_sd: 10.68, v_sd: 4.94, speed_p50: 10.3, speed_p95: 20.3, speed_p99: 25.1, rho_mean: 0.1208, rho_sd: 0.002134 }
+      - { level: "50 hPa", n_u: 14220, u_sd: 9.149, v_sd: 3.74, speed_p50: 8.4, speed_p95: 18.2, speed_p99: 21.2, rho_mean: 0.08357, rho_sd: 0.001284 }
+      - { level: "30 hPa", n_u: 14155, u_sd: 10.61, v_sd: 3.427, speed_p50: 9.7, speed_p95: 22.6, speed_p99: 26.35, rho_mean: 0.04828, rho_sd: 0.0006436 }
+      - { level: "20 hPa", n_u: 13995, u_sd: 12.87, v_sd: 3.821, speed_p50: 11.6, speed_p95: 25.5, speed_p99: 29.8, rho_mean: 0.03145, rho_sd: 0.0004674 }
+      - { level: "10 hPa", n_u: 11735, u_sd: 17.74, v_sd: 5.22, speed_p50: 16.0, speed_p95: 31.4, speed_p99: 37.2, rho_mean: 0.01519, rho_sd: 0.0002823 }
+      - { level: "7 hPa", n_u: 2959, u_sd: 20.39, v_sd: 6.994, speed_p50: 19.0, speed_p95: 36.5, speed_p99: 43.74, rho_mean: 0.01048, rho_sd: 0.0002147 }
+      - { level: "5 hPa", n_u: 22, u_sd: 20.84, v_sd: 7.942, speed_p50: 20.6, speed_p95: 33.78, speed_p99: 37.51, rho_mean: 0.00736, rho_sd: 0.0001933 }
+
+  # ----------------------------------------------------------------- sensors
+  # One entry per data-sheet rule in data/sensors.yaml (noise_sigma). The
+  # bound is given as the data sheet states it (as quoted in the sensor's
+  # note); the test recomputes σ from it and from the sensor's own range_max
+  # or sample_rate, and checks the result against noise_sigma.
+  - id: sensor_pressure_taber_2911
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: TABER_2911
+    statistic: one_sigma_from_uniform_bound
+    bound: { kind: fraction_of_range_max, fraction: 0.0025 }
+    bound_quote: "static error band ±0.25 % FSO"
+    sensor_ids: [sh_lox_ullage_pressure, sh_ch4_ullage_pressure, ss_lox_ullage_pressure, ss_ch4_ullage_pressure, sh_center_engine_pc, ss_rvac_pc]
+  - id: sensor_level_ami_175
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: AMI_175
+    statistic: one_sigma_from_uniform_bound
+    bound: { kind: fraction_of_range_max, fraction: 0.001 }
+    bound_quote: "accuracy ±0.1 % of span"
+    sensor_ids: [sh_lox_level, sh_ch4_level, ss_header_lox_level]
+  - id: sensor_heat_flux_medtherm_64
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: MEDTHERM_64
+    statistic: one_sigma_from_uniform_bound
+    bound: { kind: fraction_of_range_max, fraction: 0.005 }
+    bound_quote: "repeatability ±1/2 % of the 500 Btu/(ft2 s) range"
+    sensor_ids: [ss_stag_heat_flux]
+  - id: sensor_angle_gdots_resolver
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: GDOTS_PANCAKE
+    statistic: one_sigma_from_uniform_bound
+    bound: { kind: absolute, value: 0.16666666666666666, unit: deg, from: "10 arcmin = 10/60 deg" }
+    bound_quote: "maximum error ±10′"
+    sensor_ids: [sh_gridfin_angle, ss_flap_fwd_left_angle]
+  - id: sensor_thermocouple_low_range
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: NIST_MONO175
+    statistic: one_sigma_from_uniform_bound
+    bound: { kind: absolute, value: 2.2, unit: K }
+    bound_quote: "±2.2 °C (the bound up to 293 °C"
+    sensor_ids: [sh_aft_skin_temp, ss_tile_backface_temp]
+    note: "The primary (NIST Monograph 175, quoting ASTM E230-87) is on nvlpubs.nist.gov, which the Duet environment cannot reach; the value rests on the C79 reading."
+  - id: sensor_thermocouple_preburner
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: NIST_MONO175
+    statistic: one_sigma_from_uniform_bound
+    bound: { kind: percent_of_reading, percent: 0.75, reading_celsius: 750 }
+    bound_quote: "±0.75 % of 750 °C"
+    sensor_ids: [sh_center_engine_opb_temp]
+    note: "Same primary and same access limit as sensor_thermocouple_low_range; the 750 °C reading is the sensors.yaml choice (about the preburner gas temperature)."
+  - id: sensor_thermocouple_tile
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: NIST_MONO175
+    statistic: one_sigma_from_uniform_bound
+    bound: { kind: percent_of_reading, percent: 0.5, reading_celsius: 1200 }
+    bound_quote: "±0.5 % of 1200 °C"
+    sensor_ids: [ss_tile_temp_windward]
+    note: "Same primary and same access limit as sensor_thermocouple_low_range; the 1200 °C reading is the sensors.yaml choice (mid-range entry tile surface)."
+  - id: sensor_gnss_trutrak
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: L3HARRIS_TRUTRAK_M_HDA
+    statistic: one_sigma_from_uniform_bound
+    source_statistic: not_stated
+    bounds: { position_m: 20, velocity_m_s: 0.9 }
+    bound_quote: "accuracy Position < 20 m, Velocity < 0.9 m/s (statistic not stated)"
+    sensor_ids_position: [sh_nav_altitude, ss_nav_altitude]
+    sensor_ids_velocity: [sh_nav_speed, ss_nav_speed]
+    note: "The data sheet does not say which statistic '< 20 m' is; treating it as a uniform bound is the sensors.yaml assumption (G-06-review-1), with σ = a as the report-only sensitivity case."
+  - id: sensor_accelerometer_isa100c
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: NOVATEL_ISA100C
+    statistic: one_sigma_from_random_walk
+    random_walk: { value: 0.018, unit: "m/s/sqrt(h)" }
+    bound_quote: "N = 0.018/60 = 3.0e-4 m/s/sqrt(s)"
+    sensor_ids: [sh_imu_accel_axial, ss_imu_accel_axial]
+  - id: sensor_gyro_ln200
+    category: sensor
+    status: sourced_in_repo
+    label: 【類比】
+    repo_source: sensors
+    source_key: NOVATEL_LN200
+    statistic: one_sigma_from_random_walk
+    random_walk: { value: 0.07, unit: "deg/sqrt(h)" }
+    bound_quote: "angle random walk 0.07 °/√h"
+    sensor_ids: [sh_imu_rate_pitch, ss_imu_rate_roll]
+  - id: sensor_dynamic_pressure
+    category: sensor
+    status: unverified
+    note: "【找不到】 ss_dynamic_pressure.noise_sigma (80 Pa) has status simulated and no source in data/sensors.yaml; no flush-air-data or pitot accuracy for a launch vehicle was found to replace it."
+    search_log:
+      - { date: "2026-12-16", where: "data/sensors.yaml (repo)", query: "sources of ss_dynamic_pressure.noise_sigma", result: "status simulated, no sources list" }
+      - { date: "2026-12-16", where: "data/sensors.yaml sources (HUEBNER_IAC09, GOUSHCHA_DFI)", query: "dynamic pressure measurement accuracy", result: "these are cited in sensors.yaml for instrumentation lists, not for an accuracy value; not re-read in D-58" }
+      - { date: "2026-12-16", where: "NTRS API", query: "aerodynamic database uncertainty axial force coefficient launch vehicle", result: "aerodynamic uncertainty papers only; no air-data sensor accuracy" }
