@@ -1,0 +1,318 @@
+# D-77 / C44 part 1 — third-party data, code and asset licence inventory.
+# Lists every external dataset, document, code and asset the repository uses:
+# each subdirectory and top-level file of data/reference/, data fetched by
+# download scripts, code ported from outside, and the direct software
+# dependencies. Each item records its licence or terms of use, where that was
+# read, and the attribution format; anything whose terms were not confirmed
+# from a page or record read on read_date is status 待查證 with a reason.
+# General rule (Duet.md, 第七批 R-資料): only this file and
+# tests/lint/licenses_inventory.test.ts are added; nothing else is changed.
+#
+# rights.status values:
+#   ntrs_gov_public_use  - the NTRS citation record (API) gives
+#                          copyright.determinationType GOV_PUBLIC_USE_PERMITTED
+#   ntrs_public_use      - same, determinationType PUBLIC_USE_PERMITTED
+#   public_domain_us     - the publisher's own policy states the data are in
+#                          the public domain in the United States
+#   spdx                 - licence field of the package's own metadata, read
+#                          from the installed copy (SPDX expression)
+#   project              - made by this project; covered by LICENSE (MIT)
+#   待查證               - terms not confirmed; `reason` says why
+# Not legal advice: the inventory records what each source states.
+read_date: "2026-12-16"
+
+project:
+  license: MIT
+  file: LICENSE
+  note: "README.md: the code is released under the MIT licence, chosen by Nicholas on 2026-12-04."
+
+terms:
+  ntrs_record:
+    title: "NASA Technical Reports Server (NTRS) citation record, field copyright.determinationType"
+    url_pattern: "https://ntrs.nasa.gov/api/citations/{ntrs}"
+    note: "Each NTRS item below carries the determinationType read from its own record on read_date. NASA's STI disclaimer page (sti.nasa.gov/disclaimers), which explains the terms for NASA documents, could not be fetched from this session (network proxy refused the host), so the meaning of each code is taken only from its name; an item whose record says MAY_INCLUDE_COPYRIGHT_MATERIAL is 待查證."
+  ncei_open_data:
+    title: "NESDIS/NCEI Open Data Policy, NCEI-PD-10-2-02"
+    publisher: "NOAA/NESDIS/NCEI"
+    date: "2022-12-14"
+    url: "https://www.ncei.noaa.gov/sites/default/files/2023-12/NCEI%20PD-10-2-02%20-%20Open%20Data%20Policy%20Signed.pdf"
+    pdf_bytes: 334827
+    pdf_sha256: "575f4b269ea2c7c963573e4e9b8f40288e3a78442b19ef6dafdc9f4bfd52eb4a"
+    page_pdf: 3
+    quote: "Environmental data and information produced by NOAA or any Federal agency are available fully and openly to data users unless explicitly exempt from release by Federal law, regulation or policy. These data are in the public domain in the United States."
+
+attribution_formats:
+  ntrs: "Author(s), Title, report or publication, date, NTRS <id>, https://ntrs.nasa.gov/citations/<id> (as in each data file header)."
+  web: "Publisher, page or document title, URL, date accessed (as in each data file header)."
+  package: "Package name and version with its licence; keep the package's own licence file when redistributing."
+
+reference:
+  - path: data/reference/aero
+    kind: directory
+    items:
+      - id: saturn_v_aerothermo_1969
+        title: "Saturn V Aerothermodynamics Flight Evaluation Summary - AS-501 Through AS-503 (D5-15796-1)"
+        ntrs: "20160013592"
+        url: "https://ntrs.nasa.gov/citations/20160013592"
+        used_in: [data/reference/aero/saturn_v_forebody_caf.yaml, data/reference/aero/saturn_v_base_pressure.yaml, data/reference/aero/c28_cd_uncertainty.yaml]
+        rights: { status: ntrs_public_use, determination: PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20160013592" }
+        attribution: ntrs
+        note: "Contractor document (contract NAS8-5608 per the NTRS record)."
+      - id: moss_2006_orion
+        title: "J. N. Moss, F. A. Greene, K. A. Boyles, Orion Aerodynamics for Hypersonic Free Molecular to Continuum Conditions, AIAA 2006-8081"
+        ntrs: "20060056443"
+        url: "https://ntrs.nasa.gov/citations/20060056443"
+        other_urls: ["https://ntrs.nasa.gov/api/citations/20060056443"]
+        used_in: [data/reference/aero/orion_moss2006.yaml]
+        rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20060056443" }
+        attribution: ntrs
+      - id: c28_su2_cross_check
+        title: "SU2 cross-check of the Starship V3 stack forebody drag (computed by this project)"
+        used_in: [data/reference/aero/c28_cd_uncertainty.yaml]
+        rights: { status: project }
+        attribution: "starship-sim (MIT)"
+        note: "Numbers computed by this project with the SU2 solver (tools/su2/ is not in git); SU2's own licence is listed under code.tools."
+
+  - path: data/reference/aero_analogs
+    kind: directory
+    items:
+      - id: houlden_2010_ares_a106
+        title: "H. P. Houlden, A. L. Favaregh, M. J. Hemsch, Quantification of the Uncertainties for the Ares I A106 Ascent Aerodynamic Database, 2010"
+        ntrs: "20100036626"
+        url: "https://ntrs.nasa.gov/citations/20100036626"
+        other_urls: ["https://ntrs.nasa.gov/api/citations/20100036626"]
+        used_in: [data/reference/aero_analogs/ares_a106_uq_figs19_24.yaml]
+        rights: { status: ntrs_public_use, determination: PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20100036626" }
+        attribution: ntrs
+      - id: bauer_2011_aresix
+        title: "S. X. S. Bauer, S. E. Krist, W. B. Compton, Generation of the Ares I-X Flight Test Vehicle Aerodynamic Data Book and Comparison To Flight, AIAA ASM 2011"
+        ntrs: "20110005493"
+        url: "https://ntrs.nasa.gov/citations/20110005493"
+        other_urls: ["https://ntrs.nasa.gov/api/citations/20110005493"]
+        used_in: [data/reference/aero_analogs/aresix_fig15.yaml]
+        rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20110005493" }
+        attribution: ntrs
+      - id: blanchard_1994_rarefied
+        title: "R. C. Blanchard, K. T. Larman, C. D. Moats, Rarefied-Flow Shuttle Aerodynamics Flight Model, J. Spacecraft and Rockets 31(4), 1994"
+        ntrs: "19960023958"
+        url: "https://ntrs.nasa.gov/citations/19960023958"
+        other_urls: ["https://ntrs.nasa.gov/api/citations/19960023958"]
+        used_in: [data/reference/aero_analogs/blm1994_fig11.yaml]
+        rights: { status: ntrs_public_use, determination: PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19960023958" }
+        attribution: ntrs
+        note: "Journal article (AIAA); the NTRS record gives PUBLIC_USE_PERMITTED."
+      - id: aero_analogs_digitizer_tools
+        title: "Digitizing scripts and seeds under aero_analogs/tools (written by this project)"
+        used_in: [data/reference/aero_analogs/tools/fig11_digitize.py, data/reference/aero_analogs/tools/aix_fig15.py]
+        rights: { status: project }
+        attribution: "starship-sim (MIT)"
+
+  - path: data/reference/c100
+    kind: directory
+    items:
+      - { id: sutton_graves_1971, title: "K. Sutton, R. A. Graves Jr., A General Stagnation-Point Convective Heating Equation for Arbitrary Gas Mixtures", ntrs: "19720003329", url: "https://ntrs.nasa.gov/citations/19720003329", used_in: [data/reference/c100/entry_placeholders.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19720003329" }, attribution: ntrs }
+      - { id: young_underwood_1983, title: "J. C. Young, J. M. Underwood, The Development of Aerodynamic Uncertainties for the Space Shuttle Orbiter", ntrs: "19840002097", url: "https://ntrs.nasa.gov/citations/19840002097", used_in: [data/reference/c100/entry_placeholders.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19840002097" }, attribution: ntrs }
+      - { id: joosten_1985, title: "B. K. Joosten, Descent Guidance and Mission Planning for Space Shuttle", ntrs: "19850008593", url: "https://ntrs.nasa.gov/citations/19850008593", used_in: [data/reference/c100/entry_placeholders.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19850008593" }, attribution: ntrs }
+      - { id: gamble_1985, title: "J. D. Gamble, D. R. Cooke, J. M. Underwood, H. W. Stone Jr., The Development and Application of Aerodynamic Uncertainties: And Flight Test Verification for the Space Shuttle Orbiter", ntrs: "19850008601", url: "https://ntrs.nasa.gov/citations/19850008601", used_in: [data/reference/c100/entry_placeholders.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19850008601" }, attribution: ntrs }
+      - { id: tauber_1989, title: "M. E. Tauber, A Review of High-Speed, Convective, Heat-Transfer Computation Methods (NASA TP-2914)", ntrs: "19890017745", url: "https://ntrs.nasa.gov/citations/19890017745", used_in: [data/reference/c100/entry_placeholders.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19890017745" }, attribution: ntrs }
+      - { id: mcbride_2002, title: "B. J. McBride, M. J. Zehe, S. Gordon, NASA Glenn Coefficients for Calculating Thermodynamic Properties of Individual Species", ntrs: "20020085330", url: "https://ntrs.nasa.gov/citations/20020085330", used_in: [data/reference/c100/entry_placeholders.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20020085330" }, attribution: ntrs }
+      - { id: bibb_2011_orion, title: "K. L. Bibb, E. L. Walker, P. E. Robinson, Development of the Orion Crew Module Static Aerodynamic Database: Hypersonic - Part 1", ntrs: "20110013644", url: "https://ntrs.nasa.gov/citations/20110013644", used_in: [data/reference/c100/entry_placeholders.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20110013644" }, attribution: ntrs }
+      - id: spacex_starship_page
+        title: "SpaceX, Starship vehicle page"
+        url: "https://www.spacex.com/vehicles/starship"
+        used_in: [data/reference/c100/entry_placeholders.yaml]
+        rights: { status: 待查證, reason: "SpaceX website terms of use not read; only figures quoted from the page are stored, not page content." }
+        attribution: web
+
+  - path: data/reference/c108
+    kind: directory
+    items:
+      - id: berry_horvath_2007
+        title: "S. A. Berry, T. J. Horvath, Discrete Roughness Transition for Hypersonic Flight Vehicles, AIAA-2007-0307"
+        ntrs: "20070005149"
+        url: "https://ntrs.nasa.gov/citations/20070005149"
+        used_in: [data/reference/c108/berry_horvath_fig9_flight.csv, data/reference/c108/capture.md]
+        rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20070005149" }
+        attribution: ntrs
+      - id: c108_digitizer_tools
+        title: "Marker digitizing scripts fig9_markers.py and fig9_two_disc.py (written by this project)"
+        used_in: [data/reference/c108/fig9_markers.py, data/reference/c108/fig9_two_disc.py]
+        rights: { status: project }
+        attribution: "starship-sim (MIT)"
+
+  - path: data/reference/gpu
+    kind: directory
+    items:
+      - id: notebookcheck_gpu_pages
+        title: "Notebookcheck GPU benchmark pages (Apple M4 Pro 16-core, Apple M1, Intel Iris Xe G7 96EUs)"
+        url: "https://www.notebookcheck.net/Apple-M4-Pro-16-Core-GPU-Benchmarks-and-Specs.937474.0.html"
+        other_urls: ["https://www.notebookcheck.net/Apple-M1-GPU-Benchmarks-and-Specs.503610.0.html", "https://www.notebookcheck.net/Intel-Tiger-Lake-U-Xe-Graphics-G7-96EUs-GPU-Benchmarks-and-Specs.462145.0.html"]
+        used_in: [data/reference/gpu/c39_scaling.yaml]
+        rights: { status: 待查證, reason: "Notebookcheck terms of use not read; only benchmark figures (minimum, median, maximum) are stored, with the page URLs." }
+        attribution: web
+
+  - path: data/reference/nrlmsise00
+    kind: directory
+    items:
+      - id: nrlmsise00_test_output
+        title: "NRLMSISE-00 official test driver output (NRL, MSISE-00 01-FEB-02), from NASA SPDF"
+        url: "https://spdf.gsfc.nasa.gov/pub/models/old_nonpublic/old_models_from_nssdc/atmospheric/msis/nrlmsise00"
+        used_in: [data/reference/nrlmsise00/nrlmsise00_output.txt, data/reference/nrlmsise00/README.md]
+        rights: { status: 待查證, reason: "No licence or terms statement was read for the NRLMSISE-00 Fortran distribution on SPDF; the output file is stored unmodified." }
+        attribution: "J. M. Picone, A. E. Hedin, D. P. Drob (NRL), NRLMSISE-00, distributed by NASA SPDF, URL above."
+
+  - path: data/reference/raptor
+    kind: directory
+    items:
+      - id: rocketdyne_ssme_orientation_1998
+        title: "Space Shuttle Main Engine Orientation (BC98-04), Rocketdyne Propulsion & Power (Boeing), June 1998, Stanford course copy"
+        url: "http://large.stanford.edu/courses/2011/ph240/nguyen1/docs/SSME_PRESENTATION.pdf"
+        used_in: [data/reference/raptor/c99_reference_engines.yaml]
+        rights: { status: 待查證, reason: "Industry briefing hosted on a Stanford course page; no terms or licence statement was read. Only values are quoted." }
+        attribution: web
+      - id: martensson_2008_turbomachinery
+        title: "H. Mårtensson et al., Rocket Engines: Turbomachinery, NATO RTO-EN-AVT-150 Paper 5, 2008"
+        url: "https://publications.sto.nato.int/publications/STO%20Educational%20Notes/RTO-EN-AVT-150/EN-AVT-150-05.pdf"
+        used_in: [data/reference/raptor/c99_reference_engines.yaml]
+        rights: { status: 待查證, reason: "NATO STO publication terms not read (the STO site cannot be reached from this session). Only values are quoted." }
+        attribution: web
+      - id: rocketdyne_ussr_launcher_1990
+        title: "Space Transportation Propulsion / USSR Launcher Technology - 1990 (Rocketdyne briefing)"
+        ntrs: "19910018906"
+        url: "https://ntrs.nasa.gov/citations/19910018906"
+        used_in: [data/reference/raptor/c99_reference_engines.yaml]
+        rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19910018906" }
+        attribution: ntrs
+
+  - path: data/reference/sensors
+    kind: directory
+    consulted_only:
+      ntrs: ["20150020957", "20205006557", "20205010358"]
+      note: "NTRS ids named only in a search_log of c79_c140_records.yaml as reports checked that gave no value; no data from them is stored."
+    items:
+      - id: novatel_oem7_imu_docs
+        title: "NovAtel OEM7 documentation D100402, HG1700 and LN-200 IMU performance pages"
+        url: "https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm"
+        other_urls: ["https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/LN_200_IMU_Performance.htm"]
+        used_in: [data/reference/sensors/c79_c140_records.yaml]
+        rights: { status: 待查證, reason: "Manufacturer documentation; NovAtel terms of use not read. Only specification values are quoted." }
+        attribution: web
+      - id: honeywell_hg1700_page
+        title: "Honeywell Aerospace, HG1700 Inertial Measurement Unit product page"
+        url: "https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit"
+        used_in: [data/reference/sensors/c79_c140_records.yaml]
+        rights: { status: 待查證, reason: "Manufacturer product page; Honeywell terms of use not read. Only specification values are quoted." }
+        attribution: web
+      - id: usa007263_fcs_workbook
+        title: "FCS/Effectors Workbook, FCS/EFF 21002, USA007263 Rev. B (ibiblio copy of a NASA file)"
+        url: "https://ibiblio.org/apollo/Shuttle/383446main_fcs_effectors_workbook_21002.pdf"
+        used_in: [data/reference/sensors/c79_c140_records.yaml]
+        rights: { status: 待查證, reason: "Contractor training workbook read from a third-party mirror; no NTRS record or terms statement was read." }
+        attribution: web
+      - id: jaxa_qts_2180b
+        title: "JAXA-QTS-2180B, Temperature Sensors, Platinum, High Reliability, Space Use, General Specification for"
+        url: "https://ssl.tksc.jaxa.jp/eeepitnl/en/qts/q_level_1/QAE2180B.pdf"
+        used_in: [data/reference/sensors/c79_c140_records.yaml]
+        rights: { status: 待查證, reason: "JAXA site terms of use not read. Only specification values are quoted." }
+        attribution: web
+      - { id: ricks_1989_srm, title: "G. A. Ricks, Flight Motor Set 360T004 (STS-30R), Volume 1: System Overview", ntrs: "19910020949", url: "https://ntrs.nasa.gov/citations/19910020949", used_in: [data/reference/sensors/c79_c140_records.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19910020949" }, attribution: ntrs }
+      - { id: edwards_1993_capacitance, title: "L. G. Edwards, M. Haberbusch, Temperature and Pressure Effects on Capacitance Probe Cryogenic Liquid Level Measurement Accuracy, NASA CR-190763", ntrs: "19940012048", url: "https://ntrs.nasa.gov/citations/19940012048", used_in: [data/reference/sensors/c79_c140_records.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19940012048" }, attribution: ntrs }
+      - { id: holt_2016_eft1, title: "G. N. Holt, A. Brown, Orion Exploration Flight Test 1 (EFT-1) Best Estimated Trajectory Development", ntrs: "20160001184", url: "https://ntrs.nasa.gov/citations/20160001184", used_in: [data/reference/sensors/c79_c140_records.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20160001184" }, attribution: ntrs }
+      - { id: anzalone_2020_nav, title: "E. J. Anzalone, N. Hoen, T. Park, C. Weyandt, Hardware Verification and Validation for a Navigation Sensor Software Model in Support of Flight Vehicle Performance Analysis", ntrs: "20230009354", url: "https://ntrs.nasa.gov/citations/20230009354", used_in: [data/reference/sensors/c79_c140_records.yaml], rights: { status: ntrs_public_use, determination: PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20230009354" }, attribution: ntrs }
+      - id: atkins_2024_artemis
+        title: "T. Atkins, D. M. Gillespie, T. Honeycutt, M. J. Casiano et al., Artemis I Flight Instrumentation Data Quality Assessment and Processing, AIAA SciTech 2024"
+        ntrs: "20230017158"
+        url: "https://ntrs.nasa.gov/citations/20230017158"
+        used_in: [data/reference/sensors/c79_c140_records.yaml]
+        rights: { status: 待查證, determination: MAY_INCLUDE_COPYRIGHT_MATERIAL, evidence_url: "https://ntrs.nasa.gov/api/citations/20230017158", reason: "The NTRS record says the paper may include copyright material (AIAA conference paper); only values are quoted." }
+        attribution: ntrs
+
+  - path: data/reference/space_weather
+    kind: directory
+    items:
+      - id: celestrak_sw_all
+        title: "CelesTrak space weather data SW-All.csv (daily Kp/Ap from GFZ Potsdam, F10.7 from NRC Canada), selected rows"
+        url: "https://celestrak.org/SpaceData/SW-All.csv"
+        used_in: [data/reference/space_weather/celestrak_sw_rows.csv]
+        rights: { status: 待查證, reason: "Rows copied from CelesTrak; neither CelesTrak's terms nor the upstream GFZ (Kp, Ap) and NRC (F10.7) data licences were read." }
+        attribution: "CelesTrak, SW-All.csv (Kp/Ap: GFZ Potsdam; F10.7: NRC Canada), URL above, downloaded 2026-12-05 (data/entry.yaml CELESTRAK_SW)."
+
+  - path: data/reference/webcast
+    kind: directory
+    items:
+      - id: spacex_webcast_readings
+        title: "Speed, altitude and mission-clock readings taken once per second from official SpaceX broadcasts on X (Flights 7, 10, 11, 13, 15)"
+        url: "https://www.spacex.com/vehicles/starship"
+        used_in: [data/reference/webcast/f7_ascent_overlay.json, data/reference/webcast/f7_catch_speed_overlay.json, data/reference/webcast/f10_entry_overlay.json, data/reference/webcast/f11_entry_overlay.json, data/reference/webcast/f13_entry_overlay.json, data/reference/webcast/f15_entry_overlay.json]
+        rights: { status: 待查證, reason: "Numbers read by OCR from SpaceX broadcasts (tools/webcast_overlay.py); the videos are not in the repository. SpaceX and X terms for the broadcasts were not read." }
+        attribution: "SpaceX official webcast of Starship Flight N on X, mission time read by starship-sim tools/webcast_overlay.py."
+        note: "The url is the SpaceX vehicle page; the repository does not store per-flight broadcast links."
+
+  - path: data/reference/determinism_hash.txt
+    kind: file
+    items:
+      - id: determinism_hash
+        title: "Determinism hash of the simulator (generated by this project)"
+        used_in: [data/reference/determinism_hash.txt]
+        rights: { status: project }
+        attribution: "starship-sim (MIT)"
+
+  - path: data/reference/tm2008_ksc_density_extremes.yaml
+    kind: file
+    items:
+      - { id: johnson_2008_tm, title: "D. L. Johnson (ed.), Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, NASA/TM-2008-215633", ntrs: "20090022159", url: "https://ntrs.nasa.gov/citations/20090022159", used_in: [data/reference/tm2008_ksc_density_extremes.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20090022159" }, attribution: ntrs }
+
+  - path: data/reference/us1976_table1.yaml
+    kind: file
+    items:
+      - { id: us_standard_atmosphere_1976, title: "U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562, NASA-TM-X-74335)", ntrs: "19770009539", url: "https://ntrs.nasa.gov/citations/19770009539", used_in: [data/reference/us1976_table1.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19770009539" }, attribution: ntrs }
+
+downloads:
+  - id: igra_usm00072250
+    title: "NOAA NCEI Integrated Global Radiosonde Archive (IGRA) v2, station USM00072250 (Brownsville): period-of-record, monthly and derived files"
+    url: "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-por/USM00072250-data.txt.zip"
+    scripts: [tools/c98_igra.py, tools/c98_ncei_compare.py]
+    rights: { status: public_domain_us, evidence: ncei_open_data, evidence_url: "https://www.ncei.noaa.gov/sites/default/files/2023-12/NCEI%20PD-10-2-02%20-%20Open%20Data%20Policy%20Signed.pdf" }
+    attribution: "NOAA National Centers for Environmental Information, Integrated Global Radiosonde Archive (IGRA) Version 2, station USM00072250, accessed on the date in the script."
+  - id: nrlmsise00_fortran
+    title: "NRLMSISE-00 Fortran source nrlmsise00_sub.for (NRL), from NASA SPDF; coefficients and model ported to Rust in core/src/env/nrlmsise00/"
+    url: "https://spdf.gsfc.nasa.gov/pub/models/old_nonpublic/old_models_from_nssdc/atmospheric/msis/nrlmsise00/nrlmsise00_sub.for"
+    scripts: [tools/regenerate_offline.py, tools/msis_blockdata_to_rust.py]
+    derived_files: [core/src/env/nrlmsise00/mod.rs, core/src/env/nrlmsise00/data.rs]
+    rights: { status: 待查證, reason: "Code ported from the NRL Fortran; no licence or terms statement for the SPDF distribution was read. The port is in the MIT-licensed repository, so this needs checking first." }
+    attribution: "J. M. Picone, A. E. Hedin, D. P. Drob (NRL), NRLMSISE-00 empirical atmosphere model, Fortran source from NASA SPDF."
+
+code:
+  npm:
+    - { name: react, version: "18.3.1", license: MIT, url: "https://github.com/facebook/react" }
+    - { name: react-dom, version: "18.3.1", license: MIT, url: "https://github.com/facebook/react" }
+    - { name: yaml, version: "2.9.1", license: ISC, url: "https://github.com/eemeli/yaml" }
+    - { name: "@playwright/test", version: "1.65.1", license: Apache-2.0, url: "https://github.com/microsoft/playwright" }
+    - { name: "@types/node", version: "26.6.11", license: MIT, url: "https://github.com/DefinitelyTyped/DefinitelyTyped" }
+    - { name: "@types/react", version: "18.3.32", license: MIT, url: "https://github.com/DefinitelyTyped/DefinitelyTyped" }
+    - { name: "@types/react-dom", version: "18.3.7", license: MIT, url: "https://github.com/DefinitelyTyped/DefinitelyTyped" }
+    - { name: "@vitejs/plugin-react", version: "6.3.0", license: MIT, url: "https://github.com/vitejs/vite-plugin-react" }
+    - { name: gltf-validator, version: "2.0.0-dev.3.10", license: Apache-2.0, url: "https://github.com/KhronosGroup/glTF-Validator" }
+    - { name: typescript, version: "7.0.2", license: Apache-2.0, url: "https://github.com/microsoft/TypeScript" }
+    - { name: vite, version: "8.4.0", license: MIT, url: "https://github.com/vitejs/vite" }
+    - { name: vitest, version: "5.1.2", license: MIT, url: "https://github.com/vitest-dev/vitest" }
+  npm_note: "Direct dependencies of package.json; licence and repository from node_modules/<name>/package.json of the installed version. Transitive packages carry their own licence in package-lock.json and node_modules and are not listed."
+  cargo:
+    - { name: wasm-bindgen, version: "0.2.130", license: "MIT OR Apache-2.0", url: "https://github.com/wasm-bindgen/wasm-bindgen" }
+    - { name: nalgebra, version: "0.33.3", license: Apache-2.0, url: "https://github.com/dimforge/nalgebra" }
+    - { name: libm, version: "0.2.16", license: MIT, url: "https://github.com/rust-lang/compiler-builtins" }
+    - { name: approx, version: "0.5.1", license: Apache-2.0, url: "https://github.com/brendanzab/approx" }
+    - { name: serde_json, version: "1.0.154", license: "MIT OR Apache-2.0", url: "https://github.com/serde-rs/json" }
+    - { name: serde_yaml, version: "0.9.34+deprecated", license: "MIT OR Apache-2.0", url: "https://github.com/dtolnay/serde-yaml" }
+  cargo_note: "Direct dependencies of core/Cargo.toml ([dependencies] and [dev-dependencies]); version from Cargo.lock, licence and repository from the crate's Cargo.toml in the local cargo registry."
+  python:
+    - { name: cantera, version: "3.2.0", status: 待查證, reason: "tools/.venv is not installed in this session; package metadata not read." }
+    - { name: cea, version: "3.3.4", status: 待查證, reason: "tools/requirements.txt says Apache-2.0 (https://github.com/nasa/cea) but the package metadata or licence file was not read." }
+    - { name: numpy, version: "2.5.5", status: 待查證, reason: "tools/.venv is not installed in this session; the metadata of the pinned version was not read." }
+    - { name: pyyaml, version: "unpinned", status: 待查證, reason: "tools/.venv is not installed in this session; package metadata not read." }
+    - { name: CoolProp, version: "8.1.0", status: 待查證, reason: "tools/.venv is not installed in this session; package metadata not read." }
+  python_note: "Offline tools only (tools/requirements.txt); not part of the web build."
+  tools:
+    - { name: SU2, status: 待查證, reason: "CFD solver used for the C28 cross-check; installed outside git (tools/su2/ in .gitignore); its licence file was not read in this session." }
+    - { name: tesseract, status: 待查證, reason: "OCR program called by tools/webcast_overlay.py; not in the repository; licence not read." }
+    - { name: ffmpeg, status: 待查證, reason: "Frame extraction called by tools/webcast_overlay.py; not in the repository; licence not read." }
