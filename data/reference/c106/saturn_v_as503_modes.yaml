@@ -1,0 +1,48 @@
+# Saturn V AS-503 (Apollo 8) measured flight modal frequencies during S-IC
+# powered flight, read from the scanned figures of
+# NASA TM X-61651 / MPR-SAT-FE-69-1, Saturn V Launch Vehicle Flight Evaluation
+# Report AS-503, Apollo 8 Mission, Marshall Space Flight Center, 1969-02-20,
+# NTRS 19690015314 (document as503_1969 in sources.yaml next to this file).
+#  Fig. 9-7 (printed p. 9-10, PDF p. 235): first longitudinal modal frequency
+#    against range time, measured (circles) and analysis (line), plus the tank
+#    bulging mode near liftoff.
+#  Fig. 9-9 (printed p. 9-14, PDF p. 239): lateral modal frequencies (payload
+#    mode and modes 1-4); only mode 1 (circles) is read here.
+# The report states (PDF p. 234 and p. 238) that the measured frequencies come
+# from spectral analysis of 5-second time slices of flight data.
+# D-75 (C106). Read 2026-12-16 by Duet. Script: tools/marker_digitize.py with
+# tools/saturn_v_as503_figs.json; the capture record is below.
+source: https://ntrs.nasa.gov/api/citations/19690015314/downloads/19690015314.pdf
+capture:
+  pdf_sha256: fe08ea2e1e623d2153fdf07207c70f2e3d9e09d1801d56f9f3c316fc152911a0
+  pdf_bytes: 129492935
+  render: "pdftoppm -r 300 -f P -l P -png 19690015314.pdf (poppler), P = 235 and 239; the pages are raster scans."
+  method: "Grid lines found from dark-pixel counts and snapped to the printed axis values (whole-Hz labels on the frequency axis, its unlabelled lines are the 0.5 Hz steps between them); straight-line least-squares calibration per axis; each circle marker located by ring-template scoring (script docstring). Marker centres, not the analysis line, are the measured values."
+  x_axis_note: "【推導】 The frequency charts carry no time labels: each shares its page with amplitude charts whose bottom axis is labelled RANGE TIME, SECONDS from 0 to 160 in 20 s steps. The frequency chart's own frame and its 16 equal grid intervals are taken as 0-160 s in 10 s steps (the frames are drawn to the same width as the labelled chart within 1.3 %)."
+  uncertainty: "Per point, in value units: (locating spread / 2 + 1 px) x scale + RMS calibration residual (script docstring). This is the reading error only. The plotted values carry the spectral resolution of 5-second slices (0.2 Hz bin width for a plain transform of a 5 s window; the report does not state its estimator), which is larger than the reading error, and the time of each point is the slice time."
+  fig_9_7_longitudinal:
+    x_cal: { a: -76.829217, b: 0.10074779, rms: 0.1100, lines: [[761.5, 0.0], [861.5, 10.0], [961.5, 20.0], [1061.0, 30.0], [1856.5, 110.0], [2250.0, 150.0], [2350.5, 160.0]] }
+    y_cal: { a: 13.847298, b: -0.00504772, rms: 0.0032, lines: [[1554.5, 6.0], [1653.0, 5.5], [1753.0, 5.0], [1852.0, 4.5], [1952.0, 4.0], [2050.0, 3.5], [2148.0, 3.0]] }
+    markers:
+      - { marker: mode1_t0, px: [792, 1841], radius_px: 17, score: 0.86 }
+      - { marker: tank_bulging_t0, px: [791, 1990], radius_px: 18, score: 0.93 }
+      - { marker: mode1_t38, px: [1136, 1846], radius_px: 16, score: 0.89 }
+      - { marker: mode1_t80, px: [1551, 1776], radius_px: 16, score: 0.83 }
+      - { marker: mode1_t123, px: [1985, 1646], radius_px: 17, score: 0.88 }
+      - { marker: mode1_t140, px: [2155, 1610], radius_px: 16, score: 0.92 }
+      - { marker: mode1_t150, px: [2247, 1567], radius_px: 17, score: 0.88 }
+  fig_9_9_lateral:
+    x_cal: { a: -90.953714, b: 0.16071965, rms: 0.1736, lines: [[565.5, 0.0], [626.5, 10.0], [688.5, 20.0], [752.0, 30.0], [816.5, 40.0], [878.0, 50.0], [940.0, 60.0], [1003.5, 70.0], [1064.5, 80.0], [1126.5, 90.0], [1188.5, 100.0], [1250.5, 110.0], [1312.5, 120.0], [1374.0, 130.0], [1435.5, 140.0], [1498.5, 150.0], [1561.5, 160.0]] }
+    y_cal: { a: 15.191083, b: -0.00802450, rms: 0.0061, lines: [[1332.0, 4.5], [1394.0, 4.0], [1457.0, 3.5], [1519.5, 3.0], [1581.0, 2.5], [1645.0, 2.0], [1707.5, 1.5], [1830.5, 0.5], [1892.0, 0.0]] }
+    markers:
+      - { marker: mode1_t3, px: [585, 1759], radius_px: 9, score: 0.84 }
+      - { marker: mode1_t17, px: [673, 1782], radius_px: 11, score: 0.84 }
+      - { marker: mode1_t39, px: [806, 1781], radius_px: 12, score: 0.82 }
+      - { marker: mode1_t79, px: [1058, 1749], radius_px: 11, score: 0.80 }
+      - { marker: mode1_t121, px: [1320, 1756], radius_px: 11, score: 0.73 }
+      - { marker: mode1_t140, px: [1436, 1758], radius_px: 10, score: 0.77 }
+      - { marker: mode1_t150, px: [1500, 1730], radius_px: 11, score: 0.88 }
+columns: [range_time_s, frequency_hz, u_time_s, u_frequency_hz]
+first_longitudinal_mode_measured: [[2.96, 4.554, 0.36, 0.013], [37.62, 4.529, 0.31, 0.013], [79.43, 4.883, 0.36, 0.018], [123.16, 5.539, 0.31, 0.013], [140.28, 5.72, 0.41, 0.016], [149.55, 5.938, 0.31, 0.013]]
+tank_bulging_mode_measured: [[2.86, 3.802, 0.36, 0.016]]
+first_lateral_mode_measured: [[3.07, 1.076, 0.5, 0.03], [17.21, 0.891, 0.41, 0.026], [38.59, 0.899, 0.58, 0.022], [79.09, 1.156, 0.58, 0.026], [121.2, 1.1, 0.5, 0.022], [139.84, 1.084, 0.41, 0.014], [150.13, 1.309, 0.58, 0.026]]
