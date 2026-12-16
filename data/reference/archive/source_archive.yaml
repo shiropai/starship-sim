@@ -1,0 +1,594 @@
+# 由 tools/c62_archive_lookup.mjs 產生（Duet D-60，C62 第 1 部分）。不要手改；改來源後重跑工具。
+lookup:
+  date: 2026-12-16
+  status: unverified
+  label: 【找不到】
+  result: archive.org 經本環境代理被拒（HTTP 403，連線未建立），未送出任何快照查詢。
+  next_step: 使用者開放 archive.org 後，在本工具加上只讀既有快照的查詢並重跑，把 unverified 紀錄改成 archived 或 no_snapshot。
+source_files:
+  - data/aero_analogs.yaml
+  - data/ascent.yaml
+  - data/entry.yaml
+  - data/fluid_properties.yaml
+  - data/sensors.yaml
+  - data/tower.yaml
+  - data/vehicle.yaml
+counts:
+  unverified: 89
+  archived: 5
+records:
+  - file: data/aero_analogs.yaml
+    id: BLM1994
+    url: https://ntrs.nasa.gov/api/citations/19960023958/downloads/19960023958.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: WBM1998
+    url: https://ntrs.nasa.gov/citations/20040095951
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: MBG2006
+    url: https://ntrs.nasa.gov/api/citations/20060056443/downloads/20060056443.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: BB1986
+    url: https://ntrs.nasa.gov/citations/19860039292
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: BIBB2011
+    url: https://ntrs.nasa.gov/citations/20110013644
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: JIANG2022
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: SCOTT2000
+    url: https://ntrs.nasa.gov/citations/20110000799
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: AIX_DATABOOK2011
+    url: https://ntrs.nasa.gov/api/citations/20110005493/downloads/20110005493.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: ARES_A106_UQ2010
+    url: https://ntrs.nasa.gov/api/citations/20100036626/downloads/20100036626.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: DWW2008
+    url: https://ntrs.nasa.gov/citations/20080048218
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: SLS_PINIER2014
+    url: https://ntrs.nasa.gov/api/citations/20140008834/downloads/20140008834.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/aero_analogs.yaml
+    id: SHEA2020
+    url: https://ntrs.nasa.gov/citations/20200002382
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/ascent.yaml
+    id: JSR850
+    url: https://planet4589.org/space/jsr/back/news.850.txt
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/ascent.yaml
+    id: F11_WEBCAST
+    url: https://x.com/i/broadcasts/1mrGmBjyEZgJy
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: F10_PAGE_LAUNCH
+    url: https://www.spacex.com/launches/starship-flight-10
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: F11_PAGE_LAUNCH
+    url: https://www.spacex.com/launches/starship-flight-11
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: F13_PAGE_LAUNCH
+    url: https://www.spacex.com/launches/starship-flight-13
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: GCAT_LAUNCHLOG
+    url: https://planet4589.org/space/gcat/tsv/derived/launchlog.tsv
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: TPSX_RCG
+    url: https://tpsx.arc.nasa.gov/Material?id=7
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: NASA_TM_2008_215633
+    url: https://ntrs.nasa.gov/citations/20090022159
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: CELESTRAK_SW
+    url: https://celestrak.org/SpaceData/SW-All.csv
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: MSIS_FORTRAN
+    url: https://spdf.gsfc.nasa.gov/pub/models/old_nonpublic/old_models_from_nssdc/atmospheric/msis/nrlmsise00/nrlmsise00_sub.for
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: JOOSTEN_1985
+    url: https://ntrs.nasa.gov/citations/19850008593
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: F10_WEBCAST
+    url: https://x.com/i/broadcasts/1lPKqvNwLREGb
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: F11_WEBCAST
+    url: https://x.com/i/broadcasts/1mrGmBjyEZgJy
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: F13_WEBCAST
+    url: https://x.com/i/broadcasts/1AJEmmYdMDnJL
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: F15_WEBCAST
+    url: https://x.com/i/broadcasts/2brajgZlOKRMka
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/entry.yaml
+    id: F15_PAGE
+    url: https://www.spacex.com/launches/starship-flight-15
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/fluid_properties.yaml
+    id: COOLPROP_O2
+    url: https://doi.org/10.1021/ie4033999
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/fluid_properties.yaml
+    id: COOLPROP_CH4
+    url: https://doi.org/10.1021/ie4033999
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: F7_WEBCAST
+    url: https://x.com/SpaceX/status/1879288668101497144
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: FOX26_F4
+    url: https://www.fox26houston.com/news/spacex-starship-launch-fourth-test-flight-060624
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: NOVATEL_LN200
+    url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/IMU_LN200_Sensor_Specifications.htm
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: TABER_2911
+    url: https://www.tabertransducer.com/wp-content/uploads/2022/06/Taber-2911-Data-Sheet-10-2021.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: MEDTHERM_64
+    url: https://raptor-scientific.com/products/64-series-heat-flux-transducers/
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: NOVATEL_ISA100C
+    url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/ISA_100C_Performance.htm
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: L3HARRIS_TRUTRAK_M_HDA
+    url: https://www.l3harris.com/sites/default/files/2025-12/L3Harris-TruTrak-M-HDA-spec-sheet.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: NIST_MONO175
+    url: https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph175.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: AMI_175
+    url: https://www.americanmagnetics.com/175.php
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: NASA_TDRWP_2019
+    url: https://ntrs.nasa.gov/citations/20190000737
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: SCHUMANN_1999
+    url: https://kscweather.ksc.nasa.gov/amu/files/journals/jaot-1999b.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: NASA_TM_2008_215633
+    url: https://ntrs.nasa.gov/citations/20090022159
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: GDOTS_PANCAKE
+    url: https://www.gd-ots.com/wp-content/uploads/2020/02/Pancake-Resolvers-Handbook_NAV_R.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: HUEBNER_IAC09
+    url: https://ntrs.nasa.gov/citations/20090037049
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/sensors.yaml
+    id: GOUSHCHA_DFI
+    url: https://ntrs.nasa.gov/citations/20230017174
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/tower.yaml
+    id: NASA_TND5916
+    url: https://ntrs.nasa.gov/citations/19700031870
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/tower.yaml
+    id: F7_WEBCAST
+    url: https://x.com/SpaceX/status/1879288668101497144
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: SPACEX_STARSHIP_20250530
+    url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
+    status: archived
+    snapshot_url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
+    snapshot_date: 2025-05-30
+    original_url: https://www.spacex.com/vehicles/starship/
+    how: 來源網址本身就是 Wayback Machine 快照，日期取自網址中的時間戳。
+  - file: data/vehicle.yaml
+    id: SPACEX_STARSHIP_20240928
+    url: https://web.archive.org/web/20240928123235/https://www.spacex.com/vehicles/starship/
+    status: archived
+    snapshot_url: https://web.archive.org/web/20240928123235/https://www.spacex.com/vehicles/starship/
+    snapshot_date: 2024-09-28
+    original_url: https://www.spacex.com/vehicles/starship/
+    how: 來源網址本身就是 Wayback Machine 快照，日期取自網址中的時間戳。
+  - file: data/vehicle.yaml
+    id: SPACEX_F7_CMS_20250115
+    url: https://web.archive.org/web/20250115081354/https://content.spacex.com/api/spacex-website/missions/starship-flight-7
+    status: archived
+    snapshot_url: https://web.archive.org/web/20250115081354/https://content.spacex.com/api/spacex-website/missions/starship-flight-7
+    snapshot_date: 2025-01-15
+    original_url: https://content.spacex.com/api/spacex-website/missions/starship-flight-7
+    how: 來源網址本身就是 Wayback Machine 快照，日期取自網址中的時間戳。
+  - file: data/vehicle.yaml
+    id: SPACEX_X_20240803
+    url: https://x.com/SpaceX/status/1819772716339339664
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: BLM1994
+    url: https://ntrs.nasa.gov/api/citations/19960023958/downloads/19960023958.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: F7_WEBCAST
+    url: https://x.com/SpaceX/status/1879288668101497144
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S1
+    url: https://en.wikipedia.org/wiki/SpaceX_Super_Heavy
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S2
+    url: https://en.wikipedia.org/wiki/SpaceX_Starship_(spacecraft)
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S3
+    url: https://en.wikipedia.org/w/index.php?title=SpaceX_Raptor&oldid=1388563210
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S3a
+    url: https://www.spacex.com/updates#starship-v3
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: FAA_APPG
+    url: https://web.archive.org/web/20211020054702/https://www.faa.gov/space/stakeholder_engagement/spacex_starship/media/Appendix_G_Exhaust_Plume_Calculations.pdf
+    status: archived
+    snapshot_url: https://web.archive.org/web/20211020054702/https://www.faa.gov/space/stakeholder_engagement/spacex_starship/media/Appendix_G_Exhaust_Plume_Calculations.pdf
+    snapshot_date: 2021-10-20
+    original_url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship/media/Appendix_G_Exhaust_Plume_Calculations.pdf
+    how: 來源網址本身就是 Wayback Machine 快照，日期取自網址中的時間戳。
+  - file: data/vehicle.yaml
+    id: S5
+    url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_11&oldid=1357547165
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S5a
+    url: https://www.spacex.com/launches/starship-flight-11
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S5b
+    url: https://planet4589.org/space/jsr/back/news.850.txt
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S6
+    url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_7&oldid=1384564285
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S6a
+    url: https://www.spacex.com/launches/starship-flight-7
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S10
+    url: https://www.spacex.com/launches/starship-flight-15
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S4
+    url: https://www.space.com/space-exploration/launches-spacecraft/elon-musk-says-spacexs-starship-already-the-largest-rocket-on-earth-will-get-even-bigger-with-next-gen-v4-model
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S7
+    url: https://www.space.com/space-exploration/launches-spacecraft/what-time-is-spacex-starship-v3-launch-starship-flight-12-timeline
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S8
+    url: https://www.aviationweek.com/space/launch-vehicles-propulsion/starship-v3-completes-full-duration-flight-despite-booster-loss
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S9
+    url: https://www.youtube.com/@Whataboutit
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S11
+    url: https://www.nasaspaceflight.com/2025/08/flight-10-ship-37-block-2/
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S12
+    url: https://www.space.com/space-exploration/private-spaceflight/spacex-loses-starship-upper-stage-again-but-catches-giant-super-heavy-booster-during-flight-8-launch-video
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S13
+    url: https://www.spacex.com/launches/starship-flight-12
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S14
+    url: https://www.spacex.com/launches/starship-flight-13
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S15
+    url: https://www.spacex.com/vehicles/starship/
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: NSTS1988_MPS
+    url: https://web.archive.org/web/2016/https://science.ksc.nasa.gov/shuttle/technology/sts-newsref/sts-mps.html
+    status: archived
+    snapshot_url: https://web.archive.org/web/2016/https://science.ksc.nasa.gov/shuttle/technology/sts-newsref/sts-mps.html
+    snapshot_date: "2016"
+    original_url: https://science.ksc.nasa.gov/shuttle/technology/sts-newsref/sts-mps.html
+    how: 來源網址本身就是 Wayback Machine 快照，日期取自網址中的時間戳。
+    note: 網址只有年份，Wayback 會轉到該年最接近的快照；確切日期要等能連上 archive.org 再查。
+  - file: data/vehicle.yaml
+    id: FAA_PEA2022
+    url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: FAA_EA2025
+    url: https://www.faa.gov/media/94346
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: FAA_KSC_EIS
+    url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: SP8107
+    url: https://ntrs.nasa.gov/citations/19750012398
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: SP125
+    url: https://ntrs.nasa.gov/citations/19710019929
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: WBM1998
+    url: https://ntrs.nasa.gov/citations/20040095951
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: TND2267
+    url: https://ntrs.nasa.gov/citations/19640009809
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: MUSK_20200817
+    url: https://x.com/elonmusk/status/1295553672454311941
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: WIKI_RAPTOR_2023
+    url: https://en.wikipedia.org/w/index.php?title=SpaceX_Raptor&oldid=1175790264
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: FAA_OEAAA_2021_4185
+    url: https://oeaaa.faa.gov/oeaaa/asn-display/asn-case-display-page.html?asn=2021-ASW-4185-OE
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: FCC_ELS_STA_2026
+    url: https://apps.fcc.gov/els/
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: USACE_SWG_2013_00381
+    url: https://www.swg.usace.army.mil/Portals/26/docs/regulatory/PN%20March/PN_201300381.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: SSME_FPL1982
+    url: https://ntrs.nasa.gov/citations/19820051474
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: NATO_AVT150_TURBO
+    url: https://publications.sto.nato.int/publications/STO%20Educational%20Notes/RTO-EN-AVT-150/EN-AVT-150-05.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: ROCKETDYNE_USSR1990
+    url: https://ntrs.nasa.gov/citations/19910018906
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: NASA_CR_LOXHC1981
+    url: https://ntrs.nasa.gov/citations/19810014653
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: S10b
+    url: https://en.wikipedia.org/wiki/Starship_flight_15
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: TRR376
+    url: https://ntrs.nasa.gov/citations/19720003329
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: TAUBER_TP2914
+    url: https://ntrs.nasa.gov/citations/19890017745
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
+  - file: data/vehicle.yaml
+    id: WGS84
+    url: https://earth-info.nga.mil/php/download.php?file=coord-wgs84
+    status: unverified
+    label: 【找不到】
+    reason: 2026-12-16 連不到 archive.org，未查詢。
