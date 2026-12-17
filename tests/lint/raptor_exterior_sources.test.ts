@@ -38,6 +38,8 @@ function auditDocuments(docs: any): string[] {
     }
     if (!/^https:\/\//.test(String(d.url))) errs.push(`${id}: url not https`);
     for (const f of ['title', 'publisher', 'date', 'location']) if (!d[f]) errs.push(`${id}: missing ${f}`);
+    // Ruling 18 §3: the Fandom community wiki is unofficial.
+    if (d.kind === 'community_wiki' && d.label !== '【非正規】') errs.push(`${id}: community wiki not marked 【非正規】`);
   }
   return errs;
 }
@@ -54,6 +56,13 @@ function auditPhotos(photos: any, docs: any, dims: any): string[] {
     if (/BY-NC/.test(String(p.licence)) && p.use === 'licensed' && !/non-commercial/i.test(String(p.note)))
       errs.push(`${id}: NC licence without a non-commercial note`);
     if (!p.version_basis) errs.push(`${id}: no version basis`);
+    if (docs?.[p.source]?.kind === 'community_wiki') {
+      // Wiki photos are modelling references only: marked, credited, never measured or licensed.
+      if (p.label !== '【非正規】') errs.push(`${id}: wiki photo not marked 【非正規】`);
+      if (!p.original_source) errs.push(`${id}: wiki photo without original source`);
+      if (p.use !== 'cite_only' || (p.used_for ?? []).length > 0) errs.push(`${id}: wiki photo used for a measurement or as licensed`);
+      if (!/ruling 18/.test(String(p.terms))) errs.push(`${id}: wiki photo without the ruling-18 use rule`);
+    }
     for (const k of p.used_for ?? []) {
       const d = dims?.[k];
       if (!d) errs.push(`${id}: used for unknown entry ${k}`);
@@ -257,6 +266,28 @@ describe('D-63 Raptor 3 / RVac 3 exterior sources', () => {
       ['photo with unknown source', () => {
         const p = clone(src.photos);
         p.spacex_rvac_render.source = 'nowhere';
+        return auditPhotos(p, src.documents, src.dimensions);
+      }],
+      ['wiki page not marked unofficial', () => {
+        const d = clone(src.documents);
+        delete d.fandom_raptor3.label;
+        return auditDocuments(d);
+      }],
+      ['wiki photo not marked unofficial', () => {
+        const p = clone(src.photos);
+        delete p.fandom_raptor3_sn1.label;
+        return auditPhotos(p, src.documents, src.dimensions);
+      }],
+      ['wiki photo used for a measurement', () => {
+        const p = clone(src.photos);
+        const d = clone(src.dimensions);
+        p.fandom_raptor3_sn1.used_for = ['raptor3_exit_diameter_photo'];
+        d.raptor3_exit_diameter_photo.photo = 'fandom_raptor3_sn1';
+        return auditPhotos(p, src.documents, d);
+      }],
+      ['wiki photo without original source', () => {
+        const p = clone(src.photos);
+        delete p.fandom_raptor3_sn1.original_source;
         return auditPhotos(p, src.documents, src.dimensions);
       }],
       ['sourced number not in its quote', () => {

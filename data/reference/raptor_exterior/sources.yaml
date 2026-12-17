@@ -11,7 +11,8 @@
 #   derived         computed from other entries here or in the repo: 【推導】
 #   unverified      not found: 【找不到】, no number, search_log, next_step
 # read_date of every web document: 2026-12-16 (cloud browser, the SpaceX
-# pages render their figures with JavaScript).
+# pages render their figures with JavaScript). The Fandom wiki document and
+# photo (ruling 18 §3, 【非正規】) were read 2026-12-17.
 read_date: 2026-12-16
 
 documents:
@@ -43,6 +44,15 @@ documents:
     url: https://www.flickr.com/photos/spacex/
     date: "read 2026-12-16; newest upload in the photostream 2026-12-16: 'Starship Test Flight Mission', uploaded April 16, 2023"
     location: "photostream page 1; account search 'Raptor' (2 results, both 'Raptor testing', uploaded September 26, 2016)"
+  fandom_raptor3:
+    title: "Raptor 3 (Starship SpaceX Wiki page)"
+    publisher: "Starship SpaceX Wiki (Fandom community wiki, unofficial)"
+    kind: community_wiki
+    label: 【非正規】
+    url: https://starship-spacex.fandom.com/wiki/Raptor_3
+    date: "community page without a fixed date, read 2026-12-17 (cloud browser)"
+    location: "infobox photo captioned 'Raptor 3 SN1 prior to testing at McGregor'; body text on Raptor 3 changes"
+    note: "Ruling 18 §3: the Fandom wiki is a source of reference photos; its numbers are cross-reference only. The page text (no engine heat shield, internal secondary flow paths, 250 tf sea level and 275 tf vacuum) agrees with spacex_v3_update but is not cited here as data."
   repo_vehicle:
     title: "data/vehicle.yaml (C99 Raptor data, read only)"
     path: data/vehicle.yaml
@@ -79,6 +89,24 @@ photos:
     use: listed_not_used
     used_for: []
     note: "Listed because it is the only Raptor photo in the SpaceX Flickr account with a stated licence. Not usable for Raptor 3: different engine generation, and the plume hides the nozzle."
+  fandom_raptor3_sn1:
+    url: https://starship-spacex.fandom.com/wiki/Raptor_3
+    source: fandom_raptor3
+    kind: photo
+    engine: raptor3
+    label: 【非正規】
+    version_basis: "【非正規】 the wiki caption reads 'Raptor 3 SN1 prior to testing at McGregor'; the wiki file name dates it to August 2024 and names SpaceX's X account as its origin. Not checked against a SpaceX post. A pre-flight unit, so later Raptor 3 engines may differ in detail."
+    view: "sea-level engine standing vertically in a test stand, side view; opened through the wiki's page-given image link (3840 x 3363 px) in the cloud browser on 2026-12-17"
+    original_source: "SpaceX on X, August 2024 (from the wiki file name; the post itself was not opened)"
+    terms: "The wiki file's licence was not read. Use: modelling reference only, never a texture and never copied into the repository (ruling 18 §3, ruling 21 §5)."
+    use: cite_only
+    used_for: []
+    exterior_observations:
+      - "Nozzle: matte black, smooth outer wall, no external regenerative-cooling tubes visible; a white serial '1' is painted on it."
+      - "Above the nozzle: a stack of stepped manifold rings around the throat region."
+      - "One large curved duct runs from the top manifold down to the ring near the throat, with a second duct on the opposite side."
+      - "A bolted flange ring with many bolts near the top; the powerhead is compact, with few external lines and no engine heat shield."
+    note: "Observations only, no measurement: the frame has no scale reference that the repo can cite."
 
 dimensions:
   # --- official numbers (SpaceX vehicle page) ---
@@ -248,4 +276,5 @@ dimensions:
       - "SpaceX Flickr account (licence CC BY-NC 2.0 on its photos): no upload after April 16, 2023, so no Raptor 3 photo."
       - "SpaceX IP page: the non-commercial permission names only the Flickr collection."
       - "SpaceX vehicle page: renders only, no licence statement."
+      - "Starship SpaceX Wiki (Fandom), Raptor 3 page (2026-12-17): a photo of Raptor 3 SN1 credited by file name to SpaceX on X; listed as fandom_raptor3_sn1 【非正規】 for modelling reference, licence not stated, so it does not close this item."
     next_step: "Use the renders cite-only for dimensions; a photo for display needs a source with a stated licence (for example a later Flickr upload)."
