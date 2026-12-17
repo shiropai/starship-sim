@@ -1,0 +1,429 @@
+# D-64 (C126 data): the NOAA GOES-East ABI cloud imagery product for the launch
+# day of each Starship flight test 7 to 15, so that a flight-day cloud layer can
+# cite its product name and date (SPEC C126 note (e)). A list only: no image is
+# downloaded or kept in the repository. Per C126 (e), cloud imagery is for
+# appearance only and is never a physics input.
+#
+# Labels:
+#   【推導】   computed here from sourced facts; the test recomputes it
+#   【非正規】 not from an official source; cross-check only
+#   primary_cited_not_yet_read   a primary document named by a source read here,
+#              which could not be opened (host not reachable); it carries no number
+#
+# Every page was read on read_date unless a document says otherwise.
+read_date: "2026-12-16"
+
+documents:
+  spacex_flight7:
+    title: "SpaceX, Starship Flight 7 (mission page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/launches/starship-flight-7
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+  spacex_flight8:
+    title: "SpaceX, Starship's Eighth Flight Test (flight test page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/content/starship-flight-tests/flight-8
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+  spacex_flight9:
+    title: "SpaceX, Starship's Ninth Flight Test (flight test page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/content/starship-flight-tests/flight-9
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+  spacex_flight10:
+    title: "SpaceX, Starship Flight 10 (mission page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/launches/starship-flight-10
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+  spacex_flight11:
+    title: "SpaceX, Starship's Eleventh Flight Test (flight test page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/content/starship-flight-tests/flight-11
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+  spacex_flight12:
+    title: "SpaceX, Starship's Twelfth Flight Test (flight test page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/content/starship-flight-tests/flight-12
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+  spacex_flight13:
+    title: "SpaceX, Starship's Thirteenth Flight Test (flight test page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/content/starship-flight-tests/flight-13
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+  spacex_flight14:
+    title: "SpaceX, Starship's Fourteenth Flight Test (flight test page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/content/starship-flight-tests/flight-14
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+  spacex_flight15:
+    title: "SpaceX, Starship's Fifteenth Flight Test (flight test page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/content/starship-flight-tests/flight-15
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+  gcat_launchlog:
+    path: data/entry.yaml
+    title: "data/entry.yaml sources.GCAT_LAUNCHLOG (J. McDowell, GCAT launch log, entry 2026-256 'Starship FT-15', 2026 Nov 13 2247:36), kind unofficial; read from the repository, not re-read on the web"
+  nist_dst_rules:
+    title: "NIST Time and Frequency Division, Daylight Saving Time Rules"
+    publisher: "National Institute of Standards and Technology"
+    url: https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst
+    date: "page note 'Created March 2, 2010, Updated February 9, 2026'"
+    read_how: "fetched as text; the fetch tool served a stored copy retrieved 2026-12-15"
+  nist_local_time_faqs:
+    title: "NIST Time and Frequency Division, Local Time FAQs (U.S. time zone table)"
+    publisher: "National Institute of Standards and Technology"
+    url: https://www.nist.gov/pml/time-and-frequency-division/local-time-faqs
+    date: "page note 'Updated October 11, 2024'"
+    read_how: "fetched as text; the fetch tool served a stored copy retrieved 2026-12-09"
+  ospo_goes19_operational:
+    title: "NOAA OSPO Satellite Message, 'GOES-19 Operational Declaration as GOES-East'"
+    publisher: "NOAA Office of Satellite and Product Operations"
+    url: https://www.ospo.noaa.gov/data/messages/2025/04/MSG_20250407_1510.html
+    date: "2025-04-07"
+    read_how: "fetched as text"
+  aws_registry_noaa_goes:
+    title: "Registry of Open Data on AWS, NOAA Geostationary Operational Environmental Satellites (GOES) 16, 17, 18 & 19"
+    publisher: "NOAA Open Data Dissemination (NODD) on Amazon Web Services"
+    url: https://registry.opendata.aws/noaa-goes/
+    date: "unversioned; read 2026-12-16"
+    read_how: "opened in a browser"
+    location: "sections 'Description', 'License', 'Resources on AWS', 'How to Cite'"
+  ncei_goes_r_terrestrial:
+    title: "NOAA NCEI, GOES-R Terrestrial Weather (ABI/GLM)"
+    publisher: "NOAA National Centers for Environmental Information"
+    url: https://www.ncei.noaa.gov/node/1688
+    date: "unversioned; read 2026-12-16"
+    read_how: "fetched as text"
+  goes_r_beginners_guide:
+    title: "Beginner's Guide to GOES-R Series Data, Version 1.2"
+    publisher: "GOES-R Product Readiness and Operations (NOAA)"
+    url: https://noaa-goes16.s3.amazonaws.com/Beginners_Guide_to_GOES-R_Series_Data.pdf
+    date: "2024-05-23 (cover 'Last Updated on May 23, 2024')"
+    format: pdf
+    bytes: 6424908
+    sha256: a9a734aa7b40457b772159678324d0ddf5a3e592b6f0e37568525a95fc3012ef
+    location: "slide 7 = PDF p. 7 (ABI, Mode 6); slide 9 = PDF p. 9 (CMI); slide 15 = PDF p. 15 (AWS); slide 24 = PDF p. 24 (bands 1 to 3)"
+    read_how: "downloaded from the link in the AWS registry page ('Publications'); text extracted with pdftotext"
+  s3_explorer_goes16:
+    title: "AWS S3 Explorer, bucket noaa-goes16"
+    publisher: "NOAA NODD on AWS"
+    url: https://noaa-goes16.s3.amazonaws.com/index.html
+    date: "listing read 2026-12-16"
+    read_how: "opened in a browser from the AWS registry page ('Browse Bucket'); folders opened by clicking; file names copied from the listing"
+  s3_explorer_goes19:
+    title: "AWS S3 Explorer, bucket noaa-goes19"
+    publisher: "NOAA NODD on AWS"
+    url: https://noaa-goes19.s3.amazonaws.com/index.html
+    date: "listing read 2026-12-16"
+    read_how: "opened in a browser from the AWS registry page ('Browse Bucket'); folders opened by clicking; file names copied from the listing"
+
+not_yet_read:
+  aws_cics_readme:
+    status: primary_cited_not_yet_read
+    title: "README for the noaa-goes16 bucket (GOES file naming)"
+    url: https://docs.opendata.aws/noaa-goes16/cics-readme.html
+    cited_by: "goes_r_beginners_guide, slide 15: 'See the README file under \"Documentation\" on the AWS page for GOES-specific instructions and file naming.'"
+    why_not_read: "host not reachable from this environment on 2026-12-16 (proxy 403)"
+  goes_r_abi_tech_summary:
+    status: primary_cited_not_yet_read
+    title: "GOES-R, ABI Bands Technical Summary Chart"
+    url: https://www.goes-r.gov/spacesegment/ABI-tech-summary.html
+    cited_by: "goes_r_beginners_guide, slide 7: 'ABI Bands Technical Summary Chart'"
+    why_not_read: "host not reachable from this environment on 2026-12-16 (proxy 403)"
+    would_give: "the central wavelength of band 13 (no number is given here)"
+
+time_conversion:
+  zones:
+    CST: { utc_offset_h: -6, source: nist_local_time_faqs, quote: "CST -6" }
+    CDT: { utc_offset_h: -5, source: nist_local_time_faqs, quote: "CDT -5" }
+  dst_rule:
+    source: nist_dst_rules
+    quotes:
+      - "begins at 2:00 a.m. on the second Sunday of March"
+      - "ends at 2:00 a.m. on the first Sunday of November"
+      - "During 2026, daylight saving time is in effect from March 8 at 2 a.m. (local time) to November 1 at 2 a.m. (local time)."
+    note: "'CT' on the SpaceX pages is US Central time (Starbase, Texas). The zone of each launch (CST or CDT) is 【推導】 from this rule; the test recomputes the second Sunday of March and the first Sunday of November and checks the 2026 dates against the quote."
+
+satellite_periods:
+  source: ospo_goes19_operational
+  quote: "As of April 7, 2025 at 1510 UTC, the GOES-19 satellite has been designated as the Operational GOES-East satellite."
+  further_quote: "GOES-16 data distribution will conclude shortly as preparations are made for it to drift to the storage location at 104.7°W."
+  switch_utc: "2025-04-07T15:10:00Z"
+  before: { satellite: GOES-16, file_tag: G16, bucket: noaa-goes16 }
+  after: { satellite: GOES-19, file_tag: G19, bucket: noaa-goes19 }
+  discrepancy: "The AWS registry text gives the planned switch as April 4, 2025 at 1500 UTC; the OSPO operations message of 2025-04-07 is taken as authoritative. No flight launched between the two dates, so the choice of satellite does not depend on it."
+  observation: "The noaa-goes19 bucket also holds ABI-L2-CMIPF files dated before the switch (seen for 2025 day 001); these are not used here because they predate the operational declaration."
+
+product:
+  name: ABI-L2-CMIPF
+  long_name: "ABI L2+ Cloud and Moisture Imagery (CMI), Full Disk"
+  source: goes_r_beginners_guide
+  quotes:
+    - "The mission-critical ABI product is Cloud and Moisture Imagery (CMI), which utilizes all 16 ABI spectral bands,"
+    - "Mode 6 - The default operational mode for GOES-East & West. Produces a full disk every 10 minutes,"
+  sector_note: "Full disk (F) is listed because it covers the whole western hemisphere. Whether the CONUS sector (ABI-L2-CMIPC) covers Starbase was not checked, so it is not listed."
+  bands:
+    C02:
+      band: 2
+      description: "red visible"
+      resolution_km: 0.5
+      source: goes_r_beginners_guide
+      quotes:
+        - "GOES-R has blue and red visible channels (bands 1 and 2), but not a green visible channel."
+        - "band 2 has 0.5 km resolution while bands 1 and 3 have 1 km resolution"
+      use: "daytime cloud appearance; dark at night"
+    C13:
+      band: 13
+      description: "infrared band shown by NASA Worldview together with band 2"
+      source: goes_r_beginners_guide
+      quotes:
+        - "NASA Worldview can overlay select GOES-R data (Channels 2 and 13, and Air Mass composites)"
+      wavelength: { status: primary_cited_not_yet_read, ref: goes_r_abi_tech_summary }
+      use: "clouds by day and night (an infrared band does not need sunlight); its wavelength is not given here"
+  filename_convention:
+    label: 【推導】
+    pattern: "OR_ABI-L2-CMIPF-M6Cbb_Gnn_sYYYYDDDHHMMSSt_eYYYYDDDHHMMSSt_cYYYYDDDHHMMSSt.nc"
+    meaning: "M6 = scan mode 6, Cbb = band, Gnn = satellite, s/e/c = scan start, scan end and file creation as year, day of year, hour, minute, second and tenths of a second (UTC)"
+    basis: "The README that defines the names (not_yet_read.aws_cics_readme) could not be opened. The reading is inferred from the listings read here: every file sits in the folder ABI-L2-CMIPF/YYYY/DDD/HH/ of its s stamp, consecutive full-disk files start 10 minutes apart as the guide's Mode 6 says, e precedes c, and the listing's S3 timestamp follows c by under a minute. The guide's own example name 'OR_ABI-L1b-RadC-M6C01_G16_s20210010016176_e20210010018549_c20210010019000.nc' (slide 27) has the same form."
+  object_url_form: "https://<bucket>.s3.amazonaws.com/ABI-L2-CMIPF/YYYY/DDD/HH/<file name>, as the S3 Explorer links show"
+
+terms:
+  source: aws_registry_noaa_goes
+  license_quote: "NOAA data disseminated through NODD are open to the public and can be used as desired. NOAA makes data openly available to ensure maximum use of our data, and to spur and encourage exploration and innovation throughout the industry. NOAA requests attribution for the use or dissemination of unaltered NOAA data. However, it is not permissible to state or imply endorsement by or affiliation with NOAA. If you modify NOAA data, you may not state or imply that it is original, unaltered NOAA data."
+  how_to_cite: "NOAA Geostationary Operational Environmental Satellites (GOES) 16, 17, 18 & 19 was accessed on DATE from https://registry.opendata.aws/noaa-goes."
+  implications:
+    - "Credit NOAA GOES (with the access date) wherever a flight-day cloud layer is shown."
+    - "A cloud layer made from these files is modified data (reprojected, cropped, colour-mapped), so it must not be called original or unaltered NOAA data."
+    - "Do not state or imply NOAA endorsement or affiliation."
+  other_access:
+    source: ncei_goes_r_terrestrial
+    note: "NCEI lists the same GOES-R ABI products through NOAA CLASS, NCEI AIRS and NODD (AWS); that page carries no licence statement. The guide (slide 14) calls CLASS 'the official site for accessing all available GOES-R Series Products'. CLASS needs a guest registration and an order; it was not used here."
+
+# One entry per flight. launch_utc is minute resolution (±30 s) where it comes
+# from a SpaceX page; scans lists, for each band, the full-disk scan that
+# contains liftoff, or the two consecutive scans on either side of it when the
+# ±30 s window reaches a scan boundary.
+flights:
+  flight7:
+    date: "2025-01-16"
+    launch:
+      source: spacex_flight7
+      quote: "On its seventh flight test, Starship successfully lifted off from Starbase in Texas at 4:37 p.m. CT on Thursday, January 16."
+      local: "16:37"
+      weekday: Thursday
+      year_basis: "【推導】 the quote has no year; 2025-01-16 is a Thursday (the test checks it) and the page is the Flight 7 page"
+      zone: CST
+      utc: "2025-01-16T22:37Z"
+      utc_label: 【推導】
+      resolution_s: 60
+    satellite: GOES-16
+    bucket: noaa-goes16
+    listing: s3_explorer_goes16
+    scans:
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G16_s20250162230207_e20250162239526_c20250162239591.nc
+        url: https://noaa-goes16.s3.amazonaws.com/ABI-L2-CMIPF/2025/016/22/OR_ABI-L2-CMIPF-M6C13_G16_s20250162230207_e20250162239526_c20250162239591.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G16_s20250162230207_e20250162239515_c20250162239567.nc
+        url: https://noaa-goes16.s3.amazonaws.com/ABI-L2-CMIPF/2025/016/22/OR_ABI-L2-CMIPF-M6C02_G16_s20250162230207_e20250162239515_c20250162239567.nc
+  flight8:
+    date: "2025-03-06"
+    launch:
+      source: spacex_flight8
+      quote: "Starship's eighth flight test lifted off from Starbase in Texas at 5:30 p.m. CT on Thursday, March 6."
+      local: "17:30"
+      weekday: Thursday
+      year_basis: "【推導】 the quote has no year; 2025-03-06 is a Thursday (the test checks it) and the page is the Flight 8 page"
+      zone: CST
+      utc: "2025-03-06T23:30Z"
+      utc_label: 【推導】
+      resolution_s: 60
+    satellite: GOES-16
+    bucket: noaa-goes16
+    listing: s3_explorer_goes16
+    scans:
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G16_s20250652320204_e20250652329524_c20250652329595.nc
+        url: https://noaa-goes16.s3.amazonaws.com/ABI-L2-CMIPF/2025/065/23/OR_ABI-L2-CMIPF-M6C13_G16_s20250652320204_e20250652329524_c20250652329595.nc
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G16_s20250652330204_e20250652339524_c20250652339593.nc
+        url: https://noaa-goes16.s3.amazonaws.com/ABI-L2-CMIPF/2025/065/23/OR_ABI-L2-CMIPF-M6C13_G16_s20250652330204_e20250652339524_c20250652339593.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G16_s20250652320204_e20250652329512_c20250652329568.nc
+        url: https://noaa-goes16.s3.amazonaws.com/ABI-L2-CMIPF/2025/065/23/OR_ABI-L2-CMIPF-M6C02_G16_s20250652320204_e20250652329512_c20250652329568.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G16_s20250652330204_e20250652339512_c20250652339572.nc
+        url: https://noaa-goes16.s3.amazonaws.com/ABI-L2-CMIPF/2025/065/23/OR_ABI-L2-CMIPF-M6C02_G16_s20250652330204_e20250652339512_c20250652339572.nc
+  flight9:
+    date: "2025-05-27"
+    launch:
+      source: spacex_flight9
+      quote: "Starship's ninth flight test lifted off at 6:36 p.m. CT on Tuesday, May 27 from Starbase, Texas."
+      local: "18:36"
+      weekday: Tuesday
+      year_basis: "【推導】 the quote has no year; 2025-05-27 is a Tuesday (the test checks it) and the page is the Flight 9 page"
+      zone: CDT
+      utc: "2025-05-27T23:36Z"
+      utc_label: 【推導】
+      resolution_s: 60
+    satellite: GOES-19
+    bucket: noaa-goes19
+    listing: s3_explorer_goes19
+    scans:
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G19_s20251472330211_e20251472339532_c20251472339570.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2025/147/23/OR_ABI-L2-CMIPF-M6C13_G19_s20251472330211_e20251472339532_c20251472339570.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G19_s20251472330211_e20251472339519_c20251472339570.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2025/147/23/OR_ABI-L2-CMIPF-M6C02_G19_s20251472330211_e20251472339519_c20251472339570.nc
+  flight10:
+    date: "2025-08-26"
+    launch:
+      source: spacex_flight10
+      quote: "lifted off on August 26, 2025, at 6:30 p.m. CT"
+      local: "18:30"
+      zone: CDT
+      utc: "2025-08-26T23:30Z"
+      utc_label: 【推導】
+      resolution_s: 60
+      cross_check: "data/entry.yaml space_weather.flight10.launch_utc_seconds_of_day = 84600 s = 23:30 UTC"
+    satellite: GOES-19
+    bucket: noaa-goes19
+    listing: s3_explorer_goes19
+    scans:
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G19_s20252382320210_e20252382329529_c20252382329587.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2025/238/23/OR_ABI-L2-CMIPF-M6C13_G19_s20252382320210_e20252382329529_c20252382329587.nc
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G19_s20252382330210_e20252382339529_c20252382339585.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2025/238/23/OR_ABI-L2-CMIPF-M6C13_G19_s20252382330210_e20252382339529_c20252382339585.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G19_s20252382320210_e20252382329518_c20252382329565.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2025/238/23/OR_ABI-L2-CMIPF-M6C02_G19_s20252382320210_e20252382329518_c20252382329565.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G19_s20252382330210_e20252382339518_c20252382339566.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2025/238/23/OR_ABI-L2-CMIPF-M6C02_G19_s20252382330210_e20252382339518_c20252382339566.nc
+  flight11:
+    date: "2025-10-13"
+    launch:
+      source: spacex_flight11
+      quote: "On Monday, October 13, 2025, at 6:23 p.m. CT"
+      local: "18:23"
+      weekday: Monday
+      zone: CDT
+      utc: "2025-10-13T23:23Z"
+      utc_label: 【推導】
+      resolution_s: 60
+      cross_check: "data/entry.yaml space_weather.flight11.launch_utc_seconds_of_day = 84180 s = 23:23 UTC"
+    satellite: GOES-19
+    bucket: noaa-goes19
+    listing: s3_explorer_goes19
+    scans:
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G19_s20252862320203_e20252862329523_c20252862329575.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2025/286/23/OR_ABI-L2-CMIPF-M6C13_G19_s20252862320203_e20252862329523_c20252862329575.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G19_s20252862320203_e20252862329511_c20252862329561.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2025/286/23/OR_ABI-L2-CMIPF-M6C02_G19_s20252862320203_e20252862329511_c20252862329561.nc
+  flight12:
+    date: "2026-05-22"
+    launch:
+      source: spacex_flight12
+      quote: "On Friday, May 22, 2026, at 5:30 p.m. CT"
+      local: "17:30"
+      weekday: Friday
+      zone: CDT
+      utc: "2026-05-22T22:30Z"
+      utc_label: 【推導】
+      resolution_s: 60
+    vehicle_note: "The same page says this was the 'first flight of the Starship and Super Heavy V3 vehicles, the Raptor 3 engines'. Flights 7 to 11 therefore flew earlier vehicles; their entries here give launch-day weather imagery only and say nothing about the vehicle."
+    satellite: GOES-19
+    bucket: noaa-goes19
+    listing: s3_explorer_goes19
+    scans:
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G19_s20261422220213_e20261422229533_c20261422229576.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/142/22/OR_ABI-L2-CMIPF-M6C13_G19_s20261422220213_e20261422229533_c20261422229576.nc
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G19_s20261422230213_e20261422239535_c20261422239567.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/142/22/OR_ABI-L2-CMIPF-M6C13_G19_s20261422230213_e20261422239535_c20261422239567.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G19_s20261422220213_e20261422229521_c20261422229575.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/142/22/OR_ABI-L2-CMIPF-M6C02_G19_s20261422220213_e20261422229521_c20261422229575.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G19_s20261422230213_e20261422239521_c20261422239569.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/142/22/OR_ABI-L2-CMIPF-M6C02_G19_s20261422230213_e20261422239521_c20261422239569.nc
+  flight13:
+    date: "2026-07-24"
+    launch:
+      source: spacex_flight13
+      quote: "On Friday, July 24, 2026, at 5:51 p.m. CT"
+      local: "17:51"
+      weekday: Friday
+      zone: CDT
+      utc: "2026-07-24T22:51Z"
+      utc_label: 【推導】
+      resolution_s: 60
+      cross_check: "data/entry.yaml space_weather.flight13.launch_utc_seconds_of_day = 82260 s = 22:51 UTC"
+    satellite: GOES-19
+    bucket: noaa-goes19
+    listing: s3_explorer_goes19
+    scans:
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G19_s20262052250206_e20262052259525_c20262052259584.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/205/22/OR_ABI-L2-CMIPF-M6C13_G19_s20262052250206_e20262052259525_c20262052259584.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G19_s20262052250206_e20262052259515_c20262052259562.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/205/22/OR_ABI-L2-CMIPF-M6C02_G19_s20262052250206_e20262052259515_c20262052259562.nc
+  flight14:
+    date: "2026-09-28"
+    launch:
+      source: spacex_flight14
+      quote: "On Monday, September 28 at 7:48 a.m. CT, Starship lifted off"
+      local: "07:48"
+      weekday: Monday
+      year_basis: "【推導】 the quote has no year; 2026-09-28 is a Monday (the test checks it) and the page is the Flight 14 page"
+      zone: CDT
+      utc: "2026-09-28T12:48Z"
+      utc_label: 【推導】
+      resolution_s: 60
+    satellite: GOES-19
+    bucket: noaa-goes19
+    listing: s3_explorer_goes19
+    scans:
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G19_s20262711240204_e20262711249524_c20262711249594.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/271/12/OR_ABI-L2-CMIPF-M6C13_G19_s20262711240204_e20262711249524_c20262711249594.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G19_s20262711240204_e20262711249513_c20262711249572.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/271/12/OR_ABI-L2-CMIPF-M6C02_G19_s20262711240204_e20262711249513_c20262711249572.nc
+  flight15:
+    date: "2026-11-13"
+    launch:
+      source: spacex_flight15
+      quote: "On Friday, November 13, Starship lifted off from Starbase, Texas on its 15th flight."
+      weekday: Friday
+      year_basis: "【推導】 the quote has no year; 2026-11-13 is a Friday (the test checks it) and the page is the Flight 15 page"
+      time_source: gcat_launchlog
+      utc: "2026-11-13T22:47:36Z"
+      utc_label: 【非正規】
+      resolution_s: 1
+      note: "The SpaceX page gives the date only; the time is GCAT's (unofficial), as already used in data/entry.yaml. Even at ±30 s the same scan contains liftoff."
+    satellite: GOES-19
+    bucket: noaa-goes19
+    listing: s3_explorer_goes19
+    scans:
+      - band: C13
+        file: OR_ABI-L2-CMIPF-M6C13_G19_s20263172240207_e20263172249527_c20263172249572.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/317/22/OR_ABI-L2-CMIPF-M6C13_G19_s20263172240207_e20263172249527_c20263172249572.nc
+      - band: C02
+        file: OR_ABI-L2-CMIPF-M6C02_G19_s20263172240207_e20263172249515_c20263172249577.nc
+        url: https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPF/2026/317/22/OR_ABI-L2-CMIPF-M6C02_G19_s20263172240207_e20263172249515_c20263172249577.nc
