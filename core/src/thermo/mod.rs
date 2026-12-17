@@ -4,4 +4,5 @@ pub mod catalytic;
 pub mod conduction;
 pub mod stagnation;
 pub mod tank;
+pub mod tps;
 pub mod transition;

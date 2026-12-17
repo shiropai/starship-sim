@@ -1,0 +1,145 @@
+# C132 part 1 (Duet D-25): thermal properties for the TPS conduction module,
+# transcribed from NASA RP-1289 and checked digit by digit against the page
+# images (pdftoppm, 110-150 dpi) on 2026-12-13.
+#
+# Source: S. D. Williams and D. M. Curry, "Thermal Protection Materials:
+# Thermophysical Property Data", NASA Reference Publication 1289, Lyndon B.
+# Johnson Space Center, December 1992. NTRS 19930009576,
+# https://ntrs.nasa.gov/citations/19930009576 (PDF downloaded 2026-12-13,
+# SHA-256 bcee26c32401134db4bb4e520d5bf9cbf5d506a5f61822847d6c4ca273a3de04).
+# RP-1289 reprints these tables from its Ref. 33, Space Shuttle Program
+# Thermodynamic Design Data Book, SD73-SH-0226 Vol. 3E Book 1, Rockwell
+# International, January 1981 (RCG emittance from its Ref. 8, Bouslog and
+# Cunnington, AIAA 92-0851).
+#
+# Units as printed: T in degrees Rankine, k in Btu/(ft hr R), cp in
+# Btu/(lbm R), density in lbm/ft3, pressure in atm. The C132 test converts
+# with exact factors (R -> K x 5/9; 1 Btu_IT/(ft h R) = 1.730734666 W/(m K);
+# 1 Btu_IT/(lbm R) = 4186.8 J/(kg K); 1 lbm/ft3 = 16.01846337 kg/m3;
+# 1 atm = 101325 Pa).
+#
+# Status for Starship: analog (同級材料). These are Space Shuttle Orbiter
+# materials; Starship's tile, felt and coating are not public. The steel is
+# Type 321 (an austenitic 300-series stainless steel, like the 304L-class
+# steel SpaceX names for Starship); its exact Starship alloy is not public.
+source:
+  id: NASA_RP1289
+  url: https://ntrs.nasa.gov/citations/19930009576
+  sha256: bcee26c32401134db4bb4e520d5bf9cbf5d506a5f61822847d6c4ca273a3de04
+materials:
+  li900:
+    name: "LI-900 (Lockheed silica tile), k perpendicular (through the thickness)"
+    pages: "RP-1289 pp. 15-3 (k, PDF p. 183) and 15-4 (cp, PDF p. 184)"
+    rho_lbm_ft3: 9.0
+    t_max_r: 2760
+    k:
+      p_atm: [0.0001, 0.001, 0.01, 0.1, 1.0]
+      t_r: [210, 460, 710, 960, 1210, 1460, 1710, 1960, 2210, 2460, 2760, 2960, 3260, 3460]
+      rows:
+        - [0.005, 0.0075, 0.0150, 0.0216, 0.0233]
+        - [0.0075, 0.0100, 0.0183, 0.0250, 0.0275]
+        - [0.0092, 0.0125, 0.0225, 0.0316, 0.0341]
+        - [0.0125, 0.0167, 0.0276, 0.0400, 0.0433]
+        - [0.0175, 0.0216, 0.0325, 0.0492, 0.0534]
+        - [0.0233, 0.0275, 0.0392, 0.0600, 0.0658]
+        - [0.0308, 0.0350, 0.0492, 0.0725, 0.0782]
+        - [0.0416, 0.0459, 0.0617, 0.0875, 0.0942]
+        - [0.0567, 0.0610, 0.0767, 0.1060, 0.1130]
+        - [0.0734, 0.0782, 0.0942, 0.1270, 0.1360]
+        - [0.0966, 0.1020, 0.1160, 0.1550, 0.1670]
+        - [0.1160, 0.1230, 0.1390, 0.1790, 0.1940]
+        - [0.1540, 0.1620, 0.1800, 0.2220, 0.2420]
+        - [0.1900, 0.1960, 0.2190, 0.2620, 0.2900]
+    cp:
+      t_r: [210, 310, 460, 710, 960, 1210, 1460, 1710, 1960, 2160, 2210, 2460, 3460]
+      cp: [0.070, 0.105, 0.150, 0.210, 0.252, 0.275, 0.288, 0.296, 0.300, 0.302, 0.303, 0.303, 0.303]
+    notes: >-
+      The printed table also has a "0 atm" column equal to the 0.0001 atm
+      column except at 2960 R, where it prints 0.1660 against 0.1160 (and
+      0.1540 at 3260 R below it); 0.1660 breaks the monotonic rise of every
+      other column and is taken as a misprint. The 0 atm column is therefore
+      left out: below 0.0001 atm the module holds the 0.0001 atm column, which
+      is what the table shows for 0 atm everywhere else.
+  rcg:
+    name: "RCG coating (reaction-cured borosilicate glass), black"
+    pages: "RP-1289 p. 18-1 (PDF p. 217)"
+    rho_lbm_ft3: 104.0
+    t_max_r: 2760
+    emissivity: { formula: "0.8436 - 2.4833333e-5 T, T in R", c0: 0.8436, c1_per_r: -2.4833333e-5, alpha_over_eps: 1, from: "Ref. 8, Bouslog & Cunnington (AIAA 92-0851) as printed in RP-1289" }
+    k:
+      t_r: [210, 310, 460, 710, 960, 1210, 1460, 1710, 1960, 2160, 2210, 2410, 2460, 2560, 2610, 2760, 2960, 3260, 3460]
+      k: [0.425, 0.450, 0.487, 0.550, 0.604, 0.654, 0.704, 0.750, 0.796, 0.829, 0.837, 0.871, 0.883, 0.896, 0.904, 0.933, 0.975, 1.080, 1.180]
+    cp:
+      t_r: [210, 310, 460, 710, 960, 1210, 1460, 1710, 1960, 2160, 2210, 2410, 2460, 2560, 2610, 2760, 2960, 3260, 3460]
+      cp: [0.150, 0.170, 0.190, 0.215, 0.240, 0.260, 0.285, 0.300, 0.315, 0.325, 0.330, 0.340, 0.345, 0.350, 0.353, 0.360, 0.375, 0.390, 0.390]
+  nomex_felt:
+    name: "Nomex felt (aromatic polyamide), printed as Nomex FRSI; used as the strain-isolation-pad analog"
+    pages: "RP-1289 p. 16-1 (PDF p. 209)"
+    rho_lbm_ft3: 5.4
+    t_max_r: 1290
+    k:
+      p_atm: [0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0]
+      t_r: [210, 460, 560, 660, 760, 860, 1060, 1260]
+      rows:
+        - [0.0065, 0.0070, 0.0080, 0.0092, 0.0102, 0.0110]
+        - [0.0080, 0.0105, 0.0140, 0.0171, 0.0198, 0.0206]
+        - [0.0086, 0.0120, 0.0166, 0.0205, 0.0238, 0.0250]
+        - [0.0095, 0.0138, 0.0194, 0.0240, 0.0275, 0.0290]
+        - [0.0102, 0.0155, 0.0222, 0.0275, 0.0322, 0.0335]
+        - [0.0110, 0.0170, 0.0250, 0.0316, 0.0370, 0.0382]
+        - [0.0130, 0.0207, 0.0315, 0.0407, 0.0475, 0.0489]
+        - [0.0150, 0.0250, 0.0380, 0.0500, 0.0608, 0.0620]
+    cp:
+      t_r: [210, 460, 660, 860, 1060, 1260, 1460]
+      cp: [0.300, 0.312, 0.320, 0.335, 0.345, 0.360, 0.380]
+    notes: >-
+      The printed k table has a last row at "2460" R (0.0175, 0.0175, 0.0300,
+      0.0462, 0.0615, 0.0775, 0.0795), above the felt's 1290 R short-term
+      limit and after 1260 R; it is probably 1460 R misprinted but cannot be
+      confirmed, so it is left out and the k table ends at 1260 R. The "0 atm"
+      column equals the 0.00001 atm column and is left out. Shuttle SIP is
+      needled Nomex felt; using this table for the SIP is the analog step.
+  rtv560:
+    name: "RTV-560 silicone adhesive"
+    pages: "RP-1289 p. 17-1 (PDF p. 213)"
+    rho_lbm_ft3: 88.0
+    t_max_r: 1010
+    k:
+      t_r: [260, 360, 460, 660, 860, 960]
+      k: [0.233, 0.250, 0.245, 0.200, 0.163, 0.146]
+    cp:
+      t_r: [320, 360, 410, 460, 560, 660, 860]
+      cp: [0.273, 0.270, 0.260, 0.265, 0.285, 0.300, 0.340]
+  steel321:
+    name: "Type 321 stainless steel"
+    pages: "RP-1289 p. 19-7 (PDF p. 227)"
+    rho_lbm_ft3: 501.1
+    t_max_r: 1660
+    k:
+      t_r: [10, 40, 160, 360, 460, 535, 660, 860, 1060, 1260, 1460]
+      k: [0.2, 1.4, 5.1, 7.4, 8.0, 8.5, 9.4, 10.5, 11.4, 12.3, 13.2]
+    cp:
+      t_r: [460, 535, 1260, 1460, 1660, 1860, 2060, 2260]
+      cp: [0.130, 0.135, 0.135, 0.138, 0.140, 0.142, 0.145, 0.147]
+    notes: >-
+      The page prints "Composition: Aluminum alloy" and "Manufacturer: Alcoa,
+      Reynolds", copied from the aluminium entries; the title, the 501.1
+      lbm/ft3 density and the k values are those of an austenitic stainless
+      steel, so only the composition line is taken as a misprint. The cp table
+      starts at 460 R (256 K): it does not cover a cryogenic tank wall, for
+      which the C132 test uses the NIST 304 fit below.
+# NIST cryogenic material properties, 304 stainless steel: curve fits
+# log10(y) = sum_{i=0}^{8} a_i (log10 T)^i, T in K. Thermal conductivity
+# W/(m K), fit range 1-300 K (data 4-300 K), fit error 2 %; specific heat
+# J/(kg K), fit range 4-300 K, fit error 5 %. Cryogenics Technologies Group,
+# NIST, https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm
+# (read 2026-12-13). Status: analog (304, the same 300-series family as the
+# Starship steel). Density for this case is the Type 321 value above.
+nist_304:
+  url: https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm
+  k_coefficients: [-1.4087, 1.3982, 0.2543, -0.6260, 0.2334, 0.4256, -0.4658, 0.1650, -0.0199]
+  k_range_k: [1, 300]
+  k_fit_error: 0.02
+  cp_coefficients: [22.0061, -127.5528, 303.647, -381.0098, 274.0328, -112.9212, 24.7593, -2.239153, 0]
+  cp_range_k: [4, 300]
+  cp_fit_error: 0.05
