@@ -304,3 +304,7 @@ path = "../tests/checkpoints/C113_stagnation_checks.rs"
 [[test]]
 name = "C76_allen_eggers_reference"
 path = "../tests/checkpoints/C76_allen_eggers_reference.rs"
+
+[[test]]
+name = "C133_separation"
+path = "../tests/checkpoints/C133_separation.rs"
