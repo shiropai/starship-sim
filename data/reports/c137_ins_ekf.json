@@ -1,11 +1,11 @@
 {
   "A_matched": {
     "anees": [
-      15.7952,
-      15.2044,
-      14.56,
-      14.8875,
-      14.1248
+      15.7344,
+      15.299,
+      14.2635,
+      15.24,
+      14.1207
     ],
     "class": "consistent",
     "dof": 15,
@@ -26,11 +26,11 @@
     "cases": {
       "gnss_truth11.55_filter20": {
         "anees": [
-          1.30513,
-          1.53297,
-          1.61799,
-          1.20524,
-          1.24723
+          1.30567,
+          1.5329,
+          1.61911,
+          1.20392,
+          1.27004
         ],
         "class": "conservative",
         "dof": 3,
@@ -42,11 +42,11 @@
       },
       "gnss_truth20_filter11.55": {
         "anees": [
-          9.70253,
-          6.11047,
-          7.85972,
-          7.45401,
-          7.85091
+          9.70639,
+          6.1081,
+          7.86537,
+          7.45258,
+          7.94628
         ],
         "class": "overconfident",
         "dof": 3,
@@ -58,11 +58,11 @@
       },
       "gnss_truth20_filter20": {
         "anees": [
-          3.49572,
-          2.70964,
-          2.90296,
-          2.6232,
-          2.81909
+          3.49696,
+          2.70937,
+          2.90489,
+          2.62259,
+          2.85554
         ],
         "class": "consistent",
         "dof": 3,
@@ -74,11 +74,11 @@
       },
       "gyro_bias_truth10_filter1_deg_h": {
         "anees": [
-          289.294,
-          288.692,
-          288.154,
-          286.414,
-          285.25
+          289.18,
+          288.431,
+          288.183,
+          287.14,
+          285.003
         ],
         "class": "overconfident",
         "dof": 15,
@@ -100,20 +100,20 @@
   },
   "C_blackout": {
     "anees": [
-      15.7016,
-      15.2811,
-      15.7194,
-      16.413,
-      15.2655,
-      14.9638
+      15.6796,
+      14.9252,
+      15.8735,
+      16.3446,
+      15.2884,
+      14.6097
     ],
     "anees_q0": [
-      15.7642,
-      15.7091,
-      29.0766,
-      160.35,
-      207.792,
-      337.635
+      15.8343,
+      15.9879,
+      53.9101,
+      474.036,
+      576.161,
+      969.975
     ],
     "class": "consistent",
     "class_q0": "overconfident",
@@ -133,9 +133,9 @@
     "monotone": true,
     "runs": 40,
     "sigma_pos_m": {
-      "after_resume_3s": 6.31711,
-      "end": 145.046,
-      "start": 3.61792
+      "after_resume_3s": 6.32038,
+      "end": 146.305,
+      "start": 3.61906
     },
     "source": "AAS 15-134 (NTRS 20150001919) p. 7, Orion EFT-1, analog",
     "spd": true,
@@ -145,14 +145,14 @@
     ]
   },
   "D_chain": {
-    "final_pointing_deg": 0.223734,
+    "final_pointing_deg": 0.230177,
     "gimbal_limit_deg": 10.5,
-    "inverse_attitude_final_pointing_deg": 171.759,
+    "inverse_attitude_final_pointing_deg": 171.87,
     "max_applied_deg": 10.5,
-    "max_command_deg": 37.4574,
-    "nav_error_sigma": 0.472425,
-    "no_saturation_max_deg": 37.39,
-    "saturated_steps": 510,
+    "max_command_deg": 37.4046,
+    "nav_error_sigma": 0.505005,
+    "no_saturation_max_deg": 37.36,
+    "saturated_steps": 255,
     "spd": true
   }
 }
