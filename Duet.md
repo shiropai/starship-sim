@@ -177,6 +177,30 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-79 | C120、C121 資料（V3 外觀細節清單） | 資料查證 |
 | D-80 | C125 資料（Raptor 3 內部剖面參考） | 資料查證 |
 
+## 第八批的挑選理由（2026-12-18，監督第 6 輪審查 94a7003；Nicholas：「監督端去審核目前的 PR，審核完之後再將所有可以派出去的分工都派出去」）
+
+依 docs/reviews/review-2026-12-17-round6.md「可派出的後續工作」第 1–17 項，派出 D-81 到 D-93 共 13 件，另外派 Gemini G-16 一件。第 5 項（RVac 3 出口直徑以 MA 旗標調和）與第 9 項（C74 offline 的 NRL 鏡像與 17 個 Fortran 案例）屬製作端；第 6 項（C126 文字）由規格端改；D-70 已退回，Duet 依審查檔修改。
+
+**疊在前置 PR 上（第八批規則）**：多數後續工作要改的檔案，還在等 Nicholas 同意合併的 PR 裡。為了不讓 Duet 停下來等，這些派工一律直接開工：從列出的前置 PR 分支開新分支 `duet/D-xx`。PR 仍以 main 為目標，說明裡寫明依賴哪些 PR。前置合併後再 rebase 到 main。前置有兩個以上時，從其中一個開分支，另一個的改動等它合併後再 rebase 進來。
+
+| 派工編號 | 來源（第 6 輪摘要第幾項） | 前置 |
+| --- | --- | --- |
+| D-81 | 1 | D-30、D-31 |
+| D-82 | 2 | D-18、D-30 |
+| D-83 | 3 | D-17、D-23、D-84 |
+| D-84 | 4、11 | D-23、D-59、D-61 |
+| D-85 | 7 | D-18 |
+| D-86 | 8 | 無（ERA5 部分等製作端下載） |
+| D-87 | 10 | D-32、D-65 |
+| D-88 | 12 | D-79 |
+| D-89 | 13 (a) | 無 |
+| D-90 | 14 | G-08 |
+| D-91 | 15 | D-52 |
+| D-92 | 16 | 無 |
+| D-93 | 17 | G-07 |
+
+需要製作端設為「進行中」的 CH：本批用到的 C76、C105、C108、C127、C133、C140 都已經是「進行中」。D-87 改的是 C73 的既有測試，D-84 改的是 C62 的既有測試。
+
 ## 待 D-06 合併後派發
 
 | 派工編號 | CH | 理由 |
@@ -267,3 +291,16 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-78 | C123、C124 資料（塔、發射台、快速斷接臂與捕捉臂外觀尺寸） | 依 資料查證類通用規則（第七批 R-資料）。Starbase Pad 1、Pad 2 的塔高、桁架截面、發射台、快速斷接臂、捕捉臂與滑車的外觀尺寸。有官方或 FAA 數字的附來源；照片估計寫比例基準與不確定度。只供外觀；臂的運動學參數屬 D-41 與 C77 | 新增 `data/reference/tower_exterior/`、`tests/lint/tower_exterior_sources.test.ts` | 每個尺寸有來源或估計方法；CI 全綠 | 通過 | | 審查 1：通過，可合併（合併等 Nicholas 本人同意）。見 docs/duet-review/D-78-review-1.md |
 | D-79 | C120、C121 資料（V3 外觀細節清單） | 依 資料查證類通用規則（第七批 R-資料）。依裁定 21 的 M1 外觀細節清單：Super Heavy V3 與 Ship V3 可見的外觀特徵（隔熱瓦分區、整流條、管線罩、熱分離環開口、格柵翼與襟翼鉸鏈、標誌位置），每項附公開照片來源（官方圖片優先）與拍攝日期 | 新增 `data/reference/exterior_details/`、`tests/lint/exterior_details.test.ts` | 每項附照片來源與日期；CI 全綠 | 通過 | | 審查 1：通過，可合併（合併等 Nicholas 本人同意）。見 docs/duet-review/D-79-review-1.md |
 | D-80 | C125 資料（Raptor 3 內部剖面參考） | 依 資料查證類通用規則（第七批 R-資料）。Raptor 3 內部構造的公開參考（SpaceX 官方圖片與說明、公開的全流量分級燃燒循環文獻），作為 1/4 剖面的外觀依據；SpaceX 未公開的內部幾何標「未公開」，不得推測尺寸 | 新增 `data/reference/raptor_cutaway/`、`tests/lint/raptor_cutaway_sources.test.ts` | 每項附來源；未公開項目明確標示；CI 全綠 | 通過 | | 審查 1：通過，可合併（合併等 Nicholas 本人同意）。見 docs/duet-review/D-80-review-1.md |
+| D-81 | C76（TP-2914 式 (36b) 大後掠角） | 監督 D-30 審查 1 問題 1：後掠圓柱駐點線加熱在大後掠角、強冷壁時，依 TP-2914 p. 5 改用式 (36b)（附式號與頁碼），完成後把 `c76_sweep_ratio_vs_naca1379_pr07` 恢復成通過條件：Pr 0.7 三點與 NACA 1379 Table III(b) 比值在 ±25 % 內（D-30 原訂、看結果之前已定的門檻）。不得在看過結果後只取實際 Λ 範圍。疊在前置 PR 上（第八批規則）：D-30（PR #36）、D-31（PR #28） | `core/src/thermo/stagnation.rs`（只改後掠模型）；`tests/checkpoints/C76_swept_cylinder_heating.rs`（只恢復通過條件與新增 36b 檢查）；`data/code_constants.yaml`（只追加） | 36b 的實作與原文式逐項對照（附頁碼）；Pr 0.7 三點在 ±25 % 內；反例（改回舊式時測試失敗）；CI 全綠 | 已派發 | | |
+| D-82 | C76（密度散布改用 Table 3-15） | 監督 D-30 審查 1 問題 2：`dispersion::sigma_rel` 改用 TM-2008-215633 Table 3-15 直接給的 σ(ρ)/ρ（轉錄到資料檔，附頁碼），取代「最大值與最小值的絕對值取大者再除以 3」的自行換算；測試改成和 Table 3-15 逐高度相等（轉錄精度內），刪掉 D-30 留下的「自我驗證」註解。疊在前置 PR 上（第八批規則）：D-18（PR #31）、D-30（PR #36） | `core/src/env/dispersion.rs`（只改 sigma_rel 的資料來源）；新增 `data/reference/tm2008_table3_15.yaml`；`tests/checkpoints/C76_density_dispersion.rs` | 逐高度和轉錄表一致；轉錄附頁碼與兩次獨立核對紀錄；反例；CI 全綠 | 已派發 | | |
+| D-83 | C140、C79（IMU 改用 STIM377H，誤差拆成偏差與雜訊） | 監督 D-23 審查 1 與 G-10 審查 1：讀 Safran STIM377H 原廠規格書（TS1673 rev.4，Gemini G-10 找到），確認應用範圍含運載火箭與參數齊全後，把 IMU 由 HG1700-AG58 改為 STIM377H；取樣率取規格書的合法設定值並寫明理由。把偏差、偏差穩定度、隨機游走補成 sensors.yaml 的獨立欄位，供 D-17 的 BiasedSensor 讀取；壓力感測器的 ±1 % FSO 總誤差帶拆成偏差與雜訊兩部分（拆法附規格書依據），或註明當成雜訊是保守處理。液位計在 note 補 Saturn V S-IVB 約 0.3 % 作交叉佐證。疊在前置 PR 上（第八批規則）：D-17（PR #30）、D-23（PR #32）、D-84 | `data/sensors.yaml`；`core/src/sensors.rs`（只加讀取偏差欄位）；`tests/checkpoints/C140_*`、`tests/checkpoints/C53_sensor_catalog.test.ts`、`tests/checkpoints/C54_sensor_model.rs`（只改參考值）；`tests/checkpoints/C137_*`（只在需要時用 `UPDATE_C137=1` 重產報告） | 每個 IMU 參數附 STIM377H 頁碼；偏差與雜訊分欄；C53、C54、C137 通過（ANEES 仍在區間內）；CI 全綠 | 已派發 | | |
+| D-84 | C73、C62（來源標記、單位與來源欄位整理） | 合併三份稽核的後續：(1) 監督 G-12 審查 1 的六項：FOX26_F4 與 11 筆 Wikipedia／媒體來源的 kind 改為 unofficial；`sensors[16].basis` 改 unofficial；`tests/support/audit.ts` 把 `basis.status: unofficial` 納入 flagged；已有一手來源的 9 筆參數移除 Wikipedia S3；ascent.yaml 兩處過期文字；C62 的掃描範圍納入 `data/models/dimensions.yaml`。(2) D-59 單位稽核的 3 個不符（`kg m2` 兩筆、`-` 一筆）改成允許的單位寫法。(3) D-61 來源欄位稽核缺的發布單位 20、日期 35、讀取日 61 逐筆補上（只補查得到的，查不到的留空並在報告標示）。只改標記、單位寫法與來源欄位，不改任何數值。疊在前置 PR 上（第八批規則）：D-23（PR #32）、D-59（PR #66）、D-61（PR #65） | `data/*.yaml` 的來源區塊、kind、單位字串與 ascent.yaml 的兩處文字；`tests/support/audit.ts`；`tests/checkpoints/C62_*`（只擴大掃描範圍）；`data/reports/units_audit.json`、`data/reports/source_fields.json`（用工具重產） | G-12 六項逐項完成並附反例；單位稽核 0 個不符；來源欄位報告的缺漏數下降且可重算；沒有任何數值改變（測試比對前後數值）；CI 全綠 | 已派發 | | |
+| D-85 | C105（風場接線前的整理） | 監督 D-18 審查 1 與 G-09 審查 1：(1) 上升初段飛行路徑在垂直 30° 以內時，依 TM-2008-215633 §2.3.15 用垂直飛行模型（離散陣風），不直接套水平飛行的連續亂流頻譜；(2) 測試檔裡轉錄的 Table 2-70、2-71 移到 `data/reference/`，附頁碼；(3) 1,000–2,000 ft 間隙依 MIL-F-8785C 沒有定義，寫明處理方式，若要內插就依 §16.1 規則 9 標模型調整；測試註解改引這個交界當理由；(4) IGRA 頂層以上的平均風：ERA5 資料到位前取 0 並帶【找不到】旗標；(5) MIL-F-8785C 的 PDF 記 SHA-256；HWM14 不得放進 repo，要用只能由腳本下載並釘 SHA-256。疊在前置 PR 上（第八批規則）：D-18（PR #31） | `core/src/env/wind.rs`；新增 `data/reference/tm2008_table2_70_71.yaml`、`data/reference/mil_f_8785c.yaml`；`tests/checkpoints/C105_wind_*.rs`；新增 `tools/c105_hwm14_fetch.*`（只在使用 HWM14 時） | 垂直模型與 §2.3.15 逐項對照；轉錄表附頁碼；旗標在輸出中；HWM14 原始碼不在 repo；CI 全綠 | 已派發 | | |
+| D-86 | C105、C98（真值大氣改用飛行日探空） | 監督 D-72 審查 1：Brownsville 對流層比 US1976 暖 9–14 K，所以上升段的真值大氣在 30 km 以下不能用 US1976。改成用飛行日最接近發射時刻的 IGRA 探空（USM00072250，00 或 12 UTC，選擇理由寫明），以上接 D-16 的 NRLMSISE-00 銜接；ERA5 格點資料由製作端用 Nicholas 的 CDS 金鑰下載後再接（保留介面與【待 ERA5】旗標，不得用假資料測試）。US1976 只留給飛控的名目大氣。探空原始檔不進 git，用釘住網址與 SHA-256 的下載腳本 | `core/src/env/`（只改 `TrueAtmosphere` 的剖面來源；新增 `core/src/env/sounding.rs`，`mod.rs` 只追加一行）；新增 `data/reference/flight_day_soundings/`、`tools/c105_flight_soundings.*`、`tests/checkpoints/C105_true_atmosphere*.rs`；`core/Cargo.toml`（只追加 `[[test]]`） | 各飛行日的剖面可由腳本重算；探空頂層以上的銜接連續；名目大氣不變；CI 全綠 | 已派發 | | |
+| D-87 | C73（DATA_FILES 規則與測試模組排除） | 監督 D-32 與 D-65 審查：(1) C73 加一條規則：`data/*.yaml` 的參數檔都要列在 `DATA_FILES`，漏列就失敗；(2) C73 的程式常數掃描略過只經 `#[cfg(test)] mod` 引入的檔案（例如 D-65 到 D-69 的 tests_c113.rs）。疊在前置 PR 上（第八批規則）：D-32（PR #27）、D-65（PR #58） | `tests/checkpoints/C73_first_principle.test.ts`；`tests/support/data_audit.ts`（只在需要時補 DATA_FILES） | 兩條規則各附反例（漏列一個 yaml 時失敗；測試模組裡的常數不被抓）；CI 全綠 | 已派發 | | |
+| D-88 | C120、C121 資料（底部與引擎艙視角） | 依第七批 R-資料。監督 D-79 審查 1：Flickr 在本環境被擋，底部與引擎艙視角改用 SpaceX 官方直播畫面，記錄影片網址與時間戳，補齊 D-79 標【找不到】的項目；Gemini G-11 的清單作交叉核對。影片連不到時維持【找不到】並寫 search_log。疊在前置 PR 上（第八批規則）：D-79（PR #83） | `data/reference/exterior_details/`（只新增或補這些項目）；`tests/lint/exterior_details.test.ts` | 補上的每項附影片網址與時間戳；CI 全綠 | 已派發 | | |
+| D-89 | C127（TR R-6 超音速噴口數位化） | 依第七批 R-資料。監督 D-36 審查 1 後續 (a)：數位化 NASA TR R-6 Figs. 8(b)–(e)（超音速噴口的馬赫盤位置），做法同 D-12；作為 D-36 馬赫盤關聯式在音速噴口以外的參考。燃氣 γ 不是 1.4 的數據一併記錄。原文的資料散布若有寫，照錄 | 新增 `data/reference/c127_tr_r6/`、`tools/c127_digitize_*`、`tests/lint/c127_tr_r6.test.ts` | 數位化點可重算並附不確定度；每張圖附頁碼與條件；CI 全綠 | 已派發 | | |
+| D-90 | C108（催化壁三檔測試） | 監督 G-08 審查 1：C108 催化壁測試加三檔括號：RCG、SiC/SiC 與完全催化 φ = 1；表面復合效率取 G-08 交件中附頁碼的值（TM-110383、TM-112206、CP-2283）。只加測試，不改模組。疊在前置 PR 上（第八批規則）：G-08（PR #46） | 新增 `tests/checkpoints/C108_catalytic_brackets.rs`、`data/reference/c108_catalysis/`；`core/Cargo.toml`（只追加 `[[test]]`） | 三檔各有來源與頁碼；三檔結果的順序與極限符合物理（φ=1 最大）；反例；CI 全綠 | 已派發 | | |
+| D-91 | C133（TP-1207 獨立分離數據） | 依第七批 R-資料。監督 D-52 審查 1：D-52 的 14 個熱試點與準則同作者擬合，不算獨立驗證。數位化 NASA TP-1207 的噴嘴流分離數據（附圖號、頁碼與試驗條件），用來和 D-52 的 Summerfield、Schmucker 準則比對；比對門檻在算之前寫進 PR 說明。疊在前置 PR 上（第八批規則）：D-52（PR #64） | 新增 `data/reference/nozzle_separation_tp1207/`、`tools/c133_digitize_*`、`tests/checkpoints/C133_separation_tp1207.rs`；`core/Cargo.toml`（只追加 `[[test]]`） | 數位化點可重算並附不確定度；比對結果照實報告（未達門檻也不放寬）；CI 全綠 | 已派發 | | |
+| D-92 | C123、C124 資料（Pad 2 捕捉臂長度） | 依第七批 R-資料。監督 G-11 審查 1：Pad 2 的捕捉臂長度不得沿用 Pad 1 的 36.8 m，要另找有來源的數字（FAA 或許可文件、SpaceX 官方說明、可量測的官方照片，照片估計要寫比例基準與不確定度）；找不到就標【找不到】 | 新增 `data/reference/pad2_arms/`、`tests/lint/pad2_arms.test.ts` | 有來源或估計方法與不確定度；不引用 Pad 1 數值；CI 全綠 | 已派發 | | |
+| D-93 | C100、C76（entry.yaml 依查證結果更新） | 監督 G-07 審查 1 與 D-21 審查 1：(1) 壁面焓統一用 D-21 的 1.519 MJ/kg（N₂／O₂，298.15 K 為零點），G-07 的 1.508 MJ/kg 記為交叉檢查；並註明 1640 K 熱壁屬非保守，C76 應改用輻射平衡壁溫（C132）或冷壁；(2) target_range 與 300 psf 動壓上限的類比不採用，維持 unverified，把 G-07 的引文寫進 search_log；C76 改為報告重建出的實際最大動壓，不設上限；(3) interface_speed 與 fpa 依 Flight 15 直播讀數（與 interface_states 一致）取代佔位值；(4) 參考面積 468 m² 註明要和氣動係數的正規化面積一致。製作端要自己做可以收回。疊在前置 PR 上（第八批規則）：D-21（已合併）、G-07（PR #44） | `data/entry.yaml`；`tests/checkpoints/C100_*`、`tests/checkpoints/C50_entry_data.test.ts`（只改參考值與期望的狀態） | 每個改動附來源與 G-07／D-21 的對應；沒有新的 design 值；C73、C86 通過；CI 全綠 | 已派發 | | |
