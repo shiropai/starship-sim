@@ -292,3 +292,7 @@ path = "../tests/checkpoints/C105_atmosphere_transition.rs"
 [[test]]
 name = "C137_ins_ekf"
 path = "../tests/checkpoints/C137_ins_ekf.rs"
+
+[[test]]
+name = "C105_wind_turbulence"
+path = "../tests/checkpoints/C105_wind_turbulence.rs"
