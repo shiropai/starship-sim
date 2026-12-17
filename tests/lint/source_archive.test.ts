@@ -6,10 +6,14 @@
 // Pass: every (file, source id) has exactly one record and no record names a
 // source that does not exist; each record's URL equals the source's URL; an
 // `archived` record has a Wayback snapshot URL whose timestamp gives its
-// snapshot date and whose tail is its original URL; an `unverified` record is
-// 【找不到】 with a reason; `no_snapshot` appears only if the lookup ran; when
-// the lookup could not run, the whole file is marked 【找不到】 with the result
-// and the next step; the counts match the records.
+// snapshot date and whose tail is its original URL; a snapshot found by the
+// lookup (not the source URL itself) needs a lookup that ran, a 2xx capture
+// status, the queried URL and date, and its original URL must be the queried
+// page (up to scheme, "www.", a trailing slash and a #fragment, which the
+// Wayback API normalises or drops); `no_snapshot` needs a lookup that ran and the queried URL;
+// an `unverified` record is 【找不到】 with a reason; a lookup that ran
+// states its method and limits, one that could not run is marked 【找不到】
+// with the result and the next step; the counts match the records.
 // Each audit has a counterexample that it must reject.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +31,7 @@ for (const f of readdirSync(root('data')).filter((x) => x.endsWith('.yaml')).sor
   for (const [id, e] of Object.entries<any>(v.sources)) sources.push({ file: `data/${f}`, id, url: e?.url ?? null });
 }
 
-const WAYBACK = /^https:\/\/web\.archive\.org\/web\/(\d{4,14})\/(.+)$/;
+const WAYBACK = /^https?:\/\/web\.archive\.org\/web\/(\d{4,14})\/(.+)$/;
 const STATUSES = ['archived', 'no_snapshot', 'unverified'];
 
 function auditCoverage(a: any, srcs: Src[]): string[] {
@@ -48,12 +52,16 @@ function auditCoverage(a: any, srcs: Src[]): string[] {
   return errs;
 }
 
+const norm = (u: string) => String(u).replace(/#.*$/, '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '').toLowerCase();
+
 function auditRecords(a: any): string[] {
   const errs: string[] = [];
   const ran = a.lookup?.status === 'ran';
   for (const r of a.records ?? []) {
     const k = `${r.file}#${r.id}`;
     if (!STATUSES.includes(r.status)) { errs.push(`${k}: unknown status ${r.status}`); continue; }
+    const src = WAYBACK.exec(String(r.url));
+    const wantQuery = src ? src[2] : r.url;
     if (r.status === 'archived') {
       const m = WAYBACK.exec(String(r.snapshot_url));
       if (!m) { errs.push(`${k}: archived without a Wayback snapshot URL`); continue; }
@@ -61,12 +69,20 @@ function auditRecords(a: any): string[] {
       const want = ts.length >= 8 ? `${ts.slice(0, 4)}-${ts.slice(4, 6)}-${ts.slice(6, 8)}` : ts;
       if (String(r.snapshot_date) !== want) errs.push(`${k}: snapshot date ${r.snapshot_date} is not the URL timestamp ${want}`);
       if (r.original_url !== m[2]) errs.push(`${k}: original URL is not the snapshot tail`);
-      if (!ran && r.snapshot_url !== r.url) errs.push(`${k}: archived without a lookup and the source URL is not itself the snapshot`);
       if (ts.length < 8 && !r.note) errs.push(`${k}: partial timestamp without note`);
+      if (r.snapshot_url !== r.url) {
+        if (!ran) errs.push(`${k}: archived without a lookup and the source URL is not itself the snapshot`);
+        if (!/^2\d\d$/.test(String(r.capture_status))) errs.push(`${k}: snapshot capture status ${r.capture_status} is not 2xx`);
+        if (r.queried_url !== wantQuery) errs.push(`${k}: queried URL is not the source page`);
+        if (src && String(r.queried_timestamp) !== src[1]) errs.push(`${k}: year-only source queried without its year`);
+        if (!/^\d{4}-\d\d-\d\d$/.test(String(r.lookup_date))) errs.push(`${k}: lookup date missing`);
+        if (norm(m[2]) !== norm(wantQuery)) errs.push(`${k}: snapshot is of another page`);
+      }
     } else if (r.status === 'unverified') {
       if (r.label !== '【找不到】' || !r.reason) errs.push(`${k}: unverified not marked 【找不到】 with a reason`);
     } else if (r.status === 'no_snapshot') {
       if (!ran) errs.push(`${k}: no_snapshot but the lookup did not run`);
+      if (!r.how || r.queried_url !== wantQuery || !/^\d{4}-\d\d-\d\d$/.test(String(r.lookup_date))) errs.push(`${k}: no_snapshot without how, queried URL and lookup date`);
     }
   }
   return errs;
@@ -78,7 +94,9 @@ function auditLookup(a: any): string[] {
   if (!/^\d{4}-\d\d-\d\d$/.test(String(l.date))) errs.push('lookup without date');
   if (l.status === 'unverified') {
     if (l.label !== '【找不到】' || !l.result || !l.next_step) errs.push('lookup not run but not marked 【找不到】 with result and next step');
-  } else if (l.status !== 'ran') errs.push(`unknown lookup status ${l.status}`);
+  } else if (l.status === 'ran') {
+    if (!l.method || !l.limits) errs.push('lookup ran but its method or limits are missing');
+  } else errs.push(`unknown lookup status ${l.status}`);
   const counts: Record<string, number> = {};
   for (const r of a.records ?? []) counts[r.status] = (counts[r.status] ?? 0) + 1;
   if (JSON.stringify(Object.entries(counts).sort()) !== JSON.stringify(Object.entries(a.counts ?? {}).sort())) errs.push('counts do not match the records');
@@ -93,24 +111,37 @@ describe('D-60 source archive record', () => {
 });
 
 describe('D-60 audits reject counterexamples', () => {
-  const firstUnverified = (a: any) => a.records.find((r: any) => r.status === 'unverified');
-  const firstArchived = (a: any) => a.records.find((r: any) => r.status === 'archived');
+  const byStatus = (a: any, st: string) => a.records.find((r: any) => r.status === st);
+  const lookedUp = (a: any) => a.records.find((r: any) => r.status === 'archived' && r.snapshot_url !== r.url);
+  const ownSnapshot = (a: any) => a.records.find((r: any) => r.status === 'archived' && r.snapshot_url === r.url);
+  const toUnverified = (a: any) => { const r = a.records[0]; for (const f of Object.keys(r)) if (!['file', 'id', 'url'].includes(f)) delete r[f]; Object.assign(r, { status: 'unverified', label: '【找不到】', reason: 'x' }); return r; };
+  const notRun = (a: any) => { a.lookup = { date: a.lookup.date, status: 'unverified', label: '【找不到】', result: 'x', next_step: 'y' }; };
   const cases: [string, (a: any) => void, (a: any) => string[]][] = [
     ['source dropped', (a) => { a.records.shift(); }, (a) => auditCoverage(a, sources)],
     ['source duplicated', (a) => { a.records.push({ ...a.records[0] }); }, (a) => auditCoverage(a, sources)],
     ['unknown source', (a) => { a.records.push({ file: 'data/vehicle.yaml', id: 'NO_SUCH_ID', url: null, status: 'unverified', label: '【找不到】', reason: 'x' }); }, (a) => auditCoverage(a, sources)],
     ['url changed', (a) => { a.records[0].url = 'https://example.invalid/'; }, (a) => auditCoverage(a, sources)],
-    ['unknown status', (a) => { firstUnverified(a).status = 'maybe'; }, auditRecords],
-    ['unverified without label', (a) => { delete firstUnverified(a).label; }, auditRecords],
-    ['unverified without reason', (a) => { delete firstUnverified(a).reason; }, auditRecords],
-    ['no_snapshot without a lookup', (a) => { firstUnverified(a).status = 'no_snapshot'; }, auditRecords],
-    ['archived invented for a plain URL', (a) => { const r = firstUnverified(a); r.status = 'archived'; r.snapshot_url = `https://web.archive.org/web/20250101000000/${r.url}`; r.snapshot_date = '2025-01-01'; r.original_url = r.url; }, auditRecords],
-    ['snapshot date wrong', (a) => { firstArchived(a).snapshot_date = '1999-01-01'; }, auditRecords],
-    ['original URL wrong', (a) => { firstArchived(a).original_url = 'https://example.invalid/'; }, auditRecords],
-    ['archived without snapshot URL', (a) => { delete firstArchived(a).snapshot_url; }, auditRecords],
-    ['partial timestamp without note', (a) => { const r = a.records.find((x: any) => x.status === 'archived' && String(x.snapshot_date).length < 10); delete r.note; }, auditRecords],
-    ['lookup not run, label dropped', (a) => { delete a.lookup.label; }, auditLookup],
-    ['lookup without next step', (a) => { delete a.lookup.next_step; }, auditLookup],
+    ['unknown status', (a) => { a.records[0].status = 'maybe'; }, auditRecords],
+    ['unverified without label', (a) => { delete toUnverified(a).label; }, auditRecords],
+    ['unverified without reason', (a) => { delete toUnverified(a).reason; }, auditRecords],
+    ['no_snapshot without a lookup', notRun, auditRecords],
+    ['no_snapshot without queried URL', (a) => { delete byStatus(a, 'no_snapshot').queried_url; }, auditRecords],
+    ['no_snapshot without how', (a) => { delete byStatus(a, 'no_snapshot').how; }, auditRecords],
+    ['archived invented for a plain URL', (a) => { const r = byStatus(a, 'no_snapshot'); r.status = 'archived'; r.snapshot_url = `https://web.archive.org/web/20250101000000/${r.url}`; r.snapshot_date = '2025-01-01'; r.original_url = r.url; delete r.how; }, auditRecords],
+    ['looked-up snapshot without a lookup that ran', (a) => { notRun(a); a.records = [lookedUp(a)]; }, auditRecords],
+    ['capture status not 2xx', (a) => { lookedUp(a).capture_status = '302'; }, auditRecords],
+    ['looked-up snapshot without queried URL', (a) => { delete lookedUp(a).queried_url; }, auditRecords],
+    ['looked-up snapshot without lookup date', (a) => { delete lookedUp(a).lookup_date; }, auditRecords],
+    ['snapshot of another page', (a) => { const r = lookedUp(a); const m = WAYBACK.exec(r.snapshot_url)!; r.original_url = 'https://example.invalid/'; r.snapshot_url = `http://web.archive.org/web/${m[1]}/https://example.invalid/`; }, auditRecords],
+    ['year-only source queried without its year', (a) => { const r = a.records.find((x: any) => x.queried_timestamp); delete r.queried_timestamp; }, auditRecords],
+    ['snapshot date wrong', (a) => { byStatus(a, 'archived').snapshot_date = '1999-01-01'; }, auditRecords],
+    ['original URL wrong', (a) => { byStatus(a, 'archived').original_url = 'https://example.invalid/'; }, auditRecords],
+    ['archived without snapshot URL', (a) => { delete byStatus(a, 'archived').snapshot_url; }, auditRecords],
+    ['partial timestamp without note', (a) => { const r = ownSnapshot(a); r.url = r.snapshot_url = 'https://web.archive.org/web/2016/https://example.org/'; r.original_url = 'https://example.org/'; r.snapshot_date = '2016'; delete r.note; }, auditRecords],
+    ['lookup ran without method', (a) => { delete a.lookup.method; }, auditLookup],
+    ['lookup ran without limits', (a) => { delete a.lookup.limits; }, auditLookup],
+    ['lookup not run, label dropped', (a) => { notRun(a); delete a.lookup.label; }, auditLookup],
+    ['lookup not run without next step', (a) => { notRun(a); delete a.lookup.next_step; }, auditLookup],
     ['lookup without date', (a) => { delete a.lookup.date; }, auditLookup],
     ['counts wrong', (a) => { a.counts.archived += 1; }, auditLookup],
   ];
