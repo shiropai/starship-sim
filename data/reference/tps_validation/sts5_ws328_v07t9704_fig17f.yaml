@@ -1,0 +1,131 @@
+# STS-5, Gong et al. (1987, NASA TM-88278), fig. 17(f) (p. 39, PDF page 41,
+# upper plot): measured TPS lower surface temperature at WS328, bay 3,
+# V07T9704 (open circles). y: temperature, deg F; x: time from entry
+# interface (400 000 ft), s. The SPAR curve (JLOC241) is not digitized.
+# Most circles on the peak plateau touch each other and are excluded.
+# D-47 (C132). Digitized 2026-12-14 by Duet; regenerate with the commands in
+# tools/c132_digitize_yaml.py. The page image is not committed.
+source:
+  id: gong1987
+  title: "Comparison of Flight-Measured and Calculated Temperatures on the Space Shuttle Orbiter"
+  author: "Leslie Gong; William L. Ko; Robert D. Quinn; W. Lance Richards"
+  publisher: "NASA Ames Research Center, Dryden Flight Research Facility, Edwards, California"
+  report: "NASA TM-88278"
+  date: "1987-11"
+  url: "https://ntrs.nasa.gov/api/citations/19880002647/downloads/19880002647.pdf"
+  ntrs_id: "19880002647"
+  sha256: "87f194bc1e03c3434e465a425d0332a2d67a8a3cca80fe8cee0499fa4a4a9a50"
+  bytes: 2371833
+  read_date: "2026-12-14"
+  page_offset_note: "printed page n is PDF page n+2"
+figure:
+  number: "17(f)"
+  caption: "Comparisons of calculated and measured TPS lower surface temperatures, WS328. (f) Lower surface, bay 3, part 2 of 3."
+  page: 39
+  pdf_page: 41
+  measurement: V07T9704
+  location: "WS328 (wing station 328), lower surface, bay 3, TPS outer surface; locations in report fig. 16 (p. 36, PDF page 38)"
+  quantity: "TPS surface temperature, flight measurement V07T9704"
+  units: { t_s: "s from entry interface (400 000 ft)", temperature_F: "deg F" }
+  axes: { x: { name: t_s, min: 0, max: 3000 }, y: { name: temperature_F, min: 0, max: 2000 } }
+  report_statements:
+    - "'The measured data are in fair agreement with the calculated temperatures and attained a value of 1400 F' (p. 9, PDF page 11)"
+heating_condition:
+  flight: "STS-5 entry, measured (report fig. 2; digitized in sts5_trajectory_fig2.yaml)"
+  statements:
+    - { text: "t = 0 s is the start of entry, defined at an altitude of 400 000 ft; total entry time 1821 s (touchdown)", page: 3, pdf_page: 5 }
+    - { text: "external heating rates from the thin-skin program THEOSKN, run on the measured trajectory", page: 6, pdf_page: 8 }
+    - { text: "wing lower surfaces (WS134, WS240, WS328): laminar heating up to t = 1160 s, turbulent from 1160 s to the end of the flight; laminar from the Blasius skin friction with Pr^-0.6 and Eckert's reference enthalpy, turbulent with the van Driest transformation and a Reynolds analogy factor of 1.1", page: 6, pdf_page: 8 }
+    - { text: "external surface emissivity 0.85 for HRSI tiles, 0.80 for LRSI tiles and FRSI; TPS modelled at 80 % and 100 % of its thickness", page: 5, pdf_page: 7 }
+    - { text: "the report's calculated curves (SPAR, plotted beside the markers) are not digitized here", page: 39, pdf_page: 41 }
+capture:
+  pdf_page: 41
+  render: "pdftoppm -r 600 -f 41 -l 41 -gray"
+  axes: "tools/c132_digitize_gong1987.py: the temperature axis and the time axis fitted as straight lines; calibration points are their crossing (the labelled lower-left values) and the centres of the labelled ticks where they leave their axis; affine map by least squares"
+  fits: "open-circle template (FFT correlation) over the plot box, score above 0.6, one peak per 18 px, legend box masked; outline fits A and B moved +-6 px; overlapping or touching markers excluded"
+  uncertainty_rule: "per axis: calibration max abs residual + max(2 px, |A - B| px along that axis) / (px per unit). A = outline fit maximizing dark on the outline, B = the same minus half the dark on rings just inside and outside; the value is B. A bound on reading the figure, not a standard deviation, and not the thermocouple or trajectory error, which the report does not give."
+  original_figure_committed: false
+  scripts:
+    - { path: tools/c132_digitize_common.py, sha256: 59f10a12f82b7f3e32efccee4e19f0885bd3f98c1e6d4176df838b0a3a10698a }
+    - { path: tools/c132_digitize_gong1987.py, sha256: d2a0a70578ead240055decd93e8ca19befe0135b2ea0415faad47e67d3cae934 }
+    - { path: tools/c132_digitize_yaml.py, sha256: 72dca60d05999d39e2c2de41bb92639ebc6e5980b903975964c09fb664359f8a }
+calibration:
+  max_abs_residual: { t_s: 14.4993, temperature_F: 4.7060 }
+  px_per_unit: { t_s: 0.9020, temperature_F: 0.9080 }
+  ticks_not_found: [["y", 1500]]
+  columns: [col_px, row_px, t_s, temperature_F]
+  points:
+    - [1349.18, 2521.32, 0, 0]
+    - [1796.00, 2522.91, 500, 0]
+    - [2251.00, 2524.53, 1000, 0]
+    - [2694.00, 2526.11, 1500, 0]
+    - [3153.00, 2527.75, 2000, 0]
+    - [3588.00, 2529.30, 2500, 0]
+    - [4063.00, 2530.99, 3000, 0]
+    - [1349.22, 2073.00, 0, 500]
+    - [1349.26, 1620.00, 0, 1000]
+    - [1349.35, 705.00, 0, 2000]
+marker_columns: [t_s, temperature_F, u_t_s, u_temperature_F, page_A, page_B, size_A_px, size_B_px]
+markers:
+  - [47.72, 65.1, 16.72, 6.91, [1389.50, 2465.00], [1390.00, 2464.50], 21, 23]
+  - [97.47, 151.7, 16.72, 6.91, [1434.50, 2386.00], [1435.00, 2386.00], 21, 23]
+  - [152.52, 378.2, 16.72, 6.91, [1484.00, 2180.00], [1485.00, 2180.50], 21, 22]
+  - [200.73, 703.3, 16.72, 6.91, [1528.50, 1886.00], [1529.00, 1885.50], 21, 23]
+  - [247.94, 967.3, 16.72, 6.91, [1572.00, 1646.00], [1572.00, 1646.00], 21, 23]
+  - [298.45, 1247.2, 16.72, 6.91, [1616.50, 1392.00], [1618.00, 1392.00], 21, 23]
+  - [348.18, 1346.4, 16.72, 6.91, [1662.00, 1301.00], [1663.00, 1302.00], 22, 23]
+  - [854.99, 1356.5, 16.72, 6.91, [2118.00, 1295.00], [2120.00, 1294.00], 22, 22]
+  - [1149.03, 1275.7, 16.72, 6.91, [2383.50, 1367.50], [2385.00, 1368.00], 22, 23]
+  - [1197.41, 1198.7, 16.72, 6.91, [2428.50, 1438.00], [2428.50, 1438.00], 21, 21]
+  - [1244.21, 1075.4, 16.72, 6.91, [2470.50, 1550.00], [2470.50, 1550.00], 22, 22]
+  - [1294.93, 932.3, 16.72, 6.91, [2516.00, 1679.00], [2516.00, 1680.00], 22, 23]
+  - [1346.25, 762.8, 16.72, 6.91, [2561.50, 1833.50], [2562.00, 1834.00], 22, 23]
+  - [1397.55, 608.2, 16.72, 6.91, [2607.50, 1974.50], [2608.00, 1974.50], 22, 23]
+  - [1455.57, 415.5, 16.72, 6.91, [2659.50, 2149.00], [2660.00, 2149.50], 22, 23]
+  - [1496.87, 264.2, 16.72, 6.91, [2696.00, 2287.00], [2697.00, 2287.00], 22, 22]
+  - [1548.11, 143.1, 16.72, 6.91, [2741.50, 2397.50], [2743.00, 2397.00], 22, 22]
+  - [1597.03, 74.9, 16.72, 6.91, [2788.00, 2460.00], [2787.00, 2459.00], 21, 22]
+  - [1697.97, 63.6, 16.72, 6.91, [2876.50, 2469.00], [2878.00, 2469.50], 22, 23]
+  - [1954.11, 92.3, 16.72, 6.91, [3108.50, 2444.00], [3109.00, 2444.00], 22, 23]
+  - [2348.89, 107.6, 16.72, 6.91, [3466.00, 2432.00], [3465.00, 2431.00], 21, 23]
+  - [2608.45, 84.0, 17.27, 6.91, [3696.50, 2453.50], [3699.00, 2453.00], 22, 22]
+  - [2706.05, 82.6, 16.72, 6.91, [3786.00, 2455.00], [3787.00, 2454.50], 22, 23]
+excluded:
+  # no value is given; reason overlap = outline overlaps a neighbour, touch = ring outside the outline over
+  # 25 % dark, ambiguous_shape = fig. 2 shape not readable (see tools/c132_digitize_gong1987.py)
+  - { reason: overlap, kind: circle, page_B: [1712.00, 1269.00], size_B_px: 23, outside_dark: 0.203 }
+  - { reason: overlap, kind: circle, page_B: [1755.00, 1268.50], size_B_px: 23, outside_dark: 0.315 }
+  - { reason: overlap, kind: circle, page_B: [1797.00, 1262.00], size_B_px: 23, outside_dark: 0.313 }
+  - { reason: overlap, kind: circle, page_B: [1847.00, 1262.00], size_B_px: 23, outside_dark: 0.299 }
+  - { reason: overlap, kind: circle, page_B: [1889.00, 1253.50], size_B_px: 23, outside_dark: 0.329 }
+  - { reason: touch, kind: circle, page_B: [1934.00, 1275.00], size_B_px: 23, outside_dark: 0.313 }
+  - { reason: touch, kind: circle, page_B: [1978.00, 1272.50], size_B_px: 23, outside_dark: 0.274 }
+  - { reason: overlap, kind: circle, page_B: [2027.00, 1277.00], size_B_px: 23, outside_dark: 0.293 }
+  - { reason: overlap, kind: circle, page_B: [2070.00, 1275.50], size_B_px: 23, outside_dark: 0.289 }
+  - { reason: overlap, kind: circle, page_B: [2165.00, 1326.00], size_B_px: 23, outside_dark: 0.213 }
+  - { reason: overlap, kind: circle, page_B: [2206.00, 1338.50], size_B_px: 22, outside_dark: 0.201 }
+  - { reason: overlap, kind: circle, page_B: [2254.00, 1406.00], size_B_px: 23, outside_dark: 0.270 }
+  - { reason: overlap, kind: circle, page_B: [2296.00, 1405.00], size_B_px: 23, outside_dark: 0.291 }
+  - { reason: touch, kind: circle, page_B: [2343.00, 1510.00], size_B_px: 23, outside_dark: 0.285 }
+  - { reason: touch, kind: circle, page_B: [2367.00, 1565.00], size_B_px: 23, outside_dark: 0.337 }
+  - { reason: touch, kind: circle, page_B: [2833.00, 2486.00], size_B_px: 22, outside_dark: 0.256 }
+  - { reason: touch, kind: circle, page_B: [2970.00, 2462.00], size_B_px: 23, outside_dark: 0.283 }
+  - { reason: overlap, kind: circle, page_B: [3017.00, 2467.00], size_B_px: 23, outside_dark: 0.321 }
+  - { reason: overlap, kind: circle, page_B: [3058.00, 2472.50], size_B_px: 23, outside_dark: 0.222 }
+  - { reason: touch, kind: circle, page_B: [3154.00, 2416.00], size_B_px: 22, outside_dark: 0.341 }
+  - { reason: touch, kind: circle, page_B: [3198.00, 2414.50], size_B_px: 23, outside_dark: 0.335 }
+  - { reason: touch, kind: circle, page_B: [3244.00, 2414.50], size_B_px: 23, outside_dark: 0.325 }
+  - { reason: touch, kind: circle, page_B: [3290.00, 2413.50], size_B_px: 23, outside_dark: 0.317 }
+  - { reason: touch, kind: circle, page_B: [3336.00, 2414.50], size_B_px: 22, outside_dark: 0.370 }
+  - { reason: overlap, kind: circle, page_B: [3383.00, 2416.50], size_B_px: 22, outside_dark: 0.368 }
+  - { reason: overlap, kind: circle, page_B: [3424.00, 2411.50], size_B_px: 23, outside_dark: 0.514 }
+  - { reason: overlap, kind: circle, page_B: [3521.00, 2431.50], size_B_px: 23, outside_dark: 0.169 }
+  - { reason: overlap, kind: circle, page_B: [3557.00, 2434.50], size_B_px: 22, outside_dark: 0.295 }
+  - { reason: touch, kind: circle, page_B: [3607.00, 2432.50], size_B_px: 22, outside_dark: 0.398 }
+  - { reason: touch, kind: circle, page_B: [3652.00, 2427.50], size_B_px: 23, outside_dark: 0.382 }
+  - { reason: touch, kind: circle, page_B: [3834.00, 2447.50], size_B_px: 22, outside_dark: 0.484 }
+  - { reason: overlap, kind: circle, page_B: [3884.00, 2450.50], size_B_px: 22, outside_dark: 0.520 }
+  - { reason: overlap, kind: circle, page_B: [3924.00, 2451.50], size_B_px: 23, outside_dark: 0.514 }
+  - { reason: touch, kind: circle, page_B: [3972.00, 2450.50], size_B_px: 22, outside_dark: 0.541 }
+  - { reason: touch, kind: circle, page_B: [4020.00, 2452.50], size_B_px: 23, outside_dark: 0.496 }
+  - { reason: touch, kind: circle, page_B: [4064.00, 2451.50], size_B_px: 23, outside_dark: 0.339 }
