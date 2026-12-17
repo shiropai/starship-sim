@@ -37,7 +37,7 @@ pub fn sigma_rel(rows: &[ExtremeRow], h_km: f64) -> Option<f64> {
 }
 
 // ---- C113 part 2 (Duet D-08): checked entry point ---------------------------
-use crate::gnc::check::{finite, InputError};
+use crate::check::{finite, InputError};
 
 /// Checked `sigma_rel`. The table must be non-empty, every entry finite and
 /// the altitudes strictly increasing (the interpolation divides by the gap
