@@ -6,14 +6,19 @@
 # - 照片只作建模參考，不當貼圖，模型上不出現 SpaceX 標誌（裁定 18 第 3 點）。
 # - 尺寸一律以 data/models/dimensions.yaml 與其一手來源為準，本檔不給任何尺寸。
 # - 每個細節的狀態：
-#     observed     = 在本檔列出的官方照片上親眼看到，附照片編號與畫面位置；
-#     unverified   = 官方照片中找不到或解析度不足以辨認，標【找不到】並附 search_log。
+#     observed     = 在本檔列出的照片上親眼看到，附照片編號與畫面位置；
+#                    P 開頭是 SpaceX 官方照片，F 開頭是 Starship SpaceX Wiki（Fandom 社群 wiki）上的照片，
+#                    整筆標【非正規】（裁定 18 第 3 點：Fandom 是參考照片來源，數字只作交叉比對），
+#                    並記錄檔案說明、上傳者、授權與原始出處；
+#     unverified   = 照片中找不到或解析度不足以辨認，標【找不到】並附 search_log。
 #   design_text 是 SpaceX 官方文字對該細節的描述（不是照片），只說明「有什麼」，不給位置。
 # - 畫面位置 region 為 [x0, y0, x1, y1]，單位是 CSS 像素，座標系見各照片的 frame。
 #   位置是在 1440×813 視窗中目視框出的近似範圍，只用來指出「在哪裡找」，不是量測值。
 # - 照片辨識全部在雲端瀏覽器以頁面渲染畫面放大 2 到 3 倍目視完成，沒有下載原圖。
+# - Fandom wiki 頁面隨時被社群改寫，沒有固定的頁面日期；這類文件的 date 是讀取日（date_kind: read），
+#   頁面上的文字敘述一律當【非正規】，只用來找照片，不當數據來源。
 
-read_date: '2026-12-16'
+read_date: '2026-12-17'
 
 documents:
   spacex_v3_intro:
@@ -58,8 +63,28 @@ documents:
     url: https://www.spacex.com/updates#starship-to-florida
     location: Updates 頁「Starship Operations Come to Florida」一節，「Preparing for Starship's first Florida launch」小節第 1 段
     read_how: 雲端瀏覽器開啟 Updates 頁讀該節正文
+  fandom_ship_42:
+    title: Ship 42 (S42)
+    publisher: Starship SpaceX Wiki（Fandom 社群 wiki，非官方）
+    kind: community_wiki
+    label: 【非正規】
+    date: '2026-12-17'
+    date_kind: read
+    url: https://starship-spacex.fandom.com/wiki/Ship_42_(S42)
+    location: 頁面圖庫中說明為「S42 landing burn/catch」的照片，以 wiki 燈箱開啟並展開 More Info 讀檔案說明
+    read_how: 雲端瀏覽器開啟頁面與該照片的燈箱，在 1440×813 視窗中目視
+  fandom_booster_23:
+    title: Booster 23 (B23)
+    publisher: Starship SpaceX Wiki（Fandom 社群 wiki，非官方）
+    kind: community_wiki
+    label: 【非正規】
+    date: '2026-12-17'
+    date_kind: read
+    url: https://starship-spacex.fandom.com/wiki/Booster_23_(B23)
+    location: 頁首資訊框照片（33 具引擎靜態點火）與正文歷史段落
+    read_how: 雲端瀏覽器開啟頁面讀正文，並開啟照片的燈箱讀檔案說明
 
-# 照片清單。編號 P1–P5 供 features 引用。
+# 照片清單。編號 P1–P5（官方）與 F1（Fandom wiki，【非正規】）供 features 引用。
 photos:
   P1:
     document: spacex_flight12
@@ -145,6 +170,35 @@ photos:
       quote: Starship V3 has launched successfully four times to-date from Pad 2 at Starbase, Texas
     frame: {kind: viewport, width_css_px: 1440, height_css_px: 813, note: 頁面捲到頂端時的視窗；主圖以背景方式鋪滿，原圖可能被裁切}
 
+  F1:
+    document: fandom_ship_42
+    where: 頁面圖庫中說明為「S42 landing burn/catch」的照片，以燈箱開啟
+    view: bottom_or_engine_bay
+    subject: Ship 42 返航被塔的機械臂接住，由斜下方仰拍，尾端開口可見引擎噴嘴
+    page_date: '2026-12-17'
+    vehicle: S42
+    wiki_file:
+      caption: S42 landing burn/catch
+      uploader: Eggasaurus Rex
+      licence: Fair Use（檔案頁寫明此檔有著作權，wiki 依美國著作權法合理使用條款使用）
+      original_source:
+        credit: Max Evans for NSF（NASASpaceflight），照片右上角也有同名浮水印
+        url: https://x.com/_MaxQ_/status/2121724641756787140
+        verified: false
+        note: 網址取自 wiki 檔案說明，沒有開啟原貼文核對。
+      use_rule: 只作建模參考，不當貼圖、不存入 repo（裁定 18 第 3 點、裁定 21 第 5 點）。
+    capture_date:
+      value: '2026-11-14'
+      label: 【推導】
+      reason: 檔案說明是著陸點火與被接住；wiki 首頁圖庫說明為 S42 在第 15 次飛行後被接住，SpaceX 第 15 次飛行頁說 Ship 於 11 月 14 日返回 Starbase 被捕捉，取該日。
+    config:
+      basis: inferred
+      label: 【推導】
+      reason: wiki 說明此照片是第 15 次飛行的 S42；第 15 次飛行由 P4 依佛州一文判定為 V3，故此照片為 V3。
+      source: spacex_updates_florida
+      quote: Starship V3 has launched successfully four times to-date from Pad 2 at Starbase, Texas
+    frame: {kind: viewport, width_css_px: 1440, height_css_px: 813, note: wiki 燈箱開啟、展開 More Info 時的視窗；照片顯示在 x 約 492–1003，y 545 以下被縮圖列蓋住}
+
 # 裁定 18 第 2(c) 點要求每個模型至少 4 張參考照片：側面、底部或引擎艙、近景、官方直播畫面。
 view_coverage:
   side: {status: covered, photos: [P1, P2, P4, P5]}
@@ -155,7 +209,9 @@ view_coverage:
     search_log:
       - 2026-12-16 檢視第 12–15 次飛行頁主圖、Starship 載具頁、Updates 頁「Introducing Starship V3」導圖：沒有 V3 的底部或引擎艙照片（P1 與 P4 只看得到尾焰）。
       - 2026-12-16 SpaceX 的 Flickr 相簿與 Starship Fandom wiki 經代理連線被拒（403），未能檢視。
-    next_step: 需使用者開放 Flickr 或 Fandom 主機後再查；或改用官方直播中的底部畫面（見 webcast）。
+      - 2026-12-17 使用者開放 Fandom 後檢視 wiki 首頁、Super Heavy Booster、Raptor 3、Booster 20、Booster 23、Ship 42 頁的照片：Ship V3 由 F1 補到斜下方看引擎艙的畫面【非正規】；Super Heavy V3 只找到側面靜態點火照（B20、B23），引擎被發射台遮住，仍沒有底部或引擎艙畫面。
+    partial: {ship_v3: [F1], super_heavy_v3: []}
+    next_step: Super Heavy V3 仍缺底部或引擎艙照片：可查 wiki 上 B22 的回收照片，或改用官方直播中的底部畫面（見 webcast）。
   webcast:
     status: unverified
     label: 【找不到】
@@ -252,6 +308,7 @@ features:
       search_log:
         - 2026-12-16 本檔各照片都沒有拍到 Super Heavy V3 的底部；P1 尾端只有約 20 CSS px 高，看不出細節。
         - 2026-12-16 Flickr 與 Fandom 經代理被拒（403）。
+        - 2026-12-17 Fandom 的 B20、B23 靜態點火照都是側拍，引擎與尾端被發射台遮住；Super Heavy Booster 頁正文說 Block 3 取消引擎熱屏蔽【非正規】，與上方官方文字一致，但不是照片證據。
       next_step: 同 view_coverage.bottom_or_engine_bay。
     quick_disconnects:
       name: 推進劑快速接頭（兩處分開）
@@ -281,7 +338,8 @@ features:
       model_rule: 模型上不得出現 SpaceX 標誌（裁定 18 第 3 點），此項只記錄位置供比對遮擋與反光。
       search_log:
         - 2026-12-16 P1、P2、P3、P5 的 Super Heavy 上，在渲染解析度下沒有看到標誌或文字。
-      next_step: 以較高解析度官方照片再確認。
+        - 2026-12-17 Fandom 的 B23 頁正文說 2026-12-16 在 B23 尾段漆上「B23」編號，稱是首個漆上編號的助推器【非正規】；頁面沒有附這個編號的照片，未能確認位置。
+      next_step: 以較高解析度官方照片再確認；B23 尾段編號可等 wiki 或官方補上照片後再查。
 
   ship_v3:
     nose:
@@ -360,17 +418,20 @@ features:
         - 2026-12-16 P3 左緣可見黑瓦包覆到側面，但渲染解析度下無法分辨是另外的整流條還是隔熱瓦邊緣；官方 V3 介紹文沒有提到。
       next_step: 以較高解析度官方側面照確認。
     aft_end:
-      name: 尾端（無個別引擎罩）
+      name: 尾端與引擎艙（無個別引擎罩）
       dispatch_item: 其他可見外觀特徵
-      status: unverified
-      label: 【找不到】
+      status: observed
+      label: 【非正規】
+      label_reason: 唯一的照片證據是 Fandom wiki 上的 F1（原始出處 NASASpaceflight），不是 SpaceX 官方照片。
       design_text:
         source: spacex_v3_intro
         location: Starship V3 Change Highlights 第 2 段
         quote: Aft end fluid and electrical systems have been rerouted allowing for the deletion of individual engine shrouds
+      observations:
+        - {photo: F1, region: [688, 430, 795, 512], note: 尾端開口可見引擎噴嘴：中央較小的一組（約 3 個）與外圈較大的噴嘴；中央 2 具正在點火；看不到個別引擎罩}
       search_log:
-        - 2026-12-16 P4 只拍到點火中的尾焰，看不出尾端構造；其他照片的 Ship 尾端被 Super Heavy 擋住。
-      next_step: 同 view_coverage.bottom_or_engine_bay。
+        - 2026-12-16 P4 只拍到點火中的尾焰，看不出尾端構造；其他官方照片的 Ship 尾端被 Super Heavy 擋住。
+      engine_count_note: 照片中噴嘴數目受視角遮擋，不由照片數；海平面與真空引擎的數目與位置以 Raptor 與載具構型的一手來源為準。
     tile_condition:
       name: 飛行後隔熱瓦狀態（變色與缺損）
       dispatch_item: 隔熱瓦分區
@@ -386,4 +447,5 @@ features:
       model_rule: 模型上不得出現 SpaceX 標誌（裁定 18 第 3 點），此項只記錄位置供比對。
       search_log:
         - 2026-12-16 P1–P4 的 Ship 上，在渲染解析度下沒有看到標誌或文字。
-      next_step: 以較高解析度官方照片再確認。
+        - 2026-12-17 Fandom 的 S42 頁有一張尾段檢查照片看得到標誌，但沒有記錄畫面位置，也沒有核對原始出處，暫不列入。
+      next_step: 以較高解析度官方照片再確認；或回到 wiki 的 S42 尾段檢查照片記錄位置與出處。

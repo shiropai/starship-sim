@@ -14,7 +14,11 @@
 // unconfirmed identities are marked 【推導】; the logo items carry the
 // ruling-18 no-logo rule; side and close-up views are covered and the missing
 // views are 【找不到】; at least four distinct photos are cited (ruling 21 §7);
-// and the file holds no image file names (ruling 21 §5).
+// and the file holds no image file names (ruling 21 §5). A community-wiki page
+// (the Starship SpaceX Fandom wiki, ruling 18 §3) is marked 【非正規】 with its
+// read date as its date; a photo from it records the file caption, uploader,
+// licence and original credit, and a detail resting only on such photos is
+// marked 【非正規】 too.
 // Each audit has a counterexample that it must reject.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +44,8 @@ function auditDocuments(docs: any): string[] {
     if (!/^https:\/\//.test(String(d.url))) errs.push(`${id}: url not https`);
     for (const f of ['title', 'publisher', 'date', 'location', 'read_how']) if (!d[f]) errs.push(`${id}: missing ${f}`);
     if (d.date && !DATE.test(String(d.date))) errs.push(`${id}: bad date`);
+    if (d.kind === 'community_wiki' && (d.label !== '【非正規】' || d.date_kind !== 'read')) errs.push(`${id}: community wiki not marked 【非正規】 with a read date`);
+    if (d.kind !== undefined && d.kind !== 'community_wiki') errs.push(`${id}: unknown document kind ${d.kind}`);
   }
   return errs;
 }
@@ -54,6 +60,12 @@ function auditPhotos(s: any): string[] {
     if (!p.where || !p.subject) errs.push(`${id}: missing where or subject`);
     if (!VIEWS.includes(p.view)) errs.push(`${id}: unknown view ${p.view}`);
     if (p.page_date !== d.date) errs.push(`${id}: page_date ${p.page_date} is not the document date ${d.date}`);
+    if (d.kind === 'community_wiki') {
+      const w = p.wiki_file ?? {};
+      if (!w.caption || !w.uploader || !w.licence || !w.original_source?.credit) errs.push(`${id}: wiki photo without caption, uploader, licence or original credit`);
+      if (!/裁定 18/.test(String(w.use_rule))) errs.push(`${id}: wiki photo without the ruling-18 use rule`);
+      if (!/^F\d+$/.test(id)) errs.push(`${id}: wiki photo not numbered F`);
+    } else if (!/^P\d+$/.test(id)) errs.push(`${id}: official photo not numbered P`);
     const c = p.capture_date ?? {};
     if (!c.reason) errs.push(`${id}: capture date without reason`);
     if (c.value === null) {
@@ -108,6 +120,8 @@ function auditFeatures(s: any): string[] {
       }
       if (x.status === 'observed') {
         if (!Array.isArray(x.observations) || x.observations.length === 0) errs.push(`${p}: observed without photos`);
+        const wikiOnly = (x.observations ?? []).length > 0 && (x.observations ?? []).every((o: any) => docs[photos[o.photo]?.document]?.kind === 'community_wiki');
+        if (wikiOnly && (x.label !== '【非正規】' || !x.label_reason)) errs.push(`${p}: detail seen only on wiki photos not marked 【非正規】`);
         for (const o of x.observations ?? []) {
           const ph = photos[o.photo];
           if (!ph) { errs.push(`${p}: unknown photo ${o.photo}`); continue; }
@@ -203,6 +217,12 @@ const cases: Case[] = [
   ['frost without condition note', (s) => delete s.features.super_heavy_v3.frost.condition_note, auditLabels],
   ['missing view unmarked', (s) => delete s.view_coverage.bottom_or_engine_bay.label, auditLabels],
   ['covered view with wrong photo', (s) => s.view_coverage.closeup.photos.push('P1'), auditLabels],
+  ['wiki page unmarked', (s) => delete s.documents.fandom_ship_42.label, (s) => auditDocuments(s.documents)],
+  ['wiki page dated as if published', (s) => delete s.documents.fandom_ship_42.date_kind, (s) => auditDocuments(s.documents)],
+  ['wiki photo without licence', (s) => delete s.photos.F1.wiki_file.licence, auditPhotos],
+  ['wiki photo without original credit', (s) => delete s.photos.F1.wiki_file.original_source, auditPhotos],
+  ['wiki photo numbered as official', (s) => { s.photos.P9 = s.photos.F1; delete s.photos.F1; }, auditPhotos],
+  ['wiki-only detail unmarked', (s) => delete s.features.ship_v3.aft_end.label, auditFeatures],
   ['fewer than four photos', (s) => {
     const keep = new Set(['P1', 'P2', 'P3']);
     walk(s.features, '', (x) => { if (Array.isArray(x.observations)) x.observations = x.observations.filter((o: any) => keep.has(o.photo)); });
