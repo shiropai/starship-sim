@@ -1,12 +1,12 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 94,
+ "total": 96,
  "missing_counts": {
   "title": 0,
-  "publisher": 20,
+  "publisher": 21,
   "date": 35,
   "url": 0,
-  "read": 61,
+  "read": 62,
   "url_not_http": 0
  },
  "complete": 21,
@@ -1118,6 +1118,35 @@
   },
   {
    "file": "data/sensors.yaml",
+   "id": "NASA_CR190763",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1993-09"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
    "id": "NASA_TDRWP_2019",
    "fields": {
     "title": {
@@ -1197,6 +1226,35 @@
    },
    "missing": [
     "read"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "NOVATEL_HG1700",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-12"
+    }
+   },
+   "missing": [
+    "publisher"
    ]
   },
   {
