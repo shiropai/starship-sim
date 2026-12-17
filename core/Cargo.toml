@@ -296,3 +296,7 @@ path = "../tests/checkpoints/C137_ins_ekf.rs"
 [[test]]
 name = "C105_wind_turbulence"
 path = "../tests/checkpoints/C105_wind_turbulence.rs"
+
+[[test]]
+name = "C113_stagnation_checks"
+path = "../tests/checkpoints/C113_stagnation_checks.rs"
