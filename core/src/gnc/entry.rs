@@ -7,6 +7,7 @@
 
 use super::check::{self, InputError};
 use crate::env::constants::{MU_EARTH, R_EARTH_EQ};
+use crate::env::dispersion::{NominalAtmosphere, TrueAtmosphere};
 use crate::env::nrlmsise00::{gtd7, Input, Switches};
 use crate::env::us1976;
 use crate::math::{acos, cos, sin};
@@ -42,41 +43,64 @@ pub(crate) fn density(h: f64) -> f64 {
     }
 }
 
-fn deriv(s: &EntryState, sigma: f64, m: &EntryModel) -> [f64; 4] {
+/// Density source of the integrator: altitude [m] → density [kg/m³] before
+/// the model's `density_scale`. The legacy entry points pass [`density`]
+/// (cannot fail); the `*_in` entry points (D-39) pass a [`DensityModel`].
+type Rho<'a> = &'a dyn Fn(f64) -> Result<f64, InputError>;
+
+fn legacy_rho(h: f64) -> Result<f64, InputError> {
+    Ok(density(h))
+}
+
+fn deriv_with(s: &EntryState, sigma: f64, m: &EntryModel, rho_at: Rho) -> Result<[f64; 4], InputError> {
     let r = R_EARTH_EQ + s.h;
-    let rho = density(s.h) * m.density_scale;
+    let rho = rho_at(s.h)? * m.density_scale;
     let q = 0.5 * rho * s.v * s.v;
     let lift = q * m.sref * m.cl * m.aero_scale_l;
     let drag = q * m.sref * m.cd * m.aero_scale_d;
     let g = MU_EARTH / (r * r);
-    [
+    Ok([
         s.v * sin(s.gamma),
         s.v * cos(s.gamma) * R_EARTH_EQ / r,
         -drag / m.mass - g * sin(s.gamma),
         lift * cos(sigma) / (m.mass * s.v) - (g / s.v - s.v / r) * cos(s.gamma),
-    ]
+    ])
 }
 
-pub(crate) fn step(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64) -> EntryState {
+fn step_with(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64, rho_at: Rho) -> Result<EntryState, InputError> {
     let add = |s: &EntryState, k: &[f64; 4], h: f64| EntryState { h: s.h + h * k[0], range: s.range + h * k[1], v: s.v + h * k[2], gamma: s.gamma + h * k[3] };
-    let k1 = deriv(s, sigma, m);
-    let k2 = deriv(&add(s, &k1, 0.5 * dt), sigma, m);
-    let k3 = deriv(&add(s, &k2, 0.5 * dt), sigma, m);
-    let k4 = deriv(&add(s, &k3, dt), sigma, m);
+    let k1 = deriv_with(s, sigma, m, rho_at)?;
+    let k2 = deriv_with(&add(s, &k1, 0.5 * dt), sigma, m, rho_at)?;
+    let k3 = deriv_with(&add(s, &k2, 0.5 * dt), sigma, m, rho_at)?;
+    let k4 = deriv_with(&add(s, &k3, dt), sigma, m, rho_at)?;
     let mut k = [0.0; 4];
     for i in 0..4 {
         k[i] = (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]) / 6.0;
     }
-    add(s, &k, dt)
+    Ok(add(s, &k, dt))
+}
+
+fn loads_with(s: &EntryState, m: &EntryModel, rho_at: Rho) -> Result<(f64, f64), InputError> {
+    let rho = rho_at(s.h)? * m.density_scale;
+    let q = 0.5 * rho * s.v * s.v;
+    // Newtonian stagnation pressure ≈ ρ v² (hypersonic limit); total enthalpy ≈ v²/2.
+    let heat = sutton_graves(SUTTON_GRAVES_K_AIR, rho * s.v * s.v, m.nose_radius, 0.5 * s.v * s.v, m.wall_enthalpy).max(0.0);
+    Ok((heat, q))
+}
+
+pub(crate) fn step(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64) -> EntryState {
+    match step_with(s, sigma, m, dt, &legacy_rho) {
+        Ok(n) => n,
+        Err(_) => unreachable!("legacy density cannot fail"),
+    }
 }
 
 /// Stagnation heat flux [W/m²] and dynamic pressure [Pa] at a state.
 pub(crate) fn loads(s: &EntryState, m: &EntryModel) -> (f64, f64) {
-    let rho = density(s.h) * m.density_scale;
-    let q = 0.5 * rho * s.v * s.v;
-    // Newtonian stagnation pressure ≈ ρ v² (hypersonic limit); total enthalpy ≈ v²/2.
-    let heat = sutton_graves(SUTTON_GRAVES_K_AIR, rho * s.v * s.v, m.nose_radius, 0.5 * s.v * s.v, m.wall_enthalpy).max(0.0);
-    (heat, q)
+    match loads_with(s, m, &legacy_rho) {
+        Ok(l) => l,
+        Err(_) => unreachable!("legacy density cannot fail"),
+    }
 }
 
 /// Integrate with fixed bank to `h_flip`; returns the state there (range interpolated).
@@ -188,9 +212,13 @@ pub fn try_loads(s: &EntryState, m: &EntryModel) -> Result<(f64, f64), InputErro
 /// 200 000 steps). Legal inputs never meet that branch, so they give the
 /// bits of [`predict`].
 fn predict_finite(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64) -> Result<EntryState, InputError> {
+    predict_finite_with(s0, sigma, m, h_flip, dt, &legacy_rho)
+}
+
+fn predict_finite_with(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64, rho_at: Rho) -> Result<EntryState, InputError> {
     let mut s = *s0;
     for _ in 0..200_000 {
-        let n = step(&s, sigma, m, dt);
+        let n = step_with(&s, sigma, m, dt, rho_at)?;
         finite_state("predict", &n)?;
         if n.v < 1.0 && n.h > h_flip {
             return Ok(n);
@@ -219,11 +247,15 @@ pub fn try_predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt:
 /// Checked [`guidance`]: the same bisection, with each prediction checked so
 /// that a non-finite trajectory is an error instead of a bank angle.
 pub fn try_guidance(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64) -> Result<f64, InputError> {
+    guidance_with(s, m, target, h_flip, &legacy_rho)
+}
+
+fn guidance_with(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64, rho_at: Rho) -> Result<f64, InputError> {
     check_state(s)?;
     check_model(m)?;
     check::finite("target", target)?;
     check::finite("h_flip", h_flip)?;
-    let range_at = |c: f64| predict_finite(s, acos(c.clamp(-1.0, 1.0)), m, h_flip, 1.0).map(|p| p.range);
+    let range_at = |c: f64| predict_finite_with(s, acos(c.clamp(-1.0, 1.0)), m, h_flip, 1.0, rho_at).map(|p| p.range);
     let (mut lo, mut hi) = (0.0f64, 1.0f64);
     if range_at(hi)? < target {
         return Ok(0.0);
@@ -238,4 +270,81 @@ pub fn try_guidance(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64) ->
     let b = acos(0.5 * (lo + hi));
     check::finite_result("guidance", [b].iter())?;
     Ok(b)
+}
+
+// ---------------------------------------------------------------------------
+// C105 part 3 (Duet D-39): the atmosphere as an input. The legacy functions
+// above still use [`density`] (fixed NRLMSISE day inputs) so that existing
+// callers keep their bits; the `*_in` functions below take the atmosphere
+// from the caller instead: guidance passes the onboard `NominalAtmosphere`,
+// the simulation passes the `TrueAtmosphere`, each built from its own
+// `AtmosphereConfig` (`SpaceWeather` with the flight day's observed indices,
+// data/entry.yaml `space_weather`). Removing the legacy path needs changes
+// outside this dispatch's files (see the D-39 PR).
+
+/// A density source for the planar entry model: geometric altitude [m] →
+/// density [kg/m³].
+pub trait DensityModel {
+    fn try_density(&self, h: f64) -> Result<f64, InputError>;
+}
+
+impl DensityModel for NominalAtmosphere {
+    fn try_density(&self, h: f64) -> Result<f64, InputError> {
+        self.try_at(h).map(|a| a.density)
+    }
+}
+
+impl DensityModel for TrueAtmosphere {
+    fn try_density(&self, h: f64) -> Result<f64, InputError> {
+        self.try_at(h).map(|a| a.density)
+    }
+}
+
+fn rho_of(atm: &dyn DensityModel) -> impl Fn(f64) -> Result<f64, InputError> + '_ {
+    move |h: f64| {
+        let rho = atm.try_density(h)?;
+        if rho.is_finite() && rho >= 0.0 { Ok(rho) } else { Err(InputError::NonFiniteResult("density")) }
+    }
+}
+
+/// Density from `atm` at altitude `h` [m]: finite altitude, finite density ≥ 0.
+pub fn try_density_in(h: f64, atm: &dyn DensityModel) -> Result<f64, InputError> {
+    check::finite("h", h)?;
+    rho_of(atm)(h)
+}
+
+/// [`try_step`] with the density from `atm` (the simulation's atmosphere).
+pub fn try_step_in(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64, atm: &dyn DensityModel) -> Result<EntryState, InputError> {
+    check_state(s)?;
+    check::finite("sigma", sigma)?;
+    check_model(m)?;
+    check::positive("dt", dt)?;
+    let n = step_with(s, sigma, m, dt, &rho_of(atm))?;
+    finite_state("step", &n)?;
+    Ok(n)
+}
+
+/// [`try_loads`] with the density from `atm`.
+pub fn try_loads_in(s: &EntryState, m: &EntryModel, atm: &dyn DensityModel) -> Result<(f64, f64), InputError> {
+    check_state(s)?;
+    check_model(m)?;
+    let l = loads_with(s, m, &rho_of(atm))?;
+    check::finite_result("loads", [l.0, l.1].iter())?;
+    Ok(l)
+}
+
+/// [`try_predict`] with the density from `atm` (guidance's onboard model).
+pub fn try_predict_in(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64, atm: &dyn DensityModel) -> Result<EntryState, InputError> {
+    check_state(s0)?;
+    check::finite("sigma", sigma)?;
+    check_model(m)?;
+    check::finite("h_flip", h_flip)?;
+    check::positive("dt", dt)?;
+    predict_finite_with(s0, sigma, m, h_flip, dt, &rho_of(atm))
+}
+
+/// [`try_guidance`] with the predictor's density from `atm` (guidance's
+/// onboard model, normally a `NominalAtmosphere`).
+pub fn try_guidance_in(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64, atm: &dyn DensityModel) -> Result<f64, InputError> {
+    guidance_with(s, m, target, h_flip, &rho_of(atm))
 }
