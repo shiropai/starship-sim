@@ -1,0 +1,18 @@
+# MIL-F-8785C, "Military Specification: Flying Qualities of Piloted Airplanes",
+# US Department of Defense, 5 November 1980. Duet D-85 item (5).
+#
+# Only the boundary fact below is used by the code (as the reason the C105
+# isotropy check stops at the low-altitude model edge); no number from this
+# document enters a computation: σ and L come from NASA/TM-2008-215633
+# Tables 2-70 / 2-71 (data/reference/tm2008_table2_70_71.yaml).
+title: 'MIL-F-8785C, Military Specification: Flying Qualities of Piloted Airplanes'
+publisher: US Department of Defense
+date: '1980-11-05'
+pdf_sha256: null
+pdf_sha256_status: '【找不到】 the PDF could not be downloaded from this environment (the only copy found, a GitHub mirror, is in a repository this environment may not read), so no SHA-256 is recorded; to be filled from a copy the producer can download'
+pdf_retrieved: null
+boundaries_used:
+  low_altitude_model_top_ft: 1000
+  medium_high_altitude_model_base_ft: 2000
+  note: 'Between 1,000 and 2,000 ft neither turbulence model of MIL-F-8785C applies (dispatch D-85 item 3, from the supervisor D-18 review 1). Not needed here: the TM tables tabulate this band directly (Table 2-70 rows at 304.8 m and 762 m, Table 2-71 from 1 km), so no interpolation and no §16.1 rule 9 adjustment is made. Boundary values are from the dispatch and the D-18 review; page numbers 【找不到】 until the PDF is read'
+hwm14: 'not used; no HWM14 code or data is in the repository'

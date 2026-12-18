@@ -1,0 +1,138 @@
+# Turbulence and discrete-gust tables of NASA/TM-2008-215633, transcribed for
+# checkpoint C105 (Duet D-85, moved out of tests/checkpoints/C105_wind_turbulence.rs
+# per docs/duet-review/D-18-review-1.md). Every row was checked against the text
+# layer of the PDF (pdftotext -layout) on 2026-12-18; `page` is the printed report
+# page with the PDF page in brackets.
+source:
+  title: "NASA/TM-2008-215633, Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, 2008 Revision, D. L. Johnson (ed.)"
+  publisher: "NASA Marshall Space Flight Center"
+  date: "December 2008"
+  url: https://ntrs.nasa.gov/citations/20090022159
+  pdf_url: https://ntrs.nasa.gov/api/citations/20090022159/downloads/20090022159.pdf
+  pdf_sha256: 896d715558417b1f47fe5c1dd888203598cfce63bbcdfb189ca7e482d8e4927f
+  retrieved: "2026-12-18"
+
+# Table 2-70, p. 2-116 [180]: "Variation of standard deviation and length scale of
+# turbulence with height within the boundary layer." Severe σ (m/s), integral scales
+# for all intensities (m). The table prints two values at 304.8 m (1,000 ft) and at
+# 762 m (2,500 ft): "*Double entries for a tabulated height indicate a step change in
+# standard deviation or integral scale at that height." They are two rows here, lower
+# value first; the second row applies at and above that height.
+table_2_70:
+  page: "2-116 [180]"
+  columns: [height_m, sigma1_ms, sigma2_ms, sigma3_ms, l1_m, l2_m, l3_m]
+  rows:
+    - [10.0, 2.31, 1.67, 1.15, 21, 11, 5]
+    - [20.0, 2.58, 1.98, 1.46, 33, 19, 11]
+    - [30.0, 2.75, 2.20, 1.71, 43, 28, 17]
+    - [40.0, 2.88, 2.36, 1.89, 52, 35, 23]
+    - [50.0, 2.98, 2.49, 2.05, 61, 42, 29]
+    - [60.0, 3.07, 2.61, 2.19, 68, 49, 35]
+    - [70.0, 3.15, 2.71, 2.32, 75, 56, 41]
+    - [80.0, 3.22, 2.81, 2.43, 82, 63, 47]
+    - [90.0, 3.28, 2.89, 2.54, 89, 69, 53]
+    - [100.0, 3.33, 2.97, 2.64, 95, 75, 59]
+    - [200.0, 3.72, 3.53, 3.38, 149, 134, 123]
+    - [304.8, 3.95, 3.95, 3.95, 196, 190, 192]
+    - [304.8, 4.37, 4.37, 4.39, 300, 300, 300]
+    - [400.0, 4.39, 4.39, 4.39, 300, 300, 300]
+    - [500.0, 4.39, 4.39, 4.39, 300, 300, 300]
+    - [600.0, 4.39, 4.39, 4.39, 300, 300, 300]
+    - [700.0, 4.39, 4.39, 4.39, 300, 300, 300]
+    - [762.0, 4.39, 4.39, 4.39, 300, 300, 300]
+    - [762.0, 5.70, 5.70, 5.70, 533, 533, 533]
+    - [800.0, 5.70, 5.70, 5.70, 533, 533, 533]
+    - [900.0, 5.70, 5.70, 5.70, 533, 533, 533]
+    - [1000.0, 5.70, 5.70, 4.67, 832, 832, 624]
+
+# Table 2-71, p. 2-117 [181]: "Mean horizontal and vertical turbulence (light,
+# moderate, and severe) magnitudes (σh, σw), wind scale (Lh and Lw) and probability
+# for encountering turbulence versus altitude (MSL)." The TM (p. 2-80 [144]) says the
+# caption's "magnitudes" should read "standard deviations".
+# Printed as is: the 2 km moderate probability reads 0.9790, which with light 0.8910
+# and severe 0.0111 sums to more than 1 (every other row sums to 1.0000 ± 0.0001);
+# 0.0979 would fit. Not corrected here, and no code uses the probabilities.
+table_2_71:
+  page: "2-117 [181]"
+  columns: [alt_km, light_sigma_h, light_sigma_w, light_p, moderate_sigma_h, moderate_sigma_w, moderate_p, severe_sigma_h, severe_sigma_w, severe_p, lh_km, lw_km]
+  rows:
+    - [1.0, 0.17, 0.14, 0.7760, 1.65, 1.36, 0.1990, 5.70, 4.67, 0.0250, 0.832, 0.624]
+    - [2.0, 0.17, 0.14, 0.8910, 1.65, 1.43, 0.9790, 5.80, 4.75, 0.0111, 0.902, 0.831]
+    - [4.0, 0.20, 0.17, 0.9199, 2.04, 1.68, 0.0738, 6.24, 5.13, 0.0063, 1.040, 0.972]
+    - [6.0, 0.21, 0.17, 0.9294, 2.13, 1.69, 0.0650, 7.16, 5.69, 0.0056, 1.040, 1.010]
+    - [8.0, 0.22, 0.17, 0.9247, 2.15, 1.69, 0.0704, 7.59, 5.98, 0.0049, 1.040, 0.980]
+    - [10.0, 0.22, 0.17, 0.9280, 2.23, 1.73, 0.0677, 7.72, 6.00, 0.0043, 1.230, 1.100]
+    - [12.0, 0.25, 0.18, 0.9464, 2.47, 1.79, 0.0502, 7.89, 5.71, 0.0034, 1.800, 1.540]
+    - [14.0, 0.26, 0.19, 0.9605, 2.62, 1.91, 0.0368, 6.93, 5.05, 0.0027, 2.820, 2.120]
+    - [18.0, 0.24, 0.21, 0.9639, 2.44, 2.10, 0.0337, 5.00, 4.31, 0.0024, 3.400, 2.600]
+    - [20.0, 0.22, 0.21, 0.9703, 2.21, 2.07, 0.0277, 4.07, 3.81, 0.0020, 5.000, 3.340]
+    - [25.0, 0.23, 0.20, 0.9804, 2.26, 1.99, 0.0180, 3.85, 3.38, 0.0016, 8.640, 4.410]
+    - [30.0, 0.27, 0.21, 0.9839, 2.71, 2.09, 0.0146, 4.34, 3.34, 0.0015, 12.000, 6.560]
+    - [35.0, 0.37, 0.24, 0.9797, 3.73, 2.39, 0.0185, 5.60, 3.59, 0.0018, 28.600, 8.880]
+    - [40.0, 0.46, 0.26, 0.9726, 4.59, 2.58, 0.0249, 6.89, 3.87, 0.0025, 35.400, 8.330]
+    - [45.0, 0.53, 0.29, 0.9650, 5.26, 2.87, 0.0318, 7.89, 4.30, 0.0032, 42.600, 6.200]
+    - [50.0, 0.62, 0.33, 0.9575, 6.22, 3.25, 0.0386, 9.33, 4.88, 0.0039, 50.100, 5.200]
+    - [55.0, 0.73, 0.42, 0.9500, 7.27, 4.21, 0.0455, 10.90, 6.31, 0.0045, 57.900, 5.300]
+    - [60.0, 0.87, 0.44, 0.9250, 8.70, 4.40, 0.0682, 13.06, 6.60, 0.0068, 66.000, 6.000]
+    - [65.0, 1.01, 0.44, 0.9000, 10.10, 4.42, 0.0917, 15.10, 6.63, 0.0083, 74.400, 6.800]
+    - [70.0, 1.13, 0.41, 0.8250, 11.30, 4.05, 0.1620, 16.90, 6.00, 0.0130, 83.200, 7.500]
+    - [75.0, 1.59, 0.50, 0.7500, 15.90, 5.04, 0.2336, 23.80, 7.50, 0.0164, 92.300, 8.200]
+    - [80.0, 1.92, 0.63, 0.6750, 19.20, 6.30, 0.3066, 28.70, 9.50, 0.0184, 102.000, 9.000]
+    - [85.0, 2.26, 0.83, 0.6000, 22.60, 8.30, 0.3810, 33.80, 12.40, 0.0190, 111.000, 9.700]
+    - [90.0, 2.73, 1.03, 0.4000, 27.30, 10.30, 0.5769, 40.90, 15.40, 0.0231, 121.000, 10.400]
+    - [95.0, 3.32, 1.18, 0.2000, 33.20, 11.80, 0.7767, 49.80, 17.70, 0.0233, 132.000, 11.200]
+    - [100.0, 3.56, 1.14, 0.0000, 35.60, 11.40, 0.9804, 53.30, 17.10, 0.0196, 153.000, 12.700]
+    - [120.0, 4.23, 1.07, 0.0000, 42.30, 10.70, 0.9901, 63.40, 16.00, 0.0099, 200.000, 15.800]
+    - [140.0, 4.43, 1.08, 0.0000, 44.30, 10.80, 0.9901, 66.40, 16.10, 0.0099, 232.000, 17.600]
+    - [160.0, 4.82, 1.17, 0.0000, 48.20, 11.70, 0.9901, 72.20, 17.60, 0.0099, 270.000, 20.000]
+    - [180.0, 4.89, 1.18, 0.0000, 48.90, 11.80, 0.9901, 73.30, 17.80, 0.0099, 300.000, 22.200]
+    - [200.0, 4.95, 1.20, 0.0000, 49.50, 12.00, 0.9901, 74.20, 18.10, 0.0099, 300.000, 24.300]
+
+# Vertical-flight discrete gust (§2.3.7.3, NASA 1997 model), used when the flight path
+# is within 30° of the local vertical (§2.3.15, p. 2-118 [182]).
+# Table 2-62, p. 2-79 [143]: severe σh (m/s), probability of severe turbulence, Lh (km).
+# Printed as is: its last row reads 16 km, where Table 2-71 has the same values
+# (5.00, 0.0024, 3.400) at 18 km; Table 2-71 has no 16 km row.
+table_2_62:
+  page: "2-79 [143]"
+  columns: [alt_km, severe_sigma_h, severe_p, lh_km]
+  rows:
+    - [1, 5.70, 0.0250, 0.832]
+    - [2, 5.80, 0.0111, 0.902]
+    - [4, 6.24, 0.0063, 1.040]
+    - [6, 7.16, 0.0056, 1.040]
+    - [8, 7.59, 0.0049, 1.040]
+    - [10, 7.72, 0.0043, 1.230]
+    - [12, 7.89, 0.0034, 1.800]
+    - [14, 6.93, 0.0027, 2.820]
+    - [16, 5.00, 0.0024, 3.400]
+# Table 2-63, p. 2-81 [145]: discrete longitudinal gust magnitude Vm (m/s) for severe
+# turbulence versus altitude and gust half-width dm (m), computed in the TM from
+# Table 2-62 with eq. (2.82), p. 2-80 [144].
+table_2_63:
+  page: "2-81 [145]"
+  dm_m: [30, 60, 90, 120, 150, 180, 210, 240, 270, 300]
+  rows:
+    - { alt_km: 1, vm: [4.12, 5.80, 7.03, 8.01, 8.82, 9.49, 10.05, 10.54, 10.95, 11.30] }
+    - { alt_km: 2, vm: [4.03, 5.67, 6.89, 7.86, 8.67, 9.35, 9.93, 10.43, 10.85, 11.23] }
+    - { alt_km: 4, vm: [4.04, 5.69, 6.93, 7.93, 8.77, 9.49, 10.11, 10.65, 11.12, 11.53] }
+    - { alt_km: 6, vm: [4.64, 6.53, 7.95, 9.10, 10.06, 10.89, 11.60, 12.22, 12.76, 13.24] }
+    - { alt_km: 8, vm: [4.92, 6.92, 8.42, 9.64, 10.67, 11.54, 12.29, 12.95, 13.52, 14.03] }
+    - { alt_km: 10, vm: [4.60, 6.49, 7.91, 9.07, 10.06, 10.92, 11.67, 12.33, 12.92, 13.45] }
+    - { alt_km: 12, vm: [3.89, 5.49, 6.71, 7.72, 8.60, 9.38, 10.07, 10.71, 11.28, 11.80] }
+    - { alt_km: 14, vm: [2.73, 3.86, 4.72, 5.44, 6.07, 6.64, 7.16, 7.63, 8.07, 8.48] }
+    - { alt_km: 16, vm: [1.79, 2.53, 3.10, 3.58, 4.00, 4.37, 4.72, 5.03, 5.33, 5.60] }
+
+# Constants passed to core/src/env/wind.rs (flight_regime, classical_gust,
+# nasa1997_magnitude). Each is quoted from the TM page given.
+vertical_flight:
+  regime_limit_deg: { value: 30, page: "2-118 [182]", quote: "when the angle between the flight path and the local vertical is ≤30º" }
+  classical:
+    page: "2-77 [141]"
+    edge_m: { value: 30, quote: "The leading and trailing edges conform to a 1-cos buildup and decay within an altitude interval of 30 m" }
+    lambda_m: { min: 60, max: 300, quote: "λ is the gust thickness (60 ≤ λ ≤ 300 m)" }
+    amplitude: { low_ms: 6, high_ms: 9, hb_low_m: 300, hb_high_m: 1000, quote: "A = 6 m/s, Hb < 300 m; A = 3/700 (Hb − 300) + 6, 300 m ≤ Hb ≤ 1,000 m; A = 9 m/s, Hb > 1,000 m (2.74)" }
+  nasa1997:
+    page: "2-80 [144]"
+    k: { value: 2.8, quote: "(1) The magnitude of the discrete gust is 2.8 times the fractional standard deviation." }
+    note: "Table 2-63 (p. 2-81) is reproduced by eq. (2.82) with Table 2-62 only if k is about 2.7: every one of the 90 cells divided by the eq. (2.82) value with k = 2.8 lies between 0.962 and 0.966 (2.7 / 2.8 = 0.964). The code uses the printed k = 2.8, which gives the larger gust; the test reports the ratio."

@@ -39,15 +39,35 @@
 //!    Table 2-70); the upper row applies at and above that height.
 //!
 //!    Axes: u is along the relative wind (longitudinal), v and w the two
-//!    lateral components (TM §2.3.13). TM §2.3.15 (p. 2-117): when the
+//!    lateral components (TM §2.3.13). TM §2.3.15 (p. 2-118): when the
 //!    flight path is within 30° of vertical the vertical-flight model
-//!    applies and the horizontal-flight spectra here are not the full
-//!    criterion【推導】; the caller is responsible for the frame mapping.
+//!    (discrete gusts, §2.3.7, `classical_gust`, `nasa1997_magnitude`)
+//!    applies instead of these horizontal-flight spectra; within 30° of
+//!    horizontal the spectra apply; in between, both (`flight_regime`).
+//!    The caller is responsible for the frame mapping.
+//!
+//!    1,000 – 2,000 ft: MIL-F-8785C defines a low-altitude model
+//!    below 1,000 ft and a medium/high-altitude model above 2,000 ft and
+//!    leaves the band between undefined. This module does not use the
+//!    MIL-F-8785C models: σ and L come from TM Tables 2-70 / 2-71, which
+//!    tabulate the band itself (Table 2-70 rows at 304.8 m = 1,000 ft and
+//!    762 m = 2,500 ft, Table 2-71 from 1 km). So no interpolation across the
+//!    gap is made and no model adjustment (§16.1 rule 9) is needed; the TM
+//!    gives the values there and they are linear between its rows【推導】.
+//!
+//! 3. Mean wind above the IGRA top level from ERA5 (Duet D-85): flight-day
+//!    profiles at the 0.25° grid point next to Pad 1 (data/reference/era5/,
+//!    see its manifest.yaml: ARCO-ERA5, Hersbach et al. 2020,
+//!    doi:10.1002/qj.3803; licence: "Contains modified Copernicus Climate
+//!    Change Service information"). `mean_wind_extended` uses IGRA up to its
+//!    top level, ERA5 above it to the ERA5 top level (1 hPa), and zero with
+//!    `NO_DATA_FLAG` above that (no upper-atmosphere wind model here: HWM14
+//!    is not used). Every output carries the flag of the data it came from.
 
 use crate::env::us1976;
 use crate::gnc::check::{finite, InputError};
 use crate::determinism::SplitMix64;
-use core::f64::consts::PI;
+use core::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI};
 
 /// Flag carried by every output derived from the IGRA statistics
 /// (docs/duet-review/D-09-review-2.md).
@@ -313,4 +333,226 @@ fn lateral_step(z: &mut [f64; 2], h: f64, n1: f64, n2: f64) {
     let l22 = (q22 - l21 * l21).max(0.0).sqrt();
     z[0] = nz[0] + l11 * n1;
     z[1] = nz[1] + l21 * n1 + l22 * n2;
+}
+
+// ---- Vertical-flight discrete gusts (Duet D-85) -----------------------------
+//
+// NASA/TM-2008-215633 §2.3.15 (p. 2-118 [182]): "the turbulence model in
+// section 2.3.6 should be applied to ascending and descending aerospace
+// vehicles when the angle between the flight path and the local vertical is
+// ≤30º. Similarly, the turbulence model in sections 2.3.12 and 2.3.14 should
+// be applied to aerospace vehicles when the angle between the flight path and
+// the local horizontal is ≤30º. In the remaining flight path region ... both
+// turbulence models should be independently applied and the most adverse
+// responses used in the design." The vertical-flight model of §2.3.6 is the
+// pair of discrete gusts of §2.3.7 (p. 2-75 – 2-82): the classical NASA
+// quasi-square gust (eqs. 2.73, 2.74) and the NASA 1997 1-cos gust (eqs.
+// 2.77, 2.82). The 30° limit and every gust constant are passed in from
+// data/reference/tm2008_table2_70_71.yaml (`vertical_flight`), so this file
+// holds the equations only.
+
+/// Which turbulence model of TM-2008-215633 applies (§2.3.15).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FlightRegime {
+    /// Flight path within `limit` of the local vertical: discrete gusts of
+    /// §2.3.6 – 2.3.7, not the horizontal-flight spectra.
+    Vertical,
+    /// Flight path within `limit` of the local horizontal: §2.3.12 – 2.3.14.
+    Horizontal,
+    /// In between: apply both independently and keep the more adverse.
+    Both,
+}
+
+/// Regime for a flight path at `from_vertical` [rad] from the local vertical
+/// (0 straight up, π straight down), with the §2.3.15 limit `limit` [rad].
+pub fn flight_regime(from_vertical: f64, limit: f64) -> FlightRegime {
+    let from_horizontal = (FRAC_PI_2 - from_vertical).abs();
+    if from_vertical <= limit || PI - from_vertical <= limit {
+        FlightRegime::Vertical
+    } else if from_horizontal <= limit {
+        FlightRegime::Horizontal
+    } else {
+        FlightRegime::Both
+    }
+}
+
+/// Checked `flight_regime`: finite, 0 ≤ from_vertical ≤ π, 0 < limit < π/4
+/// (above π/4 the two bands would overlap).
+pub fn try_flight_regime(from_vertical: f64, limit: f64) -> Result<FlightRegime, InputError> {
+    finite("from_vertical", from_vertical)?;
+    finite("limit", limit)?;
+    if !(0.0..=PI).contains(&from_vertical) {
+        return Err(InputError::OutOfDomain("from_vertical"));
+    }
+    if !(limit > 0.0 && limit < FRAC_PI_4) {
+        return Err(InputError::OutOfDomain("limit"));
+    }
+    Ok(flight_regime(from_vertical, limit))
+}
+
+/// Constants of the classical NASA discrete gust, TM-2008-215633 §2.3.7.2
+/// (p. 2-77 [141]), eqs. 2.73 – 2.74.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ClassicalGust {
+    /// Height interval of the 1-cos leading and trailing edges [m] (30 m).
+    pub edge_m: f64,
+    /// Amplitude below `hb_low_m` [m/s] (6 m/s, 1-percent risk).
+    pub amplitude_low: f64,
+    /// Amplitude above `hb_high_m` [m/s] (9 m/s).
+    pub amplitude_high: f64,
+    /// Gust base below which the low amplitude applies [m] (300 m).
+    pub hb_low_m: f64,
+    /// Gust base above which the high amplitude applies [m] (1,000 m).
+    pub hb_high_m: f64,
+}
+
+/// Eq. 2.74: amplitude A [m/s] for a gust whose base is `hb` [m] above
+/// natural grade, linear between the two bases.
+pub fn classical_amplitude(g: &ClassicalGust, hb: f64) -> f64 {
+    if hb < g.hb_low_m {
+        g.amplitude_low
+    } else if hb > g.hb_high_m {
+        g.amplitude_high
+    } else {
+        (g.amplitude_high - g.amplitude_low) / (g.hb_high_m - g.hb_low_m) * (hb - g.hb_low_m) + g.amplitude_low
+    }
+}
+
+/// Eq. 2.73: gust speed [m/s] at height `h` for a gust of amplitude `a`,
+/// base `hb` and thickness `lambda` [m]; zero outside [hb, hb + λ].
+pub fn classical_gust(g: &ClassicalGust, a: f64, hb: f64, lambda: f64, h: f64) -> f64 {
+    let e = g.edge_m;
+    if h < hb || h > hb + lambda {
+        0.0
+    } else if h <= hb + e {
+        a / 2.0 * (1.0 - crate::math::cos(PI / e * (h - hb)))
+    } else if h < hb + lambda - e {
+        a
+    } else {
+        a / 2.0 * (1.0 - crate::math::cos(PI / e * (h - hb - lambda)))
+    }
+}
+
+/// Checked `classical_gust`: all finite, edge > 0, a ≥ 0, λ ≥ 2·edge.
+pub fn try_classical_gust(g: &ClassicalGust, a: f64, hb: f64, lambda: f64, h: f64) -> Result<f64, InputError> {
+    for (n, x) in [("edge_m", g.edge_m), ("a", a), ("hb", hb), ("lambda", lambda), ("h", h)] {
+        finite(n, x)?;
+    }
+    if g.edge_m <= 0.0 || a < 0.0 {
+        return Err(InputError::OutOfDomain("gust"));
+    }
+    if lambda < 2.0 * g.edge_m {
+        return Err(InputError::OutOfDomain("lambda"));
+    }
+    Ok(classical_gust(g, a, hb, lambda, h))
+}
+
+/// Eq. 2.82 (p. 2-80 [144]): NASA 1997 gust magnitude Vm [m/s] for
+/// turbulence σ [m/s], scale L [m] and gust half-width dm [m],
+///   Vm = k σ √(1 − (2/π) tan⁻¹(1 / (π dm / L))),
+/// with k the multiple of the fractional standard deviation (the TM's
+/// assumption (1): k = 2.8).
+pub fn nasa1997_magnitude(k: f64, sigma: f64, scale: f64, dm: f64) -> f64 {
+    // tan⁻¹(1 / (π dm / L)) = atan2(L, π dm) for L, dm > 0.
+    k * sigma * (1.0 - 2.0 / PI * crate::math::atan2(scale, PI * dm)).max(0.0).sqrt()
+}
+
+/// Eq. 2.77 (p. 2-78 [142]): 1-cos gust of magnitude `vm` and half-width
+/// `dm` at distance `d` into the gust; zero outside [0, 2 dm].
+pub fn one_minus_cos_gust(vm: f64, dm: f64, d: f64) -> f64 {
+    if d < 0.0 || d > 2.0 * dm {
+        0.0
+    } else {
+        vm / 2.0 * (1.0 - crate::math::cos(PI * d / dm))
+    }
+}
+
+/// Checked NASA 1997 gust: k, σ ≥ 0, L, dm > 0, all finite.
+pub fn try_nasa1997_magnitude(k: f64, sigma: f64, scale: f64, dm: f64) -> Result<f64, InputError> {
+    for (n, x) in [("k", k), ("sigma", sigma), ("scale", scale), ("dm", dm)] {
+        finite(n, x)?;
+    }
+    if k < 0.0 || sigma < 0.0 || scale <= 0.0 || dm <= 0.0 {
+        return Err(InputError::OutOfDomain("gust"));
+    }
+    Ok(nasa1997_magnitude(k, sigma, scale, dm))
+}
+
+// ---- Mean wind above the IGRA top: ERA5 flight-day profile (Duet D-85) --------
+
+/// Flag on wind from a final ERA5 analysis (data/reference/era5/manifest.yaml).
+pub const ERA5_FLAG: &str = "ERA5 (Contains modified Copernicus Climate Change Service information)";
+/// Flag on wind from an analysis that may still be preliminary ERA5T
+/// (manifest `era5t_note`: Flights 12 – 14, read on the extraction date).
+pub const ERA5T_FLAG: &str = "【ERA5T 初步】 (Contains modified Copernicus Climate Change Service information)";
+/// Flag on a flight with no public liftoff clock time (Flight 15): no
+/// flight-day profile, IGRA statistics only.
+pub const NO_LIFTOFF_FLAG: &str = "【無升空時刻】";
+/// Flag on the zero mean wind above the highest data level.
+pub const NO_DATA_FLAG: &str = "【找不到】 no wind data above the top level; mean wind taken as 0";
+
+/// One ERA5 pressure level: geopotential height [m'] (geopotential /
+/// 9.80665) and u (east), v (north) [m/s].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Era5Level {
+    pub zh_m: f64,
+    pub u: f64,
+    pub v: f64,
+}
+
+/// Linear in time between two analyses on the same pressure levels
+/// (sorted by height), weight `f` in [0, 1] on `b`【推導】.
+pub fn era5_time_blend(a: &[Era5Level], b: &[Era5Level], f: f64) -> Vec<Era5Level> {
+    a.iter()
+        .zip(b)
+        .map(|(x, y)| Era5Level { zh_m: x.zh_m + f * (y.zh_m - x.zh_m), u: x.u + f * (y.u - x.u), v: x.v + f * (y.v - x.v) })
+        .collect()
+}
+
+/// Mean wind at geometric altitude `z` [m]: the IGRA statistics (flag
+/// `IGRA_FLAG`) up to their top level; above it the ERA5 profile, linear in
+/// geopotential height between levels (flag `era5_flag`, spreads 0: one
+/// analysis, no spread given【找不到】); above the ERA5 top, zero with
+/// `NO_DATA_FLAG`. With no ERA5 profile (`era5` empty) the zero applies
+/// right above the IGRA top. None below the IGRA bottom level.
+pub fn mean_wind_extended(igra: &[WindLevel], era5: &[Era5Level], era5_flag: &'static str, z: f64) -> Option<MeanWind> {
+    if let Some(m) = mean_wind(igra, z) {
+        return Some(m);
+    }
+    let h = us1976::geopotential(z);
+    if h < igra.first()?.gph_m {
+        return None;
+    }
+    let zero = MeanWind { u: 0.0, v: 0.0, u_sd: 0.0, v_sd: 0.0, flag: NO_DATA_FLAG };
+    let (Some(first), Some(last)) = (era5.first(), era5.last()) else { return Some(zero) };
+    if h > last.zh_m {
+        return Some(zero);
+    }
+    if h <= first.zh_m {
+        return Some(MeanWind { u: first.u, v: first.v, u_sd: 0.0, v_sd: 0.0, flag: era5_flag });
+    }
+    for w in era5.windows(2) {
+        if h <= w[1].zh_m {
+            let f = (h - w[0].zh_m) / (w[1].zh_m - w[0].zh_m);
+            return Some(MeanWind { u: w[0].u + f * (w[1].u - w[0].u), v: w[0].v + f * (w[1].v - w[0].v), u_sd: 0.0, v_sd: 0.0, flag: era5_flag });
+        }
+    }
+    Some(zero)
+}
+
+/// Checked `mean_wind_extended`: IGRA levels as in `try_mean_wind`; ERA5
+/// levels finite with strictly increasing heights; `z` finite and not below
+/// the IGRA bottom level.
+pub fn try_mean_wind_extended(igra: &[WindLevel], era5: &[Era5Level], era5_flag: &'static str, z: f64) -> Result<MeanWind, InputError> {
+    check_levels(igra)?;
+    for l in era5 {
+        for (n, x) in [("era5.zh_m", l.zh_m), ("era5.u", l.u), ("era5.v", l.v)] {
+            finite(n, x)?;
+        }
+    }
+    if !era5.windows(2).all(|w| w[1].zh_m > w[0].zh_m) {
+        return Err(InputError::OutOfDomain("era5"));
+    }
+    finite("z", z)?;
+    mean_wind_extended(igra, era5, era5_flag, z).ok_or(InputError::OutOfDomain("z"))
 }
