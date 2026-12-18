@@ -301,3 +301,52 @@ fn c76_decision_record_exists() {
     assert!(text.contains("±25 %"));
     assert!(text.contains("TP-2914"));
 }
+
+/// D-81 (report only, pending a ruling; see the PR description "問題").
+/// TP-2914 p. 5 (PDF p. 9): Nu_w/(Re_w)^0.5 = 0.57 Pr_wf^0.4 (ρ_e μ_e/ρ_w μ_w)_s^n
+/// with n = 0.45 for (ρ_e μ_e/ρ_w μ_w)_s ≤ 1 (eq. (36a)) and n = 0.67 for
+/// (ρ_e μ_e/ρ_w μ_w)_s ≥ 1 (eq. (36b)), "applicable for large yaw angles and
+/// highly cooled walls". TP-2914 gives a closed swept-cylinder form only for
+/// (36a) (eq. (41), p. 6).
+///
+/// 【推導】 sweep law from eq. (36) at a fixed wall state: across the boundary
+/// layer p is constant, so ρμ ∝ p T^(ω−1); q_w = (Nu/√Re) Pr_w^−1
+/// √(ρ_w μ_w du_e/dx) (h_aw − h_w). On the stagnation line, Newtonian
+/// p_s ∝ cos²Λ, h_e ≈ ½V²cos²Λ (so T_e ∝ cos²Λ and ρ_e independent of Λ for a
+/// perfect gas), du_e/dx ∝ cos Λ, h_aw from eq. (41)'s definition. Then
+/// q(Λ)/q(0) = cos^(1.5 + 2n(ω−1)) Λ · (1 − 0.18 sin²Λ). With μ ∝ T^0.71
+/// (TP-2914 p. 6) the exponent is 1.239 for (36a) and 1.111 for (36b).
+/// The switch (ρ_e μ_e/ρ_w μ_w)_s = (T_w/T_e)^(1−ω) ≥ 1 needs T_w ≥ T_e,s; at
+/// the cold wall of q_impl (h_w = 0) it is never met.
+#[test]
+fn c76_tp2914_eq36_sweep_laws_report() {
+    let d = naca1379();
+    let omega = 0.71; // TP-2914 p. 6: μ_w ∝ T_w^0.71 below about 4000 K
+    let laws: Vec<(&str, f64)> = vec![
+        ("eq. (41)", 1.0),
+        ("eq. (36a) derived", 1.5 + 2.0 * 0.45 * (omega - 1.0)),
+        ("eq. (36b) derived", 1.5 + 2.0 * 0.67 * (omega - 1.0)),
+    ];
+    for (table, label) in [("pr_0_7", "Pr 0.7"), ("pr_1", "Pr 1")] {
+        let rows = reference_rows(&d[table]);
+        for (name, e) in &laws {
+            let q = move |lam: f64| lam.cos().powf(*e) * (1.0 - 0.18 * lam.sin().powi(2));
+            let (lo, hi) = band_vs(&rows, &q);
+            println!("C76 D-81: {name} cos^{e:.3}: ratio to NACA 1379 {label} = {lo:.3} … {hi:.3}");
+        }
+    }
+    // Switch criterion of eq. (36) with T_e,s = T_0 cos²Λ (perfect gas, h∞ ≪ ½V²).
+    let t0 = 7000.0; // test input: order of the stagnation temperature at 7.4 km/s
+    for tw in [0.0f64, 300.0, 1000.0, 1600.0] {
+        for deg in [0.0f64, 37.76, 54.74, 66.91] {
+            let te = t0 * deg.to_radians().cos().powi(2);
+            let ratio = if tw > 0.0 { (tw / te).powf(1.0 - omega) } else { 0.0 };
+            println!(
+                "C76 D-81: T_w {tw:6.0} K, Λ {deg:5.2}°: (ρeμe/ρwμw)_s = {ratio:.3} → eq. ({})",
+                if ratio >= 1.0 { "36b" } else { "36a" }
+            );
+        }
+    }
+    // Self-consistency of the derived exponents (not a physics check).
+    assert!((laws[1].1 - 1.239).abs() < 1e-12 && (laws[2].1 - 1.1114).abs() < 1e-12);
+}
