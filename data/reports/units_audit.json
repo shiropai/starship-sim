@@ -34,10 +34,10 @@
   "physical": 412
  },
  "by_class": {
-  "si": 397,
+  "si": 400,
   "accepted": 46,
   "converted": 10,
-  "nonconforming": 3,
+  "nonconforming": 0,
   "missing": 0
  },
  "units": {
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 96
+   "count": 97
   },
   "%": {
    "class": "accepted",
@@ -63,14 +63,6 @@
    ],
    "to_si": 0.01,
    "count": 9
-  },
-  "-": {
-   "class": "nonconforming",
-   "symbols": [],
-   "issues": [
-    "\"-\" is not a unit expression"
-   ],
-   "count": 1
   },
   "1/ft": {
    "class": "converted",
@@ -250,15 +242,13 @@
    ],
    "count": 22
   },
-  "kg m2": {
-   "class": "nonconforming",
+  "kg m^2": {
+   "class": "si",
    "symbols": [
     "kg",
     "m^2"
    ],
-   "issues": [
-    "exponent 2 written without ^ or a superscript"
-   ],
+   "issues": [],
    "sources": [
     "SP811_CH4"
    ],
@@ -398,36 +388,5 @@
    "count": 8
   }
  },
- "listed": [
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.raptor3.l1.fuel_rich_gas_model",
-   "kind": "physical",
-   "unit": "-",
-   "class": "nonconforming",
-   "issues": [
-    "\"-\" is not a unit expression"
-   ]
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.raptor3.l1.shaft_inertia_ox",
-   "kind": "physical",
-   "unit": "kg m2",
-   "class": "nonconforming",
-   "issues": [
-    "exponent 2 written without ^ or a superscript"
-   ]
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.raptor3.l1.shaft_inertia_fuel",
-   "kind": "physical",
-   "unit": "kg m2",
-   "class": "nonconforming",
-   "issues": [
-    "exponent 2 written without ^ or a superscript"
-   ]
-  }
- ]
+ "listed": []
 }

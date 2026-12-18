@@ -44,22 +44,24 @@ sources:
     title: "SpaceX, Starship's Seventh Flight Test official webcast replay (X post 1879288668101497144); sections T+13 to T+233 s and T+360 to T+450 s (1080p, outside the repository). Engine icons and mission clock read frame by frame with tools/f7_engine_events.py (data/reports/f7_engine_events.json); booster speed overlay in data/reference/webcast/f7_ascent_overlay.json and f7_catch_speed_overlay.json"
     url: https://x.com/SpaceX/status/1879288668101497144
     kind: primary
+    date: "2025-01-16 (vehicle.yaml flights.flight7.date)"
   S1:
     title: "Wikipedia: SpaceX Super Heavy"
     url: https://en.wikipedia.org/wiki/SpaceX_Super_Heavy
-    kind: secondary
+    kind: unofficial
   S2:
     title: "Wikipedia: SpaceX Starship (spacecraft)"
     url: https://en.wikipedia.org/wiki/SpaceX_Starship_(spacecraft)
-    kind: secondary
+    kind: unofficial
   S3:
     title: "Wikipedia: SpaceX Raptor (rev. 1388563210)"
     url: https://en.wikipedia.org/w/index.php?title=SpaceX_Raptor&oldid=1388563210
-    kind: secondary
+    kind: unofficial
   S3a:
     title: "SpaceX Updates: Starship V3 — Raptor 3 change highlights (read 2026-12-01: 'sea-level variants now producing 250 tf … up from 230 tf, while vacuum engines produce 275 tf … up from 258 tf'; sea-level mass 1,525 kg from 1,630 kg)"
     url: https://www.spacex.com/updates#starship-v3
     kind: primary
+    date: "2026-05-12 【非正規】 (date of the V3 update as quoted by the Wikipedia S3 body text; no date in the record of the SpaceX page)"
   FAA_APPG:
     title: "Sierra Engineering & Software, Analysis Report 2019-001b (18 June 2019), Exhaust Plume Calculations for SpaceX Raptor Booster Engine — FAA Draft PEA Appendix G (archived copy; opened 2026-12-01)"
     url: https://web.archive.org/web/20211020054702/https://www.faa.gov/space/stakeholder_engagement/spacex_starship/media/Appendix_G_Exhaust_Plume_Calculations.pdf
@@ -67,7 +69,7 @@ sources:
   S5:
     title: "Wikipedia: Starship flight test 11 (rev. 1357547165)"
     url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_11&oldid=1357547165
-    kind: secondary
+    kind: unofficial
   S5a:
     title: "SpaceX: Starship's Eleventh Flight Test — flight test timeline, labelled 'All Times Approximate' (read 2026-12-01; matches S5)"
     url: https://www.spacex.com/launches/starship-flight-11
@@ -76,10 +78,13 @@ sources:
     title: "Jonathan's Space Report No. 850 (2025-10-18), lines 44-45: 'Ship completed a successful burn to an orbit of ( -1 plus or minus 5 ) x 192 km x 26 deg'; line 278 table row 'U04 -1 x 192 x 26.5?'; GCAT auxcat.tsv A11645 gives 26.40 deg (independent estimate, OQUAL=J). Read by the supervisor word for word (G-02-review-1)"
     url: https://planet4589.org/space/jsr/back/news.850.txt
     kind: unofficial
+    publisher: "Jonathan McDowell (Jonathan's Space Report, planet4589.org)"
+    read: "2026-12-06 (retrieved date of flights.flight11.orbit.apogee_altitude and inclination)"
   S6:
     title: "Wikipedia: Starship flight test 7 (rev. 1384564285)"
     url: https://en.wikipedia.org/w/index.php?title=Starship_flight_test_7&oldid=1384564285
-    kind: secondary
+    kind: unofficial
+    read: "2026-11-30 (retrieved date of the flights.flight7 values that cite it)"
   S6a:
     title: "SpaceX: Starship's Seventh Flight Test (read 2026-12-01: narrative only — boostback 12 of 13 engines, all 13 for the landing burn, second booster catch, telemetry lost after ~8.5 min; the page no longer carries a timeline, so the F7 event times rest on S6 alone)"
     url: https://www.spacex.com/launches/starship-flight-7
@@ -91,27 +96,35 @@ sources:
   S4:
     title: "Space.com: Elon Musk says SpaceX's Starship, already the largest rocket on Earth, will get even bigger with next-gen V4 model (spec §1 [S4])"
     url: https://www.space.com/space-exploration/launches-spacecraft/elon-musk-says-spacexs-starship-already-the-largest-rocket-on-earth-will-get-even-bigger-with-next-gen-v4-model
-    kind: secondary
+    kind: unofficial
   S7:
     title: "Space.com: Starship Flight 12 timeline (spec §1 [S7])"
     url: https://www.space.com/space-exploration/launches-spacecraft/what-time-is-spacex-starship-v3-launch-starship-flight-12-timeline
-    kind: secondary
+    kind: unofficial
+    publisher: "Space.com"
+    date: "updated 2026-05-22 (editor's note on the page; no publication date printed; checked 2026-12-18, D-84)"
   S8:
     title: "Aviation Week: Starship V3 completes full-duration flight despite booster loss (spec §1 [S8])"
     url: https://www.aviationweek.com/space/launch-vehicles-propulsion/starship-v3-completes-full-duration-flight-despite-booster-loss
-    kind: secondary
+    kind: unofficial
+    publisher: "Aviation Week"
+    date: "2026-05-23 (printed on the page; checked 2026-12-18, D-84)"
   S9:
     title: "YouTube channel What about it!? (spec §1 [S9]; cite video URL + timestamp; primary sources win on conflict)"
     url: https://www.youtube.com/@Whataboutit
     kind: unofficial
+    publisher: "YouTube channel What about it!?"
   S11:
     title: "NASASpaceflight: Flight 10, Ship 37, Block 2 (spec §1 [S11])"
     url: https://www.nasaspaceflight.com/2025/08/flight-10-ship-37-block-2/
-    kind: secondary
+    kind: unofficial
+    publisher: "NASASpaceflight"
+    read: "2026-12-04 (C87 search log of ship.dry_mass_block2: quotes no masses)"
   S12:
     title: "Space.com: SpaceX loses Starship upper stage again but catches Super Heavy booster during Flight 8 (spec §1 [S12])"
     url: https://www.space.com/space-exploration/private-spaceflight/spacex-loses-starship-upper-stage-again-but-catches-giant-super-heavy-booster-during-flight-8-launch-video
-    kind: secondary
+    kind: unofficial
+    read: "2026-12-04 (C87 search log of ship.dry_mass_block2: quotes no masses)"
   S13:
     title: "SpaceX: Starship's Twelfth Flight Test (read 2026-12-04): first V3 / Raptor 3 flight, 2026-05-22, Pad 2; one booster Raptor shut down on ascent; partial boostback, hard booster splashdown; Ship lost one RVac 3 on ascent but reached its planned trajectory; Ship splashdown on two Raptors. Timeline labelled 'All Times Approximate'."
     url: https://www.spacex.com/launches/starship-flight-12
@@ -132,14 +145,18 @@ sources:
     title: "FAA, Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site (June 2022), section 2.1.4.3 Integration Towers, p. 34 (PDF p. 43)"
     url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
     kind: primary
+    read: "2026-12-13 (data/reference/tower/arm_parameter_sources.yaml)"
   FAA_EA2025:
     title: "FAA, Final Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site (April 2025), Table 2 p.10: launch-vehicle specifications (2022 PEA and 'upgraded' envelopes)"
     url: https://www.faa.gov/media/94346
     kind: primary
+    read: "2026-12-13 (data/reference/tower/arm_parameter_sources.yaml)"
   FAA_KSC_EIS:
     title: "FAA, SpaceX Starship-Super Heavy LC-39A Final EIS, Volume I, §2.1.2 (envelope: up to 150 m, 35 + 9 Raptors, 4,100 t + 2,650 t propellant, 103 MN)"
     url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
     kind: primary
+    date: "January 2026 (as recorded in data/reference/tower/arm_parameter_sources.yaml)"
+    read: "2026-12-13 (data/reference/tower/arm_parameter_sources.yaml)"
   SP8107:
     title: "NASA SP-8107, Turbopump Systems for Liquid Rocket Engines (1974), Tables I-III: chief features of operational turbopumps, pumps and turbines (incl. SSME EPL, mid-1973 data)"
     url: https://ntrs.nasa.gov/citations/19750012398
@@ -172,6 +189,7 @@ sources:
     title: "FCC OET Experimental Licensing System, SpaceX STA filings 1174-EX-ST-2026 (Starship Orbital Return Demo) and 1679-EX-ST-2026 (Starship Flight 15), site 'Starbase TX Orbital Pad', North 25 59 48 West 97 9 18 (whole seconds); attachment 411697 of 1679-EX-ST-2026 verified word for word by the supervisor (G-03-review-1)"
     url: https://apps.fcc.gov/els/
     kind: primary
+    date: "2026 (filing numbers 1174-EX-ST-2026 and 1679-EX-ST-2026)"
   USACE_SWG_2013_00381:
     title: "USACE Galveston District Public Notice SWG-2013-00381 (4 March 2021), p. 1: SpaceX vertical launch facility, NAD 83 latitude 25.996 N, longitude -97.154 (site representative point, 0.001 deg)"
     url: https://www.swg.usace.army.mil/Portals/26/docs/regulatory/PN%20March/PN_201300381.pdf
@@ -184,6 +202,7 @@ sources:
     title: "Mårtensson, Andersson, Trollheden, Brodin (Volvo Aero), Rocket Engines: Turbomachinery, NATO RTO-EN-AVT-150 lecture 5 (2008), p.5-9: RD-170 turbine inlet 519 bar, 770 K, pressure ratio 1.92 (citing Sutton 1992)"
     url: https://publications.sto.nato.int/publications/STO%20Educational%20Notes/RTO-EN-AVT-150/EN-AVT-150-05.pdf
     kind: secondary
+    publisher: "NATO Research and Technology Organisation (RTO-EN-AVT-150)"
   ROCKETDYNE_USSR1990:
     title: "Rocketdyne (R. Jones), Space Transportation Propulsion USSR Launcher Technology - 1990, NTRS 19910018906 (N91-28220), scanned slides PDF p.22: maximum turbine inlet temperatures 2160 R fuel-rich, 1440 R ox-rich, from Soviet text translations (Ovsyannikov & Borovskiy)"
     url: https://ntrs.nasa.gov/citations/19910018906
@@ -195,7 +214,7 @@ sources:
   S10b:
     title: "Wikipedia: Starship flight 15 (secondary; launch 2026-11-13 22:47:36 UTC from Pad 2, Booster 22 / Ship 42, Block 3)"
     url: https://en.wikipedia.org/wiki/Starship_flight_15
-    kind: secondary
+    kind: unofficial
   TRR376:
     title: "Sutton & Graves, A General Stagnation-Point Convective-Heating Equation for Arbitrary Gas Mixtures, NASA TR R-376 (1971)"
     url: https://ntrs.nasa.gov/citations/19720003329
@@ -208,6 +227,7 @@ sources:
     title: "NGA TR8350.2, Department of Defense World Geodetic System 1984, 3rd ed."
     url: https://earth-info.nga.mil/php/download.php?file=coord-wgs84
     kind: standard
+    publisher: "NGA (National Geospatial-Intelligence Agency)"
 
 earth:
   mu:
@@ -657,8 +677,8 @@ raptor:
       value: 3.6
       unit: "1"
       status: sourced
-      sources: [ S3, FAA_APPG ]
-      note: "Unversioned on S3 (78% O2 / 22% CH4 by mass). FAA_APPG p.1 §2.0 gives the same engine O/F 3.60 for the 2019 booster engine."
+      sources: [ FAA_APPG ]
+      note: "FAA_APPG is the cited basis. Wikipedia S3 (no longer cited here, unofficial; D-84) gives 78% O2 / 22% CH4 by mass unversioned. FAA_APPG p.1 §2.0 gives the same engine O/F 3.60 for the 2019 booster engine."
       kind: physical
     propellant_inlet_temperature_ox:
       value: 90.0
@@ -686,14 +706,14 @@ raptor:
       value: 2.53e+7
       unit: Pa
       status: sourced
-      sources: [ S3, FAA_APPG ]
+      sources: [ FAA_APPG ]
       note: "Booster engine, 2019 (FAA_APPG p.1: injector-face stagnation pressure 3669.5 psia). Not a Raptor 3 value."
       kind: physical
     nozzle_area_ratio_booster:
       value: 34.34
       unit: "1"
       status: sourced
-      sources: [ S3, FAA_APPG ]
+      sources: [ FAA_APPG ]
       note: "Booster engine. FAA_APPG p.2 (§2.0): '34.34:1 regeneratively-cooled thrust chamber nozzle' (2019 engine). Table 1 dimensions give 34.48 for the report's computational exit plane."
       kind: physical
     throat_radius_2019:
@@ -767,14 +787,14 @@ raptor:
       value: 2.452e+6
       unit: N
       status: sourced
-      sources: [ S3, S3a ]
+      sources: [ S3a ]
       note: "250 tf."
       kind: physical
     dry_mass:
       value: 1525.0
       unit: kg
       status: sourced
-      sources: [ S3, S3a ]
+      sources: [ S3a ]
       kind: physical
     height:
       value: 2.9
@@ -1001,12 +1021,12 @@ raptor:
         note: "Report-only reference value: 932 K demonstrated (ARES). Operating points above it are reported with their margin, never judged inoperable."
       fuel_rich_gas_model:
         value: null
-        unit: "-"
+        unit: "1"
         status: unverified
         kind: physical
         note: "Model description, not a number (supervisor ruling 10): fuel-rich preburner gas = Cantera gri30 HP equilibrium, gas phase only (gri30 has no solid carbon, so soot formation is excluded). Label: 平衡（Astrium 實測支持；實測比平衡低 7–24%，誤差棒約 ±2–3%，熱電偶輻射與傳導偏差未量化）. Experimental reference: Soller et al., EUCASS 2013, Fig. 8 p.6 (47-63 bar, O/F 0.27-0.46); the paper does not state whether its equilibrium includes condensed carbon. Finite-rate PSR (gri30) at 1100 bar: -40 to +57 K, report-only, 'unvalidated mechanism extrapolation' (data/reports/fuel_rich_kinetics.json). Pressure argument: for bimolecular steps the law of mass action gives a chemical time tau_chem ~ 1/(k [M]) ~ R T / (k p), so at 1100 bar it is about 20 times shorter than at 55 bar and the Damköhler number tau_res/tau_chem larger (textbook page not verified: no access to Turns or Glassman in this session). Propagation to the design point (ruling 11 L-1): the 7 % / 24 % cooler gas modelled as an energy-conserving mixture of equilibrium products with 9 % / 30 % unreacted propellant (tools/fuel_rich_partial.py) closes no design point anywhere in the table (data/reports/fuel_rich_uncertainty.json)."
-      shaft_inertia_ox: { value: null, unit: "kg m2", status: unverified, kind: physical, note: "LOX turbopump rotor polar moment of inertia; not public. Not used: the F-4 stability verdict (data/reports/branch_stability.json) is D-stability, valid for every positive inertia." }
-      shaft_inertia_fuel: { value: null, unit: "kg m2", status: unverified, kind: physical, note: "CH4 turbopump rotor polar moment of inertia; not public. Not used, see shaft_inertia_ox." }
+      shaft_inertia_ox: { value: null, unit: "kg m^2", status: unverified, kind: physical, note: "LOX turbopump rotor polar moment of inertia; not public. Not used: the F-4 stability verdict (data/reports/branch_stability.json) is D-stability, valid for every positive inertia." }
+      shaft_inertia_fuel: { value: null, unit: "kg m^2", status: unverified, kind: physical, note: "CH4 turbopump rotor polar moment of inertia; not public. Not used, see shaft_inertia_ox." }
       eta_pump_ox: { value: 0.781, unit: "1", status: analog, kind: physical, sources: [ SP8107 ], reference_system: "SSME high-pressure oxidizer turbopump, main pump stage (EPL, mid-1973 data)", pages: "NASA SP-8107 Table II, PDF p.18 (78.1 % main stage)", similarity: "Staged-combustion high-pressure turbopump (SSME high-pressure stage, ~5,000-8,500 psia discharge), the highest-pressure operational class in SP-8107; Raptor is full-flow staged combustion at a similar or higher discharge pressure. Different propellants (H2 vs CH4) and size: analog, not Raptor data. Spread of SP-8107 Table II pumps 55-80 %.", note: "MA-002 (supervisor ruling 2026-12-04): switched from the 0.75/0.80 placeholders.", search_log: "Supervisor ruling 8 item 4.1 (2026-12-04), LOX pump efficiency, newer high-pressure turbopump data: NTRS searches 'alternate turbopump efficiency' and 'high pressure fuel turbopump efficiency'; SSME ATD fuel turbine cold-flow test (NTRS 19930035475, abstract only: about 1.4 % higher than the baseline, relative), HPFTP blade roughness and polishing (19930035490, 19950017004: deltas of about 2 points), ATD HPFTP vane clocking (NASA TM-111805, NTRS 19970001716 p.4: 89.7 % midspan total-to-total of a cold-flow rig, not an overall turbine efficiency), Van Hooser 2012 SSME improvement history (NTRS 20120001539: no efficiency values); IPD reports give none. No newer absolute overall efficiency with a page was found, so SP-8107 stays." }
       eta_pump_fuel: { value: 0.741, unit: "1", status: analog, kind: physical, sources: [ SP8107 ], reference_system: "SSME high-pressure fuel turbopump, 3-stage centrifugal (EPL, mid-1973 data)", pages: "NASA SP-8107 Table II, PDF p.18 (74.1 %)", similarity: "Staged-combustion high-pressure turbopump (SSME high-pressure stage, ~5,000-8,500 psia discharge), the highest-pressure operational class in SP-8107; Raptor is full-flow staged combustion at a similar or higher discharge pressure. Different propellants (H2 vs CH4) and size: analog, not Raptor data. Spread of SP-8107 Table II pumps 55-80 %.", note: "MA-002 (supervisor ruling 2026-12-04): switched from the 0.75/0.80 placeholders.", search_log: "Supervisor ruling 8 item 4.1 (2026-12-04), fuel pump efficiency, newer high-pressure turbopump data: NTRS searches 'alternate turbopump efficiency' and 'high pressure fuel turbopump efficiency'; SSME ATD fuel turbine cold-flow test (NTRS 19930035475, abstract only: about 1.4 % higher than the baseline, relative), HPFTP blade roughness and polishing (19930035490, 19950017004: deltas of about 2 points), ATD HPFTP vane clocking (NASA TM-111805, NTRS 19970001716 p.4: 89.7 % midspan total-to-total of a cold-flow rig, not an overall turbine efficiency), Van Hooser 2012 SSME improvement history (NTRS 20120001539: no efficiency values); IPD reports give none. No newer absolute overall efficiency with a page was found, so SP-8107 stays." }
       eta_turbine_ox: { value: 0.729, unit: "1", status: analog, kind: physical, sources: [ SP8107 ], reference_system: "SSME high-pressure oxidizer turbopump turbine (EPL, mid-1973 data)", pages: "NASA SP-8107 Table III, PDF p.19 (72.9 %, total-to-total)", similarity: "Staged-combustion high-pressure turbine (2-stage reaction, ~5,800 psia inlet), the highest-pressure operational class in SP-8107; total-to-total basis as used by the L1 work balance. Raptor's methane preburner gas differs from SSME's H2/O2 gas: analog, not Raptor data. Spread of SP-8107 Table III turbines 37-79 %.", note: "MA-002 (supervisor ruling 2026-12-04): switched from the 0.75/0.80 placeholders.", search_log: "Supervisor ruling 8 item 4.1 (2026-12-04), LOX-pump turbine efficiency, newer high-pressure turbopump data: NTRS searches 'alternate turbopump efficiency' and 'high pressure fuel turbopump efficiency'; SSME ATD fuel turbine cold-flow test (NTRS 19930035475, abstract only: about 1.4 % higher than the baseline, relative), HPFTP blade roughness and polishing (19930035490, 19950017004: deltas of about 2 points), ATD HPFTP vane clocking (NASA TM-111805, NTRS 19970001716 p.4: 89.7 % midspan total-to-total of a cold-flow rig, not an overall turbine efficiency), Van Hooser 2012 SSME improvement history (NTRS 20120001539: no efficiency values); IPD reports give none. No newer absolute overall efficiency with a page was found, so SP-8107 stays." }
@@ -1049,8 +1069,8 @@ raptor:
       value: 2.697e+6
       unit: N
       status: sourced
-      sources: [ S3, S3a ]
-      note: "275 tf for the vacuum variant (RVac 3), up from 258 tf (S3 body text quoting the SpaceX 2026-05-12 V3 update). The S3 infobox lists it on the Raptor 3 row as '(vacuum)'; it is NOT the sea-level engine's vacuum thrust."
+      sources: [ S3a ]
+      note: "275 tf for the vacuum variant (RVac 3), up from 258 tf (S3a, the SpaceX 2026-05-12 V3 update). Wikipedia S3 (no longer cited here, unofficial; D-84) lists it on the Raptor 3 row as '(vacuum)'; it is NOT the sea-level engine's vacuum thrust."
       kind: physical
     area_ratio:
       value: 81.55184692
@@ -1112,14 +1132,14 @@ raptor:
       value: 2.256e+6
       unit: N
       status: sourced
-      sources: [ S3, S3a ]
+      sources: [ S3a ]
       note: "230 tf (S3a: Raptor 3 sea-level is 'up from 230 tf'). Rating actually flown on Flights 7-11 (spec A17): checked 2026-12-04, the SpaceX flight pages S5a (Flight 11) and S6a (Flight 7) quote no engine thrust, so 230 tf is the only SpaceX figure for Raptor 2."
       kind: physical
     dry_mass:
       value: 1630.0
       unit: kg
       status: sourced
-      sources: [ S3, S3a ]
+      sources: [ S3a ]
       kind: physical
     isp_unlabelled:
       value: 347.0
@@ -1200,7 +1220,7 @@ raptor:
       value: 2.53e+6
       unit: N
       status: sourced
-      sources: [ S3, S3a ]
+      sources: [ S3a ]
       note: "258 tf: S3a, vacuum engines 'up from 258 tf'."
       kind: physical
 

@@ -7,26 +7,33 @@ sources:
     title: "SpaceX, Starship's Seventh Flight Test official webcast replay (X post 1879288668101497144); booster ascent SPEED (km/h) and ALTITUDE (km) overlay read at 1 s, T+13 to T+153 s, in data/reference/webcast/f7_ascent_overlay.json; max-q state by tools/f7_max_q.py (data/reports/f7_max_q.json)"
     url: https://x.com/SpaceX/status/1879288668101497144
     kind: primary
+    date: "2025-01-16 (vehicle.yaml flights.flight7.date)"
   FOX26_F4:
     title: 'FOX 26 Houston (Chris Boex, 2024-06-06): SpaceX Starship survives ''toasty'' fourth test flight – barely'
     url: https://www.fox26houston.com/news/spacex-starship-launch-fourth-test-flight-060624
-    kind: secondary
+    kind: unofficial
+    read: "2026-12-18 (D-84, quote in sensors[16].basis.timestamp)"
   NOVATEL_LN200:
     title: "NovAtel OEM7 documentation: IMU-LN200 sensor specifications (Northrop Grumman LN-200 FOG IMU), read 2026-12-04"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/IMU_LN200_Sensor_Specifications.htm
     kind: primary
+    publisher: "NovAtel (OEM7 documentation)"
+    date: "September 2026 (OEM7 document D100402 v6A, as recorded in data/reference/sensors/c79_c140_records.yaml)"
   TABER_2911:
     title: "Taber Industries, 2911 Series amplified pressure transducer data sheet (last revision 10/2021), read 2026-12-05"
     url: https://www.tabertransducer.com/wp-content/uploads/2022/06/Taber-2911-Data-Sheet-10-2021.pdf
     kind: primary
+    publisher: "Taber Industries"
   MEDTHERM_64:
     title: "Raptor Scientific (Medtherm), 64 Series heat flux transducers product page, read 2026-12-05"
     url: https://raptor-scientific.com/products/64-series-heat-flux-transducers/
     kind: primary
+    publisher: "Raptor Scientific (Medtherm)"
   NOVATEL_HG1700:
     title: "NovAtel OEM7 documentation D100402 v6A (September 2026), HG1700 IMU performance: Honeywell HG1700-AG58 table (ring laser gyros, resonating-beam accelerometers), read 2026-12-12 (D-22 record data/reference/sensors/c79_c140_records.yaml)"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm
     kind: primary
+    publisher: "NovAtel (OEM7 documentation)"
   NASA_CR190763:
     title: "Edwards and Haberbusch, Temperature and Pressure Effects on Capacitance Probe Cryogenic Liquid Level Measurement Accuracy, NASA CR-190763 (NASA Lewis Research Center, 1993-09), NTRS 19940012048, PDF SHA-256 d01a2505…23f8 (D-22 record)"
     url: https://ntrs.nasa.gov/citations/19940012048
@@ -35,10 +42,13 @@ sources:
     title: "NovAtel OEM7 documentation: IMU-ISA-100C sensor specifications (D100402 v6A), read 2026-12-05"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/ISA_100C_Performance.htm
     kind: primary
+    publisher: "NovAtel (OEM7 documentation)"
+    date: "September 2026 (OEM7 document D100402 v6A, as recorded in data/reference/sensors/c79_c140_records.yaml)"
   L3HARRIS_TRUTRAK_M_HDA:
     title: "L3Harris Technologies, TRUTRAK-M HDA: M-Code GPS receiver for high dynamic applications, spec sheet L31349 (11/2025), p. 1: PVT 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s, PR < 2.59 m, DRR < 0.03 m/s, Time < 52 ns (statistic not stated); TTFF cold <= 120 s, reacquisition <= 5 s after a 30 s outage; dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; 'space launch vehicles and orbital platforms'; NON-EXPORT CONTROLLED. Gemini G-06, read word for word by the supervisor (G-06-review-1)"
     url: https://www.l3harris.com/sites/default/files/2025-12/L3Harris-TruTrak-M-HDA-spec-sheet.pdf
     kind: primary
+    publisher: "L3Harris Technologies"
   NIST_MONO175:
     title: "NIST Monograph 175 (Burns et al., 1993), Temperature-Electromotive Force Reference Functions and Tables for the Letter-Designated Thermocouple Types Based on the ITS-90; quotes the ASTM E230-87 initial calibration tolerances"
     url: https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph175.pdf
@@ -47,6 +57,7 @@ sources:
     title: "American Magnetics Inc., Model 175 capacitance liquid level transmitter, product page (accuracy ±0.1 % of span, linearity ±0.1 % of span, response time 300 ms; LOX/LH2 probe options on the sensors page), read 2026-12-05"
     url: https://www.americanmagnetics.com/175.php
     kind: primary
+    publisher: "American Magnetics Inc."
   NASA_TDRWP_2019:
     title: "Barbré et al. (NASA MSFC Natural Environments Branch, 2019), J7.4 Analyses of Kennedy Space Center Tropospheric Doppler Radar Wind Profiler Data for Space Launch System Program Certification, NTRS 20190000737, read 2026-12-05"
     url: https://ntrs.nasa.gov/citations/20190000737
@@ -63,6 +74,7 @@ sources:
     title: "General Dynamics Ordnance and Tactical Systems, Pancake Resolvers Handbook (V Line, built to MIL-R-23417 and MIL-STD-202 for military and space programs), read 2026-12-05"
     url: https://www.gd-ots.com/wp-content/uploads/2020/02/Pancake-Resolvers-Handbook_NAV_R.pdf
     kind: primary
+    publisher: "General Dynamics Ordnance and Tactical Systems"
   HUEBNER_IAC09:
     title: "Huebner, Richards and Smith (NASA LaRC), IAC-09-D2.6.5, A Perspective on Development Flight Instrumentation and Flight Test Analysis Plans for Ares I-X (2009), NTRS 20090037049, read 2026-12-05"
     url: https://ntrs.nasa.gov/citations/20090037049
@@ -1066,10 +1078,13 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Values from NIST Monograph 175, which quotes ASTM E230-87 (review 12 R12-2); the current ASTM E230 edition was not accessible."
       note: "C79: ±0.5 % of 1200 °C (mid-range entry tile surface) = ±6 K; sigma = a/√3 (uniform bound, GUM JCGM 100:2008 §4.3.7)."
     basis:
-      status: sourced
+      status: unofficial
       sources:
         - FOX26_F4
-      note: 來源指出 Flight 4 拆下少數隔熱瓦改裝熱感測器；只證明有此類感測器，未說明數量、位置與規格，量程與雜訊仍為 design。
+      timestamp: "Article published 2024-06-06 09:23 CDT (byline Chris Boex): 'Engineers actually removed a few of the tiles and replaced them with heat sensors'"
+      retrieved: "2026-12-18"
+      search_log: "D-84 2026-12-18 (ss_tile_temp_windward basis, G-12 review 1 item 1): re-read the FOX 26 Houston article (quote in timestamp); it is the only source cited anywhere in data/*.yaml for tile heat sensors on the Ship, and no SpaceX text in the repo sources states it."
+      note: 【非正規】來源（地方電視新聞）指出 Flight 4 拆下少數隔熱瓦改裝熱感測器；只證明有此類感測器，未說明數量、位置與規格。量程與雜訊已改為 analog（C79，NIST Monograph 175 的 Type B 熱電偶容差，見上方 range_min、range_max、noise_sigma）。
   - id: ss_tile_backface_temp
     vehicle: ship
     category: temperature
