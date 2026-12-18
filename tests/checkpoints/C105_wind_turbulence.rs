@@ -1,5 +1,8 @@
 //! C105 part 2 (Duet D-18): mean wind from the IGRA statistics, Dryden
 //! turbulence, wind dispersion of the truth atmosphere.
+//! Pass: the TM-2008-215633 Table 2-70/2-71 transcriptions, the Dryden and von
+//! Kármán spectra, the Dryden series (statistics and determinism) and the mean
+//! wind profile from the IGRA statistics each meet the threshold fixed below.
 //!
 //! Sources:
 //! * NASA/TM—2008–215633, "Terrestrial Environment (Climatic) Criteria

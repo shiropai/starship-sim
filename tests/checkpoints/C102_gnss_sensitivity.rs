@@ -1,4 +1,7 @@
 //! C102 — GNSS noise sensitivity, report only (Duet D-05; G-06-review-1 item 1).
+//! Pass (report only, nothing ticked on it): the file's sigma is a / sqrt 3, the
+//! C79 budget terms reproduce from it, and the report for the three readings of
+//! the bound matches the committed data/reports file.
 //!
 //! The TruTrak-M HDA spec sheet L31349 p. 1 gives Position < 20 m and
 //! Velocity < 0.9 m/s without saying which statistic (G-06-review-1).

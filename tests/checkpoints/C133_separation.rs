@@ -1,5 +1,9 @@
 //! C133 part 0 (D-52): flow-separation criteria of over-expanded nozzles,
 //! `core/src/nozzle_flow/separation.rs`, against published hot-fire data.
+//! Pass: hot-fire separation points lie within TOL of the Schmucker criterion,
+//! no-side-load rows bound it, the Summerfield guideline holds on its rows, the
+//! isentropic relations match NACA 1135 Table II, and the Schilling and
+//! out-of-range Summerfield counterexamples fail the same check.
 //!
 //! Data: data/reference/nozzle_separation/tm_x_64890_hotfire.yaml, transcribed
 //! from Schmucker, NASA TM X-64890 (1974, NTRS 19750003989), Tables A-1, A-3,
