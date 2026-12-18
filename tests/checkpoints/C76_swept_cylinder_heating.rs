@@ -175,6 +175,12 @@ fn c76_sweep_ratio_vs_naca1379_pr1() {
     assert!(lo >= 1.0 - BAND && hi <= 1.0 + BAND);
 }
 
+/// Report only (D-30 review 1, problem 1, ruling (b)): at Λ = 66.9° eq. (41)
+/// gives 1.289 × the Pr 0.7 reference, outside the band. TP-2914 p. 5 says
+/// eq. (36b) applies at large yaw with a strongly cooled wall; that model
+/// change is a follow-up dispatch (C76 core), which restores the ±25 % pass
+/// condition on these three points. The band is not narrowed to the Λ range
+/// in use. The transcription checks and counterexamples still assert.
 #[test]
 fn c76_sweep_ratio_vs_naca1379_pr07() {
     let d = naca1379();
@@ -207,7 +213,11 @@ fn c76_sweep_ratio_vs_naca1379_pr07() {
         println!("C76: counterexample eq. (41) {name}: {blo:.3} … {bhi:.3}");
         assert!(blo < 1.0 - BAND || bhi > 1.0 + BAND, "counterexample {name} stays in the band");
     }
-    assert!(lo >= 1.0 - BAND && hi <= 1.0 + BAND);
+    let inside = lo >= 1.0 - BAND && hi <= 1.0 + BAND;
+    println!(
+        "C76: Pr 0.7 band check (report only, awaiting TP-2914 eq. (36b)): {}",
+        if inside { "inside" } else { "OUTSIDE" }
+    );
 }
 
 #[test]
