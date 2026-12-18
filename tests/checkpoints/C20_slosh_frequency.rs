@@ -142,10 +142,12 @@ fn c20_frequency_matches_independent_sp106_and_table_root() {
 }
 
 /// D-70 (2): SP-106 experimental first-mode frequencies, Figure 2.22
-/// (Abramson 1966, NASA SP-106, report p. 47 = PDF p. 54; ref. 2.43), digitized
-/// in data/reference/c20/sp106_fig2_22.yaml. The tank in the experiment is a
-/// circular cylinder with a hemispherical bottom; h is measured from the
-/// lowest point, so eq. 2.19 (flat bottom) is not the same problem.
+/// (Abramson 1966, NASA SP-106, report p. 47 = PDF p. 54; ref. 2.43), as
+/// digitized by D-45 in data/reference/slosh/sp106_fig2_22.yaml (affine fit
+/// with rotation; each point carries its own bound u fixed before this test).
+/// The tank in the experiment is a circular cylinder with a hemispherical
+/// bottom; h is measured from the lowest point, so eq. 2.19 (flat bottom) is
+/// not the same problem.
 ///
 /// Bracket 【推導】: the first sloshing eigenvalue is the minimum of the
 /// Rayleigh quotient ∫_V |∇φ|² / ∫_F φ² over φ with ∫_F φ = 0 (F = free
@@ -156,45 +158,53 @@ fn c20_frequency_matches_independent_sp106_and_table_root() {
 /// with the same free surface, hence
 ///   ω_flat(h − a) ≤ ω_exp(h) ≤ ω_flat(h).
 /// Only points with h/a > 1.05 are used (for h ≤ a the inner domain is empty).
-/// Tolerance: 0.01 in h/a and 0.01 in ω√(a/g), about one drawn line width
-/// (6 px at 600 dpi, see the yaml). Disclosure: these tolerances were chosen
-/// after the rough digitized values were seen. The experimental uncertainty
-/// of ref. 2.43 is 【找不到】.
+/// Tolerance: the per-point u_h_over_a and u_lambda1 of the D-45 file. The
+/// experimental uncertainty of ref. 2.43 is 【找不到】.
 #[test]
 fn c20_sp106_fig2_22_experiment_within_domain_bracket() {
-    let text = include_str!("../../data/reference/c20/sp106_fig2_22.yaml");
-    let num = |line: &str, key: &str| -> f64 {
-        let i = line.find(key).unwrap() + key.len();
-        let rest = line[i..].trim_start();
-        let end = rest.find(|c: char| c == ',' || c == '}').unwrap();
-        rest[..end].trim().parse().unwrap()
-    };
-    let rows: Vec<(f64, f64)> = text
+    let text = include_str!("../../data/reference/slosh/sp106_fig2_22.yaml");
+    // Rows: `  - [D01, h_over_a, lambda1, u_h_over_a, u_lambda1, [..], [..], r]`
+    let rows: Vec<(String, f64, f64, f64, f64)> = text
         .lines()
-        .filter(|l| l.trim_start().starts_with("- { h_over_a:"))
-        .map(|l| (num(l, "h_over_a:"), num(l, "omega_param:")))
+        .filter(|l| l.trim_start().starts_with("- [D"))
+        .map(|l| {
+            let body = l.trim_start().trim_start_matches("- [");
+            let f: Vec<&str> = body.split(',').map(|s| s.trim()).collect();
+            let p = |i: usize| f[i].parse::<f64>().unwrap();
+            (f[0].to_string(), p(1), p(2), p(3), p(4))
+        })
         .collect();
     assert_eq!(rows.len(), 12, "Figure 2.22 has 12 markers");
 
-    let (g, a, tol) = (9.80665f64, 1.0f64, 0.01f64);
+    let (g, a) = (9.80665f64, 1.0f64);
     let param = |depth: f64| try_first_mode_omega(g, a, depth).unwrap() * (a / g).sqrt();
     let flat = |xi: f64, depth: f64| (xi * (xi * depth / a).tanh()).sqrt();
     let deep = |xi: f64, _depth: f64| xi.sqrt();
-    let inside = |f: &dyn Fn(f64) -> f64, h: f64, y: f64| f(h - a - tol) - tol <= y && y <= f(h + tol) + tol;
+    let inside = |f: &dyn Fn(f64) -> f64, h: f64, y: f64, uh: f64, ul: f64| {
+        f(h - a - uh) - ul <= y && y <= f(h + uh) + ul
+    };
 
     let xi_ind = xi11_independent();
     let (mut used, mut miss_root, mut miss_tanh) = (0, 0, 0);
-    for &(h, y) in rows.iter().filter(|r| r.0 > 1.05) {
-        let (lo, hi) = (param(h - a - tol), param(h + tol));
-        println!("C20: SP-106 Fig 2.22 h/a = {h:.4}: exp {y:.4}, bracket [{lo:.4}, {hi:.4}]");
-        assert!(lo - tol <= y && y <= hi + tol, "h/a = {h}: {y} outside [{lo}, {hi}]");
+    for (id, h, y, uh, ul) in rows.iter().filter(|r| r.1 > 1.05) {
+        let (h, y, uh, ul) = (*h, *y, *uh, *ul);
+        let (lo, hi) = (param(h - a - uh), param(h + uh));
+        let root_in = inside(&|d| flat(3.8317, d), h, y, uh, ul);
+        let tanh_in = inside(&|d| deep(xi_ind, d), h, y, uh, ul);
+        println!(
+            "C20: SP-106 Fig 2.22 {id} h/a = {h:.4} ± {uh}: exp {y:.4} ± {ul}, bracket [{lo:.4}, {hi:.4}], margin to upper {:.4}; broken J1 root {}, broken no-tanh {}",
+            hi + ul - y,
+            if root_in { "in" } else { "MISS" },
+            if tanh_in { "in" } else { "MISS" },
+        );
+        assert!(lo - ul <= y && y <= hi + ul, "{id} h/a = {h}: {y} outside [{lo}, {hi}] ± {ul}");
         // The core and the independent eq. 2.19 agree at the bracket ends.
-        assert!((param(h + tol) - flat(xi_ind, h + tol)).abs() < 1e-12);
+        assert!((param(h + uh) - flat(xi_ind, h + uh)).abs() < 1e-12);
         used += 1;
         // Broken 1: J₁ zero (3.8317) in place of J₁′ zero.
-        if !inside(&|d| flat(3.8317, d), h, y) { miss_root += 1 }
+        if !root_in { miss_root += 1 }
         // Broken 2: depth factor dropped.
-        if !inside(&|d| deep(xi_ind, d), h, y) { miss_tanh += 1 }
+        if !tanh_in { miss_tanh += 1 }
     }
     println!("C20: {used} experimental points in bracket; broken J1 root misses {miss_root}, broken no-tanh misses {miss_tanh}");
     assert_eq!(used, 4);
