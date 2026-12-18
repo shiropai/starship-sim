@@ -12,6 +12,7 @@ sources:
     title: "SpaceX, Starship's Seventh Flight Test official webcast replay (X post 1879288668101497144), booster catch section broadcast 2767-2857 s (1080p); booster SPEED overlay (km/h) read at 30 frames/s with tools/webcast_telemetry-style crop (x 360-470, y 910-950, brightness threshold 215); readings in data/reference/webcast/f7_catch_speed_overlay.json; mission clock from the overlay (T = t_video + 360.6 s, +/-0.1 s)"
     url: https://x.com/SpaceX/status/1879288668101497144
     kind: primary
+    date: "2025-01-16 (vehicle.yaml flights.flight7.date)"
 arms:
   open_angle: { value: null, unit: deg, status: unverified, note: "Each arm's yaw from closed, fully open. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 60 }
   max_yaw_rate: { value: null, unit: deg/s, status: unverified, kind: physical, placeholder: 15, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }

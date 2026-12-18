@@ -33,6 +33,7 @@ sources:
     title: "J. N. Moss, K. A. Boyles, F. A. Greene, Orion Aerodynamics for Hypersonic Free Molecular to Continuum Conditions, AIAA 2006-8081 (NTRS 20060056443). Transcribed by G-05 into data/reference/aero/orion_moss2006.yaml"
     url: https://ntrs.nasa.gov/api/citations/20060056443/downloads/20060056443.pdf
     kind: primary
+    date: "2006 (AIAA paper number 2006-8081)"
   BB1986:
     title: "R. C. Blanchard, G. M. Buck, Rarefied-Flow Aerodynamics and Thermosphere Structure from Shuttle Flight Measurements, J. Spacecraft and Rockets 23(1) 18-24 (1986), NTRS 19860039292 (bibliographic record only, no PDF on NTRS). Not read"
     url: https://ntrs.nasa.gov/citations/19860039292
@@ -41,10 +42,13 @@ sources:
     title: "K. L. Bibb, E. L. Walker, G. J. Brauckmann, P. E. Robinson, Development of the Orion Crew Module Static Aerodynamic Database, Part I: Hypersonic, AIAA 2011-3506 (NTRS 20110013644). Cited by G-05 row 6; not read by D-12"
     url: https://ntrs.nasa.gov/citations/20110013644
     kind: primary_cited_not_yet_read
+    date: "2011 (AIAA paper number 2011-3506)"
   JIANG2022:
     title: "Jiang, Wang, Li, Mao, Nonlinear Modeling Study of Aerodynamic Characteristics of an X38-like Vehicle at Strong Viscous Interaction Regions, Entropy 24(6) 836 (2022). Cited by G-05 row 7; not read by D-12 (the host is not reachable from this environment)"
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
     kind: primary_cited_not_yet_read
+    publisher: "MDPI (journal Entropy; the URL is the PubMed Central copy, NLM)"
+    read: "2026-12-13 (in part, HTML; D-42 record data/reference/aero_analogs/retry/retry_2026-12-13.yaml)"
   SCOTT2000:
     title: "C. D. Scott, Applications of Low Density Flow Techniques and Catalytic Recombination at the Johnson Space Center, NASA JSC talk, 2000-07-09 (NTRS 20110000799). Read: the NTRS file is the one-page abstract only; it mentions X-38 aeroheating but gives no aerodynamic data"
     url: https://ntrs.nasa.gov/citations/20110000799
@@ -60,6 +64,7 @@ sources:
     digitized: "data/reference/aero_analogs/ares_a106_uq_figs19_24.yaml"
     analog_use: "Ares I (A106 database) transfers to Starship V3 only the composition of the uncertainty (repeatability U_EXP, modelling U_DBMnet, Reynolds increment U_DBM,Re,CFD, interpolation U_DBI) and its shape against Mach (transonic peak, flat above about Mach 2.5). The absolute size of each uncertainty does not transfer (supervisor D-29-review-1, fix 2)."
     total_check: "The C101 test's check that the plotted Total equals the RSS with U_EXP counted twice (Figs. 19, 21, 23, 24), and that Eq. (14) as printed does not hold, was chosen after looking at the data. It is a regression check that keeps the extraction unchanged, not a validation of the paper or of the extraction (supervisor D-29-review-1, fix 1)."
+    read: "2026-12-13 (D-42 record data/reference/aero_analogs/retry/retry_2026-12-13.yaml)"
   DWW2008:
     title: "H. Du, B. Wie, M. Whorton, Dynamical Modeling and Control Simulation of a Large Flexible Launch Vehicle, AIAA conference paper draft, 2008-02-03 (NTRS 20080048218). Cited by G-05 row 10 (report-only: the paper does not say where its aerodynamic curves come from); not read by D-12"
     url: https://ntrs.nasa.gov/citations/20080048218
@@ -68,6 +73,7 @@ sources:
     title: "J. T. Pinier, D. W. Bennett, J. A. Blevins, G. E. Erickson, N. M. Favaregh, H. P. Houlden, W. G. Tomek, Space Launch System Ascent Static Aerodynamic Database Development, AIAA SciTech 2014 (NTRS 20140008834). Read pp. 1-4 (notice to the reader, facility, model, Reynolds number)"
     url: https://ntrs.nasa.gov/api/citations/20140008834/downloads/20140008834.pdf
     kind: primary
+    read: "2026-12-13 (D-42 record data/reference/aero_analogs/retry/retry_2026-12-13.yaml)"
   SHEA2020:
     title: "Shea et al., Ascent Aerodynamic Force and Moment Database Development for the Space Launch System (NTRS 20200002382). Cited by G-05 row 13; not read by D-12"
     url: https://ntrs.nasa.gov/citations/20200002382

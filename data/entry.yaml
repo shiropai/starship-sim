@@ -19,6 +19,8 @@ sources:
     title: "J. McDowell, GCAT launch log (launchlog.tsv), entry 2026-256 'Starship FT-15', 2026 Nov 13 2247:36 (source column: nasaspaceflight.com); also JSR No. 862"
     url: https://planet4589.org/space/gcat/tsv/derived/launchlog.tsv
     kind: unofficial
+    publisher: "Jonathan McDowell (GCAT, planet4589.org)"
+    read: "2026-12-06 (retrieved date of space_weather.flight15.launch_utc_seconds_of_day)"
   TPSX_RCG:
     title: "NASA Ames TPSX Material Properties Database, RCG Coating (Material id 7, NASA Ames Thermal Protection Materials; last modified 2001-10-01, property rows 2006-01-05), read 2026-12-05"
     url: https://tpsx.arc.nasa.gov/Material?id=7
@@ -31,6 +33,7 @@ sources:
     title: "CelesTrak space weather data SW-All.csv (daily Kp/Ap from GFZ Potsdam, F10.7 from NRC Canada/Penticton; columns AP_AVG, F10.7_OBS, F10.7_OBS_CENTER81), downloaded 2026-12-05; rows used are copied to data/reference/space_weather/celestrak_sw_rows.csv"
     url: https://celestrak.org/SpaceData/SW-All.csv
     kind: primary
+    publisher: "CelesTrak"
   MSIS_FORTRAN:
     title: "NRLMSISE-00 official Fortran, nrlmsise00_sub.for (NASA SPDF), GTD7 header comments lines 44-46 and 70-72"
     url: https://spdf.gsfc.nasa.gov/pub/models/old_nonpublic/old_models_from_nssdc/atmospheric/msis/nrlmsise00/nrlmsise00_sub.for
@@ -43,18 +46,22 @@ sources:
     title: "SpaceX, Starship Flight 10 official webcast replay (X broadcast 1lPKqvNwLREGb); entry section broadcast 5379-5739 s (720p), ship SPEED (km/h), ALTITUDE (km) and T+ clock read by tools/webcast_overlay.py at 1 frame/s; readings in data/reference/webcast/f10_entry_overlay.json"
     url: https://x.com/i/broadcasts/1lPKqvNwLREGb
     kind: primary
+    date: "2025-08-26 (launch date, entry.yaml F10_PAGE_LAUNCH)"
   F11_WEBCAST:
     title: "SpaceX, Starship's Eleventh Flight Test official webcast replay (X broadcast 1mrGmBjyEZgJy); entry section broadcast 4305-4785 s (720p), read as for Flight 10; readings in data/reference/webcast/f11_entry_overlay.json"
     url: https://x.com/i/broadcasts/1mrGmBjyEZgJy
     kind: primary
+    date: "2025-10-13 (vehicle.yaml flights.flight11.date)"
   F13_WEBCAST:
     title: "SpaceX, Starship's Thirteenth Flight Test official webcast replay (X broadcast 1AJEmmYdMDnJL, embedded on the SpaceX Flight 13 page); entry section broadcast 4386-4866 s (720p), read as for Flight 10; readings in data/reference/webcast/f13_entry_overlay.json"
     url: https://x.com/i/broadcasts/1AJEmmYdMDnJL
     kind: primary
+    date: "2026-07-24 (launch date, entry.yaml F13_PAGE_LAUNCH)"
   F15_WEBCAST:
     title: "SpaceX, Starship Flight 15 official webcast replay (X broadcast 2brajgZlOKRMka, embedded on the SpaceX Flight 15 page); entry section broadcast 81904-82414 s (720p), read as for Flight 10; readings in data/reference/webcast/f15_entry_overlay.json. Orbit check frame: broadcast 60000 s shows T+15:50:25, SPEED 26433 km/h, ALTITUDE 259 km"
     url: https://x.com/i/broadcasts/2brajgZlOKRMka
     kind: primary
+    date: "2026-11-13 (vehicle.yaml flights.flight15.date)"
   F15_PAGE:
     title: "SpaceX, Starship Flight 15 page, flight timeline (all times approximate): STARSHIP ENTRY 22:10:46, read 2026-12-05"
     url: https://www.spacex.com/launches/starship-flight-15
