@@ -37,7 +37,7 @@ pub fn sigma_rel(rows: &[ExtremeRow], h_km: f64) -> Option<f64> {
 }
 
 // ---- C113 part 2 (Duet D-08): checked entry point ---------------------------
-use crate::gnc::check::{finite, InputError};
+use crate::check::{finite, InputError};
 
 /// Checked `sigma_rel`. The table must be non-empty, every entry finite and
 /// the altitudes strictly increasing (the interpolation divides by the gap
@@ -208,4 +208,38 @@ pub fn try_faired(cfg: &AtmosphereConfig, z: f64) -> Result<Faired, InputError> 
     }
     let a = faired(cfg, z).ok_or(InputError::OutOfDomain("z"))?;
     if a.temperature.is_finite() && a.density.is_finite() { Ok(a) } else { Err(InputError::NonFiniteResult("faired")) }
+}
+
+// ---- C105 part 2 (Duet D-18): wind dispersion ---------------------------------
+//
+// The truth atmosphere's mean wind is the IGRA mean plus k standard
+// deviations per component, u = ū + k_u σ_u, v = v̄ + k_v σ_v, with σ the
+// sample standard deviation stored with each level (env::wind). The flight
+// computer's nominal atmosphere has no wind. The stored statistics carry no
+// u–v covariance and no correlation between levels, so one (k_u, k_v) is
+// applied at every height (fully correlated in height, u and v drawn
+// independently)【推導】. Values carry wind::IGRA_FLAG.
+use crate::env::wind::{self, MeanWind, WindLevel};
+
+/// Number of standard deviations drawn for each wind component.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct WindDispersion {
+    pub k_u: f64,
+    pub k_v: f64,
+}
+
+/// Dispersed mean wind (u east, v north) at geometric altitude `z`, or None
+/// outside the IGRA levels.
+pub fn dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64) -> Option<MeanWind> {
+    let m = wind::mean_wind(levels, z)?;
+    Some(MeanWind { u: m.u + d.k_u * m.u_sd, v: m.v + d.k_v * m.v_sd, ..m })
+}
+
+/// Checked `dispersed_wind`: valid levels (see `wind::try_mean_wind`),
+/// finite k, `z` finite and inside the levels.
+pub fn try_dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64) -> Result<MeanWind, InputError> {
+    finite("k_u", d.k_u)?;
+    finite("k_v", d.k_v)?;
+    wind::try_mean_wind(levels, z)?;
+    dispersed_wind(levels, d, z).ok_or(InputError::OutOfDomain("z"))
 }

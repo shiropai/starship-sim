@@ -1,0 +1,127 @@
+# STS-5, Gong et al. (1987, NASA TM-88278), fig. 17(b) (p. 37, PDF page 39,
+# upper plot): measured TPS lower surface temperature at WS328, bay 1,
+# V07T9705 (open circles). y: temperature, deg F; x: time from entry
+# interface (400 000 ft), s. The SPAR curve (JLOC525) is not digitized.
+# D-47 (C132). Digitized 2026-12-14 by Duet; regenerate with the commands in
+# tools/c132_digitize_yaml.py. The page image is not committed.
+source:
+  id: gong1987
+  title: "Comparison of Flight-Measured and Calculated Temperatures on the Space Shuttle Orbiter"
+  author: "Leslie Gong; William L. Ko; Robert D. Quinn; W. Lance Richards"
+  publisher: "NASA Ames Research Center, Dryden Flight Research Facility, Edwards, California"
+  report: "NASA TM-88278"
+  date: "1987-11"
+  url: "https://ntrs.nasa.gov/api/citations/19880002647/downloads/19880002647.pdf"
+  ntrs_id: "19880002647"
+  sha256: "87f194bc1e03c3434e465a425d0332a2d67a8a3cca80fe8cee0499fa4a4a9a50"
+  bytes: 2371833
+  read_date: "2026-12-14"
+  page_offset_note: "printed page n is PDF page n+2"
+figure:
+  number: "17(b)"
+  caption: "Comparisons of calculated and measured TPS lower surface temperatures, WS328. (b) Lower surface, bay 1, part 2 of 2."
+  page: 37
+  pdf_page: 39
+  measurement: V07T9705
+  location: "WS328 (wing station 328), lower surface, bay 1, TPS outer surface; locations in report fig. 16 (p. 36, PDF page 38)"
+  quantity: "TPS surface temperature, flight measurement V07T9705"
+  units: { t_s: "s from entry interface (400 000 ft)", temperature_F: "deg F" }
+  axes: { x: { name: t_s, min: 0, max: 3000 }, y: { name: temperature_F, min: 0, max: 2000 } }
+  report_statements:
+    - "'The measured peak temperature at this location is 1840 F' (p. 8, PDF page 10)"
+    - "the dip in the measured temperatures from t = 1500 to 2000 s is due to forced convective cooling, not in the calculations (p. 8)"
+heating_condition:
+  flight: "STS-5 entry, measured (report fig. 2; digitized in sts5_trajectory_fig2.yaml)"
+  statements:
+    - { text: "t = 0 s is the start of entry, defined at an altitude of 400 000 ft; total entry time 1821 s (touchdown)", page: 3, pdf_page: 5 }
+    - { text: "external heating rates from the thin-skin program THEOSKN, run on the measured trajectory", page: 6, pdf_page: 8 }
+    - { text: "wing lower surfaces (WS134, WS240, WS328): laminar heating up to t = 1160 s, turbulent from 1160 s to the end of the flight; laminar from the Blasius skin friction with Pr^-0.6 and Eckert's reference enthalpy, turbulent with the van Driest transformation and a Reynolds analogy factor of 1.1", page: 6, pdf_page: 8 }
+    - { text: "external surface emissivity 0.85 for HRSI tiles, 0.80 for LRSI tiles and FRSI; TPS modelled at 80 % and 100 % of its thickness", page: 5, pdf_page: 7 }
+    - { text: "the report's calculated curves (SPAR, plotted beside the markers) are not digitized here", page: 37, pdf_page: 39 }
+capture:
+  pdf_page: 39
+  render: "pdftoppm -r 600 -f 39 -l 39 -gray"
+  axes: "tools/c132_digitize_gong1987.py: the temperature axis and the time axis fitted as straight lines; calibration points are their crossing (the labelled lower-left values) and the centres of the labelled ticks where they leave their axis; affine map by least squares"
+  fits: "open-circle template (FFT correlation) over the plot box, score above 0.6, one peak per 18 px, legend box masked; outline fits A and B moved +-6 px; overlapping or touching markers excluded"
+  uncertainty_rule: "per axis: calibration max abs residual + max(2 px, |A - B| px along that axis) / (px per unit). A = outline fit maximizing dark on the outline, B = the same minus half the dark on rings just inside and outside; the value is B. A bound on reading the figure, not a standard deviation, and not the thermocouple or trajectory error, which the report does not give."
+  original_figure_committed: false
+  scripts:
+    - { path: tools/c132_digitize_common.py, sha256: 59f10a12f82b7f3e32efccee4e19f0885bd3f98c1e6d4176df838b0a3a10698a }
+    - { path: tools/c132_digitize_gong1987.py, sha256: d2a0a70578ead240055decd93e8ca19befe0135b2ea0415faad47e67d3cae934 }
+    - { path: tools/c132_digitize_yaml.py, sha256: 72dca60d05999d39e2c2de41bb92639ebc6e5980b903975964c09fb664359f8a }
+calibration:
+  max_abs_residual: { t_s: 5.1478, temperature_F: 1.5713 }
+  px_per_unit: { t_s: 0.9050, temperature_F: 0.9090 }
+  ticks_not_found: []
+  columns: [col_px, row_px, t_s, temperature_F]
+  points:
+    - [1348.60, 2620.09, 0, 0]
+    - [1801.50, 2616.85, 500, 0]
+    - [2254.00, 2613.61, 1000, 0]
+    - [2700.50, 2610.41, 1500, 0]
+    - [3154.00, 2607.17, 2000, 0]
+    - [3612.50, 2603.89, 2500, 0]
+    - [4064.50, 2600.65, 3000, 0]
+    - [1343.48, 2167.50, 0, 500]
+    - [1338.31, 1711.50, 0, 1000]
+    - [1333.17, 1257.50, 0, 1500]
+    - [1328.01, 801.50, 0, 2000]
+marker_columns: [t_s, temperature_F, u_t_s, u_temperature_F, page_A, page_B, size_A_px, size_B_px]
+markers:
+  - [51.64, 110.3, 7.36, 3.77, [1393.00, 2521.00], [1393.50, 2520.00], 21, 22]
+  - [100.91, 322.8, 7.36, 3.77, [1435.50, 2326.00], [1436.00, 2326.50], 21, 22]
+  - [152.40, 638.6, 7.36, 3.77, [1478.00, 2038.50], [1479.50, 2039.00], 21, 22]
+  - [203.73, 990.8, 7.36, 3.77, [1522.00, 1718.00], [1522.50, 1718.50], 22, 22]
+  - [253.94, 1239.5, 7.36, 3.77, [1565.00, 1492.00], [1565.50, 1492.00], 21, 22]
+  - [304.54, 1575.7, 7.36, 3.77, [1608.00, 1186.00], [1608.00, 1186.00], 21, 21]
+  - [350.22, 1711.8, 7.36, 3.77, [1648.00, 1062.00], [1648.00, 1062.00], 22, 22]
+  - [399.44, 1766.4, 7.36, 3.77, [1693.00, 1012.00], [1692.00, 1012.00], 22, 22]
+  - [451.06, 1788.0, 7.36, 3.77, [1739.00, 992.00], [1738.50, 992.00], 22, 21]
+  - [601.76, 1825.4, 7.36, 3.77, [1874.00, 958.00], [1874.50, 957.00], 22, 22]
+  - [653.10, 1820.6, 7.36, 3.77, [1921.00, 961.00], [1921.00, 961.00], 22, 22]
+  - [703.09, 1845.0, 7.36, 3.77, [1966.00, 938.50], [1966.00, 938.50], 21, 21]
+  - [752.07, 1826.5, 7.36, 3.77, [2010.50, 954.50], [2010.50, 955.00], 22, 22]
+  - [799.05, 1827.2, 7.36, 3.77, [2054.00, 954.50], [2053.00, 954.00], 21, 22]
+  - [855.21, 1809.2, 7.36, 3.77, [2103.50, 970.00], [2104.00, 970.00], 22, 22]
+  - [905.19, 1781.4, 7.36, 3.77, [2149.00, 996.00], [2149.50, 995.00], 22, 22]
+  - [954.82, 1720.5, 7.36, 3.77, [2195.00, 1050.00], [2195.00, 1050.00], 22, 22]
+  - [999.95, 1653.1, 7.36, 3.77, [2236.50, 1111.00], [2236.50, 1111.00], 22, 22]
+  - [1051.79, 1541.6, 7.36, 3.77, [2284.50, 1212.00], [2284.50, 1212.00], 23, 23]
+  - [1106.83, 1419.1, 7.36, 3.77, [2335.50, 1323.00], [2335.50, 1323.00], 21, 21]
+  - [1130.28, 1339.7, 7.36, 3.77, [2357.50, 1395.00], [2357.50, 1395.00], 21, 22]
+  - [1169.59, 1652.9, 7.36, 3.77, [2390.00, 1110.00], [2390.00, 1110.00], 22, 22]
+  - [1204.87, 1440.9, 7.36, 3.77, [2424.00, 1302.50], [2424.00, 1302.50], 20, 20]
+  - [1242.20, 1366.9, 7.36, 3.77, [2458.50, 1369.50], [2458.50, 1369.50], 21, 21]
+  - [1290.50, 1184.0, 7.36, 3.77, [2504.00, 1535.50], [2504.00, 1535.50], 22, 22]
+  - [1339.63, 975.2, 7.36, 3.77, [2551.00, 1725.00], [2550.50, 1725.00], 22, 22]
+  - [1394.33, 770.2, 7.36, 3.77, [2602.00, 1911.00], [2602.00, 1911.00], 22, 22]
+  - [1438.42, 555.4, 7.36, 3.77, [2645.00, 2106.00], [2644.00, 2106.00], 22, 22]
+  - [1493.10, 399.9, 7.36, 3.77, [2694.50, 2247.00], [2695.00, 2247.00], 22, 22]
+  - [1541.42, 269.8, 7.36, 3.77, [2739.00, 2365.00], [2740.00, 2365.00], 22, 22]
+  - [1594.68, 186.9, 7.36, 3.77, [2789.00, 2440.00], [2789.00, 2440.00], 22, 22]
+  - [1639.18, 112.9, 7.36, 3.77, [2831.00, 2507.50], [2830.00, 2507.00], 21, 22]
+  - [1692.64, 99.8, 7.36, 3.77, [2878.00, 2518.00], [2878.50, 2518.50], 21, 22]
+  - [1793.75, 99.1, 7.36, 3.77, [2970.00, 2519.00], [2970.00, 2518.50], 21, 22]
+  - [1894.13, 81.3, 7.36, 3.77, [3062.00, 2534.50], [3061.00, 2534.00], 21, 22]
+  - [1942.14, 127.1, 7.36, 3.77, [3103.00, 2493.00], [3104.00, 2492.00], 22, 22]
+  - [1987.62, 244.5, 7.36, 3.77, [3145.00, 2385.00], [3144.00, 2385.00], 22, 22]
+  - [2039.28, 269.4, 7.36, 3.77, [3190.50, 2362.00], [3190.50, 2362.00], 22, 22]
+  - [2094.77, 291.0, 7.36, 3.77, [3240.50, 2341.50], [3240.50, 2342.00], 21, 21]
+  - [2247.83, 291.5, 7.36, 3.77, [3379.00, 2341.00], [3379.00, 2340.50], 21, 21]
+  - [2395.11, 268.4, 7.36, 3.77, [3512.50, 2360.50], [3512.50, 2360.50], 22, 22]
+  - [2448.69, 266.4, 7.36, 3.77, [3559.50, 2362.00], [3561.00, 2362.00], 21, 22]
+  - [2545.74, 248.0, 7.36, 3.77, [3648.00, 2378.00], [3649.00, 2378.00], 22, 22]
+  - [2902.68, 246.5, 7.36, 3.77, [3971.00, 2377.00], [3972.00, 2377.00], 22, 22]
+  - [3003.62, 229.2, 7.36, 3.77, [4062.50, 2392.00], [4063.50, 2392.00], 22, 22]
+excluded:
+  # no value is given; reason overlap = outline overlaps a neighbour, touch = ring outside the outline over
+  # 25 % dark, ambiguous_shape = fig. 2 shape not readable (see tools/c132_digitize_gong1987.py)
+  - { reason: overlap, kind: circle, page_B: [1786.50, 973.00], size_B_px: 22, outside_dark: 0.173 }
+  - { reason: overlap, kind: circle, page_B: [1827.00, 972.00], size_B_px: 22, outside_dark: 0.189 }
+  - { reason: touch, kind: circle, page_B: [3019.00, 2538.50], size_B_px: 22, outside_dark: 0.315 }
+  - { reason: overlap, kind: circle, page_B: [3289.00, 2341.00], size_B_px: 22, outside_dark: 0.215 }
+  - { reason: overlap, kind: circle, page_B: [3328.00, 2342.50], size_B_px: 22, outside_dark: 0.199 }
+  - { reason: overlap, kind: circle, page_B: [3427.00, 2360.00], size_B_px: 22, outside_dark: 0.112 }
+  - { reason: overlap, kind: circle, page_B: [3465.00, 2359.00], size_B_px: 22, outside_dark: 0.220 }
+  - { reason: touch, kind: circle, page_B: [3603.00, 2361.00], size_B_px: 22, outside_dark: 0.262 }
+  - { reason: touch, kind: circle, page_B: [4012.00, 2394.00], size_B_px: 21, outside_dark: 0.272 }

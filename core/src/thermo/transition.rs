@@ -25,8 +25,8 @@
 //! own warning, p. 8: "the critical importance of using a consistent
 //! computational method").
 
-use crate::gnc::check::{positive, non_negative};
-use crate::gnc::InputError;
+use crate::check::{positive, non_negative};
+use crate::check::InputError;
 
 /// Protuberance correlation constant, (Reθ/Me)(k/δ) at onset (p. 9).
 pub const BH_PROTUBERANCE: f64 = 27.0;

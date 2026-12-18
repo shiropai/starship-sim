@@ -12,6 +12,7 @@ pub mod gnc;
 pub mod fluid;
 pub mod aero;
 pub mod bench;
+pub mod check;
 pub mod determinism;
 pub mod math;
 pub mod raptor;
@@ -96,3 +97,5 @@ impl Default for Sim {
         Self::new()
     }
 }
+pub mod nozzle_flow;
+#[cfg(test)] mod math_tests_c113;

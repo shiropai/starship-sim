@@ -7,4 +7,4 @@ pub mod ekf;
 pub mod entry;
 pub mod entry3d;
 
-pub use check::InputError;
+pub use crate::check::InputError;

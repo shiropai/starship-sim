@@ -36,7 +36,7 @@
 use starship_core::env::dispersion::{sigma_rel, try_sigma_rel, ExtremeRow};
 use starship_core::env::nrlmsise00::{gtd7, try_gtd7, Input, Output, Switches};
 use starship_core::env::us1976::{at_geometric, geopotential, try_at_geometric, try_geopotential, Atmos, R0};
-use starship_core::gnc::InputError;
+use starship_core::check::InputError;
 use starship_core::tower::supervisor::{closing_time, run, try_closing_time, try_run, Fault, Injection, Outcome, Settings};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 

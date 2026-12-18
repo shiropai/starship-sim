@@ -1,0 +1,156 @@
+# C119 / D-43: Starship Flight 11 event timeline (planned vs actual).
+# Rules: data/reference/flights/README.md; checked by tests/lint/flight_timeline.test.ts.
+flight: 11
+configuration: block2
+configuration_evidence:
+  quote: This was the final flight of the second-generation Starship and first generation Super Heavy booster, as well as the final launch from the current configuration of Pad 1.
+  source: spacex_f11
+  locator: Flight recap, paragraph 1
+sources:
+- id: spacex_f11
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-11
+  title: Starship's Eleventh Flight Test
+  page_date: '2025-10-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+  note: The search result carried a tracking query (?gsid=...); the address is stored without it.
+note: Planned times are SpaceX's pre-flight timeline ("All Times Approximate"), T+ from liftoff as printed. Actual entries are only what the official recap states, quoted; a time is given only where the text states one (then marked approximate, as written). Clock times are as written (CT), not converted.
+planned:
+  status: published
+  source: spacex_f11
+  locator: Flight Test Timeline table ("All Times Approximate")
+  events:
+  - event: liftoff
+    label: Liftoff
+    t_plus: 00:00:02
+    t_plus_s: 2
+  - event: max_q
+    label: Max Q
+    t_plus: 00:01:02
+    t_plus_s: 62
+  - event: meco
+    label: Super Heavy MECO (most engines cut off)
+    t_plus: 00:02:37
+    t_plus_s: 157
+  - event: hot_staging
+    label: Hot-staging (Starship Raptor ignition and stage separation)
+    t_plus: 00:02:39
+    t_plus_s: 159
+  - event: boostback_start
+    label: Super Heavy boostback burn start
+    t_plus: 00:02:49
+    t_plus_s: 169
+  - event: boostback_end
+    label: Super Heavy boostback burn shutdown
+    t_plus: 00:03:38
+    t_plus_s: 218
+  - event: hot_stage_jettison
+    label: Hot-stage jettison
+    t_plus: 00:03:40
+    t_plus_s: 220
+  - event: booster_landing_burn_start
+    label: Super Heavy landing burn start
+    t_plus: 00:06:20
+    t_plus_s: 380
+  - event: booster_landing_burn_end
+    label: Super Heavy landing burn shutdown
+    t_plus: 00:06:36
+    t_plus_s: 396
+  - event: seco
+    label: Starship engine cutoff
+    t_plus: 00:08:58
+    t_plus_s: 538
+  - event: payload_deploy_start
+    label: Payload deploy demo start
+    t_plus: 00:18:28
+    t_plus_s: 1108
+  - event: payload_deploy_end
+    label: Payload deploy demo complete
+    t_plus: 00:25:33
+    t_plus_s: 1533
+  - event: raptor_relight
+    label: Raptor in-space relight demo
+    t_plus: 00:37:49
+    t_plus_s: 2269
+  - event: entry
+    label: Starship entry
+    t_plus: 00:47:43
+    t_plus_s: 2863
+  - event: transonic
+    label: Starship is transonic
+    t_plus: 01:03:30
+    t_plus_s: 3810
+  - event: subsonic
+    label: Starship is subsonic
+    t_plus: 01:03:52
+    t_plus_s: 3832
+  - event: ship_landing_burn_start
+    label: Landing burn start
+    t_plus: 01:05:58
+    t_plus_s: 3958
+  - event: ship_flip
+    label: Landing flip
+    t_plus: 01:06:00
+    t_plus_s: 3960
+  - event: ship_burn_3_to_2
+    label: Landing burn 3 to 2 engines
+    t_plus: 01:06:09
+    t_plus_s: 3969
+  - event: ship_splashdown
+    label: An exciting landing!
+    t_plus: 01:06:25
+    t_plus_s: 3985
+actual:
+  search_log: '2026-12-13: FAA General Statements page (https://www.faa.gov/newsroom/statements/general-statements, first 100000 of 120000 characters; the page text reaches back only to about 2025-03-14) read for Starship Flight 7-15 statements: they give mishap findings, hazard areas and air-traffic effects but no event times, so no actual time below comes from the FAA.'
+  events:
+  - event: liftoff
+    date: '2025-10-13'
+    clock_local: '18:23'
+    time_zone: CT (US Central, as written)
+    quoted_time: 6:23 p.m. CT
+    quote: On Monday, October 13, 2025, at 6:23 p.m. CT, Starship lifted off from Starbase, Texas on its eleventh flight test.
+    locator: Flight recap, paragraph 1
+    source: spacex_f11
+  - event: boostback
+    engines:
+      lit: 12
+      planned: 13
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: the Super Heavy booster completed its boostback burn ... using 12 of the 13 planned engines
+    source: spacex_f11
+    locator: Flight recap, paragraph 3
+  - event: booster_landing_burn
+    engines:
+      lit: 13
+      planned: 13
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: successfully igniting all 13 planned engines ... for the high-thrust portion of the landing burn
+    source: spacex_f11
+    locator: Flight recap, paragraph 3
+  - event: booster_splashdown
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Super Heavy hovered above the water before shutting down its engines and splashing down.
+    source: spacex_f11
+    locator: Flight recap, paragraph 3
+  - event: seco
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: After completing a full-duration ascent burn, Starship achieved its planned velocity and trajectory
+    source: spacex_f11
+    locator: Flight recap, paragraph 4
+  - event: raptor_relight
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: deployed eight Starlink simulators and executed the third in-space relight of a Raptor engine
+    source: spacex_f11
+    locator: Flight recap, paragraph 4
+  - event: ship_splashdown
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: pre-planned splashdown zone in the Indian Ocean, successfully executing a landing flip, landing burn, and soft splashdown.
+    source: spacex_f11
+    locator: Flight recap, paragraph 5

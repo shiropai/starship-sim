@@ -1,0 +1,328 @@
+# D-76 / C111, C133 — public specifications of thrust vector control (TVC),
+# grid-fin and control-surface actuators used as analogs: bandwidth, rate
+# limit, stroke or travel, load, from NASA reports (MSFC electromechanical TVC
+# actuator tests, Space Shuttle SRB TVC, Saturn V F-1 and J-2 engine TVC,
+# SLS core stage TVC, X-38 body flap electromechanical actuator), each with
+# page and similarity reasoning.
+# General rule (Duet.md, 第七批 R-資料): only data/reference/actuators/ and
+# tests/lint/actuator_sources.test.ts are added; data/*.yaml is not changed
+# (data/vehicle.yaml tvc.gimbal_limit is read only).
+# All numbers were read on 2026-12-16 from the PDF text layer, and from a
+# page render where the scan's text layer is unclear (noted per value).
+# Quotes keep the printed words; OCR spacing is removed.
+# Starship V3 / Super Heavy / Raptor 3 actuator data are not public: record
+# starship_v3_actuators is unverified and carries no number.
+read_date: "2026-12-16"
+
+documents:
+  cowan_weir_1993:
+    title: "Design and Test of Electromechanical Actuators for Thrust Vector Control"
+    author: "J. R. Cowan, Rae Ann Weir (NASA Marshall Space Flight Center)"
+    publisher: "The 27th Aerospace Mechanisms Symposium, NASA Ames Research Center"
+    date: "1993-05"
+    ntrs: "19940025147"
+    url: "https://ntrs.nasa.gov/citations/19940025147"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19940025147/downloads/19940025147.pdf"
+    pdf_bytes: 722126
+    pdf_sha256: "08c4f4d12c2243992ef68e2492baa3c3d2470f0c29ebc9b9bf45f1e68b793513"
+    page_note: "18-page PDF of the symposium paper; page numbers here are PDF pages (Table 1 on p. 2, test results on p. 7, second generation on p. 8)."
+  nsts_news_reference_1981:
+    title: "Space Shuttle News Reference"
+    author: "National Aeronautics and Space Administration"
+    publisher: "NASA (NTRS record 19810022734, file 19810022734_Update.pdf)"
+    date: "1981"
+    date_note: "NTRS gives 1981-01-01 (year only)."
+    ntrs: "19810022734"
+    url: "https://ntrs.nasa.gov/citations/19810022734"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19810022734/downloads/19810022734_Update.pdf"
+    pdf_bytes: 11045241
+    pdf_sha256: "697707f3bd1044dee9d38f13207da4ee2b6e40605c7652a65bfd450dcfc4e1b7"
+    page_note: "Printed 2-25 = PDF p. 41, 2-26 = PDF p. 42."
+  saturn_v_flight_manual_1968:
+    title: "Saturn V Flight Manual SA 503"
+    author: "NASA George C. Marshall Space Flight Center"
+    publisher: "NASA MSFC, report numbers MSFC-MAN-503-REV and NASA-TM-X-72151 (NTRS record 19750063889)"
+    date: "1968-11-01"
+    date_note: "Publication date as given by the NTRS record (1968-11-01)."
+    ntrs: "19750063889"
+    url: "https://ntrs.nasa.gov/citations/19750063889"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19750063889/downloads/19750063889.pdf"
+    pdf_bytes: 19707479
+    pdf_sha256: "7465652b07306f45d2450f6a50bc52ee9c2a257522bbfc86c14bb9d1a006a967"
+    page_note: "Printed 4-7 = PDF p. 64 (S-IC stage), 5-11 = PDF p. 96 (S-II stage)."
+  stuart_mcenulty_2023:
+    title: "Overview of the SLS Core Stage Thrust Vector Control System Design"
+    author: "Blake Stuart, Jesse McEnulty"
+    publisher: "AAS 23-152, 45th Annual AAS Guidance, Navigation and Control (GN&C) Conference; authors at NASA Marshall Space Flight Center"
+    date: "2023-01"
+    date_note: "NTRS gives no publication date (submitted 2023-01-20); the PDF file name carries 01-25-2023."
+    ntrs: "20230001023"
+    url: "https://ntrs.nasa.gov/citations/20230001023"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20230001023/downloads/AAS_CSTVC_Overview_01-25-2023.pdf"
+    pdf_bytes: 238920
+    pdf_sha256: "fd38bc1fabf254ed878c98f15cf07f734ecb1a04ffe02ebec8d7cc287ef8ba8d"
+    page_note: "Page numbers here are PDF pages."
+  hagen_2004:
+    title: "The X-38 V-201 Flap Actuator Mechanism"
+    author: "Jeff Hagen (Lockheed Martin Space Operations), Landon Moore, Jay Estes (NASA Johnson Space Center), Chris Layer (Moog Inc.)"
+    publisher: "Proceedings of the 37th Aerospace Mechanisms Symposium, Johnson Space Center, May 19-21, 2004"
+    date: "2004-05"
+    ntrs: "20040084285"
+    url: "https://ntrs.nasa.gov/citations/20040084285"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20040084285/downloads/20040084285.pdf"
+    pdf_bytes: 982194
+    pdf_sha256: "1180402f2127e3679f7dc9636fbfcf83d5fd2d949fd23420064fcb08a92793c3"
+    page_note: "Printed page = PDF page + 376 (PDF p. 1 is printed 377, PDF p. 9 is printed 385)."
+
+records:
+  - id: msfc_ema_tvc_actuator
+    category: tvc
+    source_kind: primary
+    analog: true
+    analog_of: "Raptor 3 gimbal (TVC) actuators on Super Heavy and Ship (actuator type and performance not published in a source read here)"
+    similarity: "Electromechanical (motor, gear train, roller screw) TVC actuator designed by NASA MSFC for heavy-lift launch vehicle engines, tested on an inertia load stand for bandwidth, step response and rate against Space Shuttle main engine requirements; the only public set here giving measured bandwidth, damping, overshoot and rate for one large-engine TVC actuator."
+    not_similar: "A 1990s laboratory unit sized for 35,000-45,000 lb loads and a +/-6 in stroke on a 65 in test arm, not a flight unit; Raptor 3 actuator load, stroke, geometry and controller are unknown. Rate under full load was not yet verified in the first test phase."
+    applicability: "Single TVC actuator, design requirements and first-phase test on an inertia load stand (5000 lbm pendulum, 65 in moment arm), 270 V supply"
+    document: cowan_weir_1993
+    values:
+      - name: design_dynamic_load
+        value: 35000
+        unit: lbf
+        page_pdf: 2
+        quote: "Dynamic Load Capacity: 35,000 lb"
+      - name: design_linear_velocity
+        value: 5
+        unit: in/s
+        page_pdf: 2
+        quote: "Linear Velocity: 5 in/sec"
+      - name: design_max_stroke
+        value: 6
+        unit: in (+/-)
+        page_pdf: 2
+        quote: "Maximum Stroke: +/- 6 in"
+      - name: design_bandwidth_min
+        value: 3.0
+        unit: Hz
+        page_pdf: 2
+        quote: "Bandwidth: >3.0 Hz"
+      - name: condition_load_stand
+        value: [5000, 65]
+        unit: "lbm, in"
+        page_pdf: 7
+        quote: "Pendulum mass: 5000 lbm Moment arm: 65 in"
+      - name: measured_bandwidth
+        value: 4
+        unit: Hz
+        page_pdf: 7
+        quote: "The bandwidth is 4 Hz with 20-25 degrees of phase lag at 1 Hz (an SSME requirement)."
+      - name: measured_phase_lag_at_1hz
+        value: [20, 25]
+        unit: deg
+        page_pdf: 7
+        quote: "The bandwidth is 4 Hz with 20-25 degrees of phase lag at 1 Hz (an SSME requirement)."
+      - name: load_resonance
+        value: [8, 9]
+        unit: Hz
+        page_pdf: 7
+        quote: "Resonance with the load structure occurs between 8 and 9 Hz."
+      - name: damping_ratio_from_peak
+        value: [0.5, 0.6]
+        unit: "1"
+        page_pdf: 7
+        quote: "The peak in response magnitude corresponds to a critical damping ratio between 0.5 and 0.6."
+      - name: small_step_overshoot
+        value: [0.25, 15]
+        unit: "in, percent"
+        page_pdf: 7
+        quote: "The small step (0.25 inches) falls within the requirement envelope of SSME specifications. A 15 percent overshoot is seen."
+      - name: large_step_velocity
+        value: [5.0, 6.8]
+        unit: "in (step), in/s"
+        page_pdf: 7
+        quote: "Data from the large step (5.0 inches) demonstrates that the actuator exceeds the design requirement velocity of 5 in/sec, and is actually capable of 6.8 in/sec under inertia load."
+      - name: large_step_overshoot
+        value: 14
+        unit: percent
+        page_pdf: 7
+        quote: "The overshoot corresponding to the large step is approximately 14 percent."
+      - name: second_generation_requirements
+        value: [45000, 47.330, 6, 5, 4.2]
+        unit: "lbf, in (null length), in (+/- stroke), in/s, Hz (minimum bandwidth)"
+        page_pdf: 8
+        quote: "Dynamic Load Capacity: 45,000 lb Null Length: 47.330 inches Maximum Stroke: +/- 6 in Control: Four Channel Redundant Linear Velocity: 5 in/sec Bandwidth: > 4.2 Hz"
+        quote_note: "Text layer reads 'Bandwidth: 9 4.2 Hz'; read as '> 4.2 Hz' on a render of PDF p. 8."
+    claims:
+      - id: rate_under_load_not_verified
+        page_pdf: 7
+        quote: "All design parameters were verified with the exception of piston rate under maximum load."
+      - id: sts44_srb_profile
+        page_pdf: 8
+        quote: "Response to the STS-44 SRB command profile may be seen in Figure 10."
+    derived:
+      - name: angular_equivalent_on_test_arm
+        tag: "【推導】"
+        value: { stroke_deg: 5.30, rate_deg_s: 4.41 }
+        method: "Stroke and velocity divided by the 65 in load-stand moment arm: asin(6/65) and (5/65) rad/s; small-angle, arm normal to the stroke at null. Shows the order of the gimbal angle and rate the requirement corresponds to; not an engine value."
+
+  - id: shuttle_srb_tvc
+    category: tvc
+    source_kind: primary
+    analog: true
+    analog_of: "Super Heavy outer-ring and gimballed center Raptor 3 TVC travel (no public data)"
+    similarity: "Flight hardware TVC of a large launch-vehicle first stage: two servoactuators (rock and tilt) per booster nozzle, gimbal range normal and maximum, actuator length and stroke, flown on every Space Shuttle mission."
+    not_similar: "Hydraulic actuators powered by hydrazine APUs, moving a solid-motor flexible-bearing nozzle, not a gimballed liquid engine; no rate or bandwidth is printed in this document."
+    applicability: "Space Shuttle SRB nozzle TVC, normal and maximum gimbal angle, actuator length and stroke"
+    document: nsts_news_reference_1981
+    values:
+      - name: gimbal_range_normal_and_max
+        value: [4.7, 6.65]
+        unit: deg
+        page_pdf: 41
+        page_printed: "2-25"
+        quote: "The normal gimbal range is 4.7° in all directions and up to a maximum of 6.65°."
+        quote_note: "The scan prints the degree sign as '•'."
+      - name: actuator_length
+        value: [135, 53]
+        unit: "cm, in"
+        page_pdf: 42
+        page_printed: "2-26"
+        quote: "Each actuator measures approximately 135 centimeters (53 inches) in length and has a 16.3-centimeter (6.4-inch) stroke."
+      - name: actuator_stroke
+        value: [16.3, 6.4]
+        unit: "cm, in"
+        page_pdf: 42
+        page_printed: "2-26"
+        quote: "Each actuator measures approximately 135 centimeters (53 inches) in length and has a 16.3-centimeter (6.4-inch) stroke."
+    claims:
+      - id: cross_strapped_power
+        page_pdf: 41
+        quote: "both units are interconnected to both actuators, enabling either to drive both actuators (at a slightly reduced response rate)."
+
+  - id: saturn_v_engine_tvc
+    category: tvc
+    source_kind: primary
+    analog: true
+    analog_of: "Super Heavy and Ship Raptor 3 gimbal rate and range (no public data)"
+    similarity: "Flight gimbal rate and range of large liquid-propellant engines on a super-heavy launch vehicle: F-1 outboard engines on the Saturn V first stage (a clustered first stage where only some engines gimbal) and J-2 engines on the second stage."
+    not_similar: "Hydraulic servoactuators, with pressure generated by the engine turbopump in flight (S-IC, PDF p. 64) or a pump driven by the engine lox turbopump (S-II, PDF p. 96), 1960s engines of different size and thrust; the F-1 limit is a square pattern, so the diagonal reaches further."
+    applicability: "Saturn V SA-503: S-IC outboard F-1 engines and S-II J-2 engines, maximum gimbal angle and gimbal rate"
+    document: saturn_v_flight_manual_1968
+    values:
+      - name: f1_gimbal_rate_and_limit
+        value: [5, 5.0]
+        unit: "deg/s, deg"
+        page_pdf: 64
+        page_printed: "4-7"
+        quote: "The servoactuators are mounted 90 degrees apart on each outboard engine and provide for engine gimbaling at a rate of 5 degrees per second and a maximum angle of +5.0 degrees square pattern."
+        quote_note: "The plain text layer splits this sentence across columns; it is whole in pdftotext -layout output and on a render, which prints '+5.0'. Read as plus or minus 5.0 degrees in each axis, the square pattern being the envelope of the two perpendicular actuators."
+      - name: j2_s_ii_gimbal_limit_and_rate
+        value: [7, 8]
+        unit: "deg (+/-), deg/s"
+        page_pdf: 96
+        page_printed: "5-11"
+        quote: "The servoactuators are capable of deflecting the engine ± 7 degrees in the pitch and yaw planes, at the rate of 8 degrees per second."
+        quote_note: "Text layer reads '+ 7'; the render shows '±'."
+
+  - id: sls_core_stage_tvc
+    category: tvc
+    source_kind: primary
+    analog: true
+    analog_of: "Architecture of a multi-engine liquid stage TVC system (Super Heavy, Ship); no Starship data public"
+    similarity: "Current NASA super-heavy launch vehicle core stage TVC: two actuators per engine (pitch and yaw), Shuttle-heritage actuators on RS-25 staged-combustion engines, redundancy by cross-strapped power."
+    not_similar: "Hydraulic (nominally 3,000 psi), four engines; the paper gives no rate, bandwidth or stroke. The Raptor 3 actuator type is not published in a source read here."
+    applicability: "SLS Block 1 core stage, four RS-25 engines, eight TVC actuators"
+    document: stuart_mcenulty_2023
+    values:
+      - name: actuator_count
+        value: 8
+        unit: count
+        page_pdf: 1
+        quote: "The SLS CS TVC system is comprised of 8 mechanical feedback Shuttle heritage Type III TVC actuators and four RS-25 engines"
+      - name: supply_pressure
+        value: 3000
+        unit: psi
+        page_pdf: 2
+        quote: "The hydraulic supply circuit provides supply pressure (nominally 3,000 psi) to the TVCAs and the RS-25 engine."
+    claims:
+      - id: two_per_engine
+        page_pdf: 2
+        quote: "There are two thrust vector control actuators for each of the four RS-25 engines, one located in the pitch axis, and one located in the yaw axis."
+
+  - id: x38_body_flap_ema
+    category: aerosurface
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 Ship forward and aft flap actuators (no public data)"
+    similarity: "Space-rated, dual-fault-tolerant electromechanical actuator driving a large body flap on a lifting re-entry vehicle through the whole entry, with parts of the actuator exposed to entry heating; a public analog for a large entry flap actuator."
+    not_similar: "X-38 V-201 is a small lifting body (two lower body flaps, 0-45 degrees travel); Starship's four flaps are larger, travel further and are hinged differently. The paper gives torque and travel but no rated flap rate."
+    applicability: "X-38 V-201 body flap actuation, torque requirement including margins, travel, drive ratio and motor speed"
+    document: hagen_2004
+    values:
+      - name: flap_torque_requirement
+        value: [28811, 255000]
+        unit: "N·m, in·lbf"
+        page_pdf: 1
+        page_printed: "377"
+        quote: "Flight control required the capability to drive the flaps with up to 28,811 N-m (255,000 inch-pounds) of torque - including margins, and to rotate through an angle from zero to forty-five degrees from the lower side of the aft fuselage."
+      - name: drive_ratio
+        value: 2486.6
+        unit: "1"
+        page_pdf: 9
+        page_printed: "385"
+        quote: "The overall actuator drive ratio was 2486.6:1."
+      - name: peak_motor_speed
+        value: 15300
+        unit: rpm
+        page_pdf: 9
+        page_printed: "385"
+        quote: "peak operating speeds of 15300 rpm were possible."
+    claims:
+      - id: travel_zero_to_45
+        page_pdf: 1
+        quote: "to rotate through an angle from zero to forty-five degrees from the lower side of the aft fuselage."
+      - id: fault_tolerance
+        page_pdf: 9
+        quote: "The actuator was designed to provide full torque and speed performance after any two electrical or controller channel failures."
+    derived:
+      - name: peak_flap_rate_upper_bound
+        tag: "【推導】"
+        value: { rate_deg_s: 36.9, full_travel_s: 1.22 }
+        method: "Peak motor speed through the overall drive ratio: 15300 / 2486.6 rpm x 360 deg / 60 s; full 45 degree travel at that rate. An upper bound from the motors' peak speed, not a rated or flown flap rate (the paper gives none)."
+
+  - id: hydraulic_tvc_rate_bandwidth
+    category: tvc
+    status: unverified
+    note: "【找不到】 No public NASA report readable from this session gives the gimbal rate limit or closed-loop bandwidth of the Space Shuttle main engine or SLS core stage TVC actuators as numbers. The SLS core stage TVC overview (record sls_core_stage_tvc) gives architecture only; the MSFC EMA paper (record msfc_ema_tvc_actuator) quotes only the SSME phase-lag requirement at 1 Hz."
+    search_log:
+      - { date: "2026-12-16", where: "NTRS API (ntrs.nasa.gov/api/citations/search)", query: "space shuttle main engine gimbal rate", result: "0 results" }
+      - { date: "2026-12-16", where: "NTRS API", query: "RS-25 thrust vector control actuator rate; shuttle ascent thrust vector control rate limit; electromechanical actuator thrust vector control bandwidth", result: "0 results for each" }
+      - { date: "2026-12-16", where: "NTRS 20240010748 (Wei Wu, Design of a Thrust Vector Servoelastic Filter for SLS Block 2 Booster Thrust Vector Control System, 2025 AAS/AIAA Space Flight Mechanics Meeting)", query: "bandwidth, Hz, rate limit", result: "read; the actuator bandwidth is discussed but no value is printed" }
+      - { date: "2026-12-16", where: "NTRS 19770016249 (Baslock, TVC actuator model, NASA-CR-150260, contract NAS8-32113, 119 pp.)", query: "deg/sec, degrees per second, bandwidth", result: "read; electronics of an actuator model, only op-amp bandwidths; no actuator rate or bandwidth" }
+
+  - id: shuttle_elevon_rate
+    category: aerosurface
+    status: unverified
+    note: "【找不到】 No public NASA report readable from this session gives the Space Shuttle elevon or body-flap actuator rate limit as a number. The Space Shuttle News Reference (PDF p. 83) says the elevons are positioned by hydraulic actuators on three 3000 psi systems, with no rate."
+    search_log:
+      - { date: "2026-12-16", where: "NTRS API", query: "elevon rate limit space shuttle entry; elevon actuator rate; orbiter aerosurface actuator rate; Space Shuttle aerosurface servoamplifier", result: "0 results for each" }
+      - { date: "2026-12-16", where: "NTRS API", query: "orbiter elevon actuator", result: "3 results: 19900001654, 19900001619 (Independent Orbiter Assessment reports), 19740012436 (flutter model test)" }
+      - { date: "2026-12-16", where: "NTRS 19900001619 and 19900001654 (Independent Orbiter Assessment: elevon subsystem; elevon actuator subsystem FMEA/CIL)", query: "deg/s, degrees per second, rate, bandwidth, Hz", result: "read; failure-mode analyses, no rate value" }
+      - { date: "2026-12-16", where: "NTRS 19810022734 (Space Shuttle News Reference)", query: "elevon, body flap, deg/s, per second", result: "aerosurface actuation described (PDF p. 83), no rate given" }
+
+  - id: grid_fin_actuator
+    category: aerosurface
+    status: unverified
+    note: "【找不到】 No public NASA, FAA or journal report readable from this session gives a grid-fin actuator rate, torque or bandwidth. The grid-fin aerodynamic analog (D-56) gives no actuator data."
+    search_log:
+      - { date: "2026-12-16", where: "NTRS API", query: "grid fin actuator; lattice fin actuator; grid fin hinge moment actuator", result: "0 results for each" }
+      - { date: "2026-12-16", where: "web search", query: "grid fin actuator rate torque specification NASA report", result: "hits: a DTIC PDF (not opened, DTIC access refused earlier in this work), NASA lessons-learned pages on standards.globalspec.com (not official), a missile fin patent, NTRS 20040084285 (X-38 flap, used in record x38_body_flap_ema) and older NTRS reports; none on grid-fin actuators" }
+      - { date: "2026-12-16", where: "data/sensors.yaml (read only)", query: "gridfin, grid-fin", result: "grid-fin angle sensor entry sh_gridfin_angle only (resolver, no published rate); no actuator rate or torque" }
+
+  - id: starship_v3_actuators
+    category: target
+    status: unverified
+    note: "【找不到】 No public SpaceX, FAA or FCC source gives Raptor 3 TVC actuator rate, bandwidth, stroke or load, or the rate, torque or travel of the Super Heavy grid-fin or Ship flap actuators. The records above are labelled analogs; nothing is inferred. data/vehicle.yaml tvc.gimbal_limit (10.5 degrees) is itself marked analog."
+    search_log:
+      - { date: "2026-12-16", where: "data/vehicle.yaml (read only)", query: "gimbal, actuator, rate", result: "tvc.gimbal_limit 10.5 deg, status analog; the C82 evidence note says TVC actuator bandwidth is unverified (spec 5.2)" }
+      - { date: "2026-12-16", where: "NTRS API", query: "grid fin actuator; RS-25 thrust vector control actuator rate", result: "0 results for each" }
+      - { date: "2026-12-16", where: "web search", query: "grid fin actuator rate torque specification NASA report", result: "no SpaceX, FAA or FCC document" }
