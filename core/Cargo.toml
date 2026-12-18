@@ -308,3 +308,7 @@ path = "../tests/checkpoints/C76_allen_eggers_reference.rs"
 [[test]]
 name = "C133_separation"
 path = "../tests/checkpoints/C133_separation.rs"
+
+[[test]]
+name = "C93_coeff_table_alloc"
+path = "../tests/checkpoints/C93_coeff_table_alloc.rs"
