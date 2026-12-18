@@ -38,9 +38,10 @@ sources:
     url: https://ntrs.nasa.gov/citations/19860039292
     kind: primary_cited_not_yet_read
   BIBB2011:
-    title: "K. L. Bibb, E. L. Walker, G. J. Brauckmann, P. E. Robinson, Development of the Orion Crew Module Static Aerodynamic Database, Part I: Hypersonic, AIAA 2011-3506 (NTRS 20110013644). Cited by G-05 row 6; not read by D-12"
-    url: https://ntrs.nasa.gov/citations/20110013644
-    kind: primary_cited_not_yet_read
+    title: "K. L. Bibb, E. L. Walker, G. J. Brauckmann, P. E. Robinson, Development of the Orion Crew Module Static Aerodynamic Database, Part I: Hypersonic, AIAA 2011-3506, 29th AIAA Applied Aerodynamics Conference, June 2011 (NTRS 20110013644, 23 pages). Cited by G-05 row 6. D-95 read the whole paper; Tables 2-3, Eq. (23), Fig. 23 increments and the trim and L/D statements transcribed"
+    url: https://ntrs.nasa.gov/api/citations/20110013644/downloads/20110013644.pdf
+    kind: primary
+    record: "data/reference/aero_analogs/ntrs_2011_2020_2008/read_record.yaml"
   JIANG2022:
     title: "Jiang, Wang, Li, Mao, Nonlinear Modeling Study of Aerodynamic Characteristics of an X38-like Vehicle at Strong Viscous Interaction Regions, Entropy 24(6) 836 (2022). Cited by G-05 row 7; not read by D-12 (the host is not reachable from this environment)"
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
@@ -61,17 +62,21 @@ sources:
     analog_use: "Ares I (A106 database) transfers to Starship V3 only the composition of the uncertainty (repeatability U_EXP, modelling U_DBMnet, Reynolds increment U_DBM,Re,CFD, interpolation U_DBI) and its shape against Mach (transonic peak, flat above about Mach 2.5). The absolute size of each uncertainty does not transfer (supervisor D-29-review-1, fix 2)."
     total_check: "The C101 test's check that the plotted Total equals the RSS with U_EXP counted twice (Figs. 19, 21, 23, 24), and that Eq. (14) as printed does not hold, was chosen after looking at the data. It is a regression check that keeps the extraction unchanged, not a validation of the paper or of the extraction (supervisor D-29-review-1, fix 1)."
   DWW2008:
-    title: "H. Du, B. Wie, M. Whorton, Dynamical Modeling and Control Simulation of a Large Flexible Launch Vehicle, AIAA conference paper draft, 2008-02-03 (NTRS 20080048218). Cited by G-05 row 10 (report-only: the paper does not say where its aerodynamic curves come from); not read by D-12"
-    url: https://ntrs.nasa.gov/citations/20080048218
-    kind: primary_cited_not_yet_read
+    title: "H. Du, B. Wie, M. Whorton, Dynamical Modeling and Control Simulation of a Large Flexible Launch Vehicle, AIAA conference paper draft dated 2008-02-03, 2008 AIAA Guidance, Navigation and Control Conference (NTRS 20080048218, 17 pages). Cited by G-05 row 10 (report-only: the paper does not say where its aerodynamic curves come from). D-95 read the whole paper and digitized Figs. 17-21 (pp. 14-15) from the vector drawing"
+    url: https://ntrs.nasa.gov/api/citations/20080048218/downloads/20080048218.pdf
+    kind: primary
+    record: "data/reference/aero_analogs/ntrs_2011_2020_2008/read_record.yaml"
+    digitized: "data/reference/aero_analogs/ntrs_2011_2020_2008/dww2008_figs17_21.yaml"
+    analog_use: "Ares I (SAVANT model) carries to Starship V3 only the shape of C_A and of the static slopes against Mach, as a report-only cross-check: the paper names no origin for its curves, no unit for alpha and beta, no reference area or length, and does not say whether C_A includes the base."
   SLS_PINIER2014:
     title: "J. T. Pinier, D. W. Bennett, J. A. Blevins, G. E. Erickson, N. M. Favaregh, H. P. Houlden, W. G. Tomek, Space Launch System Ascent Static Aerodynamic Database Development, AIAA SciTech 2014 (NTRS 20140008834). Read pp. 1-4 (notice to the reader, facility, model, Reynolds number)"
     url: https://ntrs.nasa.gov/api/citations/20140008834/downloads/20140008834.pdf
     kind: primary
   SHEA2020:
-    title: "Shea et al., Ascent Aerodynamic Force and Moment Database Development for the Space Launch System (NTRS 20200002382). Cited by G-05 row 13; not read by D-12"
-    url: https://ntrs.nasa.gov/citations/20200002382
-    kind: primary_cited_not_yet_read
+    title: "P. R. Shea, J. T. Pinier, H. P. Houlden, A. L. Favaregh, M. J. Hemsch, D. J. Dalle, S. E. Rogers, J. G. Meeroff, H. C. Lee, Ascent Aerodynamic Force and Moment Database Development for the Space Launch System, AIAA Aviation Forum 2019 (NTRS 20200002382, 43 pages). Cited by G-05 row 13. D-95 read the whole paper: the test conditions and the uncertainty method are transcribed; absolute values are removed (SBU, p. 1)"
+    url: https://ntrs.nasa.gov/api/citations/20200002382/downloads/20200002382.pdf
+    kind: primary
+    record: "data/reference/aero_analogs/ntrs_2011_2020_2008/read_record.yaml"
 
 rarefied:
   shuttle_blm1994:
@@ -180,11 +185,165 @@ rarefied:
   orion_bibb2011:
     status: analog
     sources: [ BIBB2011 ]
-    reference_system: "Orion crew module, hypersonic static aerodynamic database"
-    figure: "not read"
-    pages: "not read by D-12 (G-05 row 6 cites its applicability range)"
-    similarity: "Continuum hypersonic end point of a blunt capsule; would anchor the continuum side of a bridge only."
-    applicability: "No number entered until the paper is read."
+    reference_system: "Orion crew module (CEV), hypersonic static aerodynamic database, Mach > 8, alpha 140-180 deg; more than 1000 viscous reacting-gas CFD solutions (Laura, Dplr), Mach 2-37, alpha 147-172 deg (p. 1)"
+    figure: "Table 2 (p. 11), Table 3 (p. 15), Eq. (23) (p. 18), Fig. 23 (p. 18), Fig. 27 and its text (p. 21)"
+    pages: "pp. 1-23 read; values from pp. 1, 10-11, 15, 18, 21-22. Record: data/reference/aero_analogs/ntrs_2011_2020_2008/read_record.yaml"
+    similarity: "Continuum hypersonic end point of a blunt capsule. It would anchor only the continuum side of a rarefied bridge, and its uncertainty build-up (grid, laminar-turbulent, altitude and code-to-code, asymmetry, margin index) is the pattern a CFD-based Starship entry database would follow."
+    applicability: "Report-only: size of CFD-based hypersonic coefficient uncertainties and of the resulting trim alpha and L/D spread, for C107 and C61 dispersions. Not a Starship coefficient. The laminar-turbulent term sigma_ltp is a fitted surface (Figs. 13-15) and is not transcribed. p. 22: the values are representative of the method, not of a database release."
+    margin_index:
+      value: 2.0
+      unit: "1"
+      status: analog
+      kind: numerical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 18, Eq. (23) and text"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "printed exactly (MI = 2.0); p. 18 says it will be lowered in later releases"
+      note: "multiplies the RSS of the k sigma terms in Eq. (23)"
+    coverage_factor_k:
+      value: 1.7320508
+      unit: "1"
+      status: analog
+      kind: numerical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 11 and p. 18"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "exact: sqrt(3), printed as a radical (value rounded to 8 digits)"
+      note: "standard coverage factor for a uniform distribution, used for all terms of Eq. (23)"
+    delta_hs_cd:
+      value: 0.012
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 18, Fig. 23(a)"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.0005); the band was set by eye to cover the Rev Q ISS data (p. 18)"
+      note: "heatshield asymmetry increment added to u_CD"
+    delta_hs_cl:
+      value: 0.004
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 18, Fig. 23(b)"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.0005); set by eye (p. 18)"
+      note: "heatshield asymmetry increment added to u_CL"
+    delta_hs_cm_cg:
+      value: 0.002
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 18, Fig. 23(c) and text"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.0005); set by eye (p. 18)"
+      note: "about 0.7 deg of trim alpha (p. 18)"
+    delta_hs_ld:
+      value: 0.002
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 18, Fig. 23(d) and text"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.0005); p. 18: does not cover most of the Avcoat Rev J data"
+      note: "heatshield asymmetry increment added to u_L/D"
+    sigma_ks_cd:
+      value: 0.0022
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 15, Table 3"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.00005)"
+      note: "combined altitude and code-to-code variation, mean over the data (Table 3)"
+    sigma_ks_cl:
+      value: 0.0018
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 15, Table 3"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.00005)"
+      note: "combined altitude and code-to-code variation (Table 3)"
+    sigma_ks_cm_cgx:
+      value: 0.00045
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 15, Table 3"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.000005)"
+      note: "combined altitude and code-to-code variation (Table 3)"
+    sigma_grid_cd:
+      value: 0.002
+      unit: "1"
+      status: analog
+      kind: numerical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 11, Table 2"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.0005); p. 11: a later mesh study gave values 50-80 % smaller"
+      note: "grid convergence term"
+    sigma_grid_cl:
+      value: 0.0004
+      unit: "1"
+      status: analog
+      kind: numerical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 11, Table 2"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.00005)"
+      note: "grid convergence term"
+    sigma_grid_cm_cg:
+      value: 0.0023
+      unit: "1"
+      status: analog
+      kind: numerical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 11, Table 2"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "half a unit in the last printed digit (0.00005)"
+      note: "grid convergence term"
+    trim_alpha_variation:
+      value: 2.0
+      unit: "deg"
+      status: analog
+      kind: physical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 1 (abstract), p. 21 (Fig. 27 text), p. 22 (conclusions)"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "p. 1 and p. 22 say on the order of +-2 deg; p. 21 gives +-1.5 to +-2.0 deg about a nominal cg (+-3 deg with a cg uncertainty equal to u_Cm)"
+      note: "half-width of the trim alpha range from the pitching moment uncertainty"
+    ld_range_at_trim:
+      value: 0.035
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ BIBB2011 ]
+      reference_system: "Orion crew module hypersonic database (Laura and Dplr CFD, Mach > 8, alpha 140-180 deg)"
+      pages: "p. 1 (abstract), p. 21, p. 22"
+      similarity: "Orion is a blunt capsule flying heatshield-first at alpha 147-172 deg in continuum hypersonic flow; Starship V3 enters belly-first, a slender body at high alpha. Only the size of a CFD-based hypersonic coefficient uncertainty transfers, not the coefficient."
+      uncertainty: "p. 21 says approximately +-0.035 (+-0.05 with a cg uncertainty equal to u_Cm)"
+      note: "half-width of the L/D range at trim"
 
   x38:
     status: analog
@@ -252,11 +411,31 @@ ascent:
   ares_i_du_wie_whorton:
     status: analog
     sources: [ DWW2008 ]
-    reference_system: "Ares I crew launch vehicle (SAVANT simulation model)"
-    figure: "not read (G-05 cites Figs. 17-21)"
-    pages: "not read by D-12"
-    similarity: "Ares I ascent; G-05 marks it report-only because the paper does not say where its curves come from."
-    applicability: "No number entered."
+    reference_system: "Ares I crew launch vehicle (SAVANT simulation model), body axes, moments about the aerodynamic reference point 275.6 ft from the pin point (p. 2)"
+    figure: "Figs. 17-21 (C_A, C_N_alpha, C_Y_beta, C_Mp_alpha, C_My_beta against Mach 0-5)"
+    pages: "pp. 1-17 read; p. 2 nomenclature, pp. 5-6 Sec. III equations, pp. 14-15 Figs. 17-21. Digitized: data/reference/aero_analogs/ntrs_2011_2020_2008/dww2008_figs17_21.yaml"
+    similarity: "Ares I ascent; G-05 marks it report-only because the paper does not say where its curves come from. Slender launch stack through the same transonic range as Starship V3 ascent; shape, diameter and fins differ."
+    applicability: "Report-only cross-check of where the ascent C_A peaks in Mach and of the shape of the static slopes against Mach. The slopes are not entered as values: the paper states no unit for alpha and beta [找不到]; they stay in the digitized file only."
+    mach_at_ca_peak:
+      value: 1.455
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ DWW2008 ]
+      reference_system: "Ares I SAVANT model, Fig. 17 (C_A against Mach), the vertex with the largest C_A"
+      pages: "p. 14 Fig. 17"
+      similarity: "Ares I ascent through the transonic range, a slender single-stick launch vehicle as Starship V3 on Super Heavy; the curve origin, the unit of alpha and the reference area are not given (G-05 report-only)."
+      uncertainty: "+-0.0063 Mach reading bound at the vertex (see the capture record); the drawn curve is a polyline through table breakpoints, so the peak of the tabulated curve is this breakpoint, and the neighbouring breakpoints are Mach 1.294 and 1.963"
+    ca_peak:
+      value: 2.472
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ DWW2008 ]
+      reference_system: "Ares I SAVANT model, Fig. 17, largest C_A; reference area not stated; whether the base is included is not stated (D = C_A Q S - F_base, p. 5)"
+      pages: "p. 14 Fig. 17"
+      similarity: "Ares I ascent through the transonic range, a slender single-stick launch vehicle as Starship V3 on Super Heavy; the curve origin, the unit of alpha and the reference area are not given (G-05 report-only)."
+      uncertainty: "+-0.0041 reading bound (calibration residual 0.0038 + half the stroke width)"
 
   sls_pinier2014:
     status: analog
@@ -314,8 +493,57 @@ ascent:
   sls_shea2020:
     status: analog
     sources: [ SHEA2020 ]
-    reference_system: "SLS Block 1B Crew (SLS-28k), 1.3 % model and FUN3D"
-    figure: "not read"
-    pages: "not read by D-12 (G-05 row 13)"
+    reference_system: "SLS Block 1B Crew (SLS-28k), 1.3 % model in the NASA Ames UPWT 11-Foot TWT and 9- by 7-Foot SWT, and FUN3D"
+    figure: "Figs. 15-25 (response surfaces) and Figs. 40-45 (uncertainty against Mach), all without absolute values"
+    pages: "pp. 1-43 read; p. 1 SBU notice; pp. 3-5 facilities and model; p. 27 uncertainty method; p. 35 ground-to-flight CFD pairs; p. 38 relative size of the bounds. Record: data/reference/aero_analogs/ntrs_2011_2020_2008/read_record.yaml"
     similarity: "As sls_pinier2014; G-05 notes its percentages are of the plot range, not of the coefficients."
-    applicability: "No number entered."
+    applicability: "Test conditions only, as for sls_pinier2014. p. 38 says the bounds at Mach 1.20 are about 5 % of the response-surface plot scales (CLM about 25 %); the scales are not published, so this is not an uncertainty of any coefficient and no number is entered for it."
+    model_scale:
+      value: 0.013
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ SHEA2020 ]
+      note: "p. 4: 1.3%-scale model of the full-scale SLS vehicle"
+    transonic_tunnel_mach_min:
+      value: 0.3
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ SHEA2020 ]
+      note: "p. 3: 11-Foot TWT operated between Mach 0.30 and 1.30 for this test"
+    supersonic_tunnel_mach_max:
+      value: 2.5
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ SHEA2020 ]
+      note: "p. 4: 9- by 7-Foot SWT operated between Mach 1.60 and 2.50 for this test"
+    tunnel_reynolds_per_foot_min:
+      value: 3000000.0
+      unit: "1/ft"
+      status: sourced
+      kind: physical
+      sources: [ SHEA2020 ]
+      note: "p. 4: 9- by 7-Foot SWT at unit Reynolds numbers of 3 x 10^6 and 5 x 10^6 per foot"
+    tunnel_reynolds_per_foot_max:
+      value: 5000000.0
+      unit: "1/ft"
+      status: sourced
+      kind: physical
+      sources: [ SHEA2020 ]
+      note: "p. 3: 11-Foot TWT at 5 x 10^6 per foot; p. 4: 9- by 7-Foot SWT up to 5 x 10^6 per foot"
+    uncertainty_bound_sigma:
+      value: 3
+      unit: "1"
+      status: sourced
+      kind: physical
+      sources: [ SHEA2020 ]
+      note: "p. 27: individual terms root-sum-squared to +-3 standard deviation (99.7 % confidence) equivalent bounds"
+    absolute_coefficients:
+      value: null
+      unit: "1"
+      status: unverified
+      kind: physical
+      sources: [ SHEA2020 ]
+      search_log: "D-95 2026-12-18: SHEA2020 read in full (pp. 1-43, PDF from the NTRS citation page, sha256 in the record). p. 1 Notice to the Reader: 'To comply with SBU restrictions, details such as absolute values have been removed from some plots and figures in this paper.' Figs. 15-25 and 40-45 have no absolute axis values; no coefficient, slope or uncertainty value of SLS is printed in the text or tables. Stays unverified."
