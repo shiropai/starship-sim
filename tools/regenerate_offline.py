@@ -148,9 +148,10 @@ def main():
     if "--update-manifest" in sys.argv:
         files = sorted({o for _, _, outs in JOBS for o in outs} | {i for _, ins, _ in JOBS for i in ins if not i.startswith("@")} | {"cfd/results/c13_surface_flow.csv.gz"} | {g for g, _, _ in JOBS})
         manifest = {"note": "C74: SHA-256 of every offline result, input and generator; tools/regenerate_offline.py reproduces the results in CI.",
-                    "msis_source": {"url": MSIS_URL, "mirror_url": MSIS_MIRROR_URL, "sha256": MSIS_SHA256},
+                    "msis_source": {"url": MSIS_URL, "mirror_url": MSIS_MIRROR_URL,
+                                    "mirror_note": "byte-identical transport copy, not the source (位元相同的傳輸副本，非來源)", "sha256": MSIS_SHA256},
                     "files": {f: sha256(os.path.join(ROOT, f)) for f in files if os.path.isfile(os.path.join(ROOT, f))}}
-        json.dump(manifest, open(os.path.join(ROOT, "data/reports/offline_manifest.json"), "w"), indent=1)
+        json.dump(manifest, open(os.path.join(ROOT, "data/reports/offline_manifest.json"), "w"), indent=1, ensure_ascii=False)
         open(os.path.join(ROOT, "data/reports/offline_manifest.json"), "a").write("\n")
     if failures:
         print("\n".join(failures))
