@@ -75,6 +75,7 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 
 | 派工編號 | CH | 外包的部分 | 理由 |
 | --- | --- | --- | --- |
+| G-17 | C101（P1） | JIANG2022（Entropy 24(6) 836）原文取得與數值轉錄 | 監督 test-review-2026-12-18-a：Duet 環境連不到 MDPI；純來源查證 |
 | G-16 | C127（P1） | Crist, Sherman & Glass 1966 或 Ashkenas & Sherman 1966 原文與資料散布；γ ≠ 1.4 的馬赫盤數據 | 監督 D-36 審查 1 後續 (b)；Duet 環境讀不到原文；純來源查證 |
 
 ### 不外包
@@ -105,3 +106,4 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 | G-14 | C104 | 為 Duet D-01（地球模型）提供原文摘錄，附頁碼或表號：(1) NGA TR8350.2（WGS84）的定義常數 a、1/f、GM、ω 與導出量 b、e² 的表值；(2) IERS Conventions 2010（TN36）的地球自轉角 ERA 公式與章節頁碼；(3) EGM2008 官方係數檔的正規化 C̄20、C̄30、C̄40 數值與其參考常數；(4) 低精度日月星曆（Meeus《Astronomical Algorithms》或 Montenbruck & Gill《Satellite Orbits》）的公式與係數表、版次與頁碼；(5) 太陽常數（TSI）的公開來源。通過條件：每項附原文摘錄、文件版本、頁碼與網址；讀不到的標【找不到】並寫 search_log | `docs/gemini/deliverables/G-14_C104_earth_constants.md` | 通過 | | 審查 1：通過，可合併（合併等 Nicholas 本人同意）；後續項目見 docs/gemini-review/G-14-review-1.md |
 | G-15 | C108 | 為 Duet D-28（激波層輻射加熱）提供來源：(1) 設法取得 Tauber, M. E. & Sutton, K. (1991), "Stagnation-point radiative heating relations for Earth and Mars entries", Journal of Spacecraft and Rockets 28(1) 的原文，摘錄地球大氣的關聯式、係數表與原文寫的速度、密度、鼻半徑適用範圍（附頁碼）；(2) 獨立轉錄 Sutton & Hartung 1990（NASA TM-102652）中輻射加熱的係數表，逐格附頁碼與表號，不參考 Duet 的轉錄；(3) Apollo 4（Ried 1972）或 FIRE II 飛試輻射熱流數據的出處與頁碼。通過條件：每項附原文摘錄、版本、頁碼與網址；讀不到的標【找不到】並寫 search_log；轉錄表由監督與 Duet D-28 的轉錄逐格比對 | `docs/gemini/deliverables/G-15_C108_radiative_heating.md` | 通過 | | 審查 1：通過，可合併（合併等 Nicholas 本人同意）；後續項目見 docs/gemini-review/G-15-review-1.md |
 | G-16 | C127 | 為 Duet D-36（噴流馬赫盤）與 D-89 提供來源：(1) 取得 Crist, S., Sherman, P. M. & Glass, D. R. (1966), "Study of the highly underexpanded sonic jet", AIAA Journal 4(1)，或 Ashkenas, H. & Sherman, F. S. (1966)（Rarefied Gas Dynamics 第 4 屆會議論文集）的原文，摘錄馬赫盤位置關聯式（常數是 0.67 或其他值）、適用的壓力比與 γ 範圍，以及作者自述的資料散布（附頁碼與圖號）；(2) 找燃氣 γ 不是 1.4（例如火箭排氣、γ 約 1.2）的欠膨脹噴流馬赫盤量測數據，附條件與頁碼。通過條件：每項附原文摘錄、版本、頁碼與網址；讀不到的標【找不到】並寫 search_log；不得把二手重述當原文 | `docs/gemini/deliverables/G-16_C127_mach_disk.md` | 已派發 | | |
+| G-17 | C101 | 取得 Jiang 等 2022（Entropy 24(6), 836，MDPI 開放取用）原文，摘錄與稀薄流到連續流橋接相關的係數、圖表與適用範圍（Kn、Ma、外形），附頁碼、圖號與作者自述的不確定度；說明它和 Starship 外形的相似性與差異。通過條件：每項附原文摘錄、DOI 與頁碼；讀不到的標【找不到】並寫 search_log | `docs/gemini/deliverables/G-17_C101_jiang2022.md` | 已派發 | | |
