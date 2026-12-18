@@ -1,0 +1,58 @@
+# Reshotko, E. & Beckwith, I. E., "Compressible laminar boundary layer over a
+# yawed infinite cylinder with heat transfer and arbitrary Prandtl number",
+# NACA Report 1379 (1958; supersedes NACA TN 3986, 1957), NTRS 19930092361,
+# https://ntrs.nasa.gov/citations/19930092361
+# PDF SHA-256 e758a99fe75089be96fb13f560f6b3028a56e248f9c00de907d33b832a859dc3
+# Transcribed 2026-12-13 for C76 (Duet D-30) from the page image rendered at
+# 200 dpi (pdftoppm), read by eye; the text layer was used only to locate the
+# tables. See capture.md in this folder.
+#
+# Table III, report p. 19 (PDF p. 55): "Summary of heat-transfer and
+# skin-friction parameters for yawed stagnation line", rows with wall-to-
+# stagnation temperature ratio t_w/t_0 = 0 (cold wall; the only t_w/t_0 > 0
+# blocks that list a zero-yaw row are t_w/t_0 = 1.0 and 2.0, which are not
+# cold walls). Columns as printed.
+#   yaw_parameter = t_0 / t_N0, where t_N0 is the stagnation temperature of
+#   the chordwise (normal) flow; in the M∞ → ∞ limit t_0/t_N0 = sec²Λ
+#   (report p. 14, text above eq. (68)).
+#   theta_w = θ'_w, wall gradient of the total-temperature function; the heat
+#   flux into a wall at t_w is proportional to θ'_w (t_0 − t_w).
+#   Third column (f''_w/θ'_w for Pr 1, f''_w/g'_w for Pr 0.7) is kept to check
+#   the transcription (ratio of the first two columns, printed to 4 places).
+pr_1:
+  table: "III(a)"
+  page: "19"
+  t_w_over_t_0: 0.0
+  # Pr = 1: θ'_w and g'_w are the same column ("θ'_w or g'_w").
+  rows:
+    - { yaw_parameter: 1.0, f_w: 0.6489, theta_w: 0.5067, f_over_theta: 1.2807 }
+    - { yaw_parameter: 1.2, f_w: 0.6823, theta_w: 0.5130, f_over_theta: 1.3300 }
+    - { yaw_parameter: 1.6, f_w: 0.7475, theta_w: 0.5249, f_over_theta: 1.4241 }
+    - { yaw_parameter: 2.0, f_w: 0.8105, theta_w: 0.5358, f_over_theta: 1.5127 }
+    - { yaw_parameter: 2.2, f_w: 0.8413, theta_w: 0.5410, f_over_theta: 1.5551 }
+    - { yaw_parameter: 3.0, f_w: 0.9607, theta_w: 0.5603, f_over_theta: 1.7146 }
+    - { yaw_parameter: 4.0, f_w: 1.1025, theta_w: 0.5815, f_over_theta: 1.8960 }
+    - { yaw_parameter: 6.0, f_w: 1.3679, theta_w: 0.6174, f_over_theta: 2.2156 }
+    - { yaw_parameter: 6.5, f_w: 1.4313, theta_w: 0.6254, f_over_theta: 2.2886 }
+pr_0_7:
+  table: "III(b)"
+  page: "19"
+  t_w_over_t_0: 0.0
+  # Columns f''_w, g'_w, θ'_w, f''_w/g'_w, ((t_w − t_0)/(t_w − t_aw)) θ'_w.
+  rows:
+    - { yaw_parameter: 1.0, f_w: 0.6071, g_w: 0.4970, theta_w: 0.4362, f_over_g: 1.2216, h_param: 0.4362 }
+    - { yaw_parameter: 1.6, f_w: 0.6870, g_w: 0.5129, theta_w: 0.4226, f_over_g: 1.3395, h_param: 0.4475 }
+    - { yaw_parameter: 3.0, f_w: 0.8617, g_w: 0.5444, theta_w: 0.4262, f_over_g: 1.5827, h_param: 0.4712 }
+    - { yaw_parameter: 6.5, f_w: 1.2526, g_w: 0.6041, theta_w: 0.4582, f_over_g: 2.0734, h_param: 0.5184 }
+  # Adiabatic-wall temperature ratio t_aw/t_0 at the same yaw parameters,
+  # printed as the t_w/t_0 entries of the insulated-wall block (θ'_w = 0) of
+  # Table III(b): 1.0, .9444, .9045, .8838. h_param = θ'_w t_0/t_aw checks it.
+  t_aw_over_t_0: [1.0, 0.9444, 0.9045, 0.8838]
+# Eq. (68), report p. 14 (PDF p. 20), Pr = 1, M∞ → ∞:
+#   h_Λ / h_{Λ=0} = (θ'_w)_{t0/tN0 = sec²Λ} / (θ'_w)_{Λ=0} · (cos Λ)^{3/2}
+# h is the heat-transfer coefficient for the same free-stream and surface
+# temperatures; for Pr = 1 the recovery temperature is t_0 at every yaw, so the
+# same ratio holds for the heat flux.
+eq_68:
+  page: "14"
+  cos_exponent: 1.5
