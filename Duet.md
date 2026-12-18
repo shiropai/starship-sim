@@ -207,6 +207,8 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-98 | 第 7 輪第 8 項 | D-95、G-17 |
 | D-99 | 第 7 輪第 9 項 | D-87 |
 | D-100 | 第 7 輪第 11 項 | D-90 |
+| D-101 | test-review-2026-12-18-b 1(a) | 無 |
+| D-102 | test-review-2026-12-18-b 總檢查 | D-82、D-101 |
 
 需要製作端設為「進行中」的 CH：本批用到的 C76、C105、C108、C127、C133、C140 都已經是「進行中」。D-87 改的是 C73 的既有測試，D-84 改的是 C62 的既有測試。
 
@@ -320,3 +322,5 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-98 | C101（Jiang 2022 寫進 x38 條目） | **疊在 D-95 與 G-17 上（第八批規則）。** 監督第 7 輪後續第 8 項：把 G-17 交件的 Jiang 2022（Entropy 24(6) 836）數值以 analog 寫進 `data/aero_analogs.yaml` 的 `rarefied.x38`，附頁碼與相似性理由；`bridge_kn_m` 維持【找不到】。式 (27) 的 M∞ 次方要對照頁面影像逐字確認，並在紀錄中寫明確認方式 | `data/aero_analogs.yaml`（只改 rarefied.x38）；`data/reference/aero_analogs/jiang2022/`（新增）；`tests/checkpoints/C101_*.test.ts`（只新增 Jiang 2022 的檢查） | 數值附頁碼；式 (27) 有逐字確認紀錄；bridge_kn_m 仍是【找不到】；CI 全綠 | 已派發 | | |
 | D-99 | C73（小修：FILES 與測試檔標記） | **疊在 D-87 上（第八批規則）。** 監督第 7 輪後續第 9 項：C73 的 `FILES` 清單加入 aero_analogs；拿掉 D-65 到 D-69 的 tests_c113.rs 檔頭為 C73 放的 `#[cfg(test)]` 標記（D-87 的排除規則已能處理） | `tests/checkpoints/C73_first_principle.test.ts`；`core/src/**/tests_c113.rs`、`core/src/math_tests_c113.rs`（只刪檔頭標記） | C73 通過且涵蓋 aero_analogs；反例；CI 全綠 | 已派發 | | |
 | D-100 | C108（低催化檔依壁溫選擇） | **疊在 D-90 上（第八批規則）。** 監督第 7 輪後續第 11 項：D-90 發現氧在 RCG 上的復合效率約在 1505 K 以上反超 SiC/SiC。低催化檔改依壁溫選取較低者（兩條曲線的來源與適用溫度範圍附頁碼），交叉溫度由曲線計算，不手打；在模組說明寫明這個行為。範圍外回傳錯誤 | `core/src/thermo/catalytic.rs`（只加依壁溫選檔的函式與說明）；`tests/checkpoints/C108_catalytic_brackets.rs`（只新增測試） | 交叉溫度由曲線算出並與 D-90 報告一致；兩側各有測試；範圍外回錯；CI 全綠 | 已派發 | | |
+| D-101 | C129 第 6 部分（C75 的四個測試檔） | 監督 test-review-2026-12-18-b 第 1(a) 項：外部稽核第 180 行點名的 `C75_branch_stability.rs`、`C75_cooling_jacket_sensitivity.rs`、`C75_fuel_rich_uncertainty.rs`、`C75_turbomachinery_sensitivity.rs`，目前主要只檢查「報告必須是最新的」。做法同 D-04 的 C28：(1) 每個有解的點，斷言功率平衡殘差在求解器容差內，並斷言質量與能量守恆；(2) 無解點的數目與原因逐一列出，並斷言與報告一致；(3) 每個檔案各附一個會被擋下的壞實作（例如渦輪效率代錯、焓差符號反）。敏感度依裁定 8、10 仍只報告，不得把只報告的量當門檻。只改這四個測試檔，不改 `core/src/raptor/` 與資料（C99 屬製作端）；製作端的 C99 若改了報告，以 main 為準 rebase | 上列四個 `tests/checkpoints/C75_*.rs`（只改斷言與新增反例，不改門檻來源）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 每檔有守恆與殘差斷言、無解點一致性斷言、一個被擋下的壞實作（在 PR 說明列出）；沒有把只報告的量當門檻；CI 全綠 | 已派發 | | |
+| D-102 | C129 收尾（總檢查） | **疊在 D-82 與 D-101 上（第八批規則）。** 監督 test-review-2026-12-18-b：新增 `tests/checkpoints/C129_coverage.test.ts` 當作可失敗的總檢查：(1) C129 範圍內每個測試檔都含至少一個壞實作反例；(2) 沒有留下標「自我驗證，待」的行（D-82 合併後 `C76_density_dispersion.rs` 第 42 行應已消失）；(3) 沒有一個測試函式只靠「報告必須是最新的」通過。三條各附反例：把條件改壞的副本必須失敗。C65 部分已移交 C65（規格 rev 378），不在範圍內。C129 的打勾由製作端做 | 新增 `tests/checkpoints/C129_coverage.test.ts` | 三條斷言在 main 上通過，各自的反例失敗；CI 全綠 | 已派發 | | |
