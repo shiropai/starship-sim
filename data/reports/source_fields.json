@@ -4,7 +4,7 @@
  "missing_counts": {
   "title": 0,
   "publisher": 21,
-  "date": 35,
+  "date": 33,
   "url": 0,
   "read": 62,
   "url_not_http": 0
@@ -112,7 +112,7 @@
     },
     "date": {
      "field": null,
-     "hint": null
+     "hint": "2011"
     },
     "url": {
      "field": "url",
@@ -124,7 +124,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -285,11 +284,11 @@
     },
     "publisher": {
      "field": null,
-     "hint": "NASA (NTRS)"
+     "hint": "AIAA"
     },
     "date": {
      "field": null,
-     "hint": null
+     "hint": "2019"
     },
     "url": {
      "field": "url",
@@ -301,7 +300,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },

@@ -27,16 +27,16 @@
    "exact": true
   }
  },
- "total": 456,
+ "total": 479,
  "by_kind": {
   "none": 1,
-  "numerical": 43,
-  "physical": 412
+  "numerical": 48,
+  "physical": 430
  },
  "by_class": {
-  "si": 397,
-  "accepted": 46,
-  "converted": 10,
+  "si": 417,
+  "accepted": 47,
+  "converted": 12,
   "nonconforming": 3,
   "missing": 0
  },
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 96
+   "count": 116
   },
   "%": {
    "class": "accepted",
@@ -82,7 +82,7 @@
     "SP811_APPB"
    ],
    "to_si": 3.28083989501,
-   "count": 1
+   "count": 3
   },
   "Hz": {
    "class": "si",
@@ -204,7 +204,7 @@
    "flags": [
     "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
    ],
-   "count": 28
+   "count": 29
   },
   "deg/s": {
    "class": "accepted",
