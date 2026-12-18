@@ -28,8 +28,8 @@
 //! differs from CODATA 2018 by 2e-5 relative.
 
 use crate::env::us1976::R_STAR;
-use crate::gnc::check::{positive, non_negative};
-use crate::gnc::InputError;
+use crate::check::{positive, non_negative};
+use crate::check::InputError;
 
 /// Goulard coefficient in eq. (1) (Stewart 1996, p. 3).
 pub const GOULARD_COEFF: f64 = 0.47;

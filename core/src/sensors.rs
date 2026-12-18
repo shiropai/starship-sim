@@ -15,8 +15,8 @@
 //! not of the sampling schedule.
 
 use crate::determinism::SplitMix64;
-use crate::gnc::check;
-use crate::gnc::InputError;
+use crate::check;
+use crate::check::InputError;
 use crate::math::{cos, ln};
 use std::collections::VecDeque;
 
@@ -216,5 +216,81 @@ impl Sensor {
         check::finite("truth", truth)?;
         sample_index("step", (step as f64 * self.spec.sample_rate / steps_per_second as f64).floor())?;
         self.commit(|s| s.update_step(step, steps_per_second, truth), |v| *v)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// C137 (Duet D-17): sensor bias and bias random walk. `Sensor` above models
+// white noise, latency, quantisation and range; a navigation sensor also has a
+// slowly varying bias (rate random walk and bias instability terms of the
+// IEEE Std 952-1997 gyro noise model). `BiasedSensor` adds a bias that
+// follows a random walk,
+//   b_k = b_{k-1} + σ_rw · √Δt · n_k,   n_k ~ N(0, 1),
+// i.e. continuous white noise of PSD σ_rw² integrated over Δt, to the truth
+// before the inner sensor's latency, noise, quantisation and range. With
+// σ_rw = 0 the bias is constant. Values come from data/sensors.yaml; a value
+// the catalog does not give is not invented here (the caller passes 0 and
+// records it as unverified; C137 uses labelled test inputs).
+
+/// One standard normal sample by Box–Muller on SplitMix64 (same algorithm as
+/// `Sensor`'s white noise, with its own generator).
+fn box_muller(rng: &mut SplitMix64, spare: &mut Option<f64>) -> f64 {
+    if let Some(z) = spare.take() {
+        return z;
+    }
+    let u1 = 1.0 - (rng.next_u64() >> 11) as f64 / (1u64 << 53) as f64;
+    let u2 = (rng.next_u64() >> 11) as f64 / (1u64 << 53) as f64;
+    let r = (-2.0 * ln(u1)).sqrt();
+    let a = 2.0 * core::f64::consts::PI * u2;
+    *spare = Some(r * crate::math::sin(a));
+    r * cos(a)
+}
+
+#[derive(Clone, Debug)]
+pub struct BiasedSensor {
+    pub sensor: Sensor,
+    /// Current bias, in the sensor's unit.
+    pub bias: f64,
+    /// Bias random-walk coefficient σ_rw [unit/√s]; 0 = constant bias.
+    pub bias_rw: f64,
+    rng: SplitMix64,
+    spare: Option<f64>,
+}
+
+impl BiasedSensor {
+    pub fn new(sensor: Sensor, bias0: f64, bias_rw: f64, seed: u64) -> Self {
+        Self { sensor, bias: bias0, bias_rw, rng: SplitMix64(seed), spare: None }
+    }
+
+    /// Advance the bias by `dt` [s], then measure `truth` + bias with the
+    /// inner sensor (latency, white noise, quantisation, range).
+    pub(crate) fn measure(&mut self, truth: f64, dt: f64) -> f64 {
+        if self.bias_rw > 0.0 {
+            self.bias += self.bias_rw * dt.sqrt() * box_muller(&mut self.rng, &mut self.spare);
+        }
+        self.sensor.measure(truth + self.bias)
+    }
+
+    /// Checked [`BiasedSensor::new`]: a valid inner spec, finite bias,
+    /// σ_rw ≥ 0.
+    pub fn try_new(sensor: Sensor, bias0: f64, bias_rw: f64, seed: u64) -> Result<Self, InputError> {
+        check_spec(&sensor.spec)?;
+        check::finite("bias0", bias0)?;
+        check::non_negative("bias_rw", bias_rw)?;
+        Ok(Self::new(sensor, bias0, bias_rw, seed))
+    }
+
+    /// Checked [`BiasedSensor::measure`]: finite truth, dt > 0; on error the
+    /// sensor (bias, generators, delay line) is unchanged.
+    pub fn try_measure(&mut self, truth: f64, dt: f64) -> Result<f64, InputError> {
+        check_spec(&self.sensor.spec)?;
+        check::finite("truth", truth)?;
+        check::positive("dt", dt)?;
+        check::finite("bias", self.bias)?;
+        let mut next = self.clone();
+        let v = next.measure(truth, dt);
+        check::finite_result("reading", [v].iter())?;
+        *self = next;
+        Ok(v)
     }
 }

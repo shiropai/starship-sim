@@ -6,6 +6,8 @@
 //! `step` built six Vecs per call, so it is caught by the same counter.
 //! Bit-identity: the previous algorithm is copied below verbatim as the
 //! reference; every temperature must match to the bit after every step.
+//! Pass: 0 allocations over 1000 steps after warm-up, and every temperature
+//! bit-identical to the previous implementation after every step.
 
 use starship_core::thermo::conduction::Wall;
 use std::alloc::{GlobalAlloc, Layout, System};

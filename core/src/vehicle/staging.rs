@@ -60,8 +60,8 @@ pub fn hot_staging_running(inner: u32, n: u32) -> Vec<u32> {
 // `try_*` versions return an error instead of a panic or a NaN, and give the
 // bits of the unchecked functions for legal inputs.
 
-use crate::gnc::check;
-use crate::gnc::InputError;
+use crate::check;
+use crate::check::InputError;
 use crate::physics::rigid_body::InputError as BodyInputError;
 
 /// A part: mass > 0; finite CoM offset; finite inertia whose diagonal is ≥ 0
