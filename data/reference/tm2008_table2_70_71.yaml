@@ -135,4 +135,5 @@ vertical_flight:
   nasa1997:
     page: "2-80 [144]"
     k: { value: 2.8, quote: "(1) The magnitude of the discrete gust is 2.8 times the fractional standard deviation." }
-    note: "Table 2-63 (p. 2-81) is reproduced by eq. (2.82) with Table 2-62 only if k is about 2.7: every one of the 90 cells divided by the eq. (2.82) value with k = 2.8 lies between 0.962 and 0.966 (2.7 / 2.8 = 0.964). The code uses the printed k = 2.8, which gives the larger gust; the test reports the ratio."
+    flag: "來源內部不一致（未解釋系統差）"
+    note: "D-85 review 1 ruling 2: the nominal k is the 2.8 printed with eq. (2.82) (assumption (1)), flagged as a source-internal inconsistency, not chosen because it is the larger gust. Table 2-63 (p. 2-81) is reproduced by eq. (2.82) with Table 2-62 only if k is about 2.7: every one of the 90 cells divided by the eq. (2.82) value with k = 2.8 lies between 0.962 and 0.966 (2.7 / 2.8 = 0.964); the test keeps this as a record of fact. Which value is right is left to the original NASA 1997 gust document (Gemini G-19); change k only after that."

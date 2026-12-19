@@ -100,12 +100,13 @@ fn c105_wind_tables() {
     // TM derives from the power laws with the isotropy condition (eqs. 2.115
     // – 2.122), and to the rows from 400 m to 900 m, where the table prints
     // equal σ and L for the three components. Not applied to the two
-    // 304.8 m rows or the 1000 m row. 304.8 m (1,000 ft) is where the
-    // low-altitude model of MIL-F-8785C (§3.7.3, defined below 1,000 ft,
-    // not isotropic) ends; the medium/high-altitude model (§3.7.2, isotropic)
-    // starts only at 2,000 ft, and MIL-F-8785C defines no model in between
-    // (Gemini G-09 rows 20 – 21, docs/gemini/deliverables/G-09_C98_atmosphere_wind_sources.md).
-    // Table 2-70 steps at this boundary: σ = 3.95 m/s on all three
+    // 304.8 m rows or the 1000 m row. The reason is the altitude coverage
+    // of the TM tables themselves (D-85 review 1 ruling 1): Table 2-70
+    // prints two rows at 304.8 m (and two at 762 m), a step in the table,
+    // and Table 2-71 starts at 1 km. (MIL-F-8785C is cited for the
+    // low-altitude model edge but not yet read, so no boundary is taken from
+    // it: data/reference/mil_f_8785c.yaml.)
+    // Table 2-70 steps at 304.8 m: σ = 3.95 m/s on all three
     // components below it with unequal L (the low-altitude form), and
     // 4.37 / 4.37 / 4.39 m/s above it, so neither row is built with eq.
     // 2.121 and isotropy is not a property the table claims there. The
@@ -699,8 +700,13 @@ fn c105_nasa1997_gust_against_table_2_63() {
     assert_eq!(cells, 90);
     // The table matches k = 2.7 to print rounding【推導】, not the k = 2.8
     // printed in assumption (1): every cell is 0.962 – 0.966 of the k = 2.8
-    // value (2.7/2.8 = 0.964). Reported, not resolved here; the code passes
-    // the printed k = 2.8 (the larger gust).
+    // value (2.7/2.8 = 0.964). Kept as a record of fact. D-85 review 1
+    // ruling 2: the nominal k is the printed 2.8, flagged as a source-internal
+    // inconsistency (not chosen as the larger gust); resolved only from the
+    // original NASA 1997 document.
+    assert_eq!(k_printed, 2.8);
+    assert_eq!(vf()["nasa1997"]["flag"].as_str(), Some("來源內部不一致（未解釋系統差）"));
+    assert!(NASA1997_K_FLAG.starts_with("來源內部不一致（未解釋系統差）"));
     println!("C105 NASA 1997 gust: Table 2-63 / eq. 2.82 (k = {k_printed}) = {rmin:.4} – {rmax:.4}; max |table − eq. 2.82 (k = 2.7)| = {worst27:.4} m/s");
     assert!(worst27 <= 0.005 + 1e-9, "Table 2-63 vs eq. 2.82 with k = 2.7: {worst27}");
     assert!(rmin > 0.96 && rmax < 0.967);
@@ -814,11 +820,16 @@ fn era5_flight(csv: &str, f: u32) -> (String, Vec<(String, Vec<Era5Level>)>) {
 }
 
 #[test]
-fn c105_mean_wind_era5_above_igra() {
+fn c105_flight_day_mean_wind_from_era5() {
+    // D-85 review 1 ruling 3 and supervisor round 7 follow-up 2: a flight's
+    // mean wind is the flight-day ERA5 profile over the whole column; the
+    // IGRA climatology is not joined to it (kept for statistics and Monte
+    // Carlo). Independent check: the stored ERA5 levels come back at their
+    // own heights, and the time blend is recomputed by hand.
     assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     let csv = era5_flight_days();
     let lv = levels(&igra(), None);
-    let top = lv.last().unwrap().gph_m;
+    let igra_top = lv.last().unwrap().gph_m;
     let mut report = Vec::new();
     for f in 7..=14u32 {
         let (liftoff, an) = era5_flight(&csv, f);
@@ -829,55 +840,74 @@ fn c105_mean_wind_era5_above_igra() {
         let w = (tl - t0) as f64 / 60.0;
         let prof = era5_time_blend(&an[0].1, &an[1].1, w);
         let flag = if f >= 12 { ERA5T_FLAG } else { ERA5_FLAG };
-        let era_top = prof.last().unwrap().zh_m;
-        assert!(era_top > top, "Flight {f}: ERA5 reaches above the IGRA top");
-        // Below the IGRA top nothing changes: bit-identical to mean_wind.
-        for z in [100.0, 5_000.0, 20_000.0, geometric(top)] {
-            assert_eq!(mean_wind_extended(&lv, &prof, flag, z), mean_wind(&lv, z), "Flight {f} at {z} m");
-        }
-        // Above it, at every ERA5 level's height the stored (time-blended)
-        // wind comes back (1e-9 m/s), and the flag is the ERA5 one.
-        // (The top level itself is checked 1 mm below it: the geometric ↔
-        // geopotential round trip can land a hair above it, where the zero
-        // applies.)
-        for l in prof.iter().filter(|l| l.zh_m > top && l.zh_m < era_top) {
-            let m = try_mean_wind_extended(&lv, &prof, flag, geometric(l.zh_m)).unwrap();
-            assert!((m.u - l.u).abs() < 1e-9 && (m.v - l.v).abs() < 1e-9, "Flight {f} at {} m'", l.zh_m);
+        let (bottom, era_top) = (prof[0].zh_m, prof.last().unwrap().zh_m);
+        // Every ERA5 level's wind comes back at its own height (1e-9 m/s),
+        // with the ERA5 flag, below and above the IGRA top alike. (The
+        // bottom level is checked 1 mm above it and the top level 1 mm below
+        // it: the geometric ↔ geopotential round trip can land a hair
+        // outside, where the held value or the zero applies.)
+        for l in prof.iter().filter(|l| l.zh_m < era_top) {
+            let h = if l.zh_m == bottom { l.zh_m + 1e-3 } else { l.zh_m };
+            let m = try_flight_day_mean_wind(&prof, flag, geometric(h)).unwrap();
+            let tol = if l.zh_m == bottom { 1e-3 } else { 1e-9 };
+            assert!((m.u - l.u).abs() < tol && (m.v - l.v).abs() < tol, "Flight {f} at {} m'", l.zh_m);
             assert_eq!(m.flag, flag);
         }
         let lt = prof.last().unwrap();
-        let m = mean_wind_extended(&lv, &prof, flag, geometric(era_top) - 1e-3).unwrap();
+        let m = flight_day_mean_wind(&prof, flag, geometric(era_top) - 1e-3).unwrap();
         assert!((m.u - lt.u).abs() < 1e-3 && (m.v - lt.v).abs() < 1e-3 && m.flag == flag, "Flight {f} at the ERA5 top");
-        // Time blend recomputed by hand at the top level.
-        let (a, b) = (an[0].1.last().unwrap(), an[1].1.last().unwrap());
-        assert!((prof.last().unwrap().u - (a.u * (1.0 - w) + b.u * w)).abs() < 1e-12);
-        // Above the ERA5 top: zero with the 【找不到】 flag.
-        let m = mean_wind_extended(&lv, &prof, flag, geometric(era_top) + 1.0).unwrap();
+        // Time blend recomputed by hand at the bottom and top levels.
+        for k in [0, 36] {
+            let (a, b) = (an[0].1[k], an[1].1[k]);
+            assert!((prof[k].u - (a.u * (1.0 - w) + b.u * w)).abs() < 1e-12 && (prof[k].v - (a.v * (1.0 - w) + b.v * w)).abs() < 1e-12);
+        }
+        // Below the lowest level: that level's wind, flagged 【推導】.
+        let m = flight_day_mean_wind(&prof, flag, 0.0).unwrap();
+        assert!(bottom > 0.0, "Flight {f}: 1000 hPa above the ground");
+        assert_eq!((m.u, m.v, m.flag), (prof[0].u, prof[0].v, BELOW_ERA5_FLAG));
+        // Above the ERA5 top: zero with the 【找不到】 flag (listed for C35).
+        let m = flight_day_mean_wind(&prof, flag, geometric(era_top) + 1.0).unwrap();
         assert_eq!((m.u, m.v, m.flag), (0.0, 0.0, NO_DATA_FLAG));
-        // The step at the IGRA top (climatology mean → flight-day analysis)
-        // is reported, not hidden.
-        let below = mean_wind(&lv, geometric(top)).unwrap();
-        let above = mean_wind_extended(&lv, &prof, flag, geometric(top) + 1.0).unwrap();
-        report.push(format!("F{f} Δu {:+.1} Δv {:+.1}", above.u - below.u, above.v - below.v));
+        // Not the IGRA climatology: at the IGRA top the flight-day wind is the
+        // ERA5 value, whatever the climatological mean is (reported).
+        let z = geometric(igra_top);
+        let fd = flight_day_mean_wind(&prof, flag, z).unwrap();
+        let clim = mean_wind(&lv, z).unwrap();
+        assert_eq!(fd.flag, flag);
+        report.push(format!("F{f} ERA5 − IGRA mean at {igra_top:.0} m': Δu {:+.1} Δv {:+.1}; 1000 hPa at {bottom:.0} m'; zero above {era_top:.0} m' (【找不到】)", fd.u - clim.u, fd.v - clim.v));
     }
-    // Counterexample: reading ERA5 geopotential heights as geometric heights
-    // misses the stored wind at the upper levels (z − H ≈ 350 m at 47 km).
-    let (_, an) = era5_flight(&csv, 7);
+    // Counterexamples. (1) The rejected join (IGRA climatology below its top,
+    // ERA5 above) gives the climatological mean, not the flight-day wind, at
+    // low altitude: it would fail the level check above.
+    let (liftoff, an) = era5_flight(&csv, 7);
+    let w = (minutes(&liftoff) - minutes(&an[0].0)) as f64 / 60.0;
+    let prof = era5_time_blend(&an[0].1, &an[1].1, w);
+    let joined = |z: f64| mean_wind(&lv, z).unwrap_or_else(|| flight_day_mean_wind(&prof, ERA5_FLAG, z).unwrap());
+    let l = prof[5];
+    assert!((joined(geometric(l.zh_m)).u - l.u).abs() > 1e-6, "the join should differ from the flight-day wind");
+    // (2) Reading ERA5 geopotential heights as geometric heights misses the
+    // stored wind at the upper levels (z − H ≈ 350 m at 47 km).
     let l = an[0].1[an[0].1.len() - 2];
-    let naive = mean_wind_extended(&lv, &an[0].1, ERA5_FLAG, l.zh_m).unwrap();
+    let naive = flight_day_mean_wind(&an[0].1, ERA5_FLAG, l.zh_m).unwrap();
     assert!((naive.u - l.u).abs() > 1e-6);
-    // Flight 15: no liftoff time in the manifest → no flight-day profile, IGRA
-    // only; above the IGRA top the zero applies, and the flight is flagged.
+    // Flight 15: no liftoff time in the manifest, so no ERA5 flight-day
+    // profile in the extract; it is flagged (its flight-day wind would come
+    // from the radiosonde of the day, not in this PR).
     assert!(!csv.lines().skip(1).any(|r| r.starts_with("15,")));
-    let m = mean_wind_extended(&lv, &[], NO_LIFTOFF_FLAG, geometric(top) + 1.0).unwrap();
-    assert_eq!((m.u, m.flag), (0.0, NO_DATA_FLAG));
+    assert!(flight_day_mean_wind(&[], NO_LIFTOFF_FLAG, 1000.0).is_none());
     assert!(NO_LIFTOFF_FLAG.contains("無升空時刻") && ERA5T_FLAG.contains("ERA5T 初步"));
     assert!(ERA5_FLAG.contains("Contains modified Copernicus Climate Change Service information"));
+    assert!(BELOW_ERA5_FLAG.contains("【推導】") && NO_DATA_FLAG.contains("【找不到】"));
     // Domain.
-    assert!(try_mean_wind_extended(&lv, &[], ERA5_FLAG, geometric(lv[0].gph_m) - 1.0).is_err());
+    assert!(try_flight_day_mean_wind(&[], ERA5_FLAG, 1000.0).is_err());
     let mut bad = an[0].1.clone();
     bad.swap(3, 4);
-    assert!(try_mean_wind_extended(&lv, &bad, ERA5_FLAG, 40_000.0).is_err());
-    assert!(try_mean_wind_extended(&lv, &an[0].1, ERA5_FLAG, f64::NAN).is_err());
-    println!("C105 wind ERA5 above IGRA top ({top:.0} m'): {}", report.join(", "));
+    assert!(try_flight_day_mean_wind(&bad, ERA5_FLAG, 40_000.0).is_err());
+    let mut nan = an[0].1.clone();
+    nan[2].u = f64::NAN;
+    assert!(try_flight_day_mean_wind(&nan, ERA5_FLAG, 40_000.0).is_err());
+    assert!(try_flight_day_mean_wind(&an[0].1, ERA5_FLAG, f64::NAN).is_err());
+    for r in &report {
+        println!("C105 flight-day wind: {r}");
+    }
 }

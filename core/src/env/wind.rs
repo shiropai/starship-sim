@@ -46,23 +46,30 @@
 //!    horizontal the spectra apply; in between, both (`flight_regime`).
 //!    The caller is responsible for the frame mapping.
 //!
-//!    1,000 – 2,000 ft: MIL-F-8785C defines a low-altitude model
-//!    below 1,000 ft and a medium/high-altitude model above 2,000 ft and
-//!    leaves the band between undefined. This module does not use the
-//!    MIL-F-8785C models: σ and L come from TM Tables 2-70 / 2-71, which
-//!    tabulate the band itself (Table 2-70 rows at 304.8 m = 1,000 ft and
-//!    762 m = 2,500 ft, Table 2-71 from 1 km). So no interpolation across the
-//!    gap is made and no model adjustment (§16.1 rule 9) is needed; the TM
-//!    gives the values there and they are linear between its rows【推導】.
+//!    Low-altitude edge: this module does not use the MIL-F-8785C models
+//!    (cited, not yet read: data/reference/mil_f_8785c.yaml). σ and L come
+//!    from TM Tables 2-70 / 2-71, whose own rows cover the low-altitude band
+//!    (Table 2-70 rows at 304.8 m and 762 m, each a step in the table, and
+//!    Table 2-71 from 1 km; D-85 review 1 ruling 1). So no interpolation
+//!    across an undefined band is made and no model adjustment (§16.1 rule 9)
+//!    is needed; the values are linear between the TM's rows【推導】.
 //!
-//! 3. Mean wind above the IGRA top level from ERA5 (Duet D-85): flight-day
-//!    profiles at the 0.25° grid point next to Pad 1 (data/reference/era5/,
-//!    see its manifest.yaml: ARCO-ERA5, Hersbach et al. 2020,
-//!    doi:10.1002/qj.3803; licence: "Contains modified Copernicus Climate
-//!    Change Service information"). `mean_wind_extended` uses IGRA up to its
-//!    top level, ERA5 above it to the ERA5 top level (1 hPa), and zero with
-//!    `NO_DATA_FLAG` above that (no upper-atmosphere wind model here: HWM14
-//!    is not used). Every output carries the flag of the data it came from.
+//! 3. Flight-day mean wind from ERA5 (Duet D-85, with supervisor round 7
+//!    follow-up 2 folded in): the whole column of a flight's mean wind comes
+//!    from the flight-day ERA5 profile at the 0.25° grid point next to Pad 1
+//!    (data/reference/era5/, see its manifest.yaml: ARCO-ERA5, Hersbach et
+//!    al. 2020, doi:10.1002/qj.3803; licence: "Contains modified Copernicus
+//!    Climate Change Service information"). The IGRA climatology (`mean_wind`)
+//!    is not joined to it: a climatological mean below one height and a
+//!    flight-day analysis above it is physically inconsistent (D-85 review 1
+//!    ruling 3); the IGRA statistics stay for statistics and Monte Carlo.
+//!    `flight_day_mean_wind` interpolates the ERA5 levels linearly in
+//!    geopotential height; below the lowest ERA5 level (1000 hPa, about
+//!    100 – 210 m') it holds that level's wind with `BELOW_ERA5_FLAG`
+//!    【推導】 (the extract has no flight-day surface wind); above the ERA5 top
+//!    (1 hPa) it is zero with `NO_DATA_FLAG`【找不到】 (no upper-atmosphere
+//!    wind model here: HWM14 is not used). Every output carries the flag of
+//!    the data it came from.
 
 use crate::env::us1976;
 use crate::gnc::check::{finite, InputError};
@@ -451,7 +458,9 @@ pub fn try_classical_gust(g: &ClassicalGust, a: f64, hb: f64, lambda: f64, h: f6
 /// turbulence σ [m/s], scale L [m] and gust half-width dm [m],
 ///   Vm = k σ √(1 − (2/π) tan⁻¹(1 / (π dm / L))),
 /// with k the multiple of the fractional standard deviation (the TM's
-/// assumption (1): k = 2.8).
+/// assumption (1): k = 2.8). The nominal k is that printed 2.8 with
+/// `NASA1997_K_FLAG` (D-85 review 1 ruling 2): Table 2-63 matches k ≈ 2.7.
+pub const NASA1997_K_FLAG: &str = "來源內部不一致（未解釋系統差） TM-2008-215633 eq. 2.82 prints k = 2.8; Table 2-63 matches k = 2.7";
 pub fn nasa1997_magnitude(k: f64, sigma: f64, scale: f64, dm: f64) -> f64 {
     // tan⁻¹(1 / (π dm / L)) = atan2(L, π dm) for L, dm > 0.
     k * sigma * (1.0 - 2.0 / PI * crate::math::atan2(scale, PI * dm)).max(0.0).sqrt()
@@ -509,42 +518,41 @@ pub fn era5_time_blend(a: &[Era5Level], b: &[Era5Level], f: f64) -> Vec<Era5Leve
         .collect()
 }
 
-/// Mean wind at geometric altitude `z` [m]: the IGRA statistics (flag
-/// `IGRA_FLAG`) up to their top level; above it the ERA5 profile, linear in
-/// geopotential height between levels (flag `era5_flag`, spreads 0: one
-/// analysis, no spread given【找不到】); above the ERA5 top, zero with
-/// `NO_DATA_FLAG`. With no ERA5 profile (`era5` empty) the zero applies
-/// right above the IGRA top. None below the IGRA bottom level.
-pub fn mean_wind_extended(igra: &[WindLevel], era5: &[Era5Level], era5_flag: &'static str, z: f64) -> Option<MeanWind> {
-    if let Some(m) = mean_wind(igra, z) {
-        return Some(m);
-    }
+/// Flag on the flight-day mean wind below the lowest ERA5 pressure level:
+/// that level's wind is held down to the ground【推導】.
+pub const BELOW_ERA5_FLAG: &str = "【推導】 below the lowest ERA5 level: that level's wind held (no flight-day surface wind in the ERA5 extract)";
+
+/// Flight-day mean wind at geometric altitude `z` [m] from one flight's ERA5
+/// profile (levels sorted by geopotential height): linear in geopotential
+/// height between levels (flag `era5_flag`; spreads 0: one analysis, no
+/// spread given【找不到】); below the lowest level that level's wind with
+/// `BELOW_ERA5_FLAG`; above the top level zero with `NO_DATA_FLAG`. None for
+/// an empty profile.
+pub fn flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64) -> Option<MeanWind> {
+    let (first, last) = (era5.first()?, era5.last()?);
     let h = us1976::geopotential(z);
-    if h < igra.first()?.gph_m {
-        return None;
-    }
-    let zero = MeanWind { u: 0.0, v: 0.0, u_sd: 0.0, v_sd: 0.0, flag: NO_DATA_FLAG };
-    let (Some(first), Some(last)) = (era5.first(), era5.last()) else { return Some(zero) };
+    let at = |u: f64, v: f64, flag: &'static str| MeanWind { u, v, u_sd: 0.0, v_sd: 0.0, flag };
     if h > last.zh_m {
-        return Some(zero);
+        return Some(at(0.0, 0.0, NO_DATA_FLAG));
     }
-    if h <= first.zh_m {
-        return Some(MeanWind { u: first.u, v: first.v, u_sd: 0.0, v_sd: 0.0, flag: era5_flag });
+    if h < first.zh_m {
+        return Some(at(first.u, first.v, BELOW_ERA5_FLAG));
     }
     for w in era5.windows(2) {
         if h <= w[1].zh_m {
             let f = (h - w[0].zh_m) / (w[1].zh_m - w[0].zh_m);
-            return Some(MeanWind { u: w[0].u + f * (w[1].u - w[0].u), v: w[0].v + f * (w[1].v - w[0].v), u_sd: 0.0, v_sd: 0.0, flag: era5_flag });
+            return Some(at(w[0].u + f * (w[1].u - w[0].u), w[0].v + f * (w[1].v - w[0].v), era5_flag));
         }
     }
-    Some(zero)
+    Some(at(first.u, first.v, era5_flag)) // a single level, h equal to it
 }
 
-/// Checked `mean_wind_extended`: IGRA levels as in `try_mean_wind`; ERA5
-/// levels finite with strictly increasing heights; `z` finite and not below
-/// the IGRA bottom level.
-pub fn try_mean_wind_extended(igra: &[WindLevel], era5: &[Era5Level], era5_flag: &'static str, z: f64) -> Result<MeanWind, InputError> {
-    check_levels(igra)?;
+/// Checked `flight_day_mean_wind`: at least one level, levels finite with
+/// strictly increasing heights; `z` finite.
+pub fn try_flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64) -> Result<MeanWind, InputError> {
+    if era5.is_empty() {
+        return Err(InputError::OutOfDomain("era5"));
+    }
     for l in era5 {
         for (n, x) in [("era5.zh_m", l.zh_m), ("era5.u", l.u), ("era5.v", l.v)] {
             finite(n, x)?;
@@ -554,5 +562,5 @@ pub fn try_mean_wind_extended(igra: &[WindLevel], era5: &[Era5Level], era5_flag:
         return Err(InputError::OutOfDomain("era5"));
     }
     finite("z", z)?;
-    mean_wind_extended(igra, era5, era5_flag, z).ok_or(InputError::OutOfDomain("z"))
+    flight_day_mean_wind(era5, era5_flag, z).ok_or(InputError::OutOfDomain("era5"))
 }
