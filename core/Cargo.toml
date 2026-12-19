@@ -310,5 +310,9 @@ name = "C133_separation"
 path = "../tests/checkpoints/C133_separation.rs"
 
 [[test]]
+name = "C108_catalytic_brackets"
+path = "../tests/checkpoints/C108_catalytic_brackets.rs"
+
+[[test]]
 name = "C105_true_atmosphere"
 path = "../tests/checkpoints/C105_true_atmosphere.rs"
