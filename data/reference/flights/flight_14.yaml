@@ -1,0 +1,219 @@
+# C119 / D-43: Starship Flight 14 event timeline (planned vs actual).
+# Rules: data/reference/flights/README.md; checked by tests/lint/flight_timeline.test.ts.
+flight: 14
+configuration: v3
+configuration_evidence:
+  derivation: 【推導】 The Flight 14 page says the booster ignited "all of its 33 Raptor 3 engines" (paragraph 2); the Flight 12 page calls Flight 12 the first V3 flight and the Flight 11 page calls Flight 11 the final second-generation flight, so Flight 14 is V3. The Flight 14 page, as read, does not itself write "V3" for the vehicles.
+  source: spacex_f14
+sources:
+- id: spacex_f14
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-14
+  title: Starship Flight 14
+  page_date: '2026-09-28'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: spacex_f14_video
+  publisher: SpaceX
+  url: https://www.spacex.com/content/starship-flight-tests/flight-14
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+  title: Starship Flight 14 (video page)
+  page_date: '2026-09-28'
+  used_for: Same first recap paragraph as the launch page; no other text used.
+- id: spacex_f11
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-11
+  title: Starship's Eleventh Flight Test
+  page_date: '2025-10-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+  used_for: Configuration only (final second-generation flight).
+- id: spacex_f12
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-12
+  title: Starship's Twelfth Flight Test
+  page_date: '2026-05-22'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+  used_for: Configuration only (first V3 flight).
+note: Planned times are SpaceX's pre-flight timeline ("All Times Approximate"), T+ from liftoff as printed. Actual entries are only what the official recap states, quoted; a time is given only where the text states one (then marked approximate, as written). Clock times are as written (CT), not converted.
+planned:
+  status: published
+  source: spacex_f14
+  locator: Flight Timeline table ("All Times Approximate")
+  events:
+  - event: liftoff
+    label: Liftoff
+    t_plus: 00:00:00
+    t_plus_s: 0
+  - event: max_q
+    label: Max Q
+    t_plus: 00:00:58
+    t_plus_s: 58
+  - event: meco
+    label: Super Heavy MECO (most engines cut off)
+    t_plus: 00:02:20
+    t_plus_s: 140
+  - event: hot_staging
+    label: Hot-staging (Starship Raptor ignition and stage separation)
+    t_plus: 00:02:22
+    t_plus_s: 142
+  - event: boostback_start
+    label: Super Heavy boostback burn start
+    t_plus: 00:02:27
+    t_plus_s: 147
+  - event: boostback_end
+    label: Super Heavy boostback burn shutdown
+    t_plus: 00:03:07
+    t_plus_s: 187
+  - event: booster_landing_burn_start
+    label: Super Heavy landing burn start
+    t_plus: 00:06:36
+    t_plus_s: 396
+  - event: booster_landing_burn_end
+    label: Super Heavy landing burn shutdown
+    t_plus: 00:07:01
+    t_plus_s: 421
+  - event: seco
+    label: Starship engine cutoff
+    t_plus: 00:08:11
+    t_plus_s: 491
+  - event: orbit_insertion_start
+    label: Starship orbital insertion burn start
+    t_plus: 00:25:17
+    t_plus_s: 1517
+  - event: orbit_insertion_end
+    label: Starship orbital insertion burn shutdown
+    t_plus: 00:25:36
+    t_plus_s: 1536
+  - event: payload_deploy_start
+    label: Payload deploy start
+    t_plus: 00:34:07
+    t_plus_s: 2047
+  - event: payload_deploy_end
+    label: Payload deploy complete
+    t_plus: 01:04:39
+    t_plus_s: 3879
+  - event: deorbit_burn_start
+    label: Deorbit burn start
+    t_plus: 08:52:37
+    t_plus_s: 31957
+  - event: deorbit_burn_end
+    label: Deorbit burn shutdown
+    t_plus: 08:52:48
+    t_plus_s: 31968
+  - event: entry
+    label: Starship entry
+    t_plus: 09:28:56
+    t_plus_s: 34136
+  - event: transonic
+    label: Starship is transonic
+    t_plus: 09:47:29
+    t_plus_s: 35249
+  - event: subsonic
+    label: Starship is subsonic
+    t_plus: 09:48:07
+    t_plus_s: 35287
+  - event: ship_landing_burn_start
+    label: Landing burn start
+    t_plus: 09:50:11
+    t_plus_s: 35411
+  - event: ship_flip
+    label: Landing flip
+    t_plus: 09:50:13
+    t_plus_s: 35413
+  - event: ship_burn_3_to_2
+    label: Landing burn 3 to 2 engines
+    t_plus: 09:50:21
+    t_plus_s: 35421
+  - event: ship_burn_2_to_1
+    label: Landing burn 2 to 1 engine
+    t_plus: 09:50:28
+    t_plus_s: 35428
+  - event: ship_splashdown
+    label: An exciting landing!
+    t_plus: 09:50:30
+    t_plus_s: 35430
+  note: The page does not say whether the posted timeline was changed after the flight team decided to limit time on orbit (recap paragraph 7), so the table is kept as the plan; the deorbit and landing times may not be what happened.
+actual:
+  search_log: '2026-12-13: FAA General Statements page (https://www.faa.gov/newsroom/statements/general-statements, first 100000 of 120000 characters; the page text reaches back only to about 2025-03-14) read for Starship Flight 7-15 statements: they give mishap findings, hazard areas and air-traffic effects but no event times, so no actual time below comes from the FAA.'
+  events:
+  - event: liftoff
+    date: '2026-09-28'
+    clock_local: 07:48
+    time_zone: CT (US Central, as written)
+    quoted_time: 7:48 a.m. CT
+    quote: On Monday, September 28 at 7:48 a.m. CT, Starship lifted off from Starbase, Texas on its 14th flight and first attempt to go to orbit.
+    locator: Flight recap, paragraph 1
+    source: spacex_f14
+  - event: booster_engine_out
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: During the initial climb to space, a single Raptor engine on the booster shutdown.
+    source: spacex_f14
+    locator: Flight recap, paragraph 2
+  - event: boostback
+    engines:
+      lit: 31
+      planned: 33
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Super Heavy performed its directional flip maneuver and relit 31 of the planned 33 Raptor engines for the boostback burn.
+    source: spacex_f14
+    locator: Flight recap, paragraph 3
+  - event: booster_landing_burn
+    engines:
+      lit: 11
+      planned: 13
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: reignited 11 of the planned 13 engines for the high-thrust portion of the landing burn before down-selecting to five engines
+    source: spacex_f14
+    locator: Flight recap, paragraph 3
+  - event: booster_splashdown
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: then down to three engines before splashing down in the Gulf.
+    source: spacex_f14
+    locator: Flight recap, paragraph 3
+  - event: booster_fts
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Upon landing burn shutdown, the Super Heavy's flight termination system was triggered in a demonstration of the safety hardware.
+    source: spacex_f14
+    locator: Flight recap, paragraph 3
+  - event: ship_engine_out
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: During Starship's ascent burn, a single Raptor vacuum engine shut down early. Starship still achieved its planned, passively safe suborbital trajectory by burning its remaining five engines for longer than planned to compensate for the loss of thrust.
+    source: spacex_f14
+    locator: Flight recap, paragraph 4
+  - event: orbit_insertion
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Starship then reignited a single Raptor sea-level engine to perform an orbit insertion burn and entered into orbit around Earth for the first time.
+    source: spacex_f14
+    locator: Flight recap, paragraph 5
+  - event: payload_deploy
+    count:
+      value: 26
+      what: Starlink V3 satellites
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: deployed all 26 Starlink V3 satellites
+    source: spacex_f14
+    locator: Flight recap, paragraph 6
+  - event: deorbit_burn
+    note: 'Paragraph 7: the flight team decided to limit time on orbit because of the ascent engine issue.'
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Starship then relit a single Raptor sea-level engine and performed its first ever deorbit burn.
+    source: spacex_f14
+    locator: Flight recap, paragraph 8
+  - event: ship_splashdown
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: concluded with the vehicle relighting all three Raptor sea-level engines in a landing burn and flip maneuver before splashing down on target in the Pacific Ocean.
+    source: spacex_f14
+    locator: Flight recap, paragraph 9

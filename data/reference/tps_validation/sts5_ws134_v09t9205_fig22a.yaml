@@ -1,0 +1,109 @@
+# STS-5, Gong et al. (1987, NASA TM-88278), fig. 22(a) (p. 47, PDF page 49,
+# upper plot): measured aluminium structural temperature on the lower glove
+# at WS134, V09T9205 (open circles). y: temperature, deg F (axis from
+# -50); x: time from entry interface (400 000 ft), s. The two SPAR curves
+# (80 % and 100 % TPS thickness) are not digitized. Many circles touch
+# their neighbours and are excluded.
+# D-47 (C132). Digitized 2026-12-14 by Duet; regenerate with the commands in
+# tools/c132_digitize_yaml.py. The page image is not committed.
+source:
+  id: gong1987
+  title: "Comparison of Flight-Measured and Calculated Temperatures on the Space Shuttle Orbiter"
+  author: "Leslie Gong; William L. Ko; Robert D. Quinn; W. Lance Richards"
+  publisher: "NASA Ames Research Center, Dryden Flight Research Facility, Edwards, California"
+  report: "NASA TM-88278"
+  date: "1987-11"
+  url: "https://ntrs.nasa.gov/api/citations/19880002647/downloads/19880002647.pdf"
+  ntrs_id: "19880002647"
+  sha256: "87f194bc1e03c3434e465a425d0332a2d67a8a3cca80fe8cee0499fa4a4a9a50"
+  bytes: 2371833
+  read_date: "2026-12-14"
+  page_offset_note: "printed page n is PDF page n+2"
+figure:
+  number: "22(a)"
+  caption: "Comparisons of calculated and measured aluminum structural temperatures, WS134. (a) Lower glove."
+  page: 47
+  pdf_page: 49
+  measurement: V09T9205
+  location: "WS134 (wing station 134), lower glove, aluminium structure under the TPS; locations in report fig. 10 (p. 22, PDF page 24)"
+  quantity: "aluminium structural temperature, flight measurement V09T9205"
+  units: { t_s: "s from entry interface (400 000 ft)", temperature_F: "deg F" }
+  axes: { x: { name: t_s, min: 0, max: 3000 }, y: { name: temperature_F, min: -50, max: 150 } }
+  report_statements:
+    - "'The measured temperatures appear to agree with the calculated values up to touchdown, assuming 100-percent TPS thickness' (p. 10, PDF page 12)"
+    - "all measured structural data deviate from the calculations from t = 1800 s, attributed to internal forced convective cooling by outside air (p. 10)"
+heating_condition:
+  flight: "STS-5 entry, measured (report fig. 2; digitized in sts5_trajectory_fig2.yaml)"
+  statements:
+    - { text: "t = 0 s is the start of entry, defined at an altitude of 400 000 ft; total entry time 1821 s (touchdown)", page: 3, pdf_page: 5 }
+    - { text: "external heating rates from the thin-skin program THEOSKN, run on the measured trajectory", page: 6, pdf_page: 8 }
+    - { text: "wing lower surfaces (WS134, WS240, WS328): laminar heating up to t = 1160 s, turbulent from 1160 s to the end of the flight; laminar from the Blasius skin friction with Pr^-0.6 and Eckert's reference enthalpy, turbulent with the van Driest transformation and a Reynolds analogy factor of 1.1", page: 6, pdf_page: 8 }
+    - { text: "the text does not say whether the WS134 lower glove took the wing or the glove heating method above; the structure under the TPS was computed with SPAR from the TPS heating", page: 6, pdf_page: 8 }
+    - { text: "external surface emissivity 0.85 for HRSI tiles, 0.80 for LRSI tiles and FRSI; TPS modelled at 80 % and 100 % of its thickness", page: 5, pdf_page: 7 }
+    - { text: "the report's calculated curves (SPAR, plotted beside the markers) are not digitized here", page: 47, pdf_page: 49 }
+capture:
+  pdf_page: 49
+  render: "pdftoppm -r 600 -f 49 -l 49 -gray"
+  axes: "tools/c132_digitize_gong1987.py: the temperature axis and the time axis fitted as straight lines; calibration points are their crossing (the labelled lower-left values) and the centres of the labelled ticks where they leave their axis; affine map by least squares"
+  fits: "open-circle template (FFT correlation) over the plot box, score above 0.6, one peak per 18 px, legend box masked; outline fits A and B moved +-6 px; overlapping or touching markers excluded"
+  uncertainty_rule: "per axis: calibration max abs residual + max(2 px, |A - B| px along that axis) / (px per unit). A = outline fit maximizing dark on the outline, B = the same minus half the dark on rings just inside and outside; the value is B. A bound on reading the figure, not a standard deviation, and not the thermocouple or trajectory error, which the report does not give."
+  original_figure_committed: false
+  scripts:
+    - { path: tools/c132_digitize_common.py, sha256: 59f10a12f82b7f3e32efccee4e19f0885bd3f98c1e6d4176df838b0a3a10698a }
+    - { path: tools/c132_digitize_gong1987.py, sha256: d2a0a70578ead240055decd93e8ca19befe0135b2ea0415faad47e67d3cae934 }
+    - { path: tools/c132_digitize_yaml.py, sha256: 72dca60d05999d39e2c2de41bb92639ebc6e5980b903975964c09fb664359f8a }
+calibration:
+  max_abs_residual: { t_s: 7.7399, temperature_F: 0.7892 }
+  px_per_unit: { t_s: 0.8990, temperature_F: 9.0120 }
+  ticks_not_found: []
+  columns: [col_px, row_px, t_s, temperature_F]
+  points:
+    - [1342.04, 2372.42, 0, -50]
+    - [1794.00, 2372.02, 500, -50]
+    - [2240.00, 2371.63, 1000, -50]
+    - [2682.00, 2371.24, 1500, -50]
+    - [3134.00, 2370.84, 2000, -50]
+    - [3588.00, 2370.44, 2500, -50]
+    - [4042.00, 2370.03, 3000, -50]
+    - [1339.97, 1931.00, 0, 0]
+    - [1337.83, 1473.00, 0, 50]
+    - [1335.71, 1019.50, 0, 100]
+    - [1333.63, 573.00, 0, 150]
+marker_columns: [t_s, temperature_F, u_t_s, u_temperature_F, page_A, page_B, size_A_px, size_B_px]
+markers:
+  - [44.45, 20.7, 9.96, 1.01, [1378.00, 1736.00], [1378.50, 1737.50], 23, 23]
+  - [1248.19, 39.1, 9.96, 1.01, [2459.00, 1569.00], [2459.50, 1569.50], 22, 23]
+  - [1299.45, 40.9, 9.96, 1.01, [2504.00, 1554.00], [2505.50, 1553.50], 23, 23]
+  - [1350.76, 43.9, 9.96, 1.01, [2550.00, 1526.00], [2551.50, 1526.00], 23, 23]
+  - [1394.39, 49.7, 9.96, 1.01, [2590.00, 1472.00], [2590.50, 1473.50], 23, 23]
+  - [1449.64, 53.6, 9.96, 1.01, [2640.00, 1437.00], [2640.00, 1438.00], 23, 23]
+  - [1498.82, 59.2, 9.96, 1.01, [2684.00, 1388.00], [2684.00, 1388.00], 23, 23]
+  - [1553.53, 63.7, 9.96, 1.01, [2733.00, 1347.00], [2733.00, 1347.00], 23, 23]
+  - [1600.04, 71.8, 9.96, 1.01, [2774.00, 1274.00], [2774.50, 1274.00], 23, 23]
+  - [1654.45, 82.9, 9.96, 1.01, [2822.00, 1174.00], [2823.00, 1174.00], 23, 23]
+  - [1707.17, 93.3, 9.96, 1.01, [2870.00, 1080.00], [2870.00, 1080.00], 23, 23]
+  - [2016.17, 97.8, 9.96, 1.01, [3146.00, 1040.00], [3147.50, 1039.50], 23, 23]
+  - [2266.34, 106.1, 9.96, 1.01, [3372.00, 964.00], [3372.00, 964.00], 23, 23]
+  - [2571.11, 116.1, 9.96, 1.01, [3644.00, 874.00], [3645.50, 873.00], 23, 23]
+  - [3031.84, 116.3, 9.96, 1.01, [4059.00, 871.00], [4059.50, 870.50], 23, 23]
+excluded:
+  # no value is given; reason overlap = outline overlaps a neighbour, touch = ring outside the outline over
+  # 25 % dark, ambiguous_shape = fig. 2 shape not readable (see tools/c132_digitize_gong1987.py)
+  - { reason: touch, kind: circle, page_B: [1428.50, 1720.50], size_B_px: 23, outside_dark: 0.309 }
+  - { reason: touch, kind: circle, page_B: [1518.50, 1739.50], size_B_px: 23, outside_dark: 0.341 }
+  - { reason: touch, kind: circle, page_B: [1568.50, 1743.50], size_B_px: 23, outside_dark: 0.313 }
+  - { reason: touch, kind: circle, page_B: [1789.50, 1737.50], size_B_px: 23, outside_dark: 0.368 }
+  - { reason: touch, kind: circle, page_B: [1838.50, 1738.50], size_B_px: 23, outside_dark: 0.293 }
+  - { reason: touch, kind: circle, page_B: [1928.50, 1737.50], size_B_px: 23, outside_dark: 0.350 }
+  - { reason: overlap, kind: circle, page_B: [1974.50, 1736.50], size_B_px: 23, outside_dark: 0.339 }
+  - { reason: overlap, kind: circle, page_B: [2014.50, 1738.50], size_B_px: 23, outside_dark: 0.315 }
+  - { reason: touch, kind: circle, page_B: [2200.50, 1722.50], size_B_px: 23, outside_dark: 0.333 }
+  - { reason: touch, kind: circle, page_B: [2245.50, 1722.50], size_B_px: 23, outside_dark: 0.303 }
+  - { reason: touch, kind: circle, page_B: [2338.50, 1675.50], size_B_px: 23, outside_dark: 0.457 }
+  - { reason: touch, kind: circle, page_B: [2380.50, 1647.50], size_B_px: 23, outside_dark: 0.305 }
+  - { reason: touch, kind: circle, page_B: [2420.00, 1619.00], size_B_px: 22, outside_dark: 0.289 }
+  - { reason: touch, kind: circle, page_B: [3230.00, 992.00], size_B_px: 23, outside_dark: 0.280 }
+  - { reason: touch, kind: circle, page_B: [3418.00, 936.00], size_B_px: 23, outside_dark: 0.260 }
+  - { reason: overlap, kind: circle, page_B: [3789.50, 874.50], size_B_px: 23, outside_dark: 0.167 }
+  - { reason: overlap, kind: circle, page_B: [3829.50, 873.50], size_B_px: 23, outside_dark: 0.291 }
+  - { reason: touch, kind: circle, page_B: [3920.50, 875.50], size_B_px: 23, outside_dark: 0.309 }

@@ -5,8 +5,8 @@
 //! back face: adiabatic. Material properties per cell (k, ρ, c_p) come from
 //! the caller (sourced or design values in vehicle.yaml), none are built in.
 
-use crate::gnc::check;
-use crate::gnc::InputError;
+use crate::check;
+use crate::check::InputError;
 
 #[derive(Clone, Debug)]
 pub struct Wall {

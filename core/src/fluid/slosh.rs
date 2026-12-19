@@ -16,7 +16,7 @@
 //! constant lateral acceleration gives the equilibrium tan θ = −a/g. The
 //! length follows the liquid depth through [`SloshPendulum::set_depth`].
 
-use super::check::{self, InputError};
+use crate::check::{self, InputError};
 use crate::math::{cos, sin, tanh};
 
 /// J₀ and J₁ by power series (accurate to double precision for |x| < 8).

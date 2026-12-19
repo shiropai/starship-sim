@@ -1,0 +1,433 @@
+{
+ "note": "C73 unit audit (D-59): report only, data files are not changed. Classes and lists in tools/c73_units_audit.mjs; listed = values whose unit is missing or nonconforming.",
+ "sources": {
+  "SP811_CH4": "NIST SP 811, NIST Guide to the SI, Chapter 4: The Two Classes of SI Units and the SI Prefixes, Tables 1, 3, 5. NIST Physical Measurement Laboratory, created 2016-01-28, updated 2025-08-18. https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes (read 2026-12-15)",
+  "SP811_CH5": "NIST SP 811, NIST Guide to the SI, Chapter 5: Units Outside the SI, Table 6 (§5.1.1) and Table 11 (§5.3.2). NIST, created 2016-01-28, updated 2025-12-08. https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si (read 2026-12-15)",
+  "SP811_CH7": "NIST SP 811, NIST Guide to the SI, Chapter 7: Rules and Style Conventions for Expressing Values of Quantities, §7.10, §7.10.2, §7.14. NIST, created 2016-01-28, updated 2025-08-18. https://nist.gov/pml/special-publication-811/nist-guide-si-chapter-7-rules-and-style-conventions-expressing-values (read 2026-12-15)",
+  "SP811_APPB": "NIST SP 811, NIST Guide to the SI, Appendix B: Conversion Factors, §B.3 and §B.6 (boldface factors are exact). NIST, created 2016-02-01, updated 2025-08-18. https://www.nist.gov/node/777686 (read 2026-12-15)",
+  "SWPC_F107": "F10.7 cm Radio Emissions. NOAA / NWS Space Weather Prediction Center, no date on the page. https://www.spaceweather.gov/phenomena/f107-cm-radio-emissions (read 2026-12-15)"
+ },
+ "conversions": {
+  "ft": {
+   "factor": 0.3048,
+   "si": "m",
+   "source": "SP811_APPB",
+   "exact": true
+  },
+  "atm": {
+   "factor": 101325,
+   "si": "Pa",
+   "source": "SP811_APPB",
+   "exact": true
+  },
+  "sfu": {
+   "factor": 1e-22,
+   "si": "W m^-2 Hz^-1",
+   "source": "SWPC_F107",
+   "exact": true
+  }
+ },
+ "total": 456,
+ "by_kind": {
+  "none": 1,
+  "numerical": 43,
+  "physical": 412
+ },
+ "by_class": {
+  "si": 397,
+  "accepted": 46,
+  "converted": 10,
+  "nonconforming": 3,
+  "missing": 0
+ },
+ "units": {
+  "1": {
+   "class": "si",
+   "symbols": [
+    "1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH7"
+   ],
+   "count": 96
+  },
+  "%": {
+   "class": "accepted",
+   "symbols": [
+    "%"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH7"
+   ],
+   "to_si": 0.01,
+   "count": 9
+  },
+  "-": {
+   "class": "nonconforming",
+   "symbols": [],
+   "issues": [
+    "\"-\" is not a unit expression"
+   ],
+   "count": 1
+  },
+  "1/ft": {
+   "class": "converted",
+   "symbols": [
+    "ft^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_APPB"
+   ],
+   "to_si": 3.28083989501,
+   "count": 1
+  },
+  "Hz": {
+   "class": "si",
+   "symbols": [
+    "Hz"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 26
+  },
+  "J/(kg K)": {
+   "class": "si",
+   "symbols": [
+    "J",
+    "kg^-1",
+    "K^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 6
+  },
+  "J/kg": {
+   "class": "si",
+   "symbols": [
+    "J",
+    "kg^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 5
+  },
+  "K": {
+   "class": "si",
+   "symbols": [
+    "K"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 22
+  },
+  "N": {
+   "class": "si",
+   "symbols": [
+    "N"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 12
+  },
+  "N/m": {
+   "class": "si",
+   "symbols": [
+    "N",
+    "m^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 2
+  },
+  "Pa": {
+   "class": "si",
+   "symbols": [
+    "Pa"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 36
+  },
+  "W/m^2": {
+   "class": "si",
+   "symbols": [
+    "W",
+    "m^-2"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 4
+  },
+  "W·s³/(m²·m³)·(m⁴/kg)^0.5": {
+   "class": "si",
+   "symbols": [
+    "W",
+    "s^3",
+    "m^-3",
+    "kg^-0.5"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 1
+  },
+  "deg": {
+   "class": "accepted",
+   "symbols": [
+    "deg"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 0.0174532925199,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 28
+  },
+  "deg/s": {
+   "class": "accepted",
+   "symbols": [
+    "deg",
+    "s^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4",
+    "SP811_CH5"
+   ],
+   "to_si": 0.0174532925199,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 7
+  },
+  "deg/sqrt(h)": {
+   "class": "accepted",
+   "symbols": [
+    "deg",
+    "h^-0.5"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 0.000290888208666,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 2
+  },
+  "kg": {
+   "class": "si",
+   "symbols": [
+    "kg"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 22
+  },
+  "kg m2": {
+   "class": "nonconforming",
+   "symbols": [
+    "kg",
+    "m^2"
+   ],
+   "issues": [
+    "exponent 2 written without ^ or a superscript"
+   ],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 2
+  },
+  "kg/(s·m^1.5·atm^0.5)": {
+   "class": "converted",
+   "symbols": [
+    "kg",
+    "s^-1",
+    "m^-1.5",
+    "atm^-0.5"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_APPB",
+    "SP811_CH4"
+   ],
+   "to_si": 0.00314153348974,
+   "count": 1
+  },
+  "kg/m^3": {
+   "class": "si",
+   "symbols": [
+    "kg",
+    "m^-3"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 5
+  },
+  "kg/s": {
+   "class": "si",
+   "symbols": [
+    "kg",
+    "s^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 1
+  },
+  "m": {
+   "class": "si",
+   "symbols": [
+    "m"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 43
+  },
+  "m/s": {
+   "class": "si",
+   "symbols": [
+    "m",
+    "s^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 23
+  },
+  "m/s^2": {
+   "class": "si",
+   "symbols": [
+    "m",
+    "s^-2"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 8
+  },
+  "m^2": {
+   "class": "si",
+   "symbols": [
+    "m^2"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 1
+  },
+  "m^3/s^2": {
+   "class": "si",
+   "symbols": [
+    "m^3",
+    "s^-2"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 1
+  },
+  "rad/s": {
+   "class": "si",
+   "symbols": [
+    "rad",
+    "s^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 1
+  },
+  "s": {
+   "class": "si",
+   "symbols": [
+    "s"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 82
+  },
+  "sfu": {
+   "class": "converted",
+   "symbols": [
+    "sfu"
+   ],
+   "issues": [],
+   "sources": [
+    "SWPC_F107"
+   ],
+   "to_si": 1e-22,
+   "count": 8
+  }
+ },
+ "listed": [
+  {
+   "file": "data/vehicle.yaml",
+   "path": "raptor.raptor3.l1.fuel_rich_gas_model",
+   "kind": "physical",
+   "unit": "-",
+   "class": "nonconforming",
+   "issues": [
+    "\"-\" is not a unit expression"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "path": "raptor.raptor3.l1.shaft_inertia_ox",
+   "kind": "physical",
+   "unit": "kg m2",
+   "class": "nonconforming",
+   "issues": [
+    "exponent 2 written without ^ or a superscript"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "path": "raptor.raptor3.l1.shaft_inertia_fuel",
+   "kind": "physical",
+   "unit": "kg m2",
+   "class": "nonconforming",
+   "issues": [
+    "exponent 2 written without ^ or a superscript"
+   ]
+  }
+ ]
+}

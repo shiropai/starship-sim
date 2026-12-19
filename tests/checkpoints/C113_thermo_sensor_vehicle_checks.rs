@@ -239,7 +239,7 @@ fn flat_bodies(v: &[BodyState]) -> Vec<f64> {
     v.iter().flat_map(|s| s.r.iter().chain(s.v.iter()).chain(s.q.coords.iter()).chain(s.w.iter()).chain(std::iter::once(&s.m)).copied().collect::<Vec<_>>()).collect()
 }
 
-fn math1(name: &'static str, x0: f64, dom: Dom, c: fn(f64) -> Result<f64, starship_core::gnc::InputError>, u: fn(f64) -> f64) -> Api {
+fn math1(name: &'static str, x0: f64, dom: Dom, c: fn(f64) -> Result<f64, starship_core::check::InputError>, u: fn(f64) -> f64) -> Api {
     api(name, &[("x", x0, dom)], move |a| c(a[0]).map(|v| vec![v]).map_err(e), move |a| vec![u(a[0])])
 }
 
@@ -500,7 +500,7 @@ fn c113_cases_a_single_number_cannot_express() {
     assert!(try_stack_inertia(&neg).is_err());
 
     // Math: real-domain edges (reported as outside the domain, not as a NaN result).
-    use starship_core::gnc::InputError;
+    use starship_core::check::InputError;
     let ood = InputError::OutOfDomain;
     for x in [0.0, -0.0, -1.0] {
         assert!(math::try_ln(x) == Err(ood("x")) && math::try_log10(x) == Err(ood("x")), "log of {x} is outside the real domain");

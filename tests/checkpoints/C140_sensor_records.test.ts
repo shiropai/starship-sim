@@ -22,6 +22,12 @@
 //      from the one data sheet (range x g0, white noise ARW/60 sqrt(f), VRW/60
 //      sqrt(f), relative 1e-5) with the same conversion checked against the values
 //      sensors.yaml already holds; the level noise a/sqrt(3) (1e-5).
+// D-23 (integration, written after D-22): a record whose parameter is no longer
+// open must have been written into sensors.yaml: there the parameter has the
+// record's verdict as status, the record's candidate value and unit, and a note
+// or method citing D-23 (rules 1 and 2); every IMU sensor holds the one data
+// sheet's candidates and every level sensor the level candidate (rule 7,
+// relative 1e-5, replacing the check of the earlier LN-200 / ISA-100C values).
 // Each rule is also run on a broken copy of the records, which it must reject.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -71,18 +77,33 @@ const c140 = (d: Obj) => (d.c140 as Obj[]) ?? [];
 const key = (r: Obj) => `${r.sensor}.${r.param}`;
 const all = (d: Obj) => [...c79(d), ...c140(d)];
 
+/** D-23: errors if the record was not written into sensors.yaml as recorded. */
+function integrationErrors(r: Obj): string[] {
+  const n = atSensor(`sensors.${key(r)}`);
+  if (!isObj(n)) return [`${key(r)}: not in sensors.yaml`];
+  const e: string[] = [];
+  if (!NUMBERED.has(r.verdict as string)) e.push(`${key(r)}: not an open parameter, and a ${r.verdict} record has no value to write`);
+  if (n.status !== r.verdict) e.push(`${key(r)}: written as ${n.status}, record says ${r.verdict}`);
+  const c = isObj(r.candidate) ? r.candidate : {};
+  if (n.value !== c.value || n.unit !== c.unit) e.push(`${key(r)}: written ${n.value} ${n.unit}, record ${c.value} ${c.unit}`);
+  if (!/D-23/.test(`${n.note ?? ''} ${n.method ?? ''}`)) e.push(`${key(r)}: written value does not cite D-23`);
+  return e;
+}
+
 function rule1(d: Obj): string[] {
   const e: string[] = [];
   const want = openParams();
   const have = c79(d).map(key);
   for (const p of want) if (have.filter((x) => x === p).length !== 1) e.push(`${p}: ${have.filter((x) => x === p).length} records`);
-  for (const p of have) if (!want.includes(p)) e.push(`${p}: not an open parameter`);
+  for (const r of c79(d)) if (!want.includes(key(r))) e.push(...integrationErrors(r));
   return e;
 }
 
 function rule2(d: Obj): string[] {
   const e: string[] = [];
+  const open = openParams();
   for (const r of c79(d)) {
+    if (!open.includes(key(r))) { e.push(...integrationErrors(r)); continue; }
     const n = atSensor(`sensors.${key(r)}`);
     if (!isObj(n)) { e.push(`${key(r)}: not in sensors.yaml`); continue; }
     if (n.status !== r.current_status) e.push(`${key(r)}: status ${r.current_status} vs ${n.status}`);
@@ -211,16 +232,29 @@ function rule7(d: Obj): string[] {
       if (!(typeof got === 'number' && rel(got, v) < 1e-5)) e.push(`imu ${k}: ${got} vs ${v}`);
     }
   }
-  // The same conversion reproduces the values sensors.yaml already holds (LN-200 ARW, ISA-100C VRW).
-  const gyroNow = valueAt('sensors.sh_imu_rate_pitch.noise_sigma') as number;
-  if (rel(gyroNow, (0.07 / 60) * Math.sqrt(200)) > 1e-5) e.push(`conversion check: sensors.yaml gyro noise ${gyroNow}`);
-  const accNow = valueAt('sensors.sh_imu_accel_axial.noise_sigma') as number;
-  if (rel(accNow, (0.018 / 60) * Math.sqrt(200)) > 2e-3) e.push(`conversion check: sensors.yaml accel noise ${accNow}`);
+  // D-23: sensors.yaml holds the one data sheet's candidates for every IMU sensor.
+  if (imu && imu.verdict === 'analog') {
+    const c = imu.candidates as Record<string, Obj>;
+    for (const id of (imu.sensors as string[]) ?? []) {
+      const pre = byId.get(id)?.category === 'angular_rate' ? 'gyro' : 'accel';
+      const pairs: [string, string][] = [['sample_rate', 'sample_rate'], ['range_min', `${pre}_range_min`], ['range_max', `${pre}_range_max`], ['noise_sigma', `${pre}_noise_sigma`]];
+      for (const [p, k] of pairs) {
+        const now = valueAt(`sensors.${id}.${p}`) as number;
+        const want = c[k]?.value as number;
+        if (!(typeof now === 'number' && typeof want === 'number' && rel(now, want) < 1e-5)) e.push(`imu integration ${id}.${p}: sensors.yaml ${now} vs candidate ${want}`);
+      }
+    }
+  }
 
   const lv = item(d, 'level_gauges');
   if (lv && lv.verdict === 'analog') {
     const got = ((lv.candidates as Record<string, Obj>).noise_sigma?.value) as number;
     if (!(typeof got === 'number' && rel(got, 1 / Math.sqrt(3)) < 1e-5)) e.push(`level noise ${got} vs 1/sqrt(3)`);
+    // D-23: every level sensor holds the candidate.
+    for (const id of (lv.sensors as string[]) ?? []) {
+      const now = valueAt(`sensors.${id}.noise_sigma`) as number;
+      if (!(typeof now === 'number' && rel(now, got) < 1e-5)) e.push(`level integration ${id}: sensors.yaml ${now} vs candidate ${got}`);
+    }
   }
   return e;
 }
@@ -254,6 +288,9 @@ describe('C79 / C140 sensor records (D-22)', () => {
       [rule1, (d) => { c79(d).push({ ...clone(r79(d, 'sh_lox_level', 'sample_rate')), param: 'noise_sigma' }); }],
       [rule2, (d) => { r79(d, 'sh_gridfin_angle', 'sample_rate').current_value = 25; }],
       [rule2, (d) => { r79(d, 'ss_dynamic_pressure', 'range_max').placeholder = 50000; }],
+      // D-23 integration: the written value must be the record's.
+      [rule1, (d) => { (r79(d, 'ss_dynamic_pressure', 'range_min').candidate as Obj).value = 1; }],
+      [rule2, (d) => { r79(d, 'ss_dynamic_pressure', 'range_min').verdict = 'analog'; }],
       [rule3, (d) => { r79(d, 'sh_gridfin_angle', 'sample_rate').candidate = { value: 25, unit: 'Hz' }; }],
       [rule3, (d) => { r79(d, 'sh_lox_level', 'sample_rate').search_log = 'none found'; }],
       [rule3, (d) => { delete item(d, 'level_gauges')!.pages; }],
