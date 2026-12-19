@@ -24,70 +24,39 @@ use starship_core::env::wind::*;
 use std::f64::consts::PI;
 
 // ---- Table transcriptions ----------------------------------------------------
+//
+// Tables 2-70, 2-71, 2-62 and 2-63 of TM-2008-215633 are transcribed in
+// data/reference/tm2008_table2_70_71.yaml with their pages (moved out of this
+// file by Duet D-85, docs/duet-review/D-18-review-1.md).
+
+const TABLES: &str = include_str!("../../data/reference/tm2008_table2_70_71.yaml");
+
+fn tables() -> serde_yaml::Value {
+    serde_yaml::from_str(TABLES).expect("tm2008_table2_70_71.yaml parses")
+}
+
+fn rows_of(key: &str) -> Vec<Vec<f64>> {
+    let t = tables();
+    t[key]["rows"]
+        .as_sequence()
+        .unwrap_or_else(|| panic!("{key}.rows"))
+        .iter()
+        .map(|r| r.as_sequence().unwrap().iter().map(|x| x.as_f64().unwrap()).collect())
+        .collect()
+}
 
 /// TM-2008-215633 Table 2-70, p. 2-116 (boundary layer, severe turbulence):
 /// height [m]; σ1 σ2 σ3 [m/s] (u, v, w); L1 L2 L3 [m]. The table prints two
-/// values at 304.8 m and 762 m (a step); they are two rows here, lower first.
-const T2_70: &[(f64, [f64; 3], [f64; 3])] = &[
-    (10.0, [2.31, 1.67, 1.15], [21.0, 11.0, 5.0]),
-    (20.0, [2.58, 1.98, 1.46], [33.0, 19.0, 11.0]),
-    (30.0, [2.75, 2.20, 1.71], [43.0, 28.0, 17.0]),
-    (40.0, [2.88, 2.36, 1.89], [52.0, 35.0, 23.0]),
-    (50.0, [2.98, 2.49, 2.05], [61.0, 42.0, 29.0]),
-    (60.0, [3.07, 2.61, 2.19], [68.0, 49.0, 35.0]),
-    (70.0, [3.15, 2.71, 2.32], [75.0, 56.0, 41.0]),
-    (80.0, [3.22, 2.81, 2.43], [82.0, 63.0, 47.0]),
-    (90.0, [3.28, 2.89, 2.54], [89.0, 69.0, 53.0]),
-    (100.0, [3.33, 2.97, 2.64], [95.0, 75.0, 59.0]),
-    (200.0, [3.72, 3.53, 3.38], [149.0, 134.0, 123.0]),
-    (304.8, [3.95, 3.95, 3.95], [196.0, 190.0, 192.0]),
-    (304.8, [4.37, 4.37, 4.39], [300.0, 300.0, 300.0]),
-    (400.0, [4.39, 4.39, 4.39], [300.0, 300.0, 300.0]),
-    (500.0, [4.39, 4.39, 4.39], [300.0, 300.0, 300.0]),
-    (600.0, [4.39, 4.39, 4.39], [300.0, 300.0, 300.0]),
-    (700.0, [4.39, 4.39, 4.39], [300.0, 300.0, 300.0]),
-    (762.0, [4.39, 4.39, 4.39], [300.0, 300.0, 300.0]),
-    (762.0, [5.70, 5.70, 5.70], [533.0, 533.0, 533.0]),
-    (800.0, [5.70, 5.70, 5.70], [533.0, 533.0, 533.0]),
-    (900.0, [5.70, 5.70, 5.70], [533.0, 533.0, 533.0]),
-    (1000.0, [5.70, 5.70, 4.67], [832.0, 832.0, 624.0]),
-];
+/// values at 304.8 m and 762 m (a step); they are two rows, lower first.
+fn t2_70() -> Vec<(f64, [f64; 3], [f64; 3])> {
+    rows_of("table_2_70").iter().map(|r| (r[0], [r[1], r[2], r[3]], [r[4], r[5], r[6]])).collect()
+}
 
 /// TM-2008-215633 Table 2-71, p. 2-117: altitude [km]; light σh σw P;
 /// moderate σh σw P; severe σh σw P; Lh Lw [km]. σ in m/s.
-const T2_71: &[[f64; 12]] = &[
-    [1.0, 0.17, 0.14, 0.7760, 1.65, 1.36, 0.1990, 5.70, 4.67, 0.0250, 0.832, 0.624],
-    [2.0, 0.17, 0.14, 0.8910, 1.65, 1.43, 0.9790, 5.80, 4.75, 0.0111, 0.902, 0.831],
-    [4.0, 0.20, 0.17, 0.9199, 2.04, 1.68, 0.0738, 6.24, 5.13, 0.0063, 1.040, 0.972],
-    [6.0, 0.21, 0.17, 0.9294, 2.13, 1.69, 0.0650, 7.16, 5.69, 0.0056, 1.040, 1.010],
-    [8.0, 0.22, 0.17, 0.9247, 2.15, 1.69, 0.0704, 7.59, 5.98, 0.0049, 1.040, 0.980],
-    [10.0, 0.22, 0.17, 0.9280, 2.23, 1.73, 0.0677, 7.72, 6.00, 0.0043, 1.230, 1.100],
-    [12.0, 0.25, 0.18, 0.9464, 2.47, 1.79, 0.0502, 7.89, 5.71, 0.0034, 1.800, 1.540],
-    [14.0, 0.26, 0.19, 0.9605, 2.62, 1.91, 0.0368, 6.93, 5.05, 0.0027, 2.820, 2.120],
-    [18.0, 0.24, 0.21, 0.9639, 2.44, 2.10, 0.0337, 5.00, 4.31, 0.0024, 3.400, 2.600],
-    [20.0, 0.22, 0.21, 0.9703, 2.21, 2.07, 0.0277, 4.07, 3.81, 0.0020, 5.000, 3.340],
-    [25.0, 0.23, 0.20, 0.9804, 2.26, 1.99, 0.0180, 3.85, 3.38, 0.0016, 8.640, 4.410],
-    [30.0, 0.27, 0.21, 0.9839, 2.71, 2.09, 0.0146, 4.34, 3.34, 0.0015, 12.000, 6.560],
-    [35.0, 0.37, 0.24, 0.9797, 3.73, 2.39, 0.0185, 5.60, 3.59, 0.0018, 28.600, 8.880],
-    [40.0, 0.46, 0.26, 0.9726, 4.59, 2.58, 0.0249, 6.89, 3.87, 0.0025, 35.400, 8.330],
-    [45.0, 0.53, 0.29, 0.9650, 5.26, 2.87, 0.0318, 7.89, 4.30, 0.0032, 42.600, 6.200],
-    [50.0, 0.62, 0.33, 0.9575, 6.22, 3.25, 0.0386, 9.33, 4.88, 0.0039, 50.100, 5.200],
-    [55.0, 0.73, 0.42, 0.9500, 7.27, 4.21, 0.0455, 10.90, 6.31, 0.0045, 57.900, 5.300],
-    [60.0, 0.87, 0.44, 0.9250, 8.70, 4.40, 0.0682, 13.06, 6.60, 0.0068, 66.000, 6.000],
-    [65.0, 1.01, 0.44, 0.9000, 10.10, 4.42, 0.0917, 15.10, 6.63, 0.0083, 74.400, 6.800],
-    [70.0, 1.13, 0.41, 0.8250, 11.30, 4.05, 0.1620, 16.90, 6.00, 0.0130, 83.200, 7.500],
-    [75.0, 1.59, 0.50, 0.7500, 15.90, 5.04, 0.2336, 23.80, 7.50, 0.0164, 92.300, 8.200],
-    [80.0, 1.92, 0.63, 0.6750, 19.20, 6.30, 0.3066, 28.70, 9.50, 0.0184, 102.000, 9.000],
-    [85.0, 2.26, 0.83, 0.6000, 22.60, 8.30, 0.3810, 33.80, 12.40, 0.0190, 111.000, 9.700],
-    [90.0, 2.73, 1.03, 0.4000, 27.30, 10.30, 0.5769, 40.90, 15.40, 0.0231, 121.000, 10.400],
-    [95.0, 3.32, 1.18, 0.2000, 33.20, 11.80, 0.7767, 49.80, 17.70, 0.0233, 132.000, 11.200],
-    [100.0, 3.56, 1.14, 0.0, 35.60, 11.40, 0.9804, 53.30, 17.10, 0.0196, 153.000, 12.700],
-    [120.0, 4.23, 1.07, 0.0, 42.30, 10.70, 0.9901, 63.40, 16.00, 0.0099, 200.000, 15.800],
-    [140.0, 4.43, 1.08, 0.0, 44.30, 10.80, 0.9901, 66.40, 16.10, 0.0099, 232.000, 17.600],
-    [160.0, 4.82, 1.17, 0.0, 48.20, 11.70, 0.9901, 72.20, 17.60, 0.0099, 270.000, 20.000],
-    [180.0, 4.89, 1.18, 0.0, 48.90, 11.80, 0.9901, 73.30, 17.80, 0.0099, 300.000, 22.200],
-    [200.0, 4.95, 1.20, 0.0, 49.50, 12.00, 0.9901, 74.20, 18.10, 0.0099, 300.000, 24.300],
-];
+fn t2_71() -> Vec<[f64; 12]> {
+    rows_of("table_2_71").iter().map(|r| <[f64; 12]>::try_from(r.as_slice()).unwrap()).collect()
+}
 
 #[derive(Clone, Copy)]
 enum Intensity {
@@ -100,7 +69,7 @@ enum Intensity {
 /// w takes σw and Lw.
 fn rows_2_71(i: Intensity) -> Vec<TurbulenceRow> {
     let c = 1 + 3 * i as usize;
-    T2_71
+    t2_71()
         .iter()
         .map(|r| TurbulenceRow {
             height_m: r[0] * 1000.0,
@@ -111,7 +80,7 @@ fn rows_2_71(i: Intensity) -> Vec<TurbulenceRow> {
 }
 
 fn rows_2_70() -> Vec<TurbulenceRow> {
-    T2_70.iter().map(|&(h, s, l)| TurbulenceRow { height_m: h, sigma: s, scale: l }).collect()
+    t2_70().into_iter().map(|(h, s, l)| TurbulenceRow { height_m: h, sigma: s, scale: l }).collect()
 }
 
 /// Severe profile 10 m – 200 km: Table 2-70, then Table 2-71 (severe) above
@@ -131,11 +100,17 @@ fn c105_wind_tables() {
     // TM derives from the power laws with the isotropy condition (eqs. 2.115
     // – 2.122), and to the rows from 400 m to 900 m, where the table prints
     // equal σ and L for the three components. Not applied to the two
-    // 304.8 m rows or the 1000 m row: at 304.8 m the table prints σ = 3.95
-    // m/s for all three components below the step while L differs, and
-    // 4.37 / 4.37 / 4.39 m/s above it with equal L (worst pairs 3.0 and 1.1
-    // rounding bounds apart; the second was found on the first run, see the
-    // PR); the 1000 m row comes from Table 2-71, not built with eq. 2.121.
+    // 304.8 m rows or the 1000 m row. The reason is the altitude coverage
+    // of the TM tables themselves (D-85 review 1 ruling 1): Table 2-70
+    // prints two rows at 304.8 m (and two at 762 m), a step in the table,
+    // and Table 2-71 starts at 1 km. (MIL-F-8785C is cited for the
+    // low-altitude model edge but not yet read, so no boundary is taken from
+    // it: data/reference/mil_f_8785c.yaml.)
+    // Table 2-70 steps at 304.8 m: σ = 3.95 m/s on all three
+    // components below it with unequal L (the low-altitude form), and
+    // 4.37 / 4.37 / 4.39 m/s above it, so neither row is built with eq.
+    // 2.121 and isotropy is not a property the table claims there. The
+    // 1000 m row comes from Table 2-71, not built with eq. 2.121.
     let rows = rows_2_70();
     let mut checked = 0;
     for (k, r) in rows.iter().enumerate() {
@@ -158,7 +133,7 @@ fn c105_wind_tables() {
     // print rounding (4 decimals, three terms: ≤ 1.5e-4). The 2 km row
     // prints moderate P = .9790 (sum 1.8811); with .0979 it sums to 1.0000,
     // so the source has a misprint【推導】. P is not used by the generator.
-    for r in T2_71 {
+    for r in &t2_71() {
         let s = r[3] + r[6] + r[9];
         if r[0] == 2.0 {
             assert!((s - 1.8811).abs() < 1e-12);
@@ -600,4 +575,339 @@ fn c105_wind_mean_profile() {
     assert!(try_mean_wind(&bad, 1000.0).is_err());
     assert!(try_mean_wind(&[], 1000.0).is_err());
     println!("C105 wind: mean profile {} levels, {:.0}–{:.0} m geometric, flag {}", lv.len(), geometric(lv[0].gph_m), geometric(top.gph_m), IGRA_FLAG);
+}
+
+// ---- Vertical-flight model (Duet D-85, TM §2.3.15) ----------------------------
+
+fn vf() -> serde_yaml::Value {
+    tables()["vertical_flight"].clone()
+}
+
+fn classical_constants() -> ClassicalGust {
+    let c = &vf()["classical"];
+    let a = &c["amplitude"];
+    ClassicalGust {
+        edge_m: c["edge_m"]["value"].as_f64().unwrap(),
+        amplitude_low: a["low_ms"].as_f64().unwrap(),
+        amplitude_high: a["high_ms"].as_f64().unwrap(),
+        hb_low_m: a["hb_low_m"].as_f64().unwrap(),
+        hb_high_m: a["hb_high_m"].as_f64().unwrap(),
+    }
+}
+
+#[test]
+fn c105_flight_regime() {
+    // §2.3.15 (p. 2-118): ≤ 30° from the local vertical → vertical-flight
+    // model; ≤ 30° from the local horizontal → horizontal-flight model; in
+    // between, both. Descending paths count from the downward vertical.
+    let lim = vf()["regime_limit_deg"]["value"].as_f64().unwrap().to_radians();
+    assert!((lim - PI / 6.0).abs() < 1e-15);
+    // Exact 60°/120°/150° sit on the boundary only up to f64 rounding of
+    // to_radians(), so the cases step 0.1° inside; 30° itself is exact.
+    let deg = |d: f64| d.to_radians();
+    let cases = [
+        (0.0, FlightRegime::Vertical),
+        (29.9, FlightRegime::Vertical),
+        (30.0, FlightRegime::Vertical),
+        (30.1, FlightRegime::Both),
+        (45.0, FlightRegime::Both),
+        (59.9, FlightRegime::Both),
+        (60.1, FlightRegime::Horizontal),
+        (90.0, FlightRegime::Horizontal),
+        (119.9, FlightRegime::Horizontal),
+        (135.0, FlightRegime::Both),
+        (150.1, FlightRegime::Vertical),
+        (180.0, FlightRegime::Vertical),
+    ];
+    for (d, want) in cases {
+        assert_eq!(try_flight_regime(deg(d), lim).unwrap(), want, "{d}°");
+    }
+    // Counterexample: a version that forgets descending flight (only
+    // θ ≤ 30° is vertical) is caught at 150° and 180°.
+    let bad = |t: f64| if t <= lim { FlightRegime::Vertical } else if (PI / 2.0 - t).abs() <= lim { FlightRegime::Horizontal } else { FlightRegime::Both };
+    assert!(cases.iter().any(|&(d, w)| bad(deg(d)) != w));
+    // Domain.
+    assert!(try_flight_regime(-0.1, lim).is_err());
+    assert!(try_flight_regime(PI + 0.1, lim).is_err());
+    assert!(try_flight_regime(f64::NAN, lim).is_err());
+    assert!(try_flight_regime(0.0, 0.0).is_err());
+    assert!(try_flight_regime(0.0, PI / 4.0).is_err());
+}
+
+#[test]
+fn c105_classical_nasa_gust() {
+    let g = classical_constants();
+    // Eq. 2.74 written out independently: A = 6 below 300 m, 3/700 (Hb − 300)
+    // + 6 between, 9 above 1,000 m (p. 2-77).
+    let eq274 = |hb: f64| if hb < 300.0 { 6.0 } else if hb <= 1000.0 { 3.0 / 700.0 * (hb - 300.0) + 6.0 } else { 9.0 };
+    for hb in [0.0, 150.0, 299.9, 300.0, 450.0, 650.0, 999.9, 1000.0, 1000.1, 5000.0] {
+        assert!((classical_amplitude(&g, hb) - eq274(hb)).abs() < 1e-12, "Hb = {hb}");
+    }
+    // Eq. 2.73 shape: 0 at the base and the top, A/2 half-way up each edge,
+    // A on the plateau, continuous at the four joints.
+    let (a, hb) = (classical_amplitude(&g, 1200.0), 1200.0);
+    let lam = vf()["classical"]["lambda_m"]["max"].as_f64().unwrap();
+    let f = |h: f64| try_classical_gust(&g, a, hb, lam, h).unwrap();
+    assert_eq!(f(hb - 1.0), 0.0);
+    assert!(f(hb).abs() < 1e-12 && f(hb + lam).abs() < 1e-12);
+    assert!((f(hb + 15.0) - a / 2.0).abs() < 1e-12);
+    assert!((f(hb + lam - 15.0) - a / 2.0).abs() < 1e-12);
+    for h in [hb + 30.0, hb + 100.0, hb + lam - 30.0] {
+        assert!((f(h) - a).abs() < 1e-12, "plateau at {h}");
+    }
+    for j in [hb + 30.0, hb + lam - 30.0] {
+        assert!((f(j - 1e-9) - f(j + 1e-9)).abs() < 1e-6, "joint at {j}");
+    }
+    // Counterexample: an edge built over 2·30 m (the Air Force 1-cos rise of
+    // §2.3.7.1 is slower) is not the classical gust: wrong at Hb + 30 m.
+    let slow = |h: f64| a / 2.0 * (1.0 - (PI / 60.0 * (h - hb)).cos());
+    assert!((slow(hb + 30.0) - f(hb + 30.0)).abs() > 1.0);
+    // The shortest gust (λ = 60 m) has no plateau; λ < 2·edge is refused.
+    let lmin = vf()["classical"]["lambda_m"]["min"].as_f64().unwrap();
+    assert!((try_classical_gust(&g, a, hb, lmin, hb + 30.0).unwrap() - a).abs() < 1e-12);
+    assert!(try_classical_gust(&g, a, hb, lmin - 1.0, hb).is_err());
+    assert!(try_classical_gust(&g, -1.0, hb, lam, hb).is_err());
+    assert!(try_classical_gust(&g, a, hb, lam, f64::NAN).is_err());
+}
+
+#[test]
+fn c105_nasa1997_gust_against_table_2_63() {
+    // Table 2-63 (p. 2-81) is the TM's own evaluation of eq. 2.82 (p. 2-80)
+    // with σh and Lh of Table 2-62 (p. 2-79); both tables are independent of
+    // this code. Threshold fixed before the run: every printed cell within its
+    // print rounding (0.005 m/s) of the code's value, for the k that
+    // reproduces the table.
+    let t = tables();
+    let t62: Vec<Vec<f64>> = rows_of("table_2_62");
+    let dms: Vec<f64> = t["table_2_63"]["dm_m"].as_sequence().unwrap().iter().map(|x| x.as_f64().unwrap()).collect();
+    let k_printed = vf()["nasa1997"]["k"]["value"].as_f64().unwrap();
+    let mut cells = 0;
+    let (mut rmin, mut rmax, mut worst27) = (f64::MAX, 0.0f64, 0.0f64);
+    for row in t["table_2_63"]["rows"].as_sequence().unwrap() {
+        let alt = row["alt_km"].as_f64().unwrap();
+        let p = t62.iter().find(|r| r[0] == alt).expect("Table 2-62 row");
+        let (sigma, scale) = (p[1], p[3] * 1000.0);
+        for (dm, vm) in dms.iter().zip(row["vm"].as_sequence().unwrap()) {
+            let vm = vm.as_f64().unwrap();
+            let printed = try_nasa1997_magnitude(k_printed, sigma, scale, *dm).unwrap();
+            let r = vm / printed;
+            rmin = rmin.min(r);
+            rmax = rmax.max(r);
+            worst27 = worst27.max((vm - nasa1997_magnitude(2.7, sigma, scale, *dm)).abs());
+            cells += 1;
+        }
+    }
+    assert_eq!(cells, 90);
+    // The table matches k = 2.7 to print rounding【推導】, not the k = 2.8
+    // printed in assumption (1): every cell is 0.962 – 0.966 of the k = 2.8
+    // value (2.7/2.8 = 0.964). Kept as a record of fact. D-85 review 1
+    // ruling 2: the nominal k is the printed 2.8, flagged as a source-internal
+    // inconsistency (not chosen as the larger gust); resolved only from the
+    // original NASA 1997 document.
+    assert_eq!(k_printed, 2.8);
+    assert_eq!(vf()["nasa1997"]["flag"].as_str(), Some("來源內部不一致（未解釋系統差）"));
+    assert!(NASA1997_K_FLAG.starts_with("來源內部不一致（未解釋系統差）"));
+    println!("C105 NASA 1997 gust: Table 2-63 / eq. 2.82 (k = {k_printed}) = {rmin:.4} – {rmax:.4}; max |table − eq. 2.82 (k = 2.7)| = {worst27:.4} m/s");
+    assert!(worst27 <= 0.005 + 1e-9, "Table 2-63 vs eq. 2.82 with k = 2.7: {worst27}");
+    assert!(rmin > 0.96 && rmax < 0.967);
+    // Counterexample: eq. 2.82 without the square root (the fractional
+    // variance instead of the fractional standard deviation) misses the table
+    // by far more than rounding.
+    let no_sqrt = |s: f64, l: f64, dm: f64| 2.7 * s * (1.0 - 2.0 / PI * (l / (PI * dm)).atan());
+    let p = &t62[0];
+    assert!((no_sqrt(p[1], p[3] * 1000.0, 30.0) - 4.12).abs() > 1.0);
+    // Eq. 2.77: the 1-cos gust peaks at Vm at d = dm and is zero at both ends.
+    let vm = 9.0;
+    assert!((one_minus_cos_gust(vm, 60.0, 60.0) - vm).abs() < 1e-12);
+    assert!(one_minus_cos_gust(vm, 60.0, 0.0).abs() < 1e-12 && one_minus_cos_gust(vm, 60.0, 120.0).abs() < 1e-12);
+    assert_eq!(one_minus_cos_gust(vm, 60.0, 120.1), 0.0);
+    // Domain.
+    assert!(try_nasa1997_magnitude(2.8, 5.7, 832.0, 0.0).is_err());
+    assert!(try_nasa1997_magnitude(2.8, 5.7, -1.0, 30.0).is_err());
+    assert!(try_nasa1997_magnitude(f64::NAN, 5.7, 832.0, 30.0).is_err());
+}
+
+// ---- Mean wind above the IGRA top from ERA5 (Duet D-85) -----------------------
+
+/// SHA-256 (FIPS 180-4), written out so the test can check the ERA5 files
+/// against manifest.yaml without a new dependency. Checked below against the
+/// FIPS 180-4 example "abc".
+fn sha256_hex(data: &[u8]) -> String {
+    const K: [u32; 64] = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+    ];
+    let mut h: [u32; 8] = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    let mut m = data.to_vec();
+    m.push(0x80);
+    while m.len() % 64 != 56 {
+        m.push(0);
+    }
+    m.extend_from_slice(&((data.len() as u64) * 8).to_be_bytes());
+    for c in m.chunks(64) {
+        let mut w = [0u32; 64];
+        for i in 0..16 {
+            w[i] = u32::from_be_bytes([c[4 * i], c[4 * i + 1], c[4 * i + 2], c[4 * i + 3]]);
+        }
+        for i in 16..64 {
+            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
+        }
+        let mut v = h;
+        for i in 0..64 {
+            let s1 = v[4].rotate_right(6) ^ v[4].rotate_right(11) ^ v[4].rotate_right(25);
+            let ch = (v[4] & v[5]) ^ (!v[4] & v[6]);
+            let t1 = v[7].wrapping_add(s1).wrapping_add(ch).wrapping_add(K[i]).wrapping_add(w[i]);
+            let s0 = v[0].rotate_right(2) ^ v[0].rotate_right(13) ^ v[0].rotate_right(22);
+            let maj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
+            let t2 = s0.wrapping_add(maj);
+            v = [t1.wrapping_add(t2), v[0], v[1], v[2], v[3].wrapping_add(t1), v[4], v[5], v[6]];
+        }
+        for i in 0..8 {
+            h[i] = h[i].wrapping_add(v[i]);
+        }
+    }
+    h.iter().map(|x| format!("{x:08x}")).collect()
+}
+
+/// The ERA5 flight-day CSV, checked against the SHA-256 in manifest.yaml.
+fn era5_flight_days() -> String {
+    let dir = format!("{}/../data/reference/era5", env!("CARGO_MANIFEST_DIR"));
+    let man: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(format!("{dir}/manifest.yaml")).unwrap()).unwrap();
+    let want = man["outputs"]["flight_day_profiles.csv"].as_str().expect("manifest sha256 of flight_day_profiles.csv");
+    let bytes = std::fs::read(format!("{dir}/flight_day_profiles.csv")).unwrap();
+    assert_eq!(sha256_hex(&bytes), want, "flight_day_profiles.csv does not match manifest.yaml");
+    String::from_utf8(bytes).unwrap()
+}
+
+/// Minutes since 2000-01-01T00:00Z of "YYYY-MM-DDTHH:MMZ".
+fn minutes(t: &str) -> i64 {
+    let n = |a: usize, b: usize| t[a..b].parse::<i64>().unwrap();
+    let (y, mo, d) = (n(0, 4), n(5, 7), n(8, 10));
+    let cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    let leap = |y: i64| (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    let mut days = (2000..y).map(|y| if leap(y) { 366 } else { 365 }).sum::<i64>() + cum[(mo - 1) as usize] + d - 1;
+    if mo > 2 && leap(y) {
+        days += 1;
+    }
+    days * 1440 + n(11, 13) * 60 + n(14, 16)
+}
+
+/// Flight `f`: (liftoff, [(valid time, levels sorted by height)] × 2).
+fn era5_flight(csv: &str, f: u32) -> (String, Vec<(String, Vec<Era5Level>)>) {
+    let mut liftoff = String::new();
+    let mut by_time: Vec<(String, Vec<Era5Level>)> = Vec::new();
+    for line in csv.lines().skip(1) {
+        let c: Vec<&str> = line.split(',').collect();
+        if c[0].parse::<u32>().unwrap() != f {
+            continue;
+        }
+        liftoff = c[1].to_string();
+        let l = Era5Level { zh_m: c[4].parse().unwrap(), u: c[6].parse().unwrap(), v: c[7].parse().unwrap() };
+        match by_time.iter_mut().find(|(t, _)| t == c[2]) {
+            Some((_, v)) => v.push(l),
+            None => by_time.push((c[2].to_string(), vec![l])),
+        }
+    }
+    for (_, v) in by_time.iter_mut() {
+        v.sort_by(|a, b| a.zh_m.partial_cmp(&b.zh_m).unwrap());
+    }
+    by_time.sort_by_key(|(t, _)| minutes(t));
+    (liftoff, by_time)
+}
+
+#[test]
+fn c105_flight_day_mean_wind_from_era5() {
+    // D-85 review 1 ruling 3 and supervisor round 7 follow-up 2: a flight's
+    // mean wind is the flight-day ERA5 profile over the whole column; the
+    // IGRA climatology is not joined to it (kept for statistics and Monte
+    // Carlo). Independent check: the stored ERA5 levels come back at their
+    // own heights, and the time blend is recomputed by hand.
+    assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    let csv = era5_flight_days();
+    let lv = levels(&igra(), None);
+    let igra_top = lv.last().unwrap().gph_m;
+    let mut report = Vec::new();
+    for f in 7..=14u32 {
+        let (liftoff, an) = era5_flight(&csv, f);
+        assert_eq!(an.len(), 2, "Flight {f}: two bracketing analyses");
+        assert_eq!(an[0].1.len(), 37, "Flight {f}: 37 pressure levels");
+        let (t0, t1, tl) = (minutes(&an[0].0), minutes(&an[1].0), minutes(&liftoff));
+        assert!(t0 <= tl && tl <= t1 && t1 - t0 == 60, "Flight {f}: analyses bracket liftoff");
+        let w = (tl - t0) as f64 / 60.0;
+        let prof = era5_time_blend(&an[0].1, &an[1].1, w);
+        let flag = if f >= 12 { ERA5T_FLAG } else { ERA5_FLAG };
+        let (bottom, era_top) = (prof[0].zh_m, prof.last().unwrap().zh_m);
+        // Every ERA5 level's wind comes back at its own height (1e-9 m/s),
+        // with the ERA5 flag, below and above the IGRA top alike. (The
+        // bottom level is checked 1 mm above it and the top level 1 mm below
+        // it: the geometric ↔ geopotential round trip can land a hair
+        // outside, where the held value or the zero applies.)
+        for l in prof.iter().filter(|l| l.zh_m < era_top) {
+            let h = if l.zh_m == bottom { l.zh_m + 1e-3 } else { l.zh_m };
+            let m = try_flight_day_mean_wind(&prof, flag, geometric(h)).unwrap();
+            let tol = if l.zh_m == bottom { 1e-3 } else { 1e-9 };
+            assert!((m.u - l.u).abs() < tol && (m.v - l.v).abs() < tol, "Flight {f} at {} m'", l.zh_m);
+            assert_eq!(m.flag, flag);
+        }
+        let lt = prof.last().unwrap();
+        let m = flight_day_mean_wind(&prof, flag, geometric(era_top) - 1e-3).unwrap();
+        assert!((m.u - lt.u).abs() < 1e-3 && (m.v - lt.v).abs() < 1e-3 && m.flag == flag, "Flight {f} at the ERA5 top");
+        // Time blend recomputed by hand at the bottom and top levels.
+        for k in [0, 36] {
+            let (a, b) = (an[0].1[k], an[1].1[k]);
+            assert!((prof[k].u - (a.u * (1.0 - w) + b.u * w)).abs() < 1e-12 && (prof[k].v - (a.v * (1.0 - w) + b.v * w)).abs() < 1e-12);
+        }
+        // Below the lowest level: that level's wind, flagged 【推導】.
+        let m = flight_day_mean_wind(&prof, flag, 0.0).unwrap();
+        assert!(bottom > 0.0, "Flight {f}: 1000 hPa above the ground");
+        assert_eq!((m.u, m.v, m.flag), (prof[0].u, prof[0].v, BELOW_ERA5_FLAG));
+        // Above the ERA5 top: zero with the 【找不到】 flag (listed for C35).
+        let m = flight_day_mean_wind(&prof, flag, geometric(era_top) + 1.0).unwrap();
+        assert_eq!((m.u, m.v, m.flag), (0.0, 0.0, NO_DATA_FLAG));
+        // Not the IGRA climatology: at the IGRA top the flight-day wind is the
+        // ERA5 value, whatever the climatological mean is (reported).
+        let z = geometric(igra_top);
+        let fd = flight_day_mean_wind(&prof, flag, z).unwrap();
+        let clim = mean_wind(&lv, z).unwrap();
+        assert_eq!(fd.flag, flag);
+        report.push(format!("F{f} ERA5 − IGRA mean at {igra_top:.0} m': Δu {:+.1} Δv {:+.1}; 1000 hPa at {bottom:.0} m'; zero above {era_top:.0} m' (【找不到】)", fd.u - clim.u, fd.v - clim.v));
+    }
+    // Counterexamples. (1) The rejected join (IGRA climatology below its top,
+    // ERA5 above) gives the climatological mean, not the flight-day wind, at
+    // low altitude: it would fail the level check above.
+    let (liftoff, an) = era5_flight(&csv, 7);
+    let w = (minutes(&liftoff) - minutes(&an[0].0)) as f64 / 60.0;
+    let prof = era5_time_blend(&an[0].1, &an[1].1, w);
+    let joined = |z: f64| mean_wind(&lv, z).unwrap_or_else(|| flight_day_mean_wind(&prof, ERA5_FLAG, z).unwrap());
+    let l = prof[5];
+    assert!((joined(geometric(l.zh_m)).u - l.u).abs() > 1e-6, "the join should differ from the flight-day wind");
+    // (2) Reading ERA5 geopotential heights as geometric heights misses the
+    // stored wind at the upper levels (z − H ≈ 350 m at 47 km).
+    let l = an[0].1[an[0].1.len() - 2];
+    let naive = flight_day_mean_wind(&an[0].1, ERA5_FLAG, l.zh_m).unwrap();
+    assert!((naive.u - l.u).abs() > 1e-6);
+    // Flight 15: no liftoff time in the manifest, so no ERA5 flight-day
+    // profile in the extract; it is flagged (its flight-day wind would come
+    // from the radiosonde of the day, not in this PR).
+    assert!(!csv.lines().skip(1).any(|r| r.starts_with("15,")));
+    assert!(flight_day_mean_wind(&[], NO_LIFTOFF_FLAG, 1000.0).is_none());
+    assert!(NO_LIFTOFF_FLAG.contains("無升空時刻") && ERA5T_FLAG.contains("ERA5T 初步"));
+    assert!(ERA5_FLAG.contains("Contains modified Copernicus Climate Change Service information"));
+    assert!(BELOW_ERA5_FLAG.contains("【推導】") && NO_DATA_FLAG.contains("【找不到】"));
+    // Domain.
+    assert!(try_flight_day_mean_wind(&[], ERA5_FLAG, 1000.0).is_err());
+    let mut bad = an[0].1.clone();
+    bad.swap(3, 4);
+    assert!(try_flight_day_mean_wind(&bad, ERA5_FLAG, 40_000.0).is_err());
+    let mut nan = an[0].1.clone();
+    nan[2].u = f64::NAN;
+    assert!(try_flight_day_mean_wind(&nan, ERA5_FLAG, 40_000.0).is_err());
+    assert!(try_flight_day_mean_wind(&an[0].1, ERA5_FLAG, f64::NAN).is_err());
+    for r in &report {
+        println!("C105 flight-day wind: {r}");
+    }
 }
