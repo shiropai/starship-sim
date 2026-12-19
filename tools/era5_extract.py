@@ -135,8 +135,8 @@ def liftoffs():
 
 def profile_rows(ds, flight, utc, hour):
     sel = {"time": np.datetime64(hour), "latitude": SITE_LAT, "longitude": SITE_LON}
-    prof = ds[["geopotential", "temperature", "u_component_of_wind", "v_component_of_wind"]].sel(sel).load()
-    if not np.isfinite(prof["temperature"].values).all():
+    prof = ds[["geopotential", "temperature", "u_component_of_wind", "v_component_of_wind", "specific_humidity"]].sel(sel).load()
+    if not all(np.isfinite(prof[v].values).all() for v in prof.data_vars):
         return None
     rows = []
     for level in sorted(prof.level.values.tolist(), reverse=True):
@@ -145,6 +145,7 @@ def profile_rows(ds, flight, utc, hour):
             flight, utc.strftime("%Y-%m-%dT%H:%MZ"), hour.strftime("%Y-%m-%dT%H:00Z"), int(level),
             round(float(p["geopotential"]) / G0, 2), round(float(p["temperature"]), 3),
             round(float(p["u_component_of_wind"]), 3), round(float(p["v_component_of_wind"]), 3),
+            float(f"{float(p['specific_humidity']):.6g}"),
         ])
     return rows
 
@@ -156,7 +157,7 @@ def write_flight_days():
     used = []
     with open(path, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["flight", "liftoff_utc", "valid_time_utc", "level_hPa", "zh_m", "t_K", "u_ms", "v_ms"])
+        w.writerow(["flight", "liftoff_utc", "valid_time_utc", "level_hPa", "zh_m", "t_K", "u_ms", "v_ms", "q_kgkg"])
         for flight, name, local, utc in flights:
             floor = utc.replace(minute=0, second=0, microsecond=0, tzinfo=None)
             parts = [profile_rows(ds, flight, utc, h) for h in (floor, floor + dt.timedelta(hours=1))]
@@ -195,6 +196,7 @@ def main(raw_dir):
             "geopotential_height": f"zh = geopotential / {G0} (standard gravity)",
             "statistics": "per calendar month over 2021-2025; std with ddof=1; numpy linear percentiles",
             "flight_days": "the two hourly analyses that bracket each actual liftoff in data/reference/flights (CT = America/Chicago)",
+            "specific_humidity": "q_kgkg, specific humidity (kg water vapour per kg moist air), flight-day profiles only; the 2021-2025 download has no humidity, so the monthly climatology has none",
             "flights_used": used,
             "flights_skipped": skipped,
             "script": "tools/era5_extract.py",
