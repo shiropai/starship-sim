@@ -312,3 +312,7 @@ path = "../tests/checkpoints/C133_separation.rs"
 [[test]]
 name = "C108_catalytic_brackets"
 path = "../tests/checkpoints/C108_catalytic_brackets.rs"
+
+[[test]]
+name = "C93_coeff_table_alloc"
+path = "../tests/checkpoints/C93_coeff_table_alloc.rs"
