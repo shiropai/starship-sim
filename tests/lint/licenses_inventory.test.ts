@@ -21,7 +21,7 @@ const clone = <T>(x: T): T => structuredClone(x);
 type Rec = Record<string, any>;
 
 const SELF = 'licenses.yaml';
-const STATUSES = ['ntrs_gov_public_use', 'ntrs_public_use', 'public_domain_us', 'spdx', 'project', '待查證'];
+const STATUSES = ['ntrs_gov_public_use', 'ntrs_public_use', 'public_domain_us', 'spdx', 'cc_by_4_0', 'project', '待查證'];
 const NTRS_STATUS: Record<string, string> = {
   GOV_PUBLIC_USE_PERMITTED: 'ntrs_gov_public_use',
   PUBLIC_USE_PERMITTED: 'ntrs_public_use',
@@ -66,9 +66,12 @@ function auditItem(it: Rec, entryPath: string, r: Rec): string[] {
     const want = NTRS_STATUS[it.rights?.determination] ?? '待查證';
     if (st !== want) err.push(`${t}: status ${st} does not match determination ${it.rights?.determination}`);
   }
-  if (['ntrs_gov_public_use', 'ntrs_public_use', 'public_domain_us', 'spdx'].includes(st) && !isUrl(it.rights?.evidence_url))
+  if (['ntrs_gov_public_use', 'ntrs_public_use', 'public_domain_us', 'spdx', 'cc_by_4_0'].includes(st) && !isUrl(it.rights?.evidence_url))
     err.push(`${t}: licensed item without evidence url`);
   if (st === 'public_domain_us' && !(it.rights?.evidence in r.terms)) err.push(`${t}.evidence`);
+  // CC BY 4.0 (D-77 return, ERA5): say where the licence was read, and give an attribution text.
+  if (st === 'cc_by_4_0' && (typeof it.rights?.evidence_read !== 'string' || it.rights.evidence_read.length < 20)) err.push(`${t}.evidence_read`);
+  if (st === 'cc_by_4_0' && (typeof it.attribution !== 'string' || it.attribution.length < 20)) err.push(`${t}.attribution (cc_by_4_0)`);
   if (st === '待查證' && (typeof it.rights?.reason !== 'string' || it.rights.reason.length < 20)) err.push(`${t}: 待查證 without reason`);
   const att = it.attribution;
   if (typeof att !== 'string' || !(att in r.attribution_formats || att.length >= 10)) err.push(`${t}.attribution`);
@@ -142,6 +145,10 @@ describe('licence inventory: data/reference', () => {
         'data/reference/c100:joosten_1985: data/reference/aero/orion_moss2006.yaml outside data/reference/c100'],
       ['wrong kind', (r) => (entry(r, 'us1976_table1.yaml').kind = 'directory'), 'data/reference/us1976_table1.yaml.kind'],
       ['missing attribution', (r) => delete item(r, 'space_weather', 'celestrak_sw_all').attribution, 'data/reference/space_weather:celestrak_sw_all.attribution'],
+      ['CC BY 4.0 without where it was read', (r) => delete item(r, 'era5', 'era5_c3s').rights.evidence_read, 'data/reference/era5:era5_c3s.evidence_read'],
+      ['CC BY 4.0 without evidence', (r) => delete item(r, 'era5', 'era5_c3s').rights.evidence_url, 'data/reference/era5:era5_c3s: licensed item without evidence url'],
+      ['NOAA item marked public domain without the policy', (r) => delete item(r, 'sea_state', 'sea_state_web_www_ndbc_noaa_gov').rights.evidence,
+        'data/reference/sea_state:sea_state_web_www_ndbc_noaa_gov.evidence'],
     ];
     for (const [label, mutate, expected] of cases) {
       const r = clone(inv);
