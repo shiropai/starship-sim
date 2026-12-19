@@ -1,0 +1,104 @@
+# D-92 (Duet, C123 and C124 data): length of the Pad 2 catch arms
+# ("chopsticks") at Starbase.
+# Supervisor review of G-11 (round 1): the Pad 2 arm length may not reuse the
+# Pad 1 value; it needs its own source (FAA or permit documents, SpaceX's own
+# statements, or a measurable official photo with a stated scale basis and
+# uncertainty), or it is marked [找不到].
+#
+# Result: [找不到]. No FAA document, SpaceX page or measurable official photo
+# found from this environment gives the Pad 2 arm length. The only quantitative
+# statement found is relative to Pad 1 (NASASpaceflight, below); turning it
+# into a length would need the Pad 1 value, which this dispatch forbids, so it
+# is recorded as text only and not converted.
+
+item: pad2.catch_arms.length
+unit: m
+value: null
+status: unverified
+label: 【找不到】
+searched: 2026-12-19
+
+documents:
+  faa_tiered_ea_2025:
+    title: "Final Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site in Cameron County, Texas"
+    publisher: FAA Office of Commercial Space Transportation
+    date: 2025-04
+    url: https://www.faa.gov/media/94346
+    kind: primary
+    read: 2026-12-19
+    read_how: "whole PDF, text layer searched for chopstick, catch arm, arms, tower, Pad B, Pad 2, second pad"
+    bytes: 1962716
+    sha256: db7876a08811e6bb923a81c775740244617a7bacf7895a2907dd29a21e7226cd
+    pages: 90
+    finding: "Pad B with Orbital Launch Mount 2: new location within the VLA and its expansion (Sec. 2, Figure 1); tower catches mentioned only as flight events. No catch-arm dimension."
+  faa_tiered_ea_2025_summary:
+    title: "Executive Summary of the Final Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site"
+    publisher: FAA Office of Commercial Space Transportation
+    date: 2025-04
+    url: https://www.faa.gov/media/94341
+    kind: primary
+    read: 2026-12-19
+    read_how: "whole PDF, same search"
+    bytes: 451467
+    sha256: 71e256fed55bdb20b7df6936f7184bf2e4020ef1694db43fb2d9b32b8f52a4e1
+    pages: 18
+    finding: "Pad B relocation and launches from Pad B and OLM 2 only. No catch-arm dimension."
+  faa_fonsi_rod_2025:
+    title: "Mitigated Finding of No Significant Impact and Record of Decision, SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site"
+    publisher: FAA Office of Commercial Space Transportation
+    date: 2025
+    url: https://www.faa.gov/media/94336
+    kind: primary
+    read: 2026-12-19
+    read_how: "whole PDF, same search"
+    bytes: 504587
+    sha256: e5803ff61fbac7d929d31417c37a09a88b6cbbebf3848a997061be8f5b2c7ff0
+    pages: 53
+    finding: "Launches from Pad B and OLM 2 anticipated. No catch-arm dimension."
+  nsf_pad2_2025:
+    title: "J. Rees, Starbase Pad 2: Design Advancements from Pad 1, NASASpaceflight.com, 2025-08"
+    publisher: NASASpaceflight.com
+    date: 2025-08
+    date_note: "the page prints no date; month from the URL path"
+    url: https://www.nasaspaceflight.com/2025/08/starbase-pad-2-advancements-pad-1/
+    kind: secondary
+    read: 2026-12-19
+    read_how: "article text"
+    finding: "Relative only: 'Pad 2's chopsticks are approximately 10 metres shorter than Pad 1's.' Also: more reinforced; one sled per catch beam and a telescopic pusher at each arm end; maximum lift 700 US tons. Not converted to a length (needs the Pad 1 value)."
+    relative_only: true
+  nsf_pad2_2026:
+    title: "SpaceX continues refinements at Starbase Pad 2 ahead of Booster 19 return, NASASpaceflight.com, 2026-04"
+    publisher: NASASpaceflight.com
+    date: 2026-04
+    date_note: "the page prints no date; month from the URL path"
+    url: https://www.nasaspaceflight.com/2026/04/spacex-refinements-starbase-pad-2-booster-19/
+    kind: secondary
+    read: 2026-12-19
+    read_how: "article text"
+    finding: "Arm actuators changed from hydraulic to electric. No dimension."
+  teslaoracle_2025:
+    title: "SpaceX installs redesigned Chopsticks on Pad B launch tower, Teslaoracle, 2025-03-25"
+    publisher: Teslaoracle
+    date: 2025-03-25
+    url: https://www.teslaoracle.com/2025/03/25/spacex-installs-redesigned-chopsticks-pad-b-launch-tower-starship-catch-giga-bay-construction-starbase-updates/
+    kind: secondary
+    read: 2026-12-19
+    read_how: "article text"
+    finding: "'The new version of the OLM Chopsticks is shorter in length'; quotes a NASASpaceflight post of 2025-03-23 ('The new shorter chopsticks on Pad B's Tower'). No number."
+
+not_used:
+  - what: "Pad 1 arm reach (data/models/dimensions.yaml tower.arm_reach_projected, from the Flight 7 still)"
+    why: "the dispatch forbids reusing the Pad 1 value, so the NASASpaceflight '10 m shorter' is not turned into a Pad 2 length"
+  - what: "starship-spacex.fandom.com Chopsticks page"
+    why: "fan wiki, no number found (read 2026-12-19 in the cloud browser)"
+
+searches:
+  - "web search 2026-12-19: 'Starbase Pad 2 chopsticks arm length meters' (NASASpaceflight 2025-08, Teslarati 2022, Teslaoracle 2025-03, fandom, Space.com, Spaceflight Now: no length for Pad 2)"
+  - "web search 2026-12-19: FAA environmental assessment Starbase Pad 2 / second launch pad tower arms length (FAA 2022 PEA and 2025 tiered EA documents: no arm dimension)"
+  - "web search 2026-12-19: SpaceX official update Starbase Pad 2 tower chopsticks (NASASpaceflight 2025-08, 2025-09, 2025-11, 2026-01, 2026-04; no length)"
+  - "D-78 (data/reference/tower_exterior/sources.yaml): FAA 2022 PEA Sec. 2.1.4 gives Pad B tower and mount proposal heights, not arm lengths; no OE/AAA filing found for the Pad 2 tower"
+
+estimation_method:
+  status: not done
+  how: "Official Flight 15 webcast drone frames of Ship 42 held by the Pad 2 arms (data/models/dimensions.yaml photos F15_SHIP_CATCH and F15_TOWER, scale: Ship diameter 9 m). Measure the tower face to the arm tip as in tower.arm_reach_projected, with the Ship held at the arm tips as the scale at the same range. The result is a projected length (a lower bound) unless the arm lies in the image plane; uncertainty: scale (about 1 px in 56-85 px) plus each edge plus the unknown azimuth."
+  why_not_here: "the webcast frames are not in the repository and the broadcast host is not reachable from this environment"
