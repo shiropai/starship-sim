@@ -1,0 +1,203 @@
+# D-78 (C123、C124 資料)：Starbase Pad 1、Pad 2 的塔、發射台、快速斷接臂、捕捉臂與滑車的外觀尺寸來源。
+# 只供外觀；臂的運動學參數屬 D-41 與 C77。只做資料：不改 data/*.yaml。
+# 規則（第七批 R-資料）：每筆附網址、標題、頁碼或欄位、讀取日期；推算的值標【推導】；
+# 其他地點的值標【類比】；找不到的標 unverified 並附 search_log，不帶數字。
+schema: tower_exterior_sources/1
+read_date: '2026-12-16'
+
+documents:
+  faa_oeaaa_2021_asw_4185:
+    title: Notice of Proposed Construction or Alteration, Aeronautical Study Number 2021-ASW-4185-OE
+    publisher: FAA Obstruction Evaluation / Airport Airspace Analysis
+    date: '2021-03-18'
+    date_note: 頁面「Letters」欄列出 03/18/2021 - DET；案件狀態 Terminated
+    url: https://oeaaa.faa.gov/oeaaa/asn-display/asn-case-display-page.html?asn=2021-ASW-4185-OE
+    location: 欄位 16、17、18、21
+    read_how: 雲端瀏覽器開啟案件頁面讀欄位
+  faa_pea_2022:
+    title: Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site in Cameron County, Texas
+    publisher: FAA Office of Commercial Space Transportation
+    date: 2022-06
+    url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    format: pdf
+    bytes: 13194005
+    sha256: 123e6af5a396903752edd64d3d8cf5f318ea0ac577bb2c971239eb47e57f26de
+    location: §2.1.4.1、§2.1.4.3，報告 p.34（PDF p.43）
+    read_how: curl 下載 PDF，pdftotext -layout 讀文字層（文字層字間空白遺失，引文補回空白）
+  faa_ea_2025:
+    title: Final Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site in Cameron County, Texas
+    publisher: FAA Office of Commercial Space Transportation
+    date: 2025-04
+    url: https://www.faa.gov/media/94346
+    format: pdf
+    bytes: 1962716
+    sha256: db7876a08811e6bb923a81c775740244617a7bacf7895a2907dd29a21e7226cd
+    location: Table 2 與註 3，報告 p.10（PDF p.18）
+    read_how: curl 下載 PDF，pdftotext -layout 讀文字層
+  faa_ksc_eis_2026:
+    title: SpaceX Starship-Super Heavy Vehicle Operations at LC-39A, Final Environmental Impact Statement, Volume I
+    publisher: FAA Office of Commercial Space Transportation
+    date: 2026-01
+    url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
+    format: pdf
+    bytes: 13171330
+    sha256: e618540d4fa87dcf1348b606033812404559769baf856dacda526a36278d2133
+    location: §2.1.4.1 Super Heavy Catch Tower，報告 p.2-23（PDF p.109）
+    read_how: curl 下載 PDF，pdftotext -layout 讀文字層
+  spacex_flight12:
+    title: Starship's Twelfth Flight Test
+    publisher: SpaceX
+    date: '2026-05-22'
+    url: https://www.spacex.com/launches/starship-flight-12
+    location: 正文第 1 段
+    read_how: 雲端瀏覽器開啟頁面讀正文
+
+# 英尺換公尺：1 ft = 0.3048 m。取 KSC EIS 本身的對照「480 feet (146 meters)」核對到整數公尺；
+# 係數本身沒有另外引用單位標準（NIST 主機被代理擋下），標【推導】。
+ft_to_m:
+  value: 0.3048
+  label: 【推導】
+  check_source: faa_ksc_eis_2026
+  check_quote: The catch tower would be approximately 480 feet (146 meters) tall
+  check_location: 報告 p.2-23（PDF p.109）
+
+pads:
+  pad1:
+    names: [Pad 1, Pad A, Orbital Launch Mount (Pad A)]
+    naming_note: PEA 的「Pad A」是當時已有的發射台；repo 的 vehicle.yaml 把 OE/AAA 2021-ASW-4185-OE 的塔記為 Pad 1（Flights 1-11）
+    tower:
+      height_ft:
+        value: 469
+        status: sourced
+        source: faa_oeaaa_2021_asw_4185
+        quote: SpaceX is proposing a 469' tall launch tower with 10' lightning rod to lift its new rocket and booster on the launch mount, and to catch the super-heavy booster upon return from launch.
+        location: 欄位 21 Description of Proposal
+      lightning_rod_ft:
+        value: 10
+        status: sourced
+        source: faa_oeaaa_2021_asw_4185
+        quote: SpaceX is proposing a 469' tall launch tower with 10' lightning rod
+        location: 欄位 21
+      structure_height_agl_ft:
+        value: 479
+        status: sourced
+        source: faa_oeaaa_2021_asw_4185
+        quote: '17.Structure Height (AGL): 479 ft'
+        location: 欄位 17
+      site_elevation_ft:
+        value: 9
+        status: sourced
+        source: faa_oeaaa_2021_asw_4185
+        quote: '16.Site Elevation (SE): 9 ft'
+        location: 欄位 16
+      overall_height_amsl_ft:
+        value: 488
+        status: sourced
+        source: faa_oeaaa_2021_asw_4185
+        quote: '18.Overall Height (AMSL): 488 ft'
+        location: 欄位 18
+      proposal_height_ft:
+        value: 480
+        status: sourced
+        source: faa_pea_2022
+        quote: Each tower would be approximately 480 feet tall with a 10-foot lightning rod on top and include black cladding.
+        location: §2.1.4.3，報告 p.34（PDF p.43）
+        note: PEA 是兩座塔的提案值（約略值）；OE/AAA 是 Pad 1 這座塔自己的申報。兩者差 11 ft，記為 height_spread_m
+      height_spread_m:
+        value: 3.3528
+        label: 【推導】
+        derivation: (480 - 469) ft × 0.3048
+      construction:
+        status: sourced
+        source: faa_oeaaa_2021_asw_4185
+        quote: The tower will be constructed out of structural steel trusses to allow the mechanical arms to lift vehicles.
+        location: 欄位 21
+      truss_cross_section:
+        status: unverified
+        label: 【找不到】
+        search_log:
+          - OE/AAA 2021-ASW-4185-OE 只寫鋼桁架結構，沒有截面尺寸
+          - FAA 2022 PEA §2.1.4.3、2025 Tiered EA、KSC LC-39A Final EIS Vol. I 都沒有桁架截面尺寸
+        estimation_method: 照片估計需以同一張官方照片中的 Super Heavy 直徑 9 m（faa_ea_2025 Table 2）為比例基準，並記錄透視與像素量化的不確定度；本件沒有做照片量測
+    launch_mount:
+      height_ft:
+        status: unverified
+        label: 【找不到】
+        search_log:
+          - FAA 2022 PEA §2.1.4.1 只說 Pad B「similar footprint and layout as Pad A」，沒有給 Pad A 的高度
+          - 2025 Tiered EA 註 3 只給發射台到 VLA 邊界的距離，沒有高度
+        estimation_method: 同上，以 Super Heavy 直徑 9 m 為比例基準的照片估計；本件未做
+  pad2:
+    names: [Pad 2, Pad B, Orbital Launch Mount (Pad B)]
+    naming_note: 【推導】PEA 的「Pad B」是提案中與 Pad A 相鄰的第二座發射台；SpaceX Flight 12 頁面稱 V3 首飛是「the first flight from Pad 2」。兩個名稱指同一座台是依位置與時序推定，官方文件沒有直接對照
+    first_flight_quote:
+      source: spacex_flight12
+      quote: This was the first flight of the Starship and Super Heavy V3 vehicles, the Raptor 3 engines, the first flight from Pad 2
+    tower:
+      proposal_height_ft:
+        value: 480
+        status: sourced
+        source: faa_pea_2022
+        quote: Each tower would be approximately 480 feet tall with a 10-foot lightning rod on top and include black cladding. SpaceX would construct one integration tower adjacent to Pad A and another adjacent to proposed Pad B
+        location: §2.1.4.3，報告 p.34（PDF p.43）
+      lightning_rod_ft:
+        value: 10
+        status: sourced
+        source: faa_pea_2022
+        quote: with a 10-foot lightning rod on top
+        location: §2.1.4.3
+      as_built_height:
+        status: unverified
+        label: 【找不到】
+        search_log:
+          - 沒有找到 Pad 2 塔自己的 OE/AAA 申報案號（2026-12-16 以 FAA OE/AAA、SpaceX 與 Starbase 搜尋）
+          - PEA 的 480 ft 是建造前的提案約略值，不是竣工值
+    launch_mount:
+      height_ft:
+        value: 65
+        status: sourced
+        source: faa_pea_2022
+        quote: Pad B would be approximately 65 feet high with a similar footprint and layout as Pad A.
+        location: §2.1.4.1，報告 p.34（PDF p.43）
+        note: 提案約略值
+      distance_to_vla_edge_ft:
+        value: 150
+        status: sourced
+        source: faa_ea_2025
+        quote: the new launch mount site is located approximately 150 feet from the edge of the VLA
+        location: 註 3，報告 p.10（PDF p.18）
+        note: 只供配置參考，不是外觀尺寸
+
+# 兩座塔共同的機構：沒有任何官方或 FAA 數字。
+mechanisms:
+  quick_disconnect_arm:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - OE/AAA、FAA 2022 PEA、2025 Tiered EA、KSC LC-39A Final EIS Vol. I 都沒有快速斷接臂的尺寸
+      - SpaceX Flight 10、12、13 頁面沒有塔的尺寸
+    estimation_method: 以同一張官方照片中的 Ship 直徑 9 m（faa_ea_2025 Table 2）為比例基準；本件未做
+  catch_arms:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - OE/AAA 欄位 21 只寫「mechanical arms to lift vehicles」與捕捉助推器，沒有尺寸
+      - FAA 文件與 SpaceX 頁面沒有捕捉臂長度、截面或間距
+    estimation_method: 以 Super Heavy 直徑 9 m 為比例基準的照片估計；本件未做。臂的開合角與速度屬 D-41、C77
+  carriage:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - FAA 文件與 SpaceX 頁面都沒有滑車尺寸或行程
+    estimation_method: 同上；本件未做
+
+# 不同地點的同型塔，只作為高度的旁證。
+analogs:
+  ksc_lc39a_catch_tower:
+    label: 【類比】
+    source: faa_ksc_eis_2026
+    quote: The catch tower would be approximately 480 feet (146 meters) tall and be similar in appearance to the existing integration tower.
+    location: §2.1.4.1，報告 p.2-23（PDF p.109）
+    height_ft: 480
+    height_m: 146
+    note: LC-39A 的提案塔，不是 Starbase 的塔

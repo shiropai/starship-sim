@@ -1,0 +1,114 @@
+# C80 independent reference values (D-14).
+# Measured drop-tower and 1-g data from NASA Lewis, used to check
+# core::fluid::settling::reorientation against experiment instead of
+# against a hand-written copy of the same formula.
+# All values copied by hand from the scanned reports; units as printed (cgs).
+#
+# Sources
+#   TN D-3005: Masica, W. J.; Petrash, D. A.: "Motion of Liquid-Vapor
+#     Interface in Response to Imposed Acceleration". NASA TN D-3005,
+#     NASA Lewis Research Center, September 1965.
+#     https://ntrs.nasa.gov/citations/19650023752
+#   TN D-3789: Salzman, J. A.; Masica, W. J.: "Experimental Investigation of
+#     Liquid-Propellant Reorientation". NASA TN D-3789, NASA Lewis Research
+#     Center, January 1967. https://ntrs.nasa.gov/citations/19670004351
+#   Page numbers are the printed page numbers of each report.
+
+constants:
+  critical_bond_number:
+    value: 0.84
+    source: >-
+      TN D-3005 p.2: critical Bond number in cylinders "verified to be 0.84 for
+      solid-liquid-vapor systems possessing 0 deg contact angles" (citing
+      TN D-2444, 1964); p.5: boundary condition V0 = 0 for Bo <= 0.84.
+    note: >-
+      【找不到】TN D-2267 named in the dispatch was not obtained; the value is
+      taken from TN D-3005, which cites TN D-2444 for it.
+  geyser_weber_number:
+    value: 4.0
+    source: >-
+      TN D-3789 p.12 (fig. 8 discussion: geysers only for We > 4, none for
+      We < 4) and p.19, Summary of results item 3 ("empirically determined
+      to be 4 in both concave- and convex-bottomed models").
+  taylor_froude_constant:
+    value: 0.48
+    source: "TN D-3005 p.6, eq. (6): V0 = 0.48 (aR)^1/2 for Bo > 12."
+
+# TN D-3005 Table I (p.7), NASA rows only (parameters at 20 deg C).
+# Normal gravity, system acceleration a = 980 cm/s^2 (fig. 4 caption, p.6).
+# Columns: radius R [cm], specific surface tension beta [cm^3/s^2],
+# measured vapor penetration (ullage) rate V0 [cm/s], tabulated Bo.
+# The report states eq. (5) "describes the data in the Bond number region
+# 3.49 to 1870 to within 5 percent" (p.5).
+ullage_velocity_1g:
+  acceleration_cm_s2: 980.0
+  acceleration_source: "TN D-3005 fig. 4 caption (p.6): system acceleration 980 cm/s^2."
+  tolerance_rel: 0.05
+  tolerance_source: "TN D-3005 p.5: eq. (5) fits the data within 5 percent for Bo 3.49 to 1870."
+  rows:
+    # Trichlorotrifluoroethane, beta 11.78
+    - {liquid: trichlorotrifluoroethane, r_cm: 0.476, beta: 11.78, v0_cm_s: 10.27, bo_table: 18.9}
+    - {liquid: trichlorotrifluoroethane, r_cm: 1.11,  beta: 11.78, v0_cm_s: 15.8,  bo_table: 103.0}
+    - {liquid: trichlorotrifluoroethane, r_cm: 2.34,  beta: 11.78, v0_cm_s: 22.9,  bo_table: 455.0}
+    - {liquid: trichlorotrifluoroethane, r_cm: 4.77,  beta: 11.78, v0_cm_s: 33.8,  bo_table: 1870.0}
+    - {liquid: trichlorotrifluoroethane, r_cm: 0.635, beta: 11.78, v0_cm_s: 11.7,  bo_table: 33.5}
+    - {liquid: trichlorotrifluoroethane, r_cm: 0.476, beta: 11.78, v0_cm_s: 10.2,  bo_table: 18.9}
+    - {liquid: trichlorotrifluoroethane, r_cm: 0.317, beta: 11.78, v0_cm_s: 8.5,   bo_table: 8.38}
+    - {liquid: trichlorotrifluoroethane, r_cm: 0.317, beta: 11.78, v0_cm_s: 8.55,  bo_table: 8.38}
+    # Anhydrous ethanol, beta 28.25
+    - {liquid: anhydrous ethanol, r_cm: 2.34,  beta: 28.25, v0_cm_s: 23.3, bo_table: 190.0}
+    - {liquid: anhydrous ethanol, r_cm: 4.77,  beta: 28.25, v0_cm_s: 34.2, bo_table: 780.0}
+    - {liquid: anhydrous ethanol, r_cm: 0.635, beta: 28.25, v0_cm_s: 11.9, bo_table: 14.9}
+    - {liquid: anhydrous ethanol, r_cm: 0.476, beta: 28.25, v0_cm_s: 9.7,  bo_table: 7.86}
+    - {liquid: anhydrous ethanol, r_cm: 0.317, beta: 28.25, v0_cm_s: 5.8,  bo_table: 3.49}
+    # Distilled water, beta 72.75
+    - {liquid: distilled water, r_cm: 4.77,  beta: 72.75, v0_cm_s: 33.7, bo_table: 303.0}
+    - {liquid: distilled water, r_cm: 0.635, beta: 72.75, v0_cm_s: 10.4, bo_table: 5.43}
+    # Carbon tetrachloride, beta 16.79
+    - {liquid: carbon tetrachloride, r_cm: 0.317, beta: 16.79, v0_cm_s: 7.55,  bo_table: 5.86}
+    - {liquid: carbon tetrachloride, r_cm: 0.635, beta: 16.79, v0_cm_s: 11.35, bo_table: 23.4,
+       source_exception: true}
+    - {liquid: carbon tetrachloride, r_cm: 0.476, beta: 16.79, v0_cm_s: 10.1,  bo_table: 13.2}
+  source_exception_note: >-
+    【推導】The carbon tetrachloride R = 0.635 cm row lies 5.5 % from eq. (5)
+    (Fr 0.455 as tabulated), outside the 5 % the report claims for its own
+    table. The test keeps the 5 % bound for every other row and checks this
+    row only against the table-wide mean bound below; the supervisor is asked
+    to rule (PR description).
+  mean_abs_tolerance_rel: 0.05
+  mean_abs_tolerance_source: >-
+    Same 5 % statement (TN D-3005 p.5) applied to the table as a whole,
+    including the exception row.
+  bo_note: >-
+    The test computes Bo = a R^2 / beta (TN D-3005 p.3, vapor density
+    neglected) instead of using the rounded bo_table column; three tabulated
+    Bo values differ from that product by 1 to 6 percent in the scan.
+
+# TN D-3005 fig. 6 (p.10): representative low-acceleration drop-tower runs,
+# trichlorotrifluoroethane. Measured ullage velocity and measured
+# leading-edge acceleration printed on the figure. Eq. (7) a_L = 3.8 V0^2/R
+# (Bo > 1.7) "is accurate to within 10 percent" (p.12-13), based on the
+# observed ullage velocity of each run.
+leading_edge_accel_drop_tower:
+  tolerance_rel: 0.10
+  tolerance_source: "TN D-3005 p.12-13, text after eq. (7): accurate to within 10 percent."
+  runs:
+    - {r_cm: 2.03, v0_cm_s: 3.8, a_l_cm_s2: 25.0, figure: "fig. 6(a)"}
+    - {r_cm: 1.27, v0_cm_s: 2.6, a_l_cm_s2: 19.6, figure: "fig. 6(b)"}
+
+# TN D-3789 p.17: worked example for a 10 ft (304.8 cm) diameter tank,
+# beta = 33 cm^3/s^2, leading edge initially one radius from the bottom
+# (x_L = R), Bond numbers 4 and 100.
+geyser_regime_example:
+  r_cm: 152.4
+  beta: 33.0
+  x_l_over_r: 1.0
+  cases:
+    - {bo: 4.0,   weber_printed: 3.87, regime: "no geyser (We < 4)"}
+    - {bo: 100.0, weber_printed: 176.0, regime: "constant-velocity geyser (We > 30)"}
+  regime_source: "TN D-3789 p.15 (We < 4 no geyser; We > 30 constant-velocity geyser) and p.17."
+  tolerance_rel: 0.05
+  tolerance_note: >-
+    【推導】The report gives no tolerance for its own hand calculation. A
+    direct evaluation of eqs. (1), (2), (11) and (4) gives We 3.78 and 175.1;
+    the 5 % bound is the TN D-3005 accuracy of eq. (5), the input of the chain.

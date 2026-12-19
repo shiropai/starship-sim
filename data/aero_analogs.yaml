@@ -148,14 +148,14 @@ rarefied:
       status: unverified
       kind: physical
       sources: [ BB1986 ]
-      search_log: "D-12 2026-12-11: NTRS record 19860039292 has no PDF; G-05 searched NTRS, AIAA ARC and the web for the 1986 paper (G-05 search_log #3) and found the constant a1 = 3/8 only in a secondary thesis (Geul 2017). Not entered."
+      search_log: "D-12 2026-12-11: NTRS record 19860039292 has no PDF; G-05 searched NTRS, AIAA ARC and the web for the 1986 paper (G-05 search_log #3) and found the constant a1 = 3/8 only in a secondary thesis (Geul 2017). Not entered. D-42 2026-12-13 (data/reference/aero_analogs/retry/retry_2026-12-13.yaml): BB1986 still has no PDF on NTRS and AIAA ARC blocks automated access; NASA TM-107698 (NTRS 19930010787, 1993) gives the later exponential bridge and cites ICAS-86-2.10.2 for the method but not the sin^2 constants; NTRS 20040110941 and 19910001997 give no constants; NTRS 19870062318 and 19840035337 have no PDF. Still not entered."
     a2:
       value: null
       unit: "1"
       status: unverified
       kind: physical
       sources: [ BB1986 ]
-      search_log: "D-12 2026-12-11: as for a1; the slope a2 = 1/8 of the Shuttle sin^2 bridge is quoted only by the secondary Geul 2017, never from BB1986 itself. Not entered."
+      search_log: "D-12 2026-12-11: as for a1; the slope a2 = 1/8 of the Shuttle sin^2 bridge is quoted only by the secondary Geul 2017, never from BB1986 itself. Not entered. D-42 2026-12-13: as for a1 (retry_2026-12-13.yaml); the slope constant was not found in any readable source. Still not entered."
 
   wilmoth_erf_log:
     status: analog
@@ -200,7 +200,7 @@ rarefied:
       status: unverified
       kind: physical
       sources: [ JIANG2022 ]
-      search_log: "D-12 2026-12-11: NTRS API queries 'X-38 rarefied aerodynamics' and 'X-38 direct simulation Monte Carlo' return only 20110000799 (Scott 2000, abstract, no data). G-05 search_log #8 also checked NTRS 20010014165, 20000063489, 20040105562, 20100033241. The PMC copy of JIANG2022 is not reachable from this environment."
+      search_log: "D-12 2026-12-11: NTRS API queries 'X-38 rarefied aerodynamics' and 'X-38 direct simulation Monte Carlo' return only 20110000799 (Scott 2000, abstract, no data). G-05 search_log #8 also checked NTRS 20010014165, 20000063489, 20040105562, 20100033241. The PMC copy of JIANG2022 is not reachable from this environment. D-42 2026-12-13 (retry_2026-12-13.yaml): JIANG2022 read in part on the publisher's site (mdpi.com HTML, abstract and Sections 1-2): its model regresses the kinetic-minus-Euler force coefficients on viscous interaction parameters, Mach and angle of attack, with no Knudsen-number bridge, so it cannot give bridge_kn_m. Still not entered."
 
 ascent:
   ares_ix_databook:
@@ -247,7 +247,7 @@ ascent:
       status: unverified
       kind: physical
       sources: [ ARES_A106_UQ2010 ]
-      search_log: "D-12 2026-12-11: NTRS API 'Ares I aerodynamic database wind tunnel' lists 20080024105, 20100036626, 20110013667, 20110004213, 20110004207, 20120016802, 20100024482, 20110013666; G-05 row 11 reports the public versions remove absolute values (SBU/ITAR). No absolute Ares I table entered."
+      search_log: "D-12 2026-12-11: NTRS API 'Ares I aerodynamic database wind tunnel' lists 20080024105, 20100036626, 20110013667, 20110004213, 20110004207, 20120016802, 20100024482, 20110013666; G-05 row 11 reports the public versions remove absolute values (SBU/ITAR). No absolute Ares I table entered. D-42 2026-12-13 (retry_2026-12-13.yaml): removal confirmed in the original wording. Hanke 2011 (NTRS 20110013667, Sec. I, PDF p. 3): 'Some numerical quantities have been removed in the current paper to allow universal dissemination, since the Ares I CLV and its aerodynamics have been designated sensitive but unclassified (SBU).' Pinier & Niskey 2011 (NTRS 20110004207, PDF p. 1) and Hanke 2011 (NTRS 20110013666, PDF p. 3) carry the same SBU notice. The reason given is SBU, not ITAR by name. ARES_A106_UQ2010 itself has no notice. Stays unverified."
 
   ares_i_du_wie_whorton:
     status: analog
@@ -309,7 +309,7 @@ ascent:
       status: unverified
       kind: physical
       sources: [ SLS_PINIER2014 ]
-      search_log: "D-12 2026-12-11: NTRS API 'Space Launch System ascent aerodynamic database' lists 20140008834, 20200002382, 20140004086, 20230018339, 20190001990, 20230017496, 20160007692; 20140008834 p. 1 states absolute values were removed from plots (SBU). No absolute SLS table entered."
+      search_log: "D-12 2026-12-11: NTRS API 'Space Launch System ascent aerodynamic database' lists 20140008834, 20200002382, 20140004086, 20230018339, 20190001990, 20230017496, 20160007692; 20140008834 p. 1 states absolute values were removed from plots (SBU). No absolute SLS table entered. D-42 2026-12-13 (retry_2026-12-13.yaml): removal confirmed in the original wording. SLS_PINIER2014, Notice to the Reader, PDF p. 1: 'To comply with SBU restrictions, details such as absolute values have been removed from some plots and figures in this paper.' The reason given is SBU, not ITAR by name. Stays unverified."
 
   sls_shea2020:
     status: analog

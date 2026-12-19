@@ -1,0 +1,365 @@
+# D-62 (C64 data): Super Heavy V3 and Ship V3 exterior dimensions, with the
+# source of every number. Reference data only: data/models/dimensions.yaml
+# (the C63 model pipeline, production side) is not changed here.
+#
+# Status of each entry:
+#   sourced          an official number (SpaceX or FAA), quoted from the page read
+#   secondary        a number from a news site, labelled 【非正規】; cross-check only
+#   envelope         an FAA environmental-review upper bound, not tied to V3, labelled 【類比】
+#   photo_estimate   「依照片估計」: measured on an official SpaceX photo or webcast frame,
+#                    with the scale basis and the uncertainty. These are the production
+#                    side's measurements in data/models/dimensions.yaml, copied with their
+#                    method; Duet did not re-measure them (`remeasured_by_duet: false`).
+#                    Gemini G-11 (photo detail list) will be cross-checked when delivered.
+#   derived          computed from sourced numbers here, labelled 【推導】; the test recomputes it
+#   unverified       no number found, labelled 【找不到】, with a search log; carries no value
+#
+# All pages were read on read_date. Only URLs and text are stored; no third-party
+# photos are kept in the repository (ruling 21 point 5).
+read_date: "2026-12-16"
+
+documents:
+  spacex_vehicle_page:
+    title: "SpaceX, Starship (vehicle page)"
+    publisher: SpaceX
+    url: https://www.spacex.com/vehicles/starship/
+    date: "unversioned; read 2026-12-16 (page footer © 2026)"
+    read_how: "opened in a browser (the page renders its tables with JavaScript; a plain fetch returns only metadata)"
+    version_note: "The page carries no version label. Its numbers are those of the current vehicle; the SpaceX V3 update (spacex_v3_update) says Starship V3 has flown from Pad 2 since Flight 12, and the update of 2026-12-07 says V3 has launched four times. 72 + 52 = 124 m matches the system height (see derived stack_height_sum)."
+    location: "carousel slides 1/4 'Starship overview', 2/4 'Starship', 3/4 'Super heavy', 4/4 'Raptor Engines'"
+  spacex_v3_update:
+    title: "SpaceX Updates, 'Introducing Starship V3'"
+    publisher: SpaceX
+    url: https://www.spacex.com/updates#starship-v3
+    date: "2026-05-12"
+    read_how: "opened in a browser"
+    location: "sections 'Super Heavy V3 Change Highlights', 'Starship V3 Change Highlights', 'Raptor 3 Change Highlights', 'Starbase Launch Pad 2 Change Highlights'"
+  faa_lc39a_eis_2026:
+    title: "Starship-Super Heavy Launch Vehicle at Launch Complex 39A at the Kennedy Space Center, Merritt Island, Florida, Final Environmental Impact Statement, Volume I"
+    publisher: "Federal Aviation Administration"
+    url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
+    date: "2026-01 (footer 'Final ... January 2026')"
+    format: pdf
+    bytes: 13171330
+    sha256: e618540d4fa87dcf1348b606033812404559769baf856dacda526a36278d2133
+    location: "section 2.1.2, report p. 2-3 = PDF p. 89"
+    figure_note: "Figure 2.1-2 on the same page is a generic render with four grid fins; it is not a V3 drawing and is not used for any dimension."
+  faa_ea_2025:
+    title: "Final Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site in Cameron County, Texas"
+    publisher: "Federal Aviation Administration"
+    url: https://www.faa.gov/media/94346
+    date: "2025-04"
+    format: pdf
+    bytes: 1962716
+    sha256: db7876a08811e6bb923a81c775740244617a7bacf7895a2907dd29a21e7226cd
+    location: "Table 2 'Launch Vehicle Specifications', report p. 10 = PDF p. 18"
+  space_com_2026_04_15:
+    title: "SpaceX fires up next-gen 'Version 3' Starship ahead of landmark May test flight (photos)"
+    publisher: "Space.com (Mike Wall)"
+    url: https://www.space.com/space-exploration/launches-spacecraft/spacex-fires-up-next-gen-version-3-starship-ahead-of-landmark-may-test-flight-photos
+    date: "2026-04-15"
+    read_how: "opened in a browser"
+    label: 【非正規】
+  repo_dimensions:
+    title: "C64 dimension table (production side)"
+    path: data/models/dimensions.yaml
+    note: "Holds the photo list (official SpaceX webcast stills, cited by URL and broadcast time) and the photo estimates copied below."
+
+dimensions:
+  # ---------------- heights and diameters ----------------
+  stack_height:
+    status: sourced
+    value: 124
+    unit: m
+    source: spacex_vehicle_page
+    quote: "Height 124 m / 407 ft"
+    location: "slide 1/4 'Starship overview'"
+  stack_height_secondary:
+    status: secondary
+    value: 124.4
+    unit: m
+    source: space_com_2026_04_15
+    quote: "When stacked, Starship V3 stands 408.1 feet (124.4 meters) tall"
+    label: 【非正規】
+    note: "Not a SpaceX figure; agrees with the official 124 m (407 ft) once rounded to the metre."
+  stack_diameter:
+    status: sourced
+    value: 9
+    unit: m
+    source: spacex_vehicle_page
+    quote: "Diameter 9 m / 29.5 ft"
+    location: "slide 1/4 'Starship overview'"
+  super_heavy_height:
+    status: sourced
+    value: 72
+    unit: m
+    source: spacex_vehicle_page
+    quote: "Height 72 m / 236 ft"
+    location: "slide 3/4 'Super heavy'"
+  super_heavy_diameter:
+    status: sourced
+    value: 9
+    unit: m
+    source: spacex_vehicle_page
+    quote: "Diameter 9 m / 29.5 ft"
+    location: "slide 3/4 'Super heavy'"
+  ship_height:
+    status: sourced
+    value: 52
+    unit: m
+    source: spacex_vehicle_page
+    quote: "Height 52 m / 171 ft"
+    location: "slide 2/4 'Starship'"
+  ship_diameter:
+    status: sourced
+    value: 9
+    unit: m
+    source: spacex_vehicle_page
+    quote: "Diameter 9 m / 29.5 ft"
+    location: "slide 2/4 'Starship'"
+  diameter_faa:
+    status: sourced
+    value: 9
+    unit: m
+    source: faa_lc39a_eis_2026
+    quote: "approximately 30 feet (9 meters) in diameter"
+    note: "FAA, all configurations; agrees with SpaceX."
+  stack_height_envelope_faa:
+    status: envelope
+    value: 150
+    unit: m
+    source: faa_lc39a_eis_2026
+    quote: "up to 492 feet (150 meters) tall depending on configuration"
+    label: 【類比】
+    note: "An environmental-review upper bound for future configurations, not a V3 dimension. Not to be used for the V3 model."
+  ship_length_envelope_faa:
+    status: envelope
+    value: 70
+    unit: m
+    source: faa_ea_2025
+    quote: "Length (meters; m) 50 71 70 80"
+    column: "Upgraded Starship"
+    label: 【類比】
+    note: "'Upgraded' envelope of Table 2; larger than the 52 m V3 Ship. Not a V3 dimension."
+  super_heavy_length_envelope_faa:
+    status: envelope
+    value: 80
+    unit: m
+    source: faa_ea_2025
+    quote: "Length (meters; m) 50 71 70 80"
+    column: "Upgraded Super Heavy"
+    label: 【類比】
+    note: "'Upgraded' envelope of Table 2; larger than the 72 m V3 booster. Not a V3 dimension."
+  stack_height_sum:
+    status: derived
+    value: 124
+    unit: m
+    inputs: [super_heavy_height, ship_height]
+    formula: "super_heavy_height + ship_height"
+    label: 【推導】
+    note: "Equals the official stack height, so the official 72 m booster height already includes the integrated hot-stage ring (V3 has no separate interstage: spacex_v3_update)."
+
+  # ---------------- grid fins ----------------
+  grid_fin_count:
+    status: sourced
+    value: 3
+    unit: "1"
+    source: spacex_v3_update
+    quote: "The number of grid fins has been reduced from four to three, with each fin now 50% larger and significantly stronger."
+    printed: "three"
+    conversion: "three = 3"
+    location: "section 'Super Heavy V3 Change Highlights', first paragraph"
+  grid_fin_size_relative_to_v2:
+    status: sourced
+    value: 1.5
+    unit: "1"
+    source: spacex_v3_update
+    quote: "each fin now 50% larger"
+    printed: "50%"
+    conversion: "1 + 50/100"
+    note: "Relative only. SpaceX does not say whether 'larger' means area or a length, and gives no V2 fin size, so no absolute size follows from it."
+  grid_fin_placement:
+    status: sourced
+    source: spacex_v3_update
+    quote: "re-clocked on the booster to support vehicle lift and catch operations. They have also been lowered to reduce heat exposure from Starship's engines during hot-staging."
+    note: "Qualitative: no angles or heights are given. The clocking used by the model is not official (vehicle.yaml cites Wikipedia for 90/90/180 deg)."
+  grid_fin_width:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: super_heavy.grid_fin_width
+  grid_fin_depth:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: super_heavy.grid_fin_depth
+  grid_fin_radial_extent:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: super_heavy.grid_fin_radial_extent
+  grid_fin_center_below_top:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: super_heavy.grid_fin_center_below_top
+
+  # ---------------- hot-staging ring ----------------
+  hot_stage_integrated:
+    status: sourced
+    source: spacex_v3_update
+    quote: "An integrated hot stage replaces the previous single-use protective interstage."
+    location: "section 'Super Heavy V3 Change Highlights', second paragraph"
+  hot_stage_ring_height:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: super_heavy.hot_stage_ring_height
+
+  # ---------------- flaps ----------------
+  aft_flap_actuation:
+    status: sourced
+    source: spacex_v3_update
+    quote: "The aft flap actuation system has also been upgraded from two actuators per flap to a single actuator with three motors."
+    note: "No flap dimensions or count are stated in any official page read; the four-flap layout (two forward, two aft) is visible in the official stills listed in data/models/dimensions.yaml."
+  forward_flap_root:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: ship.forward_flap_root
+  forward_flap_span:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: ship.forward_flap_span
+  forward_flap_tip:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: ship.forward_flap_tip
+  aft_flap_root:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: ship.aft_flap_root
+  aft_flap_span:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: ship.aft_flap_span
+  aft_flap_tip:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: ship.aft_flap_tip
+  flap_thickness:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: ship.flap_thickness
+  ship_nose_length:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: ship.nose_length
+
+  # ---------------- chines ----------------
+  chine_width:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - "SpaceX vehicle page, read 2026-12-16: no chine dimension."
+      - "SpaceX 'Introducing Starship V3' update, read 2026-12-16: chines not mentioned."
+      - "FAA LC-39A Final EIS (2026-01) section 2.1.2 and FAA Boca Chica EA (2025-04) Table 2: no chine dimension."
+      - "data/models/dimensions.yaml: no chine entry; no official still in its photo list shows a chine edge-on at a known scale."
+    next_step: "Measure on an edge-on official frame once Gemini G-11 lists one; scale basis 9 m diameter."
+  chine_length:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - "Same pages as chine_width, read 2026-12-16: no chine length."
+      - "data/models/dimensions.yaml: no chine entry."
+      - "No official drawing of the V3 Ship found in the pages read."
+    next_step: "As chine_width."
+
+  # ---------------- engine layout ----------------
+  booster_engine_count:
+    status: sourced
+    value: 33
+    unit: "1"
+    source: spacex_vehicle_page
+    quote: "Super Heavy is powered by 33 Raptor engines, with 13 maneuverable engines in the center and the remaining 20 around the perimeter of the booster's aft end."
+    location: "slide 4/4 'Raptor Engines'"
+  booster_center_engine_count:
+    status: sourced
+    value: 13
+    unit: "1"
+    source: spacex_vehicle_page
+    quote: "13 maneuverable engines in the center"
+    location: "slide 4/4 'Raptor Engines'"
+  booster_outer_engine_count:
+    status: sourced
+    value: 20
+    unit: "1"
+    source: spacex_vehicle_page
+    quote: "the remaining 20 around the perimeter of the booster's aft end"
+    location: "slide 4/4 'Raptor Engines'"
+  ship_sea_level_engine_count:
+    status: sourced
+    value: 3
+    unit: "1"
+    source: spacex_vehicle_page
+    quote: "Starship is powered by six engines, three Raptor engines, and three Raptor Vacuum (RVac) engines"
+    printed: "three"
+    conversion: "three = 3"
+    location: "slide 4/4 'Raptor Engines'"
+  ship_vacuum_engine_count:
+    status: sourced
+    value: 3
+    unit: "1"
+    source: spacex_vehicle_page
+    quote: "three Raptor Vacuum (RVac) engines"
+    printed: "three"
+    conversion: "three = 3"
+    location: "slide 4/4 'Raptor Engines'"
+  raptor_diameter:
+    status: sourced
+    value: 1.3
+    unit: m
+    source: spacex_vehicle_page
+    quote: "Diameter 1.3 m / 4.2 ft"
+    location: "slide 4/4 'Raptor Engines', tab 'Raptor'"
+    note: "Not stated whether this is the nozzle exit or the largest diameter; the 250 tf thrust on the same tab is the Raptor 3 sea-level figure (spacex_v3_update)."
+  raptor_height:
+    status: sourced
+    value: 2.9
+    unit: m
+    source: spacex_vehicle_page
+    quote: "Height 2.9 m / 9.5 ft"
+    location: "slide 4/4 'Raptor Engines', tab 'Raptor'"
+  booster_inner_ring_count:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - "SpaceX vehicle page and V3 update, read 2026-12-16: only '13 maneuverable engines in the center'; the 3 + 10 split is not stated."
+      - "FAA LC-39A Final EIS section 2.1.2: engine count only (up to 35)."
+      - "data/models/dimensions.yaml measures a 3-engine centre and a 10-engine ring on a Block 2 still (F7_ENGINE_BAY), not V3."
+    next_step: "Count on an official V3 aft-end still (G-11)."
+  engine_ring_radius_center:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: super_heavy.engine_ring_radius_center
+    version_note: "Measured on a Block 2 (V2) still and used for V3; see the repo entry."
+  engine_ring_radius_middle:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: super_heavy.engine_ring_radius_middle
+    version_note: "Measured on a Block 2 (V2) still and used for V3; see the repo entry."
+  engine_ring_radius_outer:
+    status: photo_estimate
+    label: 依照片估計
+    repo_key: super_heavy.engine_ring_radius_outer
+    version_note: "Measured on a Block 2 (V2) still and used for V3; capped by the skirt in the repo entry."
+  outer_ring_min_radius_for_1p3m_bells:
+    status: derived
+    value: 4.138
+    unit: m
+    inputs: [booster_outer_engine_count, raptor_diameter]
+    formula: "booster_outer_engine_count * raptor_diameter / (2 * pi)"
+    label: 【推導】
+    note: "Smallest ring radius on which 20 circles of 1.3 m diameter fit without overlap (circumference bound; the exact chord bound is 1.3 / (2 sin(pi/20)) = 4.155 m). Compare the largest radius that keeps a 1.3 m bell inside the 4.5 m skirt radius, 4.5 - 0.65 = 3.85 m. The two bounds conflict, so at least one of these holds: the outer bells are smaller than 1.3 m at the exit, they reach past the 9 m skirt line, or the bells overlap in plan view (staggered heights). The photo reading of 3.98 m (repo entry, before its cap) lies between the bounds. Not resolved here; reported to the production side."
+  ship_engine_arrangement:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - "SpaceX vehicle page, read 2026-12-16: counts only (3 Raptor + 3 RVac)."
+      - "SpaceX V3 update, read 2026-12-16: no arrangement or radii."
+      - "data/models/dimensions.yaml: no Ship engine-ring entry."
+    next_step: "Measure on an official Ship aft view (G-11)."
