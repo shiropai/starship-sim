@@ -50,6 +50,11 @@ pub const ERA5_FLAG: &str = "ERA5 (Contains modified Copernicus Climate Change S
 pub const ERA5T_FLAG: &str = "【ERA5T 初步】 (Contains modified Copernicus Climate Change Service information)";
 /// Flag on Flight 15: no liftoff clock time, IGRA radiosonde chosen by the caller.
 pub const NO_LIFTOFF_FLAG: &str = "【無升空時刻】 IGRA radiosonde (NOAA NCEI, doi:10.7289/V5X63K0Q)";
+/// Flag for a flight whose NRLMSISE-00 day inputs (F10.7, F10.7 81-day mean,
+/// Ap) above the profile top are another flight's, because data/entry.yaml
+/// has none for it yet (D-86 review 1 R2; the flight's own values are a later
+/// dispatch). Only heights above the profile top depend on them.
+pub const OTHER_DAY_SPACE_WEATHER_FLAG: &str = "【他日太空天氣輸入】 NRLMSISE-00 day inputs of another flight";
 
 /// Metres per kilometre (NRLMSISE-00 takes altitude in km).
 const M_PER_KM: u16 = 1000;

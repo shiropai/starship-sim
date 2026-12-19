@@ -6,8 +6,10 @@
 //! nominal atmosphere is unchanged; truth carries its data flags.
 //!
 //! Independent checks (not the code's own formulas):
-//! * ERA5 against the IGRA radiosonde of the same day (NOAA NCEI, a separate
-//!   measurement): the ERA5 truth must be closer to the sounding than US1976.
+//! * ERA5 against the IGRA radiosonde of the same day (NOAA NCEI): the ERA5
+//!   truth must be closer to the sounding than US1976. This is a consistency
+//!   check, not an independent one: ERA5 assimilates this station's
+//!   soundings (D-86 review 1 R1). The RMS itself is reported only.
 //! * Hydrostatic balance of ERA5's own levels: −Δp/Δh between two levels
 //!   against ρ̄ g₀ from the dry-air density; ERA5 computes heights with the
 //!   virtual temperature, so the difference bounds the dry-air【推導】.
@@ -16,12 +18,15 @@
 //! Thresholds are derived where they are used. Day inputs for NRLMSISE-00
 //! above the profile come from data/entry.yaml for Flights 10, 11, 13 and 15;
 //! the other flights have none there, so they use Flight 13's in these tests
-//! (only heights above the profile top, 31 – 47 km and up, depend on them).
+//! (only heights above the profile top, 31 – 47 km and up, depend on them),
+//! and each such case carries OTHER_DAY_SPACE_WEATHER_FLAG and is listed in
+//! the test output (D-86 review 1 R2).
 
 use starship_core::env::dispersion::{try_faired, AtmosphereConfig, ExtremeRow, NominalAtmosphere, TrueAtmosphere};
 use starship_core::env::nrlmsise00::SpaceWeather;
 use starship_core::env::sounding::{
     check_profile, dry_density, profile_at, time_blend, FlightProfile, ProfileLevel, ERA5T_FLAG, ERA5_FLAG, NO_LIFTOFF_FLAG,
+    OTHER_DAY_SPACE_WEATHER_FLAG,
 };
 use starship_core::env::us1976;
 
@@ -94,9 +99,22 @@ fn day_of_year(y: i32, m: u32, d: u32) -> i32 {
     cum[(m - 1) as usize] + d as i32 + i32::from(leap && m > 2)
 }
 
+/// The flight whose NRLMSISE-00 day inputs are used, and the flag when it is
+/// another flight's: the flight's own entry in data/entry.yaml if there is
+/// one, otherwise Flight 13's with OTHER_DAY_SPACE_WEATHER_FLAG (see module
+/// notes). Decided from the file, not from a list in this test.
+fn space_weather_source(flight: u32) -> (u32, Option<&'static str>) {
+    let e = yaml("data/entry.yaml");
+    if e["space_weather"][format!("flight{flight}").as_str()].is_mapping() {
+        (flight, None)
+    } else {
+        (13, Some(OTHER_DAY_SPACE_WEATHER_FLAG))
+    }
+}
+
 /// NRLMSISE-00 day inputs of a flight from data/entry.yaml (see module notes).
 fn space_weather(flight: u32) -> SpaceWeather {
-    let key = if [10, 11, 13, 15].contains(&flight) { format!("flight{flight}") } else { "flight13".to_string() };
+    let key = format!("flight{}", space_weather_source(flight).0);
     let e = yaml("data/entry.yaml");
     let sw = &e["space_weather"][key.as_str()];
     let v = |k: &str| sw[k]["value"].as_f64().unwrap();
@@ -323,10 +341,11 @@ fn era5_truth_is_closer_to_the_radiosonde_than_us1976() {
         let (rt, rs) = ((se_truth / n as f64).sqrt(), (se_std / n as f64).sqrt());
         println!("flight {f}: RMS T vs sounding {}: ERA5 truth {rt:.2} K, US1976 {rs:.2} K ({n} levels)", snd["nominal_utc"].as_str().unwrap());
         assert!(rt < rs, "flight {f}: ERA5 truth ({rt} K) not closer to the sounding than US1976 ({rs} K)");
-        // 3 K RMS: about twice the largest RMS seen (1.74 K, Flight 14, whose
-        // sounding is 5 h after liftoff); set after the first run【推導】. The
-        // independent part of the check is the comparison with US1976 above.
-        assert!(rt < 3.0, "flight {f}: ERA5 vs sounding RMS {rt} K");
+        // The RMS is reported only (D-86 review 1 R1): a threshold set after
+        // the first run is not a validation threshold, and ERA5 assimilates
+        // USM00072250's soundings, so this is a consistency check, not an
+        // independent one.
+        println!("flight {f}: 一致性檢查，非獨立（ERA5 同化此站探空）: RMS {rt:.2} K reported only");
     }
 }
 
@@ -440,6 +459,42 @@ fn flags_and_density_dispersion_are_carried() {
     let ratio_try_at = truth(10, k).try_at(z).unwrap().density / truth(10, 0.0).try_at(z).unwrap().density;
     assert!((disp / base - ratio_try_at).abs() < 1e-12);
     assert!(disp != base);
+}
+
+#[test]
+fn other_day_space_weather_is_flagged_and_listed() {
+    // D-86 review 1 R2: every flight that uses another flight's NRLMSISE-00
+    // day inputs carries the flag, and the list is printed as the report.
+    let e = yaml("data/entry.yaml");
+    let mut flagged = Vec::new();
+    for f in ERA5_FLIGHTS.iter().copied().chain([15]) {
+        let (src, flag) = space_weather_source(f);
+        let own = e["space_weather"][format!("flight{f}").as_str()].is_mapping();
+        assert_eq!(flag.is_some(), !own, "flight {f}");
+        if let Some(flag) = flag {
+            assert_eq!(flag, OTHER_DAY_SPACE_WEATHER_FLAG);
+            assert!(flag.contains("【他日太空天氣輸入】"));
+            assert_ne!(src, f);
+            // The borrowed inputs are exactly the source flight's.
+            let (a, b) = (space_weather(f), space_weather(src));
+            assert_eq!((a.f107, a.f107a, a.ap, a.iyd), (b.f107, b.f107a, b.ap, b.iyd));
+            flagged.push((f, src));
+        } else {
+            assert_eq!(src, f);
+        }
+    }
+    for (f, src) in &flagged {
+        println!("flight {f}: {OTHER_DAY_SPACE_WEATHER_FLAG} (Flight {src}), above the profile top only");
+    }
+    // Counterexample: a version that borrows without flagging is caught.
+    let unflagged = |f: u32| -> (u32, Option<&'static str>) {
+        let (src, _) = space_weather_source(f);
+        (src, None)
+    };
+    for (f, _) in &flagged {
+        let (src, flag) = unflagged(*f);
+        assert!(src != *f && flag.is_none(), "flight {f}: the unflagged version should borrow silently");
+    }
 }
 
 #[test]
