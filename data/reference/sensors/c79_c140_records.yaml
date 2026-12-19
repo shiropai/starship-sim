@@ -28,6 +28,19 @@ meta:
   blocked_hosts: "From this session, these hosts refused the connection (HTTP 403 at the proxy), so documents on them were not downloaded or hashed: cdn.northropgrumman.com (LN-200S and LN-200 family data sheets), prod-edam.honeywellaerospace.com (HG1700 brochure N61-1619-000-001), nvlpubs.nist.gov (NIST Monograph 175), www.nasa.gov and ibiblio.org (Saturn V flight evaluation reports, Shuttle FCS workbook; the workbook was read through the web reader only)."
 
 sources:
+  STIM377H_TS1673_R6:
+    title: "STIM377H Datasheet, TS1673 rev.6 (129 pages)"
+    publisher: "Safran Sensing Technologies Norway AS"
+    date: "February 2024 (TS1673 rev.6); read 2026-12-19"
+    url: https://safran-navigation-timing.com/document/stim377h-datasheets/
+    read: "PDF from the data sheet page's download link (listed as TS1673.r6 'Rev B (current)'; r5 and r4 listed as 'Rev A'), read in full 2026-12-19; text extracted for Tables 5-3, 5-5 and 5-11"
+    sha256: 144255540625b30fc6b476fc89c5cf8d8c49b16ee830ffd6fc432666388d3425
+  SAFRAN_STIM377H_PRODUCT:
+    title: "STIM377H Inertial Measurement Unit (IMU), product page"
+    publisher: "Safran (navigation and timing)"
+    date: "page modified 2025-11-21; read 2026-12-18"
+    url: https://safran-navigation-timing.com/product/stim377h-inertial-measurement-unit-imu
+    read: "web page, 2026-12-18: 'STIM377H and the STIM380H are a good fit for satellite attitude & orbit control systems (AOCS) and launchers'; applications 'Launch vehicles and Satellites'; 'Low accelerometer bias instability (0.05mg)'"
   NOVATEL_HG1700:
     title: "NovAtel OEM7 documentation D100402 v6A (September 2026), HG1700 IMU performance: tables for the Honeywell HG1700-AG58 and HG1700-AG62"
     publisher: NovAtel (Hexagon)
@@ -171,6 +184,9 @@ c79:
 
 c140:
   - item: imu_single_data_sheet
+    in_use: false
+    superseded_by: imu_stim377h_rev6
+    superseded_note: "D-83 (review D-83-1 question 2): kept as the D-22 record; sensors.yaml no longer uses it (the IMU is the STIM377H, item imu_stim377h_rev6)."
     sensors: [sh_imu_accel_axial, sh_imu_rate_pitch, ss_imu_accel_axial, ss_imu_rate_roll]
     verdict: analog
     reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published in NovAtel OEM7 documentation D100402 v6A"
@@ -194,6 +210,46 @@ c140:
       accel_noise_sigma: { value: 0.00333333, unit: m/s^2, formula: "VRW/60 x sqrt(rate) (same conversion as sensors.yaml sh_imu_accel_axial noise_sigma)" }
     compared_with_current: "Current (LN-200 + ISA-100C): 200 Hz, ±1420 °/s, ARW 0.07 °/√hr (0.0165 °/s per sample), ±40 g, accel 0.00424 m/s^2 per sample. The HG1700-AG58 is noisier in rate (0.0208 °/s at 100 Hz) and quieter in acceleration (0.00333 m/s^2 at 100 Hz). Which set D-23 writes is its choice; both are analogs."
     note: "【類比】 Gyro bias drift 1.0 °/hr and accelerometer bias drift 1.0 mg are in the same table, for a bias model if C54 adds one. The HG1700-AG62 table on the same page lacks a velocity random walk row, so AG58 is the single complete variant."
+
+  - item: imu_stim377h_rev6
+    in_use: true
+    sensors: [sh_imu_accel_axial, sh_imu_rate_pitch, ss_imu_accel_axial, ss_imu_rate_roll]
+    verdict: analog
+    reference_system: "Safran STIM377H tactical-grade MEMS IMU, 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+    similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (rev.6 p. 1) whose maker names launchers among its applications (product page; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies; this is not a claim that it uses the STIM377H. The data sheet's closing disclaimer (p. 129) says Safran products are not intended for applications where their failure could cause injury or death, so the unit is an analog for performance only."
+    why: "Supervisor D-23 review 1 and G-10 review 1: the HG1700-AG58 page names no launch-vehicle use. Review D-83-1: rev.6 is the current data sheet of the current hardware (rev.4 is Rev A hardware; its values are given in the notes of data/sensors.yaml)."
+    source: STIM377H_TS1673_R6
+    pages: "TS1673 rev.6 p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'. p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'. p. 27, Table 5-11: 'SAMPLE RATE 125 samples/s, 250, 500, 1000, 2000 samples/s, External trigger'."
+    spec:
+      gyro_range: { value: 400, unit: deg/s }
+      arw: { value: 0.15, unit: deg/sqrt(h) }
+      gyro_bias_run_run: { value: 4, unit: deg/h }
+      gyro_bias_instability: { value: 0.3, unit: deg/h }
+      gyro_allan_600s: { value: 0.5, unit: deg/h }
+      accel_range_g: { value: 10, unit: g }
+      vrw: { value: 0.024, unit: m/s/sqrt(h) }
+      accel_bias_1yr: { value: 1.9, unit: mg }
+      accel_bias_instability: { value: 0.005, unit: mg }
+      accel_allan_600s: { value: 0.006, unit: mg }
+      rate: { value: 125, unit: Hz }
+    candidates:
+      sample_rate: { value: 125, unit: Hz, formula: "rate (lowest legal setting, Table 5-11)" }
+      gyro_range_min: { value: -400, unit: deg/s, formula: "-gyro_range" }
+      gyro_range_max: { value: 400, unit: deg/s, formula: "gyro_range" }
+      gyro_noise_sigma: { value: 0.0279508, unit: deg/s, formula: "ARW/60 x sqrt(rate)" }
+      gyro_bias_turn_on: { value: 0.00111111, unit: deg/s, formula: "gyro_bias_run_run / 3600" }
+      gyro_bias_instability: { value: 0.0000833333, unit: deg/s, formula: "gyro_bias_instability / 3600 (recorded only)" }
+      gyro_bias_allan_600s: { value: 0.000138889, unit: deg/s, formula: "gyro_allan_600s / 3600" }
+      gyro_bias_random_walk: { value: 0.00000982094, unit: deg/s/sqrt(s), formula: "【推導】 upper bound: gyro_bias_allan_600s / sqrt(600/3), sigma(tau) = K sqrt(tau/3) (IEEE Std 952-1997 Annex C)" }
+      accel_range_min: { value: -98.0665, unit: m/s^2, formula: "-accel_range_g x 9.80665" }
+      accel_range_max: { value: 98.0665, unit: m/s^2, formula: "accel_range_g x 9.80665" }
+      accel_noise_sigma: { value: 0.00447214, unit: m/s^2, formula: "VRW/60 x sqrt(rate)" }
+      accel_bias_turn_on: { value: 0.0186326, unit: m/s^2, formula: "【推導】 accel_bias_1yr x 1e-3 x 9.80665 (no run-run row for the accelerometers)" }
+      accel_bias_instability: { value: 0.0000490333, unit: m/s^2, formula: "accel_bias_instability x 1e-3 x 9.80665 (recorded only)" }
+      accel_bias_allan_600s: { value: 0.0000588399, unit: m/s^2, formula: "accel_allan_600s x 1e-3 x 9.80665" }
+      accel_bias_random_walk: { value: 0.00000416061, unit: m/s^2/sqrt(s), formula: "【推導】 upper bound: accel_bias_allan_600s / sqrt(600/3)" }
+    compared_with_current: "Before D-83 (HG1700-AG58, D-23): 100 Hz, ±1074 °/s, ARW 0.125 °/√h (0.0208 °/s per sample), ±37 g, VRW 0.02 m/s/√h (0.00333 m/s^2 per sample), bias drift 1.0 °/h and 1.0 mg, no bias in the model. STIM377H: noisier per sample (0.0280 °/s and 0.00447 m/s^2 at 125 samples/s) and with a narrower range (±400 °/s, ±10 g)."
+    note: "【類比】 The bias instability (Allan minimum) is recorded but not used as a random walk (review D-83-1). The rate random walk is only an upper bound from the 600 s Allan deviation; C137 runs both ends (0 and the bound) in D-96. rev.4 (TS1673 rev.4, Rev A hardware, 2022-08-17): gyro rows the same; 10 g accelerometer bias instability 0.04 mg, VRW 0.07 m/s/√h, bias 1 year stability 1.5 mg (max 7.5 mg)."
 
   - item: thermocouples
     sensors: [sh_center_engine_opb_temp, sh_aft_skin_temp, ss_tile_temp_windward, ss_tile_backface_temp]
