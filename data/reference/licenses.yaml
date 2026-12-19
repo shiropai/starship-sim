@@ -32,6 +32,10 @@ updated: "2026-12-19"
 project:
   license: MIT
   file: LICENSE
+  # Set to true in the change that publishes the page: C44 then fails while any
+  # 待查證 entry is neither resolved nor carries rights.facts_only_confirmed
+  # (path of the supervisor review that confirmed it).
+  published: false
   note: "README.md: the code is released under the MIT licence, chosen by Nicholas on 2026-12-04."
 
 terms:
