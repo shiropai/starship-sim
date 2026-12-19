@@ -87,6 +87,18 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 | --- | --- | --- | --- |
 | G-21 | C44（最後一組，優先序最低） | A 類來源與 FAA、NASA、NIST 網站政策的授權條款原文 | 監督 test-review-2026-12-19-c 第 3 節；純來源查證 |
 
+### 第八批（已派發，2026-12-19；Nicholas：「把一些補全資料的CH派給Gemini」）
+
+挑選原則：資料檔裡仍是 unverified、或 checkpoint 因缺來源而「待補依據」的項目，且只需要查證、不需要寫程式。與製作端進行中的程式工作不衝突；交件後由製作端整合進 `data/`。
+
+| 派工編號 | CH | 外包的部分 | 理由 |
+| --- | --- | --- | --- |
+| G-22 | C34、C85、C87 | Ship 乾重、Block 2 推進劑質量矛盾、V4 高度 | vehicle.yaml unverified；可擴大到標【非正規】的來源 |
+| G-23 | C77、C32 | 塔臂 13 個 unverified 值的專利、影片時間戳與手冊類比 | C32 待補依據（由 C77 補齊） |
+| G-24 | C101 | Shuttle 稀薄流橋接常數 a1、a2；有絕對值的上升段氣動報告 | aero_analogs.yaml unverified |
+| G-25 | C23、C57、C61 | Starship 推進劑過冷入口溫度 | C23、C57 待補依據的原因 |
+| G-26 | C99、C75 | Raptor 3 海平面比衝、Pc、預燃室與渦輪入口溫度上限 | vehicle.yaml unverified；不重複 G-04 |
+
 ### 不外包
 
 - 核心程式與測試：C88–C95、C104–C107、C109–C113、C128、C129、C131–C139、C93。
@@ -120,3 +132,8 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 | G-19 | C105 | 找 TM-2008-215633 引用的 NASA 1997 陣風（離散陣風或垂直飛行）模型原始文件，摘錄係數 k 的原文值（2.7 或 2.8）、式號與頁碼；若原始文件與 TM-2008 的印刷值不同，兩者都列出並說明差異。通過條件同上 | `docs/gemini/deliverables/G-19_C105_gust_k.md` | 通過 | | 審查 1：通過；「製表誤代 2.7」改稱推定；我方文字層核對 §6.2 未完成，依 Gemini 300 dpi 影像核對。可合併（合併等 Nicholas 本人同意）。見 docs/gemini-review/G-19-review-1.md |
 | G-20 | C105 | 低優先：找 MIL-F-8785C 的公開副本（DTIC 或其他官方鏡像），記錄網址、版次、頁數與 PDF 的 SHA-256；不轉錄數值（監督第 7 輪：本派工不帶數值）。通過條件：網址與 SHA-256 可重現 | `docs/gemini/deliverables/G-20_C105_mil_f_8785c.md` | 通過 | | 審查 1：通過，可合併（合併等 Nicholas 本人同意）。見 docs/gemini-review/G-20-review-1.md |
 | G-21 | C44 | C44 第 3 部分（授權條款）。優先序最低，排在其他派工之後。讀 A 類每個來源（repo 或網頁實際存放、轉發或渲染其檔案的來源，例如 DEM 柵格、AWS 開放資料、ICGEM 重力模型、PROJ 網格、NRLMSISE 輸出、IERS 與 CelesTrak 資料檔、NASA 地球模型、Flickr 與 CC 影像；完整清單以 D-107 的 licence_facts_scan 報告為準，報告未合併前先依 data/reference/licenses.yaml 的「待查證」條目判斷）的授權或使用條款頁，以及 FAA、NASA（含 4 筆沒有 determination 的 NTRS 紀錄）與 NIST 的網站政策。每筆記錄條款網址、相關條文原句、讀取日期、對本專案用途（公開網頁，存放或渲染該資料）的結論。只用一手頁面，憑記憶的授權不算；讀不到的標【找不到】並附 search_log；不得把第三方檔案放進 repo。通過條件：每個 A 類來源與三個機構政策都有條款網址、原句與日期，或【找不到】加 search_log | `docs/gemini/deliverables/G-21_C44_licence_terms.md` | 已派發 |  |  |
+| G-22 | C34、C85、C87 | 質量補全：`data/vehicle.yaml` 仍是 unverified 的 Ship 乾重（Block 2 與 V3）、Block 2 推進劑質量（Wikipedia 正文 3,650 t 與資訊框 3,400 t 互相矛盾，找出各自的原始出處）、V4 高度（Musk 約 70 m 的貼文是否指 Ship）。先讀各條目的 search_log，已查過的官方頁不必重查；這次可擴大到 SpaceX 簡報與直播口述、FAA 文件附錄、Musk 貼文與訪談。通過條件：每個值附文件或頁面網址、頁碼或時間戳、原文摘錄與讀取日期；非官方來源（Musk 貼文、訪談、媒體、愛好者量測）可以列，但必須標【非正規】並寫明出處；找不到的寫【找不到】與 search_log；不得給沒有來源的數字，不得把第三方檔案放進 repo | `docs/gemini/deliverables/G-22_C34_mass.md` | 已派發 |  |  |
+| G-23 | C77、C32 | 塔臂（筷子）資料補全：`data/tower.yaml` 13 個 unverified 值（張開角、最大偏航角速率、致動延遲、阻尼、合攏容差、逾時、commit margin、硬撞擊速度、接近時間、臂軌與承接銷摩擦係數）。查 SpaceX 與 Starbase 的專利（Google Patents、USPTO）、FAA 文件、官方影片與直播（只列影片網址與夾臂動作的時間戳，供製作端逐格量測，不自己量）；摩擦係數與液壓致動器反應時間可找工程手冊的類比值（附書名、版次、頁碼，標【類比】並寫相似性理由）。通過條件：每個值附文件或頁面網址、頁碼或時間戳、原文摘錄與讀取日期；非官方來源（Musk 貼文、訪談、媒體、愛好者量測）可以列，但必須標【非正規】並寫明出處；找不到的寫【找不到】與 search_log；不得給沒有來源的數字，不得把第三方檔案放進 repo | `docs/gemini/deliverables/G-23_C77_tower_arms.md` | 已派發 |  |  |
+| G-24 | C101 | 氣動類比補全：(1) `data/aero_analogs.yaml` 稀薄流橋接式的 Shuttle 常數 a1、a2，原始文獻 Blanchard & Buck 1986（NTRS 19860039292 無 PDF），找引用並列出這兩個常數的其他論文（附頁碼與原文）；(2) 上升段絕對氣動係數：Ares I 與 SLS 的公開版已移除絕對值（G-05），改找 Saturn V、Saturn IB 或 Ares I-X 飛行後重建等公開了絕對 C_A、C_N 對馬赫數的 NASA 報告（附圖表號、頁碼、適用馬赫數與攻角）。不重查 G-05 與 G-17 已交的來源。通過條件：每個值附文件或頁面網址、頁碼或時間戳、原文摘錄與讀取日期；非官方來源（Musk 貼文、訪談、媒體、愛好者量測）可以列，但必須標【非正規】並寫明出處；找不到的寫【找不到】與 search_log；不得給沒有來源的數字，不得把第三方檔案放進 repo | `docs/gemini/deliverables/G-24_C101_aero_analogs.md` | 已派發 |  |  |
+| G-25 | C23、C57、C61 | 推進劑入口溫度（C23、C57、C61 待補依據的原因）：Starship 加注時 LOX 與液態甲烷的過冷溫度或密度（SpaceX 官方說法、FAA 文件中的推進劑廠與過冷器描述、直播口述）。G-04 已交的是 SSME 與 RD-170 的類比值，本件只找 Starship 或 Raptor 本身的值；只找到類比時寫明，不重複 G-04。通過條件：每個值附文件或頁面網址、頁碼或時間戳、原文摘錄與讀取日期；非官方來源（Musk 貼文、訪談、媒體、愛好者量測）可以列，但必須標【非正規】並寫明出處；找不到的寫【找不到】與 search_log；不得給沒有來源的數字，不得把第三方檔案放進 repo | `docs/gemini/deliverables/G-25_C23_propellant_temperature.md` | 已派發 |  |  |
+| G-26 | C99、C75 | Raptor 3 未公開值：海平面比衝、燃燒室壓力，以及預燃室與渦輪入口溫度的上限（富燃與富氧兩側）。官方沒有的可以列 Musk 貼文與訪談（標【非正規】）；溫度上限可另列全流量分級燃燒或同類引擎（SSME 預燃室、RD-180 富氧渦輪）的文獻類比值，標【類比】。G-04 已交的泵出口壓力、Pc、渦輪壓比與效率不重查。通過條件：每個值附文件或頁面網址、頁碼或時間戳、原文摘錄與讀取日期；非官方來源（Musk 貼文、訪談、媒體、愛好者量測）可以列，但必須標【非正規】並寫明出處；找不到的寫【找不到】與 search_log；不得給沒有來源的數字，不得把第三方檔案放進 repo | `docs/gemini/deliverables/G-26_C99_raptor3_unpublished.md` | 已派發 |  |  |
