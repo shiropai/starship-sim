@@ -239,7 +239,7 @@ pub fn run(s: &Settings, inj: Injection) -> Outcome {
 
 // ---- C113 part 2 (Duet D-08): checked entry points --------------------------
 // Same `try_*` pattern as D-06; the error type is the crate's existing
-// `InputError` (crate::gnc::check). Every domain below follows from the
+// `InputError` (crate::check). Every domain below follows from the
 // formulas in this file or from the meaning given in the field's own doc:
 // * actuator: (cmd − ang) / actuator_lag, clamped to ±max_yaw_rate
 //   → actuator_lag > 0, max_yaw_rate > 0;
@@ -251,7 +251,7 @@ pub fn run(s: &Settings, inj: Injection) -> Outcome {
 // * approach_time > 0, and ≤ MAX_T so that the step count is bounded;
 // * arrival_speed is a speed → ≥ 0; final_decel only has to be finite;
 // * a fault's delay ≥ 0 and damping fraction ≥ 0; its start time not NaN.
-use crate::gnc::check::{finite, non_negative, positive, InputError};
+use crate::check::{finite, non_negative, positive, InputError};
 
 impl Settings {
     /// Check every field (see the list above).

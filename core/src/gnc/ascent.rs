@@ -12,7 +12,7 @@
 //! target plane. Unknowns (a, b, c, t_go) are found by Newton iteration with a
 //! finite-difference Jacobian on an RK4 prediction of the burn.
 
-use super::check::{self, InputError};
+use crate::check::{self, InputError};
 use crate::env::constants::MU_EARTH;
 use crate::math::{acos, atan2, cos, sin};
 use nalgebra::{Matrix4, Vector3, Vector4};

@@ -1,5 +1,10 @@
 //! C105 part 1 (Duet D-16): atmosphere across 86 km, viscosity and mean free
 //! path, truth and flight-computer atmospheres, day inputs from settings.
+//! Pass: viscosity and mean free path match US 1976 Tables II and III within print
+//! rounding; the 80-86 km fairing is Earth-GRAM's cos² weight, with density and
+//! temperature continuous at 80 and 86 km and a slope jump that vanishes as h²
+//! (a hard switch or a linear fairing fails); truth and nominal atmospheres and
+//! the day inputs come from settings; invalid inputs return errors.
 //!
 //! Each threshold is derived where it is used. Two choices came after a run
 //! and say so: the viscosity/mean-free-path check feeds the formulas the

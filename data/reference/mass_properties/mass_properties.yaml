@@ -1,0 +1,133 @@
+# C97 supplement (Duet D-40): verification records for the four parameters in
+# data/vehicle.yaml, other than Raptor, that are still unverified. Records only:
+# data/vehicle.yaml is not changed here (integration is the production side's).
+#
+# verdict:
+#   sourced                    - a primary source read in this session gives the value; candidate set.
+#   unofficial                 - only a 【非正規】 source (secondary, or SpaceX staff speaking
+#                                informally) gives it, and that source was read; candidate set and marked.
+#   primary_cited_not_yet_read - a primary statement is known (cited by secondary sources) but was not
+#                                read here; no number. What the secondary sources say is kept only as
+#                                quoted text under secondary_quotes, each marked 【非正規】.
+#   unverified                 - nothing usable found; no number; search_log lists what was checked.
+# Every source has title, publisher, date, https url and a read status (read date, or why not read).
+meta:
+  dispatch: D-40
+  checkpoint: C97
+  written: 2026-12-13
+  vehicle_yaml_main_commit: 119c412
+  scope: "super_heavy.propellant_mass_block2, ship.height_v4, ship.dry_mass_block2, ship.dry_mass_block3"
+  configuration_rule: "V2/Block 2 and V3/Block 3 are kept apart (first principle 4). The current SpaceX vehicle page has no version label; vehicle.yaml S15 and Gemini G-01 (accepted in G-01-review-2) treat it as V3."
+
+sources:
+  SPACEX_STARSHIP_PAGE_20261213:
+    title: "SpaceX, Starship vehicle page (unversioned, current vehicle). Read in a browser because the numbers are rendered by script. STARSHIP: HEIGHT 52 m, DIAMETER 9 m, PROPELLANT CAPACITY 1,600 t / 3.5 Mlb, THRUST 1,614 tf. SUPER HEAVY: HEIGHT 72 m, DIAMETER 9 m, PROPELLANT CAPACITY 3,650 t / 8 Mlb, THRUST 8,240 tf, 33 Raptors. No dry mass, no Block 2 figures, no V4 figures. Same page as vehicle.yaml S15."
+    publisher: SpaceX
+    date: "unversioned web page"
+    url: https://www.spacex.com/vehicles/starship/
+    kind: primary
+    read: 2026-12-13
+  SPACEX_STARSHIP_20250530:
+    title: "SpaceX, Starship vehicle page, Wayback Machine snapshot 2025-05-30 16:13:42 (Block 2 era). Cited in vehicle.yaml for the Ship's 1,500 t; Gemini G-01 (docs/gemini/deliverables/G-01_C97_vehicle_sources.md, #10) quotes only its STARSHIP block"
+    publisher: SpaceX (archived by the Internet Archive)
+    date: 2025-05-30
+    url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
+    kind: primary
+    read: "not read: web.archive.org is blocked from this session (2026-12-13)"
+  MUSK_X_V4:
+    title: "Elon Musk, post on X about Starship V4 length (as quoted by SPACECOM_V4 and TESLANORTH_V4). Post time 2026-11-16T01:33:41Z (UTC), derived from the post id, see records[ship.height_v4].post_time"
+    publisher: "Elon Musk (X account @elonmusk)"
+    date: 2026-11-16
+    url: https://x.com/elonmusk/status/2122141019894383027
+    kind: primary_unofficial
+    read: "not read: x.com refuses automated fetches (robots), 2026-12-13"
+  SPACECOM_V4:
+    title: "M. Wall, Elon Musk says SpaceX's Starship, already the largest rocket on Earth, will get even bigger with next-gen V4 model, Space.com (vehicle.yaml S4). The fetched copy shows no publication date; it places Musk's post on Sunday evening, Nov. 15 (US time), which matches the post id"
+    publisher: Space.com
+    date: "2026-11 (no date in the fetched copy)"
+    url: https://www.space.com/space-exploration/launches-spacecraft/elon-musk-says-spacexs-starship-already-the-largest-rocket-on-earth-will-get-even-bigger-with-next-gen-v4-model
+    kind: secondary
+    read: 2026-12-13
+  TESLANORTH_V4:
+    title: "Tesla North, report on Musk's Starship V4 length post (URL slug starship-v4-70-metres-nine-engines); links the post above and says the 70 m figure is the upper stage"
+    publisher: Tesla North
+    date: 2026-11-15
+    url: https://teslanorth.com/2026/11/15/starship-v4-70-metres-nine-engines/
+    kind: secondary
+    read: 2026-12-13
+  PAYLOAD_V3:
+    title: "D. Gorman, What to Expect from Starship V3, Payload: no Ship or booster mass or propellant figures (only 100 t payload to LEO, the article's own wording)"
+    publisher: Payload
+    date: 2026-03-09
+    url: https://payloadspace.com/what-to-expect-from-starship-v3/
+    kind: secondary
+    read: 2026-12-13
+  SPACEX_X_V3_LOAD:
+    title: "SpaceX, post on X: 'more than 5,000 metric tonnes ... of propellant were loaded on the fully stacked Starship and Super Heavy V3 vehicles' (text from the search result only). Post time 2026-05-11T20:04Z, derived from the post id. V3, combined Ship + booster: not a Block 2 value"
+    publisher: "SpaceX (X account @SpaceX)"
+    date: 2026-05-11
+    url: https://x.com/SpaceX/status/2053929135936864393
+    kind: primary
+    read: "not read: search-result text only; x.com refuses automated fetches"
+  FAA_EA2025:
+    title: "FAA, Final Tiered EA for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site (April 2025), Table 2 p. 10: envelopes only (vehicle.yaml FAA_EA2025)"
+    publisher: Federal Aviation Administration
+    date: 2025-04
+    url: https://www.faa.gov/media/94346
+    kind: primary
+    read: "2026-12-04 (C87, vehicle.yaml search_log); www.faa.gov not reachable from this session on 2026-12-13"
+  FAA_KSC_EIS:
+    title: "FAA, SpaceX Starship-Super Heavy at LC-39A Final EIS, Volume I (January 2026), section 2.1.2 / PDF p. 89: envelopes only (vehicle.yaml FAA_KSC_EIS)"
+    publisher: Federal Aviation Administration
+    date: 2026-01
+    url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
+    kind: primary
+    read: "2026-12-06 (C97, vehicle.yaml search_log)"
+
+records:
+  - path: super_heavy.propellant_mass_block2
+    configuration: "V2 / Block 2 Super Heavy"
+    unit: kg
+    verdict: unverified
+    candidate: null
+    search_log: "D-40 2026-12-13 (adds to the C87 2026-12-04 and G-01 2026-12-11 logs in vehicle.yaml): SpaceX Starship page read in a browser (SPACEX_STARSHIP_PAGE_20261213): 3,650 t for the current, unversioned booster (V3 per S15), nothing for Block 2. Web search 'Super Heavy Block 2 booster propellant capacity 3,400 t SpaceX': Wikipedia and its mirrors, Engadget and the SpaceX page only; the 3,400 t figure traces to the Wikipedia infobox (S1), which contradicts its own body, so it is not used. SPACEX_X_V3_LOAD (>5,000 t on the V3 stack) is V3 and combined, so it says nothing about Block 2. PAYLOAD_V3 gives no masses. FAA documents give envelopes only (FAA_EA2025 Table 2; FAA_KSC_EIS 2.1.2), as already logged."
+    next: "Lead not yet read: the Block 2-era SpaceX page (SPACEX_STARSHIP_20250530) probably has a SUPER HEAVY block beside the STARSHIP block that G-01 quoted. web.archive.org is blocked from this session (2026-12-13), so someone who can open it (Gemini or the production side) should read that block. vehicle.yaml's own plan (review R7-1, measure it from the Flight 7 webcast fill gauges) stands meanwhile."
+
+  - path: ship.height_v4
+    configuration: "V4 Ship (future vehicle; the product shows V3 only)"
+    unit: m
+    verdict: primary_cited_not_yet_read
+    candidate: null
+    primary: MUSK_X_V4
+    post_time:
+      value: "2026-11-16T01:33:41Z"
+      method: "【推導】 X post ids are Snowflake ids: time in ms since 1970 = (id >> 22) + 1288834974657. For id 2122141019894383027 this gives 2026-11-16T01:33:41.273Z, i.e. Sunday 2026-11-15 evening US time, which agrees with SPACECOM_V4 and TESLANORTH_V4."
+      source: MUSK_X_V4
+    secondary_quotes:
+      - text: "【非正規】 'Starship V4 will be ~70m [230 feet] long, which is roughly a 40% length increase and allows >60% more propellant load.' (attributed to Musk's post)"
+        source: SPACECOM_V4
+        locator: "paragraph quoting Musk's Nov. 15 post"
+      - text: "【非正規】 Musk is reported as saying the full V4 stack is 'probably closer to 150m height', replacing the 142 m (466 ft) of an August 2025 slide."
+        source: SPACECOM_V4
+        locator: "paragraph on the full-stack height, same post"
+      - text: "【非正規】 'Starship V4 will be about 70 metres long, roughly 40% longer'; the report says the 70 m figure is the upper stage, not the full stack."
+        source: TESLANORTH_V4
+        locator: "lead paragraph and the note on the upper stage"
+    search_log: "D-40 2026-12-13: web search for Musk's V4 length statement found SPACECOM_V4 (vehicle.yaml S4), TESLANORTH_V4 and several aggregator pages repeating them. Both read articles quote the same Musk post (MUSK_X_V4); TESLANORTH_V4 links it. The post itself could not be read (x.com refuses automated fetches). No SpaceX page, update or FAA document gives a V4 height: the SpaceX Starship page (SPACEX_STARSHIP_PAGE_20261213) shows the current vehicle only; FAA_KSC_EIS gives a 150 m stack envelope, which is an envelope, not a V4 figure."
+    note: "The vehicle.yaml note asked whether ~70 m is the Ship: TESLANORTH_V4 says it is the upper stage, and SPACECOM_V4's wording ('~70m long ... 40% length increase') fits the Ship (52 m x 1.4 = 73 m), not the 124 m stack. This is the secondary sources' reading, not the post's own words. Even once read, the post is an informal statement by SpaceX's CEO about a future design and would stay 【非正規】."
+
+  - path: ship.dry_mass_block2
+    configuration: "V2 / Block 2 Ship"
+    unit: kg
+    verdict: unverified
+    candidate: null
+    search_log: "D-40 2026-12-13 (adds to the C87 2026-12-04 and G-01 logs in vehicle.yaml): SpaceX Starship page read in a browser (SPACEX_STARSHIP_PAGE_20261213): no dry mass for any stage. Web search 'Musk Starship ship dry mass tons V3 dry mass': Wikipedia and mirrors, blogs, newspaceeconomy.ca summaries, an old Space.com prototype article and forum posts; none quotes a SpaceX or SpaceX-staff figure for the Block 2 Ship. PAYLOAD_V3 gives no masses. FAA documents give propellant and thrust envelopes only (FAA_EA2025, FAA_KSC_EIS). The Wikipedia 85 t figure stays unused ('better source needed' on its own page)."
+    next: "vehicle.yaml's plan stands: derive it from the Flight 7 webcast (C34 / A3)."
+
+  - path: ship.dry_mass_block3
+    configuration: "V3 / Block 3 Ship"
+    unit: kg
+    verdict: unverified
+    candidate: null
+    search_log: "D-40 2026-12-13 (adds to the C85 2026-12-04 log in vehicle.yaml): SpaceX Starship page read in a browser (SPACEX_STARSHIP_PAGE_20261213): Ship height, diameter, 1,600 t propellant capacity and 1,614 tf thrust, no dry mass. Same web search as for the Block 2 Ship (no SpaceX or SpaceX-staff figure). PAYLOAD_V3 (V3 preview) gives no masses. SPACEX_X_V3_LOAD gives only the combined V3 propellant load (>5,000 t, search-result text), not a dry mass. FAA documents give envelopes only."
+    next: "Stays unverified until the V2 Ship dry mass is calibrated (C34 / A3) and scaled as vehicle.yaml describes."

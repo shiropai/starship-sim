@@ -1,0 +1,95 @@
+# NASA SP-106 (1966), Fig. 2.22 (book p. 47, PDF page 54): "Experimentally
+# determined natural frequency of a fluid in a circular cylindrical tank with
+# a spherical bottom (ref. 2.43)". y: lambda_1 = omega_1 sqrt(a/g) (a tank
+# radius), 1.00..1.50; x: h/a, liquid depth measured from the lowest point of
+# the bottom over a, 0..1.8. The inset draws a hemispherical bottom of radius
+# a. Text p. 47: "Figure 2.22 shows experimentally determined values of liquid
+# natural frequency versus liquid depth in a cylindrical tank with a spherical
+# bottom (ref. 2.43)." 12 filled dots joined by a faired line; the dots are
+# digitized, the line is not.
+# D-45 (C110). Digitized 2026-12-14 by Duet with the scripts listed below;
+# regenerate with the commands in tools/c110_digitize_yaml.py. The page image
+# is not committed.
+source:
+  id: SP106_1966
+  title: "The Dynamic Behavior of Liquids in Moving Containers, with Applications to Space Vehicle Technology"
+  publisher: "NASA, Scientific and Technical Information Division (prepared by Southwest Research Institute, contract NASr-94(07))"
+  editor: "H. Norman Abramson"
+  report: "NASA SP-106"
+  date: "1966"
+  ntrs_id: "19670006555"
+  url: https://ntrs.nasa.gov/api/citations/19670006555/downloads/19670006555.pdf
+  read_date: "2026-12-14"
+figure:
+  number: "2.22"
+  caption: "Experimentally determined natural frequency of a fluid in a circular cylindrical tank with a spherical bottom (ref. 2.43)"
+  book_page: 47
+  pdf_page: 54
+  axes: { x: { name: h_over_a, min: 0.0, max: 1.8 }, y: { name: lambda1, min: 1.0, max: 1.5 } }
+  original_reference:
+    citation: "G. N. Mikishev and N. Ya. Dorozhkin, An Experimental Investigation of Free Oscillations of a Liquid in Containers (in Russian), Izv. Akad. Nauk SSSR, Otd. Tekh. Nauk, Mekh. i Mashinostr., No. 4, pp. 48-53, July/Aug. 1961; English translation by D. Kana, Southwest Research Institute, 30 June 1963 (SP-106 ref. 2.43, p. 67)"
+    status: primary_cited_not_yet_read
+  liquid_and_size: "not stated in SP-106 (in ref. 2.43, not read)"
+capture:
+  pdf_sha256: ac8a780f9faf95b89f5a36a2e657b0e6f0b3554ad1b9b2a897ca5b6132c9bd88
+  pdf_bytes: 40830259
+  pdf_page: 54
+  render: "pdftoppm -r 600 -f 54 -l 54 -gray (5121 x 6612 px)"
+  axes: "tools/c110_digitize_fig222.py: the 10 vertical grid lines (h/a 0..1.8, frame included) and 3 horizontal ones (lambda 1.00, 1.25, 1.50), each a straight line through its dark-run centres; their 30 intersections fit the affine map (least squares)"
+  fits: "filled dots found where a 19 x 19 px box is >= 97 % dark; fit B: filled-disc template (radius 19..23 px) maximizing dark inside minus dark in a ring outside; fit A: centroid of the dark pixels within the fitted radius + 1 px. The value is fit B."
+  uncertainty_rule: "per axis: calibration max abs residual + max(2 px, |fit A - fit B|) / (px per unit); for triangles the gamma term adds size/4 px, the distance between the centroid (the value) and the middle of the bounding box. A bound, not a standard deviation."
+  original_figure_committed: false
+  scripts:
+    - { path: tools/c110_digitize_common.py, sha256: 4adc1ee7df399c89b6a4653680d25dd553326f1056019d049997040b686e0ccd }
+    - { path: tools/c110_digitize_fig222.py, sha256: b6b6c3edf60b51e82e1a17c87f3613ab7290ec2e6658ff3afba4af491b674a40 }
+    - { path: tools/c110_digitize_fig42.py, sha256: b247724d7890750def28c11bf6353f191a5619cd66b3b7fe0761a5fb886637a0 }
+    - { path: tools/c110_digitize_yaml.py, sha256: da9160d98b5a94842935c761d70eb45b62c8214e47d1c9adb0f2e927701647d0 }
+calibration:
+  max_abs_residual: { h_over_a: 0.00421, lambda1: 0.001892 }
+  px_per_unit: { h_over_a: 811.53, lambda1: 761.20 }
+  columns: [label, h_over_a, lambda1, col_px, row_px]
+  points:
+    - [grid, 0.0, 1.0, 3110.75, 1023.40]
+    - [grid, 0.0, 1.25, 3110.64, 835.58]
+    - [grid, 0.0, 1.5, 3110.53, 643.45]
+    - [grid, 0.2, 1.0, 3272.10, 1024.46]
+    - [grid, 0.2, 1.25, 3272.69, 836.47]
+    - [grid, 0.2, 1.5, 3273.28, 644.38]
+    - [grid, 0.4, 1.0, 3434.32, 1025.54]
+    - [grid, 0.4, 1.25, 3434.58, 837.36]
+    - [grid, 0.4, 1.5, 3434.85, 645.30]
+    - [grid, 0.6000000000000001, 1.0, 3592.70, 1026.58]
+    - [grid, 0.6000000000000001, 1.25, 3593.60, 838.24]
+    - [grid, 0.6000000000000001, 1.5, 3594.52, 646.22]
+    - [grid, 0.8, 1.0, 3759.15, 1027.68]
+    - [grid, 0.8, 1.25, 3759.28, 839.15]
+    - [grid, 0.8, 1.5, 3759.41, 647.16]
+    - [grid, 1.0, 1.0, 3920.83, 1028.75]
+    - [grid, 1.0, 1.25, 3920.12, 840.03]
+    - [grid, 1.0, 1.5, 3919.40, 648.08]
+    - [grid, 1.2000000000000002, 1.0, 4083.58, 1029.83]
+    - [grid, 1.2000000000000002, 1.25, 4084.13, 840.94]
+    - [grid, 1.2000000000000002, 1.5, 4084.69, 649.02]
+    - [grid, 1.4000000000000001, 1.0, 4246.87, 1030.91]
+    - [grid, 1.4000000000000001, 1.25, 4247.76, 841.84]
+    - [grid, 1.4000000000000001, 1.5, 4248.68, 649.96]
+    - [grid, 1.6, 1.0, 4408.05, 1031.97]
+    - [grid, 1.6, 1.25, 4409.43, 842.73]
+    - [grid, 1.6, 1.5, 4410.83, 650.89]
+    - [grid, 1.8, 1.0, 4567.41, 1033.02]
+    - [grid, 1.8, 1.25, 4568.88, 843.60]
+    - [grid, 1.8, 1.5, 4570.36, 651.80]
+columns: [id, h_over_a, lambda1, u_h_over_a, u_lambda1, fit_a_px, fit_b_px, radius_px]
+rows:
+  - [D01, 0.1075, 1.0263, 0.0067, 0.0045, [3197.01, 1004.82], [3196.54, 1004.93], 23]
+  - [D02, 0.2322, 1.0577, 0.0067, 0.0045, [3296.66, 982.01], [3297.77, 981.64], 21]
+  - [D03, 0.3456, 1.0816, 0.0067, 0.0045, [3390.03, 964.04], [3389.89, 963.96], 21]
+  - [D04, 0.4711, 1.1115, 0.0067, 0.0045, [3492.30, 941.95], [3491.72, 941.82], 21]
+  - [D05, 0.5928, 1.1361, 0.0067, 0.0045, [3591.30, 923.87], [3590.59, 923.70], 21]
+  - [D06, 0.7348, 1.1709, 0.0067, 0.0045, [3705.75, 898.27], [3705.86, 897.86], 21]
+  - [D07, 0.8465, 1.1902, 0.0067, 0.0045, [3797.28, 884.00], [3796.56, 883.77], 21]
+  - [D08, 1.0007, 1.2291, 0.0067, 0.0045, [3922.15, 855.23], [3921.77, 854.85], 21]
+  - [D09, 1.1068, 1.2521, 0.0067, 0.0045, [4007.99, 838.07], [4007.95, 837.88], 21]
+  - [D10, 1.3578, 1.3026, 0.0067, 0.0045, [4212.25, 800.29], [4211.77, 800.66], 21]
+  - [D11, 1.5377, 1.3274, 0.0067, 0.0045, [4358.12, 782.59], [4357.78, 782.66], 21]
+  - [D12, 1.7962, 1.3515, 0.0067, 0.0045, [4568.28, 765.95], [4567.58, 765.51], 21]

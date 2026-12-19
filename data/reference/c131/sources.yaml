@@ -1,0 +1,333 @@
+# D-53 / C131 — public data on (1) rocket plume impingement on the lower
+# stage at staging and plume-induced flow separation, (2) aerodynamic
+# moments in the rarefied (transitional and free-molecular) regime and
+# (3) launch-pad and ground effects, each as an analog with similarity
+# reasoning and scope.
+# General rule (Duet.md, 第七批 R-資料): only data/reference/c131/ and
+# tests/lint/c131_sources.test.ts are added; data/*.yaml is not changed
+# (data/vehicle.yaml super_heavy.diameter is read only).
+# All numbers were read on 2026-12-16 from the PDF text layer, and from a
+# page render where the scan's text layer is unclear (noted per value).
+# Quotes keep the printed words; OCR letter spacing is removed.
+# Starship V3 / Super Heavy hot-staging plume loads, rarefied-flow moments
+# and pad or tower effects are not public: record starship_v3_c131 is
+# unverified and carries no number.
+read_date: "2026-12-16"
+
+documents:
+  wojciechowski_1970:
+    title: "Space Shuttle Vehicle Rocket Plume Impingement Study for Separation Analysis, Tasks II and III: Definition and Preliminary Plume Impingement Analysis for the MSC Booster"
+    author: "Carl J. Wojciechowski, Morris M. Penny, Robert J. Prozan (Lockheed Missiles & Space Company, Huntsville Research & Engineering Center)"
+    publisher: "Lockheed report LMSC/HREC D162657 for NASA Manned Spacecraft Center, contract NAS9-11156 (NTRS record 19740012482)"
+    date: "1970-11"
+    ntrs: "19740012482"
+    url: "https://ntrs.nasa.gov/citations/19740012482"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19740012482/downloads/19740012482.pdf"
+    pdf_bytes: 4642316
+    pdf_sha256: "bbedd9703cbad62fc324a213047bbfe02bbf7cf5c79ebab19e80ce611c7f91e8"
+    page_note: "137-page scan. Page numbers here are PDF pages; printed iii = PDF p. 4, 1-2 = PDF p. 10, 2-2 = PDF p. 15, 2-3 = PDF p. 16, 2-5 = PDF p. 18."
+  deere_2011:
+    title: "USM3D Simulations of Saturn V Plume Induced Flow Separation"
+    author: "Karen Deere, Alaa Elmiligui, K. S. Abdol-Hamid (NASA Langley Research Center)"
+    publisher: "49th AIAA Aerospace Sciences Meeting, Orlando, FL, January 4-7, 2011 (meeting as given by the NTRS record)"
+    date: "2011-01-04"
+    ntrs: "20110004015"
+    url: "https://ntrs.nasa.gov/citations/20110004015"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20110004015/downloads/20110004015.pdf"
+    pdf_bytes: 1255151
+    pdf_sha256: "0e9d800863405f1d929cb18790b5c358edcd53d2e5ac1ca2df19ab785e80af19"
+    page_note: "18-page PDF; page numbers here are PDF pages (printed page numbers match on pp. 2-10)."
+  wilmoth_1997:
+    title: "Low-Density Aerodynamics of the Stardust Sample Return Capsule"
+    author: "Richard G. Wilmoth, Robert A. Mitcheltree, James N. Moss (NASA Langley Research Center)"
+    publisher: "AIAA Paper 97-2510 (printed on each page); no copyright asserted in the United States (p. 1)"
+    date: "1997"
+    date_note: "NTRS gives 1997-01-01 (year only)."
+    ntrs: "20040105522"
+    url: "https://ntrs.nasa.gov/citations/20040105522"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20040105522/downloads/20040105522.pdf"
+    pdf_bytes: 2850913
+    pdf_sha256: "dbc6cfe3d63c202170fd26ad0053ca43df89492d3744aca8f3ec9df0f7060add"
+    page_note: "9-page PDF; PDF page n = printed 'n of 9'."
+  pinier_2015:
+    title: "Space Launch System Liftoff and Transition Aerodynamic Characterization in the NASA Langley 14- by 22-Foot Subsonic Wind Tunnel"
+    author: "Jeremy T. Pinier, Gary E. Erickson, John W. Paulson, William G. Tomek, David W. Bennett, John A. Blevins"
+    publisher: "AIAA SciTech 2015, Kissimmee, FL (meeting as given by the NTRS record); NASA Langley, NASA Marshall, Analytical Mechanics Associates"
+    date: "2015-01-05"
+    ntrs: "20150006862"
+    url: "https://ntrs.nasa.gov/citations/20150006862"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20150006862/downloads/20150006862.pdf"
+    pdf_bytes: 1560223
+    pdf_sha256: "72d48f59ca8daab60e3672a3808be4afd4e2cac55bcc0434ca6f923d4853ab1c"
+    page_note: "35-page PDF; PDF page n = printed 'n of 35'. Absolute coefficient values are removed from the plots (SBU notice, p. 1), so only stated ratios are used."
+  wardwell_1993:
+    title: "Jet-Induced Ground Effects on a Parametric Flat-Plate Model in Hover"
+    author: "Douglas A. Wardwell, Craig E. Hange (NASA Ames Research Center), Richard E. Kuhn, Vearl R. Stewart (KSA Technology)"
+    publisher: "NASA Technical Memorandum 104001, NASA Ames Research Center"
+    date: "1993-03"
+    ntrs: "19930016910"
+    url: "https://ntrs.nasa.gov/citations/19930016910"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19930016910/downloads/19930016910.pdf"
+    pdf_bytes: 13575089
+    pdf_sha256: "2665c50af66ad5234e64f93765c4010154e3a30768d480f24336f2f0d5fb13c6"
+    page_note: "308-page PDF; only the introduction (PDF p. 4, printed 1) is used."
+
+records:
+  - id: shuttle_staging_plume_on_booster
+    category: plume_impingement
+    source_kind: primary
+    analog: true
+    analog_of: "Ship Raptor 3 plumes striking the Super Heavy forward dome and vented hot-stage ring during hot staging (no public loads)"
+    similarity: "Upper-stage main-engine plume impinging on a reusable first stage during a staging maneuver at high altitude, with forces, moments and heating mapped over relative positions; the force and moment scale with chamber pressure during engine thrust buildup, which is the situation of hot staging."
+    not_similar: "1970 two-stage winged shuttle concept (MSC booster with wings and tails), orbiter engines modelled as one equivalent plume, quasi-steady analysis at 283,000 ft; Starship stages separate nose-to-tail at a lower altitude through a vented interstage, so magnitudes and geometry do not transfer."
+    applicability: "Booster-nose-referenced force and moment maps for orbiter/booster positions along the separation trajectory; full thrust, partial thrust by chamber-pressure ratio"
+    document: wojciechowski_1970
+    values:
+      - name: staging_altitude_and_mach
+        value: [283000, 12.08]
+        unit: "ft, 1"
+        page_pdf: 15
+        page_printed: "2-2"
+        quote: "The basic plume used in the analysis (see Appendix A) was generated assuming the staging altitude to be 283,000 feet with a freestream Mach number of 12.08."
+        quote_note: "Checked on a render of PDF p. 15."
+      - name: thrust_buildup_reference_chamber_pressure
+        value: 3000
+        unit: psia
+        page_pdf: 16
+        page_printed: "2-3"
+        quote: "the force and moment components at any time, t, during the engine buildup to full thrust may be approximated by multiplying the force and moment data by the ratio of the chamber pressure at the time, t, to an engine chamber pressure of 3000 psia"
+        quote_note: "Checked on a render of PDF p. 16."
+      - name: knudsen_regime_limits
+        value: [0.01, 10.0]
+        unit: "1 (local Knudsen number, element dimension)"
+        page_pdf: 10
+        page_printed: "1-2"
+        quote: "continuum flow was assumed to exist for Knudsen numbers less than 0.01; transitional flow exists for Knudsen numbers between 0.01 and 10.0; and Knudsen numbers greater than 10.0 define the \"free molecular flow\" regime."
+      - name: vertical_tail_surface_temperatures
+        value: [1800, 480, 440]
+        unit: degF
+        page_pdf: 4
+        page_printed: "iii"
+        quote: "The maximum calculated surface temperature at the leading edge of the vertical tail is 1800°F for both of the separation trajectories analyzed. The titanium skin on the sides of the vertical tail reached 480°F and 440°F for the two separation trajectories analyzed."
+        quote_note: "Checked on a render of PDF p. 4; the text layer prints the degree sign as ' and ~."
+    claims:
+      - id: yaw_destabilizing
+        page_pdf: 5
+        quote: "if the booster was perturbed in the yaw plane during the staging sequence, the orbiter plume will produce an unstable condition for the booster, i.e., moments generated during plume impingement will augment the booster yaw motion."
+      - id: pitch_augmenting
+        page_pdf: 5
+        quote: "the orbiter plume impingement will produce moments in pitch that will augment any positive pitch motion of the booster."
+      - id: aero_force_negligible
+        page_pdf: 18
+        quote: "A preliminary calculation indicated the aerodynamic force at the separation altitude of 283,000 feet is negligible compared to the predicted impingement forces."
+    derived:
+      - name: staging_altitude_km
+        tag: "【推導】"
+        value: { altitude_km: 86.26 }
+        method: "283,000 ft × 0.3048 m/ft = 86,258 m, rounded to 0.01 km; only a unit conversion of the printed altitude."
+
+  - id: saturn_v_pifs_flight
+    category: plume_induced_separation
+    source_kind: secondary
+    primary: as506_flight_evaluation_report
+    analog: true
+    analog_of: "Plume-induced flow separation along the Super Heavy and Ship side walls as the plumes expand with altitude during ascent (no public data)"
+    similarity: "Large cluster-engine liquid first stage of similar diameter (Saturn V 396 in, 10.06 m, against 9 m for Super Heavy in data/vehicle.yaml) with the separation length on the stage measured in flight from Mach 1.5 to 6.5, compared with CFD."
+    not_similar: "Five F-1 kerosene engines with a fuel-rich turbine exhaust and boat-tail fins, not 33 methane Raptor 3 engines on a straight base; the flight numbers come from a secondary source (this paper quotes the AS-506 flight evaluation report, which was not read, see as506_flight_evaluation_report)."
+    applicability: "Saturn V AS-506 (Apollo 11), zero angle of attack in the CFD, separation length L measured forward from the flight reference point; flight uncertainty at least ±10 percent"
+    document: deere_2011
+    values:
+      - name: reference_diameter
+        value: 396
+        unit: in
+        page_pdf: 1
+        quote: "D = diameter, 396 in."
+      - name: flight_conditions
+        value: [1.5, 80, 15, 2.7, 100, 20, 4.4, 126, 40, 6.5, 150, 60]
+        unit: "Mach, s, km (four cases in order)"
+        page_pdf: 9
+        quote: "1.5 All 5 80 15 12,111 390.6 61,522,000 0.15536 2.7 All 5 100 20 2,550 397.8 22,623,000 0.05713 4.4 All 5 126 40 151 475.2 1,697,000 0.00429 6.5 CECO 150 60 22 444.6 406,000 0.00102"
+        quote_note: "Table 1 rows (M, engines firing, time, altitude, P, T, ReD, ReUE); only Mach, time and altitude are taken."
+      - name: flight_pifs_length
+        value: [0, 3, 0.3, 15, 1.5, 33, 3.3]
+        unit: "m (Mach 1.5, 2.7 ± , 4.4 ±, 6.5 ±)"
+        page_pdf: 9
+        quote: "1.5 0 Not Computed 0 0 2.7 3 ± 0.3 Not Computed 0 0 4.4 15 ± 1.5 11.2 17.2 4.3 6.5 33 ± 3.3 22.9 28.5 4.5"
+        quote_note: "Table 6 rows, first data column 'Flight Data'; the other columns are CFD."
+      - name: flight_uncertainty
+        value: 10
+        unit: percent
+        page_pdf: 2
+        quote: "The uncertainty of flight PIFS data was estimated at least ±10 percent."
+      - name: cfd_sst_f1_mach_6_5
+        value: [34.8, 35.1]
+        unit: "m (coarse, medium mesh)"
+        page_pdf: 10
+        quote: "SST 34.8 35.1 0.86"
+        quote_note: "Table 8. The text on p. 7 calls these 'within 6 to 7 percent of flight data'; against 33 m they are 5.5 and 6.4 percent, so the text's lower bound does not match the table (left as printed)."
+    claims:
+      - id: no_cfd_separation_at_mach_2_7
+        page_pdf: 6
+        quote: "Flight data and computational data indicated no PIFS for Mach 1.5. At Mach 2.7, flight data PIFS was 3 meters but no flow separation was predicted with USM3D."
+      - id: sa_underpredicts
+        page_pdf: 7
+        quote: "The SA turbulence model with the F-1 BC underpredicted flight PIFS distance by 33 percent."
+    derived:
+      - name: pifs_length_over_diameter
+        tag: "【推導】"
+        value: { mach_2_7: 0.30, mach_4_4: 1.49, mach_6_5: 3.28 }
+        method: "Flight L (3, 15, 33 m) divided by D = 396 in × 0.0254 m/in = 10.058 m, rounded to 0.01; a scale-free form for comparing with a 9 m stage, not a Starship value."
+
+  - id: stardust_transitional_moment
+    category: rarefied_moment
+    source_kind: primary
+    analog: true
+    analog_of: "Pitching moment of Ship (and of a coasting Super Heavy) from free-molecular through transitional flow at high altitude (no public data)"
+    similarity: "Free-molecular, DSMC and Navier-Stokes moments for one vehicle across Knudsen numbers 0.001 to 10, with a bridging relation and the finding that static stability changes sign between the free-molecular and continuum limits; the bridging form and Knudsen limits are the parts used."
+    not_similar: "0.8128 m 60-degree sphere-cone capsule entering at 12.6 km/s; Ship is a 9 m by 52 m body with flaps at much lower speed, so the coefficients, trim and Knudsen numbers of Ship differ (Knudsen number here is based on the capsule diameter)."
+    applicability: "Stardust Sample Return Capsule, baseline geometry, x_cg/D_b = 0.3675, altitudes 134.75 to 75.98 km, fully diffuse walls"
+    document: wilmoth_1997
+    values:
+      - name: knudsen_range_of_bridging
+        value: [0.001, 10]
+        unit: "1"
+        page_pdf: 1
+        quote: "a simple sine-squared bridging relation is shown to provide a reasonably good description of the axial force, normal force, and pitching moment over a range of Knudsen numbers from 0.001 to 10."
+      - name: guideline_limits
+        value: [0.01, 10.0]
+        unit: "1"
+        page_pdf: 3
+        quote: "general guidelines frequently give these limits to be Kn=0.01 for the continuum limit and Kn=10.0 for the free-molecular limit"
+        quote_note: "Checked on a render of PDF p. 3."
+      - name: chosen_limits
+        value: [0.001, 10]
+        unit: "1"
+        page_pdf: 4
+        quote: "The bridging relation is found to give a reasonable fit to the computed results by choosing Kn=0.001 as the continuum limit and Kn=10 as the free-molecular limit."
+      - name: regime_altitudes
+        value: [130, 80]
+        unit: km
+        page_pdf: 2
+        quote: "free-molecule flow is expected at altitudes above about 130 km, and fully continuum flow is expected at altitudes below about 80 km."
+      - name: geometry
+        value: [0.8128, 0.3675]
+        unit: "m (D_b), 1 (x_cg/D_b)"
+        page_pdf: 2
+        quote: "the overall diameter, Db, is 0.8128 m. The afterbody base has a radius of 0.2116 m. The center of gravity of the baseline configuration is 0.2987 m aft of the nose (xcg/Db = 0.3675)."
+      - name: trajectory_knudsen
+        value: [134.75, 12.8, 120.45, 2.92, 100.90, 0.136, 92.00, 0.0301, 83.68, 0.00857, 75.98, 0.00266]
+        unit: "km, 1 (altitude, Knudsen number, six points)"
+        page_pdf: 3
+        quote: "134.75 12,597.1 1.48832x10^17 0.0659 0.6716 0.2625 577.23 400 12.8 23.96 120.45 12,607.7 5.93941x10^17 0.0845 0.7327 0.1828 381.15 500 2.92 30.27 100.90 12,620.2 1.09988x10^19 0.1768 0.7844 0.0388 199.37 1,000 0.136 43.94 92.00 12,618.5 4.98474x10^19 0.2056 0.7873 0.0071 202.05 1,200 0.0301 44.10 83.68 12,591.5 1.77978x10^20 0.2385 0.7615 0.0000 216.54 1,500 0.00857 42.68 75.98 12,486.8 5.73854x10^20 0.2385 0.7615 0.0000 218.14 1,800 0.00266 42.17"
+        quote_note: "Table 1 rows (altitude, velocity, number density, O2, N2, O mole fractions, T∞, Tw, Knudsen number, Mach number). The power of ten is a superscript on the page (read on a render of PDF p. 3) and is written here as ^."
+      - name: trajectory_number_density
+        value: [1.48832, 17, 5.93941, 17, 1.09988, 19, 4.98474, 19, 1.77978, 20, 5.73854, 20]
+        unit: "mantissa, power of ten (1/m^3), six points in the order of trajectory_knudsen"
+        page_pdf: 3
+        quote: "134.75 12,597.1 1.48832x10^17 0.0659 0.6716 0.2625 577.23 400 12.8 23.96 120.45 12,607.7 5.93941x10^17 0.0845 0.7327 0.1828 381.15 500 2.92 30.27 100.90 12,620.2 1.09988x10^19 0.1768 0.7844 0.0388 199.37 1,000 0.136 43.94 92.00 12,618.5 4.98474x10^19 0.2056 0.7873 0.0071 202.05 1,200 0.0301 44.10 83.68 12,591.5 1.77978x10^20 0.2385 0.7615 0.0000 216.54 1,500 0.00857 42.68 75.98 12,486.8 5.73854x10^20 0.2385 0.7615 0.0000 218.14 1,800 0.00266 42.17"
+        quote_note: "Same Table 1 rows as trajectory_knudsen."
+    claims:
+      - id: bridging_relation
+        page_pdf: 3
+        quote: "C_A = C_A,cont + (C_A,fm − C_A,cont) sin²(φ) (1) where φ = π (a1 + a2 log10 Kn) (2). Here, C_A represents the axial force coefficient, but similar expressions are used for other aerodynamic coefficients."
+        quote_note: "Equations read on a render of PDF p. 3; the text layer drops π and the square."
+      - id: stability_changes_with_knudsen
+        page_pdf: 6
+        quote: "the vehicle exhibits a static instability in the free-molecular regime (Kn=12.8), approaches neutral stability at Kn=0.136, and is stable with a trim angle of 0° near the hypersonic continuum."
+        quote_note: "The text layer prints the degree sign as 'o'."
+    derived:
+      - name: bridging_constants_from_chosen_limits
+        tag: "【推導】"
+        value: { a1: 0.375, a2: 0.125, kn_midpoint: 0.1 }
+        method: "Eq. (2) with sin²(φ) = 0 at the continuum limit Kn = 0.001 and sin²(φ) = 1 at the free-molecular limit Kn = 10: a1 − 3 a2 = 0 and a1 + a2 = 1/2, so a1 = 3/8 and a2 = 1/8; sin²(φ) = 1/2 where a1 + a2 log10 Kn = 1/4, i.e. Kn = 0.1. The paper does not print a1 and a2."
+
+  - id: sls_liftoff_tower_interference
+    category: ground_effect
+    source_kind: primary
+    analog: true
+    analog_of: "Aerodynamic interference of the Starbase launch tower (chopsticks) on Super Heavy and Ship in ground winds during liftoff (no public data)"
+    similarity: "Heavy launch vehicle beside its launch tower in ground winds from all azimuths, at liftoff heights from on the pad to nearly clear of the tower, measured in a wind tunnel; gives the height at which tower interference is taken to vanish and the size of the side-force change."
+    not_similar: "SLS core stage with two side-mounted boosters and the mobile launcher tower, 1.75 percent scale, Mach 0.2 or below; the Starbase tower and vehicle shape differ, and absolute coefficients are removed from the paper."
+    applicability: "Liftoff and transition, total angle of attack 90 degrees in the tower runs, wind azimuth 0-360 degrees, h/L = 0 to 0.94 (L = tower height)"
+    document: pinier_2015
+    values:
+      - name: model_scale
+        value: 1.75
+        unit: percent
+        page_pdf: 1
+        quote: "A 1.75% scale force and moment model of the Space Launch System was tested in the NASA Langley Research Center 14- by 22-Foot Subsonic Wind Tunnel"
+      - name: liftoff_height_ratio_range
+        value: [0, 0.94]
+        unit: "1 (h/L)"
+        page_pdf: 1
+        quote: "ground winds from all azimuthal directions (0° to 360°), and vehicle liftoff height ratios from 0 to 0.94."
+      - name: liftoff_mach_regime
+        value: 0.2
+        unit: "1 (Mach, upper bound)"
+        page_pdf: 2
+        quote: "test data needs to be obtained in the incompressible or low-subsonic flow regime (Mach ≤ 0.2)."
+      - name: zero_interference_height
+        value: [0.94, 1.20]
+        unit: "1 (h/L, highest tested; extrapolated zero)"
+        page_pdf: 9
+        quote: "The vertical movement of the post could only physically allow for a maximum h/L of 0.94. At that height, only a small portion of the SLS vehicle is affected by the tower and an extrapolation to zero-interference at h/L = 1.20 from the value at h/L = 0.94 was used to fulfill the requirement."
+      - name: side_force_increase_west_wind
+        value: [20, 0]
+        unit: "percent, 1 (h/L)"
+        page_pdf: 17
+        quote: "For a westerly wind, for example, the side force coefficient increases about 20% in absolute magnitude for h/L = 0."
+    claims:
+      - id: tower_effect_mainly_normal_force_north
+        page_pdf: 16
+        quote: "the tower effect is maximum for winds from northerly directions (ψ = 330° to ψ = 30°), and mainly affects normal force coefficient. At all other wind azimuth directions, the tower effect is small but always reduces the absolute value of the aerodynamic normal force."
+      - id: tower_effect_vanishes
+        page_pdf: 17
+        quote: "As the vehicle lifts off and clears the tower, the tower effects vanish to zero and the launch vehicle is then only affected by the transition aerodynamic coefficients."
+
+  - id: jet_suckdown_scope
+    category: ground_effect
+    source_kind: primary
+    analog: true
+    analog_of: "Jet-induced ground effect (suckdown and fountain) on Super Heavy and Ship near the pad at liftoff and in the final landing or catch burn (no public data)"
+    similarity: "Measured jet-induced lift and pitching moment of multi-jet configurations hovering at several heights above a ground plane; states the configuration range the empirical prediction methods are being extended to."
+    not_similar: "STOVL aircraft planforms: the data base targets planform-to-jet area ratios greater than 100, while a rocket base is mostly nozzle exit (derived below from data/vehicle.yaml: about 1.45 for Super Heavy), so the suckdown correlations are not taken over; no number from the data tables is used."
+    applicability: "Scope statement of the NASA Ames JCAHT hover data base only (jet pressure ratio and planform-to-jet area ratio), used to show why VTOL suckdown data are out of range for a rocket base"
+    document: wardwell_1993
+    values:
+      - name: target_configuration_range
+        value: [2, 100]
+        unit: "1 (nozzle pressure ratio, planform-to-jet area ratio; both lower bounds)"
+        page_pdf: 4
+        quote: "This includes configurations with high disk loading (nozzle pressure ratios (NPRs) greater than 2), large planform-to-jet area ratios (greater than 100), nonsymmetric thrust and jet patterns, and widely differing undersurface geometries."
+    claims:
+      - id: multi_jet_suckdown
+        page_pdf: 4
+        quote: "Multi-jet configurations can experience large lift losses (suckdown) and large fountain effects during hover."
+    derived:
+      - name: super_heavy_planform_to_jet_area
+        tag: "【推導】"
+        value: { ratio: 1.45, exit_diameter_for_ratio_100_m: 0.157 }
+        method: "From data/vehicle.yaml (read only): super_heavy.diameter 9.0 m, super_heavy.engine_count 33, raptor.raptor3.diameter 1.3 m taken as the nozzle exit diameter. Ratio = (9.0/1.3)^2/33 = 1.452. The ratio would reach 100 only with an exit diameter of 1.3 × sqrt(1.452/100) = 0.157 m, about 12 percent of the engine diameter, so the base is far outside the data base's range. Gaps between engines and the skirt are ignored."
+
+  - id: as506_flight_evaluation_report
+    category: plume_induced_separation
+    status: primary_cited_not_yet_read
+    cited_by: deere_2011
+    citation: "Saturn Flight Evaluation Working Group, \"Saturn V Launch Vehicle Flight Evaluation Report – AS-506 Apollo 11 Mission,\" MPR-SAT-FE-69-9, NASA TM-X-62558, September 1969 (Deere 2011 reference 7, PDF p. 11)."
+    note: "【找不到】 The original flight PIFS data are quoted only through deere_2011; the report itself was not found on NTRS in the searches below, so it carries no number here."
+    search_log:
+      - { date: "2026-12-16", where: "NTRS API", query: "AS-506 flight evaluation", result: "2 records, neither the report (Space Shuttle aerothermodynamics conference vol. IV; an AI book)" }
+      - { date: "2026-12-16", where: "NTRS API", query: "Saturn V launch vehicle flight evaluation report Apollo 11", result: "S-IVB-505N stage report (19700026422) and a 1992 conference proceedings; not AS-506" }
+      - { date: "2026-12-16", where: "NTRS API", query: "MPR-SAT-FE-69-9", result: "0 records" }
+      - { date: "2026-12-16", where: "NTRS API", query: "TM-X-62558", result: "0 records" }
+
+  - id: starship_v3_c131
+    category: target
+    status: unverified
+    note: "【找不到】 No public source read here gives Starship V3 or Super Heavy hot-staging plume impingement loads, plume-induced separation lengths, rarefied-flow moment coefficients, or launch-tower and ground-effect increments. NTRS results that name Starship are about the lunar Human Landing System (landing pad and plume-surface interaction on the Moon), not the Earth launch vehicle."
+    search_log:
+      - { date: "2026-12-16", where: "NTRS API", query: "Starship hot staging", result: "0 records" }
+      - { date: "2026-12-16", where: "NTRS API", query: "Super Heavy booster", result: "2 records, both about SLS" }
+      - { date: "2026-12-16", where: "NTRS API", query: "Starship plume", result: "7 records, all lunar landing or HLS (e.g. 20205007555, 20210012763, 20250000609)" }
+      - { date: "2026-12-16", where: "NTRS API", query: "Starship rarefied", result: "1 record, 20250000609 (rarefied gas dynamics for Moon exploration)" }
+      - { date: "2026-12-16", where: "NTRS API", query: "Starship launch tower", result: "1 record, 20220010430 (Mars habitat offloading)" }

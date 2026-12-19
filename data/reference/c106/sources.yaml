@@ -1,0 +1,452 @@
+# D-75 / C106 — first bending (and first longitudinal) mode frequency and
+# damping of large liquid launch vehicles from public NASA reports (Saturn V,
+# Saturn IB, Space Shuttle, SLS), and the public record of pogo events and
+# pogo suppression; each record states why it is similar to Starship V3 and
+# why it is not.
+# General rule (Duet.md, 第七批 R-資料): only data/reference/c106/ and
+# tests/lint/c106_sources.test.ts are added; data/*.yaml is not changed.
+# All numbers were read on 2026-12-16 from the PDF text layer, and from a
+# 300 dpi render where the scan's text layer is garbled (noted per table).
+# Figures were digitized (saturn_v_as503_modes.yaml, method in tools/).
+# Quotes keep the printed words; OCR spacing is removed.
+# Starship V3 modal frequencies, damping and pogo margins are not public:
+# record starship_v3_structural_dynamics is unverified and carries no number
+# (dispatch: 「Starship 本身的值未公開，不得推測」).
+read_date: "2026-12-16"
+
+documents:
+  as503_1969:
+    title: "Saturn V Launch Vehicle Flight Evaluation Report AS-503 Apollo 8 Mission"
+    author: "Saturn Flight Evaluation Working Group, George C. Marshall Space Flight Center"
+    publisher: "NASA Marshall Space Flight Center, MPR-SAT-FE-69-1 (NASA TM X-61651)"
+    date: "1969-02-20"
+    ntrs: "19690015314"
+    url: "https://ntrs.nasa.gov/citations/19690015314"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19690015314/downloads/19690015314.pdf"
+    pdf_bytes: 129492935
+    pdf_sha256: "fe08ea2e1e623d2153fdf07207c70f2e3d9e09d1801d56f9f3c316fc152911a0"
+    page_note: "Raster scan. Printed 9-9 = PDF 234, 9-10 = PDF 235, 9-13 = PDF 238, 9-14 = PDF 239."
+  dtv_damping_1967:
+    title: "Dynamic Test Vehicle Internal Damping Study"
+    author: "Hunter W. Broyles (Chrysler Corporation Space Division, Huntsville Operations)"
+    publisher: "Chrysler Corporation Space Division technical report HSM-R-107-67, for NASA Marshall Space Flight Center (NASA CR-61521)"
+    date: "1967-12-14"
+    ntrs: "19690019754"
+    url: "https://ntrs.nasa.gov/citations/19690019754"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19690019754/downloads/19690019754.pdf"
+    pdf_bytes: 2225027
+    pdf_sha256: "d85827a94e756cbf084052909c8b3093cc2106131a26595fad78e05581225282"
+    page_note: "Printed page = PDF page - 4 (Table 1 printed 24 on PDF p. 28); the summary (printed iv) is PDF p. 4."
+  mvgvt_1980:
+    title: "Mated Vertical Ground Vibration Test"
+    author: "Ivey, E. W."
+    publisher: "NASA Technical Memorandum 78298, Marshall Space Flight Center"
+    date: "1980-07"
+    ntrs: "19800023917"
+    url: "https://ntrs.nasa.gov/citations/19800023917"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19800023917/downloads/19800023917.pdf"
+    pdf_bytes: 3147867
+    pdf_sha256: "023d2a037e9b72e49246650b52f43f5b0e95a6a1956d958cf4afdb24f6892050"
+    page_note: "Printed page = PDF page - 6 (Table 7 printed 18 on PDF p. 24)."
+  sls_imt_2023:
+    title: "Integrated Modal Test of the Artemis I Launch Vehicle"
+    author: "Dan Lazor, Clay Fulcher, Patrick Hull, Eric Stewart"
+    publisher: "NASA Marshall Space Flight Center, presentation to the Spacecraft and Launch Vehicle Dynamic Environments Workshop (SCLV 2023)"
+    date: "2023-06-27"
+    ntrs: "20230008833"
+    url: "https://ntrs.nasa.gov/citations/20230008833"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20230008833/downloads/20230008833.pdf"
+    pdf_bytes: 5446001
+    pdf_sha256: "ffe1c9ce46c3584211800ca631f6a4a946bb7c9f9b0ecb791ccedbc75c8bcf80"
+    page_note: "Slide number = PDF page number."
+  larsen_2008:
+    title: "NASA Experience with Pogo in Human Spaceflight Vehicles"
+    author: "Curtis E. Larsen (NASA Engineering and Safety Center)"
+    publisher: "NASA NESC; paper in RTO-MP-AVT-152, NATO Research and Technology Organisation"
+    date: "2008-05-05"
+    ntrs: "20080018689"
+    url: "https://ntrs.nasa.gov/citations/20080018689"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20080018689/downloads/20080018689.pdf"
+    pdf_bytes: 721956
+    pdf_sha256: "6dc98264ca77e8465cddb1ed7e517cb73fc83e331eca7cd5c95c55683dbcd777"
+    page_note: "Printed page 5-N = PDF page N."
+  sp8055_1970:
+    title: "Prevention of Coupled Structure-Propulsion Instability (Pogo)"
+    author: "NASA Space Vehicle Design Criteria (Structures); author S. Rubin per Larsen 2008 reference 13"
+    publisher: "NASA SP-8055"
+    date: "1970-10"
+    ntrs: "19710016604"
+    url: "https://ntrs.nasa.gov/citations/19710016604"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19710016604/downloads/19710016604.pdf"
+    pdf_bytes: 2450965
+    pdf_sha256: "f7db2a45c7ad64434bb94f6dffaaa4e2bbfe4b168f8b6aaba0e5bf7745c6abb7"
+    page_note: "Printed page = PDF page - 4 (printed 1 is PDF p. 5)."
+
+records:
+  - id: saturn_v_first_longitudinal_mode
+    category: modal
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 / Super Heavy first longitudinal (axial) structural mode during booster burn (no public data)"
+    similarity: "Flight-measured first longitudinal mode of a large liquid-propellant first stage with LOX/fuel tanks in series and a cluster of pump-fed engines (Saturn V S-IC, five F-1), tracked through the burn as propellant is consumed; this is the mode that coupled with the propulsion system in the AS-502 pogo event, the same physics C106 asks about."
+    not_similar: "Saturn V is a three-stage stack of about 110 m with RP-1/LOX first stage and a 5-engine cluster; Super Heavy burns methalox with 33 engines, has different tank lengths, dome geometry and mass ratios, so the numbers are not Starship values. Frequencies come from 5-second spectral slices and the time axis of the figure is inferred (see the digitized file)."
+    applicability: "Saturn V AS-503 (Apollo 8) S-IC powered flight, range time 0 to about 150 s, first longitudinal mode and the tank bulging mode at liftoff"
+    document: as503_1969
+    digitized: data/reference/c106/saturn_v_as503_modes.yaml
+    values:
+      - name: max_longitudinal_amplitude_at_cm
+        value: 0.15
+        unit: g peak
+        page_pdf: 234
+        page_printed: "9-9"
+        quote: "The maximum amplitude in this mode, 0.15 Gpeak, occurred at the command module at 143 seconds"
+      - name: time_of_max_longitudinal_amplitude
+        value: 143
+        unit: s
+        page_pdf: 234
+        page_printed: "9-9"
+        quote: "The maximum amplitude in this mode, 0.15 Gpeak, occurred at the command module at 143 seconds"
+      - name: as502_pogo_frequency_band
+        value: [5, 6]
+        unit: Hz
+        page_pdf: 234
+        page_printed: "9-9"
+        quote: "Since the AS-502 POGO problem involved frequencies in the 5 to 6 hertz frequency range"
+    claims:
+      - id: five_second_slices
+        page_pdf: 234
+        quote: "The measured frequencies, determined by spectral analysis using 5-second time slices, agree well with the analytical prediction."
+      - id: accumulator_suppressed_pogo
+        page_pdf: 234
+        quote: "The accumulator modification on the outboard LOX suction ducts successfully suppressed the POGO response that the AS-502 vehicle experienced during flight, as there was no evidence of POGO during AS-503 S-IC powered flight."
+        note: "Scan reads 'suction dllcts' and 'AS~503'; written 'ducts' and 'AS-503'."
+
+  - id: saturn_v_first_lateral_mode
+    category: modal
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 + Super Heavy stack first lateral bending mode during booster burn (no public data)"
+    similarity: "Flight-measured first lateral (bending) mode of a full-scale liquid-propellant stack of similar overall length class (Saturn V about 110 m, Starship V3 stack about 124 m) through first-stage burn; the frequency rises as propellant mass is burned off, which is the time-varying behaviour a bending-mode filter must track."
+    not_similar: "Different stiffness distribution (Saturn V has an S-II and S-IVB stage, an Apollo spacecraft and a launch escape tower above the first stage), different diameter (10.1 m against 9 m), different propellant and tank layout; values are not Starship values. Frequencies are 5-second spectral slices and the figure's time axis is inferred."
+    applicability: "Saturn V AS-503 S-IC powered flight, range time 0 to about 150 s, lateral mode 1 only (modes 2 to 4 and the payload mode are on the same figure and not read)"
+    document: as503_1969
+    digitized: data/reference/c106/saturn_v_as503_modes.yaml
+    values:
+      - name: max_pitch_modal_response
+        value: 0.056
+        unit: g peak
+        page_pdf: 238
+        page_printed: "9-13"
+        quote: "The maximum pitch modal response during S-IC flight was 0.056 Gpeak in the second lateral mode at 5 seconds."
+      - name: s_ic_crossbeam_response_frequency
+        value: 18
+        unit: Hz
+        page_pdf: 238
+        page_printed: "9-13"
+        quote: "As in previous flights, the S-IC crossbeam showed responses at approximately 18 hertz throughout flight."
+    claims:
+      - id: four_lateral_modes_detected
+        page_pdf: 238
+        quote: "Oscillations in the first four lateral vehicle modes, as well as the payload mode, were detectable throughout S-IC powered flight. Spectral analyses were performed to determine modal frequencies using 5-second time slices."
+
+  - id: saturn_ib_dtv_bending_damping
+    category: modal
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 stack bending-mode damping ratio (no public data)"
+    similarity: "Measured modal damping of the first three bending modes of a full-scale liquid-propellant launch vehicle (Saturn IB SA-202 dynamic test vehicle, a ground test article with simulated propellant loads at liftoff, 110 s and 147 s of first-stage burn), by four reduction methods; the frequencies show the same rise with propellant depletion as flight."
+    not_similar: "Saturn IB is a clustered-tank first stage (eight Redstone-diameter tanks around a Jupiter-diameter centre tank) of about 68 m, far from Starship's monolithic stainless-steel 9 m tanks; joint and tank-wall damping mechanisms differ. Ground test with simulated propellant, not flight."
+    applicability: "Saturn IB SA-202 dynamic test vehicle, pitch and yaw, bending modes 1-3 at about 1.3-6.9 Hz, three propellant load conditions; damping in percent of critical"
+    document: dtv_damping_1967
+    values:
+      - name: damping_range_all_cases
+        value: [0.28, 2.26]
+        unit: percent of critical
+        page_pdf: 4
+        page_printed: "iv"
+        quote: "The percent of critical generalized damping, as computed by the various methods is 0.28% to 2.26%."
+        quote_note: "Text layer reads '0.2VL'; read as 0.28% on a render of the page."
+      - name: recommended_damping_first_three_bending
+        value: [1, 1.5]
+        unit: percent of critical
+        page_pdf: 26
+        page_printed: "22"
+        quote: "for the Saturn IB, SA-202 this percentage would be approximately 1 to 1.5 percent for the first three bending modes."
+    table:
+      page_pdf: 28
+      page_printed: "24"
+      read_from: "300 dpi render (pdftoppm -r 300 -f 28 -l 28); the text layer of this table is garbled"
+      title: "Table 1, percent of critical generalized damping by method"
+      columns: [axis, flight_time_s, mode, freq_hz, phase_angle_pct, response_pct, reference_pct, composite_pct]
+      column_note: "flight_time_s 0 is the row printed LIFTOFF; 110 and 147 are printed 110SEC and 147SEC. Frequencies are printed in CPS (cycles per second = Hz). The composite column is the method of the footnote '+ζj = Cj/2Mjωj where [Cj] = [θ]T[C][θ], and [C] is from Table 2, column 4'."
+      footnote: "*AN ADDITIONAL SWEEP THROUGH THIS BENDING MODE HAD A MODAL DAMPING OF 1.17% OF CRITICAL DAMPING (on the yaw, 110 s, 3rd mode phase-angle value)"
+      rows:
+        - [pitch, 0, 1, 1.35, 1.44, 1.79, 1.67, 1.63]
+        - [pitch, 0, 2, 2.27, 0.28, 1.14, 0.91, 0.78]
+        - [pitch, 0, 3, 4.20, 0.81, 1.10, 1.32, 1.08]
+        - [pitch, 110, 1, 1.64, 0.54, 0.73, 1.75, 1.00]
+        - [pitch, 110, 2, 2.58, 0.71, 1.75, 1.17, 1.21]
+        - [pitch, 110, 3, 6.00, 1.71, 2.59, 1.88, 2.06]
+        - [pitch, 147, 1, 1.70, 2.26, 1.19, 1.90, 1.78]
+        - [pitch, 147, 2, 2.60, 0.29, 1.14, 1.27, 0.90]
+        - [pitch, 147, 3, 6.88, 0.67, 0.60, 0.87, 0.71]
+        - [yaw, 0, 1, 1.33, 0.57, 1.21, 1.22, 1.00]
+        - [yaw, 0, 2, 2.19, 1.18, 2.32, 1.02, 1.50]
+        - [yaw, 0, 3, 4.14, 1.08, 1.08, 1.54, 1.23]
+        - [yaw, 110, 1, 1.61, 0.57, 0.94, 1.85, 1.11]
+        - [yaw, 110, 2, 2.48, 1.66, 2.84, 1.11, 1.87]
+        - [yaw, 110, 3, 6.08, 1.72, 2.02, 2.00, 1.94]
+        - [yaw, 147, 1, 1.64, 0.51, 1.10, 1.70, 1.10]
+        - [yaw, 147, 2, 2.50, 1.00, 1.43, 1.34, 1.26]
+        - [yaw, 147, 3, 6.91, 0.98, 1.31, 1.47, 1.25]
+      read_note: "【推導】 Observed while checking the reading, not stated in the report: in 17 of 18 rows the composite value equals the mean of the other three methods within 0.01 (rounding of the printed values); the yaw 110 s 3rd-mode row (marked * in the table) differs by 0.027. The render was re-read for that row and the printed values are as listed."
+      summary_note: "【推導】 The summary range 0.28% to 2.26% (value damping_range_all_cases) equals the extremes of the phase-angle column only (pitch liftoff 2nd mode, pitch 147 s 1st mode); the response method gives up to 2.84 (yaw 110 s 2nd mode). Recorded so that the summary range is not read as covering all methods; checked in the test."
+
+  - id: shuttle_mvgvt_liftoff_modes
+    category: modal
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 + Super Heavy stack low-order modes at liftoff mass (no public data)"
+    similarity: "Measured (ground vibration test) frequencies and damping of the full-scale mated Space Shuttle launch configuration with a liquid-propellant external tank (LOX tank filled with water) at liftoff mass, compared with the analysis model; the low-order modes (2-7 Hz) are the ones a launch-vehicle control system must stabilize."
+    not_similar: "A side-mounted, asymmetric stack with two solid rocket boosters (filled with inert propellant) and a winged orbiter, not an in-line two-stage liquid stack; many modes are SRB or orbiter modes rather than stack bending. LH2 was not simulated. The damping column has no printed unit (see damping_unit_note)."
+    applicability: "Space Shuttle MVGVT, liftoff configuration, symmetric modes, 2.05-7.02 Hz, test against analysis"
+    document: mvgvt_1980
+    values:
+      - name: transverse_survey_range
+        value: [1.5, 30.0]
+        unit: Hz
+        page_pdf: 10
+        page_printed: "4"
+        quote: "The frequency range of interest that was surveyed is as follows: 1) For transverse excitation 1.5 to 30.0 Hz."
+    table:
+      page_pdf: 24
+      page_printed: "18"
+      read_from: "200 dpi render rotated by -90 degrees (the table is printed sideways and its text layer is garbled)"
+      title: "Table 7, liftoff symmetric modes, test and analysis"
+      columns: [test_mode, test_freq_hz, test_damping, analysis_mode, analysis_freq_hz, percent_error, description]
+      damping_unit_note: "【推導】 The column is headed 'Damp' with no unit. Read as fraction of critical damping (zeta): the report reduces damping from decay traces and titles Fig. 28 'Critical damping curve for the lox dome bulge mode', and the values (0.005-0.037) match the 0.5-3.7 percent of critical seen on Saturn IB (record saturn_ib_dtv_bending_damping). If it were structural damping g, zeta would be half these values."
+      percent_error_note: "Printed percent error equals (analysis - test) / test x 100 rounded to a whole number, except the second analysis match of test mode 7 (2.45 Hz), printed 8 where that formula gives -7.2 and (test - analysis) / analysis gives 7.8. Test mode 12 is printed '<1' (stored as null). Test mode 23 carries a mark read as '*', 'Correlation not reliable'."
+      row_notes:
+        - "Third row test mode number read as 8 from an unclear character on the render; frequency and damping are clear."
+        - "Test mode 7 has two analysis matches on the printed table; they are two rows here."
+      rows:
+        - [5, 2.05, 0.013, 4, 2.11, 3, "SRB Roll(0.34) Pitch(0.25) Yaw(0.16) Orbiter Pitch(0.08) ET-Z(0.13)"]
+        - [7, 2.64, 0.014, 6, 2.93, 11, "SRB Yaw(0.95) ET Pitch(0.02)"]
+        - [7, 2.64, 0.014, 5, 2.45, 8, "SRB Yaw(0.95) ET Pitch(0.02)"]
+        - [8, 3.02, 0.017, 8, 3.18, 5, "SRB Pitch(0.38) Roll(0.27) ET-Z Bending(0.10) Orbiter-Z(0.07)"]
+        - [11, 3.24, 0.010, 7, 3.14, -3, "ORB Bending(0.32) X(0.36) SRB Z-Bending(0.25)"]
+        - [12, 3.88, 0.015, 9, 3.87, null, "SRB-X(0.60) Yaw(0.13) FWD ET Shell(0.24)"]
+        - [23, 4.39, 0.0013, 11, 5.16, 18, "SRB Z-Bending(0.22) Roll(0.08) F/L Fluid(0.17) Orbiter Bend(0.17)"]
+        - [14, 5.26, 0.016, 12, 5.39, 2, "SRB Z-Bending(0.47) ET Bending(0.27) Orbiter Bending(0.17)"]
+        - [13, 5.65, 0.005, 11, 5.16, -9, "Orbiter Pitch Bending In-Phase Wing Bending(0.55) Orbiter X(0.18)"]
+        - [10, 6.43, 0.037, 15, 6.60, 3, "1st Wing Bending(0.68) Out-of-Phase Upper SSME(0.13)"]
+        - [21, 6.78, 0.011, 18, 7.62, 12, "SRB Sym Yaw and Y-Bending(0.85)"]
+        - [15, 7.02, 0.011, 16, 6.88, -2, "Vert Tail FWD/AFT Rocking(0.21) Out-of-Phase Wing Bending(0.18)"]
+
+  - id: sls_artemis_integrated_modal_test
+    category: modal
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 stack modal test and model correlation (no public data)"
+    similarity: "The most recent public NASA integrated modal test of a full super-heavy liquid launch vehicle stack (SLS Block 1, Artemis I) on its mobile launcher, with model-to-test frequency differences for the first pitch and booster bending modes; shows how far a pre-test finite-element model of such a stack misses before tuning."
+    not_similar: "SLS has two solid boosters strapped to an 8.4 m LH2/LOX core; the test was on the mobile launcher and crawler, whose own modes are in the range of interest. Only percent differences are public, not absolute frequencies or damping."
+    applicability: "SLS Artemis I integrated modal test (IMT), 6-point and 10-point mount configurations, nominal and tuned models"
+    document: sls_imt_2023
+    values:
+      - name: sensors
+        value: 476
+        unit: count
+        page_pdf: 4
+        quote: "476 Sensors at 298 locations on SLS, ML, and CT"
+      - name: target_modes_6_point
+        value: [31, 50]
+        unit: count
+        page_pdf: 3
+        quote: "31 target modes (out of 50 in the frequency range) for the 6-point configuration"
+      - name: first_pitch_difference_6_point
+        value: [6.42, 3.69]
+        unit: percent (nominal, tuned)
+        page_pdf: 16
+        quote: "7 1st Pitch 6.42% 3.69%"
+        quote_note: "Table row (mode number, description, nominal-model and tuned-model % difference) read with pdftotext -layout; columns joined with single spaces."
+      - name: first_pitch_difference_10_point
+        value: [2.76, 2.23]
+        unit: percent (nominal, tuned)
+        page_pdf: 16
+        quote: "7 first pitch 2.76% 2.23%"
+        quote_note: "Table row (mode number, description, nominal-model and tuned-model % difference) read with pdftotext -layout; columns joined with single spaces."
+      - name: booster_bending_difference_6_point
+        value: [-2.60, -3.15]
+        unit: percent (nominal, tuned)
+        page_pdf: 16
+        quote: "8 Booster Bending -2.60% -3.15%"
+        quote_note: "Table row (mode number, description, nominal-model and tuned-model % difference) read with pdftotext -layout; columns joined with single spaces."
+      - name: first_torsion_frequency_error
+        value: -96
+        unit: percent
+        page_pdf: 13
+        quote: "The first torsion mode matched the XOR, but was very off (-96%) in frequency"
+    claims:
+      - id: torsion_stiction
+        page_pdf: 13
+        quote: "Stiction in the booster-core aft struts stiffens the torsion mode, but higher excitation overcomes the stiction and lowers the frequency"
+
+  - id: sls_first_bending_absolute
+    category: modal
+    status: unverified
+    note: "【找不到】 No public NASA report readable from this session gives the absolute frequency or damping of the SLS first bending mode; the Artemis I integrated modal test slides give only model-to-test percent differences (record sls_artemis_integrated_modal_test). Nothing is inferred."
+    search_log:
+      - { date: "2026-12-16", where: "NTRS API (ntrs.nasa.gov/api/citations/search)", query: "SLS integrated modal test", result: "20230008833 (used, percent differences only); 20230013484 Artemis operational modal analysis (read, no frequencies or damping printed)" }
+      - { date: "2026-12-16", where: "NTRS API", query: "Space Launch System flight control bending mode frequency", result: "20150023570 (read, method only, no values); 20240000768 (record has no PDF download)" }
+      - { date: "2026-12-16", where: "NTRS API", query: "SLS core stage modal test frequency damping", result: "no report with absolute stack frequencies or damping" }
+
+  - id: pogo_flight_events
+    category: pogo
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 / Super Heavy and Ship pogo (no public data)"
+    similarity: "NASA's own record of pogo in pump-fed liquid human-spaceflight vehicles (Titan II/Gemini, Atlas, Saturn V S-IC, S-II and S-IVB): the closed-loop coupling of the first longitudinal structural mode with the feed system that C106 must report on; frequencies, amplitudes and flight times as flown."
+    not_similar: "Kerosene and hydrogen engines with gas-generator cycles and feed-line lengths of their own era; Raptor 3 is a full-flow staged-combustion methalox engine with different pump inlet compliance and line dynamics, so the frequencies and amplitudes do not carry over."
+    applicability: "Gemini (Titan II), Atlas, Saturn V AS-502 to AS-508 flights, 5-20 Hz events"
+    document: larsen_2008
+    values:
+      - name: gemini_v_pogo
+        value: [92, 46, 0.38]
+        unit: "T+ s, duration s, g"
+        page_pdf: 6
+        quote: "Post-flight data analysis showed pogo onset at T+92 sec, lasting for 46 seconds, with maximum amplitude of +/- 0.38g at the spacecraft-launch vehicle interface."
+      - name: gemini_suppressed_oscillations
+        value: [123, 10.9, 0.10, 126.1, 11.2, 0.14]
+        unit: "T+ s, Hz, g"
+        page_pdf: 7
+        quote: "intermittent suppressed longitudinal oscillation at T+123 seconds, at 10.9 Hz and +/-0.10 g; and at T+126.1 seconds at 11.2 Hz and +/-0.14 g, respectively."
+      - name: atlas_pogo
+        value: [12, 5, 6, 20]
+        unit: "Hz, Hz, Hz, s"
+        page_pdf: 7
+        quote: "the Atlas vehicle experienced pogo at about 12 Hertz for a few seconds just prior to booster engine cutoff, as well as a vibration at 5-6 Hertz for the first 20 seconds after liftoff"
+      - name: as502_s_ic_pogo
+        value: [5, 105, 140, 0.60, 0.33]
+        unit: "Hz, s, s, g, g"
+        page_pdf: 7
+        quote: "unexpectedly experienced pogo at 5 Hz between 105-140 seconds during first stage (S-IC) boost with 0.60 g maximum acceleration at the command module and 0.33 g at the aft of the vehicle."
+      - name: f1_chamber_vibration
+        value: 5.5
+        unit: Hz
+        page_pdf: 9
+        quote: "It was known that the Saturn first stage F-1 engines exhibited combustion chamber vibration at about 5-1/2 Hz."
+        quote_note: "Printed 5-1/2; stored as 5.5 and checked in the test against the printed fraction."
+      - name: as503_s_ii_center_engine_vibration
+        value: 18
+        unit: Hz
+        page_pdf: 10
+        quote: "Data analysis revealed an 18 Hz vibration of the center engine of the five engine J-2 cluster."
+      - name: as504_s_ii_pogo
+        value: [17, 500, 540, 12]
+        unit: "Hz, s, s, g"
+        page_pdf: 11
+        quote: "A 17 Hz oscillation occurred between 500 and 540 seconds in flight, with peak amplitude of +/- 12 g’s at the local thrust frame."
+      - name: s_ii_structural_limit
+        value: 15
+        unit: g
+        page_pdf: 12
+        quote: "too near the 15 g structural limit"
+      - name: as505_s_ivb_pogo
+        value: [20, 50, 100]
+        unit: "Hz, s, s"
+        page_pdf: 12
+        quote: "exhibited a pogo oscillation of 20 Hz from 50-100 seconds into that burn"
+      - name: apollo12_center_engine
+        value: 8
+        unit: g
+        page_pdf: 12
+        quote: "The Apollo 12 vibration at the center engine had reached 8 g's"
+      - name: apollo13_center_engine
+        value: 34
+        unit: g
+        page_pdf: 13
+        quote: "acceleration at the engine attachment reached an estimated 34 g’s (the accelerometer went out of range) before the engine’s combustion chamber low-level pressure sensor commanded a shut down"
+      - name: late_apollo_buzz
+        value: 10.5
+        unit: Hz
+        page_pdf: 14
+        quote: "No further pogo was experienced on the Apollo missions other than a few seconds of 10.5 Hz “buzz” at the end of second stage flight"
+    claims:
+      - id: mechanism_mode_tracks_engine
+        page_pdf: 9
+        quote: "As vehicle mass reduced during flight the frequency of structural vibrations coincided with the engine frequency, causing closed-loop coupling of the oxidizer feed system and the vehicle first longitudinal mode"
+      - id: s_ic_fix_helium_accumulator
+        page_pdf: 9
+        quote: "An elegant solution was implemented by using helium gas from the tank pressurization system to fill cavities in the engines’ liquid oxygen prevalves, converting them to accumulators that detuned the system."
+
+  - id: pogo_prevention_criteria
+    category: pogo
+    source_kind: primary
+    analog: true
+    analog_of: "Pogo stability requirements a Starship V3 model would have to meet (no public SpaceX criteria)"
+    similarity: "NASA's design criteria for pogo prevention on liquid launch vehicles (SP-8055) and the Space Shuttle main propulsion pogo suppressor design basis: structural damping assumptions, gain and phase margins and probability of instability; these are vehicle-independent requirements that apply to any pump-fed liquid stack."
+    not_similar: "Criteria, not measurements; written for 1960s-1970s vehicles and the Shuttle. SpaceX's own requirements for Starship are not public, so whether it uses these margins is unknown."
+    applicability: "Pogo stability analysis of liquid-propellant launch vehicles, 5-60 Hz"
+    document: sp8055_1970
+    values:
+      - name: observed_pogo_frequency_range
+        value: [5, 60]
+        unit: Hz
+        page_pdf: 5
+        page_printed: "1"
+        quote: "Vibrations have occurred in the frequency range of 5 to 60 Hz, with vibration amplitudes (zero to peak) as high as 17 g’s at the input to payloads and 34 g’s at an engine."
+      - name: observed_pogo_amplitudes
+        value: [17, 34]
+        unit: g zero to peak (payload input, engine)
+        page_pdf: 5
+        page_printed: "1"
+        quote: "Vibrations have occurred in the frequency range of 5 to 60 Hz, with vibration amplitudes (zero to peak) as high as 17 g’s at the input to payloads and 34 g’s at an engine."
+      - name: nominal_gain_and_phase_margin
+        value: [6, 30]
+        unit: "dB, degrees"
+        page_pdf: 18
+        page_printed: "14"
+        quote: "The requirement for a nominal set of parameter values was 6 dB of gain margin and 30 degrees of phase margin"
+      - name: probability_of_instability
+        value: 0.00135
+        unit: probability per flight
+        page_pdf: 18
+        page_printed: "14"
+        quote: "the probability of an instability during vehicle flight shall be less than 0.00135 (this value corresponds to a one-sided 3-σ level for a normal characteristic)"
+        quote_note: "The scan prints the sigma as '3-0'."
+      - name: max_assumed_structural_damping
+        value: 1
+        unit: percent of critical
+        page_pdf: 26
+        page_printed: "22"
+        quote: "The value selected for the damping of any structural mode should not exceed 1 percent of critical damping unless there is strong experimental evidence that a higher damping exists."
+      - name: damping_gain_margin_examples
+        value: [0.01, 0.01, 0, 0.005, 6, 0.02, -6]
+        unit: "zeta, zeta_N, dB (pairs)"
+        page_pdf: 31
+        page_printed: "27"
+        quote: "when actual structural damping ratio ζ equals 0.01: ζN = 0.01 yields A = 0 dB (neutrally stable); ζN = 0.005 yields A = +6 dB (6 dB stable); ζN = 0.02 yields A = -6 dB (6 dB unstable)"
+        quote_note: "Scan spells ζN as 'fN', 'SN' and '{N'; restored. A = 20 log10(ζ/ζN) per the definition on the same page (checked in the test)."
+    claims:
+      - id: frequency_tracks_first_mode
+        page_pdf: 5
+        quote: "The frequency of vibration tracks that of the first structural mode, which increases as propellant decreases."
+      - id: shuttle_half_percent_damping
+        note: "Space Shuttle main propulsion system pogo suppression requirement."
+        page_pdf: 18
+        quote: "The program requirements stipulated that the system closed loop damping had to be greater than zero for any worst-case combination of system parameter uncertainties. Important pogo structural modes were assumed to have only one-half percent damping as a worst-case"
+        document: larsen_2008
+      - id: shuttle_suppressor_band
+        page_pdf: 18
+        note: "Space Shuttle main propulsion system pogo suppressor."
+        quote: "it is designed to attenuate LOX flow oscillations into the high pressure turbopump in the 5-50 Hz frequency band"
+        document: larsen_2008
+
+  - id: starship_v3_structural_dynamics
+    category: target
+    status: unverified
+    note: "【找不到】 No public SpaceX, FAA or FCC source gives Starship V3 or Super Heavy bending or longitudinal mode frequencies, damping, mode shapes, pogo events or pogo suppression hardware. The dispatch forbids estimating them (「Starship 本身的值未公開，不得推測」); the records above are labelled analogs. The simulator keeps a rigid-body model (SPEC C106: 無數據只報告); data/vehicle.yaml cites Ares I-X flight control resolving modes up to 25 Hz only as background."
+    search_log:
+      - { date: "2026-12-16", where: "data/vehicle.yaml", query: "bending, mode, pogo, damping", result: "no Starship modal value; one Ares I-X citation (NTRS 20080040163 p. 8) on control bandwidth" }
+      - { date: "2026-12-16", where: "web search", query: "Starship Super Heavy bending mode frequency pogo", result: "no SpaceX, FAA or FCC document; hits were NASA pogo reports on other vehicles (NTRS 19780007216, 20000032978, 20190033320, 20230009355), pogo-suppressor patents, Wikipedia and a non-official PDF (none used)" }
+      - { date: "2026-12-16", where: "NTRS API", query: "Starship structural dynamics; Super Heavy booster modal", result: "2 hits, both 'Vibro-Acoustics Modal Testing at NASA Langley Research Center' (1999), unrelated; no report on Starship" }
