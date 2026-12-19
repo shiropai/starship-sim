@@ -25,7 +25,9 @@ import { parse } from 'yaml';
 import { auditParams } from '../../web/src/data/audit';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties'];
+// D-99 (supervisor round 7 follow-up 9): aero_analogs added, so the audits
+// below cover every parameter file of DATA_FILES (checked in the next test).
+const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties', 'aero_analogs'];
 
 // D-07: a checkpoint id is "C" followed by all its digits (C02, C73, C102, C130).
 // Before D-07 the id was f.slice(0, 3) and the CHECKPOINTS.md rows were matched
@@ -59,6 +61,20 @@ it('C73 no physical quantity without a basis, kind on every value', () => {
   expect(auditParams(noKind).errors.length).toBeGreaterThan(0);
   const analogNoRef = { sources: { A: { url: 'https://example.org' } }, x: { value: 1, unit: '1', status: 'analog', kind: 'physical', sources: ['A'] } };
   expect(auditParams(analogNoRef).errors.length).toBeGreaterThan(0);
+});
+
+it('C73 FILES covers every parameter file, aero_analogs included (D-99)', () => {
+  expect([...FILES].sort()).toEqual([...DATA_FILES].sort());
+  expect(FILES).toContain('aero_analogs');
+  // Counterexample: the list before D-99 left aero_analogs out of the audit.
+  const before = FILES.filter((f) => f !== 'aero_analogs');
+  expect(DATA_FILES.filter((f) => !before.includes(f))).toEqual(['aero_analogs']);
+  // Counterexample: a value in aero_analogs.yaml without a basis is caught by
+  // the same audit the loop above runs (a design physical value, as in the
+  // auditor check above, put into a copy of the file's x38 block).
+  const doc = parse(readFileSync(`${root}data/aero_analogs.yaml`, 'utf8')) as Record<string, unknown>;
+  const broken = { ...doc, d99_counterexample: { value: 1.5, unit: '1', status: 'design', kind: 'physical' } };
+  expect(auditParams(broken).violations.length).toBeGreaterThan(auditParams(doc).violations.length);
 });
 
 const walk = (d: string): string[] =>
@@ -260,6 +276,15 @@ it('C73 literal scan skips modules compiled only for tests (D-87)', () => {
   // The D-65 to D-69 test modules are recognised.
   for (const f of ['core/src/math_tests_c113.rs', 'core/src/thermo/tests_c113.rs', 'core/src/fluid/tests_c113.rs', 'core/src/tower/tests_c113.rs', 'core/src/vehicle/tests_c113.rs'])
     expect(testOnly, f).toContain(f);
+  // D-99: the header markers D-65 to D-69 put in these files are gone; the mod
+  // rule alone keeps them out of the scan. Counterexample: without that rule
+  // (the whole file read, as before D-87) their test literals are caught.
+  const c113 = ['core/src/math_tests_c113.rs', 'core/src/thermo/tests_c113.rs', 'core/src/fluid/tests_c113.rs', 'core/src/tower/tests_c113.rs', 'core/src/vehicle/tests_c113.rs'];
+  for (const f of c113) expect(sources.get(f)!.includes('#[cfg(test)]'), `${f} still has a #[cfg(test)] marker`).toBe(false);
+  const unskipped = c113.reduce((n, f) => n + [...sources.get(f)!.replace(/\/\/[^\n]*/g, '').replace(/"[^"\n]*"/g, '""').matchAll(LITERAL)].filter((m) => !['0.0', '0.5', '1.0', '2.0'].includes(m[1])).length, 0);
+  expect(unskipped, 'the tests_c113 files hold no float literals, so the counterexample proves nothing').toBeGreaterThan(0);
+  const found = scanLiterals(sources, () => false);
+  for (const f of c113) expect(found[f], `${f} scanned`).toBeUndefined();
   // No production module is: every test-only file is named in a #[cfg(test)] mod line.
   for (const f of testOnly) expect(/tests?_|_tests?\b/.test(f), `${f} treated as test-only`).toBe(true);
   // Counterexample set: lib.rs declares a test module and a production module;

@@ -1,10 +1,5 @@
 // C113 part 9 (Duet D-69): crate-internal tests for vehicle::staging.
 //
-// The first item carries #[cfg(test)] on purpose: the C73 literal audit
-// (tests/checkpoints/C73_first_principle.test.ts) reads only the text before
-// the first "#[cfg(test)]" of a file, and this file is only compiled for
-// tests (it is included from mod.rs with `#[cfg(test)] mod tests_c113;`).
-//
 // What is checked, each with a counterexample that the same check rejects:
 // * parallel-axis theorem against a closed form: two coaxial solid
 //   cylinders that together make one cylinder, with I_axial = m R²/2 and
@@ -21,7 +16,6 @@
 //   own claim), which needs v_i = v + ω × (R c_i).
 //
 // Inputs are geometry test cases (lengths, masses, rates), not vehicle data.
-#[cfg(test)]
 use super::staging::*;
 use crate::physics::BodyState;
 use nalgebra::{Matrix3, Quaternion, UnitQuaternion, Vector3};

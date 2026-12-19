@@ -1,11 +1,4 @@
 // C113 part 5 (Duet D-65): crate-internal unit tests for core/src/math.rs.
-//
-// The `#[cfg(test)]` on the first item below is deliberate: this file is only
-// compiled through `#[cfg(test)] mod math_tests_c113;` in lib.rs, and the C73
-// literal audit reads each core/src file up to its first `#[cfg(test)]`. With
-// the marker on the first item, the reference-table literals below are treated
-// as test data, which they are.
-#[cfg(test)]
 use crate::math::*;
 use crate::gnc::InputError;
 
