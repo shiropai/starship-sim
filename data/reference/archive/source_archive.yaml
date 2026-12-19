@@ -1,6 +1,6 @@
 # 由 tools/c62_archive_lookup.mjs 產生（Duet D-60，C62 第 1 部分）。不要手改；改來源後重跑工具。
 lookup:
-  date: 2026-12-17
+  date: 2026-12-19
   status: ran
   method: Wayback Availability JSON API（https://archive.org/wayback/available，說明：https://archive.org/help/wayback_api.php），每個網址查一次最近的快照；只讀既有快照，不送出存檔請求。
   limits: API 只回傳一個快照；no_snapshot 表示查詢當天這個 API 沒有回傳 2xx 快照，不代表 Internet Archive 一定沒有存檔。
@@ -14,7 +14,7 @@ source_files:
   - data/vehicle.yaml
 counts:
   no_snapshot: 22
-  archived: 72
+  archived: 74
 records:
   - file: data/aero_analogs.yaml
     id: BLM1994
@@ -361,6 +361,28 @@ records:
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://raptor-scientific.com/products/64-series-heat-flux-transducers/
     lookup_date: 2026-12-17
+  - file: data/sensors.yaml
+    id: NOVATEL_HG1700
+    url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm
+    status: archived
+    snapshot_url: http://web.archive.org/web/20260403164658/https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm
+    snapshot_date: 2026-04-03
+    original_url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm
+    lookup_date: 2026-12-19
+  - file: data/sensors.yaml
+    id: NASA_CR190763
+    url: https://ntrs.nasa.gov/citations/19940012048
+    status: archived
+    snapshot_url: http://web.archive.org/web/20240816014539/https://ntrs.nasa.gov/citations/19940012048
+    snapshot_date: 2024-08-16
+    original_url: https://ntrs.nasa.gov/citations/19940012048
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://ntrs.nasa.gov/citations/19940012048
+    lookup_date: 2026-12-19
   - file: data/sensors.yaml
     id: NOVATEL_ISA100C
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/ISA_100C_Performance.htm
