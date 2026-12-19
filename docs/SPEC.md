@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 378 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 378**，匯出時間 2026-12-18 07:36 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 379 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 379**，匯出時間 2026-12-19 05:56 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -966,7 +966,7 @@ A: A
 | C41 | T13 | HUD 快照與無假數值 | 截圖比對不變；程式中無硬寫數值，無資料時顯示 -- | 第 1 節數據規則 |
 | C42 | T14 | 確定性 | 同一種子兩次執行，遙測逐位元相同 | — |
 | C43 | T15 | 端對端：Playwright 標準任務 | 開始任務 → 100× 快轉 → 報告顯示兩節捕捉結果 | — |
-| C44 | T15 | 發佈 | 公開網址上線；頁面標明「非官方、依公開資料」；其餘 checkpoint 全綠 | — |
+| C44 | T15 | 發佈 | 公開網址上線；頁面標明「非官方、依公開資料」；其餘 checkpoint 全綠；發佈條件（監督 test-review-2026-12-19-a）：data/reference/licenses.yaml 每個標「待查證」的條目，公開前須 (1) 讀過條款後改成確定的授權狀態，或 (2) 經監督端確認該條目只存事實、數值、短引文與網址（不含全文、圖片或影片）；兩者都不符合的資料不得隨公開版本發佈 | — |
 
 ### 13.4 checkpoint 失敗時
 

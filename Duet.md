@@ -25,6 +25,8 @@ Duet 是第二個 Claude Code 代理，只在 GitHub 上工作。這份檔案是
 
 **報告重產（監督第 7 輪通則）**：改 `data/*.yaml` 的派工，可以在獨立的 commit 用既有工具或開關重產 `data/reports/*.json`；那個 commit 只能放機械輸出，不得手改。
 
+**授權登記（監督 test-review-2026-12-19-a 通則）**：任何 PR 只要新增 `data/reference/` 底下的子目錄，或引進新的外部來源（文件、資料檔、網址），就要在同一個 PR 更新 `data/reference/licenses.yaml`：每個新條目寫 `rights.status`；還沒讀過條款的寫「待查證」並附理由。`data/reference/licenses.yaml` 對每筆派工都視為在允許清單內，但只能追加或修正該 PR 帶進來的條目。`tests/lint/licenses_inventory.test.ts` 會擋下漏登的條目與無法解析的網址（含全形文字或括號不成對）。
+
 Duet 一律不得：直接推 main、合併自己的 PR、修改 `Duet.md`、`Gemini.md`、`docs/SPEC.md`、`docs/CHECKPOINTS.md`、`docs/reviews/`、`docs/duet-review/`、`README.md`、`.github/`，以及任何未列在該筆派工的檔案。`core/Cargo.toml` 只能在檔尾**新增** `[[test]]` 區塊，不可改動既有內容。
 
 ## 第一批的挑選理由（規格 rev 374 §16.9）
@@ -212,6 +214,23 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 
 需要製作端設為「進行中」的 CH：本批用到的 C76、C105、C108、C127、C133、C140 都已經是「進行中」。D-87 改的是 C73 的既有測試，D-84 改的是 C62 的既有測試。
 
+## 第九批的挑選理由（2026-12-19，監督第 8 輪審查 docs/reviews/review-2026-12-19-round8.md；Nicholas：「監督端去審核目前的 PR，審核完之後再將所有可以派出去的分工都派出去」）
+
+依第 8 輪「待派發的後續工作」派出 D-103 到 D-106 共 4 件。第 4 項（ERA5 10 m 風）與第 7 項（由 Flight 15 畫面量 Pad 2 臂投影下界）屬製作端；第 10、11 項（C101、C129 重判）等合併後由監督端做。新的授權登記通則（見「權限」一節）從本批起適用於每一筆派工。
+
+請 Duet 先處理既有 PR：
+- **轉為正式 PR**：D-81、D-82、D-84、D-85、D-86、D-87、D-89、D-93、D-94、D-95。D-84 另須 rebase 到 main（C62 已設為進行中，1128700）。
+- **D-81 小修**：`try_` 版加上後掠角絕對值不超過 π/2 的定義域檢查（範圍外回傳錯誤），並在 `data/code_constants.yaml` 依 §16.1 規則 9 登記 MA 編號（取下一個未用的號碼）。
+- **D-85 用詞**：k 旗標寫成「主值 k = 2.8；Table 2-63 的 2.7 為推定製表誤代」，用「推定」，不寫成已核對（監督尚未逐字核對 CR-1998-208859 §6.2）。
+- **退回的 D-83、D-101**：依各自最新的審查檔修改（D-83：SEB 是準靜態誤差，白噪改用 2003 版規格書的 15 mV p-p；D-101：渦輪功率獨立重算，壞實作要是仍會收斂的錯誤渦輪式，c* 取 CEA 表）。
+
+| 派工編號 | 來源（第 8 輪後續第幾項） | 前置 |
+| --- | --- | --- |
+| D-103 | 1 | 無（D-52、D-91 已合併） |
+| D-104 | 2 | D-97（D-93） |
+| D-105 | 3 | D-86 |
+| D-106 | 5 | D-86 |
+
 ## 待 D-06 合併後派發
 
 | 派工編號 | CH | 理由 |
@@ -324,3 +343,7 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-100 | C108（低催化檔依壁溫選擇） | **疊在 D-90 上（第八批規則）。** 監督第 7 輪後續第 11 項：D-90 發現氧在 RCG 上的復合效率約在 1505 K 以上反超 SiC/SiC。低催化檔改依壁溫選取較低者（兩條曲線的來源與適用溫度範圍附頁碼），交叉溫度由曲線計算，不手打；在模組說明寫明這個行為。範圍外回傳錯誤 | `core/src/thermo/catalytic.rs`（只加依壁溫選檔的函式與說明）；`tests/checkpoints/C108_catalytic_brackets.rs`（只新增測試） | 交叉溫度由曲線算出並與 D-90 報告一致；兩側各有測試；範圍外回錯；CI 全綠 | 已整合 | | 審查 1：通過；C76 壁溫超過 1644 K 的部分只報告。見 docs/duet-review/D-100-review-1.md |
 | D-101 | C129 第 6 部分（C75 的四個測試檔） | 監督 test-review-2026-12-18-b 第 1(a) 項：外部稽核第 180 行點名的 `C75_branch_stability.rs`、`C75_cooling_jacket_sensitivity.rs`、`C75_fuel_rich_uncertainty.rs`、`C75_turbomachinery_sensitivity.rs`，目前主要只檢查「報告必須是最新的」。做法同 D-04 的 C28：(1) 每個有解的點，斷言功率平衡殘差在求解器容差內，並斷言質量與能量守恆；(2) 無解點的數目與原因逐一列出，並斷言與報告一致；(3) 每個檔案各附一個會被擋下的壞實作（例如渦輪效率代錯、焓差符號反）。敏感度依裁定 8、10 仍只報告，不得把只報告的量當門檻。只改這四個測試檔，不改 `core/src/raptor/` 與資料（C99 屬製作端）；製作端的 C99 若改了報告，以 main 為準 rebase | 上列四個 `tests/checkpoints/C75_*.rs`（只改斷言與新增反例，不改門檻來源）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 每檔有守恆與殘差斷言、無解點一致性斷言、一個被擋下的壞實作（在 PR 說明列出）；沒有把只報告的量當門檻；CI 全綠 | 退回 | | 審查 1：退回 R1：渦輪功率須獨立重算 W_t = ṁ_t η_t c_p T_in (1 − PR^−(γ−1)/γ)（預燃室燃氣表），斷言 W_t = W_pump；壞實作須為仍收斂的錯誤渦輪式；c* 取 CEA 表而非 s.cstar。見 docs/duet-review/D-101-review-1.md |
 | D-102 | C129 收尾（總檢查） | **疊在 D-82 與 D-101 上（第八批規則）。** 監督 test-review-2026-12-18-b：新增 `tests/checkpoints/C129_coverage.test.ts` 當作可失敗的總檢查：(1) C129 範圍內每個測試檔都含至少一個壞實作反例；(2) 沒有留下標「自我驗證，待」的行（D-82 合併後 `C76_density_dispersion.rs` 第 42 行應已消失）；(3) 沒有一個測試函式只靠「報告必須是最新的」通過。三條各附反例：把條件改壞的副本必須失敗。C65 部分已移交 C65（規格 rev 378），不在範圍內。C129 的打勾由製作端做 | 新增 `tests/checkpoints/C129_coverage.test.ts` | 三條斷言在 main 上通過，各自的反例失敗；CI 全綠 | 通過（待 D-82、D-101 合併） | | 審查 1：通過；待 D-82、D-101 合併後 CI 綠。見 docs/duet-review/D-102-review-1.md |
+| D-103 | C133（TP-1207 式 (10) 分離準則與獨立鐘形噴嘴資料） | 監督第 8 輪後續第 1 項（D-91 審查 1）：D-91 顯示 Schmucker 準則對鐘形噴嘴偏 +7.2–22 %。在 `core/src/nozzle_flow/separation.rs` 新增 NASA TP-1207 式 (10) 的分離準則（附式號、頁碼與原文適用範圍），並檢查 Raptor 的分離馬赫數 M_s 2.4–4.5 在適用範圍內，範圍外回傳錯誤。另找至少一組獨立的鐘形噴嘴分離數據（不是 TP-1207，也不是 D-52 擬合準則的同一批作者），數位化並附圖號、頁碼與試驗條件，拿來比對式 (10)。比對門檻在算之前寫進 PR 說明；未達門檻照實報告，不放寬。Summerfield 與 Schmucker 準則保留做交叉檢查。前置的 D-52、D-91 都已合併，直接從 main 開分支 | `core/src/nozzle_flow/separation.rs`（只追加式 (10) 與說明）；新增 `data/reference/nozzle_separation_bell/`、`tools/c133_digitize_bell*`；`tests/checkpoints/C133_separation*.rs`（只新增）；`core/Cargo.toml`（只追加 `[[test]]`）；`data/code_constants.yaml`（只追加） | 式 (10) 的實作與原文逐項對照（附頁碼）；反例（係數改錯或範圍檢查拿掉時測試失敗）；獨立資料可重算並附不確定度；比對結果照實報告；新來源已登記在 licenses.yaml；CI 全綠 | 已派發 |  |  |
+| D-104 | C105、C76（Flight 15 的 F10.7 81 日平均改用觀測值） | **疊在 D-97 上（第八批規則；D-97 疊在 D-93 上）。** 監督第 8 輪後續第 2 項（D-97 審查 1）：`data/entry.yaml` 的 `space_weather.flight15.f107a` 現值 111.3 用到了含預報值的 81 日平均。改成只用 CelesTrak 檔裡的觀測值重算（監督算出 109.3，由 Duet 從檔案逐日重算確認，不一致就照實回報），附檔案網址、下載日期、SHA-256、用到的日期列與計算方式，並在 note 寫明 111.3 為何不採用。81 日窗內若有日子只有預報值，寫明如何處理；若處理方式偏離原定義，依 §16.1 規則 9 標模型調整。只改資料，不改程式 | `data/entry.yaml`（只改 `space_weather.flight15.f107a`）；`data/reference/space_weather/celestrak/`（只追加）；`tests/checkpoints/C105_entry_space_weather*.rs`（只新增 Flight 15 的檢查）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 值可由 CelesTrak 檔逐日重算；反例（把預報日算進去時測試失敗）；C73、C86 通過；CI 全綠 | 已派發 |  |  |
+| D-105 | C105、C98（真值大氣密度改用虛溫） | **疊在 D-86 上（第八批規則）。** 監督第 8 輪後續第 3 項（D-86 審查 2）：真值大氣的密度改用虛溫計算，ρ = p／(R_d·T_v)，T_v 由 ERA5 的比濕（濕度已在 main，ab6d1e7）與探空的露點求得，式子附出處與頁碼（例如 WMO 或大氣科學教科書）。濕度可忽略的高度以上改回乾空氣，門檻與理由寫明。報告各飛行日乾、濕密度的最大相對差，只報告。飛控用的名目大氣（US1976）不變 | `core/src/env/sounding.rs` 與 `TrueAtmosphere` 的密度計算；`tests/checkpoints/C105_true_atmosphere*.rs`（只新增）；新增 `tools/c105_virtual_temperature.*`、`data/reports/c105_virtual_temperature.json`（由工具產生）；`data/code_constants.yaml`（只追加） | T_v 式與出處逐項對照；比濕為 0 時退回原乾空氣密度（反例）；名目大氣不變；報告由工具重產且 CI 核對一致；CI 全綠 | 已派發 |  |  |
+| D-106 | C105（ERA5 剖面與探空比對） | **疊在 D-86 上（第八批規則）。** 監督第 8 輪後續第 5 項（D-85 審查 2）：D-86 把真值大氣接上 ERA5 之後，拿 IGRA 探空（USM00072250）比對 Flight 7 到 Flight 14 各飛行日的 ERA5 剖面：各氣壓層的溫度、風與密度差。比對門檻在算之前寫進 PR 說明，可引 ERA5 文件裡的探空偏差統計（附頁碼）。ERA5 同化了這些探空，所以兩者不完全獨立，要寫明，結果只報告。ERA5T 的飛行日照 D-86 的旗標標示 | 新增 `tools/c105_era5_vs_sounding.*`、`data/reports/c105_era5_vs_sounding.json`、`tests/checkpoints/C105_era5_vs_sounding*.rs`；`core/Cargo.toml`（只追加 `[[test]]`）；只讀 `data/reference/era5/` 與 `data/reference/flight_day_soundings/` | 每個飛行日每一層都有差值或缺資料的理由；報告可由工具重算且 CI 核對一致；CI 全綠 | 已派發 |  |  |
