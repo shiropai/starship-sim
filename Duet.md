@@ -216,7 +216,7 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 
 ## 第九批的挑選理由（2026-12-19，監督第 8 輪審查 docs/reviews/review-2026-12-19-round8.md；Nicholas：「監督端去審核目前的 PR，審核完之後再將所有可以派出去的分工都派出去」）
 
-依第 8 輪「待派發的後續工作」派出 D-103 到 D-106 共 4 件。第 4 項（ERA5 10 m 風）與第 7 項（由 Flight 15 畫面量 Pad 2 臂投影下界）屬製作端；第 10、11 項（C101、C129 重判）等合併後由監督端做。新的授權登記通則（見「權限」一節）從本批起適用於每一筆派工。
+依第 8 輪「待派發的後續工作」派出 D-103 到 D-106 共 4 件；另依 test-review-2026-12-19-c 派 D-107（C44 第 2 部分，優先序最低，放在本批最後做）。第 4 項（ERA5 10 m 風）與第 7 項（由 Flight 15 畫面量 Pad 2 臂投影下界）屬製作端；第 10、11 項（C101、C129 重判）等合併後由監督端做。新的授權登記通則（見「權限」一節）從本批起適用於每一筆派工。
 
 請 Duet 先處理既有 PR：
 - **轉為正式 PR**：D-81、D-82、D-84、D-85、D-86、D-87、D-89、D-93、D-94、D-95。D-84 另須 rebase 到 main（C62 已設為進行中，1128700）。
@@ -230,6 +230,7 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-104 | 2 | D-97（D-93） |
 | D-105 | 3 | D-86 |
 | D-106 | 5 | D-86 |
+| D-107 | test-review-2026-12-19-c 第 3 節（C44 第 2 部分，最後做） | 無 |
 
 ## 待 D-06 合併後派發
 
@@ -347,3 +348,4 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-104 | C105、C76（Flight 15 的 F10.7 81 日平均改用觀測值） | **疊在 D-97 上（第八批規則；D-97 疊在 D-93 上）。** 監督第 8 輪後續第 2 項（D-97 審查 1）：`data/entry.yaml` 的 `space_weather.flight15.f107a` 現值 111.3 用到了含預報值的 81 日平均。改成只用 CelesTrak 檔裡的觀測值重算（監督算出 109.3，由 Duet 從檔案逐日重算確認，不一致就照實回報），附檔案網址、下載日期、SHA-256、用到的日期列與計算方式，並在 note 寫明 111.3 為何不採用。81 日窗內若有日子只有預報值，寫明如何處理；若處理方式偏離原定義，依 §16.1 規則 9 標模型調整。只改資料，不改程式 | `data/entry.yaml`（只改 `space_weather.flight15.f107a`）；`data/reference/space_weather/celestrak/`（只追加）；`tests/checkpoints/C105_entry_space_weather*.rs`（只新增 Flight 15 的檢查）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 值可由 CelesTrak 檔逐日重算；反例（把預報日算進去時測試失敗）；C73、C86 通過；CI 全綠 | 已派發 |  |  |
 | D-105 | C105、C98（真值大氣密度改用虛溫） | **疊在 D-86 上（第八批規則）。** 監督第 8 輪後續第 3 項（D-86 審查 2）：真值大氣的密度改用虛溫計算，ρ = p／(R_d·T_v)，T_v 由 ERA5 的比濕（濕度已在 main，ab6d1e7）與探空的露點求得，式子附出處與頁碼（例如 WMO 或大氣科學教科書）。濕度可忽略的高度以上改回乾空氣，門檻與理由寫明。報告各飛行日乾、濕密度的最大相對差，只報告。飛控用的名目大氣（US1976）不變 | `core/src/env/sounding.rs` 與 `TrueAtmosphere` 的密度計算；`tests/checkpoints/C105_true_atmosphere*.rs`（只新增）；新增 `tools/c105_virtual_temperature.*`、`data/reports/c105_virtual_temperature.json`（由工具產生）；`data/code_constants.yaml`（只追加） | T_v 式與出處逐項對照；比濕為 0 時退回原乾空氣密度（反例）；名目大氣不變；報告由工具重產且 CI 核對一致；CI 全綠 | 已派發 |  |  |
 | D-106 | C105（ERA5 剖面與探空比對） | **疊在 D-86 上（第八批規則）。** 監督第 8 輪後續第 5 項（D-85 審查 2）：D-86 把真值大氣接上 ERA5 之後，拿 IGRA 探空（USM00072250）比對 Flight 7 到 Flight 14 各飛行日的 ERA5 剖面：各氣壓層的溫度、風與密度差。比對門檻在算之前寫進 PR 說明，可引 ERA5 文件裡的探空偏差統計（附頁碼）。ERA5 同化了這些探空，所以兩者不完全獨立，要寫明，結果只報告。ERA5T 的飛行日照 D-86 的旗標標示 | 新增 `tools/c105_era5_vs_sounding.*`、`data/reports/c105_era5_vs_sounding.json`、`tests/checkpoints/C105_era5_vs_sounding*.rs`；`core/Cargo.toml`（只追加 `[[test]]`）；只讀 `data/reference/era5/` 與 `data/reference/flight_day_soundings/` | 每個飛行日每一層都有差值或缺資料的理由；報告可由工具重算且 CI 核對一致；CI 全綠 | 已派發 |  |  |
+| D-107 | C44 第 2 部分（授權「只存事實」掃描） | 監督 test-review-2026-12-19-c 第 3 節。優先序依 §16.9：C44 屬最後一組，排在本批其他派工之後，不得插到現行 P0／P1 前面。寫 `tools/licence_facts_scan` 與測試，輸出 `data/reports/licence_facts_scan.json`。對 `data/reference/licenses.yaml` 每筆「待查證」條目列出：(1) used_in 每個檔案的類型，標出二進位或媒體檔（影像、影片、柵格、模型、壓縮檔）；(2) 檔內每段引號引文，超過一句或超過 200 字元者全部列出，交監督人工判讀（這只是篩選門檻，不是通過標準）；(3) 是否引用影像、影片路徑或嵌入連結。分類：有二進位或媒體、或檔案本身是下載來的，判 A 類；其餘判 B 類候選。只掃描與分類，不改 licenses.yaml 的狀態 | 新增 `tools/licence_facts_scan.*`、`data/reports/licence_facts_scan.json`（由工具產生）、`tests/lint/licence_facts_scan.test.ts` 或 `tests/checkpoints/C44_facts_scan.test.ts` | 每筆「待查證」條目都出現在報告並有 A／B 分類；反例：假影像檔與一段長引文都必須被標出；報告可由工具重產且 CI 核對一致；CI 全綠 | 已派發 |  |  |

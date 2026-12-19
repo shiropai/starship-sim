@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 379 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 379**，匯出時間 2026-12-19 05:56 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 380 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 380**，匯出時間 2026-12-19 05:58 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1606,7 +1606,7 @@ C69 改「併入 C124」；C70 改「併入」C64 與各資產；C71 改「併�
 | C37 | P1 | C109 | 引擎台介面，單向依賴 C109 |
 | C42 | 完成 | 無 | 確定性 |
 | C43 | P1 | C31、C32、C33、C34、C35、C36 | 端對端標準任務 |
-| C44 | P1 | C62 | 公開部署 |
+| C44 | P1 | C62 | 公開部署；授權閘門分三部分（監督 test-review-2026-12-19-c）：第 1 部分 C44\_release 測試（bb9e7b7）；第 2 部分 Duet D-107 只存事實掃描，把「待查證」條目分成 A 類（repo 或網頁存放、轉發或渲染來源檔案，須讀條款）與 B 類（只存數值、事實、短引文與網址，可由監督確認）；第 3 部分 Gemini G-21 讀 A 類條款與 FAA、NASA、NIST 網站政策。兩件都排在本組最後，不得插到現行 P0／P1 前面；條款不允許散布的資料從發佈版移除或改由使用者自行下載 |
 | C45 | 完成 | 無 | Raptor 3 自我測試產生器；溫度上限 null 的修正歸 C129 |
 | C46 | 完成 | 無 | Raptor 3 校準 |
 | C47 | 完成 | 無 | 校準報告與回歸 |

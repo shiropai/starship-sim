@@ -81,6 +81,12 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 | G-17 | C101（P1） | JIANG2022（Entropy 24(6) 836）原文取得與數值轉錄 | 監督 test-review-2026-12-18-a：Duet 環境連不到 MDPI；純來源查證 |
 | G-16 | C127（P1） | Crist, Sherman & Glass 1966 或 Ashkenas & Sherman 1966 原文與資料散布；γ ≠ 1.4 的馬赫盤數據 | 監督 D-36 審查 1 後續 (b)；Duet 環境讀不到原文；純來源查證 |
 
+### 第七批（已派發，2026-12-19）
+
+| 派工編號 | CH | 外包的部分 | 理由 |
+| --- | --- | --- | --- |
+| G-21 | C44（最後一組，優先序最低） | A 類來源與 FAA、NASA、NIST 網站政策的授權條款原文 | 監督 test-review-2026-12-19-c 第 3 節；純來源查證 |
+
 ### 不外包
 
 - 核心程式與測試：C88–C95、C104–C107、C109–C113、C128、C129、C131–C139、C93。
@@ -113,3 +119,4 @@ Gemini 不得直接推 main，不得修改 `Gemini.md`、`core/`、`web/`、`dat
 | G-18 | C140 | 重讀 Taber Industries Model 2911 壓力感測器規格書，逐字摘錄 static error band 與 total error band 的原文定義、數值、適用溫度範圍與頁碼，說明兩者是否包含偏差、溫度效應與非線性（供 D-83 拆分偏差與雜訊）。通過條件：原文摘錄、文件版次、頁碼與網址；讀不到的標【找不到】並寫 search_log | `docs/gemini/deliverables/G-18_C140_taber2911.md` | 通過 | | 審查 1：通過，可合併（合併等 Nicholas 本人同意）；據此 D-83 改正。見 docs/gemini-review/G-18-review-1.md |
 | G-19 | C105 | 找 TM-2008-215633 引用的 NASA 1997 陣風（離散陣風或垂直飛行）模型原始文件，摘錄係數 k 的原文值（2.7 或 2.8）、式號與頁碼；若原始文件與 TM-2008 的印刷值不同，兩者都列出並說明差異。通過條件同上 | `docs/gemini/deliverables/G-19_C105_gust_k.md` | 通過 | | 審查 1：通過；「製表誤代 2.7」改稱推定；我方文字層核對 §6.2 未完成，依 Gemini 300 dpi 影像核對。可合併（合併等 Nicholas 本人同意）。見 docs/gemini-review/G-19-review-1.md |
 | G-20 | C105 | 低優先：找 MIL-F-8785C 的公開副本（DTIC 或其他官方鏡像），記錄網址、版次、頁數與 PDF 的 SHA-256；不轉錄數值（監督第 7 輪：本派工不帶數值）。通過條件：網址與 SHA-256 可重現 | `docs/gemini/deliverables/G-20_C105_mil_f_8785c.md` | 通過 | | 審查 1：通過，可合併（合併等 Nicholas 本人同意）。見 docs/gemini-review/G-20-review-1.md |
+| G-21 | C44 | C44 第 3 部分（授權條款）。優先序最低，排在其他派工之後。讀 A 類每個來源（repo 或網頁實際存放、轉發或渲染其檔案的來源，例如 DEM 柵格、AWS 開放資料、ICGEM 重力模型、PROJ 網格、NRLMSISE 輸出、IERS 與 CelesTrak 資料檔、NASA 地球模型、Flickr 與 CC 影像；完整清單以 D-107 的 licence_facts_scan 報告為準，報告未合併前先依 data/reference/licenses.yaml 的「待查證」條目判斷）的授權或使用條款頁，以及 FAA、NASA（含 4 筆沒有 determination 的 NTRS 紀錄）與 NIST 的網站政策。每筆記錄條款網址、相關條文原句、讀取日期、對本專案用途（公開網頁，存放或渲染該資料）的結論。只用一手頁面，憑記憶的授權不算；讀不到的標【找不到】並附 search_log；不得把第三方檔案放進 repo。通過條件：每個 A 類來源與三個機構政策都有條款網址、原句與日期，或【找不到】加 search_log | `docs/gemini/deliverables/G-21_C44_licence_terms.md` | 已派發 |  |  |
