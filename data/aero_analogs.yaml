@@ -43,9 +43,11 @@ sources:
     kind: primary
     record: "data/reference/aero_analogs/ntrs_2011_2020_2008/read_record.yaml"
   JIANG2022:
-    title: "Jiang, Wang, Li, Mao, Nonlinear Modeling Study of Aerodynamic Characteristics of an X38-like Vehicle at Strong Viscous Interaction Regions, Entropy 24(6) 836 (2022). Cited by G-05 row 7; not read by D-12 (the host is not reachable from this environment)"
-    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
-    kind: primary_cited_not_yet_read
+    title: "D. Jiang, P. Wang, J. Li, M. Mao (Computational Aerodynamics Institute, China Aerodynamics Research and Development Center), Nonlinear Modeling Study of Aerodynamic Characteristics of an X38-like Vehicle at Strong Viscous Interaction Regions, Entropy 24(6) 836, MDPI, published 2022-06-17, 18 pages, DOI 10.3390/e24060836, CC BY 4.0. Cited by G-05 row 7; transcribed by G-17 from the PDF (2026-12-18); D-98 read the whole article on the publisher's HTML page and confirmed Eq. (27) there (the PDF could not be downloaded from this environment, see the record)"
+    url: https://www.mdpi.com/1099-4300/24/6/836
+    kind: primary
+    read: 2026-12-19
+    record: "data/reference/aero_analogs/jiang2022/read_record.yaml"
   SCOTT2000:
     title: "C. D. Scott, Applications of Low Density Flow Techniques and Catalytic Recombination at the Johnson Space Center, NASA JSC talk, 2000-07-09 (NTRS 20110000799). Read: the NTRS file is the one-page abstract only; it mentions X-38 aeroheating but gives no aerodynamic data"
     url: https://ntrs.nasa.gov/citations/20110000799
