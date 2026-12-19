@@ -33,7 +33,7 @@
 //!
 //! All numbers below are test inputs, not physical claims.
 
-use starship_core::env::dispersion::{sigma_rel, try_sigma_rel, ExtremeRow};
+use starship_core::env::dispersion::{sigma_rel, try_sigma_rel, CvRow};
 use starship_core::env::nrlmsise00::{gtd7, try_gtd7, Input, Output, Switches};
 use starship_core::env::us1976::{at_geometric, geopotential, try_at_geometric, try_geopotential, Atmos, R0};
 use starship_core::check::InputError;
@@ -79,16 +79,37 @@ fn outcome(o: &Outcome) -> Vec<f64> {
     vec![o.commit_time, o.contact_speed, o.abort_time.unwrap_or(-1.0)]
 }
 
-fn table() -> Vec<ExtremeRow> {
-    let p = format!("{}/../data/reference/tm2008_ksc_density_extremes.yaml", env!("CARGO_MANIFEST_DIR"));
+/// TM-2008-215633 Table 3-15 σ(ρ)/ρ rows (D-82 review 1 ruling (a): only
+/// the row type changes; the checks keep their meaning).
+fn table() -> Vec<CvRow> {
+    let p = format!("{}/../data/reference/tm2008_table3_15.yaml", env!("CARGO_MANIFEST_DIR"));
     let d: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
-    assert_eq!((d["table"].as_str(), d["page"].as_str()), (Some("3-14"), Some("3-15")));
+    assert_eq!(d["table"].as_str(), Some("3-15"));
     d["rows"]
         .as_sequence()
         .unwrap()
         .iter()
-        .map(|r| ExtremeRow { altitude_km: r["altitude_km"].as_f64().unwrap(), max_percent: r["max_percent"].as_f64().unwrap(), min_percent: r["min_percent"].as_f64().unwrap() })
+        .map(|r| CvRow { altitude_km: r["altitude_km"].as_f64().unwrap(), cv_percent: r["cv_density_percent"].as_f64().unwrap() })
         .collect()
+}
+
+/// The pre-D-82 conversion (one third of the larger Table 3-14 extreme, data
+/// file data/reference/tm2008_ksc_density_extremes.yaml), linear between its
+/// rows, as an implementation would compute it if it still used Table 3-14.
+fn table_3_14_conversion(h: f64) -> Option<f64> {
+    let p = format!("{}/../data/reference/tm2008_ksc_density_extremes.yaml", env!("CARGO_MANIFEST_DIR"));
+    let d: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
+    let t: Vec<(f64, f64)> = d["rows"]
+        .as_sequence()
+        .unwrap()
+        .iter()
+        .map(|r| (r["altitude_km"].as_f64().unwrap(), r["max_percent"].as_f64().unwrap().abs().max(r["min_percent"].as_f64().unwrap().abs()) / 300.0))
+        .collect();
+    if !(h >= t[0].0 && h <= t[t.len() - 1].0) {
+        return None;
+    }
+    let w = t.windows(2).find(|w| h <= w[1].0)?;
+    Some(w[0].1 + (h - w[0].0) / (w[1].0 - w[0].0) * (w[1].1 - w[0].1))
 }
 
 /// NRLMSISE-00 official driver case 1 (data/reference/nrlmsise00/README.md).
@@ -182,7 +203,7 @@ fn apis() -> Vec<Api> {
             },
         ));
     }
-    // Dispersion: the altitude, and one table row (6 km, between 4 and 8 km).
+    // Dispersion: the altitude, and one table row (6 km, between 5 and 7 km).
     v.push(api(
         "dispersion::sigma_rel (h_km)",
         vec![("h_km", 35.0, |x| !(x.is_finite() && (0.0..=90.0).contains(&x)))],
@@ -191,18 +212,18 @@ fn apis() -> Vec<Api> {
     ));
     let row = |a: &[f64]| {
         let mut t = table();
-        assert_eq!(t[3].altitude_km, 6.0);
-        t[3] = ExtremeRow { altitude_km: a[0], max_percent: a[1], min_percent: a[2] };
+        assert_eq!(t[6].altitude_km, 6.0);
+        t[6] = CvRow { altitude_km: a[0], cv_percent: a[1] };
         t
     };
     v.push(api(
-        "dispersion::sigma_rel (row 4)",
-        vec![("rows[3].altitude_km", 6.0, |x| !(x.is_finite() && x > 4.0 && x < 8.0)), ("rows[3].max_percent", 3.2, non_finite), ("rows[3].min_percent", -2.2, non_finite)],
-        move |a| try_sigma_rel(&row(a), 5.0).map(|s| vec![s]),
+        "dispersion::sigma_rel (row 7)",
+        vec![("rows[6].altitude_km", 6.0, |x| !(x.is_finite() && x > 5.0 && x < 7.0)), ("rows[6].cv_percent", 0.74, |x| !(x.is_finite() && x >= 0.0))],
+        move |a| try_sigma_rel(&row(a), 5.5).map(|s| vec![s]),
         move |a| {
             let mut t = table();
-            t[3] = ExtremeRow { altitude_km: a[0], max_percent: a[1], min_percent: a[2] };
-            vec![sigma_rel(&t, 5.0).unwrap_or(f64::NAN)]
+            t[6] = CvRow { altitude_km: a[0], cv_percent: a[1] };
+            vec![sigma_rel(&t, 5.5).unwrap_or(f64::NAN)]
         },
     ));
     v.push(api("supervisor::closing_time", settings_args(), |a| try_closing_time(&settings(a)).map(|t| vec![t]), |a| vec![closing_time(&settings(a))]));
@@ -367,8 +388,8 @@ fn c113_unchecked_env_and_tower_functions_misbehave_on_the_same_inputs() {
     // loop and returned the last row's value. That implementation, kept here
     // as the broken one, must differ from the fixed function.
     let t = table();
-    let old = |rows: &[ExtremeRow], h: f64| -> Option<f64> {
-        let s = |r: &ExtremeRow| r.max_percent.abs().max(r.min_percent.abs()) / 300.0;
+    let old = |rows: &[CvRow], h: f64| -> Option<f64> {
+        let s = |r: &CvRow| r.cv_percent / 100.0;
         let (first, last) = (rows.first()?, rows.last()?);
         if h < first.altitude_km || h > last.altitude_km {
             return None;
@@ -383,6 +404,19 @@ fn c113_unchecked_env_and_tower_functions_misbehave_on_the_same_inputs() {
     };
     assert!(old(&t, f64::NAN).is_some());
     assert_eq!(sigma_rel(&t, f64::NAN), None);
+    // D-82 review 1 ruling (a): an implementation that still converts the
+    // Table 3-14 extremes (one third of the larger extreme) is caught: it
+    // differs from Table 3-15 by more than the 0.005 % print rounding at
+    // most altitudes (10 km: 6.8/3 = 2.27 % against 1.62 %).
+    let mut differ = 0;
+    for k in 0..=90 {
+        let h = k as f64;
+        if (table_3_14_conversion(h).unwrap() - sigma_rel(&t, h).unwrap()).abs() > 0.00005 {
+            differ += 1;
+        }
+    }
+    assert!(differ > 45, "Table 3-14 conversion differs at only {differ} of 91 altitudes");
+    assert!((table_3_14_conversion(10.0).unwrap() - try_sigma_rel(&t, 10.0).unwrap()).abs() > 0.005);
     // Unsorted rows: the unchecked function interpolates across a negative gap.
     let mut u = t.clone();
     u.swap(3, 4);
