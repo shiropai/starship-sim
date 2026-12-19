@@ -1,0 +1,106 @@
+# C108 catalytic-wall brackets (Duet D-90, supervisor G-08 review 1).
+# Three brackets for the catalytic wall: RCG (reaction-cured glass, the
+# Shuttle tile coating), SiC/SiC, and the fully catalytic limit phi = 1.
+# Read by tests/checkpoints/C108_catalytic_brackets.rs; core/src/thermo/
+# catalytic.rs is not changed.
+#
+# Each Arrhenius fit is gamma = a * exp(b / T_w) over [t_min, t_max] K
+# (t_min or t_max null where the TM gives one bound only). The values were
+# read from the page images of the TM (rendered at 130 dpi, 2026-12-18) and
+# agree with the G-08 deliverable (docs/gemini/deliverables/
+# G-08_C108_entry_heating_data.md, rows 10 and 11).
+#
+# Label: 【類比】 for Starship. SpaceX has not published the recombination
+# coefficients of the Starship tiles; RCG and SiC/SiC are ceramic TPS
+# brackets (G-08 deliverable, analogy section 3), not Starship values.
+
+sources:
+  TM112206:
+    title: Surface Catalysis and Characterization of Proposed Candidate TPS for Access-to-Space Vehicles
+    author: D. A. Stewart
+    publisher: NASA Ames Research Center (NASA TM-112206)
+    date: '1997-07'
+    url: https://ntrs.nasa.gov/api/citations/19970026958/downloads/19970026958.pdf
+    ntrs: '19970026958'
+    pdf_sha256: 7edd138ede4c65fada31daea91e4b67187c1a59b5baad4c68f256801f270d717
+    read: '2026-12-18'
+    pages: Appendix B, p. 14 (PDF p. 20) RCG; p. 15 (PDF p. 21) SiC/SiC; test range p. 3 (PDF p. 9)
+  TM110383:
+    title: Surface Catalytic Efficiency of Advanced Carbon Carbon Candidate Thermal Protection Materials for SSTO Vehicles
+    author: D. A. Stewart
+    publisher: NASA Ames Research Center (NASA TM-110383)
+    date: '1996-02'
+    url: https://ntrs.nasa.gov/citations/19960015940
+    ntrs: '19960015940'
+    pdf_sha256: 94c355c6d4706d9eb60a8c193a042228f218aedaa15b814fb438ac0110a55cc9
+    read: '2026-12-12'
+    pages: p. 3, eqs. (1) and (2); "q_min and q_max ... by setting phi = 0 and phi = 1.0" (as cited in core/src/thermo/catalytic.rs)
+  CP2283:
+    title: Catalytic Surface Effects on Space Shuttle Thermal Protection System During Earth Entry of Flights STS-2 Through STS-5
+    author: D. A. Stewart, J. V. Rakich, M. J. Lanfranco
+    publisher: NASA Ames Research Center, in Shuttle Performance - Lessons Learned, NASA CP-2283 Part 2, pp. 827-846
+    date: '1983'
+    url: https://ntrs.nasa.gov/api/citations/19840002085/downloads/19840002085.pdf
+    ntrs: '19840002085'
+    pdf_sha256: f03319adcfbcb81f6868ce967b63d10890d1b9a74b0ee9f4c2b37df442d6b3f1
+    read: '2026-12-18'
+    pages: p. 830 (PDF p. 4) text, "varied from roughly k = 25 cm/sec to k = 100 cm/sec"; p. 838 (PDF p. 12) Fig. 6, "Initial catalycity of RCG coating"
+  US1976:
+    title: U.S. Standard Atmosphere, 1976
+    publisher: NOAA, NASA, USAF (NOAA-S/T 76-1562)
+    date: '1976-10'
+    url: https://ntrs.nasa.gov/citations/19770009539
+    pages: Table 3, molecular weights of N2 (28.0134) and O2 (31.9988)
+
+# Atomic molar masses [kg/kmol]: half the molecular weights of US1976 Table 3.
+molar_mass:
+  N: { value: 14.0067, unit: kg/kmol, source: US1976 }
+  O: { value: 15.9994, unit: kg/kmol, source: US1976 }
+
+brackets:
+  rcg:
+    label: 【類比】
+    source: TM112206
+    page: Appendix B, p. 14 (PDF p. 20)
+    nitrogen:
+      - { id: RN-1, a: 6.2e-6, b: 12100.0, t_min: 1575.0, t_max: null }
+      - { id: RN-2, a: 10.0, b: -10360.0, t_min: 905.0, t_max: 1575.0 }
+      - { id: RN-3, a: 2.0e-5, b: 1500.0, t_min: 465.0, t_max: 905.0 }
+      - { id: RN-4, a: 5.0e-4, b: 0.0, t_min: null, t_max: 465.0 }
+    oxygen:
+      - { id: RO-1, a: 39.0e-9, b: 21410.0, t_min: 1617.0, t_max: null }
+      - { id: RO-2, a: 5.2, b: -8835.0, t_min: 978.0, t_max: 1617.0 }
+      - { id: RO-3, a: 1.6e-4, b: 1326.0, t_min: 502.0, t_max: 978.0 }
+      - { id: RO-4, a: 5.0e-3, b: -400.0, t_min: null, t_max: 502.0 }
+    air:
+      - { id: RA-2, a: 1.5e-5, b: 12000.0, t_min: 1653.0, t_max: null }
+      - { id: RA-1, a: 3.2, b: -8285.0, t_min: 1210.0, t_max: 1653.0 }
+  sic_sic:
+    label: 【類比】
+    source: TM112206
+    page: Appendix B, p. 15 (PDF p. 21)
+    nitrogen:
+      - { id: SC N-1, a: 10.0, b: -8888.0, t_min: 1255.0, t_max: 1644.0 }
+    oxygen:
+      - { id: SCO-1, a: 4.0e-6, b: 12348.0, t_min: 1255.0, t_max: 1644.0 }
+    air:
+      - { id: SCA-1, a: 0.26, b: -2895.0, t_min: 1255.0, t_max: 1644.0 }
+  fully_catalytic:
+    source: TM110383
+    page: p. 3
+    phi: 1.0
+    note: The fully catalytic limit of Goulard's factor (q_max at phi = 1.0); the upper bracket, independent of material.
+
+# Range where both materials have fits for every species: the arc-jet range
+# of TM-112206 for SiC/SiC (1255 - 1644 K). The comparison is made only there.
+overlap_k: [1255.0, 1644.0]
+
+# Shuttle RCG reaction-rate constant of CP-2283 Fig. 6 (arc-plasma data,
+# X/L > 0.1): k_w = 66000 exp(-8017 / T_w) cm/s. Species not stated on the
+# figure. Used only as a cross-check of the TM-112206 RCG air fit (RA-1).
+cp2283_rcg_kw:
+  a_cm_s: 66000.0
+  b: -8017.0
+  source: CP2283
+  page: p. 838 (PDF p. 12), Fig. 6
+  note: The same Ames facility (Aerodynamic Heating Facility, p. 830) as TM-112206, 14 years earlier, so the agreement is a consistency check, not an independent validation.
