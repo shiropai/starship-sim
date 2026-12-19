@@ -327,11 +327,11 @@ describe('C116 sensor errors (data/sensors.yaml)', () => {
   it('rejects a wrong bound, a wrong rule or a wrong source', () => {
     const r = clone(ref);
     par(r, 'sensor_pressure_taber_2911').bound.fraction = 0.0025 * SQ3; // σ taken as the bound
-    par(r, 'sensor_gyro_ln200').random_walk.value = 0.7;
-    par(r, 'sensor_level_ami_175').source_key = 'TABER_2911';
+    par(r, 'sensor_gyro_hg1700').random_walk.value = 0.7;
+    par(r, 'sensor_level_cr190763').source_key = 'TABER_2911';
     const e = sensorErrors(r, sensors);
     expect(e.filter((x) => x.startsWith('sensor_pressure_taber_2911')).length).toBe(6);
-    expect(e.filter((x) => x.startsWith('sensor_gyro_ln200')).length).toBe(2);
-    expect(e.filter((x) => x.startsWith('sensor_level_ami_175')).length).toBe(3);
+    expect(e.filter((x) => x.startsWith('sensor_gyro_hg1700')).length).toBe(2);
+    expect(e.filter((x) => x.startsWith('sensor_level_cr190763')).length).toBe(3);
   });
 });

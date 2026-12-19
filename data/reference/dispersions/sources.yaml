@@ -329,16 +329,17 @@ parameters:
     bound: { kind: fraction_of_range_max, fraction: 0.0025 }
     bound_quote: "static error band ±0.25 % FSO"
     sensor_ids: [sh_lox_ullage_pressure, sh_ch4_ullage_pressure, ss_lox_ullage_pressure, ss_ch4_ullage_pressure, sh_center_engine_pc, ss_rvac_pc]
-  - id: sensor_level_ami_175
+  - id: sensor_level_cr190763
     category: sensor
     status: sourced_in_repo
     label: 【類比】
     repo_source: sensors
-    source_key: AMI_175
+    source_key: NASA_CR190763
     statistic: one_sigma_from_uniform_bound
-    bound: { kind: fraction_of_range_max, fraction: 0.001 }
-    bound_quote: "accuracy ±0.1 % of span"
+    bound: { kind: fraction_of_range_max, fraction: 0.01 }
+    bound_quote: "reasonable inaccuracy (±1%) of span"
     sensor_ids: [sh_lox_level, sh_ch4_level, ss_header_lox_level]
+    note: "sensors.yaml (after D-23) takes the level noise from NASA CR-190763 p. 2 (±1 % of span), not from the AMI Model 175 page (±0.1 %), which now only gives range_min and range_max."
   - id: sensor_heat_flux_medtherm_64
     category: sensor
     status: sourced_in_repo
@@ -405,26 +406,28 @@ parameters:
     sensor_ids_position: [sh_nav_altitude, ss_nav_altitude]
     sensor_ids_velocity: [sh_nav_speed, ss_nav_speed]
     note: "The data sheet does not say which statistic '< 20 m' is; treating it as a uniform bound is the sensors.yaml assumption (G-06-review-1), with σ = a as the report-only sensitivity case."
-  - id: sensor_accelerometer_isa100c
+  - id: sensor_accelerometer_hg1700
     category: sensor
     status: sourced_in_repo
     label: 【類比】
     repo_source: sensors
-    source_key: NOVATEL_ISA100C
+    source_key: NOVATEL_HG1700
     statistic: one_sigma_from_random_walk
-    random_walk: { value: 0.018, unit: "m/s/sqrt(h)" }
-    bound_quote: "N = 0.018/60 = 3.0e-4 m/s/sqrt(s)"
+    random_walk: { value: 0.02, unit: "m/s/sqrt(h)" }
+    bound_quote: "Velocity random walk 0.02 m/s/√hr"
     sensor_ids: [sh_imu_accel_axial, ss_imu_accel_axial]
-  - id: sensor_gyro_ln200
+    note: "D-23 replaced the ISA-100C velocity random walk with the HG1700-AG58 one (one data sheet for the whole IMU, C140); σ = 0.02/60 × √100 Hz."
+  - id: sensor_gyro_hg1700
     category: sensor
     status: sourced_in_repo
     label: 【類比】
     repo_source: sensors
-    source_key: NOVATEL_LN200
+    source_key: NOVATEL_HG1700
     statistic: one_sigma_from_random_walk
-    random_walk: { value: 0.07, unit: "deg/sqrt(h)" }
-    bound_quote: "angle random walk 0.07 °/√h"
+    random_walk: { value: 0.125, unit: "deg/sqrt(h)" }
+    bound_quote: "Angular random walk 0.125 °/√hr"
     sensor_ids: [sh_imu_rate_pitch, ss_imu_rate_roll]
+    note: "D-23 replaced the LN-200 angle random walk with the HG1700-AG58 one (C140); σ = 0.125/60 × √100 Hz."
   - id: sensor_dynamic_pressure
     category: sensor
     status: unverified
