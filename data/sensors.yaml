@@ -7,26 +7,54 @@ sources:
     title: "SpaceX, Starship's Seventh Flight Test official webcast replay (X post 1879288668101497144); booster ascent SPEED (km/h) and ALTITUDE (km) overlay read at 1 s, T+13 to T+153 s, in data/reference/webcast/f7_ascent_overlay.json; max-q state by tools/f7_max_q.py (data/reports/f7_max_q.json)"
     url: https://x.com/SpaceX/status/1879288668101497144
     kind: primary
+    date: "2025-01-16 (vehicle.yaml flights.flight7.date)"
   FOX26_F4:
     title: 'FOX 26 Houston (Chris Boex, 2024-06-06): SpaceX Starship survives ''toasty'' fourth test flight – barely'
     url: https://www.fox26houston.com/news/spacex-starship-launch-fourth-test-flight-060624
-    kind: secondary
+    kind: unofficial
+    read: "2026-12-18 (D-84, quote in sensors[16].basis.timestamp)"
   NOVATEL_LN200:
     title: "NovAtel OEM7 documentation: IMU-LN200 sensor specifications (Northrop Grumman LN-200 FOG IMU), read 2026-12-04"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/IMU_LN200_Sensor_Specifications.htm
     kind: primary
+    publisher: "NovAtel (OEM7 documentation)"
+    date: "September 2026 (OEM7 document D100402 v6A, as recorded in data/reference/sensors/c79_c140_records.yaml)"
   TABER_2911:
     title: "Taber Industries, 2911 Series amplified pressure transducer data sheet (last revision 10/2021), read 2026-12-05"
     url: https://www.tabertransducer.com/wp-content/uploads/2022/06/Taber-2911-Data-Sheet-10-2021.pdf
     kind: primary
+    publisher: "Taber Industries"
   MEDTHERM_64:
     title: "Raptor Scientific (Medtherm), 64 Series heat flux transducers product page, read 2026-12-05"
     url: https://raptor-scientific.com/products/64-series-heat-flux-transducers/
     kind: primary
+    publisher: "Raptor Scientific (Medtherm)"
   NOVATEL_HG1700:
     title: "NovAtel OEM7 documentation D100402 v6A (September 2026), HG1700 IMU performance: Honeywell HG1700-AG58 table (ring laser gyros, resonating-beam accelerometers), read 2026-12-12 (D-22 record data/reference/sensors/c79_c140_records.yaml)"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm
     kind: primary
+    publisher: "NovAtel (OEM7 documentation)"
+  STIM377H_TS1673_R6:
+    title: "Safran Sensing Technologies Norway AS, STIM377H Datasheet, TS1673 rev.6 (February 2024, 129 pages; listed as 'Rev B (current)' on the data sheet page), PDF SHA-256 144255540625b30fc6b476fc89c5cf8d8c49b16ee830ffd6fc432666388d3425, read 2026-12-19: Table 5-3 p. 9 (gyros), Table 5-5 p. 11 (10 g accelerometers), Table 5-11 p. 27 (configurable parameters)"
+    url: https://safran-navigation-timing.com/document/stim377h-datasheets/
+    read: "2026-12-19 (D-83): PDF from the data sheet page, Tables 5-3, 5-5, 5-11 read word for word"
+    kind: primary
+    publisher: "Safran Sensing Technologies Norway AS"
+    date: "February 2024 (TS1673 rev.6)"
+  SAFRAN_STIM377H_PRODUCT:
+    title: "Safran, STIM377H Inertial Measurement Unit (IMU) product page (page modified 2025-11-21), read 2026-12-18: 'STIM377H and the STIM380H are a good fit for satellite attitude & orbit control systems (AOCS) and launchers'; applications 'Launch vehicles and Satellites'; 'Low accelerometer bias instability (0.05mg)' (a marketing figure that matches neither data sheet revision, not used)"
+    url: https://safran-navigation-timing.com/product/stim377h-inertial-measurement-unit-imu
+    read: "2026-12-18 (D-83): product page, application and marketing lines quoted in the title"
+    kind: primary
+    publisher: "Safran (navigation and timing)"
+    date: "modified 2025-11-21"
+  NASA_CR2008_215281:
+    title: "Dodge, F. T., Propellant Mass Gauging: Database of Vehicle Applications and Research and Development Studies, NASA/CR-2008-215281 (Southwest Research Institute / NASA Glenn Research Center, August 2008), report p. 13 (PDF p. 19), Saturn V S-IVB, read 2026-12-18"
+    url: https://ntrs.nasa.gov/citations/20080034885
+    read: "2026-12-18 (D-83): report p. 13 (PDF p. 19), S-IVB uncertainty line"
+    kind: primary
+    publisher: "NASA Glenn Research Center"
+    date: "August 2008"
   NASA_CR190763:
     title: "Edwards and Haberbusch, Temperature and Pressure Effects on Capacitance Probe Cryogenic Liquid Level Measurement Accuracy, NASA CR-190763 (NASA Lewis Research Center, 1993-09), NTRS 19940012048, PDF SHA-256 d01a2505…23f8 (D-22 record)"
     url: https://ntrs.nasa.gov/citations/19940012048
@@ -35,10 +63,13 @@ sources:
     title: "NovAtel OEM7 documentation: IMU-ISA-100C sensor specifications (D100402 v6A), read 2026-12-05"
     url: https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/ISA_100C_Performance.htm
     kind: primary
+    publisher: "NovAtel (OEM7 documentation)"
+    date: "September 2026 (OEM7 document D100402 v6A, as recorded in data/reference/sensors/c79_c140_records.yaml)"
   L3HARRIS_TRUTRAK_M_HDA:
     title: "L3Harris Technologies, TRUTRAK-M HDA: M-Code GPS receiver for high dynamic applications, spec sheet L31349 (11/2025), p. 1: PVT 10 Hz; accuracy Position < 20 m, Velocity < 0.9 m/s, PR < 2.59 m, DRR < 0.03 m/s, Time < 52 ns (statistic not stated); TTFF cold <= 120 s, reacquisition <= 5 s after a 30 s outage; dynamics velocity > 10 km/s, acceleration > 100 m/s2; altitude up to 8000 km; 'space launch vehicles and orbital platforms'; NON-EXPORT CONTROLLED. Gemini G-06, read word for word by the supervisor (G-06-review-1)"
     url: https://www.l3harris.com/sites/default/files/2025-12/L3Harris-TruTrak-M-HDA-spec-sheet.pdf
     kind: primary
+    publisher: "L3Harris Technologies"
   NIST_MONO175:
     title: "NIST Monograph 175 (Burns et al., 1993), Temperature-Electromotive Force Reference Functions and Tables for the Letter-Designated Thermocouple Types Based on the ITS-90; quotes the ASTM E230-87 initial calibration tolerances"
     url: https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph175.pdf
@@ -47,6 +78,7 @@ sources:
     title: "American Magnetics Inc., Model 175 capacitance liquid level transmitter, product page (accuracy ±0.1 % of span, linearity ±0.1 % of span, response time 300 ms; LOX/LH2 probe options on the sensors page), read 2026-12-05"
     url: https://www.americanmagnetics.com/175.php
     kind: primary
+    publisher: "American Magnetics Inc."
   NASA_TDRWP_2019:
     title: "Barbré et al. (NASA MSFC Natural Environments Branch, 2019), J7.4 Analyses of Kennedy Space Center Tropospheric Doppler Radar Wind Profiler Data for Space Launch System Program Certification, NTRS 20190000737, read 2026-12-05"
     url: https://ntrs.nasa.gov/citations/20190000737
@@ -63,6 +95,7 @@ sources:
     title: "General Dynamics Ordnance and Tactical Systems, Pancake Resolvers Handbook (V Line, built to MIL-R-23417 and MIL-STD-202 for military and space programs), read 2026-12-05"
     url: https://www.gd-ots.com/wp-content/uploads/2020/02/Pancake-Resolvers-Handbook_NAV_R.pdf
     kind: primary
+    publisher: "General Dynamics Ordnance and Tactical Systems"
   HUEBNER_IAC09:
     title: "Huebner, Richards and Smith (NASA LaRC), IAC-09-D2.6.5, A Perspective on Development Flight Instrumentation and Flight Test Analysis Plans for Ares I-X (2009), NTRS 20090037049, read 2026-12-05"
     url: https://ntrs.nasa.gov/citations/20090037049
@@ -199,55 +232,133 @@ sensors:
     signal: imu.accel.x
     available: true
     sample_rate:
-      value: 100
+      value: 125
       unit: Hz
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: IMU measurement rate of the analog unit. D-23 (C140, D-22 record imu_single_data_sheet): replaces the LN-200 (range, rate, angle random walk) and ISA-100C (velocity random walk) mix, so all IMU values come from one data sheet."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 p. 27, Table 5-11 (configurable parameters): 'SAMPLE RATE 125 samples/s, 250 samples/s, 500 samples/s, 1000 samples/s, 2000 samples/s, External trigger'; 'LOW-PASS FILTER -3dB FREQUENCY 16Hz 33Hz 66Hz 131Hz 262Hz ... Filter settings are independent of sample rate'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): 125 samples/s is the lowest of the rev.6 legal output settings (Table 5-11 p. 27); the earlier analog ran at 100 Hz and the STIM377H has no 100 Hz setting, so 125 is the nearest legal rate. This is a simulator configuration of the unit, not a SpaceX value; a higher legal rate only lowers the per-sample time step (white noise per sample grows as √f, its PSD is unchanged). Filter: the 33 Hz low-pass (-3 dB) is the widest setting below the 62.5 Hz Nyquist frequency at 125 samples/s."
     range_min:
-      value: -362.84605
+      value: -98.0665
       unit: m/s^2
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: accelerometer dynamic range ±37 g x 9.80665 m/s² = ±362.84605 m/s²."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): accelerometer full scale ±10 g × 9.80665 m/s² = ±98.0665 m/s². Why 10 g: the largest sensed specific force in this project's flight data is the Flight 7 booster ascent, (F − D)/m about 18.3 m/s² (1.87 g) held from T+90 s to MECO (data/reports/c28_calibration.json model note, from the official webcast overlay; overlay speed rises 12.3 m/s² over T+143 to T+153 s, data/reference/webcast/f7_ascent_overlay.json). No ship ascent, entry or landing peak is in the repository (【找不到】), so the 10 g unit leaves a factor of 5.3 over the booster value against 2.7 for the 5 g unit. In rev.6 the 5 g and 10 g units have the same bias and noise rows (Tables 5-4 and 5-5), so the wider range costs only resolution (1.9 µg against 1.0 µg)."
     range_max:
-      value: 362.84605
+      value: 98.0665
       unit: m/s^2
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: accelerometer dynamic range ±37 g x 9.80665 m/s² = ±362.84605 m/s²."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): accelerometer full scale ±10 g × 9.80665 m/s² = ±98.0665 m/s² (reason for 10 g in range_min)."
     noise_sigma:
-      value: 0.00333333
+      value: 0.00447214
       unit: m/s^2
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: white noise per 100 Hz sample from the velocity random walk: N = 0.02/60 m/s/√s, σ = N·√f_s = 0.02/60 x √100 = 3.33333e-3 m/s² (same conversion as before D-23). Bias drift 1.0 mg is in the same table, for a bias model (not modelled in C54)."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): white noise per sample at 125 samples/s from the velocity random walk: σ = VRW/60 · √f_s = 0.024/60 × √125 = 0.00447214 m/s² (same conversion as D-23). rev.4 (Rev A hardware) gives 0.07 m/s/√h; rev.6 is the current hardware (review D-83-1). The product page's 'Low accelerometer bias instability (0.05mg)' matches neither revision and is not used."
     basis:
       status: analog
-      sources: [ NOVATEL_HG1700 ]
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU (NovAtel OEM7 HG1700 IMU performance)"
-      similarity: "Same class of real aerospace hardware (同級真實硬體): a navigation-grade strapdown IMU; no public source says SpaceX uses this model, and this is not a claim that it does."
-      note: 感測器規格採同級真實航太硬體（Honeywell HG1700-AG58 環形雷射陀螺 IMU）的單一公開規格表（C140，D-23）；沒有公開資料指出 SpaceX 使用此型號。
+      sources: [ STIM377H_TS1673_R6, SAFRAN_STIM377H_PRODUCT ]
+      reference_system: "Safran STIM377H MEMS IMU (TS1673 rev.6)"
+      similarity: "Same class of real aerospace hardware (同級真實硬體): a tactical-grade IMU its maker offers for launchers; no public source says SpaceX uses this model, and this is not a claim that it does."
+      note: 感測器規格採同級真實航太硬體（Safran STIM377H MEMS IMU，10 g 加速度計）的單一原廠規格書 TS1673 rev.6（C140，D-83，取代 D-23 的 HG1700-AG58）；沒有公開資料指出 SpaceX 使用此型號。
+    bias_turn_on:
+      value: 0.0186326
+      unit: m/s^2
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): σ of the constant bias drawn at power-on (BiasedSensor bias0). Table 5-5 has no run-run row for the accelerometers; the nearest bias figure is 'Bias 1 year stability 1.9 mg' = 1.9e-3 × 9.80665 = 0.0186326 m/s². 【推導】 a long-term bound used as a turn-on σ (larger than a run-run value would be, so conservative for the filter). rev.4: 1.5 mg (max 7.5 mg). Not included: bias over temperature 1.1 mg rms."
+    bias_instability:
+      value: 0.0000490333
+      unit: m/s^2
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): Allan-deviation minimum 0.005 mg = 0.0000490333 m/s², recorded only (flat part of the Allan curve; no random walk derived from it, review D-83-1). rev.4: 0.04 mg."
+    bias_allan_600s:
+      value: 0.0000588399
+      unit: m/s^2
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): Allan deviation at τ = 600 s ('600s integration time 0.006 mg') = 0.0000588399 m/s², under 'Bias Instability, Allan Variance @25°C'."
+    bias_random_walk:
+      value: 0.00000416061
+      unit: m/s^2/sqrt(s)
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      formula: "K <= sigma(600 s) / sqrt(600 s / 3): the whole Allan deviation at 600 s is assigned to a rate random walk, sigma(tau) = K sqrt(tau/3) (IEEE Std 952-1997 Annex C), which gives an upper bound on K"
+      upper_bound_from: "sensors[2].bias_allan_600s"
+      note: "【推導】 upper bound, BiasedSensor bias_rw: 0.0000588399/√200 = 0.00000416061 m/s²/√s. The data sheet gives no acceleration random walk; the real K is between 0 and this bound (review D-83-1). The two ends are run by C137 (D-96)."
+    latency:
+      value: 0.0173
+      unit: s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 p. 11, Table 5-5: 'Group Delay LP filter -3dB = 33Hz 16.8 ms', Note 4: 'Total delay to start of datagram transmission = group delay + 0.5ms + ttov dl + ttx_dl'; TS1673 rev.6 p. 27, Table 5-11 (configurable parameters): 'SAMPLE RATE 125 samples/s, 250 samples/s, 500 samples/s, 1000 samples/s, 2000 samples/s, External trigger'; 'LOW-PASS FILTER -3dB FREQUENCY 16Hz 33Hz 66Hz 131Hz 262Hz ... Filter settings are independent of sample rate'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): lower bound of the output delay with the 33 Hz filter: group delay 16.8 ms + 0.5 ms = 17.3 ms; ttov_dl and ttx_dl not included (TS1631, not read). 【推導】 lower bound; recorded for D-96 (C137), not read by C54."
+    quantum:
+      value: 0.0000186326
+      unit: m/s^2
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): output resolution 1.9 µg (24 bits) = 0.0000186326 m/s², recorded for D-96 (C137)."
   - id: sh_imu_rate_pitch
     vehicle: super_heavy
     category: angular_rate
@@ -257,66 +368,145 @@ sensors:
     signal: imu.rate.y
     available: true
     sample_rate:
-      value: 100
+      value: 125
       unit: Hz
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: IMU measurement rate of the analog unit. D-23 (C140, D-22 record imu_single_data_sheet): replaces the LN-200 (range, rate, angle random walk) and ISA-100C (velocity random walk) mix, so all IMU values come from one data sheet."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 p. 27, Table 5-11 (configurable parameters): 'SAMPLE RATE 125 samples/s, 250 samples/s, 500 samples/s, 1000 samples/s, 2000 samples/s, External trigger'; 'LOW-PASS FILTER -3dB FREQUENCY 16Hz 33Hz 66Hz 131Hz 262Hz ... Filter settings are independent of sample rate'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): 125 samples/s is the lowest of the rev.6 legal output settings (Table 5-11 p. 27); the earlier analog ran at 100 Hz and the STIM377H has no 100 Hz setting, so 125 is the nearest legal rate. This is a simulator configuration of the unit, not a SpaceX value; a higher legal rate only lowers the per-sample time step (white noise per sample grows as √f, its PSD is unchanged). Filter: the 33 Hz low-pass (-3 dB) is the widest setting below the 62.5 Hz Nyquist frequency at 125 samples/s."
     range_min:
-      value: -1074
+      value: -400
       unit: deg/s
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: gyro dynamic range ±1074 °/s."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): gyro full scale ±400 °/s (Note 1: output saturates at ±480 °/s)."
     range_max:
-      value: 1074
+      value: 400
       unit: deg/s
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: gyro dynamic range ±1074 °/s."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): gyro full scale ±400 °/s (Note 1: output saturates at ±480 °/s)."
     noise_sigma:
-      value: 0.0208333
+      value: 0.0279508
       unit: deg/s
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: angle random walk 0.125 °/√h as white rate noise per sample at 100 Hz: σ = ARW/60 · √f_s = 0.125/60 x 10 = 0.0208333 °/s. Bias drift 1.0 °/h is in the same table, for a bias model (not modelled in C54)."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): angle random walk 0.15 °/√h as white rate noise per sample at 125 samples/s: σ = ARW/60 · √f_s = 0.15/60 × √125 = 0.0279508 °/s (same conversion as D-23). rev.4 (TS1673 rev.4, Rev A hardware) gives the same 0.15 °/√h."
     basis:
       status: analog
-      sources: [ NOVATEL_HG1700 ]
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU (NovAtel OEM7 HG1700 IMU performance)"
-      similarity: "Same class of real aerospace hardware (同級真實硬體): a navigation-grade strapdown IMU; no public source says SpaceX uses this model, and this is not a claim that it does."
-      note: 感測器規格採同級真實航太硬體（Honeywell HG1700-AG58 環形雷射陀螺 IMU）的單一公開規格表（C140，D-23）；沒有公開資料指出 SpaceX 使用此型號。
+      sources: [ STIM377H_TS1673_R6, SAFRAN_STIM377H_PRODUCT ]
+      reference_system: "Safran STIM377H MEMS IMU (TS1673 rev.6)"
+      similarity: "Same class of real aerospace hardware (同級真實硬體): a tactical-grade IMU its maker offers for launchers; no public source says SpaceX uses this model, and this is not a claim that it does."
+      note: 感測器規格採同級真實航太硬體（Safran STIM377H MEMS IMU，400 °/s 陀螺）的單一原廠規格書 TS1673 rev.6（C140，D-83，取代 D-23 的 HG1700-AG58）；沒有公開資料指出 SpaceX 使用此型號。
     arw:
-      value: 0.125
+      value: 0.15
       unit: deg/sqrt(h)
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: gyro angular random walk."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): gyro angular random walk (Allan variance @25 °C)."
+    bias_turn_on:
+      value: 0.00111111
+      unit: deg/s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): σ of the constant bias drawn at power-on (BiasedSensor bias0), from 'Bias Run-Run 4 °/h' = 4/3600 = 0.00111111 °/s. Nominal value, no statistic stated; read as 1σ. rev.4: same 4 °/h. Not included: bias over temperature 10 °/h rms (ΔT ≤ ±1 °C/min), which depends on a thermal history the simulator does not model."
+    bias_instability:
+      value: 0.0000833333
+      unit: deg/s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): Allan-deviation minimum 0.3 °/h = 0.0000833333 °/s, recorded only. It is the flat part of the Allan curve, not a random walk, so the model does not read it and no rate random walk is derived from it (review D-83-1, IEEE Std 952-1997 has no such conversion). rev.4: same 0.3 °/h."
+    bias_allan_600s:
+      value: 0.000138889
+      unit: deg/s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): Allan deviation at τ = 600 s ('600s integration time 0.5 °/h') = 0.000138889 °/s. The table row sits under 'Bias Instability, Allan Variance @25°C', so the value is σ(τ = 600 s) of the Allan curve."
+    bias_random_walk:
+      value: 0.00000982094
+      unit: deg/s/sqrt(s)
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      formula: "K <= sigma(600 s) / sqrt(600 s / 3): the whole Allan deviation at 600 s is assigned to a rate random walk, sigma(tau) = K sqrt(tau/3) (IEEE Std 952-1997 Annex C), which gives an upper bound on K"
+      upper_bound_from: "sensors[3].bias_allan_600s"
+      note: "【推導】 upper bound, BiasedSensor bias_rw: 0.000138889/√200 = 0.00000982094 °/s/√s. The data sheet gives no rate random walk; the real K is between 0 and this bound (review D-83-1). The two ends (0 and the bound) are run by C137 (D-96)."
+    latency:
+      value: 0.0132
+      unit: s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 p. 9, Table 5-3: 'Group Delay LP filter -3dB = 33Hz 12.7 ms', Note 4: 'Total delay to start of datagram transmission = group delay + 0.5ms + ttov dl + ttx_dl'; TS1673 rev.6 p. 27, Table 5-11 (configurable parameters): 'SAMPLE RATE 125 samples/s, 250 samples/s, 500 samples/s, 1000 samples/s, 2000 samples/s, External trigger'; 'LOW-PASS FILTER -3dB FREQUENCY 16Hz 33Hz 66Hz 131Hz 262Hz ... Filter settings are independent of sample rate'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): lower bound of the output delay with the 33 Hz filter: group delay 12.7 ms + 0.5 ms = 13.2 ms. ttov_dl and ttx_dl depend on bit rate and datagram content (TS1631 application note, not read), so the true delay is longer. 【推導】 lower bound; recorded for D-96 (C137), not read by C54."
+    quantum:
+      value: 0.0000611111
+      unit: deg/s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): output resolution 0.22 °/h (24 bits) = 0.0000611111 °/s, recorded for D-96 (C137)."
   - id: sh_lox_ullage_pressure
     vehicle: super_heavy
     category: pressure
@@ -370,6 +560,17 @@ sensors:
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
+    bias_turn_on:
+      value: 3980.69
+      unit: Pa
+      status: analog
+      kind: physical
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). The data sheet does not say how the total band is combined, so it is not split: noise_sigma keeps the static band (±0.25 % FSO) and this bias keeps the whole total band. The two overlap (the static band is counted in both), which is conservative for a filter. Not read by the program yet."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -426,6 +627,17 @@ sensors:
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
+    bias_turn_on:
+      value: 3980.69
+      unit: Pa
+      status: analog
+      kind: physical
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). The data sheet does not say how the total band is combined, so it is not split: noise_sigma keeps the static band (±0.25 % FSO) and this bias keeps the whole total band. The two overlap (the static band is counted in both), which is conservative for a filter. Not read by the program yet."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -476,10 +688,11 @@ sensors:
       kind: physical
       sources:
         - NASA_CR190763
+      cross_check_sources: [ NASA_CR2008_215281 ]
       reference_system: "Coaxial capacitance level probes in the NASA Lewis Research Center cryogenic test tanks (LN2, LH2), 4-20 mA signal conditioner"
       pages: "NASA CR-190763 p. 2 (PDF p. 4): 'Capacitance probes ... are specified to have reasonable inaccuracy (±1%) of span over a wide operating temperature range.' Summary p. 1 (PDF p. 3): dielectric-corrected levels 'agreed within 0.5%' of the temperature-profile level; uncorrected levels 'deviated ... by more than 5%' over 5 to 40 psia."
       similarity: "Same class of real hardware (同級真實硬體): NASA capacitance gauging of cryogenic propellant, in ground test tanks rather than on a flight vehicle. SpaceX does not publish its tank level instrumentation and this is not a claim about it. LOX and liquid methane have other dielectric constants than LN2/LH2."
-      note: "C79/C140 (D-23, D-22 record level_gauges): sigma = a/√3 with a = 1 % of span (uniform bound, GUM JCGM 100:2008 §4.3.7) = 0.57735 %. Replaces the AMI Model 175 catalogue accuracy (±0.1 % of span, sigma 0.0577 %), which is ten times tighter than NASA's rating for the same kind of probe; NASA also shows that uncorrected dielectric changes with temperature and pressure exceed 5 %, which this white-noise sigma does not cover. Level, not mass. Range stays the calibrated span (AMI 175, see range_min / range_max)."
+      note: "C79/C140 (D-23, D-22 record level_gauges): sigma = a/√3 with a = 1 % of span (uniform bound, GUM JCGM 100:2008 §4.3.7) = 0.57735 %. Replaces the AMI Model 175 catalogue accuracy (±0.1 % of span, sigma 0.0577 %), which is ten times tighter than NASA's rating for the same kind of probe; NASA also shows that uncorrected dielectric changes with temperature and pressure exceed 5 %, which this white-noise sigma does not cover. Level, not mass. Range stays the calibrated span (AMI 175, see range_min / range_max). Cross-check (D-83, review D-23-1): Dodge, F. T., 'Propellant Mass Gauging: Database of Vehicle Applications and Research and Development Studies', NASA/CR-2008-215281 (Southwest Research Institute for NASA Glenn, August 2008, https://ntrs.nasa.gov/citations/20080034885, read 2026-12-18), report p. 13 (PDF p. 19), Saturn V S-IVB: 'UNCERTAINTY: ≈ ±0.5 inch of settled non-sloshing liquid level (≈ 0.3% of LOX tank length, ≈ 0.1% of LH2 tank length)'. The 1 % span bound used here is about three times looser than that flown figure, so it stays the conservative choice; the S-IVB number is a settled-liquid figure for another vehicle and probe and is not used as the value."
     basis:
       status: unofficial
       sources: [ F7_WEBCAST ]
@@ -534,10 +747,11 @@ sensors:
       kind: physical
       sources:
         - NASA_CR190763
+      cross_check_sources: [ NASA_CR2008_215281 ]
       reference_system: "Coaxial capacitance level probes in the NASA Lewis Research Center cryogenic test tanks (LN2, LH2), 4-20 mA signal conditioner"
       pages: "NASA CR-190763 p. 2 (PDF p. 4): 'Capacitance probes ... are specified to have reasonable inaccuracy (±1%) of span over a wide operating temperature range.' Summary p. 1 (PDF p. 3): dielectric-corrected levels 'agreed within 0.5%' of the temperature-profile level; uncorrected levels 'deviated ... by more than 5%' over 5 to 40 psia."
       similarity: "Same class of real hardware (同級真實硬體): NASA capacitance gauging of cryogenic propellant, in ground test tanks rather than on a flight vehicle. SpaceX does not publish its tank level instrumentation and this is not a claim about it. LOX and liquid methane have other dielectric constants than LN2/LH2."
-      note: "C79/C140 (D-23, D-22 record level_gauges): sigma = a/√3 with a = 1 % of span (uniform bound, GUM JCGM 100:2008 §4.3.7) = 0.57735 %. Replaces the AMI Model 175 catalogue accuracy (±0.1 % of span, sigma 0.0577 %), which is ten times tighter than NASA's rating for the same kind of probe; NASA also shows that uncorrected dielectric changes with temperature and pressure exceed 5 %, which this white-noise sigma does not cover. Level, not mass. Range stays the calibrated span (AMI 175, see range_min / range_max)."
+      note: "C79/C140 (D-23, D-22 record level_gauges): sigma = a/√3 with a = 1 % of span (uniform bound, GUM JCGM 100:2008 §4.3.7) = 0.57735 %. Replaces the AMI Model 175 catalogue accuracy (±0.1 % of span, sigma 0.0577 %), which is ten times tighter than NASA's rating for the same kind of probe; NASA also shows that uncorrected dielectric changes with temperature and pressure exceed 5 %, which this white-noise sigma does not cover. Level, not mass. Range stays the calibrated span (AMI 175, see range_min / range_max). Cross-check (D-83, review D-23-1): Dodge, F. T., 'Propellant Mass Gauging: Database of Vehicle Applications and Research and Development Studies', NASA/CR-2008-215281 (Southwest Research Institute for NASA Glenn, August 2008, https://ntrs.nasa.gov/citations/20080034885, read 2026-12-18), report p. 13 (PDF p. 19), Saturn V S-IVB: 'UNCERTAINTY: ≈ ±0.5 inch of settled non-sloshing liquid level (≈ 0.3% of LOX tank length, ≈ 0.1% of LH2 tank length)'. The 1 % span bound used here is about three times looser than that flown figure, so it stays the conservative choice; the S-IVB number is a settled-liquid figure for another vehicle and probe and is not used as the value."
     basis:
       status: unofficial
       sources: [ F7_WEBCAST ]
@@ -894,55 +1108,133 @@ sensors:
     signal: imu.accel.x
     available: true
     sample_rate:
-      value: 100
+      value: 125
       unit: Hz
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: IMU measurement rate of the analog unit. D-23 (C140, D-22 record imu_single_data_sheet): replaces the LN-200 (range, rate, angle random walk) and ISA-100C (velocity random walk) mix, so all IMU values come from one data sheet."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 p. 27, Table 5-11 (configurable parameters): 'SAMPLE RATE 125 samples/s, 250 samples/s, 500 samples/s, 1000 samples/s, 2000 samples/s, External trigger'; 'LOW-PASS FILTER -3dB FREQUENCY 16Hz 33Hz 66Hz 131Hz 262Hz ... Filter settings are independent of sample rate'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): 125 samples/s is the lowest of the rev.6 legal output settings (Table 5-11 p. 27); the earlier analog ran at 100 Hz and the STIM377H has no 100 Hz setting, so 125 is the nearest legal rate. This is a simulator configuration of the unit, not a SpaceX value; a higher legal rate only lowers the per-sample time step (white noise per sample grows as √f, its PSD is unchanged). Filter: the 33 Hz low-pass (-3 dB) is the widest setting below the 62.5 Hz Nyquist frequency at 125 samples/s."
     range_min:
-      value: -362.84605
+      value: -98.0665
       unit: m/s^2
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: accelerometer dynamic range ±37 g x 9.80665 m/s² = ±362.84605 m/s²."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): accelerometer full scale ±10 g × 9.80665 m/s² = ±98.0665 m/s². Why 10 g: the largest sensed specific force in this project's flight data is the Flight 7 booster ascent, (F − D)/m about 18.3 m/s² (1.87 g) held from T+90 s to MECO (data/reports/c28_calibration.json model note, from the official webcast overlay; overlay speed rises 12.3 m/s² over T+143 to T+153 s, data/reference/webcast/f7_ascent_overlay.json). No ship ascent, entry or landing peak is in the repository (【找不到】), so the 10 g unit leaves a factor of 5.3 over the booster value against 2.7 for the 5 g unit. In rev.6 the 5 g and 10 g units have the same bias and noise rows (Tables 5-4 and 5-5), so the wider range costs only resolution (1.9 µg against 1.0 µg)."
     range_max:
-      value: 362.84605
+      value: 98.0665
       unit: m/s^2
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: accelerometer dynamic range ±37 g x 9.80665 m/s² = ±362.84605 m/s²."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): accelerometer full scale ±10 g × 9.80665 m/s² = ±98.0665 m/s² (reason for 10 g in range_min)."
     noise_sigma:
-      value: 0.00333333
+      value: 0.00447214
       unit: m/s^2
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: white noise per 100 Hz sample from the velocity random walk: N = 0.02/60 m/s/√s, σ = N·√f_s = 0.02/60 x √100 = 3.33333e-3 m/s² (same conversion as before D-23). Bias drift 1.0 mg is in the same table, for a bias model (not modelled in C54)."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): white noise per sample at 125 samples/s from the velocity random walk: σ = VRW/60 · √f_s = 0.024/60 × √125 = 0.00447214 m/s² (same conversion as D-23). rev.4 (Rev A hardware) gives 0.07 m/s/√h; rev.6 is the current hardware (review D-83-1). The product page's 'Low accelerometer bias instability (0.05mg)' matches neither revision and is not used."
     basis:
       status: analog
-      sources: [ NOVATEL_HG1700 ]
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU (NovAtel OEM7 HG1700 IMU performance)"
-      similarity: "Same class of real aerospace hardware (同級真實硬體): a navigation-grade strapdown IMU; no public source says SpaceX uses this model, and this is not a claim that it does."
-      note: 感測器規格採同級真實航太硬體（Honeywell HG1700-AG58 環形雷射陀螺 IMU）的單一公開規格表（C140，D-23）；沒有公開資料指出 SpaceX 使用此型號。
+      sources: [ STIM377H_TS1673_R6, SAFRAN_STIM377H_PRODUCT ]
+      reference_system: "Safran STIM377H MEMS IMU (TS1673 rev.6)"
+      similarity: "Same class of real aerospace hardware (同級真實硬體): a tactical-grade IMU its maker offers for launchers; no public source says SpaceX uses this model, and this is not a claim that it does."
+      note: 感測器規格採同級真實航太硬體（Safran STIM377H MEMS IMU，10 g 加速度計）的單一原廠規格書 TS1673 rev.6（C140，D-83，取代 D-23 的 HG1700-AG58）；沒有公開資料指出 SpaceX 使用此型號。
+    bias_turn_on:
+      value: 0.0186326
+      unit: m/s^2
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): σ of the constant bias drawn at power-on (BiasedSensor bias0). Table 5-5 has no run-run row for the accelerometers; the nearest bias figure is 'Bias 1 year stability 1.9 mg' = 1.9e-3 × 9.80665 = 0.0186326 m/s². 【推導】 a long-term bound used as a turn-on σ (larger than a run-run value would be, so conservative for the filter). rev.4: 1.5 mg (max 7.5 mg). Not included: bias over temperature 1.1 mg rms."
+    bias_instability:
+      value: 0.0000490333
+      unit: m/s^2
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): Allan-deviation minimum 0.005 mg = 0.0000490333 m/s², recorded only (flat part of the Allan curve; no random walk derived from it, review D-83-1). rev.4: 0.04 mg."
+    bias_allan_600s:
+      value: 0.0000588399
+      unit: m/s^2
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): Allan deviation at τ = 600 s ('600s integration time 0.006 mg') = 0.0000588399 m/s², under 'Bias Instability, Allan Variance @25°C'."
+    bias_random_walk:
+      value: 0.00000416061
+      unit: m/s^2/sqrt(s)
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      formula: "K <= sigma(600 s) / sqrt(600 s / 3): the whole Allan deviation at 600 s is assigned to a rate random walk, sigma(tau) = K sqrt(tau/3) (IEEE Std 952-1997 Annex C), which gives an upper bound on K"
+      upper_bound_from: "sensors[14].bias_allan_600s"
+      note: "【推導】 upper bound, BiasedSensor bias_rw: 0.0000588399/√200 = 0.00000416061 m/s²/√s. The data sheet gives no acceleration random walk; the real K is between 0 and this bound (review D-83-1). The two ends are run by C137 (D-96)."
+    latency:
+      value: 0.0173
+      unit: s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 p. 11, Table 5-5: 'Group Delay LP filter -3dB = 33Hz 16.8 ms', Note 4: 'Total delay to start of datagram transmission = group delay + 0.5ms + ttov dl + ttx_dl'; TS1673 rev.6 p. 27, Table 5-11 (configurable parameters): 'SAMPLE RATE 125 samples/s, 250 samples/s, 500 samples/s, 1000 samples/s, 2000 samples/s, External trigger'; 'LOW-PASS FILTER -3dB FREQUENCY 16Hz 33Hz 66Hz 131Hz 262Hz ... Filter settings are independent of sample rate'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): lower bound of the output delay with the 33 Hz filter: group delay 16.8 ms + 0.5 ms = 17.3 ms; ttov_dl and ttx_dl not included (TS1631, not read). 【推導】 lower bound; recorded for D-96 (C137), not read by C54."
+    quantum:
+      value: 0.0000186326
+      unit: m/s^2
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 11, Table 5-5 (10g accelerometers): 'Full Scale ±10 g'; 'Resolution 1.9 µg'; 'Bias 1 year stability 1.9 mg'; 'Bias error over temperature ΔT ≤ ±1°C/min 1.1 mg rms'; 'Bias Instability Allan Variance @25°C Minimum 0.005 mg, 600s integration time 0.006 mg'; 'Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): output resolution 1.9 µg (24 bits) = 0.0000186326 m/s², recorded for D-96 (C137)."
   - id: ss_imu_rate_roll
     vehicle: ship
     category: angular_rate
@@ -952,66 +1244,145 @@ sensors:
     signal: imu.rate.x
     available: true
     sample_rate:
-      value: 100
+      value: 125
       unit: Hz
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: IMU measurement rate of the analog unit. D-23 (C140, D-22 record imu_single_data_sheet): replaces the LN-200 (range, rate, angle random walk) and ISA-100C (velocity random walk) mix, so all IMU values come from one data sheet."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 p. 27, Table 5-11 (configurable parameters): 'SAMPLE RATE 125 samples/s, 250 samples/s, 500 samples/s, 1000 samples/s, 2000 samples/s, External trigger'; 'LOW-PASS FILTER -3dB FREQUENCY 16Hz 33Hz 66Hz 131Hz 262Hz ... Filter settings are independent of sample rate'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): 125 samples/s is the lowest of the rev.6 legal output settings (Table 5-11 p. 27); the earlier analog ran at 100 Hz and the STIM377H has no 100 Hz setting, so 125 is the nearest legal rate. This is a simulator configuration of the unit, not a SpaceX value; a higher legal rate only lowers the per-sample time step (white noise per sample grows as √f, its PSD is unchanged). Filter: the 33 Hz low-pass (-3 dB) is the widest setting below the 62.5 Hz Nyquist frequency at 125 samples/s."
     range_min:
-      value: -1074
+      value: -400
       unit: deg/s
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: gyro dynamic range ±1074 °/s."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): gyro full scale ±400 °/s (Note 1: output saturates at ±480 °/s)."
     range_max:
-      value: 1074
+      value: 400
       unit: deg/s
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: gyro dynamic range ±1074 °/s."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): gyro full scale ±400 °/s (Note 1: output saturates at ±480 °/s)."
     noise_sigma:
-      value: 0.0208333
+      value: 0.0279508
       unit: deg/s
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: angle random walk 0.125 °/√h as white rate noise per sample at 100 Hz: σ = ARW/60 · √f_s = 0.125/60 x 10 = 0.0208333 °/s. Bias drift 1.0 °/h is in the same table, for a bias model (not modelled in C54)."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): angle random walk 0.15 °/√h as white rate noise per sample at 125 samples/s: σ = ARW/60 · √f_s = 0.15/60 × √125 = 0.0279508 °/s (same conversion as D-23). rev.4 (TS1673 rev.4, Rev A hardware) gives the same 0.15 °/√h."
     basis:
       status: analog
-      sources: [ NOVATEL_HG1700 ]
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU (NovAtel OEM7 HG1700 IMU performance)"
-      similarity: "Same class of real aerospace hardware (同級真實硬體): a navigation-grade strapdown IMU; no public source says SpaceX uses this model, and this is not a claim that it does."
-      note: 感測器規格採同級真實航太硬體（Honeywell HG1700-AG58 環形雷射陀螺 IMU）的單一公開規格表（C140，D-23）；沒有公開資料指出 SpaceX 使用此型號。
+      sources: [ STIM377H_TS1673_R6, SAFRAN_STIM377H_PRODUCT ]
+      reference_system: "Safran STIM377H MEMS IMU (TS1673 rev.6)"
+      similarity: "Same class of real aerospace hardware (同級真實硬體): a tactical-grade IMU its maker offers for launchers; no public source says SpaceX uses this model, and this is not a claim that it does."
+      note: 感測器規格採同級真實航太硬體（Safran STIM377H MEMS IMU，400 °/s 陀螺）的單一原廠規格書 TS1673 rev.6（C140，D-83，取代 D-23 的 HG1700-AG58）；沒有公開資料指出 SpaceX 使用此型號。
     arw:
-      value: 0.125
+      value: 0.15
       unit: deg/sqrt(h)
       status: analog
       kind: physical
       sources:
-        - NOVATEL_HG1700
-      reference_system: "Honeywell HG1700-AG58 ring-laser-gyro IMU with resonating-beam accelerometers, as published by NovAtel (OEM7 D100402 v6A, HG1700 IMU performance)"
-      pages: "NovAtel OEM7 docs D100402 v6A, HG1700 IMU performance, HG1700-AG58 table (single page, read 2026-12-12): gyro 'Ring laser', 'Dynamic range 1074 °/s', 'Bias drift 1.0 °/hr', 'Angular random walk 0.125 °/√hr'; accelerometer 'RBA', 'Dynamic range 37 g', 'Bias drift 1.0 mg', 'Velocity random walk 0.02 m/s/√hr'; 'IMU measurement 100 Hz'"
-      similarity: "Same class of real hardware (同級真實硬體): a navigation-grade strapdown IMU from an aerospace and defence supplier, every parameter from one data sheet (C140). SpaceX does not publish which IMU it flies and this is not a claim that it uses the HG1700; Honeywell lists weaponry, UAVs and stabilized platforms as applications, not launch vehicles."
-      note: "C79/C140: gyro angular random walk."
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C79/C140 (D-83): gyro angular random walk (Allan variance @25 °C)."
+    bias_turn_on:
+      value: 0.00111111
+      unit: deg/s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): σ of the constant bias drawn at power-on (BiasedSensor bias0), from 'Bias Run-Run 4 °/h' = 4/3600 = 0.00111111 °/s. Nominal value, no statistic stated; read as 1σ. rev.4: same 4 °/h. Not included: bias over temperature 10 °/h rms (ΔT ≤ ±1 °C/min), which depends on a thermal history the simulator does not model."
+    bias_instability:
+      value: 0.0000833333
+      unit: deg/s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): Allan-deviation minimum 0.3 °/h = 0.0000833333 °/s, recorded only. It is the flat part of the Allan curve, not a random walk, so the model does not read it and no rate random walk is derived from it (review D-83-1, IEEE Std 952-1997 has no such conversion). rev.4: same 0.3 °/h."
+    bias_allan_600s:
+      value: 0.000138889
+      unit: deg/s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): Allan deviation at τ = 600 s ('600s integration time 0.5 °/h') = 0.000138889 °/s. The table row sits under 'Bias Instability, Allan Variance @25°C', so the value is σ(τ = 600 s) of the Allan curve."
+    bias_random_walk:
+      value: 0.00000982094
+      unit: deg/s/sqrt(s)
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      formula: "K <= sigma(600 s) / sqrt(600 s / 3): the whole Allan deviation at 600 s is assigned to a rate random walk, sigma(tau) = K sqrt(tau/3) (IEEE Std 952-1997 Annex C), which gives an upper bound on K"
+      upper_bound_from: "sensors[15].bias_allan_600s"
+      note: "【推導】 upper bound, BiasedSensor bias_rw: 0.000138889/√200 = 0.00000982094 °/s/√s. The data sheet gives no rate random walk; the real K is between 0 and this bound (review D-83-1). The two ends (0 and the bound) are run by C137 (D-96)."
+    latency:
+      value: 0.0132
+      unit: s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 p. 9, Table 5-3: 'Group Delay LP filter -3dB = 33Hz 12.7 ms', Note 4: 'Total delay to start of datagram transmission = group delay + 0.5ms + ttov dl + ttx_dl'; TS1673 rev.6 p. 27, Table 5-11 (configurable parameters): 'SAMPLE RATE 125 samples/s, 250 samples/s, 500 samples/s, 1000 samples/s, 2000 samples/s, External trigger'; 'LOW-PASS FILTER -3dB FREQUENCY 16Hz 33Hz 66Hz 131Hz 262Hz ... Filter settings are independent of sample rate'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): lower bound of the output delay with the 33 Hz filter: group delay 12.7 ms + 0.5 ms = 13.2 ms. ttov_dl and ttx_dl depend on bit rate and datagram content (TS1631 application note, not read), so the true delay is longer. 【推導】 lower bound; recorded for D-96 (C137), not read by C54."
+    quantum:
+      value: 0.0000611111
+      unit: deg/s
+      status: analog
+      kind: physical
+      sources:
+        - STIM377H_TS1673_R6
+        - SAFRAN_STIM377H_PRODUCT
+      reference_system: "Safran STIM377H tactical-grade MEMS IMU (Safran ButterflyGyro gyros), 400 °/s gyro and 10 g accelerometer variant, TS1673 rev.6 (Rev B hardware, current)"
+      pages: "TS1673 rev.6 (February 2024) p. 9, Table 5-3 (gyros, 400 °/s): 'Full Scale ±400 °/s'; 'Resolution 0.22 °/h'; 'Bias Run-Run 4 °/h'; 'Bias Instability Allan Variance @25°C Minimum 0.3 °/h, 600s integration time 0.5 °/h'; 'Angular Random Walk Allan Variance @25°C 0.15 °/√h'"
+      similarity: "Same class of real hardware (同級真實硬體): an ITAR-free tactical-grade MEMS IMU (TS1673 rev.6 p. 1) whose maker lists launchers among its applications (Safran product page: 'a good fit for satellite attitude & orbit control systems (AOCS) and launchers', applications 'Launch vehicles and Satellites'; a maker's claim, not an independent flight qualification). SpaceX does not publish which IMU it flies and this is not a claim that it uses the STIM377H."
+      note: "C140 (D-83): output resolution 0.22 °/h (24 bits) = 0.0000611111 °/s, recorded for D-96 (C137)."
   - id: ss_tile_temp_windward
     vehicle: ship
     category: temperature
@@ -1066,10 +1437,13 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): standard thermocouple types and their ASTM E230 tolerances; SpaceX does not publish its temperature instrumentation and this is not a claim about it. Values from NIST Monograph 175, which quotes ASTM E230-87 (review 12 R12-2); the current ASTM E230 edition was not accessible."
       note: "C79: ±0.5 % of 1200 °C (mid-range entry tile surface) = ±6 K; sigma = a/√3 (uniform bound, GUM JCGM 100:2008 §4.3.7)."
     basis:
-      status: sourced
+      status: unofficial
       sources:
         - FOX26_F4
-      note: 來源指出 Flight 4 拆下少數隔熱瓦改裝熱感測器；只證明有此類感測器，未說明數量、位置與規格，量程與雜訊仍為 design。
+      timestamp: "Article published 2024-06-06 09:23 CDT (byline Chris Boex): 'Engineers actually removed a few of the tiles and replaced them with heat sensors'"
+      retrieved: "2026-12-18"
+      search_log: "D-84 2026-12-18 (ss_tile_temp_windward basis, G-12 review 1 item 1): re-read the FOX 26 Houston article (quote in timestamp); it is the only source cited anywhere in data/*.yaml for tile heat sensors on the Ship, and no SpaceX text in the repo sources states it."
+      note: 【非正規】來源（地方電視新聞）指出 Flight 4 拆下少數隔熱瓦改裝熱感測器；只證明有此類感測器，未說明數量、位置與規格。量程與雜訊已改為 analog（C79，NIST Monograph 175 的 Type B 熱電偶容差，見上方 range_min、range_max、noise_sigma）。
   - id: ss_tile_backface_temp
     vehicle: ship
     category: temperature
@@ -1235,6 +1609,17 @@ sensors:
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
+    bias_turn_on:
+      value: 3980.69
+      unit: Pa
+      status: analog
+      kind: physical
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). The data sheet does not say how the total band is combined, so it is not split: noise_sigma keeps the static band (±0.25 % FSO) and this bias keeps the whole total band. The two overlap (the static band is counted in both), which is conservative for a filter. Not read by the program yet."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1291,6 +1676,17 @@ sensors:
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
+    bias_turn_on:
+      value: 3980.69
+      unit: Pa
+      status: analog
+      kind: physical
+      sources:
+        - TABER_2911
+      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
+      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+      similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
+      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). The data sheet does not say how the total band is combined, so it is not split: noise_sigma keeps the static band (±0.25 % FSO) and this bias keeps the whole total band. The two overlap (the static band is counted in both), which is conservative for a filter. Not read by the program yet."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1341,10 +1737,11 @@ sensors:
       kind: physical
       sources:
         - NASA_CR190763
+      cross_check_sources: [ NASA_CR2008_215281 ]
       reference_system: "Coaxial capacitance level probes in the NASA Lewis Research Center cryogenic test tanks (LN2, LH2), 4-20 mA signal conditioner"
       pages: "NASA CR-190763 p. 2 (PDF p. 4): 'Capacitance probes ... are specified to have reasonable inaccuracy (±1%) of span over a wide operating temperature range.' Summary p. 1 (PDF p. 3): dielectric-corrected levels 'agreed within 0.5%' of the temperature-profile level; uncorrected levels 'deviated ... by more than 5%' over 5 to 40 psia."
       similarity: "Same class of real hardware (同級真實硬體): NASA capacitance gauging of cryogenic propellant, in ground test tanks rather than on a flight vehicle. SpaceX does not publish its tank level instrumentation and this is not a claim about it. LOX and liquid methane have other dielectric constants than LN2/LH2."
-      note: "C79/C140 (D-23, D-22 record level_gauges): sigma = a/√3 with a = 1 % of span (uniform bound, GUM JCGM 100:2008 §4.3.7) = 0.57735 %. Replaces the AMI Model 175 catalogue accuracy (±0.1 % of span, sigma 0.0577 %), which is ten times tighter than NASA's rating for the same kind of probe; NASA also shows that uncorrected dielectric changes with temperature and pressure exceed 5 %, which this white-noise sigma does not cover. Level, not mass. Range stays the calibrated span (AMI 175, see range_min / range_max)."
+      note: "C79/C140 (D-23, D-22 record level_gauges): sigma = a/√3 with a = 1 % of span (uniform bound, GUM JCGM 100:2008 §4.3.7) = 0.57735 %. Replaces the AMI Model 175 catalogue accuracy (±0.1 % of span, sigma 0.0577 %), which is ten times tighter than NASA's rating for the same kind of probe; NASA also shows that uncorrected dielectric changes with temperature and pressure exceed 5 %, which this white-noise sigma does not cover. Level, not mass. Range stays the calibrated span (AMI 175, see range_min / range_max). Cross-check (D-83, review D-23-1): Dodge, F. T., 'Propellant Mass Gauging: Database of Vehicle Applications and Research and Development Studies', NASA/CR-2008-215281 (Southwest Research Institute for NASA Glenn, August 2008, https://ntrs.nasa.gov/citations/20080034885, read 2026-12-18), report p. 13 (PDF p. 19), Saturn V S-IVB: 'UNCERTAINTY: ≈ ±0.5 inch of settled non-sloshing liquid level (≈ 0.3% of LOX tank length, ≈ 0.1% of LH2 tank length)'. The 1 % span bound used here is about three times looser than that flown figure, so it stays the conservative choice; the S-IVB number is a settled-liquid figure for another vehicle and probe and is not used as the value."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。

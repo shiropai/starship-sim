@@ -305,6 +305,9 @@ export function auditParams(doc: unknown, context: Record<string, unknown> = {})
       if (typeof b.note !== 'string' || b.note.length === 0) errors.push(`${bp}: states no note`);
       if (b.status !== 'product_choice' && (!Array.isArray(b.sources) || b.sources.length === 0)) errors.push(`${bp}: ${String(b.status)} basis cites no source`);
       if (b.status === 'unofficial') for (const f of ['timestamp', 'retrieved', 'search_log']) if (typeof b[f] !== 'string' || (b[f] as string).length === 0) errors.push(`${bp}: unofficial basis states no ${f}`);
+      // D-84 (G-12 review 1 item 3): an unofficial basis is an unofficial
+      // statement like any unofficial value, so it is flagged (C86) too.
+      if (b.status === 'unofficial') flagged.push({ path: bp, status: 'unofficial', via: [] });
       if (b.status === 'analog') for (const f of ['reference_system', 'similarity']) if (typeof b[f] !== 'string' || (b[f] as string).length === 0) errors.push(`${bp}: analog basis states no ${f}`);
     }
     if ('sources' in node) {
