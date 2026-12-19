@@ -26,7 +26,20 @@ const NTRS_STATUS: Record<string, string> = {
   GOV_PUBLIC_USE_PERMITTED: 'ntrs_gov_public_use',
   PUBLIC_USE_PERMITTED: 'ntrs_public_use',
 };
-const isUrl = (u: unknown) => typeof u === 'string' && /^https?:\/\/[^\s]+$/.test(u);
+// A usable address: parses, printable ASCII only (no CJK text swallowed from a
+// sentence), and balanced parentheses (not cut short at "Starship_(spacecraft").
+const isUrl = (u: unknown) =>
+  typeof u === 'string' && /^https?:\/\/[\x21-\x7e]+$/.test(u) && URL.canParse(u) && u.split('(').length === u.split(')').length;
+
+// Cut an address at the first ")" that closes a bracket opened before it.
+function balanced(u: string): string {
+  let depth = 0;
+  for (let i = 0; i < u.length; i++) {
+    if (u[i] === '(') depth++;
+    else if (u[i] === ')' && --depth < 0) return u.slice(0, i);
+  }
+  return u;
+}
 
 function filesUnder(rel: string): string[] {
   const abs = root(rel);
@@ -41,8 +54,8 @@ function sourcesIn(text: string): { ntrs: Set<string>; urls: Set<string> } {
   const ntrs = new Set<string>();
   const urls = new Set<string>();
   for (const m of text.matchAll(/NTRS[ :]*(\d{11})/g)) ntrs.add(m[1]);
-  for (const m of text.matchAll(/https?:\/\/[^\s"'<>`,)]+/g)) {
-    const u = m[0].replace(/[.;:]+$/, '').replace(/\/+$/, '');
+  for (const m of text.matchAll(/https?:\/\/(?:(?!["'<>`,])[\x21-\x7e])+/g)) {
+    const u = balanced(m[0]).replace(/[.;:]+$/, '').replace(/\/+$/, '');
     const n = u.match(/^https:\/\/ntrs\.nasa\.gov\/(?:api\/)?citations\/(\d{11})/);
     if (n) ntrs.add(n[1]);
     else urls.add(u);
@@ -123,6 +136,10 @@ describe('licence inventory: data/reference', () => {
     expect(s.ntrs.has('20230017158')).toBe(true);
     expect([...s.urls].some((u) => u.includes('docs.novatel.com'))).toBe(true);
   });
+  it('the scan stops at full-width text and keeps balanced parentheses', () => {
+    const s = sourcesIn('見 https://a.org/api，說明：x。(see https://b.org/y_(z)). [t](https://c.org/d)；https://e.org/f）');
+    expect([...s.urls]).toEqual(['https://a.org/api', 'https://b.org/y_(z)', 'https://c.org/d', 'https://e.org/f']);
+  });
   it('rejects each kind of fault', () => {
     const entry = (r: Rec, p: string) => (r.reference as Rec[]).find((e) => e.path === `data/reference/${p}`)!;
     const item = (r: Rec, p: string, id: string) => (entry(r, p).items as Rec[]).find((i) => i.id === id)!;
@@ -138,6 +155,10 @@ describe('licence inventory: data/reference', () => {
         'data/reference/c108:berry_horvath_2007.evidence_url (ntrs)'],
       ['licensed item without evidence', (r) => { const i = item(r, 'aero', 'saturn_v_aerothermo_1969'); delete i.ntrs; delete i.rights.evidence_url; },
         'data/reference/aero:saturn_v_aerothermo_1969: licensed item without evidence url'],
+      ['address with text swallowed from a sentence', (r) => (item(r, 'archive', 'archive_wayback_lookup').other_urls[0] = 'https://archive.org/wayback/available，說明'),
+        'data/reference/archive:archive_wayback_lookup.other_urls'],
+      ['address cut at a bracket', (r) => (item(r, 'archive', 'archive_wayback_lookup').other_urls[0] = 'https://en.wikipedia.org/wiki/SpaceX_Starship_(spacecraft'),
+        'data/reference/archive:archive_wayback_lookup.other_urls'],
       ['待查證 without reason', (r) => delete item(r, 'gpu', 'notebookcheck_gpu_pages').rights.reason, 'data/reference/gpu:notebookcheck_gpu_pages: 待查證 without reason'],
       ['unknown status', (r) => (item(r, 'webcast', 'spacex_webcast_readings').rights.status = 'fair use'), 'data/reference/webcast:spacex_webcast_readings.status'],
       ['used_in file missing', (r) => item(r, 'c108', 'berry_horvath_2007').used_in.push('data/reference/c108/nope.csv'), 'data/reference/c108:berry_horvath_2007: data/reference/c108/nope.csv missing'],
