@@ -1,0 +1,25 @@
+# How a flight-day profile joins the rest of the truth atmosphere
+# (core/src/env/sounding.rs, Duet D-86). Both values are【推導】: no source
+# prescribes them; the reasons are given with each.
+band_m:
+  value: 5000.0
+  unit: m (geopotential, below the top level of the profile)
+  label: 【推導】
+  reason: >-
+    Earth-GRAM fairs two models with f = cos^2 over a height band
+    (Earth-GRAM 2024 User Guide, NASA/TM-20240008432, sec. 2.11.4, eqs. 30
+    and 32); D-16 uses a 6 km band (80 - 86 km) for US1976 into NRLMSISE-00.
+    5 km is about one ERA5 level spacing at the top of the extract (1 hPa to
+    2 hPa, about 47.5 to 42.5 km), so the blend covers only the top segment
+    of an ERA5 profile, and the top 5 km of a radiosonde (whose top is
+    31 - 34 km for the soundings here).
+below_lowest_m:
+  value: 300.0
+  unit: m (geopotential, below the lowest level)
+  label: 【推導】
+  reason: >-
+    ERA5's lowest level is 1000 hPa, which lies 63 - 210 m above the
+    pad for Flights 7 - 14 (data/reference/era5/flight_day_profiles.csv,
+    zh_m at level_hPa 1000). The lowest two levels are continued down at most
+    300 m so the pad (launch_site in data/vehicle.yaml) is inside; further
+    down there is no data.
