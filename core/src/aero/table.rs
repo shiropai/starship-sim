@@ -77,14 +77,21 @@ impl CoeffTable {
         Some(sum)
     }
 
-    /// Checked `eval`: Err for more than `MAX_DIMS` axes or a coordinate count
-    /// that differs from the axis count (neither panics); Ok(None) outside the
-    /// table, Ok(Some(value)) inside.
+    /// Checked `eval`: Err for more than `MAX_DIMS` axes, a coordinate count
+    /// that differs from the axis count, or a NaN or infinite coordinate
+    /// (none panics; C113 rule: a public API returns an error for illegal
+    /// input, Duet D-94 review 1 R1); Ok(None) for a finite coordinate
+    /// outside the table, Ok(Some(value)) inside. `eval` itself is unchanged
+    /// and still returns Some(NaN) for a NaN coordinate, so it stays
+    /// bit-identical to the previous implementation.
     pub fn try_eval(&self, x: &[f64]) -> Result<Option<f64>, InputError> {
         if self.axes.len() > MAX_DIMS {
             return Err(InputError::OutOfDomain("axes"));
         }
         if x.len() != self.axes.len() {
+            return Err(InputError::OutOfDomain("x"));
+        }
+        if x.iter().any(|v| !v.is_finite()) {
             return Err(InputError::OutOfDomain("x"));
         }
         Ok(self.eval(x))

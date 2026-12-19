@@ -13,6 +13,7 @@
 //! outside; more than MAX_DIMS axes returns an error, not a panic.
 
 use starship_core::aero::table::{CoeffTable, MAX_DIMS};
+use starship_core::check::InputError;
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 
@@ -179,10 +180,11 @@ fn eval_allocates_nothing_after_warm_up() {
         }
         let used = allocs() - before;
         assert_eq!(used, 0, "{} axes: {used} allocations over {} queries", t.axes.len(), 10 * qs.len());
-        // try_eval inside the limit allocates nothing either.
+        // try_eval inside the limit allocates nothing either, also on the
+        // Err path that the NaN queries now take (D-94 review 1 R1).
         let before = allocs();
         for x in &qs {
-            let _ = t.try_eval(x).unwrap();
+            let _ = std::hint::black_box(t.try_eval(std::hint::black_box(x)));
         }
         assert_eq!(allocs() - before, 0);
     }
@@ -217,4 +219,45 @@ fn more_axes_than_the_limit_is_an_error_not_a_panic() {
     let t3 = &tables()[2];
     assert!(t3.try_eval(&[1.0, 2.0]).is_err());
     assert_eq!(t3.try_eval(&[100.0, 0.0, 0.0]).unwrap(), None);
+}
+
+// D-94 review 1 R1: try_eval is the checked public API, so a NaN or infinite
+// coordinate is an Err, not Ok(Some(NaN)) or Ok(None). eval keeps its old
+// behaviour (Some(NaN) for NaN) so that it stays bit-identical.
+fn try_eval_without_finite_check(t: &CoeffTable, x: &[f64]) -> Result<Option<f64>, InputError> {
+    // The version under review 1: only the axis-count checks.
+    if t.axes.len() > MAX_DIMS || x.len() != t.axes.len() {
+        return Err(InputError::OutOfDomain("x"));
+    }
+    Ok(t.eval(x))
+}
+
+#[test]
+fn non_finite_coordinates_are_an_error_in_try_eval() {
+    for t in tables() {
+        let nd = t.axes.len();
+        let inside: Vec<f64> = t.axes.iter().map(|a| 0.5 * (a[0] + a[a.len() - 1])).collect();
+        for d in 0..nd {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut x = inside.clone();
+                x[d] = bad;
+                assert!(
+                    matches!(t.try_eval(&x), Err(InputError::OutOfDomain("x"))),
+                    "{nd} axes, axis {d}, {bad}: try_eval must return Err"
+                );
+                // Counterexample: the unchecked version lets each of these through.
+                assert!(
+                    try_eval_without_finite_check(&t, &x).is_ok(),
+                    "{nd} axes, axis {d}, {bad}: the unchecked version should have passed it"
+                );
+            }
+            // eval itself is unchanged: NaN gives Some(NaN), as before.
+            let mut x = inside.clone();
+            x[d] = f64::NAN;
+            assert!(t.eval(&x).is_some_and(f64::is_nan));
+            assert_eq!(t.eval(&x).map(f64::is_nan), old_eval(&t, &x).map(f64::is_nan));
+        }
+        // A finite coordinate inside still works.
+        assert!(t.try_eval(&inside).unwrap().is_some());
+    }
 }
