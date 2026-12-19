@@ -14,11 +14,18 @@
 //! "⚠ 模型調整（超出類比不確定度）" (supervisor ruling 8 item 4.3).
 //! Since ruling 8 the pump inlet pressures and the cooling-jacket Δp are
 //! analog values (NASA CR 19810014653 Tables III and IX).
+//! D-101: every closing case's design point passes the independent mass,
+//! pressure-chain and shaft-power checks of `point_errors` (below) with that
+//! case's efficiencies; every case without a design point is listed with the
+//! errors met along its scan and where the scan stopped, none of them is a
+//! solver failure (NotConverged), and the list equals the report's null rows;
+//! and a bad implementation that ignores the changed efficiency (nominal
+//! efficiencies at the preburner pressures of a changed case) is rejected.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
-use starship_core::raptor::l1::{design_turbines, solve, L1Error, L1Params};
-use starship_core::raptor::l1_tables::FPB_T;
+use starship_core::raptor::l1::{design_turbines, solution_at, solve, L1Error, L1Params, L1Solution};
+use starship_core::raptor::l1_tables::{FPB_T, RHO_LCH4, RHO_LOX};
 
 fn doc() -> Value {
     serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap()
@@ -26,6 +33,90 @@ fn doc() -> Value {
 fn val(d: &Value, path: &str) -> f64 {
     let n = path.split('.').fold(d, |x, k| &x[k]);
     n["value"].as_f64().unwrap_or_else(|| panic!("{path}"))
+}
+
+// D-101 (supervisor test-review-2026-12-18-b item 1(a), external audit line
+// 180): independent checks of every balanced L1 point, recomputed here from
+// the point's own parameters rather than taken from the solver:
+//  - mass: throat continuity mdot = Pc At / c*, the engine mixture ratio, the
+//    film fraction, the full-flow split (all oxygen and all non-film fuel
+//    through the two preburners) and both preburner mixture ratios;
+//  - pressure chain: turbine exit Pc (1 + k_main_injector), turbine pressure
+//    ratios p_pb / p_te, pump discharge (1 + k_preburner_injector) max(p_opb,
+//    p_fpb), fuel pump discharge plus k_cooling_jacket Pc;
+//  - energy: both pump powers mdot dp / (rho eta) with the l1_tables liquid
+//    densities, and per shaft the turbine - pump power residual.
+// The identities hold to rounding (EXACT = 1e-12 relative, a few floating
+// operations each). POWER_TOL = 1e-9 【推導】: the solver stops when
+// |F(p) - p| <= 1e-13 p (core/src/raptor/l1.rs, solve), so the turbine
+// pressure ratio is within 1e-13 of the one that delivers the pump power, and
+// the turbine power moves by dlnW/dlnPR = k x / (1 - x) times that (x =
+// PR^-k, k = (gamma - 1) / gamma). With u = k ln PR this is k / (e^u - 1) <=
+// 1 / ln PR for any gamma, so for every turbine pressure ratio >= 1.05
+// (checked) the power residual is below 21 x 1e-13 = 2e-12; 1e-9 is above
+// every converged point and far below a wrong efficiency or enthalpy term.
+// These checks are pass/fail physics, not the report-only sensitivities
+// (rulings 8 and 10).
+const EXACT: f64 = 1e-12;
+const POWER_TOL: f64 = 1e-9;
+
+fn point_errors(p: &L1Params, s: &L1Solution) -> Vec<String> {
+    let mut e = Vec::new();
+    let rel = |a: f64, b: f64| (a - b).abs() / b.abs();
+    let mut same = |name: &str, a: f64, b: f64, tol: f64| {
+        if !(rel(a, b) <= tol) {
+            e.push(format!("{name}: {a:e} vs {b:e} (rel {:e})", rel(a, b)));
+        }
+    };
+    let pc = p.chamber_pressure;
+    same("throat continuity mdot c* = Pc At", s.mdot_total * s.cstar, pc * p.throat_area, EXACT);
+    same("mdot_ox + mdot_fuel = mdot", s.mdot_ox + s.mdot_fuel, s.mdot_total, EXACT);
+    same("engine O/F", s.mdot_ox / s.mdot_fuel, p.mixture_ratio, EXACT);
+    same("film = film_fraction mdot", s.mdot_film, p.film_fraction * s.mdot_total, EXACT);
+    same("oxygen through the preburners", s.opb_ox + s.fpb_ox, s.mdot_ox, EXACT);
+    same("non-film fuel through the preburners", s.opb_fuel + s.fpb_fuel + s.mdot_film, s.mdot_fuel, EXACT);
+    same("ox-rich preburner O/F", s.opb_ox / s.opb_fuel, p.opb_mixture_ratio, EXACT);
+    same("fuel-rich preburner O/F", s.fpb_ox / s.fpb_fuel, p.fpb_mixture_ratio, EXACT);
+    let p_te = pc * (1.0 + p.k_main_injector);
+    same("turbine exit pressure", s.p_turbine_exit, p_te, EXACT);
+    same("LOX turbine pressure ratio", s.pr_turbine_ox, s.p_opb / p_te, EXACT);
+    same("CH4 turbine pressure ratio", s.pr_turbine_fuel, s.p_fpb / p_te, EXACT);
+    let p_inj = (1.0 + p.k_preburner_injector) * s.p_opb.max(s.p_fpb);
+    same("LOX pump discharge", s.p_pump_ox_out, p_inj, EXACT);
+    same("CH4 pump discharge (jacket)", s.p_pump_fuel_out, p_inj + p.k_cooling_jacket * pc, EXACT);
+    let w_ox = s.mdot_ox * (p_inj - p.pump_inlet_ox) / (RHO_LOX * p.eta_pump_ox);
+    let w_f = s.mdot_fuel * (p_inj + p.k_cooling_jacket * pc - p.pump_inlet_fuel) / (RHO_LCH4 * p.eta_pump_fuel);
+    same("LOX pump power", s.power_pump_ox, w_ox, EXACT);
+    same("CH4 pump power", s.power_pump_fuel, w_f, EXACT);
+    same("LOX shaft power balance", s.power_turbine_ox, w_ox, POWER_TOL);
+    same("CH4 shaft power balance", s.power_turbine_fuel, w_f, POWER_TOL);
+    for (n, pr) in [("LOX turbine", s.pr_turbine_ox), ("CH4 turbine", s.pr_turbine_fuel)] {
+        if !(pr >= 1.05) {
+            e.push(format!("{n} pressure ratio {pr} below 1.05 (outside the POWER_TOL derivation)"));
+        }
+    }
+    for (n, v) in [("opb_ox", s.opb_ox), ("opb_fuel", s.opb_fuel), ("fpb_ox", s.fpb_ox), ("fpb_fuel", s.fpb_fuel), ("mdot_film", s.mdot_film), ("power_turbine_ox", s.power_turbine_ox), ("power_turbine_fuel", s.power_turbine_fuel)] {
+        if !(v > 0.0) {
+            e.push(format!("{n} = {v} is not positive"));
+        }
+    }
+    e
+}
+
+/// Largest shaft power residual of a point (printed with the checks).
+fn power_residual(p: &L1Params, s: &L1Solution) -> f64 {
+    let p_inj = (1.0 + p.k_preburner_injector) * s.p_opb.max(s.p_fpb);
+    let w_ox = s.mdot_ox * (p_inj - p.pump_inlet_ox) / (RHO_LOX * p.eta_pump_ox);
+    let w_f = s.mdot_fuel * (p_inj + p.k_cooling_jacket * p.chamber_pressure - p.pump_inlet_fuel) / (RHO_LCH4 * p.eta_pump_fuel);
+    ((s.power_turbine_ox - w_ox) / w_ox).abs().max(((s.power_turbine_fuel - w_f) / w_f).abs())
+}
+
+/// One case of the sensitivity: its report fields, the checked design point
+/// (if it closes) or the scan record (errors met, where the scan stopped).
+struct CaseOut {
+    line: String,
+    point: Option<(L1Params, L1Solution)>,
+    scan: Option<(f64, Vec<String>)>,
 }
 
 #[test]
@@ -54,7 +145,7 @@ fn c75_efficiency_sensitivity() {
         pump_inlet_fuel: l("pump_inlet_fuel"),
     };
     let t_opb = l("turbine_inlet_temperature_opb");
-    let run = |p: &L1Params| -> String {
+    let run = |p: &L1Params| -> CaseOut {
         let closes = |t: f64| design_turbines(p, P0, t_opb, t).is_ok();
         // Supervisor note on ruling 8: scan in 2 K steps from 900 K up to the
         // top of the fuel-rich preburner table (where the requested
@@ -62,6 +153,7 @@ fn c75_efficiency_sensitivity() {
         let table_top = FPB_T[FPB_T.len() - 1].iter().cloned().fold(0.0, f64::max);
         let mut first = None;
         let mut top = Some(table_top);
+        let mut seen: Vec<String> = Vec::new();
         for i in 0.. {
             let t = 900.0 + 2.0 * i as f64;
             if t > table_top {
@@ -76,12 +168,21 @@ fn c75_efficiency_sensitivity() {
                     top = Some(t);
                     break;
                 }
-                Err(_) => {}
+                Err(e) => {
+                    let kind = format!("{e:?}");
+                    if !seen.contains(&kind) {
+                        seen.push(kind);
+                    }
+                }
             }
         }
         let Some(f) = first else {
             let top = top.unwrap();
-            return format!("\"min_closable_fpb_K\": null, \"note\": \"no design point anywhere in the fuel-rich preburner table (scanned in 2 K steps up to its top, {top:.0} K)\"");
+            return CaseOut {
+                line: format!("\"min_closable_fpb_K\": null, \"note\": \"no design point anywhere in the fuel-rich preburner table (scanned in 2 K steps up to its top, {top:.0} K)\""),
+                point: None,
+                scan: Some((top, seen)),
+            };
         };
         let (mut lo, mut hi) = (f - 2.0, f);
         while hi - lo > 0.005 {
@@ -97,15 +198,34 @@ fn c75_efficiency_sensitivity() {
         q.opb_mixture_ratio = dsg.opb_mixture_ratio;
         q.fpb_mixture_ratio = dsg.fpb_mixture_ratio;
         let s = solve(&q, P0).unwrap();
-        format!(
+        let line = format!(
             "\"min_closable_fpb_K\": {hi:.2}, \"p_opb_bar\": {:.1}, \"p_fpb_bar\": {:.1}, \"opb_of\": {:.2}, \"fpb_of\": {:.4}",
             s.p_opb / 1e5,
             s.p_fpb / 1e5,
             dsg.opb_mixture_ratio,
             dsg.fpb_mixture_ratio
-        )
+        );
+        CaseOut { line, point: Some((q, s)), scan: None }
     };
-    let mut rows = vec![format!("  {{\"case\": \"nominal (SP-8107 SSME values)\", {}}}", run(&base))];
+    // D-101: checks on each case's output.
+    let mut worst: f64 = 0.0;
+    let mut unsolved: Vec<(String, f64, Vec<String>)> = Vec::new();
+    let mut points: Vec<(String, L1Params, L1Solution)> = Vec::new();
+    let mut record = |name: &str, o: &CaseOut| {
+        if let Some((q, s)) = &o.point {
+            let errs = point_errors(q, s);
+            assert!(errs.is_empty(), "{name}: {errs:?}");
+            worst = worst.max(power_residual(q, s));
+            points.push((name.to_string(), q.clone(), s.clone()));
+        }
+        if let Some((top, seen)) = &o.scan {
+            assert!(!seen.iter().any(|k| k.contains("NotConverged")), "{name}: the scan met a solver failure {seen:?}");
+            unsolved.push((name.to_string(), *top, seen.clone()));
+        }
+    };
+    let nominal = run(&base);
+    record("nominal (SP-8107 SSME values)", &nominal);
+    let mut rows = vec![format!("  {{\"case\": \"nominal (SP-8107 SSME values)\", {}}}", nominal.line)];
     type Set = fn(&mut L1Params, f64);
     let knobs: [(&str, (f64, f64), Set); 4] = [
         ("eta_pump_ox", (0.696, 0.781), |p, v| p.eta_pump_ox = v),
@@ -118,7 +238,9 @@ fn c75_efficiency_sensitivity() {
         for (lab, v) in [("low", lo), ("high", hi)] {
             let mut p = base.clone();
             set(&mut p, v);
-            let line = run(&p);
+            let out = run(&p);
+            record(&format!("{name} {lab} = {v}"), &out);
+            let line = out.line;
             if let Some(x) = line.split("\"min_closable_fpb_K\": ").nth(1).and_then(|t| t.split(',').next()).and_then(|t| t.parse::<f64>().ok()) {
                 mins.push(x);
             }
@@ -139,6 +261,23 @@ fn c75_efficiency_sensitivity() {
         std::fs::write(path, &text).unwrap();
     }
     assert_eq!(std::fs::read_to_string(path).unwrap_or_default(), text, "sensitivity_turbomachinery.json out of date");
+    // D-101: the unsolved cases and their reasons equal the report's null rows.
+    println!("C75: {} closing design points checked, largest shaft power residual {worst:.2e} (tolerance {POWER_TOL:e}); without a design point: {unsolved:?}", points.len());
+    let rep: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let nulls: Vec<(String, String)> = rep["cases"].as_array().unwrap().iter().filter(|r| r["min_closable_fpb_K"].is_null()).map(|r| (r["case"].as_str().unwrap().to_string(), r["note"].as_str().unwrap().to_string())).collect();
+    let ours: Vec<(String, String)> = unsolved.iter().map(|(n, top, _)| (n.clone(), format!("no design point anywhere in the fuel-rich preburner table (scanned in 2 K steps up to its top, {top:.0} K)"))).collect();
+    assert_eq!(ours, nulls, "cases without a design point differ from the report");
+    assert_eq!(points.len() + unsolved.len(), 9);
+    // D-101 counterexample: a bad implementation that ignores the changed
+    // efficiency: the nominal efficiencies evaluated at the preburner
+    // pressures of a case whose design point moved (eta_pump_fuel high).
+    let (name, q, s) = points.iter().find(|(n, ..)| n.starts_with("eta_pump_fuel high")).unwrap();
+    let mut ignored = q.clone();
+    ignored.eta_pump_fuel = base.eta_pump_fuel;
+    let wrong = solution_at(&ignored, P0, s.p_opb, s.p_fpb).unwrap();
+    let errs = point_errors(q, &wrong);
+    println!("C75: counterexample ({name} with the nominal pump efficiency): {errs:?}");
+    assert!(errs.iter().any(|e| e.starts_with("CH4 pump power")), "efficiency-blind implementation accepted: {errs:?}");
     let note = d["raptor"]["raptor3"]["l1"]["turbine_inlet_temperature_fpb"]["note"].as_str().unwrap_or("");
     assert!(adjust.abs() < spread || note.contains("超出類比不確定度"), "MA-002 adjustment {adjust:.2} K exceeds the analog uncertainty {spread:.1} K but the design value is not flagged");
 }
