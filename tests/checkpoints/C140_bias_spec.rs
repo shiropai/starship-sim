@@ -17,7 +17,11 @@
 //!      Allan minimum), which review D-83-1 rules out, gives σ(600 s) 40 % low
 //!      (gyro) and 17 % low (accelerometer) and is rejected by the same test;
 //!  (3) the pressure bias is the whole ±1 % FSO band as a uniform bound,
-//!      0.01 · range_max / √3 (relative 1e-5), recomputed here;
+//!      0.01 · range_max / √3 (relative 1e-5), recomputed here, and the
+//!      pressure white noise is the 2003 Model 2911 output-noise bound
+//!      (15 mV p-p over the 5 V full scale output, a = 7.5 mV, σ = a/√3;
+//!      review D-83-2 R1, 【舊版規格書】【推導】), relative 1e-3; the static
+//!      error band (±0.25 % FSO), a quasi-static envelope, is rejected as noise;
 //!  (4) try_from_bias_spec rejects a negative or non-finite term and accepts
 //!      the catalog terms.
 
@@ -117,9 +121,18 @@ fn c140_pressure_bias_is_the_whole_total_band() {
         let want = 0.01 * val(s, "range_max") / 3f64.sqrt();
         let got = val(s, "bias_turn_on");
         assert!((got / want - 1.0).abs() < 1e-5, "{id}: {got} vs {want}");
-        // Not split: the noise keeps the static band (±0.25 % FSO).
+        // Review D-83-2 R1: the white noise is the 2003 Model 2911 output-noise
+        // bound, 15 mV peak to peak over the 5 V full scale output, taken as a
+        // uniform bound a = 7.5 mV (sigma = a/sqrt 3), not the static error
+        // band (a quasi-static envelope, Gemini G-18).
+        let (noise_pp_v, fso_v) = (15e-3, 5.0);
+        let want_noise = 0.5 * noise_pp_v / fso_v * val(s, "range_max") / 3f64.sqrt();
+        let noise = val(s, "noise_sigma");
+        assert!((noise / want_noise - 1.0).abs() < 1e-3, "{id}: noise {noise} vs {want_noise}");
+        // Counterexample: the static error band (±0.25 % FSO) taken as noise.
         let static_band = 0.0025 * val(s, "range_max") / 3f64.sqrt();
-        assert!((val(s, "noise_sigma") / static_band - 1.0).abs() < 1e-3, "{id}: noise is not the static band");
+        assert!((static_band / want_noise - 1.0).abs() > 1e-3, "{id}: the static band would pass");
+        assert!((noise / static_band - 1.0).abs() > 1e-3, "{id}: noise is still the static band");
     }
 }
 

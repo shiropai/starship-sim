@@ -19,6 +19,13 @@ sources:
     kind: primary
     publisher: "NovAtel (OEM7 documentation)"
     date: "September 2026 (OEM7 document D100402 v6A, as recorded in data/reference/sensors/c79_c140_records.yaml)"
+  TABER_2911_2003:
+    title: "Taber Industries, MODEL 2911 Bonded Strain Gage Pressure Transducer data sheet (1 p., PDF CreationDate 2003-12-10, SHA-256 e197df546a28338f35da74f6992f142bffbf3783556731533fd78595c5ccee0c; superseded by the 10/2021 2911 Series data sheet, TABER_2911)"
+    url: https://www.tabertransducer.com/wp-content/uploads/2022/06/2911.pdf
+    kind: primary
+    publisher: "Taber Industries"
+    date: "2003-12 (PDF CreationDate 2003-12-10)"
+    read: "2026-12-18 by Gemini G-18 (row 8, p. 1 SPECIFICATIONS, word for word; review G-18-1 accepts it as a white-noise bound marked as the old revision); not re-read by Duet, the host is out of reach from this environment"
   TABER_2911:
     title: "Taber Industries, 2911 Series amplified pressure transducer data sheet (last revision 10/2021), read 2026-12-05"
     url: https://www.tabertransducer.com/wp-content/uploads/2022/06/Taber-2911-Data-Sheet-10-2021.pdf
@@ -550,16 +557,16 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: 995.2
+      value: 597.1
       unit: Pa
       status: analog
       kind: physical
       sources:
-        - TABER_2911
-      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
-      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+        - TABER_2911_2003
+      reference_system: "Taber Industries Model 2911 bonded strain gage pressure transducer, 2003 data sheet (same model, superseded by the 10/2021 2911 Series data sheet)"
+      pages: "Taber Model 2911 data sheet (2003-12) p. 1, SPECIFICATIONS: 'Output Noise: Less than 15 millivolts peak to peak at less than 300 kHz'; 'Full Scale Output: 5.000 ± 0.050 volts DC for a 50K ohm load or greater.'"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
+      note: "【舊版規格書】【推導】 C140 (D-83, review D-83-2 R1): white noise per sample from the 2003 Model 2911 data sheet, the same model's superseded revision (the current 10/2021 2911 Series data sheet gives no noise, RMS, PSD or bandwidth: 【找不到】, Gemini G-18 row 10). The output noise bound 15 mV peak to peak (< 300 kHz) is taken as a uniform bound a = 7.5 mV (half the peak-to-peak span); per GUM (JCGM 100:2008 §4.3.7) σ = a/√3 = 4.330 mV. Over the 5 V full scale output (same 5 VDC FSO in both revisions) that is 0.15 % FSO bound, σ = 0.0015/√3 = 0.0866 % FSO, of 100 psia: σ = 597.1 Pa. The static error band (±0.25 % FSO) is not used: it is the quasi-static envelope of linearity, hysteresis and repeatability at room temperature, not per-sample noise (Taber Performance Accuracy page, G-18 row 2). The noise is a < 300 kHz analog bound; the data-acquisition filter and rate (sample_rate) are not in the data sheet, so the bound is used as it stands (conservative for a band-limited DAQ). Quote as transcribed by Gemini G-18 row 8 (docs/gemini/deliverables/G-18_C140_taber2911.md); the maker's host is out of reach from this environment."
     bias_turn_on:
       value: 3980.69
       unit: Pa
@@ -570,7 +577,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). The data sheet does not say how the total band is combined, so it is not split: noise_sigma keeps the static band (±0.25 % FSO) and this bias keeps the whole total band. The two overlap (the static band is counted in both), which is conservative for a filter. Not read by the program yet."
+      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). Review D-83-2 R1: the bias keeps the whole total band (the total band is the RSS of the static band and the thermal zero and full-scale errors, Taber Performance Accuracy page, G-18 rows 2 and 4, so the two bands are nested and cannot be subtracted); the white noise is the separate 2003 output-noise bound in noise_sigma. Not read by the program yet."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -617,16 +624,16 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: 995.2
+      value: 597.1
       unit: Pa
       status: analog
       kind: physical
       sources:
-        - TABER_2911
-      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
-      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+        - TABER_2911_2003
+      reference_system: "Taber Industries Model 2911 bonded strain gage pressure transducer, 2003 data sheet (same model, superseded by the 10/2021 2911 Series data sheet)"
+      pages: "Taber Model 2911 data sheet (2003-12) p. 1, SPECIFICATIONS: 'Output Noise: Less than 15 millivolts peak to peak at less than 300 kHz'; 'Full Scale Output: 5.000 ± 0.050 volts DC for a 50K ohm load or greater.'"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
+      note: "【舊版規格書】【推導】 C140 (D-83, review D-83-2 R1): white noise per sample from the 2003 Model 2911 data sheet, the same model's superseded revision (the current 10/2021 2911 Series data sheet gives no noise, RMS, PSD or bandwidth: 【找不到】, Gemini G-18 row 10). The output noise bound 15 mV peak to peak (< 300 kHz) is taken as a uniform bound a = 7.5 mV (half the peak-to-peak span); per GUM (JCGM 100:2008 §4.3.7) σ = a/√3 = 4.330 mV. Over the 5 V full scale output (same 5 VDC FSO in both revisions) that is 0.15 % FSO bound, σ = 0.0015/√3 = 0.0866 % FSO, of 100 psia: σ = 597.1 Pa. The static error band (±0.25 % FSO) is not used: it is the quasi-static envelope of linearity, hysteresis and repeatability at room temperature, not per-sample noise (Taber Performance Accuracy page, G-18 row 2). The noise is a < 300 kHz analog bound; the data-acquisition filter and rate (sample_rate) are not in the data sheet, so the bound is used as it stands (conservative for a band-limited DAQ). Quote as transcribed by Gemini G-18 row 8 (docs/gemini/deliverables/G-18_C140_taber2911.md); the maker's host is out of reach from this environment."
     bias_turn_on:
       value: 3980.69
       unit: Pa
@@ -637,7 +644,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). The data sheet does not say how the total band is combined, so it is not split: noise_sigma keeps the static band (±0.25 % FSO) and this bias keeps the whole total band. The two overlap (the static band is counted in both), which is conservative for a filter. Not read by the program yet."
+      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). Review D-83-2 R1: the bias keeps the whole total band (the total band is the RSS of the static band and the thermal zero and full-scale errors, Taber Performance Accuracy page, G-18 rows 2 and 4, so the two bands are nested and cannot be subtracted); the white noise is the separate 2003 output-noise bound in noise_sigma. Not read by the program yet."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -802,16 +809,16 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 10,000 psia full scale = 68.95 MPa."
     noise_sigma:
-      value: 99517.0
+      value: 59710.3
       unit: Pa
       status: analog
       kind: physical
       sources:
-        - TABER_2911
-      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
-      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+        - TABER_2911_2003
+      reference_system: "Taber Industries Model 2911 bonded strain gage pressure transducer, 2003 data sheet (same model, superseded by the 10/2021 2911 Series data sheet)"
+      pages: "Taber Model 2911 data sheet (2003-12) p. 1, SPECIFICATIONS: 'Output Noise: Less than 15 millivolts peak to peak at less than 300 kHz'; 'Full Scale Output: 5.000 ± 0.050 volts DC for a 50K ohm load or greater.'"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 10,000 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3."
+      note: "【舊版規格書】【推導】 C140 (D-83, review D-83-2 R1): white noise per sample from the 2003 Model 2911 data sheet, the same model's superseded revision (the current 10/2021 2911 Series data sheet gives no noise, RMS, PSD or bandwidth: 【找不到】, Gemini G-18 row 10). The output noise bound 15 mV peak to peak (< 300 kHz) is taken as a uniform bound a = 7.5 mV (half the peak-to-peak span); per GUM (JCGM 100:2008 §4.3.7) σ = a/√3 = 4.330 mV. Over the 5 V full scale output (same 5 VDC FSO in both revisions) that is 0.15 % FSO bound, σ = 0.0015/√3 = 0.0866 % FSO, of 10,000 psia: σ = 59710.3 Pa. The static error band (±0.25 % FSO) is not used: it is the quasi-static envelope of linearity, hysteresis and repeatability at room temperature, not per-sample noise (Taber Performance Accuracy page, G-18 row 2). The noise is a < 300 kHz analog bound; the data-acquisition filter and rate (sample_rate) are not in the data sheet, so the bound is used as it stands (conservative for a band-limited DAQ). Quote as transcribed by Gemini G-18 row 8 (docs/gemini/deliverables/G-18_C140_taber2911.md); the maker's host is out of reach from this environment."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型，燃燒室壓力本身是校準值（C58）。
@@ -1599,16 +1606,16 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: 995.2
+      value: 597.1
       unit: Pa
       status: analog
       kind: physical
       sources:
-        - TABER_2911
-      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
-      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+        - TABER_2911_2003
+      reference_system: "Taber Industries Model 2911 bonded strain gage pressure transducer, 2003 data sheet (same model, superseded by the 10/2021 2911 Series data sheet)"
+      pages: "Taber Model 2911 data sheet (2003-12) p. 1, SPECIFICATIONS: 'Output Noise: Less than 15 millivolts peak to peak at less than 300 kHz'; 'Full Scale Output: 5.000 ± 0.050 volts DC for a 50K ohm load or greater.'"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
+      note: "【舊版規格書】【推導】 C140 (D-83, review D-83-2 R1): white noise per sample from the 2003 Model 2911 data sheet, the same model's superseded revision (the current 10/2021 2911 Series data sheet gives no noise, RMS, PSD or bandwidth: 【找不到】, Gemini G-18 row 10). The output noise bound 15 mV peak to peak (< 300 kHz) is taken as a uniform bound a = 7.5 mV (half the peak-to-peak span); per GUM (JCGM 100:2008 §4.3.7) σ = a/√3 = 4.330 mV. Over the 5 V full scale output (same 5 VDC FSO in both revisions) that is 0.15 % FSO bound, σ = 0.0015/√3 = 0.0866 % FSO, of 100 psia: σ = 597.1 Pa. The static error band (±0.25 % FSO) is not used: it is the quasi-static envelope of linearity, hysteresis and repeatability at room temperature, not per-sample noise (Taber Performance Accuracy page, G-18 row 2). The noise is a < 300 kHz analog bound; the data-acquisition filter and rate (sample_rate) are not in the data sheet, so the bound is used as it stands (conservative for a band-limited DAQ). Quote as transcribed by Gemini G-18 row 8 (docs/gemini/deliverables/G-18_C140_taber2911.md); the maker's host is out of reach from this environment."
     bias_turn_on:
       value: 3980.69
       unit: Pa
@@ -1619,7 +1626,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). The data sheet does not say how the total band is combined, so it is not split: noise_sigma keeps the static band (±0.25 % FSO) and this bias keeps the whole total band. The two overlap (the static band is counted in both), which is conservative for a filter. Not read by the program yet."
+      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). Review D-83-2 R1: the bias keeps the whole total band (the total band is the RSS of the static band and the thermal zero and full-scale errors, Taber Performance Accuracy page, G-18 rows 2 and 4, so the two bands are nested and cannot be subtracted); the white noise is the separate 2003 output-noise bound in noise_sigma. Not read by the program yet."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1666,16 +1673,16 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 100 psia full scale = 689,475.7 Pa."
     noise_sigma:
-      value: 995.2
+      value: 597.1
       unit: Pa
       status: analog
       kind: physical
       sources:
-        - TABER_2911
-      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
-      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+        - TABER_2911_2003
+      reference_system: "Taber Industries Model 2911 bonded strain gage pressure transducer, 2003 data sheet (same model, superseded by the 10/2021 2911 Series data sheet)"
+      pages: "Taber Model 2911 data sheet (2003-12) p. 1, SPECIFICATIONS: 'Output Noise: Less than 15 millivolts peak to peak at less than 300 kHz'; 'Full Scale Output: 5.000 ± 0.050 volts DC for a 50K ohm load or greater.'"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 100 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3. The sample rate is set by the data-acquisition system, not the transducer; its basis is in sample_rate."
+      note: "【舊版規格書】【推導】 C140 (D-83, review D-83-2 R1): white noise per sample from the 2003 Model 2911 data sheet, the same model's superseded revision (the current 10/2021 2911 Series data sheet gives no noise, RMS, PSD or bandwidth: 【找不到】, Gemini G-18 row 10). The output noise bound 15 mV peak to peak (< 300 kHz) is taken as a uniform bound a = 7.5 mV (half the peak-to-peak span); per GUM (JCGM 100:2008 §4.3.7) σ = a/√3 = 4.330 mV. Over the 5 V full scale output (same 5 VDC FSO in both revisions) that is 0.15 % FSO bound, σ = 0.0015/√3 = 0.0866 % FSO, of 100 psia: σ = 597.1 Pa. The static error band (±0.25 % FSO) is not used: it is the quasi-static envelope of linearity, hysteresis and repeatability at room temperature, not per-sample noise (Taber Performance Accuracy page, G-18 row 2). The noise is a < 300 kHz analog bound; the data-acquisition filter and rate (sample_rate) are not in the data sheet, so the bound is used as it stands (conservative for a band-limited DAQ). Quote as transcribed by Gemini G-18 row 8 (docs/gemini/deliverables/G-18_C140_taber2911.md); the maker's host is out of reach from this environment."
     bias_turn_on:
       value: 3980.69
       unit: Pa
@@ -1686,7 +1693,7 @@ sensors:
       reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
       pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). The data sheet does not say how the total band is combined, so it is not split: noise_sigma keeps the static band (±0.25 % FSO) and this bias keeps the whole total band. The two overlap (the static band is counted in both), which is conservative for a filter. Not read by the program yet."
+      note: "【推導】 C140 (D-83, review D-83-1 question 4): σ of a constant bias over the run (BiasedSensor bias0) from the whole total error band ±1 % FSO of 100 psia, a uniform bound: σ = a/√3 = 6894.757/√3 = 3980.69 Pa (GUM JCGM 100:2008 §4.3.7). Review D-83-2 R1: the bias keeps the whole total band (the total band is the RSS of the static band and the thermal zero and full-scale errors, Taber Performance Accuracy page, G-18 rows 2 and 4, so the two bands are nested and cannot be subtracted); the white noise is the separate 2003 output-noise bound in noise_sigma. Not read by the program yet."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。
@@ -1842,16 +1849,16 @@ sensors:
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
       note: "C79: 10,000 psia full scale = 68.95 MPa."
     noise_sigma:
-      value: 99517.0
+      value: 59710.3
       unit: Pa
       status: analog
       kind: physical
       sources:
-        - TABER_2911
-      reference_system: "Taber Industries 2911 Series bonded-foil strain-gage pressure transducer (rocket and missile applications)"
-      pages: "Taber 2911 data sheet p.2: MEOP 2 psi through 30,000 psi, absolute/gauge/vented options; static error band ±0.25 % FSO (BFSL, RSS); total error band ±1 % FSO over the compensated temperature range"
+        - TABER_2911_2003
+      reference_system: "Taber Industries Model 2911 bonded strain gage pressure transducer, 2003 data sheet (same model, superseded by the 10/2021 2911 Series data sheet)"
+      pages: "Taber Model 2911 data sheet (2003-12) p. 1, SPECIFICATIONS: 'Output Noise: Less than 15 millivolts peak to peak at less than 300 kHz'; 'Full Scale Output: 5.000 ± 0.050 volts DC for a 50K ohm load or greater.'"
       similarity: "Same class of real hardware (同級真實硬體): flight-type strain-gage pressure transducer offered for rocket applications; SpaceX does not publish which transducer it flies and this is not a claim that it uses the 2911."
-      note: "C79: static error band ±0.25 % FSO of 10,000 psia; per GUM (JCGM 100:2008 §4.3.7) a bound ±a with no further information is a uniform distribution, sigma = a/√3."
+      note: "【舊版規格書】【推導】 C140 (D-83, review D-83-2 R1): white noise per sample from the 2003 Model 2911 data sheet, the same model's superseded revision (the current 10/2021 2911 Series data sheet gives no noise, RMS, PSD or bandwidth: 【找不到】, Gemini G-18 row 10). The output noise bound 15 mV peak to peak (< 300 kHz) is taken as a uniform bound a = 7.5 mV (half the peak-to-peak span); per GUM (JCGM 100:2008 §4.3.7) σ = a/√3 = 4.330 mV. Over the 5 V full scale output (same 5 VDC FSO in both revisions) that is 0.15 % FSO bound, σ = 0.0015/√3 = 0.0866 % FSO, of 10,000 psia: σ = 59710.3 Pa. The static error band (±0.25 % FSO) is not used: it is the quasi-static envelope of linearity, hysteresis and repeatability at room temperature, not per-sample noise (Taber Performance Accuracy page, G-18 row 2). The noise is a < 300 kHz analog bound; the data-acquisition filter and rate (sample_rate) are not in the data sheet, so the bound is used as it stands (conservative for a band-limited DAQ). Quote as transcribed by Gemini G-18 row 8 (docs/gemini/deliverables/G-18_C140_taber2911.md); the maker's host is out of reach from this environment."
     basis:
       status: product_choice
       note: 模擬器自訂的儀器；沒有公開資料指出 SpaceX 在此位置裝這類感測器。數值來自 L1 模型（RVac 假設與海平面引擎共用燃燒室，C46）。
