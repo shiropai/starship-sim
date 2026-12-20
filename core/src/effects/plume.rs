@@ -6,13 +6,19 @@
 //! * [`mach_disk_distance`]: distance from the nozzle exit plane to the Mach
 //!   disk of an underexpanded jet, from the correlation
 //!   L_MD / D = sqrt(eta0 / 2.4), eta0 = p0 / p_a
-//!   (Crist, Sherman & Glass 1966, as stated in J. Fluid Mech. vol. 1000,
-//!   A60, 2024, eq. (5.2); arXiv 2404.07329). The paper notes the form is
-//!   less valid for eta0 < 5. It is checked in C127 against the sonic-nozzle
-//!   measurements of NASA TR R-6 (Love et al. 1959) Fig. 8(a), which cover
-//!   eta0 up to about 201 for an air jet (gamma_j = 1.400). Inputs outside
+//!   as restated in J. Fluid Mech. vol. 1000, A60, 2024, eq. (5.2)
+//!   (arXiv 2404.07329), which attributes it to Crist, Sherman & Glass 1966.
+//!   【二手重述】: the 1966 paper was not read ([`CRIST_1966_STATUS`]), so the
+//!   divisor is the JFM one (1/sqrt(2.4) = 0.645), not the 0.67 often quoted
+//!   (supervisor D-36 review 1). The paper notes the form is less valid for
+//!   eta0 < 5. C127 compares it with the sonic-nozzle measurements of NASA
+//!   TR R-6 (Love et al. 1959) Fig. 8(a), eta0 up to about 201 for an air jet
+//!   (gamma_j = 1.400), as a report only: neither source gives a tolerance,
+//!   so the Mach disk is unverified ([`MACH_DISK_VALIDATION`]). Inputs outside
 //!   that tested range (supersonic exit, other gamma, eta0 < 5 or > 201)
-//!   return [`PlumeError::OutsideCorrelation`]; nothing is extrapolated.
+//!   return [`PlumeError::OutsideCorrelation`]; nothing is extrapolated. Every
+//!   Raptor 3 exit is supersonic, so it is always outside: a Mach disk drawn
+//!   for it is art direction and carries [`MACH_DISK_ART_FLAG`].
 //! * [`initial_boundary_angle`]: inclination of the jet boundary at the
 //!   nozzle lip, from the Prandtl–Meyer expansion of the exit flow to ambient
 //!   pressure (NACA Report 1135 eqs. (44) and (171c); the method of TR R-6
@@ -38,6 +44,17 @@ pub const ETA0_MIN: f64 = 5.0;
 pub const ETA0_MAX: f64 = 201.0;
 /// Ratio of specific heats of the TR R-6 jets (air, gamma_j = 1.400).
 pub const GAMMA_TESTED: f64 = 1.4;
+/// Source status of the Mach disk divisor (supervisor D-36 review 1).
+pub const MACH_DISK_SOURCE_FLAG: &str =
+    "【二手重述】 J. Fluid Mech. 1000 A60 (2024) eq. (5.2), attributed there to Crist, Sherman & Glass 1966";
+/// The 1966 primary paper (AIAA J. 4(1), 68–71) is cited but was not read.
+pub const CRIST_1966_STATUS: &str = "primary_cited_not_yet_read";
+/// No tolerance is published with the correlation or with TR R-6, so the
+/// C127 comparison is a report and the Mach disk is not validated.
+pub const MACH_DISK_VALIDATION: &str = "unverified: TR R-6 Fig. 8(a) comparison is report-only (no published tolerance)";
+/// Flag for a Mach disk shown where the correlation does not apply (every
+/// Raptor 3 exit: supersonic, gamma not 1.4): art direction, not physics.
+pub const MACH_DISK_ART_FLAG: &str = "【美術設定】 Mach disk outside the correlation's range (supersonic exit / gamma ≠ 1.4); not a model result";
 /// Slack when comparing gamma and the exit Mach number with the tested
 /// values (numerical, not physics).
 pub const MATCH_TOL: f64 = 1e-6;

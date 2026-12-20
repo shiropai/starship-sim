@@ -15,15 +15,18 @@
 - Close clusters of symbols may have merged into one point; this is a limit of the reading, not of the data.
 - Conversion: sonic exit, gamma 1.4, p0/p_j = 1.2^3.5 = 1.8929.
 
-## Result (C127_plume_mach_disk.rs)
+## Result (C127_plume_mach_disk.rs) — report only
 
 Model/measurement for the 29 points with p0/p_a in [5, 201]: 0.950 to 1.144. The worst points are at the high end (1.098 at 171, 1.144 at 200.6); 1.088 at 5.28.
 
-The ±15 % band is 【推導】: neither TR R-6 nor JFM 1000 A60 gives a tolerance (TR R-6 p. 5 says only that accuracy falls slightly as p_j/p_inf rises). The band was fixed after the ratios above had been looked at. This is disclosed in the PR and asked about there.
+Supervisor D-36 review 1 (2026-12-17) rulings, applied:
 
-With the constant often quoted for Crist, Sherman & Glass (0.67·sqrt(p0/p_a)) the ratio at p0/p_a 200.6 is about 1.19 and would leave the band. The primary paper (AIAA J. 4(1), 68–71, 1966) is paywalled and was not read: 【找不到】 primary.
+- **Question 2 (±15 %):** neither TR R-6 nor JFM 1000 A60 gives a tolerance (TR R-6 p. 5 says only that accuracy falls slightly as p_j/p_inf rises), and the ±15 % was fixed after the ratios above had been looked at, so it is **not a validation threshold**. The 29-point comparison is report-only (`c127_mach_disk_vs_tr_r6_report_only` prints the ratio range). The ±15 % stays as a **regression check** (`c127_mach_disk_regression_not_validation`), named and commented as such. The C127 Mach disk is **unverified** until a sourced tolerance exists (`MACH_DISK_VALIDATION`).
+- **Detection resolution of the regression check** (printed, as in D-52 / C133): it catches the constant scaled by ≥ 1.005 or ≤ 0.895, and the exponent 1/2 off by ≥ +0.0010 or −0.0363. The asymmetry comes from the ratio range above (the high end already sits at 1.144).
+- **Question 1 (constant and range):** the divisor is the JFM 2024 eq. (5.2) one, 1/sqrt(2.4) ≈ 0.645, flagged 【二手重述】 (`MACH_DISK_SOURCE_FLAG`). Crist, Sherman & Glass 1966 (AIAA J. 4(1), 68–71) is `primary_cited_not_yet_read` (`CRIST_1966_STATUS`); the 0.67 often quoted for it is not used (with it the ratio at p0/p_a 200.6 would be about 1.19). The range stays sonic exit, gamma 1.400, p0/p_a in [5, 201], no extrapolation. Every Raptor 3 exit is supersonic, so the model always returns OutsideCorrelation for it; a Mach disk drawn on screen for Raptor 3 is art direction and must carry `MACH_DISK_ART_FLAG` 【美術設定】.
+- **Follow-up work named by the review, not done in D-36:** (a) digitize TR R-6 Figs. 8(b)–(e) (supersonic nozzles, M_j 1.5–3, air); (b) Gemini to obtain Crist, Sherman & Glass 1966 or Ashkenas & Sherman 1966 with their stated data scatter, and data for gases with gamma other than 1.4.
 
-Accepted range: p0/p_a in [5, 201], sonic exit, gamma 1.400. Everything else returns OutsideCorrelation, including supersonic bells (no public supersonic-nozzle Mach disk data were found in a form usable here; TR R-6 Figs. 8(b)–(e) cover M_j 1.5–3 for air and were not digitized).
+Accepted range: p0/p_a in [5, 201], sonic exit, gamma 1.400. Everything else returns OutsideCorrelation, including supersonic bells.
 
 ## Initial jet-boundary angle
 
