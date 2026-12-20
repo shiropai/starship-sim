@@ -320,3 +320,7 @@ path = "../tests/checkpoints/C133_separation_tp1207.rs"
 [[test]]
 name = "C105_true_atmosphere"
 path = "../tests/checkpoints/C105_true_atmosphere.rs"
+
+[[test]]
+name = "C105_era5_vs_sounding"
+path = "../tests/checkpoints/C105_era5_vs_sounding.rs"
