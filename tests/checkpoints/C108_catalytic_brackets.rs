@@ -15,6 +15,7 @@
 //! Starship (data/reference/c108_catalysis/brackets.yaml).
 
 use starship_core::thermo::catalytic::{try_goulard_factor, try_rate_constant};
+use starship_core::thermo::catalytic::{crossover_temperatures, try_low_catalytic_gamma, try_piecewise_gamma, ArrheniusFit, Lower};
 
 fn yaml() -> serde_yaml::Value {
     let p = format!("{}/../data/reference/c108_catalysis/brackets.yaml", env!("CARGO_MANIFEST_DIR"));
@@ -256,4 +257,114 @@ fn counterexamples_are_rejected() {
     assert_ne!(pr < ps, gs < gr);
     // Outside every stated range there is no γ (no extrapolation).
     assert!(gamma(&pieces(&y, "sic_sic", "oxygen"), 1000.0).is_none());
+}
+
+// D-100 (supervisor round 7 follow-up 11): low-catalytic bracket chosen by
+// wall temperature. Pass (fixed before the run): (1) the oxygen crossover
+// computed by the module from the fit coefficients equals the one found here
+// by an independent 0.01 K scan of the yaml fits within 0.01 K, and agrees
+// with D-90's reported "about 1505 K" (1 K scan) within 1 K; nitrogen has no
+// crossover in 1255 - 1644 K; (2) on both sides of the oxygen crossover the
+// module returns the smaller γ and names the right fit (RCG at 1300 and
+// 1500 K, SiC/SiC at 1510 and 1640 K), and for nitrogen RCG over the whole
+// range; (3) a wall temperature outside either fit's range is an error;
+// (4) counterexample: a selector that always takes RCG (D-90's ordering at
+// 1255 K applied everywhere) returns the larger γ above the crossover and is
+// rejected by the check of (2).
+
+fn fits(y: &serde_yaml::Value, mat: &str, species: &str) -> Vec<ArrheniusFit> {
+    pieces(y, mat, species).iter().map(|p| ArrheniusFit { a: p.a, b: p.b, t_min: p.t_min, t_max: p.t_max }).collect()
+}
+
+/// Check (2): `got` is the smaller γ of the two yaml fits at `t`, from the
+/// named fit (independent of the module: the test's own `gamma`).
+fn is_low_bracket(y: &serde_yaml::Value, species: &str, t: f64, got: (f64, Lower)) -> bool {
+    let (gr, gs) = (gamma(&pieces(y, "rcg", species), t).unwrap(), gamma(&pieces(y, "sic_sic", species), t).unwrap());
+    let want = if gs < gr { (gs, Lower::Second) } else { (gr, Lower::First) };
+    got.1 == want.1 && (got.0 / want.0 - 1.0).abs() < 1e-12
+}
+
+#[test]
+fn d100_crossover_is_computed_from_the_fits() {
+    let y = yaml();
+    let ov = y["overlap_k"].as_sequence().unwrap();
+    let (t0, t1) = (ov[0].as_f64().unwrap(), ov[1].as_f64().unwrap());
+    for (s, want_n) in [("oxygen", 1usize), ("nitrogen", 0)] {
+        let x = crossover_temperatures(&fits(&y, "rcg", s), &fits(&y, "sic_sic", s));
+        // Independent scan of the yaml fits, 0.01 K steps over the common range.
+        let (rcg, sic) = (pieces(&y, "rcg", s), pieces(&y, "sic_sic", s));
+        let mut scan = Vec::new();
+        let mut last = None;
+        let mut k = 0u32;
+        loop {
+            let t = t0 + 0.01 * k as f64;
+            if t > t1 {
+                break;
+            }
+            let order = gamma(&rcg, t).unwrap() < gamma(&sic, t).unwrap();
+            if last.is_some_and(|l| l != order) {
+                scan.push(t);
+            }
+            last = Some(order);
+            k += 1;
+        }
+        println!("D-100 {s}: crossover from the coefficients {x:?}, from the 0.01 K scan {scan:?}");
+        assert_eq!(x.len(), want_n, "{s}: {x:?}");
+        assert_eq!(scan.len(), want_n, "{s}: scan {scan:?}");
+        for (a, b) in x.iter().zip(&scan) {
+            assert!((a - b).abs() <= 0.01, "{s}: {a} vs scan {b}");
+        }
+    }
+    // D-90 (PR #96, test output): "oxygen at about 1505 K" from a 1 K scan.
+    let xo = crossover_temperatures(&fits(&y, "rcg", "oxygen"), &fits(&y, "sic_sic", "oxygen"))[0];
+    assert!((xo - 1505.0).abs() <= 1.0, "oxygen crossover {xo} K vs D-90 about 1505 K");
+}
+
+#[test]
+fn d100_low_bracket_on_both_sides_of_the_crossover() {
+    let y = yaml();
+    let (ro, so) = (fits(&y, "rcg", "oxygen"), fits(&y, "sic_sic", "oxygen"));
+    let xo = crossover_temperatures(&ro, &so)[0];
+    for (t, side) in [(1300.0, Lower::First), (1500.0, Lower::First), (1510.0, Lower::Second), (1640.0, Lower::Second)] {
+        let got = try_low_catalytic_gamma(&ro, &so, t).unwrap();
+        println!("D-100 oxygen {t} K: low bracket {:?} gamma {:.4e} (crossover {xo:.2} K)", got.1, got.0);
+        assert_eq!(got.1, side, "oxygen {t} K");
+        assert!(is_low_bracket(&y, "oxygen", t, got), "oxygen {t} K");
+    }
+    let (rn, sn) = (fits(&y, "rcg", "nitrogen"), fits(&y, "sic_sic", "nitrogen"));
+    for t in [1255.0, 1400.0, 1575.0, 1576.0, 1644.0] {
+        let got = try_low_catalytic_gamma(&rn, &sn, t).unwrap();
+        assert_eq!(got.1, Lower::First, "nitrogen {t} K");
+        assert!(is_low_bracket(&y, "nitrogen", t, got), "nitrogen {t} K");
+    }
+    // The single-fit evaluation agrees with the test's own γ.
+    assert!((try_piecewise_gamma(&ro, 1400.0).unwrap() / gamma(&pieces(&y, "rcg", "oxygen"), 1400.0).unwrap() - 1.0).abs() < 1e-12);
+}
+
+#[test]
+fn d100_out_of_range_is_an_error() {
+    let y = yaml();
+    let (ro, so) = (fits(&y, "rcg", "oxygen"), fits(&y, "sic_sic", "oxygen"));
+    for t in [1000.0, 1254.9, 1644.1, 2000.0, 0.0, -5.0, f64::NAN, f64::INFINITY] {
+        assert!(try_low_catalytic_gamma(&ro, &so, t).is_err(), "{t} K accepted");
+    }
+    // Inside RCG's own range but outside SiC/SiC's: still an error.
+    assert!(try_piecewise_gamma(&ro, 1000.0).is_ok());
+    assert!(try_low_catalytic_gamma(&ro, &so, 1000.0).is_err());
+    assert!(try_low_catalytic_gamma(&ro, &so, 1255.0).is_ok() && try_low_catalytic_gamma(&ro, &so, 1644.0).is_ok());
+}
+
+#[test]
+fn d100_counterexample_always_rcg_is_rejected() {
+    let y = yaml();
+    let (ro, so) = (fits(&y, "rcg", "oxygen"), fits(&y, "sic_sic", "oxygen"));
+    let always_rcg = |t: f64| (try_piecewise_gamma(&ro, t).unwrap(), Lower::First);
+    assert!(is_low_bracket(&y, "oxygen", 1300.0, always_rcg(1300.0)), "below the crossover the bad selector happens to agree");
+    assert!(!is_low_bracket(&y, "oxygen", 1600.0, always_rcg(1600.0)), "always-RCG selector accepted above the crossover");
+    // And a selector that swaps the comparison is rejected below it.
+    let swapped = |t: f64| {
+        let (g1, g2) = (try_piecewise_gamma(&ro, t).unwrap(), try_piecewise_gamma(&so, t).unwrap());
+        if g2 > g1 { (g2, Lower::Second) } else { (g1, Lower::First) }
+    };
+    assert!(!is_low_bracket(&y, "oxygen", 1300.0, swapped(1300.0)));
 }
