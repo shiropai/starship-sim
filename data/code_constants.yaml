@@ -151,6 +151,11 @@ literals:
     "5.0": { count: 1, kind: sourced, ref: "Upper Mi edge of the Schmucker criterion: 'For Mi the value 5 should not be exceeded', NASA TM-77396 p. 39 (C133)" }
     "3.0": { count: 1, kind: math, why: "gamma <= 1 + 2/3 = 5/3 (monatomic ideal gas, domain check)" }
     "50.0": { count: 1, kind: numerical, why: "Upper end of the supersonic area-Mach bisection bracket (M <= 50)" }
+    "1.082": { count: 1, kind: analog, ref: "TP-1207 contoured-nozzle criterion p_s/p_a = 1.082 - 0.363 Ms + 0.0386 Ms^2, a fit to other nozzles' cold-flow data: Morrisette & Goldberg, NASA TP-1207 (1978, NTRS 19780022611) p. 9 eq. (10) (C133, D-103)" }
+    "0.363": { count: 1, kind: analog, ref: "Coefficient of Ms in TP-1207 eq. (10), p. 9 (C133, D-103)" }
+    "0.0386": { count: 1, kind: analog, ref: "Coefficient of Ms^2 in TP-1207 eq. (10), p. 9 (C133, D-103)" }
+    "2.4": { count: 1, kind: sourced, ref: "Lower Ms edge of TP-1207 eq. (10): 'between Ms = 2.4 and Ms = 4.5', NASA TP-1207 p. 9 (C133, D-103)" }
+    "4.5": { count: 1, kind: sourced, ref: "Upper Ms edge of TP-1207 eq. (10), NASA TP-1207 p. 9 (C133, D-103)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual:
