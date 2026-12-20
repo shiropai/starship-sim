@@ -1,6 +1,6 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 99,
+ "total": 100,
  "missing_counts": {
   "title": 0,
   "publisher": 2,
@@ -9,7 +9,7 @@
   "read": 49,
   "url_not_http": 0
  },
- "complete": 39,
+ "complete": 40,
  "sources": [
   {
    "file": "data/aero_analogs.yaml",
@@ -1413,6 +1413,33 @@
     "read": {
      "field": null,
      "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "TABER_2911_2003",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": "date",
+     "hint": "2003-12-10"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
     }
    },
    "missing": []
