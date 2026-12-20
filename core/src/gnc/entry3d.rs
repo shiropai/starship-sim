@@ -15,7 +15,7 @@
 //! The spherical-coordinate form of the same equations (Lu & Rao, AIAA
 //! 2004-0702 eqs. 1–6) is cross-checked numerically in the C76 test.
 
-use super::check::{self, InputError};
+use crate::check::{self, InputError};
 use crate::env::constants::OMEGA_EARTH;
 use crate::env::gravity;
 use nalgebra::Vector3;

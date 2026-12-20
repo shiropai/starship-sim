@@ -2,6 +2,8 @@
  "note": "C74: SHA-256 of every offline result, input and generator; tools/regenerate_offline.py reproduces the results in CI.",
  "msis_source": {
   "url": "https://spdf.gsfc.nasa.gov/pub/models/old_nonpublic/old_models_from_nssdc/atmospheric/msis/nrlmsise00/nrlmsise00_sub.for",
+  "mirror_url": "https://raw.githubusercontent.com/timduly4/pyglow/1988757f3b6a4bd5ed98266a3fb1dc64f2513fc5/static/nrlmsise00_sub.for",
+  "mirror_note": "byte-identical transport copy, not the source (位元相同的傳輸副本，非來源)",
   "sha256": "5fc43b10dbd88bdbfbb7c3cf49b9a10ce1016f6183fd3b7396205d43d4ae9f0e"
  },
  "files": {

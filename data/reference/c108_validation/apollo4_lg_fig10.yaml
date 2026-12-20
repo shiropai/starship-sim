@@ -1,0 +1,153 @@
+# Apollo 4 (spacecraft 017), Lee & Goodrich (1972, NASA TN D-6792), Fig. 10
+# (p. 31, PDF page 41): "Radiative heating rates measured at the stagnation
+# point of spacecraft 017 compared with theoretical predictions." Printed upside
+# down; pixel coordinates below are on the page turned 180 degrees. y: heating
+# rate, Btu/ft^2-sec; x: time from launch, s. The flight data are drawn as a
+# hatched band; its upper and lower edges are digitized. Not digitized: the
+# theory curves (heavy lines), which were masked out.
+# Text (pp. 6-7): the stagnation radiometer (9 deg view angle) measured only
+# visible and infrared intensities, converted to heating rates with the ratio
+# of theoretical heating rate to theoretical intensity; the dip at peak heating
+# and the drift after 30 050 s are attributed to the radiometer (ablation
+# products in the cavity, body temperature), not to the flow.
+# D-46 (C108). Digitized 2026-12-14 by Duet; regenerate with the commands in
+# tools/c108_digitize_yaml.py. The page image is not committed.
+source:
+  id: lee_goodrich1972
+  title: "The Aerothermodynamic Environment of the Apollo Command Module During Superorbital Entry"
+  author: "Dorothy B. Lee; Winston D. Goodrich"
+  publisher: "NASA Manned Spacecraft Center"
+  report: "NASA TN D-6792 (MSC S-267)"
+  date: "1972-04"
+  url: "https://ntrs.nasa.gov/api/citations/19720016296/downloads/19720016296.pdf"
+  ntrs_id: "19720016296"
+  sha256: "cfbfed79152b5eb1fdea4b91d7428dfb851ed433d9f00dfc4e8a21c8ba3b1e94"
+  bytes: 9943168
+  read_date: "2026-12-14"
+  page_offset_note: "printed page n is PDF page n+10"
+figure:
+  number: "10"
+  caption: "Radiative heating rates measured at the stagnation point of spacecraft 017 compared with theoretical predictions."
+  page: 31
+  pdf_page: 41
+  rotated: "180 deg"
+  quantity: "stagnation-point radiative heating rate from the radiometer (visible and infrared), flight data band"
+  units: { t_s: "s (axis label: Entry time, sec; the clock of Ried Table I, from launch)", value: "Btu/ft^2-sec" }
+  axes: { x: { name: t_s, min: 29990, max: 30090 }, y: { name: value, min: 0, max: 120 } }
+  report_caveats:
+    - "dip at peak heating and drift after 30 050 s attributed to the radiometer (pp. 6-7)"
+    - "Radiative measurements are presented in this report for completeness of data presentation only. (p. 6)"
+capture:
+  pdf_page: 41
+  render: "pdftoppm -r 600 -f 41 -l 41 -gray, then turned 180 degrees"
+  axes: "tools/c108_digitize_apollo4.py: the two axis lines (straight-line fits), their corner (29 990 s, 0) and the tick marks on each axis (each over 90 % dark 6..30 px off the axis; ticks hidden by the band are left out), intersected with their axis; affine map by least squares"
+  fits: "per column (every 1 s from 30 001 s): the outermost dark runs of the hatching cluster (runs at most 60 px apart); an edge is dropped where its run is longer than 30 px, touches a heavy stroke (opening with an 11 x 11 box), or lies within 8 px of the axis"
+  uncertainty_rule: "measured axis: calibration max abs residual + max(2 px, |A - B| px) / (px per unit); sampling axis: calibration max abs residual. A = centre of the dark run at the sampled column (row), B = straight line through the run centres of the +-12 neighbouring columns (rows) at it; the value is B. A bound, not a standard deviation."
+  original_figure_committed: false
+  scripts:
+    - { path: tools/c108_digitize_common.py, sha256: 1d341e4612ae5703c6b54f14264c420877d6b97de32dd65377d76b5841ac2eaf }
+    - { path: tools/c108_digitize_fire2.py, sha256: 20b98972978f96230a1bd45c3a21008f8735afef21b7b8ccbd7e71e7e3ddc03d }
+    - { path: tools/c108_digitize_apollo4.py, sha256: 21b75a2bf8ad0499acae1340636e4d9de3de7467dbb4315ee5290fd7cbd7121f }
+    - { path: tools/c108_digitize_yaml.py, sha256: bbfaa119ced7e8adccf6af2a3e4c1d5c4114ef1d7f5a1adfce2e73bbf475b6c1 }
+calibration:
+  max_abs_residual: { t_s: 0.085700, value: 0.224500 }
+  px_per_unit: { t_s: 47.4600, value: 23.6000 }
+  columns: [col_px, row_px, t_s, value]
+  points:
+    - [1315.59, 3821.98, 29990, 0]
+    - [1798.00, 3820.16, 30000, 0]
+    - [2271.00, 3818.37, 30010, 0]
+    - [2747.00, 3816.57, 30020, 0]
+    - [3221.00, 3814.77, 30030, 0]
+    - [3694.00, 3812.98, 30040, 0]
+    - [4165.00, 3811.20, 30050, 0]
+    - [4637.50, 3809.41, 30060, 0]
+    - [1310.16, 3356.50, 29990, 20]
+    - [1304.67, 2885.50, 29990, 40]
+    - [1299.15, 2411.50, 29990, 60]
+    - [1293.68, 1941.50, 29990, 80]
+    - [1288.13, 1465.50, 29990, 100]
+    - [1282.57, 988.50, 29990, 120]
+edge_columns: [edge, t_s, value, u_t_s, u_value, page_A, page_B]
+edges:
+  - [upper, 30005.017, 3.87, 0.086, 0.31, [2031.00, 3732.00], [2031.00, 3730.31]]
+  - [upper, 30007.042, 7.35, 0.086, 0.31, [2126.00, 3648.00], [2126.00, 3647.71]]
+  - [upper, 30008.050, 6.86, 0.086, 0.31, [2174.00, 3658.00], [2174.00, 3658.90]]
+  - [upper, 30010.102, 14.20, 0.086, 0.31, [2269.00, 3484.00], [2269.00, 3485.33]]
+  - [upper, 30012.116, 15.99, 0.086, 0.31, [2364.00, 3442.00], [2364.00, 3442.44]]
+  - [upper, 30014.127, 17.44, 0.086, 0.31, [2459.00, 3408.00], [2459.00, 3407.83]]
+  - [upper, 30016.123, 19.65, 0.086, 0.31, [2553.00, 3354.00], [2553.00, 3355.25]]
+  - [upper, 30017.147, 21.50, 0.086, 0.31, [2601.00, 3312.00], [2601.00, 3311.37]]
+  - [upper, 30018.152, 23.66, 0.086, 0.31, [2648.00, 3259.00], [2648.00, 3259.96]]
+  - [upper, 30021.236, 34.08, 0.086, 0.31, [2791.00, 3014.00], [2791.00, 3013.36]]
+  - [upper, 30022.258, 38.83, 0.086, 0.31, [2838.00, 2901.00], [2838.00, 2901.07]]
+  - [upper, 30029.642, 96.22, 0.086, 0.31, [3170.00, 1546.00], [3170.00, 1545.33]]
+  - [upper, 30030.663, 97.71, 0.086, 0.31, [3218.00, 1509.00], [3218.00, 1509.84]]
+  - [upper, 30033.673, 100.22, 0.086, 0.31, [3360.00, 1449.00], [3360.00, 1449.96]]
+  - [upper, 30040.456, 68.75, 0.086, 0.31, [3692.00, 2190.00], [3692.00, 2190.65]]
+  - [upper, 30042.416, 62.62, 0.086, 0.31, [3787.00, 2335.00], [3787.00, 2334.92]]
+  - [upper, 30043.409, 59.84, 0.086, 0.62, [3835.00, 2391.00], [3835.00, 2400.28]]
+  - [upper, 30047.313, 45.17, 0.086, 0.31, [4025.00, 2746.00], [4025.00, 2745.37]]
+  - [upper, 30048.306, 45.49, 0.086, 0.31, [4072.00, 2738.00], [4072.00, 2737.71]]
+  - [upper, 30052.113, 16.46, 0.086, 0.31, [4262.00, 3423.00], [4262.00, 3421.65]]
+  - [upper, 30062.076, 12.73, 0.086, 0.31, [4736.00, 3508.00], [4736.00, 3507.12]]
+  - [upper, 30066.101, 15.77, 0.086, 0.31, [4926.00, 3433.00], [4926.00, 3434.62]]
+  - [upper, 30068.111, 17.06, 0.086, 0.31, [5021.00, 3404.00], [5021.00, 3403.52]]
+  - [upper, 30070.083, 12.68, 0.086, 0.31, [5116.00, 3508.00], [5116.00, 3506.42]]
+  - [upper, 30072.108, 16.13, 0.086, 0.31, [5211.00, 3424.00], [5211.00, 3424.67]]
+  - [upper, 30073.096, 15.72, 0.086, 0.31, [5258.00, 3434.00], [5258.00, 3434.06]]
+  - [upper, 30074.114, 16.61, 0.086, 0.31, [5306.00, 3412.00], [5306.00, 3412.75]]
+  - [upper, 30075.104, 16.61, 0.086, 0.31, [5353.00, 3414.00], [5353.00, 3412.62]]
+  - [upper, 30076.136, 19.65, 0.086, 0.31, [5401.00, 3340.00], [5401.00, 3340.50]]
+  - [upper, 30077.135, 20.98, 0.086, 0.31, [5448.00, 3308.00], [5448.00, 3308.91]]
+  - [upper, 30078.117, 16.56, 0.086, 0.31, [5496.00, 3415.00], [5496.00, 3412.92]]
+  - [upper, 30079.121, 18.60, 0.086, 0.31, [5543.00, 3366.00], [5543.00, 3364.50]]
+  - [upper, 30080.143, 20.21, 0.086, 0.31, [5591.00, 3326.00], [5591.00, 3326.24]]
+  - [upper, 30082.122, 16.71, 0.086, 0.31, [5686.00, 3409.00], [5686.00, 3408.46]]
+  - [upper, 30083.111, 16.62, 0.086, 0.31, [5733.00, 3410.00], [5733.00, 3410.38]]
+  - [upper, 30084.106, 14.11, 0.086, 0.31, [5781.00, 3470.00], [5781.00, 3469.31]]
+  - [upper, 30085.107, 15.67, 0.086, 0.31, [5828.00, 3431.00], [5828.00, 3432.21]]
+  - [upper, 30087.122, 17.60, 0.086, 0.31, [5923.00, 3386.00], [5923.00, 3386.29]]
+  - [upper, 30088.102, 16.14, 0.086, 0.31, [5970.00, 3422.00], [5970.00, 3420.50]]
+  - [upper, 30089.116, 16.57, 0.086, 0.31, [6018.00, 3410.00], [6018.00, 3410.12]]
+  - [lower, 30002.006, 1.17, 0.086, 0.31, [1889.00, 3795.00], [1889.00, 3794.70]]
+  - [lower, 30008.008, 0.66, 0.086, 0.31, [2174.00, 3805.00], [2174.00, 3805.31]]
+  - [lower, 30009.008, 2.03, 0.086, 0.31, [2221.00, 3773.00], [2221.00, 3772.67]]
+  - [lower, 30013.055, 8.45, 0.086, 0.31, [2411.00, 3619.00], [2411.00, 3620.13]]
+  - [lower, 30014.067, 8.48, 0.086, 0.31, [2459.00, 3619.00], [2459.00, 3619.24]]
+  - [lower, 30015.071, 10.47, 0.086, 0.31, [2506.00, 3570.00], [2506.00, 3572.04]]
+  - [lower, 30018.107, 17.04, 0.086, 0.31, [2648.00, 3418.00], [2648.00, 3416.33]]
+  - [lower, 30020.137, 21.12, 0.086, 0.31, [2743.00, 3319.00], [2743.00, 3319.62]]
+  - [lower, 30021.162, 23.22, 0.086, 0.31, [2791.00, 3269.00], [2791.00, 3269.68]]
+  - [lower, 30028.546, 80.68, 0.086, 0.40, [3123.00, 1908.00], [3123.00, 1912.08]]
+  - [lower, 30029.541, 81.29, 0.086, 0.31, [3170.00, 1898.00], [3170.00, 1897.61]]
+  - [lower, 30031.595, 88.98, 0.086, 0.31, [3265.00, 1716.00], [3265.00, 1715.54]]
+  - [lower, 30033.637, 94.95, 0.086, 0.31, [3360.00, 1575.00], [3360.00, 1574.17]]
+  - [lower, 30034.654, 95.77, 0.086, 0.31, [3408.00, 1555.00], [3408.00, 1554.71]]
+  - [lower, 30035.593, 88.19, 0.086, 0.31, [3455.00, 1732.00], [3455.00, 1733.33]]
+  - [lower, 30037.492, 72.97, 0.086, 0.31, [3550.00, 2093.00], [3550.00, 2091.94]]
+  - [lower, 30038.438, 63.35, 0.086, 0.32, [3598.00, 2321.00], [3598.00, 2318.71]]
+  - [lower, 30039.390, 57.58, 0.086, 0.31, [3645.00, 2456.00], [3645.00, 2454.49]]
+  - [lower, 30040.368, 55.79, 0.086, 0.31, [3692.00, 2497.00], [3692.00, 2496.47]]
+  - [lower, 30041.376, 55.24, 0.086, 0.31, [3740.00, 2509.00], [3740.00, 2509.37]]
+  - [lower, 30043.327, 47.77, 0.086, 0.31, [3835.00, 2683.00], [3835.00, 2685.00]]
+  - [lower, 30044.280, 42.15, 0.086, 0.34, [3882.00, 2820.00], [3882.00, 2817.36]]
+  - [lower, 30046.268, 40.16, 0.086, 0.31, [3977.00, 2863.00], [3977.00, 2863.97]]
+  - [lower, 30048.151, 22.56, 0.086, 0.31, [4072.00, 3280.00], [4072.00, 3278.73]]
+  - [lower, 30049.145, 20.02, 0.086, 0.31, [4120.00, 3338.00], [4120.00, 3338.37]]
+  - [lower, 30050.125, 18.38, 0.086, 0.31, [4167.00, 3375.00], [4167.00, 3376.79]]
+  - [lower, 30052.036, 5.05, 0.086, 0.31, [4262.00, 3690.00], [4262.00, 3690.83]]
+  - [lower, 30053.041, 7.15, 0.086, 0.31, [4309.00, 3641.00], [4309.00, 3641.00]]
+  - [lower, 30054.065, 9.03, 0.086, 0.31, [4357.00, 3597.00], [4357.00, 3596.50]]
+  - [lower, 30055.060, 9.75, 0.086, 0.31, [4404.00, 3579.00], [4404.00, 3579.21]]
+  - [lower, 30056.067, 9.07, 0.086, 0.31, [4452.00, 3594.00], [4452.00, 3595.04]]
+  - [lower, 30057.043, 6.89, 0.086, 0.31, [4499.00, 3645.00], [4499.00, 3646.23]]
+  - [lower, 30060.033, 3.54, 0.086, 0.31, [4642.00, 3726.00], [4642.00, 3724.67]]
+  - [lower, 30062.020, 4.40, 0.086, 0.31, [4736.00, 3704.00], [4736.00, 3703.75]]
+  - [lower, 30063.026, 3.65, 0.086, 0.31, [4784.00, 3721.00], [4784.00, 3721.36]]
+  - [lower, 30064.015, 3.31, 0.086, 0.39, [4831.00, 3725.00], [4831.00, 3728.96]]
+  - [lower, 30065.006, 0.33, 0.086, 0.31, [4879.00, 3799.00], [4879.00, 3799.00]]
+  - [lower, 30070.000, 0.37, 0.086, 0.31, [5116.00, 3797.00], [5116.00, 3797.00]]
+  - [lower, 30072.047, 7.08, 0.086, 0.35, [5211.00, 3635.00], [5211.00, 3638.08]]
+  - [lower, 30076.032, 4.29, 0.086, 0.31, [5401.00, 3703.00], [5401.00, 3703.00]]
+  - [lower, 30078.046, 6.10, 0.086, 0.43, [5496.00, 3655.00], [5496.00, 3659.78]]

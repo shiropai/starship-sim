@@ -2,6 +2,70 @@
 
 依規格書 §13.3。每列記錄通過日期、測試檔與結果。只有該 commit 的 CI 所有工作都通過，才能標 ✅（規格書 §16.5 第 8 點，程式審查 8 R8-1）。
 
+<!-- overview:begin (tools/checkpoint_overview.mjs) -->
+## 總覽
+
+更新：2026-12-19，規格書 rev 380，共 140 個。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
+
+| 狀態 | 數量 | 編號 |
+|---|---|---|
+| ✅ 通過 | 58 | C01、C02、C03、C04、C05、C06、C07、C08、C09、C10、C11、C12、C13、C14、C15、C16、C17、C18、C19、C21、C22、C24、C25、C26、C27、C29、C30、C42、C45、C46、C47、C48、C49、C52、C56、C58、C59、C60、C73、C74、C75、C78、C81、C83、C84、C85、C86、C87、C88、C89、C90、C91、C94、C95、C96、C97、C102、C130 |
+| 進行中 | 28 | C39、C44、C62、C63、C76、C77、C79、C80、C82、C93、C98、C99、C100、C101、C104、C105、C107、C108、C113、C115、C116、C126、C127、C129、C132、C133、C137、C140 |
+| 待補依據 | 13 | C20、C23、C32、C50、C53、C54、C57、C61、C64、C65、C66、C67、C68 |
+| 只報告 | 1 | C28 |
+| 待做 | 33 | C31、C33、C34、C35、C36、C37、C38、C40、C41、C43、C55、C72、C92、C106、C109、C110、C111、C112、C117、C119、C120、C121、C122、C123、C124、C125、C128、C131、C134、C135、C136、C138、C139 |
+| 卡住 | 0 | 無 |
+| 併入其他編號 | 7 | C51、C69、C70、C71、C103、C114、C118 |
+
+進行中、待補依據與只報告的項目，對應的 Duet 派工（狀態取自 Duet.md）：
+
+| 狀態 | 編號 | 已合併 | 未合併 |
+|---|---|---|---|
+| 待補依據 | C20 | D-70 | 無 |
+| 待補依據 | C23 | 無 | 無 |
+| 只報告 | C28 | 無 | 無 |
+| 待補依據 | C32 | 無 | 無 |
+| 進行中 | C39 | 無 | 無 |
+| 進行中 | C44 | D-77 | D-107（已派發） |
+| 待補依據 | C50 | 無 | 無 |
+| 待補依據 | C53 | 無 | 無 |
+| 待補依據 | C54 | 無 | 無 |
+| 待補依據 | C57 | 無 | 無 |
+| 待補依據 | C61 | 無 | 無 |
+| 進行中 | C62 | D-60 | D-84（通過（轉正式後）） |
+| 進行中 | C63 | 無 | 無 |
+| 待補依據 | C64 | D-62 | 無 |
+| 待補依據 | C65 | 無 | 無 |
+| 待補依據 | C66 | 無 | 無 |
+| 待補依據 | C67 | 無 | 無 |
+| 待補依據 | C68 | 無 | 無 |
+| 進行中 | C76 | D-51 | D-81（通過（轉正式後））、D-82（通過（轉正式後））、D-93（通過（轉正式後））、D-97（通過）、D-104（已派發） |
+| 進行中 | C77 | D-41 | 無 |
+| 進行中 | C79 | D-22、D-23 | D-83（退回） |
+| 進行中 | C80 | D-14 | 無 |
+| 進行中 | C82 | 無 | 無 |
+| 進行中 | C93 | D-03 | D-94（通過（轉正式後）） |
+| 進行中 | C98 | D-09 | D-86（通過（轉正式後））、D-105（已派發） |
+| 進行中 | C99 | 無 | 無 |
+| 進行中 | C100 | D-21 | D-93（通過（轉正式後）） |
+| 進行中 | C101 | D-12、D-29、D-42 | D-95（通過（轉正式後））、D-98（通過） |
+| 進行中 | C104 | 無 | D-01（進行中）、D-74（已派發） |
+| 進行中 | C105 | D-16、D-18、D-72 | D-39（已派發）、D-85（通過（轉正式後））、D-86（通過（轉正式後））、D-97（通過）、D-104（已派發）、D-105（已派發）、D-106（已派發） |
+| 進行中 | C107 | 無 | 無 |
+| 進行中 | C108 | D-13、D-46、D-71、D-90、D-100 | D-28（通過（轉正式後）） |
+| 進行中 | C113 | D-06、D-08、D-10、D-11、D-24、D-31、D-65、D-67、D-68、D-69 | D-66（通過（轉正式後）） |
+| 進行中 | C115 | 無 | D-50（已派發） |
+| 進行中 | C116 | D-58 | D-57（已派發） |
+| 進行中 | C126 | D-20、D-48、D-64 | D-37（已派發） |
+| 進行中 | C127 | 無 | D-36（已派發）、D-49（已派發）、D-89（通過（轉正式後）） |
+| 進行中 | C129 | D-02、D-04、D-19、D-30、D-38 | D-101（退回）、D-102（通過（待 D-82、D-101 合併）） |
+| 進行中 | C132 | D-47 | D-25（已派發） |
+| 進行中 | C133 | D-52、D-76、D-91 | D-103（已派發） |
+| 進行中 | C137 | D-17、D-73 | D-96（已派發） |
+| 進行中 | C140 | D-22 | D-83（退回） |
+
+<!-- overview:end -->
+
 | 編號 | 內容 | 狀態 | 測試 | 結果 |
 |---|---|---|---|---|
 | C01 | 建置：Rust 與前端編譯、跑測試 | ✅ 2026-11-30 | `tests/checkpoints/C01_build.rs`、`C01_build.test.ts` | cargo test、vitest 綠 |
@@ -15,7 +79,7 @@
 | C09 | 標準大氣 US1976 抽樣 | ✅ 2026-11-30 | `tests/checkpoints/C09_us1976.rs` | 20 個高度 × T/P/ρ，最大誤差 6.0e−5（門檻 1e−3）；參考值逐列抄自官方 Table I 掃描頁，附頁碼 |
 | C10 | NRLMSISE-00 | ✅ 2026-11-30 | `tests/checkpoints/C10_nrlmsise00.rs` | 官方 17 個測試案例全部吻合：1–15 每個值與官方列印值差 ≤ 0.49 個末位（即四捨五入後完全相同）；16–17（3 小時 Ap 模式）差 ≤ 0.45 個末位；官方因單精度下溢印 0 的 100 km 異常氧，移植版回傳 < 單精度最小正規數 |
 | C11 | 接觸模型：靜置與彈跳 | ✅ 2026-11-30 | `tests/checkpoints/C11_contact.rs` | 能量單步最大上升 1e−11 J（浮點雜訊）；0.1 ms 子步進穩定、1 ms 發散；需事件定位（決策 0002） |
-| C20 | 晃動：圓柱貯箱一階頻率 | 待補依據（規格書 §16.9：循環驗證，等 C95）（原 ✅ 2026-11-30） | `tests/checkpoints/C20_slosh_frequency.rs` | 時域等效單擺與 NASA SP-106 式 2.19 差 6.25e−8（即 1 mrad 振幅的非線性項 θ²/16），門檻 1%；ξ₁₁ 由 Bessel 級數算出 1.841183781，與 SP-106 表列 1.841 一致 C95 待做：以 L = g/ω² 建單擺再量 ω 屬循環驗證（外部稽核 §4.2、監督核對 #24），要改用獨立參考值。 |
+| C20 | 晃動：圓柱貯箱一階頻率 | 待補依據（規格書 §16.9：循環驗證，等 C129）（原 ✅ 2026-11-30） | `tests/checkpoints/C20_slosh_frequency.rs` | 時域等效單擺與 NASA SP-106 式 2.19 差 6.25e−8（即 1 mrad 振幅的非線性項 θ²/16），門檻 1%；ξ₁₁ 由 Bessel 級數算出 1.841183781，與 SP-106 表列 1.841 一致 原測試以 L = g/ω² 建單擺再量 ω，屬循環驗證（外部稽核 §4.2、監督核對 #24）；D-02、D-70 已改用獨立參考值並合併。C91（側向項）也已通過。尚待 C129 完成後，由監督判定是否重新打勾。 |
 | C21 | 供料管路壓降 | ✅ 2026-12-05（C80 補齊依據：Re 1200 取自 NASA SP-125 p.283；CI 全綠於 a9beaac） | `tests/checkpoints/C21_feedline_dp.rs` | 摩擦係數與 Colebrook 精確解差 8.8e−16（門檻 1%）；層流 64/Re 精確 |
 | C22 | 低重力沉降判定 | ✅ 2026-12-04（C80 補齊依據；CI 全綠於 3952b27） | `tests/checkpoints/C22_settling.rs` | Bond 數門檻兩側正確切換，含遲滯帶（門檻為設計參數）。審查 10 R10-2（2026-12-05）：噴泉區（We ≥ 4）判「沉降未驗證」，`SettlingLog` 只在已沉降時放行，其餘列入報告（`c22_geyser_regime_is_reported_unverified`）；Sumner 1978（NTRS 19780021464）只延伸到 We 4–10，Starship 尺寸貯箱的 We 為 27–2.7×10⁴，不適用（docs/findings/R10-2_geyser_settling.md） |
 | C23 | 燃燒表 CH₄/LOX | 待補依據（第一準則，審查 4 R4-1(2)：推進劑入口溫度未公開；由 C99 補齊（C75 已完成；規格 rev 353 改由 C99 的類比重建補依據）；原 ✅ 2026-11-30） | `tests/checkpoints/C23_combustion_table.test.ts` | 70 個格點（O/F 2.6–4.4、Pc 50–350 bar），Cantera 與 NASA CEA v3 的燃氣溫度最大差 0.12%、分子量 0.044%（門檻 1%）。O/F 3.6、253 bar：T = 3,739 K（CEA）|
@@ -32,7 +96,7 @@
 | C42 | 確定性 | ✅ 2026-12-01 | `tests/checkpoints/C42_determinism.rs`、`C42_determinism.test.ts` | 確定性情境（低軌 6DOF＋J2＋NRLMSISE-00 阻力＋SplitMix64 隨機力矩，20,000 步）的遙測雜湊：同種子兩次相同、換種子不同；原生 release、原生 debug、瀏覽器用的 WASM 三者都算出同一個雜湊 7f7e219a06cb9695（golden 檔 data/reference/determinism_hash.txt）|
 | C59 | US1976 獨立交叉檢查 | ✅ 2026-12-01 | `tests/checkpoints/C59_us1976_crosscheck.rs` | 不共用實作程式碼，在測試裡重打報告常數，用 RK4 逐層積分靜力平衡方程。人工抄錄的 20 列 T/P/ρ 與積分結果最大差 7.0e−5（門檻 1e−4）；6 個層邊界上封閉式實作與積分差 8.9e−6；抄錯一位數（5 km 壓力 5.4048→5.4148）會被抓到 |
 | C60 | 執行時步長下的守恆 | ✅ 2026-12-01 | `tests/checkpoints/C60_runtime_step_conservation.rs` | 用 vehicle.yaml 的實際步長（滑行 50 ms、動力 1 ms），400 km、傾角 51.6° 軌道一個週期：點質量能量與 \|h\| 漂移最大 5.1e−13；含 J2 時能量（含 J2 位能）與 h_z 最大 2.7e−13（門檻 1e−6）。1 ms 的捨入累積比 50 ms 大，但仍遠低於門檻 |
-| C61 | 設計參數敏感度 ±20% | 待補依據（規格書 §16.9：斷言必然成立，等 C95）（原 ✅ 2026-12-04（C80 補齊依據；CI 全綠於 3952b27）） | `tests/checkpoints/C61_settling_sensitivity.rs`、`C61_sensitivity_report.test.ts` | 推進劑入口溫度（NASA CEA＋Cantera 實際流體焓）±20%：c*、Isp、推力、流量最大變化 0.10%，在目標內；甲烷 −20%（89 K）低於三相點，改用 90.68 K 並註明。Bond 沉降門檻 ±20%：沉降判定時間 ±20%，超過 ±3%，標「需來源」（vehicle.yaml 備註同步標示）。報告 docs/sensitivity-report.md。審查 8（2026-12-04）：加做注噴器壓降 15–20%（SP-125 範圍）掃描，報告 data/reports/sensitivity_injector_dp.json：在目前的佔位渦輪機械參數下，只有 15% 有功率平衡點（17.5% 與 20% 的燃料預燃室壓力超出 1,600 bar 的表格），這是 C75 預燃室化學要處理的發現 C95 待做：線性斜坡 a(t) 讓門檻 ±20% 必然對應時間 ±20%（外部稽核 §4.2、監督核對 #26）。 |
+| C61 | 設計參數敏感度 ±20% | 待補依據（規格書 §16.9：斷言必然成立，等 C129）（原 ✅ 2026-12-04（C80 補齊依據；CI 全綠於 3952b27）） | `tests/checkpoints/C61_settling_sensitivity.rs`、`C61_sensitivity_report.test.ts` | 推進劑入口溫度（NASA CEA＋Cantera 實際流體焓）±20%：c*、Isp、推力、流量最大變化 0.10%，在目標內；甲烷 −20%（89 K）低於三相點，改用 90.68 K 並註明。Bond 沉降門檻 ±20%：沉降判定時間 ±20%，超過 ±3%，標「需來源」（vehicle.yaml 備註同步標示）。報告 docs/sensitivity-report.md。審查 8（2026-12-04）：加做注噴器壓降 15–20%（SP-125 範圍）掃描，報告 data/reports/sensitivity_injector_dp.json：在目前的佔位渦輪機械參數下，只有 15% 有功率平衡點（17.5% 與 20% 的燃料預燃室壓力超出 1,600 bar 的表格），這是 C75 預燃室化學要處理的發現 待 C129 判定：線性斜坡 a(t) 讓門檻 ±20% 必然對應時間 ±20%（外部稽核 §4.2、監督核對 #26）。 |
 | C14 | 面元法：鈍頭駐點壓力 | ✅ 2026-12-01 | `tests/checkpoints/C14_newtonian_stagnation.rs` | Cp,max 公式（Rayleigh 皮托式）與獨立兩步法（正激波＋等熵）差 < 1e−12；球體面元網格（180×360）駐點面元 Cp 與 Cp,max 差 7.6e−5，積分阻力係數與修正牛頓解析值 Cp,max/2 差 3.8e−5（門檻 1%）。Mach 5、10、25，γ = 1.4 為測試輸入 |
 | C15 | 稀薄流橋接 | ✅ 2026-12-01 | `tests/checkpoints/C15_rarefied_bridge.rs` | 自由分子流面元公式（Schaaf & Chambré 漫反射）積分整顆球，與自由分子流球體阻力封閉式差 7.5e−6（s = 2–20）；Kn ≤ 1e−3 與連續流（修正牛頓）逐位元相同，Kn ≥ 10 與自由分子流相同；中間 sin² 橋接在兩端值與斜率連續、隨 Kn 單調。橋接形式為 design（決策 0005）。C81（2026-12-04）：橋接改為 Wilmoth 1998 的 erf-log，極限檢查改為 P_b < 1e−6／> 1 − 1e−6 時差 ≤ 1e−6，重新通過 |
 | C17 | 駐點熱流：Sutton–Graves | ✅ 2026-12-01 | `tests/checkpoints/C17_sutton_graves.rs` | 依 NASA TR R-376 式 (33) 實作，空氣 K = 0.1113（Table II，已入 vehicle.yaml 並附來源）；9 個工況與式 (33) 逐點相同（差 0）。Fay–Riddell 比較寫入 data/reports/stagnation_heating.json（NASA CEA 平衡空氣、US1976 來流、60–80 km、5–7 km/s，鼻半徑 1 m、壁溫 1000 K 為測試輸入）：Sutton–Graves 比 Fay–Riddell 低 6–9%（比值 0.908–0.936）|
@@ -52,7 +116,7 @@
 
 ## 其餘 checkpoint 狀態（依規格書 §15 執行順序）
 
-狀態只有三種：✅ 通過（列在上表）、待做、卡住（必須寫原因）。由 `tests/checkpoints/C56_progress_audit.test.ts` 稽核。
+狀態：✅ 通過、待補依據、進行中、只報告（都列在上表或本表）、待做、卡住（必須寫原因）、併入其他編號。由 `tests/checkpoints/C56_progress_audit.test.ts` 稽核。
 
 | 編號 | 階段 | 狀態 | 備註 |
 |---|---|---|---|
@@ -81,8 +145,8 @@
 | C39 | G | 進行中（換算係數 R 已寫定，等完整場景；只報告，見備註） | `tests/checkpoints/C39_scaling_factor.test.ts` | 監督裁定 25 修正：無參考筆電，以 M4 Pro 實測 × R 判定並標【類比】。R 在看任何場景結果前寫定（data/reference/gpu/c39_scaling.yaml，Notebookcheck 2026-12-11）：3DMark Wild Life Extreme Unlimited 與 GFXBench 5.0 Aztec Ruins High Offscreen 兩套，M1 為 3.35／3.03，Iris Xe 為 4.37／5.41，R = 5.41（Iris Xe），M4 Pro 上 p95 門檻 3.09 ms。同一裝置的基準差 M1 1.11 倍、Iris Xe 1.24 倍；監督補充裁定（y3）採逐裝置比較，兩台都可靠，由 Iris Xe 決定：R_max 5.41、R_min 4.37；M4 Pro 完整場景 p95 ≤ 3.09 ms 通過、3.09–3.82 ms 只報告、> 3.82 ms 不通過（在 16.7 ms 總額內重分配後重測） |
 | C40 | G | 待做 | |
 | C43 | G | 待做 | |
-| C62 | G | 待做 | |
-| C44 | G | 待做 | |
+| C62 | G | 進行中 | —（Duet D-84；測試在 duet 分支，合併後列出） | 派工進度見檔頭總覽 |
+| C44 | G | 進行中 | `tests/checkpoints/C44_release.test.ts` | 第 1 部分（第三方資料授權清單，D-77）完成；第 2 部分（只存事實掃描，Duet D-107）與第 3 部分（授權條款，Gemini G-21）已派工；待做：公開網址上線、頁面標明「非官方、依公開資料」、其餘 checkpoint 全綠 |
 | C73 | 第一準則規則 5 | ✅ 2026-12-01 | `tests/checkpoints/C73_first_principle.test.ts` | 五個資料檔每個數值都有 kind；物理量標 design 的 0 個（無依據者改 unverified，舊數字只留在 placeholder，模擬器程式不得讀取，只有「待補依據」checkpoint 的測試可讀）；新增 derived（公式＋輸入）與 analog（參考系統、頁碼、相似性理由）狀態；vehicle.yaml 只有二手來源的數值 32 個，清單在 data/reports/secondary_only.json（C62 引用）。CF 效率依審查 3 R3-1 由 FAA 349.6 s（真空）推導為 0.9644，Raptor 3 標 analog；重新校準 Pc 356.95 bar（原 344.19）、RVac 擴張比 81.57。審查 4：Raptor 3 借用的 2019 喉部、擴張比、c* 效率改成 analog 參數；推進劑入口溫度改成 unverified 參數；校準值若（沿依賴鏈）用到 unverified 輸入，必須列出 pending_checkpoints 且都是待補依據；core/src 每個浮點常數都列在 data/code_constants.yaml（數學、單位、數值、來源或待補，待補 11 個屬 C76、C77、C81）；numerical 設定都附 evidence；表格定義域改 numerical；flip_miss 改 physical |
 | C74 | CI 重新產生離線結果 | ✅ 2026-12-04（CI 三個工作全部通過：86e0bd7、e8ff296、f3a3b1e） | `tests/checkpoints/C74_offline_regeneration.test.ts` | 新 CI 工作 offline：安裝 tools/requirements.txt 後執行 tools/regenerate_offline.py，重跑 NASA CEA／Cantera 燃燒表與 Raptor 表、CoolProp 過冷研究、Sutton–Graves 與 Fay–Riddell 比較、NRLMSISE-00 BLOCK DATA（從 NASA SPDF 下載並核對 SHA-256）、C13 ONERA M6 比較（SU2 表面解壓縮後提交在 cfd/results/c13_surface_flow.csv.gz），與已提交檔案比對（數值相對 1e−9、絕對下限 1e−12；產生的 Rust 表數字以外的文字逐字相同，數字同樣容差，因 Linux 與 macOS 的 CEA／Cantera 末位數不同），本機 11 個輸出全部一致。所有輸出、輸入與產生器的 SHA-256 記在 data/reports/offline_manifest.json，一般 CI（無 Python）也會核對，手改產生的檔案就失敗。CEA v3 的 Python 介面不產生 .out 檔，原始 CEA 數值已逐格存在 JSON 的 cea 欄位 |
 | C75 | Raptor L1 物理化 | ✅（含非正規／模擬數據）（含模型調整）（2026-12-05，CI 全綠於 fe3d48b；富燃溫度：平衡，Astrium 實測支持、實測比平衡低 7–24%；不完全反應時無可閉合設計點，只報告；冷卻壓降偏差未量化） | `tests/checkpoints/C75_injector_dp.rs`, `tests/checkpoints/C75_turbomachinery_sensitivity.rs`, `tests/checkpoints/C75_cooling_jacket_sensitivity.rs`, `tests/checkpoints/C75_branch_stability.rs` | 已完成：CF 效率由 FAA 349.6 s 推導（0.9644，Raptor 3 analog）；喉部、擴張比、c* 效率改 analog；注噴器壓降改 NASA SP-125 經驗值 15%（analog）；15–20% 掃描在目前佔位渦輪機械下只有 15% 有功率平衡點（報告 data/reports/sensitivity_injector_dp.json）。SP-8107 的 SSME 泵與渦輪效率已記錄，有來源的效率優先，預燃室狀態將由它重推。MA-002：泵與渦輪效率已改為 SP-8107 類比值；預燃室混合比改為逐工況求解（固定幾何渦輪），設計渦輪入口溫度富氧 932 K（analog）、富燃 1040 K（模擬，比 SSME 類比 1028 K 高 11.85 K，決策 0008）。審查 9：注噴器 Δp 掃描以新模型重跑（15% 最低可閉合富燃溫度 1037.76 K；17.5%、20% 在 1200 K 內無設計點）；效率敏感度：同類範圍內最低可閉合溫度 1003.8–1088.1 K，調整量 11.85 K 在類比不確定度內 |
@@ -90,7 +154,7 @@
 | C77 | 第一準則 | 進行中（第 1 部分：Flight 7 捕捉速度） | `tests/checkpoints/C77_catch_speed.test.ts` | 看過 Flight 5 官方空拍與 Flight 7 直播的捕捉畫面：都是側面視角、攝影機移動，臂的張角、角速度、延遲量不出來，維持 unverified（docs/findings/C77_tower_catch.md）。量得出來的是助推器速度：Flight 7 直播 SPEED 疊字以 30 fps 讀取（讀到 90% 以上，讀數存 data/reference/webcast/f7_catch_speed_overlay.json）：T+399–409 平均減速度 4.132 m/s²、T+411–413.3 為 1.223 m/s²、T+415.0 速度歸零、歸零前 1.5 s 平均 0.53 m/s（只報告，供 C33 比對）。C32 的資料測試原本要求 tower.yaml 沒有 sourced 值，依第一準則改為「沒有 design 值」。臂面摩擦係數：介面是否潤滑、兩邊鋼材硬度都未公開，而鋼對鋼摩擦範圍很大（NASA TN D-5916：空氣中 0.5–0.97），無法選單一值，維持 unverified，另存空氣中乾摩擦上下限 0.5、0.97（analog）供敏感度分析。其他航次（Flight 5 的時間軸、Flight 8 驗證）待做 |
 | C78 | 第一準則 | ✅（含非正規／模擬數據）（2026-12-05，CI 全綠於 2874ae6 與 91f0710） | `tests/checkpoints/C78_ascent_inputs.test.ts` | 進度（2026-12-05）：data/ascent.yaml 的推力 14.76 MN 與 Isp 360.3 s 改由 L1 Raptor 2 模型 × Ship V2 引擎數（3+3）推算（simulated）；初始狀態取 Flight 11 官方直播分離前 T+156 的讀數：高度 58.0 km、速度 4586 km/h、航跡角 35.1°（由高度變化率推導）；平面誤差 15 m/s 改為 numerical design（測試擾動）。C49 以新輸入重新通過（遠地點誤差 4.9 m）。V3 構型（Ship V3：3 Raptor 3 + 3 RVac 3，推力 15.85 MN，比官方 Ship 總推力 15,828.1 kN 高 0.14%；Isp 357.7 s，simulated）也跑一次導引收斂並通過（遠地點誤差 4.9 m）。關機高度 150 km（Flight 11 直播 SECO）、近地點目標 −1 km（S5 範圍中點）、分離點緯度 26.056°（由 unofficial 發射台座標推導，simulated）。初始質量依裁定 13 改為乾重掃描（6 具引擎乾重到 400 t，6 點，含 85 t、340 t）：V2、V3 在 9–160 t 都收斂並到達目標；250 t 以上推進劑不足，到不了目標（照實報告）；二分法得能到達目標的最大乾重 V2 225.0 t、V3 237.0 t（只報告）。導引初始猜值改由物理推導（審查 12 R12-1）。Flight 10 的 1/a 擬合（docs/findings/C34_f10_ship_mass_fit.md）：全加速度得 Isp 364 s，與模型 360 s 一致；質量不採用，交 C34 |
 | C79 | 第一準則 | 進行中（感測器逐一補依據，尚未全部完成） | `tests/checkpoints/C79_dynamic_pressure_budget.test.ts` | 進度：4 個 IMU 感測器改用 LN-200 光纖陀螺 IMU 的公開規格（NovAtel IMU-LN200 規格頁，標 analog「同級真實硬體」）：取樣 200 Hz、陀螺量程 ±1420 °/s、角隨機游走 0.07 °/√h（換算每筆雜訊 0.0165 °/s）、加速度計量程 ±40 g；加速度計白雜訊規格書未列，維持 unverified 並記錄搜尋。其餘 21 個感測器待查。2026-12-05：氣枕與燃燒室壓力感測器改用 Taber 2911 規格（量程 0–100 psia／0–10,000 psia，靜態誤差帶 ±0.25% FSO 當 1σ）；駐點熱流改用 Medtherm 64 系列 Gardon 計（500 Btu/(ft²·s) 量程、重複性 ±0.5%）；導航高度與速度改用 NovAtel OEM729（100 Hz、1.2 m、0.03 m/s；量程因出口管制版本不同維持 unverified）。溫度感測器改用 ASTM E230-87 熱電偶容差（NIST Monograph 175 引用，審查 12 R12-2）：預燃室與蒙皮用 K 型（−200–1250 °C，±2.2 °C 或 ±0.75%，0 °C 以下 ±2%），迎風面隔熱瓦用 B 型（870–1700 °C，±0.5%），σ = a/√3。液位改用 American Magnetics Model 175（±0.1% span，σ = a/√3）。剩舵面角度（TE R30A RVDT 只到 ±60°，襟翼 −10–100° 超出）、各感測器取樣率；動壓雜訊由導航速度雜訊傳遞（σ_q = ρvσ_v ≈ 4 Pa，simulated），取樣率同導航 100 Hz。審查 13 R13-1：動壓誤差改為 σ_q² = (ρvσ_v)² + (ρvσ_w)² + (q·σ_ρ/ρ)²，在示意的最大動壓狀態（ρ 0.3 kg/m³、v 450 m/s、q 30,375 Pa，simulated）三項分別為：導航速度雜訊 4 Pa；風 203 Pa（σ_w 1.5 m/s，KSC 風剖面儀與氣球的精度，NTRS 20190000737 p.2 表 1，Schumann 等 1999 p.539 表 2 實測 1.39–1.89 m/s，analog）；密度 851 Pa（σ_ρ/ρ 2.8%，TM-2008-215633 p.3-15 表 3-14 的 KSC ±3σ 密度極值內插到 12.8 km，analog）；合計 875 Pa（q 的 2.9%）。目前模擬器沒有風模型，真值與飛行電腦用同一個大氣，所以這兩項在模擬中仍是零，分開真值與飛行電腦模型列為待辦（C76）。審查 13 R13-2：格柵翼與襟翼角度改用全圈解析器 GD-OTS RP007-010BBFA-M0V（單速、360°、最大誤差 10′，手冊 p.29，依 MIL-R-23417 製造，analog「同級真實硬體」）：量程 ±180°，σ = 10′/√3 = 0.0962°（不含 R/D 轉換器誤差）。審查 13 R13-3：取樣率改用 NASA Ares I-X 發展飛行儀器（DFI）量測清單（Huebner 等 IAC-09-D2.6.5 p.3 表 1，analog）：氣枕壓力屬靜壓 50 Hz（Goushcha p.7：實飛 Ares I-X 外部靜壓約 10 Hz、Artemis I 低於 100 Hz）；燃燒室壓力屬非穩態壓力 1200 Hz（實飛約 650 Hz）；溫度與熱流屬熱量測 50 Hz，共 11 個。液位與舵面角度的取樣率在 DFI 清單沒有對應類別，依規則 7 標 simulated：液位 10 Hz（AMI 175 反應時間 300 ms，每個反應時間取 3 筆），舵面角度 50 Hz（每個 GNC 週期讀一次）。IMU 加速度計白雜訊：LN-200 未公開速度隨機游走，改用同級 NovAtel IMU-ISA-100C（FOG 陀螺加 MEMS 加速度計）的 0.018 m/s/√hr，換算 200 Hz 每筆 σ = 4.24e−3 m/s²（analog） |
-| C80 | 流體與熱：Bond 0.84、沉降、貯箱第一定律、NIST 物性 | 進行中（Duet D-14；原 待補依據（規格書 §16.9：死碼斷言與單行公式自驗，等 C95）（原 ✅ 2026-12-05（管流層流轉捩用 NASA SP-125 p.283 的 Re 1200，analog；CI 全綠於 a9beaac））） | `tests/checkpoints/C80_reorientation.rs` | 已完成：沉降門檻改 NASA TN D-2267 臨界 Bond 數 0.84（以半徑計，analog）；沉降時間依 NASA TN D-3789（Lewis 落塔）式 (1)(2)：V0 = 0.48(aR)^½[1 − (0.84/Bo)^(Bo/4.7)]、a_L = 3.8V0²/R，與獨立計算差 < 1e−12；9 m LOX 貯箱在 1e−5 到 1e−2 m/s² 全落在噴泉區（We 14 到 1.4e4 ≥ 4），論文對噴泉區沒有收集速率關係，所以模型回報「無」而不自訂時間；C19 補出流、增壓與 pV 功並閉合到 5e−12；LOX／CH₄ 物性改用 NIST 參考狀態方程（CoolProp，data/fluid_properties.yaml）；遲滯帶改為數值設定（判定去抖動，不是流體性質）；C18 是對解析解的數學驗證（規格 §16.1 H 允許保留測試輸入），密度改用 LI-900 名義值 144 kg/m³（NASA 20110002877），飛行用的隔熱瓦物性在 C76 C95 第一部分（2026-12-05）：原本 4 個加速度都在噴泉區，「沉降時間隨加速度遞減」的斷言從未執行（監督核對 #23）；新增 4 個非噴泉區點（a 1.0–2.5e−6 m/s²，Bo 1.75–4.38、We 0.08–2.11），沉降時間 13,030 → 2,513 s 遞減，並斷言至少檢查 3 點。剩下：公式自驗要改用 TN D-3789 的實驗數據（C95 P1）。 |
+| C80 | 流體與熱：Bond 0.84、沉降、貯箱第一定律、NIST 物性 | 進行中（原 待補依據（規格書 §16.9：死碼斷言（C95，已完成）與單行公式自驗，等 C129）（原 ✅ 2026-12-05（管流層流轉捩用 NASA SP-125 p.283 的 Re 1200，analog；CI 全綠於 a9beaac））） | `tests/checkpoints/C80_reorientation.rs` | 已完成：沉降門檻改 NASA TN D-2267 臨界 Bond 數 0.84（以半徑計，analog）；沉降時間依 NASA TN D-3789（Lewis 落塔）式 (1)(2)：V0 = 0.48(aR)^½[1 − (0.84/Bo)^(Bo/4.7)]、a_L = 3.8V0²/R，與獨立計算差 < 1e−12；9 m LOX 貯箱在 1e−5 到 1e−2 m/s² 全落在噴泉區（We 14 到 1.4e4 ≥ 4），論文對噴泉區沒有收集速率關係，所以模型回報「無」而不自訂時間；C19 補出流、增壓與 pV 功並閉合到 5e−12；LOX／CH₄ 物性改用 NIST 參考狀態方程（CoolProp，data/fluid_properties.yaml）；遲滯帶改為數值設定（判定去抖動，不是流體性質）；C18 是對解析解的數學驗證（規格 §16.1 H 允許保留測試輸入），密度改用 LI-900 名義值 144 kg/m³（NASA 20110002877），飛行用的隔熱瓦物性在 C76 C95 第一部分（2026-12-05）：原本 4 個加速度都在噴泉區，「沉降時間隨加速度遞減」的斷言從未執行（監督核對 #23）；新增 4 個非噴泉區點（a 1.0–2.5e−6 m/s²，Bo 1.75–4.38、We 0.08–2.11），沉降時間 13,030 → 2,513 s 遞減，並斷言至少檢查 3 點。公式自驗已由 D-14 改與 NASA Lewis 實測數據比對（已合併）；是否重新打勾待 C129 完成後由監督判定。 |
 | C81 | 稀薄過渡區橋接（Wilmoth 1998） | ✅ 2026-12-04 | `tests/checkpoints/C81_wilmoth_bridge.rs` | 橋接改為 Wilmoth、Blanchard、Moss（1998，NTRS 20040095951）式 (4) 的 erf-log 關係 P_b = ½(1 + erf{√π/ΔKn · ln(Kn/Knm)})，係數混合依式 (1)。常數照原文表 2 逐字：ΔKn = 6.2146（= ln 500，論文的鈍體通用值）、Knm = 0.1805（Viking 70° 球錐的軸向力），標 analog（Starship 不是球錐，Knm 在論文各載具間 0.0475–0.4894）。與獨立的 erf 級數比對差 3.9e−16，P_b(Knm) = ½。C15 依新模型重新通過：Kn ≤ 8.5e−7 與連續流差 ≤ 1e−6、Kn ≥ 3.9e4 與自由分子流差 ≤ 1e−6，過渡區單調 |
 | C82 | 數值設定佐證 | 進行中（第 1、2 部分通過：L0 節點數、步長收斂；第 2 部分 CI 全綠於 feafe97；含模型調整 MA-001。第 3 部分回歸門檻、第 4 部分 GNC 50 Hz 對照已完成本機測試；控制增益裕度待 C31 控制器） | `tests/checkpoints/C82_step_convergence.rs`, `tests/checkpoints/C82_regression_gates.test.ts`, `tests/checkpoints/C82_gnc_rate.rs`, `tests/checkpoints/C82_numerical_convergence.rs`, `tests/checkpoints/C82_model_adjustments.test.ts`, `tests/checkpoints/C82_model_adjustments.e2e.ts` | 第 1 部分 L0 節點數收斂：第一次依原判準未通過（誤差卡在 3.5e−6，紀錄 docs/findings/C82_l0_node_convergence.rs.txt）；依規則 9 調整模型（MA-001，決策 0007：L1 燃燒表由雙線性改為單調三次內插，表值不變）後，以原判準重跑通過：7／13／25／49 節點誤差 3.2e−5／8.8e−6／2.5e−6／6.4e−7，觀測階數 1.85、1.83、1.96。調整清單 data/reports/model_adjustments.json，首頁顯示「⚠ 模型調整」。其餘部分（1 ms／50 ms 步長 Richardson、GNC 50 Hz、回歸門檻）待做。第 2 部分（裁定 14）：RK4 步長收斂，捨入下限由測試量測，只在誤差高於下限 100 倍的步長組檢查階數：開迴路 Ship V3 燃燒 3.90–4.00、軌道滑行 4.19–4.05（各 4 組）；閉迴路 1 ms 與 0.5 ms 差 2.0e−6 m。第 3 部分（審查 1 P3-2）：規格門檻遠大於實測值的地方，旁邊加回歸門檻（實測值 10 倍、進位到一位有效數字，只在比規格門檻緊時才加），登記在 data/regression_gates.yaml，測試以 tests/support/gates.rs、gates.ts 檢查；C82_regression_gates 檢查每個門檻比規格緊、為實測值 5–20 倍、且在對應測試裡恰好被呼叫一次。目前 36 個（C04–C29、C57、C60、C76、C81 等）；比規格寬的不加（例如 C06 3.9e−3 對 1e−2、C12 GCI 0.48% 對 1%）。第 4 部分：9 m 貯箱一階晃動即使在 IMU 滿量程 40 g 也只有 2.02 Hz，是 50 Hz 的 Nyquist 25 Hz 的 0.081；50 Hz 與 Ares I 導航送飛控的頻率相同（NTRS 20080048254 p.2），25 Hz 正是 Ares I-X 飛控可解析的上限（NTRS 20080040163 p.8，含前 4 對彎曲模態）。模擬器是剛體，彎曲不是受控模態（已寫在 evidence） |
 | C83 | 構型參數集（頁面只有 V3） | ✅（含非正規／模擬數據）（2026-12-04，CI 全綠於 c70e054 起） | `tests/checkpoints/C83_config_core.rs`, `tests/checkpoints/C83_config_sets.test.ts`, `tests/checkpoints/C83_config_selector.e2e.ts` | Nicholas 12/4：最終頁面只有 V3。vehicle.yaml 的 configs 保留 block2 與 v3 兩組（14 個角色），預設改為 v3；block2 只供內部校準測試。模擬核心預設 V3（快照構型碼 1），仍可載入 block2。網頁拿掉構型選擇器，固定顯示 V3 的載具表與 Raptor 3 引擎台，常駐「推估：由 V2 數據推算」橫幅與數量；E2E 確認畫面沒有 V2 選項。多數載具尺寸仍是維基百科來源（unofficial） |
@@ -107,24 +171,24 @@
 | C97 | 載具總體數據（規格書 §16.9；Gemini G-01，監督審查 G-01-review-2） | ✅（含非正規／模擬數據）（2026-12-11，CI 全綠於 f085b06） | `tests/checkpoints/C97_vehicle_sources.test.ts` | 仍為 unofficial 的 22 筆：18 筆的 search_log 補上 C97 複查（G-01 對 SpaceX 官網與 Updates、FAA 2025/04 Tiered EA、2026/01 LC-39A EIS、2026/02 RTLS Tiered EA 逐筆查無），Pad 2 座標 2 筆沿用 G-03、Flight 11 軌道 2 筆沿用 G-02；最低節流 40% 查無一手，維持類比 unofficial；README 計數與規格版次和 CHECKPOINTS.md 一致（測試核對）；§13 總數改 140；C23 說明改為由 C99 提供入口溫度 |
 | C99 | Raptor L1 類比重建（規格書 §16.9，監督裁定 19；Gemini G-04，監督審查 G-04-review-2） | 進行中（第 1 部分：參考值與門檻、更換前基準） | `tests/checkpoints/C99_l1_plausibility.rs` | 參考值寫入 data/reference/raptor/c99_reference_engines.yaml（SSME BC98-04 104.5% RPL、RD-170 NATO 講義、蘇聯準則）；門檻 泵出口／Pc ≤ 3.04（2.433 × 1.25）、渦輪壓比 ≤ 2.40（1.92 × 1.25），RD-170 的 > 2.40 只是下界。更換前基準（data/reports/c99_steps.json 第 0 步）：LOX 泵 3.762、燃料泵 4.739、渦輪壓比 2.792／2.845，四項都超出門檻。第 2 部分起依裁定 19 §3 順序逐項更換（渦輪泵效率、入口狀態、冷卻壓降、噴注器壓降），每步記錄 |
 | C107 | 全速域係數表（規格書 §16.9；第 1 部分：Shuttle 稀薄流橋接，Gemini G-05，監督審查 G-05-review-2） | 進行中（第 1 部分完成；全速域係數表、各組橋接的敏感度分析待做） | `tests/checkpoints/C107_shuttle_bridge.rs` | Blanchard、Larman、Moats 1994（JSR 31(4)，NTRS 19960023958）由 12 次 Shuttle 飛行加速度得出的法向、軸向分開橋接式 C̄ = exp[−a (b − log10 Kn)^c] 寫進 vehicle.yaml（aerothermo.bridge\_shuttle\_cn／ca，analog；法向常數依期刊版 0.29981，前身報告 TM-107698 印 0.2998），程式 `rarefied::blanchard_bridge`（Kn 非正或非有限回傳 None）。以 Fig. 11 的 α 40° 端點值重算 C\_N/C\_A 七點 19.383、16.125、9.354、4.064、1.864、1.110、0.904，與圖上 19.38…0.90 相差 ≤ 0.005（門檻事先定）。Orion 參考表（Moss 等 2006，NTRS 20060056443）20 點逐格對照 PDF 影像（Table 2、4、5、6）後寫入 `data/reference/aero/orion_moss2006.yaml`，Cm,cg 由 250 km 的 −0.177 到 75 km 的 −0.0003（Mehta 等 2015 的轉錄順序顛倒，不採用）。剩下：全速域係數表、Starship 攻角下各組橋接參數的敏感度（只報告） |
-| C98 | Starbase 大氣與風資料（規格書 §16.9） | 進行中（Duet D-09） | —（Duet D-09；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C108 | 再入加熱（規格書 §16.9） | 進行中（Duet D-13） | —（Duet D-13；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C101 | 氣動類比資料（規格書 §16.9） | 進行中（Duet D-12） | —（Duet D-12；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C100 | entry.yaml 的 17 個佔位值（規格書 §16.9） | 進行中（Duet D-21） | —（Duet D-21；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C105 | 大氣與風（規格書 §16.9） | 進行中（Duet D-16、D-18） | —（Duet D-16、D-18；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C126 | 環境與相機（規格書 §16.9） | 進行中（Duet D-20） | —（Duet D-20；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C127 | 特效與音效（規格書 §16.9） | 進行中（Duet D-36） | —（Duet D-36；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；第 1 部分羽流物理；結果待監督審查與合併後整合 |
-| C132 | TPS 傳導與熱滲入（規格書 §16.9） | 進行中（Duet D-25） | —（Duet D-25；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；第 1 部分 TPS 傳導獨立模組，打勾要等 C108 與 C76 接線；結果待監督審查與合併後整合 |
-| C115 | 全任務 E2E（規格書 §16.9） | 進行中（Duet D-50） | —（Duet D-50；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；第 0 部分軌道根數工具；結果待監督審查與合併後整合 |
-| C116 | 非理想環境蒙地卡羅（規格書 §16.9） | 進行中（Duet D-57） | —（Duet D-57；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；第 0 部分統計工具；結果待監督審查與合併後整合 |
-| C133 | 噴流分離、TVC 與熄火（規格書 §16.9） | 進行中（Duet D-52） | —（Duet D-52；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；第 0 部分噴嘴流分離準則；結果待監督審查與合併後整合 |
-| C137 | EKF 與感測器誤差（規格書 §16.9） | 進行中（Duet D-17） | —（Duet D-17；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C140 | 其餘感測器規格（規格書 §16.9） | 進行中（Duet D-22） | —（Duet D-22；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C93 | 清理（規格書 §16.9） | 進行中（Duet D-03, PR #7） | —（Duet D-03, PR #7；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C102 | 太空級 GNSS 取代有 600 m/s 出口管制限速的 OEM729（規格書 §16.9） | 進行中（Duet 待派工） | —（Duet 待派工；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C104 | 地球模型（規格書 §16.9） | 進行中（Duet D-01, PR #9） | —（Duet D-01, PR #9；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C113 | 邊界與 property 測試（規格書 §16.9） | 進行中（Duet 待派工） | —（Duet 待派工；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
-| C129 | 其餘無效測試（規格書 §16.9） | 進行中（Duet D-02, PR #8） | —（Duet D-02, PR #8；測試在 duet 分支，合併後列出） | 派給 Duet（Duet.md）；結果待監督審查與合併後整合 |
+| C98 | Starbase 大氣與風資料（規格書 §16.9） | 進行中 | `tests/checkpoints/C98_starbase_igra.test.ts`（D-09 已合併；ERA5 萃取已在 data/reference/era5/，接線待 D-85、D-86） | 派工進度見檔頭總覽 |
+| C108 | 再入加熱（規格書 §16.9） | 進行中 | `tests/checkpoints/C108_transition_catalytic.rs`、`tests/checkpoints/C108_catalytic_brackets.rs`（D-13、D-90、D-100 已合併；輻射 D-28 待合併） | 派工進度見檔頭總覽 |
+| C101 | 氣動類比資料（規格書 §16.9） | 進行中 | `tests/checkpoints/C101_aero_analogs.test.ts`（D-12、D-29 已合併） | 派工進度見檔頭總覽 |
+| C100 | entry.yaml 的 17 個佔位值（規格書 §16.9） | 進行中 | `tests/checkpoints/C100_entry_placeholders.test.ts`（D-21 已合併；整合屬 C76） | 派工進度見檔頭總覽 |
+| C105 | 大氣與風（規格書 §16.9） | 進行中 | `tests/checkpoints/C105_atmosphere_transition.rs`、`tests/checkpoints/C105_igra_compare.test.ts`、`tests/checkpoints/C105_wind_turbulence.rs`（D-16、D-18、D-72 已合併；D-39、D-85、D-86 進行中） | 派工進度見檔頭總覽 |
+| C126 | 環境與相機（規格書 §16.9） | 進行中 | `tests/checkpoints/C126_terrain.test.ts`（D-20 已合併） | 派工進度見檔頭總覽 |
+| C127 | 特效與音效（規格書 §16.9） | 進行中 | —（Duet D-36；測試在 duet 分支，合併後列出） | 第 1 部分羽流物理；派工進度見檔頭總覽 |
+| C132 | TPS 傳導與熱滲入（規格書 §16.9） | 進行中 | —（Duet D-25；測試在 duet 分支，合併後列出） | 第 1 部分 TPS 傳導獨立模組，打勾要等 C108 與 C76 接線；派工進度見檔頭總覽 |
+| C115 | 全任務 E2E（規格書 §16.9） | 進行中 | —（Duet D-50；測試在 duet 分支，合併後列出） | 第 0 部分軌道根數工具；派工進度見檔頭總覽 |
+| C116 | 非理想環境蒙地卡羅（規格書 §16.9） | 進行中 | —（Duet D-57；測試在 duet 分支，合併後列出） | 第 0 部分統計工具；派工進度見檔頭總覽 |
+| C133 | 噴流分離、TVC 與熄火（規格書 §16.9） | 進行中 | `tests/checkpoints/C133_separation.rs`、`tests/checkpoints/C133_separation_tp1207.rs`（D-52 第 0 部分、D-91 已合併；D-91 的結果：Schmucker 準則對鐘形噴嘴偏高 7.2–22 %） | 第 0 部分噴嘴流分離準則；派工進度見檔頭總覽 |
+| C137 | EKF 與感測器誤差（規格書 §16.9） | 進行中 | `tests/checkpoints/C137_ins_ekf.rs`（D-17 已合併） | 派工進度見檔頭總覽 |
+| C140 | 其餘感測器規格（規格書 §16.9） | 進行中 | `tests/checkpoints/C140_sensor_records.test.ts`（D-22 已合併；寫入 sensors.yaml 為 D-23，已合併） | 派工進度見檔頭總覽 |
+| C93 | 清理（規格書 §16.9） | 進行中 | `tests/checkpoints/C93_conduction_alloc.rs`、`tests/checkpoints/C93_sensor_schedule.rs`、`tests/checkpoints/C93_worker.test.ts`（D-03 已合併） | 派工進度見檔頭總覽 |
+| C102 | 太空級 GNSS 取代有 600 m/s 出口管制限速的 OEM729（規格書 §16.9） | ✅（含非正規／模擬數據）（含類比數據） 2026-12-18（Duet D-05；監督 test-review-2026-12-18-a §2；CI 全綠於 87073a5） | `tests/checkpoints/C102_gnss_sensitivity.rs`、`tests/checkpoints/C102_gnss_single_source.test.ts`（D-05 已合併） | GNSS 規格全部來自單一太空級文件 L3Harris TruTrak-M HDA L31349 p.1（【類比】同級真實硬體，附相似性理由），沒有感測器引用 OEM729；五種壞檔都被拒絕；σ 三種讀法的敏感度只報告。稽核 #21 的 600 m/s 限速問題已解決 |
+| C104 | 地球模型（規格書 §16.9） | 進行中 | —（Duet D-01, PR #9；測試在 duet 分支，合併後列出） | 派工進度見檔頭總覽 |
+| C113 | 邊界與 property 測試（規格書 §16.9） | 進行中 | `tests/checkpoints/C113_input_checks.rs`、`tests/checkpoints/C113_env_tower_checks.rs`、`tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs`、`tests/checkpoints/C113_stagnation_checks.rs`，另有 crate 內單元測試（D-06、D-08、D-10、D-11、D-24、D-31、D-65、D-67、D-68、D-69 已合併；D-15、D-66 未合併） | 派工進度見檔頭總覽 |
+| C129 | 其餘無效測試（規格書 §16.9） | 進行中 | —（Duet D-101、D-102 未合併，D-102 會加上 C129 自己的測試檔；已合併的五件改在既有測試上：C16、C17、C20、C24、C57、C81（D-02）、C61 等（D-04）、C58、C82、C83、C86（D-19）、C45（D-38）、C76（D-30）改為獨立參考值比對） | 派工進度見檔頭總覽 |
 | C90 | 接觸與捕捉的假物理（規格書 §16.9；監督核對 #6；監督裁定 20） | ✅ 2026-12-06（CI 全綠於 d5b5d09） | `tests/checkpoints/C90_tower_supervisor_physics.rs` | 塔臂監督器重寫：分成真值設備與監督器，監督器只看得到每 10 ms 的感測器與通訊時間戳、兩臂角度與開始追蹤時的阻尼器自檢結果，讀不到注入的故障與時間（同一故障在 2 s 與 4 s 注入，偵測延遲 0.39／0.40 s，差一步以內）；追蹤誤差改雙側（臂跑太快也中止）；commit\_margin 真正使用（承諾點後才偵測到的故障判 LateFault）；閉合判定改用 tower.yaml 的 arms.closed\_tolerance（unverified），刪除寫死的 1.0°、0.2、3.0；接觸速度由 Flight 7 直播量得的最終減速 1.223 m/s² 積分到量得的接近速度 0.53 m/s。依裁定 20：預測接觸速度超過硬撞上限就中止的判定移除（上限沒有來源，且 Flight 7 以約 0.53 m/s 成功捕捉，已排除 0.5 m/s 的佔位值），hard\_impact\_speed 刪除佔位值並記錄搜尋，另立 measured.observed\_successful\_contact\_speed（sourced，0.53 m/s，讀數約 0.3–0.8 m/s）作為上限的下限，只報告。C90 測試的監督器設定是測試輸入，不讀佔位值。剩下（P1）：接觸模型改 ECEF／移動有限平面、靜摩擦、掠擦接觸偵測 審查 16 R16-2：LateFault 回報抵達時的速度（臂未完全閉合）；接觸速度等於 Flight 7 量測值是構造結果（初速取成積分回到量測值），只用來報告；阻尼器自檢結果放進監督器的量測；C32 的通過條件改為「中止發生在抵達前至少 commit\_margin」，「中止後無接觸」與阻尼器的物理效應移到 C128／C36。 |
 | C91 | 流體、熱力與氣動的數值漏洞（規格書 §16.9，外部稽核 #7、#8、#10、#11） | ✅ 2026-12-06（CI 全綠於 d5b5d09） | `tests/checkpoints/C91_numerical_guards.rs` | 第 1 部分，每項都先確認舊程式失敗：(1) 晃動單擺側向項補乘 cos θ：側向 0.5 g 時平衡角 −0.463648 rad = −atan(0.5)（舊式得 −asin(0.5) = −0.5236）；60° 自由擺週期與完全橢圓積分（AGM）精確解相對差 < 1e−6；擺長可隨液位更新（`set_depth`）；ξ₁₁ 只算一次後快取。(2) `cp_max` 在 M < 1 改用等熵式（舊的正激波皮托式在 M < 0.378 得 NaN），M = 0 為 1，M = 1 兩式一致，M 0–35 全部有限。(3) Tauber 式 (41) 在 V = 0、h∞ = 0 回傳 0（舊式 0/0）。(4) 再入預測器在翻轉高度之上停住時回傳原狀態，不再外插（舊程式外插出 −231,728 m/s）。審查 16 R16-3：`set_depth` 在深度、g 或半徑不為正時回傳錯誤並保留原擺長；cp\_max 改與已知值比對（M 0.5、γ 1.4 時 1.0641；M → ∞ 時 1.8394）。貯箱：`try_step_open` 拒絕液體填滿貯箱或負質量，空液相或空氣相時保持有限（不再 0/0）。Clausius–Clapeyron 與 h\_g 的貯箱熱力學移到 C134 |
 

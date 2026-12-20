@@ -1,0 +1,253 @@
+# D-73 (C137 資料)：再入通訊與電漿黑障的來源清單，作為 D-17 黑障時段的依據。
+# 只做資料：不改 data/*.yaml，不改模擬程式。
+# 規則（第七批 R-資料）：每筆附網址、標題、頁碼或段落、讀取日期；
+# 非一手或自行推算的值標【推導】、【類比】、【非正規】；找不到的標 unverified 並附 search_log；
+# 未讀的原始文件不帶數字。
+# NASA 報告的引文依 PDF 文字層轉錄，去掉 OCR 拆開的字母空白；表 IV 另以頁面影像核對。
+schema: blackout_sources/1
+read_date: '2026-12-16'
+
+documents:
+  nasa_tn_d5615:
+    title: Radio Blackout Alleviation and Plasma Diagnostic Results from a 25 000 Foot Per Second Blunt-Body Reentry
+    authors: Norman D. Akey, Aubrey E. Cross
+    publisher: NASA Langley Research Center
+    report: NASA TN D-5615
+    date: 1970-02
+    url: https://ntrs.nasa.gov/api/citations/19700008892/downloads/19700008892.pdf
+    ntrs_id: '19700008892'
+    format: pdf
+    bytes: 5899028
+    sha256: 711f58f66ec149cdd303d4b49a2b1b04e1f4e1f927ea2a0bc30510d67767aa6e
+    pdf_pages: 96
+    location: PDF p.5（Summary）、p.11–12（報告 p.7–8）、p.14（報告 p.10）、p.20（報告 p.16 表 IV）
+    read_how: curl 下載 PDF，pdftotext -layout 讀文字層；表 IV 以 pdftoppm 110 dpi 頁面影像核對
+  nasa_tn_d6062:
+    title: Flight Results of a 25 000-Foot-Per-Second Reentry Experiment Using Microwave Reflectometers to Measure Plasma Electron Density and Standoff Distance
+    authors: William L. Grantham
+    publisher: NASA Langley Research Center
+    report: NASA TN D-6062
+    date: 1970-12
+    url: https://ntrs.nasa.gov/api/citations/19710004000/downloads/19710004000.pdf
+    ntrs_id: '19710004000'
+    format: pdf
+    bytes: 3119427
+    sha256: 242e1789a22a1cfde2faeae97d08f3bffa45fdb2f928de4c59e157df65aea693
+    location: PDF p.3（Summary）、p.11（報告 p.9）、p.18
+    read_how: curl 下載 PDF，pdftotext -layout 讀文字層
+  spacex_flight3:
+    title: Starship's Third Flight Test
+    publisher: SpaceX
+    date: '2024-03-14'
+    url: https://www.spacex.com/launches/starship-flight-3
+    location: 頁面正文條列第 6、7 項
+    read_how: 雲端瀏覽器開啟頁面讀正文（curl 對 www.spacex.com 被代理擋下）
+  spacex_flight4:
+    title: Starship's Fourth Flight Test
+    publisher: SpaceX
+    date: '2024-06-06'
+    url: https://www.spacex.com/launches/starship-flight-4
+    location: 頁面正文條列第 6 項
+    read_how: 雲端瀏覽器開啟頁面讀正文
+  spacex_flight10:
+    title: Starship Flight 10 (mission page)
+    publisher: SpaceX
+    date: '2025-08-26'
+    url: https://www.spacex.com/launches/starship-flight-10
+    location: FLIGHT TEST TIMELINE 表
+    read_how: 雲端瀏覽器開啟頁面讀正文與時間表
+  spacex_flight12:
+    title: Starship's Twelfth Flight Test
+    publisher: SpaceX
+    date: '2026-05-22'
+    url: https://www.spacex.com/launches/starship-flight-12
+    location: 正文第 1 段、FLIGHT TEST TIMELINE 表
+    read_how: 雲端瀏覽器開啟頁面讀正文與時間表
+  spacex_flight13:
+    title: Starship's Thirteenth Flight Test
+    publisher: SpaceX
+    date: '2026-07-24'
+    url: https://www.spacex.com/launches/starship-flight-13
+    location: 正文、FLIGHT TEST TIMELINE 表
+    read_how: 雲端瀏覽器開啟頁面讀正文與時間表
+
+# 已下載、只看過封面與題名頁的相關報告。沒有讀內文，所以不帶任何數字。
+not_examined:
+  nasa_tn_d6617:
+    title: Electrostatic-Probe Measurements of Plasma Parameters for Two Reentry Flight Experiments at 25 000 Feet Per Second
+    report: NASA TN D-6617
+    url: https://ntrs.nasa.gov/api/citations/19720011555/downloads/19720011555.pdf
+    status: downloaded_title_page_only
+    why: 與 RAM C 同系列的靜電探針結果；本件只需要黑障時段與臨界密度，尚未逐頁讀
+  nasa_cr_2232:
+    title: Theoretical and Experimental Studies of Reentry Plasmas
+    report: NASA CR-2232
+    url: https://ntrs.nasa.gov/api/citations/19730013358/downloads/19730013358.pdf
+    status: downloaded_title_page_only
+    why: Dunn 與 Kang 的再入電漿化學與 RAM C 比較；可作為之後黑障模型的理論來源，尚未逐頁讀
+
+# 英尺換公尺的係數取自報告本身的對照值，不另外引用單位標準（NIST 主機被代理擋下）。
+ft_to_m:
+  value: 0.3048
+  label: 【推導】
+  basis_source: nasa_tn_d5615
+  basis_quote: about 25 000 ft/sec (7620 m/sec)
+  basis_location: PDF p.5（Summary）
+  derivation: 7620 / 25000 = 0.3048
+
+ram_c1:
+  source: nasa_tn_d5615
+  vehicle_note: RAM C-I 是 NASA 1967 年的鈍頭小型再入體，不是 Starship；作為電漿黑障的實驗依據時屬【類比】
+  launch:
+    quote: RAM C-I was launched from the NASA Wallops Station at 17:33:00 GMT on October 19, 1967
+    location: PDF p.11（報告 p.7）
+    utc: '1967-10-19T17:33:00Z'
+  entry:
+    quote: reached an apogee of 750 000 ft (229 km) prior to driving the payload back into the atmosphere at a flight-path angle of -15°. Maximum payload velocity was 25 165 ft/sec (7670 m/sec).
+    location: PDF p.11（報告 p.7）
+    apogee_ft: 750000
+    apogee_km: 229
+    flight_path_angle_deg: -15
+    max_velocity_ft_s: 25165
+    max_velocity_m_s: 7670
+  blackout_onset_velocity:
+    quote: The payload velocity at the onset of blackout was about 25 000 ft/sec (7620 m/sec) for all frequencies.
+    location: PDF p.11（報告 p.7）
+    ft_s: 25000
+    m_s: 7620
+  summary_xband:
+    quote: The X-band (9210 MHz) telemetry signal was received down to 144 000 ft (43.9 km), approximately 120 000 ft (36.6 km) after VHF blackout.
+    location: PDF p.5（Summary）
+    xband_blackout_ft: 144000
+    gap_after_vhf_ft: 120000
+    gap_after_vhf_km: 36.6
+  vhf_vs_xband:
+    quote: The X-band signal did not black out until 144 000 ft (43.9 km) as compared with 260 000 ft (79.2 km) for the VHF signal
+    location: PDF p.12（報告 p.8）
+    xband_ft: 144000
+    vhf_ft: 260000
+  beacon:
+    quote: As the payload beacon signal was first attenuated by the reentry plasma at 195 000 ft (59.4 km), the skin track return signal was enhanced. When the FPS-16 radar lost the beacon signal at 180 000 ft (54.9 km), the FPQ-6 radar continued tracking in the skin track mode.
+    location: PDF p.11（報告 p.7）
+    first_attenuated_ft: 195000
+    first_attenuated_km: 59.4
+    lost_ft: 180000
+    lost_km: 54.9
+  critical_density:
+    quote: Critical electron densities for the 259.7- and 225.7-MHz frequencies are 8.2 X 10^8 and 6.3 X 10^8 electrons/cm3, respectively.
+    location: PDF p.14（報告 p.10）
+    values:
+      - mhz: 259.7
+        per_cm3: 8.2e8
+      - mhz: 225.7
+        per_cm3: 6.3e8
+    # 臨界電子密度與頻率平方成正比（電漿頻率的定義）。由 225.7 MHz 的值按 f² 推到 259.7 MHz：
+    f2_check:
+      label: 【推導】
+      from_mhz: 225.7
+      to_mhz: 259.7
+      predicted_per_cm3: 8.341e8
+      printed_per_cm3: 8.2e8
+      relative_difference: -0.0169
+      exceeds_rounding: true
+      note: 兩個印出值都只有兩位有效數字；即使取捨入範圍的極端（8.25/6.25 = 1.320），比值仍小於 (259.7/225.7)² = 1.324。差約 1.7%，原因未說明，照印出值記錄，不修改
+  table_iv:
+    title: TABLE IV.- SIGNAL BLACKOUT HISTORY
+    location: PDF p.20（報告 p.16）
+    read_how: 文字層轉錄後以頁面影像逐格核對
+    columns: [station, mhz, attenuation_begin_ft, attenuation_begin_km, blackout_ft, blackout_km, emergence_ft, emergence_km]
+    rows:
+      - [Bermuda, 225.7, 267000, 81.4, 257000, 78.3, 77000, 23.5]
+      - [Bermuda, 259.7, 280000, 85.3, 262000, 79.9, 74000, 22.6]
+      - [Bermuda, 5700, 195000, 59.4, 181000, 55.2, 75000, 22.9]
+      - [Bermuda, 9210, 182000, 55.5, 144000, 43.9, 72000, 21.9]
+      - [NASA aircraft 438, 225.7, 274000, 83.5, 256000, 78.0, 87000, 26.5]
+      - [NASA aircraft 438, 259.7, 273000, 83.2, 263000, 80.2, 79000, 24.1]
+      - [USNS Range Recoverer, 225.7, 279000, 85.0, 260000, 79.2, 78000, 23.8]
+      - [USNS Range Recoverer, 259.7, 280000, 85.3, 267000, 81.4, 70000, 21.3]
+
+ram_c2:
+  source: nasa_tn_d6062
+  vehicle_note: RAM C-II 與 RAM C-I 同型的鈍頭再入體，屬【類比】
+  launch:
+    quote: made on the day of launch (Aug. 22, 1968) at Bermuda
+    location: PDF p.18
+    date: '1968-08-22'
+  telemetry:
+    quote: Two of these (259.7 MHz and 9210.0 MHz) telemetered real-time data and the third (225.7 MHz) transmitted the same data 45.16 sec later by using a continuous-loop tape-recorder playback system. Payload data taken during the 30-sec blackout period were thus transmitted on the delayed playback down link after emergence from blackout and before splash down.
+    location: PDF p.11（報告 p.9）
+    playback_delay_s: 45.16
+    blackout_period_s: 30
+    note: 原文說的是「the 30-sec blackout period」，沒有寫明是哪一個頻段；45.16 s 的延遲大於 30 s，才能把黑障期間的資料在出黑障後補傳
+  reflectometer:
+    quote: a four-frequency microwave reflectometer having an electron density measurement range from approximately 10^10 to 10^13 electrons/cm3
+    location: PDF p.3（Summary）
+    range_per_cm3: [1.0e10, 1.0e13]
+  nose_cap:
+    quote: The cap was pyrotechnically ejected at an altitude of 185 000 ft (56.39 km)
+    location: PDF p.3（Summary）
+    ejection_ft: 185000
+    ejection_km: 56.39
+
+starship:
+  # V3 的首飛是 Flight 12（spacex_flight12 正文）。Flight 3、4、10 不是 V3，只作為 Starlink 通訊的公開說明。
+  v3_first_flight:
+    source: spacex_flight12
+    quote: This was the first flight of the Starship and Super Heavy V3 vehicles, the Raptor 3 engines
+  flights:
+    flight3:
+      source: spacex_flight3
+      is_v3: false
+      liftoff_quote: On March 14, 2024, Starship successfully lifted off at 8:25 a.m. CT from Starbase in Texas
+      comms_statements:
+        - quote: Live views of entry were made possible by Starlink terminals operating on Starship.
+          location: 正文條列第 6 項
+        - quote: The flight test’s conclusion came during entry, with the last telemetry signals received via Starlink from Starship at approximately 49 minutes into the mission.
+          location: 正文條列第 7 項
+          mission_time_s_approx: 2940
+          label: 【推導】
+          derivation: approximately 49 minutes = 49 × 60 s；原文是約略值
+    flight4:
+      source: spacex_flight4
+      is_v3: false
+      liftoff_quote: On June 6, 2024, Starship successfully lifted off at 7:50 a.m. CT from Starbase in Texas
+      comms_statements:
+        - quote: Starlink on Starship once again enabled real-time telemetry and live high-definition video throughout every phase of entry, with external cameras providing views all the way to the flight’s conclusion.
+          location: 正文條列第 6 項
+    flight10:
+      source: spacex_flight10
+      is_v3: false
+      comms_statements: []
+      search_log: 頁面正文與時間表沒有提到 Starlink、通訊或黑障；只有時間表 00:47:29 Starship entry
+      timeline_entry: '00:47:29'
+    flight12:
+      source: spacex_flight12
+      is_v3: true
+      comms_statements: []
+      search_log: 頁面正文與時間表沒有提到再入期間的 Starlink、通訊或黑障
+      timeline_entry: '00:47:47'
+    flight13:
+      source: spacex_flight13
+      is_v3: true
+      comms_statements: []
+      search_log: 正文提到 Starlink V3 衛星部署與以無線電和雷射鏈路聯繫衛星，但沒有提到 Starship 再入期間的通訊或黑障
+      timeline_entry: '00:47:30'
+  webcast_interruptions:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - 讀過 Flight 3、4、10、12、13 的 SpaceX 官方頁面（2026-12-16，雲端瀏覽器），沒有任何一頁列出直播畫面中斷的起訖時間
+      - spacex.com 站內搜尋「Starlink reentry / entry / plasma / blackout」只回到上列各次飛行頁面與 /updates/starship-flight-9
+      - repo 內 data/reference/webcast/ 的 f10、f11、f13、f15 再入疊圖檔只有 OCR 讀出的速度、高度與時鐘，時鐘的小缺口是 OCR 漏讀，沒有畫面中斷的紀錄
+      - 第三方媒體的描述不是一手來源，依 R-資料 規則不收；要用時需另開派工並標【非正規】
+  gnss_during_entry:
+    status: unverified
+    label: 【找不到】
+    search_log:
+      - 上列 SpaceX 頁面都沒有提到 Starship 再入期間 GNSS 是否可用
+
+# 給 D-17 的用法說明（不是數值）：
+use_for_d17:
+  - RAM C-I 表 IV 給出不同頻率的黑障起訖高度；頻率越高，黑障開始得越晚（9210 MHz 在 144 000 ft 才黑障，VHF 約在 260 000 ft），結束高度相近。屬【類比】，Starship 外形、速度與天線位置都不同
+  - 臨界電子密度與頻率平方成正比，可用來把 RAM C 的量測換算到 Starship 的 L 頻段 GNSS 或 Ku 頻段 Starlink，但換算本身是【推導】
+  - SpaceX 只在 Flight 3、4（非 V3）公開說過 Starlink 在再入期間提供即時遙測與直播；V3 的 Flight 12、13 頁面沒有說明。D-17 若要設定 V3 的黑障時段，目前沒有一手的時間戳

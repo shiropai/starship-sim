@@ -5,7 +5,7 @@
 //! the flip equals the target range (predictor–corrector entry guidance).
 //! Density: US1976 below 86 km, NRLMSISE-00 above (daily inputs fixed).
 
-use super::check::{self, InputError};
+use crate::check::{self, InputError};
 use crate::env::constants::{MU_EARTH, R_EARTH_EQ};
 use crate::env::dispersion::{NominalAtmosphere, TrueAtmosphere};
 use crate::env::nrlmsise00::{gtd7, Input, Switches};
