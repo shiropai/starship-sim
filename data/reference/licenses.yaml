@@ -501,6 +501,13 @@ reference:
         used_in: [data/reference/sensors/c79_c140_records.yaml]
         rights: { status: 待查證, determination: MAY_INCLUDE_COPYRIGHT_MATERIAL, evidence_url: "https://ntrs.nasa.gov/api/citations/20230017158", reason: "The NTRS record says the paper may include copyright material (AIAA conference paper); only values are quoted." }
         attribution: ntrs
+      - id: safran_stim377h
+        title: "Safran Sensing Technologies Norway AS, STIM377H data sheet page (TS1673 rev.6, February 2024) and STIM377H product page"
+        url: "https://safran-navigation-timing.com/document/stim377h-datasheets/"
+        other_urls: ["https://safran-navigation-timing.com/product/stim377h-inertial-measurement-unit-imu"]
+        used_in: [data/reference/sensors/c79_c140_records.yaml]
+        rights: { status: 待查證, reason: "Manufacturer data sheet and product page (D-83); Safran terms of use not read. Only specification values and short quotes are used." }
+        attribution: web
 
   - path: data/reference/slosh
     kind: directory
