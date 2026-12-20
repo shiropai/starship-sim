@@ -13,12 +13,21 @@
 //! checks of `point_errors` (below), with the jacket term of that case; no
 //! case is unsolved and the report holds one numeric row per case; and a bad
 //! implementation that drops the jacket pressure drop (k = 0 in the fuel pump
-//! discharge) at the same preburner pressures is rejected.
+//! discharge) at the same preburner pressures is rejected, and so is a
+//! converged solver whose CH4 turbine equation doubles the exponent
+//! (gamma-1)/gamma.
+//! D-101 review 1 R1: the checks recompute the turbine powers on their own,
+//! W_t = mdot_t eta_t cp T_in (1 - PR^-(gamma-1)/gamma), with T_in, cp and
+//! gamma looked up in the l1_tables preburner gas tables at the point's O/F
+//! and pressure (PCHIP, as the tables are tabulated), and compare them with
+//! the independently computed pump powers (tolerance 1e-9); c* for the throat
+//! continuity check is looked up in the CEA main chamber table at (Pc, O/F),
+//! not taken from the solver.
 
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
-use starship_core::raptor::l1::{design_turbines, solution_at, solve, L1Params, L1Solution};
-use starship_core::raptor::l1_tables::{RHO_LCH4, RHO_LOX};
+use starship_core::raptor::l1::{design_turbines, solution_at, solve, with_fpb_tables, L1Params, L1Solution};
+use starship_core::raptor::l1_tables::{FPB_CP, FPB_GAMMA, FPB_OF, FPB_T, MAIN_CSTAR, MAIN_OF, MAIN_PC_BAR, OPB_CP, OPB_GAMMA, OPB_OF, OPB_T, PB_P_BAR, RHO_LCH4, RHO_LOX};
 use starship_core::raptor::selftest::{generate, run_design, Campaign, Sweep};
 
 fn doc() -> Value {
@@ -54,7 +63,92 @@ fn val(d: &Value, path: &str) -> f64 {
 const EXACT: f64 = 1e-12;
 const POWER_TOL: f64 = 1e-9;
 
+// ---- D-101 review 1 R1: turbine power and c* recomputed from the tables ----
+// The turbine side is no longer taken from the solver: W_t = eta_t m_t cp T
+// (1 - PR^-(gamma-1)/gamma), with T, cp and gamma looked up here in the
+// preburner gas tables of l1_tables at the point's own O/F and preburner
+// pressure, and PR = p_pb / (Pc (1 + k_main_injector)). c* is looked up in
+// the CEA table at (Pc, O/F) times the c* efficiency. The lookup is written
+// here, not called from the solver: tensor-product monotone cubic (PCHIP,
+// Fritsch-Carlson with the Fritsch-Butland 1984 weighted-harmonic interior
+// slopes and one-sided secant end slopes), interpolating along the pressure
+// axis first and then along O/F, the same interpolant the L1 tables are
+// documented with (decision 0007), so a correct solver agrees to rounding.
+type GasTables = [[[f64; 8]; 12]; 3];
+const NOMINAL_FPB: GasTables = [FPB_T, FPB_CP, FPB_GAMMA];
+
+fn fb_slope(xs: &[f64], ys: &[f64], k: usize) -> f64 {
+    let n = xs.len();
+    let sec = |i: usize| (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+    if k == 0 {
+        return sec(0);
+    }
+    if k == n - 1 {
+        return sec(n - 2);
+    }
+    let (a, b) = (sec(k - 1), sec(k));
+    if a * b <= 0.0 {
+        return 0.0;
+    }
+    let (h0, h1) = (xs[k] - xs[k - 1], xs[k + 1] - xs[k]);
+    let (w1, w2) = (2.0 * h1 + h0, h1 + 2.0 * h0);
+    (w1 + w2) / (w1 / a + w2 / b)
+}
+
+fn pchip_at(xs: &[f64], ys: &[f64], x: f64) -> f64 {
+    assert!(x >= xs[0] && x <= xs[xs.len() - 1], "{x} outside the table axis {}..{}", xs[0], xs[xs.len() - 1]);
+    let mut i = 0;
+    while i + 2 < xs.len() && x > xs[i + 1] {
+        i += 1;
+    }
+    let h = xs[i + 1] - xs[i];
+    let t = (x - xs[i]) / h;
+    let (m0, m1) = (fb_slope(xs, ys, i), fb_slope(xs, ys, i + 1));
+    let (h00, h10, h01, h11) = (2.0 * t * t * t - 3.0 * t * t + 1.0, t * t * t - 2.0 * t * t + t, -2.0 * t * t * t + 3.0 * t * t, t * t * t - t * t);
+    h00 * ys[i] + h10 * h * m0 + h01 * ys[i + 1] + h11 * h * m1
+}
+
+fn table_at<const R: usize, const C: usize>(rows: &[f64; R], cols: &[f64; C], z: &[[f64; C]; R], r: f64, c: f64) -> f64 {
+    let along_cols: Vec<f64> = z.iter().map(|row| pchip_at(cols, row, c)).collect();
+    pchip_at(rows, &along_cols, r)
+}
+
+/// (T, cp, gamma) of a preburner's gas from the tables.
+fn gas_state(opb: bool, of: f64, p_pa: f64, fpb: &GasTables) -> (f64, f64, f64) {
+    let pb = p_pa / 1e5;
+    if opb {
+        (table_at(&OPB_OF, &PB_P_BAR, &OPB_T, of, pb), table_at(&OPB_OF, &PB_P_BAR, &OPB_CP, of, pb), table_at(&OPB_OF, &PB_P_BAR, &OPB_GAMMA, of, pb))
+    } else {
+        (table_at(&FPB_OF, &PB_P_BAR, &fpb[0], of, pb), table_at(&FPB_OF, &PB_P_BAR, &fpb[1], of, pb), table_at(&FPB_OF, &PB_P_BAR, &fpb[2], of, pb))
+    }
+}
+
+/// Isentropic turbine power with efficiency: eta m cp T (1 - PR^-(gamma-1)/gamma).
+fn turbine_power(eta: f64, mdot: f64, (t, cp, g): (f64, f64, f64), pr: f64) -> f64 {
+    eta * mdot * cp * t * (1.0 - pr.powf(-(g - 1.0) / g))
+}
+
+/// c* from the CEA table at (Pc, O/F), times the c* efficiency.
+fn cstar_table(p: &L1Params) -> f64 {
+    p.cstar_efficiency * table_at(&MAIN_OF, &MAIN_PC_BAR, &MAIN_CSTAR, p.mixture_ratio, p.chamber_pressure / 1e5)
+}
+
+/// Turbine powers of a point from the tables: (LOX turbine, CH4 turbine).
+fn turbine_powers(p: &L1Params, s: &L1Solution, fpb: &GasTables) -> (f64, f64) {
+    let p_te = p.chamber_pressure * (1.0 + p.k_main_injector);
+    let go = gas_state(true, p.opb_mixture_ratio, s.p_opb, fpb);
+    let gf = gas_state(false, p.fpb_mixture_ratio, s.p_fpb, fpb);
+    (
+        turbine_power(p.eta_turbine_ox, s.opb_ox + s.opb_fuel, go, s.p_opb / p_te),
+        turbine_power(p.eta_turbine_fuel, s.fpb_ox + s.fpb_fuel, gf, s.p_fpb / p_te),
+    )
+}
+
 fn point_errors(p: &L1Params, s: &L1Solution) -> Vec<String> {
+    point_errors_with(p, s, &NOMINAL_FPB)
+}
+
+fn point_errors_with(p: &L1Params, s: &L1Solution, fpb: &GasTables) -> Vec<String> {
     let mut e = Vec::new();
     let rel = |a: f64, b: f64| (a - b).abs() / b.abs();
     let mut same = |name: &str, a: f64, b: f64, tol: f64| {
@@ -63,7 +157,9 @@ fn point_errors(p: &L1Params, s: &L1Solution) -> Vec<String> {
         }
     };
     let pc = p.chamber_pressure;
-    same("throat continuity mdot c* = Pc At", s.mdot_total * s.cstar, pc * p.throat_area, EXACT);
+    let cstar = cstar_table(p);
+    same("c* from the CEA table", s.cstar, cstar, EXACT);
+    same("throat continuity mdot c* = Pc At", s.mdot_total * cstar, pc * p.throat_area, EXACT);
     same("mdot_ox + mdot_fuel = mdot", s.mdot_ox + s.mdot_fuel, s.mdot_total, EXACT);
     same("engine O/F", s.mdot_ox / s.mdot_fuel, p.mixture_ratio, EXACT);
     same("film = film_fraction mdot", s.mdot_film, p.film_fraction * s.mdot_total, EXACT);
@@ -82,8 +178,13 @@ fn point_errors(p: &L1Params, s: &L1Solution) -> Vec<String> {
     let w_f = s.mdot_fuel * (p_inj + p.k_cooling_jacket * pc - p.pump_inlet_fuel) / (RHO_LCH4 * p.eta_pump_fuel);
     same("LOX pump power", s.power_pump_ox, w_ox, EXACT);
     same("CH4 pump power", s.power_pump_fuel, w_f, EXACT);
-    same("LOX shaft power balance", s.power_turbine_ox, w_ox, POWER_TOL);
-    same("CH4 shaft power balance", s.power_turbine_fuel, w_f, POWER_TOL);
+    let go = gas_state(true, p.opb_mixture_ratio, s.p_opb, fpb);
+    let gf = gas_state(false, p.fpb_mixture_ratio, s.p_fpb, fpb);
+    same("OPB gas temperature from the table", s.t_opb, go.0, EXACT);
+    same("FPB gas temperature from the table", s.t_fpb, gf.0, EXACT);
+    let (wt_ox, wt_f) = turbine_powers(p, s, fpb);
+    same("LOX shaft power balance (turbine from the tables)", wt_ox, w_ox, POWER_TOL);
+    same("CH4 shaft power balance (turbine from the tables)", wt_f, w_f, POWER_TOL);
     for (n, pr) in [("LOX turbine", s.pr_turbine_ox), ("CH4 turbine", s.pr_turbine_fuel)] {
         if !(pr >= 1.05) {
             e.push(format!("{n} pressure ratio {pr} below 1.05 (outside the POWER_TOL derivation)"));
@@ -102,7 +203,8 @@ fn power_residual(p: &L1Params, s: &L1Solution) -> f64 {
     let p_inj = (1.0 + p.k_preburner_injector) * s.p_opb.max(s.p_fpb);
     let w_ox = s.mdot_ox * (p_inj - p.pump_inlet_ox) / (RHO_LOX * p.eta_pump_ox);
     let w_f = s.mdot_fuel * (p_inj + p.k_cooling_jacket * p.chamber_pressure - p.pump_inlet_fuel) / (RHO_LCH4 * p.eta_pump_fuel);
-    ((s.power_turbine_ox - w_ox) / w_ox).abs().max(((s.power_turbine_fuel - w_f) / w_f).abs())
+    let (wt_ox, wt_f) = turbine_powers(p, s, &NOMINAL_FPB);
+    ((wt_ox - w_ox) / w_ox).abs().max(((wt_f - w_f) / w_f).abs())
 }
 
 #[test]
@@ -232,4 +334,21 @@ fn c75_cooling_jacket_sensitivity() {
     let errs = point_errors(&q, &wrong);
     println!("C75: counterexample (jacket dP left out): {errs:?}");
     assert!(errs.iter().any(|e| e.starts_with("CH4 pump discharge")) && errs.iter().any(|e| e.starts_with("CH4 pump power")), "jacket-free implementation accepted: {errs:?}");
+
+    // D-101 counterexample (review 1 R1): a solver whose CH4 turbine equation
+    // doubles the exponent, 2 (gamma-1)/gamma in place of (gamma-1)/gamma
+    // (fed to the solver as gamma' = gamma/(2-gamma) in its fuel-rich gas
+    // table), still converges and is self-consistent; the turbine power from
+    // the true tables rejects it.
+    let mut doubled = NOMINAL_FPB;
+    for row in doubled[2].iter_mut() {
+        for g in row.iter_mut() {
+            *g = *g / (2.0 - *g);
+        }
+    }
+    let wrong = with_fpb_tables(&doubled, || solve(&q, P0)).expect("the bad solver converges");
+    assert!(((wrong.power_turbine_fuel - wrong.power_pump_fuel) / wrong.power_pump_fuel).abs() <= POWER_TOL, "the bad solver is not self-consistent");
+    let errs = point_errors(&q, &wrong);
+    println!("C75: counterexample (solver with the CH4 turbine exponent doubled, converged at {:.1} / {:.1} bar): {errs:?}", wrong.p_opb / 1e5, wrong.p_fpb / 1e5);
+    assert!(errs.iter().any(|e| e.starts_with("CH4 shaft power balance")), "doubled turbine exponent accepted: {errs:?}");
 }
