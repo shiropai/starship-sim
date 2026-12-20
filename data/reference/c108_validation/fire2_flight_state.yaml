@@ -1,0 +1,108 @@
+# FIRE II flight state: hand transcription of Cauchon (1967) Table I columns (1)-(4)
+# and the Fig. 1 geometry table. Numbers are kept as printed strings.
+# Transcribed 2026-12-14 from 300 dpi renders of the pinned PDF (see source.sha256).
+# Read only columns (1)-(4); columns (5)-(38) are the author's calculated values
+# (theory), not flight measurements, and are not transcribed here.
+source:
+  title: "Radiative Heating Results from the Fire II Flight Experiment at a Reentry Velocity of 11.4 Kilometers Per Second"
+  author: "Dona L. Cauchon"
+  publisher: "NASA Langley Research Center"
+  report: "NASA TM X-1402"
+  date: "1967-07"
+  url: "https://ntrs.nasa.gov/api/citations/19720063676/downloads/19720063676_Redacted.pdf"
+  ntrs_id: "19720063676"
+  sha256: "96eddf79832c703902ed53b006ab87700c180c994cd658f50e53d0d2fd96991b"
+  bytes: 5129264
+  read_date: "2026-12-14"
+  page_offset_note: "printed page n is PDF page n+3"
+trajectory:
+  table: "Table I. - Fire II parameters and summary of calculated values"
+  page: 48
+  pdf_page: 51
+  columns:
+    t_s: "(1) t, sec (elapsed time from launch)"
+    dt_s: "(2) Δt, sec"
+    h_km: "(3) h, km"
+    h_ft: "(3) h, feet"
+    v_kmps: "(4) V∞, km/sec"
+    v_fps: "(4) V∞, fps"
+  # The printed table repeats the 1642.0 and 1648.0 rows at the start of a new
+  # block. The duplicates are kept in printed order, with a seventh entry "repeated".
+  rows:
+    - [ "1626.0", "8.25", "98.46", "323060", "11.37", "37301" ]
+    - [ "1627.0", "9.25", "95.67", "313891", "11.37", "37307" ]
+    - [ "1628.0", "10.25", "92.89", "304757", "11.37", "37313" ]
+    - [ "1629.0", "11.25", "90.11", "295659", "11.37", "37316" ]
+    - [ "1630.0", "12.25", "87.35", "286598", "11.37", "37317" ]
+    - [ "1631.0", "13.25", "84.60", "277574", "11.37", "37315" ]
+    - [ "1632.0", "14.25", "81.86", "268588", "11.37", "37307" ]
+    - [ "1633.0", "15.25", "79.13", "259640", "11.37", "37291" ]
+    - [ "1634.0", "16.25", "76.42", "250735", "11.36", "37261" ]
+    - [ "1635.0", "17.25", "73.72", "241878", "11.34", "37206" ]
+    - [ "1636.0", "18.25", "71.04", "233074", "11.31", "37119" ]
+    - [ "1637.0", "19.25", "68.37", "224330", "11.28", "36994" ]
+    - [ "1638.0", "20.25", "65.73", "215659", "11.22", "36814" ]
+    - [ "1639.0", "21.25", "63.11", "207072", "11.14", "36564" ]
+    - [ "1640.0", "22.25", "60.53", "198589", "11.04", "36218" ]
+    - [ "1641.0", "23.25", "57.98", "190234", "10.90", "35754" ]
+    - [ "1642.0", "24.25", "55.48", "182033", "10.71", "35149" ]
+    - [ "1642.0", "24.25", "55.48", "182033", "10.71", "35149", repeated ]
+    - [ "1643.0", "25.25", "53.04", "174020", "10.48", "34377" ]
+    - [ "1644.0", "26.25", "50.67", "166232", "10.19", "33422" ]
+    - [ "1645.0", "27.25", "48.37", "158713", "9.83", "32254" ]
+    - [ "1646.0", "28.25", "46.18", "151506", "9.41", "30861" ]
+    - [ "1647.0", "29.25", "44.09", "144665", "8.90", "29186" ]
+    - [ "1648.0", "30.25", "42.14", "138247", "8.30", "27241" ]
+    - [ "1648.0", "30.25", "42.14", "138247", "8.30", "27241", repeated ]
+    - [ "1649.0", "31.25", "40.33", "132308", "7.63", "25037" ]
+    - [ "1650.0", "32.25", "38.67", "126890", "6.91", "22681" ]
+    - [ "1651.0", "33.25", "37.19", "122008", "6.19", "20313" ]
+    - [ "1652.0", "34.25", "35.86", "117645", "5.49", "18021" ]
+geometry:
+  figure: "Figure 1. - Reentry package geometry and sensor locations"
+  page: 52
+  pdf_page: 55
+  note: >
+    The forebody has three beryllium heat-shield layers; layers 1 and 2 are
+    ejected after use, so the stagnation-point nose radius r_n differs by data
+    period. Which layer applies at which time comes from the data-period times in
+    the same report (first, second and third data periods; see data_periods).
+  columns: [ "beryllium_layer", "D_m", "r_n_m", "r_c_m" ]
+  rows:
+    - [ "1", "0.672", "0.935", "0.010" ]
+    - [ "2", ".630", ".805", ".036" ]
+    - [ "3", ".587", ".702", ".006" ]
+data_periods:
+  # Starting and ending conditions of the continuous stagnation radiometer
+  # experiment in each data period, as printed in the text tables. The text on
+  # p.6 says the first beryllium layer took the early heating and the second and
+  # third were exposed "at about the time of peak heating and during the time of
+  # decreasing heating", so period n uses layer n.
+  # Columns: condition, elapsed time s, altitude km, altitude ft, V km/s, V fps,
+  # rho_inf/rho_0, rho_inf/rho_std. Printed "8.88 × 10^-6" is written 8.88e-6, and
+  # the printed thin spaces in feet and fps are kept.
+  columns: [ "condition", "t_s", "h_km", "h_ft", "v_kmps", "v_fps", "rho_over_rho0", "rho_over_rhostd" ]
+  layer_text_page: 6
+  periods:
+    - period: 1
+      beryllium_layer: 1
+      page: 14
+      pdf_page: 17
+      rows:
+        - [ "Starting", "1631.30", "83.75", "274 800", "11.37", "37 312", "8.88e-6", "8.52e-6" ]
+        - [ "Ending", "1636.47", "69.80", "229 000", "11.30", "37 060", "8.60e-5", "8.25e-5" ]
+    - period: 2
+      beryllium_layer: 2
+      page: 21
+      pdf_page: 24
+      rows:
+        - [ "Starting", "1642.47", "54.34", "178 200", "10.61", "34 815", "5.75e-4", "5.42e-4" ]
+        - [ "Ending", "1642.90", "53.23", "174 700", "10.50", "34 460", "6.45e-4", "6.18e-4" ]
+    - period: 3
+      beryllium_layer: 3
+      page: 25
+      pdf_page: 28
+      rows:
+        - [ "Starting", "1648.16", "41.80", "137 100", "8.20", "26 910", "2.65e-3", "2.54e-3" ]
+        - [ "Ending", "1648.50", "41.19", "135 100", "7.96", "26 185", "2.90e-3", "2.78e-3" ]
+      note: "p.25: window melting expected at 1648.84 s, but the records were erratic from 1648.50 s, so data end there."

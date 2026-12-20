@@ -1,0 +1,190 @@
+# STS-5, Gong et al. (1987, NASA TM-88278), fig. 2 (p. 17, PDF page 19):
+# "STS-5 reentry trajectory", flight data markers: altitude (circles, ft,
+# axis 0 to 5 x 10^5), velocity (squares, ft/sec, axis 0 to 5 x 10^4) and
+# angle of attack (diamonds, deg, 0 to 50) against reentry time, s (t = 0
+# at 400 000 ft). The nominal curves are not digitized. The three value
+# axes stand side by side with ticks at the same heights; the map is
+# fitted on the angle-of-attack axis and carried to the other two by a
+# straight line per axis (side_axes). Where the series cross and the
+# markers pile up (t < 1100 s for most of the plot) most markers are
+# excluded; the trajectory there is not covered.
+# D-47 (C132). Digitized 2026-12-14 by Duet; regenerate with the commands in
+# tools/c132_digitize_yaml.py. The page image is not committed.
+source:
+  id: gong1987
+  title: "Comparison of Flight-Measured and Calculated Temperatures on the Space Shuttle Orbiter"
+  author: "Leslie Gong; William L. Ko; Robert D. Quinn; W. Lance Richards"
+  publisher: "NASA Ames Research Center, Dryden Flight Research Facility, Edwards, California"
+  report: "NASA TM-88278"
+  date: "1987-11"
+  url: "https://ntrs.nasa.gov/api/citations/19880002647/downloads/19880002647.pdf"
+  ntrs_id: "19880002647"
+  sha256: "87f194bc1e03c3434e465a425d0332a2d67a8a3cca80fe8cee0499fa4a4a9a50"
+  bytes: 2371833
+  read_date: "2026-12-14"
+  page_offset_note: "printed page n is PDF page n+2"
+figure:
+  number: "2"
+  caption: "STS-5 reentry trajectory."
+  page: 17
+  pdf_page: 19
+  quantity: "STS-5 flight data: altitude, relative velocity and angle of attack"
+  units: { t_s: "s from entry interface (400 000 ft); axis label: Reentry time, sec", altitude: "ft", velocity: "ft/sec", angle_of_attack: "deg" }
+  axes: { x: { name: t_s, min: 0, max: 2000 }, y: { name: angle_of_attack, min: 0, max: 50 }, altitude: { min: 0, max: 500000 }, velocity: { min: 0, max: 50000 } }
+  report_statements:
+    - "t = 0 s is the start of entry at an altitude of 400 000 ft; total entry time 1821 s (p. 3, PDF page 5)"
+    - "the measured velocity and altitude were somewhat lower than the nominal values (p. 3)"
+capture:
+  pdf_page: 19
+  render: "pdftoppm -r 600 -f 19 -l 19 -gray"
+  axes: "tools/c132_digitize_gong1987.py: the angle-of-attack axis and the time axis fitted as straight lines; calibration points are their crossing and the labelled ticks (1600 s left out, covered by a square); affine map by least squares; altitude and velocity from their own tick centres (side_axes)"
+  fits: "circle, square and diamond templates; peaks within 12 px merged; shape from the ratio of the stroke ends along the diagonals and the axes, circles checked for diamond vertices; overlapping, touching and ambiguous markers excluded"
+  uncertainty_rule: "per axis: calibration max abs residual + max(2 px, |A - B| px along that axis) / (px per unit). A = outline fit maximizing dark on the outline, B = the same minus half the dark on rings just inside and outside; the value is B. A bound on reading the figure, not a standard deviation, and not the thermocouple or trajectory error, which the report does not give."
+  uncertainty_rule_side_axes: "altitude and velocity: the angle-of-attack-axis bound of the marker (rule above) times the slope of the side-axis line, plus that line's max abs residual."
+  original_figure_committed: false
+  scripts:
+    - { path: tools/c132_digitize_common.py, sha256: 59f10a12f82b7f3e32efccee4e19f0885bd3f98c1e6d4176df838b0a3a10698a }
+    - { path: tools/c132_digitize_gong1987.py, sha256: d2a0a70578ead240055decd93e8ca19befe0135b2ea0415faad47e67d3cae934 }
+    - { path: tools/c132_digitize_yaml.py, sha256: 72dca60d05999d39e2c2de41bb92639ebc6e5980b903975964c09fb664359f8a }
+calibration:
+  max_abs_residual: { t_s: 3.6736, angle_of_attack: 0.4143 }
+  px_per_unit: { t_s: 0.7440, angle_of_attack: 37.7850 }
+  ticks_not_found: []
+  columns: [col_px, row_px, t_s, angle_of_attack]
+  points:
+    - [2029.47, 2433.20, 0, 0]
+    - [2328.50, 2434.97, 400, 0]
+    - [2621.50, 2436.70, 800, 0]
+    - [2921.50, 2438.47, 1200, 0]
+    - [3517.50, 2441.99, 2000, 0]
+    - [2030.20, 2059.00, 0, 10]
+    - [2030.94, 1684.00, 0, 20]
+    - [2031.67, 1307.00, 0, 30]
+    - [2032.45, 908.00, 0, 40]
+    - [2033.15, 553.00, 0, 50]
+side_axes:
+  # value = k0 + k1 * (angle-of-attack value that the affine map gives at the marker)
+  columns: [axis_col_px, tick_row_px, angle_of_attack_equivalent, printed_value]
+  altitude:
+    units: "ft"
+    k1: 10019.698084620713
+    k0: 72.43917652020275
+    max_abs_residual: 450.336
+    ticks:
+      - [1114.45, 2053.00, 10.0103, 100000.0]
+      - [1115.81, 1679.00, 19.9085, 200000.0]
+      - [1117.19, 1301.00, 29.9126, 300000.0]
+      - [1118.58, 922.00, 39.9432, 400000.0]
+      - [1119.95, 546.00, 49.8944, 500000.0]
+  velocity:
+    units: "ft/sec"
+    k1: 1001.6898368351528
+    k0: 44.15191759181337
+    max_abs_residual: 69.187
+    ticks:
+      - [1575.95, 2055.00, 10.0081, 10000.0]
+      - [1577.85, 1683.00, 19.8535, 20000.0]
+      - [1579.79, 1305.00, 29.8577, 30000.0]
+      - [1581.73, 925.00, 39.9148, 40000.0]
+      - [1583.66, 548.00, 49.8925, 50000.0]
+marker_columns: [series, t_s, value, u_t_s, u_value, page_A, page_B, size_A_px, size_B_px]
+markers:
+  - [altitude, 54.16, 373497, 6.36, 5130, [2071.00, 1027.50], [2072.50, 1027.00], 21, 22]
+  - [altitude, 100.79, 351002, 6.36, 5130, [2108.00, 1110.50], [2107.00, 1112.00], 22, 23]
+  - [altitude, 154.21, 321605, 6.36, 5130, [2146.00, 1223.50], [2146.50, 1223.00], 21, 22]
+  - [altitude, 202.90, 295133, 6.36, 5130, [2182.00, 1323.00], [2182.50, 1323.00], 21, 23]
+  - [altitude, 255.59, 271837, 6.36, 5130, [2221.00, 1411.50], [2221.50, 1411.00], 21, 22]
+  - [altitude, 1095.80, 164065, 6.36, 5130, [2844.00, 1820.00], [2845.50, 1820.00], 21, 22]
+  - [altitude, 1146.35, 152442, 6.36, 5130, [2883.00, 1863.50], [2883.00, 1864.00], 21, 21]
+  - [altitude, 1195.55, 140809, 6.36, 5130, [2919.00, 1907.50], [2919.50, 1908.00], 21, 21]
+  - [altitude, 1247.46, 127593, 6.36, 5130, [2957.50, 1957.50], [2958.00, 1958.00], 21, 21]
+  - [altitude, 1295.99, 116501, 6.36, 5130, [2994.00, 2000.00], [2994.00, 2000.00], 21, 21]
+  - [altitude, 1345.18, 105670, 6.36, 5130, [3030.00, 2041.50], [3030.50, 2041.00], 21, 21]
+  - [altitude, 1394.37, 95099, 6.36, 5130, [3066.50, 2081.00], [3067.00, 2081.00], 21, 21]
+  - [altitude, 1444.94, 81352, 6.36, 5130, [3104.50, 2133.00], [3104.50, 2133.00], 21, 21]
+  - [altitude, 1494.13, 71052, 6.36, 5130, [3140.00, 2172.00], [3141.00, 2172.00], 21, 21]
+  - [altitude, 1544.71, 57034, 6.36, 5130, [3179.00, 2224.50], [3178.50, 2225.00], 21, 22]
+  - [altitude, 1597.29, 44089, 6.36, 5130, [3217.50, 2273.50], [3217.50, 2274.00], 21, 22]
+  - [altitude, 1645.18, 29280, 6.36, 5130, [3252.50, 2330.00], [3253.00, 2330.00], 22, 22]
+  - [velocity, 741.80, 19803, 6.36, 537, [2582.50, 1691.50], [2582.50, 1692.00], 22, 22]
+  - [velocity, 790.98, 18800, 6.36, 537, [2618.50, 1729.50], [2619.00, 1730.00], 22, 22]
+  - [velocity, 842.84, 17956, 6.36, 537, [2657.50, 1761.50], [2657.50, 1762.00], 21, 22]
+  - [velocity, 896.09, 16740, 6.36, 537, [2696.00, 1807.50], [2697.00, 1808.00], 21, 21]
+  - [velocity, 945.31, 15353, 6.36, 537, [2733.50, 1860.50], [2733.50, 1860.50], 22, 22]
+  - [velocity, 993.22, 13713, 6.36, 537, [2768.50, 1922.00], [2769.00, 1922.50], 22, 21]
+  - [velocity, 1043.14, 12180, 6.36, 537, [2806.00, 1980.50], [2806.00, 1980.50], 22, 22]
+  - [velocity, 1094.40, 10580, 6.36, 537, [2844.00, 2040.50], [2844.00, 2041.00], 21, 21]
+  - [velocity, 1141.62, 9086, 6.36, 537, [2879.00, 2097.50], [2879.00, 2097.50], 21, 21]
+  - [velocity, 1194.22, 7646, 6.36, 537, [2918.00, 2151.50], [2918.00, 2152.00], 21, 21]
+  - [velocity, 1246.78, 6483, 6.36, 537, [2956.00, 2195.50], [2957.00, 2196.00], 21, 22]
+  - [velocity, 1290.60, 5374, 6.36, 537, [2989.50, 2237.50], [2989.50, 2238.00], 21, 22]
+  - [velocity, 1341.81, 4370, 6.36, 537, [3027.00, 2275.50], [3027.50, 2276.00], 22, 22]
+  - [velocity, 1394.35, 3421, 6.36, 537, [3065.50, 2311.50], [3066.50, 2312.00], 21, 22]
+  - [velocity, 1445.52, 2709, 6.36, 537, [3103.50, 2337.50], [3104.50, 2339.00], 21, 22]
+  - [angle_of_attack, 252.11, 40.94, 6.36, 0.47, [2220.00, 889.00], [2220.00, 889.00], 31, 31]
+  - [angle_of_attack, 1149.72, 34.13, 6.36, 0.47, [2887.00, 1148.50], [2887.00, 1149.00], 31, 31]
+  - [angle_of_attack, 1195.91, 29.69, 6.36, 0.47, [2921.00, 1317.00], [2921.00, 1317.00], 31, 31]
+  - [angle_of_attack, 1248.84, 25.09, 6.36, 0.47, [2959.50, 1491.00], [2960.00, 1491.00], 31, 31]
+  - [angle_of_attack, 1296.19, 22.36, 6.36, 0.47, [2994.50, 1594.00], [2995.00, 1594.00], 31, 31]
+  - [angle_of_attack, 1348.90, 19.83, 6.36, 0.47, [3034.00, 1689.50], [3034.00, 1690.00], 31, 31]
+  - [angle_of_attack, 1396.23, 17.32, 6.36, 0.47, [3069.00, 1784.50], [3069.00, 1785.00], 31, 31]
+  - [angle_of_attack, 1446.33, 14.07, 6.36, 0.47, [3106.00, 1908.00], [3106.00, 1908.00], 31, 31]
+  - [angle_of_attack, 1493.84, 9.84, 6.36, 0.47, [3141.00, 2068.50], [3141.00, 2068.00], 31, 31]
+  - [angle_of_attack, 1698.48, 7.52, 6.36, 0.47, [3293.00, 2156.00], [3293.00, 2156.00], 31, 31]
+excluded:
+  # no value is given; reason overlap = outline overlaps a neighbour, touch = ring outside the outline over
+  # 25 % dark, ambiguous_shape = fig. 2 shape not readable (see tools/c132_digitize_gong1987.py)
+  - { reason: touch, kind: circle, page_B: [2545.00, 1591.00], size_B_px: 22, outside_dark: 0.339 }
+  - { reason: overlap, kind: circle, page_B: [2662.00, 1669.00], size_B_px: 23, outside_dark: 0.427 }
+  - { reason: overlap, kind: circle, page_B: [2696.50, 1694.00], size_B_px: 23, outside_dark: 0.465 }
+  - { reason: overlap, kind: square, page_B: [2065.00, 1510.00], size_B_px: 21, outside_dark: 0.280 }
+  - { reason: overlap, kind: square, page_B: [2102.50, 1507.00], size_B_px: 22, outside_dark: 0.332 }
+  - { reason: overlap, kind: square, page_B: [2141.00, 1508.00], size_B_px: 21, outside_dark: 0.316 }
+  - { reason: overlap, kind: square, page_B: [2178.00, 1507.00], size_B_px: 22, outside_dark: 0.199 }
+  - { reason: overlap, kind: square, page_B: [2215.00, 1507.00], size_B_px: 21, outside_dark: 0.439 }
+  - { reason: overlap, kind: square, page_B: [2251.50, 1520.00], size_B_px: 20, outside_dark: 0.665 }
+  - { reason: overlap, kind: square, page_B: [2405.00, 1571.00], size_B_px: 23, outside_dark: 0.335 }
+  - { reason: overlap, kind: square, page_B: [2440.50, 1559.00], size_B_px: 19, outside_dark: 0.470 }
+  - { reason: overlap, kind: square, page_B: [2473.00, 1565.00], size_B_px: 19, outside_dark: 0.417 }
+  - { reason: overlap, kind: square, page_B: [2507.00, 1636.00], size_B_px: 21, outside_dark: 0.213 }
+  - { reason: touch, kind: square, page_B: [2510.00, 1578.00], size_B_px: 20, outside_dark: 0.400 }
+  - { reason: overlap, kind: square, page_B: [2542.50, 1670.00], size_B_px: 22, outside_dark: 0.194 }
+  - { reason: overlap, kind: square, page_B: [2544.50, 1629.50], size_B_px: 22, outside_dark: 0.444 }
+  - { reason: touch, kind: square, page_B: [3140.00, 2371.00], size_B_px: 21, outside_dark: 0.280 }
+  - { reason: overlap, kind: square, page_B: [3176.50, 2390.00], size_B_px: 21, outside_dark: 0.378 }
+  - { reason: overlap, kind: square, page_B: [3215.00, 2398.00], size_B_px: 22, outside_dark: 0.429 }
+  - { reason: touch, kind: square, page_B: [3256.00, 2408.00], size_B_px: 21, outside_dark: 0.582 }
+  - { reason: touch, kind: square, page_B: [3295.00, 2375.00], size_B_px: 20, outside_dark: 0.358 }
+  - { reason: touch, kind: diamond, page_B: [2103.00, 906.00], size_B_px: 31, outside_dark: 0.469 }
+  - { reason: overlap, kind: diamond, page_B: [2475.00, 942.00], size_B_px: 29, outside_dark: 0.538 }
+  - { reason: overlap, kind: diamond, page_B: [2584.00, 913.00], size_B_px: 31, outside_dark: 0.239 }
+  - { reason: overlap, kind: diamond, page_B: [2697.00, 935.00], size_B_px: 31, outside_dark: 0.497 }
+  - { reason: overlap, kind: diamond, page_B: [2736.00, 959.00], size_B_px: 31, outside_dark: 0.574 }
+  - { reason: touch, kind: diamond, page_B: [2848.00, 1028.00], size_B_px: 31, outside_dark: 0.311 }
+  - { reason: overlap, kind: diamond, page_B: [3180.00, 2124.00], size_B_px: 31, outside_dark: 0.536 }
+  - { reason: overlap, kind: diamond, page_B: [3216.00, 2145.00], size_B_px: 31, outside_dark: 0.393 }
+  - { reason: touch, kind: diamond, page_B: [3255.00, 2219.00], size_B_px: 31, outside_dark: 0.449 }
+  - { reason: touch, kind: diamond, page_B: [3331.00, 2271.00], size_B_px: 30, outside_dark: 0.346 }
+  - { reason: ambiguous_shape, seed_px: [2146.00, 958.00], edge_ratio: 1.183 }
+  - { reason: ambiguous_shape, seed_px: [2183.00, 970.00], edge_ratio: 0.800 }
+  - { reason: ambiguous_shape, seed_px: [2254.00, 1481.00], edge_ratio: 1.213 }
+  - { reason: ambiguous_shape, seed_px: [2258.00, 927.00], edge_ratio: 0.914, vertex_probes: 4 }
+  - { reason: ambiguous_shape, seed_px: [2330.00, 931.00], edge_ratio: 0.828 }
+  - { reason: ambiguous_shape, seed_px: [2332.00, 1518.00], edge_ratio: 1.173 }
+  - { reason: ambiguous_shape, seed_px: [2369.00, 929.00], edge_ratio: 0.810 }
+  - { reason: ambiguous_shape, seed_px: [2405.00, 937.00], edge_ratio: 1.186 }
+  - { reason: ambiguous_shape, seed_px: [2440.00, 1595.00], edge_ratio: 1.160 }
+  - { reason: ambiguous_shape, seed_px: [2442.00, 932.00], edge_ratio: 1.138, vertex_probes: 4 }
+  - { reason: ambiguous_shape, seed_px: [2472.00, 1618.00], edge_ratio: 0.795 }
+  - { reason: ambiguous_shape, seed_px: [2509.00, 922.00], edge_ratio: 0.833 }
+  - { reason: ambiguous_shape, seed_px: [2546.00, 921.00], edge_ratio: 0.800 }
+  - { reason: ambiguous_shape, seed_px: [2582.00, 1618.00], edge_ratio: 1.163 }
+  - { reason: ambiguous_shape, seed_px: [2622.00, 1643.00], edge_ratio: 1.184 }
+  - { reason: ambiguous_shape, seed_px: [2623.00, 949.00], edge_ratio: 0.950, vertex_probes: 3 }
+  - { reason: ambiguous_shape, seed_px: [2664.00, 960.00], edge_ratio: 0.817 }
+  - { reason: ambiguous_shape, seed_px: [2734.00, 1725.00], edge_ratio: 1.149 }
+  - { reason: ambiguous_shape, seed_px: [2772.00, 1763.00], edge_ratio: 1.191 }
+  - { reason: ambiguous_shape, seed_px: [2775.00, 986.00], edge_ratio: 0.900, vertex_probes: 4 }
+  - { reason: ambiguous_shape, seed_px: [2810.00, 1789.00], edge_ratio: 1.196 }
+  - { reason: ambiguous_shape, seed_px: [2813.00, 982.00], edge_ratio: 0.817 }
+  - { reason: ambiguous_shape, seed_px: [3368.00, 2197.00], edge_ratio: 0.984, vertex_probes: 4 }

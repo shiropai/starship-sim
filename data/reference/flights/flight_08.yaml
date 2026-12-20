@@ -1,0 +1,89 @@
+# C119 / D-43: Starship Flight 8 event timeline (planned vs actual).
+# Rules: data/reference/flights/README.md; checked by tests/lint/flight_timeline.test.ts.
+flight: 8
+configuration: block2
+configuration_evidence:
+  derivation: '【推導】 Flight 11 page: "This was the final flight of the second-generation Starship and first generation Super Heavy booster, as well as the final launch from the current configuration of Pad 1." Flights 7-10 come before it and the Flight 12 page calls Flight 12 the first V3 flight, so Flight 8 is second-generation (Block 2).'
+  source: spacex_f11
+sources:
+- id: spacex_f8
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-8
+  title: Starship's Eighth Flight Test
+  page_date: '2025-03-06'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: spacex_f11
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-11
+  title: Starship's Eleventh Flight Test
+  page_date: '2025-10-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+  used_for: Configuration only (final second-generation flight).
+note: Planned times are SpaceX's pre-flight timeline ("All Times Approximate"), T+ from liftoff as printed. Actual entries are only what the official recap states, quoted; a time is given only where the text states one (then marked approximate, as written). Clock times are as written (CT), not converted.
+planned:
+  status: not_published
+  events: []
+  search_log: '2026-12-13: the SpaceX Flight 8 page (cloud browser) has a recap only, no "Flight Test Timeline" table.'
+actual:
+  search_log: '2026-12-13: FAA General Statements page (https://www.faa.gov/newsroom/statements/general-statements, first 100000 of 120000 characters; the page text reaches back only to about 2025-03-14) read for Starship Flight 7-15 statements: they give mishap findings, hazard areas and air-traffic effects but no event times, so no actual time below comes from the FAA.'
+  events:
+  - event: liftoff
+    date: '2025-03-06'
+    clock_local: '17:30'
+    time_zone: CT (US Central, as written)
+    quoted_time: 5:30 p.m. CT
+    quote: Starship's eighth flight test lifted off from Starbase in Texas at 5:30 p.m. CT on Thursday, March 6.
+    locator: Flight recap, paragraph 1
+    source: spacex_f8
+  - event: meco
+    t_plus_s: 150
+    quoted_time: Approximately two and a half minutes
+    approximate: true
+    quote: Approximately two and a half minutes into flight, the Super Heavy booster shutdown all but three of its Raptor engines as planned for hot-staging separation.
+    source: spacex_f8
+    locator: Flight recap, paragraph 2
+  - event: hot_staging
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Starship then successfully lit its six Raptor engines and separated from the Super Heavy booster
+    source: spacex_f8
+    locator: Flight recap, paragraph 2
+  - event: boostback
+    engines:
+      lit: 11
+      planned: 13
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: relit 11 of 13 planned Raptor engines and performed a boostback burn
+    source: spacex_f8
+    locator: Flight recap, paragraph 3
+  - event: booster_landing_burn
+    engines:
+      lit: 12
+      planned: 13
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: relit 12 of the planned 13 engines at the start of its landing burn
+    source: spacex_f8
+    locator: Flight recap, paragraph 3
+  - event: booster_catch
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: resulting in the third successful catch of a Super Heavy booster.
+    source: spacex_f8
+    locator: Flight recap, paragraph 3
+  - event: ship_engine_out
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Prior to the end of the ascent burn, an energetic event in the aft portion of Starship resulted in the loss of several Raptor engines.
+    source: spacex_f8
+    locator: Flight recap, paragraph 4
+  - event: ship_loss_of_signal
+    t_plus_s: 570
+    quoted_time: approximately 9 minutes and 30 seconds
+    approximate: true
+    quote: Final contact with Starship came approximately 9 minutes and 30 seconds after liftoff.
+    source: spacex_f8
+    locator: Flight recap, paragraph 4

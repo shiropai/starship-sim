@@ -1,0 +1,76 @@
+# C119 / D-43: Starship Flight 7 event timeline (planned vs actual).
+# Rules: data/reference/flights/README.md; checked by tests/lint/flight_timeline.test.ts.
+flight: 7
+configuration: block2
+configuration_evidence:
+  derivation: '【推導】 Flight 11 page: "This was the final flight of the second-generation Starship and first generation Super Heavy booster, as well as the final launch from the current configuration of Pad 1." Flights 7-10 come before it and the Flight 12 page calls Flight 12 the first V3 flight, so Flight 7 is second-generation (Block 2).'
+  source: spacex_f11
+sources:
+- id: spacex_f7
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-7
+  title: Starship's Seventh Flight Test
+  page_date: '2025-01-16'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: spacex_f11
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-11
+  title: Starship's Eleventh Flight Test
+  page_date: '2025-10-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+  used_for: Configuration only (final second-generation flight).
+note: Planned times are SpaceX's pre-flight timeline ("All Times Approximate"), T+ from liftoff as printed. Actual entries are only what the official recap states, quoted; a time is given only where the text states one (then marked approximate, as written). Clock times are as written (CT), not converted.
+planned:
+  status: not_published
+  events: []
+  search_log: '2026-12-13: the SpaceX Flight 7 page (cloud browser) has a recap only, no "Flight Test Timeline" table. Webcast-measured times for Flight 7 are kept in data/vehicle.yaml flights.flight7 (C96), which is a measurement, not a published plan, so they are not copied here.'
+actual:
+  search_log: '2026-12-13: FAA General Statements page (https://www.faa.gov/newsroom/statements/general-statements, first 100000 of 120000 characters; the page text reaches back only to about 2025-03-14) read for Starship Flight 7-15 statements: they give mishap findings, hazard areas and air-traffic effects but no event times, so no actual time below comes from the FAA.'
+  events:
+  - event: liftoff
+    date: '2025-01-16'
+    clock_local: '16:37'
+    time_zone: CT (US Central, as written)
+    quoted_time: 4:37 p.m. CT
+    quote: On its seventh flight test, Starship successfully lifted off from Starbase in Texas at 4:37 p.m. CT on Thursday, January 16. At launch, all 33 Raptor engines powered the Super Heavy booster and Starship on a nominal ascent. Following a successful hot-stage separation, the booster successfully transitioned to its boostback burn, with 12 of the planned 13 Raptor engines relighting, to begin its return to the launch site.
+    locator: Flight recap, paragraph 3
+    source: spacex_f7
+  - event: hot_staging
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Following a successful hot-stage separation, the booster successfully transitioned to its boostback burn
+    source: spacex_f7
+    locator: Flight recap, paragraph 3
+  - event: boostback
+    engines:
+      lit: 12
+      planned: 13
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: the booster successfully transitioned to its boostback burn, with 12 of the planned 13 Raptor engines relighting
+    source: spacex_f7
+    locator: Flight recap, paragraph 3
+  - event: booster_landing_burn
+    engines:
+      lit: 13
+      planned: 13
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Super Heavy then relit all 13 planned middle ring and center Raptor engines and performed its landing burn
+    source: spacex_f7
+    locator: Flight recap, paragraph 4
+  - event: booster_catch
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: resulting in the second successful catch of a Super Heavy booster.
+    source: spacex_f7
+    locator: Flight recap, paragraph 4
+  - event: ship_loss_of_signal
+    t_plus_s: 510
+    quoted_time: approximately eight and a half minutes
+    approximate: true
+    quote: Prior to the burn's completion, telemetry was lost with the vehicle after approximately eight and a half minutes of flight. Initial data indicates a fire developed in the aft section of the ship, leading to a rapid unscheduled disassembly.
+    source: spacex_f7
+    locator: Flight recap, paragraph 5

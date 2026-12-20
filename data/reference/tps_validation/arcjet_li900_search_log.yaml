@@ -1,0 +1,126 @@
+# D-47 (C132). Arc-jet (arc-heated wind tunnel) temperature histories of
+# LI-900 and other Shuttle tile materials: search record. Written
+# 2026-12-14 by Duet.
+#
+# Result: 【找不到】 No public report read here gives an in-depth or
+# back-face temperature history of an LI-900 tile under a stated arc-jet
+# heating condition. Nothing in this file is a value to use; there is no
+# number for the simulator here. The candidate closest to the dispatch is
+# TM-104766: its only published arc-jet temperature histories are surface
+# pyrometer traces held at a controlled set point (a boundary condition of
+# the test, not the tile's response), so they were not digitized.
+#
+# Search wording: the exact query strings of the NTRS searches were not
+# kept; the subjects were LI-900 / RSI tile arc-jet tests, Shuttle tile
+# thermal certification, and Shuttle TPS flight thermocouple results.
+# All PDFs below were downloaded from ntrs.nasa.gov on 2026-12-14 and
+# checked by sha256; none is committed.
+status: unverified
+verdict: "【找不到】 no public LI-900 arc-jet in-depth (thermocouple) temperature history found"
+dispatch: D-47
+checkpoint: C132
+read_date: "2026-12-14"
+search_log: "D-47 2026-12-14: NTRS searches on LI-900 / RSI tile arc-jet testing, tile thermal certification and Shuttle TPS flight temperature reports (query wording not kept). Nine reports downloaded and read at the pages listed under candidates. One holds arc-jet temperature histories of LI-900 (TM-104766, surface pyrometer at a controlled 2300 F set point; the bondline and back-face thermocouple readings are not published there). No other arc-jet tile temperature history found. DTIC was not reachable from this session and was not searched."
+candidates:
+  - id: milhoan1993
+    title: "Thermal Certification Tests of Orbiter Thermal Protection System Tiles Coated with KSC Coating Slurries"
+    author: "James D. Milhoan; Vuong T. Pham; William D. Sherborne"
+    publisher: "NASA Lyndon B. Johnson Space Center, Houston, Texas"
+    report: "NASA TM-104766"
+    date: "1993-04"
+    url: "https://ntrs.nasa.gov/api/citations/19930020032/downloads/19930020032.pdf"
+    sha256: "061c783a14408aafc16ecc5955836429a87eb1548a76047367fe0e4aae0c5cbd"
+    bytes: 7973589
+    pdf_pages: 98
+    pages_read: "PDF pages 17, 20, 22 (test article, set-up, test points, Table 3) and 73-89 (appendix B-1 plots)"
+    what_it_holds: "ARMSEF arc-jet tests of tile 'pucks' 3.875 in in diameter and 2.0 in thick: three LI-900, three FRCI-12, two LI-2200 (PDF p. 17). Specimens carried two type K thermocouples, one on the tile/SIP bond line (PDF p. 17); their readings are not plotted or tabulated. Surface temperature by laser pyrometer, emissivity 0.86 set to compensate for optics losses (PDF p. 20). Appendix B-1 plots 'L PYRO C CHANNEL NO. 26' surface temperature (deg F) against time."
+    heating_condition:
+      - { text: "test gas 23 % O2 and 77 % N2 by mass", pdf_page: 20 }
+      - { text: "first test point 2300 F, 100 psf; second 2600 F, 100 psf at 0.21 lbm/s and 405 A; third 2700 F, 100 psf at 0.2 lbm/s and 520 A", pdf_page: 20 }
+      - { text: "actual surface temperature at the 2300 F test point ranged from 2320 F to 2380 F", pdf_page: 20 }
+      - { text: "LI-900: stagnation, 100 psf, 2300 F multi-mission and 2600 F single-mission test temperatures (Table 3); six cycles of 900 s each, the sixth at the single-mission limit", pdf_page: 22 }
+    why_not_used: "the pyrometer traces follow the controlled surface set point (arc heater power adjusted to hold it), so they are the test's boundary condition, not a measured tile response; the bondline thermocouple data that would be the response are not in the report"
+  - id: brewer1980
+    title: "Preliminary Arc-Jet Tests of Ablator/RSI Joints in Simulated Space Shuttle Ascent and Entry Heating"
+    author: "W. D. Brewer; C. M. Pittman; S. S. Tompkins"
+    publisher: "NASA Langley Research Center"
+    report: "NASA TM-81907"
+    date: "1980-10"
+    url: "https://ntrs.nasa.gov/api/citations/19810002588/downloads/19810002588.pdf"
+    sha256: "174df3393c3246b88c2237c8dc8e170eb21579c94948203326bf2d9b02cb7ec5"
+    bytes: 5088152
+    pdf_pages: 30
+    pages_read: "title page and figure 7"
+    what_it_holds: "arc-jet tests of ablator/RSI joints; figure 7 gives temperatures at the end of the entry tests only"
+    why_not_used: "no temperature histories of a tile"
+  - id: milos2012
+    title: "Arcjet Testing and Thermal Model Development for Multilayer Felt Reusable Surface Insulation"
+    author: "F. S. Milos; Carl D. Scott; Steven V. Del Papa"
+    publisher: "NASA Ames Research Center; LZ Technology; NASA Johnson Space Center (AIAA paper)"
+    url: "https://ntrs.nasa.gov/api/citations/20120016059/downloads/20120016059.pdf"
+    sha256: "2f87075bbd739714efa84de062facb1373ba07448c8797bd290e88666b6c7b6a"
+    bytes: 2625521
+    pdf_pages: 28
+    pages_read: "title page and test description"
+    what_it_holds: "arcjet tests of multilayer felt reusable surface insulation (FRSI) with in-depth type K thermocouples; the calibration article is a coated AETB tile, not LI-900"
+    why_not_used: "felt (FRSI), not a tile; outside 'LI-900 等瓦材' as written; left as a suggestion to the producer"
+  - id: dotts1983
+    title: "Space Shuttle Orbiter Reusable Surface Insulation Flight Results"
+    author: "Robert L. Dotts; James A. Smith; Donald J. Tillian"
+    publisher: "NASA Johnson Space Center"
+    url: "https://ntrs.nasa.gov/api/citations/19840002090/downloads/19840002090.pdf"
+    sha256: "a7be3571db6a7ebfd8a801251d94ed4b92c8397e5a9790ee011701fde347f752"
+    bytes: 712011
+    pdf_pages: 18
+    pages_read: "title page and figures 13-15"
+    what_it_holds: "flight (not arc-jet) in-depth HRSI temperatures from the first five Columbia flights, figures 13-15"
+    why_not_used: "the scanned figures' tick labels are not legible, so the axes cannot be calibrated; not digitized"
+  - id: curry1993
+    title: "Space Shuttle Orbiter Thermal Protection System Design and Flight Experience"
+    author: "Donald M. Curry"
+    publisher: "NASA Johnson Space Center"
+    report: "NASA TM-104773"
+    date: "1993-07"
+    url: "https://ntrs.nasa.gov/api/citations/19930023009/downloads/19930023009.pdf"
+    sha256: "ae60989cfe4241b90f0db0a7b5b9f8256d18aa77c8fd8222670ddf19f8047816"
+    bytes: 1205368
+    pdf_pages: 22
+    pages_read: "whole report skimmed"
+    what_it_holds: "TPS design and flight experience overview"
+    why_not_used: "no arc-jet temperature histories"
+  - id: neuenschwander1983
+    title: "Shuttle TPS Thermal Performance and Analysis Methodology"
+    author: "W. E. Neuenschwander; D. U. McBride; G. A. Armour"
+    publisher: "Rockwell International, Space Transportation and Systems Group"
+    url: "https://ntrs.nasa.gov/api/citations/19840002093/downloads/19840002093.pdf"
+    sha256: "ee685d6ea04b1f07baa945e470af955f2364fd4eabfbdeab6e402e3ce635a8ab"
+    bytes: 1742906
+    pdf_pages: 40
+    pages_read: "title page and summary"
+    what_it_holds: "thermal analysis methods and flight anomalies"
+    why_not_used: "no arc-jet tile temperature histories"
+  - id: kolodziej2003
+    title: "Estimates of the Orbiter RSI Thermal Protection System Thermal Reliability"
+    author: "P. Kolodziej; D. J. Rasky"
+    publisher: "NASA Ames Research Center (AIAA 2003-3766)"
+    date: "2003-06"
+    url: "https://ntrs.nasa.gov/api/citations/20040043672/downloads/20040043672.pdf"
+    sha256: "8d4b0d172315c1aedd6c2b0a37e7aa8fe2438e6bb037c9579e05cfcc320c2518"
+    bytes: 1426555
+    pdf_pages: 21
+    pages_read: "title page and summary"
+    what_it_holds: "reliability estimates"
+    why_not_used: "no measured temperature histories"
+  - id: daryabeigi2025
+    title: "Transient Radiant Thermal Testing of Reusable Thermal Protection Systems and Insulation Materials"
+    author: "Kamran Daryabeigi; Elora Kurz"
+    publisher: "NASA Langley Research Center"
+    report: "NASA-TM-20250004276"
+    date: "2025-05"
+    url: "https://ntrs.nasa.gov/api/citations/20250004276/downloads/20250004276.pdf"
+    sha256: "542ec6998a4fb9e61d04e146c91947835119538a569195d491911a9580577e35"
+    bytes: 2325184
+    pdf_pages: 32
+    pages_read: "title page and test description"
+    what_it_holds: "radiant-heater (not arc-jet) transient tests of reusable TPS and insulation"
+    why_not_used: "radiant heating, not arc-jet; not an LI-900 tile history"

@@ -36,6 +36,7 @@
 - 改動 `core/Cargo.toml` 的既有內容（只能在檔尾新增 `[[test]]` 區塊）。
 - 打勾 checkpoint、改 checkpoint 狀態、跳過或停用測試、放寬既有門檻。
 - 在 repo 放第三方照片或有授權疑慮的檔案。
+- 新增 `data/reference/` 子目錄或引進新的外部來源，卻沒有在同一個 PR 更新 `data/reference/licenses.yaml`（每個新條目寫 `rights.status`；條款還沒讀過就寫「待查證」並附理由）。這個檔案對每筆派工都可以改，但只限該 PR 帶進來的條目。
 
 ## Git 規則
 
