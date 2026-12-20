@@ -335,21 +335,22 @@ mod tests {
         ));
         // ---- gnc::entry --------------------------------------------------------
         let flat_e = |s: entry::EntryState| vec![s.h, s.range, s.v, s.gamma];
-        v.push(api("entry::try_density", &[("h", 80e3, Dom::Any)], |a| entry::try_density(a[0]).map(|r| vec![r]).map_err(e), |a| vec![entry::density(a[0])]));
+        let atm = entry_atm();
+        v.push(api("entry::try_density", &[("h", 80e3, Dom::Any)], move |a| entry::try_density(a[0], &atm).map(|r| vec![r]).map_err(e), move |a| vec![crate::gnc::entry::DensityModel::try_density(&atm, a[0]).unwrap_or(f64::NAN)]));
         // state 0..4, sigma 4, model 5..14, dt 14
         let em = |a: &[f64], i: usize| entry_model(&a[i..i + 9]);
         v.push(api(
             "entry::try_step",
             &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("dt", 1.0, Dom::Pos)]]),
-            move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[14]).map(flat_e).map_err(e),
-            move |a| flat_e(entry::step(&entry_state(a), a[4], &em(a, 5), a[14])),
+            move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[14], &atm).map(flat_e).map_err(e),
+            move |a| flat_e(entry::step(&entry_state(a), a[4], &em(a, 5), a[14], &atm)),
         ));
         v.push(api(
             "entry::try_loads",
             &cat(&[entry_state_args(), entry_model_args()]),
-            move |a| entry::try_loads(&entry_state(a), &em(a, 4)).map(|l| vec![l.0, l.1]).map_err(e),
+            move |a| entry::try_loads(&entry_state(a), &em(a, 4), &atm).map(|l| vec![l.0, l.1]).map_err(e),
             move |a| {
-                let l = entry::loads(&entry_state(a), &em(a, 4));
+                let l = entry::loads(&entry_state(a), &em(a, 4), &atm);
                 vec![l.0, l.1]
             },
         ));
@@ -357,15 +358,15 @@ mod tests {
         v.push(api(
             "entry::try_predict",
             &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("h_flip", 70e3, Dom::Any), ("dt", 1.0, Dom::Pos)]]),
-            move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15]).map(flat_e).map_err(e),
-            move |a| flat_e(entry::predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15])),
+            move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15], &atm).map(flat_e).map_err(e),
+            move |a| flat_e(entry::predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15], &atm)),
         ));
         // state 0..4, model 4..13, target 13, h_flip 14
         v.push(api(
             "entry::try_guidance",
             &cat(&[entry_state_args(), entry_model_args(), vec![("target", 300e3, Dom::Any), ("h_flip", 70e3, Dom::Any)]]),
-            move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[13], a[14]).map(|b| vec![b]).map_err(e),
-            move |a| vec![entry::guidance(&entry_state(a), &em(a, 4), a[13], a[14])],
+            move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[13], a[14], &atm).map(|b| vec![b]).map_err(e),
+            move |a| vec![entry::guidance(&entry_state(a), &em(a, 4), a[13], a[14], &atm)],
         ));
         // ---- gnc::entry3d ------------------------------------------------------
         let flat3 = |s: entry3d::State3| -> Vec<f64> { s.r.iter().chain(s.v.iter()).copied().collect() };
@@ -604,7 +605,7 @@ mod tests {
     fn c113_unchecked_functions_misbehave_on_the_same_inputs() {
         // NaN returned as a value.
         assert!(ekf::propagate(&ekf::State::new(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), &Vector3::zeros(), 0.1).iter().any(|x| x.is_nan()));
-        assert!(entry::step(&entry::EntryState { h: 80e3, range: 0.0, v: 0.0, gamma: 0.0 }, 0.0, &entry_model(&entry_model_args().iter().map(|x| x.1).collect::<Vec<_>>()), 1.0).v.is_nan());
+        assert!(entry::step(&entry::EntryState { h: 80e3, range: 0.0, v: 0.0, gamma: 0.0 }, 0.0, &entry_model(&entry_model_args().iter().map(|x| x.1).collect::<Vec<_>>()), 1.0, &entry_atm()).v.is_nan());
         assert!(BodyState { q: Quaternion::new(0.0, 0.0, 0.0, 0.0), ..BodyState::new(Vector3::x(), Vector3::zeros(), 1.0) }.attitude().coords.iter().any(|x| x.is_nan()));
         assert!(first_mode_omega(-9.8, 4.5, 20.0).is_nan());
         assert!(bond_number(1100.0, 0.01, 4.5, 0.0).is_infinite());
@@ -643,5 +644,29 @@ mod tests {
         assert!(!g.update_position(&Vector3::new(R_EARTH_EQ, 0.0, 0.0)));
         assert_eq!(g.x, x);
         assert_eq!(bits(g.p.as_slice()), bits(p_nan.as_slice()));
+    }
+
+    /// Test atmosphere for the entry functions (D-39: they take it from the
+    /// caller). Test input, not a physical claim: Flight 10's day inputs from
+    /// data/entry.yaml space_weather and the Starbase coordinates of
+    /// data/vehicle.yaml; only bit identity / error behaviour is checked here.
+    fn entry_atm() -> crate::env::dispersion::NominalAtmosphere {
+        use crate::env::dispersion::{AtmosphereConfig, NominalAtmosphere};
+        use crate::env::nrlmsise00::SpaceWeather;
+        let rd = |p: &str| -> serde_yaml::Value { serde_yaml::from_str(&std::fs::read_to_string(format!("{}/../data/{p}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap() };
+        let (e, v) = (rd("entry.yaml"), rd("vehicle.yaml"));
+        let sw = &e["space_weather"]["flight10"];
+        let f = |k: &str| sw[k]["value"].as_f64().unwrap();
+        let t_plus = e["interface_states"]["flight10"]["t_plus"]["value"].as_f64().unwrap();
+        // entry day 2025-08-27 (data/entry.yaml space_weather.flight10.f107 note): day 239
+        let note = sw["f107"]["note"].as_str().unwrap();
+        let i = note.find("entry day ").unwrap() + "entry day ".len();
+        let (y, m, d): (i32, usize, i32) = (note[i..i + 4].parse().unwrap(), note[i + 5..i + 7].parse().unwrap(), note[i + 8..i + 10].parse().unwrap());
+        let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+        let cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        let doy = cum[m - 1] + d + i32::from(leap && m > 2);
+        let space_weather = SpaceWeather { iyd: (y % 100) * 1000 + doy, sec: (f("launch_utc_seconds_of_day") + t_plus).rem_euclid(86_400.0), f107a: f("f107a"), f107: f("f107"), ap: [f("ap"); 7] };
+        let ls = &v["launch_site"];
+        NominalAtmosphere { cfg: AtmosphereConfig { space_weather, glat_deg: ls["starbase_latitude"]["value"].as_f64().unwrap(), glong_deg: ls["starbase_longitude"]["value"].as_f64().unwrap() } }
     }
 }

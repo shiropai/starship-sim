@@ -3,13 +3,15 @@
 //! σ. Every guidance cycle a numerical predictor integrates to the flip
 //! altitude and bisects cos σ ∈ [0, 1] so that the predicted ground range at
 //! the flip equals the target range (predictor–corrector entry guidance).
-//! Density: US1976 below 86 km, NRLMSISE-00 above (daily inputs fixed).
+//! Density: from the caller through [`DensityModel`] (C105 part 3, Duet D-39;
+//! supervisor D-39 review 1): guidance passes the onboard `NominalAtmosphere`,
+//! the simulation the `TrueAtmosphere`, each built from its own
+//! `AtmosphereConfig` (the flight day's `SpaceWeather` and the entry
+//! location). Nothing in this file fixes F10.7, Ap, the day or the site.
 
 use crate::check::{self, InputError};
 use crate::env::constants::{MU_EARTH, R_EARTH_EQ};
 use crate::env::dispersion::{NominalAtmosphere, TrueAtmosphere};
-use crate::env::nrlmsise00::{gtd7, Input, Switches};
-use crate::env::us1976;
 use crate::math::{acos, cos, sin};
 use crate::thermo::stagnation::{sutton_graves, SUTTON_GRAVES_K_AIR};
 
@@ -34,23 +36,9 @@ pub struct EntryModel {
     pub aero_scale_d: f64,
 }
 
-pub(crate) fn density(h: f64) -> f64 {
-    if h <= 86_000.0 {
-        us1976::at_geometric(h.max(-5_000.0)).map(|a| a.density).unwrap_or(0.0)
-    } else {
-        let o = gtd7(&Input { iyd: 172, sec: 29000.0, alt: h / 1000.0, glat: 26.0, glong: -97.0, stl: 12.0, f107a: 150.0, f107: 150.0, ap: [4.0; 7] }, &Switches::default());
-        o.density_si()
-    }
-}
-
 /// Density source of the integrator: altitude [m] → density [kg/m³] before
-/// the model's `density_scale`. The legacy entry points pass [`density`]
-/// (cannot fail); the `*_in` entry points (D-39) pass a [`DensityModel`].
+/// the model's `density_scale`, from the caller's [`DensityModel`].
 type Rho<'a> = &'a dyn Fn(f64) -> Result<f64, InputError>;
-
-fn legacy_rho(h: f64) -> Result<f64, InputError> {
-    Ok(density(h))
-}
 
 fn deriv_with(s: &EntryState, sigma: f64, m: &EntryModel, rho_at: Rho) -> Result<[f64; 4], InputError> {
     let r = R_EARTH_EQ + s.h;
@@ -88,28 +76,38 @@ fn loads_with(s: &EntryState, m: &EntryModel, rho_at: Rho) -> Result<(f64, f64),
     Ok((heat, q))
 }
 
-pub(crate) fn step(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64) -> EntryState {
-    match step_with(s, sigma, m, dt, &legacy_rho) {
+/// Unchecked density for the unchecked functions below: an atmosphere error
+/// becomes NaN, as the old fixed-input density could not fail (C113 compares
+/// the checked functions with these, bit for bit, on legal inputs).
+fn unchecked_rho(atm: &dyn DensityModel) -> impl Fn(f64) -> Result<f64, InputError> + '_ {
+    move |h: f64| Ok(atm.try_density(h).unwrap_or(f64::NAN))
+}
+
+// The unchecked functions are kept only for the in-crate C113 bit-for-bit
+// check (D-10).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn step(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64, atm: &dyn DensityModel) -> EntryState {
+    match step_with(s, sigma, m, dt, &unchecked_rho(atm)) {
         Ok(n) => n,
-        Err(_) => unreachable!("legacy density cannot fail"),
+        Err(_) => unreachable!("unchecked density cannot fail"),
     }
 }
 
 /// Stagnation heat flux [W/m²] and dynamic pressure [Pa] at a state.
-pub(crate) fn loads(s: &EntryState, m: &EntryModel) -> (f64, f64) {
-    match loads_with(s, m, &legacy_rho) {
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn loads(s: &EntryState, m: &EntryModel, atm: &dyn DensityModel) -> (f64, f64) {
+    match loads_with(s, m, &unchecked_rho(atm)) {
         Ok(l) => l,
-        Err(_) => unreachable!("legacy density cannot fail"),
+        Err(_) => unreachable!("unchecked density cannot fail"),
     }
 }
 
 /// Integrate with fixed bank to `h_flip`; returns the state there (range interpolated).
-// Only the in-crate C113 bit-for-bit check calls this now (D-10).
 #[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64) -> EntryState {
+pub(crate) fn predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64, atm: &dyn DensityModel) -> EntryState {
     let mut s = *s0;
     for _ in 0..200_000 {
-        let n = step(&s, sigma, m, dt);
+        let n = step(&s, sigma, m, dt, atm);
         if n.v < 1.0 && n.h > h_flip {
             // C91 (external audit #11): stopped above the flip altitude;
             // return the state as it is instead of extrapolating to h_flip.
@@ -126,10 +124,9 @@ pub(crate) fn predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, 
 }
 
 /// Bank angle that makes the predicted range at the flip equal `target`.
-// Only the in-crate C113 bit-for-bit check calls this now (D-10).
 #[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn guidance(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64) -> f64 {
-    let range_at = |c: f64| predict(s, acos(c.clamp(-1.0, 1.0)), m, h_flip, 1.0).range;
+pub(crate) fn guidance(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64, atm: &dyn DensityModel) -> f64 {
+    let range_at = |c: f64| predict(s, acos(c.clamp(-1.0, 1.0)), m, h_flip, 1.0, atm).range;
     let (mut lo, mut hi) = (0.0f64, 1.0f64); // cos σ
     if range_at(hi) < target {
         return 0.0; // full lift up
@@ -177,44 +174,6 @@ fn finite_state(name: &'static str, s: &EntryState) -> Result<(), InputError> {
     check::finite_result(name, [s.h, s.range, s.v, s.gamma].iter())
 }
 
-/// Checked [`density`]: finite altitude; the density must come out finite and ≥ 0.
-pub fn try_density(h: f64) -> Result<f64, InputError> {
-    check::finite("h", h)?;
-    let rho = density(h);
-    if !(rho.is_finite() && rho >= 0.0) {
-        return Err(InputError::NonFiniteResult("density"));
-    }
-    Ok(rho)
-}
-
-/// Checked [`step`]: speed > 0 (the γ equation divides by v), mass > 0, dt > 0.
-pub fn try_step(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64) -> Result<EntryState, InputError> {
-    check_state(s)?;
-    check::finite("sigma", sigma)?;
-    check_model(m)?;
-    check::positive("dt", dt)?;
-    let n = step(s, sigma, m, dt);
-    finite_state("step", &n)?;
-    Ok(n)
-}
-
-/// Checked [`loads`].
-pub fn try_loads(s: &EntryState, m: &EntryModel) -> Result<(f64, f64), InputError> {
-    check_state(s)?;
-    check_model(m)?;
-    let l = loads(s, m);
-    check::finite_result("loads", [l.0, l.1].iter())?;
-    Ok(l)
-}
-
-/// [`predict`] with the same arithmetic, stopping with an error as soon as a
-/// step leaves the finite numbers (the unchecked loop would carry NaN for all
-/// 200 000 steps). Legal inputs never meet that branch, so they give the
-/// bits of [`predict`].
-fn predict_finite(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64) -> Result<EntryState, InputError> {
-    predict_finite_with(s0, sigma, m, h_flip, dt, &legacy_rho)
-}
-
 fn predict_finite_with(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64, rho_at: Rho) -> Result<EntryState, InputError> {
     let mut s = *s0;
     for _ in 0..200_000 {
@@ -232,22 +191,6 @@ fn predict_finite_with(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64,
         s = n;
     }
     Ok(s)
-}
-
-/// Checked [`predict`].
-pub fn try_predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64) -> Result<EntryState, InputError> {
-    check_state(s0)?;
-    check::finite("sigma", sigma)?;
-    check_model(m)?;
-    check::finite("h_flip", h_flip)?;
-    check::positive("dt", dt)?;
-    predict_finite(s0, sigma, m, h_flip, dt)
-}
-
-/// Checked [`guidance`]: the same bisection, with each prediction checked so
-/// that a non-finite trajectory is an error instead of a bank angle.
-pub fn try_guidance(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64) -> Result<f64, InputError> {
-    guidance_with(s, m, target, h_flip, &legacy_rho)
 }
 
 fn guidance_with(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64, rho_at: Rho) -> Result<f64, InputError> {
@@ -273,14 +216,13 @@ fn guidance_with(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64, rho_a
 }
 
 // ---------------------------------------------------------------------------
-// C105 part 3 (Duet D-39): the atmosphere as an input. The legacy functions
-// above still use [`density`] (fixed NRLMSISE day inputs) so that existing
-// callers keep their bits; the `*_in` functions below take the atmosphere
-// from the caller instead: guidance passes the onboard `NominalAtmosphere`,
-// the simulation passes the `TrueAtmosphere`, each built from its own
-// `AtmosphereConfig` (`SpaceWeather` with the flight day's observed indices,
-// data/entry.yaml `space_weather`). Removing the legacy path needs changes
-// outside this dispatch's files (see the D-39 PR).
+// C105 part 3 (Duet D-39): the atmosphere is an input. Every checked entry
+// point takes it from the caller: guidance passes the onboard
+// `NominalAtmosphere`, the simulation passes the `TrueAtmosphere`, each built
+// from its own `AtmosphereConfig` (`SpaceWeather` with the flight day's
+// observed indices, data/entry.yaml `space_weather`, and the entry
+// location). The old path with fixed NRLMSISE day inputs is removed
+// (supervisor D-39 review 1).
 
 /// A density source for the planar entry model: geometric altitude [m] →
 /// density [kg/m³].
@@ -308,13 +250,14 @@ fn rho_of(atm: &dyn DensityModel) -> impl Fn(f64) -> Result<f64, InputError> + '
 }
 
 /// Density from `atm` at altitude `h` [m]: finite altitude, finite density ≥ 0.
-pub fn try_density_in(h: f64, atm: &dyn DensityModel) -> Result<f64, InputError> {
+pub fn try_density(h: f64, atm: &dyn DensityModel) -> Result<f64, InputError> {
     check::finite("h", h)?;
     rho_of(atm)(h)
 }
 
-/// [`try_step`] with the density from `atm` (the simulation's atmosphere).
-pub fn try_step_in(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64, atm: &dyn DensityModel) -> Result<EntryState, InputError> {
+/// Checked [`step`]: speed > 0 (the γ equation divides by v), mass > 0,
+/// dt > 0; density from `atm` (the simulation's atmosphere).
+pub fn try_step(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64, atm: &dyn DensityModel) -> Result<EntryState, InputError> {
     check_state(s)?;
     check::finite("sigma", sigma)?;
     check_model(m)?;
@@ -324,8 +267,8 @@ pub fn try_step_in(s: &EntryState, sigma: f64, m: &EntryModel, dt: f64, atm: &dy
     Ok(n)
 }
 
-/// [`try_loads`] with the density from `atm`.
-pub fn try_loads_in(s: &EntryState, m: &EntryModel, atm: &dyn DensityModel) -> Result<(f64, f64), InputError> {
+/// Checked [`loads`] with the density from `atm`.
+pub fn try_loads(s: &EntryState, m: &EntryModel, atm: &dyn DensityModel) -> Result<(f64, f64), InputError> {
     check_state(s)?;
     check_model(m)?;
     let l = loads_with(s, m, &rho_of(atm))?;
@@ -333,8 +276,9 @@ pub fn try_loads_in(s: &EntryState, m: &EntryModel, atm: &dyn DensityModel) -> R
     Ok(l)
 }
 
-/// [`try_predict`] with the density from `atm` (guidance's onboard model).
-pub fn try_predict_in(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64, atm: &dyn DensityModel) -> Result<EntryState, InputError> {
+/// Checked [`predict`]: stops with an error as soon as a step leaves the
+/// finite numbers; density from `atm` (guidance's onboard model).
+pub fn try_predict(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, dt: f64, atm: &dyn DensityModel) -> Result<EntryState, InputError> {
     check_state(s0)?;
     check::finite("sigma", sigma)?;
     check_model(m)?;
@@ -343,8 +287,8 @@ pub fn try_predict_in(s0: &EntryState, sigma: f64, m: &EntryModel, h_flip: f64, 
     predict_finite_with(s0, sigma, m, h_flip, dt, &rho_of(atm))
 }
 
-/// [`try_guidance`] with the predictor's density from `atm` (guidance's
-/// onboard model, normally a `NominalAtmosphere`).
-pub fn try_guidance_in(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64, atm: &dyn DensityModel) -> Result<f64, InputError> {
+/// Checked [`guidance`]: the same bisection, each prediction checked; the
+/// predictor's density from `atm` (normally a `NominalAtmosphere`).
+pub fn try_guidance(s: &EntryState, m: &EntryModel, target: f64, h_flip: f64, atm: &dyn DensityModel) -> Result<f64, InputError> {
     guidance_with(s, m, target, h_flip, &rho_of(atm))
 }

@@ -73,16 +73,7 @@ literals:
   core/src/gnc/entry3d.rs:
     "6.0": { count: 2, kind: math, why: "RK4 weights (1/6)" }
   core/src/gnc/entry.rs:
-    "1000.0": { count: 1, kind: unit, why: "m → km for NRLMSISE input" }
-    "12.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE local solar time hard-coded (review 2 B, review 4)" }
-    "150.0": { count: 2, kind: pending, checkpoint: C76, why: "NRLMSISE F10.7 and 81-day F10.7 hard-coded; real space-weather indices in C76" }
-    "26.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE latitude hard-coded; from the trajectory in C76" }
-    "29000.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE seconds of day hard-coded" }
-    "4.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE Ap hard-coded" }
-    "5_000.0": { count: 1, kind: numerical, why: "Lower clamp of the US1976 lookup below sea level (table edge)" }
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
-    "86_000.0": { count: 1, kind: sourced, ref: "US1976 upper limit of the geometric-altitude tables (86 km), switch to NRLMSISE above" }
-    "97.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE longitude hard-coded" }
   core/src/lib.rs:
     "1.0e-3": { count: 1, kind: numerical, ref: "vehicle.yaml sim.physics_dt (evidence: C82 part 2 step convergence)" }
   core/src/physics/rk4.rs:
@@ -153,5 +144,4 @@ literals:
     "50.0": { count: 1, kind: numerical, why: "Upper end of the supersonic area-Mach bisection bracket (M <= 50)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
-manual:
-  - { file: core/src/gnc/entry.rs, pattern: "iyd: 172", kind: pending, checkpoint: C76, why: "NRLMSISE day of year hard-coded; real flight date and space-weather indices in C76" }
+manual: []

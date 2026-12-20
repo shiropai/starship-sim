@@ -78,10 +78,11 @@ fn c76_reduces_to_planar_model() {
     let (h0, v0, g0) = (121_920.0, 7400.0, -0.8f64.to_radians());
     let mut p = EntryState { h: h0, range: 0.0, v: v0, gamma: g0 };
     let mut s = try_from_spherical(0.0, 0.0, R_EARTH_EQ + h0, v0, g0, 90f64.to_radians()).unwrap();
-    let rho = |r: &Vector3<f64>| try_density(r.norm() - R_EARTH_EQ).unwrap();
+    let atm = entry_atm();
+    let rho = |r: &Vector3<f64>| try_density(r.norm() - R_EARTH_EQ, &atm).unwrap();
     let dt = 0.05;
     for _ in 0..12_000 {
-        p = step2(&p, 0.0, &planar, dt).unwrap();
+        p = step2(&p, 0.0, &planar, dt, &atm).unwrap();
         s = try_step(&s, &a, 0.0, env, &rho, dt).unwrap();
     }
     let h = s.r.norm() - R_EARTH_EQ;
@@ -146,4 +147,28 @@ fn c76_vector_model_equals_spherical_equations() {
     }
     println!("C76: vector model vs Lu & Rao eqs. 4–6 (+ sign in eq. 5): worst relative difference {worst:.1e}; with the printed − sign: {worst_printed:.1e}");
     assert!(worst < 1e-9);
+}
+
+/// Test atmosphere for the entry functions (D-39: they take it from the
+/// caller). Test input, not a physical claim: Flight 10's day inputs from
+/// data/entry.yaml space_weather and the Starbase coordinates of
+/// data/vehicle.yaml; only bit identity / error behaviour is checked here.
+fn entry_atm() -> starship_core::env::dispersion::NominalAtmosphere {
+    use starship_core::env::dispersion::{AtmosphereConfig, NominalAtmosphere};
+    use starship_core::env::nrlmsise00::SpaceWeather;
+    let rd = |p: &str| -> serde_yaml::Value { serde_yaml::from_str(&std::fs::read_to_string(format!("{}/../data/{p}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap() };
+    let (e, v) = (rd("entry.yaml"), rd("vehicle.yaml"));
+    let sw = &e["space_weather"]["flight10"];
+    let f = |k: &str| sw[k]["value"].as_f64().unwrap();
+    let t_plus = e["interface_states"]["flight10"]["t_plus"]["value"].as_f64().unwrap();
+    // entry day 2025-08-27 (data/entry.yaml space_weather.flight10.f107 note): day 239
+    let note = sw["f107"]["note"].as_str().unwrap();
+    let i = note.find("entry day ").unwrap() + "entry day ".len();
+    let (y, m, d): (i32, usize, i32) = (note[i..i + 4].parse().unwrap(), note[i + 5..i + 7].parse().unwrap(), note[i + 8..i + 10].parse().unwrap());
+    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    let cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    let doy = cum[m - 1] + d + i32::from(leap && m > 2);
+    let space_weather = SpaceWeather { iyd: (y % 100) * 1000 + doy, sec: (f("launch_utc_seconds_of_day") + t_plus).rem_euclid(86_400.0), f107a: f("f107a"), f107: f("f107"), ap: [f("ap"); 7] };
+    let ls = &v["launch_site"];
+    NominalAtmosphere { cfg: AtmosphereConfig { space_weather, glat_deg: ls["starbase_latitude"]["value"].as_f64().unwrap(), glong_deg: ls["starbase_longitude"]["value"].as_f64().unwrap() } }
 }

@@ -26,7 +26,7 @@
 
 use starship_core::env::dispersion::{try_faired, AtmosphereConfig, ExtremeRow, NominalAtmosphere, TrueAtmosphere};
 use starship_core::env::nrlmsise00::SpaceWeather;
-use starship_core::gnc::entry::{try_density_in, try_guidance_in, try_loads_in, try_predict_in, try_step_in, EntryModel, EntryState};
+use starship_core::gnc::entry::{try_density, try_guidance, try_loads, try_predict, try_step, EntryModel, EntryState};
 
 fn yaml(path: &str) -> serde_yaml::Value {
     let text = std::fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
@@ -105,10 +105,10 @@ fn c105_entry_density_comes_from_settings() {
         let cfg = site(space_weather(f));
         let nominal = NominalAtmosphere { cfg };
         for h in [50_000.0, 84_000.0, 100_000.0, 120_000.0] {
-            let got = try_density_in(h, &nominal).unwrap();
+            let got = try_density(h, &nominal).unwrap();
             assert_eq!(got, try_faired(&cfg, h).unwrap().density, "{f} at {h} m");
         }
-        at_120.push(try_density_in(120_000.0, &nominal).unwrap());
+        at_120.push(try_density(120_000.0, &nominal).unwrap());
     }
     println!("density at 120 km by entry day {FLIGHTS:?}: {at_120:?}");
     // Counterexample: every day gives a different density above 80 km.
@@ -118,8 +118,8 @@ fn c105_entry_density_comes_from_settings() {
         }
     }
     // Below 80 km both are US1976: the day does not matter.
-    let a = try_density_in(50_000.0, &NominalAtmosphere { cfg: site(space_weather("flight10")) }).unwrap();
-    let b = try_density_in(50_000.0, &NominalAtmosphere { cfg: site(space_weather("flight15")) }).unwrap();
+    let a = try_density(50_000.0, &NominalAtmosphere { cfg: site(space_weather("flight10")) }).unwrap();
+    let b = try_density(50_000.0, &NominalAtmosphere { cfg: site(space_weather("flight15")) }).unwrap();
     assert_eq!(a, b);
 }
 
@@ -130,8 +130,8 @@ fn c105_entry_guidance_and_truth_are_separate() {
     let h_flip = 40_000.0; // test input: stop the predictor at 40 km
     let nominal = NominalAtmosphere { cfg: site(space_weather("flight10")) };
     // Target: the nominal model's range at cos σ = 0.5, so the bank is inside (0, π/2).
-    let target = try_predict_in(&s0, 0.5f64.acos(), &m, h_flip, 1.0, &nominal).unwrap().range;
-    let bank = try_guidance_in(&s0, &m, target, h_flip, &nominal).unwrap();
+    let target = try_predict(&s0, 0.5f64.acos(), &m, h_flip, 1.0, &nominal).unwrap().range;
+    let bank = try_guidance(&s0, &m, target, h_flip, &nominal).unwrap();
     assert!(bank > 0.0 && bank < std::f64::consts::FRAC_PI_2, "bank {bank}");
     assert!((bank.cos() - 0.5).abs() < 1e-9, "bisection returns cos σ = 0.5: {}", bank.cos());
 
@@ -141,17 +141,17 @@ fn c105_entry_guidance_and_truth_are_separate() {
     let truth0 = TrueAtmosphere { cfg: site(space_weather("flight10")), density_sigmas: 0.0, rows: rows.clone() };
     let truth1 = TrueAtmosphere { cfg: site(space_weather("flight10")), density_sigmas: 1.0, rows };
     let s_low = EntryState { h: 70_000.0, ..s0 };
-    let a = try_step_in(&s_low, bank, &m, 1.0, &truth0).unwrap();
-    let b = try_step_in(&s_low, bank, &m, 1.0, &truth1).unwrap();
+    let a = try_step(&s_low, bank, &m, 1.0, &truth0).unwrap();
+    let b = try_step(&s_low, bank, &m, 1.0, &truth1).unwrap();
     assert!(b.v < a.v, "denser truth must slow the ship more: {} vs {}", b.v, a.v);
-    let (q0, p0) = try_loads_in(&s_low, &m, &truth0).unwrap();
-    let (q1, p1) = try_loads_in(&s_low, &m, &truth1).unwrap();
+    let (q0, p0) = try_loads(&s_low, &m, &truth0).unwrap();
+    let (q1, p1) = try_loads(&s_low, &m, &truth1).unwrap();
     assert!(q1 > q0 && p1 > p0);
-    assert_eq!(try_guidance_in(&s0, &m, target, h_flip, &nominal).unwrap(), bank);
+    assert_eq!(try_guidance(&s0, &m, target, h_flip, &nominal).unwrap(), bank);
 
     // Counterexample: another nominal day changes the guidance bank angle.
     let other = NominalAtmosphere { cfg: site(space_weather("flight15")) };
-    let bank_other = try_guidance_in(&s0, &m, target, h_flip, &other).unwrap();
+    let bank_other = try_guidance(&s0, &m, target, h_flip, &other).unwrap();
     println!("guidance bank: flight 10 day {:.9} deg, flight 15 day {:.9} deg", bank.to_degrees(), bank_other.to_degrees());
     assert_ne!(bank_other, bank);
 }
@@ -198,15 +198,15 @@ fn c105_entry_atmosphere_input_errors() {
     let s0 = interface_state();
     let good = site(space_weather("flight10"));
     let nominal = NominalAtmosphere { cfg: good };
-    assert!(try_density_in(f64::NAN, &nominal).is_err());
+    assert!(try_density(f64::NAN, &nominal).is_err());
     let mut bad_day = good;
     bad_day.space_weather.iyd = 25_400; // day 400
     let bad = NominalAtmosphere { cfg: bad_day };
-    assert!(try_density_in(100_000.0, &bad).is_err());
-    assert!(try_step_in(&s0, 0.5, &m, 1.0, &bad).is_err());
-    assert!(try_loads_in(&s0, &m, &bad).is_err());
-    assert!(try_guidance_in(&s0, &m, 1.0e6, 40_000.0, &bad).is_err());
+    assert!(try_density(100_000.0, &bad).is_err());
+    assert!(try_step(&s0, 0.5, &m, 1.0, &bad).is_err());
+    assert!(try_loads(&s0, &m, &bad).is_err());
+    assert!(try_guidance(&s0, &m, 1.0e6, 40_000.0, &bad).is_err());
     let mut bad_flux = good;
     bad_flux.space_weather.f107 = f64::NAN;
-    assert!(try_predict_in(&s0, 0.5, &m, 40_000.0, 1.0, &NominalAtmosphere { cfg: bad_flux }).is_err());
+    assert!(try_predict(&s0, 0.5, &m, 40_000.0, 1.0, &NominalAtmosphere { cfg: bad_flux }).is_err());
 }
