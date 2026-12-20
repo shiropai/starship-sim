@@ -36,6 +36,9 @@ fn c76_density_dispersion_table_and_interpolation() {
     for x in &r {
         assert!(x.max_percent >= 0.0 && x.min_percent <= 0.0);
         let s = sigma_rel(&r, x.altitude_km).unwrap();
+        // 自我驗證，待 Table 3-15 取代 (D-30 review 1, problem 2): this compares
+        // sigma_rel with the same max(|max|, |min|)/3 conversion it is built
+        // from; TM-2008-215633 Table 3-15 gives σ(ρ)/ρ directly.
         assert!((s - x.max_percent.abs().max(x.min_percent.abs()) / 300.0).abs() < 1e-15);
     }
     for w in r.windows(2) {

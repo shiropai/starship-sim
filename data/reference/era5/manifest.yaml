@@ -24,6 +24,7 @@ extraction:
   geopotential_height: zh = geopotential / 9.80665 (standard gravity)
   statistics: per calendar month over 2021-2025; std with ddof=1; numpy linear percentiles
   flight_days: the two hourly analyses that bracket each actual liftoff in data/reference/flights (CT = America/Chicago)
+  specific_humidity: q_kgkg, specific humidity (kg water vapour per kg moist air), flight-day profiles only; the 2021-2025 download has no humidity, so the monthly climatology has none
   flights_used:
   - flight: 7
     file: data/reference/flights/flight_07.yaml
@@ -552,4 +553,4 @@ raw_inputs_not_in_git:
 outputs:
   climatology_monthly_levels.csv: 49a9af5a362220ec193a6c847f5b24b64dbf536817c5f3ff682f1361cfbc2860
   climatology_monthly_surface.csv: 88a8e8b669cdee6c75678700375f92509583c3c3eb7eba9b02115e00ed4e9df9
-  flight_day_profiles.csv: 5ebe3831cdd3fe4293309e762c30c06ecdb5625d50c240e1b22840ecc6d0240f
+  flight_day_profiles.csv: bab92dda212da87103854388540ae89fcff40ade1853674c13945b3ff846d43f
