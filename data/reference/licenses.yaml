@@ -384,6 +384,17 @@ reference:
       - { id: mass_properties_web_www_spacex_com, title: "SpaceX web pages, 1 address(es)", url: "https://www.spacex.com/vehicles/starship", used_in: [data/reference/mass_properties/mass_properties.yaml], rights: { status: 待查證, reason: "SpaceX website terms of use not read; only figures and facts quoted from the pages are stored, with the page URLs." }, attribution: web }
       - { id: mass_properties_web_x_com, title: "Posts on X, 2 address(es)", url: "https://x.com/SpaceX/status/2053929135936864393", other_urls: ["https://x.com/elonmusk/status/2122141019894383027"], used_in: [data/reference/mass_properties/mass_properties.yaml], rights: { status: 待查證, reason: "Posts on X; X terms and the authors' rights were not read. Only facts quoted from the posts are stored." }, attribution: web }
 
+  - path: data/reference/mil_f_8785c.yaml
+    kind: file
+    items:
+      - id: mil_f_8785c
+        title: "MIL-F-8785C, Military Specification: Flying Qualities of Piloted Airplanes (US Department of Defense, 1980-11-05)"
+        url: "https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=7180"
+        other_urls: ["https://www.abbottaerospace.com/downloads/mil-f-8785c-flying-qualities-of-piloted-airplanes/"]
+        used_in: [data/reference/mil_f_8785c.yaml]
+        rights: { status: 待查證, reason: "Cited and not yet read (D-85 review 1 ruling 1): no number from it is used and the file holds no values. Gemini G-20 records Distribution Statement A on the DLA ASSIST copy; Duet has not read it. The Abbott Aerospace mirror is a third-party transfer copy whose terms were not read." }
+        attribution: "MIL-F-8785C (US DoD)"
+
   - path: data/reference/nozzle_separation
     kind: directory
     items:
@@ -521,6 +532,12 @@ reference:
     kind: file
     items:
       - { id: johnson_2008_tm, title: "D. L. Johnson (ed.), Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, NASA/TM-2008-215633", ntrs: "20090022159", url: "https://ntrs.nasa.gov/citations/20090022159", used_in: [data/reference/tm2008_ksc_density_extremes.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20090022159" }, attribution: ntrs }
+
+  - path: data/reference/tm2008_table2_70_71.yaml
+    kind: file
+    items:
+      - { id: johnson_2008_tm_tables_2_70_71, title: "D. L. Johnson (ed.), Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, NASA/TM-2008-215633, Tables 2-62, 2-63, 2-70, 2-71 and eq. (2.82)", ntrs: "20090022159", url: "https://ntrs.nasa.gov/citations/20090022159", other_urls: ["https://ntrs.nasa.gov/api/citations/20090022159/downloads/20090022159.pdf"], used_in: [data/reference/tm2008_table2_70_71.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20090022159" }, attribution: ntrs }
+      - { id: smith_adelfang_1998_cr, title: "O. E. Smith, S. I. Adelfang, A Compendium of Wind Statistics and Models for the NASA Space Shuttle and Other Aerospace Vehicle Programs, NASA/CR-1998-208859", ntrs: "19990008476", url: "https://ntrs.nasa.gov/citations/19990008476", used_in: [data/reference/tm2008_table2_70_71.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19990008476" }, attribution: ntrs }
 
   - path: data/reference/tower
     kind: directory

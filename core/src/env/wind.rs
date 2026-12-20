@@ -459,8 +459,10 @@ pub fn try_classical_gust(g: &ClassicalGust, a: f64, hb: f64, lambda: f64, h: f6
 ///   Vm = k σ √(1 − (2/π) tan⁻¹(1 / (π dm / L))),
 /// with k the multiple of the fractional standard deviation (the TM's
 /// assumption (1): k = 2.8). The nominal k is that printed 2.8 with
-/// `NASA1997_K_FLAG` (D-85 review 1 ruling 2): Table 2-63 matches k ≈ 2.7.
-pub const NASA1997_K_FLAG: &str = "來源內部不一致（未解釋系統差） TM-2008-215633 eq. 2.82 prints k = 2.8; Table 2-63 matches k = 2.7";
+/// `NASA1997_K_FLAG` (D-85 review 1 ruling 2, wording from review D-85-2):
+/// the original authors' NASA/CR-1998-208859 §6.2 p. 86 also prints 2.8;
+/// Table 2-63 matches k ≈ 2.7, a presumed tabulation slip (no erratum found).
+pub const NASA1997_K_FLAG: &str = "主值 k = 2.8；Table 2-63 的 2.7 為推定製表誤代（未見官方勘誤）; k = 2.8 is printed in TM-2008-215633 eq. 2.82 assumption (1) and in NASA/CR-1998-208859 §6.2 p. 86 assumption 1";
 pub fn nasa1997_magnitude(k: f64, sigma: f64, scale: f64, dm: f64) -> f64 {
     // tan⁻¹(1 / (π dm / L)) = atan2(L, π dm) for L, dm > 0.
     k * sigma * (1.0 - 2.0 / PI * crate::math::atan2(scale, PI * dm)).max(0.0).sqrt()

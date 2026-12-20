@@ -701,12 +701,14 @@ fn c105_nasa1997_gust_against_table_2_63() {
     // The table matches k = 2.7 to print rounding【推導】, not the k = 2.8
     // printed in assumption (1): every cell is 0.962 – 0.966 of the k = 2.8
     // value (2.7/2.8 = 0.964). Kept as a record of fact. D-85 review 1
-    // ruling 2: the nominal k is the printed 2.8, flagged as a source-internal
-    // inconsistency (not chosen as the larger gust); resolved only from the
-    // original NASA 1997 document.
+    // ruling 2: the nominal k is the printed 2.8 (not chosen as the larger
+    // gust). Review D-85-2 / G-19: the original authors' CR-1998-208859 §6.2
+    // p. 86 also prints 2.8, so the 2.7 of the table is a presumed (推定)
+    // tabulation slip; the flag says presumed, not verified.
     assert_eq!(k_printed, 2.8);
-    assert_eq!(vf()["nasa1997"]["flag"].as_str(), Some("來源內部不一致（未解釋系統差）"));
-    assert!(NASA1997_K_FLAG.starts_with("來源內部不一致（未解釋系統差）"));
+    assert_eq!(vf()["nasa1997"]["flag"].as_str(), Some("主值 k = 2.8；Table 2-63 的 2.7 為推定製表誤代（未見官方勘誤）"));
+    assert!(NASA1997_K_FLAG.starts_with("主值 k = 2.8；Table 2-63 的 2.7 為推定製表誤代（未見官方勘誤）"));
+    assert!(NASA1997_K_FLAG.contains("推定") && !NASA1997_K_FLAG.contains("已核對"));
     println!("C105 NASA 1997 gust: Table 2-63 / eq. 2.82 (k = {k_printed}) = {rmin:.4} – {rmax:.4}; max |table − eq. 2.82 (k = 2.7)| = {worst27:.4} m/s");
     assert!(worst27 <= 0.005 + 1e-9, "Table 2-63 vs eq. 2.82 with k = 2.7: {worst27}");
     assert!(rmin > 0.96 && rmax < 0.967);
