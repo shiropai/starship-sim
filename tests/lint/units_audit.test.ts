@@ -37,7 +37,7 @@ describe('C73 unit audit report', () => {
     const files = dataFiles(root);
     const committed = readFileSync(root + REPORT, 'utf8');
     const changed = files.map((f: { name: string; text: string }) =>
-      f.name === 'data/vehicle.yaml' ? { ...f, text: f.text.replace('unit: "kg m2"', 'unit: "kg·m^2"') } : f,
+      f.name === 'data/vehicle.yaml' ? { ...f, text: f.text.replace('unit: "kg m^2"', 'unit: "kg·m^2"') } : f,
     );
     expect(render(unitsAuditReport(changed))).not.toBe(committed);
   });
