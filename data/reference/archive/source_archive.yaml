@@ -13,8 +13,9 @@ source_files:
   - data/tower.yaml
   - data/vehicle.yaml
 counts:
-  no_snapshot: 22
-  archived: 74
+  no_snapshot: 21
+  archived: 71
+  unverified: 4
 records:
   - file: data/aero_analogs.yaml
     id: BLM1994
@@ -50,26 +51,16 @@ records:
     lookup_date: 2026-12-17
   - file: data/aero_analogs.yaml
     id: BIBB2011
-    url: https://ntrs.nasa.gov/citations/20110013644
-    status: archived
-    snapshot_url: http://web.archive.org/web/20240707133727/https://ntrs.nasa.gov/citations/20110013644
-    snapshot_date: 2024-07-07
-    original_url: https://ntrs.nasa.gov/citations/20110013644
-    capture_status: "200"
-    how: Wayback Availability API 回傳的最近快照。
-    queried_url: https://ntrs.nasa.gov/citations/20110013644
-    lookup_date: 2026-12-17
+    url: https://ntrs.nasa.gov/api/citations/20110013644/downloads/20110013644.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 新增或改過網址的來源，尚未查詢；執行 --query 更新。
   - file: data/aero_analogs.yaml
     id: JIANG2022
-    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
-    status: archived
-    snapshot_url: http://web.archive.org/web/20250202064526/https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
-    snapshot_date: 2025-02-02
-    original_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
-    capture_status: "200"
-    how: Wayback Availability API 回傳的最近快照。
-    queried_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
-    lookup_date: 2026-12-17
+    url: https://www.mdpi.com/1099-4300/24/6/836
+    status: unverified
+    label: 【找不到】
+    reason: 新增或改過網址的來源，尚未查詢；執行 --query 更新。
   - file: data/aero_analogs.yaml
     id: SCOTT2000
     url: https://ntrs.nasa.gov/citations/20110000799
@@ -105,15 +96,10 @@ records:
     lookup_date: 2026-12-17
   - file: data/aero_analogs.yaml
     id: DWW2008
-    url: https://ntrs.nasa.gov/citations/20080048218
-    status: archived
-    snapshot_url: http://web.archive.org/web/20240421222501/https://ntrs.nasa.gov/citations/20080048218
-    snapshot_date: 2024-04-21
-    original_url: https://ntrs.nasa.gov/citations/20080048218
-    capture_status: "200"
-    how: Wayback Availability API 回傳的最近快照。
-    queried_url: https://ntrs.nasa.gov/citations/20080048218
-    lookup_date: 2026-12-17
+    url: https://ntrs.nasa.gov/api/citations/20080048218/downloads/20080048218.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 新增或改過網址的來源，尚未查詢；執行 --query 更新。
   - file: data/aero_analogs.yaml
     id: SLS_PINIER2014
     url: https://ntrs.nasa.gov/api/citations/20140008834/downloads/20140008834.pdf
@@ -127,11 +113,10 @@ records:
     lookup_date: 2026-12-17
   - file: data/aero_analogs.yaml
     id: SHEA2020
-    url: https://ntrs.nasa.gov/citations/20200002382
-    status: no_snapshot
-    how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
-    queried_url: https://ntrs.nasa.gov/citations/20200002382
-    lookup_date: 2026-12-17
+    url: https://ntrs.nasa.gov/api/citations/20200002382/downloads/20200002382.pdf
+    status: unverified
+    label: 【找不到】
+    reason: 新增或改過網址的來源，尚未查詢；執行 --query 更新。
   - file: data/ascent.yaml
     id: JSR850
     url: https://planet4589.org/space/jsr/back/news.850.txt
