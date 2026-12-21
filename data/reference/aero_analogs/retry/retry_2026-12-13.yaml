@@ -1,0 +1,86 @@
+# C101 supplement (Duet D-42): second attempt to read the primary sources behind the
+# five unverified entries of data/aero_analogs.yaml. No number was found, so none is
+# entered; each entry's search_log in aero_analogs.yaml gets a dated D-42 line that
+# points here. Documents read in this session carry SHA-256 and page count.
+meta:
+  dispatch: D-42
+  checkpoint: C101
+  written: 2026-12-13
+  aero_analogs_main_commit: 119c412
+
+documents:
+  BLM_TM107698:
+    title: "R. C. Blanchard, K. T. Larman, C. D. Moats, Rarefied-Flow Shuttle Aerodynamics Flight Model, NASA TM-107698, February 1993 (NTRS 19930010787; 28 pages; SHA-256 f8fb977bd1843c15301e791ba11ac78750665a745860ac3eb4df9e38b846f8cd)"
+    url: https://ntrs.nasa.gov/citations/19930010787
+    read: 2026-12-13
+    finding: "Section 'Bridging Formulae' (report p. 8) gives the exponential bridging formulae of the 1993 flight model (C'N and C'A as exp[-k (x0 - log10 Kn)^n]), the same model as BLM1994, and cites Blanchard, ICAS-86-2.10.2 (1986, ref. 4, report p. 11) for the bridging method. It does not restate the 1986 sin^2 constants."
+  BLANCHARD_LARMAN_1987:
+    title: "R. C. Blanchard, K. T. Larman, Rarefied aerodynamics and upper atmospheric flight results from the Orbiter High Resolution Accelerometer Package experiment, 1987 (NTRS 19870062318)"
+    url: https://ntrs.nasa.gov/citations/19870062318
+    read: "not read: NTRS has the bibliographic record only, no PDF (2026-12-13)"
+  BLANCHARD_RUTHERFORD_1984:
+    title: "R. C. Blanchard, J. F. Rutherford, The Shuttle Orbiter high resolution accelerometer package experiment: preliminary flight results, 1984 (NTRS 19840035337)"
+    url: https://ntrs.nasa.gov/citations/19840035337
+    read: "not read: NTRS has the bibliographic record only, no PDF (2026-12-13)"
+  BWL_1996:
+    title: "R. C. Blanchard, R. G. Wilmoth, G. J. LeBeau, Orbiter Aerodynamic Acceleration Flight Measurements in the Rarefied-Flow Transition Regime, 1996 (NTRS 20040110941; 12 pages)"
+    url: https://ntrs.nasa.gov/citations/20040110941
+    read: 2026-12-13
+    finding: "Whole text searched for sin, bridging and Knudsen: flight-versus-DSMC comparisons, no sin^2 constants."
+  FINDLAY_JASINSKI_1990:
+    title: "J. T. Findlay, R. A. Jasinski, Final shuttle-derived atmospheric database: development and results from thirty-two flights, July 1990 (NTRS 19910001997; 86 pages)"
+    url: https://ntrs.nasa.gov/citations/19910001997
+    read: 2026-12-13
+    finding: "p. 5 says the thermospheric densities used 'LaRC flight determined updates to both the rarefied flow coefficients and the associated bridging formula', without giving the formula or its constants."
+  JIANG2022_MDPI:
+    title: "D. Jiang, P. Wang, J. Li, M. Mao, Nonlinear Modeling Study of Aerodynamic Characteristics of an X38-like Vehicle at Strong Viscous Interaction Regions, Entropy 24(6) 836 (2022), publisher's HTML page (the source aero_analogs.yaml lists as JIANG2022, via its PMC copy)"
+    url: https://mdpi.com/1099-4300/24/6/836
+    read: "2026-12-13, HTML page only (the PDF was not downloaded); the fetch tool read the abstract, Sections 1-2 and the start of the numerical method"
+    finding: "The model is a nonlinear regression of the UGKS-minus-Euler force coefficients on viscous interaction parameters, Mach number and angle of attack (abstract); the length scale is the vehicle's total length (Sec. 2.2). No Knudsen-number bridging function and no Kn midpoint was found in the parts read. The Introduction cites a blind comparison of the same vehicle by Li (its ref. [40]) at Kn 0.00275 to 2.75, a possible lead that was not followed here. The results are simulations (UGKS and Euler), not flight or wind-tunnel data."
+  HOULDEN_2010:
+    title: "H. P. Houlden, A. L. Favaregh, M. J. Hemsch, Quantification of the Uncertainties for the Ares I A106 Ascent Aerodynamic Database, 2010 (NTRS 20100036626; 19 pages; SHA-256 470169ac11b05bbb8735c1ed668dfd52db2a8c34e50724890c6b03959f8e7447). aero_analogs.yaml ARES_A106_UQ2010"
+    url: https://ntrs.nasa.gov/citations/20100036626
+    read: 2026-12-13
+    finding: "Whole text searched for sensitive, SBU, ITAR, export, proprietary and withheld: the paper has no notice; it gives uncertainty increments, not absolute coefficients."
+  HANKE_2011_LIFTOFF:
+    title: "J. L. Hanke, Detailed Uncertainty Analysis of the Ares I A106 Liftoff/Transition Database, 2011 (NTRS 20110013667; 23 pages; SHA-256 8dce659ecf4be460f853f643ee2aea03e84232cbc3de3a4f0ca836605fc892a0)"
+    url: https://ntrs.nasa.gov/citations/20110013667
+    read: 2026-12-13
+    quote: "'Some numerical quantities have been removed in the current paper to allow universal dissemination, since the Ares I CLV and its aerodynamics have been designated sensitive but unclassified (SBU).' (Sec. I, PDF p. 3)"
+  PINIER_NISKEY_2011:
+    title: "J. T. Pinier, C. J. Niskey, Ares I and Ares I-X Stage Separation Aerodynamic Testing, 49th AIAA Aerospace Sciences Meeting, 2011 (NTRS 20110004207; 17 pages; SHA-256 2d5002c0a35437fecfff3873242723960c0d87a939af607ed121be0eea855295)"
+    url: https://ntrs.nasa.gov/citations/20110004207
+    read: 2026-12-13
+    quote: "'The Ares I and Ares I-X launch vehicles, including their predicted performance and certain other features and characteristics, have been defined by the U.S. Government to be Sensitive But Unclassified (SBU). ... To comply with SBU restrictions, details have been removed from some plots and figures in this abstract.' (Notice to Reviewers, PDF p. 1)"
+  HANKE_2011_CFD:
+    title: "J. L. Hanke, Assessment of CFD-based Response Surface Model for Ares I Supersonic Ascent Aerodynamics, 2011 (NTRS 20110013666; 25 pages; SHA-256 3e5f002758769218f06959309d62d0725161d5d08db55eec8d855abbe71594f8)"
+    url: https://ntrs.nasa.gov/citations/20110013666
+    read: 2026-12-13
+    quote: "'The Ares I CLV, including its predicted performance and certain other features and characteristics, has been defined by the U.S. Government to be sensitive but unclassified (SBU). ... To comply with SBU restrictions, details such as axis scales have been removed from some figures in this paper and some results are presented in percent of reference values.' (Sec. I, PDF p. 3)"
+  PINIER_2014:
+    title: "J. T. Pinier et al., Space Launch System Ascent Static Aerodynamic Database Development, AIAA SciTech 2014 (NTRS 20140008834; 22 pages; SHA-256 29c5471592675502742aed4425360e143e3eb5b4d1a7918f9a3c83fb43bd90ac). aero_analogs.yaml SLS_PINIER2014"
+    url: https://ntrs.nasa.gov/citations/20140008834
+    read: 2026-12-13
+    quote: "'The Space Launch System, including its predicted performance and certain other features and characteristics, have been defined by the U.S. Government to be Sensitive But Unclassified (SBU). ... To comply with SBU restrictions, details such as absolute values have been removed from some plots and figures in this paper.' (Notice to the Reader, PDF p. 1)"
+
+records:
+  - entry: rarefied.shuttle_sin2.a1
+    verdict: unverified
+    checked: [ BLM_TM107698, BLANCHARD_LARMAN_1987, BLANCHARD_RUTHERFORD_1984, BWL_1996, FINDLAY_JASINSKI_1990 ]
+    result: "BB1986 itself is still not on NTRS (record 19860039292, bibliographic only), and AIAA ARC blocks automated access. Searches for the paper and for its companion ICAS-86-2.10.2 returned only NTRS records, a Scilit index page and copies of BLM1994. Of the five related NASA reports checked, three have PDFs and none restates the 1986 sin^2 constants; two are records without PDFs. No number."
+  - entry: rarefied.shuttle_sin2.a2
+    verdict: unverified
+    checked: [ BLM_TM107698, BLANCHARD_LARMAN_1987, BLANCHARD_RUTHERFORD_1984, BWL_1996, FINDLAY_JASINSKI_1990 ]
+    result: "As for a1: the slope constant is in BB1986 (or ICAS-86-2.10.2), neither of which was read. No number."
+  - entry: rarefied.x38.bridge_kn_m
+    verdict: unverified
+    checked: [ JIANG2022_MDPI ]
+    result: "JIANG2022 is now reachable on the publisher's site and was read in part (HTML). It models viscous interaction, not a Kn bridge, so it would not give bridge_kn_m even if read in full. No number."
+  - entry: ascent.ares_i_official_tables.absolute_coefficients
+    verdict: unverified
+    checked: [ HOULDEN_2010, HANKE_2011_LIFTOFF, PINIER_NISKEY_2011, HANKE_2011_CFD ]
+    result: "Confirmed with the original wording: public Ares I papers remove absolute values because the U.S. Government designated the Ares I CLV and its aerodynamics Sensitive But Unclassified (SBU), not public (quotes above, with pages). The papers say SBU, not ITAR or export control by name; SBU here means it 'may not be disclosed to an international audience'. HOULDEN_2010 itself carries no notice and holds only uncertainty increments. Stays unverified."
+  - entry: ascent.sls_official_tables.absolute_coefficients
+    verdict: unverified
+    checked: [ PINIER_2014 ]
+    result: "Confirmed with the original wording (Notice to the Reader, PDF p. 1, quoted above): absolute values are removed from the SLS plots under the SBU designation. Stays unverified."

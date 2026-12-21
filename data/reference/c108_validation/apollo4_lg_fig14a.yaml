@@ -1,0 +1,153 @@
+# Apollo 4 (spacecraft 017), Lee & Goodrich (1972, NASA TN D-6792),
+# Fig. 14(a) (p. 39, PDF page 49): "Heating rates calculated from wafer
+# calorimeter temperature measurements on spacecraft 017. (a) Yc = -0.48 in.,
+# Zc = 0.48 in., S/R = 0.004" (stagnation region). y: heating rate,
+# Btu/ft^2-sec; x: time from launch, s. Digitized: the open circles (flight
+# heating rates calculated from the wafer temperatures). Not digitized: the theory
+# curves. Text (p. 8): the wafer calorimeters had no preflight calibration;
+# rates come from an empirical fit to postflight ground tests, with losses and
+# uncertainties "as much as 70 percent of the total measurements for the low
+# heating rates and generally 40 to 50 percent of the total for the high
+# heating rates". That uncertainty is the report's and is not in u below,
+# which bounds only the reading of the figure.
+# The circles drawn on the zero line sit a little below it (q down to -0.2
+# Btu/ft^2-sec); they are given as read.
+# D-46 (C108). Digitized 2026-12-14 by Duet; regenerate with the commands in
+# tools/c108_digitize_yaml.py. The page image is not committed.
+source:
+  id: lee_goodrich1972
+  title: "The Aerothermodynamic Environment of the Apollo Command Module During Superorbital Entry"
+  author: "Dorothy B. Lee; Winston D. Goodrich"
+  publisher: "NASA Manned Spacecraft Center"
+  report: "NASA TN D-6792 (MSC S-267)"
+  date: "1972-04"
+  url: "https://ntrs.nasa.gov/api/citations/19720016296/downloads/19720016296.pdf"
+  ntrs_id: "19720016296"
+  sha256: "cfbfed79152b5eb1fdea4b91d7428dfb851ed433d9f00dfc4e8a21c8ba3b1e94"
+  bytes: 9943168
+  read_date: "2026-12-14"
+  page_offset_note: "printed page n is PDF page n+10"
+figure:
+  number: "14(a)"
+  caption: "Heating rates calculated from wafer calorimeter temperature measurements on spacecraft 017. (a) Yc = -0.48 in., Zc = 0.48 in., S/R = 0.004."
+  page: 39
+  pdf_page: 49
+  quantity: "total (convective + radiative) heating rate from wafer calorimeter temperatures, flight"
+  units: { t_s: "s from launch (axis label: Time, sec)", q_btu_ft2_s: "Btu/ft^2-sec" }
+  axes: { x: { name: t_s, min: 29960, max: 30080 }, y: { name: q_btu_ft2_s, min: 0, max: 380 } }
+  report_measurement_uncertainty: "losses and uncertainties up to 70 % (low rates), generally 40-50 % (high rates); p. 8"
+capture:
+  pdf_page: 49
+  render: "pdftoppm -r 600 -f 49 -l 49 -gray"
+  axes: "tools/c108_digitize_apollo4.py: the vertical grid lines 29 970..30 040 s every 10 s and the horizontal ones 0..160 Btu/ft^2-sec every 20, each a straight-line fit to dark-run centres; their intersections fit the affine map (least squares). The left frame line (29 960 s) leans against the grid and is not used."
+  fits: "circles seeded by eye; ring templates (outer radius 21..30 px, 6 px wide) moved +-14 px with the grid lines masked (columns and rows over 60 % dark in a 161 px window)"
+  uncertainty_rule: "per axis: calibration max abs residual + max(2 px, |A - B| px along that axis) / (px per unit). A = ring fit maximizing dark on the outline, B = the same minus dark on rings just inside and outside; the value is B. A bound, not a standard deviation."
+  original_figure_committed: false
+  scripts:
+    - { path: tools/c108_digitize_common.py, sha256: 1d341e4612ae5703c6b54f14264c420877d6b97de32dd65377d76b5841ac2eaf }
+    - { path: tools/c108_digitize_fire2.py, sha256: 20b98972978f96230a1bd45c3a21008f8735afef21b7b8ccbd7e71e7e3ddc03d }
+    - { path: tools/c108_digitize_apollo4.py, sha256: 21b75a2bf8ad0499acae1340636e4d9de3de7467dbb4315ee5290fd7cbd7121f }
+    - { path: tools/c108_digitize_yaml.py, sha256: bbfaa119ced7e8adccf6af2a3e4c1d5c4114ef1d7f5a1adfce2e73bbf475b6c1 }
+calibration:
+  max_abs_residual: { t_s: 0.138100, q_btu_ft2_s: 0.515700 }
+  px_per_unit: { t_s: 22.4000, q_btu_ft2_s: 11.1500 }
+  columns: [col_px, row_px, t_s, q_btu_ft2_s]
+  points:
+    - [1752.72, 4742.71, 29970, 0]
+    - [1752.65, 4524.34, 29970, 20]
+    - [1752.59, 4300.57, 29970, 40]
+    - [1752.53, 4076.88, 29970, 60]
+    - [1752.47, 3853.88, 29970, 80]
+    - [1752.40, 3629.29, 29970, 100]
+    - [1752.34, 3407.49, 29970, 120]
+    - [1752.28, 3189.64, 29970, 140]
+    - [1752.21, 2965.22, 29970, 160]
+    - [1975.77, 4742.57, 29980, 0]
+    - [1976.29, 4523.10, 29980, 20]
+    - [1976.81, 4299.68, 29980, 40]
+    - [1977.34, 4076.06, 29980, 60]
+    - [1977.86, 3853.11, 29980, 80]
+    - [1978.38, 3628.83, 29980, 100]
+    - [1978.90, 3406.75, 29980, 120]
+    - [1979.42, 3187.13, 29980, 140]
+    - [1979.94, 2963.37, 29980, 160]
+    - [2198.79, 4742.42, 29990, 0]
+    - [2199.40, 4521.86, 29990, 20]
+    - [2200.03, 4298.80, 29990, 40]
+    - [2200.65, 4075.25, 29990, 60]
+    - [2201.27, 3852.34, 29990, 80]
+    - [2201.90, 3628.37, 29990, 100]
+    - [2202.52, 3406.02, 29990, 120]
+    - [2203.14, 3184.66, 29990, 140]
+    - [2203.76, 2961.55, 29990, 160]
+    - [2422.98, 4742.28, 30000, 0]
+    - [2423.58, 4520.62, 30000, 20]
+    - [2424.18, 4297.92, 30000, 40]
+    - [2424.79, 4074.44, 30000, 60]
+    - [2425.39, 3851.57, 30000, 80]
+    - [2425.99, 3627.92, 30000, 100]
+    - [2426.59, 3405.29, 30000, 120]
+    - [2427.20, 3182.19, 30000, 140]
+    - [2427.80, 2959.73, 30000, 160]
+    - [2646.88, 4742.13, 30010, 0]
+    - [2647.51, 4519.38, 30010, 20]
+    - [2648.14, 4297.04, 30010, 40]
+    - [2648.77, 4073.62, 30010, 60]
+    - [2649.40, 3850.80, 30010, 80]
+    - [2650.03, 3627.46, 30010, 100]
+    - [2650.66, 3404.56, 30010, 120]
+    - [2651.30, 3179.72, 30010, 140]
+    - [2651.92, 2957.90, 30010, 160]
+    - [2871.19, 4741.98, 30020, 0]
+    - [2871.81, 4518.14, 30020, 20]
+    - [2872.42, 4296.16, 30020, 40]
+    - [2873.03, 4072.81, 30020, 60]
+    - [2873.65, 3850.03, 30020, 80]
+    - [2874.26, 3627.00, 30020, 100]
+    - [2874.87, 3403.83, 30020, 120]
+    - [2875.50, 3177.25, 30020, 140]
+    - [2876.11, 2956.08, 30020, 160]
+    - [3094.11, 4741.84, 30030, 0]
+    - [3094.94, 4516.90, 30030, 20]
+    - [3095.76, 4295.28, 30030, 40]
+    - [3096.59, 4071.99, 30030, 60]
+    - [3097.41, 3849.26, 30030, 80]
+    - [3098.24, 3626.55, 30030, 100]
+    - [3099.07, 3403.10, 30030, 120]
+    - [3099.91, 3174.78, 30030, 140]
+    - [3100.73, 2954.26, 30030, 160]
+    - [3319.00, 4741.69, 30040, 0]
+    - [3319.54, 4515.66, 30040, 20]
+    - [3320.08, 4294.40, 30040, 40]
+    - [3320.61, 4071.18, 30040, 60]
+    - [3321.15, 3848.49, 30040, 80]
+    - [3321.68, 3626.09, 30040, 100]
+    - [3322.22, 3402.37, 30040, 120]
+    - [3322.78, 3172.32, 30040, 140]
+    - [3323.31, 2952.45, 30040, 160]
+marker_columns: [t_s, q_btu_ft2_s, u_t_s, u_q, page_A, page_B, radius_A_px, radius_B_px]
+markers:
+  - [29971.43, -0.18, 0.23, 0.70, [1783.00, 4748.50], [1783.00, 4748.50], 27, 27]
+  - [29976.31, 0.22, 0.23, 0.70, [1892.50, 4743.50], [1892.50, 4743.50], 26, 26]
+  - [29981.31, 0.08, 0.23, 0.70, [2004.50, 4744.50], [2004.50, 4744.50], 26, 26]
+  - [29986.18, 0.22, 0.23, 0.70, [2113.50, 4742.50], [2113.50, 4742.50], 27, 27]
+  - [29991.33, -0.06, 0.23, 0.70, [2229.00, 4745.50], [2229.00, 4745.00], 27, 27]
+  - [29996.24, 0.48, 0.23, 0.70, [2339.00, 4738.50], [2339.00, 4738.50], 27, 27]
+  - [30001.13, 1.56, 0.23, 0.70, [2448.50, 4726.00], [2448.50, 4726.00], 27, 26]
+  - [30019.53, 12.33, 0.23, 0.70, [2861.00, 4604.00], [2861.00, 4604.00], 26, 26]
+  - [30021.22, 16.34, 0.23, 0.70, [2899.00, 4559.00], [2899.00, 4559.00], 27, 27]
+  - [30022.85, 32.20, 0.23, 0.70, [2935.50, 4381.00], [2936.00, 4382.00], 26, 27]
+  - [30024.52, 52.18, 0.23, 0.70, [2974.00, 4159.00], [2974.00, 4159.00], 27, 27]
+  - [30026.46, 73.42, 0.23, 0.70, [3018.00, 3922.00], [3018.00, 3922.00], 27, 27]
+  - [30028.27, 90.80, 0.23, 0.70, [3059.00, 3728.00], [3059.00, 3728.00], 27, 27]
+  - [30030.10, 106.74, 0.23, 0.70, [3100.00, 3550.00], [3100.50, 3550.00], 27, 27]
+  - [30031.72, 120.58, 0.23, 0.70, [3137.00, 3395.50], [3137.00, 3395.50], 26, 26]
+excluded_overlapping:
+  # circles whose fitted outlines touch a neighbour (centre distance < sum of radii + 4 px); no value is given
+  - { page_B: [2559.00, 4721.00], radius_B_px: 27 }
+  - { page_B: [2594.50, 4739.50], radius_B_px: 23 }
+  - { page_B: [2632.50, 4726.00], radius_B_px: 25 }
+  - { page_B: [2675.50, 4727.50], radius_B_px: 27 }
+  - { page_B: [2721.50, 4728.50], radius_B_px: 26 }
+  - { page_B: [2766.00, 4699.00], radius_B_px: 27 }
+  - { page_B: [2816.00, 4699.00], radius_B_px: 26 }

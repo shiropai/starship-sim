@@ -1,0 +1,55 @@
+# NASA SP-106 (1966), Table 4.1 "Damping Ratios for an Annular Ring in a
+# Cylindrical Tank", book p. 108 (PDF page 114). Transcribed by hand from the
+# page rendered at 200 dpi (pdftoppm -r 200 -f 114 -l 114), each value read
+# twice; D-45 (C110), 2026-12-14. The numbers are kept as printed strings so
+# the number of printed digits (and half a unit of the last one) is known.
+# Fig. 4.2 (book p. 109) plots the same data; sp106_fig4_2.yaml digitizes the
+# markers at z/R >= 0.10 and compares them with this table.
+source:
+  id: SP106_1966
+  title: "The Dynamic Behavior of Liquids in Moving Containers, with Applications to Space Vehicle Technology"
+  publisher: "NASA, Scientific and Technical Information Division (prepared by Southwest Research Institute, contract NASr-94(07))"
+  editor: "H. Norman Abramson"
+  report: "NASA SP-106"
+  date: "1966"
+  ntrs_id: "19670006555"
+  url: https://ntrs.nasa.gov/api/citations/19670006555/downloads/19670006555.pdf
+  pdf_sha256: ac8a780f9faf95b89f5a36a2e657b0e6f0b3554ad1b9b2a897ca5b6132c9bd88
+  read_date: "2026-12-14"
+table:
+  number: "4.1"
+  caption: "Damping Ratios for an Annular Ring in a Cylindrical Tank"
+  book_page: 108
+  pdf_page: 114
+  conditions: "Ring position (h - d)/R = 2.11; ring-width parameter C = 0.235; R = 15.1 cm; test liquid water (table heading, p. 108)"
+  original_reference:
+    citation: "J. P. O'Neill, Final Report on an Experimental Investigation of Sloshing, STL/TR-59-0000-09960, Space Technology Laboratories, Inc., March 1960, DDC AD-238107 (SP-106 ref. 4.6, p. 141)"
+    status: primary_cited_not_yet_read
+  quantities:
+    z_over_R: "wave-amplitude ratio z/R (wave amplitude at the wall over tank radius), dimensionless"
+    gamma: "damping ratio (fraction of critical damping), dimensionless"
+  # SP-106 calls the method columns "Method of damping measurement".
+  methods: [ring_force, drive_force, wave_amplitude_response, wave_amplitude_decay, anchor_force_decay]
+groups:
+  # ds/R: depth of the ring below the undisturbed free surface over R.
+  "0.168":
+    ring_force: [["0.050", "0.019"], ["0.082", "0.024"], ["0.11", "0.027"], ["0.090", "0.023"], ["0.064", "0.024"]]
+    drive_force: [["0.050", "0.029"], ["0.082", "0.025"], ["0.11", "0.026"], ["0.090", "0.021"], ["0.064", "0.027"]]
+    wave_amplitude_response: [["0.28", "0.18"], ["0.28", "0.18"]]
+    wave_amplitude_decay: [["0.044", "0.020"], ["0.029", "0.015"], ["0.042", "0.026"], ["0.024", "0.019"], ["0.015", "0.014"], ["0.036", "0.030"], ["0.027", "0.030"], ["0.017", "0.021"], ["0.012", "0.019"], ["0.0085", "0.017"], ["0.0060", "0.015"]]
+    anchor_force_decay: [["0.042", "0.017"], ["0.024", "0.017"], ["0.015", "0.012"], ["0.036", "0.026"], ["0.027", "0.020"], ["0.017", "0.022"], ["0.012", "0.015"], ["0.0085", "0.014"], ["0.0060", "0.014"]]
+  "0.253":
+    ring_force: [["0.15", "0.026"], ["0.12", "0.027"], ["0.11", "0.026"]]
+    drive_force: [["0.15", "0.027"], ["0.12", "0.031"], ["0.11", "0.031"]]
+    wave_amplitude_response: [["0.23", "0.040"], ["0.23", "0.042"]]
+    wave_amplitude_decay: [["0.052", "0.016"], ["0.040", "0.014"], ["0.031", "0.013"], ["0.022", "0.010"], ["0.017", "0.0090"], ["0.051", "0.012"], ["0.039", "0.012"], ["0.026", "0.015"], ["0.020", "0.011"], ["0.015", "0.0087"]]
+    anchor_force_decay: [["0.052", "0.025"], ["0.040", "0.016"], ["0.031", "0.014"], ["0.022", "0.011"], ["0.051", "0.022"], ["0.039", "0.015"], ["0.026", "0.011"], ["0.020", "0.010"], ["0.015", "0.010"]]
+  "0.505":
+    ring_force: [["0.19", "0.0085"], ["0.17", "0.0071"], ["0.16", "0.0075"], ["0.14", "0.0064"], ["0.13", "0.0061"]]
+    drive_force: [["0.19", "0.012"], ["0.17", "0.0093"], ["0.16", "0.0091"], ["0.14", "0.0094"], ["0.13", "0.0079"]]
+    wave_amplitude_response: [["0.21", "0.023"], ["0.21", "0.024"]]
+    wave_amplitude_decay: [["0.032", "0.0055"], ["0.023", "0.0052"], ["0.017", "0.0052"], ["0.013", "0.0044"], ["0.034", "0.0065"], ["0.028", "0.0047"], ["0.024", "0.0044"], ["0.021", "0.0047"]]
+    anchor_force_decay: [["0.032", "0.0079"], ["0.023", "0.0059"], ["0.017", "0.0047"], ["0.013", "0.0039"], ["0.034", "0.0062"], ["0.028", "0.0052"], ["0.024", "0.0058"], ["0.021", "0.0041"]]
+# Not in Fig. 4.2: the ds/R = 0.168 group (Fig. 4.2 plots only 0.253 and
+# 0.505) and the 0.168 wave-amplitude-response pair (gamma 0.18, off the
+# figure's 0..0.07 axis).

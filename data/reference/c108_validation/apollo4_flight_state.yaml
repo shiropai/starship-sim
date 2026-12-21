@@ -1,0 +1,106 @@
+# Apollo 4 (spacecraft 017) flight state: hand transcription of Ried et al. (1972)
+# Table I, and the effective nose radius the same report and Lee & Goodrich (1972)
+# use for stagnation-point radiative heating. Numbers are kept as printed strings.
+# Transcribed 2026-12-14 from 220 dpi renders of the pinned PDF, checked against
+# the PDF's own text layer.
+source:
+  title: "Radiative Heating to the Apollo Command Module: Engineering Prediction and Flight Measurement"
+  author: "R. C. Ried, Jr.; W. C. Rochelle; J. D. Milhoan"
+  publisher: "NASA Manned Spacecraft Center"
+  report: "NASA TM X-58091 (MSC-06834)"
+  date: "1972-04"
+  url: "https://ntrs.nasa.gov/api/citations/19720017314/downloads/19720017314.pdf"
+  ntrs_id: "19720017314"
+  sha256: "fd15b1a55ad659527137e3b36dfc6423fa127e5ef36fec01d1137807fa07748a"
+  bytes: 2121790
+  read_date: "2026-12-14"
+  page_offset_note: "printed page n is PDF page n+10"
+trajectory:
+  table: "Table I. - Apollo 4 trajectory (45-day best estimated trajectory 12/20/67)"
+  header_notes:
+    - "Recommended atmosphere 1966 15° N annual"
+    - "Free-stream density calculated from pressure measurements: rho_inf ≈ P_st / [V_inf^2 (1 - rho_inf / 2 rho_st)]"
+  page: 13
+  pdf_page: 23
+  columns:
+    t_s: "Time, sec (from launch)"
+    h_ft: "Altitude, ft"
+    v_fps: "Relative velocity, ft/sec"
+    p_st_psia: "Measured stagnation pressure, psia"
+    rho_lbft3: "Calculated free-stream density, lb/ft^3"
+    nonadiabatic_factor: "Nonadiabatic factor at S/R = 0.732"
+    q_conv_btu: "Calculated cold-wall convective heating at S/R = 0.732, Btu/ft^2-sec"
+  # Empty strings are blank cells. The density column prints a power of ten only
+  # where it changes; it is written out here on every row as e-notation.
+  # The second row's time is printed "28 970"; see printed_value_notes.
+  rows:
+    - [ "29 968", "405 116", "35 216", "", "", "1.0", "1.2" ]
+    - [ "28 970", "396 437", "35 224", "", "", "1.0", "2.7" ]
+    - [ "29 984", "339 146", "35 273", "", "", "1.0", "7.1" ]
+    - [ "30 000", "281 189", "35 302", "0.13", "4.84e-7", "1.0", "32" ]
+    - [ "30 004", "267 999", "35 292", ".20", "9.90e-7", ".99", "46" ]
+    - [ "30 010", "249 265", "35 236", ".61", "2.24e-6", ".91", "74" ]
+    - [ "30 016", "231 962", "35 088", "1.15", "4.60e-6", ".84", "107" ]
+    - [ "30 020", "221 358", "34 909", "1.85", "7.08e-6", ".80", "129" ]
+    - [ "30 022", "216 418", "34 697", "2.37", "8.80e-6", ".785", "140" ]
+    - [ "30 024", "211 779", "34 485", "3.00", "1.08e-5", ".770", "151" ]
+    - [ "30 026", "207 440", "34 273", "3.41", "1.30e-5", ".758", "162" ]
+    - [ "30 028", "203 395", "34 061", "4.04", "1.56e-5", ".755", "179" ]
+    - [ "30 030", "199 638", "33 848", "4.60", "1.87e-5", ".755", "191" ]
+    - [ "30 032", "196 169", "33 636", "5.12", "2.13e-5", ".756", "200" ]
+    - [ "30 034", "193 029", "33 304", "5.76", "2.46e-5", ".758", "209" ]
+    - [ "30 036", "190 275", "32 946", "6.14", "2.69e-5", ".760", "212" ]
+    - [ "30 038", "187 921", "32 560", "6.70", "2.91e-5", ".765", "213" ]
+    - [ "30 040", "185 985", "32 146", "6.96", "3.13e-5", ".771", "214" ]
+    - [ "30 044", "183 379", "31 280", "7.25", "3.44e-5", ".824", "206" ]
+    - [ "30 048", "182 427", "30 411", "7.08", "3.57e-5", ".877", "191" ]
+    - [ "30 052", "183 008", "29 583", "6.68", "3.50e-5", ".907", "175" ]
+    - [ "30 060", "187 844", "28 150", "5.18", "3.03e-5", ".972", "140" ]
+    - [ "30 070", "194 746", "26 877", "3.47", "2.23e-5", "1.0", "103" ]
+    - [ "30 080", "198 675", "25 933", "2.77", "1.93e-5", "1.0", "86" ]
+    - [ "30 090", "199 953", "25 132", "2.48", "1.86e-5", "1.0", "76" ]
+    - [ "30 100", "201 129", "24 413", "2.17", "1.70e-5", "1.0", "67" ]
+    - [ "30 110", "205 334", "23 808", "1.78", "1.46e-5", "1.0", "57" ]
+    - [ "30 120", "210 270", "23 329", "1.38", "1.20e-5", "1.0", "48" ]
+    - [ "30 130", "215 505", "22 995", "1.03", "9.50e-6", "1.0", "41" ]
+    - [ "30 140", "220 407", "22 661", ".82", "7.95e-6", "1.0", "36" ]
+    - [ "30 150", "224 824", "22 430", ".68", "6.45e-6", "1.0", "30" ]
+    - [ "30 200", "238 768", "21 712", ".37", "3.74e-6", "1.0", "19" ]
+    - [ "30 250", "241 159", "21 225", ".31", "3.40e-6", "1.0", "18" ]
+    - [ "30 300", "232 388", "20 721", ".40", "4.64e-6", "1.0", "20" ]
+    - [ "30 320", "225 166", "20 454", ".56", "5.76e-6", "1.0", "22" ]
+    - [ "30 340", "215 160", "20 084", ".79", "8.97e-6", "1.0", "26" ]
+    - [ "30 360", "202 218", "19 507", "1.28", "1.50e-5", "1.0", "31" ]
+    - [ "30 380", "187 427", "18 545", "2.12", "2.83e-5", "1.0", "36" ]
+    - [ "30 400", "172 291", "17 038", "3.08", "4.89e-5", "1.0", "37" ]
+    - [ "30 420", "158 752", "14 936", "3.98", "8.27e-5", "1.0", "31" ]
+    - [ "30 440", "149 388", "12 459", "4.07", "1.23e-4", "1.0", "22" ]
+    - [ "30 460", "142 474", "10 159", "3.57", "1.61e-4", "1.0", "13" ]
+    - [ "30 480", "138 772", "8 266", "2.72", "1.89e-4", "1.0", "7.3" ]
+    - [ "30 500", "132 555", "6 741", "2.48", "2.53e-4", "1.0", "4.5" ]
+    - [ "30 520", "122 432", "5 327", "2.52", "4.09e-4", "1.0", "2.7" ]
+  printed_value_notes:
+    - row: 2
+      printed: "28 970"
+      note: >
+        【推導】 Almost certainly a misprint of 29 970: the rows on either side are
+        29 968 and 29 984 and the altitude falls in step. Kept as printed; the
+        test treats this row's time as unreliable and skips it in the time-order
+        check.
+nose_radius:
+  # The Apollo command module is not a sphere; both reports use the radius of
+  # a sphere whose normal-shock conditions match the CM at the flight angle of
+  # attack ("effective radius") for stagnation-point radiative heating.
+  effective_radius_ft: "10"
+  angle_of_attack_deg: "24.4"
+  statements:
+    - source: "Ried et al. 1972, p.7 (PDF 17)"
+      text: >
+        stagnation point radiative heating to a 10-foot-radius sphere ... corresponds
+        to the normal shock conditions obtained on the Apollo spacecraft at a 24.4°
+        angle of attack ... very close to the Apollo 4 flight angle of attack
+    - source: "Ried et al. 1972, Fig. 4, p.18 (PDF 28): effective radius for radiative heating vs angle of attack"
+    - source: "Lee & Goodrich 1972, p.6 (PDF 16)"
+      text: "a sphere whose radius is 10 feet which corresponds to the normal shock conditions on the command module at α = 25°"
+  cm_maximum_radius_ft: "6.417"
+  cm_maximum_radius_source: "Ried et al. 1972, Fig. 2 caption, p.17; Lee & Goodrich 1972, p.7 (stagnation-point convective theory uses 6.417 ft)"

@@ -26,7 +26,11 @@ every committed output and input), which C74_offline_regeneration.test.ts
 checks on every CI run, including runs without Python.
 
 The NRLMSISE-00 Fortran source is not in the repository; it is downloaded
-from NASA SPDF and checked against the pinned SHA-256 below.
+from NASA SPDF or, when SPDF does not answer, from a byte-identical copy at a
+pinned commit. Both must match the same pinned SHA-256 below, so the mirror
+cannot change the input. (NRL's own server, map.nrl.navy.mil/map/pub/nrl, did
+not serve the file on 2026-12-18.) The Rust port is compared with the 17
+official Fortran test cases in tests/checkpoints/C10_nrlmsise00.rs.
 """
 import hashlib
 import json
@@ -40,6 +44,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
 MSIS_URL = "https://spdf.gsfc.nasa.gov/pub/models/old_nonpublic/old_models_from_nssdc/atmospheric/msis/nrlmsise00/nrlmsise00_sub.for"
+MSIS_MIRROR_URL = "https://raw.githubusercontent.com/timduly4/pyglow/1988757f3b6a4bd5ed98266a3fb1dc64f2513fc5/static/nrlmsise00_sub.for"
 MSIS_SHA256 = "5fc43b10dbd88bdbfbb7c3cf49b9a10ce1016f6183fd3b7396205d43d4ae9f0e"
 
 # (generator, [inputs], [outputs]); "{out}/" marks a temp output path.
@@ -96,11 +101,18 @@ def same_text(a, b):
 
 def fetch_msis(tmp):
     dest = os.path.join(tmp, "nrlmsise00_sub.for")
-    subprocess.run(["curl", "-sSfL", "--retry", "4", "-o", dest, MSIS_URL], check=True)
-    got = sha256(dest)
-    if got != MSIS_SHA256:
-        sys.exit(f"NRLMSISE-00 source changed upstream: sha256 {got}")
-    return dest
+    for url in (MSIS_URL, MSIS_MIRROR_URL):
+        cmd = ["curl", "-sSfL", "--connect-timeout", "20", "--max-time", "120", "--retry", "2", "-o", dest, url]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"NRLMSISE-00 source: {url} failed (curl {r.returncode}): {r.stderr.strip()}")
+            continue
+        got = sha256(dest)
+        if got != MSIS_SHA256:
+            sys.exit(f"NRLMSISE-00 source differs from the pinned copy: {url} sha256 {got}")
+        print(f"NRLMSISE-00 source: {url} (sha256 ok)")
+        return dest
+    sys.exit("NRLMSISE-00 source: neither SPDF nor the mirror could be downloaded")
 
 
 def c13_surface(tmp):
@@ -136,9 +148,10 @@ def main():
     if "--update-manifest" in sys.argv:
         files = sorted({o for _, _, outs in JOBS for o in outs} | {i for _, ins, _ in JOBS for i in ins if not i.startswith("@")} | {"cfd/results/c13_surface_flow.csv.gz"} | {g for g, _, _ in JOBS})
         manifest = {"note": "C74: SHA-256 of every offline result, input and generator; tools/regenerate_offline.py reproduces the results in CI.",
-                    "msis_source": {"url": MSIS_URL, "sha256": MSIS_SHA256},
+                    "msis_source": {"url": MSIS_URL, "mirror_url": MSIS_MIRROR_URL,
+                                    "mirror_note": "byte-identical transport copy, not the source (位元相同的傳輸副本，非來源)", "sha256": MSIS_SHA256},
                     "files": {f: sha256(os.path.join(ROOT, f)) for f in files if os.path.isfile(os.path.join(ROOT, f))}}
-        json.dump(manifest, open(os.path.join(ROOT, "data/reports/offline_manifest.json"), "w"), indent=1)
+        json.dump(manifest, open(os.path.join(ROOT, "data/reports/offline_manifest.json"), "w"), indent=1, ensure_ascii=False)
         open(os.path.join(ROOT, "data/reports/offline_manifest.json"), "a").write("\n")
     if failures:
         print("\n".join(failures))

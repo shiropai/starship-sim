@@ -1,0 +1,38 @@
+# Flat-bottomed upright circular cylinder: linear (potential-flow) natural
+# frequencies of lateral sloshing, as printed in NASA SP-106 (1966). Used by
+# tests/lint/slosh_reference.test.ts as the analytic reference for the
+# digitized Fig. 2.22 (cylinder with a spherical bottom): the deep-liquid
+# limit of the first mode bounds the digitized frequency parameter.
+# D-45 (C110), read 2026-12-14.
+source:
+  id: SP106_1966
+  title: "The Dynamic Behavior of Liquids in Moving Containers, with Applications to Space Vehicle Technology"
+  publisher: "NASA, Scientific and Technical Information Division (prepared by Southwest Research Institute, contract NASr-94(07))"
+  editor: "H. Norman Abramson"
+  report: "NASA SP-106"
+  date: "1966"
+  ntrs_id: "19670006555"
+  url: https://ntrs.nasa.gov/api/citations/19670006555/downloads/19670006555.pdf
+  pdf_sha256: ac8a780f9faf95b89f5a36a2e657b0e6f0b3554ad1b9b2a897ca5b6132c9bd88
+  read_date: "2026-12-14"
+equation:
+  number: "2.58c"
+  book_page: 49
+  pdf_page: 56
+  text: "omega_n^2 = (g / a) * eps_n * tanh(eps_n * h / a), eps_n the roots of J1'(eps) = 0 (a tank radius, h liquid depth, g gravity)"
+  frequency_parameter: "lambda_n = omega_n * sqrt(a / g), so lambda_n^2 = eps_n * tanh(eps_n * h / a) (the parameter on the y axis of Fig. 2.22)"
+roots:
+  book_page: 56
+  pdf_page: 63
+  quote: "values of en are listed as follows: e1 = 1.841; e2 = 5.331; e3 = 8.536; e4 = 11.706"
+  printed: ["1.841", "5.331", "8.536", "11.706"]
+derived:
+  # [推導] tanh < 1, so lambda_1 < sqrt(eps_1) at every depth of a flat-
+  # bottomed cylinder. The same bound holds for any bottom shape: the first
+  # sloshing eigenvalue omega^2/g is the minimum of int_V |grad phi|^2 /
+  # int_S phi^2 over phi with int_S phi = 0 (S the free surface); restricting
+  # a trial phi of the infinitely deep cylinder to a smaller liquid volume with
+  # the same free surface lowers the numerator and keeps the denominator, so
+  # the smaller volume has the smaller eigenvalue.
+  lambda1_deep_limit: { value: 1.3568, note: "sqrt(1.841) rounded to 4 places [推導]" }
+  equivalent_depth_hemisphere: "[推導] a hemispherical bottom of radius a holds (2/3) pi a^3, a flat cylinder of the same volume and the same h has depth h - a/3 (for h >= a); used for a report-only comparison only, SP-106 states the volume rule for conical bottoms (p. 47, ref. 2.12)"

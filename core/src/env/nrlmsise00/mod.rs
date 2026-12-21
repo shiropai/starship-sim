@@ -20,7 +20,7 @@ mod data;
 
 use crate::math::{cos, exp, ln, pow, sin};
 use data::{PARM7, PAVGM, PDM, PTM};
-use crate::gnc::check::{finite, finite_all, InputError};
+use crate::check::{finite, finite_all, InputError};
 
 const DGTR: f64 = 1.74533e-2;
 const DR: f64 = 1.72142e-2;
@@ -229,7 +229,7 @@ pub fn gtd7(input: &Input, sw: &Switches) -> Output {
 
 // ---- C113 part 2 (Duet D-08): checked entry points --------------------------
 // Same `try_*` pattern as D-06; error type is the crate's existing
-// `InputError` (crate::gnc::check), see us1976.rs.
+// `InputError` (crate::check), see us1976.rs.
 //
 // What is checked, and on what basis. Source: the official Fortran
 // nrlmsise00_sub.for, header of SUBROUTINE GTD7 (NRL; NASA SPDF mirror
