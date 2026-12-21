@@ -29,6 +29,37 @@ Used by `core/src/acoustics/eldred.rs` (tables, through `include_str!`) and
   Printed page = PDF page − 2. Table I printed p. 13, Table II printed p. 14.
   Both tables were read from the page images because the PDF text layer is
   garbled.
+- **Kenny 2009**: J. Kenny, C. Hobbs, K. Plotkin, D. Pilkey, "Measurement
+  and Characterization of Space Shuttle Solid Rocket Motor Plume Acoustics",
+  AIAA 2009-3161 (NASA MSFC, Wyle Laboratories, ATK Space Systems), 2009.
+  NTRS 20090023641, https://ntrs.nasa.gov/citations/20090023641, PDF
+  (40 pages, summary and slides followed by the paper) downloaded 2026-12-14, SHA-256
+  `f055bcd37af403748b2c2d1fef6c15c9fd693721a9075262faa67cf016dd80a1`.
+  Paper printed page = PDF page − 5.
+  - Far field: microphones "on a 304 m arc centered at the nozzle at fixed
+    angles" (printed p. 4, PDF 9); measured ground impedance 160 rayls
+    (printed p. 5, PDF 10); "effects of ground reflections clearly seen in
+    the data" (summary before the paper, PDF p. 5).
+  - Fig. 2, RSRM vacuum thrust and total mass flow rate averaged over the
+    three static tests: printed p. 3 (PDF 8).
+  - Fig. 18, far-field OASPL at 50 s from FVM-2 and FSM-15: printed p. 11
+    (PDF 16).
+- **RSRM exit diameter**: T. Williams, S. Cannon, "Ares 1 First Stage
+  Design, Development, Test, and Evaluation", NASA MSFC, 2006 (NTRS record
+  date), NTRS 20070002016,
+  https://ntrs.nasa.gov/citations/20070002016, PDF downloaded 2026-12-21,
+  SHA-256 `58ce711b24d0abe87b545fbb673669ef2d9189a198666cdcc305cedb6ac72d5c`,
+  Table 1 "RSRM, ETM and RSRMV Design Comparison", PDF p. 3: RSRM nozzle exit
+  diameter 149.64 in, expansion ratio 7.72 (the four-segment RSRM column,
+  not the RSRMV).
+- **Haynes 2009** (context only, no number used): J. Haynes, J. Kenny,
+  "Modifications to the NASA SP-8072 Distributed Source Method II for Ares I
+  Lift-off Environment Predictions", AIAA 2009-3160, NTRS 20090023640,
+  https://ntrs.nasa.gov/citations/20090023640, SHA-256
+  `1ec9dc23eca6690935dd9cbfa42af47f758d4f726603400036f50f784d1516c5`. It
+  describes the same FVM-2/FSM-15 far field (305 m radius, 11 microphones
+  at 26°–146°, angles reduced by 4° for nozzle vectoring) and replaces
+  Eldred's directivity with RSRM-measured indices (section III C).
 
 ## Files
 
@@ -40,7 +71,9 @@ Used by `core/src/acoustics/eldred.rs` (tables, through `include_str!`) and
 | `tnd21_table1_engines.csv` | TN D-21 Table I, engines A–F |
 | `tnd21_table2_spl_50ft.csv` | TN D-21 Table II, 1/3-octave SPL at 50 ft |
 | `tnd21_comparison.csv` | prediction against Table II (record, see below) |
-| `digitize/` | scripts that read the figures and wrote the comparison |
+| `kenny2009_fig18_oaspl.csv` | Kenny 2009 fig. 18, far-field OASPL at 50 s, 11 angles |
+| `kenny2009_comparison.csv` | prediction against fig. 18 (record, see below) |
+| `digitize/` | scripts that read the figures and wrote the comparisons |
 
 ## How the figures were read
 
@@ -107,3 +140,62 @@ The pass condition of D-49 is therefore not met with this data set. The test
 keeps this record honest (the Rust module must reproduce
 `tnd21_comparison.csv`) but does not claim a pass; the way forward is a
 question to the supervisor in the PR.
+
+## Validation against Kenny 2009 (review 1 choice 1; pre-registered; NOT met)
+
+Review 1 ruled TN D-21 not a valid test of the stated ±4 dB (reflections,
+engine 3.5 ft above ground, partly circular) and asked for the large-motor
+far field of Kenny 2009 instead, with stations, bands and tolerance fixed
+before computing. TN D-21's result above is kept.
+
+**Criterion and inputs, written 2026-12-21 at 02:15 UTC, before fig. 2 and
+fig. 18 were read and before any prediction** (the note's own header says
+"~10:35 Taipei"; that was a typo, the file time is 10:15 Taipei):
+
+- Stations: every fig. 18 point inside fig. 10's angle range (θ ≥ 20° at
+  every band); none dropped after comparing; points outside listed.
+- Motor at t = 50 s (chain 【推導】): F_vac and ṁ from Kenny fig. 2; D_e =
+  149.64 in (Williams and Cannon, Table 1); A_e = πD_e²/4; F_SL = F_vac − p_a A_e with
+  p_a = 101 325 Pa (the Utah stand is about 1.5 km up; 85 kPa reported);
+  U_e = F_SL/ṁ, the effective velocity, equal to the fully expanded
+  velocity only if p_e = p_a (U_e = F_vac/ṁ reported as the other bound);
+  W_OA = 0.005 F U_e as already implemented, no change to the model.
+- Observer at 304 m and the fig. 18 angle from the nozzle exit; bands:
+  contiguous base-2 one-third octaves whose edges lie inside fig. 5
+  (St 0.002–5) 【推導】 (the bands were not specified in the note; this is the
+  set test 4 already uses).
+- Pass: |predicted − measured OASPL| ≤ 4 dB (SP-8072 p. 22) + the fig. 18
+  reading uncertainty at every compared station.
+- Caveat stated in advance: Kenny says ground reflections are clearly seen
+  in the data, while SP-8072's ±4 dB assumes reflections of little
+  importance.
+
+**Readings.** Fig. 2 at 50 s (`k8` page, 200 dpi): F_vac = 10.85 ± 0.05 MN,
+ṁ = 4130 ± 20 kg/s (the curves are flat from 50 to 53 s). Fig. 18
+(`digitize/kenny2009_fig18.py`): 11 points at 19.9°–140.2°, ±0.2 dB and
+±0.4°. The radial axis is ambiguous: the seven rings are equally spaced and
+the outer one is the 145 dB label, which gives 5 dB per ring with 110 dB at
+the centre (reading A, used); the printed labels are spaced more tightly
+than the rings (reading B, `oaspl_labels_db`). A and B differ by 0.2 dB at
+140 dB and 3 dB at 120 dB. B makes every difference below larger.
+
+**Result** (`kenny2009_comparison.csv`): F_SL = 9.700 MN, U_e = 2349 m/s.
+The 19.9° point is outside fig. 10 (θ < 20° at the high bands) and is not
+compared. **2 of 10 stations are within ±4.2 dB** (50.1°: +4.0, 59.9°:
++2.0); the prediction is higher everywhere, by +9.4 dB at 30°, +6.1 at 40°
+and +4.6 to +6.0 dB from 70° to 140°. The predicted peak is at 30°–40°,
+the measured one near 50°–60° (Kenny: "approximately 50°"). None of the
+input choices moves this: U_e = F_vac/ṁ adds 0.5 dB, p_a = 85 kPa adds
+0.2 dB, a +2° angle shift (Haynes' 26°–146° minus 4° would be 22°–142°)
+changes the differences by −0.6 to +0.6 dB.
+
+The ground-reflection caveat works in the other direction here: reflection
+raises measured levels, and the free-field prediction is already above
+them. Haynes 2009, using the same data, replaced Eldred's directivity with
+RSRM-measured indices for Ares I. Fitting fig. 10 or the 0.5 % efficiency to
+these points would make the comparison circular, so neither is done.
+
+The pass condition of D-49 is not met with this data set either. The test
+recomputes the table from the Rust module (0.05 dB) and prints the count; it
+does not claim a pass. The next step is a question to the supervisor in the
+PR.

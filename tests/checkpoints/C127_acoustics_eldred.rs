@@ -28,6 +28,12 @@
 //!     0.05 dB, so the documented result stays true to the code. The
 //!     pre-registered validation (every station with ψ ≥ 30° within ±4 dB,
 //!     SP-8072 p. 22) does NOT pass: see the README there.
+//!  9. Kenny 2009 record (NOT a pass gate; review 1 choice 1): RSRM far
+//!     field at 50 s, 304 m (Kenny et al. 2009 fig. 18, inputs from its
+//!     fig. 2 and the RSRM exit diameter). Recomputed here and must match
+//!     data/reference/acoustics/kenny2009_comparison.csv to 0.05 dB. The
+//!     pre-registered criterion (every station inside fig. 10's angle range
+//!     within ±4 dB + 0.2 dB reading uncertainty) does NOT pass: 2 of 10.
 
 use starship_core::acoustics::eldred::*;
 use starship_core::gnc::InputError;
@@ -37,6 +43,8 @@ const FIG10: &str = include_str!("../../data/reference/acoustics/sp8072_fig10_di
 const T1: &str = include_str!("../../data/reference/acoustics/tnd21_table1_engines.csv");
 const T2: &str = include_str!("../../data/reference/acoustics/tnd21_table2_spl_50ft.csv");
 const CMP: &str = include_str!("../../data/reference/acoustics/tnd21_comparison.csv");
+const K18: &str = include_str!("../../data/reference/acoustics/kenny2009_fig18_oaspl.csv");
+const KCMP: &str = include_str!("../../data/reference/acoustics/kenny2009_comparison.csv");
 
 const LB_TO_N: f64 = 4.448_221_615_260_5; // NIST SP 811 (2008) B.8
 const FT_TO_M: f64 = 0.3048; // exact
@@ -249,4 +257,78 @@ fn tnd21_record_matches_committed_table() {
     }
     let n30 = got.iter().filter(|s| s.psi >= 30.0).count();
     println!("pre-registered criterion: {within} of {n30} stations with ψ ≥ 30° within ±4 dB (NOT met)");
+}
+
+// Kenny et al. 2009 (NTRS 20090023641): RSRM inputs at t = 50 s.
+/// Fig. 2 (printed p. 3, PDF p. 8), vacuum thrust averaged over the three
+/// static tests, read at 50 s: 10.85 ± 0.05 MN.
+const RSRM_F_VAC_N: f64 = 10.85e6;
+/// Fig. 2, total mass flow rate at 50 s: 4130 ± 20 kg/s.
+const RSRM_MDOT_KG_S: f64 = 4130.0;
+/// RSRM nozzle exit diameter 149.64 in: Table 1 of NTRS 20070002016, PDF p. 3.
+const RSRM_DE_IN: f64 = 149.64;
+const IN_TO_M: f64 = 0.0254; // exact
+/// 推導: sea-level ambient (stand pressure not given in the sources).
+const P_A_PA: f64 = 101_325.0;
+/// Far-field arc radius, Kenny et al. 2009 printed p. 4 (PDF p. 9).
+const ARC_M: f64 = 304.0;
+
+/// Contiguous base-2 one-third octaves whose edges lie inside fig. 5.
+fn kenny_bands(ue: f64, de: f64) -> Vec<f64> {
+    let h = 2f64.powf(1.0 / 6.0);
+    let mut v = Vec::new();
+    let mut f = 0.002 * ue / de * h;
+    while f * h <= 5.0 * ue / de {
+        v.push(f);
+        f *= 2f64.powf(1.0 / 3.0);
+    }
+    v
+}
+
+fn kenny_oaspl(pa: f64, vac: bool, psi: f64) -> Result<f64, InputError> {
+    let de = RSRM_DE_IN * IN_TO_M;
+    let ae = std::f64::consts::PI * de * de / 4.0;
+    let f_sl = RSRM_F_VAC_N - pa * ae;
+    // 推導: U_e = F_SL / ṁ (effective velocity); vac: F_vac / ṁ.
+    let ue = if vac { RSRM_F_VAC_N } else { f_sl } / RSRM_MDOT_KG_S;
+    let e = Exhaust { thrust_n: f_sl, exit_velocity_m_s: ue, exit_diameter_m: de, nozzle_count: 1 };
+    let (ax, rad) = (ARC_M * psi.to_radians().cos(), ARC_M * psi.to_radians().sin());
+    spectrum_at(&e, ax, rad, &kenny_bands(ue, de)).map(|s| s.oaspl_db)
+}
+
+#[test]
+fn kenny2009_record_matches_committed_table() {
+    let fig = rows(K18);
+    let want = rows(KCMP);
+    assert_eq!(
+        want[0],
+        ["angle_deg", "measured_oaspl_db", "predicted_oaspl_db", "difference_db", "measured_labels_db", "predicted_ue_vac_db", "predicted_pa_85kpa_db"]
+    );
+    let mut got = Vec::new();
+    for r in &fig[1..] {
+        let psi: f64 = r[0].parse().unwrap();
+        match kenny_oaspl(P_A_PA, false, psi) {
+            Ok(p) => got.push((psi, r[3].parse::<f64>().unwrap(), p)),
+            // listed, not compared: θ < 20° at some band (fig. 10 range)
+            Err(e) => {
+                assert_eq!(e, InputError::OutOfDomain("theta_deg"));
+                println!("ψ {psi}: outside fig. 10, not compared");
+            }
+        }
+    }
+    assert_eq!(got.len(), want.len() - 1);
+    let mut within = 0;
+    for ((psi, m, p), w) in got.iter().zip(&want[1..]) {
+        println!("ψ {psi:>5.1} meas {m:.1} pred {p:.1} diff {:+.1}", p - m);
+        assert_eq!(*psi, w[0].parse::<f64>().unwrap());
+        let pv = kenny_oaspl(P_A_PA, true, *psi).unwrap();
+        let p85 = kenny_oaspl(85_000.0, false, *psi).unwrap();
+        for (v, c) in [(*m, 1), (*p, 2), (p - m, 3), (pv, 5), (p85, 6)] {
+            assert!((v - w[c].parse::<f64>().unwrap()).abs() <= 0.05, "ψ {psi} col {c}");
+        }
+        if (p - m).abs() <= 4.0 + 0.2 {
+            within += 1;
+        }
+    }
+    println!("pre-registered criterion: {within} of {} stations within ±4.2 dB (NOT met)", got.len());
 }
