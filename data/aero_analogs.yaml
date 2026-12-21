@@ -45,11 +45,12 @@ sources:
     record: "data/reference/aero_analogs/ntrs_2011_2020_2008/read_record.yaml"
     date: "2011 (AIAA paper number 2011-3506)"
   JIANG2022:
-    title: "Jiang, Wang, Li, Mao, Nonlinear Modeling Study of Aerodynamic Characteristics of an X38-like Vehicle at Strong Viscous Interaction Regions, Entropy 24(6) 836 (2022). Cited by G-05 row 7; not read by D-12 (the host is not reachable from this environment)"
-    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9222802/
-    kind: primary_cited_not_yet_read
-    publisher: "MDPI (journal Entropy; the URL is the PubMed Central copy, NLM)"
-    read: "2026-12-13 (in part, HTML; D-42 record data/reference/aero_analogs/retry/retry_2026-12-13.yaml)"
+    title: "D. Jiang, P. Wang, J. Li, M. Mao (Computational Aerodynamics Institute, China Aerodynamics Research and Development Center), Nonlinear Modeling Study of Aerodynamic Characteristics of an X38-like Vehicle at Strong Viscous Interaction Regions, Entropy 24(6) 836, MDPI, published 2022-06-17, 18 pages, DOI 10.3390/e24060836, CC BY 4.0. Cited by G-05 row 7; transcribed by G-17 from the PDF (2026-12-18); D-98 read the whole article on the publisher's HTML page and confirmed Eq. (27) there (the PDF could not be downloaded from this environment, see the record)"
+    url: https://www.mdpi.com/1099-4300/24/6/836
+    kind: primary
+    read: 2026-12-19
+    record: "data/reference/aero_analogs/jiang2022/read_record.yaml"
+    publisher: "MDPI (journal Entropy)"
   SCOTT2000:
     title: "C. D. Scott, Applications of Low Density Flow Techniques and Catalytic Recombination at the Johnson Space Center, NASA JSC talk, 2000-07-09 (NTRS 20110000799). Read: the NTRS file is the one-page abstract only; it mentions X-38 aeroheating but gives no aerodynamic data"
     url: https://ntrs.nasa.gov/citations/20110000799
@@ -354,18 +355,253 @@ rarefied:
   x38:
     status: analog
     sources: [ JIANG2022, SCOTT2000 ]
-    reference_system: "X-38 (V201/CRV) or an X-38-like lifting body"
-    figure: "none read"
-    pages: "SCOTT2000: the one-page abstract (no data); JIANG2022: not read"
-    similarity: "A lifting body closer to Starship's entry attitude than the Shuttle would be, if a NASA bridge existed."
-    applicability: "No NASA rarefied bridge for X-38 was found; JIANG2022 (DSMC/CFD for an X-38-like body) is not read. No number."
+    reference_system: "X38-like lifting body of Jiang et al. 2022 (CARDC): unified gas kinetic scheme (Shakhov model) and Euler solutions, perfect gas, diffusely reflecting wall, 70-110 km, Mach 10 and 15, alpha 20-40 deg (Table 1, p. 8); D-98 transcription"
+    figure: "Eq. (27) p. 14; Table 1 p. 8; Table 2 p. 16; Fig. 9 text p. 13"
+    pages: "JIANG2022 pp. 1, 8, 13-16 (PDF pages as G-17 gives them; D-98 read the whole HTML article); SCOTT2000: the one-page abstract (no data)"
+    similarity: "A wingless lifting body entering at high angle of attack, as Starship V3 does belly-first, rather than a winged orbiter. It shows how the axial force turns viscous with altitude while the normal force stays pressure-dominated. It differs in size (4.67 m against 52 m), shape (short body with twin fins against a slender cylinder with four flaps), gas model (perfect gas) and source (computation only, no flight or tunnel data)."
+    applicability: "Report-only cross-check of the viscous-interaction increment Delta C_A = C_UGKS - C_Euler as a function of nu'_inf, inside the fitted range (70-110 km, Mach 10-15, alpha 20-40 deg, alpha in degrees). Not a Starship coefficient. Only the axial model is printed. No Knudsen-number bridge in this paper (bridge_kn_m stays [找不到])."
+    record: "data/reference/aero_analogs/jiang2022/read_record.yaml"
+    eq27_confirmation: "data/reference/aero_analogs/jiang2022/read_record.yaml#eq27_confirmation: the M_inf exponent is 2 in all three coefficients, read on the publisher's HTML rendering on 2026-12-19 (the PDF page image could not be opened by D-98)"
+    l_ref:
+      value: 4.67
+      unit: "m"
+      status: analog
+      kind: physical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 8, text under Fig. 1"
+      uncertainty: "half a unit in the last printed digit (0.005 m)"
+      note: "total length of the vehicle, the length scale of Re_L,inf and nu_inf"
+    ca_viscous_share_70km:
+      value: 0.34
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 13, Fig. 9 text"
+      uncertainty: "half a unit in the last printed percent (0.005)"
+      note: "viscous (friction) part of the UGKS axial force, Ma 10, alpha 20 deg, 70 km"
+    ca_viscous_share_110km:
+      value: 0.87
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 13, Fig. 9 text; p. 16 conclusion (1)"
+      uncertainty: "half a unit in the last printed percent (0.005)"
+      note: "as above at 110 km; p. 13: at 80 km and above the viscous part exceeds the pressure part"
+    cn_pressure_share_70km:
+      value: 0.95
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 13, Fig. 9 text"
+      uncertainty: "half a unit in the last printed percent (0.005)"
+      note: "pressure part of the UGKS normal force, Ma 10, alpha 20 deg, 70 km"
+    cn_pressure_share_110km:
+      value: 0.74
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 13, Fig. 9 text; p. 16 conclusion (1) gives the viscous part 26 %"
+      uncertainty: "half a unit in the last printed percent (0.005)"
+      note: "as above at 110 km"
+    delta_ca_eq27:
+      model: "Delta C_A = a + b nu'_inf + c nu'_inf^2, with a = a0 + a_m/M_inf^2 + a1 alpha + a2 alpha^2 and the same form for b and c (Eqs. (25)-(27), pp. 13-14); alpha in deg; valid in the fitted range only"
+      reference_system: "least-squares fit to the 24 UGKS-minus-Euler cases of Table 1"
+      a0:
+        value: -1.26e-2
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.00005); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      a_m:
+        value: -3.21e-3
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.000005); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      a1:
+        value: 6.14e-4
+        unit: "deg^-1"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.0000005 /deg); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      a2:
+        value: -5.38e-6
+        unit: "deg^-2"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.000000005 /deg^2); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      b0:
+        value: 1.31
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.005); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      b_m:
+        value: 27.2
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.05); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      b1:
+        value: -2.23e-4
+        unit: "deg^-1"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.0000005 /deg); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      b2:
+        value: -7.08e-5
+        unit: "deg^-2"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.00000005 /deg^2); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      c0:
+        value: -0.787
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.0005); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      c_m:
+        value: -28.1
+        unit: "1"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.05); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      c1:
+        value: 1.69e-2
+        unit: "deg^-1"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.00005 /deg); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+      c2:
+        value: -1.36e-4
+        unit: "deg^-2"
+        status: analog
+        kind: physical
+        sources: [ JIANG2022 ]
+        reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+        similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+        pages: "p. 14, Eq. (27)"
+        uncertainty: "half a unit in the last printed digit (0.0000005 /deg^2); the fit itself: max relative orthogonal distance 1.8 % (p. 15)"
+    case80_dca_ugks:
+      value: 0.0918
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 16, Table 2"
+      uncertainty: "half a unit in the last printed digit (0.00005)"
+      note: "UGKS, 80 km, Ma 15, alpha 30 deg (not in the fit)"
+    case80_dca_model:
+      value: 0.0904
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 16, Table 2"
+      uncertainty: "half a unit in the last printed digit (0.00005)"
+      note: "Eq. (27) prediction for the same case"
+    case90_dca_ugks:
+      value: 0.2056
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 16, Table 2"
+      uncertainty: "half a unit in the last printed digit (0.00005)"
+      note: "UGKS, 90 km, Ma 15, alpha 30 deg (not in the fit)"
+    case90_dca_model:
+      value: 0.1993
+      unit: "1"
+      status: analog
+      kind: physical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 16, Table 2"
+      uncertainty: "half a unit in the last printed digit (0.00005)"
+      note: "Eq. (27) prediction for the same case"
+    max_fit_deviation_dca:
+      value: 0.018
+      unit: "1"
+      status: analog
+      kind: numerical
+      sources: [ JIANG2022 ]
+      reference_system: "X38-like lifting body (L_ref 4.67 m), UGKS and Euler solutions, perfect gas, 70-110 km, Mach 10-15, alpha 20-40 deg (Jiang et al. 2022)"
+      similarity: "Wingless lifting body at high alpha like Starship V3 belly-first entry; 11 times shorter, other shape, perfect gas, computation only: transfer only through nu'_inf or Kn, not by altitude"
+      pages: "p. 15, text on Fig. 12"
+      uncertainty: "half a unit in the last printed percent (0.0005)"
+      note: "largest relative orthogonal distance of the Delta C_A fit (Eq. (29))"
     bridge_kn_m:
       value: null
       unit: "1"
       status: unverified
       kind: physical
       sources: [ JIANG2022 ]
-      search_log: "D-12 2026-12-11: NTRS API queries 'X-38 rarefied aerodynamics' and 'X-38 direct simulation Monte Carlo' return only 20110000799 (Scott 2000, abstract, no data). G-05 search_log #8 also checked NTRS 20010014165, 20000063489, 20040105562, 20100033241. The PMC copy of JIANG2022 is not reachable from this environment. D-42 2026-12-13 (retry_2026-12-13.yaml): JIANG2022 read in part on the publisher's site (mdpi.com HTML, abstract and Sections 1-2): its model regresses the kinetic-minus-Euler force coefficients on viscous interaction parameters, Mach and angle of attack, with no Knudsen-number bridge, so it cannot give bridge_kn_m. Still not entered."
+      search_log: "D-12 2026-12-11: NTRS API queries 'X-38 rarefied aerodynamics' and 'X-38 direct simulation Monte Carlo' return only 20110000799 (Scott 2000, abstract, no data). G-05 search_log #8 also checked NTRS 20010014165, 20000063489, 20040105562, 20100033241. D-42 2026-12-13 (retry_2026-12-13.yaml): JIANG2022 read in part on the publisher's HTML (abstract and Sections 1-2). G-17 2026-12-18: all 18 PDF pages read; D-98 2026-12-19: the whole HTML article read. The paper fits Delta C = C_UGKS - C_Euler on nu'_inf, Mach and alpha (Eqs. 25-27) and has no Knudsen-number bridge, no Kn_m and no bridge width (record: bridge_search). [找不到]"
 
 ascent:
   ares_ix_databook:

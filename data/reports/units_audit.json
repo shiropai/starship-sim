@@ -27,15 +27,15 @@
    "exact": true
   }
  },
- "total": 494,
+ "total": 516,
  "by_kind": {
   "none": 1,
-  "numerical": 48,
-  "physical": 445
+  "numerical": 49,
+  "physical": 466
  },
  "by_class": {
-  "si": 425,
-  "accepted": 47,
+  "si": 441,
+  "accepted": 53,
   "converted": 22,
   "nonconforming": 0,
   "missing": 0
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 122
+   "count": 137
   },
   "%": {
    "class": "accepted",
@@ -231,6 +231,36 @@
    ],
    "count": 2
   },
+  "deg^-1": {
+   "class": "accepted",
+   "symbols": [
+    "deg^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 57.2957795131,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 3
+  },
+  "deg^-2": {
+   "class": "accepted",
+   "symbols": [
+    "deg^-2"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 3282.80635001,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 3
+  },
   "kg": {
    "class": "si",
    "symbols": [
@@ -303,7 +333,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 43
+   "count": 44
   },
   "m/s": {
    "class": "si",
