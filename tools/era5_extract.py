@@ -39,6 +39,7 @@ SITE_LON = 360.0 - 97.25
 G0 = 9.80665  # standard gravity, m s^-2 (geopotential -> geopotential height)
 PERCENTILES = (5, 50, 95)
 PL_FIELDS = {"temperature": "t_K", "u_component_of_wind": "u_ms", "v_component_of_wind": "v_ms"}
+Q_VAR = "specific_humidity"  # own files, q_YYYYMM.nc; last columns, 6 significant digits
 SL_FIELDS = {
     "2m_temperature": "t2m_K",
     "surface_pressure": "sp_Pa",
@@ -64,15 +65,30 @@ def load(raw_dir, prefix):
     return xr.concat(parts, dim="time"), files
 
 
-def stats(values):
+def four_decimals(x):
+    return round(x, 4)
+
+
+def six_digits(x):
+    return float(f"{x:.6g}")
+
+
+def stats(values, fmt=four_decimals):
     v = np.asarray(values, dtype=float)
-    return [round(float(v.mean()), 4), round(float(v.std(ddof=1)), 4)] + [
-        round(float(np.percentile(v, p)), 4) for p in PERCENTILES
-    ]
+    if not np.isfinite(v).all():
+        raise ValueError("non-finite ERA5 values")
+    return [fmt(float(v.mean())), fmt(float(v.std(ddof=1)))] + [fmt(float(np.percentile(v, p))) for p in PERCENTILES]
 
 
 def stat_header(name):
     return [f"{name}_mean", f"{name}_std"] + [f"{name}_p{p:02d}" for p in PERCENTILES]
+
+
+def with_humidity(pl, q):
+    """pl plus specific humidity; both downloads must cover the same times and levels."""
+    if not (np.array_equal(pl.time.values, q.time.values) and np.array_equal(pl.level.values, q.level.values)):
+        raise ValueError("humidity files do not cover the same times and levels as the pl files")
+    return pl.assign({Q_VAR: q[Q_VAR]})
 
 
 def write_levels(pl):
@@ -80,6 +96,7 @@ def write_levels(pl):
     header = ["month", "level_hPa", "n", "zh_mean_m", "zh_std_m"]
     for name in PL_FIELDS.values():
         header += stat_header(name)
+    header += stat_header("q_kgkg")
     with open(path, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
@@ -91,6 +108,7 @@ def write_levels(pl):
                 row = [month, int(level), len(zh), round(float(zh.mean()), 2), round(float(zh.std(ddof=1)), 2)]
                 for var in PL_FIELDS:
                     row += stats(lv[var].values)
+                row += stats(lv[Q_VAR].values, six_digits)
                 w.writerow(row)
     return path
 
@@ -145,7 +163,7 @@ def profile_rows(ds, flight, utc, hour):
             flight, utc.strftime("%Y-%m-%dT%H:%MZ"), hour.strftime("%Y-%m-%dT%H:00Z"), int(level),
             round(float(p["geopotential"]) / G0, 2), round(float(p["temperature"]), 3),
             round(float(p["u_component_of_wind"]), 3), round(float(p["v_component_of_wind"]), 3),
-            float(f"{float(p['specific_humidity']):.6g}"),
+            six_digits(float(p[Q_VAR])),
         ])
     return rows
 
@@ -175,6 +193,8 @@ def main(raw_dir):
     os.makedirs(OUT, exist_ok=True)
     pl, pl_files = load(raw_dir, "pl")
     sl, sl_files = load(raw_dir, "sl")
+    q, q_files = load(raw_dir, "q")
+    pl = with_humidity(pl, q)
     outputs = [write_levels(pl), write_surface(sl)]
     fpath, used, skipped = write_flight_days()
     outputs.append(fpath)
@@ -196,7 +216,7 @@ def main(raw_dir):
             "geopotential_height": f"zh = geopotential / {G0} (standard gravity)",
             "statistics": "per calendar month over 2021-2025; std with ddof=1; numpy linear percentiles",
             "flight_days": "the two hourly analyses that bracket each actual liftoff in data/reference/flights (CT = America/Chicago)",
-            "specific_humidity": "q_kgkg, specific humidity (kg water vapour per kg moist air), flight-day profiles only; the 2021-2025 download has no humidity, so the monthly climatology has none",
+            "specific_humidity": "q_kgkg, specific humidity (kg water vapour per kg moist air), last column of the flight-day profiles and last five columns of the monthly levels; ERA5 can hold tiny negative values in dry air, kept as they are",
             "flights_used": used,
             "flights_skipped": skipped,
             "script": "tools/era5_extract.py",
@@ -204,7 +224,7 @@ def main(raw_dir):
         "era5t_note": "ECMWF first releases recent months as preliminary ERA5T and replaces them in final ERA5 a few months later; the 2026 flight-day profiles (Flights 12-14) were read on the extraction date and may be ERA5T. Rerun the script to pick up the final values.",
         "extracted": dt.date.today().isoformat(),
         "check_against_cds": "Jan 2021, same box, ARCO vs CDS NetCDF: max |diff| wind 0.0025 m/s, T 0.001 K, geopotential 0.5 m2/s2, sp 0.44 Pa",
-        "raw_files_used": {"pl": pl_files, "sl": sl_files},
+        "raw_files_used": {"pl": pl_files, "sl": sl_files, "q": q_files},
         "raw_inputs_not_in_git": [{k: r[k] for k in ("file", "sha256", "bytes")} for r in raw],
         "outputs": {os.path.basename(p): sha256(p) for p in outputs},
     }

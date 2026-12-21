@@ -24,7 +24,8 @@ extraction:
   geopotential_height: zh = geopotential / 9.80665 (standard gravity)
   statistics: per calendar month over 2021-2025; std with ddof=1; numpy linear percentiles
   flight_days: the two hourly analyses that bracket each actual liftoff in data/reference/flights (CT = America/Chicago)
-  specific_humidity: q_kgkg, specific humidity (kg water vapour per kg moist air), flight-day profiles only; the 2021-2025 download has no humidity, so the monthly climatology has none
+  specific_humidity: q_kgkg, specific humidity (kg water vapour per kg moist air), last column of the flight-day profiles and last five columns of the monthly levels; ERA5 can hold tiny negative values
+    in dry air, kept as they are
   flights_used:
   - flight: 7
     file: data/reference/flights/flight_07.yaml
@@ -64,7 +65,7 @@ extraction:
   script: tools/era5_extract.py
 era5t_note: ECMWF first releases recent months as preliminary ERA5T and replaces them in final ERA5 a few months later; the 2026 flight-day profiles (Flights 12-14) were read on the extraction date and
   may be ERA5T. Rerun the script to pick up the final values.
-extracted: '2026-12-18'
+extracted: '2026-12-22'
 check_against_cds: 'Jan 2021, same box, ARCO vs CDS NetCDF: max |diff| wind 0.0025 m/s, T 0.001 K, geopotential 0.5 m2/s2, sp 0.44 Pa'
 raw_files_used:
   pl:
@@ -189,6 +190,67 @@ raw_files_used:
   - sl_202510.nc
   - sl_202511.nc
   - sl_202512.nc
+  q:
+  - q_202101.nc
+  - q_202102.nc
+  - q_202103.nc
+  - q_202104.nc
+  - q_202105.nc
+  - q_202106.nc
+  - q_202107.nc
+  - q_202108.nc
+  - q_202109.nc
+  - q_202110.nc
+  - q_202111.nc
+  - q_202112.nc
+  - q_202201.nc
+  - q_202202.nc
+  - q_202203.nc
+  - q_202204.nc
+  - q_202205.nc
+  - q_202206.nc
+  - q_202207.nc
+  - q_202208.nc
+  - q_202209.nc
+  - q_202210.nc
+  - q_202211.nc
+  - q_202212.nc
+  - q_202301.nc
+  - q_202302.nc
+  - q_202303.nc
+  - q_202304.nc
+  - q_202305.nc
+  - q_202306.nc
+  - q_202307.nc
+  - q_202308.nc
+  - q_202309.nc
+  - q_202310.nc
+  - q_202311.nc
+  - q_202312.nc
+  - q_202401.nc
+  - q_202402.nc
+  - q_202403.nc
+  - q_202404.nc
+  - q_202405.nc
+  - q_202406.nc
+  - q_202407.nc
+  - q_202408.nc
+  - q_202409.nc
+  - q_202410.nc
+  - q_202411.nc
+  - q_202412.nc
+  - q_202501.nc
+  - q_202502.nc
+  - q_202503.nc
+  - q_202504.nc
+  - q_202505.nc
+  - q_202506.nc
+  - q_202507.nc
+  - q_202508.nc
+  - q_202509.nc
+  - q_202510.nc
+  - q_202511.nc
+  - q_202512.nc
 raw_inputs_not_in_git:
 - file: sl_202101.nc
   sha256: 869c01ccc42ae529f1fb3955a25b76c2dcd226cf37f8911c1fb859d96bf12438
@@ -550,7 +612,187 @@ raw_inputs_not_in_git:
 - file: pl_202512.nc
   sha256: 05027144fb4f5484867be9b954098a9444122bdb32b3fa7d5ce91bbfe516465b
   bytes: 894342
+- file: q_202101.nc
+  sha256: 39cf8fe2fa630c719acee525049fbdd6173aa0a6efe46fbdc8af323f0b31adbc
+  bytes: 231479
+- file: q_202102.nc
+  sha256: 49ea144740c215f58fa3c2352d4c1238bee0964c9155145edec1b1c3c38e35b4
+  bytes: 210167
+- file: q_202103.nc
+  sha256: 785f71de99c331db48f7359e4dca09d251af58f263e8b2fb6772660787000933
+  bytes: 231479
+- file: q_202104.nc
+  sha256: 7bf8527cb8792ad119fce4692464e714d60203a1105ae6d118f2fa38bb92c671
+  bytes: 224375
+- file: q_202105.nc
+  sha256: fd604374f4509a23285317e40e58d1cc7bcde91c9a935a49fa38f7945f57a8f3
+  bytes: 231479
+- file: q_202106.nc
+  sha256: 628aec2cfe6cabafc846b25fa1f7137db7c61368c81dbd266e3f33ebd346136a
+  bytes: 224375
+- file: q_202107.nc
+  sha256: 44d57f22bccb53fc77198f3ba4a786fef3de25a54d09993f969680b4d6b83bf5
+  bytes: 231479
+- file: q_202108.nc
+  sha256: d23bb9b45ea62b12ddda4ad1fff2e0a1ddab85de7f6db1001e4af34ce90ba0aa
+  bytes: 231479
+- file: q_202109.nc
+  sha256: 5eeeed5dcba295a3b8103a0ea070f48c79c6187528a421b146d248249419db2e
+  bytes: 224375
+- file: q_202110.nc
+  sha256: 523823c88d63643909bc9cfe811ccbe396b9ea002418bde6956d7b5cef86239d
+  bytes: 231479
+- file: q_202111.nc
+  sha256: 152657762a9922198418dfd659839865376ba45337bb5a229637389a21272f49
+  bytes: 224375
+- file: q_202112.nc
+  sha256: 41c9a8dd014946c34970e705e93a67ab111603b0ed2dca07b426ae6c5e809fd6
+  bytes: 231479
+- file: q_202201.nc
+  sha256: b224608c5bea63579a04760bfb21c55db9c14cc50c923193d7c5abc637afd786
+  bytes: 231479
+- file: q_202202.nc
+  sha256: 980bb2b463d0dd54fb828b02d159ad9905292fa6c7303c5c1787a734a2938531
+  bytes: 210167
+- file: q_202203.nc
+  sha256: f3d9cb4040ee2ac41aaabbab11cbcecc92b4c2269cb744d557f18dc6754541ad
+  bytes: 231479
+- file: q_202204.nc
+  sha256: a9891445b033c477e99574fe109d4547c611e32e17469ff659229f9a31fc1aa3
+  bytes: 224375
+- file: q_202205.nc
+  sha256: 8252a92c294796d48e292276b12a65d108dff9ee4501e3b52ac0039b247b722c
+  bytes: 231479
+- file: q_202206.nc
+  sha256: fed429d29d23e1695e22c5fa7dc2204a59be31590a5f1e4ee842e282aceae60b
+  bytes: 224375
+- file: q_202207.nc
+  sha256: e1bab234a6c6221bcf32775ae0449980d9719656aad6d28f25a0bd931122269d
+  bytes: 231479
+- file: q_202208.nc
+  sha256: e850b4006409c238d09dfd7297ceee55ad636cb81d310b091e261405fdb0df5e
+  bytes: 231479
+- file: q_202209.nc
+  sha256: 34555171f86df319e5f16e7bfdc4480d816b31aaf1c30e024dec2c2e0229c83b
+  bytes: 224375
+- file: q_202210.nc
+  sha256: cf4e99978516f839ee99fe87a06cdcc9c6f38a06158b76760b8d6b80e39e1f5b
+  bytes: 231479
+- file: q_202211.nc
+  sha256: 2d5de043daba9894d49cf3778f6de45e6d51c7e901e82425237bfb459a4e872b
+  bytes: 224375
+- file: q_202212.nc
+  sha256: c9f0bfb66d91a4a8c349e6ddb963b5cddcb468dbb960b37b7c3ddf738de69229
+  bytes: 231479
+- file: q_202301.nc
+  sha256: 9665d79d864a67b7f03137fcb08ee42a426094ed02b932d316484a20623b956b
+  bytes: 231479
+- file: q_202302.nc
+  sha256: c94ab629259962919744d42b0b61d14d69322ca789eefda09af6207c74857777
+  bytes: 210167
+- file: q_202303.nc
+  sha256: f84637011660b17c58fde5d5496c44190826d31d8804468806e39ce89bcb160e
+  bytes: 231479
+- file: q_202304.nc
+  sha256: 8d760149ba113951a0dd1a99e87f2030bc981658b2fe4ff16b7ffcf84812d18d
+  bytes: 224375
+- file: q_202305.nc
+  sha256: d3c8bee2b435f77da2bbea4b8882e8e6c2a405d7ea1a8ba520eab65d4c1926d6
+  bytes: 231479
+- file: q_202306.nc
+  sha256: a4d6e1015833eb520d69c5f32a2cc17a512f879289e7ea5f4ddaac4f594a3187
+  bytes: 224375
+- file: q_202307.nc
+  sha256: 65cb0e6a17dea5bbcd890b99746ffe7f0100e7769184848ba3ce9f106b8937b4
+  bytes: 231479
+- file: q_202308.nc
+  sha256: 6a7f678c85032c124f5f274e3e37760c15af1e32bf5e54ce579bc0a0a2bbd3c3
+  bytes: 231479
+- file: q_202309.nc
+  sha256: 10c32e541ee3ac5e118d074824ce4c0978455bbe67bb9d77de3010730b336fef
+  bytes: 224375
+- file: q_202310.nc
+  sha256: 658b91429f94d5bdf6b3a0e1f3985f6b81e382564956564f665bf5df42c3b76a
+  bytes: 231479
+- file: q_202311.nc
+  sha256: 7582934279a95a4021ef68013353aec8620368d583edce65ca6792fbea360005
+  bytes: 224375
+- file: q_202312.nc
+  sha256: dd1bf8a736eaa094d81553ba2bb62be48f4a5f7d6052bc61730cbd47f97f8a7c
+  bytes: 231479
+- file: q_202401.nc
+  sha256: d32c0174326d85295e741dcb4bd1f244293bb2b008b2031d045ce6c3637528a0
+  bytes: 231479
+- file: q_202402.nc
+  sha256: 76265ce3bbf44a465814f0589729e0138dc9937b41de3a1962d2c6b46e9b8bae
+  bytes: 217271
+- file: q_202403.nc
+  sha256: 7ba4a059f2f266348c74a3f0790d27b3754dace3a36351fe06193c3258ab53ef
+  bytes: 231479
+- file: q_202404.nc
+  sha256: 48c7e58dc0196abf162a2ebc6c42f2bd31f3d902b369fd93166abfc132c21373
+  bytes: 224375
+- file: q_202405.nc
+  sha256: 881f7a0f02e265fdc6b74858d6c12cd2be564f7d7c32aa9bde1eb0a516168873
+  bytes: 231479
+- file: q_202406.nc
+  sha256: 7ec9409eb1415073fb74b95b1c5ab88da93b8f5cd1000da353b552694b083cce
+  bytes: 224375
+- file: q_202407.nc
+  sha256: 074c406d8c05b50b01ccde174ad937614ba1abf1a2b06bc6fa60c02909df5c60
+  bytes: 231479
+- file: q_202408.nc
+  sha256: 0701b9107f927c766710fb7ac95ccc1d510a963337e7ecad1c257da63f2f8b9f
+  bytes: 231479
+- file: q_202409.nc
+  sha256: 5d2ef1aea90848f834801999d8482130c54d5507dd4246779a3989bb0d5f4b85
+  bytes: 224375
+- file: q_202410.nc
+  sha256: 961753bc5e28731666d2e4fe1e08d91e33a0235eb58001ae9580130e7af0f5cc
+  bytes: 231479
+- file: q_202411.nc
+  sha256: ca76f0643229ded5f1167fef22b9f84c4d9f22a82c2482f25d874a7d54166b52
+  bytes: 224375
+- file: q_202412.nc
+  sha256: 2ce944e0b46b850c9c37a938dc2d7a41cf64b4d89d3526b21c94beeb3b582a71
+  bytes: 231479
+- file: q_202501.nc
+  sha256: 4be132dc79e25bc8bbea8c0b10c8efddb3017650a1c53c1ddafef6a938a8f2ff
+  bytes: 231479
+- file: q_202502.nc
+  sha256: a82b138ebbc93c070b4c8060817d7a9f7d8efffccb5cad3b5f935d1c6890d8f6
+  bytes: 210167
+- file: q_202503.nc
+  sha256: 262e38e06b45e89b3f7790ccdb5b54aa2ef0903f06d2e96bdf7cf2c51ffc25ec
+  bytes: 231479
+- file: q_202504.nc
+  sha256: 2318179ba2f32d278bea08683fb6bc128499a3838fce472097b1a12268bf3088
+  bytes: 224375
+- file: q_202505.nc
+  sha256: 9757ff883eca670a2eb3781e56caf5e4fe6e17d53746160d5251f7f2905671ad
+  bytes: 231479
+- file: q_202506.nc
+  sha256: df2d30526bc1d76adb1585f7abcfdacf479dac96019a76d45a7d4c24cb103ba5
+  bytes: 224375
+- file: q_202507.nc
+  sha256: 78b2d915d39fc909d5c463016d76c3fe00edc679b6beefcde4ac3636bd4c095a
+  bytes: 231479
+- file: q_202508.nc
+  sha256: 5acf0c30811822dd1e009aa5529fe98b107e72afc7848753243242b1962f63ff
+  bytes: 231479
+- file: q_202509.nc
+  sha256: ae0a35d73ec3e612a43f7c4918e580e4597c5d5795708dd1cb5bd683f484e4c4
+  bytes: 224375
+- file: q_202510.nc
+  sha256: c963455e4df1bdfb7b82db9c7dbf641fbee09a41b16b27acf469ba547a78e4c5
+  bytes: 231479
+- file: q_202511.nc
+  sha256: 20c23c4b37d27e2037060d2f6f5cd5eb38456dfb90a68fe947d21d9b3448cea7
+  bytes: 224375
+- file: q_202512.nc
+  sha256: 6ec07a02715f16e58b499a53634dc5c9f749241c382232750ab41c338eb78137
+  bytes: 231479
 outputs:
-  climatology_monthly_levels.csv: 49a9af5a362220ec193a6c847f5b24b64dbf536817c5f3ff682f1361cfbc2860
+  climatology_monthly_levels.csv: 620f3ad43bf9abb0def844640f0b73a58216db4729d98796c19a68e21ace2ea4
   climatology_monthly_surface.csv: 88a8e8b669cdee6c75678700375f92509583c3c3eb7eba9b02115e00ed4e9df9
   flight_day_profiles.csv: bab92dda212da87103854388540ae89fcff40ade1853674c13945b3ff846d43f

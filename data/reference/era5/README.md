@@ -18,9 +18,9 @@ about 53 MB) stay on the production Mac and are not in git. Their SHA-256 values
 
 | File | Content |
 |---|---|
-| `climatology_monthly_levels.csv` | Per calendar month and pressure level (37 levels, 1000–1 hPa): sample count, geopotential height mean and std (zh = Φ / 9.80665), and the mean, std, 5th, 50th and 95th percentiles of T (K), u and v (m/s) |
+| `climatology_monthly_levels.csv` | Per calendar month and pressure level (37 levels, 1000–1 hPa): sample count, geopotential height mean and std (zh = Φ / 9.80665), and the mean, std, 5th, 50th and 95th percentiles of T (K), u and v (m/s), and, in the last five columns, specific humidity q (kg/kg) |
 | `climatology_monthly_surface.csv` | The same statistics per month for 2 m temperature, surface pressure, and 10 m u and v |
-| `flight_day_profiles.csv` | For each flight in `data/reference/flights` with an actual liftoff clock time: the two hourly analyses that bracket liftoff, all 37 levels (zh, T, u, v, and specific humidity q in kg/kg, last column; the monthly climatology has no humidity). Flight 15 is skipped because its file has no liftoff time. The 2026 profiles may be preliminary ERA5T |
+| `flight_day_profiles.csv` | For each flight in `data/reference/flights` with an actual liftoff clock time: the two hourly analyses that bracket liftoff, all 37 levels (zh, T, u, v, and specific humidity q in kg/kg, last column). Flight 15 is skipped because its file has no liftoff time. The 2026 profiles may be preliminary ERA5T |
 | `manifest.yaml` | Product, version, extraction parameters, flights used and skipped, SHA-256 of the raw inputs and of the three CSV files |
 
 Notes: the grid point is a 0.25° (about 28 km) cell value, not a point measurement. Statistics are over
