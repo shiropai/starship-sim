@@ -128,6 +128,10 @@ literals:
     "101_325.0": { count: 1, kind: unit, why: "Pa per atm (Sutton–Graves uses atm)" }
     "1.29e-4": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_swept_cylinder_c (NASA TP-2914 eq. 41)" }
     "0.18": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_sweep_factor (NASA TP-2914 eq. 41)" }
+    "0.71": { count: 1, kind: sourced, ref: "NASA TP-2914 p. 6 (PDF p. 10): mu_w proportional to T_w^0.71 below about 4000 K (D-81, eq. (36) sweep law; MA-003)" }
+    "0.45": { count: 1, kind: sourced, ref: "NASA TP-2914 eq. (36a), p. 5 (PDF p. 9): exponent of (rho_e mu_e / rho_w mu_w)_s (D-81; MA-003)" }
+    "0.67": { count: 1, kind: sourced, ref: "NASA TP-2914 eq. (36b), p. 5 (PDF p. 9): exponent of (rho_e mu_e / rho_w mu_w)_s (D-81; MA-003)" }
+    "1.5": { count: 1, kind: math, why: "cos^1.5 sweep factor of the derived eq. (36) law: p_s^0.5 (cos) times (du_e/dx)^0.5 (cos^0.5), D-81 【推導】; MA-003, spec §16.1 rule 9 ⚠ 模型調整: the TP-2914 eq. (41) sweep factor (1 - 0.18 sin^2 Lambda) cos Lambda is replaced by the eq. (36) law derived from TP-2914 pp. 5-6 with the eq. (36a)/(36b) switch, because eq. (41) missed NACA 1379 Table III(b) at Pr 0.7 (C76, review D-30-1 question 1; next unused MA number on 2026-12-20)" }
   core/src/thermo/transition.rs:
     "27.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 (NTRS 20070005149) p. 9: protuberance correlation (Re_theta/Me)(k/delta) = 27 (C108)" }
     "900.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage length (Re_theta/Me)(L/delta) = 900 (C108)" }
