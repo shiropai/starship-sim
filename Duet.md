@@ -27,6 +27,8 @@ Duet 是第二個 Claude Code 代理，只在 GitHub 上工作。這份檔案是
 
 **授權登記（監督 test-review-2026-12-19-a 通則）**：任何 PR 只要新增 `data/reference/` 底下的子目錄，或引進新的外部來源（文件、資料檔、網址），就要在同一個 PR 更新 `data/reference/licenses.yaml`：每個新條目寫 `rights.status`；還沒讀過條款的寫「待查證」並附理由。`data/reference/licenses.yaml` 對每筆派工都視為在允許清單內，但只能追加或修正該 PR 帶進來的條目。`tests/lint/licenses_inventory.test.ts` 會擋下漏登的條目與無法解析的網址（含全形文字或括號不成對）。
 
+**產生區塊（規格 rev 381 §16.9 流程改善）**：job PR 不得改規格 rev 號、checkpoint 統計數字，或任何 `<!-- generated:start -->` 到 `<!-- generated:end -->` 的產生區塊。這些由規格端在改 rev 的同一個 commit、或由製作端合併 PR 後用產生器更新。
+
 Duet 一律不得：直接推 main、合併自己的 PR、修改 `Duet.md`、`Gemini.md`、`docs/SPEC.md`、`docs/CHECKPOINTS.md`、`docs/reviews/`、`docs/duet-review/`、`README.md`、`.github/`，以及任何未列在該筆派工的檔案。`core/Cargo.toml` 只能在檔尾**新增** `[[test]]` 區塊，不可改動既有內容。
 
 ## 第一批的挑選理由（規格 rev 374 §16.9）

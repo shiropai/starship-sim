@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 380 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 380**，匯出時間 2026-12-19 05:58 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 381 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 381**，匯出時間 2026-12-21 09:13 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1669,3 +1669,13 @@ C69 改「併入 C124」；C70 改「併入」C64 與各資產；C71 改「併�
 | 5 | P2：C93、C113、C140 | — |
 
 總數：原 124 個加 C125–C140，共 140 個；「併入」的列（C51、C69、C70、C71、C103、C114、C118）保留編號但不單獨打勾。CHECKPOINTS.md 與 C56 依本節更新（建置端）。
+
+#### 流程改善（Nicholas 12/21；監督核對 docs/reviews/test-review-2026-12-21-a-improvement-doc.md）
+
+Nicholas 12/21 核准外部改善建議的前兩步（建議 5、建議 3），建議 1 依監督更正後的關鍵路徑寫進排程。製作端暫停到 12/24（週四）17:00 台北時間。
+
+**版本號與統計自動產生（建議 5）**：README 的規格 rev 號與 checkpoint 統計改成產生的區塊（`<!-- generated:start -->` 到 `<!-- generated:end -->`），由腳本從 docs/SPEC.md 與 docs/CHECKPOINTS.md 讀出，沿用 `tools/checkpoint_overview.mjs` 的模式，附比對測試與反例（區塊被手改或過期時測試失敗）。README 其他地方不再手寫這些數字。改 rev 的一方在同一個 commit 跑產生指令；合併 Duet 或 Gemini 的 PR 後由製作端重新產生。Duet 的 PROMPT 加一條：job PR 不得改 rev 號與任何產生區塊。是否讓 CI 自動寫回 main（需給 GitHub Actions 寫入權限）由 Nicholas 決定；不給權限時，比對測試加上合併時重產已足以避免主線紅燈。本項是一件小工作，排在下表順序 2 之前。
+
+**凍結編號（建議 3）**：checkpoint 編號凍結在 140 個，直到 C112 完成；C56 的總數檢查（140）就是機械上限。新需求寫進 docs/backlog.md，不佔編號，也不算進 C56 稽核。審查或稽核發現的修正，若屬於既有 CH 的範圍，寫進該 CH 的準則，不另開編號。例外：會讓既有 ✅ 失效（物理或資料錯誤），或違反第一準則時，可以開新 CH，寫明理由，由 Nicholas 裁定。backlog 裡任何影響驗證的項目，必須同時在受影響 CH 的備註標出，不得因凍結編號而隱藏。
+
+**關鍵路徑（建議 1，依監督更正）**：C112（上升段垂直切片，裁定 22 第 2 點）依賴 C104、C105、C88、C89、C91，終點是熱分離，不是 MECO；C88、C89、C91 已完成。所以先收尾 C104（D-01 依 docs/duet-review/D-01-review-3.md 做完、轉正式、合併）與 C105（D-39、D-85、D-86 轉正式並合併，加上 C98 的 ERA5 接線），接著做 C112。C92、C106–C111 屬於後續各段，之後依 C138 逐段接入。C109 依賴 C99；C115 依賴 C31、C33–C36、C43。這次不改派工方向：是否暫停新的研究、數位化與稽核類 job，等 Nicholas 決定。
