@@ -1551,15 +1551,15 @@ sensors:
         similarity: "Same class of real measurement (同級真實量測): the published accuracy of the wind profile a launch range measures on launch day; SpaceX does not publish how its flight computer models wind and this is not a claim that it uses these systems."
         note: "Measurement error only. Wind change between the last profile and the time of flight is not included and would add to this."
       sigma_rho_rel:
-        value: 0.0162
+        value: 0.0107
         unit: '1'
         status: analog
         kind: physical
         sources: [ NASA_TM_2008_215633 ]
         reference_system: "KSC/Patrick AFB Range Reference Atmosphere (PRA-63) climatology"
-        pages: "TM-2008-215633 p. 3-15 (PDF p. 240), Table 3-14: KSC density maximum and minimum, about +/-3 sigma per the text on p. 3-12, as percent deviation from PRA-63: 8 km +3.1 / -4.0 %, 10 km +3.0 / -6.8 %."
+        pages: "TM-2008-215633 p. 3-18 (PDF p. 242), Table 3-15: KSC annual coefficient of variation of density sigma(rho)/rho, 8 km 0.9000 %, 9 km 1.1800 % (data/reference/tm2008_table3_15.yaml)."
         similarity: "Analog site (同級真實資料): Cape Canaveral climatology (28.5 N) for a Starbase (26.0 N) launch, both subtropical Gulf/Atlantic coastal sites; Earth-GRAM at Starbase would replace it."
-        method: "Linear interpolation of Table 3-14 to max_q_altitude 8.61 km gives +3.07 / -4.86 %; the larger magnitude divided by 3 (the table extremes approximate +/-3 sigma) gives 1.62 %."
+        method: "【推導】 Linear interpolation of Table 3-15 sigma(rho)/rho to max_q_altitude 8.612 km: 0.90 + 0.612 x (1.18 - 0.90) = 1.071 %, rounded to 0.0107 (D-82 review 1: Table 3-15 gives sigma(rho)/rho directly and replaces the earlier one third of the larger Table 3-14 extreme, 1.62 %). The review names 12.8 km and 2.334 %; the budget altitude has been 8.612 km since C94, so the same rule is applied at 8.612 km."
       terms:
         speed_noise:
           value: 80.4
@@ -1582,21 +1582,21 @@ sensors:
           derived_from: [ "sensors[24].bias_budget.sigma_wind", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
           search_log: "R13-1 2026-12-05: (q wind term): derived from the KSC wind-profile accuracy; SpaceX does not publish its wind model."
         density:
-          value: 396
+          value: 262
           unit: Pa
           status: simulated
           kind: physical
-          method: "q sigma_rho/rho = 24,469 x 0.0162"
+          method: "q sigma_rho/rho = 24,469 x 0.0107"
           uncertainty: "Uses KSC climatology as an analog for Starbase."
           replace_with: "Earth-GRAM density dispersion at Starbase at the V3 max-q altitude."
           derived_from: [ "sensors[24].bias_budget.sigma_rho_rel", "sensors[24].bias_budget.rho", "sensors[24].bias_budget.speed" ]
-          search_log: "R13-1 2026-12-05: (q density term): derived from the KSC density extremes; no Starbase density dispersion table found."
+          search_log: "R13-1 2026-12-05: (q density term): derived from the KSC density extremes; no Starbase density dispersion table found. D-82 2026-12-19: sigma_rho/rho now from TM-2008-215633 Table 3-15."
         total:
-          value: 466
+          value: 359
           unit: Pa
           status: simulated
           kind: physical
-          method: "Root sum square of the three terms (1.9 % of q). The density term dominates, then wind, then the navigation noise (C102: 80 Pa with the TruTrak-M HDA analog)."
+          method: "Root sum square of the three terms (1.5 % of q). The density term dominates, then wind, then the navigation noise (C102: 80 Pa with the TruTrak-M HDA analog)."
           uncertainty: "First-order propagation, terms assumed independent."
           replace_with: "Monte Carlo of the flight-computer q estimate against separate truth atmosphere and wind (C76)."
           derived_from: [ "sensors[24].bias_budget.terms.speed_noise", "sensors[24].bias_budget.terms.wind", "sensors[24].bias_budget.terms.density" ]

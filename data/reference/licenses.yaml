@@ -530,6 +530,11 @@ reference:
     items:
       - { id: johnson_2008_tm, title: "D. L. Johnson (ed.), Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, NASA/TM-2008-215633", ntrs: "20090022159", url: "https://ntrs.nasa.gov/citations/20090022159", used_in: [data/reference/tm2008_ksc_density_extremes.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20090022159" }, attribution: ntrs }
 
+  - path: data/reference/tm2008_table3_15.yaml
+    kind: file
+    items:
+      - { id: johnson_2008_tm_table3_15, title: "D. L. Johnson (ed.), Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, NASA/TM-2008-215633, Table 3-15", ntrs: "20090022159", url: "https://ntrs.nasa.gov/citations/20090022159", used_in: [data/reference/tm2008_table3_15.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20090022159" }, attribution: ntrs }
+
   - path: data/reference/tower
     kind: directory
     items:
