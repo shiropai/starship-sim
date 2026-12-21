@@ -16,8 +16,8 @@
 //!   dU/dt = Q_l + Q_g − ṁ_out (e_l + p/ρ_l) + ṁ_p h_p
 //! exactly — the closure C19 checks. All property values are inputs.
 
-use crate::gnc::check as ck;
-use crate::gnc::InputError;
+use crate::check as ck;
+use crate::check::InputError;
 
 #[derive(Clone, Copy, Debug)]
 pub struct TankProps {

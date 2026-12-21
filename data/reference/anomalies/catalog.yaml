@@ -1,0 +1,1334 @@
+# Starship Flights 1-15 anomaly catalog (C117/C139 data, Duet D-44).
+# Generated from the read notes; see README.md for the schema and verdict rules.
+schema: anomaly_catalog/1
+description: Actual anomalies and failures of Starship Flights 1-15 as stated in official SpaceX and FAA texts (Duet
+  D-44, C117/C139 data). Fault-injection scenarios may cite these records; nothing here infers an unpublished cause.
+read: '2026-12-13'
+excluded:
+- event: Ship 36 test-stand anomaly, 2025-06-18
+  reason: Ground test before Flight 10, not a flight; reported in the same SpaceX update as Flight 9 (sx_upd_f9).
+sources:
+- id: sx_upd_f1
+  publisher: SpaceX
+  url: https://www.spacex.com/updates
+  section: UPGRADES AHEAD OF STARSHIP'S SECOND FLIGHT TEST
+  anchor: updates#starship-upgrades
+  title: SpaceX - Updates
+  page_date: '2023-09-08'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_upd_f2
+  publisher: SpaceX
+  url: https://www.spacex.com/updates
+  section: BUILDING ON THE SUCCESS OF STARSHIP'S SECOND FLIGHT TEST
+  anchor: updates#flight-2-report
+  title: SpaceX - Updates
+  page_date: '2024-02-26'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_upd_f3
+  publisher: SpaceX
+  url: https://www.spacex.com/updates
+  section: ON THE PATH TO RAPID REUSABILITY
+  anchor: updates#flight-3-report
+  title: SpaceX - Updates
+  page_date: '2024-05-24'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_upd_f7
+  publisher: SpaceX
+  url: https://www.spacex.com/updates
+  section: NEW YEAR. NEW SHIP. NEW LESSONS.
+  anchor: updates#flight-7-report
+  title: SpaceX - Updates
+  page_date: '2025-02-24'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_upd_f8
+  publisher: SpaceX
+  url: https://www.spacex.com/updates
+  section: FLY. LEARN. REPEAT.
+  anchor: updates#flight-8-report
+  title: SpaceX - Updates
+  page_date: '2025-05-22'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_upd_f9
+  publisher: SpaceX
+  url: https://www.spacex.com/updates
+  section: FLIGHT 9 AND SHIP 36 REPORT
+  anchor: updates#flight-9-report
+  title: SpaceX - Updates
+  page_date: '2025-08-15'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f1
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-test
+  title: Starship Flight Test
+  page_date: '2023-04-20'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f3
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-3
+  title: Starship's Third Flight Test
+  page_date: '2024-03-14'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f4
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-4
+  title: Starship's Fourth Flight Test
+  page_date: '2024-06-06'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f5
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-5
+  title: Starship's Fifth Flight Test
+  page_date: '2024-10-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f6
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-6
+  title: Starship's Sixth Flight Test
+  page_date: '2024-11-19'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f10
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-10
+  title: Starship's Tenth Flight Test
+  page_date: '2025-08-26'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f11
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-11
+  title: Starship's Eleventh Flight Test
+  page_date: '2025-10-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f12
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-12
+  title: Starship's Twelfth Flight Test
+  page_date: '2026-05-22'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f13
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-13
+  title: Starship's Thirteenth Flight Test
+  page_date: '2026-07-24'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f14
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-14
+  title: Starship Flight 14
+  page_date: '2026-09-28'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: sx_f15
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-15
+  title: Starship Flight 15
+  page_date: '2026-11-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: faa_gs
+  publisher: FAA
+  url: https://www.faa.gov/newsroom/statements/general-statements
+  title: FAA General Statements
+  page_date: undated (running list of dated statements)
+  read: '2026-12-13'
+  access: HTTP fetch. The fetch tool served a stored copy dated 2026-12-12; characters 0-100000 of about 120000
+    were read, which reach back to statements of March 2025.
+- id: faa_f1_close
+  publisher: FAA
+  url: https://www.faa.gov/newsroom/faa-closes-spacex-starship-mishap-investigation
+  title: FAA Closes SpaceX Starship Mishap Investigation
+  page_date: '2023-09-08'
+  read: '2026-12-13'
+  access: HTTP fetch (found by web search restricted to faa.gov). The fetch tool served a stored copy dated 2026-12-11
+    and returns quotes of at most 125 characters, so only short quotes are used.
+flights:
+- flight: 1
+  configuration: block1
+  configuration_evidence: &id001
+    derivation: '【推導】 Flight 11 page, paragraph 1: "This was the final flight of the second-generation Starship
+      and first generation Super Heavy booster, as well as the final launch from the current configuration of Pad
+      1." Flights 1-6 come before the second-generation Ship, whose first flight the Flight 7 report describes as
+      "launching an upgraded design of the upper stage" (paragraph 1). None of the Flight 1-6 pages, as read, names
+      the version.'
+    source: sx_f11
+  anomalies:
+  - id: F01-01
+    vehicle: booster
+    phase: ascent
+    types:
+    - leak
+    - fire
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The report says only "During ascent"; no time is given.
+    quote: During ascent, the vehicle sustained fires from leaking propellant in the aft end of the Super Heavy
+      booster
+    source: sx_upd_f1
+    locator: Updates page, section "UPGRADES AHEAD OF STARSHIP'S SECOND FLIGHT TEST" (2023-09-08), paragraph 2
+    official_cause:
+      status: 原因未公開
+      note: SpaceX names no cause for the propellant leak itself. The FAA closure says the final report "cites multiple
+        root causes of the April 20, 2023, mishap." but the release does not list them.
+      findings:
+      - level: proximate
+        publisher: FAA
+        quote: cites multiple root causes of the April 20, 2023, mishap.
+        source: faa_f1_close
+        locator: Press release of 2023-09-08, paragraph 1
+    checkpoint: C117
+  - id: F01-02
+    vehicle: booster
+    phase: ascent
+    types:
+    - engine_out
+    - loss_of_control
+    subsystem: avionics
+    time:
+      seconds: null
+      note: 【找不到】 Neither the report nor the flight page gives a time.
+    quote: which eventually severed connection with the vehicle's primary flight computer. This led to a loss of
+      communications to the majority of booster engines and, ultimately, control of the vehicle.
+    source: sx_upd_f1
+    locator: Updates page, section "UPGRADES AHEAD OF STARSHIP'S SECOND FLIGHT TEST" (2023-09-08), paragraph 2
+    extra_quotes:
+    - quote: The vehicle experienced multiple engines out during the flight test, lost altitude, and began to tumble.
+      source: sx_f1
+      locator: Flight page, paragraph 2
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: the vehicle sustained fires from leaking propellant in the aft end of the Super Heavy booster, which
+          eventually severed connection with the vehicle's primary flight computer
+        source: sx_upd_f1
+        locator: Updates page, section "UPGRADES AHEAD OF STARSHIP'S SECOND FLIGHT TEST" (2023-09-08), paragraph
+          2
+    checkpoint: C139
+  - id: F01-03
+    vehicle: integrated
+    phase: ascent
+    types:
+    - fts
+    - breakup
+    subsystem: fts
+    time:
+      seconds: 237.474
+      reference: engine_ignition
+      quoted_time: 237.474 seconds after engine ignition
+      approximate: false
+    quote: The Autonomous Flight Safety System (AFSS) automatically issued a destruct command, which fired all detonators
+      as expected, after the vehicle deviated from the expected trajectory, lost altitude and began to tumble. After
+      an unexpected delay following AFSS activation, Starship ultimately broke up 237.474 seconds after engine ignition.
+    source: sx_upd_f1
+    locator: Updates page, section "UPGRADES AHEAD OF STARSHIP'S SECOND FLIGHT TEST" (2023-09-08), paragraph 3
+    extra_quotes:
+    - quote: The flight termination system was commanded on both the booster and ship.
+      source: sx_f1
+      locator: Flight page, paragraph 2
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: after the vehicle deviated from the expected trajectory, lost altitude and began to tumble
+        source: sx_upd_f1
+        locator: Updates page, section "UPGRADES AHEAD OF STARSHIP'S SECOND FLIGHT TEST" (2023-09-08), paragraph
+          3
+    checkpoint: C139
+  - id: F01-04
+    vehicle: ground
+    phase: liftoff
+    types:
+    - pad_damage
+    subsystem: launch_pad
+    time:
+      seconds: null
+      note: 【找不到】 The report names the failure but gives no time.
+    quote: to prevent a recurrence of the pad foundation failure observed during the first flight test.
+    source: sx_upd_f1
+    locator: Updates page, section "UPGRADES AHEAD OF STARSHIP'S SECOND FLIGHT TEST" (2023-09-08), paragraph 5
+    official_cause:
+      status: 原因未公開
+      note: The report names the pad foundation failure and the upgrades made after it, but states no cause.
+    checkpoint: none
+- flight: 2
+  configuration: block1
+  configuration_evidence: *id001
+  anomalies:
+  - id: F02-01
+    vehicle: booster
+    phase: boostback
+    types:
+    - engine_out
+    - energetic_event
+    - breakup
+    subsystem: propellant_feed
+    time:
+      seconds: 210
+      reference: liftoff
+      quoted_time: more than three and a half minutes into the flight
+      approximate: true
+      bound: lower
+    quote: During this burn, several engines began shutting down before one engine failed energetically, quickly
+      cascading to a rapid unscheduled disassembly (RUD) of the booster. The vehicle breakup occurred more than
+      three and a half minutes into the flight at an altitude of ~90 km over the Gulf of Mexico.
+    source: sx_upd_f2
+    locator: Updates page, section "BUILDING ON THE SUCCESS OF STARSHIP'S SECOND FLIGHT TEST" (2024-02-26), paragraph
+      3
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: The most likely root cause for the booster RUD was determined to be filter blockage where liquid
+          oxygen is supplied to the engines, leading to a loss of inlet pressure in engine oxidizer turbopumps
+        source: sx_upd_f2
+        locator: Updates page, section "BUILDING ON THE SUCCESS OF STARSHIP'S SECOND FLIGHT TEST" (2024-02-26),
+          paragraph 4
+    checkpoint: C117
+  - id: F02-02
+    vehicle: ship
+    phase: ascent
+    types:
+    - leak
+    - fire
+    subsystem: propellant_feed
+    time:
+      seconds: 420
+      reference: liftoff
+      quoted_time: approximately seven minutes into the flight
+      approximate: true
+    quote: flew a normal ascent until approximately seven minutes into the flight, when a planned vent of excess
+      liquid oxygen propellant began.
+    source: sx_upd_f2
+    locator: Updates page, section "BUILDING ON THE SUCCESS OF STARSHIP'S SECOND FLIGHT TEST" (2024-02-26), paragraph
+      5
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: A leak in the aft section of the spacecraft that developed when the liquid oxygen vent was initiated
+          resulted in a combustion event and subsequent fires
+        source: sx_upd_f2
+        locator: Updates page, section "BUILDING ON THE SUCCESS OF STARSHIP'S SECOND FLIGHT TEST" (2024-02-26),
+          paragraph 6
+    checkpoint: C117
+  - id: F02-03
+    vehicle: ship
+    phase: ascent
+    types:
+    - loss_of_control
+    - early_shutdown
+    subsystem: avionics
+    time:
+      seconds: null
+      note: 【找不到】 The report says "prior to completion of the ascent burn" but gives no time.
+    quote: subsequent fires that led to a loss of communication between the spacecraft's flight computers. This
+      resulted in a commanded shut down of all six engines prior to completion of the ascent burn
+    source: sx_upd_f2
+    locator: Updates page, section "BUILDING ON THE SUCCESS OF STARSHIP'S SECOND FLIGHT TEST" (2024-02-26), paragraph
+      6
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: resulted in a combustion event and subsequent fires that led to a loss of communication between the
+          spacecraft's flight computers
+        source: sx_upd_f2
+        locator: Updates page, section "BUILDING ON THE SUCCESS OF STARSHIP'S SECOND FLIGHT TEST" (2024-02-26),
+          paragraph 6
+    checkpoint: C139
+  - id: F02-04
+    vehicle: ship
+    phase: ascent
+    types:
+    - fts
+    - breakup
+    subsystem: fts
+    time:
+      seconds: null
+      note: 【找不到】 The report gives the altitude (~150 km) and speed at the end of the flight but no time.
+    quote: followed by the Autonomous Flight Safety System detecting a mission rule violation and activating the
+      flight termination system, leading to vehicle breakup.
+    source: sx_upd_f2
+    locator: Updates page, section "BUILDING ON THE SUCCESS OF STARSHIP'S SECOND FLIGHT TEST" (2024-02-26), paragraph
+      6
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: the Autonomous Flight Safety System detecting a mission rule violation
+        source: sx_upd_f2
+        locator: Updates page, section "BUILDING ON THE SUCCESS OF STARSHIP'S SECOND FLIGHT TEST" (2024-02-26),
+          paragraph 6
+    checkpoint: C139
+- flight: 3
+  configuration: block1
+  configuration_evidence: *id001
+  anomalies:
+  - id: F03-01
+    vehicle: booster
+    phase: boostback
+    types:
+    - engine_out
+    - early_shutdown
+    subsystem: propellant_feed
+    time:
+      seconds: null
+      note: 【找不到】 The report gives no time for the boostback shutdown.
+    quote: All 13 engines ran successfully until six engines began shutting down, triggering a benign early boostback
+      shutdown.
+    source: sx_upd_f3
+    locator: Updates page, section "ON THE PATH TO RAPID REUSABILITY" (2024-05-24), paragraph 3
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: The most likely root cause for the early boostback burn shutdown was determined to be continued filter
+          blockage where liquid oxygen is supplied to the engines
+        source: sx_upd_f3
+        locator: Updates page, section "ON THE PATH TO RAPID REUSABILITY" (2024-05-24), paragraph 5
+    checkpoint: C117
+  - id: F03-02
+    vehicle: booster
+    phase: landing_burn
+    types:
+    - engine_relight_failure
+    - loss_of_signal
+    - breakup
+    subsystem: propulsion
+    time:
+      seconds: 420
+      reference: liftoff
+      quoted_time: just under seven minutes into the mission
+      approximate: true
+      bound: upper
+    quote: leaving seven engines commanded to start up with two successfully reaching mainstage ignition. The booster
+      had lower than expected landing burn thrust when contact was lost at approximately 462 meters in altitude
+      over the Gulf of Mexico and just under seven minutes into the mission.
+    source: sx_upd_f3
+    locator: Updates page, section "ON THE PATH TO RAPID REUSABILITY" (2024-05-24), paragraph 4
+    extra_quotes:
+    - quote: Super Heavy successfully lit several engines for its first ever landing burn before the vehicle experienced
+        a RUD
+      source: sx_f3
+      locator: Flight page, bullet 4
+    official_cause:
+      status: 原因未公開
+      note: The report says the six engines that shut down in boostback were disabled from the landing burn, but
+        it does not say why only two of the seven commanded engines reached mainstage.
+      findings:
+      - level: proximate
+        publisher: SpaceX
+        quote: the six engines that shut down early in the boostback burn were disabled from attempting the landing
+          burn startup
+        source: sx_upd_f3
+        locator: Updates page, section "ON THE PATH TO RAPID REUSABILITY" (2024-05-24), paragraph 4
+    checkpoint: C117
+  - id: F03-03
+    vehicle: ship
+    phase: coast
+    types:
+    - loss_of_control
+    - skipped_objective
+    subsystem: rcs
+    time:
+      seconds: null
+      note: 【找不到】 The report says "Several minutes after Starship began its coast phase"; no time is given.
+    quote: Several minutes after Starship began its coast phase, the vehicle began losing the ability to control
+      its attitude. Starship continued flying its nominal trajectory but given the loss of attitude control, the
+      vehicle automatically triggered a pre-planned command to skip its planned on-orbit relight of a single Raptor
+      engine.
+    source: sx_upd_f3
+    locator: Updates page, section "ON THE PATH TO RAPID REUSABILITY" (2024-05-24), paragraph 7
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: The most likely root cause of the unplanned roll was determined to be clogging of the valves responsible
+          for roll control.
+        source: sx_upd_f3
+        locator: Updates page, section "ON THE PATH TO RAPID REUSABILITY" (2024-05-24), paragraph 9
+    checkpoint: C139
+  - id: F03-04
+    vehicle: ship
+    phase: entry
+    types:
+    - loss_of_signal
+    subsystem: thermal_protection
+    time:
+      seconds: 2940
+      reference: liftoff
+      quoted_time: roughly 49 minutes into the mission
+      approximate: true
+    quote: The lack of attitude control resulted in an off-nominal entry, with the ship seeing much larger than
+      anticipated heating on both protected and unprotected areas. ... The flight test's conclusion came when telemetry
+      was lost at approximately 65 kilometers in altitude, roughly 49 minutes into the mission.
+    source: sx_upd_f3
+    locator: Updates page, section "ON THE PATH TO RAPID REUSABILITY" (2024-05-24), paragraph 8
+    official_cause:
+      status: 原因未公開
+      note: The report gives the cause of the off-nominal entry (the loss of attitude control) but does not say
+        why telemetry was lost.
+      findings:
+      - level: proximate
+        publisher: SpaceX
+        quote: The lack of attitude control resulted in an off-nominal entry
+        source: sx_upd_f3
+        locator: Updates page, section "ON THE PATH TO RAPID REUSABILITY" (2024-05-24), paragraph 8
+    checkpoint: C139
+- flight: 4
+  configuration: block1
+  configuration_evidence: *id001
+  anomalies: []
+  none_stated:
+    sources_checked:
+    - sx_f4
+    - faa_gs
+    note: The official page, as read, states no anomaly or failure for this flight.
+    search_log:
+    - '2026-12-13 Flight 4 page (sx_f4), read in full: no engine-out, leak, fire, loss of signal, flight termination
+      or abort is stated.'
+    - '2026-12-13 SpaceX Updates page searched for "root cause", "most likely" and "probable": no Flight 4 report
+      found.'
+    - '2026-12-13 FAA General Statements (faa_gs): the part read (characters 0-100000) reaches back only to March
+      2025, so statements about this 2024 flight were not covered; not searched further.'
+- flight: 5
+  configuration: block1
+  configuration_evidence: *id001
+  anomalies: []
+  none_stated:
+    sources_checked:
+    - sx_f5
+    - faa_gs
+    note: The official page, as read, states no anomaly or failure for this flight.
+    search_log:
+    - '2026-12-13 Flight 5 page (sx_f5), read in full: no anomaly is stated.'
+    - '2026-12-13 SpaceX Updates page searched for "root cause", "most likely" and "probable": no Flight 5 report
+      found.'
+    - '2026-12-13 FAA General Statements (faa_gs): the part read (characters 0-100000) reaches back only to March
+      2025, so statements about this 2024 flight were not covered; not searched further.'
+- flight: 6
+  configuration: block1
+  configuration_evidence: *id001
+  anomalies:
+  - id: F06-01
+    vehicle: booster
+    phase: boostback
+    types:
+    - catch_abort
+    subsystem: ground_systems
+    time:
+      seconds: null
+      note: 【找不到】 The page says "During this phase" (the boostback burn); no time is given.
+    quote: During this phase, automated health checks of critical hardware on the launch and catch tower triggered
+      an abort of the catch attempt. The booster then executed a pre-planned divert maneuver, performing a landing
+      burn and soft splashdown in the Gulf of Mexico.
+    source: sx_f6
+    locator: Flight page, paragraph 2
+    official_cause:
+      status: 原因未公開
+      note: The page names the trigger (tower health checks) but not which hardware check failed or why.
+      findings:
+      - level: proximate
+        publisher: SpaceX
+        quote: automated health checks of critical hardware on the launch and catch tower triggered an abort of
+          the catch attempt
+        source: sx_f6
+        locator: Flight page, paragraph 2
+    checkpoint: none
+- flight: 7
+  configuration: block2
+  configuration_evidence: &id004
+    derivation: '【推導】 Flight 11 page, paragraph 1: "This was the final flight of the second-generation Starship
+      and first generation Super Heavy booster, as well as the final launch from the current configuration of Pad
+      1." Flights 7-10 come before it and the Flight 12 page calls Flight 12 the first V3 flight, so this flight
+      is second-generation (Block 2).'
+    source: sx_f11
+  anomalies:
+  - id: F07-01
+    vehicle: booster
+    phase: boostback
+    types:
+    - engine_relight_failure
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The report gives no time for the engine abort.
+    quote: It successfully lit 12 of the 13 engines commanded to start, with a single Raptor on the middle ring
+      safely aborting on startup due to a low-power condition in the igniter system.
+    source: sx_upd_f7
+    locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 3
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: due to a low-power condition in the igniter system
+        source: sx_upd_f7
+        locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 3
+    checkpoint: C117
+  - id: F07-02
+    vehicle: ship
+    phase: ascent
+    types:
+    - leak
+    subsystem: propulsion
+    time:
+      seconds: 120
+      reference: ship_ascent_burn_start
+      quoted_time: Approximately two minutes into its burn
+      approximate: true
+    quote: Approximately two minutes into its burn, a flash was observed in the aft section of the vehicle near
+      one of the Raptor vacuum engines. ... Sensors in the attic detected a pressure rise indicative of a leak after
+      the flash was seen.
+    source: sx_upd_f7
+    locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 5
+    official_cause:
+      status: published
+      findings:
+      - &id002
+        level: root
+        publisher: SpaceX
+        quote: The most probable root cause for the loss of ship was identified as a harmonic response several times
+          stronger in flight than had been seen during testing, which led to increased stress on hardware in the
+          propulsion system.
+        source: sx_upd_f7
+        locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 8
+      - &id003
+        level: root
+        publisher: FAA
+        quote: stronger than anticipated vibrations during flight led to increased stress on, and failure of, the
+          hardware in the propulsion system
+        source: faa_gs
+        locator: Statement dated 2025-03-31 (Flight 7 closure)
+    checkpoint: C117
+  - id: F07-03
+    vehicle: ship
+    phase: ascent
+    types:
+    - fire
+    - early_shutdown
+    - loss_of_signal
+    subsystem: propulsion
+    time:
+      seconds: 120
+      reference: after:F07-02
+      quoted_time: Roughly two minutes later
+      approximate: true
+    quote: Roughly two minutes later, another flash was observed followed by sustained fires in the attic. These
+      eventually caused all but one of Starship's engines to execute controlled shut down sequences and ultimately
+      led to a loss of communication with the ship.
+    source: sx_upd_f7
+    locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 6
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: The subsequent propellant leaks exceeded the venting capability of the ship's attic area and resulted
+          in sustained fires.
+        source: sx_upd_f7
+        locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 8
+      - *id002
+      - *id003
+    checkpoint: C117
+  - id: F07-04
+    vehicle: ship
+    phase: ascent
+    types:
+    - loss_of_signal
+    subsystem: avionics
+    time:
+      seconds: 500
+      reference: liftoff
+      quoted_time: just over eight minutes and 20 seconds into flight
+      approximate: true
+      bound: lower
+    quote: Telemetry from the vehicle was last received just over eight minutes and 20 seconds into flight.
+    source: sx_upd_f7
+    locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 6
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: These eventually caused all but one of Starship's engines to execute controlled shut down sequences
+          and ultimately led to a loss of communication with the ship.
+        source: sx_upd_f7
+        locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 6
+      - *id002
+    checkpoint: C139
+  - id: F07-05
+    vehicle: ship
+    phase: descent
+    types:
+    - fts
+    - breakup
+    subsystem: fts
+    time:
+      seconds: 180
+      reference: after:F07-04
+      quoted_time: approximately three minutes after loss of contact
+      approximate: true
+    quote: The vehicle was observed to break apart approximately three minutes after loss of contact during descent.
+      Post-flight analysis indicates that the safety system did trigger autonomously, and breakup occurred within
+      Flight Termination System expectations.
+    source: sx_upd_f7
+    locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 7
+    official_cause:
+      status: 原因未公開
+      note: The report says the safety system triggered autonomously after contact was lost, before any destruct
+        rule was triggered, but it does not state what triggered it.
+      findings:
+      - level: proximate
+        publisher: SpaceX
+        quote: Contact with Starship was lost prior to triggering any destruct rules for its Autonomous Flight Safety
+          System
+        source: sx_upd_f7
+        locator: Updates page, section "NEW YEAR. NEW SHIP. NEW LESSONS." (2025-02-24), paragraph 7
+    checkpoint: C139
+- flight: 8
+  configuration: block2
+  configuration_evidence: *id004
+  anomalies:
+  - id: F08-01
+    vehicle: booster
+    phase: boostback
+    types:
+    - engine_relight_failure
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The report gives no time.
+    quote: The Super Heavy booster then relit 11 of 13 planned Raptor engines and performed a boostback burn to
+      return itself to the launch site.
+    source: sx_upd_f8
+    locator: Updates page, section "FLY. LEARN. REPEAT." (2025-05-22), paragraph 2
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: The most probable cause for engines not relighting during the boostback and landing burn phases was
+          traced to torch ignition issues on the individual engines caused by thermal conditions local to the igniter.
+        source: sx_upd_f8
+        locator: Updates page, section "FLY. LEARN. REPEAT." (2025-05-22), paragraph 3
+    checkpoint: C117
+  - id: F08-02
+    vehicle: booster
+    phase: landing_burn
+    types:
+    - engine_relight_failure
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The report gives no time.
+    quote: Once there, it relit 12 of the planned 13 engines for its landing burn, including one of the engines
+      that did not start up for the boostback burn.
+    source: sx_upd_f8
+    locator: Updates page, section "FLY. LEARN. REPEAT." (2025-05-22), paragraph 2
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: The most probable cause for engines not relighting during the boostback and landing burn phases was
+          traced to torch ignition issues on the individual engines caused by thermal conditions local to the igniter.
+        source: sx_upd_f8
+        locator: Updates page, section "FLY. LEARN. REPEAT." (2025-05-22), paragraph 3
+    checkpoint: C117
+  - id: F08-03
+    vehicle: ship
+    phase: ascent
+    types:
+    - energetic_event
+    - engine_out
+    - early_shutdown
+    - loss_of_control
+    subsystem: propulsion
+    time:
+      seconds: 330
+      reference: ship_ascent_burn_start
+      quoted_time: Approximately five and a half minutes into its ascent burn
+      approximate: true
+    quote: Approximately five and a half minutes into its ascent burn, a flash was observed in the aft section of
+      the vehicle near one of the center Raptor sea level engines followed by an energetic event that resulted in
+      the loss of the engine. Immediately after, the remaining two center Raptor engines and one of the Raptor vacuum
+      engines shut down and vehicle control authority was lost.
+    source: sx_upd_f8
+    locator: Updates page, section "FLY. LEARN. REPEAT." (2025-05-22), paragraph 4
+    official_cause:
+      status: published
+      findings:
+      - &id005
+        level: root
+        publisher: SpaceX
+        quote: The most probable root cause for the loss of Starship was identified as a hardware failure in one
+          of the upper stage's center Raptor engines that resulted in inadvertent propellant mixing and ignition.
+        source: sx_upd_f8
+        locator: Updates page, section "FLY. LEARN. REPEAT." (2025-05-22), paragraph 8
+      - level: root
+        publisher: FAA
+        quote: a hardware failure in one of the raptor engines that resulted in inadvertent propellant mixing and
+          ignition
+        source: faa_gs
+        locator: Statement dated 2025-06-12 (Flight 8 closure)
+    checkpoint: C117
+  - id: F08-04
+    vehicle: ship
+    phase: ascent
+    types:
+    - loss_of_signal
+    subsystem: avionics
+    time:
+      seconds: 570
+      reference: liftoff
+      quoted_time: approximately nine and a half minutes into the flight
+      approximate: true
+    quote: Telemetry from the vehicle was last received approximately nine and a half minutes into the flight, or
+      a little more than two minutes following the first flash observation, at which point all engines had shut
+      down.
+    source: sx_upd_f8
+    locator: Updates page, section "FLY. LEARN. REPEAT." (2025-05-22), paragraph 4
+    official_cause:
+      status: published
+      findings:
+      - *id005
+    checkpoint: C139
+  - id: F08-05
+    vehicle: ship
+    phase: descent
+    types:
+    - fts
+    - breakup
+    subsystem: fts
+    time:
+      seconds: null
+      note: 【找不到】 The report gives no time for the breakup.
+    quote: Contact with Starship was lost prior to triggering any destruct rules for its Autonomous Flight Safety
+      System, which was fully healthy when communication was lost. It is expected that the Autonomous Flight Safety
+      System fired upon loss of communication, ensuring vehicle breakup following the mishap.
+    source: sx_upd_f8
+    locator: Updates page, section "FLY. LEARN. REPEAT." (2025-05-22), paragraph 5
+    official_cause:
+      status: 原因未公開
+      note: SpaceX writes only that the safety system "is expected" to have fired upon loss of communication; it
+        does not confirm that it fired.
+    checkpoint: C139
+- flight: 9
+  configuration: block2
+  configuration_evidence: *id004
+  anomalies:
+  - id: F09-01
+    vehicle: booster
+    phase: landing_burn
+    types:
+    - engine_relight_failure
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The report gives no time for the relight.
+    quote: Once it reached the planned splashdown area, the booster relit 12 of the planned 13 engines for its landing
+      burn.
+    source: sx_upd_f9
+    locator: Updates page, section "FLIGHT 9 AND SHIP 36 REPORT" (2025-08-15), Flight 9, paragraph 2
+    official_cause:
+      status: 原因未公開
+      note: The report gives a cause for the landing-burn failure but not for the engine that did not relight.
+    checkpoint: C117
+  - id: F09-02
+    vehicle: booster
+    phase: landing_burn
+    types:
+    - energetic_event
+    - loss_of_signal
+    subsystem: propellant_feed
+    time:
+      seconds: 382
+      reference: liftoff
+      quoted_time: approximately 382 seconds into flight
+      approximate: true
+    quote: Shortly after the burn started, an energetic event was observed near the aft end of the vehicle followed
+      by loss of telemetry. Final data was received from the booster approximately 382 seconds into flight and at
+      approximately 1 kilometer in altitude over the designated clear zone.
+    source: sx_upd_f9
+    locator: Updates page, section "FLIGHT 9 AND SHIP 36 REPORT" (2025-08-15), Flight 9, paragraph 2
+    official_cause:
+      status: published
+      findings:
+      - level: root
+        publisher: SpaceX
+        quote: The most probable cause for the failure at landing burn was higher than predicted forces on the booster
+          structure, specifically on the booster's fuel transfer tube, due to the increased angle of attack experiment.
+        source: sx_upd_f9
+        locator: Updates page, section "FLIGHT 9 AND SHIP 36 REPORT" (2025-08-15), Flight 9, paragraph 3
+    checkpoint: C117
+  - id: F09-03
+    vehicle: ship
+    phase: ascent
+    types:
+    - leak
+    subsystem: pressurization
+    time:
+      seconds: 180
+      reference: ship_ascent_burn_start
+      quoted_time: Approximately three minutes into the burn
+      approximate: true
+    quote: Approximately three minutes into the burn, sensors in the nosecone detected a steady increase in methane
+      levels.
+    source: sx_upd_f9
+    locator: Updates page, section "FLIGHT 9 AND SHIP 36 REPORT" (2025-08-15), Flight 9, paragraph 5
+    official_cause:
+      status: published
+      findings:
+      - &id006
+        level: root
+        publisher: SpaceX
+        quote: The most probable root cause for the loss of the Starship upper stage was traced to a failure on
+          the main fuel tank pressurization system diffuser.
+        source: sx_upd_f9
+        locator: Updates page, section "FLIGHT 9 AND SHIP 36 REPORT" (2025-08-15), Flight 9, paragraph 10
+      - &id007
+        level: root
+        publisher: FAA
+        quote: a failure of a fuel component
+        source: faa_gs
+        locator: Statement dated 2025-08-15 (Flight 9 closure)
+    checkpoint: C117
+  - id: F09-04
+    vehicle: ship
+    phase: ascent
+    types:
+    - leak
+    subsystem: pressurization
+    time:
+      seconds: 300
+      reference: ship_ascent_burn_start
+      quoted_time: approximately five minutes into the burn
+      approximate: true
+    quote: This continued until approximately five minutes into the burn when pressure began to rapidly decrease
+      in the main fuel tank while pressure simultaneously increased in the nosecone.
+    source: sx_upd_f9
+    locator: Updates page, section "FLIGHT 9 AND SHIP 36 REPORT" (2025-08-15), Flight 9, paragraph 5
+    official_cause:
+      status: published
+      findings:
+      - *id006
+      - *id007
+    checkpoint: C117
+  - id: F09-05
+    vehicle: ship
+    phase: coast
+    types:
+    - loss_of_control
+    - skipped_objective
+    subsystem: pressurization
+    time:
+      seconds: null
+      note: 【找不到】 The report says "After engine shutdown"; no time is given.
+    quote: After engine shutdown, the elevated nosecone pressure combined with planned nosecone venting led to a
+      large amount of attitude error ... The attitude error resulted in the ship automatically skipping the payload
+      deploy objective
+    source: sx_upd_f9
+    locator: Updates page, section "FLIGHT 9 AND SHIP 36 REPORT" (2025-08-15), Flight 9, paragraph 6
+    official_cause:
+      status: published
+      findings:
+      - *id006
+    checkpoint: C117
+  - id: F09-06
+    vehicle: ship
+    phase: coast
+    types:
+    - leak
+    - skipped_objective
+    subsystem: pressurization
+    time:
+      seconds: null
+      note: 【找不到】 The report gives this time only relative to an event it does not time ("Roughly 40 seconds after
+        nosecone vents were reenabled").
+    quote: Roughly 40 seconds after nosecone vents were reenabled, onboard cameras showed liquid methane entering
+      the nosecone ... This eventually triggered automatic passivation commands on the vehicle, resulting in Starship
+      skipping the in-space burn and venting all remaining propellant into space.
+    source: sx_upd_f9
+    locator: Updates page, section "FLIGHT 9 AND SHIP 36 REPORT" (2025-08-15), Flight 9, paragraph 7
+    official_cause:
+      status: published
+      findings:
+      - *id006
+    checkpoint: C117
+  - id: F09-07
+    vehicle: ship
+    phase: entry
+    types:
+    - loss_of_control
+    - loss_of_signal
+    subsystem: avionics
+    time:
+      seconds: 2760
+      reference: liftoff
+      quoted_time: approximately 46 minutes into the flight test
+      approximate: true
+    quote: Starship reentered Earth's atmosphere in an off-nominal attitude and communication was lost during entry.
+      Final telemetry from Starship was received approximately 46 minutes into the flight test, while the vehicle
+      was approximately 59 kilometers in altitude
+    source: sx_upd_f9
+    locator: Updates page, section "FLIGHT 9 AND SHIP 36 REPORT" (2025-08-15), Flight 9, paragraph 8
+    official_cause:
+      status: 原因未公開
+      note: 'The report traces the loss of the ship to the diffuser failure but does not say why communication was
+        lost during entry. It also says: "There were no autonomous flight safety system mission rule violations
+        or initiation of the flight termination system."'
+    checkpoint: C139
+- flight: 10
+  configuration: block2
+  configuration_evidence: *id004
+  anomalies: []
+  none_stated:
+    sources_checked:
+    - sx_f10
+    - faa_gs
+    note: The official page, as read, states no anomaly. The booster engine shut down during the landing burn was
+      disabled on purpose ("intentionally disabling one of its three center engines"), so it is not an anomaly.
+    search_log:
+    - '2026-12-13 Flight 10 page (sx_f10), read in full: no anomaly stated; the page says "Every major objective
+      was met".'
+    - '2026-12-13 SpaceX Updates page searched for "root cause", "most likely" and "probable": no Flight 10 report
+      found.'
+    - '2026-12-13 FAA General Statements (faa_gs), characters 0-100000 read: no statement about this flight found
+      in the part read.'
+- flight: 11
+  configuration: block2
+  configuration_evidence: *id004
+  anomalies:
+  - id: F11-01
+    vehicle: booster
+    phase: boostback
+    types:
+    - engine_relight_failure
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: the Super Heavy booster completed its boostback burn ... using 12 of the 13 planned engines
+    source: sx_f11
+    locator: Flight page, paragraph 3
+    official_cause:
+      status: 原因未公開
+      note: 'The page does not say why one planned engine was not used. 2026-12-13 FAA General Statements (faa_gs),
+        characters 0-100000 read: no statement about this flight found in the part read.'
+    checkpoint: C117
+- flight: 12
+  configuration: v3
+  configuration_evidence:
+    quote: This was the first flight of the Starship and Super Heavy V3 vehicles, the Raptor 3 engines, the first
+      flight from Pad 2
+    source: sx_f12
+    locator: Flight page, recap paragraph 1
+  anomalies:
+  - id: F12-01
+    vehicle: unstated
+    phase: ascent
+    types:
+    - engine_out
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time, and the sentence does not name the stage.
+    quote: A single Raptor engine shut down during ascent.
+    source: sx_f12
+    locator: Flight page, recap paragraph 2
+    official_cause:
+      status: 原因未公開
+      note: The page does not give a cause, and does not say whether this engine is the one the FAA findings refer
+        to.
+    checkpoint: C117
+  - id: F12-02
+    vehicle: booster
+    phase: boostback
+    types:
+    - engine_relight_failure
+    - early_shutdown
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: was unable to light all planned engines and performed a partial boostback burn that ended early.
+    source: sx_f12
+    locator: Flight page, recap paragraph 2
+    official_cause:
+      status: published
+      findings:
+      - &id008
+        level: root
+        publisher: FAA
+        quote: two most probable root causes for the loss of the Super Heavy booster as heat effects on propulsion
+          system components during the ascent and erroneous engine alarm system settings
+        source: faa_gs
+        locator: Statement dated 2026-07-13 (Flight 12 closure)
+    checkpoint: C117
+  - id: F12-03
+    vehicle: booster
+    phase: landing_burn
+    types:
+    - hard_splashdown
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: Super Heavy attempted to reignite its engines for the landing burn before experiencing a hard splashdown
+      in the Gulf of America.
+    source: sx_f12
+    locator: Flight page, recap paragraph 2
+    official_cause:
+      status: published
+      findings:
+      - *id008
+    checkpoint: C117
+  - id: F12-04
+    vehicle: ship
+    phase: ascent
+    types:
+    - engine_out
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: During its ascent burn to space, Starship lost one of the Raptor 3 vacuum engines but demonstrated its
+      engine-out capability and achieved its planned trajectory.
+    source: sx_f12
+    locator: Flight page, recap paragraph 3
+    official_cause:
+      status: 原因未公開
+      note: The FAA findings concern the booster only; no cause for the ship engine loss was found.
+    checkpoint: C117
+- flight: 13
+  configuration: v3
+  configuration_evidence:
+    quote: This was the second flight of the Starship and Super Heavy V3 vehicles
+    source: sx_f13
+    locator: Flight page, recap paragraph 1
+  anomalies:
+  - id: F13-01
+    vehicle: booster
+    phase: boostback
+    types:
+    - early_shutdown
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: successfully completed the high thrust portion of the boostback burn with all 33 engines ... before ending
+      the burn early.
+    source: sx_f13
+    locator: Flight page, recap paragraph 2
+    official_cause:
+      status: 原因未公開
+      note: 'The page gives no cause. 2026-12-13 FAA General Statements (faa_gs), characters 0-100000 read: no statement
+        about this flight found in the part read.'
+    checkpoint: C117
+  - id: F13-02
+    vehicle: booster
+    phase: landing_burn
+    types:
+    - engine_relight_failure
+    - hard_splashdown
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: It attempted to relight its engines for the landing burn, with a subset successfully igniting before
+      experiencing a hard splashdown in the Gulf.
+    source: sx_f13
+    locator: Flight page, recap paragraph 2
+    official_cause:
+      status: 原因未公開
+      note: 'The page gives no cause. 2026-12-13 FAA General Statements (faa_gs), characters 0-100000 read: no statement
+        about this flight found in the part read.'
+    checkpoint: C117
+- flight: 14
+  configuration: v3
+  configuration_evidence:
+    derivation: 【推導】 The Flight 14 page says the booster ignited "all of its 33 Raptor 3 engines" (paragraph 2);
+      the Flight 12 page calls Flight 12 the first V3 flight and the Flight 11 page calls Flight 11 the final second-generation
+      flight. The Flight 14 page, as read, does not itself write "V3".
+    source: sx_f14
+  anomalies:
+  - id: F14-01
+    vehicle: booster
+    phase: ascent
+    types:
+    - engine_out
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page says "During the initial climb to space"; no time is given.
+    quote: During the initial climb to space, a single Raptor engine on the booster shutdown.
+    source: sx_f14
+    locator: Flight page, paragraph 2
+    official_cause:
+      status: 原因未公開
+      note: 'The page gives no cause. 2026-12-13 FAA General Statements (faa_gs), characters 0-100000 read: no statement
+        about this flight found in the part read.'
+    checkpoint: C117
+  - id: F14-02
+    vehicle: booster
+    phase: boostback
+    types:
+    - engine_relight_failure
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: relit 31 of the planned 33 Raptor engines for the boostback burn.
+    source: sx_f14
+    locator: Flight page, paragraph 3
+    official_cause:
+      status: 原因未公開
+      note: 'The page gives no cause. 2026-12-13 FAA General Statements (faa_gs), characters 0-100000 read: no statement
+        about this flight found in the part read.'
+    checkpoint: C117
+  - id: F14-03
+    vehicle: booster
+    phase: landing_burn
+    types:
+    - engine_relight_failure
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: reignited 11 of the planned 13 engines for the high-thrust portion of the landing burn
+    source: sx_f14
+    locator: Flight page, paragraph 3
+    official_cause:
+      status: 原因未公開
+      note: 'The page gives no cause. 2026-12-13 FAA General Statements (faa_gs), characters 0-100000 read: no statement
+        about this flight found in the part read.'
+    checkpoint: C117
+  - id: F14-04
+    vehicle: ship
+    phase: ascent
+    types:
+    - early_shutdown
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: During Starship's ascent burn, a single Raptor vacuum engine shut down early. Starship still achieved
+      its planned, passively safe suborbital trajectory by burning its remaining five engines for longer than planned
+      to compensate for the loss of thrust.
+    source: sx_f14
+    locator: Flight page, paragraph 4
+    official_cause:
+      status: 原因未公開
+      note: 'The page gives no cause. It says the flight control team shortened the time on orbit because of it:
+        "Out of an abundance of caution given the engine issue experienced during ascent, the flight control team
+        decided to limit the duration spent on orbit" (paragraph 7). 2026-12-13 FAA General Statements (faa_gs),
+        characters 0-100000 read: no statement about this flight found in the part read.'
+    checkpoint: C117
+- flight: 15
+  configuration: v3
+  configuration_evidence:
+    derivation: 【推導】 The Flight 12 page calls Flight 12 the first V3 flight and the first from Pad 2, and the Flight
+      11 page calls Flight 11 the final second-generation flight; the Flight 15 page says Starship ascended "away
+      from Pad 2" but, as read, does not itself write "V3".
+    source: sx_f15
+  anomalies:
+  - id: F15-01
+    vehicle: booster
+    phase: boostback
+    types:
+    - engine_relight_failure
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: relit 32 of the planned 33 Raptor engines for the boostback burn.
+    source: sx_f15
+    locator: Flight page, paragraph 3
+    official_cause:
+      status: 原因未公開
+      note: 'The page gives no cause for the engine that did not relight. 2026-12-13 FAA General Statements (faa_gs),
+        characters 0-100000 read: no statement about this flight found in the part read.'
+    checkpoint: C117
+  - id: F15-02
+    vehicle: booster
+    phase: boostback
+    types:
+    - early_shutdown
+    subsystem: propulsion
+    time:
+      seconds: null
+      note: 【找不到】 The page gives no time.
+    quote: The boostback burn ended early due to low fuel mass, with the root cause under investigation.
+    source: sx_f15
+    locator: Flight page, paragraph 3
+    official_cause:
+      status: 原因未公開
+      note: 'SpaceX states the immediate reason (low fuel mass) and that the root cause is under investigation.
+        2026-12-13 FAA General Statements (faa_gs), characters 0-100000 read: no statement about this flight found
+        in the part read.'
+      findings:
+      - level: proximate
+        publisher: SpaceX
+        quote: The boostback burn ended early due to low fuel mass
+        source: sx_f15
+        locator: Flight page, paragraph 3
+    checkpoint: C117
+  - id: F15-03
+    vehicle: booster
+    phase: coast
+    types:
+    - catch_abort
+    subsystem: gnc
+    time:
+      seconds: null
+      note: 【找不到】 The page says "during coast"; no time is given.
+    quote: The booster's guidance, navigation and control triggered an automated abort during coast and diverted
+      itself successfully to an offshore landing location.
+    source: sx_f15
+    locator: Flight page, paragraph 3
+    official_cause:
+      status: 原因未公開
+      note: 'The page does not state what triggered the automated abort. 2026-12-13 FAA General Statements (faa_gs),
+        characters 0-100000 read: no statement about this flight found in the part read.'
+    checkpoint: C139
+  - id: F15-04
+    vehicle: booster
+    phase: landing_burn
+    types:
+    - fts
+    subsystem: fts
+    time:
+      seconds: null
+      note: 【找不到】 The page says "Upon landing burn shutdown"; no time is given.
+    quote: Upon landing burn shutdown, the Super Heavy's flight termination system was triggered.
+    source: sx_f15
+    locator: Flight page, paragraph 3
+    official_cause:
+      status: 原因未公開
+      note: The page does not say whether the trigger was planned. (On Flight 14 the same event is described as
+        "in a demonstration of the safety hardware"; the Flight 15 page, as read, has no such words.)
+    checkpoint: C139

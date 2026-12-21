@@ -1,0 +1,157 @@
+# C119 / D-43: Starship Flight 12 event timeline (planned vs actual).
+# Rules: data/reference/flights/README.md; checked by tests/lint/flight_timeline.test.ts.
+flight: 12
+configuration: v3
+configuration_evidence:
+  quote: This was the first flight of the Starship and Super Heavy V3 vehicles, the Raptor 3 engines, the first flight from Pad 2...
+  source: spacex_f12
+  locator: Flight recap (text above the Flight Test Timeline table)
+sources:
+- id: spacex_f12
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-12
+  title: Starship's Twelfth Flight Test
+  page_date: '2026-05-22'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: spacex_f11
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-11
+  title: Starship's Eleventh Flight Test
+  page_date: '2025-10-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+  used_for: Configuration only (final second-generation flight).
+note: Planned times are SpaceX's pre-flight timeline ("All Times Approximate"), T+ from liftoff as printed. Actual entries are only what the official recap states, quoted; a time is given only where the text states one (then marked approximate, as written). Clock times are as written (CT), not converted.
+planned:
+  status: published
+  source: spacex_f12
+  locator: Flight Test Timeline table ("All Times Approximate")
+  events:
+  - event: liftoff
+    label: Liftoff
+    t_plus: 00:00:00
+    t_plus_s: 0
+  - event: max_q
+    label: Max Q
+    t_plus: 00:00:45
+    t_plus_s: 45
+  - event: meco
+    label: Super Heavy MECO (most engines cut off)
+    t_plus: 00:02:22
+    t_plus_s: 142
+  - event: hot_staging
+    label: Hot-staging (Starship Raptor ignition and stage separation)
+    t_plus: 00:02:24
+    t_plus_s: 144
+  - event: boostback_start
+    label: Super Heavy boostback burn start
+    t_plus: 00:02:30
+    t_plus_s: 150
+  - event: boostback_end
+    label: Super Heavy boostback burn shutdown
+    t_plus: 00:03:30
+    t_plus_s: 210
+  - event: booster_landing_burn_start
+    label: Super Heavy landing burn start
+    t_plus: 00:06:34
+    t_plus_s: 394
+  - event: booster_landing_burn_end
+    label: Super Heavy landing burn shutdown
+    t_plus: 00:06:59
+    t_plus_s: 419
+  - event: seco
+    label: Starship engine cutoff
+    t_plus: 00:08:11
+    t_plus_s: 491
+  - event: payload_deploy_start
+    label: Payload deploy demo start
+    t_plus: 00:17:37
+    t_plus_s: 1057
+  - event: payload_deploy_end
+    label: Payload deploy demo complete
+    t_plus: 00:27:15
+    t_plus_s: 1635
+  - event: raptor_relight
+    label: Raptor in-space relight demo
+    t_plus: 00:38:37
+    t_plus_s: 2317
+  - event: entry
+    label: Starship entry
+    t_plus: 00:47:47
+    t_plus_s: 2867
+  - event: transonic
+    label: Starship is transonic
+    t_plus: 01:02:29
+    t_plus_s: 3749
+  - event: subsonic
+    label: Starship is subsonic
+    t_plus: 01:03:08
+    t_plus_s: 3788
+  - event: ship_landing_burn_start
+    label: Landing burn start
+    t_plus: 01:05:06
+    t_plus_s: 3906
+  - event: ship_flip
+    label: Landing flip
+    t_plus: 01:05:08
+    t_plus_s: 3908
+  - event: ship_burn_3_to_2
+    label: Landing burn 3 to 2 engines
+    t_plus: 01:05:17
+    t_plus_s: 3917
+  - event: ship_burn_2_to_1
+    label: Landing burn 2 to 1 engine
+    t_plus: 01:05:24
+    t_plus_s: 3924
+  - event: ship_splashdown
+    label: An exciting landing!
+    t_plus: 01:05:26
+    t_plus_s: 3926
+actual:
+  search_log: '2026-12-13: FAA General Statements page (https://www.faa.gov/newsroom/statements/general-statements, first 100000 of 120000 characters; the page text reaches back only to about 2025-03-14) read for Starship Flight 7-15 statements: they give mishap findings, hazard areas and air-traffic effects but no event times, so no actual time below comes from the FAA.'
+  events:
+  - event: liftoff
+    date: '2026-05-22'
+    clock_local: '17:30'
+    time_zone: CT (US Central, as written)
+    quoted_time: 5:30 p.m. CT
+    quote: On Friday, May 22, 2026, at 5:30 p.m. CT, Starship lifted off from Starbase, Texas on its twelfth flight test.
+    locator: Flight recap (text above the Flight Test Timeline table)
+    source: spacex_f12
+  - event: booster_engine_out
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: A single Raptor engine shut down during ascent.
+    source: spacex_f12
+    locator: Flight recap (text above the Flight Test Timeline table)
+  - event: boostback
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: was unable to light all planned engines and performed a partial boostback burn that ended early.
+    source: spacex_f12
+    locator: Flight recap (text above the Flight Test Timeline table)
+  - event: booster_splashdown
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Super Heavy attempted to reignite its engines for the landing burn before experiencing a hard splashdown in the Gulf of America.
+    source: spacex_f12
+    locator: Flight recap (text above the Flight Test Timeline table)
+  - event: ship_engine_out
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: During its ascent burn to space, Starship lost one of the Raptor 3 vacuum engines but demonstrated its engine-out capability and achieved its planned trajectory.
+    source: spacex_f12
+    locator: Flight recap (text above the Flight Test Timeline table)
+  - event: ship_splashdown
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: executed a landing flip, landing burn, and splashdown on two Raptor engines.
+    source: spacex_f12
+    locator: Flight recap (text above the Flight Test Timeline table)
+deviations:
+- planned_event: boostback_end
+  what_happened: The boostback was partial and ended early, so the planned shutdown time does not describe the flight.
+  quote: performed a partial boostback burn that ended early.
+  source: spacex_f12
+  locator: Flight recap (text above the Flight Test Timeline table)

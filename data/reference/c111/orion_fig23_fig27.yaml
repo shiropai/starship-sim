@@ -1,0 +1,32 @@
+# D. A. Pruzan, M. R. Mendenhall, W. C. Rose, D. M. Schuster, Grid Fin
+# Stabilization of the Orion Launch Abort Vehicle, AIAA paper, 2011-06-27,
+# NTRS 20110013520 (document pruzan_2011 in sources.yaml next to this file).
+# Fig. 23 (PDF p. 14): run 1575, + configuration, M=0.9, Beta=0, unswept fins,
+# abort motors off. Fig. 27 (PDF p. 16): run 1613, same but swept fins.
+# Normal-force coefficient of each fin in the vehicle coordinate system,
+# reference area pi*(11.88/2)^2 in^2 (model scale), against angle of attack.
+# D-56 (C111). Read 2026-12-16 by Duet from the vector drawing of the figures;
+# the capture record is below and the script is tools/orion_fig23_vector.py.
+source: https://ntrs.nasa.gov/api/citations/20110013520/downloads/20110013520.pdf
+capture:
+  pdf_sha256: fac93892eda2622c98e40294911e9c37a9bd6cc66384da9d558aff7b1f79ed07
+  pdf_bytes: 645261
+  method: "pdftocairo -svg of PDF pp. 14 and 16; the charts are vector paths. The script takes each chart's y axis, bottom frame and zero line from its black lines and maps linearly with the printed labels (-0.08 at the frame, 0.00 on the zero line, x -15 and 15 at the frame ends; labels read on renders). No fitting. Each series is the polyline of its colour; its vertices are the plotted points."
+  frames:
+    fig23: { group_matrix_offset: 553.17, x_frame: [82.203453, 633.836837], y_frame_bottom: 93.005418, y_zero_line: 245.052538, y_axis_top: 397.091532 }
+    fig27: { group_matrix_offset: 552.33, x_frame: [84.241432, 635.160564], y_frame_bottom: 80.384956, y_zero_line: 229.548025, y_axis_top: 378.827302 }
+  top_label_check: { fig23: 0.08, fig27: 0.0801, printed: 0.08 }
+  uncertainty: "Rounding only: alpha to 0.01 deg and CZ to 0.0001 (drawing coordinates carry 6 decimals). The plotted values themselves carry the test's balance uncertainty, which the paper does not state."
+  gaps: "Fig. 27 fin 3 (blue): the connecting line has 14 vertices and skips alpha -4.2 deg, but the square marker is drawn there; its centre, (-4.2, 0.0004), is added from the marker. For the other 14 blue points the marker centres agree with the line vertices within 0.01 deg and 0.0001."
+fins: "F1 top (red), F2 (black), F3 bottom (blue), F4 (green); fin 1 at the top, numbering clockwise looking upstream (paper p. 13); F2 and F4 are the horizontal fins"
+columns: [alpha_deg, CZ]
+fig23_run1575_unswept:
+    F1: [[-14.8, 0.0138], [-12.29, 0.0196], [-10.26, 0.0243], [-8.23, 0.0285], [-6.22, 0.033], [-4.19, 0.0368], [-2.16, 0.0403], [-0.13, 0.0428], [1.9, 0.0448], [3.94, 0.0464], [5.97, 0.0469], [8.02, 0.0477], [10.06, 0.0473], [12.1, 0.0474], [14.66, 0.046]]
+    F2: [[-14.8, -0.0594], [-12.29, -0.0486], [-10.26, -0.0406], [-8.23, -0.033], [-6.22, -0.0292], [-4.19, -0.0207], [-2.16, -0.0107], [-0.13, 0.0002], [1.9, 0.011], [3.94, 0.0203], [5.97, 0.0309], [8.02, 0.0327], [10.06, 0.0406], [12.1, 0.0492], [14.66, 0.0612]]
+    F3: [[-14.8, -0.0488], [-12.29, -0.0499], [-10.26, -0.0508], [-8.23, -0.0504], [-6.22, -0.0495], [-4.19, -0.0487], [-2.16, -0.0477], [-0.13, -0.0456], [1.9, -0.0424], [3.94, -0.0391], [5.97, -0.0354], [8.02, -0.0312], [10.06, -0.0266], [12.1, -0.0219], [14.66, -0.0158]]
+    F4: [[-14.8, -0.0594], [-12.29, -0.0485], [-10.26, -0.0396], [-8.23, -0.032], [-6.22, -0.0282], [-4.19, -0.0187], [-2.16, -0.0092], [-0.13, 0.0013], [1.9, 0.0112], [3.94, 0.0216], [5.97, 0.0262], [8.02, 0.0332], [10.06, 0.0419], [12.1, 0.0508], [14.66, 0.0619]]
+fig27_run1613_swept:
+    F1: [[-14.8, -0.0271], [-12.3, -0.0216], [-10.28, -0.0178], [-8.26, -0.0142], [-6.22, -0.0109], [-4.2, -0.0083], [-2.17, -0.0068], [-0.15, -0.0057], [1.89, -0.0035], [3.92, -0.0036], [5.96, -0.0015], [7.99, 0.0003], [10.05, 0.0021], [12.09, 0.0023], [14.65, 0.0018]]
+    F2: [[-14.8, -0.0561], [-12.3, -0.0479], [-10.28, -0.0425], [-8.26, -0.0352], [-6.22, -0.0275], [-4.2, -0.0173], [-2.17, -0.0073], [-0.15, 0.0022], [1.89, 0.0124], [3.92, 0.0217], [5.96, 0.0315], [7.99, 0.0386], [10.05, 0.0452], [12.09, 0.0541], [14.65, 0.0631]]
+    F3: [[-14.8, -0.0057], [-12.3, -0.0074], [-10.28, -0.0058], [-8.26, -0.0042], [-6.22, -0.0022], [-4.2, 0.0004], [-2.17, 0.0028], [-0.15, 0.0054], [1.89, 0.0083], [3.92, 0.0117], [5.96, 0.0141], [7.99, 0.0155], [10.05, 0.0173], [12.09, 0.0209], [14.65, 0.0261]]
+    F4: [[-14.8, -0.0658], [-12.3, -0.0568], [-10.28, -0.0491], [-8.26, -0.0406], [-6.22, -0.0324], [-4.2, -0.021], [-2.17, -0.01], [-0.15, 0.0006], [1.89, 0.0109], [3.92, 0.0216], [5.96, 0.0322], [7.99, 0.0384], [10.05, 0.0483], [12.09, 0.057], [14.65, 0.0658]]

@@ -1,0 +1,160 @@
+# NASA SP-106 (1966), Fig. 4.2 (book p. 109, PDF page 115): "Damping ratios
+# for an annular ring in a cylindrical tank as obtained by various methods
+# (ref. 4.6)". y: damping ratio gamma, 0..0.07; x: wave-amplitude ratio z/R,
+# 0..0.25. Ring position (h - ds)/R = 2.11, ring area (0.235)(pi R^2), test
+# liquid water (legend). Markers: anchor-force decay (circle), wave-amplitude
+# decay (diamond), wave-amplitude response (half circle), ring force (square),
+# drive force (triangle). Curves: Miles, gamma = 0.10 sqrt(z/R) with ds/R =
+# 0.253; gamma = 0.080 sqrt(z/R), labelled ds/R = 0.253; gamma = 0.032
+# sqrt(z/R) with ds/R = 0.505. Table 4.1 (p. 108, sp106_table4_1.yaml) prints
+# the plotted data.
+# Digitized: the 20 markers at z/R >= 0.10 (clear of each other and of the
+# curves) and the three curves at fixed z/R away from labels and arrows. The
+# cluster at z/R < 0.06 overlaps and is not digitized: Table 4.1 prints it.
+# D-45 (C110). Digitized 2026-12-14 by Duet with the scripts listed below;
+# regenerate with the commands in tools/c110_digitize_yaml.py. The page image
+# is not committed.
+#
+# Comparisons fixed before they were run (working notes, 2026-12-14):
+#  markers vs Table 4.1: |digitized - printed| <= u + half a unit of the
+#    printed last digit, on both axes;
+#  curves vs the printed label: |traced gamma - c sqrt(traced z/R)| <= u_gamma.
+# Outcome, recorded below and recomputed by the test: 1 of 20 markers and
+# 14 of 23 curve points fall outside. See `findings`.
+source:
+  id: SP106_1966
+  title: "The Dynamic Behavior of Liquids in Moving Containers, with Applications to Space Vehicle Technology"
+  publisher: "NASA, Scientific and Technical Information Division (prepared by Southwest Research Institute, contract NASr-94(07))"
+  editor: "H. Norman Abramson"
+  report: "NASA SP-106"
+  date: "1966"
+  ntrs_id: "19670006555"
+  url: https://ntrs.nasa.gov/api/citations/19670006555/downloads/19670006555.pdf
+  read_date: "2026-12-14"
+figure:
+  number: "4.2"
+  caption: "Damping ratios for an annular ring in a cylindrical tank as obtained by various methods (ref. 4.6)"
+  book_page: 109
+  pdf_page: 115
+  axes: { x: { name: z_over_R, min: 0.0, max: 0.25 }, y: { name: gamma, min: 0.0, max: 0.07 } }
+  conditions: "(h - ds)/R = 2.11; ring area 0.235 pi R^2; water (legend); R = 15.1 cm (Table 4.1 heading)"
+  original_reference:
+    citation: "J. P. O'Neill, Final Report on an Experimental Investigation of Sloshing, STL/TR-59-0000-09960, Space Technology Laboratories, Inc., March 1960, DDC AD-238107 (SP-106 ref. 4.6, p. 141)"
+    status: primary_cited_not_yet_read
+miles_equation:
+  number: "4.16"
+  book_page: 123
+  pdf_page: 129
+  text: "gamma = 2.83 exp(-4.6 ds/R) C1^(3/2) (z/R)^(1/2), C1 the ring area over the tank area"
+  c1: 0.235
+miles_labels:
+  # As printed on the figure: curve id, coefficient, ds/R.
+  columns: [curve, coefficient, ds_over_R]
+  rows:
+    - [M010, "0.10", "0.253"]
+    - [M080, "0.080", "0.253"]
+    - [M032, "0.032", "0.505"]
+capture:
+  pdf_sha256: ac8a780f9faf95b89f5a36a2e657b0e6f0b3554ad1b9b2a897ca5b6132c9bd88
+  pdf_bytes: 40830259
+  pdf_page: 115
+  render: "pdftoppm -r 600 -f 115 -l 115 -gray (5121 x 6612 px)"
+  axes: "tools/c110_digitize_fig42.py: the four frame lines (straight-line fits to dark-run centres) and the ticks on all four sides (z/R every 0.05, gamma every 0.01), each tick centre intersected with its frame line; 4 corners + 20 ticks fit the affine map (least squares). The scan is not quite affine (the left frame leans 11 px over the plot height, the right one 2 px), which the residual carries."
+  fits: "markers: seeds placed by eye, then outline templates (square half-size 16..22 px, triangle circumradius 21..28 px, half circle 16..22 px) moved +-10 px in 0.5 px steps; fit A maximizes dark on the outline, fit B dark on the outline minus dark on a ring 6..9 px inside. The value is fit B. Curves: followed column by column from a seed at z/R = 0.20 read by eye; at each sampled column fit A is the dark-run centre, fit B a straight line through the run centres of the 12 neighbouring columns (+-12 px), evaluated at the column; the value is fit B."
+  uncertainty_rule: "per axis: calibration max abs residual + max(2 px, |fit A - fit B|) / (px per unit); for triangles the gamma term adds size/4 px, the distance between the centroid (the value) and the middle of the bounding box. A bound, not a standard deviation."
+  original_figure_committed: false
+  scripts:
+    - { path: tools/c110_digitize_common.py, sha256: 4adc1ee7df399c89b6a4653680d25dd553326f1056019d049997040b686e0ccd }
+    - { path: tools/c110_digitize_fig222.py, sha256: b6b6c3edf60b51e82e1a17c87f3613ab7290ec2e6658ff3afba4af491b674a40 }
+    - { path: tools/c110_digitize_fig42.py, sha256: b247724d7890750def28c11bf6353f191a5619cd66b3b7fe0761a5fb886637a0 }
+    - { path: tools/c110_digitize_yaml.py, sha256: da9160d98b5a94842935c761d70eb45b62c8214e47d1c9adb0f2e927701647d0 }
+calibration:
+  max_abs_residual: { z_over_R: 0.00059, gamma: 0.000124 }
+  px_per_unit: { z_over_R: 13393.76, gamma: 33629.95 }
+  columns: [label, z_over_R, gamma, col_px, row_px]
+  points:
+    - [corner, 0.0, 0.0, 1154.73, 3001.71]
+    - [corner, 0.0, 0.07, 1143.31, 644.20]
+    - [corner, 0.25, 0.0, 4497.11, 2998.68]
+    - [corner, 0.25, 0.07, 4498.88, 647.04]
+    - [bottom, 0.05, 0.0, 1821.50, 3001.10]
+    - [top, 0.05, 0.07, 1815.50, 644.77]
+    - [bottom, 0.1, 0.0, 2483.50, 3000.51]
+    - [top, 0.1, 0.07, 2477.00, 645.33]
+    - [bottom, 0.15, 0.0, 3154.50, 2999.90]
+    - [top, 0.15, 0.07, 3151.00, 645.90]
+    - [bottom, 0.2, 0.0, 3822.50, 2999.29]
+    - [top, 0.2, 0.07, 3823.50, 646.47]
+    - [left, 0.0, 0.01, 1153.11, 2667.50]
+    - [right, 0.25, 0.01, 4497.36, 2667.50]
+    - [left, 0.0, 0.02, 1151.48, 2330.50]
+    - [right, 0.25, 0.02, 4497.61, 2329.50]
+    - [left, 0.0, 0.03, 1149.84, 1992.50]
+    - [right, 0.25, 0.03, 4497.87, 1991.50]
+    - [left, 0.0, 0.04, 1148.22, 1657.50]
+    - [right, 0.25, 0.04, 4498.12, 1657.50]
+    - [left, 0.0, 0.05, 1146.60, 1324.50]
+    - [right, 0.25, 0.05, 4498.37, 1323.50]
+    - [left, 0.0, 0.06, 1144.96, 986.50]
+    - [right, 0.25, 0.06, 4498.62, 985.50]
+marker_columns: [id, kind, ds_over_R, table41_method, table41_index, z_over_R, gamma, u_z_over_R, u_gamma, fit_a_px, fit_b_px, size_px]
+markers:
+  - [R253a, square, 0.253, ring_force, 2, 0.1099, 0.02607, 0.0007, 0.00018, [2620.50, 2124.00], [2620.50, 2125.00], 18]
+  - [R253b, square, 0.253, ring_force, 1, 0.1199, 0.02694, 0.0007, 0.00018, [2753.50, 2095.50], [2753.50, 2095.50], 18]
+  - [R253c, square, 0.253, ring_force, 0, 0.1501, 0.02615, 0.0007, 0.00018, [3158.50, 2121.00], [3158.50, 2122.00], 19]
+  - [D253a, triangle, 0.253, drive_force, 2, 0.1099, 0.03112, 0.0007, 0.00035, [2620.50, 1955.00], [2620.50, 1955.00], 22]
+  - [D253b, triangle, 0.253, drive_force, 1, 0.1195, 0.03106, 0.0007, 0.00035, [2748.50, 1957.00], [2748.50, 1957.00], 22]
+  - [D253c, triangle, 0.253, drive_force, 0, 0.1502, 0.02713, 0.0007, 0.00035, [3160.00, 2088.00], [3159.50, 2089.00], 22]
+  - [W253a, dome, 0.253, wave_amplitude_response, 1, 0.2300, 0.04253, 0.0007, 0.00018, [4229.00, 1571.00], [4228.00, 1571.00], 18]
+  - [W253b, dome, 0.253, wave_amplitude_response, 0, 0.2301, 0.04090, 0.0007, 0.00018, [4229.00, 1626.00], [4229.00, 1626.00], 18]
+  - [R505a, square, 0.505, ring_force, 4, 0.1294, 0.00608, 0.0007, 0.00018, [2883.00, 2797.00], [2882.50, 2797.00], 18]
+  - [R505b, square, 0.505, ring_force, 3, 0.1394, 0.00629, 0.0007, 0.00018, [3016.00, 2790.00], [3016.00, 2790.00], 18]
+  - [R505c, square, 0.505, ring_force, 2, 0.1594, 0.00736, 0.0007, 0.00018, [3284.00, 2754.00], [3284.00, 2754.00], 18]
+  - [R505d, square, 0.505, ring_force, 1, 0.1692, 0.00703, 0.0007, 0.00018, [3415.00, 2765.00], [3415.00, 2765.00], 18]
+  - [R505e, square, 0.505, ring_force, 0, 0.1891, 0.00844, 0.0007, 0.00018, [3681.50, 2717.50], [3681.50, 2717.50], 18]
+  - [D505a, triangle, 0.505, drive_force, 4, 0.1296, 0.00761, 0.0007, 0.00035, [2885.50, 2745.00], [2884.50, 2745.50], 22]
+  - [D505b, triangle, 0.505, drive_force, 3, 0.1394, 0.00918, 0.0007, 0.00035, [3016.00, 2693.00], [3016.50, 2693.00], 22]
+  - [D505c, triangle, 0.505, drive_force, 2, 0.1593, 0.00898, 0.0007, 0.00035, [3285.00, 2699.00], [3283.50, 2699.50], 22]
+  - [D505d, triangle, 0.505, drive_force, 1, 0.1695, 0.00923, 0.0007, 0.00035, [3419.00, 2691.00], [3419.00, 2691.00], 22]
+  - [D505e, triangle, 0.505, drive_force, 0, 0.1889, 0.01203, 0.0007, 0.00035, [3679.00, 2597.00], [3679.00, 2597.00], 22]
+  - [W505a, dome, 0.505, wave_amplitude_response, 1, 0.2096, 0.02419, 0.0007, 0.00018, [3955.50, 2187.50], [3956.00, 2188.00], 18]
+  - [W505b, dome, 0.505, wave_amplitude_response, 0, 0.2098, 0.02291, 0.0007, 0.00018, [3958.50, 2231.00], [3958.50, 2231.00], 19]
+curve_columns: [curve, printed_coefficient, printed_ds_over_R, col_px, row_a_px, row_b_px, z_over_R, gamma, u_gamma]
+curves:
+  - [M010, 0.100, 0.253, 1952, 2177.50, 2177.75, 0.0600, 0.02450, 0.00018]
+  - [M010, 0.100, 0.253, 2220, 2048.50, 2049.08, 0.0800, 0.02833, 0.00018]
+  - [M010, 0.100, 0.253, 2487, 1934.50, 1934.83, 0.1000, 0.03172, 0.00018]
+  - [M010, 0.100, 0.253, 2889, 1783.50, 1783.08, 0.1300, 0.03623, 0.00018]
+  - [M010, 0.100, 0.253, 3156, 1690.50, 1690.58, 0.1500, 0.03898, 0.00018]
+  - [M010, 0.100, 0.253, 3558, 1567.00, 1567.04, 0.1800, 0.04265, 0.00018]
+  - [M010, 0.100, 0.253, 3826, 1486.00, 1486.38, 0.2000, 0.04505, 0.00018]
+  - [M010, 0.100, 0.253, 4094, 1411.50, 1411.25, 0.2200, 0.04728, 0.00018]
+  - [M080, 0.080, 0.253, 1952, 2339.50, 2339.33, 0.0600, 0.01970, 0.00018]
+  - [M080, 0.080, 0.253, 2220, 2234.50, 2235.00, 0.0800, 0.02280, 0.00018]
+  - [M080, 0.080, 0.253, 2488, 2143.50, 2143.75, 0.1000, 0.02551, 0.00018]
+  - [M080, 0.080, 0.253, 2889, 2025.50, 2024.83, 0.1300, 0.02904, 0.00018]
+  - [M080, 0.080, 0.253, 3157, 1949.50, 1950.08, 0.1500, 0.03127, 0.00018]
+  - [M080, 0.080, 0.253, 3559, 1851.50, 1851.17, 0.1800, 0.03421, 0.00018]
+  - [M080, 0.080, 0.253, 3826, 1785.50, 1786.00, 0.2000, 0.03614, 0.00018]
+  - [M080, 0.080, 0.253, 4094, 1725.50, 1725.21, 0.2200, 0.03795, 0.00018]
+  - [M032, 0.032, 0.505, 1953, 2741.50, 2742.08, 0.0600, 0.00772, 0.00018]
+  - [M032, 0.032, 0.505, 2221, 2698.50, 2699.08, 0.0800, 0.00900, 0.00018]
+  - [M032, 0.032, 0.505, 2489, 2665.50, 2664.83, 0.1000, 0.01001, 0.00018]
+  - [M032, 0.032, 0.505, 3292, 2577.50, 2577.75, 0.1600, 0.01260, 0.00018]
+  - [M032, 0.032, 0.505, 3560, 2553.00, 2552.92, 0.1800, 0.01334, 0.00018]
+  - [M032, 0.032, 0.505, 3828, 2528.50, 2528.08, 0.2000, 0.01408, 0.00018]
+  - [M032, 0.032, 0.505, 4096, 2506.50, 2506.79, 0.2200, 0.01471, 0.00018]
+curve_fit:
+  columns: [curve, printed_coefficient, least_squares_coefficient]
+  rows:
+    - [M010, 0.100, 0.1006]
+    - [M080, 0.080, 0.0807]
+    - [M032, 0.032, 0.0315]
+findings:
+  # Recomputed by the test from the rows above and sp106_table4_1.yaml.
+  markers_outside_table_tolerance: [W253b]
+  curve_points_outside_label_tolerance: [M010@3156, M010@3558, M010@3826, M010@4094, M080@2488, M080@2889, M080@3157, M080@3559, M080@3826, M080@4094, M032@3292, M032@3560, M032@3828, M032@4096]
+  notes:
+    - "W253b (the lower half circle at z/R 0.23) sits at gamma 0.0409; Table 4.1 prints 0.040 (tolerance 0.00068). The upper one, 0.0425, matches 0.042. If the half circle's reference point were its flat base, not the middle of its outline, both 0.253 values would match and both 0.505 values (0.023, 0.024) would still be within 0.00068 of the base; SP-106 does not say which point of the symbol is the datum. Left as recorded, the tolerance is not changed after the fact."
+    - "[推導] Least squares of the traced points on c sqrt(z/R) (`curve_fit` above) gives c = 0.1006, 0.0807, 0.0315, against the labels 0.10, 0.080, 0.032. Eq. (4.16) with C1 = 0.235 gives 0.1007 at ds/R = 0.253 and 0.0316 at 0.505: the curves labelled 0.10 and 0.032 look drawn from those unrounded values, the labels rounded (found after the comparison above was run; not a pass condition)."
+    - "The curve labelled 0.080 sqrt(z/R), ds/R = 0.253, is not eq. (4.16) at any ds/R in Table 4.1 (eq. 4.16 gives 0.080 at ds/R = 0.30). SP-106 does not explain it."

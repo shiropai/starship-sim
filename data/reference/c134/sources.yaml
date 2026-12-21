@@ -1,0 +1,598 @@
+# D-55 / C134 — tank self-pressurization, pressurant collapse, thermal
+# stratification and cryogenic transfer-line cooldown: public NASA / NBS test
+# reports, each value with its test conditions and page.
+# General rule (Duet.md, 第七批 R-資料): only data/reference/c134/ and
+# tests/lint/c134_sources.test.ts are added; data/*.yaml is not changed.
+# All numbers were read on 2026-12-16 from the PDF text layer and checked
+# against a render of the page where the text layer was unclear (noted).
+# Quotes from scanned reports keep the printed words; OCR letter spacing
+# ("t e s t") and spaces inside numbers ("2. 52") are removed.
+# Starship / Raptor 3 tank and line data are not public: record
+# starship_v3_tanks is unverified and carries no number.
+read_date: "2026-12-16"
+
+documents:
+  tn_d7638:
+    title: "Pressurant Requirements for Discharge of Liquid Methane from a 1.52-Meter- (5-Ft-) Diameter Spherical Tank Under Both Static and Slosh Conditions"
+    author: "Richard L. DeWitt, Thomas O. McIntire"
+    publisher: "NASA Technical Note TN D-7638, Lewis Research Center"
+    date: "1974-05"
+    ntrs: "19740019160"
+    url: "https://ntrs.nasa.gov/citations/19740019160"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19740019160/downloads/19740019160.pdf"
+    pdf_bytes: 12803918
+    pdf_sha256: "6dc52a4df6b0e09959537d454ea197a472edf11fed79efd064e3337afbb8a492"
+  tm_x2013:
+    title: "Comparison of Experimental and Calculated Helium Requirements for Pressurization of a Centaur Liquid Oxygen Tank"
+    author: "Raymond F. Lacovic"
+    publisher: "NASA Technical Memorandum TM X-2013, Lewis Research Center"
+    date: "1970-05"
+    ntrs: "19700018327"
+    url: "https://ntrs.nasa.gov/citations/19700018327"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19700018327/downloads/19700018327.pdf"
+    pdf_bytes: 2020712
+    pdf_sha256: "bab35d62bb8483aec05a5f35399ff92a44bbdb35a4df684c0bf571eb0dc820b1"
+  tm_103804:
+    title: "Self-Pressurization of a Flightweight Liquid Hydrogen Storage Tank Subjected to Low Heat Flux"
+    author: "M. M. Hasan, C. S. Lin, N. T. Van Dresar"
+    publisher: "NASA Technical Memorandum 103804, Lewis Research Center (1991 ASME/AIChE National Heat Transfer Conference, Minneapolis, July 28-31, 1991)"
+    date: "1991-07"
+    ntrs: "19910011011"
+    url: "https://ntrs.nasa.gov/citations/19910011011"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19910011011/downloads/19910011011.pdf"
+    pdf_bytes: 4110424
+    pdf_sha256: "b08568a71c7678dfd63c93ac93c35b2737df48cedd36f4147fd6c009ce351513"
+  nbs_9264:
+    title: "Cooldown of Cryogenic Transfer Lines - An Experimental Report"
+    author: "J. A. Brennan, E. G. Brentari, R. V. Smith, W. G. Steward"
+    publisher: "National Bureau of Standards Report 9264 (NASA-CR-81338)"
+    date: "1966-11-07"
+    ntrs: "19670007291"
+    url: "https://ntrs.nasa.gov/citations/19670007291"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19670007291/downloads/19670007291.pdf"
+    pdf_bytes: 4570342
+    pdf_sha256: "b270c4da6c0cebefa85f00c462b0f1aad40b212aa91ee1b5d8314bc0cd72f960"
+  dequay_2010:
+    title: "A History of Collapse Factor Modeling and Empirical Data for Cryogenic Propellant Tanks"
+    author: "Laurence de Quay (NASA Stennis Space Center), B. Keith Hodge (Mississippi State University)"
+    publisher: "AIAA paper (American Institute of Aeronautics and Astronautics page footer); NASA Stennis report SSTI-8080-0052"
+    date: "2010-07"
+    date_note: "No date printed on the paper; 2010-07-25 is the NTRS publication date."
+    ntrs: "20100026018"
+    url: "https://ntrs.nasa.gov/citations/20100026018"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20100026018/downloads/20100026018.pdf"
+    pdf_bytes: 1552320
+    pdf_sha256: "1ec8f3619c9d99529b097a4ea3dff38ba8eb672aa1e980bd1157d61ef3c3b413"
+
+# Value names that start with condition_ are test conditions; every data
+# record carries at least two of them (pass criterion: 每組數據附試驗條件與頁碼).
+records:
+  - id: lch4_pressurant_static
+    category: pressurant_collapse
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 LCH4 main-tank pressurization (autogenous methane; not public)"
+    similarity: "Same propellant (liquid methane) pressurized with its own vapor (GCH4) and with helium, at a tank pressure of the same order as flight tanks, so condensation of the pressurant on the cold wall and liquid, the effect that sets the collapse, is the same physical process."
+    not_similar: "A 1.52 m sphere at 50 psia with 231-638 s expulsions and nominal 222 or 333 K inlet gas, in 1 g with no flight acceleration; Starship tanks are 9 m diameter cylinders, expel in minutes under up to several g with a different inlet temperature, wall material and surface-to-volume ratio. Masses do not scale directly."
+    applicability: "LCH4, 1.52 m sphere, 50 psia, 90 % expulsion, 219-638 s, inlet gas 222 / 333 K, static tank"
+    document: tn_d7638
+    values:
+      - name: condition_tank_diameter
+        value: 1.52
+        unit: m
+        page_pdf: 83
+        page_printed: 79
+        quote: "expulsion of liquid methane (LCH4) from a 1.52-meter- (5-ft-) diameter spherical tank"
+      - name: condition_expelled_fraction
+        value: 90
+        unit: "%"
+        page_pdf: 83
+        page_printed: 79
+        quote: "The necessary quantities of these gases to expel 90 percent of the LCH4 propellant (an average of 651 kg or 1435 lb)"
+      - name: condition_average_expelled_mass
+        value: { kg: 651, lb: 1435 }
+        unit: "kg (lb)"
+        page_pdf: 83
+        page_printed: 79
+        quote: "(an average of 651 kg or 1435 lb)"
+      - name: condition_tank_pressure
+        value: 50
+        unit: psia
+        page_pdf: 83
+        page_printed: 79
+        quote: "at a nominal operating pressure of 34.47x10^4 newtons per square meter (50 psia)"
+        quote_note: "The scan prints the exponent as 34.47xlO4."
+      - name: condition_inlet_gas_temperature
+        value: { K: [222, 333], R: [400, 600] }
+        unit: "K (deg R)"
+        page_pdf: 83
+        page_printed: 79
+        quote: "using nominal inlet gas temperatures of 222 and 333 K (400 and 600 deg R)"
+      - name: condition_initial_fill
+        value: 2
+        unit: "% ullage"
+        page_pdf: 20
+        page_printed: 16
+        quote: "The spherical test tank was filled from the bottom to approximately a 2 percent ullage condition."
+      - name: condition_ramp_start
+        value: 1
+        unit: atm
+        page_pdf: 21
+        page_printed: 17
+        quote: "An initially vented tank containing two-phase methane was ramp pressurized from 1 atmosphere to a new pressure"
+      - name: gch4_pressurant_mass
+        value: { kg: [7.0, 10.1], lb: [15.5, 22.2] }
+        unit: "kg (lb)"
+        page_pdf: 83
+        page_printed: 79
+        quote: "The quantities of GCH4 required to expel the LCH4 propellant were between 7.0 and 10.1 kilograms (15.5 and 22.2 lb)"
+      - name: gch4_expulsion_time
+        value: [231, 638]
+        unit: s
+        page_pdf: 83
+        page_printed: 79
+        quote: "for an expulsion time range of 231 to 638 seconds"
+      - name: gch4_condensed_mass
+        value: { kg: [1.9, 3.2], lb: [4.3, 7.0] }
+        unit: "kg (lb)"
+        page_pdf: 83
+        page_printed: 79
+        quote: "The amounts of pressurant condensed were between 1.9 and 3.2 kilograms (4.3 and 7.0 lb)"
+      - name: gch4_condensed_fraction
+        value: [28, 33]
+        unit: "% of pressurant added"
+        page_pdf: 83
+        page_printed: 79
+        quote: "these quantities represent between 28 and 33 percent of the pressurant added during expulsion"
+      - name: gn2_pressurant_mass
+        value: { kg: [20.7, 32.9], lb: [45.7, 72.5] }
+        unit: "kg (lb)"
+        page_pdf: 83
+        page_printed: 79
+        quote: "The quantities of GN2 required to expel the LCH4 propellant were between 20.7 and 32.9 kilograms (45.7 and 72.5 lb)"
+      - name: gn2_expulsion_time
+        value: [232, 568]
+        unit: s
+        page_pdf: 83
+        page_printed: 79
+        quote: "for an expulsion time range of 232 to 568 seconds"
+      - name: gn2_dissolved_mass
+        value: [12.7, 23.8]
+        unit: kg
+        page_pdf: 83
+        page_printed: 79
+        quote: "The amounts of pressurant dissolved were between 12.7 and 23.8 kilograms (28 to 52.5 lb)"
+      - name: gn2_dissolved_fraction
+        value: [61, 73]
+        unit: "% of pressurant added"
+        page_pdf: 84
+        page_printed: 80
+        quote: "these quantities represent between 61 and 73 percent of the pressurant added during expulsion"
+      - name: ghe_pressurant_mass
+        value: { kg: [1.76, 1.98], lb: [3.88, 4.36] }
+        unit: "kg (lb)"
+        page_pdf: 84
+        page_printed: 80
+        quote: "The quantities of GHe required during expulsion were between 1.76 and 1.98 kilograms (3.88 and 4.36 lb)"
+      - name: ghe_expulsion_time
+        value: [223, 622]
+        unit: s
+        page_pdf: 84
+        page_printed: 80
+        quote: "for an expulsion time range of 223 to 622 seconds"
+      - name: gh2_pressurant_mass
+        value: { kg: [0.85, 1.00], lb: [1.88, 2.20] }
+        unit: "kg (lb)"
+        page_pdf: 84
+        page_printed: 80
+        quote: "The GH2 requirements were between 0.85 and 1.00 kilograms (1.88 and 2.20 lb)"
+      - name: gh2_expulsion_time
+        value: [219, 567]
+        unit: s
+        page_pdf: 84
+        page_printed: 80
+        quote: "for a time range of 219 to 567 seconds"
+
+  - id: lch4_pressurant_slosh
+    category: stratification
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 LCH4 tank under propellant slosh (not public)"
+    similarity: "Same propellant and autogenous GCH4 pressurant; slosh mixes warm ullage gas into subcooled liquid, which is the mechanism by which slosh raises pressurant demand and heats the liquid in any methane tank."
+    not_similar: "Lateral slosh imposed at the tank natural frequency with fixed amplitude in a 1.52 m sphere; flight slosh in a 9 m cylinder with baffles of another design has a different frequency, amplitude and damping, so the multipliers are an order-of-magnitude guide only."
+    applicability: "LCH4, 1.52 m sphere, 50 psia, GCH4 pressurant, slosh at natural frequency with 2.23 cm amplitude, with and without baffles"
+    document: tn_d7638
+    values:
+      - name: condition_slosh_amplitude
+        value: 2.23
+        unit: cm
+        page_pdf: 84
+        page_printed: 80
+        quote: "Slosh Expulsions at Natural Frequency and *2.23-Centimeters ... Amplitude With and Without Baffles"
+        quote_note: "The asterisk stands for the plus-minus sign; the inch value in the same heading reads 0.88 in the table of contents (PDF p. 4) and is not used."
+      - name: condition_tank_pressure
+        value: 50
+        unit: psia
+        page_pdf: 83
+        page_printed: 79
+        quote: "at a nominal operating pressure of 34.47x10^4 newtons per square meter (50 psia)"
+      - name: gch4_mass_factor_unbaffled
+        value: [2.7, 3.1]
+        unit: "x static"
+        page_pdf: 84
+        page_printed: 80
+        quote: "Using GCH4, pressurant mass requirements for unbaffled slosh expulsions are greatly increased over those required for a static tank. The increase was a factor of between 2.7 and 3.1."
+      - name: gch4_mass_factor_baffled
+        value: [3.9, 4.6]
+        unit: "x static"
+        page_pdf: 84
+        page_printed: 80
+        quote: "Using GCH4, the requirements for baffled slosh expulsions were increased by a factor of between 3.9 to 4.6 over those required for a static tank."
+      - name: gch4_condensation_factor_unbaffled
+        value: [5.7, 7.6]
+        unit: "x static"
+        page_pdf: 84
+        page_printed: 80
+        quote: "The increase was a factor of 5.7 to 7.6 in the case without baffles"
+      - name: gch4_condensation_factor_baffled
+        value: [9.9, 12.3]
+        unit: "x static"
+        page_pdf: 84
+        page_printed: 80
+        quote: "and 9.9 to 12.3 for the case with baffles"
+      - name: liquid_heated_unbaffled
+        value: { heated_pct: 50, within_5_5K_of_saturation_pct: 37 }
+        unit: "% of liquid"
+        page_pdf: 84
+        page_printed: 80
+        quote: "At least 50 percent of the liquid showed some heating for the unbaffled tank (37 percent or more was within 5.5 K (10 deg R) of being saturated)."
+        note: "The key within_5_5K_of_saturation_pct names the 5.5 K band; 5.5 is a label, not a value."
+      - name: liquid_heated_baffled
+        value: { heated_pct: 70, within_5_5K_of_saturation_pct: 59 }
+        unit: "% of liquid"
+        page_pdf: 84
+        page_printed: 80
+        quote: "At least 70 percent of the liquid showed heating for the baffled configuration (59 percent or more was within 5.5 K (10 deg R) of being saturated)."
+
+  - id: lch4_collapse_factor_compilation
+    category: pressurant_collapse
+    source_kind: secondary
+    secondary_of: tn_d7638
+    analog: true
+    analog_of: "Starship V3 LCH4 main-tank pressurant collapse factor (not public)"
+    similarity: "Collapse factor (actual / ideal pressurant mass) for the same TN D-7638 LCH4 runs; it is the dimensionless form a tank model uses directly."
+    not_similar: "Same tank and conditions as lch4_pressurant_static; the factors were computed by de Quay and Hodge from the TN D-7638 data, not printed in TN D-7638 itself."
+    applicability: "TN D-7638 runs 6, 11, 36, 40, 41, 99 only"
+    document: dequay_2010
+    note: "Run numbers, times and pressures were cross-checked against TN D-7638 (tests below). The collapse-factor arithmetic itself is de Quay and Hodge's and is not re-derived here."
+    definition: "\"Collapse Factor\" is defined as the ratio of actual-to-ideal pressurant gas requirements for both tank pressurization and pressurized propellant expulsion from a cryogenic propellant run tank."
+    definition_page_pdf: 4
+    definition_page_printed: 4
+    values:
+      - name: condition_tank_volume
+        value: 489.5
+        unit: gal
+        page_pdf: 6
+        page_printed: 6
+        quote: "4 36 489.5 Sphere LCH4 3.62 61.5 389.2 49.3 He 407 1.769"
+      - name: condition_reference_4
+        value: 7638
+        unit: "NASA TN D number"
+        page_pdf: 24
+        page_printed: 24
+        quote: "4 DeWitt, R. L., & McIntire, T. O., \"Pressurant Requirements for Discharge of Liquid Methane from a 1.52- Meter- (5-ft-) Diameter Spherical Tank Under Both Static and Slosh Conditions,\" NASA-TN-D-7638, 1974."
+      - name: run_36
+        value: { run: 36, flow_lb_s: 3.62, flow_gpm: 61.5, time_s: 389.2, pressure_psia: 49.3, pressurant: He, inlet_R: 407, collapse_factor: 1.769 }
+        unit: "lb/s, gpm, s, psia, deg R, 1"
+        page_pdf: 6
+        page_printed: 6
+        quote: "4 36 489.5 Sphere LCH4 3.62 61.5 389.2 49.3 He 407 1.769"
+      - name: run_41
+        value: { run: 41, flow_lb_s: 3.625, flow_gpm: 61.5, time_s: 390.3, pressure_psia: 49.5, pressurant: He, inlet_R: 407, collapse_factor: 2.431 }
+        unit: "lb/s, gpm, s, psia, deg R, 1"
+        page_pdf: 6
+        page_printed: 6
+        quote: "4 41 489.5 Sphere LCH4 3.625 61.5 390.3 49.5 He 407 2.431"
+      - name: run_40
+        value: { run: 40, flow_lb_s: 2.332, flow_gpm: 39.5, time_s: 598.5, pressure_psia: 49.5, pressurant: He, inlet_R: 596, collapse_factor: 2.423 }
+        unit: "lb/s, gpm, s, psia, deg R, 1"
+        page_pdf: 6
+        page_printed: 6
+        quote: "4 40 489.5 Sphere LCH4 2.332 39.5 598.5 49.5 He 596 2.423"
+      - name: run_6
+        value: { run: 6, flow_lb_s: 2.244, flow_gpm: 38.1, time_s: 632.8, pressure_psia: 49.5, pressurant: GCH4, inlet_R: 407, collapse_factor: 2.352 }
+        unit: "lb/s, gpm, s, psia, deg R, 1"
+        page_pdf: 6
+        page_printed: 6
+        quote: "4 6 489.5 Sphere LCH4 2.244 38.1 632.8 49.5 GCH4 407 2.352"
+      - name: run_11
+        value: { run: 11, flow_lb_s: 6.137, flow_gpm: 104.6, time_s: 233.5, pressure_psia: 49.2, pressurant: GCH4, inlet_R: 608, collapse_factor: 2.550 }
+        unit: "lb/s, gpm, s, psia, deg R, 1"
+        page_pdf: 6
+        page_printed: 6
+        quote: "4 11 489.5 Sphere LCH4 6.137 104.6 233.5 49.2 GCH4 608 2.550"
+      - name: run_99
+        value: { run: 99, flow_lb_s: 3.823, flow_gpm: 65.1, time_s: 377.7, pressure_psia: 49.5, pressurant: GN2, inlet_R: 603, collapse_factor: 5.247, dissolved_pct: 69.3 }
+        unit: "lb/s, gpm, s, psia, deg R, 1, %"
+        page_pdf: 6
+        page_printed: 6
+        quote: "4 99 489.5 Sphere LCH4 3.823 65.1 377.7 49.5 GN 603 (5) 5.247 ... (5) Data shows 69.3% of added GN pressurant gas dissolved into upper layer of LCH4 propellant"
+        note: "The paper writes GN for gaseous nitrogen."
+
+  - id: lox_helium_centaur
+    category: pressurant_collapse
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 LOX tank pressurization (autogenous oxygen; not public)"
+    similarity: "Liquid oxygen at near-saturated conditions (saturated at 25 psia) pressurized during ramp and expulsion in a full-scale flight-shaped tank; helium mass measured and compared with a Lewis computer model."
+    not_similar: "Helium pressurant, not autogenous GOX; a thick-walled (about 10x flight) ellipsoidal Centaur tank about 3 m across with 34-40 psia during expulsion. Starship uses hot GOX in a 9 m cylinder."
+    applicability: "LOX saturated at 25 psia; ellipsoid 10 ft x 6.71 ft; helium injected into ullage; expulsion 0.81 ft3/s; 34-40 psia"
+    document: tm_x2013
+    values:
+      - name: condition_tank_shape
+        value: { major_diameter_ft: 10, major_diameter_m: 3.02, minor_diameter_ft: 6.71, minor_diameter_m: 2.05 }
+        unit: "ft (m)"
+        page_pdf: 7
+        page_printed: 3
+        quote: "The test facility consisted of a 10-foot (3.02-m) major diameter and 6.71-foot (2.05-m) minor diameter, ellipsoidal liquid oxygen tank"
+        quote_note: "10 ft is 3.048 m; the printed metric value 3.02 m is kept as printed."
+      - name: condition_wall_thickness_ratio
+        value: 10
+        unit: "x flight"
+        page_pdf: 7
+        page_printed: 3
+        quote: "These wall thicknesses are approximately 10 times greater than the flight-vehicle wall thicknesses."
+      - name: condition_lox_saturation
+        value: { psia: 25, N_cm2: 17.2 }
+        unit: "psia (N/cm2)"
+        page_pdf: 17
+        page_printed: 13
+        quote: "aThe liquid oxygen was saturated at 25 psia (17.2 N/cm2) for all tests."
+      - name: condition_expulsion_flow
+        value: { ft3_s: 0.81, m3_s: 0.23 }
+        unit: "ft3/s (m3/s)"
+        page_pdf: 16
+        page_printed: 12
+        quote: "The expulsion flow rate was constant at 0.81 cubic feet per second (0.23 m3/sec) for all tests."
+      - name: condition_table_ii_parameters
+        value: { test_10_time_s: 415, test_10_inlet_R: 255, test_12B_time_s: 47, test_12B_pressure_psia: 34.8, test_13A_time_s: 120, test_14A_time_s: 242, test_14A_pressure_psia: 40.0 }
+        unit: "s, deg R, psia"
+        page_pdf: 17
+        page_printed: 13
+        quote: "TABLE II(a): 7 ... 34.0 ... 415 ... b10 ... 255 142; 12B 308 8.7 ... 47 34.8 24.0 ... 520 289; 13A 11 .3 ... 120 ... 527 292; 14A 11 .3 40.0 27.6 242 25.0 17.2 45.0 31.0 525 291"
+        quote_note: "Table II(a) uses down arrows for repeated values; test 10 shares the 415 s expulsion time of test 7, checked on a 110 dpi render of PDF p. 17. Test-name keys (10, 12B, 13A, 14A) are labels."
+      - name: table_ii_b
+        value:
+          - [7, 19.52, 8.87, 19.25, 8.75, -1.4]
+          - [8, 19.20, 8.73, 19.15, 8.70, -0.4]
+          - [9, 21.28, 9.67, 21.49, 9.77, 1.0]
+          - [10, 23.05, 10.47, 22.90, 10.42, -0.7]
+          - ["11A", 11.35, 5.15, 11.12, 5.06, -2.0]
+          - ["11B", 6.55, 2.97, 6.38, 2.90, -2.6]
+          - ["12A", 16.43, 7.47, 16.50, 6.60, 0.4]
+          - ["12B", 2.52, 1.14, 2.38, 1.08, -5.6]
+          - ["13A", 6.80, 3.09, 6.83, 3.10, 0.4]
+          - ["13B", 12.00, 5.45, 11.82, 5.37, -1.5]
+          - ["14A", 11.85, 5.38, 12.31, 5.60, 3.9]
+          - ["14B", 10.75, 4.89, 10.49, 4.73, -3.3]
+        columns: [test, experimental_lb, experimental_kg, calculated_lb, calculated_kg, percent_deviation]
+        unit: "lb, kg, lb, kg, % ((Mc - Me)/Mc x 100)"
+        page_pdf: 17
+        page_printed: 13
+        quote: "TABLE II(b) Comparison of experimental and calculated helium requirements. 7 19.52 8.87 19.25 8.75 -1.4; 8 19.20 8.73 19.15 8.70 -.4; 9 21.28 9.67 21.49 9.77 +1.0; 10 23.05 10.47 22.90 10.42 -.7; 11A 11.35 5.15 11.12 5.06 -2.0; 11B 6.55 2.97 6.38 2.90 -2.6; 12A 16.43 7.47 16.50 6.60 +.4; 12B 2.52 1.14 2.38 1.08 -5.6; 13A 6.80 3.09 6.83 3.10 +.4; 13B 12.00 5.45 11.82 5.37 -1.5; 14A 11.85 5.38 12.31 5.60 +3.9; 14B 10.75 4.89 10.49 4.73 -3.3"
+        quote_note: "Read from a 110 dpi render of PDF p. 17 (the text layer drops the plus sign of 14A). The printed calculated kg for 12A (6.60) does not match 16.50 lb (7.48 kg); it is kept as printed and flagged in the test."
+        number_match: table
+      - name: ramp_tests_deviation
+        value: { max_pct: 13.4, mean_pct: 7.6, tests: 14 }
+        unit: "%"
+        page_pdf: 25
+        page_printed: 21
+        quote: "For the 14 ramp tests, the maximum percent deviation between the calculated and experimental helium requirements was 13.4 percent, and the average percent deviation 7.6 percent."
+      - name: ullage_injection_expulsion_deviation
+        value: { max_pct: 5.6, mean_pct: 1.9, tests: 12 }
+        unit: "%"
+        page_pdf: 25
+        page_printed: 21
+        quote: "For the 12 expulsion tests with the helium injected directly into the tank ullage, the maximum percent deviation between the calculated and experimental helium requirements was 5.6 percent, and the average percent deviation 1.9 percent."
+      - name: submerged_injection_expulsion_deviation
+        value: { max_pct: 13.6, mean_pct: 5.5, tests: 10 }
+        unit: "%"
+        page_pdf: 25
+        page_printed: 21
+        quote: "For the 10 expulsion tests with the helium injected directly beneath the liquid surface, the maximum percent deviation between the calculated and experimental helium requirements was 13.6 percent, and the average percent deviation 5.5 percent."
+      - name: submerged_vs_ullage_helium
+        value: { submerged_test_16_kg: 4.00, ullage_test_8_kg: 8.70, extra_gox_in_ullage_kg: 60 }
+        unit: kg
+        page_pdf: 24
+        page_printed: 20
+        quote: "it took less than half as much helium for injection beneath the liquid surface, (8.90 lb (4.00 kg) as compared with 19.15 lb (8.70 kg)) ... the gaseous oxygen in the ullage at the end of expulsion for helium injection beneath the liquid surface (test 16) was calculated to be more than 130 pounds (60 kg) greater"
+        note: "8.70 kg for test 8 equals the calculated (not experimental) value in Table II(b); the text compares those two numbers as printed."
+
+  - id: lox_collapse_factor_compilation
+    category: pressurant_collapse
+    source_kind: secondary
+    secondary_of: tm_x2013
+    analog: true
+    analog_of: "Starship V3 LOX tank pressurant collapse factor (not public)"
+    similarity: "Collapse factors for four of the TM X-2013 LOX expulsion tests with helium (tests 10, 12B, 13A, 14A)."
+    not_similar: "Same tank and conditions as lox_helium_centaur; the factors are de Quay and Hodge's computation, not printed in TM X-2013."
+    applicability: "TM X-2013 Table II tests 10, 12B, 13A, 14A only"
+    document: dequay_2010
+    values:
+      - name: condition_tank_volume
+        value: 2596
+        unit: gal
+        page_pdf: 6
+        page_printed: 6
+        quote: "6 12B 2596 Oblate Spheroid LOX 57.7 363.5 47 34 He 520 2.432"
+      - name: condition_reference_6
+        value: 2013
+        unit: "NASA TM X number"
+        page_pdf: 25
+        page_printed: 25
+        quote: "6 Lacovic, R. F., \"Comparison of Experimental and Calculated Helium Requirements for Pressurization of a Centaur Liquid Oxygen Tank,\" NASA-TM-X-2013, 1970."
+      - name: test_12B
+        value: { flow_lb_s: 57.7, flow_gpm: 363.5, time_s: 47, pressure_psia: 34, inlet_R: 520, collapse_factor: 2.432 }
+        unit: "lb/s, gpm, s, psia, deg R, 1"
+        page_pdf: 6
+        page_printed: 6
+        quote: "6 12B 2596 Oblate Spheroid LOX 57.7 363.5 47 34 He 520 2.432"
+      - name: test_13A
+        value: { flow_lb_s: 57.7, flow_gpm: 363.5, time_s: 120, pressure_psia: 34, inlet_R: 527, collapse_factor: 2.605 }
+        unit: "lb/s, gpm, s, psia, deg R, 1"
+        page_pdf: 6
+        page_printed: 6
+        quote: "6 13A 2596 Oblate Spheroid LOX 57.7 363.5 120 34 He 527 2.605"
+      - name: test_10
+        value: { flow_lb_s: 57.7, flow_gpm: 363.5, time_s: 415, pressure_psia: 34, inlet_R: 255, collapse_factor: 1.304 }
+        unit: "lb/s, gpm, s, psia, deg R, 1"
+        page_pdf: 6
+        page_printed: 6
+        quote: "6 10 2596 Oblate Spheroid LOX 57.7 363.5 415 34 He 255 1.304"
+      - name: test_14A
+        value: { flow_lb_s: 57.7, flow_gpm: 363.5, time_s: 242, pressure_psia: 40, inlet_R: 525, collapse_factor: 1.961 }
+        unit: "lb/s, gpm, s, psia, deg R, 1"
+        page_pdf: 6
+        page_printed: 6
+        quote: "6 14A 2596 Oblate Spheroid LOX 57.7 363.5 242 40 He 525 1.961"
+
+  - id: lh2_self_pressurization
+    category: self_pressurization
+    source_kind: primary
+    analog: true
+    analog_of: "Self-pressurization and thermal stratification of a closed (locked-up) Starship cryogenic tank (not public)"
+    similarity: "Measured pressure-rise rate of a locked-up cryogenic tank against the homogeneous (well-mixed) model, at fixed heat flux in 1 g: the ratio shows how much stratification speeds up pressure rise, which is the quantity a lumped tank model must correct for."
+    not_similar: "Liquid hydrogen, not LOX or LCH4 (different density, latent heat and boiling point); a 4.89 m3 multilayer-insulated tank with heat flux of 0.35-3.5 W/m2. A launch-pad or coast-phase Starship tank sees much higher heat flux. The rates are not transferable; the measured-to-homogeneous ratio trend is the usable result."
+    applicability: "LH2, 4.89 m3 tank, 83-84 % fill, 0.35-3.5 W/m2, 117-200 kPa, normal gravity"
+    document: tm_103804
+    values:
+      - name: condition_tank_volume
+        value: 4.89
+        unit: m3
+        page_pdf: 2
+        page_printed: 1
+        quote: "self-pressurization and thermal stratification of a 4.89 m3 liquid hydrogen (LH2) storage tank subjected to low heat flux (0.35, 2.0, and 3.5 W/m2) under normal gravity conditions"
+      - name: condition_fill_level
+        value: [83, 84]
+        unit: "% by volume"
+        page_pdf: 2
+        page_printed: 1
+        quote: "Tests were performed at fill levels of 83 to 84 percent (by volume)."
+      - name: condition_heat_flux
+        value: [0.35, 2.0, 3.5]
+        unit: W/m2
+        page_pdf: 2
+        page_printed: 1
+        quote: "subjected to low heat flux (0.35, 2.0, and 3.5 W/m2)"
+      - name: table_1
+        value:
+          - [0.35, [121, 128], 0.223, null, 0.198, 1.13]
+          - [2.0, [159, 172], 3.47, 3.63, 1.46, 2.38]
+          - [3.5, [186, 200], 8.14, 8.27, 2.63, 3.10]
+        columns: [heat_flux_W_m2, pressure_kPa, rate_steady_boiloff_kPa_hr, rate_isothermal_kPa_hr, rate_homogeneous_kPa_hr, measured_to_homogeneous_ratio]
+        unit: "W/m2, kPa, kPa/hr, kPa/hr, kPa/hr, 1"
+        page_pdf: 5
+        page_printed: 4
+        quote: "TABLE 1. - COMPARISON OF MEASURED PRESSURE RISE RATES WITH HOMOGENEOUS THEORY. Heat flux W/m2 | Pressure kPa | Steady boil-off kPa/hr | Isothermal kPa/hr | Homogeneous kPa/hr | Measured-to-homogeneous ratio: 0.35 121-128 0.223 ----- 0.198 1.13; 2.0 159-172 3.47 3.63 1.46 2.38; 3.5 186-200 8.14 8.27 2.63 3.10"
+        quote_note: "The 0.35 W/m2 row has no isothermal-start test (printed as dashes); stored as null."
+        number_match: table
+      - name: high_flux_over_homogeneous
+        value: 3
+        unit: "x homogeneous"
+        page_pdf: 2
+        page_printed: 1
+        quote: "At the lowest heat flux, the pressure rise rate is comparable to the homogenous rate, while at the highest heat flux, the rate is more than three times the homogeneous rate."
+        quote_note: "The number is written as the word 'three' in the source."
+        number_word: three
+
+  - id: line_cooldown_surge
+    category: line_chilldown
+    source_kind: primary
+    analog: true
+    analog_of: "Starship / Raptor 3 propellant feed-line chilldown and fill surges (not public)"
+    similarity: "Cooldown of a warm, vacuum-jacketed transfer line by subcooled and saturated cryogen driven from a pressurized dewar; measured peak line pressure against driving pressure. Liquid nitrogen (76 K) is the usual stand-in for liquid oxygen (90 K) and methane (112 K) in chilldown tests."
+    not_similar: "A 61 m long, 1.59 cm bore copper line from a 300 liter dewar at 2.5-11 atm driving pressure; Starship feed lines are far larger in bore and shorter, steel or aluminum, and run with LOX and LCH4. Surge magnitudes depend on line length, valve and inflow, so values are not transferable."
+    applicability: "LN2 and LH2, copper line 61.0 m x 1.59 cm ID, supply saturated at about 0.82 atm (subcooled) or at driving pressure (saturated), driving 2.52-11.0 atm"
+    document: nbs_9264
+    values:
+      - name: condition_line_geometry
+        value: { length_m: 61.0, length_ft: 200, od_cm: 1.90, id_cm: 1.59 }
+        unit: "m (ft), cm (in)"
+        page_pdf: 6
+        page_printed: 2
+        quote: "All the tests included in this report were on a vacuum-insulated, copper transfer line 61.0 m (200 ft) long with an inner line 1.90 cm (3/4-in.) O.D. by 1.59 (5/8-in.) I.D."
+        quote_note: "The inch sizes are kept as the printed fractions in the fractions field; the test converts them to cm."
+        fractions: { od_in: "3/4", id_in: "5/8" }
+      - name: condition_supply_dewar
+        value: 300
+        unit: liter
+        page_pdf: 7
+        page_printed: 3
+        quote: "A turbine flowmeter and a vapor pressure thermometer were located inside the 300-liter supply dewar at the entrance to the transfer line."
+      - name: condition_atmospheric_saturation
+        value: { mm_hg: 620, atm: 0.82, lh2_K: 19.5, ln2_K: 76 }
+        unit: "mm Hg, atm, K"
+        page_pdf: 8
+        page_printed: 4
+        quote: "(approximately 620 mm Hg) [PDF p. 6] ... Most tests were run with liquid saturated at atmospheric pressure (=0.82 atm) ... The temperature of the liquid when saturated at atmospheric pressure was approximately 19.5 K for hydrogen and 76 K for nitrogen"
+        quote_note: "620 mm Hg is on PDF p. 6 (printed 2); the rest on PDF p. 8 (printed 4)."
+      - name: condition_cooldown_time_definition
+        value: 60.4
+        unit: "m from supply dewar"
+        page_pdf: 9
+        page_printed: 5
+        quote: "cooldown time was defined as the time associated with the low temperature knee in the temperature vs. time curve 60.4 m from the supply dewar"
+      - name: time_to_peak_pressure
+        value: { lh2_s: 0.2, ln2_s: [2, 3] }
+        unit: s
+        page_pdf: 13
+        page_printed: 9
+        quote: "Typically, peak pressures occurred in hydrogen tests in about 0.2 seconds as shown in figure 35, while for nitrogen not until about 2 or 3 seconds after valve opening."
+      - name: table_1_inlet_restrictions
+        value:
+          - ["wire_crisscross", LN2, 2.52, [6.81, 6.81]]
+          - ["wire_crisscross", LN2, 4.22, [7.83, 24.6]]
+          - ["eight_90_elbows", LN2, 2.52, [6.47, 6.47]]
+          - ["eight_90_elbows", LN2, 4.22, [9.18, 13.5]]
+          - ["eight_90_elbows", LN2, 5.92, [16.8, 16.8]]
+          - ["orifice_1.27cm", LN2, 2.52, [6.81, 6.81]]
+          - ["orifice_1.27cm", LN2, 4.22, [8.3, 8.3]]
+          - ["orifice_1.27cm", LN2, 5.92, [9.32, 24.6]]
+          - ["orifice_0.95cm", LN2, 2.52, [5.38, 5.38]]
+          - ["orifice_0.95cm", LN2, 4.22, [6.73, 6.73]]
+          - ["orifice_0.95cm", LN2, 5.92, [8.51, 9.67]]
+          - ["orifice_0.95cm", LN2, 7.62, [11.2, 11.2]]
+          - ["orifice_0.64cm", LN2, 2.52, [3.54, 3.54]]
+          - ["orifice_0.64cm", LN2, 4.22, [7.14, 8.30]]
+          - ["orifice_0.64cm", LN2, 5.92, [10.1, 10.6]]
+          - ["orifice_0.64cm", LN2, 7.62, [10.2, 10.3]]
+          - ["orifice_0.64cm", LH2, 2.52, [2.99, 2.99]]
+          - ["orifice_0.64cm", LH2, 4.22, [5.72, 5.72]]
+          - ["orifice_0.64cm", LH2, 7.62, [7.62, 8.43]]
+          - ["orifice_0.64cm", LH2, 11.0, [11.2, 11.2]]
+        columns: [restriction, fluid, driving_pressure_atm, peak_line_pressure_atm_min_max]
+        unit: atm
+        page_pdf: 15
+        page_printed: 11
+        quote: "Table 1 Results with Inlet Flow Restrictions. Restriction | Fluid | Driving Pressure atm | Peak Line Pressure atm: Wire Crisscross LN2 2.52 6.81; 4.22 7.83 to > 24.6. Eight 90 elbows LN2 2.52 6.47; 4.22 9.18 - 13.5; 5.92 16.8. 1.27 cm orifice LN2 2.52 6.81; 4.22 8.3; 5.92 9.32 to > 24.6. 0.95 cm orifice LN2 2.52 5.38; 4.22 6.73; 5.92 8.51 - 9.67; 7.62 11.2. 0.64 cm orifice LN2 2.52 3.54; 4.22 7.14 - 8.30; 5.92 10.1 - 10.6; 7.62 10.2 - 10.3. 0.64 cm orifice LH2 2.52 2.99; 4.22 5.72; 7.62 7.62 - 8.43; 11.0 11.2 - 11.2"
+        quote_note: "Checked on a 110 dpi render of PDF p. 15. '> 24.6' means the 0-24.6 atm transducer range was exceeded, so 24.6 is a lower bound for the upper end. All tests in Table 1 used subcooled liquid and the ball valve (PDF p. 14)."
+        number_match: table
+        restriction_labels_are_names: true
+
+  - id: line_steady_pressure_drop
+    category: line_pressure_drop
+    status: unverified
+    note: "【找不到】 No public table of measured steady two-phase or single-phase frictional pressure drop for LOX or LCH4 feed lines was found in a readable report on 2026-12-16. NBS 9264 shows pressure histories only as figures (not digitized here). Digitizing NBS 9264 figures 16-41 with the D-12 method is the next step if C134 needs line pressure histories."
+    search_log:
+      - { date: "2026-12-16", where: "web search (ntrs.nasa.gov)", query: "cryogenic transfer line chilldown experiment liquid nitrogen pressure drop data NASA Glenn", result: "NBS 9264 (used above, cooldown surges); 2015 Glenn papers are numerical models (Hartwig and Vera AIAA 2015-0473; Darr et al.), not new measured pressure-drop tables" }
+      - { date: "2026-12-16", where: "NBS 9264 full text", query: "pressure drop", result: "only one mention: elbows used to add local pressure drop near the inlet (PDF p. 16); no steady pressure-drop numbers" }
+      - { date: "2026-12-16", where: "TN D-7638 and TM X-2013 full text", query: "line pressure drop", result: "tank tests only; no feed-line pressure-drop data" }
+
+  - id: starship_v3_tanks
+    category: target
+    status: unverified
+    note: "【找不到】 No public SpaceX, FAA or FCC source gives Starship V3 or Super Heavy tank self-pressurization rates, pressurant collapse factors, stratification, or feed-line chilldown data. Nothing is inferred; the records above are labelled analogs."
+    search_log:
+      - { date: "2026-12-16", where: "web search", query: "self-pressurization liquid methane tank test data heat flux pressure rise rate NASA", result: "NASA Glenn methane and hydrogen tank work only; nothing on Starship" }
+      - { date: "2026-12-16", where: "web search", query: "Lacovic Comparison of experimental and calculated helium requirements for pressurization of a Centaur liquid oxygen tank TM X-2013", result: "TM X-2013 found and used; no Starship data" }
+      - { date: "2026-12-16", where: "de Quay and Hodge 2010 Table 1 and Table 2", query: "methane and oxygen collapse factor data", result: "LCH4 data only from TN D-7638; LOX data from Centaur, S-II and ground facilities; no SpaceX vehicle" }
