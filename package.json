@@ -1,7 +1,7 @@
 {
   "name": "starship-sim",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.0-dev",
   "type": "module",
   "description": "Unofficial Starship full-mission and Raptor 3 engine simulator, built only from public data.",
   "scripts": {

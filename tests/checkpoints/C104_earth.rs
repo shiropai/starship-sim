@@ -1,7 +1,8 @@
 //! C104 part 1 (Duet D-01): Earth model in core/src/env/earth.rs.
 //!
-//! Every pass condition and tolerance below was fixed before the comparison
-//! was run (Duet.md D-01 pass conditions as amended by D-01-review-3):
+//! Pass conditions. Each one and its tolerance was fixed before the comparison
+//! was run (Duet.md D-01 pass conditions as amended by D-01-review-3; 11 is
+//! part 2, PR #135):
 //!  1. WGS84 derived constants b = a(1−f) and e² = f(2−f) equal the printed
 //!     TR8350.2 Table 3.3 values to 1e-9 relative.
 //!  2. Geodetic → ECEF → geodetic round trip ≤ 1 mm in position (checked as
