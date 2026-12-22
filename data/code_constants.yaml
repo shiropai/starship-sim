@@ -22,6 +22,9 @@ literals:
     "11.0": { count: 1, kind: sourced, ref: "NASA SP-8072 eq. 5, printed p. 29: 10 log 4π as printed" }
     "10.0": { count: 1, kind: unit, why: "decibels: 10 log10 of a power ratio" }
     "6.0": { count: 1, kind: math, why: "one-third-octave band edges at f·2^(±1/6)" }
+  core/src/aero/flapped_body.rs:
+    "3.0": { count: 2, kind: math, why: "area centroid of a cone ring and of a triangle (C107)" }
+    "1e-6": { count: 1, kind: numerical, why: "a shading ray starts this fraction of the panel size away from its own panel" }
   core/src/aero/newtonian.rs:
     "4.0": { count: 1, kind: math, why: "Rayleigh pitot formula for Cp,max (C14)" }
   core/src/env/constants.rs:
