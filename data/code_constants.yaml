@@ -126,6 +126,13 @@ literals:
     "0.45": { count: 1, kind: sourced, ref: "NASA TP-2914 eq. (36a), p. 5 (PDF p. 9): exponent of (rho_e mu_e / rho_w mu_w)_s (D-81; MA-003)" }
     "0.67": { count: 1, kind: sourced, ref: "NASA TP-2914 eq. (36b), p. 5 (PDF p. 9): exponent of (rho_e mu_e / rho_w mu_w)_s (D-81; MA-003)" }
     "1.5": { count: 1, kind: math, why: "cos^1.5 sweep factor of the derived eq. (36) law: p_s^0.5 (cos) times (du_e/dx)^0.5 (cos^0.5), D-81 【推導】; MA-003, spec §16.1 rule 9 ⚠ 模型調整: the TP-2914 eq. (41) sweep factor (1 - 0.18 sin^2 Lambda) cos Lambda is replaced by the eq. (36) law derived from TP-2914 pp. 5-6 with the eq. (36a)/(36b) switch, because eq. (41) missed NACA 1379 Table III(b) at Pr 0.7 (C76, review D-30-1 question 1; next unused MA number on 2026-12-20)" }
+  core/src/effects/plume.rs:
+    "2.4": { count: 1, kind: sourced, ref: "J. Fluid Mech. 1000 A60 (2024, arXiv 2404.07329) eq. (5.2): Mach disk L/D = sqrt(eta0/2.4) (C127)" }
+    "5.0": { count: 2, kind: sourced, ref: "JFM 1000 A60 text after eq. (5.2): correlation less valid for eta0 < 5 (ETA0_MIN); and 5 in gamma <= 5/3, the monatomic ideal-gas bound (C127)" }
+    "3.0": { count: 1, kind: math, why: "gamma <= 5/3, the monatomic ideal-gas bound" }
+    "201.0": { count: 1, kind: sourced, ref: "data/reference/c127/tr_r6_fig8a.yaml: largest NASA TR R-6 Fig. 8(a) sonic point, p0/pa 200.6, rounded up (C127)" }
+    "1.4": { count: 1, kind: sourced, ref: "NASA TR R-6 p. 7: jets of the study gamma_j = 1.400 (air) (C127)" }
+    "1e-6": { count: 1, kind: numerical, why: "Slack when matching gamma and exit Mach to the tested values" }
   core/src/thermo/transition.rs:
     "27.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 (NTRS 20070005149) p. 9: protuberance correlation (Re_theta/Me)(k/delta) = 27 (C108)" }
     "900.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage length (Re_theta/Me)(L/delta) = 900 (C108)" }

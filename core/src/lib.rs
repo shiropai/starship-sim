@@ -14,6 +14,7 @@ pub mod aero;
 pub mod bench;
 pub mod check;
 pub mod determinism;
+pub mod effects;
 pub mod math;
 pub mod raptor;
 pub mod sensors;

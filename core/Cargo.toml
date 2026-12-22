@@ -340,3 +340,7 @@ path = "../tests/checkpoints/C105_true_atmosphere_moist.rs"
 [[test]]
 name = "C105_entry_space_weather"
 path = "../tests/checkpoints/C105_entry_space_weather.rs"
+
+[[test]]
+name = "C127_plume_mach_disk"
+path = "../tests/checkpoints/C127_plume_mach_disk.rs"
