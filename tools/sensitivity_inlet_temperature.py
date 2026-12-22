@@ -2,28 +2,53 @@
 
 Usage: tools/.venv/bin/python -I tools/sensitivity_inlet_temperature.py data/reports/sensitivity_inlet_temperature.json
 
-The nominal design choice (C23) is liquid CH4 and O2 at their normal boiling
-points. Each case shifts one propellant's temperature by ±20 % (liquid at 5 bar,
-Cantera PureFluid real-fluid enthalpy), adds that enthalpy change to CEA's
-liquid-reactant enthalpy, and recomputes the chamber with NASA CEA at the
-calibrated Pc, O/F 3.6 and area ratio 34.34. Where −20 % falls below the
-fluid's valid range (methane: below its triple point, i.e. solid) the case is
-clamped to the lowest valid temperature and marked so.
+The nominal inlet temperatures, chamber pressure, mixture ratio and area ratio
+are read from data/vehicle.yaml (INPUTS), so the sweep is always about the
+current design values. The nominal reactant enthalpy is the one every other
+generator uses (tools/propellant_state.py: CEA's liquid data shifted along the
+saturated-liquid line, NIST equations of state). Each case shifts one
+propellant's temperature by ±20 %, adds the enthalpy difference from the same
+equations, and recomputes the chamber with NASA CEA. Where −20 % falls below
+the propellant's triple point (it would be solid) the case is clamped to the
+triple point and marked so.
 Outputs relative changes of c*, vacuum Isp, sea-level thrust and mass flow at
 fixed Pc and throat. |change| > 3 % → needs_source.
 """
 import json
+import pathlib
 import sys
 
-import cantera as ct
 import cea
 import numpy as np
+import yaml
+from CoolProp.CoolProp import PropsSI
 
-PC_BAR = 344.1864705
-OF = 3.6
-EPS = 34.34
-P_LIQ = 5e5
-TB = {"CH4": 111.643, "O2": 90.17}
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import propellant_state  # noqa: E402
+
+INPUTS = {
+    "T_CH4_K": "raptor.family.propellant_inlet_temperature_fuel",
+    "T_O2_K": "raptor.family.propellant_inlet_temperature_ox",
+    "chamber_pressure_Pa": "raptor.raptor3.l1.chamber_pressure_100",
+    "mixture_ratio": "raptor.family.mixture_ratio",
+    "area_ratio": "raptor.raptor3.l1.nozzle_area_ratio",
+}
+
+
+def vehicle_value(doc, path):
+    for key in path.split("."):
+        doc = doc[key]
+    return float(doc["value"])
+
+
+with open(propellant_state.ROOT / "data/vehicle.yaml", encoding="utf-8") as fh:
+    VEHICLE = yaml.safe_load(fh)
+DESIGN = {name: vehicle_value(VEHICLE, path) for name, path in INPUTS.items()}
+T0 = {"CH4": DESIGN["T_CH4_K"], "O2": DESIGN["T_O2_K"]}
+PC_BAR = DESIGN["chamber_pressure_Pa"] / 1e5
+OF = DESIGN["mixture_ratio"]
+EPS = DESIGN["area_ratio"]
+FLUID = {"CH4": "Methane", "O2": "Oxygen"}
 P_AMB = 101325.0
 
 reac = cea.Mixture(["CH4(L)", "O2(L)"])
@@ -31,21 +56,13 @@ prod = cea.Mixture(["CH4(L)", "O2(L)"], products_from_reactants=True)
 rs = cea.RocketSolver(prod, reactants=reac)
 sol = cea.RocketSolution(rs)
 w = reac.of_ratio_to_weights(np.array([0.0, 1.0]), np.array([1.0, 0.0]), OF)
-h0 = reac.calc_property(cea.ENTHALPY, w, np.array([TB["CH4"], TB["O2"]]))
+h0 = propellant_state.reactant_enthalpy(reac, cea, w)
 yf, yo = 1.0 / (1.0 + OF), OF / (1.0 + OF)
 
 
-def fluid(sp):
-    return ct.Methane() if sp == "CH4" else ct.Oxygen()
-
-
 def dh(sp, t):
-    f = fluid(sp)
-    f.TP = TB[sp], P_LIQ
-    ha = f.h
-    f.TP = t, P_LIQ
-    assert f.phase_of_matter == "liquid", (sp, t, f.phase_of_matter)
-    return f.h - ha
+    """Liquid enthalpy at t minus that at the design inlet temperature (J/kg)."""
+    return propellant_state.liquid_dh(FLUID[sp], t) - propellant_state.liquid_dh(FLUID[sp], T0[sp])
 
 
 def perf(h):
@@ -63,11 +80,10 @@ nom = perf(h0)
 cases = []
 for sp in ("CH4", "O2"):
     for factor in (0.8, 1.2):
-        t = TB[sp] * factor
-        f = fluid(sp)
-        clamped = False
-        if t < f.min_temp:
-            t, clamped = f.min_temp + 1e-6, True
+        t = T0[sp] * factor
+        triple = PropsSI("Ttriple", FLUID[sp])
+        clamped = t < triple
+        t = max(t, triple)
         d = dh(sp, t)
         h = h0 + (yf if sp == "CH4" else yo) * d
         p = perf(h)
@@ -78,7 +94,7 @@ for sp in ("CH4", "O2"):
                       "relative_change": rel, "worst_abs_change": worst, "needs_source": worst > 0.03})
 
 out = {"generator": "tools/sensitivity_inlet_temperature.py", "accuracy_target": 0.03,
-       "nominal": {"T_CH4_K": TB["CH4"], "T_O2_K": TB["O2"], **nom}, "cases": cases}
+       "inputs_from": INPUTS, "nominal": {**DESIGN, **nom}, "cases": cases}
 json.dump(out, open(sys.argv[1], "w"), indent=1)
 for c in cases:
     print(c["parameter"], c["factor"], round(c["temperature_K"], 2), "clamped" if c["clamped_to_valid_range"] else "", f"{c['worst_abs_change']:.4f}", c["needs_source"])

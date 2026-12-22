@@ -71,7 +71,7 @@ impl PoweredStep {
         let dt = 1e-3;
         let mut acc = 0.0;
         for _ in 0..n {
-            let alt = self.state.r.norm() - 6.371e6;
+            let alt = self.state.r.norm() - crate::env::earth::WGS84_A;
             let atm = us1976::at_geometric(alt.clamp(-5000.0, 86000.0)).unwrap();
             let rot = self.state.attitude();
             let mut f_body = Vector3::zeros();

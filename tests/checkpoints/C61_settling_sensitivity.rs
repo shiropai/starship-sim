@@ -11,6 +11,10 @@
 
 use starship_core::fluid::settling::{try_bond_number, Settling, SettlingMonitor};
 
+/// Acceleration ramp [m/s³] of the test burn: slow enough that the 1 ms time
+/// grid is below 0.1 % of the settle time (about 4 s), checked below.
+const RAMP: f64 = 1e-5;
+
 fn yaml() -> serde_yaml::Value {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
     serde_yaml::from_str(&text).unwrap()
@@ -26,15 +30,15 @@ fn lox() -> (f64, f64) {
 }
 
 /// Time [s] at which the monitor first reports Settled during a linear
-/// acceleration ramp a(t) = 1e−3 t m/s² (ramp and the radius L = 0.5 m are
-/// test inputs; Δρ and σ are liquid oxygen, C80).
+/// acceleration ramp a(t) = RAMP·t (ramp and the radius L = 0.5 m are test
+/// inputs; Δρ and σ are liquid oxygen, C80).
 fn settle_time(threshold: f64, band: f64) -> f64 {
     let (drho, sigma) = lox();
     let mut m = SettlingMonitor::try_new(threshold, band, Settling::Unsettled).unwrap();
     let dt = 1e-3;
     for i in 0..10_000_000u64 {
         let t = i as f64 * dt;
-        if m.try_update(try_bond_number(drho, 1e-3 * t, 0.5, sigma).unwrap()).unwrap() == Settling::Settled {
+        if m.try_update(try_bond_number(drho, RAMP * t, 0.5, sigma).unwrap()).unwrap() == Settling::Settled {
             return t;
         }
     }
@@ -48,6 +52,7 @@ fn c61_bond_threshold_sensitivity() {
     let band = doc["sim"]["settling_hysteresis_band"]["value"].as_f64().unwrap();
     let note = doc["sim"]["settling_bond_threshold"]["note"].as_str().unwrap();
     let t0 = settle_time(thr, band);
+    assert!(1e-3 / t0 < 1e-3, "the time grid is {} of the settle time", 1e-3 / t0);
     let mut cases = Vec::new();
     for f in [0.8, 1.2] {
         let t = settle_time(thr * f, band);
@@ -80,7 +85,7 @@ fn c61_bond_threshold_sensitivity() {
 fn settle_time_with(bond: impl Fn(f64, f64, f64, f64) -> f64, switch_on: f64) -> Option<f64> {
     let (drho, sigma) = lox();
     let dt = 1e-3;
-    (0..10_000_000u64).map(|i| i as f64 * dt).find(|&t| bond(drho, 1e-3 * t, 0.5, sigma) > switch_on)
+    (0..10_000_000u64).map(|i| i as f64 * dt).find(|&t| bond(drho, RAMP * t, 0.5, sigma) > switch_on)
 }
 
 /// C129 part 2 (external audit 2026-12-05 §4.2 item 2): the ±20 % sweep alone
@@ -89,7 +94,7 @@ fn settle_time_with(bond: impl Fn(f64, f64, f64, f64) -> f64, switch_on: f64) ->
 ///   Bo(t) = Δρ · k t · L² / σ  (Bond number, definition as in
 ///   core/src/fluid/settling.rs and NASA TN D-2267's radius-based Bo),
 ///   Settled when Bo > Bo* (1 + band), so t* = Bo* (1 + band) σ / (Δρ k L²),
-/// with k = 1e−3 m/s³ and L = 0.5 m (test inputs). The simulated time is the
+/// with k = RAMP and L = 0.5 m (test inputs). The simulated time is the
 /// first grid time after t*, so t* ≤ t_sim < t* + dt (dt = 1 ms), and each
 /// sweep case must match its own t*. Tolerance fixed before running: one dt.
 /// Deliberately broken versions (as in C95) must leave that window.
@@ -99,7 +104,7 @@ fn c61_settle_time_matches_analytic_ramp_crossing() {
     let thr = doc["sim"]["settling_bond_threshold"]["value"].as_f64().unwrap();
     let band = doc["sim"]["settling_hysteresis_band"]["value"].as_f64().unwrap();
     let (drho, sigma) = lox();
-    let (k, l, dt) = (1e-3, 0.5, 1e-3);
+    let (k, l, dt) = (RAMP, 0.5, 1e-3);
     let analytic = |th: f64| th * (1.0 + band) * sigma / (drho * k * l * l);
     let inside = |t: f64, ts: f64| t >= ts && t < ts + dt;
     for f in [0.8, 1.0, 1.2] {

@@ -27,7 +27,7 @@ import { auditParams } from '../../web/src/data/audit';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 // D-99 (supervisor round 7 follow-up 9): aero_analogs added, so the audits
 // below cover every parameter file of DATA_FILES (checked in the next test).
-const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties', 'aero_analogs'];
+const FILES = ['vehicle', 'entry', 'ascent', 'tower', 'sensors', 'fluid_properties', 'aero_analogs', 'earth'];
 
 // D-07: a checkpoint id is "C" followed by all its digits (C02, C73, C102, C130).
 // Before D-07 the id was f.slice(0, 3) and the CHECKPOINTS.md rows were matched

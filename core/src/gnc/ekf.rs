@@ -3,20 +3,20 @@
 //! position fixes. Noise levels come from the sensor catalog / design values.
 
 use crate::check::{self, InputError};
-use crate::env::constants::MU_EARTH;
+use crate::env::earth::EGM2008_GM;
 use nalgebra::{Matrix3, Matrix6, Matrix3x6, Quaternion, SMatrix, SVector, UnitQuaternion, Vector3, Vector6};
 
 pub type State = Vector6<f64>;
 
 fn gravity(r: &Vector3<f64>) -> Vector3<f64> {
     let n = r.norm();
-    -MU_EARTH / (n * n * n) * r
+    -EGM2008_GM / (n * n * n) * r
 }
 
 fn gravity_gradient(r: &Vector3<f64>) -> Matrix3<f64> {
     let n = r.norm();
     let u = r / n;
-    MU_EARTH / (n * n * n) * (3.0 * u * u.transpose() - Matrix3::identity())
+    EGM2008_GM / (n * n * n) * (3.0 * u * u.transpose() - Matrix3::identity())
 }
 
 /// RK4 propagation of (r, v) with constant specific force `a` over `dt`.

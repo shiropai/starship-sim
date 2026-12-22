@@ -14,13 +14,13 @@
 //! The vehicle and states are test inputs, not Starship values.
 
 use nalgebra::{Matrix6, Vector3, Vector4};
-use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{EGM2008_GM, WGS84_A};
 use starship_core::gnc::ascent::{try_frame, try_initial_guess_cutoff, try_orbit, try_predict, try_solve_cutoff, Cutoff, State, Vehicle};
 use starship_core::gnc::ekf::{try_psd_from_sample_sigma, Ekf, State as NavState};
 
 fn fly(cut: &Cutoff, v_out: f64) -> State {
     let veh = Vehicle { thrust: 1.5e6, mdot: 1.5e6 / (370.0 * 9.80665) };
-    let r0 = R_EARTH_EQ + 120e3;
+    let r0 = WGS84_A + 120e3;
     let mut s = State { r: Vector3::new(r0, 0.0, 0.0), v: Vector3::new(100.0, 3000.0, v_out), m: 1.0e5 };
     let n = Vector3::new(0.0, 0.0, 1.0);
     let (cycle, dt) = (2.0, 0.1);
@@ -43,21 +43,21 @@ fn fly(cut: &Cutoff, v_out: f64) -> State {
 #[test]
 fn c88_ascent_reaches_non_zero_flight_path_angles() {
     for gamma_deg in [5.0f64, -3.0] {
-        let cut = Cutoff { r: R_EARTH_EQ + 200e3, v: 7600.0, gamma: gamma_deg.to_radians() };
+        let cut = Cutoff { r: WGS84_A + 200e3, v: 7600.0, gamma: gamma_deg.to_radians() };
         let s = fly(&cut, 20.0);
         let rn = s.r.norm();
         let vr = s.v.dot(&s.r) / rn;
         let gamma = (vr / s.v.norm()).asin();
         // Analytic orbit from (r, v, γ): a from vis-viva, h = r v cos γ.
-        let a = 1.0 / (2.0 / cut.r - cut.v * cut.v / MU_EARTH);
+        let a = 1.0 / (2.0 / cut.r - cut.v * cut.v / EGM2008_GM);
         let h = cut.r * cut.v * cut.gamma.cos();
-        let e = (1.0 - h * h / (MU_EARTH * a)).sqrt();
+        let e = (1.0 - h * h / (EGM2008_GM * a)).sqrt();
         let (ra_an, rp_an) = (a * (1.0 + e), a * (1.0 - e));
         let (ra, rp, inc) = try_orbit(&s).unwrap();
         println!(
             "C88: target γ {gamma_deg}°: r err {:.3} m, v err {:.4} m/s, γ err {:.2e} rad; apogee err {:.3} m, perigee err {:.3} m (analytic {:.1} / {:.1} km)",
             rn - cut.r, s.v.norm() - cut.v, gamma - cut.gamma, ra - ra_an, rp - rp_an,
-            (ra_an - R_EARTH_EQ) / 1e3, (rp_an - R_EARTH_EQ) / 1e3
+            (ra_an - WGS84_A) / 1e3, (rp_an - WGS84_A) / 1e3
         );
         assert!((rn - cut.r).abs() < 1.0);
         assert!((s.v.norm() - cut.v).abs() < 0.01);
@@ -95,15 +95,15 @@ fn c88_process_noise_is_a_psd() {
 
 #[test]
 fn c88_singular_innovation_covariance_returns_false() {
-    let x = NavState::new(R_EARTH_EQ, 0.0, 0.0, 0.0, 7000.0, 0.0);
+    let x = NavState::new(WGS84_A, 0.0, 0.0, 0.0, 7000.0, 0.0);
     let mut f = Ekf { x, p: Matrix6::zeros(), accel_psd: 0.0, sigma_r: 0.0 };
-    let ok = f.try_update_position(&Vector3::new(R_EARTH_EQ + 5.0, 0.0, 0.0)).is_ok();
+    let ok = f.try_update_position(&Vector3::new(WGS84_A + 5.0, 0.0, 0.0)).is_ok();
     assert!(!ok);
     assert_eq!(f.x, x);
     assert_eq!(f.p, Matrix6::zeros());
     // Re-audit #17: a NaN or indefinite innovation covariance is refused too.
     let mut g = Ekf { x, p: Matrix6::identity() * f64::NAN, accel_psd: 0.0, sigma_r: 1.0 };
-    assert!(!g.try_update_position(&Vector3::new(R_EARTH_EQ, 0.0, 0.0)).is_ok());
+    assert!(!g.try_update_position(&Vector3::new(WGS84_A, 0.0, 0.0)).is_ok());
     let mut h = Ekf { x, p: -Matrix6::identity() * 100.0, accel_psd: 0.0, sigma_r: 1.0 };
-    assert!(!h.try_update_position(&Vector3::new(R_EARTH_EQ, 0.0, 0.0)).is_ok());
+    assert!(!h.try_update_position(&Vector3::new(WGS84_A, 0.0, 0.0)).is_ok());
 }

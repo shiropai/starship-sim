@@ -1,0 +1,51 @@
+{
+  "bisection_width_kg": 100.0,
+  "cases": [
+    {
+      "largest_dry_mass_kg": 263535.0,
+      "scenario": "hold, linear"
+    },
+    {
+      "largest_dry_mass_kg": 265732.0,
+      "scenario": "hold, vertical"
+    },
+    {
+      "largest_dry_mass_kg": 260459.0,
+      "scenario": "full, linear"
+    },
+    {
+      "largest_dry_mass_kg": 260811.0,
+      "scenario": "full, vertical"
+    },
+    {
+      "largest_dry_mass_kg": 264766.0,
+      "scenario": "hold, linear, pitch table +1 sigma"
+    },
+    {
+      "largest_dry_mass_kg": 262129.0,
+      "scenario": "hold, linear, pitch table -1 sigma"
+    },
+    {
+      "largest_dry_mass_kg": 269072.0,
+      "scenario": "hold, linear, cutoff 40 m/s later"
+    },
+    {
+      "largest_dry_mass_kg": 263535.0,
+      "scenario": "hold, linear, Ship drag: Saturn V forebody curve"
+    },
+    {
+      "largest_dry_mass_kg": 263535.0,
+      "scenario": "hold, linear, Ship drag: coefficient 1.84"
+    },
+    {
+      "largest_dry_mass_kg": 260459.0,
+      "scenario": "full, linear, Ship drag: Saturn V forebody curve"
+    },
+    {
+      "largest_dry_mass_kg": 260371.0,
+      "scenario": "full, linear, Ship drag: coefficient 1.84"
+    }
+  ],
+  "largest_dry_mass_kg": 269072.0,
+  "note": "Written by C112_booster_flight.rs (UPDATE_C112_RANGE=1). Largest V3 Ship dry mass that still reaches the Flight 10 target from the hot staging of this simulated ascent, flown to engine cutoff at full thrust with the EGM2008 zonals (C138, mission::ship); upper end of a possible range, not an estimate. No Ship propellant used before separation."
+}

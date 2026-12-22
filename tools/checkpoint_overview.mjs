@@ -1,6 +1,7 @@
 // Writes the overview at the top of docs/CHECKPOINTS.md (counts by status and,
 // for every checkpoint in progress, its Duet jobs) and the generated status line
-// of README.md (spec rev and counts; spec §16.9 流程改善, 建議 5). Both come from the files
+// of README.md (only how many are done, so that a new spec rev or status does not
+// change README; spec §16.9 流程改善, 建議 5). Both come from the files
 // that hold them (the rows of CHECKPOINTS.md, the dispatch table of Duet.md,
 // the spec-rev mark of SPEC.md), so run it after any of these changes, in the
 // same commit (and after merging Duet or Gemini pull requests):
@@ -47,7 +48,7 @@ export function overview(doc, duet, spec, date) {
     return `${merged.join('、') || '無'} | ${open.join('、') || '無'}`;
   };
   return [BEGIN, '## 總覽', '',
-    `更新：${date}，規格書 rev ${rev}，共 ${rows.length} 個。本節由 \`node tools/checkpoint_overview.mjs\` 產生，不要手改。`, '',
+    `更新：${date}，規格書 rev ${rev}，共 ${rows.length} 個；通過的項目中有 ${flaggedCount(rows.filter((r) => r.status.startsWith('✅')))} 個含非正規或模擬數據。本節由 \`node tools/checkpoint_overview.mjs\` 產生，不要手改。`, '',
     '| 狀態 | 數量 | 編號 |', '|---|---|---|',
     line('✅ 通過', '✅'), line('進行中', '進行中'), line('待補依據', '待補依據'), line('只報告', '只報告'), line('待做', '待做'), line('卡住', '卡住'), line('併入其他編號', '併入'), '',
     '進行中、待補依據與只報告的項目，對應的 Duet 派工（狀態取自 Duet.md）：', '',
@@ -59,25 +60,23 @@ export function overview(doc, duet, spec, date) {
 const README_BEGIN = '<!-- generated:start (tools/checkpoint_overview.mjs) -->';
 const README_END = '<!-- generated:end -->';
 
-/** README status line: spec rev and counts, read from SPEC.md and CHECKPOINTS.md. */
-export function readmeBlock(doc, spec) {
+/** How many of these rows are marked as using unofficial or simulated data. */
+const flaggedCount = (rows) => rows.filter((r) => /非正規|模擬/.test(r.status)).length;
+
+/** README status line: how many checkpoints are ticked, read from CHECKPOINTS.md. */
+export function readmeBlock(doc) {
   const rows = registerRows(doc);
-  const rev = /<!-- spec-rev: (\d+) -->/.exec(spec)[1];
-  const n = (s) => rows.filter((r) => r.status.startsWith(s));
-  const done = n('✅');
-  const flagged = done.filter((r) => r.status.startsWith('✅（含非正規／模擬數據）'));
-  const merged = n('併入').map((r) => r.id).join('、');
+  const done = rows.filter((r) => r.status.startsWith('✅'));
+  const unverified = done.filter((r) => r.status.startsWith('✅（未驗證')).length;
   return [README_BEGIN,
-    `- 共 ${rows.length} 個 checkpoint（規格書 rev ${rev} §16.9，C88–C140 為外部稽核、覆檢與 3D 流程重構新增；${merged} 已併入其他編號）：✅ ${done.length} 個（其中 ${flagged.length} 個用到非正規或模擬數據），待補依據 ${n('待補依據').length} 個，進行中 ${n('進行中').length} 個，只報告 ${n('只報告').length} 個，其餘待做。最新數字以 \`docs/CHECKPOINTS.md\` 為準（C56 的稽核會核對）。`,
+    `- Checkpoint 已完成 ${done.length}／${rows.length}（其中 ${flaggedCount(done)} 個含非正規或模擬數據${unverified ? `；其中 ${unverified} 個未驗證` : ''}）。各狀態的數量與完整總表見 [docs/CHECKPOINTS.md](docs/CHECKPOINTS.md)。`,
     README_END].join('\n');
 }
 
 export function withReadmeBlock(readme, block) {
   const i = readme.indexOf(README_BEGIN);
   if (i >= 0) return readme.slice(0, i) + block + readme.slice(readme.indexOf(README_END) + README_END.length);
-  const line = /^- 共 \d+ 個 checkpoint（規格書 rev .*$/m.exec(readme);
-  if (!line) throw new Error('README.md: status line not found');
-  return readme.slice(0, line.index) + block + readme.slice(line.index + line[0].length);
+  throw new Error('README.md: generated block not found');
 }
 
 export function withOverview(doc, block) {
@@ -95,5 +94,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const date = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
   const spec = read('docs/SPEC.md');
   writeFileSync(`${root}docs/CHECKPOINTS.md`, withOverview(doc, overview(doc, read('Duet.md'), spec, date)));
-  writeFileSync(`${root}README.md`, withReadmeBlock(read('README.md'), readmeBlock(doc, spec)));
+  writeFileSync(`${root}README.md`, withReadmeBlock(read('README.md'), readmeBlock(doc)));
 }
