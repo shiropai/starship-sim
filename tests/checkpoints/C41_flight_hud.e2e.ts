@@ -60,6 +60,11 @@ test('C41 the display shows the core\'s flight, and nothing before it', async ({
 
   const hud = page.getByTestId('flight-hud');
   await expect(hud).toHaveScreenshot('flight-hud-hot-staging.png', PIXELS);
+  // The lower end is announced as a bound once it is flown (ruling 29).
+  await page.getByTestId('dry-mass-lower').check();
+  await page.getByTestId('load-flight').click();
+  await expect(page.getByTestId('dry-mass-note')).toContainText('計算用下界');
+
   // Counterexample: a display without its values is not the stored picture.
   await page.evaluate(() => document.querySelector('[data-testid="flight-hud"] dl')!.remove());
   await expect(hud).not.toHaveScreenshot('flight-hud-hot-staging.png', PIXELS);

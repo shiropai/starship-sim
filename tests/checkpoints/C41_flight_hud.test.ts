@@ -121,6 +121,11 @@ describe('C41 (3) both ends of the Ship dry mass', () => {
     expect(html).toContain('FLAG TEXT');
   });
 
+  it('calls the lower end a bound for the calculation, not a possible Ship (ruling 29 section 2)', () => {
+    expect(render(null, ascent)).not.toContain('計算用下界');
+    expect(read('web/src/hud/FlightHud.tsx')).toMatch(/id: 'lower'.*計算用下界，只計六具引擎、箭體當 0，不是可能的乾重/);
+  });
+
   it('counterexample: a range the report was not made for shows --', () => {
     const other: [number, number] = [coreRange[0] + 1, coreRange[1]];
     expect(endRuns(other)[0]).toBeNull();

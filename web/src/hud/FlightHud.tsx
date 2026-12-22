@@ -5,7 +5,7 @@ import { flightView, formatNumber } from './flight';
 
 const ENDS = [
   { id: 'upper', index: 1, label: '上端', note: '這是可能範圍的上端，不是估計值' },
-  { id: 'lower', index: 0, label: '下端', note: '這是可能範圍的下端，只算六具引擎的質量、不含箭體，不是估計值' },
+  { id: 'lower', index: 0, label: '下端', note: '這一端是計算用下界，只計六具引擎、箭體當 0，不是可能的乾重' },
 ] as const;
 type EndId = (typeof ENDS)[number]['id'];
 
