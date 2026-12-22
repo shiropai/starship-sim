@@ -26,7 +26,8 @@
 //! fit is repeated with C_AF × (1 ± u) (ruling 17); parameters whose result
 //! changes by more than their own 1σ are reported as "affected by the ascent
 //! Cd analog".
-//! Not identifiable (full fit |ρ| ≥ 0.95) → §16.6 fallback: the liftoff mass
+//! Not identifiable (supervisor ruling 2026-12-22-d: a throttle at its bound,
+//! and a residual nearly flat in the liftoff mass) → §16.6 fallback: the liftoff mass
 //! is fixed at the two ends of the priors (booster dry mass, unofficial
 //! propellant loads, Ship prior) and only the throttle law is fitted; when
 //! the two ends disagree the checkpoint stays report only (ruling 15).
@@ -406,7 +407,11 @@ fn c28_flight7_ascent_calibration_report_only() {
     println!("C28: breaks T+{tmin} / T+{tend} from the webcast acceleration (Flight 7 max-q event T+{}, Wikipedia, report only); 8 windows T+{T_START}..T+{}", problem.max_q, problem.windows[8]);
     // How well the data fix the mass: the best fit at liftoff masses between the ends.
     let profile: Vec<serde_json::Value> = fixed_mass_profile(&problem, [lo_m0, hi_m0]).iter().map(|(m, r)| serde_json::json!([(m / 1e3).round(), (r * 1e3).round() / 1e3])).collect();
+    let nominal = &full[0];
+    assert!(nominal["fixed_at_bound"].as_array().is_some_and(|b| !b.is_empty()), "the reason below no longer holds: {nominal}");
     let report = serde_json::json!({
+        "identifiable": false,
+        "identifiable_reason": "supervisor ruling 2026-12-22-d: throttle 1 sits at its upper bound, so the correlations hold only if that throttle is known, which it is not (3 of 4 parameters can move); the residual against a fixed liftoff mass (rms_by_fixed_liftoff_mass_t_mps) is nearly flat down to the lowest mass, so the data set no lower limit",
         "status": "report only (supervisor rulings 15 and review 2026-12-22-c section 8.2): C87 propellant load and the Flight 11 validation are pending, whatever the identifiability below says",
         "model": "segments: fixed throttle to the first break, fixed throttle in the max-q bucket, acceleration hold to MECO (webcast shows (F - D)/m about 18.3 m/s2 constant from T+90)",
         "method": "least squares with bounds (tests/support/bounded_fit.rs): converged means that the last undamped step is below 1e-4 of the parameter scales and the gradient holds every parameter listed in fixed_at_bound at its bound; rank and correlation are computed with those parameters fixed",
