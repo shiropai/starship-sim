@@ -1,0 +1,99 @@
+# C108 / D-71: primary-source check of Goulard's catalytic factor
+# (docs/duet-review/D-13-review-1.md, item 3). Compares the 【推導】 form used in
+# core/src/thermo/catalytic.rs (D-13) with documents that print the factor in full.
+#
+# D-13 form (core/src/thermo/catalytic.rs, try_goulard_factor):
+#   phi = 1 / (1 + 0.47 Sc^(-2/3) sqrt(2 beta rho_e mu_e) / (rho_w k_w))
+# D-13 restored two items that Stewart, NASA TM-110383 (1996) p. 3 eq. (1)
+# does not print: (a) the square root on [2 (du_e/ds) rho_2 mu_2] and (b) the
+# exponent -1 on the brace.
+#
+# Result: source A prints both items in full and is algebraically identical
+# to the D-13 form for axisymmetric flow (j = 1). Source B independently shows
+# (b) explicitly and (a) through its 1/2 and 1/4 exponents, with 0.665 =
+# 0.47 sqrt(2) to 3 digits, but prints u_inf to the first power where the
+# dimensions need u_inf^(1/2) (see B.discrepancy). Goulard's 1958 paper itself
+# was not read: 【找不到】 (see search_log).
+#
+# Read 2026-12-15 / 2026-12-16 from the PDF page images (rendered with
+# pdftoppm 24.02.0), not only from the text layer. The PDFs are not committed.
+original:
+  citation: "R. J. Goulard, On Catalytic Recombination Rates in Hypersonic Stagnation Heat Transfer, Jet Propulsion, vol. 28, no. 11, Nov. 1958, pp. 737-745"
+  status: "【找不到】 not read; journal article (American Rocket Society), no open copy found (search_log)"
+sources:
+  - id: A
+    role: primary_confirmation
+    title: "The Use of Self-Calibrating Catalytic Probes to Measure Free-Stream Atom Concentration in a Hypersonic Flow"
+    author: "N. M. Reddy"
+    publisher: "NASA Contractor Report CR-760, prepared by University of Toronto (UTIAS) under Grant NsG-633"
+    date: "1967-05"
+    ntrs: "19670017939"
+    url: "https://ntrs.nasa.gov/citations/19670017939"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19670017939/downloads/19670017939.pdf"
+    pdf_bytes: 6688905
+    pdf_sha256: "39a4ae5e6231bd2c0b9ddd6a242c5cb57ef248c61cca24d3f844fe802f4374d5"
+    page_pdf: 20
+    page_printed: 6
+    equation: "(1.5)"
+    cites_goulard_as: "Ref. 3: Goulard, R. J., Jet Propulsion, Vol. 28, No. 11, Nov. 1958, pp. 737-745 (printed p. 38)"
+    quote: "Using the zero pressure gradient solution for velocity profile (Blasius solution) and the boundary condition given by Eq. (1.4) Goulard (Ref. 3) integrated the species conservation equation for a frozen boundary layer, and obtained the following expression for stagnation point heat transfer."
+    printed_terms:
+      - "phi = catalytic efficiency = k_w/(k_w + S)"
+      - "S = diffusion velocity of atoms in the boundary layer"
+      - "S = 0.47 x 2^(j/2) (beta mu_e rho_e)^(1/2) Sc^(-2/3) rho_w^(-1)"
+      - "beta = (dU_e/dx)_(x=0) = (2 U_inf/d) [(rho_inf/rho_e) {2 - (rho_inf/rho_e)}]^(1/2)"
+      - "phi -> 1 for k_w -> infinity (infinite catalyticity)"
+      - "j = 1 for axisymmetric flow, = 0 for two-dimensional flow (eq. 1.1, printed p. 5)"
+      - "k_w = rate of recombination at the wall = [2 gamma/(2 - gamma)] (V_bar/4)"
+    comparison_with_d13:
+      square_root: "confirmed: (beta mu_e rho_e)^(1/2)"
+      exponent_minus_one: "confirmed: k_w/(k_w + S) = 1/(1 + S/k_w)"
+      coefficient: "confirmed: 0.47 x 2^(1/2) (beta rho_e mu_e)^(1/2) = 0.47 sqrt(2 beta rho_e mu_e) for j = 1 (axisymmetric)"
+      schmidt_exponent: "confirmed: Sc^(-2/3)"
+      wall_density: "confirmed: rho_w^(-1)"
+      limits: "confirmed: phi -> 1 as k_w -> infinity; phi = 0 at k_w = 0 follows from k_w/(k_w + S)"
+      verdict: "identical to the D-13 form for j = 1"
+    note: "CR-760 defines k_w from gamma with the factor 2 gamma/(2 - gamma); Stewart TM-110383 eq. (2), used by D-13, has gamma = k_w / sqrt(R T / 2 pi M) = k_w/(V_bar/4) without it. The two agree as gamma -> 0. Outside D-71's scope (only phi is checked here)."
+  - id: B
+    role: independent_cross_check
+    title: "Measured Catalycities of Various Candidate Space Shuttle Thermal Protection System Coatings at Low Temperatures"
+    author: "Carl D. Scott"
+    publisher: "NASA Technical Note TN D-7113, Manned Spacecraft Center"
+    date: "1973-03"
+    ntrs: "19730010238"
+    url: "https://ntrs.nasa.gov/citations/19730010238"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19730010238/downloads/19730010238.pdf"
+    pdf_bytes: 2047814
+    pdf_sha256: "9d844597bc905a2147efcbbe82269295ac461fe9d3088a826efe944406d06ac5"
+    page_pdf: 11
+    page_printed: 9
+    page_printed_note: "inferred: the next PDF page carries printed number 10"
+    equation: "(2)"
+    cites_goulard_as: "ref. 2, 'as given by Pope (ref. 8)' (Pope, AIAA Paper 68-15, 1968, not read)"
+    quote: "The ratio q/q_FC of the heating rate to a surface having a catalycity k_w to that of a fully catalytic surface is that of Goulard's (ref. 2) as given by Pope (ref. 8)."
+    printed_terms:
+      - "phi = {1 + (0.665 T_w / (Sc^(2/3) k_w)) (Rbar mu_e / (R P_s T_e M))^(1/2) u_inf [(rho_inf/rho_e)(2 - rho_inf/rho_e)]^(1/4)}^(-1)"
+      - "T_w wall temperature; Rbar universal gas constant; M molecular weight; P_s stagnation point pressure; R effective model radius; T_e temperature; u_inf free-stream velocity; rho_inf, rho_e densities in the free stream and in the shock layer; Sc = Pr/Le"
+    comparison_with_d13:
+      exponent_minus_one: "confirmed: printed explicitly on the brace"
+      square_root: "consistent: substituting rho_w = P_s M/(Rbar T_w), rho_e = P_s M/(Rbar T_e) and beta = (u_inf/R)[eps(2 - eps)]^(1/2) (eps = rho_inf/rho_e; same form as source A with d = 2R) into the D-13 form gives the 1/2 and 1/4 exponents of eq. (2) 【推導】"
+      coefficient: "consistent: 0.47 sqrt(2) = 0.6647, printed 0.665 (rounded to 3 digits)"
+      verdict: "consistent with the D-13 form except the power of u_inf"
+    discrepancy: "eq. (2) prints u_inf to the first power outside the square root; the bracket term is then not dimensionless (dimension (m/s)^(1/2)). With u_inf^(1/2), as the substitution above gives, it is dimensionless. Treated as a typesetting slip in TN D-7113 【推導】; it does not affect the D-13 form, which source A confirms directly."
+  - id: C
+    role: not_useful
+    title: "Surface Catalysis and Characterization of Proposed Candidate TPS for Access-to-Space Vehicles"
+    author: "David A. Stewart"
+    publisher: "NASA Technical Memorandum 112206, Ames Research Center"
+    date: "1997-07"
+    ntrs: "19970026958"
+    url: "https://ntrs.nasa.gov/citations/19970026958"
+    pdf_sha256: "7edd138ede4c65fada31daea91e4b67187c1a59b5baad4c68f256801f270d717"
+    page_pdf: 12
+    equation: "(6)"
+    finding: "prints phi_i = {1 + 0.47 Sc^(-2/3) [2 (du_e/ds)_F * rho_2 mu_2] / (rho_w k_wi)} with neither the square root nor the -1, the same as TM-110383 eq. (1) by the same author; does not settle either item"
+search_log:
+  - "2026-12-15 web search: Goulard catalytic factor formula NASA technical report -> 10 hits; 8 NTRS PDFs downloaded and text-searched for 'Goulard': only TN D-7113 (19730010238) matched with the formula"
+  - "2026-12-15 web search: Goulard Sc^-2/3 du/dx catalytic efficiency Stewart -> TM-112206 (19970026958, same incomplete form as TM-110383), CR-760 (19670017939, full form in eq. 1.5), 19980228017 (cites Goulard, no formula), 20100033685 (mentions Goulard, no formula)"
+  - "2026-12-15 web search for the 1958 Jet Propulsion article: only a bibliographic index entry and NASA reports that cite it; no open copy of the article"
+  - "2026-12-16 CR-760 PDF page 20 and TN D-7113 PDF page 11 rendered with pdftoppm 24.02.0 and read from the images"

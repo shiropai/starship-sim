@@ -1,0 +1,140 @@
+# C126 (Duet D-48): sources for the sea-state statistics (ndbc_42020_stats.json)
+# and the sea-surface spectrum form. Appearance only (SPEC C126 note (e)).
+# Every item was read on the date given; "sha256" and "bytes" are of the file
+# as read. Raw buoy files are not committed: tools/c126_ndbc_sea_state.py
+# pins each of them by URL, SHA-256 and size.
+
+sources:
+  NDBC_MEASDES:
+    title: "Measurement Descriptions and Units"
+    publisher: "NOAA National Data Buoy Center"
+    url: "https://www.ndbc.noaa.gov/faq/measdes.shtml"
+    read: "2026-12-14"
+    sha256: "fbc351f083e8653ecca5cc4c7d703c994dd689f5be3f89ff839c890d0a131960"
+    bytes: 51056
+    pages_read: "whole page (web page, no page numbers): Standard Meteorological Data (WVHT, DPD, MWD), Historical files, missing data"
+  NDBC_WAVECALC:
+    title: "How are significant wave height, dominant period, average period, and wave steepness calculated?"
+    publisher: "NOAA National Data Buoy Center"
+    url: "https://www.ndbc.noaa.gov/faq/wavecalc.shtml"
+    read: "2026-12-14"
+    sha256: "01ee348e9d6ab5d15f3a48ffc19faf688c640978ae6e573a967cd889ee3ff4b5"
+    bytes: 22023
+    pages_read: "whole page: WVHT = 4 sqrt(m0); DPD = 1/fp; summation 0.0325-0.485 Hz (older systems 0.03-0.40 Hz)"
+  NDBC_WAVESPECTRA:
+    title: "Description of NDBC wave spectra"
+    publisher: "NOAA National Data Buoy Center"
+    url: "https://www.ndbc.noaa.gov/faq/wavespectra.shtml"
+    read: "2026-12-14"
+    sha256: "3a046390e7ea49dc8b5a54d2cfb97e04053209b7b1c3d73cb3c76f3918589043"
+    bytes: 22001
+    pages_read: "whole page: band tables of the Wave Processing Module (WPM) and of the (Directional) Wave Analyzer ((D)WA)"
+  NDBC_TD0301:
+    title: "Nondirectional and Directional Wave Data Analysis Procedures (NDBC Technical Document 03-01)"
+    author: "Marshall D. Earle"
+    publisher: "NOAA National Data Buoy Center"
+    date: "January 2003"
+    url: "https://www.ndbc.noaa.gov/wavemeas.pdf"
+    read: "2026-12-14"
+    sha256: "19651587cc3ccc97456ebca8493b101d385be2de298d3abcdcea093b265bf32b"
+    bytes: 20108450
+    pdf_pages: 55
+    pages_read: "title pages (PDF 1-2); glossary, printed pp. 41-42 (PDF pages 45-46): peak (dominant) wave period, mean wave direction, significant wave height"
+  NDBC_WEB_DATA_GUIDE:
+    title: "NDBC Web Data Guide"
+    publisher: "NOAA National Data Buoy Center"
+    edition: "Version 2.0 (PDF modified 2023-07-12)"
+    url: "https://www.ndbc.noaa.gov/docs/ndbc_web_data_guide.pdf"
+    read: "2026-12-14"
+    sha256: "13b3e07fc82e2ecf65ec1ca3f614bd180a97cc8ec3519238ab403ca0ede5ec26"
+    bytes: 415252
+    pdf_pages: 15
+    pages_read: "p. 2 (PDF page 2), section 4 Historical Data & Climatic Summaries"
+  NWS_DISCLAIMER:
+    title: "Disclaimer (Use of NOAA/NWS Data and Products)"
+    publisher: "NOAA National Weather Service"
+    url: "https://www.weather.gov/disclaimer"
+    read: "2026-12-14"
+    pages_read: "sections 'Use of NOAA/NWS Data and Products' and 'Linking to Our Site'; linked as 'Disclaimer' from every NDBC page. Read through a fetch tool, so no SHA-256 of the page is recorded."
+  WMO702_1998:
+    title: "Guide to Wave Analysis and Forecasting (WMO-No. 702), second edition"
+    publisher: "World Meteorological Organization"
+    date: "1998 (PDF created 2003-07-07)"
+    url: "https://old.wmo.int/extranet/pages/prog/amp/mmop/documents/WMO%20No%20702/WMO702.pdf"
+    read: "2026-12-14"
+    sha256: "bee71b1789ea88926a7bfc6fafaebde9f314ec356efd155c8d08cbb7a3594a96"
+    bytes: 3828989
+    pdf_pages: 168
+    page_offset: "printed page = PDF page - 11 in chapter 1"
+    pages_read: "p. 4 (PDF 15) Eqs. 1.3a, 1.8; p. 5 (PDF 16) section 1.2.7; pp. 13-14 (PDF 24-25) section 1.3.9 Eqs. 1.27-1.35 and Fig. 1.17; references, PDF page 157"
+  HASSELMANN1973:
+    title: "Measurements of wind-wave growth and swell decay during the Joint North Sea Wave Project (JONSWAP)"
+    authors: "K. Hasselmann, T. P. Barnett, E. Bouws, H. Carlson, D. E. Cartwright, K. Enke, J. A. Ewing, H. Gienapp, D. E. Hasselmann, P. Kruseman, A. Meerburg, P. Muller, D. J. Olbers, K. Richter, W. Sell, H. Walden"
+    publisher: "Deutsche Hydrographische Zeitschrift, Erganzungsheft A8, No. 12 (as cited by WMO702_1998, references, PDF page 157)"
+    date: "1973"
+    status: primary_cited_not_yet_read
+    search_log:
+      - "2026-12-14: TU Delft Repository record https://repository.tudelft.nl/record/uuid:f204e188-13b9-49d8-a6dc-4fb7c20562fc lists the file Jonswap-Hasselmann1973.pdf (5.18 MB), but both its Download and Preview links answer 'File not found' (HTTP 404), also in a browser."
+      - "2026-12-14: other copies found by web search (a university lab page, a document-sharing site, the AWI repository) were not used: not reachable from this environment, not the publisher, or answered with a bot-check page."
+
+# The functional form only. Appearance only: the renderer may use it to shape
+# a sea surface from (Hs, Tp) of ndbc_42020_stats.json.
+spectrum_form:
+  name: "JONSWAP"
+  equation: "E(f) = alpha g^2 (2 pi)^-4 f^-5 exp(-1.25 (f/fp)^-4) gamma(f)"
+  source: WMO702_1998
+  pages: "p. 14 (PDF page 25), Eq. (1.32), with Fig. 1.17; the Pierson-Moskowitz form it starts from is Eq. (1.28), p. 13 (PDF page 24)"
+  quote: "The function γ is the peak enhancement factor, which modifies the interval around the spectral peak making it much sharper than in the Pierson-Moskowitz spectrum."
+  variables: "E variance density [m^2/s], f frequency [Hz], fp peak frequency [Hz], g gravity [m/s^2] (WMO702_1998 p. 14)"
+
+# Numbers of the peak enhancement function. WMO702_1998 gives the form of
+# gamma(f) but no number; the primary source could not be read.
+parameters:
+  gamma_peak:
+    value: null
+    status: primary_cited_not_yet_read
+    source: HASSELMANN1973
+    note: "【找不到】 no number is recorded until the primary source is read. WMO702_1998 (pp. 13-14) gives none."
+  sigma_a:
+    value: null
+    status: primary_cited_not_yet_read
+    source: HASSELMANN1973
+    note: "Peak width for f <= fp. 【找不到】 as gamma_peak."
+  sigma_b:
+    value: null
+    status: primary_cited_not_yet_read
+    source: HASSELMANN1973
+    note: "Peak width for f > fp. 【找不到】 as gamma_peak."
+  alpha:
+    value: null
+    status: primary_cited_not_yet_read
+    source: HASSELMANN1973
+    note: "Scale of Eq. (1.32). For appearance it can instead be fixed by Hs = 4 sqrt(m0) (NDBC_WAVECALC) from the measured Hs; the 0.0081 of Eq. (1.28) (WMO702_1998 p. 14) is the Pierson-Moskowitz value, not a JONSWAP one."
+
+# Used by tests/lint/sea_state.test.ts.
+physics:
+  deep_water_wavelength:
+    equation: "lambda = g T^2 / (2 pi) in deep water; omega^2 = g k tanh(k h) in general"
+    source: WMO702_1998
+    pages: "p. 4 (PDF page 15), Eqs. (1.3a) and (1.8)"
+  limiting_steepness:
+    value: 0.14285714285714285
+    unit: "1 (H / lambda = 1/7)"
+    source: WMO702_1998
+    pages: "p. 5 (PDF page 16), section 1.2.7: 'waves cannot attain a height of more than one-seventh of the wave-length without breaking'"
+  standard_gravity:
+    value: 9.80665
+    unit: "m/s^2"
+    note: "standard gravity, a defined value (CGPM 1901), as recorded in data/code_constants.yaml"
+
+# Band centre frequencies [Hz] from NDBC_WAVESPECTRA (WPM bands 2-47; band 1,
+# 0.020 Hz, is a noise band not used for WVHT, DPD or APD; (D)WA bands 1-38).
+ndbc_bands:
+  source: NDBC_WAVESPECTRA
+  wpm: [0.0325, 0.0375, 0.0425, 0.0475, 0.0525, 0.0575, 0.0625, 0.0675, 0.0725, 0.0775, 0.0825, 0.0875, 0.0925,
+        0.1000, 0.1100, 0.1200, 0.1300, 0.1400, 0.1500, 0.1600, 0.1700, 0.1800, 0.1900, 0.2000, 0.2100, 0.2200,
+        0.2300, 0.2400, 0.2500, 0.2600, 0.2700, 0.2800, 0.2900, 0.3000, 0.3100, 0.3200, 0.3300, 0.3400, 0.3500,
+        0.3650, 0.3850, 0.4050, 0.4250, 0.4450, 0.4650, 0.4850]
+  wa: [0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19,
+       0.20, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36,
+       0.37, 0.38, 0.39, 0.40]

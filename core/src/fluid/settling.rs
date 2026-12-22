@@ -7,7 +7,7 @@
 //! hysteresis band are design parameters (spec §13.3 C22): they are passed in,
 //! not hard-coded, and no fluid property values live in this file.
 
-use super::check::{self, InputError};
+use crate::check::{self, InputError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Settling {
@@ -85,7 +85,7 @@ impl SettlingMonitor {
 /// (Salzman & Masica 1967, Lewis drop tower), radius-based Bond number
 /// Bo = Δρ a R²/σ (C80).
 pub mod reorientation {
-    use super::check::{self, InputError};
+    use crate::check::{self, InputError};
     use crate::math::pow;
 
     /// Critical Bond number of eq. (2) (TN D-2267 value, also used by TN D-3789).

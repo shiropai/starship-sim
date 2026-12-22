@@ -292,3 +292,39 @@ path = "../tests/checkpoints/C105_atmosphere_transition.rs"
 [[test]]
 name = "C108_radiation"
 path = "../tests/checkpoints/C108_radiation.rs"
+
+[[test]]
+name = "C137_ins_ekf"
+path = "../tests/checkpoints/C137_ins_ekf.rs"
+
+[[test]]
+name = "C105_wind_turbulence"
+path = "../tests/checkpoints/C105_wind_turbulence.rs"
+
+[[test]]
+name = "C113_stagnation_checks"
+path = "../tests/checkpoints/C113_stagnation_checks.rs"
+
+[[test]]
+name = "C76_allen_eggers_reference"
+path = "../tests/checkpoints/C76_allen_eggers_reference.rs"
+
+[[test]]
+name = "C133_separation"
+path = "../tests/checkpoints/C133_separation.rs"
+
+[[test]]
+name = "C108_catalytic_brackets"
+path = "../tests/checkpoints/C108_catalytic_brackets.rs"
+
+[[test]]
+name = "C133_separation_tp1207"
+path = "../tests/checkpoints/C133_separation_tp1207.rs"
+
+[[test]]
+name = "C93_coeff_table_alloc"
+path = "../tests/checkpoints/C93_coeff_table_alloc.rs"
+
+[[test]]
+name = "C105_true_atmosphere"
+path = "../tests/checkpoints/C105_true_atmosphere.rs"

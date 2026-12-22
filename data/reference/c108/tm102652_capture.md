@@ -64,3 +64,7 @@ Three of these (page 11: 1.046, 2.040, 1.045E+02) are silent: the OCR turned a 4
 - Short formats in Tables 9–10 (pages 14–15), for example `.5798`, `.2055`, `.404`, `.1915`, `0.5035`, `1.65e1`, `.1245`, `.201`, `15.55`, `28.4`. They are stored as printed.
 - Table 1, V 12 km/s: Qr at Rn 10 m (1.171E+03) is below Qr at Rn 5 m (1.215E+03). This is the only place where Qr does not rise with Rn. It is as printed (checked at 200 dpi) and C108_radiation test 4 keeps it as a known exception.
 - A smoothness screen on δ/Rn (threshold 2.5 %, chosen after looking at the data, used only to pick cells to re-read) flagged three δ cells. All three were re-read at 200 dpi and are as printed: Table 4 V 10 Rn 2.3 δ 1.207E+01; Table 6 V 16 Rn 2.3 δ 7.774; Table 10 V 12 Rn 5 δ 2.075E+01.
+
+## Independent transcription check
+
+Gemini G-15 (commit 3cd4a03, 2026-12-13) transcribed the same tables independently. The supervisor compared its appendix B with `tm102652_tables.csv` cell by cell on 2026-12-17 (D-28 review 2): 624 rows, 1,248 cells (Qr and δ), every string identical.

@@ -26,7 +26,7 @@ literals:
     "9.80665": { count: 1, kind: sourced, ref: "Standard gravity, defined value (CGPM 1901; US1976 eq. constants)" }
     "5.670374419e-8": { count: 1, kind: sourced, ref: "Stefan–Boltzmann constant, CODATA 2018 exact (NIST CODATA)" }
   core/src/env/dispersion.rs:
-    "300.0": { count: 1, kind: unit, why: "percent to fraction (100) and the table's +/-3 sigma extremes to 1 sigma (3)" }
+    "100.0": { count: 1, kind: unit, why: "percent to fraction: Table 3-15 sigma(rho)/rho is printed in percent (D-82; replaces the Table 3-14 extremes' 300 = 100 x 3)" }
     "1000.0": { count: 2, kind: unit, why: "m to km for the NRLMSISE-00 input and the dispersion table altitude" }
     "80_000.0": { count: 1, kind: analog, ref: "Lower edge of the cos² fairing band (C105). Method: Earth-GRAM 2024 User Guide, NASA/TM-20240008432, §2.11.4 eqs (30)-(32), p. 27-28. Edge 【推導】: US1976 (NOAA-S/T 76-1562) p. 9 well-mixed below ~80 km; NRLMSISE-00 source lines 76-78, F10.7/Ap effects not established below 80 km" }
     "86_000.0": { count: 1, kind: sourced, ref: "Upper edge of the fairing band = top of the US1976 geometric-altitude tables (NOAA-S/T 76-1562, 86 km)" }
@@ -35,6 +35,14 @@ literals:
     "1.5": { count: 1, kind: math, why: "J2 acceleration closed form (3/2)" }
     "3.0": { count: 1, kind: math, why: "J2 z-component (3 − 5 z²/r²)" }
     "5.0": { count: 3, kind: math, why: "J2 closed form (5 z²/r²)" }
+  core/src/env/wind.rs:
+    "1.339": { count: 2, kind: sourced, ref: "von Kármán constant in eqs. 2.89 and 2.92, NASA/TM-2008-215633 §2.3.12 p. 2-99 – 2-100 (NTRS 20090022159); exact value Γ(1/3)/(√π Γ(5/6)) = 1.33898 (C105 part 2)" }
+    "3.0": { count: 3, kind: math, why: "Dryden lateral spectrum 1 + 3(Lω/V)² (TM-2008-215633 eq. 2.108), von Kármán exponent 8/3 (eq. 2.92), and √3 of the lateral filter zero a/√3 (eq. 2.110)" }
+    "5.0": { count: 1, kind: math, why: "von Kármán longitudinal exponent 5/6 (TM-2008-215633 eq. 2.89)" }
+    "6.0": { count: 2, kind: math, why: "von Kármán exponents 5/6 and 11/6 (TM-2008-215633 eqs. 2.89, 2.92)" }
+    "8.0": { count: 1, kind: math, why: "von Kármán lateral numerator 1 + (8/3)(1.339 LΩ)² (TM-2008-215633 eq. 2.92)" }
+    "11.0": { count: 1, kind: math, why: "von Kármán lateral exponent 11/6 (TM-2008-215633 eq. 2.92)" }
+    "10.0": { count: 1, kind: sourced, ref: "height above the surface of the ERA5 variables 10m_u_component_of_wind and 10m_v_component_of_wind (their definition; Hersbach et al. 2020, doi:10.1002/qj.3803; data/reference/era5/manifest.yaml)" }
   core/src/fluid/pipe.rs:
     "0.25": { count: 1, kind: math, why: "Swamee–Jain explicit friction factor (starting guess)" }
     "0.9": { count: 1, kind: math, why: "Swamee–Jain exponent" }
@@ -125,6 +133,10 @@ literals:
     "101_325.0": { count: 1, kind: unit, why: "Pa per atm (Sutton–Graves uses atm)" }
     "1.29e-4": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_swept_cylinder_c (NASA TP-2914 eq. 41)" }
     "0.18": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.tauber_sweep_factor (NASA TP-2914 eq. 41)" }
+    "0.71": { count: 1, kind: sourced, ref: "NASA TP-2914 p. 6 (PDF p. 10): mu_w proportional to T_w^0.71 below about 4000 K (D-81, eq. (36) sweep law; MA-003)" }
+    "0.45": { count: 1, kind: sourced, ref: "NASA TP-2914 eq. (36a), p. 5 (PDF p. 9): exponent of (rho_e mu_e / rho_w mu_w)_s (D-81; MA-003)" }
+    "0.67": { count: 1, kind: sourced, ref: "NASA TP-2914 eq. (36b), p. 5 (PDF p. 9): exponent of (rho_e mu_e / rho_w mu_w)_s (D-81; MA-003)" }
+    "1.5": { count: 1, kind: math, why: "cos^1.5 sweep factor of the derived eq. (36) law: p_s^0.5 (cos) times (du_e/dx)^0.5 (cos^0.5), D-81 【推導】; MA-003, spec §16.1 rule 9 ⚠ 模型調整: the TP-2914 eq. (41) sweep factor (1 - 0.18 sin^2 Lambda) cos Lambda is replaced by the eq. (36) law derived from TP-2914 pp. 5-6 with the eq. (36a)/(36b) switch, because eq. (41) missed NACA 1379 Table III(b) at Pr 0.7 (C76, review D-30-1 question 1; next unused MA number on 2026-12-20)" }
   core/src/thermo/transition.rs:
     "27.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 (NTRS 20070005149) p. 9: protuberance correlation (Re_theta/Me)(k/delta) = 27 (C108)" }
     "900.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage length (Re_theta/Me)(L/delta) = 900 (C108)" }
@@ -138,6 +150,16 @@ literals:
   core/src/tower/supervisor.rs:
     "0.01": { count: 1, kind: numerical, why: "Supervisor cycle 10 ms (spec §6.5)" }
     "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
+  core/src/nozzle_flow/separation.rs:
+    "0.4": { count: 1, kind: analog, ref: "Summerfield criterion p_i/p_a = 0.4, a guideline for pc/pa 15-20 from other engines' tests: Schmucker, NASA TM-77396 (1984, NTRS 19840011402) p. 37 eq. (7) (C133)" }
+    "15.0": { count: 1, kind: sourced, ref: "Lower edge of the Summerfield range pc/pa = 15: NASA TM-77396 p. 37 (C133)" }
+    "20.0": { count: 1, kind: sourced, ref: "Upper edge of the Summerfield range pc/pa = 20: NASA TM-77396 p. 37 (C133)" }
+    "1.88": { count: 1, kind: analog, ref: "Schmucker criterion p_i/p_a = (1.88 Mi - 1)^-0.64, fitted to other chemical engines' hot-fire data: NASA TM-77396 p. 38 eq. (11) (C133)" }
+    "0.64": { count: 1, kind: analog, ref: "Exponent of the Schmucker criterion: NASA TM-77396 p. 38 eq. (11) (C133)" }
+    "2.79": { count: 1, kind: analog, ref: "Lower Mi edge of the Schmucker criterion 【推導】: lowest Mi of the hot-fire compilation, Schmucker NASA TM X-64890 (1974, NTRS 19750003989) Table A-1 p. 46; eq. (11) states no lower limit (C133)" }
+    "5.0": { count: 1, kind: sourced, ref: "Upper Mi edge of the Schmucker criterion: 'For Mi the value 5 should not be exceeded', NASA TM-77396 p. 39 (C133)" }
+    "3.0": { count: 1, kind: math, why: "gamma <= 1 + 2/3 = 5/3 (monatomic ideal gas, domain check)" }
+    "50.0": { count: 1, kind: numerical, why: "Upper end of the supersonic area-Mach bisection bracket (M <= 50)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual:

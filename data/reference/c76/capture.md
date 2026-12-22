@@ -1,0 +1,110 @@
+# C76 independent reference values (Duet D-30)
+
+Captured 2026-12-13. Each file in this folder names its source, page and
+transcription method. Summary:
+
+| File | Source | Pages | Method |
+|---|---|---|---|
+| `reshotko_beckwith_1958.yaml` | Reshotko & Beckwith, NACA Report 1379 (1958), NTRS 19930092361 | Table III(a), III(b) p. 19 (PDF p. 55); eqs. (65)–(68) p. 14 (PDF p. 20) | page image at 200 dpi, read by eye; text layer only to find the tables |
+| `tm2008_ksc_density_cv.yaml` | NASA/TM-2008-215633, NTRS 20090022159 | Table 3-15, pp. 3-18–3-19 (PDF pp. 242–243) | text layer (`pdftotext -layout`); rows 0–45 checked against the page image |
+
+## Files and hashes
+
+- NACA Report 1379 PDF, 55 pp, SHA-256
+  `e758a99fe75089be96fb13f560f6b3028a56e248f9c00de907d33b832a859dc3`
+- NASA TP-2914 (Tauber 1989), NTRS 19890017745, 40 pp, SHA-256
+  `16bc0fc2100b988653043a49949e9cc58842bf31a3e558d3900acbef10c3aa34`
+  (eq. (41) and its assumptions, p. 7; read, no values taken)
+- NASA/TM-2008-215633 PDF, SHA-256
+  `896d715558417b1f47fe5c1dd888203598cfce63bbcdfb189ca7e482d8e4927f`
+
+## Transcription checks
+
+- NACA 1379 Table III prints a third column that is the ratio of the first
+  two (f''/θ' for Pr 1, f''/g' for Pr 0.7). The test recomputes it and
+  requires agreement within the error of printing all three to four decimal
+  places. For Pr 0.7 the last column, ((t_w − t_0)/(t_w − t_aw)) θ'_w, equals
+  θ'_w t_0/t_aw at t_w = 0; the test checks it against the adiabatic-wall
+  temperatures printed in the insulated-wall block of the same table.
+- Eq. (68): the exponent of cos Λ is 3/2 (enlarged crop of the page image;
+  the text layer reads it as "l"). Eq. (67), the incompressible limit, is 1/2.
+
+## How the references are used
+
+- **Sweep dependence, Pr 1.** Eq. (68), M∞ → ∞, t_w/t_0 = 0:
+  q(Λ)/q(0) = θ'_w(sec²Λ)/θ'_w(1) · cos^{3/2}Λ. For Pr 1 the recovery
+  temperature is t_0 at every yaw, so the coefficient ratio is the flux ratio.
+- **Sweep dependence, Pr 0.7 (air) 【推導】.** Eq. (68) is written for Pr 1.
+  The same steps with Table III(b): at t_w = 0 the flux is ∝ θ'_w t_0 (the
+  heat-transfer coefficient is ∝ θ'_w t_0/t_aw and multiplies t_aw − t_w), and
+  the pressure and velocity-gradient factor of eq. (66) is the same
+  cos^{3/2}Λ. So q(Λ)/q(0) = θ'_w(sec²Λ)/θ'_w(1) · cos^{3/2}Λ with the Pr 0.7
+  θ'_w. This is a derivation from the report's definitions, not a printed
+  result.
+- **Radius and density scaling.** Eq. (65): at fixed Mach number and
+  temperatures the coefficient is ∝ √(p∞ u∞ /(μ_w D R t_w)) times functions of
+  Mach number only, so q ∝ D^−1/2 and ∝ ρ∞^1/2.
+- **Band.** Decision record 0009 (±25 %), fixed 2026-12-05, before these
+  comparisons.
+- **σ (Stefan–Boltzmann).** σ = 2π⁵k⁴/(15h³c²) from the exact h, k, c that
+  define the 2019 SI (26th CGPM, 2018, Resolution 1). The page of the SI
+  Brochure and the NIST CODATA page could not be opened from this session
+  (hosts not allowed) 【找不到 page】; the values are the defining constants
+  themselves, also cited in core/src/env/constants.rs.
+
+## Results (2026-12-13, at commit time)
+
+- Pr 1, eq. (68): eq. (41) / reference = 1.003 … 1.097 over Λ = 24°–67°.
+- Pr 0.7, Table III(b): 1.083 (37.8°), 1.185 (54.7°), 1.289 (66.9°). The last
+  point is outside the ±25 % band; see the PR question.
+- Radius and density scaling: exact (0.0).
+- σ from SI constants vs radiative_equilibrium_flux: 3.3e−11.
+
+## Searched and not used
+
+- TP-2914 has no table of eq. (41) values and no swept-cylinder comparison
+  figure in its figure list (Fig. 3 is the sphere data).
+- TM-2008-215633 Table 3-15 σ(ρ)/ρ: the C76 density test compares
+  `sigma_rel` with max(|max|, |min|)/3 of Table 3-14. Table 3-15 gives σ(ρ)/ρ
+  directly; it equals (max − min)/6 of Table 3-14 at most levels and is up to
+  2.2 times smaller than max(|max|, |min|)/3 (0 km) and larger at 20 km. Which
+  of the two the model should follow is a model decision, asked in the PR.
+
+## D-81: sweep law derived from TP-2914 eq. (36) (review 1 ruling (b))
+
+`core/src/thermo/stagnation.rs::tauber_swept_cylinder` replaces the cos Λ of
+TP-2914 eq. (41) with the sweep dependence derived from eq. (36); spec §16.1
+rule 9 model adjustment, flag MA 【推導】.
+
+1. Eq. (36), TP-2914 p. 5 (PDF p. 9): Nu_w/√Re_w = 0.57 Pr_wf^0.4
+   (ρ_e μ_e/ρ_w μ_w)_s^n, n = 0.45 for a ratio ≤ 1 (36a), 0.67 for ≥ 1 (36b),
+   so q_w ∝ √(ρ_w μ_w du_e/dx) (ρ_e μ_e/ρ_w μ_w)_s^n (h_aw − h_w).
+2. Constant pressure across the boundary layer, perfect gas, μ ∝ T^0.71
+   (TP-2914 p. 6, PDF p. 10): ρμ ∝ p T^(ω−1), so ρ_w μ_w ∝ p_s at a fixed wall
+   state and (ρ_e μ_e/ρ_w μ_w)_s = (h_w/h_e)^0.29.
+3. p_s ∝ cos²Λ: Newtonian stagnation pressure, TP-2914 eq. (39b) (p. 6, PDF
+   p. 10), applied to the chordwise component V cos Λ (NACA Report 1379
+   p. 13: "u∞ is the chordwise component of the free-stream velocity").
+4. du_e/dx ∝ cos Λ: Newtonian velocity gradient, TP-2914 eq. (39a) (p. 6,
+   PDF p. 10), with p_s − p∞ ∝ cos²Λ and ρ_s independent of Λ (NACA 1379
+   eq. (62), modified Newtonian for M∞ cos Λ > 1.5, pp. 13–14).
+5. h_e = h∞ + ½V²cos²Λ (chordwise flow stagnated, spanwise flow kept; NACA
+   1379 p. 14, t_N0/t_0 = cos²Λ in the M∞ → ∞ limit).
+6. h_aw = h∞ + ½V²(1 − 0.18 sin²Λ), TP-2914's own definition under eq. (41)
+   (p. 7, PDF p. 11): the 0.18 is the unrecovered part of the spanwise
+   kinetic energy (a recovery factor of 0.82). It is the source of the
+   (1 − 0.18 sin²Λ) in eq. (41), so it enters through h_aw only and is not
+   multiplied on again (ruling (b) condition 2).
+7. Result: q(Λ) = q_41(0) · cos^1.5 Λ · R(Λ)^n(Λ)/R(0)^0.45 ·
+   (h_aw(Λ) − h_w)/(h_aw(0) − h_w), R evaluated at every Λ with the actual
+   wall enthalpy (condition 1). For a cold wall R < 1 everywhere and the
+   law is cos^(1.5 + 2·0.45·(0.71 − 1)) = cos^1.239 Λ times the h_aw factor.
+
+NACA 1379 Table III(a) and III(b) are the t_w/t_0 = 0 blocks (cold wall);
+the C76 comparison uses h_w = 0 (`q_impl`), the same condition (condition 3,
+checked 2026-12-19 against the transcription header).
+
+Pass condition (condition 4, decision 0009, written into the test before the
+rerun): Pr 0.7 and Pr 1, every tabulated point within ±25 %. Result
+2026-12-19: Pr 0.7 1.023 – 1.038, Pr 1 0.873 – 0.981; the pre-D-81 eq. (41)
+law gave Pr 0.7 1.083 – 1.289 and is the counterexample.

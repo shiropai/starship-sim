@@ -1,24 +1,26 @@
 //! Atmospheric density dispersion (spec §16.3 C76).
 //!
-//! One-sigma relative density dispersion from a table of ±3σ density extremes
-//! versus altitude (NASA/TM-2008-215633 Table 3-14, KSC; transcribed in
-//! data/reference/tm2008_ksc_density_extremes.yaml):
-//!   σ(h)/ρ = max(|max %|, |min %|) / 3 / 100,
-//! linear in altitude between table rows. Outside the table there is no data:
-//! the function returns None rather than extrapolating.
+//! One-sigma relative density dispersion σ(ρ)/ρ versus altitude, taken
+//! directly from NASA/TM-2008-215633 Table 3-15 (KSC, annual; report
+//! pp. 3-18 – 3-19, PDF pp. 242 – 243; transcribed in
+//! data/reference/tm2008_table3_15.yaml), linear in altitude between table
+//! rows (Duet D-82, D-30 review 1 problem 2: this replaces the earlier
+//! max(|max|, |min|)/3 conversion of the Table 3-14 extremes). Outside the
+//! table there is no data: the function returns None rather than
+//! extrapolating.
 
-/// One row: geometric altitude [km], maximum and minimum density deviation [%].
+/// One row of Table 3-15: geometric altitude [km] and the coefficient of
+/// variation of density σ(ρ)/ρ [%].
 #[derive(Clone, Copy, Debug)]
-pub struct ExtremeRow {
+pub struct CvRow {
     pub altitude_km: f64,
-    pub max_percent: f64,
-    pub min_percent: f64,
+    pub cv_percent: f64,
 }
 
 /// Relative one-sigma density dispersion at altitude `h_km`, or None outside
 /// the table. Rows must be sorted by altitude.
-pub fn sigma_rel(rows: &[ExtremeRow], h_km: f64) -> Option<f64> {
-    let s = |r: &ExtremeRow| r.max_percent.abs().max(r.min_percent.abs()) / 300.0;
+pub fn sigma_rel(rows: &[CvRow], h_km: f64) -> Option<f64> {
+    let s = |r: &CvRow| r.cv_percent / 100.0;
     let first = rows.first()?;
     let last = rows.last()?;
     // Written so that a NaN altitude is outside the table too (C113: before
@@ -37,21 +39,24 @@ pub fn sigma_rel(rows: &[ExtremeRow], h_km: f64) -> Option<f64> {
 }
 
 // ---- C113 part 2 (Duet D-08): checked entry point ---------------------------
-use crate::gnc::check::{finite, InputError};
+use crate::check::{finite, InputError};
 
-/// Checked `sigma_rel`. The table must be non-empty, every entry finite and
-/// the altitudes strictly increasing (the interpolation divides by the gap
-/// between rows); `h_km` must be finite and inside the table, which is the
-/// extent of the source data (NASA/TM-2008-215633 Table 3-14, p. 3-15:
-/// 0–90 km for KSC, data/reference/tm2008_ksc_density_extremes.yaml).
-pub fn try_sigma_rel(rows: &[ExtremeRow], h_km: f64) -> Result<f64, InputError> {
+/// Checked `sigma_rel`. The table must be non-empty, every entry finite,
+/// every σ(ρ)/ρ non-negative and the altitudes strictly increasing (the
+/// interpolation divides by the gap between rows); `h_km` must be finite and
+/// inside the table, which is the extent of the source data
+/// (NASA/TM-2008-215633 Table 3-15, pp. 3-18 – 3-19: 0–90 km for KSC,
+/// data/reference/tm2008_table3_15.yaml).
+pub fn try_sigma_rel(rows: &[CvRow], h_km: f64) -> Result<f64, InputError> {
     if rows.is_empty() {
         return Err(InputError::OutOfDomain("rows"));
     }
     for r in rows {
         finite("rows.altitude_km", r.altitude_km)?;
-        finite("rows.max_percent", r.max_percent)?;
-        finite("rows.min_percent", r.min_percent)?;
+        finite("rows.cv_percent", r.cv_percent)?;
+        if r.cv_percent < 0.0 {
+            return Err(InputError::OutOfDomain("rows.cv_percent"));
+        }
     }
     if !rows.windows(2).all(|w| w[1].altitude_km > w[0].altitude_km) {
         return Err(InputError::OutOfDomain("rows"));
@@ -154,14 +159,14 @@ pub struct NominalAtmosphere {
 }
 
 /// Simulation ("truth") atmosphere: the faired atmosphere for the actual day
-/// inputs, density scaled by 1 + k σ(h) with σ(h) from `sigma_rel` on the
-/// dispersion table and k the drawn number of standard deviations. Wind is
+/// inputs, density scaled by 1 + k σ(h) with σ(h) from `sigma_rel` on
+/// Table 3-15 and k the drawn number of standard deviations. Wind is
 /// added in C105 part 2 (D-18).
 #[derive(Clone, Debug)]
 pub struct TrueAtmosphere {
     pub cfg: AtmosphereConfig,
     pub density_sigmas: f64,
-    pub rows: Vec<ExtremeRow>,
+    pub rows: Vec<CvRow>,
 }
 
 impl NominalAtmosphere {
@@ -172,7 +177,7 @@ impl NominalAtmosphere {
 
 impl TrueAtmosphere {
     /// Outside the dispersion table there is no data (TM-2008-215633 Table
-    /// 3-14 stops at 90 km): with k ≠ 0 that is an error, not an
+    /// 3-15 stops at 90 km): with k ≠ 0 that is an error, not an
     /// extrapolation; with k = 0 the truth is the faired atmosphere.
     pub fn try_at(&self, z: f64) -> Result<Faired, InputError> {
         finite("density_sigmas", self.density_sigmas)?;
@@ -208,4 +213,38 @@ pub fn try_faired(cfg: &AtmosphereConfig, z: f64) -> Result<Faired, InputError> 
     }
     let a = faired(cfg, z).ok_or(InputError::OutOfDomain("z"))?;
     if a.temperature.is_finite() && a.density.is_finite() { Ok(a) } else { Err(InputError::NonFiniteResult("faired")) }
+}
+
+// ---- C105 part 2 (Duet D-18): wind dispersion ---------------------------------
+//
+// The truth atmosphere's mean wind is the IGRA mean plus k standard
+// deviations per component, u = ū + k_u σ_u, v = v̄ + k_v σ_v, with σ the
+// sample standard deviation stored with each level (env::wind). The flight
+// computer's nominal atmosphere has no wind. The stored statistics carry no
+// u–v covariance and no correlation between levels, so one (k_u, k_v) is
+// applied at every height (fully correlated in height, u and v drawn
+// independently)【推導】. Values carry wind::IGRA_FLAG.
+use crate::env::wind::{self, MeanWind, WindLevel};
+
+/// Number of standard deviations drawn for each wind component.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct WindDispersion {
+    pub k_u: f64,
+    pub k_v: f64,
+}
+
+/// Dispersed mean wind (u east, v north) at geometric altitude `z`, or None
+/// outside the IGRA levels.
+pub fn dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64) -> Option<MeanWind> {
+    let m = wind::mean_wind(levels, z)?;
+    Some(MeanWind { u: m.u + d.k_u * m.u_sd, v: m.v + d.k_v * m.v_sd, ..m })
+}
+
+/// Checked `dispersed_wind`: valid levels (see `wind::try_mean_wind`),
+/// finite k, `z` finite and inside the levels.
+pub fn try_dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64) -> Result<MeanWind, InputError> {
+    finite("k_u", d.k_u)?;
+    finite("k_v", d.k_v)?;
+    wind::try_mean_wind(levels, z)?;
+    dispersed_wind(levels, d, z).ok_or(InputError::OutOfDomain("z"))
 }

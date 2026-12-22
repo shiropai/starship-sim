@@ -1,0 +1,96 @@
+# C119 / D-43: Starship Flight 9 event timeline (planned vs actual).
+# Rules: data/reference/flights/README.md; checked by tests/lint/flight_timeline.test.ts.
+flight: 9
+configuration: block2
+configuration_evidence:
+  derivation: '【推導】 Flight 11 page: "This was the final flight of the second-generation Starship and first generation Super Heavy booster, as well as the final launch from the current configuration of Pad 1." Flights 7-10 come before it and the Flight 12 page calls Flight 12 the first V3 flight, so Flight 9 is second-generation (Block 2).'
+  source: spacex_f11
+  corroboration: 'Flight 9 mission page (CMS JSON): "The Super Heavy booster supporting the mission made the first ever reflight in the Starship program"; the page says it previously flew on Flight 7 (January 2025). The page states no generation, Block or engine version.'
+  corroboration_source: spacex_f9_mission
+sources:
+- id: spacex_f9_mission
+  publisher: SpaceX
+  url: https://content.spacex.com/api/spacex-website/missions/starship-flight-9
+  title: Starship's Ninth Flight Test
+  page_date: unversioned
+  read: '2026-12-22'
+  access: CMS JSON read through a web-fetch tool.
+  used_for: Configuration only (booster reused from Flight 7).
+- id: spacex_f9
+  publisher: SpaceX
+  url: https://www.spacex.com/updates/starship-flight-9
+  title: 'SpaceX Updates: Flight 9 and Ship 36 Report'
+  page_date: '2025-08-15'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: spacex_f11
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-11
+  title: Starship's Eleventh Flight Test
+  page_date: '2025-10-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+  used_for: Configuration only (final second-generation flight).
+note: Planned times are SpaceX's pre-flight timeline ("All Times Approximate"), T+ from liftoff as printed. Actual entries are only what the official recap states, quoted; a time is given only where the text states one (then marked approximate, as written). Clock times are as written (CT), not converted.
+planned:
+  status: not_published
+  events: []
+  search_log: '2026-12-13: web search for the SpaceX Flight 9 page returned the SpaceX Updates page (section "Flight 9 and Ship 36 Report", Aug 15 2025) and a spacex.com mission page whose address names Flight 9 but which now shows a different mission; no Flight 9 launch page with a "Flight Test Timeline" table was found.'
+actual:
+  search_log: '2026-12-13: FAA General Statements page (https://www.faa.gov/newsroom/statements/general-statements, first 100000 of 120000 characters; the page text reaches back only to about 2025-03-14) read for Starship Flight 7-15 statements: they give mishap findings, hazard areas and air-traffic effects but no event times, so no actual time below comes from the FAA.'
+  events:
+  - event: liftoff
+    date: '2025-05-27'
+    clock_local: '18:36'
+    time_zone: CT (US Central, as written)
+    quoted_time: 6:36 p.m. CT
+    quote: On May 27, 2025, Starship's ninth flight test successfully lifted off at 6:36 p.m. CT from Starbase, Texas.
+    locator: SpaceX Updates, section "Flight 9 and Ship 36 Report" (Aug 15, 2025), paragraph 1
+    source: spacex_f9
+  - event: hot_staging
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: completing a full-duration ascent burn with all 33 of its Raptor engines before separating from Starship's upper stage in a hot-staging maneuver.
+    source: spacex_f9
+    locator: SpaceX Updates, section "Flight 9 and Ship 36 Report" (Aug 15, 2025), paragraph 1
+  - event: boostback
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: During separation, Super Heavy performed the first ever deterministic flip followed by its boostback burn.
+    source: spacex_f9
+    locator: SpaceX Updates, section "Flight 9 and Ship 36 Report" (Aug 15, 2025), paragraph 1
+  - event: booster_landing_burn
+    engines:
+      lit: 12
+      planned: 13
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: the booster relit 12 of the planned 13 engines for its landing burn.
+    source: spacex_f9
+    locator: SpaceX Updates, section "Flight 9 and Ship 36 Report" (Aug 15, 2025), paragraph 2
+  - event: booster_loss_of_signal
+    altitude:
+      km: 1
+      quoted: approximately 1 kilometer
+    t_plus_s: 382
+    quoted_time: approximately 382 seconds
+    approximate: true
+    quote: Shortly after the burn started, an energetic event was observed near the aft end of the vehicle followed by loss of telemetry. Final data was received from the booster approximately 382 seconds into flight and at approximately 1 kilometer in altitude over the designated clear zone.
+    source: spacex_f9
+    locator: SpaceX Updates, section "Flight 9 and Ship 36 Report" (Aug 15, 2025), paragraph 2
+  - event: seco
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: completed the ascent burn, achieving the planned velocity and Second Stage Engine Cutoff (SECO).
+    source: spacex_f9
+    locator: SpaceX Updates, section "Flight 9 and Ship 36 Report" (Aug 15, 2025), paragraph 5
+  - event: ship_loss_of_signal
+    altitude:
+      km: 59
+      quoted: approximately 59 kilometers
+    t_plus_s: 2760
+    quoted_time: approximately 46 minutes
+    approximate: true
+    quote: Final telemetry from Starship was received approximately 46 minutes into the flight test, while the vehicle was approximately 59 kilometers in altitude and inside the designated entry area over the Indian Ocean.
+    source: spacex_f9
+    locator: SpaceX Updates, section "Flight 9 and Ship 36 Report" (Aug 15, 2025), paragraph 8

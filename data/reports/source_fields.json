@@ -1,0 +1,2736 @@
+{
+ "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
+ "total": 96,
+ "missing_counts": {
+  "title": 0,
+  "publisher": 2,
+  "date": 18,
+  "url": 0,
+  "read": 49,
+  "url_not_http": 0
+ },
+ "complete": 36,
+ "sources": [
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "AIX_DATABOOK2011",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2011"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "ARES_A106_UQ2010",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA (NTRS)"
+    },
+    "date": {
+     "field": null,
+     "hint": "2010"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "BB1986",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA (NTRS)"
+    },
+    "date": {
+     "field": null,
+     "hint": "1986"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "BIBB2011",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "AIAA"
+    },
+    "date": {
+     "field": "date",
+     "hint": "2011"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "BLM1994",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA (NTRS)"
+    },
+    "date": {
+     "field": null,
+     "hint": "1994"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "DWW2008",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "AIAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2008-02-03"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "JIANG2022",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2022-06-17"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "MBG2006",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "AIAA"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "SCOTT2000",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2000-07-09"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "SHEA2020",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "AIAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2019"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "SLS_PINIER2014",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "AIAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2014"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/aero_analogs.yaml",
+   "id": "WBM1998",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA (NTRS)"
+    },
+    "date": {
+     "field": null,
+     "hint": "1998"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/ascent.yaml",
+   "id": "F11_WEBCAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2025-10-13"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/ascent.yaml",
+   "id": "JSR850",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2025-10-18"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "CELESTRAK_SW",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "F10_PAGE_LAUNCH",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2025"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-06"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "F10_WEBCAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "F11_PAGE_LAUNCH",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2025"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-06"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "F11_WEBCAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "F13_PAGE_LAUNCH",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-06"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "F13_WEBCAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "F15_PAGE",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "F15_WEBCAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "GCAT_LAUNCHLOG",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "JOOSTEN_1985",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1985"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "MSIS_FORTRAN",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "date",
+    "read"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "NASA_TM_2008_215633",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2008"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "TPSX_RCG",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2001-10-01"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/fluid_properties.yaml",
+   "id": "COOLPROP_CH4",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "1991"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "publisher",
+    "read"
+   ]
+  },
+  {
+   "file": "data/fluid_properties.yaml",
+   "id": "COOLPROP_O2",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "1985"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "publisher",
+    "read"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "AMI_175",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "F7_WEBCAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "FOX26_F4",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2024-06-06"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "GDOTS_PANCAKE",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "GOUSHCHA_DFI",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2024"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "HUEBNER_IAC09",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2009"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "L3HARRIS_TRUTRAK_M_HDA",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2025"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "MEDTHERM_64",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "NASA_CR190763",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1993-09"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "NASA_TDRWP_2019",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2019"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "NASA_TM_2008_215633",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2008"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "NIST_MONO175",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NIST"
+    },
+    "date": {
+     "field": null,
+     "hint": "1993"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "NOVATEL_HG1700",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-12"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "NOVATEL_ISA100C",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "NOVATEL_LN200",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-04"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "SCHUMANN_1999",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1999"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "TABER_2911",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2021"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/tower.yaml",
+   "id": "F7_WEBCAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/tower.yaml",
+   "id": "NASA_TND5916",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1970"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "BLM1994",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA (NTRS)"
+    },
+    "date": {
+     "field": null,
+     "hint": "1994"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "F7_WEBCAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "FAA_APPG",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2019"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-01"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "FAA_EA2025",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "FAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2025"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "FAA_KSC_EIS",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "FAA"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "FAA_OEAAA_2021_4185",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "FAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2021"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-06"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "FAA_PEA2022",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "FAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2022"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "FCC_ELS_STA_2026",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "FCC"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "MUSK_20200817",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Wikipedia"
+    },
+    "date": {
+     "field": null,
+     "hint": "2020"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "NASA_CR_LOXHC1981",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1981"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "NATO_AVT150_TURBO",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2008"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "NSTS1988_MPS",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1988"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "ROCKETDYNE_USSR1990",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Rocketdyne"
+    },
+    "date": {
+     "field": null,
+     "hint": "1990"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S1",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Wikipedia"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "date",
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S10",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026-11-14"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-01"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S10b",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Wikipedia"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026-11-13"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S11",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S12",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S13",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026-05-22"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-04"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S14",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026-07-24"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-04"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S15",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-04"
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S2",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Wikipedia"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "date",
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S3",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Wikipedia"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "date",
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S3a",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-01"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S4",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "date",
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S5",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Wikipedia"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "date",
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S5a",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-01"
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S5b",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2025-10-18"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S6",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Wikipedia"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S6a",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-01"
+    }
+   },
+   "missing": [
+    "date"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S7",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S8",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "S9",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "date",
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "SP125",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1971"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "SP8107",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1974"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "SPACEX_F7_CMS_20250115",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2025-01-15"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-08"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "SPACEX_STARSHIP_20240928",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2024-09-28"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-08"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "SPACEX_STARSHIP_20250530",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2025-05-30"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-08"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "SPACEX_X_20240803",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2024-08-03"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-08"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "SSME_FPL1982",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA (NTRS)"
+    },
+    "date": {
+     "field": null,
+     "hint": "1982"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "TAUBER_TP2914",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1989"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "TND2267",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1964"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "TRR376",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1971"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "USACE_SWG_2013_00381",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2021"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "WBM1998",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA (NTRS)"
+    },
+    "date": {
+     "field": null,
+     "hint": "1998"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "WGS84",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "1984"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "WIKI_RAPTOR_2023",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Wikipedia"
+    },
+    "date": {
+     "field": null,
+     "hint": "2023-09-17"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  }
+ ]
+}
