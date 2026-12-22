@@ -149,6 +149,75 @@ literals:
     "5.0": { count: 1, kind: sourced, ref: "Upper Mi edge of the Schmucker criterion: 'For Mi the value 5 should not be exceeded', NASA TM-77396 p. 39 (C133)" }
     "3.0": { count: 1, kind: math, why: "gamma <= 1 + 2/3 = 5/3 (monatomic ideal gas, domain check)" }
     "50.0": { count: 1, kind: numerical, why: "Upper end of the supersonic area-Mach bisection bracket (M <= 50)" }
+  core/src/env/earth.rs:
+    "6378137.0": { count: 1, kind: sourced, ref: "earth.yaml wgs84.a (C104 checks equality)" }
+    "298.257223563": { count: 1, kind: sourced, ref: "earth.yaml wgs84.inv_f (C104 checks equality)" }
+    "3.986004418e14": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gm (C104 checks equality)" }
+    "7.292115e-5": { count: 1, kind: sourced, ref: "earth.yaml wgs84.omega (C104 checks equality)" }
+    "3.986004415e14": { count: 1, kind: sourced, ref: "earth.yaml egm2008.gm (C104 checks equality)" }
+    "6378136.3": { count: 1, kind: sourced, ref: "earth.yaml egm2008.radius (C104 checks equality)" }
+    "0.484165143790815e-3": { count: 1, kind: sourced, ref: "earth.yaml egm2008.c20 (sign written as unary minus) (C104 checks equality)" }
+    "0.957161207093473e-6": { count: 1, kind: sourced, ref: "earth.yaml egm2008.c30 (C104 checks equality)" }
+    "0.539965866638991e-6": { count: 1, kind: sourced, ref: "earth.yaml egm2008.c40 (C104 checks equality)" }
+    "0.7790572732640": { count: 1, kind: sourced, ref: "earth.yaml era.theta0 (C104 checks equality)" }
+    "0.00273781191135448": { count: 1, kind: sourced, ref: "earth.yaml era.rate_frac (C104 checks equality)" }
+    "2451545.0": { count: 1, kind: sourced, ref: "earth.yaml era.jd_j2000 (C104 checks equality)" }
+    "1e-14": { count: 1, kind: numerical, why: "Convergence tolerance on latitude in ECEF to geodetic (rad, about 6e-8 m)" }
+    "357.529": { count: 1, kind: sourced, ref: "earth.yaml sun.g0, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.98560028": { count: 1, kind: sourced, ref: "earth.yaml sun.g1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "280.459": { count: 1, kind: sourced, ref: "earth.yaml sun.q0, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.98564736": { count: 1, kind: sourced, ref: "earth.yaml sun.q1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "1.915": { count: 1, kind: sourced, ref: "earth.yaml sun.l1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.020": { count: 1, kind: sourced, ref: "earth.yaml sun.l2, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "1.00014": { count: 1, kind: sourced, ref: "earth.yaml sun.r0, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.01671": { count: 1, kind: sourced, ref: "earth.yaml sun.r1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.00014": { count: 1, kind: sourced, ref: "earth.yaml sun.r2, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "23.439": { count: 1, kind: sourced, ref: "earth.yaml sun.e0, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.00000036": { count: 1, kind: sourced, ref: "earth.yaml sun.e1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "36525.0": { count: 1, kind: unit, why: "Days per Julian century (T of the Moon series, AA D46)" }
+    "218.32": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "481267.883": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "6.29": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "134.9": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "477198.85": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "1.27": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "259.2": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "413335.38": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.66": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "235.7": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "890534.23": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.21": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "269.9": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "954397.70": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.19": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "357.5": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "35999.05": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.11": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "186.6": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "966404.05": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "5.13": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "93.3": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "483202.03": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.28": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "228.2": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "960400.87": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "318.3": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "6003.18": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.17": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "217.6": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "407332.20": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.9508": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.0518": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.0095": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.0078": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.0028": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.9175": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.3978": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "1361.0": { count: 1, kind: sourced, ref: "earth.yaml solar.irradiance_1au (C104 checks equality)" }
+    "149597870700.0": { count: 1, kind: sourced, ref: "earth.yaml solar.au (C104 checks equality)" }
+    "299792458.0": { count: 1, kind: sourced, ref: "earth.yaml solar.c_light (C104 checks equality)" }
+    "1.3271244004193938e20": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_sun (C104 checks equality)" }
+    "4.902800066e12": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_moon (C104 checks equality)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual: []

@@ -326,6 +326,14 @@ name = "C105_true_atmosphere"
 path = "../tests/checkpoints/C105_true_atmosphere.rs"
 
 [[test]]
+name = "C104_horizons_reference"
+path = "../tests/checkpoints/C104_horizons_reference.rs"
+
+[[test]]
+name = "C104_earth"
+path = "../tests/checkpoints/C104_earth.rs"
+
+[[test]]
 name = "C105_era5_vs_sounding"
 path = "../tests/checkpoints/C105_era5_vs_sounding.rs"
 
