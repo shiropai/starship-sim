@@ -152,6 +152,9 @@ literals:
     "3.0": { count: 1, kind: math, why: "gamma <= 1 + 2/3 = 5/3 (monatomic ideal gas, domain check)" }
     "50.0": { count: 1, kind: numerical, why: "Upper end of the supersonic area-Mach bisection bracket (M <= 50)" }
   core/src/env/earth.rs:
+    "9.7803253359": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gamma_e (C105_geopotential_height checks equality)" }
+    "0.00193185265241": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gravity_k (C105_geopotential_height checks equality)" }
+    "0.00344978650684": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gravity_m (C105_geopotential_height checks equality)" }
     "6378137.0": { count: 1, kind: sourced, ref: "earth.yaml wgs84.a (C104 checks equality)" }
     "298.257223563": { count: 1, kind: sourced, ref: "earth.yaml wgs84.inv_f (C104 checks equality)" }
     "3.986004418e14": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gm (C104 checks equality)" }

@@ -364,3 +364,7 @@ path = "../tests/checkpoints/C112_booster_flight.rs"
 [[test]]
 name = "C112_sim_step"
 path = "../tests/checkpoints/C112_sim_step.rs"
+
+[[test]]
+name = "C105_geopotential_height"
+path = "../tests/checkpoints/C105_geopotential_height.rs"

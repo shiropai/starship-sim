@@ -65,7 +65,7 @@ fn c105_flight_environment_joins_the_parts_unchanged() {
             let z = 250.0 * f64::from(i);
             let a = env.try_at(z).unwrap();
             assert_eq!(a.air, p.atmosphere.try_at_moist_profile(&p.profile, z).unwrap(), "Flight {f}, z {z}");
-            assert_eq!(a.wind, try_flight_day_mean_wind(&p.wind, p.flag, z).unwrap(), "Flight {f}, z {z}");
+            assert_eq!(a.wind, try_flight_day_mean_wind(&p.wind, p.flag, z, lat()).unwrap(), "Flight {f}, z {z}");
             assert_eq!(env.try_density(z).unwrap().to_bits(), a.air.density.to_bits());
             flags.insert(a.air.flag);
             flags.insert(a.wind.flag);
@@ -81,9 +81,17 @@ fn c105_flight_environment_joins_the_parts_unchanged() {
     assert_eq!(at_ground.len(), FLIGHTS.count(), "every flight has its own air");
 }
 
-/// Geometric height of geopotential height `h` (US1976 eq. 18 inverted).
+/// Geodetic latitude of Starbase [rad] (data/vehicle.yaml), as in the atmosphere
+/// model's site.
+fn lat() -> f64 {
+    let v: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap();
+    v["launch_site"]["starbase_latitude"]["value"].as_f64().unwrap().to_radians()
+}
+
+/// Height of geopotential height `h` with the gravity of the site (D-112;
+/// checked in C105_geopotential_height.rs).
 fn geometric(h: f64) -> f64 {
-    us1976::R0 * h / (us1976::R0 - h)
+    starship_core::env::earth::geometric_height(h, lat())
 }
 
 #[test]

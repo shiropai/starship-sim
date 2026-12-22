@@ -101,6 +101,27 @@ wgs84:
     formula: "f (2 - f), f = 1/inv_f"
     derived_from: [ wgs84.inv_f ]
     note: "Table 3.3 prints 6.69437999014 x 10^-3; C104 checks f(2-f) against it to 1e-9 relative. Rust: wgs84_e2()"
+  gamma_e:
+    value: 9.7803253359
+    unit: m/s^2
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2 ]
+    note: "Normal gravity at the equator on the ellipsoid, Table 3.4 p. 3-7. Used in eq. (4-1) p. 4-1. Rust: WGS84_GAMMA_E"
+  gravity_k:
+    value: 0.00193185265241
+    unit: "1"
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2 ]
+    note: "Normal gravity formula constant k = b gamma_p / (a gamma_e) - 1, Table 3.4 p. 3-7. Rust: WGS84_K"
+  gravity_m:
+    value: 0.00344978650684
+    unit: "1"
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2 ]
+    note: "m = omega^2 a^2 b / GM, Table 3.4 p. 3-7; used in eq. (4-3) p. 4-2. Rust: WGS84_M"
 
 egm2008:
   # EGM2008, tide-free, used only with its own GM and radius (review 3 item 2;
