@@ -154,6 +154,11 @@ impl Sim {
         mission::v3::ship_dry_mass_range(hold).to_vec()
     }
 
+    /// Dry mass of DLR's V2 Ship model [kg]: analog, not an estimate of V3.
+    pub fn ship_dry_mass_analog() -> f64 {
+        mission::v3::ANALOG_SHIP_DRY_MASS
+    }
+
     /// What the page must say next to the flight's numbers.
     pub fn ascent_flags() -> String {
         format!("{ATTITUDE_FLAG}；{THRUST_FLAG}；{}", mission::v3::INPUT_FLAGS)

@@ -49,6 +49,8 @@ pub const SHIP_PROPELLANT: f64 = 1600000.0;
 pub const SHIP_DRY_MASS_RANGE: [f64; 2] = [9150.0, 268105.0];
 /// Largest possible Ship dry mass [kg] with the booster holding Flight 7's acceleration, and at full throttle (c112_ship_dry_mass_range.json); not estimates.
 pub const LARGEST_SHIP_DRY_MASS: [f64; 2] = [262656.0, 259668.0];
+/// DLR's model of the V2 Ship [kg] (analog, ship.dry_mass_dlr_v2_model); not an estimate of the V3 Ship.
+pub const ANALOG_SHIP_DRY_MASS: f64 = 126000.0;
 /// ship.sea_level_engine_count + ship.rvac_engine_count_block3.
 pub const SHIP_ENGINE_COUNT: u32 = 6;
 /// Ship guidance target (Flight 11, unofficial): apogee and perigee radius [m], inclination [rad], cutoff radius [m].

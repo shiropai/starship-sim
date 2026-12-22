@@ -5,15 +5,15 @@
 <!-- overview:begin (tools/checkpoint_overview.mjs) -->
 ## 總覽
 
-更新：2026-12-22，規格書 rev 445，共 140 個。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
+更新：2026-12-22，規格書 rev 473，共 140 個。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
 
 | 狀態 | 數量 | 編號 |
 |---|---|---|
 | ✅ 通過 | 59 | C01、C02、C03、C04、C05、C06、C07、C08、C09、C10、C11、C12、C13、C14、C15、C16、C17、C18、C19、C21、C22、C24、C25、C26、C27、C29、C30、C42、C45、C46、C47、C48、C49、C52、C56、C58、C59、C60、C73、C74、C75、C78、C81、C83、C84、C85、C86、C87、C88、C89、C90、C91、C94、C95、C96、C97、C102、C112、C130 |
-| 進行中 | 30 | C39、C44、C62、C63、C76、C77、C79、C80、C82、C92、C93、C98、C99、C100、C101、C104、C105、C107、C108、C113、C115、C116、C126、C127、C129、C132、C133、C137、C138、C140 |
+| 進行中 | 31 | C39、C41、C44、C62、C63、C76、C77、C79、C80、C82、C92、C93、C98、C99、C100、C101、C104、C105、C107、C108、C113、C115、C116、C126、C127、C129、C132、C133、C137、C138、C140 |
 | 待補依據 | 13 | C20、C23、C32、C50、C53、C54、C57、C61、C64、C65、C66、C67、C68 |
 | 只報告 | 1 | C28 |
-| 待做 | 30 | C31、C33、C34、C35、C36、C37、C38、C40、C41、C43、C55、C72、C106、C109、C110、C111、C117、C119、C120、C121、C122、C123、C124、C125、C128、C131、C134、C135、C136、C139 |
+| 待做 | 29 | C31、C33、C34、C35、C36、C37、C38、C40、C43、C55、C72、C106、C109、C110、C111、C117、C119、C120、C121、C122、C123、C124、C125、C128、C131、C134、C135、C136、C139 |
 | 卡住 | 0 | 無 |
 | 併入其他編號 | 7 | C51、C69、C70、C71、C103、C114、C118 |
 
@@ -26,6 +26,7 @@
 | 只報告 | C28 | 無 | 無 |
 | 待補依據 | C32 | 無 | 無 |
 | 進行中 | C39 | 無 | 無 |
+| 進行中 | C41 | 無 | 無 |
 | 進行中 | C44 | D-77 | D-107（退回）、D-110（通過（7282c8c，Nicholas 12/22 已同意，等已核准批次之後、CI 綠後合併））、D-111（待前置合併） |
 | 待補依據 | C50 | 無 | 無 |
 | 待補依據 | C53 | 無 | 無 |
@@ -59,7 +60,7 @@
 | 進行中 | C116 | D-58 | D-57（已派發） |
 | 進行中 | C126 | D-20、D-48、D-64 | D-37（已派發） |
 | 進行中 | C127 | D-36、D-89 | D-49（通過（640fdb4，CI 綠後合併））、D-109（通過（20c6252，Nicholas 12/22 已同意，等 D-49 合併後 CI 綠）） |
-| 進行中 | C129 | D-02、D-04、D-19、D-30、D-38 | D-101（通過）、D-102（通過（待 D-82、D-101 合併）） |
+| 進行中 | C129 | D-02、D-04、D-19、D-30、D-38、D-101 | D-102（通過） |
 | 進行中 | C132 | D-47 | D-25（已派發） |
 | 進行中 | C133 | D-52、D-76、D-91、D-103 | 無 |
 | 進行中 | C137 | D-17、D-73 | D-96（通過（f6be9e1；等 D-83 合併後併入 main、CI 全綠、Nicholas 同意）） |
@@ -131,7 +132,7 @@
 | C35 | E | 待做 | |
 | C36 | E | 待做 | |
 | C37 | F | 待做 | | 監督裁定 9／10：C75 的固定閥門轉速平衡搜尋只掃描 0.3–2.0 倍設計轉速（data/reports/branch_stability.json），0.3 倍以下未掃描，啟動暫態要自行處理低轉速區 |
-| C41 | F | 待做 | |
+| C41 | F | 進行中 | `tests/checkpoints/C41_flight_hud.test.ts`、`tests/checkpoints/C41_flight_hud.e2e.ts` | 上升段（C112、C138 第一段）接到網頁：發射台到 Ship 關機，速度、高度、引擎、推力等 12 個數值與任務時鐘只取自模擬核心的快照，沒有資料顯示 --；Ship 乾重未公開，動畫用可能範圍的上端並標明不是估計值，可切換到下端或 DLR 論文的 V2 模型 126 t（類比）；主要與全推力兩種節流情境、三種乾重的結果並列（裁定 28 第 3 節、審查 12/22-h）。瀏覽器測試把畫面與在 Node 另跑一次的核心逐字比對，並比對截圖。任務時間軸與圖表等對應的飛行段接進 Sim 後再加 |
 | C55 | F | 待做 | |
 | C38 | F | 待做 | |
 | C63 | G | 進行中（規格 rev 347 重新定義為 M0：GLB 公尺單位與驗證器，裁定 21；原 ✅ 2026-12-05） | `tests/checkpoints/C63_toolchain.test.ts`, `tests/checkpoints/C63_glb_pipeline.test.ts` | build123d 0.14.0（tools/.venv）建範例零件（法蘭環，測試幾何）→ 無介面 Blender 5.3 套 PBR 材質後匯出 glb；兩個檔案都通過 Khronos glTF 驗證器（2.0.0-dev.3.10）0 錯誤 0 警告。Blender 不在時 tools/cad/pipeline.py 自動改用 CAD 匯出（純 CAD 路線），CI 新增 cad 工作在沒有 Blender 的 runner 上跑這條路線並驗證 裁定 21：原交付的 GLB 全部縮小 1,000 倍，測試只讀 JSON；M0 重做管線與直接讀 GLB 的驗證器。 M0（2026-12-06）：CAD 匯出改 1 unit = 1 m（Super Heavy 實測 Y 範圍 72.000 m，原檔 0.072 m）；範例件改為命名組件（sample\_part／ring／hinge\_pin，樞軸在子節點原點）；新驗證器 `tools/cad/glb_inspect.mjs` 直接解析 GLB 二進位（套用節點變換的公尺外框、三角形、draw call、UV 範圍、切線、整個網格焊接後的非流形邊、檔案大小），`check_glb.mjs` 依 `data/models/glb_checks.yaml` 檢查交付檔，塔高 149.352 m 依裁定 23 與 tower.height 146.304 m 加避雷針 3.048 m 比對（相符）；反例測試（1:1000、開放曲面、UV 超出、無切線、節點變換）都會被抓到。Blender 收尾步驟：焊接、共用材質（範例件 draw call 17 → 2）、依角度平滑、Smart UV 落在 [0, 1]、匯出切線；CI 安裝 Blender 5.3.0（SHA-256 dacb8264…）重新匯出並比對指標。相機反求工具 `tools/cad/camera_resect.py`（正規化 DLT ＋ LM，焦距未知 ≥ 6 點、EXIF 焦距 ≥ 4 點、可選一階徑向畸變）對已知位姿的合成投影自測：9 組（σ\_pick 0.5、1、2 px × 三種模式，各 40 次）重投影 RMS 最差 1.33 σ\_pick，都 ≤ 1.5（σ\_pick 定義為二維 RMS 距離）；裁定 23 的端到端自測（`tools/cad/render_selftest.py`）：Blender Workbench 從 3 個已知位姿算圖 Super Heavy GLB，標記球的紅色斑點質心加 σ\_pick 雜訊當作標點，反求後再用解出的相機算圖輪廓：σ\_pick 1、2 px 共 6 例全部通過（RMS 0.63–1.82 px ≤ 1.5 σ；輪廓 IoU 0.973–0.992 ≥ IoU\_max 0.838–0.937；Chamfer 0.30–1.20 px ≤ √2 σ），CI 用固定版本 Blender 重跑。即時幾何預算（裁定 25 §3、補充 y3，【類比】只供規劃）：參考裝置幾何 5.0 ms ÷ R 5.41 = M4 Pro 上 0.924 ms，用 M4 Pro 擬合（t0 0.0995 ms、0.1912 ms／百萬三角形、0.1477 µs／draw）反推：單一 pass 每幀 100 draw 可 4.24 M 三角形、1000 draw 3.54 M；加一次全成本陰影 pass（上限）每 pass 2.08／1.38 M（`tests/checkpoints/C63_lod_budget.test.ts`、`data/reports/c63_lod_budget.json`）。只報告：用 R_min 4.37 時 5.39／4.69 M；擬合係數各加 1σ 時 3.86／3.11 M；擬合殘差 RMS 是預算的 29 %。剩下：在參考裝置（M1 或 Iris Xe）實測後改成實測預算寫進規格；沒有參考裝置前維持類比。 |
@@ -189,11 +190,11 @@
 | C93 | 清理（規格書 §16.9） | 進行中 | `tests/checkpoints/C93_conduction_alloc.rs`、`tests/checkpoints/C93_sensor_schedule.rs`、`tests/checkpoints/C93_worker.test.ts`、`tests/checkpoints/C93_coeff_table_alloc.rs`（D-03、D-94 已合併） | 派工進度見檔頭總覽 |
 | C102 | 太空級 GNSS 取代有 600 m/s 出口管制限速的 OEM729（規格書 §16.9） | ✅（含非正規／模擬數據）（含類比數據） 2026-12-18（Duet D-05；監督 test-review-2026-12-18-a §2；CI 全綠於 87073a5） | `tests/checkpoints/C102_gnss_sensitivity.rs`、`tests/checkpoints/C102_gnss_single_source.test.ts`（D-05 已合併） | GNSS 規格全部來自單一太空級文件 L3Harris TruTrak-M HDA L31349 p.1（【類比】同級真實硬體，附相似性理由），沒有感測器引用 OEM729；五種壞檔都被拒絕；σ 三種讀法的敏感度只報告。稽核 #21 的 600 m/s 限速問題已解決 |
 | C112 | 整合第一段，上升段垂直切片（規格書 §16.9） | ✅（含非正規／模擬數據）（含類比數據）（只報告）（2026-12-22，監督 test-review-2026-12-22-e 第 1 節；CI 全綠於 0efdffa） | `tests/checkpoints/C112_ascent_step.rs`、`C112_booster_flight.rs`、`C112_sim_step.rs` | T−60 s 到熱分離的助推段（監督裁定 28）：三自由度平移加指定姿態（不是算出來的），俯仰、加速度平台、關機速度與熱分離間隔取自 Flight 7（V2，類比），Ship 乾重必須由呼叫端給定；只報告：`data/reports/c112_ascent.json`。已接進 `Sim::step`：呼叫端給 Ship 乾重後才載入，每步呼叫空氣、引擎、氣動力、重力、程式各 4 次；熱分離時啟動一次 Ship 真空導引並計入次數（不往下飛）。Ship 乾重上端由這段飛行自己的熱分離狀態二分求得：`data/reports/c112_ship_dry_mass_range.json`；網頁還沒載入（C41）。姿態動力學、引擎啟動與關機過程未建模。**打勾只代表積分與接線正確，不代表 V3 上升段已驗證**；驗證屬於規格書 §16.6 的 A6 |
-| C104 | 地球模型（規格書 §16.9） | 進行中 | —（Duet D-01, PR #9；測試在 duet 分支，合併後列出） | 派工進度見檔頭總覽 |
+| C104 | 地球模型（規格書 §16.9） | 進行中 | `tests/checkpoints/C104_horizons_reference.rs`（D-01、PR #135、PR #140 已合併；另有 C104_earth.rs，檔頭還沒寫 Pass 條件，C56 不收，製作端補上後再列出） | 常數已統一到 `core/src/env/earth.rs`；main 四項全綠後打勾（監督審查 12/22-e）；派工進度見檔頭總覽 |
 | C92 | 積分器（規格書 §16.9） | 進行中 | —（Duet D-15，PR #142；測試在 duet 分支，合併後列出） | 監督審查 1 退回，補三件後再審；派工進度見檔頭總覽 |
 | C113 | 邊界與 property 測試（規格書 §16.9） | 進行中 | `tests/checkpoints/C113_input_checks.rs`、`tests/checkpoints/C113_env_tower_checks.rs`、`tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs`、`tests/checkpoints/C113_stagnation_checks.rs`，另有 crate 內單元測試（D-06、D-08、D-10、D-11、D-24、D-31、D-65、D-66、D-67、D-68、D-69 已合併；D-15 未合併） | 派工進度見檔頭總覽 |
-| C129 | 其餘無效測試（規格書 §16.9） | 進行中 | —（Duet D-101、D-102 未合併，D-102 會加上 C129 自己的測試檔；已合併的五件改在既有測試上：C16、C17、C20、C24、C57、C81（D-02）、C61 等（D-04）、C58、C82、C83、C86（D-19）、C45（D-38）、C76（D-30）改為獨立參考值比對） | 派工進度見檔頭總覽 |
-| C138 | 整合後續各段（規格書 §16.9） | 進行中 | `tests/checkpoints/C138_ship_ascent.rs`、`tests/checkpoints/C138_ship_report.rs` | 第一段：Ship 從熱分離到關機，接進 `Sim::step`（監督裁定 29，只報告）。三自由度平移，方向由 C49 真空導引每 1 s 重解，重力為 EGM2008 含帶諧項，關機落在步內。上限情境：全程全推力，已知和 V2 飛行不符。乾重未公開，上端改由這段完整模擬求出（C112 共用同一份），下端只計六具引擎、是計算用下界。報告：`data/reports/c138_ship_to_seco.json`。主要推力情境（Flight 10 讀數）、助推器分離後各段還沒做。 |
+| C129 | 其餘無效測試（規格書 §16.9） | 進行中 | —（Duet D-102 未合併，合併後會加上 C129 自己的測試檔；C75 的四個測試檔已由 D-101 改完；已合併的五件改在既有測試上：C16、C17、C20、C24、C57、C81（D-02）、C61 等（D-04）、C58、C82、C83、C86（D-19）、C45（D-38）、C76（D-30）改為獨立參考值比對） | 派工進度見檔頭總覽 |
+| C138 | 整合後續各段（規格書 §16.9） | 進行中 | `tests/checkpoints/C138_ship_ascent.rs`、`tests/checkpoints/C138_ship_report.rs` | 第一段：Ship 從熱分離到關機，接進 `Sim::step`（監督裁定 29，只報告）。三自由度平移，方向由 C49 真空導引每 1 s 重解，重力為 EGM2008 含帶諧項，關機落在步內。上限情境：全程全推力，已知和 V2 飛行不符。乾重未公開，上端改由這段完整模擬求出（C112 共用同一份），下端只計六具引擎、是計算用下界；另跑 DLR 論文 V2 模型的 126 t（類比，不是 V3 估計值，論文沒有給不確定度）。報告：`data/reports/c138_ship_to_seco.json`。wasm 用時（2026-12-22，Apple M4 Pro、Node 26，因機器而異，不進測試）：一次導引求解中位 1.8 ms、最長 6.2 ms；Ship 段每模擬 1 s 約 42 ms，網頁可跑 10 倍速。主要推力情境（Flight 10 讀數）、助推器分離後各段還沒做。 |
 | C90 | 接觸與捕捉的假物理（規格書 §16.9；監督核對 #6；監督裁定 20） | ✅ 2026-12-06（CI 全綠於 d5b5d09） | `tests/checkpoints/C90_tower_supervisor_physics.rs` | 塔臂監督器重寫：分成真值設備與監督器，監督器只看得到每 10 ms 的感測器與通訊時間戳、兩臂角度與開始追蹤時的阻尼器自檢結果，讀不到注入的故障與時間（同一故障在 2 s 與 4 s 注入，偵測延遲 0.39／0.40 s，差一步以內）；追蹤誤差改雙側（臂跑太快也中止）；commit\_margin 真正使用（承諾點後才偵測到的故障判 LateFault）；閉合判定改用 tower.yaml 的 arms.closed\_tolerance（unverified），刪除寫死的 1.0°、0.2、3.0；接觸速度由 Flight 7 直播量得的最終減速 1.223 m/s² 積分到量得的接近速度 0.53 m/s。依裁定 20：預測接觸速度超過硬撞上限就中止的判定移除（上限沒有來源，且 Flight 7 以約 0.53 m/s 成功捕捉，已排除 0.5 m/s 的佔位值），hard\_impact\_speed 刪除佔位值並記錄搜尋，另立 measured.observed\_successful\_contact\_speed（sourced，0.53 m/s，讀數約 0.3–0.8 m/s）作為上限的下限，只報告。C90 測試的監督器設定是測試輸入，不讀佔位值。剩下（P1）：接觸模型改 ECEF／移動有限平面、靜摩擦、掠擦接觸偵測 審查 16 R16-2：LateFault 回報抵達時的速度（臂未完全閉合）；接觸速度等於 Flight 7 量測值是構造結果（初速取成積分回到量測值），只用來報告；阻尼器自檢結果放進監督器的量測；C32 的通過條件改為「中止發生在抵達前至少 commit\_margin」，「中止後無接觸」與阻尼器的物理效應移到 C128／C36。 |
 | C91 | 流體、熱力與氣動的數值漏洞（規格書 §16.9，外部稽核 #7、#8、#10、#11） | ✅ 2026-12-06（CI 全綠於 d5b5d09） | `tests/checkpoints/C91_numerical_guards.rs` | 第 1 部分，每項都先確認舊程式失敗：(1) 晃動單擺側向項補乘 cos θ：側向 0.5 g 時平衡角 −0.463648 rad = −atan(0.5)（舊式得 −asin(0.5) = −0.5236）；60° 自由擺週期與完全橢圓積分（AGM）精確解相對差 < 1e−6；擺長可隨液位更新（`set_depth`）；ξ₁₁ 只算一次後快取。(2) `cp_max` 在 M < 1 改用等熵式（舊的正激波皮托式在 M < 0.378 得 NaN），M = 0 為 1，M = 1 兩式一致，M 0–35 全部有限。(3) Tauber 式 (41) 在 V = 0、h∞ = 0 回傳 0（舊式 0/0）。(4) 再入預測器在翻轉高度之上停住時回傳原狀態，不再外插（舊程式外插出 −231,728 m/s）。審查 16 R16-3：`set_depth` 在深度、g 或半徑不為正時回傳錯誤並保留原擺長；cp\_max 改與已知值比對（M 0.5、γ 1.4 時 1.0641；M → ∞ 時 1.8394）。貯箱：`try_step_open` 拒絕液體填滿貯箱或負質量，空液相或空氣相時保持有限（不再 0/0）。Clausius–Clapeyron 與 h\_g 的貯箱熱力學移到 C134 |
 

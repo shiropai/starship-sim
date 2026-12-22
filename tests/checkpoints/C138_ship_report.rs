@@ -4,7 +4,7 @@
 //! Pass conditions:
 //!  1. data/reports/c138_ship_to_seco.json is what the simulation gives today
 //!     (UPDATE_C138=1 rewrites it). Every case at both ends of its own dry-mass
-//!     range reaches cutoff within the C49 tolerances.
+//!     range and at the analog dry mass reaches cutoff within the C49 tolerances.
 //!  2. `Sim` flies the same Ship, bit for bit, as the flight built directly
 //!     from the booster's hot staging; the snapshot carries its phase, engines
 //!     and propellant, and keeps the end once the engines have stopped.
@@ -17,7 +17,7 @@ use serde_json::{json, Value as Json};
 use starship_core::env::earth::{ecef_to_geodetic, WGS84_A};
 use starship_core::gnc::ascent::{try_orbit, State};
 use starship_core::mission::ascent::Ascent;
-use starship_core::mission::booster::{BoosterFlight, ATTITUDE_FLAG};
+use starship_core::mission::booster::{BoosterFlight, Phase, Sample, ATTITUDE_FLAG};
 use starship_core::mission::ship::{Drag, ShipFlight, ShipPhase, THRUST_FLAG};
 use starship_core::mission::v3;
 use starship_core::{Sim, PHYSICS_DT, SNAPSHOT_LEN};
@@ -36,12 +36,17 @@ fn tolerance(name: &str) -> f64 {
     doc["tolerances"][name]["value"].as_f64().unwrap()
 }
 
-fn staged(a: Ascent, c: &ShipCase, dry: f64) -> BoosterFlight {
+/// The booster's flight to hot staging and the sample at main engine cutoff.
+fn staged(a: Ascent, c: &ShipCase, dry: f64) -> (BoosterFlight, Sample) {
     let mut b = BoosterFlight::try_new(a, c.programme.clone(), engine_count(), pad2(), &masses(Some(dry)), ship_start(), START, STEP).unwrap();
+    let mut cutoff = None;
     while !b.finished() {
         b.try_step().unwrap();
+        if cutoff.is_none() && matches!(b.phase, Phase::AfterCutoff { .. }) {
+            cutoff = Some(b.try_sample().unwrap());
+        }
     }
-    b
+    (b, cutoff.unwrap())
 }
 
 /// Height above the ellipsoid [m]; it does not depend on the longitude, so
@@ -51,7 +56,7 @@ fn height(s: &State) -> f64 {
 }
 
 fn run(c: &ShipCase, dry: f64, end: &str) -> Json {
-    let b = staged(ascent(), c, dry);
+    let (b, meco) = staged(ascent(), c, dry);
     let at_staging = b.try_sample().unwrap();
     let mut s = b.try_ship_flight(GUIDANCE_CYCLE, c.drag, STEP).unwrap();
     while !s.finished() {
@@ -69,6 +74,7 @@ fn run(c: &ShipCase, dry: f64, end: &str) -> Json {
     let lower = end == "lower";
     json!({
         "scenario": c.name, "dry_mass_end": end, "ship_dry_mass_kg": dry,
+        "meco": {"t_plus_s": round(meco.t, 1), "height_m": round(meco.height, -1), "ground_speed_mps": round(meco.ground_speed, 1)},
         "hot_staging": {"t_plus_s": round(b.time(), 1), "height_m": round(at_staging.height, -1), "ground_speed_mps": round(at_staging.ground_speed, 1), "dynamic_pressure_pa": round(at_staging.dynamic_pressure, 0)},
         "cutoff": {
             "t_plus_s": round(stop, 1), "burn_s": round(stop - b.time(), 1), "height_m": round(height(&state), -1),
@@ -91,7 +97,7 @@ fn run(c: &ShipCase, dry: f64, end: &str) -> Json {
 #[test]
 fn c138_report_is_current() {
     let cases = ship_cases();
-    let jobs: Vec<(&ShipCase, f64, &str)> = cases.iter().flat_map(|c| [(c, six_engines_dry(), "lower"), (c, largest_ship_dry_mass(&c.name), "upper")]).collect();
+    let jobs: Vec<(&ShipCase, f64, &str)> = cases.iter().flat_map(|c| [(c, six_engines_dry(), "lower"), (c, analog_ship_dry_mass(), "analog"), (c, largest_ship_dry_mass(&c.name), "upper")]).collect();
     let runs: Vec<Json> = std::thread::scope(|scope| {
         let threads: Vec<_> = jobs.iter().map(|&(c, dry, end)| scope.spawn(move || run(c, dry, end))).collect();
         threads.into_iter().map(|t| t.join().unwrap()).collect()
@@ -101,6 +107,7 @@ fn c138_report_is_current() {
         "scenario": THRUST_FLAG,
         "attitude": ATTITUDE_FLAG,
         "lower_end": "six engines only, no hull: a bound for the calculation, not a possible Ship. The mass left at its cutoff has no physical meaning and is not given as propellant.",
+        "analog_dry_mass": "ship.dry_mass_dlr_v2_model: DLR's model of the V2 Ship, 126 t. Between the two ends, not an estimate of the V3 Ship.",
         "inputs": {
             "from the booster flight": "c112_ascent.json and its flags",
             "simulated": ["ascent.yaml vehicle_v3 (thrust and specific impulse of the six engines)", "full thrust from hot staging to cutoff"],

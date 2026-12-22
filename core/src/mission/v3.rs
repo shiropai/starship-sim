@@ -24,6 +24,10 @@ pub const INPUT_FLAGS: &str = "【類比】俯仰、加速度平台、關機速�
 /// largest that still reaches orbit from this flight's hot staging. Not estimates.
 pub const SHIP_DRY_MASS_RANGE: [f64; 2] = input::SHIP_DRY_MASS_RANGE;
 
+/// Dry mass [kg] of DLR's model of the V2 Ship: an analog case between the two
+/// ends, not an estimate of the V3 Ship.
+pub const ANALOG_SHIP_DRY_MASS: f64 = input::ANALOG_SHIP_DRY_MASS;
+
 /// Time between two solutions of the Ship's guidance [s] (C49 shows 0.5 to 2 s
 /// converged).
 pub const GUIDANCE_CYCLE: f64 = 1.0;

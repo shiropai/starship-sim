@@ -74,6 +74,7 @@ fn generated() -> String {
         one("SHIP_PROPELLANT", "Official capacity [kg], assumed full.", m.ship_propellant),
         list("SHIP_DRY_MASS_RANGE", "Ends of the possible Ship dry mass [kg] (data/reports/c49_dry_mass_range.json, c112_ship_dry_mass_range.json); not estimates.", &ship_dry_range()),
         list("LARGEST_SHIP_DRY_MASS", "Largest possible Ship dry mass [kg] with the booster holding Flight 7's acceleration, and at full throttle (c112_ship_dry_mass_range.json); not estimates.", &["hold, linear", "full, linear"].map(largest_ship_dry_mass)),
+        one("ANALOG_SHIP_DRY_MASS", "DLR's model of the V2 Ship [kg] (analog, ship.dry_mass_dlr_v2_model); not an estimate of the V3 Ship.", analog_ship_dry_mass()),
         format!("/// ship.sea_level_engine_count + ship.rvac_engine_count_block3.\npub const SHIP_ENGINE_COUNT: u32 = {};\n", ship.engine_count),
         list("SHIP_TARGET", "Ship guidance target (Flight 11, unofficial): apogee and perigee radius [m], inclination [rad], cutoff radius [m].", &[ship.target.r_apogee, ship.target.r_perigee, ship.target.inclination, ship.target.r_cutoff]),
         list("SHIP_ENGINES", "Ship engines (data/ascent.yaml vehicle_v3, simulated): vacuum thrust [N], flow [kg/s].", &[ship.engines.thrust, ship.engines.mdot]),

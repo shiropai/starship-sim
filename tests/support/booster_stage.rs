@@ -241,6 +241,13 @@ pub fn largest_ship_dry_mass(scenario: &str) -> f64 {
     range["cases"].as_array().unwrap().iter().find(|c| c["scenario"] == scenario).unwrap()["largest_dry_mass_kg"].as_f64().unwrap()
 }
 
+/// DLR's model of the V2 Ship (analog), not an estimate of the V3 Ship.
+pub fn analog_ship_dry_mass() -> f64 {
+    let doc = vehicle();
+    assert_eq!(node(&doc, "ship.dry_mass_dlr_v2_model")["status"].as_str(), Some("analog"));
+    val(&doc, "ship.dry_mass_dlr_v2_model")
+}
+
 pub const SHIP_RANGE_REPORT: &str = "data/reports/c112_ship_dry_mass_range.json";
 
 pub fn six_engines_dry() -> f64 {
