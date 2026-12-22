@@ -1,7 +1,7 @@
 //! C50 — turbulent heating of the barrel's windward line on the flights of
-//! C50_entry_guidance.rs (supervisor rulings 41, 42 and 43). 待補依據: the
-//! stagnation point of the nose is not judged, so C50 does not pass whatever
-//! this file gives.
+//! C50_entry_guidance.rs (supervisor rulings 41, 42 and 43). 待補依據: C50
+//! does not pass whatever this file gives; the stagnation point of the nose is
+//! judged in C50_nose_stagnation.rs.
 //!
 //! Heating: C76 part 7 (TR R-104 eq. (2), equilibrium air), with the wall in
 //! radiative equilibrium at every step, laminar and turbulent alike. The
@@ -67,7 +67,7 @@ const RECHECKED_DRAWS: usize = 2;
 const SMALLEST_SWEEP_DEG: f64 = 20.0;
 /// Heights where the state of the flow is reported besides the peak [m].
 const HEIGHTS: [f64; 2] = [60_000.0, 50_000.0];
-const NOTE: &str = "Written by C50_barrel_turbulent.rs (UPDATE_C50=1). Does not pass C50: the stagnation point of the nose is not judged, its radius has no source. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column; radiative-equilibrium wall (emissivity 0.873) except in the cold_wall columns (298 K), which decide nothing. Verdict (rulings 42 and 43): upper edge = transition at R* 250, larger reference state, below if q/0.75 <= limit; lower edge = transition at R* 650, smaller reference state, above if 0.75 q > limit. Extrapolated: the formula was checked at Mach 4 and 8 in cold air, 40 and 60 deg sweep; the entry has dissociated air at 7 km/s and 26, 52 and 62 deg. The stagnation pressure is Newtonian, a few per cent high: with the dynamic part 5 % lower the turbulent flux falls by 3.5 to 6.5 % and the ten combinations above and the two below stay so; 38 deg at 40.8 t could become below (supervisor's own calculation, test review 2026-12-23-f). Tile gaps and steps, shock impingement and conduction into the tiles are not counted. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).";
+const NOTE: &str = "Written by C50_barrel_turbulent.rs (UPDATE_C50=1). Does not pass C50. The stagnation point of the nose is judged in c50_nose_stagnation.json, together with the class of the barrel given here. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column; radiative-equilibrium wall (emissivity 0.873) except in the cold_wall columns (298 K), which decide nothing. Verdict (rulings 42 and 43): upper edge = transition at R* 250, larger reference state, below if q/0.75 <= limit; lower edge = transition at R* 650, smaller reference state, above if 0.75 q > limit. Extrapolated: the formula was checked at Mach 4 and 8 in cold air, 40 and 60 deg sweep; the entry has dissociated air at 7 km/s and 26, 52 and 62 deg. The stagnation pressure is Newtonian, a few per cent high: with the dynamic part 5 % lower the turbulent flux falls by 3.5 to 6.5 % and the ten combinations above and the two below stay so; 38 deg at 40.8 t could become below (supervisor's own calculation, test review 2026-12-23-f). Tile gaps and steps, shock impingement and conduction into the tiles are not counted. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).";
 
 /// One flight of a combination: an undisturbed one by bank side, or a draw.
 #[derive(Clone, Copy)]
