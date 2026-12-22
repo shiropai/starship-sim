@@ -46,7 +46,11 @@ pub const BOOSTER_PROPELLANT: f64 = 3650000.0;
 /// Official capacity [kg], assumed full.
 pub const SHIP_PROPELLANT: f64 = 1600000.0;
 /// Ends of the possible Ship dry mass [kg] (data/reports/c49_dry_mass_range.json, c112_ship_dry_mass_range.json); not estimates.
-pub const SHIP_DRY_MASS_RANGE: [f64; 2] = [9150.0, 265293.0];
+pub const SHIP_DRY_MASS_RANGE: [f64; 2] = [9150.0, 268105.0];
+/// Largest possible Ship dry mass [kg] with the booster holding Flight 7's acceleration, and at full throttle (c112_ship_dry_mass_range.json); not estimates.
+pub const LARGEST_SHIP_DRY_MASS: [f64; 2] = [262656.0, 259668.0];
+/// ship.sea_level_engine_count + ship.rvac_engine_count_block3.
+pub const SHIP_ENGINE_COUNT: u32 = 6;
 /// Ship guidance target (Flight 11, unofficial): apogee and perigee radius [m], inclination [rad], cutoff radius [m].
 pub const SHIP_TARGET: [f64; 4] = [6570137.0, 6377137.0, 0.460766922526503, 6528137.0];
 /// Ship engines (data/ascent.yaml vehicle_v3, simulated): vacuum thrust [N], flow [kg/s].

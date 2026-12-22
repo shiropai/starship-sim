@@ -24,6 +24,16 @@ pub const INPUT_FLAGS: &str = "【類比】俯仰、加速度平台、關機速�
 /// largest that still reaches orbit from this flight's hot staging. Not estimates.
 pub const SHIP_DRY_MASS_RANGE: [f64; 2] = input::SHIP_DRY_MASS_RANGE;
 
+/// Time between two solutions of the Ship's guidance [s] (C49 shows 0.5 to 2 s
+/// converged).
+pub const GUIDANCE_CYCLE: f64 = 1.0;
+
+/// The range for one throttle scenario of `try_booster_flight`: its own upper
+/// end, so that the flight at that end does reach orbit (ruling 29 section 3).
+pub fn ship_dry_mass_range(hold: bool) -> [f64; 2] {
+    [SHIP_DRY_MASS_RANGE[0], input::LARGEST_SHIP_DRY_MASS[usize::from(!hold)]]
+}
+
 fn line(x: &[f64], y: &[f64]) -> CoeffTable {
     CoeffTable::new(vec![x.to_vec()], y.to_vec())
 }
@@ -67,6 +77,7 @@ pub fn try_booster_flight(ship_dry: Option<f64>, hold: bool, dt: f64) -> Result<
     let ship = ShipStart {
         target: Target { r_apogee, r_perigee, inclination, r_cutoff },
         engines: Vehicle { thrust: input::SHIP_ENGINES[0], mdot: input::SHIP_ENGINES[1] },
+        engine_count: input::SHIP_ENGINE_COUNT,
         prediction_step: input::GUIDANCE_STEP,
     };
     BoosterFlight::try_new(Ascent::new(try_environment()?, stage, input::LIFTOFF_JD_UT1), programme, input::ENGINE_COUNT, Geodetic { lat, lon, h }, &masses, ship, input::START, dt)

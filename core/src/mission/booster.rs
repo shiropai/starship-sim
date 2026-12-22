@@ -17,13 +17,11 @@ use crate::env::flight::AirRelative;
 use crate::gnc::ascent::{try_initial_guess, try_solve, try_target_plane_normal, State, Target, Vehicle};
 use crate::mission::ascent::{Ascent, Calls, Command};
 use crate::mission::programme::{Programme, ThrottleLaw};
+use crate::mission::sample::{try_sample, Moment, Push};
+pub use crate::mission::sample::Sample;
+use crate::mission::ship::{Drag, ShipFlight, ShipPlan};
 use crate::physics::BodyState;
 use nalgebra::{Vector3, Vector4};
-
-/// Slope of the normal force coefficient of a slender body, C_Nα = 2 per
-/// radian (Munk's slender-body theory), only to report the size of the normal
-/// force that is left out (ruling 28 section 4).
-const SLENDER_BODY_C_N_ALPHA: f64 = 2.0;
 
 /// Text for README, page and reports.
 pub const ATTITUDE_FLAG: &str = "姿態為指定值，不是算出來的（三自由度平移加指定姿態）";
@@ -87,31 +85,9 @@ impl Masses {
 pub struct ShipStart {
     pub target: Target,
     pub engines: Vehicle,
+    pub engine_count: u32,
     /// Integration step of the guidance prediction [s].
     pub prediction_step: f64,
-}
-
-/// Everything worth plotting at one instant.
-#[derive(Clone, Copy, Debug)]
-pub struct Sample {
-    pub t: f64,
-    pub height: f64,
-    pub ground_speed: f64,
-    /// Flight-path angle of the Earth-relative velocity and commanded angle [rad].
-    pub flight_path: f64,
-    pub pitch: f64,
-    /// Angle between the long axis and the airspeed [rad].
-    pub alpha: f64,
-    pub mach: f64,
-    pub dynamic_pressure: f64,
-    pub throttle: f64,
-    pub engines: u32,
-    pub thrust: f64,
-    /// (F − A)/m [m/s²].
-    pub acceleration: f64,
-    /// Normal force left out, slender-body estimate, over the thrust.
-    pub normal_over_thrust: f64,
-    pub mass: f64,
 }
 
 #[derive(Clone, Debug)]
@@ -122,6 +98,7 @@ pub struct BoosterFlight {
     pad: Geodetic,
     empty_stack: f64,
     ship_mass: f64,
+    ship_dry: f64,
     ship_start: ShipStart,
     /// Steering and time to go from hot staging, None before it or when the
     /// guidance found no way to the target.
@@ -153,12 +130,17 @@ impl BoosterFlight {
         }
         let empty_stack = masses.try_empty_stack()?;
         let state = ascent.try_held(&pad, empty_stack + masses.booster_propellant, start)?;
-        Ok(Self { ascent, programme, engine_count, pad, empty_stack, ship_mass: masses.try_ship()?, ship_start, ship_guidance: None, state, phase: Phase::Held, clear_speed: None, start, dt, steps: 0 })
+        Ok(Self { ascent, programme, engine_count, pad, empty_stack, ship_mass: masses.try_ship()?, ship_dry: masses.try_ship()? - masses.ship_propellant, ship_start, ship_guidance: None, state, phase: Phase::Held, clear_speed: None, start, dt, steps: 0 })
     }
 
     /// Mission time [s], from the step count.
     pub fn time(&self) -> f64 {
         self.start + self.steps as f64 * self.dt
+    }
+
+    /// Air, stage and clock of this flight.
+    pub fn ascent(&self) -> &Ascent {
+        &self.ascent
     }
 
     /// Module evaluations so far, those on the pad included.
@@ -271,43 +253,35 @@ impl BoosterFlight {
     pub fn try_sample(&self) -> Result<Sample, InputError> {
         let (t, s) = (self.time(), &self.state);
         let air = self.try_air(t, s)?;
-        let local = self.try_local(t, s, &air)?;
         let (command, pitch) = self.try_command(t, s, &air)?;
         let engines = if self.phase == Phase::Held || self.finished() { 0 } else { command.engines };
         let (per_engine, _) = self.ascent.stage.engine.eval(command.throttle, air.at.pressure).ok_or(InputError::OutOfDomain("throttle"))?;
-        let thrust = f64::from(engines) * per_engine;
-        let ground_speed = local.ground_velocity.norm();
-        let climb = local.ground_velocity.dot(&local.up);
-        let alpha = command.axis.angle(&air.velocity_eci);
-        let normal = air.dynamic_pressure() * self.ascent.stage.reference_area * SLENDER_BODY_C_N_ALPHA * alpha;
-        Ok(Sample {
-            t,
-            height: air.at.height,
-            ground_speed,
-            flight_path: crate::math::atan2(climb, (local.ground_velocity - climb * local.up).norm()),
-            pitch,
-            alpha,
-            mach: air.velocity_eci.norm() / air.at.speed_of_sound,
-            dynamic_pressure: air.dynamic_pressure(),
-            throttle: if engines == 0 { 0.0 } else { command.throttle },
-            engines,
-            thrust,
-            acceleration: (thrust - self.ascent.stage.try_axial_force(&air)?) / s.m,
-            normal_over_thrust: if thrust > 0.0 { normal / thrust } else { 0.0 },
-            mass: s.m,
-        })
+        let push = Push { axis: command.axis, pitch, throttle: command.throttle, engines, thrust: f64::from(engines) * per_engine, axial: self.ascent.stage.try_axial_force(&air)? };
+        try_sample(&self.ascent, &Moment { t, r: &s.r, v: &s.v, m: s.m }, &push)
     }
 
     /// Vacuum guidance of the Ship, started once at hot staging from the state
     /// there: steering parameters and time to go of `gnc::ascent`. None when
     /// the target is not found.
     fn try_start_ship_guidance(&self) -> Result<Option<Vector4<f64>>, InputError> {
-        let ShipStart { target, engines, prediction_step } = &self.ship_start;
+        let ShipStart { target, engines, prediction_step, .. } = &self.ship_start;
         let s = State { r: self.state.r, v: self.state.v, m: self.ship_mass };
         self.ascent.count(|c| c.ship_guidance += 1);
         let normal = try_target_plane_normal(&s.r, &s.v, target.inclination)?;
         let guess = try_initial_guess(&s, &normal, target, engines)?;
         try_solve(&s, &normal, target, engines, guess, *prediction_step)
+    }
+
+    /// The Ship from this flight's hot staging on, solving its guidance every
+    /// `cycle` seconds and stepping `dt` seconds; an error before hot staging.
+    pub fn try_ship_flight(&self, cycle: f64, drag: Drag, dt: f64) -> Result<ShipFlight, InputError> {
+        if self.phase != Phase::HotStaging {
+            return Err(InputError::OutOfDomain("phase: no hot staging yet"));
+        }
+        let ShipStart { target, engines, engine_count, prediction_step } = self.ship_start;
+        let state = State { r: self.state.r, v: self.state.v, m: self.ship_mass };
+        let plan = ShipPlan { target, engines, engine_count, cycle, prediction_step, drag, zonals: true };
+        ShipFlight::try_new(&self.ascent, state, self.ship_dry, plan, self.time(), dt)
     }
 
     /// Result of that start.

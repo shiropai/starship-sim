@@ -370,6 +370,14 @@ name = "C112_booster_flight"
 path = "../tests/checkpoints/C112_booster_flight.rs"
 
 [[test]]
+name = "C138_ship_report"
+path = "../tests/checkpoints/C138_ship_report.rs"
+
+[[test]]
+name = "C138_ship_ascent"
+path = "../tests/checkpoints/C138_ship_ascent.rs"
+
+[[test]]
 name = "C112_sim_step"
 path = "../tests/checkpoints/C112_sim_step.rs"
 

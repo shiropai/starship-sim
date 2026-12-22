@@ -11,8 +11,9 @@
 //!     release check.
 //!  4. No Ship dry mass: an error and no flight. No flight loaded: phase 0 and
 //!     NaN, never made-up numbers. Block 2 is refused.
-//!  5. The flight stops at hot staging, the snapshot says so, and the Ship's
-//!     vacuum guidance has been started exactly once.
+//!  5. The booster's flight stops at hot staging, the snapshot says so, and the
+//!     Ship's vacuum guidance has been started exactly once. The next step
+//!     flies the Ship (C138_ship_sim).
 
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
@@ -72,6 +73,8 @@ fn generated() -> String {
         one("BOOSTER_PROPELLANT", "Official capacity [kg], assumed full.", m.booster_propellant),
         one("SHIP_PROPELLANT", "Official capacity [kg], assumed full.", m.ship_propellant),
         list("SHIP_DRY_MASS_RANGE", "Ends of the possible Ship dry mass [kg] (data/reports/c49_dry_mass_range.json, c112_ship_dry_mass_range.json); not estimates.", &ship_dry_range()),
+        list("LARGEST_SHIP_DRY_MASS", "Largest possible Ship dry mass [kg] with the booster holding Flight 7's acceleration, and at full throttle (c112_ship_dry_mass_range.json); not estimates.", &["hold, linear", "full, linear"].map(largest_ship_dry_mass)),
+        format!("/// ship.sea_level_engine_count + ship.rvac_engine_count_block3.\npub const SHIP_ENGINE_COUNT: u32 = {};\n", ship.engine_count),
         list("SHIP_TARGET", "Ship guidance target (Flight 11, unofficial): apogee and perigee radius [m], inclination [rad], cutoff radius [m].", &[ship.target.r_apogee, ship.target.r_perigee, ship.target.inclination, ship.target.r_cutoff]),
         list("SHIP_ENGINES", "Ship engines (data/ascent.yaml vehicle_v3, simulated): vacuum thrust [N], flow [kg/s].", &[ship.engines.thrust, ship.engines.mdot]),
         one("GUIDANCE_STEP", "Integration step of the guidance prediction [s] (C49).", ship.prediction_step),
@@ -97,6 +100,7 @@ fn c112_simulator_inputs_are_current() {
     }
     assert!(std::fs::read_to_string(path).unwrap_or_default() == text, "v3_ascent_tables.rs is out of date (UPDATE_C112_INPUTS=1)");
     assert_eq!(SHIP_DRY_MASS_RANGE, ship_dry_range());
+    assert_eq!(GUIDANCE_CYCLE, starship_core::mission::v3::GUIDANCE_CYCLE);
 }
 
 fn snapshot(sim: &Sim) -> Vec<f64> {
@@ -158,15 +162,19 @@ fn c112_sim_never_makes_up_a_flight() {
 fn c112_sim_stops_at_hot_staging() {
     let mut sim = Sim::new();
     sim.try_load_ascent(Some(SHIP_DRY_MASS_RANGE[0]), true).unwrap();
-    sim.try_step(210_000).unwrap();
+    while !sim.flight().unwrap().finished() {
+        sim.try_step(1).unwrap();
+    }
     let end = sim.flight().unwrap();
     assert_eq!(end.phase, Phase::HotStaging);
     assert_eq!(end.calls().ship_guidance, 1, "vacuum guidance is started once, at hot staging");
     assert!(end.ship_guidance().is_some());
     let (r, s) = (end.state.r, snapshot(&sim));
     assert!(s[4] == 5.0 && s[5] < 150.0 && s[22] == 0.0 && s[23] == 0.0);
+    assert!(sim.ship().is_none());
+    let steps = sim.time();
     sim.try_step(1000).unwrap();
     assert_eq!(sim.flight().unwrap().calls().ship_guidance, 1);
-    assert_eq!(sim.flight().unwrap().state.r, r, "nothing after hot staging is modelled yet");
-    assert_eq!(sim.time(), 211.0);
+    assert_eq!(sim.flight().unwrap().state.r, r, "the booster is not flown after separation yet (C135)");
+    assert!(sim.ship().is_some() && (sim.time() - steps - 1.0).abs() < 1e-9);
 }

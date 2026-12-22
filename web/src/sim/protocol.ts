@@ -17,7 +17,7 @@ export const SNAP = {
   HEIGHT: 14, GROUND_SPEED: 15, FLIGHT_PATH: 16, PITCH: 17, ALPHA: 18, MACH: 19, DYNAMIC_PRESSURE: 20,
   THROTTLE: 21, ENGINES: 22, THRUST: 23,
 } as const;
-export const SNAPSHOT_VERSION = 3;
+export const SNAPSHOT_VERSION = 4;
 /** Config codes (core/src/lib.rs CONFIG_*), C83. */
 export const CONFIG_CODE: Record<string, number> = { block2: 0, v3: 1 };
 
