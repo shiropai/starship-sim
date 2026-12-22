@@ -85,6 +85,8 @@
 
 #[path = "../support/c95_checks.rs"]
 mod c95_checks;
+#[path = "../support/rejudge.rs"]
+mod rejudge;
 #[path = "../support/entry_aero.rs"]
 mod entry_aero;
 #[path = "../support/entry_atm.rs"]
@@ -405,9 +407,10 @@ fn c50_nominal_and_monte_carlo() {
     println!("C50: problems: {problems:?}");
     match old {
         None => std::fs::write(REPORT, report_text(&doc)).unwrap(),
-        // The flights flown again equal the stored ones (report_case); only the
-        // rule or the text changed.
-        Some(_) if std::env::var("REJUDGE_C50").is_ok() => std::fs::write(REPORT, report_text(&doc)).unwrap(),
+        Some(o) if rejudge::rejudge() => {
+            rejudge::assert_only_labels_differ(&o, &doc);
+            std::fs::write(REPORT, report_text(&doc)).unwrap();
+        }
         Some(o) => assert_eq!(doc, o, "c50_entry_heat.json out of date (UPDATE_C50=1)"),
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));

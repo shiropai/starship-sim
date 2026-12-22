@@ -56,10 +56,13 @@ mod entry_aero;
 mod entry_atm;
 #[path = "../support/entry_c50.rs"]
 mod entry_c50;
+#[path = "../support/rejudge.rs"]
+mod rejudge;
 use barrel_turbulent::*;
 use c50_report::*;
 use entry_aero::start_state;
 use entry_c50::{draws, fly_watched, in_parallel, val, Bank, Setup, World};
+use rejudge::*;
 use serde_json::{json, Value};
 use starship_core::thermo::attachment_line::EquilibriumAir;
 
@@ -177,7 +180,10 @@ fn c50_barrel_with_turbulent_flow() {
     println!("C50 barrel: {}", doc["barrel_verdict"]);
     match old {
         None => std::fs::write(root(REPORT), text_of(&doc)).unwrap(),
-        Some(_) if rejudge() => std::fs::write(root(REPORT), text_of(&doc)).unwrap(),
+        Some(o) if rejudge() => {
+            assert_only_labels_differ(&o, &doc);
+            std::fs::write(root(REPORT), text_of(&doc)).unwrap();
+        }
         Some(o) => assert_eq!(doc, o, "{REPORT} out of date (UPDATE_C50=1)"),
     }
 }

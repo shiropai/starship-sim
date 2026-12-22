@@ -54,10 +54,13 @@ mod entry_atm;
 mod entry_c50;
 #[path = "../support/nose_heat.rs"]
 mod nose_heat;
+#[path = "../support/rejudge.rs"]
+mod rejudge;
 use c50_report::*;
 use entry_aero::start_state;
 use entry_c50::{draws, fly_watched, in_parallel, val, Bank, Setup, World};
 use nose_heat::*;
+use rejudge::*;
 use serde_json::{json, Value};
 use starship_core::thermo::attachment_line::{AirProperties, EquilibriumAir};
 
@@ -175,7 +178,10 @@ fn c50_nose_stagnation_heating() {
     println!("C50 nose: {}; nose and barrel: {}", doc["nose_verdict"], doc["nose_and_barrel_verdict"]);
     match old {
         None => std::fs::write(root(REPORT), text_of(&doc)).unwrap(),
-        Some(_) if rejudge() => std::fs::write(root(REPORT), text_of(&doc)).unwrap(),
+        Some(o) if rejudge() => {
+            assert_only_labels_differ(&o, &doc);
+            std::fs::write(root(REPORT), text_of(&doc)).unwrap();
+        }
         Some(o) => assert_eq!(doc, o, "{REPORT} out of date (UPDATE_C50=1)"),
     }
 }
@@ -195,6 +201,22 @@ fn c50_nose_verdict_rule() {
     let (a, b) = (Class::Above, Class::InBetween);
     assert_eq!([combined(a, false), combined(b, true), combined(a, true), combined(b, false)], [a, a, a, b]);
     assert_eq!([verdict(&[a, a]), verdict(&[a, b]), verdict(&[b, b]), verdict(&[])], [NOT_PASSED, UNDECIDED, UNDECIDED, UNDECIDED]);
+}
+
+/// A new judgement may change labels, counts of verdicts and text, no number.
+#[test]
+fn c50_rejudging_refuses_changed_numbers() {
+    let old = json!({ "note": "a", "cases": [{ "nose": "above", "draws_nose_above": 3, "undisturbed": [1.0, 2.0], "state": { "height_m": 5.0 } }] });
+    let labels = json!({ "note": "b", "added": 7, "cases": [{ "nose": "in between", "draws_nose_above": 0, "undisturbed": [1.0, 2.0], "state": { "height_m": 5.0 } }] });
+    assert_eq!(changed_numbers(&old, &labels), Vec::<String>::new());
+    let with = |pointer: &str, v: Value| {
+        let mut new = labels.clone();
+        *new.pointer_mut(pointer).unwrap() = v;
+        changed_numbers(&old, &new)
+    };
+    assert_eq!(with("/cases/0/undisturbed/1", json!(2.5)), ["/cases/0/undisturbed/1"]);
+    assert_eq!(with("/cases/0/state", json!({})), ["/cases/0/state/height_m"]);
+    assert_eq!(with("/cases/0/undisturbed", json!([1.0, 2.0, 3.0])), ["/cases/0/undisturbed/more entries"]);
 }
 
 #[test]

@@ -46,10 +46,3 @@ pub fn text_of(doc: &Value) -> String {
     }
     out
 }
-
-/// REJUDGE_C50=1 writes the report again from its stored draws, for a change
-/// of the rule or the text only: the flights flown again must still equal the
-/// stored ones.
-pub fn rejudge() -> bool {
-    std::env::var("REJUDGE_C50").is_ok()
-}

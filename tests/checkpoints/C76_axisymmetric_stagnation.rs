@@ -23,6 +23,8 @@
 //! gates were written, and one point of TN D-4255 had been estimated by hand
 //! after they were committed (capture.md part 9).
 
+#[path = "../support/error_range.rs"]
+mod error_range;
 use serde_json::{json, Value};
 use starship_core::thermo::attachment_line::{AirProperties, AirRow, EquilibriumAir};
 use starship_core::thermo::nose_stagnation::try_stagnation_flux;
@@ -215,6 +217,20 @@ fn c76_axisymmetric_report_with_the_comparison_failed() {
     let wrong = &doc["counterexamples_pass"];
     assert!(wrong["K_divided_by_sqrt_2"] == false && wrong["K_times_sqrt_2"] == false, "{wrong}");
     did_not_pass(&doc);
+}
+
+/// Decision 0009's error range follows from the stored means (ruling 47 §3):
+/// the extremes of all sets and both walls, rounded outward to 5 %, and never
+/// narrower than ±25 %.
+#[test]
+fn c76_error_range_follows_from_the_means() {
+    const STEPS: f64 = 20.0; // 5 %
+    let stored: Value = serde_json::from_str(&std::fs::read_to_string(root(REPORT)).unwrap()).unwrap();
+    let means: Vec<f64> = stored["cases"].as_array().unwrap().iter().flat_map(|c| c["sets"].as_array().unwrap()).map(|s| s["geometric_mean"].as_f64().unwrap()).collect();
+    assert_eq!(means.len(), 6);
+    let high = (means.iter().copied().fold(0.0, f64::max) * STEPS).ceil() / STEPS;
+    let low = (means.iter().copied().fold(f64::INFINITY, f64::min) * STEPS).floor() / STEPS;
+    assert_eq!((high.max(1.0 + SET_BAND), low.min(1.0 - SET_BAND)), (error_range::FORMULA_HIGH, error_range::FORMULA_LOW));
 }
 
 #[test]

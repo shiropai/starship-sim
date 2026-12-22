@@ -21,7 +21,7 @@
 //! limit in entry.yaml equals ε σ T⁴ from the TPSX RCG values (≤ 0.1 %), and
 //! radiative_equilibrium_flux equals ε σ T⁴ with σ = 2π⁵k⁴/(15h³c²) from the
 //! exact h, k, c of the 2019 SI (≤ 1e−10); (8) decision 0009 exists and
-//! states the ±25 % band. Reference values: data/reference/c76/.
+//! states the ±25 % band of this check and the error range 0.60–1.45. Reference values: data/reference/c76/.
 
 use starship_core::env::constants::STEFAN_BOLTZMANN;
 use starship_core::env::us1976::at_geometric;
@@ -369,7 +369,7 @@ fn c76_heat_flux_limit_is_radiative_equilibrium() {
 fn c76_decision_record_exists() {
     let p = format!("{}/../docs/decisions/0009-entry-heating-model.md", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(p).expect("decision 0009 missing");
-    assert!(text.contains("±25 %"));
+    assert!(text.contains("±25 %") && text.contains("0.60–1.45"));
     assert!(text.contains("TP-2914"));
 }
 
