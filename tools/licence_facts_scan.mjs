@@ -19,13 +19,22 @@
 // entry's URL is a data file (DATA_EXT) and the file has the same extension.
 // Otherwise B candidate. These are screening rules for the supervisor.
 //
-// Quoted passages: text between “ ” or ‘ ’, between " " that are not YAML
-// scalar delimiters (inside a string value, or in a non-YAML file), and
-// between ' ' after a non-word character and before one (so apostrophes such
-// as "isn't" are not quotes). In YAML and JSON files the string values are
-// read with the parser and the quote marks searched inside each value; other
-// files are searched as raw text. A passage has more than one sentence when
-// it holds a sentence end (. ! ? 。 ！ ？) followed by more text.
+// Quoted passages:
+// - In YAML and JSON files, the whole value of a key named `quote`, `quoted`
+//   or ending in `_quote` is one passage (each string of a list value is one
+//   passage): this is how the repo stores quotes (D-107 review 2, item 1).
+// - Inside every other string value of a YAML or JSON file, and in other
+//   text files, text between “ ” or ‘ ’, between " " (YAML and JSON are read
+//   with the parser, so scalar delimiters are not quotes), and between ' '
+//   after a non-word character and before one (so apostrophes such as "isn't"
+//   are not quotes). YAML comments are searched as raw text.
+// - Program files (CODE_EXT) are not searched for quotes: their strings are
+//   paths, patterns and messages (review 2, item 2). Their type and media
+//   references are still listed.
+// A passage has more than one sentence when it holds a sentence end
+// (. ! ? 。 ！ ？) followed by more text. Each passage is listed once per file
+// (review 2, item 3), in `quotes_by_file`, with the ids of the records that
+// use it (the nearest enclosing `id`) and the `source` next to it, if any.
 //
 // Usage: node tools/licence_facts_scan.mjs           (writes the report)
 //        node tools/licence_facts_scan.mjs --check   (exit 1 if out of date)
@@ -48,6 +57,10 @@ const EMBED = /!\[[^\]]*\]\([^)]*\)|<(?:img|video|iframe|embed|source)\b[^>]*>|(
 const DOWNLOADED = /\bunmodified\b|\bverbatim cop|\bcopied verbatim|\brows (?:are )?copied\b|\bas downloaded\b|\bdownloaded (?:\d{4}-\d\d-\d\d )?from\b/i;
 /** Data-file extensions: a file of the same type as the source URL is taken as a copy of the download. */
 export const DATA_EXT = ['.csv', '.tsv', '.txt', '.dat', '.json', '.nc', '.zip', '.gz', '.for', '.f'];
+/** Program files: strings in them are not quotes (review 2, item 2). */
+export const CODE_EXT = ['.py', '.rs', '.mjs', '.js', '.cjs', '.ts', '.tsx', '.sh'];
+/** Keys whose whole value is a quote (review 2, item 1). */
+export const QUOTE_KEY = /^(?:quote|quoted)$|_quote$/;
 
 export function mediaKind(file, bytes) {
   const ext = extname(file).toLowerCase();
@@ -70,10 +83,23 @@ export function sentences(q) {
   return (ends ? ends.length : 0) + 1;
 }
 
-function strings(v, acc) {
-  if (typeof v === 'string') acc.push(v);
-  else if (Array.isArray(v)) v.forEach((x) => strings(x, acc));
-  else if (v && typeof v === 'object') Object.values(v).forEach((x) => strings(x, acc));
+/**
+ * Walk a parsed YAML or JSON document. Returns pieces [text, whole, id, source]:
+ * `whole` is true for the value of a quote key (the text is itself a passage),
+ * false for any other string (searched for quote marks). `id` is the nearest
+ * enclosing record id, `source` the `source` next to a quote key.
+ */
+export function pieces(v, acc = [], id = null, source = null, whole = false) {
+  if (typeof v === 'string') acc.push([v, whole, id, source]);
+  else if (Array.isArray(v)) v.forEach((x) => pieces(x, acc, id, source, whole));
+  else if (v && typeof v === 'object') {
+    const here = typeof v.id === 'string' || typeof v.id === 'number' ? String(v.id) : id;
+    const src = typeof v.source === 'string' ? v.source : null;
+    for (const [k, x] of Object.entries(v)) {
+      const q = QUOTE_KEY.test(k);
+      pieces(x, acc, here, q ? src : source, whole || q);
+    }
+  }
   return acc;
 }
 
@@ -84,36 +110,39 @@ export function scanFile(root, file) {
   const bytes = readFileSync(p);
   const ext = extname(file).toLowerCase() || '(none)';
   const kind = mediaKind(file, bytes);
-  if (kind) return { file, exists: true, type: ext, binary_media: kind, downloaded: false, long_quotes: [], media_refs: [] };
+  if (kind) return { file, exists: true, type: ext, binary_media: kind, program: false, downloaded: false, long_quotes: [], media_refs: [] };
   const text = bytes.toString('utf8');
-  let pieces;
-  if (ext === '.yaml' || ext === '.yml' || ext === '.json') {
+  let parts = [];
+  if (CODE_EXT.includes(ext)) {
+    parts = [];
+  } else if (ext === '.yaml' || ext === '.yml' || ext === '.json') {
     let doc = null;
     try {
       doc = ext === '.json' ? JSON.parse(text) : parse(text);
     } catch {
       doc = null;
     }
-    pieces = doc === null ? [[text, true]] : strings(doc, []).map((s) => [s, true]);
+    parts = doc === null ? [[text, false, null, null]] : pieces(doc);
     // YAML comments are not values: search them as raw text too.
-    if (ext !== '.json') pieces.push([text.split('\n').filter((l) => /^\s*#/.test(l)).join('\n'), true]);
+    if (ext !== '.json') parts.push([text.split('\n').filter((l) => /^\s*#/.test(l)).join('\n'), false, null, null]);
   } else {
-    pieces = [[text, true]];
+    parts = [[text, false, null, null]];
   }
-  const seen = new Set();
-  const long = [];
-  for (const [s, dq] of pieces) {
-    for (const q of quotesIn(s, dq)) {
+  const byText = new Map();
+  for (const [s, whole, id, source] of parts) {
+    for (const q of whole ? [s.trim()] : quotesIn(s, true)) {
       const n = sentences(q);
-      if ((q.length > LONG_CHARS || n > 1) && !seen.has(q)) {
-        seen.add(q);
-        long.push({ chars: q.length, sentences: n, text: q });
-      }
+      if (!(q.length > LONG_CHARS || n > 1)) continue;
+      const e = byText.get(q) ?? { chars: q.length, sentences: n, text: q, ids: [], sources: [] };
+      if (id !== null && !e.ids.includes(id)) e.ids.push(id);
+      if (source !== null && !e.sources.includes(source)) e.sources.push(source);
+      byText.set(q, e);
     }
   }
+  const long = [...byText.values()];
   const refs = [...new Set([...(text.match(MEDIA_REF) ?? []), ...(text.match(EMBED) ?? [])])].sort();
   const head = text.split('\n').slice(0, 40).join('\n');
-  return { file, exists: true, type: ext, binary_media: null, downloaded: DOWNLOADED.test(head), long_quotes: long, media_refs: refs };
+  return { file, exists: true, type: ext, binary_media: null, program: CODE_EXT.includes(ext), downloaded: DOWNLOADED.test(head), long_quotes: long, media_refs: refs };
 }
 
 /** All 待查證 entries of an inventory with their files. */
@@ -133,22 +162,35 @@ export function pending(inv) {
 }
 
 export function scan(inv, root) {
+  const cache = new Map();
+  const scanned = (f) => {
+    if (!cache.has(f)) cache.set(f, scanFile(root, f));
+    return cache.get(f);
+  };
   const entries = pending(inv).map((e) => {
-    const files = e.files.map((f) => scanFile(root, f));
+    const facts = e.files.map(scanned);
     const reasons = [];
     if (e.section === 'downloads') reasons.push('downloaded data (licenses.yaml downloads section)');
-    for (const f of files) {
+    for (const f of facts) {
       if (f.binary_media) reasons.push(`${f.file}: ${f.binary_media}`);
       if (f.downloaded) reasons.push(`${f.file}: says it is an unmodified, verbatim or downloaded copy`);
       const same = e.urls.find((u) => DATA_EXT.includes(extname(new URL(u).pathname).toLowerCase()) && extname(new URL(u).pathname).toLowerCase() === f.type);
       if (f.exists && same) reasons.push(`${f.file}: same data type as the source file ${same}`);
     }
+    // Quotes are listed once per file in quotes_by_file; an entry keeps the count.
+    const files = facts.map(({ long_quotes, ...f }) => (f.exists ? { ...f, long_quotes: long_quotes.length } : f));
     return { ...e, files, class: reasons.length ? 'A' : 'B candidate', class_reasons: reasons };
   });
+  const quotes_by_file = {};
+  for (const f of [...cache.keys()].sort()) {
+    const q = cache.get(f).long_quotes ?? [];
+    if (q.length) quotes_by_file[f] = q;
+  }
   return {
     note:
       'C44 part 2 (D-107), facts-only scan of the 待查證 entries of data/reference/licenses.yaml; report only, it changes no status. ' +
-      'Long quotes (over 200 characters or more than one sentence) are a screening list for the supervisor, not a pass condition. ' +
+      'Long quotes (over 200 characters or more than one sentence) are a screening list for the supervisor, not a pass condition; ' +
+      'each is listed once per file in quotes_by_file with the record ids that use it and its source. Program files are not searched for quotes. ' +
       'Generated by tools/licence_facts_scan.mjs; do not edit.',
     long_chars: LONG_CHARS,
     counts: {
@@ -156,9 +198,12 @@ export function scan(inv, root) {
       A: entries.filter((e) => e.class === 'A').length,
       B_candidate: entries.filter((e) => e.class !== 'A').length,
       files_missing: entries.reduce((n, e) => n + e.files.filter((f) => !f.exists).length, 0),
-      long_quotes: entries.reduce((n, e) => n + e.files.reduce((m, f) => m + (f.long_quotes?.length ?? 0), 0), 0),
+      files_with_long_quotes: Object.keys(quotes_by_file).length,
+      long_quotes: Object.values(quotes_by_file).reduce((n, q) => n + q.length, 0),
+      long_quotes_over_200_chars: Object.values(quotes_by_file).reduce((n, q) => n + q.filter((x) => x.chars > LONG_CHARS).length, 0),
     },
     entries,
+    quotes_by_file,
   };
 }
 
