@@ -1,0 +1,47 @@
+# CelesTrak space-weather rows used for the Flight 15 NRLMSISE-00 81-day
+# mean F10.7 in data/entry.yaml space_weather.flight15.f107a (Duet D-104,
+# supervisor round 8 follow-up 2 / review D-97-1). The whole file is not in
+# git; the 81 rows of the window are copied verbatim to sw_rows_d104.csv.
+file:
+  url: https://celestrak.org/SpaceData/SW-All.csv
+  publisher: "CelesTrak (T.S. Kelso); Kp/Ap from GFZ Potsdam, F10.7 from NRC Canada (Penticton)"
+  downloaded_utc: "2026-12-20T03:01:05Z"
+  http_last_modified: "Sun, 20 Dec 2026 02:31:21 GMT"
+  http_etag: '"b55017332a90dd1:0"'
+  bytes: 2898072
+  sha256: 1f384ddcad84299ddbc0c68fff5699d21be30874a8c13091f7eeca5fdf271996
+  columns_used: "DATE, F10.7_OBS (observed flux, not 1 AU adjusted), F10.7_DATA_TYPE (OBS observed, PRD predicted), F10.7_OBS_CENTER81 (CelesTrak's 81-day average centred on the day)"
+rows_file: sw_rows_d104.csv
+rows_sha256: 0ae83115a8c28b74bdd3abeda7bac5496d9e2f202e9ca43250af40ba71a4a921
+window:
+  centre: "2026-11-14"
+  centre_basis: "The entry day of Flight 15 (launch 2026-11-13 22:47:36 UTC, data/entry.yaml space_weather.flight15.launch_utc_seconds_of_day; the existing f107 and ap of Flight 15 use the same day)."
+  first: "2026-10-05"
+  last: "2026-12-24"
+  days: 81
+  observed: 76
+  observed_last: "2026-12-19"
+  predicted: 5
+  predicted_days: "2026-12-20 to 2026-12-24 (F10.7_DATA_TYPE = PRD in this download)"
+method: >-
+  Arithmetic mean of F10.7_OBS over the observed (OBS) rows of the 81-day
+  window centred on 2026-11-14: 8386.8 / 76 = 110.35 sfu, given as 110.4.
+  The 81-day mean centred on the day is the NRLMSISE-00 F107A input (source
+  MSIS_FORTRAN in data/entry.yaml, GTD7 header comments). Applied to a
+  fully observed day the same mean reproduces CelesTrak's column: 2026-09-28,
+  81 OBS rows, 110.52 against F10.7_OBS_CENTER81 110.5.
+predicted_days_handling: >-
+  ⚠ 模型調整 (spec §16.1 rule 9): the five predicted days are left out, so
+  the mean is over 76 of the 81 days, not the defined 81. Including the
+  predictions (CelesTrak's own F10.7_OBS_CENTER81 of 2026-11-14 in this
+  download) gives 108.8. All 81 days are observed once CelesTrak publishes
+  2026-12-24 (expected in the file of 2026-12-25); the value should be
+  recomputed then and this adjustment removed.
+earlier_values: >-
+  111.3 (D-46, download of 2026-12-05) was F10.7_OBS_CENTER81, which then
+  included predicted days for the part of the window after the download.
+  109.3 (review D-97-1) is F10.7_OBS_CENTER81 of the 2026-12-19 download
+  (data/reference/space_weather/celestrak/manifest.yaml version_note), which
+  still included six predicted days (2026-12-19 to 2026-12-24); the observed
+  rows up to 2026-12-18 average 110.71 over 75 days. Neither is an
+  observation-only value.

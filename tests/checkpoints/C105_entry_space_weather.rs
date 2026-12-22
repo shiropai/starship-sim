@@ -16,7 +16,8 @@
 //!    data/reference/space_weather/celestrak_sw_rows.csv (MSIS wants the
 //!    previous day's F10.7_OBS, the 81-day F10.7_OBS_CENTER81 and the daily
 //!    AP_AVG of the entry day; NRLMSISE-00 Fortran header, as cited in
-//!    entry.yaml).
+//!    entry.yaml). Flight 15's 81-day mean uses the observed days only
+//!    (sw_rows_d104.csv, D-104 review 1).
 //! 4. Bad settings or altitudes are errors, not numbers.
 //!
 //! The vehicle numbers below are test inputs 【推導】 (only the comparisons
@@ -108,6 +109,17 @@ fn c105_entry_guidance_and_truth_are_separate() {
     assert_ne!(bank_other, bank);
 }
 
+/// Mean F10.7_OBS over the observed (OBS) days of Flight 15's 81-day window
+/// (data/reference/space_weather/celestrak/sw_rows_d104.csv, D-104).
+fn observed_mean_f15() -> f64 {
+    let csv = std::fs::read_to_string(format!("{}/../data/reference/space_weather/celestrak/sw_rows_d104.csv", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let mut rows = csv.lines().map(|l| l.split(',').collect::<Vec<_>>());
+    let head = rows.next().unwrap();
+    let col = |name: &str| head.iter().position(|h| *h == name).unwrap();
+    let observed: Vec<f64> = rows.filter(|r| r[col("F10.7_DATA_TYPE")] == "OBS").map(|r| r[col("F10.7_OBS")].parse().unwrap()).collect();
+    observed.iter().sum::<f64>() / observed.len() as f64
+}
+
 #[test]
 fn c105_entry_indices_are_sourced() {
     let e = yaml("data/entry.yaml");
@@ -139,7 +151,12 @@ fn c105_entry_indices_are_sourced() {
         let v = |k: &str| sw[k]["value"].as_f64().unwrap();
         let num = |r: &Vec<String>, c: &str| r[col(c)].parse::<f64>().unwrap();
         assert_eq!(v("f107"), num(&row(&prev), "F10.7_OBS"), "{f}: F10.7 of {prev}");
-        assert_eq!(v("f107a"), num(&row(&date), "F10.7_OBS_CENTER81"), "{f}: 81-day F10.7 of {date}");
+        if f == "flight15" {
+            // D-104 review 1: mean over the observed days of the window, to its one printed decimal.
+            assert_eq!(v("f107a"), (observed_mean_f15() * 10.0).round() / 10.0, "{f}: observed 81-day F10.7");
+        } else {
+            assert_eq!(v("f107a"), num(&row(&date), "F10.7_OBS_CENTER81"), "{f}: 81-day F10.7 of {date}");
+        }
         assert_eq!(v("ap"), num(&row(&date), "AP_AVG"), "{f}: Ap of {date}");
     }
 }
