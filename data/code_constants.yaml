@@ -81,6 +81,7 @@ literals:
     "1.0e-3": { count: 1, kind: numerical, ref: "vehicle.yaml sim.physics_dt (evidence: C82 part 2 step convergence)" }
   core/src/physics/rk4.rs:
     "6.0": { count: 5, kind: math, why: "RK4 weight 1/6" }
+    "3.0": { count: 4, kind: math, why: "Cubic Hermite interpolant of the contact gap (basis coefficients −3g0 + 3g1) and its stationary points 3a s² + 2b s + c = 0 (C92 grazing detection, D-15)" }
   core/src/raptor/calibration.rs:
     "3.6": { count: 1, kind: sourced, ref: "Raptor family O/F 3.6 (S3, FAA Appendix G); vehicle.yaml raptor.family.mixture_ratio; RVac CF taken at it (C89)" }
     "1e-12": { count: 2, kind: numerical, why: "Bisection tolerance" }
