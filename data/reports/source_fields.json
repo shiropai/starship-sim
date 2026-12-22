@@ -1,6 +1,6 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 111,
+ "total": 112,
  "missing_counts": {
   "title": 0,
   "publisher": 6,
@@ -9,7 +9,7 @@
   "read": 55,
   "url_not_http": 0
  },
- "complete": 41,
+ "complete": 42,
  "sources": [
   {
    "file": "data/aero_analogs.yaml",
@@ -1731,6 +1731,33 @@
    "missing": [
     "read"
    ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "DLR_HERBERHOLD_2025",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2025"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",

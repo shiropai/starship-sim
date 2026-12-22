@@ -39,16 +39,26 @@ describe('CHECKPOINTS.md overview', () => {
 
   it('README status line is the generated block (else run: node tools/checkpoint_overview.mjs)', () => {
     expect(readme).toContain('<!-- generated:start (tools/checkpoint_overview.mjs) -->');
-    expect(readme).toBe(withReadmeBlock(readme, readmeBlock(doc, spec)));
+    expect(readme).toBe(withReadmeBlock(readme, readmeBlock(doc)));
+    expect(() => withReadmeBlock('no block', readmeBlock(doc))).toThrow('generated block not found');
   });
 
   it('counterexamples: a hand-edited or stale README block is caught', () => {
-    const edited = readme.replace(/✅ (\d+) 個/, (_, n) => `✅ ${Number(n) + 1} 個`);
+    const edited = readme.replace(/已完成 (\d+)／/, (_, n) => `已完成 ${Number(n) + 1}／`);
     expect(edited).not.toBe(readme);
-    expect(withReadmeBlock(edited, readmeBlock(doc, spec))).not.toBe(edited);
-    const bumped = spec.replace(/<!-- spec-rev: (\d+) -->/, (_, n) => `<!-- spec-rev: ${Number(n) + 1} -->`);
-    expect(withReadmeBlock(readme, readmeBlock(doc, bumped))).not.toBe(readme);
-    const ticked = doc.replace(/^\| C43 \| G \| 待做 \|/m, '| C43 | G | 進行中 |');
-    expect(withReadmeBlock(readme, readmeBlock(ticked, spec))).not.toBe(readme);
+    expect(withReadmeBlock(edited, readmeBlock(doc))).not.toBe(edited);
+    const ticked = doc.replace(/^\| C43 \| G \| 待做 \|/m, '| C43 | G | ✅ 測試 |');
+    expect(ticked).not.toBe(doc);
+    expect(withReadmeBlock(readme, readmeBlock(ticked))).not.toBe(readme);
+    const unverified = doc.replace(/^\| C43 \| G \| 待做 \|/m, '| C43 | G | ✅（未驗證：測試） |');
+    expect(readmeBlock(unverified)).toContain('；其中 1 個未驗證）');
+    expect(readmeBlock(doc)).not.toContain('未驗證');
+  });
+
+  it('README does not change when only the spec rev or an unfinished status changes', () => {
+    const moved = doc.replace(/^\| C43 \| G \| 待做 \|/m, '| C43 | G | 進行中 |');
+    expect(moved).not.toBe(doc);
+    expect(readmeBlock(moved)).toBe(readmeBlock(doc));
+    expect(readmeBlock(doc)).not.toMatch(/rev/);
   });
 });

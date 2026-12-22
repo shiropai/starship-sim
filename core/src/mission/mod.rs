@@ -3,5 +3,7 @@
 pub mod ascent;
 pub mod booster;
 pub mod programme;
+pub mod sample;
+pub mod ship;
 pub mod v3;
 mod v3_ascent_tables;

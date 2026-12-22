@@ -144,6 +144,9 @@ literals:
     "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
   core/src/mission/ascent.rs:
     "86_400.0": { count: 1, kind: unit, why: "seconds to days for the Earth Rotation Angle" }
+  core/src/mission/ship.rs:
+    "10_000.0": { count: 1, kind: numerical, why: "Longest coast searched for an apogee [s]: more than one turn of a low orbit (about 5,300 s at 200 km), so it never decides the result" }
+    "6.0": { count: 2, kind: math, why: "weights of the classical fourth-order Runge-Kutta step" }
   core/src/nozzle_flow/separation.rs:
     "0.4": { count: 1, kind: analog, ref: "Summerfield criterion p_i/p_a = 0.4, a guideline for pc/pa 15-20 from other engines' tests: Schmucker, NASA TM-77396 (1984, NTRS 19840011402) p. 37 eq. (7) (C133)" }
     "15.0": { count: 1, kind: sourced, ref: "Lower edge of the Summerfield range pc/pa = 15: NASA TM-77396 p. 37 (C133)" }

@@ -19,6 +19,7 @@ use starship_core::math::{asin, cos};
 use starship_core::mission::ascent::{Ascent, Stage};
 use starship_core::mission::booster::{Masses, ShipStart};
 use starship_core::mission::programme::{LowSpeed, Programme, ThrottleLaw};
+use starship_core::mission::ship::Drag;
 use starship_core::raptor::l0::L0Table;
 use starship_core::raptor::l1::{design_turbines, L1Params};
 
@@ -172,10 +173,79 @@ pub fn programme(throttle: ThrottleLaw, low_speed: LowSpeed) -> Programme {
     }
 }
 
+/// Ruling 28 section 2: the true cutoff speed may be up to about 40 m/s above
+/// the last common webcast reading; one run shows the effect.
+const LATE_CUTOFF: f64 = 40.0;
+/// Stagnation pressure coefficient of modified Newtonian flow, γ = 1.4, high
+/// Mach number: the whole section at stagnation pressure (ruling 29 section 4).
+pub const NEWTONIAN: f64 = 1.84;
+/// Time between two guidance solutions [s] (C49 shows 0.5 to 2 s converged).
+pub const GUIDANCE_CYCLE: f64 = 1.0;
+
+pub fn hold() -> ThrottleLaw {
+    ThrottleLaw::HoldAcceleration(flight7().plateau)
+}
+
+/// The four main booster cases: throttle law × low-speed law.
+pub fn main_cases() -> Vec<(String, Programme)> {
+    let laws = [("hold", hold()), ("full", ThrottleLaw::Full)];
+    let lows = [("linear", LowSpeed::Linear), ("vertical", LowSpeed::Vertical)];
+    laws.iter().flat_map(|(law, throttle)| lows.iter().map(move |(low, low_speed)| (format!("{law}, {low}"), programme(*throttle, *low_speed)))).collect()
+}
+
+/// The pitch table shifted by `k` times the 1 σ of each row.
+fn shifted_pitch(k: f64) -> CoeffTable {
+    let f7 = flight7();
+    let angles = f7.pitch.values.iter().zip(&f7.pitch_sigma).map(|(a, s)| a + k * s).collect();
+    CoeffTable::new(f7.pitch.axes.clone(), angles)
+}
+
+/// The main cases and the sensitivity cases of the booster.
+pub fn booster_cases() -> Vec<(String, Programme)> {
+    let base = || programme(hold(), LowSpeed::Linear);
+    let mut cases = main_cases();
+    for (name, k) in [("hold, linear, pitch table +1 sigma", 1.0), ("hold, linear, pitch table -1 sigma", -1.0)] {
+        cases.push((name.into(), Programme { pitch: shifted_pitch(k), ..base() }));
+    }
+    cases.push(("hold, linear, cutoff 40 m/s later".into(), Programme { meco_speed: flight7().cutoff_speed + LATE_CUTOFF, ..base() }));
+    cases
+}
+
+/// One flight from the pad to the Ship's engine cutoff.
+pub struct ShipCase {
+    pub name: String,
+    pub programme: Programme,
+    pub drag: Drag,
+}
+
+/// Every booster case without Ship drag, and the two drag cases for both
+/// throttle laws (ruling 29 section 4).
+pub fn ship_cases() -> Vec<ShipCase> {
+    let plain = booster_cases().into_iter().map(|(name, programme)| ShipCase { name, programme, drag: Drag::None });
+    let drags = [("Ship drag: Saturn V forebody curve", Drag::StageCurve), ("Ship drag: coefficient 1.84", Drag::Fixed(NEWTONIAN))];
+    let dragged = main_cases().into_iter().filter(|(name, _)| name.ends_with("linear")).flat_map(|(name, p)| {
+        drags.map(|(what, drag)| ShipCase { name: format!("{name}, {what}"), programme: p.clone(), drag })
+    });
+    plain.chain(dragged).collect()
+}
+
 /// The two ends of the possible V3 Ship dry mass: six engines (C49) and the
 /// largest that still reaches orbit from this flight's own hot staging (C112).
 pub fn ship_dry_range() -> [f64; 2] {
     [six_engines_dry(), report(SHIP_RANGE_REPORT)["largest_dry_mass_kg"].as_f64().unwrap()]
+}
+
+/// The largest dry mass of one scenario.
+pub fn largest_ship_dry_mass(scenario: &str) -> f64 {
+    let range = report(SHIP_RANGE_REPORT);
+    range["cases"].as_array().unwrap().iter().find(|c| c["scenario"] == scenario).unwrap()["largest_dry_mass_kg"].as_f64().unwrap()
+}
+
+/// DLR's model of the V2 Ship (analog), not an estimate of the V3 Ship.
+pub fn analog_ship_dry_mass() -> f64 {
+    let doc = vehicle();
+    assert_eq!(node(&doc, "ship.dry_mass_dlr_v2_model")["status"].as_str(), Some("analog"));
+    val(&doc, "ship.dry_mass_dlr_v2_model")
 }
 
 pub const SHIP_RANGE_REPORT: &str = "data/reports/c112_ship_dry_mass_range.json";
@@ -197,6 +267,7 @@ pub fn ship_start() -> ShipStart {
             r_cutoff: WGS84_A + val(&a, "target.cutoff_altitude"),
         },
         engines: Vehicle { thrust, mdot: thrust / (val(&a, "vehicle_v3.isp_vac") * G0) },
+        engine_count: ["ship.sea_level_engine_count", "ship.rvac_engine_count_block3"].map(|k| node(&v, k)["value"].as_u64().unwrap() as u32).iter().sum(),
         prediction_step: 0.05,
     }
 }

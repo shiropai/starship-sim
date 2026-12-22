@@ -6,6 +6,9 @@ export const PUBLISH_MS = 16; // spec §2.2: one snapshot every 16 ms
 export const DT_MS = 1; // spec §2.2: fixed 1 ms physics step
 export const MAX_STEPS_PER_TICK = 200_000; // guard against a stalled tab catching up
 
+/** The main throttle scenario of C112: Flight 7's held acceleration. */
+const HOLD_ACCELERATION = true;
+
 /** The part of the wasm `Sim` the worker uses. */
 export interface WorkerSim {
   step(n: number): void;
@@ -98,8 +101,7 @@ export function createSimWorker(env: WorkerEnv) {
       } else if (msg.type === 'loadAscent') {
         if (!sim) env.post({ type: 'error', message: 'loadAscent before init' });
         else {
-          // true: the main throttle scenario of C112 (Flight 7's held acceleration).
-          sim.load_ascent(msg.shipDryKg, true);
+          sim.load_ascent(msg.shipDryKg, HOLD_ACCELERATION);
           maxScale = MAX_FLIGHT_TIME_SCALE;
           timeScale = Math.min(timeScale, maxScale);
           owedMs = 0;
@@ -121,8 +123,11 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
     loadSim: async () => {
       const { default: init, Sim } = await import('../wasm/pkg/starship_core.js');
       await init();
-      const [low, high] = Sim.ship_dry_mass_range();
-      return { sim: new Sim(), snapshotLen: Sim.snapshot_len(), ascent: { shipDryRangeKg: [low, high], flags: Sim.ascent_flags() } };
+      const range = (hold: boolean): [number, number] => {
+        const [low, high] = Sim.ship_dry_mass_range(hold);
+        return [low, high];
+      };
+      return { sim: new Sim(), snapshotLen: Sim.snapshot_len(), ascent: { shipDryRangeKg: range(HOLD_ACCELERATION), shipDryRangeFullThrustKg: range(!HOLD_ACCELERATION), shipDryAnalogKg: Sim.ship_dry_mass_analog(), flags: Sim.ascent_flags() } };
     },
     post: (msg, transfer = []) => ctx.postMessage(msg, transfer),
     now: () => performance.now(),

@@ -15,7 +15,7 @@ source_files:
   - data/vehicle.yaml
 counts:
   no_snapshot: 26
-  archived: 85
+  archived: 86
 records:
   - file: data/aero_analogs.yaml
     id: BLM1994
@@ -982,6 +982,17 @@ records:
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://ntrs.nasa.gov/citations/19710019929
     lookup_date: 2026-12-17
+  - file: data/vehicle.yaml
+    id: DLR_HERBERHOLD_2025
+    url: https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+    status: archived
+    snapshot_url: http://web.archive.org/web/20251022061222/https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+    snapshot_date: 2025-10-22
+    original_url: https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+    lookup_date: 2026-12-22
   - file: data/vehicle.yaml
     id: WBM1998
     url: https://ntrs.nasa.gov/citations/20040095951

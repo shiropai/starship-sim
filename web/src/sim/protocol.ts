@@ -8,8 +8,12 @@ export type ToWorker =
 
 /** What the core says about the booster flight, for the display (C41). */
 export interface AscentInfo {
-  /** Lower and upper end of the possible Ship dry mass [kg]; not estimates. */
+  /** Lower and upper end of the possible Ship dry mass [kg] in the scenario flown; not estimates. */
   shipDryRangeKg: readonly [number, number];
+  /** The same at full thrust all the way, where the upper end is another. */
+  shipDryRangeFullThrustKg: readonly [number, number];
+  /** Dry mass of DLR's V2 Ship model [kg]: analog, not an estimate of V3. */
+  shipDryAnalogKg: number;
   /** Text that must stand next to the flight's numbers. */
   flags: string;
 }
@@ -21,22 +25,22 @@ export type FromWorker =
   | { type: 'ascentLoaded'; shipDryKg: number }
   | { type: 'error'; message: string };
 
-/** Snapshot field indices (must match core/src/lib.rs SNAPSHOT layout v3). */
+/** Snapshot field indices (must match core/src/lib.rs SNAPSHOT layout v4). */
 export const SNAP = {
   VERSION: 0, T: 1, STEPS: 2, CONFIG: 3,
-  // Booster flight (C112). PHASE 0: none loaded, the fields after it are NaN.
+  // Booster flight (C112), then the Ship (C138, from phase 7 on). PHASE 0: none loaded, the fields after it are NaN.
   PHASE: 4, MISSION_T: 5, RX: 6, RY: 7, RZ: 8, VX: 9, VY: 10, VZ: 11, MASS: 12, PROPELLANT: 13,
   HEIGHT: 14, GROUND_SPEED: 15, FLIGHT_PATH: 16, PITCH: 17, ALPHA: 18, MACH: 19, DYNAMIC_PRESSURE: 20,
   THROTTLE: 21, ENGINES: 22, THRUST: 23,
 } as const;
-export const SNAPSHOT_VERSION = 3;
+export const SNAPSHOT_VERSION = 4;
 /** Config codes (core/src/lib.rs CONFIG_*), C83. */
 export const CONFIG_CODE: Record<string, number> = { block2: 0, v3: 1 };
 
 /**
  * Largest time scale the worker accepts. Spec §2 item 4: powered and
- * atmospheric flight run at most 10×, 100× only in coast. The booster flight
- * (C112) is powered and in the atmosphere from start to end.
+ * atmospheric flight run at most 10×, 100× only in coast. The flight
+ * (C112, C138) is powered from start to end.
  */
 export const MAX_TIME_SCALE = 100;
 export const MAX_FLIGHT_TIME_SCALE = 10;

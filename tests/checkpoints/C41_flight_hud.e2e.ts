@@ -1,7 +1,7 @@
 // C41 — Flight display on the real page with the real core (spec §13.3 C41).
 // Pass:
 //  (1) before a flight is loaded every live value is "--";
-//  (2) flown to hot staging at 10×, the page shows what the same core, run
+//  (2) flown to the Ship's engine cutoff at 10×, the page shows what the same core, run
 //      separately in Node with the same Ship dry mass, gives for its last
 //      state: text by text, exactly. The other end of the dry mass gives a
 //      different end state, so the comparison can tell them apart;
@@ -20,21 +20,23 @@ import { initSync, Sim } from '../../web/src/wasm/pkg/starship_core.js';
 initSync({ module: readFileSync(fileURLToPath(new URL('../../web/src/wasm/pkg/starship_core_bg.wasm', import.meta.url))) });
 
 const STEPS_PER_CALL = 1000;
-const MAX_CALLS = 400;
+const MAX_CALLS = 800;
+/** The flight lasts about 50 s at 10×; a slow machine gets more. */
+const FLIGHT_MS = 150_000;
 const PIXELS = { maxDiffPixelRatio: 0.01 };
 
 type Shown = Record<string, string>;
 
 /** The end state of the flight from the core itself. */
-function flown(end: 0 | 1): Shown {
+function flown(mass: number, boundOnly = false): Shown {
   const sim = new Sim();
-  sim.load_ascent(Sim.ship_dry_mass_range()[end], true);
+  sim.load_ascent(mass, true);
   const snap = new Float64Array(Sim.snapshot_len());
-  for (let i = 0; i < MAX_CALLS && !flightView(snap).ended; i++) {
+  for (let i = 0; i < MAX_CALLS && !flightView(snap, boundOnly).ended; i++) {
     sim.step(STEPS_PER_CALL);
     sim.snapshot_into(snap);
   }
-  const v = flightView(snap);
+  const v = flightView(snap, boundOnly);
   expect(v.ended).toBe(true);
   return { phase: v.phase, clock: v.clock, ...Object.fromEntries(v.values.map((x) => [x.id, x.text])) };
 }
@@ -45,6 +47,7 @@ async function shown(page: Page): Promise<Shown> {
 }
 
 test('C41 the display shows the core\'s flight, and nothing before it', async ({ page }) => {
+  test.setTimeout(2 * FLIGHT_MS);
   await page.goto('/');
   await expect(page.getByTestId('load-flight')).toBeEnabled({ timeout: 15_000 });
   expect(new Set(Object.values(await shown(page)))).toEqual(new Set([NO_DATA]));
@@ -54,14 +57,15 @@ test('C41 the display shows the core\'s flight, and nothing before it', async ({
   await expect(page.getByTestId('scale-100')).toBeDisabled();
   await expect(page.getByTestId('flight-clock')).toContainText('T−', { timeout: 5_000 });
 
-  const [lower, upper] = [flown(0), flown(1)];
-  await expect(page.getByTestId('flight-phase')).toHaveText(upper.phase, { timeout: 45_000 });
+  const [low, high] = Sim.ship_dry_mass_range(true);
+  const [lower, analog, upper] = [flown(low, true), flown(Sim.ship_dry_mass_analog()), flown(high)];
+  await expect(page.getByTestId('flight-phase')).toHaveText(upper.phase, { timeout: FLIGHT_MS });
   expect(await shown(page)).toEqual(upper);
-  expect(lower).not.toEqual(upper);
+  expect(new Set([lower, analog, upper].map((x) => x.clock)).size).toBe(3);
   await expect(page.getByTestId('sim-error')).toHaveCount(0);
 
   const hud = page.getByTestId('flight-hud');
-  await expect(hud).toHaveScreenshot('flight-hud-hot-staging.png', PIXELS);
+  await expect(hud).toHaveScreenshot('flight-hud-ship-cutoff.png', PIXELS);
   // The lower end is announced as a bound (ruling 29), and as not yet flown.
   const flownLine = page.getByTestId('flown-dry-mass');
   const pending = page.getByTestId('pending-dry-mass');
@@ -78,5 +82,5 @@ test('C41 the display shows the core\'s flight, and nothing before it', async ({
 
   // Counterexample: a display without its values is not the stored picture.
   await page.evaluate(() => document.querySelector('[data-testid="flight-hud"] dl')!.remove());
-  await expect(hud).not.toHaveScreenshot('flight-hud-hot-staging.png', PIXELS);
+  await expect(hud).not.toHaveScreenshot('flight-hud-ship-cutoff.png', PIXELS);
 });

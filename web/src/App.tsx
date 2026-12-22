@@ -74,7 +74,7 @@ export function App() {
     <main style={{ fontFamily: 'ui-monospace, Menlo, monospace', padding: 24, color: '#e6e6e6', background: '#05070a', minHeight: '100vh' }}>
       <h1 style={{ fontSize: 18, fontWeight: 600 }}>Starship Sim · M0（非官方，依公開資料）</h1>
       <p data-testid="integration-status" style={{ color: '#f0b429' }}>
-        還不是完整任務：目前只接通助推段，從發射台到熱分離（C112）。Ship 入軌、返航與兩次捕捉還沒有接進來。
+        還不是完整任務：目前接通從發射台到 Ship 關機入軌（C112、C138 第一段）。返航、再入與兩次捕捉還沒有接進來。
       </p>
       <p>
         模擬時間：<span data-testid="sim-time" data-t={t ?? ''}>{formatT(t)}</span>

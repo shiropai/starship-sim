@@ -6,9 +6,10 @@
 //      it is written by hand;
 //  (2) each live value is the snapshot field it is named after, converted to
 //      the shown unit: changing that field alone changes that value alone;
-//  (3) the results table shows the C112 report's runs at both ends of the dry
-//      mass range the core gives, for the scenario flown and for full thrust,
-//      cell by cell, and "--" for a run the report does not have;
+//  (3) the results table shows the C138 report's runs at both ends of the dry
+//      mass range the core gives and at the analog mass, for the scenario flown
+//      and for full thrust, cell by cell, and "--" for a run or a value the
+//      report does not have;
 //  (4) the worker loads the flight with the dry mass it is given, holds powered
 //      flight to 10× (spec §2 item 4), confirms a load the core accepted and
 //      reports a refused one without confirming it;
@@ -28,8 +29,15 @@ import { createSimWorker } from '../../web/src/sim/sim.worker';
 
 const read = (p: string) => readFileSync(fileURLToPath(new URL(`../../${p}`, import.meta.url)), 'utf8');
 const LEN = Math.max(...Object.values(SNAP)) + 1;
-const report = JSON.parse(read('data/reports/c112_ascent.json'));
-const coreRange = JSON.parse(read('core/src/mission/v3_ascent_tables.rs').match(/SHIP_DRY_MASS_RANGE: \[f64; 2\] = (\[[^\]]+\])/)![1].replace(/\.0\b/g, '')) as [number, number];
+const report = JSON.parse(read('data/reports/c138_ship_to_seco.json'));
+/** Numbers of one constant of the core's input table. */
+const table = (name: string) => read('core/src/mission/v3_ascent_tables.rs').match(new RegExp(`pub const ${name}: [^=]*= ([^;]+);`))![1].match(/\d+(\.\d+)?/g)!.map(Number);
+const [low] = table('SHIP_DRY_MASS_RANGE');
+const [highHeld, highFull] = table('LARGEST_SHIP_DRY_MASS');
+const [analog] = table('ANALOG_SHIP_DRY_MASS');
+const coreInfo: AscentInfo = { shipDryRangeKg: [low, highHeld], shipDryRangeFullThrustKg: [low, highFull], shipDryAnalogKg: analog, flags: 'FLAG TEXT' };
+/** Scenario and dry mass of every column, in the order of the page. */
+const COLUMNS = [['hold, linear', low], ['hold, linear', analog], ['hold, linear', highHeld], ['full, linear', low], ['full, linear', analog], ['full, linear', highFull]] as const;
 
 /** A snapshot of a loaded flight; every field its own value. */
 function flying(change: Record<number, number> = {}): Float64Array {
@@ -98,33 +106,60 @@ describe('C41 (2) every value is its own snapshot field', () => {
     expect(Object.keys(after).filter((k) => after[k] !== before[k])).toEqual([id]);
   });
 
+  it('with the lower bound on board, what is left in the Ship is not shown; the booster\'s propellant is', () => {
+    const left = (phase: number, bound: boolean) => flightView(flying({ [SNAP.PHASE]: phase }), bound).values.find((v) => v.id === 'propellant')!.text;
+    const shown = WANT.propellant[1](1000 + 137 * SNAP.PROPELLANT);
+    expect([left(5, true), left(7, true), left(8, true), left(7, false), left(8, false)]).toEqual([shown, NO_DATA, NO_DATA, shown, shown]);
+  });
+
+  it('the flight ends with the Ship, not at hot staging', () => {
+    const ended = Array.from({ length: 10 }, (_, i) => i + 1).filter((p) => flightView(flying({ [SNAP.PHASE]: p })).ended);
+    expect(ended).toEqual([6, 8, 9, 10]);
+  });
+
   it('clock and signs', () => {
     expect([-60, -59.5, -0.001, 0, 59.999, 141.018, 3725].map(formatClock)).toEqual(['T−00:01:00', 'T−00:01:00', 'T−00:00:01', 'T+00:00:00', 'T+00:00:59', 'T+00:02:21', 'T+01:02:05']);
     expect([formatNumber(-0.01, 1), formatNumber(-2.34, 1), formatNumber(Infinity, 1), formatNumber(null, 1)]).toEqual(['0.0', '−2.3', NO_DATA, NO_DATA]);
   });
 });
 
-describe('C41 (3) both scenarios at both ends of the Ship dry mass', () => {
-  const ascent: AscentInfo = { shipDryRangeKg: coreRange, flags: 'FLAG TEXT' };
-  const html = render(null, ascent);
-  const row = (id: string) => html.match(new RegExp(`data-testid="ends-${id}".*?</tr>`))![0].replace(/<[^>]*>/g, ' ').match(/\d+(\.\d+)?/g)!.map(Number);
+describe('C41 (3) both scenarios at the three dry masses of the Ship', () => {
+  const html = render(null, coreInfo);
+  /** The cells of one row of the table, the row's name left out. */
+  const cells = (id: string, page = html) => [...page.match(new RegExp(`data-testid="ends-${id}".*?</tr>`))![0].matchAll(/<td[^>]*>(.*?)<\/td>/g)].slice(1).map((m) => m[1]);
+  type Run = { scenario: string; ship_dry_mass_kg: number; meco: Record<string, number>; hot_staging: Record<string, number>; cutoff: Record<string, number | null>; largest_acceleration_mps2: number };
+  const runs = COLUMNS.map(([s, m]) => report.runs.find((r: Run) => r.scenario === s && r.ship_dry_mass_kg === m) as Run);
+  // Written here a second time, so a wrong field or unit in the table differs.
+  const WANT: Record<string, (r: Run) => string> = {
+    'meco-time': (r) => `${r.meco.t_plus_s.toFixed(1)} s`,
+    'meco-height': (r) => `${(r.meco.height_m / 1000).toFixed(1)} km`,
+    'staging-time': (r) => `${r.hot_staging.t_plus_s.toFixed(1)} s`,
+    'staging-height': (r) => `${(r.hot_staging.height_m / 1000).toFixed(1)} km`,
+    'staging-speed': (r) => `${(r.hot_staging.ground_speed_mps * 3.6).toFixed(0)} km/h`,
+    'seco-time': (r) => `${r.cutoff.t_plus_s!.toFixed(1)} s`,
+    'seco-height': (r) => `${(r.cutoff.height_m! / 1000).toFixed(1)} km`,
+    'seco-speed': (r) => `${(r.cutoff.inertial_speed_mps! * 3.6).toFixed(0)} km/h`,
+    'seco-propellant': (r) => (r.cutoff.propellant_left_kg === null ? `${NO_DATA} t` : `${(r.cutoff.propellant_left_kg / 1000).toFixed(1)} t`),
+    'largest-acceleration': (r) => `${r.largest_acceleration_mps2.toFixed(1)} m/s²`,
+  };
 
-  it('the table is the report: held acceleration then full thrust, lower then upper end', () => {
-    const runs = ['hold, linear', 'full, linear'].flatMap((s) => coreRange.map((m) => report.runs.find((r: { scenario: string; ship_dry_mass_kg: number }) => r.scenario === s && r.ship_dry_mass_kg === m)));
-    expect(new Set(runs.map((r) => r?.meco.t_plus_s)).size).toBe(4); // a swapped column would show
+  it('every cell is the report', () => {
     expect(runs.every(Boolean)).toBe(true);
-    expect(row('meco-time')).toEqual(runs.map((r) => Number(r.meco.t_plus_s.toFixed(1))));
-    expect(row('meco-height')).toEqual(runs.map((r) => Number((r.meco.height_m / 1000).toFixed(1))));
-    expect(row('staging-time')).toEqual(runs.map((r) => Number(r.hot_staging.t_plus_s.toFixed(1))));
-    expect(row('staging-height')).toEqual(runs.map((r) => Number((r.hot_staging.height_m / 1000).toFixed(1))));
-    expect(row('staging-speed')).toEqual(runs.map((r) => Number((r.hot_staging.ground_speed_mps * 3.6).toFixed(0))));
+    expect(new Set(runs.map((r) => r.cutoff.t_plus_s)).size).toBe(COLUMNS.length); // a swapped column would show
+    expect([...html.matchAll(/data-testid="ends-([^"]+)"/g)].map((m) => m[1]).sort()).toEqual(Object.keys(WANT).sort());
+    for (const [id, want] of Object.entries(WANT)) expect(cells(id), id).toEqual(runs.map(want));
   });
 
-  it('says which scenario is flown, that it is an analog, and that full thrust is the bound', () => {
+  it('what is left at the lower end is not shown as propellant (ruling 29 section 2)', () => {
+    expect(cells('seco-propellant').map((x) => x.startsWith(NO_DATA))).toEqual([true, false, false, true, false, false]);
+  });
+
+  it('says which scenario is flown, that it is an analog, that full thrust is the bound, and each mass', () => {
     const heads = html.match(/<thead>.*?<\/thead>/)![0];
     expect(heads.indexOf('主要情境【類比】：加速度平台取自 Flight 7')).toBeGreaterThan(0);
     expect(heads.indexOf('上限情境：全程 100 % 推力')).toBeGreaterThan(heads.indexOf('主要情境【類比】'));
     expect(html).toContain('上方的飛行畫面只用主要情境');
+    expect([...heads.matchAll(/<br\/>([\d.]+) t/g)].map((m) => m[1])).toEqual(COLUMNS.map(([, m]) => (m / 1000).toFixed(1)));
   });
 
   it('starts at the upper end, says it is not an estimate, and shows the core\'s flags', () => {
@@ -133,20 +168,22 @@ describe('C41 (3) both scenarios at both ends of the Ship dry mass', () => {
     expect(html).toContain('FLAG TEXT');
   });
 
-  it('calls the lower end a bound for the calculation, not a possible Ship (ruling 29 section 2)', () => {
-    expect(render(null, ascent)).not.toContain('計算用下界');
-    expect(read('web/src/hud/FlightHud.tsx')).toMatch(/id: 'lower'.*計算用下界，只計六具引擎、箭體當 0，不是可能的乾重/);
+  it('calls the lower end a bound for the calculation, and the analog no estimate of V3', () => {
+    expect(html).not.toContain('計算用下界');
+    const source = read('web/src/hud/FlightHud.tsx');
+    expect(source).toMatch(/id: 'lower'.*計算用下界，只計六具引擎、箭體當 0，不是可能的乾重/);
+    expect(source).toMatch(/id: 'analog'.*DLR 論文的 V2 模型【類比】，不是 V3 的估計值/);
   });
 
   it('counterexample: a report without one scenario gives nothing for it', () => {
-    const only = report.runs.filter((r: { scenario: string }) => r.scenario !== 'full, linear');
-    expect(SCENARIOS.map((s) => endRuns(coreRange, s.name, only).map((r) => r === null))).toEqual([[false, false], [true, true]]);
+    const only = report.runs.filter((r: Run) => r.scenario !== 'full, linear');
+    expect(SCENARIOS.map((s) => endRuns([low, analog], s.name, only).map((r) => r === null))).toEqual([[false, false], [true, true]]);
   });
 
-  it('counterexample: a range the report was not made for shows --', () => {
-    const other: [number, number] = [coreRange[0] + 1, coreRange[1]];
-    expect(endRuns(other, 'hold, linear')[0]).toBeNull();
-    expect(render(null, { ...ascent, shipDryRangeKg: other }).match(/data-testid="ends-meco-time".*?<\/tr>/)![0]).toContain(NO_DATA);
+  it('counterexample: a mass the report was not made for shows --', () => {
+    const other = render(null, { ...coreInfo, shipDryRangeKg: [low + 1, highHeld] });
+    expect(endRuns([low + 1], 'hold, linear')[0]).toBeNull();
+    expect(cells('meco-time', other)).toEqual([`${NO_DATA} s`, ...cells('meco-time').slice(1)]);
   });
 });
 
@@ -190,26 +227,25 @@ describe('C41 (4) loading the flight in the worker', () => {
 });
 
 describe('C41 (5) which flight is shown', () => {
-  const ascent: AscentInfo = { shipDryRangeKg: coreRange, flags: '' };
   const line = (html: string, id: string) => html.match(new RegExp(`data-testid="${id}"[^>]*>(.*?)</span>`))?.[1] ?? null;
   const tonnes = (kg: number) => (kg / 1000).toFixed(1);
 
   it('nothing is named before the core has confirmed a flight', () => {
-    const html = render(null, ascent);
+    const html = render(null, coreInfo);
     expect([line(html, 'flown-dry-mass'), line(html, 'pending-dry-mass')]).toEqual([null, null]);
     expect(html).toContain('開始倒數');
   });
 
   it('the selected end is flown: no notice', () => {
-    const html = render(flying(), ascent, coreRange[1]);
-    expect(line(html, 'flown-dry-mass')).toBe(`這次飛行：Ship 乾重上端 ${tonnes(coreRange[1])} t`);
+    const html = render(flying(), coreInfo, highHeld);
+    expect(line(html, 'flown-dry-mass')).toBe(`這次飛行：Ship 乾重上端 ${tonnes(highHeld)} t`);
     expect(line(html, 'pending-dry-mass')).toBeNull();
   });
 
   it('counterexample: the other end is in the core: its mass is named and the selection is announced', () => {
-    const html = render(flying(), ascent, coreRange[0]);
+    const html = render(flying(), coreInfo, low);
     expect(html).toMatch(/data-testid="dry-mass-upper"[^>]*checked=""/);
-    expect(line(html, 'flown-dry-mass')).toBe(`這次飛行：Ship 乾重下端 ${tonnes(coreRange[0])} t`);
+    expect(line(html, 'flown-dry-mass')).toBe(`這次飛行：Ship 乾重下端 ${tonnes(low)} t`);
     expect(line(html, 'pending-dry-mass')).toBe('選項已改，按「重新開始」才會套用');
   });
 });

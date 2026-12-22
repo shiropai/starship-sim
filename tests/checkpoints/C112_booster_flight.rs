@@ -22,25 +22,17 @@
 
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
-use booster_stage::{ascent, engine_count, flight7, masses, pad2, programme, ship_dry_range, ship_start, vehicle, SHIP_RANGE_REPORT};
+use booster_stage::{ascent, booster_cases, engine_count, flight7, hold, largest_ship_dry_mass, main_cases, masses, pad2, programme, ship_cases, ship_dry_range, ship_start, six_engines_dry, vehicle, GUIDANCE_CYCLE, SHIP_RANGE_REPORT};
 use serde_json::{json, Value as Json};
-use starship_core::aero::table::CoeffTable;
 use starship_core::env::earth::{geodetic_to_ecef, Geodetic, WGS84_A};
 use starship_core::math::acos;
 use starship_core::mission::ascent::Ascent;
 use starship_core::mission::booster::{BoosterFlight, Masses, Phase, Sample, ATTITUDE_FLAG};
 use starship_core::mission::programme::{LowSpeed, Programme, ThrottleLaw};
+use starship_core::mission::ship::{Drag, ShipPhase};
 use starship_core::PHYSICS_DT;
 
 const START: f64 = -60.0;
-/// Ruling 28 section 2: the true cutoff speed may be up to about 40 m/s above
-/// the last common webcast reading; one run shows the effect.
-const LATE_CUTOFF: f64 = 40.0;
-
-fn hold() -> ThrottleLaw {
-    ThrottleLaw::HoldAcceleration(flight7().plateau)
-}
-
 fn flight(a: Ascent, p: Programme, m: &Masses, dt: f64) -> BoosterFlight {
     BoosterFlight::try_new(a, p, engine_count(), pad2(), m, ship_start(), START, dt).unwrap()
 }
@@ -252,58 +244,62 @@ fn c112_guidance_starts_once_at_hot_staging() {
     assert_eq!(end.phase, Phase::HotStaging);
 }
 
-/// The four main cases: two throttle laws and two pitch laws at low speed.
-fn main_cases() -> Vec<(String, Programme)> {
-    let mut cases = Vec::new();
-    for (law, throttle) in [("hold", hold()), ("full", ThrottleLaw::Full)] {
-        for (low, low_speed) in [("linear", LowSpeed::Linear), ("vertical", LowSpeed::Vertical)] {
-            cases.push((format!("{law}, {low}"), programme(throttle, low_speed)));
-        }
-    }
-    cases
-}
-
-/// Whether a Ship of this dry mass reaches the target from the hot staging of
-/// its own flight.
-fn reaches(p: &Programme, dry: f64) -> bool {
+/// Whether a Ship of this dry mass, started from the hot staging of its own
+/// flight, reaches the target in the full simulation (C138, `mission::ship`).
+fn reaches(p: &Programme, drag: Drag, dry: f64) -> bool {
     let mut f = flight(ascent(), p.clone(), &masses(Some(dry)), COARSE);
     while !f.finished() {
         f.try_step().unwrap();
     }
     assert_eq!(f.phase, Phase::HotStaging);
-    f.ship_cutoff_mass().expect("the guidance must have a solution") >= dry
+    let mut ship = f.try_ship_flight(GUIDANCE_CYCLE, drag, RANGE_SHIP_STEP).unwrap();
+    while !ship.finished() {
+        ship.try_step().unwrap();
+    }
+    assert_ne!(ship.phase, ShipPhase::NoSolution, "the guidance must have a solution");
+    ship.phase == ShipPhase::Cutoff
 }
 
 /// Bracket of the bisection [kg] (points of the C49 scan) and its width.
 const SHIP_BRACKET: [f64; 2] = [160_000.0, 340_000.0];
 const BISECTION_WIDTH: f64 = 100.0;
+/// Step of the Ship's flight in the search [s]. C138_ship_ascent checks that
+/// it leaves the propellant at cutoff unchanged to 1 kg.
+const RANGE_SHIP_STEP: f64 = 0.1;
+
+fn largest_dry_mass(p: &Programme, drag: Drag) -> f64 {
+    let [mut lo, mut hi] = SHIP_BRACKET;
+    assert!(reaches(p, drag, lo) && !reaches(p, drag, hi));
+    while hi - lo > BISECTION_WIDTH {
+        let mid = 0.5 * (lo + hi);
+        if reaches(p, drag, mid) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    lo.round()
+}
 
 #[test]
 fn c112_largest_ship_dry_mass_from_its_own_hot_staging() {
-    // Supervisor review 2026-12-22-c section 2.1 item 3: the upper end of the
-    // range must be consistent with the simulated flight, so every trial mass
-    // flies its own ascent; the largest of the four cases counts.
-    let largest = |p: &Programme| {
-        let [mut lo, mut hi] = SHIP_BRACKET;
-        assert!(reaches(p, lo) && !reaches(p, hi));
-        while hi - lo > BISECTION_WIDTH {
-            let mid = 0.5 * (lo + hi);
-            if reaches(p, mid) {
-                lo = mid;
-            } else {
-                hi = mid;
-            }
-        }
-        lo.round()
-    };
-    let found: Vec<(String, f64)> = main_cases().iter().map(|(name, p)| (name.clone(), largest(p))).collect();
-    let top = found.iter().map(|c| c.1).fold(f64::MIN, f64::max);
-    println!("C112 largest Ship dry mass: {found:?}");
+    // Ruling 29 section 3: found with the full simulation of the Ship to
+    // engine cutoff; every trial mass flies its own ascent; the largest over
+    // all scenarios counts, the sensitivity cases included.
+    let cases = ship_cases();
+    let found: Vec<f64> = std::thread::scope(|scope| {
+        let runs: Vec<_> = cases.iter().map(|c| scope.spawn(|| largest_dry_mass(&c.programme, c.drag))).collect();
+        runs.into_iter().map(|r| r.join().unwrap()).collect()
+    });
+    let top = found.iter().cloned().fold(f64::MIN, f64::max);
+    for (c, m) in cases.iter().zip(&found) {
+        println!("C112 largest Ship dry mass: {} {m}", c.name);
+    }
     let text = serde_json::to_string_pretty(&json!({
-        "note": "Written by C112_booster_flight.rs (UPDATE_C112_RANGE=1). Largest V3 Ship dry mass that still reaches the Flight 11 target from the hot staging of this simulated ascent; upper end of a possible range, not an estimate. No Ship propellant used before separation.",
+        "note": "Written by C112_booster_flight.rs (UPDATE_C112_RANGE=1). Largest V3 Ship dry mass that still reaches the Flight 11 target from the hot staging of this simulated ascent, flown to engine cutoff at full thrust with the EGM2008 zonals (C138, mission::ship); upper end of a possible range, not an estimate. No Ship propellant used before separation.",
         "bisection_width_kg": BISECTION_WIDTH,
         "largest_dry_mass_kg": top,
-        "cases": found.iter().map(|(name, m)| json!({"scenario": name, "largest_dry_mass_kg": m})).collect::<Vec<_>>(),
+        "cases": cases.iter().zip(&found).map(|(c, m)| json!({"scenario": c.name, "largest_dry_mass_kg": m})).collect::<Vec<_>>(),
     }))
     .unwrap()
         + "\n";
@@ -342,26 +338,16 @@ fn step_checks(dry: f64) -> Vec<Json> {
     coarse.chain([step_difference(name, p, dry, [2.0 * PHYSICS_DT, PHYSICS_DT])]).collect()
 }
 
-/// The pitch table shifted by `k` times the 1 σ of each row.
-fn shifted_pitch(k: f64) -> CoeffTable {
-    let f7 = flight7();
-    let angles = f7.pitch.values.iter().zip(&f7.pitch_sigma).map(|(a, s)| a + k * s).collect();
-    CoeffTable::new(f7.pitch.axes.clone(), angles)
-}
-
 #[test]
 fn c112_report_is_current() {
     let f7 = flight7();
     let mut runs = Vec::new();
-    for dry in ship_dry_range() {
-        for (name, p) in main_cases() {
+    // Each case at both ends of its own range (ruling 29 section 3).
+    for upper in [false, true] {
+        for (name, p) in booster_cases() {
+            let dry = if upper { largest_ship_dry_mass(&name) } else { six_engines_dry() };
             runs.push(scenario(&name, dry, p));
         }
-        for (name, k) in [("hold, linear, pitch table +1 sigma", 1.0), ("hold, linear, pitch table -1 sigma", -1.0)] {
-            runs.push(scenario(name, dry, Programme { pitch: shifted_pitch(k), ..programme(hold(), LowSpeed::Linear) }));
-        }
-        let late = Programme { meco_speed: f7.cutoff_speed + LATE_CUTOFF, ..programme(hold(), LowSpeed::Linear) };
-        runs.push(scenario("hold, linear, cutoff 40 m/s later", dry, late));
     }
     for r in &runs {
         println!("C112 report: {r}");
@@ -381,7 +367,7 @@ fn c112_report_is_current() {
             "simulated": ["super_heavy.dry_mass_block3", "Raptor 3 thrust and flow (L1/L0 model)", "ascent.yaml vehicle_v3 (Ship engines)", "full throttle as the upper scenario"],
             "unofficial": ["launch_site.pad2_site_latitude and _longitude", "flights.flight11.orbit (launch azimuth and guidance target)"],
             "assumed": ["booster and Ship propellant tanks full (official capacities)", "launch mount height left out 【找不到】", "launch-site air profile along the whole path"],
-            "ship dry mass kg": {"range": ship_dry_range(), "note": "not public; possible range, not an estimate: six engines (C49) to the largest that reaches orbit from this flight's hot staging (c112_ship_dry_mass_range.json)"},
+            "ship dry mass kg": {"range": ship_dry_range(), "note": "not public; possible range, not an estimate: six engines (C49) with nothing else, a bound for the calculation and not a possible Ship, to the largest over all cases that reaches orbit from its own hot staging (c112_ship_dry_mass_range.json); each run below uses its own case's largest"},
         },
         "not_modelled": ["engine start and shutdown transients (C109)", "normal force", "inertia, aerodynamic moments and attitude control (C106, C107, C111)"],
         "step_s": COARSE,
