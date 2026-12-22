@@ -33,8 +33,8 @@ pub const CUTOFF_TO_STAGING: f64 = 6.860000000000014;
 pub const ENGINES_AFTER_CUTOFF: u32 = 3;
 /// super_heavy.engine_count.
 pub const ENGINE_COUNT: u32 = 33;
-/// Launch azimuth from the Flight 11 inclination [rad] (unofficial).
-pub const AZIMUTH: f64 = 1.4876143055185185;
+/// Launch azimuth from the Flight 10 inclination, south-east solution [rad] (unofficial).
+pub const AZIMUTH: f64 = 1.6638087808748476;
 /// tower.height [m].
 pub const TOWER_HEIGHT: f64 = 142.9512;
 /// Pad 2 geodetic latitude, longitude [rad] (unofficial) and levelled ground height above the ellipsoid [m]; launch mount height not found.
@@ -46,15 +46,15 @@ pub const BOOSTER_PROPELLANT: f64 = 3650000.0;
 /// Official capacity [kg], assumed full.
 pub const SHIP_PROPELLANT: f64 = 1600000.0;
 /// Ends of the possible Ship dry mass [kg] (data/reports/c49_dry_mass_range.json, c112_ship_dry_mass_range.json); not estimates.
-pub const SHIP_DRY_MASS_RANGE: [f64; 2] = [9150.0, 268105.0];
+pub const SHIP_DRY_MASS_RANGE: [f64; 2] = [9150.0, 269072.0];
 /// Largest possible Ship dry mass [kg] with the booster holding Flight 7's acceleration, and at full throttle (c112_ship_dry_mass_range.json); not estimates.
-pub const LARGEST_SHIP_DRY_MASS: [f64; 2] = [262656.0, 259668.0];
+pub const LARGEST_SHIP_DRY_MASS: [f64; 2] = [263535.0, 260459.0];
 /// DLR's model of the V2 Ship [kg] (analog, ship.dry_mass_dlr_v2_model); not an estimate of the V3 Ship.
 pub const ANALOG_SHIP_DRY_MASS: f64 = 126000.0;
 /// ship.sea_level_engine_count + ship.rvac_engine_count_block3.
 pub const SHIP_ENGINE_COUNT: u32 = 6;
-/// Ship guidance target (Flight 11, unofficial): apogee and perigee radius [m], inclination [rad], cutoff radius [m].
-pub const SHIP_TARGET: [f64; 4] = [6570137.0, 6377137.0, 0.460766922526503, 6528137.0];
+/// Ship guidance target (Flight 10, unofficial): apogee and perigee radius [m], inclination [rad], cutoff height above the WGS84 ellipsoid [m].
+pub const SHIP_TARGET: [f64; 4] = [6570137.0, 6380137.0, 0.4625122517784973, 150000.0];
 /// Ship engines (data/ascent.yaml vehicle_v3, simulated): vacuum thrust [N], flow [kg/s].
 pub const SHIP_ENGINES: [f64; 2] = [15849556.4, 4501.035894993256];
 /// Integration step of the guidance prediction [s] (C49).

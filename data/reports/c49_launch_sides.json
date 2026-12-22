@@ -1,0 +1,45 @@
+{
+  "note": "Written by C49_ascent_guidance.rs (UPDATE_C49=1). Report-only (ruling 40): the two launch azimuths of the Flight 10 target inclination. The side is chosen by the FAA text cited in ascent.yaml target.launch_azimuth, never by this table. Latitudes are geodetic, on the integrated track (powered flight, then two-body coast), with the rotation of the Earth.",
+  "ship_dry_mass_kg": 126000.0,
+  "sides": [
+    {
+      "cutoff_after_separation_s": 330.2,
+      "cutoff_apogee_altitude_km": 192.0,
+      "cutoff_azimuth_earth_relative_deg": 101.7,
+      "cutoff_azimuth_inertial_deg": 101.06,
+      "cutoff_height_above_ellipsoid_km": 150.0,
+      "cutoff_inclination_deg": 26.5,
+      "cutoff_perigee_altitude_km": 2.0,
+      "cutoff_radius_minus_equatorial_radius_km": 146.382,
+      "latitude_at_82w_deg": 23.45,
+      "latitude_at_82w_without_earth_rotation_deg": 23.79,
+      "launch_azimuth_inertial_deg": 95.332,
+      "separation_latitude_deg": 25.938,
+      "side": "south-east (used)"
+    },
+    {
+      "cutoff_after_separation_s": 330.2,
+      "cutoff_apogee_altitude_km": 191.98,
+      "cutoff_azimuth_earth_relative_deg": 89.78,
+      "cutoff_azimuth_inertial_deg": 89.79,
+      "cutoff_height_above_ellipsoid_km": 150.0,
+      "cutoff_inclination_deg": 26.5001,
+      "cutoff_perigee_altitude_km": 2.02,
+      "cutoff_radius_minus_equatorial_radius_km": 145.726,
+      "latitude_at_82w_deg": 26.59,
+      "latitude_at_82w_without_earth_rotation_deg": 26.63,
+      "launch_azimuth_inertial_deg": 84.668,
+      "separation_latitude_deg": 26.054,
+      "side": "north-east (not used)"
+    }
+  ],
+  "target": {
+    "apogee_altitude_km": 192.0,
+    "inclination_deg": 26.5,
+    "perigee_altitude_km": 2.0,
+    "perigee_range_km": [
+      -5.0,
+      9.0
+    ]
+  }
+}

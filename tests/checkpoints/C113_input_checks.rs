@@ -280,6 +280,15 @@ fn apis() -> Vec<Api> {
         &cat(&[ascent_state_args(), n_args.clone(), target_args(), veh_pos.clone(), guess_args.clone(), vec![("dt", 1.0, Dom::Pos)]]),
         move |a| ascent::try_solve(&ascent_state(a), &v3(a, 7), &target(&a[10..14]), &veh(a, 14), p4(a, 16), a[20]).map(opt).map_err(e),
     ));
+    let height_args = vec![("height", 200e3, Dom::Any)];
+    v.push(api(
+        "ascent::try_solve_at_height",
+        &cat(&[ascent_state_args(), n_args.clone(), target_args(), height_args, veh_pos.clone(), guess_args.clone(), vec![("dt", 1.0, Dom::Pos)]]),
+        move |a| {
+            let found = ascent::try_solve_at_height(&ascent_state(a), &v3(a, 7), &target(&a[10..14]), a[14], &veh(a, 15), p4(a, 17), a[21]).map_err(e)?;
+            Ok(found.map(|(p, t)| p.iter().copied().chain([t.r_cutoff]).collect()).unwrap_or_default())
+        },
+    ));
     v.push(api(
         "ascent::try_solve_cutoff",
         &cat(&[ascent_state_args(), n_args.clone(), cut_args.clone(), veh_pos.clone(), guess_args.clone(), vec![("dt", 1.0, Dom::Pos)]]),

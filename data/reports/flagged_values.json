@@ -114,6 +114,18 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "path": "flights.flight10.orbit.apogee_altitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "path": "flights.flight10.orbit.inclination",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
    "path": "flights.flight11.orbit.apogee_altitude",
    "status": "unofficial",
    "via": []
@@ -303,7 +315,16 @@
    "path": "initial_state.latitude",
    "status": "simulated",
    "via": [
-    "flights.flight11.orbit.inclination"
+    "target.launch_azimuth",
+    "flights.flight10.orbit.inclination"
+   ]
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "target.launch_azimuth",
+   "status": "simulated",
+   "via": [
+    "flights.flight10.orbit.inclination"
    ]
   },
   {

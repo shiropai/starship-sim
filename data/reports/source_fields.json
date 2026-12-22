@@ -1,15 +1,15 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 118,
+ "total": 121,
  "missing_counts": {
   "title": 0,
   "publisher": 6,
   "date": 19,
   "url": 0,
-  "read": 55,
+  "read": 57,
   "url_not_http": 0
  },
- "complete": 48,
+ "complete": 49,
  "sources": [
   {
    "file": "data/aero_analogs.yaml",
@@ -355,7 +355,7 @@
   },
   {
    "file": "data/ascent.yaml",
-   "id": "F11_WEBCAST",
+   "id": "F10_WEBCAST",
    "fields": {
     "title": {
      "field": "title",
@@ -367,7 +367,7 @@
     },
     "date": {
      "field": null,
-     "hint": "2025-10-13"
+     "hint": "2025-08-26"
     },
     "url": {
      "field": "url",
@@ -384,7 +384,65 @@
   },
   {
    "file": "data/ascent.yaml",
-   "id": "JSR850",
+   "id": "FAA_PEA2022",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "FAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2022"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/ascent.yaml",
+   "id": "FAA_TEA2026",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "FAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/ascent.yaml",
+   "id": "JSR849",
    "fields": {
     "title": {
      "field": "title",
@@ -396,7 +454,7 @@
     },
     "date": {
      "field": null,
-     "hint": "2025-10-18"
+     "hint": "2025-09-16"
     },
     "url": {
      "field": "url",
@@ -2113,6 +2171,33 @@
    "missing": [
     "read"
    ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "JSR849",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2025-09-16"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "retrieved",
+     "hint": null
+    }
+   },
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",
