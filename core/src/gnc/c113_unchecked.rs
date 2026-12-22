@@ -658,10 +658,9 @@ mod tests {
         let sw = &e["space_weather"]["flight10"];
         let f = |k: &str| sw[k]["value"].as_f64().unwrap();
         let t_plus = e["interface_states"]["flight10"]["t_plus"]["value"].as_f64().unwrap();
-        // entry day 2025-08-27 (data/entry.yaml space_weather.flight10.f107 note): day 239
-        let note = sw["f107"]["note"].as_str().unwrap();
-        let i = note.find("entry day ").unwrap() + "entry day ".len();
-        let (y, m, d): (i32, usize, i32) = (note[i..i + 4].parse().unwrap(), note[i + 5..i + 7].parse().unwrap(), note[i + 8..i + 10].parse().unwrap());
+        // The flight's structured `msis_day` (YYYY-MM-DD); the f107 note is for people only.
+        let day = sw["msis_day"].as_str().unwrap();
+        let (y, m, d): (i32, usize, i32) = (day[0..4].parse().unwrap(), day[5..7].parse().unwrap(), day[8..10].parse().unwrap());
         let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
         let cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
         let doy = cum[m - 1] + d + i32::from(leap && m > 2);

@@ -31,6 +31,8 @@ literals:
     "80_000.0": { count: 1, kind: analog, ref: "Lower edge of the cos² fairing band (C105). Method: Earth-GRAM 2024 User Guide, NASA/TM-20240008432, §2.11.4 eqs (30)-(32), p. 27-28. Edge 【推導】: US1976 (NOAA-S/T 76-1562) p. 9 well-mixed below ~80 km; NRLMSISE-00 source lines 76-78, F10.7/Ap effects not established below 80 km" }
     "86_000.0": { count: 1, kind: sourced, ref: "Upper edge of the fairing band = top of the US1976 geometric-altitude tables (NOAA-S/T 76-1562, 86 km)" }
     "90.0": { count: 1, kind: math, why: "Latitude domain check, |geodetic latitude| <= 90 degrees" }
+  core/src/env/sounding.rs:
+    "0.62197": { count: 1, kind: sourced, ref: "epsilon = M_w / M0 for the exact virtual temperature T_v = T (1 + w/eps)/(1 + w): coefficient 621.97 g/kg of NASA/TM-2008-215633 eq. (6.5) p. 6-4 (NTRS 20090022159) (C105, D-105 review 1)" }
   core/src/env/gravity.rs:
     "1.5": { count: 1, kind: math, why: "J2 acceleration closed form (3/2)" }
     "3.0": { count: 1, kind: math, why: "J2 z-component (3 − 5 z²/r²)" }
