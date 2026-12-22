@@ -44,9 +44,31 @@ pub fn rvac_cf_vac(pc: f64, eps: f64) -> Option<f64> {
     super::l1::cf_vac_ideal(3.6, pc / 1e5, eps).ok()
 }
 
-/// RVac vacuum thrust [N] for a chamber shared with the sea-level engine.
+/// RVac vacuum thrust [N] at chamber pressure `pc` [Pa], throat area and area ratio.
 pub fn rvac_thrust_vac(pc: f64, throat_area: f64, cf_efficiency: f64, eps: f64) -> Option<f64> {
     Some(cf_efficiency * rvac_cf_vac(pc, eps)? * pc * throat_area)
+}
+
+/// Chamber pressure [Pa] at which a vacuum engine of throat area
+/// `throat_area` and area ratio `eps` reaches `target` vacuum thrust
+/// (supervisor ruling 27, 2026-12-22, MA-005: the RVac 3 area ratio comes from
+/// the official exit diameter, the pressure from the official thrust).
+/// Bisection over the CEA table's pressure range; vacuum thrust rises
+/// monotonically with Pc. `None` if the target is not reached in the table.
+pub fn fit_rvac_chamber_pressure(throat_area: f64, cf_efficiency: f64, eps: f64, target: f64) -> Option<f64> {
+    let f = |pc: f64| rvac_thrust_vac(pc, throat_area, cf_efficiency, eps).map(|x| x - target);
+    let (mut lo, mut hi) = (rt::PC_BAR[0] * 1e5, rt::PC_BAR[rt::PC_BAR.len() - 1] * 1e5);
+    if f(lo)? > 0.0 || f(hi)? < 0.0 {
+        return None;
+    }
+    for _ in 0..200 {
+        let mid = 0.5 * (lo + hi);
+        if f(mid)? < 0.0 { lo = mid } else { hi = mid }
+        if hi - lo <= 1e-12 * hi {
+            break;
+        }
+    }
+    Some(0.5 * (lo + hi))
 }
 
 /// Area ratio at which the RVac reaches `target` vacuum thrust (bisection
