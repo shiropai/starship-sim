@@ -4,8 +4,8 @@ import { endRuns, type EndRun } from './ends';
 import { flightView, formatNumber } from './flight';
 
 const ENDS = [
-  { id: 'upper', index: 1, label: '上端' },
-  { id: 'lower', index: 0, label: '下端' },
+  { id: 'upper', index: 1, label: '上端', note: '這是可能範圍的上端，不是估計值' },
+  { id: 'lower', index: 0, label: '下端', note: '這是可能範圍的下端，只算六具引擎的質量、不含箭體，不是估計值' },
 ] as const;
 type EndId = (typeof ENDS)[number]['id'];
 
@@ -53,7 +53,7 @@ export function FlightHud({ snap, ascent, onLoad }: { snap: Float64Array | null;
         </button>
       </div>
       <p data-testid="dry-mass-note" style={{ color: '#f5a623' }}>
-        乾重未公開；{ENDS.find((e) => e.id === (flown ?? end))!.label === '上端' ? '這是可能範圍的上端，不是估計值' : '這是可能範圍的下端，不是估計值'}。
+        乾重未公開；{ENDS.find((e) => e.id === (flown ?? end))!.note}。
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 16 }}>
         <strong data-testid="flight-clock" style={{ fontSize: 28 }}>{view.clock}</strong>
