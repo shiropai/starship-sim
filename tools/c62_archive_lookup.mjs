@@ -16,7 +16,7 @@
 // date", not proof that no capture exists.
 //
 // Usage:
-//   node tools/c62_archive_lookup.mjs --query  query archive.org, write the file
+//   node tools/c62_archive_lookup.mjs --query  query archive.org for every source without a stored snapshot, write the file
 //   node tools/c62_archive_lookup.mjs          rebuild from the stored results
 //   node tools/c62_archive_lookup.mjs --retry  query again only the records still unverified
 //   node tools/c62_archive_lookup.mjs --check  exit 1 if the file is stale
@@ -93,17 +93,21 @@ function fromUrl(base, m) {
   return r;
 }
 
-export function record(src, previous, live, date) {
+// A stored archived snapshot is kept by --query too: the source was read in it,
+// and a newer capture may no longer show the quoted figure. `ask` and `pause`
+// are replaced in the tests.
+export function record(src, previous, live, date, ask = query, pause = 1500) {
   const base = { file: src.file, id: src.id, url: src.url };
   if (!src.url) return { ...base, status: 'unverified', label: '【找不到】', reason: '來源沒有網址，無從查詢存檔。' };
   const m = WAYBACK.exec(src.url);
   if (m && m[1].length >= 8) return fromUrl(base, m);
   const keep = previous && previous.url === src.url && previous.status !== 'unverified';
   if (live === 'retry' && keep) return previous;
+  if (live && keep && previous.status === 'archived') return previous;
   if (live) {
     const queried = m ? { url: m[2], timestamp: m[1] } : { url: src.url };
-    const res = query(queried.url, queried.timestamp);
-    sleep(1500);
+    const res = ask(queried.url, queried.timestamp);
+    sleep(pause);
     if (res.error) return { ...base, status: 'unverified', label: '【找不到】', reason: `${date} 查詢 archive.org 失敗四次（${res.error}）。` };
     const r = fromAnswer(base, res.answer, queried, date);
     if (m) r.how = `來源網址是只有年份的 Wayback 快照（${m[1]}），以原網址與該年份查詢最接近的快照。`;

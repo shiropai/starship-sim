@@ -641,13 +641,13 @@ records:
     id: S3a
     url: https://www.spacex.com/updates#starship-v3
     status: archived
-    snapshot_url: http://web.archive.org/web/20261221024626/https://www.spacex.com/updates
-    snapshot_date: 2026-12-21
+    snapshot_url: http://web.archive.org/web/20261214230546/https://www.spacex.com/updates
+    snapshot_date: 2026-12-14
     original_url: https://www.spacex.com/updates
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://www.spacex.com/updates#starship-v3
-    lookup_date: 2026-12-22
+    lookup_date: 2026-12-17
   - file: data/vehicle.yaml
     id: FAA_APPG
     url: https://web.archive.org/web/20211020054702/https://www.faa.gov/space/stakeholder_engagement/spacex_starship/media/Appendix_G_Exhaust_Plume_Calculations.pdf
@@ -806,13 +806,13 @@ records:
     id: S15
     url: https://www.spacex.com/vehicles/starship/
     status: archived
-    snapshot_url: http://web.archive.org/web/20261221024613/https://www.spacex.com/vehicles/starship
-    snapshot_date: 2026-12-21
+    snapshot_url: http://web.archive.org/web/20261214230556/https://www.spacex.com/vehicles/starship
+    snapshot_date: 2026-12-14
     original_url: https://www.spacex.com/vehicles/starship
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://www.spacex.com/vehicles/starship/
-    lookup_date: 2026-12-22
+    lookup_date: 2026-12-17
   - file: data/vehicle.yaml
     id: NSTS1988_MPS
     url: https://web.archive.org/web/2016/https://science.ksc.nasa.gov/shuttle/technology/sts-newsref/sts-mps.html
@@ -829,13 +829,13 @@ records:
     id: FAA_PEA2022
     url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
     status: archived
-    snapshot_url: http://web.archive.org/web/20261218073935/https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
-    snapshot_date: 2026-12-18
+    snapshot_url: http://web.archive.org/web/20261207003720/https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    snapshot_date: 2026-12-07
     original_url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
-    lookup_date: 2026-12-22
+    lookup_date: 2026-12-17
   - file: data/vehicle.yaml
     id: FAA_EA2025
     url: https://www.faa.gov/media/94346
@@ -851,13 +851,13 @@ records:
     id: FAA_KSC_EIS
     url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
     status: archived
-    snapshot_url: http://web.archive.org/web/20261219145449/https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
-    snapshot_date: 2026-12-19
+    snapshot_url: http://web.archive.org/web/20261116000726/https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
+    snapshot_date: 2026-11-16
     original_url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
-    lookup_date: 2026-12-22
+    lookup_date: 2026-12-17
   - file: data/vehicle.yaml
     id: BC98_04
     url: http://large.stanford.edu/courses/2011/ph240/nguyen1/docs/SSME_PRESENTATION.pdf
