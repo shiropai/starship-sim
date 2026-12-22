@@ -23,7 +23,8 @@
 //!        - GNSS truth σ 20 m, filter σ 20 m       → consistent
 //!        - GNSS truth σ 20 m, filter σ 11.55 m    → overconfident
 //!        - GNSS truth σ 11.55 m, filter σ 20 m    → conservative
-//!        - gyro bias truth σ 10 °/h, filter prior 1 °/h → overconfident
+//!        - gyro bias truth σ 10 × the catalog's bias_turn_on, filter prior
+//!          1 × (D-96: 40 °/h against 4 °/h; was 10 against 1 °/h) → overconfident
 //!      The GNSS cases use the position-error NEES (n = 3), the gyro-bias case
 //!      the full NEES (n = 15).
 //!      D-05 (data/sensors.yaml GNSS note, C102): L31349 p. 1 gives "< 20 m"
@@ -58,14 +59,28 @@
 //!      exceeds the limit; a controller that uses the inverse attitude does
 //!      not converge.
 //!
-//! Inputs from data/sensors.yaml (ship IMU and nav entries, read at run time):
-//! IMU 200 Hz; gyro σ 0.0164992 °/s per sample (LN-200 ARW 0.07 °/√h,
-//! 【類比】); accelerometer σ 0.00424 m/s² per sample (ISA-100C, 【類比】);
-//! GNSS 10 Hz, σ 11.55 m. The catalog has no gyro bias, no bias random walk,
-//! no latency and no quantisation step (【找不到】), so the bias values below
-//! are labelled test inputs, not vehicle values; latency and quantisation are
-//! 0. The accelerometer bias σ 0.1 mg is the "bias instability" figure quoted
-//! in the catalog's text for the ISA-100C, used here only as a test input.
+//! Inputs from data/sensors.yaml (ship IMU and nav entries, read at run time;
+//! D-96, test-review-2026-12-18-a (a)): every IMU number below comes from the
+//! STIM377H entries D-83 wrote (TS1673 rev.6, 【類比】 same-class hardware):
+//! sample rate, white noise per sample (noise_sigma), range, the turn-on bias
+//! σ (bias_turn_on, BiasedSensor bias0), the bias random walk (bias_random_walk,
+//! 【推導】 upper bound; the real value lies between 0 and it, so both ends are
+//! run: A at the bound, A_rw0 at 0), the output latency (latency, 【推導】 lower
+//! bound, realised as whole samples; the filter does not model it) and the
+//! resolution (quantum). bias_instability is recorded in the report only: it is
+//! the flat part of the Allan curve, not a random walk (review D-83-1). GNSS
+//! rate and σ come from ss_nav_altitude. No IMU number is written in this file
+//! (checked by `c137_imu_parameters_come_from_sensors_yaml`).
+//!
+//! Blackout sensitivity (D-96 (b), report only): case C is also run with no
+//! blackout; the report lists the position error and σ_pos at the same epochs
+//! for both ends. RAM C frequency note (【推導】): the critical electron density
+//! of a plasma is proportional to the square of the signal frequency (RAM C,
+//! data/reference/blackout/sources.yaml critical_density: 6.3e8 cm⁻³ at
+//! 225.7 MHz), so Starlink's Ku-band link staying up through entry (SpaceX
+//! Flights 3 and 4, not V3) does not imply that the lower-frequency L-band
+//! GNSS link stays up; V3 has no first-hand blackout timestamps, so the
+//! window stays a scenario input.
 //!
 //! Truth is generated independently of the filter: exact constant-rate
 //! attitude q0 ⊗ exp(ω t) (nalgebra's own exponential, not the filter's), an
@@ -84,20 +99,8 @@ use starship_core::gnc::ekf::{GnssBlackout, InsCov, InsEkf, InsErr, InsNoise};
 use starship_core::sensors::{BiasedSensor, Sensor, SensorSpec};
 
 const DEG: f64 = std::f64::consts::PI / 180.0;
-/// One degree per hour in rad/s.
-const DEG_H: f64 = DEG / 3600.0;
-/// Standard gravity [m/s²] (CGPM 1901), for the mg unit.
-const G0: f64 = 9.80665;
 
 // ---- Test inputs (not vehicle values; see module comment) ----
-/// Gyro constant-bias σ per axis: 1 °/h, a test input.
-/// 【找不到】 no gyro bias in data/sensors.yaml.
-const GYRO_BIAS_SIGMA: f64 = 1.0 * DEG_H;
-/// Accelerometer constant-bias σ per axis: 0.1 mg (catalog text, ISA-100C).
-const ACCEL_BIAS_SIGMA: f64 = 0.1e-3 * G0;
-/// Bias random-walk coefficients [unit/√s] (test inputs, 【找不到】).
-const GYRO_BIAS_RW: f64 = 0.01 * DEG_H;
-const ACCEL_BIAS_RW: f64 = 1.0e-5;
 /// Initial position, velocity and attitude σ per axis.
 const P0_POS: f64 = 10.0;
 const P0_VEL: f64 = 0.1;
@@ -138,6 +141,20 @@ struct Catalog {
     gyro_range_deg: f64,
     accel_sigma: f64,
     accel_range: f64,
+    /// Turn-on bias σ: gyro [rad/s], accelerometer [m/s²] (bias_turn_on).
+    gyro_bias0: f64,
+    accel_bias0: f64,
+    /// Bias random walk upper bounds: gyro [rad/s/√s], accelerometer [m/s²/√s].
+    gyro_bias_rw: f64,
+    accel_bias_rw: f64,
+    /// Output latency [s] and resolution (gyro [°/s], accelerometer [m/s²]).
+    gyro_latency: f64,
+    accel_latency: f64,
+    gyro_quantum_deg: f64,
+    accel_quantum: f64,
+    /// Allan-deviation minima, recorded only (gyro [°/s], accel [m/s²]).
+    gyro_bias_instability_deg: f64,
+    accel_bias_instability: f64,
     gnss_hz: f64,
     gnss_sigma: f64,
     gimbal_limit: f64,
@@ -150,6 +167,17 @@ fn catalog() -> Catalog {
     let a = sensor(&doc, "ss_imu_accel_axial");
     let n = sensor(&doc, "ss_nav_altitude");
     assert_eq!(g["unit"].as_str(), Some("deg/s"));
+    let unit = |s: &serde_yaml::Value, k: &str, u: &str| assert_eq!(s[k]["unit"].as_str(), Some(u), "{k} unit");
+    unit(g, "bias_turn_on", "deg/s");
+    unit(g, "bias_random_walk", "deg/s/sqrt(s)");
+    unit(g, "latency", "s");
+    unit(g, "quantum", "deg/s");
+    unit(g, "bias_instability", "deg/s");
+    unit(a, "bias_turn_on", "m/s^2");
+    unit(a, "bias_random_walk", "m/s^2/sqrt(s)");
+    unit(a, "latency", "s");
+    unit(a, "quantum", "m/s^2");
+    unit(a, "bias_instability", "m/s^2");
     assert_eq!(num(g, &["sample_rate", "value"]), num(a, &["sample_rate", "value"]));
     assert_eq!(veh["tvc"]["gimbal_limit"]["unit"].as_str(), Some("deg"));
     Catalog {
@@ -158,6 +186,16 @@ fn catalog() -> Catalog {
         gyro_range_deg: num(g, &["range_max", "value"]),
         accel_sigma: num(a, &["noise_sigma", "value"]),
         accel_range: num(a, &["range_max", "value"]),
+        gyro_bias0: num(g, &["bias_turn_on", "value"]) * DEG,
+        accel_bias0: num(a, &["bias_turn_on", "value"]),
+        gyro_bias_rw: num(g, &["bias_random_walk", "value"]) * DEG,
+        accel_bias_rw: num(a, &["bias_random_walk", "value"]),
+        gyro_latency: num(g, &["latency", "value"]),
+        accel_latency: num(a, &["latency", "value"]),
+        gyro_quantum_deg: num(g, &["quantum", "value"]),
+        accel_quantum: num(a, &["quantum", "value"]),
+        gyro_bias_instability_deg: num(g, &["bias_instability", "value"]),
+        accel_bias_instability: num(a, &["bias_instability", "value"]),
         gnss_hz: num(n, &["sample_rate", "value"]),
         gnss_sigma: num(n, &["noise_sigma", "value"]),
         gimbal_limit: num(&veh, &["tvc", "gimbal_limit", "value"]) * DEG,
@@ -237,14 +275,14 @@ fn nominal() -> (Vector3<f64>, Vector3<f64>, UnitQuaternion<f64>) {
     (r, v, q)
 }
 
-fn p0(gyro_bias_sigma: f64) -> InsCov {
+fn p0(gyro_bias_sigma: f64, accel_bias_sigma: f64) -> InsCov {
     let mut d = InsErr::zeros();
     for i in 0..3 {
         d[i] = P0_POS * P0_POS;
         d[i + 3] = P0_VEL * P0_VEL;
         d[i + 6] = P0_ATT * P0_ATT;
         d[i + 9] = gyro_bias_sigma * gyro_bias_sigma;
-        d[i + 12] = ACCEL_BIAS_SIGMA * ACCEL_BIAS_SIGMA;
+        d[i + 12] = accel_bias_sigma * accel_bias_sigma;
     }
     InsCov::from_diagonal(&d)
 }
@@ -256,12 +294,14 @@ struct Imu {
 }
 
 impl Imu {
-    fn new(cat: &Catalog, bg: &Vector3<f64>, ba: &Vector3<f64>, seed: u64) -> Self {
-        let spec = |sigma: f64, range: f64| SensorSpec { sample_rate: cat.imu_hz, noise_sigma: sigma, latency: 0.0, quantum: 0.0, range_min: -range, range_max: range };
-        let gs = spec(cat.gyro_sigma_deg, cat.gyro_range_deg);
-        let as_ = spec(cat.accel_sigma, cat.accel_range);
-        let g = |i: usize| BiasedSensor::try_new(Sensor::new(gs, seed * 16 + i as u64), bg[i] / DEG, GYRO_BIAS_RW / DEG, seed * 16 + 8 + i as u64).unwrap();
-        let a = |i: usize| BiasedSensor::try_new(Sensor::new(as_, seed * 16 + 3 + i as u64), ba[i], ACCEL_BIAS_RW, seed * 16 + 11 + i as u64).unwrap();
+    /// `rw_scale` multiplies the catalog's bias random-walk bounds (1 = the
+    /// bound, 0 = none).
+    fn new(cat: &Catalog, bg: &Vector3<f64>, ba: &Vector3<f64>, rw_scale: f64, seed: u64) -> Self {
+        let spec = |sigma: f64, range: f64, latency: f64, quantum: f64| SensorSpec { sample_rate: cat.imu_hz, noise_sigma: sigma, latency, quantum, range_min: -range, range_max: range };
+        let gs = spec(cat.gyro_sigma_deg, cat.gyro_range_deg, cat.gyro_latency, cat.gyro_quantum_deg);
+        let as_ = spec(cat.accel_sigma, cat.accel_range, cat.accel_latency, cat.accel_quantum);
+        let g = |i: usize| BiasedSensor::try_new(Sensor::new(gs, seed * 16 + i as u64), bg[i] / DEG, rw_scale * cat.gyro_bias_rw / DEG, seed * 16 + 8 + i as u64).unwrap();
+        let a = |i: usize| BiasedSensor::try_new(Sensor::new(as_, seed * 16 + 3 + i as u64), ba[i], rw_scale * cat.accel_bias_rw, seed * 16 + 11 + i as u64).unwrap();
         Self { gyro: [g(0), g(1), g(2)], accel: [a(0), a(1), a(2)] }
     }
 
@@ -295,6 +335,9 @@ struct Case {
     gnss_filter_sigma: f64,
     gyro_bias_truth_sigma: f64,
     gyro_bias_filter_sigma: f64,
+    accel_bias_sigma: f64,
+    /// Scale on the catalog's bias random-walk bounds, truth and filter alike.
+    bias_rw_scale: f64,
     /// Scale on every filter process-noise PSD (1 = matched, 0 = none).
     q_scale: f64,
     blackout: Option<GnssBlackout>,
@@ -305,6 +348,9 @@ struct Case {
 /// Per-run results: NEES at each epoch, plus (run 0 only) the blackout trace.
 struct RunOut {
     nees: Vec<f64>,
+    /// Squared true position error and σ_pos² at each epoch.
+    pos_err2: Vec<f64>,
+    sigma_pos2: Vec<f64>,
     /// σ_pos at every IMU step inside the blackout window.
     sigma_blackout: Vec<f64>,
     /// σ_pos 3 s after GNSS returns.
@@ -318,8 +364,8 @@ fn noise(cat: &Catalog, case: &Case, dt: f64) -> InsNoise {
     InsNoise {
         gyro_psd: q * (cat.gyro_sigma_deg * DEG).powi(2) * dt,
         accel_psd: q * cat.accel_sigma.powi(2) * dt,
-        gyro_bias_psd: q * GYRO_BIAS_RW * GYRO_BIAS_RW,
-        accel_bias_psd: q * ACCEL_BIAS_RW * ACCEL_BIAS_RW,
+        gyro_bias_psd: q * (case.bias_rw_scale * cat.gyro_bias_rw).powi(2),
+        accel_bias_psd: q * (case.bias_rw_scale * cat.accel_bias_rw).powi(2),
         sigma_gnss: case.gnss_filter_sigma,
     }
 }
@@ -336,15 +382,15 @@ fn run(cat: &Catalog, case: &Case, seed: u64, trace: bool) -> RunOut {
     let mut v = v_nom + gauss(&mut rng) * P0_VEL;
     let q0 = UnitQuaternion::from_scaled_axis(gauss(&mut rng) * P0_ATT) * q_nom;
     let bg0 = gauss(&mut rng) * case.gyro_bias_truth_sigma;
-    let ba0 = gauss(&mut rng) * ACCEL_BIAS_SIGMA;
-    let mut imu = Imu::new(cat, &bg0, &ba0, seed);
+    let ba0 = gauss(&mut rng) * case.accel_bias_sigma;
+    let mut imu = Imu::new(cat, &bg0, &ba0, case.bias_rw_scale, seed);
     // Filter prior: the truth prior, except the gyro-bias block in case B4.
-    let p = p0(case.gyro_bias_filter_sigma);
+    let p = p0(case.gyro_bias_filter_sigma, case.accel_bias_sigma);
     let mut f = InsEkf { r: r_nom, v: v_nom, q: q_nom, bg: Vector3::zeros(), ba: Vector3::zeros(), p, noise: noise(cat, case, dt) };
     let w = body_rate();
     let fb = Vector3::new(F_BODY, 0.0, 0.0);
     let att = |t: f64| q0 * UnitQuaternion::from_scaled_axis(w * t);
-    let mut out = RunOut { nees: Vec::new(), sigma_blackout: Vec::new(), sigma_after: f64::NAN, spd: true };
+    let mut out = RunOut { nees: Vec::new(), pos_err2: Vec::new(), sigma_pos2: Vec::new(), sigma_blackout: Vec::new(), sigma_after: f64::NAN, spd: true };
     let mut ei = 0;
     for k in 1..=steps {
         let t0 = (k - 1) as f64 * dt;
@@ -383,6 +429,8 @@ fn run(cat: &Catalog, case: &Case, seed: u64, trace: bool) -> RunOut {
                 (e.transpose() * f.p.cholesky().unwrap().inverse() * e)[(0, 0)]
             };
             out.nees.push(nees);
+            out.pos_err2.push(e.fixed_rows::<3>(0).norm_squared());
+            out.sigma_pos2.push(f.p.fixed_view::<3, 3>(0, 0).trace());
             ei += 1;
         }
     }
@@ -393,6 +441,12 @@ fn run(cat: &Catalog, case: &Case, seed: u64, trace: bool) -> RunOut {
 /// ANEES per epoch over RUNS runs (runs spread over threads, summed in run
 /// order so the result does not depend on scheduling), and run 0's trace.
 fn anees(cat: &Catalog, case: &Case) -> (Vec<f64>, RunOut) {
+    let (a, _, _, first) = anees_full(cat, case);
+    (a, first)
+}
+
+/// ANEES, RMS true position error and RMS σ_pos per epoch, and run 0's trace.
+fn anees_full(cat: &Catalog, case: &Case) -> (Vec<f64>, Vec<f64>, Vec<f64>, RunOut) {
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(RUNS);
     let mut outs: Vec<Option<RunOut>> = (0..RUNS).map(|_| None).collect();
     std::thread::scope(|s| {
@@ -415,7 +469,12 @@ fn anees(cat: &Catalog, case: &Case) -> (Vec<f64>, RunOut) {
         }
     }
     let a = sums.iter().map(|s| s / RUNS as f64).collect();
-    (a, outs.into_iter().next().unwrap())
+    let rms = |get: &dyn Fn(&RunOut) -> &Vec<f64>| -> Vec<f64> {
+        (0..case.epochs.len()).map(|i| (outs.iter().map(|o| get(o)[i]).sum::<f64>() / RUNS as f64).sqrt()).collect()
+    };
+    let pe = rms(&|o| &o.pos_err2);
+    let sp = rms(&|o| &o.sigma_pos2);
+    (a, pe, sp, outs.into_iter().next().unwrap())
 }
 
 const EPOCHS_A: &[f64] = &[20.0, 40.0, 60.0, 90.0, 120.0];
@@ -427,44 +486,50 @@ fn eft1_blackout() -> GnssBlackout {
     GnssBlackout { start: 33.0, resume: 187.0 }
 }
 
-fn case_a() -> Case {
+fn case_a(cat: &Catalog, bias_rw_scale: f64) -> Case {
     Case {
         duration: 120.0,
         epochs: EPOCHS_A,
         gnss_truth_sigma: GNSS_BOUND,
         gnss_filter_sigma: GNSS_BOUND,
-        gyro_bias_truth_sigma: GYRO_BIAS_SIGMA,
-        gyro_bias_filter_sigma: GYRO_BIAS_SIGMA,
+        gyro_bias_truth_sigma: cat.gyro_bias0,
+        gyro_bias_filter_sigma: cat.gyro_bias0,
+        accel_bias_sigma: cat.accel_bias0,
+        bias_rw_scale,
         q_scale: 1.0,
         blackout: None,
         position_only: false,
     }
 }
 
-fn case_b(gnss_truth: f64, gnss_filter: f64, bg_truth: f64, position_only: bool) -> Case {
+fn case_b(cat: &Catalog, gnss_truth: f64, gnss_filter: f64, bg_truth: f64, position_only: bool) -> Case {
     Case {
         duration: 60.0,
         epochs: EPOCHS_B,
         gnss_truth_sigma: gnss_truth,
         gnss_filter_sigma: gnss_filter,
         gyro_bias_truth_sigma: bg_truth,
-        gyro_bias_filter_sigma: GYRO_BIAS_SIGMA,
+        gyro_bias_filter_sigma: cat.gyro_bias0,
+        accel_bias_sigma: cat.accel_bias0,
+        bias_rw_scale: 1.0,
         q_scale: 1.0,
         blackout: None,
         position_only,
     }
 }
 
-fn case_c(q_scale: f64) -> Case {
+fn case_c(cat: &Catalog, q_scale: f64, blackout: Option<GnssBlackout>) -> Case {
     Case {
         duration: 220.0,
         epochs: EPOCHS_C,
         gnss_truth_sigma: GNSS_BOUND,
         gnss_filter_sigma: GNSS_BOUND,
-        gyro_bias_truth_sigma: GYRO_BIAS_SIGMA,
-        gyro_bias_filter_sigma: GYRO_BIAS_SIGMA,
+        gyro_bias_truth_sigma: cat.gyro_bias0,
+        gyro_bias_filter_sigma: cat.gyro_bias0,
+        accel_bias_sigma: cat.accel_bias0,
+        bias_rw_scale: 1.0,
         q_scale,
-        blackout: Some(eft1_blackout()),
+        blackout,
         position_only: false,
     }
 }
@@ -516,17 +581,17 @@ fn chain(cat: &Catalog, saturate: bool, inverse_attitude: bool) -> ChainOut {
     let x0 = UnitQuaternion::from_scaled_axis(n_hat * -OFFSET0) * u0;
     let mut q = UnitQuaternion::rotation_between(&Vector3::x(), &x0).unwrap();
     let mut w = Vector3::<f64>::zeros();
-    let bg0 = gauss(&mut rng) * GYRO_BIAS_SIGMA;
-    let ba0 = gauss(&mut rng) * ACCEL_BIAS_SIGMA;
-    let mut imu = Imu::new(cat, &bg0, &ba0, 0xD0);
-    let case = case_b(cat.gnss_sigma, GNSS_BOUND, GYRO_BIAS_SIGMA, false);
+    let bg0 = gauss(&mut rng) * cat.gyro_bias0;
+    let ba0 = gauss(&mut rng) * cat.accel_bias0;
+    let mut imu = Imu::new(cat, &bg0, &ba0, 1.0, 0xD0);
+    let case = case_b(cat, cat.gnss_sigma, GNSS_BOUND, cat.gyro_bias0, false);
     let mut f = InsEkf {
         r: r + gauss(&mut rng) * P0_POS,
         v: v + gauss(&mut rng) * P0_VEL,
         q: UnitQuaternion::from_scaled_axis(gauss(&mut rng) * P0_ATT) * q,
         bg: Vector3::zeros(),
         ba: Vector3::zeros(),
-        p: p0(GYRO_BIAS_SIGMA),
+        p: p0(cat.gyro_bias0, cat.accel_bias0),
         noise: noise(cat, &case, dt),
     };
     let mut out = ChainOut { max_cmd: 0.0, max_applied: 0.0, saturated_steps: 0, final_pointing: 0.0, nav_err_sigma: 0.0, spd: true };
@@ -629,26 +694,42 @@ fn c137_ins_ekf_consistency_blackout_and_chain() {
     let mut report = serde_json::Map::new();
 
     // ---- A: matched model, full NEES (n = 15).
-    let ca = case_a();
+    let ca = case_a(&cat, 1.0);
     let (lo_a, hi_a) = interval(15.0, RUNS, EPOCHS_A.len());
     let (a, _) = anees(&cat, &ca);
+    let (a0, _) = anees(&cat, &case_a(&cat, 0.0));
     for (e, x) in EPOCHS_A.iter().zip(&a) {
         println!("C137 A: t = {e:>5} s  ANEES {x:.3}  interval [{lo_a:.3}, {hi_a:.3}]");
     }
     let class_a = classify(&a, lo_a, hi_a);
     report.insert("A_matched".into(), json!({
         "dof": 15, "runs": RUNS, "epochs_s": EPOCHS_A, "interval": [sig(lo_a), sig(hi_a)],
-        "anees": a.iter().map(|x| sig(*x)).collect::<Vec<_>>(), "class": class_name(class_a)
+        "anees": a.iter().map(|x| sig(*x)).collect::<Vec<_>>(), "class": class_name(class_a),
+        "bias_random_walk": "catalog upper bound (truth and filter)"
+    }));
+    let class_a0 = classify(&a0, lo_a, hi_a);
+    println!("C137 A (bias random walk 0): ANEES {a0:.3?} → {}", class_name(class_a0));
+    report.insert("A_matched_rw0".into(), json!({
+        "dof": 15, "runs": RUNS, "epochs_s": EPOCHS_A, "interval": [sig(lo_a), sig(hi_a)],
+        "anees": a0.iter().map(|x| sig(*x)).collect::<Vec<_>>(), "class": class_name(class_a0),
+        "bias_random_walk": "0 (lower end; truth and filter)"
+    }));
+    report.insert("imu_inputs".into(), json!({
+        "source": "data/sensors.yaml ss_imu_rate_roll and ss_imu_accel_axial (STIM377H TS1673 rev.6, analog; D-83)",
+        "sample_rate_hz": cat.imu_hz,
+        "gyro": { "noise_sigma_deg_s": cat.gyro_sigma_deg, "bias_turn_on_deg_s": sig(cat.gyro_bias0 / DEG), "bias_random_walk_deg_s_sqrt_s": sig(cat.gyro_bias_rw / DEG), "latency_s": cat.gyro_latency, "latency_samples": (cat.gyro_latency * cat.imu_hz).round(), "quantum_deg_s": cat.gyro_quantum_deg, "bias_instability_deg_s_recorded_only": cat.gyro_bias_instability_deg },
+        "accel": { "noise_sigma_m_s2": cat.accel_sigma, "bias_turn_on_m_s2": cat.accel_bias0, "bias_random_walk_m_s2_sqrt_s": cat.accel_bias_rw, "latency_s": cat.accel_latency, "latency_samples": (cat.accel_latency * cat.imu_hz).round(), "quantum_m_s2": cat.accel_quantum, "bias_instability_m_s2_recorded_only": cat.accel_bias_instability },
+        "filter_models_latency": false
     }));
 
     // ---- B: mismatch classification.
     let (lo3, hi3) = interval(3.0, RUNS, EPOCHS_B.len());
     let (lo15, hi15) = interval(15.0, RUNS, EPOCHS_B.len());
     let cases: [(&str, Case, Class, (f64, f64)); 4] = [
-        ("gnss_truth20_filter20", case_b(GNSS_BOUND, GNSS_BOUND, GYRO_BIAS_SIGMA, true), Class::Consistent, (lo3, hi3)),
-        ("gnss_truth20_filter11.55", case_b(GNSS_BOUND, cat.gnss_sigma, GYRO_BIAS_SIGMA, true), Class::Overconfident, (lo3, hi3)),
-        ("gnss_truth11.55_filter20", case_b(cat.gnss_sigma, GNSS_BOUND, GYRO_BIAS_SIGMA, true), Class::Conservative, (lo3, hi3)),
-        ("gyro_bias_truth10_filter1_deg_h", case_b(GNSS_BOUND, GNSS_BOUND, 10.0 * GYRO_BIAS_SIGMA, false), Class::Overconfident, (lo15, hi15)),
+        ("gnss_truth20_filter20", case_b(&cat, GNSS_BOUND, GNSS_BOUND, cat.gyro_bias0, true), Class::Consistent, (lo3, hi3)),
+        ("gnss_truth20_filter11.55", case_b(&cat, GNSS_BOUND, cat.gnss_sigma, cat.gyro_bias0, true), Class::Overconfident, (lo3, hi3)),
+        ("gnss_truth11.55_filter20", case_b(&cat, cat.gnss_sigma, GNSS_BOUND, cat.gyro_bias0, true), Class::Conservative, (lo3, hi3)),
+        ("gyro_bias_truth10x_filter1x_catalog", case_b(&cat, GNSS_BOUND, GNSS_BOUND, 10.0 * cat.gyro_bias0, false), Class::Overconfident, (lo15, hi15)),
     ];
     let mut b_json = serde_json::Map::new();
     let mut b_classes = Vec::new();
@@ -666,8 +747,10 @@ fn c137_ins_ekf_consistency_blackout_and_chain() {
 
     // ---- C: blackout, matched and with Q = 0.
     let (lo_c, hi_c) = interval(15.0, RUNS, EPOCHS_C.len());
-    let (c_ok, trace) = anees(&cat, &case_c(1.0));
-    let (c_q0, _) = anees(&cat, &case_c(0.0));
+    let (c_ok, c_pe, c_sp, trace) = anees_full(&cat, &case_c(&cat, 1.0, Some(eft1_blackout())));
+    let (c_q0, _) = anees(&cat, &case_c(&cat, 0.0, Some(eft1_blackout())));
+    // D-96 (b): the same case with no blackout (report only).
+    let (n_a, n_pe, n_sp, _) = anees_full(&cat, &case_c(&cat, 1.0, None));
     let sb = &trace.sigma_blackout;
     let monotone = sb.windows(2).all(|w| w[1] >= w[0]);
     let (s_start, s_end) = (sb[0], *sb.last().unwrap());
@@ -682,6 +765,15 @@ fn c137_ins_ekf_consistency_blackout_and_chain() {
         "anees_q0": c_q0.iter().map(|x| sig(*x)).collect::<Vec<_>>(), "class_q0": class_name(class_q0),
         "sigma_pos_m": { "start": sig(s_start), "end": sig(s_end), "after_resume_3s": sig(trace.sigma_after) },
         "monotone": monotone, "spd": trace.spd
+    }));
+    let r3 = |v: &[f64]| v.iter().map(|x| sig(*x)).collect::<Vec<_>>();
+    report.insert("C_blackout_sensitivity".into(), json!({
+        "report_only": true,
+        "epochs_s": EPOCHS_C,
+        "no_blackout": { "anees": r3(&n_a), "rms_position_error_m": r3(&n_pe), "rms_sigma_pos_m": r3(&n_sp), "class": class_name(classify(&n_a, lo_c, hi_c)) },
+        "orion_eft1_window_33_187_s": { "anees": r3(&c_ok), "rms_position_error_m": r3(&c_pe), "rms_sigma_pos_m": r3(&c_sp), "class": class_name(class_c) },
+        "ram_c_frequency_note": "【推導】 The critical electron density of a plasma is proportional to the square of the signal frequency (RAM C: 6.3e8 electrons/cm3 at 225.7 MHz, data/reference/blackout/sources.yaml critical_density, with the f² check there). A Ku-band link (Starlink, which SpaceX says stayed up through entry on Flights 3 and 4, not V3) needs a much higher electron density to black out than an L-band GNSS link, so Starlink staying up does not imply that GNSS does. V3 has no first-hand blackout timestamps; the window stays a scenario input.",
+        "window_flag": "【類比】 Orion EFT-1 (AAS 15-134, NTRS 20150001919, p. 7); not Starship"
     }));
 
     // ---- D: coupled chain.
@@ -726,4 +818,43 @@ fn c137_ins_ekf_consistency_blackout_and_chain() {
 
     let committed = std::fs::read_to_string(&path).unwrap_or_default();
     assert_eq!(committed, text, "data/reports/c137_ins_ekf.json is out of date; regenerate with UPDATE_C137=1");
+}
+
+/// D-96 (a): the IMU numbers come from data/sensors.yaml, not from this file.
+/// Structural check: the catalog reader returns the YAML values (read here a
+/// second way, by line), and no constant in this file names an IMU error term.
+#[test]
+fn c137_imu_parameters_come_from_sensors_yaml() {
+    let cat = catalog();
+    let text = std::fs::read_to_string(root("data/sensors.yaml")).unwrap();
+    // The value line under `key:` inside the block of sensor `id`.
+    let value = |id: &str, key: &str| -> f64 {
+        let start = text.find(&format!("- id: {id}\n")).unwrap_or_else(|| panic!("{id}"));
+        let block = &text[start..];
+        let end = block[1..].find("\n  - id: ").map_or(block.len(), |e| e + 1);
+        let block = &block[..end];
+        let k = block.find(&format!("\n    {key}:\n")).unwrap_or_else(|| panic!("{id}.{key}"));
+        let v = block[k..].find("value: ").unwrap() + k + 7;
+        block[v..].lines().next().unwrap().trim().parse().unwrap()
+    };
+    let g = "ss_imu_rate_roll";
+    let a = "ss_imu_accel_axial";
+    assert_eq!(cat.gyro_bias0, value(g, "bias_turn_on") * DEG);
+    assert_eq!(cat.gyro_bias_rw, value(g, "bias_random_walk") * DEG);
+    assert_eq!(cat.gyro_latency, value(g, "latency"));
+    assert_eq!(cat.gyro_quantum_deg, value(g, "quantum"));
+    assert_eq!(cat.gyro_sigma_deg, value(g, "noise_sigma"));
+    assert_eq!(cat.accel_bias0, value(a, "bias_turn_on"));
+    assert_eq!(cat.accel_bias_rw, value(a, "bias_random_walk"));
+    assert_eq!(cat.accel_latency, value(a, "latency"));
+    assert_eq!(cat.accel_quantum, value(a, "quantum"));
+    assert_eq!(cat.accel_sigma, value(a, "noise_sigma"));
+    assert_eq!(cat.imu_hz, value(g, "sample_rate"));
+    let src = include_str!("C137_ins_ekf.rs");
+    for line in src.lines().filter(|l| l.trim_start().starts_with("const ")) {
+        let name = line.trim_start()[6..].split(':').next().unwrap().trim();
+        for bad in ["BIAS", "_RW", "LATENCY", "QUANTUM", "NOISE", "ARW", "VRW"] {
+            assert!(!name.contains(bad), "constant {name} names an IMU error term; read it from data/sensors.yaml");
+        }
+    }
 }
