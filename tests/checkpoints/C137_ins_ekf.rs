@@ -67,7 +67,17 @@
 //! 【推導】 upper bound; the real value lies between 0 and it, so both ends are
 //! run: A at the bound, A_rw0 at 0), the output latency (latency, 【推導】 lower
 //! bound, realised as whole samples; the filter does not model it) and the
-//! resolution (quantum). bias_instability is recorded in the report only: it is
+//! resolution (quantum). In cases A, B and C the true body rate and specific
+//! force are constant, and a constant delayed by two samples is the same
+//! constant, so these cases are insensitive to the latency: they say nothing
+//! about whether an unmodelled latency is harmless (D-96 review 1).
+//! E (report only, D-96 review 1): the true rate about a fixed body axis steps
+//! from 0 to 2 °/s and to 10 °/s between 10 s and 12 s (test inputs, not
+//! vehicle values), each run with the catalog latency and with 0; the attitude
+//! then lags by Δω × latency, which the filter does not know. Phases with large
+//! changes of body rate (the Ship flip, entry) need the navigation filter to
+//! compensate the IMU latency or to raise its process noise before it can be
+//! called consistent; that is the producer's work (C138), not done here. bias_instability is recorded in the report only: it is
 //! the flat part of the Allan curve, not a random walk (review D-83-1). GNSS
 //! rate and σ come from ss_nav_altitude. No IMU number is written in this file
 //! (checked by `c137_imu_parameters_come_from_sensors_yaml`).
@@ -341,6 +351,10 @@ struct Case {
     /// Scale on every filter process-noise PSD (1 = matched, 0 = none).
     q_scale: f64,
     blackout: Option<GnssBlackout>,
+    /// Case E: true body rate stepping from 0 to this many °/s between 10 s
+    /// and 12 s about the fixed axis of body_rate() (test input); None keeps
+    /// the constant body_rate().
+    rate_step_deg_s: Option<f64>,
     /// Position-only NEES (n = 3) instead of the full NEES (n = 15).
     position_only: bool,
 }
@@ -387,9 +401,22 @@ fn run(cat: &Catalog, case: &Case, seed: u64, trace: bool) -> RunOut {
     // Filter prior: the truth prior, except the gyro-bias block in case B4.
     let p = p0(case.gyro_bias_filter_sigma, case.accel_bias_sigma);
     let mut f = InsEkf { r: r_nom, v: v_nom, q: q_nom, bg: Vector3::zeros(), ba: Vector3::zeros(), p, noise: noise(cat, case, dt) };
-    let w = body_rate();
+    let axis = body_rate().normalize();
+    // Rate magnitude and its integral for case E (0 before 10 s, linear to the
+    // final rate at 12 s, constant after); the axis is fixed, so the attitude
+    // is exact: q0 ⊗ exp(axis ∫ω dt).
+    let (rate, angle): (Box<dyn Fn(f64) -> Vector3<f64> + Sync>, Box<dyn Fn(f64) -> Vector3<f64> + Sync>) = match case.rate_step_deg_s {
+        None => (Box::new(|_| body_rate()), Box::new(|t| body_rate() * t)),
+        Some(x) => {
+            let wf = x * DEG;
+            (
+                Box::new(move |t| axis * if t < 10.0 { 0.0 } else if t < 12.0 { wf * (t - 10.0) / 2.0 } else { wf }),
+                Box::new(move |t| axis * if t < 10.0 { 0.0 } else if t < 12.0 { wf * (t - 10.0).powi(2) / 4.0 } else { wf * (1.0 + (t - 12.0)) }),
+            )
+        }
+    };
     let fb = Vector3::new(F_BODY, 0.0, 0.0);
-    let att = |t: f64| q0 * UnitQuaternion::from_scaled_axis(w * t);
+    let att = |t: f64| q0 * UnitQuaternion::from_scaled_axis(angle(t));
     let mut out = RunOut { nees: Vec::new(), pos_err2: Vec::new(), sigma_pos2: Vec::new(), sigma_blackout: Vec::new(), sigma_after: f64::NAN, spd: true };
     let mut ei = 0;
     for k in 1..=steps {
@@ -397,7 +424,7 @@ fn run(cat: &Catalog, case: &Case, seed: u64, trace: bool) -> RunOut {
         let (rn, vn) = rk4(&r, &v, t0, dt, &|t| att(t) * fb);
         r = rn;
         v = vn;
-        let (wm, fm) = imu.sample(&w, &fb, dt);
+        let (wm, fm) = imu.sample(&rate(k as f64 * dt), &fb, dt);
         f.try_predict(&wm, &fm, dt).unwrap();
         let t = k as f64 * dt;
         let avail = case.blackout.map_or(true, |b| b.available(t));
@@ -498,6 +525,7 @@ fn case_a(cat: &Catalog, bias_rw_scale: f64) -> Case {
         bias_rw_scale,
         q_scale: 1.0,
         blackout: None,
+        rate_step_deg_s: None,
         position_only: false,
     }
 }
@@ -514,6 +542,7 @@ fn case_b(cat: &Catalog, gnss_truth: f64, gnss_filter: f64, bg_truth: f64, posit
         bias_rw_scale: 1.0,
         q_scale: 1.0,
         blackout: None,
+        rate_step_deg_s: None,
         position_only,
     }
 }
@@ -530,6 +559,7 @@ fn case_c(cat: &Catalog, q_scale: f64, blackout: Option<GnssBlackout>) -> Case {
         bias_rw_scale: 1.0,
         q_scale,
         blackout,
+        rate_step_deg_s: None,
         position_only: false,
     }
 }
@@ -719,7 +749,31 @@ fn c137_ins_ekf_consistency_blackout_and_chain() {
         "sample_rate_hz": cat.imu_hz,
         "gyro": { "noise_sigma_deg_s": cat.gyro_sigma_deg, "bias_turn_on_deg_s": sig(cat.gyro_bias0 / DEG), "bias_random_walk_deg_s_sqrt_s": sig(cat.gyro_bias_rw / DEG), "latency_s": cat.gyro_latency, "latency_samples": (cat.gyro_latency * cat.imu_hz).round(), "quantum_deg_s": cat.gyro_quantum_deg, "bias_instability_deg_s_recorded_only": cat.gyro_bias_instability_deg },
         "accel": { "noise_sigma_m_s2": cat.accel_sigma, "bias_turn_on_m_s2": cat.accel_bias0, "bias_random_walk_m_s2_sqrt_s": cat.accel_bias_rw, "latency_s": cat.accel_latency, "latency_samples": (cat.accel_latency * cat.imu_hz).round(), "quantum_m_s2": cat.accel_quantum, "bias_instability_m_s2_recorded_only": cat.accel_bias_instability },
-        "filter_models_latency": false
+        "filter_models_latency": false,
+        "latency_note": "Cases A, B and C have constant true rate and specific force, so they are insensitive to the latency; see E_rate_step_latency.",
+        "gnss_catalog_hz": cat.gnss_hz,
+        "gnss_effective_hz": sig(cat.imu_hz / (cat.imu_hz / cat.gnss_hz).round()),
+        "gnss_note": "GNSS updates every round(imu_hz / gnss_hz) IMU samples; truth and filter use the same schedule"
+    }));
+    // ---- E: changing body rate, latency at the catalog value and 0 (report only).
+    let cat0 = Catalog { gyro_latency: 0.0, accel_latency: 0.0, ..cat };
+    let mut e_json = serde_json::Map::new();
+    for x in [2.0, 10.0] {
+        let case = Case { rate_step_deg_s: Some(x), ..case_a(&cat, 1.0) };
+        let (with, _) = anees(&cat, &case);
+        let (without, _) = anees(&cat0, &case);
+        println!("C137 E: rate step to {x} °/s: ANEES latency catalog {with:.3?} ({}), latency 0 {without:.3?} ({})", class_name(classify(&with, lo_a, hi_a)), class_name(classify(&without, lo_a, hi_a)));
+        e_json.insert(format!("step_to_{x}_deg_s"), json!({
+            "latency_catalog": { "anees": with.iter().map(|v| sig(*v)).collect::<Vec<_>>(), "class": class_name(classify(&with, lo_a, hi_a)) },
+            "latency_0": { "anees": without.iter().map(|v| sig(*v)).collect::<Vec<_>>(), "class": class_name(classify(&without, lo_a, hi_a)) },
+        }));
+    }
+    report.insert("E_rate_step_latency".into(), json!({
+        "report_only": true,
+        "rate_profile": "0 before 10 s, linear to the final rate at 12 s, then constant, about the fixed axis of the A body rate; final rates 2 and 10 deg/s are test inputs, not vehicle values",
+        "dof": 15, "runs": RUNS, "epochs_s": EPOCHS_A, "interval": [sig(lo_a), sig(hi_a)],
+        "cases": e_json,
+        "note": "The filter does not model the IMU latency. With a changing rate the attitude lags by about delta-omega times the latency; phases with large rate changes (Ship flip, entry) need latency compensation or more process noise before the filter can be called consistent (producer, C138)."
     }));
 
     // ---- B: mismatch classification.
