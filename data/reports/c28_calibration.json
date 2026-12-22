@@ -6,19 +6,19 @@
   "cd_relative_uncertainty": 0.575,
   "fallback": {
     "high": {
-      "accel_hold_mps2": 18.599,
+      "accel_hold_mps2": 18.422,
       "converged": true,
       "identifiable": true,
-      "mass_at_T30_kg": 6348917.0,
-      "max_abs_correlation": 0.3686,
+      "mass_at_T30_kg": 6384117.0,
+      "max_abs_correlation": 0.3616,
       "parameters": 3,
       "rank": 3,
-      "rms_fraction_of_window_dv": 0.3148,
-      "rms_window_residual_mps": 41.353,
+      "rms_fraction_of_window_dv": 0.3299,
+      "rms_window_residual_mps": 43.339,
       "throttle_1": 1.0,
       "throttle_2": 1.0
     },
-    "liftoff_mass_high_kg": 7039400.0,
+    "liftoff_mass_high_kg": 7074600.0,
     "liftoff_mass_low_kg": 4963570.0,
     "low": {
       "accel_hold_mps2": 18.296,

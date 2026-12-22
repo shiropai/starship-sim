@@ -261,6 +261,12 @@ pub fn ecef_to_geodetic(r: &Vector3<f64>) -> Result<Geodetic, InputError> {
     Ok(Geodetic { lat, lon, h })
 }
 
+/// Columns: local east, north and up unit vectors in ECEF at `g`.
+pub(crate) fn enu_to_ecef(g: &Geodetic) -> Matrix3<f64> {
+    let (sp, cp, sl, cl) = (math::sin(g.lat), math::cos(g.lat), math::sin(g.lon), math::cos(g.lon));
+    Matrix3::from_columns(&[Vector3::new(-sl, cl, 0.0), Vector3::new(-sp * cl, -sp * sl, cp), Vector3::new(cp * cl, cp * sl, sp)])
+}
+
 // ---- Gravity ----------------------------------------------------------------
 
 /// Point-mass acceleration −GM r / |r|³ with the EGM2008 GM [m/s²].

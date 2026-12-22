@@ -1,0 +1,23 @@
+{
+  "bisection_width_kg": 100.0,
+  "cases": [
+    {
+      "largest_dry_mass_kg": 263096.0,
+      "scenario": "hold, linear"
+    },
+    {
+      "largest_dry_mass_kg": 265469.0,
+      "scenario": "hold, vertical"
+    },
+    {
+      "largest_dry_mass_kg": 260020.0,
+      "scenario": "full, linear"
+    },
+    {
+      "largest_dry_mass_kg": 260459.0,
+      "scenario": "full, vertical"
+    }
+  ],
+  "largest_dry_mass_kg": 265469.0,
+  "note": "Written by C112_booster_flight.rs (UPDATE_C112_RANGE=1). Largest V3 Ship dry mass that still reaches the Flight 11 target from the hot staging of this simulated ascent; upper end of a possible range, not an estimate. No Ship propellant used before separation."
+}
