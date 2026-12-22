@@ -318,6 +318,10 @@ name = "C133_separation_tp1207"
 path = "../tests/checkpoints/C133_separation_tp1207.rs"
 
 [[test]]
+name = "C127_acoustics_eldred"
+path = "../tests/checkpoints/C127_acoustics_eldred.rs"
+
+[[test]]
 name = "C93_coeff_table_alloc"
 path = "../tests/checkpoints/C93_coeff_table_alloc.rs"
 
