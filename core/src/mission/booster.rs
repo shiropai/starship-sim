@@ -14,10 +14,11 @@
 use crate::check::{finite, non_negative, positive, InputError};
 use crate::env::earth::{ecef_to_eci, enu_to_ecef, Geodetic, WGS84_OMEGA};
 use crate::env::flight::AirRelative;
+use crate::gnc::ascent::{try_initial_guess, try_solve, try_target_plane_normal, State, Target, Vehicle};
 use crate::mission::ascent::{Ascent, Command};
 use crate::mission::programme::{Programme, ThrottleLaw};
 use crate::physics::BodyState;
-use nalgebra::Vector3;
+use nalgebra::{Vector3, Vector4};
 
 /// Slope of the normal force coefficient of a slender body, C_Nα = 2 per
 /// radian (Munk's slender-body theory), only to report the size of the normal
@@ -256,6 +257,20 @@ impl BoosterFlight {
             normal_over_thrust: if thrust > 0.0 { normal / thrust } else { 0.0 },
             mass: s.m,
         })
+    }
+
+    /// Vacuum guidance of the Ship, started once at hot staging from the state
+    /// there: steering parameters and time to go of `gnc::ascent`. None when
+    /// the target is not found. An error before hot staging.
+    pub fn try_start_ship_guidance(&self, ship_mass: f64, target: &Target, engines: &Vehicle, prediction_step: f64) -> Result<Option<Vector4<f64>>, InputError> {
+        if self.phase != Phase::HotStaging {
+            return Err(InputError::OutOfDomain("phase: before hot staging"));
+        }
+        positive("ship_mass", ship_mass)?;
+        let s = State { r: self.state.r, v: self.state.v, m: ship_mass };
+        let normal = try_target_plane_normal(&s.r, &s.v, target.inclination)?;
+        let guess = try_initial_guess(&s, &normal, target, engines)?;
+        try_solve(&s, &normal, target, engines, guess, prediction_step)
     }
 
     /// Geodetic position of the vehicle.

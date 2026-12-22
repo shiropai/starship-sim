@@ -186,8 +186,9 @@ fn c49_largest_dry_mass_that_reaches_orbit_report_only() {
     // Supervisor note on ruling 13: bisection for the largest Ship dry mass
     // with which the target is still reached (cutoff mass >= dry mass),
     // between the last reaching and first non-reaching scan points; report-only.
+    let mut found = serde_json::Map::new();
     for key in ["vehicle", "vehicle_v3"] {
-        let (_, prop) = scan(key);
+        let (points, prop) = scan(key);
         let reaches = |dry: f64| run_with(key, 2.0, 0.05, dry + prop)[6] >= dry;
         let (mut lo, mut hi) = (160000.0, 250000.0);
         assert!(reaches(lo) && !reaches(hi));
@@ -200,5 +201,14 @@ fn c49_largest_dry_mass_that_reaches_orbit_report_only() {
             }
         }
         println!("C49 [{key}] largest dry mass that still reaches the Flight 11 target: {:.1} t (propellant {:.0} t, no pre-separation use)", lo / 1e3, prop / 1e3);
+        found.insert(key.into(), serde_json::json!({"six_engines_dry_kg": points[0], "largest_dry_mass_kg": lo.round(), "propellant_kg": prop, "bisection_width_kg": (hi - lo).round()}));
     }
+    // Read by C112 (ruling 28 section 3): the two ends of the V3 Ship dry-mass scan.
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/c49_dry_mass_range.json");
+    let report = serde_json::json!({"note": "Written by C49_ascent_guidance.rs (UPDATE_C49=1). Range of possible Ship dry masses, not estimates.", "vehicles": found});
+    let text = serde_json::to_string_pretty(&report).unwrap() + "\n";
+    if std::env::var("UPDATE_C49").is_ok() {
+        std::fs::write(path, &text).unwrap();
+    }
+    assert_eq!(std::fs::read_to_string(path).unwrap_or_default(), text, "c49_dry_mass_range.json is out of date (UPDATE_C49=1)");
 }

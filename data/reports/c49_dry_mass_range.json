@@ -1,0 +1,17 @@
+{
+  "note": "Written by C49_ascent_guidance.rs (UPDATE_C49=1). Range of possible Ship dry masses, not estimates.",
+  "vehicles": {
+    "vehicle": {
+      "bisection_width_kg": 88.0,
+      "largest_dry_mass_kg": 225039.0,
+      "propellant_kg": 1500000.0,
+      "six_engines_dry_kg": 9780.0
+    },
+    "vehicle_v3": {
+      "bisection_width_kg": 88.0,
+      "largest_dry_mass_kg": 238838.0,
+      "propellant_kg": 1600000.0,
+      "six_engines_dry_kg": 9150.0
+    }
+  }
+}
