@@ -10,11 +10,13 @@ pub use flight_env::{environment, parts, read, starbase, undulation};
 use serde_json::Value as Json;
 use serde_yaml::Value;
 use starship_core::aero::table::CoeffTable;
+use starship_core::env::constants::{G0, R_EARTH_EQ};
 use starship_core::env::earth::Geodetic;
 use starship_core::env::us1976::P0;
+use starship_core::gnc::ascent::{Target, Vehicle};
 use starship_core::math::{asin, cos};
 use starship_core::mission::ascent::{Ascent, Stage};
-use starship_core::mission::booster::Masses;
+use starship_core::mission::booster::{Masses, ShipStart};
 use starship_core::mission::programme::{LowSpeed, Programme, ThrottleLaw};
 use starship_core::raptor::l0::L0Table;
 use starship_core::raptor::l1::{design_turbines, L1Params};
@@ -116,6 +118,8 @@ pub fn report(path: &str) -> Json {
 /// Flight 7 inputs, all read from the files that measure or fit them.
 pub struct Flight7 {
     pub pitch: CoeffTable,
+    /// 1 σ of each pitch row [rad].
+    pub pitch_sigma: Vec<f64>,
     pub cutoff_speed: f64,
     pub cutoff_to_staging: f64,
     pub engines_after_cutoff: u32,
@@ -136,6 +140,7 @@ pub fn flight7() -> Flight7 {
     let fits = [&c28["full_fit"]["nominal"], &c28["full_fit"]["cd_minus"], &c28["full_fit"]["cd_plus"], &c28["fallback"]["low"], &c28["fallback"]["high"]].map(hold);
     Flight7 {
         pitch: CoeffTable::new(vec![col("ground_speed_mps")], col("flight_path_deg").iter().map(|d| d.to_radians()).collect()),
+        pitch_sigma: col("sigma_deg").iter().map(|d| d.to_radians()).collect(),
         cutoff_speed: cutoff,
         cutoff_to_staging: event("hot_staging") - event("meco"),
         engines_after_cutoff: 3,
@@ -164,10 +169,33 @@ pub fn programme(throttle: ThrottleLaw, low_speed: LowSpeed) -> Programme {
     }
 }
 
-/// The two ends of the possible V3 Ship dry mass (C49).
+/// The two ends of the possible V3 Ship dry mass: six engines (C49) and the
+/// largest that still reaches orbit from this flight's own hot staging (C112).
 pub fn ship_dry_range() -> [f64; 2] {
-    let v3 = &report("data/reports/c49_dry_mass_range.json")["vehicles"]["vehicle_v3"];
-    [v3["six_engines_dry_kg"].as_f64().unwrap(), v3["largest_dry_mass_kg"].as_f64().unwrap()]
+    [six_engines_dry(), report(SHIP_RANGE_REPORT)["largest_dry_mass_kg"].as_f64().unwrap()]
+}
+
+pub const SHIP_RANGE_REPORT: &str = "data/reports/c112_ship_dry_mass_range.json";
+
+pub fn six_engines_dry() -> f64 {
+    report("data/reports/c49_dry_mass_range.json")["vehicles"]["vehicle_v3"]["six_engines_dry_kg"].as_f64().unwrap()
+}
+
+/// Target orbit and Ship engines of the C49 V3 case (data/ascent.yaml), and the
+/// integration step of the guidance prediction [s] (C49 convergence study).
+pub fn ship_start() -> ShipStart {
+    let (v, a): (Value, Value) = (vehicle(), serde_yaml::from_str(&read("data/ascent.yaml")).unwrap());
+    let thrust = val(&a, "vehicle_v3.thrust");
+    ShipStart {
+        target: Target {
+            r_apogee: R_EARTH_EQ + val(&v, "flights.flight11.orbit.apogee_altitude"),
+            r_perigee: R_EARTH_EQ + val(&a, "target.perigee_altitude"),
+            inclination: val(&v, "flights.flight11.orbit.inclination").to_radians(),
+            r_cutoff: R_EARTH_EQ + val(&a, "target.cutoff_altitude"),
+        },
+        engines: Vehicle { thrust, mdot: thrust / (val(&a, "vehicle_v3.isp_vac") * G0) },
+        prediction_step: 0.05,
+    }
 }
 
 /// Official propellant capacities, assumed full.

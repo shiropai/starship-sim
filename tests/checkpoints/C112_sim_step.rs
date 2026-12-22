@@ -11,7 +11,8 @@
 //!     release check.
 //!  4. No Ship dry mass: an error and no flight. No flight loaded: phase 0 and
 //!     NaN, never made-up numbers. Block 2 is refused.
-//!  5. The flight stops at hot staging and the snapshot says so.
+//!  5. The flight stops at hot staging, the snapshot says so, and the Ship's
+//!     vacuum guidance has been started exactly once.
 
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
@@ -40,7 +41,7 @@ fn one(name: &str, doc: &str, x: f64) -> String {
 fn generated() -> String {
     let (a, p, f7) = (ascent(), parts(FLIGHT), flight7());
     let prog = programme(ThrottleLaw::Full, LowSpeed::Linear);
-    let m = masses(None);
+    let (m, ship) = (masses(None), ship_start());
     let (e, s, pad) = (&a.stage.engine, &a.stage, pad2());
     let sw = p.atmosphere.cfg.space_weather;
     assert!(p.flag == starship_core::env::wind::ERA5T_FLAG && p.profile.profile.flag == p.flag && sw.ap == [sw.ap[0]; 7]);
@@ -70,7 +71,10 @@ fn generated() -> String {
         one("BOOSTER_DRY", "super_heavy.dry_mass_block3 [kg] (simulated).", m.booster_dry),
         one("BOOSTER_PROPELLANT", "Official capacity [kg], assumed full.", m.booster_propellant),
         one("SHIP_PROPELLANT", "Official capacity [kg], assumed full.", m.ship_propellant),
-        list("SHIP_DRY_MASS_RANGE", "Ends of the possible Ship dry mass [kg] (C49, data/reports/c49_dry_mass_range.json); not estimates.", &ship_dry_range()),
+        list("SHIP_DRY_MASS_RANGE", "Ends of the possible Ship dry mass [kg] (data/reports/c49_dry_mass_range.json, c112_ship_dry_mass_range.json); not estimates.", &ship_dry_range()),
+        list("SHIP_TARGET", "Ship guidance target (Flight 11, unofficial): apogee and perigee radius [m], inclination [rad], cutoff radius [m].", &[ship.target.r_apogee, ship.target.r_perigee, ship.target.inclination, ship.target.r_cutoff]),
+        list("SHIP_ENGINES", "Ship engines (data/ascent.yaml vehicle_v3, simulated): vacuum thrust [N], flow [kg/s].", &[ship.engines.thrust, ship.engines.mdot]),
+        one("GUIDANCE_STEP", "Integration step of the guidance prediction [s] (C49).", ship.prediction_step),
         one("LIFTOFF_JD_UT1", "Flight 13 liftoff.", LIFTOFF_JD),
         one("START", "Mission time at which the simulation starts [s] (spec C112).", START),
         format!("/// Flight 13 day of the year (YYDDD) and universal time of liftoff [s].\npub const LIFTOFF_DAY: (i32, f64) = ({}, {:?});\n", sw.iyd, sw.sec),
@@ -107,7 +111,7 @@ fn c112_sim_step_flies_the_flight_from_the_data() {
     for (hold, law) in [(true, ThrottleLaw::HoldAcceleration(flight7().plateau)), (false, ThrottleLaw::Full)] {
         let mut sim = Sim::new();
         sim.try_load_ascent(Some(dry), hold).unwrap();
-        let mut direct = BoosterFlight::try_new(ascent(), programme(law, LowSpeed::Linear), engine_count(), pad2(), &masses(Some(dry)), START, PHYSICS_DT).unwrap();
+        let mut direct = BoosterFlight::try_new(ascent(), programme(law, LowSpeed::Linear), engine_count(), pad2(), &masses(Some(dry)), ship_start(), START, PHYSICS_DT).unwrap();
         for seconds in [60, 20, 30, 30] {
             sim.try_step(seconds * 1000).unwrap();
             for _ in 0..seconds * 1000 {
@@ -132,7 +136,7 @@ fn c112_every_step_calls_every_module() {
     sim.try_step(steps as u32).unwrap();
     let c = sim.flight().unwrap().calls();
     println!("C112 sim: {steps} steps after T+0: {c:?}");
-    assert_eq!(c, Calls { environment: 4 * steps, programme: 4 * steps, engine: 4 * steps + 1, aerodynamics: 4 * steps + 1, gravity: 4 * steps + 1 });
+    assert_eq!(c, Calls { environment: 4 * steps, programme: 4 * steps, engine: 4 * steps + 1, aerodynamics: 4 * steps + 1, gravity: 4 * steps + 1, ship_guidance: 0 });
 }
 
 #[test]
@@ -157,9 +161,12 @@ fn c112_sim_stops_at_hot_staging() {
     sim.try_step(210_000).unwrap();
     let end = sim.flight().unwrap();
     assert_eq!(end.phase, Phase::HotStaging);
+    assert_eq!(end.calls().ship_guidance, 1, "vacuum guidance is started once, at hot staging");
+    assert!(end.ship_guidance().is_some());
     let (r, s) = (end.state.r, snapshot(&sim));
     assert!(s[4] == 5.0 && s[5] < 150.0 && s[22] == 0.0 && s[23] == 0.0);
     sim.try_step(1000).unwrap();
+    assert_eq!(sim.flight().unwrap().calls().ship_guidance, 1);
     assert_eq!(sim.flight().unwrap().state.r, r, "nothing after hot staging is modelled yet");
     assert_eq!(sim.time(), 211.0);
 }

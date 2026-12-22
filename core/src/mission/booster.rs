@@ -82,6 +82,15 @@ impl Masses {
     }
 }
 
+/// What the Ship's vacuum guidance needs at hot staging.
+#[derive(Clone, Copy, Debug)]
+pub struct ShipStart {
+    pub target: Target,
+    pub engines: Vehicle,
+    /// Integration step of the guidance prediction [s].
+    pub prediction_step: f64,
+}
+
 /// Everything worth plotting at one instant.
 #[derive(Clone, Copy, Debug)]
 pub struct Sample {
@@ -112,6 +121,11 @@ pub struct BoosterFlight {
     engine_count: u32,
     pad: Geodetic,
     empty_stack: f64,
+    ship_mass: f64,
+    ship_start: ShipStart,
+    /// Steering and time to go from hot staging, None before it or when the
+    /// guidance found no way to the target.
+    ship_guidance: Option<Vector4<f64>>,
     pub state: BodyState,
     pub phase: Phase,
     /// Earth-relative speed at tower clearance [m/s], None before it.
@@ -130,7 +144,7 @@ struct Local {
 
 impl BoosterFlight {
     /// On the pad at mission time `start` ≤ 0 [s], stepping `dt` [s].
-    pub fn try_new(ascent: Ascent, programme: Programme, engine_count: u32, pad: Geodetic, masses: &Masses, start: f64, dt: f64) -> Result<Self, InputError> {
+    pub fn try_new(ascent: Ascent, programme: Programme, engine_count: u32, pad: Geodetic, masses: &Masses, ship_start: ShipStart, start: f64, dt: f64) -> Result<Self, InputError> {
         finite("start", start)?;
         positive("dt", dt)?;
         positive("booster_propellant", masses.booster_propellant)?;
@@ -139,7 +153,7 @@ impl BoosterFlight {
         }
         let empty_stack = masses.try_empty_stack()?;
         let state = ascent.try_held(&pad, empty_stack + masses.booster_propellant, start)?;
-        Ok(Self { ascent, programme, engine_count, pad, empty_stack, state, phase: Phase::Held, clear_speed: None, start, dt, steps: 0 })
+        Ok(Self { ascent, programme, engine_count, pad, empty_stack, ship_mass: masses.try_ship()?, ship_start, ship_guidance: None, state, phase: Phase::Held, clear_speed: None, start, dt, steps: 0 })
     }
 
     /// Mission time [s], from the step count.
@@ -207,7 +221,10 @@ impl BoosterFlight {
                 Phase::Pitching
             }
             Phase::Pitching if speed >= self.programme.meco_speed => Phase::AfterCutoff { since: t },
-            Phase::AfterCutoff { since } if t - since >= self.programme.meco_to_staging => Phase::HotStaging,
+            Phase::AfterCutoff { since } if t - since >= self.programme.meco_to_staging => {
+                self.ship_guidance = self.try_start_ship_guidance()?;
+                Phase::HotStaging
+            }
             other => other,
         };
         Ok(())
@@ -283,16 +300,25 @@ impl BoosterFlight {
 
     /// Vacuum guidance of the Ship, started once at hot staging from the state
     /// there: steering parameters and time to go of `gnc::ascent`. None when
-    /// the target is not found. An error before hot staging.
-    pub fn try_start_ship_guidance(&self, ship_mass: f64, target: &Target, engines: &Vehicle, prediction_step: f64) -> Result<Option<Vector4<f64>>, InputError> {
-        if self.phase != Phase::HotStaging {
-            return Err(InputError::OutOfDomain("phase: before hot staging"));
-        }
-        positive("ship_mass", ship_mass)?;
-        let s = State { r: self.state.r, v: self.state.v, m: ship_mass };
+    /// the target is not found.
+    fn try_start_ship_guidance(&self) -> Result<Option<Vector4<f64>>, InputError> {
+        let ShipStart { target, engines, prediction_step } = &self.ship_start;
+        let s = State { r: self.state.r, v: self.state.v, m: self.ship_mass };
+        self.ascent.count(|c| c.ship_guidance += 1);
         let normal = try_target_plane_normal(&s.r, &s.v, target.inclination)?;
         let guess = try_initial_guess(&s, &normal, target, engines)?;
-        try_solve(&s, &normal, target, engines, guess, prediction_step)
+        try_solve(&s, &normal, target, engines, guess, *prediction_step)
+    }
+
+    /// Result of that start.
+    pub fn ship_guidance(&self) -> Option<Vector4<f64>> {
+        self.ship_guidance
+    }
+
+    /// Mass [kg] with which the Ship would reach the target by that guidance
+    /// at full thrust; below its dry mass the propellant does not suffice.
+    pub fn ship_cutoff_mass(&self) -> Option<f64> {
+        self.ship_guidance.map(|g| self.ship_mass - self.ship_start.engines.mdot * g[3])
     }
 
     /// Geodetic position of the vehicle.

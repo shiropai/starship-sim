@@ -59,6 +59,8 @@ pub struct Calls {
     pub gravity: u64,
     /// Attitude and throttle programme.
     pub programme: u64,
+    /// Vacuum guidance of the Ship, started once at hot staging.
+    pub ship_guidance: u64,
 }
 
 /// One flight: its air, its stage and the UT1 Julian date of liftoff (t = 0).
@@ -90,7 +92,7 @@ impl Ascent {
         Self { air, stage, liftoff_jd_ut1, calls: Cell::default() }
     }
 
-    fn count(&self, add: impl FnOnce(&mut Calls)) {
+    pub(crate) fn count(&self, add: impl FnOnce(&mut Calls)) {
         let mut calls = self.calls.get();
         add(&mut calls);
         self.calls.set(calls);

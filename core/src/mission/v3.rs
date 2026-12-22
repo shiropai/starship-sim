@@ -12,14 +12,16 @@ use crate::env::nrlmsise00::SpaceWeather;
 use crate::env::sounding::{FlightProfile, MoistProfile, ProfileLevel};
 use crate::env::wind::{Era5Level, ERA5T_FLAG};
 use crate::mission::ascent::{Ascent, Stage};
-use crate::mission::booster::{BoosterFlight, Masses};
+use crate::gnc::ascent::{Target, Vehicle};
+use crate::mission::booster::{BoosterFlight, Masses, ShipStart};
 use crate::mission::programme::{LowSpeed, Programme, ThrottleLaw};
 use crate::raptor::l0::L0Table;
 
 /// Text for README, page and reports, next to `booster::ATTITUDE_FLAG`.
 pub const INPUT_FLAGS: &str = "【類比】俯仰、加速度平台、關機速度與熱分離間隔取自 Flight 7（V2），軸向力與底部壓力取自 Saturn V；【simulated】Raptor 3 推力、助推器乾重；【unofficial】Pad 2 座標、發射方位；假設推進劑加滿";
 
-/// The two ends of the possible Ship dry mass [kg] (C49). Not estimates.
+/// The two ends of the possible Ship dry mass [kg]: six engines (C49) and the
+/// largest that still reaches orbit from this flight's hot staging. Not estimates.
 pub const SHIP_DRY_MASS_RANGE: [f64; 2] = input::SHIP_DRY_MASS_RANGE;
 
 fn line(x: &[f64], y: &[f64]) -> CoeffTable {
@@ -61,5 +63,11 @@ pub fn try_booster_flight(ship_dry: Option<f64>, hold: bool, dt: f64) -> Result<
     };
     let [lat, lon, h] = input::PAD;
     let masses = Masses { booster_dry: input::BOOSTER_DRY, booster_propellant: input::BOOSTER_PROPELLANT, ship_propellant: input::SHIP_PROPELLANT, ship_dry };
-    BoosterFlight::try_new(Ascent::new(try_environment()?, stage, input::LIFTOFF_JD_UT1), programme, input::ENGINE_COUNT, Geodetic { lat, lon, h }, &masses, input::START, dt)
+    let [r_apogee, r_perigee, inclination, r_cutoff] = input::SHIP_TARGET;
+    let ship = ShipStart {
+        target: Target { r_apogee, r_perigee, inclination, r_cutoff },
+        engines: Vehicle { thrust: input::SHIP_ENGINES[0], mdot: input::SHIP_ENGINES[1] },
+        prediction_step: input::GUIDANCE_STEP,
+    };
+    BoosterFlight::try_new(Ascent::new(try_environment()?, stage, input::LIFTOFF_JD_UT1), programme, input::ENGINE_COUNT, Geodetic { lat, lon, h }, &masses, ship, input::START, dt)
 }

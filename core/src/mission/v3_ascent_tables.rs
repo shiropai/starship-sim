@@ -45,8 +45,14 @@ pub const BOOSTER_DRY: f64 = 274651.0;
 pub const BOOSTER_PROPELLANT: f64 = 3650000.0;
 /// Official capacity [kg], assumed full.
 pub const SHIP_PROPELLANT: f64 = 1600000.0;
-/// Ends of the possible Ship dry mass [kg] (C49, data/reports/c49_dry_mass_range.json); not estimates.
-pub const SHIP_DRY_MASS_RANGE: [f64; 2] = [9150.0, 238838.0];
+/// Ends of the possible Ship dry mass [kg] (data/reports/c49_dry_mass_range.json, c112_ship_dry_mass_range.json); not estimates.
+pub const SHIP_DRY_MASS_RANGE: [f64; 2] = [9150.0, 265469.0];
+/// Ship guidance target (Flight 11, unofficial): apogee and perigee radius [m], inclination [rad], cutoff radius [m].
+pub const SHIP_TARGET: [f64; 4] = [6570137.0, 6377137.0, 0.460766922526503, 6528137.0];
+/// Ship engines (data/ascent.yaml vehicle_v3, simulated): vacuum thrust [N], flow [kg/s].
+pub const SHIP_ENGINES: [f64; 2] = [15849556.4, 4501.035894993256];
+/// Integration step of the guidance prediction [s] (C49).
+pub const GUIDANCE_STEP: f64 = 0.05;
 /// Flight 13 liftoff.
 pub const LIFTOFF_JD_UT1: f64 = 2461246.452083333;
 /// Mission time at which the simulation starts [s] (spec C112).
