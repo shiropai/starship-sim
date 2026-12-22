@@ -6,75 +6,100 @@
   "cd_relative_uncertainty": 0.575,
   "fallback": {
     "high": {
-      "accel_hold_mps2": 18.422,
+      "accel_hold_mps2": 20.763,
       "converged": true,
-      "identifiable": true,
-      "mass_at_T30_kg": 6384117.0,
-      "max_abs_correlation": 0.3616,
+      "fixed_at_bound": [
+        "throttle_1",
+        "throttle_2"
+      ],
+      "found_from_three_or_more_starts": true,
+      "identifiable_with_the_bound_parameters_fixed": true,
+      "mass_at_T30_kg": 6384100.0,
+      "max_abs_correlation": 0.0,
       "parameters": 3,
-      "rank": 3,
-      "rms_fraction_of_window_dv": 0.3299,
-      "rms_window_residual_mps": 43.339,
+      "parameters_inside_bounds": 1,
+      "rank": 1,
+      "rms_fraction_of_window_dv": 0.3081,
+      "rms_window_residual_mps": 40.476,
       "throttle_1": 1.0,
       "throttle_2": 1.0
     },
     "liftoff_mass_high_kg": 7074600.0,
     "liftoff_mass_low_kg": 4963570.0,
     "low": {
-      "accel_hold_mps2": 18.296,
+      "accel_hold_mps2": 18.288,
       "converged": true,
-      "identifiable": true,
-      "mass_at_T30_kg": 4378626.0,
-      "max_abs_correlation": 0.7784,
+      "fixed_at_bound": [],
+      "found_from_three_or_more_starts": true,
+      "identifiable_with_the_bound_parameters_fixed": true,
+      "mass_at_T30_kg": 4377900.0,
+      "max_abs_correlation": 0.7923,
       "parameters": 3,
+      "parameters_inside_bounds": 3,
       "rank": 3,
-      "rms_fraction_of_window_dv": 0.0486,
-      "rms_window_residual_mps": 6.381,
-      "throttle_1": 0.8458,
-      "throttle_2": 0.7673
+      "rms_fraction_of_window_dv": 0.0485,
+      "rms_window_residual_mps": 6.377,
+      "throttle_1": 0.8468,
+      "throttle_2": 0.766
     }
   },
   "full_fit": {
     "cd_minus": {
-      "accel_hold_mps2": 18.141,
+      "accel_hold_mps2": 18.293,
       "converged": true,
-      "identifiable": false,
-      "mass_at_T30_kg": 2949755.0,
-      "max_abs_correlation": 0.9669,
+      "fixed_at_bound": [
+        "throttle_1"
+      ],
+      "found_from_three_or_more_starts": true,
+      "identifiable_with_the_bound_parameters_fixed": true,
+      "mass_at_T30_kg": 5212500.0,
+      "max_abs_correlation": 0.9215,
       "parameters": 4,
-      "rank": 4,
-      "rms_fraction_of_window_dv": 0.0874,
-      "rms_window_residual_mps": 11.475,
-      "throttle_1": 0.5844,
-      "throttle_2": 0.5302
+      "parameters_inside_bounds": 3,
+      "rank": 3,
+      "rms_fraction_of_window_dv": 0.0485,
+      "rms_window_residual_mps": 6.373,
+      "throttle_1": 1.0,
+      "throttle_2": 0.9054
     },
     "cd_plus": {
-      "accel_hold_mps2": 18.114,
+      "accel_hold_mps2": 18.289,
       "converged": true,
-      "identifiable": false,
-      "mass_at_T30_kg": 2938313.0,
-      "max_abs_correlation": 0.9656,
+      "fixed_at_bound": [
+        "throttle_1"
+      ],
+      "found_from_three_or_more_starts": true,
+      "identifiable_with_the_bound_parameters_fixed": true,
+      "mass_at_T30_kg": 5196200.0,
+      "max_abs_correlation": 0.9166,
       "parameters": 4,
-      "rank": 4,
-      "rms_fraction_of_window_dv": 0.094,
-      "rms_window_residual_mps": 12.351,
-      "throttle_1": 0.5862,
-      "throttle_2": 0.5388
+      "parameters_inside_bounds": 3,
+      "rank": 3,
+      "rms_fraction_of_window_dv": 0.0476,
+      "rms_window_residual_mps": 6.255,
+      "throttle_1": 1.0,
+      "throttle_2": 0.912
     },
     "nominal": {
-      "accel_hold_mps2": 18.126,
+      "accel_hold_mps2": 18.291,
       "converged": true,
-      "identifiable": false,
-      "mass_at_T30_kg": 2943039.0,
-      "max_abs_correlation": 0.9664,
+      "fixed_at_bound": [
+        "throttle_1"
+      ],
+      "found_from_three_or_more_starts": true,
+      "identifiable_with_the_bound_parameters_fixed": true,
+      "mass_at_T30_kg": 5204400.0,
+      "max_abs_correlation": 0.9191,
       "parameters": 4,
-      "rank": 4,
-      "rms_fraction_of_window_dv": 0.0913,
-      "rms_window_residual_mps": 11.997,
-      "throttle_1": 0.5852,
-      "throttle_2": 0.5345
+      "parameters_inside_bounds": 3,
+      "rank": 3,
+      "rms_fraction_of_window_dv": 0.0481,
+      "rms_window_residual_mps": 6.314,
+      "throttle_1": 1.0,
+      "throttle_2": 0.9087
     }
   },
+  "method": "least squares with bounds (tests/support/bounded_fit.rs): converged means that the last undamped step is below 1e-4 of the parameter scales and the gradient holds every parameter listed in fixed_at_bound at its bound; rank and correlation are computed with those parameters fixed",
   "model": "segments: fixed throttle to the first break, fixed throttle in the max-q bucket, acceleration hold to MECO (webcast shows (F - D)/m about 18.3 m/s2 constant from T+90)",
   "observed_speed_mps": [
     124.54761904761905,
@@ -87,7 +112,45 @@
     996.4285714285714,
     1175.4166666666665
   ],
-  "status": "report only: the full fit is not identifiable or the fallback ends disagree (spec 16.6); C87 propellant load and the Flight 11 validation are pending",
+  "rms_by_fixed_liftoff_mass_t_mps": [
+    [
+      4964.0,
+      6.377
+    ],
+    [
+      5227.0,
+      6.356
+    ],
+    [
+      5491.0,
+      6.338
+    ],
+    [
+      5755.0,
+      6.322
+    ],
+    [
+      6019.0,
+      7.212
+    ],
+    [
+      6283.0,
+      11.685
+    ],
+    [
+      6547.0,
+      19.747
+    ],
+    [
+      6811.0,
+      29.613
+    ],
+    [
+      7075.0,
+      40.476
+    ]
+  ],
+  "status": "report only (supervisor rulings 15 and review 2026-12-22-c section 8.2): C87 propellant load and the Flight 11 validation are pending, whatever the identifiability below says",
   "windows_s": [
     30.0,
     45.0,

@@ -17,8 +17,11 @@
 //! stack mass M0 (booster dry mass = M0 − propellant − Ship, which needs the
 //! unpublished loads) and 3 throttle levels τ1 (to the first break), τ2 (max-q
 //! throttle bucket), τ3 (to MECO). Break times come from the webcast
-//! acceleration (lowest acceleration and the end of its rise). Gauss–Newton
-//! with a finite-difference Jacobian; identifiability: Jacobian rank and the
+//! acceleration (lowest acceleration and the end of its rise). Least squares
+//! with bounds by an active set (tests/support/bounded_fit.rs; the former
+//! clipping stopped short of the minimum while the report said converged,
+//! supervisor review 2026-12-22-c section 8.2); identifiability, with
+//! parameters at a bound fixed there: Jacobian rank and the
 //! parameter correlation matrix (|ρ| ≥ 0.95 → not identifiable, §16.6). The
 //! fit is repeated with C_AF × (1 ± u) (ruling 17); parameters whose result
 //! changes by more than their own 1σ are reported as "affected by the ascent
@@ -30,6 +33,9 @@
 //! Pass (report-only stage): the model and fits run and the report
 //! data/reports/c28_calibration.json is current (UPDATE_C28=1 regenerates).
 
+#[path = "../support/bounded_fit.rs"]
+mod bounded_fit;
+use bounded_fit::{normal_matrix, root_mean_square, solve, sum_of_squares, Bounds, Fit};
 use serde_yaml::Value;
 use starship_core::env::us1976::{at_geometric, P0};
 use starship_core::raptor::l0::L0Table;
@@ -172,27 +178,6 @@ impl Webcast {
     }
 }
 
-fn solve(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Vec<f64> {
-    let n = b.len();
-    for i in 0..n {
-        let p = (i..n).max_by(|x, y| a[*x][i].abs().partial_cmp(&a[*y][i].abs()).unwrap()).unwrap();
-        a.swap(i, p);
-        b.swap(i, p);
-        for k in i + 1..n {
-            let f = a[k][i] / a[i][i];
-            for j in i..n {
-                a[k][j] -= f * a[i][j];
-            }
-            b[k] -= f * b[i];
-        }
-    }
-    let mut x = vec![0.0; n];
-    for i in (0..n).rev() {
-        x[i] = (b[i] - (i + 1..n).map(|j| a[i][j] * x[j]).sum::<f64>()) / a[i][i];
-    }
-    x
-}
-
 struct Model {
     l0: L0Table,
     n: f64,
@@ -250,13 +235,18 @@ impl Model {
     }
 }
 
-#[test]
-fn c28_flight7_ascent_calibration_report_only() {
-    let doc = yaml("data/vehicle.yaml");
-    let l0 = raptor2(&doc);
+/// The model of Flight 7 with the readings it is fitted to.
+struct Problem {
+    model: Model,
+    windows: Vec<f64>,
+    obs: Vec<f64>,
+    max_q: f64,
+}
+
+fn problem(doc: &Value) -> Problem {
+    let l0 = raptor2(doc);
     let wc = Webcast::load();
-    let meco = val(&doc, "flights.flight7.events.meco");
-    let max_q = val(&doc, "flights.flight7.events.max_q");
+    let meco = val(doc, "flights.flight7.events.meco");
     // Break times from the webcast acceleration: the minimum of the
     // acceleration before max-q (start of the throttle bucket) and the time
     // after which it stops rising steeply (end of the bucket).
@@ -272,7 +262,7 @@ fn c28_flight7_ascent_calibration_report_only() {
     let r = 4.5f64;
     let model = Model {
         l0,
-        n: val(&doc, "super_heavy.engine_count"),
+        n: val(doc, "super_heavy.engine_count"),
         a_ref: core::f64::consts::PI * r * r,
         caf: table("data/reference/aero/saturn_v_forebody_caf.yaml", "mach", "caf"),
         base: table("data/reference/aero/saturn_v_base_pressure.yaml", "altitude_km", "dp_n_per_cm2"),
@@ -280,125 +270,149 @@ fn c28_flight7_ascent_calibration_report_only() {
         breaks: [tmin, tend],
         meco,
     };
-    let resid = |p: &[f64; 4], s: f64| -> Option<Vec<f64>> {
-        let v = model.speeds(p, s, &windows)?;
-        Some((0..8).map(|i| (v[i + 1] - v[i]) - (obs[i + 1] - obs[i])).collect())
-    };
-    // Gauss–Newton (Levenberg-damped) on the free parameters. With `m0_fixed`
-    // (the §16.6 fallback: booster dry mass fixed at a prior end) the mass at
-    // T+30 is M0 − 30 s × N ṁ(τ1) and only the throttle law is fitted.
-    let fit = |s: f64, m0_fixed: Option<f64>| -> serde_json::Value {
-        let free: Vec<usize> = if m0_fixed.is_some() { vec![1, 2, 3] } else { vec![0, 1, 2, 3] };
-        let scale = [1e5, 0.01, 0.01, 0.1];
-        let set_mass = |p: &mut [f64; 4]| {
-            if let Some(m0) = m0_fixed {
-                let md = model.l0.eval(p[1], P0).map(|x| x.1).unwrap_or(f64::NAN);
-                p[0] = m0 - T_START * model.n * md;
-            }
-        };
-        let mut p = [4.5e6, 0.95, 0.8, 18.0];
-        set_mass(&mut p);
-        let nf = free.len();
-        let mut jac = vec![vec![0.0; nf]; 8];
-        let mut ok = true;
-        for _ in 0..40 {
-            let Some(r0) = resid(&p, s) else { ok = false; break };
-            for (c, &j) in free.iter().enumerate() {
-                let mut q = p;
-                let h = if (j == 1 || j == 2) && p[j] + scale[j] > 1.0 { -scale[j] } else { scale[j] };
-                q[j] += h;
-                set_mass(&mut q);
-                let Some(r1) = resid(&q, s) else { ok = false; break };
-                for i in 0..8 {
-                    jac[i][c] = (r1[i] - r0[i]) / h;
-                }
-            }
-            if !ok {
-                break;
-            }
-            let mut a = vec![vec![0.0; nf]; nf];
-            let mut b = vec![0.0; nf];
-            for (ci, &ji) in free.iter().enumerate() {
-                for (cj, &jj) in free.iter().enumerate() {
-                    a[ci][cj] = (0..8).map(|k| jac[k][ci] * jac[k][cj]).sum::<f64>() * scale[ji] * scale[jj];
-                }
-                a[ci][ci] *= 1.0 + 1e-3;
-                b[ci] = -(0..8).map(|k| jac[k][ci] * r0[k]).sum::<f64>() * scale[ji];
-            }
-            let dx = solve(a, b);
-            let step = dx.iter().map(|x| x.abs()).fold(0.0, f64::max);
-            let damp = if step > 20.0 { 20.0 / step } else { 1.0 };
-            for (c, &j) in free.iter().enumerate() {
-                p[j] += damp * dx[c] * scale[j];
-            }
-            p[0] = p[0].clamp(1.0e6, 9.0e6);
-            p[1] = p[1].clamp(0.4, 1.0);
-            p[2] = p[2].clamp(0.4, 1.0);
-            p[3] = p[3].clamp(5.0, 40.0);
-            set_mass(&mut p);
+    Problem { model, windows, obs, max_q: val(doc, "flights.flight7.events.max_q") }
+}
+
+const NAMES: [&str; 4] = ["mass_at_T30_kg", "throttle_1", "throttle_2", "accel_hold_mps2"];
+const LOW: [f64; 4] = [1.0e6, 0.4, 0.4, 5.0];
+const HIGH: [f64; 4] = [9.0e6, 1.0, 1.0, 40.0];
+const SCALE: [f64; 4] = [1e5, 0.01, 0.01, 0.1];
+/// Starting points: the first is the one used since the first version.
+const STARTS: [[f64; 4]; 4] = [[4.5e6, 0.95, 0.8, 18.0], [3.0e6, 0.6, 0.55, 15.0], [6.5e6, 0.7, 0.9, 15.0], [3.8e6, 0.8, 0.6, 20.0]];
+
+/// Holds outside the throttle range: full throttle gives 6,500 t less than
+/// 25 m/s², the lowest throttle gives 2,000 t more than 12 m/s². The hold
+/// parameter then has no effect: a flat region, not a minimum.
+const UNREACHABLE_HOLDS: [[f64; 4]; 2] = [[6.5e6, 0.7, 0.9, 25.0], [2.0e6, 0.45, 0.45, 12.0]];
+
+impl Problem {
+    fn residual(&self, p: &[f64; 4], cd_scale: f64) -> Option<Vec<f64>> {
+        let v = self.model.speeds(p, cd_scale, &self.windows)?;
+        Some((0..8).map(|i| (v[i + 1] - v[i]) - (self.obs[i + 1] - self.obs[i])).collect())
+    }
+
+    /// All four parameters from the free ones. With `m0` (the §16.6 fallback:
+    /// liftoff mass fixed at a prior end) the mass at T+30 is
+    /// M0 − 30 s × N ṁ(τ1) and only the throttle law is fitted.
+    fn parameters(&self, x: &[f64], m0: Option<f64>) -> Option<[f64; 4]> {
+        match m0 {
+            None => Some([x[0], x[1], x[2], x[3]]),
+            Some(m0) => Some([m0 - T_START * self.model.n * self.model.l0.eval(x[0], P0)?.1, x[0], x[1], x[2]]),
         }
-        let r = if ok { resid(&p, s) } else { None };
-        let Some(r) = r else {
+    }
+
+    fn free(m0: Option<f64>) -> core::ops::Range<usize> {
+        if m0.is_some() { 1..4 } else { 0..4 }
+    }
+
+    fn bounds(m0: Option<f64>) -> Bounds {
+        let k = Self::free(m0);
+        Bounds { low: LOW[k.clone()].to_vec(), high: HIGH[k.clone()].to_vec(), scale: SCALE[k].to_vec() }
+    }
+
+    fn fit(&self, cd_scale: f64, m0: Option<f64>, start: &[f64; 4]) -> Option<Fit> {
+        bounded_fit::fit(|x| self.residual(&self.parameters(x, m0)?, cd_scale), &start[Self::free(m0)], &Self::bounds(m0))
+    }
+
+    /// The best fit of all starting points as a report entry.
+    fn entry(&self, cd_scale: f64, m0: Option<f64>) -> serde_json::Value {
+        let fits: Vec<Fit> = STARTS.iter().filter_map(|s| self.fit(cd_scale, m0, s)).collect();
+        let Some(best) = fits.iter().min_by(|a, b| sum_of_squares(&a.residual).total_cmp(&sum_of_squares(&b.residual))) else {
             return serde_json::json!({"converged": false, "note": "model left the L0 table or atmosphere domain"});
         };
-        let rms = (r.iter().map(|x| x * x).sum::<f64>() / 8.0).sqrt();
-        let mut a = vec![vec![0.0; nf]; nf];
-        for (ci, &ji) in free.iter().enumerate() {
-            for (cj, &jj) in free.iter().enumerate() {
-                a[ci][cj] = (0..8).map(|k| jac[k][ci] * jac[k][cj]).sum::<f64>() * scale[ji] * scale[jj];
-            }
-        }
-        let inv: Vec<Vec<f64>> = (0..nf).map(|c| solve(a.clone(), (0..nf).map(|r| if r == c { 1.0 } else { 0.0 }).collect())).collect();
-        let corr: Vec<Vec<f64>> = (0..nf).map(|i| (0..nf).map(|j| inv[i][j] / (inv[i][i] * inv[j][j]).sqrt()).collect()).collect();
-        let maxrho = (0..nf).flat_map(|i| (0..nf).filter(move |j| *j != i).map(move |j| (i, j))).map(|(i, j)| corr[i][j].abs()).fold(0.0, f64::max);
-        let mut m = a.clone();
-        let mut rank = 0;
-        let maxd = (0..nf).map(|i| m[i][i].abs()).fold(0.0, f64::max);
-        for i in 0..nf {
-            let piv = (i..nf).max_by(|x, y| m[*x][i].abs().partial_cmp(&m[*y][i].abs()).unwrap()).unwrap();
-            m.swap(i, piv);
-            if m[i][i].abs() > 1e-10 * maxd {
-                rank += 1;
-                for k in i + 1..nf {
-                    let f = m[k][i] / m[i][i];
-                    for jj in i..nf {
-                        m[k][jj] -= f * m[i][jj];
-                    }
+        let p = self.parameters(&best.x, m0).unwrap();
+        let rms = root_mean_square(&best.residual);
+        let names = &NAMES[Self::free(m0)];
+        let held: Vec<&str> = (0..names.len()).filter(|&i| best.at_bound[i]).map(|i| names[i]).collect();
+        let inner: Vec<usize> = (0..names.len()).filter(|&i| !best.at_bound[i]).collect();
+        let (rank, max_rho) = identifiability(&normal_matrix(&best.jacobian, &inner));
+        let reached = fits.iter().filter(|f| f.converged && same_minimum(f, best)).count();
+        println!("C28 fit: {reached} of {} starts, last step {:.1e}", STARTS.len(), best.last_step);
+        let digits = |x: f64, d: i32| (x * 10f64.powi(d)).round() / 10f64.powi(d);
+        serde_json::json!({
+            "converged": best.converged, "found_from_three_or_more_starts": reached >= 3,
+            "mass_at_T30_kg": digits(p[0], -2), "throttle_1": digits(p[1], 4), "throttle_2": digits(p[2], 4),
+            "accel_hold_mps2": digits(p[3], 3), "rms_window_residual_mps": digits(rms, 3),
+            "rms_fraction_of_window_dv": digits(rms / ((self.obs[8] - self.obs[0]) / 8.0), 4),
+            "fixed_at_bound": held, "parameters": names.len(), "parameters_inside_bounds": inner.len(),
+            "rank": rank, "max_abs_correlation": digits(max_rho, 4),
+            "identifiable_with_the_bound_parameters_fixed": best.converged && rank == inner.len() && max_rho < 0.95,
+        })
+    }
+}
+
+/// (liftoff mass [kg], residual [m/s]) of the best throttle law at nine liftoff
+/// masses between the two ends.
+fn fixed_mass_profile(problem: &Problem, [lo, hi]: [f64; 2]) -> Vec<(f64, f64)> {
+    (0..=8)
+        .map(|k| lo + (hi - lo) * f64::from(k) / 8.0)
+        .map(|m0| (m0, root_mean_square(&problem.fit(1.0, Some(m0), &STARTS[0]).unwrap().residual)))
+        .collect()
+}
+
+/// Two fits at the same minimum: residuals within 1e-3 m/s of each other.
+fn same_minimum(a: &Fit, b: &Fit) -> bool {
+    (root_mean_square(&a.residual) - root_mean_square(&b.residual)).abs() < 1e-3
+}
+
+/// Rank of JᵀJ and the largest correlation between two parameters.
+fn identifiability(a: &[Vec<f64>]) -> (usize, f64) {
+    let n = a.len();
+    let mut m = a.to_vec();
+    let largest = (0..n).map(|i| m[i][i].abs()).fold(0.0, f64::max);
+    let mut rank = 0;
+    for i in 0..n {
+        let pivot = (i..n).max_by(|x, y| m[*x][i].abs().total_cmp(&m[*y][i].abs())).unwrap();
+        m.swap(i, pivot);
+        if m[i][i].abs() > 1e-10 * largest {
+            rank += 1;
+            for k in i + 1..n {
+                let f = m[k][i] / m[i][i];
+                for j in i..n {
+                    m[k][j] -= f * m[i][j];
                 }
             }
         }
-        serde_json::json!({
-            "converged": true,
-            "mass_at_T30_kg": (p[0] * 1.0).round(), "throttle_1": (p[1] * 1e4).round() / 1e4, "throttle_2": (p[2] * 1e4).round() / 1e4,
-            "accel_hold_mps2": (p[3] * 1e3).round() / 1e3, "rms_window_residual_mps": (rms * 1e3).round() / 1e3,
-            "rms_fraction_of_window_dv": (rms / ((obs[8] - obs[0]) / 8.0) * 1e4).round() / 1e4,
-            "rank": rank, "parameters": nf, "max_abs_correlation": (maxrho * 1e4).round() / 1e4,
-            "identifiable": rank == nf && maxrho < 0.95,
-        })
-    };
+    }
+    let inverse: Vec<Vec<f64>> = (0..n).map(|c| solve(a.to_vec(), (0..n).map(|r| if r == c { 1.0 } else { 0.0 }).collect())).collect();
+    let rho = |i: usize, j: usize| (inverse[i][j] / (inverse[i][i] * inverse[j][j]).sqrt()).abs();
+    (rank, (0..n).flat_map(|i| (0..i).map(move |j| (i, j))).map(|(i, j)| rho(i, j)).fold(0.0, f64::max))
+}
+
+/// Ends of the liftoff mass (§16.6 fallback): booster dry mass at the two ends
+/// of its prior (calibration_priors), booster propellant at the two ends of
+/// the unofficial 3,400-3,650 t range and the Ship at the two ends of its
+/// prior plus 1,500 t propellant.
+fn liftoff_mass_ends(doc: &Value) -> [f64; 2] {
+    let prior = |k: &str| val(doc, &format!("calibration_priors.{k}"));
+    let ship_propellant = val(doc, "ship.propellant_mass");
+    [("min", 3.400e6), ("max", 3.650e6)].map(|(end, booster)| prior(&format!("booster_dry_mass_block2_{end}")) + booster + prior(&format!("ship_dry_mass_block2_{end}")) + ship_propellant)
+}
+
+#[test]
+fn c28_flight7_ascent_calibration_report_only() {
+    let doc = yaml("data/vehicle.yaml");
+    let problem = problem(&doc);
     let cd_u = yaml("data/reference/aero/c28_cd_uncertainty.yaml")["relative_uncertainty"].as_f64().unwrap();
-    let full = [fit(1.0, None), fit(1.0 - cd_u, None), fit(1.0 + cd_u, None)];
+    let full = [1.0, 1.0 - cd_u, 1.0 + cd_u].map(|s| problem.entry(s, None));
     for (lab, f) in ["nominal Cd", "Cd x (1 - u)", "Cd x (1 + u)"].iter().zip(&full) {
         println!("C28: all 4 parameters, {lab}: {f}");
     }
-    // §16.6 fallback when not identifiable: booster dry mass at the two ends of
-    // its prior (calibration_priors), booster propellant at the two ends of the
-    // unofficial 3,400-3,650 t range and the Ship at the two ends of its prior
-    // plus 1,500 t propellant (unofficial).
-    let pri = |k: &str| val(&doc, &format!("calibration_priors.{k}"));
-    let ship_prop = val(&doc, "ship.propellant_mass");
-    let lo_m0 = pri("booster_dry_mass_block2_min") + 3.400e6 + pri("ship_dry_mass_block2_min") + ship_prop;
-    let hi_m0 = pri("booster_dry_mass_block2_max") + 3.650e6 + pri("ship_dry_mass_block2_max") + ship_prop;
-    let fb_lo = fit(1.0, Some(lo_m0));
-    let fb_hi = fit(1.0, Some(hi_m0));
+    let [lo_m0, hi_m0] = liftoff_mass_ends(&doc);
+    let (fb_lo, fb_hi) = (problem.entry(1.0, Some(lo_m0)), problem.entry(1.0, Some(hi_m0)));
     println!("C28: fallback, liftoff mass {:.0} t: {fb_lo}", lo_m0 / 1e3);
     println!("C28: fallback, liftoff mass {:.0} t: {fb_hi}", hi_m0 / 1e3);
-    println!("C28: breaks T+{tmin} / T+{tend} from the webcast acceleration (Flight 7 max-q event T+{max_q}, Wikipedia, report only); 8 windows T+{T_START}..T+{t_end}");
+    let [tmin, tend] = problem.model.breaks;
+    println!("C28: breaks T+{tmin} / T+{tend} from the webcast acceleration (Flight 7 max-q event T+{}, Wikipedia, report only); 8 windows T+{T_START}..T+{}", problem.max_q, problem.windows[8]);
+    // How well the data fix the mass: the best fit at liftoff masses between the ends.
+    let profile: Vec<serde_json::Value> = fixed_mass_profile(&problem, [lo_m0, hi_m0]).iter().map(|(m, r)| serde_json::json!([(m / 1e3).round(), (r * 1e3).round() / 1e3])).collect();
     let report = serde_json::json!({
-        "status": "report only: the full fit is not identifiable or the fallback ends disagree (spec 16.6); C87 propellant load and the Flight 11 validation are pending",
+        "status": "report only (supervisor rulings 15 and review 2026-12-22-c section 8.2): C87 propellant load and the Flight 11 validation are pending, whatever the identifiability below says",
         "model": "segments: fixed throttle to the first break, fixed throttle in the max-q bucket, acceleration hold to MECO (webcast shows (F - D)/m about 18.3 m/s2 constant from T+90)",
-        "breaks_s": [tmin, tend], "windows_s": windows, "observed_speed_mps": obs, "cd_relative_uncertainty": cd_u,
+        "method": "least squares with bounds (tests/support/bounded_fit.rs): converged means that the last undamped step is below 1e-4 of the parameter scales and the gradient holds every parameter listed in fixed_at_bound at its bound; rank and correlation are computed with those parameters fixed",
+        "breaks_s": [tmin, tend], "windows_s": problem.windows, "observed_speed_mps": problem.obs, "cd_relative_uncertainty": cd_u,
         "full_fit": {"nominal": full[0], "cd_minus": full[1], "cd_plus": full[2]},
+        "rms_by_fixed_liftoff_mass_t_mps": profile,
         "fallback": {"liftoff_mass_low_kg": lo_m0, "low": fb_lo, "liftoff_mass_high_kg": hi_m0, "high": fb_hi},
     });
     let path = root("data/reports/c28_calibration.json");
@@ -406,8 +420,71 @@ fn c28_flight7_ascent_calibration_report_only() {
     if std::env::var("UPDATE_C28").is_ok() {
         std::fs::write(&path, &text).unwrap();
     }
-    assert_eq!(report["full_fit"]["nominal"]["converged"], true);
+    for f in full.iter().chain([&fb_lo, &fb_hi]) {
+        assert!(f["converged"] == true && f["found_from_three_or_more_starts"] == true, "{f}");
+    }
     assert_eq!(std::fs::read_to_string(&path).unwrap_or_default(), text, "data/reports/c28_calibration.json is out of date (UPDATE_C28=1)");
+}
+
+/// The method before review 2026-12-22-c section 8.2: solve without the bounds,
+/// clip each parameter afterwards, accept every step. Same differences, damping
+/// and step limit as then. The counterexample below.
+fn clipped_fit(problem: &Problem) -> Fit {
+    let b = Problem::bounds(None);
+    let f = |x: &[f64]| problem.residual(&[x[0], x[1], x[2], x[3]], 1.0);
+    let mut x = STARTS[0].to_vec();
+    for _ in 0..40 {
+        let r0 = f(&x).unwrap();
+        let columns: Vec<Vec<f64>> = (0..4)
+            .map(|j| {
+                let sign = if (j == 1 || j == 2) && x[j] + SCALE[j] > 1.0 { -1.0 } else { 1.0 };
+                let mut q = x.clone();
+                q[j] += sign * SCALE[j];
+                f(&q).unwrap().iter().zip(&r0).map(|(p, m)| sign * (p - m)).collect()
+            })
+            .collect();
+        let mut a = normal_matrix(&columns, &[0, 1, 2, 3]);
+        for (i, row) in a.iter_mut().enumerate() {
+            row[i] *= 1.0 + 1e-3;
+        }
+        let dx = solve(a, columns.iter().map(|c| -c.iter().zip(&r0).map(|(p, m)| p * m).sum::<f64>()).collect());
+        let largest = dx.iter().map(|d| d.abs()).fold(0.0, f64::max);
+        let damp = if largest > 20.0 { 20.0 / largest } else { 1.0 };
+        x = (0..4).map(|i| (x[i] + damp * dx[i] * SCALE[i]).clamp(LOW[i], HIGH[i])).collect();
+    }
+    let r = f(&x).unwrap();
+    bounded_fit::examine(&f, x, r, &b).unwrap()
+}
+
+/// Review 2026-12-22-c section 8.2 item 3. Fixed-mass fits are special cases of
+/// the four-parameter fit, so none may fit better; every starting point must
+/// lead to one minimum. The former clipping method must fail both tests.
+#[test]
+fn c28_fit_is_the_minimum_within_the_bounds() {
+    let doc = yaml("data/vehicle.yaml");
+    let problem = problem(&doc);
+    let [lo, hi] = liftoff_mass_ends(&doc);
+    let rms = |f: &Fit| root_mean_square(&f.residual);
+    let fits: Vec<Fit> = STARTS.iter().map(|s| problem.fit(1.0, None, s).unwrap()).collect();
+    for (s, f) in STARTS.iter().zip(&fits) {
+        println!("C28 start {s:?}: {:.4} m/s at {:?}, step {:.1e}, at bound {:?}", rms(f), f.x, f.last_step, f.at_bound);
+        assert!(f.converged && same_minimum(f, &fits[0]));
+        for (i, (x, y)) in f.x.iter().zip(&fits[0].x).enumerate() {
+            assert!((x - y).abs() < 0.01 * SCALE[i], "{}: {x} and {y}", NAMES[i]);
+        }
+    }
+    for start in &UNREACHABLE_HOLDS {
+        let flat = problem.fit(1.0, None, start).unwrap();
+        println!("C28 start {start:?}, hold out of reach: {:.1} m/s, step {}, converged {}", rms(&flat), flat.last_step, flat.converged);
+        assert!(!flat.converged || same_minimum(&flat, &fits[0]), "a flat region was called a minimum");
+    }
+    let fixed: Vec<f64> = fixed_mass_profile(&problem, [lo, hi]).iter().map(|x| x.1).collect();
+    let best_fixed = fixed.iter().cloned().fold(f64::MAX, f64::min);
+    println!("C28 fixed liftoff masses {:.0} to {:.0} t: {fixed:.3?} m/s", lo / 1e3, hi / 1e3);
+    assert!(rms(&fits[0]) <= best_fixed + 1e-6);
+    let old = clipped_fit(&problem);
+    println!("C28 counterexample, clipping: {:.3} m/s at {:?}, step {:.1e}", rms(&old), old.x, old.last_step);
+    assert!(!old.converged && rms(&old) > best_fixed, "the clipping method was not caught");
 }
 
 /// C129 part 2 (external audit 2026-12-05 §4.2 item 3): the calibration test
