@@ -19,9 +19,39 @@
 //! Between levels, temperature is linear and ln p is linear in geopotential
 //! height (the usual log-pressure interpolation【推導】; both reproduce the
 //! stored level values exactly). Density is dry-air ρ = p M₀ / (R* T) with
-//! M₀ and R* of US1976 (Table 2, section 1.2.4); the profiles carry no
-//! humidity in this form, so water vapour is neglected【推導】(the same
-//! choice as the D-09 IGRA statistics).
+//! M₀ and R* of US1976 (Table 2, section 1.2.4) in `try_at_profile`.
+//!
+//! D-105 (review D-86-2): `try_at_moist_profile` uses the virtual
+//! temperature instead, ρ = p M₀ / (R* T_v), w the mixing ratio of water
+//! vapour to dry air (g/g). Definition: NASA/TM-2008-215633 (D. L. Johnson
+//! ed., Terrestrial Environment (Climatic) Criteria Guidelines, 2008, NTRS
+//! 20090022159) § 3.3.1.1, eq. (3.1), p. 3-4 (PDF p. 228), "the temperature at
+//! which dry air of the same total pressure would have the same density as
+//! the sample of moist air". That equation is the approximation
+//! T_v ≅ T (1 + 0.61 w); D-105 review 1 found it 2.9e-4 off at w = 0.0205,
+//! above this module's own 1e-4 threshold, so the code uses the exact form of
+//! the same definition: with Dalton's law, the vapour pressure
+//! e = p w / (ε + w) and the ideal-gas law for each part,
+//! ρ = (p − e) M₀ / (R* T) + e M_w / (R* T) = p M₀ (1 + w) / (R* T (1 + w/ε)),
+//! so T_v = T (1 + w/ε) / (1 + w)【推導】. ε = M_w / M₀ = 0.62197 is the
+//! coefficient 621.97 g/kg of TM-2008 eq. (6.5), p. 6-4, w = 621.97 e / (p − e).
+//! ERA5 gives specific humidity q (kg vapour per
+//! kg moist air), so w = q / (1 − q) (from the definitions of the two,
+//! TM-2008 § 6.2 Definitions, p. 6-3: specific humidity is vapour mass over the total
+//! mass, mixing ratio vapour mass over the dry-air mass)【推導】; the Flight 15 radiosonde gives the dewpoint, turned
+//! into w by tools/c105_virtual_temperature.py with TM-2008 eqs. (6.3) and
+//! (6.5), p. 6-4 (PDF p. 340). w is linear in geopotential height between levels like T,
+//! and constant below the lowest level【推導】. Where the profile has no
+//! humidity (w = 0, above the highest level with a measured humidity, and in
+//! NRLMSISE-00 above the profile) the air is dry: the virtual-temperature
+//! correction there is 1 − (1 + w)/(1 + w/ε), and data/reports/c105_virtual_temperature.json
+//! lists it at each such edge. Threshold【推導】: humidity is negligible where
+//! the left-out correction is below 1e-4 of the density, the change a 0.03 K
+//! temperature error makes at 290 K, well under the percent-level density
+//! dispersion of the truth atmosphere (TM-2008 Table 3-14, p. 3-15, KSC
+//! density extremes of a few percent below 10 km, C105);
+//! the C105 moist test checks every edge against it (ERA5 1 hPa top about
+//! 2.4e-6, Flight 15 radiosonde top about 5e-5).
 //!
 //! Below the lowest level, T and ln p continue the line of the two lowest
 //! levels for at most `below_lowest_m`【推導】(ERA5's lowest level, 1000 hPa,
@@ -94,30 +124,94 @@ pub fn dry_density(p: f64, t: f64) -> f64 {
     p * us1976::m0() / (us1976::R_STAR * t)
 }
 
-fn segment(a: &ProfileLevel, b: &ProfileLevel, h: f64) -> (f64, f64) {
+/// ε = M_w / M₀, the ratio of the molar masses of water vapour and dry air:
+/// the coefficient 621.97 g/kg of NASA/TM-2008-215633 eq. (6.5), p. 6-4.
+pub const EPSILON_WATER: f64 = 0.62197;
+
+/// Virtual temperature [K] of air at temperature t [K] with mixing ratio
+/// w [g/g]: T_v = T (1 + w/ε) / (1 + w), the exact form of the definition of
+/// TM-2008-215633 eq. (3.1) (module notes)【推導】.
+pub fn virtual_temperature(t: f64, w: f64) -> f64 {
+    t * (1.0 + w / EPSILON_WATER) / (1.0 + w)
+}
+
+/// Mixing ratio w [g/g] of a specific humidity q [kg/kg]: w = q / (1 − q).
+pub fn mixing_ratio_from_specific_humidity(q: f64) -> f64 {
+    q / (1.0 - q)
+}
+
+/// Moist-air density [kg/m³]: the dry-air law with the virtual temperature.
+/// With w = 0 it is `dry_density` exactly.
+pub fn moist_density(p: f64, t: f64, w: f64) -> f64 {
+    dry_density(p, virtual_temperature(t, w))
+}
+
+/// A flight-day profile with the mixing ratio w [g/g] of each level
+/// (0 where the source has no humidity).
+#[derive(Clone, Debug, PartialEq)]
+pub struct MoistProfile {
+    pub profile: FlightProfile,
+    pub mixing_ratio: Vec<f64>,
+}
+
+/// (T, p, fraction along a → b) of the segment at geopotential height h.
+fn segment_tp(a: &ProfileLevel, b: &ProfileLevel, h: f64) -> (f64, f64, f64) {
     let f = (h - a.zh_m) / (b.zh_m - a.zh_m);
     let t = a.t_k + f * (b.t_k - a.t_k);
     let p = exp(ln(a.p_pa) + f * (ln(b.p_pa) - ln(a.p_pa)));
-    (t, dry_density(p, t))
+    (t, p, f)
+}
+
+/// Index i of the segment (levels i, i + 1) holding geopotential height h,
+/// and whether h is below the lowest level; None outside the profile.
+fn locate(p: &FlightProfile, h: f64) -> Option<(usize, bool)> {
+    let lv = &p.levels;
+    if lv.len() < 2 || !(h <= lv[lv.len() - 1].zh_m) {
+        return None;
+    }
+    if h < lv[0].zh_m {
+        return if lv[0].zh_m - h <= p.below_lowest_m { Some((0, true)) } else { None };
+    }
+    (0..lv.len() - 1).find(|&i| h <= lv[i + 1].zh_m).map(|i| (i, false))
 }
 
 /// Temperature and density of the profile alone at geometric altitude `z`:
 /// None above the top level or more than `below_lowest_m` below the lowest.
 pub fn profile_at(p: &FlightProfile, z: f64) -> Option<(f64, f64)> {
     let h = us1976::geopotential(z);
-    let lv = &p.levels;
-    if lv.len() < 2 || !(h <= lv[lv.len() - 1].zh_m) {
+    let (i, _) = locate(p, h)?;
+    let (t, pr, _) = segment_tp(&p.levels[i], &p.levels[i + 1], h);
+    Some((t, dry_density(pr, t)))
+}
+
+/// Temperature, virtual-temperature density and mixing ratio of the moist
+/// profile alone at geometric altitude `z` (module notes, D-105).
+pub fn moist_profile_at(m: &MoistProfile, z: f64) -> Option<(f64, f64, f64)> {
+    let p = &m.profile;
+    if m.mixing_ratio.len() != p.levels.len() {
         return None;
     }
-    if h < lv[0].zh_m {
-        return if lv[0].zh_m - h <= p.below_lowest_m { Some(segment(&lv[0], &lv[1], h)) } else { None };
+    let h = us1976::geopotential(z);
+    let (i, below) = locate(p, h)?;
+    let (t, pr, f) = segment_tp(&p.levels[i], &p.levels[i + 1], h);
+    let w = if below { m.mixing_ratio[0] } else { m.mixing_ratio[i] + f * (m.mixing_ratio[i + 1] - m.mixing_ratio[i]) };
+    Some((t, moist_density(pr, t, w), w))
+}
+
+/// Checked moist profile: the profile checks of `check_profile`, one
+/// mixing ratio per level, each finite and in [0, 1).
+pub fn check_moist_profile(m: &MoistProfile) -> Result<(), InputError> {
+    check_profile(&m.profile)?;
+    if m.mixing_ratio.len() != m.profile.levels.len() {
+        return Err(InputError::OutOfDomain("mixing_ratio"));
     }
-    for w in lv.windows(2) {
-        if h <= w[1].zh_m {
-            return Some(segment(&w[0], &w[1], h));
+    for w in &m.mixing_ratio {
+        finite("mixing_ratio", *w)?;
+        if !(0.0..1.0).contains(w) {
+            return Err(InputError::OutOfDomain("mixing_ratio"));
         }
     }
-    None
+    Ok(())
 }
 
 /// Linear blend in time of two analyses on the same pressure levels
@@ -169,6 +263,18 @@ impl TrueAtmosphere {
     /// 1 + k σ(h) exactly as `try_at`. `try_at` (no profile) is unchanged.
     pub fn try_at_profile(&self, prof: &FlightProfile, z: f64) -> Result<TruthPoint, InputError> {
         check_profile(prof)?;
+        self.at_profile_with(prof, z, |z| profile_at(prof, z))
+    }
+
+    /// `try_at_profile` with the virtual-temperature density of the moist
+    /// profile below the top (D-105, module notes). With every mixing ratio
+    /// 0 it gives exactly `try_at_profile`.
+    pub fn try_at_moist_profile(&self, m: &MoistProfile, z: f64) -> Result<TruthPoint, InputError> {
+        check_moist_profile(m)?;
+        self.at_profile_with(&m.profile, z, |z| moist_profile_at(m, z).map(|(t, rho, _)| (t, rho)))
+    }
+
+    fn at_profile_with<F: Fn(f64) -> Option<(f64, f64)>>(&self, prof: &FlightProfile, z: f64, inside: F) -> Result<TruthPoint, InputError> {
         finite("density_sigmas", self.density_sigmas)?;
         // try_faired validates the day inputs and z the same way as try_at.
         try_faired(&self.cfg, z)?;
@@ -183,7 +289,7 @@ impl TrueAtmosphere {
             let c = cos(FRAC_PI_2 * (z - z1) / (z2 - z1));
             c * c
         };
-        let lower = if f > 0.0 { Some(profile_at(prof, z).ok_or(InputError::OutOfDomain("z"))?) } else { None };
+        let lower = if f > 0.0 { Some(inside(z).ok_or(InputError::OutOfDomain("z"))?) } else { None };
         let upper = if f < 1.0 {
             let o = gtd7(&Input::from_space_weather(&self.cfg.space_weather, z / f64::from(M_PER_KM), self.cfg.glat_deg, self.cfg.glong_deg), &Switches::default());
             Some((o.temperature(), o.density_si()))

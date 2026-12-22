@@ -38,7 +38,15 @@
 //!  - The rotation ECI ↔ ECEF uses ERA only: precession–nutation and polar
 //!    motion are omitted (the IERS chain Q P N … W is not built here), so
 //!    "ECI" in this module is the frame of the equator of date. The size of
-//!    the omission is stated in data/earth.yaml (frame.omitted_terms).
+//!    the omission is stated in data/earth.yaml (comment under `frame`).
+//!  - TWO RIGHT-ASCENSION ORIGINS, NOT TO BE MIXED: ERA counts from the
+//!    celestial intermediate origin (CIO), so the x axis of `eci_to_ecef` is
+//!    the CIO; `sun_vector` and `moon_vector` count right ascension from the
+//!    equinox of date. The two origins are about 0.34° apart in 2026 (size
+//!    only, docs/duet-review/D-01-review-4.md). Passing `sun_vector` straight
+//!    to `eci_to_ecef` puts the subsolar point about 37 km off. A rotation by
+//!    GMST − ERA has to come first; it is not built here (C104 part 2, before
+//!    any caller combines them).
 //!  - Sun and Moon directions are returned in the mean equator and equinox of
 //!    date of their formulas (USNO: obliquity of date; AA D46: fixed
 //!    obliquity terms 0.9175/0.3978). The Moon distance in metres uses the
@@ -133,20 +141,22 @@ fn r3(theta: f64) -> Matrix3<f64> {
     Matrix3::new(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0)
 }
 
-/// Rotation matrix taking ECI (equator of date) to ECEF: R3(ERA), the inverse
-/// of eq. (5.5) R(t) = R3(−ERA).
+/// Rotation matrix taking ECI (equator of date, x axis at the CIO) to ECEF:
+/// R3(ERA), the inverse of eq. (5.5) R(t) = R3(−ERA). Not for `sun_vector` or
+/// `moon_vector`, whose x axis is the equinox of date (see the module notes).
 pub fn eci_to_ecef_matrix(era_rad: f64) -> Result<Matrix3<f64>, InputError> {
     finite("era", era_rad)?;
     Ok(r3(era_rad))
 }
 
-/// ECI → ECEF position.
+/// ECI (x axis at the CIO) → ECEF position. Not for `sun_vector` or
+/// `moon_vector` (equinox of date): about 0.34° off in 2026.
 pub fn eci_to_ecef(r_eci: &Vector3<f64>, era_rad: f64) -> Result<Vector3<f64>, InputError> {
     finite_all("r_eci", r_eci.iter())?;
     Ok(eci_to_ecef_matrix(era_rad)? * r_eci)
 }
 
-/// ECEF → ECI position.
+/// ECEF → ECI position (x axis at the CIO, not the equinox).
 pub fn ecef_to_eci(r_ecef: &Vector3<f64>, era_rad: f64) -> Result<Vector3<f64>, InputError> {
     finite_all("r_ecef", r_ecef.iter())?;
     Ok(eci_to_ecef_matrix(era_rad)?.transpose() * r_ecef)
@@ -356,7 +366,8 @@ pub fn unit_from_ra_dec(ra: f64, dec: f64) -> Result<Vector3<f64>, InputError> {
     Ok(Vector3::new(math::cos(dec) * math::cos(ra), math::cos(dec) * math::sin(ra), math::sin(dec)))
 }
 
-/// Moon position vector in the equator of date [m] (distance × WGS84 a).
+/// Moon position vector [m] (distance × WGS84 a) in the equator and EQUINOX of
+/// date. Do not pass it to `eci_to_ecef`, whose x axis is the CIO.
 pub fn moon_vector(jd: f64) -> Result<Vector3<f64>, InputError> {
     let m = moon_position(jd)?;
     Ok(m.r_earth_radii * WGS84_A * unit_from_ra_dec(m.ra, m.dec)?)
@@ -393,7 +404,8 @@ pub const GM_SUN: f64 = 1.3271244004193938e20;
 /// GM of the Moon [m³/s²] (Horizons body data: 4902.800066 km³/s²).
 pub const GM_MOON: f64 = 4.902800066e12;
 
-/// Sun position vector in the equator of date [m] (distance × au).
+/// Sun position vector [m] (distance × au) in the equator and EQUINOX of date.
+/// Do not pass it to `eci_to_ecef`, whose x axis is the CIO.
 pub fn sun_vector(jd: f64) -> Result<Vector3<f64>, InputError> {
     let s = sun_position(jd)?;
     Ok(s.r_au * AU * unit_from_ra_dec(s.ra, s.dec)?)

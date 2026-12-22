@@ -277,12 +277,9 @@ fn c104_sun_within_1_arcmin_of_horizons() {
 fn c104_moon_within_stated_accuracy_of_horizons() {
     let rows = apparent("moon_2026_step73d_apparent.txt");
     assert_eq!(rows.len(), 5);
-    let au_km = AU / 1000.0;
     for (jd, (ra, dec, delta)) in epochs().into_iter().zip(rows) {
         let m = moon_position(jd).unwrap();
-        let dra = (m.ra.to_degrees() - ra + 180.0).rem_euclid(360.0) - 180.0;
-        let ddec = m.dec.to_degrees() - dec;
-        let ddist = m.r_earth_radii - delta * au_km / (WGS84_A / 1000.0);
+        let (dra, ddec, ddist) = moon_errors((m.ra, m.dec, m.r_earth_radii), (ra, dec, delta));
         println!("C104 Moon JD {jd}: ΔRA {dra:+.3}°, ΔDec {ddec:+.3}°, Δdist {ddist:+.3} Earth radii");
         assert!(dra.abs() <= 0.3, "Moon JD {jd}: ΔRA {dra}");
         assert!(ddec.abs() <= 0.2, "Moon JD {jd}: ΔDec {ddec}");
@@ -414,7 +411,6 @@ fn c104_yaml_constants_equal_code() {
 fn c104_yaml_series_reproduce_the_code() {
     let doc = yaml();
     let s = |k: &str| yv(&doc, "sun", k);
-    let m = |k: &str| yv(&doc, "moon", k);
     let r = f64::to_radians;
     for jd in [2451545.0, 2461041.5, 2461300.25, 2470000.0] {
         // Sun from the yaml coefficients.
@@ -428,21 +424,59 @@ fn c104_yaml_series_reproduce_the_code() {
         let dec = (e.sin() * l.sin()).asin();
         let code = sun_position(jd).unwrap();
         assert!((code.ra - ra).abs() < 1e-12 && (code.dec - dec).abs() < 1e-12 && (code.r_au - rr).abs() < 1e-14, "Sun JD {jd}");
-        // Moon from the yaml coefficients.
-        let t = d / 36525.0;
-        let sum = |pre: &str, n: usize, f: fn(f64) -> f64| -> f64 {
-            (1..=n).map(|i| m(&format!("{pre}_a{i}")) * f(r(m(&format!("{pre}_p{i}")) + m(&format!("{pre}_r{i}")) * t))).sum()
-        };
-        let lam = r(m("lam0") + m("lam1") * t + sum("lam", 6, f64::sin));
-        let beta = r(sum("beta", 4, f64::sin));
-        let pie = r(m("pie0") + sum("pie", 4, f64::cos));
-        let (ce, se) = (m("cos_eps"), m("sin_eps"));
-        let ll = beta.cos() * lam.cos();
-        let mm = ce * beta.cos() * lam.sin() - se * beta.sin();
-        let nn = se * beta.cos() * lam.sin() + ce * beta.sin();
         let code = moon_position(jd).unwrap();
-        assert!((code.ra - mm.atan2(ll).rem_euclid(TAU)).abs() < 1e-10, "Moon RA JD {jd}");
-        assert!((code.dec - nn.asin()).abs() < 1e-10, "Moon Dec JD {jd}");
-        assert!((code.r_earth_radii - 1.0 / pie.sin()).abs() < 1e-9, "Moon distance JD {jd}");
+        let (ra, dec, dist) = moon_from_yaml(&doc, jd, None);
+        assert!((code.ra - ra).abs() < 1e-10, "Moon RA JD {jd}");
+        assert!((code.dec - dec).abs() < 1e-10, "Moon Dec JD {jd}");
+        assert!((code.r_earth_radii - dist).abs() < 1e-9, "Moon distance JD {jd}");
     }
+}
+
+/// Moon (RA [rad], Dec [rad], distance [Earth radii]) from the yaml
+/// coefficients, written independently of `moon_position`. `swap` replaces the
+/// rate of one term, to try a misprint.
+fn moon_from_yaml(doc: &serde_yaml::Value, jd: f64, swap: Option<(&str, f64)>) -> (f64, f64, f64) {
+    let m = |k: &str| yv(doc, "moon", k);
+    let rate = |k: &str| swap.filter(|(name, _)| *name == k).map_or_else(|| m(k), |(_, v)| v);
+    let r = f64::to_radians;
+    let t = (jd - 2451545.0) / 36525.0;
+    let sum = |pre: &str, n: usize, f: fn(f64) -> f64| -> f64 {
+        (1..=n).map(|i| m(&format!("{pre}_a{i}")) * f(r(m(&format!("{pre}_p{i}")) + rate(&format!("{pre}_r{i}")) * t))).sum()
+    };
+    let lam = r(m("lam0") + m("lam1") * t + sum("lam", 6, f64::sin));
+    let beta = r(sum("beta", 4, f64::sin));
+    let pie = r(m("pie0") + sum("pie", 4, f64::cos));
+    let (ce, se) = (m("cos_eps"), m("sin_eps"));
+    let ll = beta.cos() * lam.cos();
+    let mm = ce * beta.cos() * lam.sin() - se * beta.sin();
+    let nn = se * beta.cos() * lam.sin() + ce * beta.sin();
+    (mm.atan2(ll).rem_euclid(TAU), nn.asin(), 1.0 / pie.sin())
+}
+
+/// Moon errors against Horizons at one epoch: ΔRA [°], ΔDec [°], Δdistance
+/// [Earth radii]; and whether they are within the source's stated accuracy.
+fn moon_errors((ra, dec, dist): (f64, f64, f64), (h_ra, h_dec, h_au): (f64, f64, f64)) -> (f64, f64, f64) {
+    let dra = (ra.to_degrees() - h_ra + 180.0).rem_euclid(360.0) - 180.0;
+    (dra, dec.to_degrees() - h_dec, dist - h_au * (AU / 1000.0) / (WGS84_A / 1000.0))
+}
+fn moon_within_stated_accuracy((dra, ddec, ddist): (f64, f64, f64)) -> bool {
+    dra.abs() <= 0.3 && ddec.abs() <= 0.2 && ddist.abs() <= 0.2
+}
+
+/// Counterexample (D-01 review 4): with the latitude rate misprinted in
+/// Appendix B (60003.18 for 6003.18) the same comparison must fail.
+#[test]
+fn c104_moon_comparison_rejects_the_misprinted_latitude_rate() {
+    let doc = yaml();
+    let key = (1..=4).map(|i| format!("beta_r{i}")).find(|k| yv(&doc, "moon", k) == 6003.18).expect("6003.18 in the latitude series");
+    let rows = apparent("moon_2026_step73d_apparent.txt");
+    let failures = |swap: Option<(&str, f64)>| -> usize {
+        epochs().into_iter().zip(&rows).filter(|(jd, row)| {
+            let e = moon_errors(moon_from_yaml(&doc, *jd, swap), **row);
+            println!("C104 Moon JD {jd} {swap:?}: ΔDec {:+.3}°", e.1);
+            !moon_within_stated_accuracy(e)
+        }).count()
+    };
+    assert_eq!(failures(None), 0, "the series as used");
+    assert_eq!(failures(Some((&key, 60003.18))), 3, "review 4 found three of the five epochs beyond 0.2°");
 }

@@ -19,6 +19,10 @@ sources:
     title: "Space Transportation Propulsion / USSR Launcher Technology - 1990, Rocketdyne Advanced Programs, June 1990 (briefing; NTRS 19910018906)"
     url: https://ntrs.nasa.gov/citations/19910018906
     kind: secondary
+  NTRS_19810014653:
+    title: "Advanced Oxygen-Hydrocarbon Rocket Engine Study, Final Report, Aerojet Liquid Rocket Company Report 3452F, April 1981 (NTRS 19810014653)"
+    url: https://ntrs.nasa.gov/citations/19810014653
+    kind: primary
 ssme_block2a_104_5:
   chamber_pressure: { value: 2865, unit: psia, source: BC98_04, page: "slides 41 and 45", g04_row: 1 }
   hpotp_main_pump_discharge: { value: 4045, unit: psia, source: BC98_04, page: "slide 59 (PDF p. 65)", g04_row: 2 }
@@ -35,3 +39,10 @@ soviet_guideline:
   turbine_pressure_ratio_max: { value: 1.8, unit: "1", source: NTRS_19910018906, page: "PDF p. 22", g04_row: 25, status: analog }
 gate:
   factor: { value: 1.25, unit: "1", status: design, note: "Supervisor ruling 19 §2: both ratios must lie within 1.25 x the upper end of the reference range (Raptor's Pc is higher than the references')." }
+# Ruling 26 §3: report-only comparisons for the fuel pump ratio. They never
+# replace k_cooling_jacket (0.977) and never decide a value.
+report_only:
+  hpftp_discharge: { value: 5950, unit: psia, source: BC98_04, page: "slide 67 (PDF p. 73)", g04_row: 4 }
+  fuel_preburner_pressure: { value: 4793, unit: psia, source: BC98_04, page: "slide 19 flow schematic", g04_row: 24 }
+  jacket_inlet_usual_practice_over_pc: { value: 2.25, unit: "1", source: NTRS_19810014653, page: "printed p. 36, 'RP-1 Cooling without Carbon Deposition'", note: "Usual practice keeps the jacket inlet below this multiple of Pc. Page from the NTRS text file (page markers 35 and 36 around the passage), read 2026-12-22." }
+  jacket_inlet_study_assumption_over_pc: { value: 2.0, unit: "1", source: NTRS_19810014653, page: "printed p. 30, 'Chamber Design Limits'", note: "Assumed in all cases of the study. Page from the NTRS text file (after page marker 29), read 2026-12-22." }

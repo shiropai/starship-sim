@@ -180,6 +180,11 @@ frame:
   # epochs (it also contains ~20 arcsec of aberration and light time). C104 recomputes
   # it and checks it stays within 0.35-0.40 deg. Callers that need ICRF/GCRS must add
   # precession-nutation (C104 part 2 or later).
+  # Two right-ascension origins share this equator and must not be mixed: ERA (and so
+  # eci_to_ecef) counts from the celestial intermediate origin (CIO), sun_vector and
+  # moon_vector from the equinox of date. They are about 0.34 deg apart in 2026 (size
+  # only, docs/duet-review/D-01-review-4.md). A rotation by GMST - ERA is needed before
+  # they are combined; C104 part 2 adds it from a cited formula, with a test.
   note: "No numeric parameters; see the comment above."
 
 sun:
