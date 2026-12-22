@@ -2,10 +2,20 @@ export type ToWorker =
   | { type: 'init'; buffer: SharedArrayBuffer | null }
   | { type: 'setTimeScale'; scale: number }
   | { type: 'pause'; paused: boolean }
-  | { type: 'setConfig'; config: number };
+  | { type: 'setConfig'; config: number }
+  /** Put the booster flight on the pad (C112). The Ship's dry mass is not public: the page must choose one. */
+  | { type: 'loadAscent'; shipDryKg: number };
+
+/** What the core says about the booster flight, for the display (C41). */
+export interface AscentInfo {
+  /** Lower and upper end of the possible Ship dry mass [kg]; not estimates. */
+  shipDryRangeKg: readonly [number, number];
+  /** Text that must stand next to the flight's numbers. */
+  flags: string;
+}
 
 export type FromWorker =
-  | { type: 'ready'; snapshotLen: number; shared: boolean }
+  | { type: 'ready'; snapshotLen: number; shared: boolean; ascent?: AscentInfo }
   | { type: 'snapshot'; data: Float64Array }
   | { type: 'error'; message: string };
 
@@ -23,19 +33,20 @@ export const CONFIG_CODE: Record<string, number> = { block2: 0, v3: 1 };
 
 /**
  * Largest time scale the worker accepts. Spec §2 item 4: powered and
- * atmospheric flight run at most 10×, 100× only in coast; the worker does not
- * know the phase, so it enforces the overall 100× ceiling.
+ * atmospheric flight run at most 10×, 100× only in coast. The booster flight
+ * (C112) is powered and in the atmosphere from start to end.
  */
 export const MAX_TIME_SCALE = 100;
+export const MAX_FLIGHT_TIME_SCALE = 10;
 
 /**
  * Check a requested time scale (C93). Returns the scale, or an error text for
  * a value the worker must refuse: not a number, NaN, ±Infinity, negative, or
- * above MAX_TIME_SCALE. 0 is valid and runs no steps (like pause).
+ * above `max`. 0 is valid and runs no steps (like pause).
  */
-export function checkTimeScale(scale: unknown): { ok: true; scale: number } | { ok: false; message: string } {
-  if (typeof scale !== 'number' || !Number.isFinite(scale) || scale < 0 || scale > MAX_TIME_SCALE)
-    return { ok: false, message: `setTimeScale: ${String(scale)} is not a number in [0, ${MAX_TIME_SCALE}]` };
+export function checkTimeScale(scale: unknown, max: number = MAX_TIME_SCALE): { ok: true; scale: number } | { ok: false; message: string } {
+  if (typeof scale !== 'number' || !Number.isFinite(scale) || scale < 0 || scale > max)
+    return { ok: false, message: `setTimeScale: ${String(scale)} is not a number in [0, ${max}]` };
   return { ok: true, scale };
 }
 
