@@ -24,112 +24,26 @@
 //!     Counterexample: the dry-air law is more than 0.5 % off at the ground of
 //!     the most humid flight. For dry air pressure and speed of sound are
 //!     those of US1976 at the same temperature and density.
-//!  7. Bad profiles, winds, positions and angles are errors.
+//!  7. The vehicle's height is above the ellipsoid, the air's above the geoid:
+//!     at ellipsoid height h the air is that of h − N (N = −22.5 m, EGM2008)
+//!     bit for bit. Counterexample: N = 0 makes the air at 0 to 12 km denser
+//!     by 0.1 % to 0.5 %.
+//!  8. Bad profiles, winds, positions and angles are errors.
 //! Flight 15 is a held-out flight without a public liftoff time, so it has no
 //! ERA5 profile and is not built here.
 
-#[path = "../support/entry_atm.rs"]
-mod entry_atm;
-use entry_atm::{day_of_year, msis_day, site};
+#[path = "../support/flight_env.rs"]
+mod flight_env;
+use flight_env::{environment, parts, starbase, undulation, Parts, FLIGHTS};
 use nalgebra::Vector3;
-use starship_core::env::constants::OMEGA_EARTH;
-use starship_core::env::dispersion::TrueAtmosphere;
-use starship_core::env::earth::{ecef_to_eci, era, geodetic_to_ecef, Geodetic};
+use starship_core::env::earth::{ecef_to_eci, era, geodetic_to_ecef, Geodetic, WGS84_OMEGA};
 use starship_core::env::flight::FlightEnvironment;
 use starship_core::env::us1976::{self, at_geometric};
-use starship_core::env::nrlmsise00::SpaceWeather;
-use starship_core::env::sounding::{mixing_ratio_from_specific_humidity, time_blend, FlightProfile, MoistProfile, ProfileLevel};
-use starship_core::env::wind::{
-    era5_time_blend, surface_wind_level, try_flight_day_mean_wind, try_with_surface_wind, Era5Level, BELOW_ERA5_FLAG, ERA5T_FLAG, ERA5_FLAG, NO_DATA_FLAG,
-};
+use starship_core::env::wind::{try_flight_day_mean_wind, BELOW_ERA5_FLAG, NO_DATA_FLAG};
 use starship_core::gnc::entry::DensityModel;
 
-const FLIGHTS: std::ops::RangeInclusive<u32> = 7..=14;
 /// 2026-07-01 0h UT1, any date inside the data's years.
 const JD: f64 = 2461222.5;
-
-fn read(p: &str) -> String {
-    std::fs::read_to_string(format!("{}/../{p}", env!("CARGO_MANIFEST_DIR"))).unwrap()
-}
-
-/// Rows of one flight as strings, header dropped.
-fn rows(file: &str, flight: u32) -> Vec<Vec<String>> {
-    read(&format!("data/reference/era5/{file}")).lines().skip(1).map(|l| l.split(',').map(String::from).collect::<Vec<_>>()).filter(|c| c[0] == flight.to_string()).collect()
-}
-
-/// Minutes after the hour of the first analysis; the two analyses are one
-/// hour apart and the liftoff lies between them.
-fn liftoff_weight(row: &[String]) -> f64 {
-    row[1][14..16].parse::<f64>().unwrap() / 60.0
-}
-
-/// Flights whose F10.7 and Ap in data/entry.yaml are those of the entry day,
-/// the UTC day after liftoff (entry falls after midnight). Their liftoff-day
-/// indices are not in data/ 【找不到】, so the entry-day ones are used for the
-/// whole flight. The NRLMSISE-00 source calls these effects small below 80 km
-/// (env::dispersion), i.e. for the whole ascent up to hot staging.
-const ENTRY_DAY_INDICES: [u32; 2] = [10, 11];
-
-/// NRLMSISE-00 day inputs of the flight (data/entry.yaml) at the liftoff date
-/// and time of the ERA5 files.
-fn space_weather(flight: u32) -> SpaceWeather {
-    let name = format!("flight{flight}");
-    let e: serde_yaml::Value = serde_yaml::from_str(&read("data/entry.yaml")).unwrap();
-    let v = |k: &str| e["space_weather"][name.as_str()][k]["value"].as_f64().unwrap();
-    let (day, _) = msis_day(&name);
-    let liftoff = rows("flight_day_profiles.csv", flight)[0][1].clone();
-    assert_eq!(liftoff[..10] != day, ENTRY_DAY_INDICES.contains(&flight), "Flight {flight}: liftoff {liftoff}, indices for {day}");
-    let (y, m, d) = (liftoff[..4].parse::<i32>().unwrap(), liftoff[5..7].parse().unwrap(), liftoff[8..10].parse().unwrap());
-    let n = |a: usize| liftoff[a..a + 2].parse::<f64>().unwrap();
-    SpaceWeather { iyd: (y % 100) * 1000 + day_of_year(y, m, d), sec: n(11) * 3_600.0 + n(14) * 60.0, f107a: v("f107a"), f107: v("f107"), ap: [v("ap"); 7] }
-}
-
-struct Parts {
-    atmosphere: TrueAtmosphere,
-    profile: MoistProfile,
-    wind: Vec<Era5Level>,
-    flag: &'static str,
-}
-
-fn parts(flight: u32) -> Parts {
-    let x = |c: &[String], i: usize| c[i].parse::<f64>().unwrap();
-    let mut prof = rows("flight_day_profiles.csv", flight);
-    prof.sort_by(|a, b| (&a[2], -x(a, 3)).partial_cmp(&(&b[2], -x(b, 3))).unwrap());
-    let (first, second) = prof.split_at(prof.len() / 2);
-    assert!(first.iter().all(|c| c[2] == first[0][2]) && second.iter().all(|c| c[2] == second[0][2]) && first[0][2] < second[0][2]);
-    let hour = |t: &str| t[11..13].parse::<u32>().unwrap();
-    assert_eq!(hour(&first[0][1]), hour(&first[0][2]), "Flight {flight}: liftoff within the first analysis hour");
-    assert_eq!((hour(&first[0][2]) + 1) % 24, hour(&second[0][2]), "Flight {flight}: analyses one hour apart");
-    let w = liftoff_weight(&first[0]);
-    let air = |h: &[Vec<String>]| -> Vec<ProfileLevel> { h.iter().map(|c| ProfileLevel { p_pa: x(c, 3) * 100.0, zh_m: x(c, 4), t_k: x(c, 5) }).collect() };
-    let winds = |h: &[Vec<String>]| -> Vec<Era5Level> { h.iter().map(|c| Era5Level { zh_m: x(c, 4), u: x(c, 6), v: x(c, 7) }).collect() };
-    let mixing = |c: &[String]| mixing_ratio_from_specific_humidity(x(c, 8));
-    let sfc = rows("flight_day_surface.csv", flight);
-    assert!(sfc.len() == 2 && sfc[0][2] == first[0][2] && sfc[1][2] == second[0][2]);
-    let low: Vec<Era5Level> = sfc.iter().map(|c| surface_wind_level(x(c, 3), x(c, 6), x(c, 7))).collect();
-    let fairing: serde_yaml::Value = serde_yaml::from_str(&read("data/reference/flight_day_soundings/fairing.yaml")).unwrap();
-    let f = |k: &str| fairing[k]["value"].as_f64().unwrap();
-    let flag = if flight >= 12 { ERA5T_FLAG } else { ERA5_FLAG };
-    Parts {
-        atmosphere: TrueAtmosphere { cfg: site(space_weather(flight)), density_sigmas: 0.0, rows: Vec::new() },
-        profile: MoistProfile {
-            profile: FlightProfile { levels: time_blend(&air(first), &air(second), w).unwrap(), band_m: f("band_m"), below_lowest_m: f("below_lowest_m"), flag },
-            mixing_ratio: first.iter().zip(second).map(|(a, b)| mixing(a) + w * (mixing(b) - mixing(a))).collect(),
-        },
-        wind: try_with_surface_wind(era5_time_blend(&low[..1], &low[1..], w)[0], &era5_time_blend(&winds(first), &winds(second), w)).unwrap(),
-        flag,
-    }
-}
-
-fn environment(flight: u32) -> FlightEnvironment {
-    let p = parts(flight);
-    FlightEnvironment::try_new(p.atmosphere, p.profile, p.wind, p.flag).unwrap()
-}
-
-fn starbase(h: f64) -> Geodetic {
-    let cfg = site(space_weather(13));
-    Geodetic { lat: cfg.glat_deg.to_radians(), lon: cfg.glong_deg.to_radians(), h }
-}
 
 /// East, north, up components of an ECI vector at `g`, from the definition of
 /// the directions (east = ẑ × up), not from the module's matrix.
@@ -215,7 +129,7 @@ fn c105_air_velocity_is_the_motion_of_an_air_parcel() {
             let up = Vector3::new(lat.cos() * lon.cos(), lat.cos() * lon.sin(), lat.sin());
             let east = Vector3::z().cross(&up).normalize();
             let north = up.cross(&east);
-            let at = env.try_at(h).unwrap();
+            let at = env.try_at(h - undulation()).unwrap();
             let drift = at.wind.u * east + at.wind.v * north;
             let position = |t: f64| ecef_to_eci(&(r_ecef + t * drift), era(JD, t / 86_400.0).unwrap()).unwrap();
             let expected = (position(DT) - position(-DT)) / (2.0 * DT);
@@ -234,13 +148,13 @@ fn c105_vehicle_on_the_pad_feels_only_the_wind() {
     for f in FLIGHTS {
         let (env, g) = (environment(f), starbase(20.0));
         let r = ecef_to_eci(&geodetic_to_ecef(&g).unwrap(), theta).unwrap();
-        let v = Vector3::new(0.0, 0.0, OMEGA_EARTH).cross(&r);
+        let v = Vector3::new(0.0, 0.0, WGS84_OMEGA).cross(&r);
         let rel = env.try_relative(&r, &v, theta, &Vector3::zeros()).unwrap();
         let wind = rel.at.wind;
         assert!((enu(&rel.velocity_eci, &g, theta) - Vector3::new(-wind.u, -wind.v, 0.0)).norm() < 1e-6, "Flight {f}");
         assert!((rel.position.h - g.h).abs() < 1e-3);
         // Counterexample: air that did not turn with the Earth.
-        let still = v - (v - rel.velocity_eci - Vector3::new(0.0, 0.0, OMEGA_EARTH).cross(&r));
+        let still = v - (v - rel.velocity_eci - Vector3::new(0.0, 0.0, WGS84_OMEGA).cross(&r));
         assert!(still.norm() > 400.0, "Flight {f}: {} m/s", still.norm());
     }
 }
@@ -253,9 +167,9 @@ fn c105_wind_sign_and_gust() {
         .flat_map(|f| parts(f).wind.into_iter().map(move |l| (f, l.zh_m, l.u)))
         .fold((0, 0.0, f64::MIN), |b, x| if x.2 > b.2 { x } else { b });
     assert!(u > 10.0);
-    let (env, g) = (environment(f), starbase(z));
+    let (env, g) = (environment(f), starbase(z + undulation()));
     let r = ecef_to_eci(&geodetic_to_ecef(&g).unwrap(), theta).unwrap();
-    let ground = Vector3::new(0.0, 0.0, OMEGA_EARTH).cross(&r);
+    let ground = Vector3::new(0.0, 0.0, WGS84_OMEGA).cross(&r);
     let east = ground.normalize();
     let speed = 300.0;
     let none = Vector3::zeros();
@@ -270,11 +184,30 @@ fn c105_wind_sign_and_gust() {
 }
 
 #[test]
+fn c105_heights_are_taken_from_the_ellipsoid_to_the_geoid() {
+    let n = undulation();
+    assert!((-22.6..-22.4).contains(&n));
+    for f in FLIGHTS {
+        let env = environment(f);
+        let p = parts(f);
+        let flat = FlightEnvironment::try_new(p.atmosphere, p.profile, p.wind, p.flag, 0.0).unwrap();
+        for h in [0.0, 3_000.0, 12_000.0] {
+            let r = ecef_to_eci(&geodetic_to_ecef(&starbase(h)).unwrap(), 0.0).unwrap();
+            let at = |e: &FlightEnvironment| e.try_relative(&r, &Vector3::zeros(), 0.0, &Vector3::zeros()).unwrap();
+            let (a, b) = (at(&env), at(&flat));
+            assert_eq!(a.at, env.try_at(a.position.h - n).unwrap());
+            let denser = b.at.air.density / a.at.air.density - 1.0;
+            assert!((1e-3..5e-3).contains(&denser), "Flight {f}, {h} m: {denser}");
+        }
+    }
+}
+
+#[test]
 fn c105_flight_environment_rejects_bad_input() {
     let build = |edit: &dyn Fn(&mut Parts)| {
         let mut p = parts(13);
         edit(&mut p);
-        FlightEnvironment::try_new(p.atmosphere, p.profile, p.wind, p.flag)
+        FlightEnvironment::try_new(p.atmosphere, p.profile, p.wind, p.flag, p.undulation_m)
     };
     assert!(build(&|_| {}).is_ok());
     assert!(build(&|p| p.wind.clear()).is_err());
@@ -283,6 +216,7 @@ fn c105_flight_environment_rejects_bad_input() {
     assert!(build(&|p| p.profile.mixing_ratio.truncate(3)).is_err());
     assert!(build(&|p| p.profile.profile.levels[2].t_k = -1.0).is_err());
     assert!(build(&|p| p.atmosphere.cfg.glat_deg = 91.0).is_err());
+    assert!(build(&|p| p.undulation_m = f64::NAN).is_err());
     let env = environment(13);
     let (r, v, z) = (Vector3::new(6.4e6, 0.0, 1.0e5), Vector3::new(0.0, 465.0, 0.0), Vector3::zeros());
     assert!(env.try_relative(&r, &v, 0.0, &z).is_ok());

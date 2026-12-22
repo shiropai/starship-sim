@@ -175,7 +175,7 @@
 | C108 | 再入加熱（規格書 §16.9） | 進行中 | `tests/checkpoints/C108_transition_catalytic.rs`、`tests/checkpoints/C108_catalytic_brackets.rs`（D-13、D-90、D-100 已合併；輻射 D-28 待合併） | 派工進度見檔頭總覽 |
 | C101 | 氣動類比資料（規格書 §16.9） | 進行中 | `tests/checkpoints/C101_aero_analogs.test.ts`、`tests/checkpoints/C101_ntrs_2011_2020_2008.test.ts`、`tests/checkpoints/C101_jiang2022.test.ts`（D-12、D-29、D-42、D-95、D-98 已合併） | 派工進度見檔頭總覽 |
 | C100 | entry.yaml 的 17 個佔位值（規格書 §16.9） | 進行中 | `tests/checkpoints/C100_entry_placeholders.test.ts`（D-21 已合併；整合屬 C76） | 派工進度見檔頭總覽 |
-| C105 | 大氣與風（規格書 §16.9） | 進行中 | `tests/checkpoints/C105_atmosphere_transition.rs`、`tests/checkpoints/C105_igra_compare.test.ts`、`tests/checkpoints/C105_wind_turbulence.rs`、`tests/checkpoints/C105_true_atmosphere.rs`（D-16、D-18、D-72、D-85、D-86 已合併；D-39 進行中） | 派工進度見檔頭總覽 |
+| C105 | 大氣與風（規格書 §16.9） | 進行中 | `tests/checkpoints/C105_atmosphere_transition.rs`、`tests/checkpoints/C105_igra_compare.test.ts`、`tests/checkpoints/C105_wind_turbulence.rs`、`tests/checkpoints/C105_true_atmosphere.rs`、`tests/checkpoints/C105_flight_environment.rs`（D-16、D-18、D-72、D-85、D-86 已合併；D-39 進行中） | 派工進度見檔頭總覽 |
 | C126 | 環境與相機（規格書 §16.9） | 進行中 | `tests/checkpoints/C126_terrain.test.ts`（D-20 已合併） | 用 G-31 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
 | C127 | 特效與音效（規格書 §16.9） | 進行中 | —（Duet D-36；測試在 duet 分支，合併後列出） | 第 1 部分羽流物理；用 G-30 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
 | C132 | TPS 傳導與熱滲入（規格書 §16.9） | 進行中 | —（Duet D-25；測試在 duet 分支，合併後列出） | 第 1 部分 TPS 傳導獨立模組，打勾要等 C108 與 C76 接線；用 G-28 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |

@@ -13,9 +13,10 @@
 //! position 【推導: kinematics of a frame turning at the constant ω】.
 //!
 //! Limits, stated and not corrected:
-//!  - Heights. ERA5 heights are geopotential heights above the geoid; the
-//!    height used here is above the WGS84 ellipsoid. The geoid height at the
-//!    site is not in data/ 【找不到】, so the two are taken as equal.
+//!  - Heights. The air's heights are above the geoid, the vehicle's height is
+//!    above the WGS84 ellipsoid: h_air = h − N, with N the EGM2008 geoid
+//!    undulation of the launch site, one value for the whole flight
+//!    (supervisor review 2026-12-22-b § 16).
 //!  - The profile of the launch site is used wherever the vehicle is.
 //!  - Mean wind has no vertical component (ERA5 u and v only). Above the ERA5
 //!    top the mean wind is 0 with `wind::NO_DATA_FLAG`.
@@ -30,9 +31,8 @@
 //!    in every integrator stage.
 
 use crate::check::{finite, finite_all, finite_result, InputError};
-use crate::env::constants::OMEGA_EARTH;
 use crate::env::dispersion::TrueAtmosphere;
-use crate::env::earth::{ecef_to_eci, ecef_to_geodetic, eci_to_ecef, Geodetic};
+use crate::env::earth::{ecef_to_eci, ecef_to_geodetic, eci_to_ecef, Geodetic, WGS84_OMEGA};
 use crate::env::sounding::{check_moist_profile, moist_profile_at, virtual_temperature, MoistProfile, TruthPoint};
 use crate::env::us1976;
 use crate::env::wind::{try_flight_day_mean_wind, Era5Level, MeanWind};
@@ -47,6 +47,7 @@ pub struct FlightEnvironment {
     profile: MoistProfile,
     wind: Vec<Era5Level>,
     wind_flag: &'static str,
+    undulation_m: f64,
 }
 
 /// The air at one height: temperature and density with the flag of their
@@ -71,16 +72,18 @@ pub struct AirRelative {
 
 impl FlightEnvironment {
     /// Checks the profile and the wind levels; the wind levels are those of
-    /// `wind::try_with_surface_wind`.
-    pub fn try_new(atmosphere: TrueAtmosphere, profile: MoistProfile, wind: Vec<Era5Level>, wind_flag: &'static str) -> Result<Self, InputError> {
+    /// `wind::try_with_surface_wind`. `undulation_m` is the height of the
+    /// geoid above the ellipsoid at the site [m] (negative at Starbase).
+    pub fn try_new(atmosphere: TrueAtmosphere, profile: MoistProfile, wind: Vec<Era5Level>, wind_flag: &'static str, undulation_m: f64) -> Result<Self, InputError> {
         check_moist_profile(&profile)?;
+        finite("undulation_m", undulation_m)?;
         try_flight_day_mean_wind(&wind, wind_flag, 0.0)?;
-        let env = Self { atmosphere, profile, wind, wind_flag };
+        let env = Self { atmosphere, profile, wind, wind_flag, undulation_m };
         env.try_at(0.0)?;
         Ok(env)
     }
 
-    /// The air and the mean wind at height `z` [m].
+    /// The air and the mean wind at height `z` [m] above the geoid.
     pub fn try_at(&self, z: f64) -> Result<AirPoint, InputError> {
         let air = self.atmosphere.try_at_moist_profile(&self.profile, z)?;
         let mixing_ratio = moist_profile_at(&self.profile, z).map_or(0.0, |(_, _, w)| w);
@@ -99,10 +102,10 @@ impl FlightEnvironment {
         finite_all("gust_enu", gust_enu.iter())?;
         finite("era", era)?;
         let position = ecef_to_geodetic(&eci_to_ecef(r, era)?)?;
-        let at = self.try_at(position.h)?;
+        let at = self.try_at(position.h - self.undulation_m)?;
         let wind_enu = Vector3::new(at.wind.u, at.wind.v, 0.0) + gust_enu;
         let wind_eci = ecef_to_eci(&(enu_to_ecef(&position) * wind_enu), era)?;
-        let rotation = Vector3::new(0.0, 0.0, OMEGA_EARTH).cross(r);
+        let rotation = Vector3::new(0.0, 0.0, WGS84_OMEGA).cross(r);
         let velocity_eci = v - rotation - wind_eci;
         finite_result("velocity_eci", velocity_eci.iter())?;
         Ok(AirRelative { position, at, velocity_eci })
