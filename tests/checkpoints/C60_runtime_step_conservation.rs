@@ -8,7 +8,7 @@
 //! stays ≤ 1e−6. The test orbit (400 km, 51.6° inclination) is a test input.
 
 use nalgebra::{Matrix3, Vector3};
-use starship_core::env::constants::{J2, MU_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{egm2008_j2, EGM2008_A, EGM2008_GM, WGS84_A};
 use starship_core::env::gravity::{accel, point_mass};
 use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
 #[path = "../support/gates.rs"]
@@ -22,25 +22,25 @@ fn yaml_dt(key: &str) -> f64 {
 }
 
 fn initial() -> (BodyState, f64) {
-    let r0 = R_EARTH_EQ + 400e3;
+    let r0 = WGS84_A + 400e3;
     let inc = 51.6f64.to_radians();
-    let v = (MU_EARTH / r0).sqrt();
+    let v = (EGM2008_GM / r0).sqrt();
     let s = BodyState::try_new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v * inc.cos(), v * inc.sin()), 1.0).unwrap();
-    (s, 2.0 * std::f64::consts::PI * (r0.powi(3) / MU_EARTH).sqrt())
+    (s, 2.0 * std::f64::consts::PI * (r0.powi(3) / EGM2008_GM).sqrt())
 }
 
 fn potential_j2(r: &Vector3<f64>) -> f64 {
     let rn = r.norm();
     let sin_phi = r.z / rn;
     let p2 = 0.5 * (3.0 * sin_phi * sin_phi - 1.0);
-    -MU_EARTH / rn * (1.0 - J2 * (R_EARTH_EQ / rn).powi(2) * p2)
+    -EGM2008_GM / rn * (1.0 - egm2008_j2() * (EGM2008_A / rn).powi(2) * p2)
 }
 
 /// Max relative drift of (energy, angular-momentum measure) over one period.
 fn run(dt: f64, j2: bool) -> (f64, f64) {
     let (mut s, period) = initial();
     let inertia = Matrix3::identity();
-    let energy = |s: &BodyState| 0.5 * s.v.norm_squared() + if j2 { potential_j2(&s.r) } else { -MU_EARTH / s.r.norm() };
+    let energy = |s: &BodyState| 0.5 * s.v.norm_squared() + if j2 { potential_j2(&s.r) } else { -EGM2008_GM / s.r.norm() };
     let mom = |s: &BodyState| {
         let h = s.r.cross(&s.v);
         if j2 { h.z } else { h.norm() }

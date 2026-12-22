@@ -410,6 +410,9 @@ fn c104_yaml_constants_equal_code() {
     for (i, c) in GMST_MINUS_ERA_ARCSEC.into_iter().enumerate() {
         assert_eq!(yv(&doc, "gmst", &format!("c{i}")), c, "earth.yaml gmst.c{i}");
     }
+    // J2 of env::gravity, and the rounded WGS84/EGM96 value of spec section 3.3.
+    assert_eq!(egm2008_j2(), -unnormalised_zonal(2).unwrap());
+    assert!((egm2008_j2() - 1.08263e-3).abs() < 5e-9);
     // Derived values in the yaml agree with the code to their printed digits.
     assert!((yv(&doc, "wgs84", "b") - wgs84_b()).abs() < 1e-4);
     assert!((yv(&doc, "wgs84", "e2") - wgs84_e2()).abs() < 1e-14);

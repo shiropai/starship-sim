@@ -10,7 +10,8 @@ pub use flight_env::{environment, parts, read, starbase, undulation};
 use serde_json::Value as Json;
 use serde_yaml::Value;
 use starship_core::aero::table::CoeffTable;
-use starship_core::env::constants::{G0, R_EARTH_EQ};
+use starship_core::env::constants::G0;
+use starship_core::env::earth::WGS84_A;
 use starship_core::env::earth::Geodetic;
 use starship_core::env::us1976::P0;
 use starship_core::gnc::ascent::{Target, Vehicle};
@@ -190,10 +191,10 @@ pub fn ship_start() -> ShipStart {
     let thrust = val(&a, "vehicle_v3.thrust");
     ShipStart {
         target: Target {
-            r_apogee: R_EARTH_EQ + val(&v, "flights.flight11.orbit.apogee_altitude"),
-            r_perigee: R_EARTH_EQ + val(&a, "target.perigee_altitude"),
+            r_apogee: WGS84_A + val(&v, "flights.flight11.orbit.apogee_altitude"),
+            r_perigee: WGS84_A + val(&a, "target.perigee_altitude"),
             inclination: val(&v, "flights.flight11.orbit.inclination").to_radians(),
-            r_cutoff: R_EARTH_EQ + val(&a, "target.cutoff_altitude"),
+            r_cutoff: WGS84_A + val(&a, "target.cutoff_altitude"),
         },
         engines: Vehicle { thrust, mdot: thrust / (val(&a, "vehicle_v3.isp_vac") * G0) },
         prediction_step: 0.05,

@@ -15,7 +15,7 @@
 //! such. data/reports/convergence_steps.json is current.
 
 use nalgebra::{Matrix3, Vector3};
-use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{EGM2008_GM, WGS84_A};
 use starship_core::env::gravity::accel;
 use starship_core::gnc::ascent::{try_frame, try_initial_guess, try_predict, try_solve, try_target_plane_normal, State, Target, Vehicle};
 use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
@@ -31,15 +31,15 @@ fn setup() -> (State, Vector3<f64>, Target, Vehicle, f64) {
     let (v, a) = (yaml("vehicle.yaml"), yaml("ascent.yaml"));
     let inc = value(&v, "flights.flight11.orbit.inclination").to_radians();
     let tgt = Target {
-        r_apogee: R_EARTH_EQ + value(&v, "flights.flight11.orbit.apogee_altitude"),
-        r_perigee: R_EARTH_EQ + value(&a, "target.perigee_altitude"),
+        r_apogee: WGS84_A + value(&v, "flights.flight11.orbit.apogee_altitude"),
+        r_perigee: WGS84_A + value(&a, "target.perigee_altitude"),
         inclination: inc,
-        r_cutoff: R_EARTH_EQ + value(&a, "target.cutoff_altitude"),
+        r_cutoff: WGS84_A + value(&a, "target.cutoff_altitude"),
     };
     let thrust = value(&a, "vehicle_v3.thrust");
     let veh = Vehicle { thrust, mdot: thrust / (value(&a, "vehicle_v3.isp_vac") * 9.80665) };
     let lat = value(&a, "initial_state.latitude").to_radians();
-    let r0 = (R_EARTH_EQ + value(&a, "initial_state.altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
+    let r0 = (WGS84_A + value(&a, "initial_state.altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
     let up = r0.normalize();
     let n0 = try_target_plane_normal(&r0, &Vector3::new(0.0, 1.0, 0.0), inc).unwrap();
     let hor = n0.cross(&up).normalize();
@@ -75,11 +75,11 @@ fn powered_closed(dt: f64) -> Vector3<f64> {
 }
 
 fn coast(dt: f64) -> Vector3<f64> {
-    let r0 = R_EARTH_EQ + 400e3;
+    let r0 = WGS84_A + 400e3;
     let inc = 51.6f64.to_radians();
-    let v = (MU_EARTH / r0).sqrt();
+    let v = (EGM2008_GM / r0).sqrt();
     let mut s = BodyState::try_new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, v * inc.cos(), v * inc.sin()), 1.0).unwrap();
-    let period = 2.0 * std::f64::consts::PI * (r0.powi(3) / MU_EARTH).sqrt();
+    let period = 2.0 * std::f64::consts::PI * (r0.powi(3) / EGM2008_GM).sqrt();
     let t_end = (period / 51.2).floor() * 51.2; // a common end time for every step // a common end time for every step
     let steps = (t_end / dt).round() as usize;
     let inertia = Matrix3::identity();
