@@ -19,7 +19,6 @@
 //! Every threshold is fixed below with its reason, before the run.
 
 use starship_core::env::dispersion::{dispersed_wind, try_dispersed_wind, WindDispersion};
-use starship_core::env::us1976::R0;
 use starship_core::env::wind::*;
 use std::f64::consts::PI;
 
@@ -510,9 +509,17 @@ fn levels(stats: &serde_json::Value, month: Option<usize>) -> Vec<WindLevel> {
         .collect()
 }
 
-/// Geometric height of geopotential height H (US1976, r0 = 6 356 766 m).
+/// Geodetic latitude of Starbase [rad] (data/vehicle.yaml), as in the atmosphere
+/// model's site.
+fn lat() -> f64 {
+    let v: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap();
+    v["launch_site"]["starbase_latitude"]["value"].as_f64().unwrap().to_radians()
+}
+
+/// Height of geopotential height `h` with the gravity of the site (D-112;
+/// checked in C105_geopotential_height.rs).
 fn geometric(h: f64) -> f64 {
-    R0 * h / (R0 - h)
+    starship_core::env::earth::geometric_height(h, lat())
 }
 
 #[test]
@@ -526,14 +533,14 @@ fn c105_wind_mean_profile() {
     // geopotential: tolerance 1e-9 m/s); halfway in geopotential height it
     // returns the average of the two levels (1e-9).
     for l in &lv {
-        let m = try_mean_wind(&lv, geometric(l.gph_m)).unwrap();
+        let m = try_mean_wind(&lv, geometric(l.gph_m), lat()).unwrap();
         for (a, b) in [(m.u, l.u_mean), (m.v, l.v_mean), (m.u_sd, l.u_sd), (m.v_sd, l.v_sd)] {
             assert!((a - b).abs() < 1e-9, "level {} m': {a} vs {b}", l.gph_m);
         }
         assert_eq!(m.flag, IGRA_FLAG);
     }
     for w in lv.windows(2) {
-        let m = mean_wind(&lv, geometric(0.5 * (w[0].gph_m + w[1].gph_m))).unwrap();
+        let m = mean_wind(&lv, geometric(0.5 * (w[0].gph_m + w[1].gph_m)), lat()).unwrap();
         assert!((m.u - 0.5 * (w[0].u_mean + w[1].u_mean)).abs() < 1e-9);
         assert!((m.v - 0.5 * (w[0].v_mean + w[1].v_mean)).abs() < 1e-9);
     }
@@ -541,39 +548,39 @@ fn c105_wind_mean_profile() {
     // misses the stored values at the upper levels (z − H ≈ 175 m at 35.6
     // km), by more than the tolerance above.
     let top = lv.last().unwrap();
-    let naive = mean_wind(&lv, top.gph_m).unwrap();
+    let naive = mean_wind(&lv, top.gph_m, lat()).unwrap();
     assert!((naive.u - top.u_mean).abs() > 1e-6);
     // Outside the levels there is no data.
-    assert!(mean_wind(&lv, geometric(lv[0].gph_m) - 1.0).is_none());
-    assert!(mean_wind(&lv, geometric(top.gph_m) + 1.0).is_none());
-    assert!(try_mean_wind(&lv, 50_000.0).is_err());
+    assert!(mean_wind(&lv, geometric(lv[0].gph_m) - 1.0, lat()).is_none());
+    assert!(mean_wind(&lv, geometric(top.gph_m) + 1.0, lat()).is_none());
+    assert!(try_mean_wind(&lv, 50_000.0, lat()).is_err());
     // Monthly blocks build too (January).
     let jan = levels(&st, Some(0));
-    assert!(try_mean_wind(&jan, 10_000.0).is_ok());
+    assert!(try_mean_wind(&jan, 10_000.0, lat()).is_ok());
 
     // Dispersion (truth atmosphere only): u + k_u σ_u, v + k_v σ_v.
     let d = WindDispersion { k_u: 1.0, k_v: -2.0 };
     for l in &lv[..lv.len() - 1] {
-        let m = try_dispersed_wind(&lv, &d, geometric(l.gph_m)).unwrap();
+        let m = try_dispersed_wind(&lv, &d, geometric(l.gph_m), lat()).unwrap();
         assert!((m.u - (l.u_mean + l.u_sd)).abs() < 1e-9);
         assert!((m.v - (l.v_mean - 2.0 * l.v_sd)).abs() < 1e-9);
         assert_eq!(m.flag, IGRA_FLAG);
     }
     let z = 12_000.0;
-    assert_eq!(dispersed_wind(&lv, &WindDispersion::default(), z), mean_wind(&lv, z));
-    assert!(try_dispersed_wind(&lv, &WindDispersion { k_u: f64::NAN, k_v: 0.0 }, z).is_err());
+    assert_eq!(dispersed_wind(&lv, &WindDispersion::default(), z, lat()), mean_wind(&lv, z, lat()));
+    assert!(try_dispersed_wind(&lv, &WindDispersion { k_u: f64::NAN, k_v: 0.0 }, z, lat()).is_err());
 
     // Checked entry points reject bad levels.
     let mut bad = lv.clone();
     bad.swap(2, 3);
-    assert!(try_mean_wind(&bad, 1000.0).is_err());
+    assert!(try_mean_wind(&bad, 1000.0, lat()).is_err());
     let mut bad = lv.clone();
     bad[4].u_sd = -1.0;
-    assert!(try_mean_wind(&bad, 1000.0).is_err());
+    assert!(try_mean_wind(&bad, 1000.0, lat()).is_err());
     let mut bad = lv.clone();
     bad[4].v_mean = f64::NAN;
-    assert!(try_mean_wind(&bad, 1000.0).is_err());
-    assert!(try_mean_wind(&[], 1000.0).is_err());
+    assert!(try_mean_wind(&bad, 1000.0, lat()).is_err());
+    assert!(try_mean_wind(&[], 1000.0, lat()).is_err());
     println!("C105 wind: mean profile {} levels, {:.0}–{:.0} m geometric, flag {}", lv.len(), geometric(lv[0].gph_m), geometric(top.gph_m), IGRA_FLAG);
 }
 
@@ -850,13 +857,13 @@ fn c105_flight_day_mean_wind_from_era5() {
         // outside, where the held value or the zero applies.)
         for l in prof.iter().filter(|l| l.zh_m < era_top) {
             let h = if l.zh_m == bottom { l.zh_m + 1e-3 } else { l.zh_m };
-            let m = try_flight_day_mean_wind(&prof, flag, geometric(h)).unwrap();
+            let m = try_flight_day_mean_wind(&prof, flag, geometric(h), lat()).unwrap();
             let tol = if l.zh_m == bottom { 1e-3 } else { 1e-9 };
             assert!((m.u - l.u).abs() < tol && (m.v - l.v).abs() < tol, "Flight {f} at {} m'", l.zh_m);
             assert_eq!(m.flag, flag);
         }
         let lt = prof.last().unwrap();
-        let m = flight_day_mean_wind(&prof, flag, geometric(era_top) - 1e-3).unwrap();
+        let m = flight_day_mean_wind(&prof, flag, geometric(era_top) - 1e-3, lat()).unwrap();
         assert!((m.u - lt.u).abs() < 1e-3 && (m.v - lt.v).abs() < 1e-3 && m.flag == flag, "Flight {f} at the ERA5 top");
         // Time blend recomputed by hand at the bottom and top levels.
         for k in [0, 36] {
@@ -864,17 +871,17 @@ fn c105_flight_day_mean_wind_from_era5() {
             assert!((prof[k].u - (a.u * (1.0 - w) + b.u * w)).abs() < 1e-12 && (prof[k].v - (a.v * (1.0 - w) + b.v * w)).abs() < 1e-12);
         }
         // Below the lowest level: that level's wind, flagged 【推導】.
-        let m = flight_day_mean_wind(&prof, flag, 0.0).unwrap();
+        let m = flight_day_mean_wind(&prof, flag, 0.0, lat()).unwrap();
         assert!(bottom > 0.0, "Flight {f}: 1000 hPa above the ground");
         assert_eq!((m.u, m.v, m.flag), (prof[0].u, prof[0].v, BELOW_ERA5_FLAG));
         // Above the ERA5 top: zero with the 【找不到】 flag (listed for C35).
-        let m = flight_day_mean_wind(&prof, flag, geometric(era_top) + 1.0).unwrap();
+        let m = flight_day_mean_wind(&prof, flag, geometric(era_top) + 1.0, lat()).unwrap();
         assert_eq!((m.u, m.v, m.flag), (0.0, 0.0, NO_DATA_FLAG));
         // Not the IGRA climatology: at the IGRA top the flight-day wind is the
         // ERA5 value, whatever the climatological mean is (reported).
         let z = geometric(igra_top);
-        let fd = flight_day_mean_wind(&prof, flag, z).unwrap();
-        let clim = mean_wind(&lv, z).unwrap();
+        let fd = flight_day_mean_wind(&prof, flag, z, lat()).unwrap();
+        let clim = mean_wind(&lv, z, lat()).unwrap();
         assert_eq!(fd.flag, flag);
         report.push(format!("F{f} ERA5 − IGRA mean at {igra_top:.0} m': Δu {:+.1} Δv {:+.1}; 1000 hPa at {bottom:.0} m'; zero above {era_top:.0} m' (【找不到】)", fd.u - clim.u, fd.v - clim.v));
     }
@@ -884,31 +891,31 @@ fn c105_flight_day_mean_wind_from_era5() {
     let (liftoff, an) = era5_flight(&csv, 7);
     let w = (minutes(&liftoff) - minutes(&an[0].0)) as f64 / 60.0;
     let prof = era5_time_blend(&an[0].1, &an[1].1, w);
-    let joined = |z: f64| mean_wind(&lv, z).unwrap_or_else(|| flight_day_mean_wind(&prof, ERA5_FLAG, z).unwrap());
+    let joined = |z: f64| mean_wind(&lv, z, lat()).unwrap_or_else(|| flight_day_mean_wind(&prof, ERA5_FLAG, z, lat()).unwrap());
     let l = prof[5];
     assert!((joined(geometric(l.zh_m)).u - l.u).abs() > 1e-6, "the join should differ from the flight-day wind");
     // (2) Reading ERA5 geopotential heights as geometric heights misses the
     // stored wind at the upper levels (z − H ≈ 350 m at 47 km).
     let l = an[0].1[an[0].1.len() - 2];
-    let naive = flight_day_mean_wind(&an[0].1, ERA5_FLAG, l.zh_m).unwrap();
+    let naive = flight_day_mean_wind(&an[0].1, ERA5_FLAG, l.zh_m, lat()).unwrap();
     assert!((naive.u - l.u).abs() > 1e-6);
     // Flight 15: no liftoff time in the manifest, so no ERA5 flight-day
     // profile in the extract; it is flagged (its flight-day wind would come
     // from the radiosonde of the day, not in this PR).
     assert!(!csv.lines().skip(1).any(|r| r.starts_with("15,")));
-    assert!(flight_day_mean_wind(&[], NO_LIFTOFF_FLAG, 1000.0).is_none());
+    assert!(flight_day_mean_wind(&[], NO_LIFTOFF_FLAG, 1000.0, lat()).is_none());
     assert!(NO_LIFTOFF_FLAG.contains("無升空時刻") && ERA5T_FLAG.contains("ERA5T 初步"));
     assert!(ERA5_FLAG.contains("Contains modified Copernicus Climate Change Service information"));
     assert!(BELOW_ERA5_FLAG.contains("【推導】") && NO_DATA_FLAG.contains("【找不到】"));
     // Domain.
-    assert!(try_flight_day_mean_wind(&[], ERA5_FLAG, 1000.0).is_err());
+    assert!(try_flight_day_mean_wind(&[], ERA5_FLAG, 1000.0, lat()).is_err());
     let mut bad = an[0].1.clone();
     bad.swap(3, 4);
-    assert!(try_flight_day_mean_wind(&bad, ERA5_FLAG, 40_000.0).is_err());
+    assert!(try_flight_day_mean_wind(&bad, ERA5_FLAG, 40_000.0, lat()).is_err());
     let mut nan = an[0].1.clone();
     nan[2].u = f64::NAN;
-    assert!(try_flight_day_mean_wind(&nan, ERA5_FLAG, 40_000.0).is_err());
-    assert!(try_flight_day_mean_wind(&an[0].1, ERA5_FLAG, f64::NAN).is_err());
+    assert!(try_flight_day_mean_wind(&nan, ERA5_FLAG, 40_000.0, lat()).is_err());
+    assert!(try_flight_day_mean_wind(&an[0].1, ERA5_FLAG, f64::NAN, lat()).is_err());
     for r in &report {
         println!("C105 flight-day wind: {r}");
     }
@@ -965,7 +972,7 @@ fn c105_flight_day_wind_reaches_10_m() {
             let low = surface_wind_level(s.zsfc_m, s.u10, s.v10);
             let full = try_with_surface_wind(low, prof).unwrap();
             assert_eq!(full.len(), 38);
-            let at = |h: f64| try_flight_day_mean_wind(&full, flag, geometric(h)).unwrap();
+            let at = |h: f64| try_flight_day_mean_wind(&full, flag, geometric(h), lat()).unwrap();
             let m = at(s.zsfc_m + 10.0 + 1e-6);
             assert!((m.u - s.u10).abs() < 1e-6 && (m.v - s.v10).abs() < 1e-6 && m.flag == flag, "Flight {f} at 10 m");
             let m = at(0.5 * (low.zh_m + prof[0].zh_m));
@@ -973,11 +980,11 @@ fn c105_flight_day_wind_reaches_10_m() {
             let m = at(s.zsfc_m);
             assert_eq!((m.u, m.v, m.flag), (s.u10, s.v10, BELOW_ERA5_FLAG));
             for l in &prof[1..36] {
-                assert_eq!(at(l.zh_m), try_flight_day_mean_wind(prof, flag, geometric(l.zh_m)).unwrap());
+                assert_eq!(at(l.zh_m), try_flight_day_mean_wind(prof, flag, geometric(l.zh_m), lat()).unwrap());
             }
             // Counterexample: without the 10 m point the 1000 hPa wind is
             // held to the ground, which is stronger than the 10 m wind.
-            let held = flight_day_mean_wind(prof, flag, geometric(low.zh_m)).unwrap();
+            let held = flight_day_mean_wind(prof, flag, geometric(low.zh_m), lat()).unwrap();
             let (vh, v10) = (held.u.hypot(held.v), s.u10.hypot(s.v10));
             assert!(held.flag == BELOW_ERA5_FLAG && vh - v10 > 0.1, "Flight {f}: held {vh:.2} m/s, 10 m {v10:.2} m/s");
             println!("C105 10 m wind: F{f} {valid} 10 m {v10:.2} m/s, 1000 hPa {vh:.2} m/s at {depth:.0} m above the surface");

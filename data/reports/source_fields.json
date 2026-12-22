@@ -1,15 +1,15 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 96,
+ "total": 111,
  "missing_counts": {
   "title": 0,
-  "publisher": 2,
-  "date": 18,
+  "publisher": 6,
+  "date": 19,
   "url": 0,
-  "read": 49,
+  "read": 55,
   "url_not_http": 0
  },
- "complete": 36,
+ "complete": 41,
  "sources": [
   {
    "file": "data/aero_analogs.yaml",
@@ -408,6 +408,287 @@
     }
    },
    "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "EGM2008_GFC",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2008"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": [
+    "publisher"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "G14_EXCERPTS",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "IERS"
+    },
+    "date": {
+     "field": null,
+     "hint": "2015"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "IAU_2015_B3",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "IAU"
+    },
+    "date": {
+     "field": null,
+     "hint": "2015"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "IERS_TN36",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "IERS"
+    },
+    "date": {
+     "field": null,
+     "hint": "2010"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "JPL_HORIZONS_MOON",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "JPL_HORIZONS_SUN",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "NASA_LIBRATE_1988",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1988"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "USNO_GAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": [
+    "publisher",
+    "date"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "USNO_SUN_APPROX",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2000"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": [
+    "publisher"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "WGS84_TR8350_2",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "1984"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": [
+    "publisher"
+   ]
   },
   {
    "file": "data/entry.yaml",
@@ -1395,6 +1676,35 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "id": "BC98_04",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Rocketdyne"
+    },
+    "date": {
+     "field": null,
+     "hint": "1998"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
    "id": "BLM1994",
    "fields": {
     "title": {
@@ -1675,6 +1985,64 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "id": "NASA_TM_2010_216246",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2010"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "NASA_TM_2010_216247",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2010"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
    "id": "NATO_AVT150_TURBO",
    "fields": {
     "title": {
@@ -1728,6 +2096,64 @@
     }
    },
    "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "NTRS_20000091015",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "AIAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2000"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "NTRS_20100033271",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA (NTRS)"
+    },
+    "date": {
+     "field": null,
+     "hint": "2010"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
   },
   {
    "file": "data/vehicle.yaml",
