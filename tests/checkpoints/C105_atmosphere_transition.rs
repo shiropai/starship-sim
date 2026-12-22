@@ -17,7 +17,7 @@
 //! pages. Page numbers are printed report pages, PDF pages in brackets.
 
 use starship_core::env::dispersion::{
-    fairing_weight, try_faired, AtmosphereConfig, ExtremeRow, NominalAtmosphere, TrueAtmosphere, FAIR_LOWER_M, FAIR_UPPER_M,
+    fairing_weight, try_faired, AtmosphereConfig, CvRow, NominalAtmosphere, TrueAtmosphere, FAIR_LOWER_M, FAIR_UPPER_M,
 };
 use starship_core::env::nrlmsise00::{gtd7, Input, SpaceWeather, Switches};
 use starship_core::env::us1976::{self, try_at_geometric, try_mean_free_path, try_viscosity};
@@ -35,15 +35,12 @@ fn day_of_year(y: i32, m: u32, d: u32) -> i32 {
 }
 
 /// Day inputs of one flight's entry, read from data/entry.yaml
-/// (space_weather and interface_states). The entry date is the one the
-/// f107 note states ("... the day before the entry day YYYY-MM-DD UTC").
+/// (space_weather and interface_states). The entry date is its msis_day.
 fn space_weather(flight: &str) -> SpaceWeather {
     let e = yaml("data/entry.yaml");
     let sw = &e["space_weather"][flight];
     let v = |k: &str| sw[k]["value"].as_f64().unwrap();
-    let note = sw["f107"]["note"].as_str().unwrap();
-    let i = note.find("entry day ").expect("f107 note names the entry day") + "entry day ".len();
-    let date = &note[i..i + 10];
+    let date = sw["msis_day"].as_str().expect("msis_day");
     let (y, m, d) = (date[0..4].parse().unwrap(), date[5..7].parse().unwrap(), date[8..10].parse().unwrap());
     let t_plus = e["interface_states"][flight]["t_plus"]["value"].as_f64().unwrap();
     let sec = (v("launch_utc_seconds_of_day") + t_plus).rem_euclid(86_400.0);
@@ -60,17 +57,15 @@ fn site(sw: SpaceWeather) -> AtmosphereConfig {
     }
 }
 
-fn extremes() -> Vec<ExtremeRow> {
-    let y = yaml("data/reference/tm2008_ksc_density_extremes.yaml");
+/// TM-2008-215633 Table 3-15 σ(ρ)/ρ rows (D-82 review 1 ruling (a): only the
+/// row type changes; the assertions keep their meaning).
+fn extremes() -> Vec<CvRow> {
+    let y = yaml("data/reference/tm2008_table3_15.yaml");
     y["rows"]
         .as_sequence()
         .unwrap()
         .iter()
-        .map(|r| ExtremeRow {
-            altitude_km: r["altitude_km"].as_f64().unwrap(),
-            max_percent: r["max_percent"].as_f64().unwrap(),
-            min_percent: r["min_percent"].as_f64().unwrap(),
-        })
+        .map(|r| CvRow { altitude_km: r["altitude_km"].as_f64().unwrap(), cv_percent: r["cv_density_percent"].as_f64().unwrap() })
         .collect()
 }
 
@@ -250,10 +245,10 @@ fn c105_truth_and_nominal_atmospheres_are_set_separately() {
     // Above 80 km the day inputs matter and differ between the two settings.
     let (t, n) = (truth0.try_at(100_000.0).unwrap().density, nominal.try_at(100_000.0).unwrap().density);
     assert!((t / n - 1.0).abs() > 1e-3, "flight 10 and flight 15 day inputs give {t:e} and {n:e} at 100 km");
-    // Dispersion scales truth only: at 50 km, k = 1 gives 1 + 21.3/300
-    // (TM-2008-215633 Table 3-14, 50 km row, |min| = 21.3 %).
+    // Dispersion scales truth only: at 50 km, k = 1 gives 1 + 6.27/100
+    // (TM-2008-215633 Table 3-15, 50 km row, σ(ρ)/ρ = 6.27 %).
     let r = truth1.try_at(50_000.0).unwrap().density / nominal.try_at(50_000.0).unwrap().density;
-    assert!((r - (1.0 + 21.3 / 300.0)).abs() < 1e-14, "ratio {r}");
+    assert!((r - (1.0 + 6.27 / 100.0)).abs() < 1e-14, "ratio {r}");
     // No dispersion data above 90 km: an error with k ≠ 0, not an extrapolation.
     assert!(truth1.try_at(95_000.0).is_err());
     assert!(truth0.try_at(95_000.0).is_ok());

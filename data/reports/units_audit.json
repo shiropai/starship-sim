@@ -27,16 +27,16 @@
    "exact": true
   }
  },
- "total": 484,
+ "total": 544,
  "by_kind": {
   "none": 1,
-  "numerical": 43,
-  "physical": 440
+  "numerical": 49,
+  "physical": 494
  },
  "by_class": {
-  "si": 418,
-  "accepted": 56,
-  "converted": 10,
+  "si": 459,
+  "accepted": 63,
+  "converted": 22,
   "nonconforming": 0,
   "missing": 0
  },
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 97
+   "count": 137
   },
   "%": {
    "class": "accepted",
@@ -74,7 +74,7 @@
     "SP811_APPB"
    ],
    "to_si": 3.28083989501,
-   "count": 1
+   "count": 3
   },
   "Hz": {
    "class": "si",
@@ -196,7 +196,7 @@
    "flags": [
     "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
    ],
-   "count": 28
+   "count": 29
   },
   "deg/s": {
    "class": "accepted",
@@ -247,6 +247,36 @@
     "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
    ],
    "count": 2
+  },
+  "deg^-1": {
+   "class": "accepted",
+   "symbols": [
+    "deg^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 57.2957795131,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 3
+  },
+  "deg^-2": {
+   "class": "accepted",
+   "symbols": [
+    "deg^-2"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 3282.80635001,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 3
   },
   "kg": {
    "class": "si",
@@ -320,7 +350,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 43
+   "count": 44
   },
   "m/s": {
    "class": "si",
@@ -414,7 +444,7 @@
     "SWPC_F107"
    ],
    "to_si": 1e-22,
-   "count": 8
+   "count": 18
   }
  },
  "listed": []

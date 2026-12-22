@@ -64,6 +64,31 @@
     "C84"
    ],
    "flag": "simulated, ⚠ 模型調整（超出類比不確定度）: turbine_inlet_temperature_fpb (+131.84 K vs analog); turbine_inlet_temperature_opb unchanged (0 K)"
+  },
+  {
+   "id": "MA-003",
+   "date": "2026-12-20",
+   "decision": "docs/duet-review/D-81-review-1.md",
+   "trigger_checkpoint": "C76",
+   "triggered_by": {
+    "kind": "theory",
+    "checkpoint": "C76",
+    "allocation_row": null,
+    "note": "Comparison with the exact similarity solutions of NACA Report 1379 (1958); no flight or hold-out data involved. Supervisor ruling (b) in D-81 review 1; registered here 2026-12-22."
+   },
+   "gap": "Swept-cylinder stagnation-line heating, TP-2914 eq. (41) cos Λ law: 1.083-1.289 x NACA 1379 Table III(b) (Pr 0.7, cold wall, sweep 38-67 deg), outside the +/-25 % band of decision 0009 at the largest sweep.",
+   "change": "⚠ 模型調整：後掠圓柱駐點線加熱隨後掠角的變化，由 TP-2914 式 (41) 的 cos Λ 改為由同一報告式 (36) 推導的關係，依原文判別式選用式 (36a) 或 (36b)；零後掠角的數值不變。",
+   "physical_reason": "Eq. (41) is a closed form of eq. (36). Deriving the sweep dependence from eq. (36) keeps the Newtonian stagnation pressure (cos^2) and velocity gradient (cos) of the chordwise flow and the wall density-viscosity ratio, and switches the exponent where the source says so. Result: 1.023-1.038 x NACA 1379 at Pr 0.7 and 0.873-0.981 at Pr 1 (tests/checkpoints/C76_swept_cylinder_heating.rs).",
+   "sources": [
+    "Tauber, NASA TP-2914, eqs. (36), (36a), (36b), (39a), (39b), (41), pp. 5-7",
+    "Reshotko & Beckwith, NACA Report 1379 (1958), eq. (68), Table III(a), (b)"
+   ],
+   "conservation": "No balance equation is changed; the zero-sweep heat flux equals eq. (41) (cold wall) and the flux goes to zero with the enthalpy difference.",
+   "holdout_data_used": false,
+   "affected_checkpoints": [
+    "C76"
+   ],
+   "flag": "⚠ 模型調整: swept-cylinder heating at non-zero sweep (core::thermo::stagnation::tauber_swept_cylinder)"
   }
  ]
 }

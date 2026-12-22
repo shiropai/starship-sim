@@ -8,7 +8,8 @@
 // photo is listed with a URL and whose scale basis, measurement and uncertainty
 // are written, or be a modelling convention whose source is cited and whose
 // note says the real value is not published (the Raptor bell fraction, NASA
-// SP-8120). Entries with none of these are counted; C62 needs the count to be 0.
+// SP-8120). Entries with none of these are counted.
+// Pass (this part of C62): that count is 0, and the source fixes below (items 1-4) hold.
 // Dimensions copied from a flagged value (unofficial, simulated or resting on
 // one) are reported, so the page can show the flag next to the model size.
 // Each rule has a counterexample that it must reject.
