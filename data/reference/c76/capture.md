@@ -184,3 +184,23 @@ NACA TN 3513 (Reshotko and Cohen, 1955), the theory TN D-5121 used for its calcu
 product of density and viscosity constant through the layer and equal to the wall's; fig. 1(b), p. 15 (PDF p. 16),
 Nu/sqrt(Re_w) about 0.61 at t_w/t_0 = 0, 0.62 at 0.2, 0.64 at 0.6, 0.66 at 1 (read by eye). Used only to look for the
 cause of the failed comparison.
+
+## Part 9: axisymmetric stagnation point, measured in air (ruling 47, 2026-12-23)
+
+Files: `tn4354_table1a.csv` (table, page image), `tn_d4255_fig4.csv`, `tn_d777_fig5.csv` (digitised). Selection and
+gates: docs/findings/C76_axisymmetric_stagnation_method.md, fixed before any figure was read.
+
+| Source | PDF SHA-256 |
+|---|---|
+| NACA TN 4354, https://ntrs.nasa.gov/citations/19930085227 | a770bdecba03455dbd4126faaf806dca7e7978f063524c0fa5bb0db55b92b78b |
+| NASA TN D-4255, https://ntrs.nasa.gov/citations/19680002343 | 800f6aeba971a2730f43cefa1063a54d150adbf74748e7ce84696f4f3ce6ed0d |
+| NASA TN D-777, https://ntrs.nasa.gov/citations/20040047120 | a40966dd927433014bf4be1830e3c13b8fc858454e7d112b5b4d2e49d8051d81 |
+
+Digitising: 600 dpi; the shape of the symbol (square or disc 50 px, ring 66 px) fitted to the page, twice with
+different sizes and grey levels. TN D-777 is read between the four grid lines around each point, TN D-4255 from straight
+lines through all axis ticks (largest residual 0.047 MJ/kg and 0.008). The two readings differ by at most 2 ft/s and
+4 Btu/(ft2 s), and by 0.01 MJ/kg and 0.004. The means are stored. A first reading by bounding boxes was dropped before any
+use: symbols that touch each other or a grid line made the boxes too wide.
+
+While the unit on the axis of TN D-4255 was checked, the formula was estimated by hand at one point (about 0.66 of the
+measured value). The list and the gates had been committed before that and were not changed.
