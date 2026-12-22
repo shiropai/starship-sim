@@ -1,6 +1,6 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 112,
+ "total": 116,
  "missing_counts": {
   "title": 0,
   "publisher": 6,
@@ -9,7 +9,7 @@
   "read": 55,
   "url_not_http": 0
  },
- "complete": 42,
+ "complete": 46,
  "sources": [
   {
    "file": "data/aero_analogs.yaml",
@@ -1058,6 +1058,87 @@
   },
   {
    "file": "data/entry.yaml",
+   "id": "RAO_CHEN_1992",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "REA_PUTNAM_2007",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "AIAA"
+    },
+    "date": {
+     "field": "date",
+     "hint": "2007"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "SLC37_DRAFT_EIS",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": "2025-04"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
    "id": "TPSX_RCG",
    "fields": {
     "title": {
@@ -1673,6 +1754,33 @@
    "missing": [
     "read"
    ]
+  },
+  {
+   "file": "data/tower.yaml",
+   "id": "S3A_V3_UPDATE",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",
