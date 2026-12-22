@@ -63,9 +63,9 @@ allocation:
   - { id: A6,  item: "V3 ascent timeline (product validation, Nicholas 12/4 V3-only): extrapolation of the V2-calibrated model (A1, A3) plus official V3 changes (spec §16.7); Flights 13 and 15 are pure hold-out and never tune any V3 value", checkpoints: [C28], config: v3, calibrate: [], validate: [flight13, flight15], tunable: [], gate: interval, report_only_intervals: [meco_to_hot_staging] }
   - { id: A7,  item: "Flight 12 (fault-injection case)", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A8,  item: "V3 booster recovery", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
-  - { id: A9,  item: "Ship tower catch (Flight 15, Pad 2 tower; Pad 1 arm values not usable directly)", checkpoints: [C36], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
+  - { id: A9,  item: "Ship tower catch (Flight 15, Pad 2 tower; Pad 1 arm values only as analog, never as a gate or reference, ruling 30)", checkpoints: [C36], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A10, item: "Entry interface state (boundary condition)", checkpoints: [C76], config: mixed, calibrate: [], validate: [], boundary: [flight10, flight11, flight13, flight15], tunable: [], gate: report_only }
-  - { id: A11, item: "Tower arm motion (video measurement, Pad 1 tower; gate |d| <= 2*sqrt(u1^2+u2^2))", checkpoints: [C77], config: tower, calibrate: [flight5, flight7], validate: [flight8], tunable: [], gate: threshold }
+  - { id: A11, item: "Tower arm motion (video measurement, Pad 1 tower; the official Flight 5 and 7 views are side-on and give no arm angle, ruling 30; gate |d| <= 2*sqrt(u1^2+u2^2))", checkpoints: [C77], config: tower, calibrate: [flight5, flight7], validate: [flight8], tunable: [], gate: threshold }
   - { id: A12, item: "ONERA M6 wing", checkpoints: [C13], config: none, calibrate: [], validate: [], tunable: [], gate: threshold }
   - { id: A13, item: "Catch success rate (Monte Carlo)", checkpoints: [C36], config: none, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A14, item: "Raptor 2019 mass flow", checkpoints: [C26], config: raptor_2019, calibrate: [], validate: [], tunable: [], gate: threshold }
