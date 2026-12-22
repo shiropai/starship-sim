@@ -9,9 +9,15 @@ export type FromWorker =
   | { type: 'snapshot'; data: Float64Array }
   | { type: 'error'; message: string };
 
-/** Snapshot field indices (must match core/src/lib.rs SNAPSHOT layout v2). */
-export const SNAP = { VERSION: 0, T: 1, STEPS: 2, CONFIG: 3 } as const;
-export const SNAPSHOT_VERSION = 2;
+/** Snapshot field indices (must match core/src/lib.rs SNAPSHOT layout v3). */
+export const SNAP = {
+  VERSION: 0, T: 1, STEPS: 2, CONFIG: 3,
+  // Booster flight (C112). PHASE 0: none loaded, the fields after it are NaN.
+  PHASE: 4, MISSION_T: 5, RX: 6, RY: 7, RZ: 8, VX: 9, VY: 10, VZ: 11, MASS: 12, PROPELLANT: 13,
+  HEIGHT: 14, GROUND_SPEED: 15, FLIGHT_PATH: 16, PITCH: 17, ALPHA: 18, MACH: 19, DYNAMIC_PRESSURE: 20,
+  THROTTLE: 21, ENGINES: 22, THRUST: 23,
+} as const;
+export const SNAPSHOT_VERSION = 3;
 /** Config codes (core/src/lib.rs CONFIG_*), C83. */
 export const CONFIG_CODE: Record<string, number> = { block2: 0, v3: 1 };
 

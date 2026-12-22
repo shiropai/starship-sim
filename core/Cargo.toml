@@ -360,3 +360,7 @@ path = "../tests/checkpoints/C112_ascent_step.rs"
 [[test]]
 name = "C112_booster_flight"
 path = "../tests/checkpoints/C112_booster_flight.rs"
+
+[[test]]
+name = "C112_sim_step"
+path = "../tests/checkpoints/C112_sim_step.rs"

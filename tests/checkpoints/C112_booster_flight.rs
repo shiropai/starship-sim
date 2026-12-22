@@ -19,14 +19,13 @@
 
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
-use booster_stage::{ascent, engine_count, pad2, read, val, vehicle};
+use booster_stage::{ascent, engine_count, flight7, masses, pad2, programme, read, ship_dry_range, val, vehicle};
 use serde_json::{json, Value as Json};
 use serde_yaml::Value;
-use starship_core::aero::table::CoeffTable;
 use starship_core::env::constants::R_EARTH_EQ;
 use starship_core::env::earth::{geodetic_to_ecef, Geodetic, WGS84_A};
 use starship_core::gnc::ascent::{Target, Vehicle};
-use starship_core::math::{acos, asin, cos};
+use starship_core::math::acos;
 use starship_core::mission::ascent::Ascent;
 use starship_core::mission::booster::{BoosterFlight, Masses, Phase, Sample, ATTITUDE_FLAG};
 use starship_core::mission::programme::{LowSpeed, Programme, ThrottleLaw};
@@ -36,78 +35,6 @@ const START: f64 = -60.0;
 /// Ruling 28 section 2: the true cutoff speed may be up to about 40 m/s above
 /// the last common webcast reading; one run shows the effect.
 const LATE_CUTOFF: f64 = 40.0;
-
-fn report(path: &str) -> Json {
-    serde_json::from_str(&read(path)).unwrap()
-}
-
-/// Flight 7 inputs, all read from the files that measure or fit them.
-struct Flight7 {
-    pitch: CoeffTable,
-    cutoff_speed: f64,
-    cutoff_to_staging: f64,
-    engines_after_cutoff: u32,
-    plateau: f64,
-    plateau_range: [f64; 2],
-}
-
-fn flight7() -> Flight7 {
-    let table = report("data/reference/webcast/f7_ascent_commands.json");
-    let rows = table["rows"].as_array().unwrap();
-    let col = |k: &str| rows.iter().map(|r| r[k].as_f64().unwrap()).collect::<Vec<_>>();
-    let overlay = report("data/reference/webcast/f7_ascent_overlay.json");
-    let cutoff = overlay["rows"].as_array().unwrap().iter().find(|r| r["T"] == 152.0).unwrap()["speed_kmh"].as_f64().unwrap() / 3.6;
-    let f = vehicle();
-    let event = |k: &str| val(&f, &format!("flights.flight7.events.{k}"));
-    let c28 = report("data/reports/c28_calibration.json");
-    let hold = |v: &Json| v["accel_hold_mps2"].as_f64().unwrap();
-    let fits = [&c28["full_fit"]["nominal"], &c28["full_fit"]["cd_minus"], &c28["full_fit"]["cd_plus"], &c28["fallback"]["low"], &c28["fallback"]["high"]].map(hold);
-    Flight7 {
-        pitch: CoeffTable::new(vec![col("ground_speed_mps")], col("flight_path_deg").iter().map(|d| d.to_radians()).collect()),
-        cutoff_speed: cutoff,
-        cutoff_to_staging: event("hot_staging") - event("meco"),
-        engines_after_cutoff: 3,
-        plateau: fits[0],
-        plateau_range: [fits.iter().cloned().fold(f64::MAX, f64::min), fits.iter().cloned().fold(f64::MIN, f64::max)],
-    }
-}
-
-/// Launch azimuth from the Flight 11 inclination (unofficial guidance input):
-/// sin A = cos i / cos φ, as in data/ascent.yaml.
-fn azimuth(pad: &Geodetic) -> f64 {
-    asin(cos(val(&vehicle(), "flights.flight11.orbit.inclination").to_radians()) / cos(pad.lat))
-}
-
-fn programme(throttle: ThrottleLaw, low_speed: LowSpeed) -> Programme {
-    let f7 = flight7();
-    Programme {
-        pitch: f7.pitch,
-        low_speed,
-        azimuth: azimuth(&pad2()),
-        throttle,
-        tower_clear_height: val(&vehicle(), "tower.height"),
-        meco_speed: f7.cutoff_speed,
-        engines_after_meco: f7.engines_after_cutoff,
-        meco_to_staging: f7.cutoff_to_staging,
-    }
-}
-
-/// The two ends of the possible V3 Ship dry mass (C49).
-fn ship_dry_range() -> [f64; 2] {
-    let v3 = &report("data/reports/c49_dry_mass_range.json")["vehicles"]["vehicle_v3"];
-    [v3["six_engines_dry_kg"].as_f64().unwrap(), v3["largest_dry_mass_kg"].as_f64().unwrap()]
-}
-
-/// Official propellant capacities, assumed full.
-fn masses(ship_dry: Option<f64>) -> Masses {
-    let v = vehicle();
-    Masses {
-        booster_dry: val(&v, "super_heavy.dry_mass_block3"),
-        booster_propellant: val(&v, "super_heavy.propellant_mass_block3"),
-        ship_propellant: val(&v, "ship.propellant_mass_block3"),
-        ship_dry,
-    }
-}
 
 fn hold() -> ThrottleLaw {
     ThrottleLaw::HoldAcceleration(flight7().plateau)
@@ -147,8 +74,8 @@ fn c112_phases_follow_their_conditions() {
             order.push(f.phase);
             match f.phase {
                 Phase::Rising => assert!((s.t - COARSE).abs() < 1e-9, "released at T{:+.2}", s.t),
-                Phase::Pitching { clear_speed } => assert!(f.try_position().unwrap().h - pad.h >= clear && clear_speed == s.ground_speed && s.flight_path > 1.5),
-                Phase::AfterCutoff { since, .. } => {
+                Phase::Pitching => assert!(f.try_position().unwrap().h - pad.h >= clear && s.flight_path > 1.5),
+                Phase::AfterCutoff { since } => {
                     assert!(s.ground_speed >= cutoff && before.unwrap().ground_speed < cutoff);
                     cutoff_time = since;
                 }
@@ -158,7 +85,7 @@ fn c112_phases_follow_their_conditions() {
         }
         match f.phase {
             Phase::Held => assert!(s.engines == 0 && s.ground_speed < 1e-6),
-            Phase::Rising | Phase::Pitching { .. } => assert_eq!(s.engines, 33),
+            Phase::Rising | Phase::Pitching => assert_eq!(s.engines, 33),
             Phase::AfterCutoff { .. } => assert_eq!(s.engines, 3),
             _ => {}
         }
@@ -168,6 +95,9 @@ fn c112_phases_follow_their_conditions() {
     assert_eq!(end.phase, Phase::HotStaging);
     assert!((end.time() - cutoff_time - wait).abs() < COARSE + 1e-9);
     assert!(end.propellant() > 0.0);
+    // The last sample still carries the programme's angle, with the engines off.
+    let (s, last) = (end.try_sample().unwrap(), flight7().pitch.values.last().copied().unwrap());
+    assert!((s.pitch - last).abs() < 0.02 && s.alpha < 0.2 && s.throttle == 0.0 && s.thrust == 0.0, "{s:?}");
 }
 
 /// Flight-path angle and command when the Earth-relative speed passes `speed`.
@@ -201,8 +131,8 @@ fn c112_held_acceleration() {
     let (mut reached, mut worst) = (false, 0.0f64);
     let range = { let e = ascent().stage.engine.throttle; (e[0], e[e.len() - 1]) };
     fly(flight(ascent(), programme(hold(), LowSpeed::Linear), &heavy(), COARSE), |f, s| {
-        assert!((range.0..=range.1).contains(&s.throttle));
-        if matches!(f.phase, Phase::Pitching { .. }) {
+        assert!(s.engines == 0 || (range.0..=range.1).contains(&s.throttle));
+        if f.phase == Phase::Pitching {
             assert!(s.acceleration < a + 1e-9 || s.throttle == range.0);
             reached |= s.throttle < range.1;
             if reached && s.throttle > range.0 && s.throttle < range.1 {
@@ -292,7 +222,7 @@ fn scenario(name: &str, ship_dry: f64, p: Programme) -> Json {
         }
         q_alpha = q_alpha.max(s.dynamic_pressure * s.alpha.to_degrees());
         top = top.max(s.acceleration);
-        if matches!(f.phase, Phase::Pitching { .. }) {
+        if f.phase == Phase::Pitching {
             low_throttle = low_throttle.min(s.throttle);
             if s.ground_speed >= first_speed {
                 lag = lag.max((s.pitch - s.flight_path).abs());

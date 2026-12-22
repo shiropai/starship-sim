@@ -7,17 +7,24 @@
 mod flight_env;
 #[allow(unused_imports)]
 pub use flight_env::{environment, parts, read, starbase, undulation};
+use serde_json::Value as Json;
 use serde_yaml::Value;
 use starship_core::aero::table::CoeffTable;
 use starship_core::env::earth::Geodetic;
 use starship_core::env::us1976::P0;
+use starship_core::math::{asin, cos};
 use starship_core::mission::ascent::{Ascent, Stage};
+use starship_core::mission::booster::Masses;
+use starship_core::mission::programme::{LowSpeed, Programme, ThrottleLaw};
 use starship_core::raptor::l0::L0Table;
 use starship_core::raptor::l1::{design_turbines, L1Params};
 
 /// 2026-07-24 22:51 UTC, Flight 13 (data/reference/era5); UT1 − UTC is below
 /// 1 s and does not matter here.
 pub const LIFTOFF_JD: f64 = 2_461_246.452_083_333;
+/// The V3 flight whose air is used.
+pub const FLIGHT: u32 = 13;
+
 pub fn vehicle() -> Value {
     serde_yaml::from_str(&read("data/vehicle.yaml")).unwrap()
 }
@@ -99,5 +106,77 @@ pub fn ascent() -> Ascent {
     let doc = vehicle();
     let radius = 0.5 * val(&doc, "super_heavy.diameter");
     let stage = Stage { engine: raptor3(&doc), reference_area: core::f64::consts::PI * radius * radius, axial_coefficient: axial_coefficient(), base_force: base_force() };
-    Ascent { air: environment(13), stage, liftoff_jd_ut1: LIFTOFF_JD }
+    Ascent::new(environment(FLIGHT), stage, LIFTOFF_JD)
+}
+
+pub fn report(path: &str) -> Json {
+    serde_json::from_str(&read(path)).unwrap()
+}
+
+/// Flight 7 inputs, all read from the files that measure or fit them.
+pub struct Flight7 {
+    pub pitch: CoeffTable,
+    pub cutoff_speed: f64,
+    pub cutoff_to_staging: f64,
+    pub engines_after_cutoff: u32,
+    pub plateau: f64,
+    pub plateau_range: [f64; 2],
+}
+
+pub fn flight7() -> Flight7 {
+    let table = report("data/reference/webcast/f7_ascent_commands.json");
+    let rows = table["rows"].as_array().unwrap();
+    let col = |k: &str| rows.iter().map(|r| r[k].as_f64().unwrap()).collect::<Vec<_>>();
+    let overlay = report("data/reference/webcast/f7_ascent_overlay.json");
+    let cutoff = overlay["rows"].as_array().unwrap().iter().find(|r| r["T"] == 152.0).unwrap()["speed_kmh"].as_f64().unwrap() / 3.6;
+    let f = vehicle();
+    let event = |k: &str| val(&f, &format!("flights.flight7.events.{k}"));
+    let c28 = report("data/reports/c28_calibration.json");
+    let hold = |v: &Json| v["accel_hold_mps2"].as_f64().unwrap();
+    let fits = [&c28["full_fit"]["nominal"], &c28["full_fit"]["cd_minus"], &c28["full_fit"]["cd_plus"], &c28["fallback"]["low"], &c28["fallback"]["high"]].map(hold);
+    Flight7 {
+        pitch: CoeffTable::new(vec![col("ground_speed_mps")], col("flight_path_deg").iter().map(|d| d.to_radians()).collect()),
+        cutoff_speed: cutoff,
+        cutoff_to_staging: event("hot_staging") - event("meco"),
+        engines_after_cutoff: 3,
+        plateau: fits[0],
+        plateau_range: [fits.iter().cloned().fold(f64::MAX, f64::min), fits.iter().cloned().fold(f64::MIN, f64::max)],
+    }
+}
+
+/// Launch azimuth from the Flight 11 inclination (unofficial guidance input):
+/// sin A = cos i / cos φ, as in data/ascent.yaml.
+pub fn azimuth(pad: &Geodetic) -> f64 {
+    asin(cos(val(&vehicle(), "flights.flight11.orbit.inclination").to_radians()) / cos(pad.lat))
+}
+
+pub fn programme(throttle: ThrottleLaw, low_speed: LowSpeed) -> Programme {
+    let f7 = flight7();
+    Programme {
+        pitch: f7.pitch,
+        low_speed,
+        azimuth: azimuth(&pad2()),
+        throttle,
+        tower_clear_height: val(&vehicle(), "tower.height"),
+        meco_speed: f7.cutoff_speed,
+        engines_after_meco: f7.engines_after_cutoff,
+        meco_to_staging: f7.cutoff_to_staging,
+    }
+}
+
+/// The two ends of the possible V3 Ship dry mass (C49).
+pub fn ship_dry_range() -> [f64; 2] {
+    let v3 = &report("data/reports/c49_dry_mass_range.json")["vehicles"]["vehicle_v3"];
+    [v3["six_engines_dry_kg"].as_f64().unwrap(), v3["largest_dry_mass_kg"].as_f64().unwrap()]
+}
+
+/// Official propellant capacities, assumed full.
+pub fn masses(ship_dry: Option<f64>) -> Masses {
+    let v = vehicle();
+    Masses {
+        booster_dry: val(&v, "super_heavy.dry_mass_block3"),
+        booster_propellant: val(&v, "super_heavy.propellant_mass_block3"),
+        ship_propellant: val(&v, "ship.propellant_mass_block3"),
+        ship_dry,
+    }
 }

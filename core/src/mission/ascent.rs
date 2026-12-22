@@ -24,6 +24,7 @@ use crate::env::earth::{ecef_to_eci, era, geodetic_to_ecef, point_mass, zonal_pe
 use crate::env::flight::{AirRelative, FlightEnvironment};
 use crate::physics::{try_rk4_step, BodyDeriv, BodyState};
 use crate::raptor::l0::L0Table;
+use core::cell::Cell;
 use nalgebra::{Quaternion, Vector3};
 
 const SECONDS_PER_DAY: f64 = 86_400.0;
@@ -49,12 +50,24 @@ pub struct Command {
     pub engines: u32,
 }
 
+/// How often each module was evaluated (C112: every module in every stage).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Calls {
+    pub environment: u64,
+    pub engine: u64,
+    pub aerodynamics: u64,
+    pub gravity: u64,
+    /// Attitude and throttle programme.
+    pub programme: u64,
+}
+
 /// One flight: its air, its stage and the UT1 Julian date of liftoff (t = 0).
 #[derive(Clone, Debug)]
 pub struct Ascent {
     pub air: FlightEnvironment,
     pub stage: Stage,
     pub liftoff_jd_ut1: f64,
+    pub calls: Cell<Calls>,
 }
 
 impl Stage {
@@ -72,6 +85,17 @@ impl Stage {
 }
 
 impl Ascent {
+    /// The flight with its counters at zero.
+    pub fn new(air: FlightEnvironment, stage: Stage, liftoff_jd_ut1: f64) -> Self {
+        Self { air, stage, liftoff_jd_ut1, calls: Cell::default() }
+    }
+
+    fn count(&self, add: impl FnOnce(&mut Calls)) {
+        let mut calls = self.calls.get();
+        add(&mut calls);
+        self.calls.set(calls);
+    }
+
     /// Earth Rotation Angle at mission time `t` [s].
     pub fn try_era(&self, t: f64) -> Result<f64, InputError> {
         finite("t", t)?;
@@ -94,6 +118,11 @@ impl Ascent {
         nonzero("axis", &command.axis)?;
         let axial = self.stage.try_axial_force(air)?;
         let (thrust, flow) = self.stage.engine.eval(command.throttle, air.at.pressure).ok_or(InputError::OutOfDomain("throttle"))?;
+        self.count(|c| {
+            c.aerodynamics += 1;
+            c.engine += 1;
+            c.gravity += 1;
+        });
         let n = f64::from(command.engines);
         let force = (n * thrust - axial) * command.axis.normalize();
         let gravity = point_mass(&s.r)? + zonal_perturbation(&s.r, ZONAL_DEGREE)?;
@@ -112,6 +141,10 @@ impl Ascent {
         try_rk4_step(t, s, dt, |t, s| {
             let air = self.air.try_relative(&s.r, &s.v, self.try_era(t)?, &Vector3::zeros())?;
             let c = command(t, s, &air)?;
+            self.count(|n| {
+                n.environment += 1;
+                n.programme += 1;
+            });
             self.try_rate(t, s, &air, &c)
         })
     }

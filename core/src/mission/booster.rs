@@ -15,7 +15,7 @@ use crate::check::{finite, non_negative, positive, InputError};
 use crate::env::earth::{ecef_to_eci, enu_to_ecef, Geodetic, WGS84_OMEGA};
 use crate::env::flight::AirRelative;
 use crate::gnc::ascent::{try_initial_guess, try_solve, try_target_plane_normal, State, Target, Vehicle};
-use crate::mission::ascent::{Ascent, Command};
+use crate::mission::ascent::{Ascent, Calls, Command};
 use crate::mission::programme::{Programme, ThrottleLaw};
 use crate::physics::BodyState;
 use nalgebra::{Vector3, Vector4};
@@ -28,14 +28,28 @@ const SLENDER_BODY_C_N_ALPHA: f64 = 2.0;
 /// Text for README, page and reports.
 pub const ATTITUDE_FLAG: &str = "姿態為指定值，不是算出來的（三自由度平移加指定姿態）";
 
+impl Phase {
+    /// Code in the simulator snapshot; 0 is kept for "no flight loaded".
+    pub fn code(&self) -> u8 {
+        match self {
+            Phase::Held => 1,
+            Phase::Rising => 2,
+            Phase::Pitching => 3,
+            Phase::AfterCutoff { .. } => 4,
+            Phase::HotStaging => 5,
+            Phase::OutOfPropellant => 6,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Phase {
     Held,
     Rising,
-    /// Tower cleared at this Earth-relative speed [m/s].
-    Pitching { clear_speed: f64 },
+    /// Tower cleared; the pitch programme runs.
+    Pitching,
     /// Main engine cutoff at mission time `since` [s].
-    AfterCutoff { since: f64, clear_speed: f64 },
+    AfterCutoff { since: f64 },
     /// End of this part: Ship engines ignite.
     HotStaging,
     /// The booster's propellant ran out before hot staging: the run failed.
@@ -100,6 +114,8 @@ pub struct BoosterFlight {
     empty_stack: f64,
     pub state: BodyState,
     pub phase: Phase,
+    /// Earth-relative speed at tower clearance [m/s], None before it.
+    clear_speed: Option<f64>,
     start: f64,
     dt: f64,
     steps: u64,
@@ -123,12 +139,17 @@ impl BoosterFlight {
         }
         let empty_stack = masses.try_empty_stack()?;
         let state = ascent.try_held(&pad, empty_stack + masses.booster_propellant, start)?;
-        Ok(Self { ascent, programme, engine_count, pad, empty_stack, state, phase: Phase::Held, start, dt, steps: 0 })
+        Ok(Self { ascent, programme, engine_count, pad, empty_stack, state, phase: Phase::Held, clear_speed: None, start, dt, steps: 0 })
     }
 
     /// Mission time [s], from the step count.
     pub fn time(&self) -> f64 {
         self.start + self.steps as f64 * self.dt
+    }
+
+    /// Module evaluations so far, those on the pad included.
+    pub fn calls(&self) -> Calls {
+        self.ascent.calls.get()
     }
 
     pub fn finished(&self) -> bool {
@@ -155,7 +176,7 @@ impl BoosterFlight {
             self.ascent.try_step(t, &self.state, self.dt, |t, s, air| self.try_command(t, s, air).map(|c| c.0))?
         };
         self.steps += 1;
-        self.phase = self.try_next_phase()?;
+        self.try_update_phase()?;
         Ok(())
     }
 
@@ -169,22 +190,27 @@ impl BoosterFlight {
         Ok((rate.dv - spin.cross(&spin.cross(&self.state.r))).dot(&up) > 0.0)
     }
 
-    fn try_next_phase(&self) -> Result<Phase, InputError> {
+    fn try_update_phase(&mut self) -> Result<(), InputError> {
         let t = self.time();
         if self.phase == Phase::Held {
-            return Ok(Phase::Held);
+            return Ok(());
         }
         if self.propellant() <= 0.0 {
-            return Ok(Phase::OutOfPropellant);
+            self.phase = Phase::OutOfPropellant;
+            return Ok(());
         }
         let air = self.try_air(t, &self.state)?;
         let speed = self.try_local(t, &self.state, &air)?.ground_velocity.norm();
-        Ok(match self.phase {
-            Phase::Rising if air.position.h - self.pad.h >= self.programme.tower_clear_height => Phase::Pitching { clear_speed: speed },
-            Phase::Pitching { clear_speed } if speed >= self.programme.meco_speed => Phase::AfterCutoff { since: t, clear_speed },
-            Phase::AfterCutoff { since, .. } if t - since >= self.programme.meco_to_staging => Phase::HotStaging,
+        self.phase = match self.phase {
+            Phase::Rising if air.position.h - self.pad.h >= self.programme.tower_clear_height => {
+                self.clear_speed = Some(speed);
+                Phase::Pitching
+            }
+            Phase::Pitching if speed >= self.programme.meco_speed => Phase::AfterCutoff { since: t },
+            Phase::AfterCutoff { since } if t - since >= self.programme.meco_to_staging => Phase::HotStaging,
             other => other,
-        })
+        };
+        Ok(())
     }
 
     fn try_air(&self, t: f64, s: &BodyState) -> Result<AirRelative, InputError> {
@@ -210,12 +236,8 @@ impl BoosterFlight {
     /// The command at one evaluation and its angle above the horizontal [rad].
     fn try_command(&self, t: f64, s: &BodyState, air: &AirRelative) -> Result<(Command, f64), InputError> {
         let local = self.try_local(t, s, air)?;
-        let (clear_speed, engines) = match self.phase {
-            Phase::Pitching { clear_speed } => (Some(clear_speed), self.engine_count),
-            Phase::AfterCutoff { clear_speed, .. } => (Some(clear_speed), self.programme.engines_after_meco),
-            _ => (None, self.engine_count),
-        };
-        let pitch = self.programme.try_pitch(local.ground_velocity.norm(), clear_speed)?;
+        let engines = if matches!(self.phase, Phase::AfterCutoff { .. }) { self.programme.engines_after_meco } else { self.engine_count };
+        let pitch = self.programme.try_pitch(local.ground_velocity.norm(), self.clear_speed)?;
         let throttle = match self.programme.throttle {
             ThrottleLaw::Full => self.full_throttle(),
             ThrottleLaw::HoldAcceleration(a) => {
@@ -250,7 +272,7 @@ impl BoosterFlight {
             alpha,
             mach: air.velocity_eci.norm() / air.at.speed_of_sound,
             dynamic_pressure: air.dynamic_pressure(),
-            throttle: command.throttle,
+            throttle: if engines == 0 { 0.0 } else { command.throttle },
             engines,
             thrust,
             acceleration: (thrust - self.ascent.stage.try_axial_force(&air)?) / s.m,
