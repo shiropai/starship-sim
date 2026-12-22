@@ -1,6 +1,6 @@
 [package]
 name = "starship-core"
-version = "0.1.0"
+version = "0.1.0-dev"
 edition = "2021"
 description = "Physics, environment, engine and GNC core for the Starship mission simulator"
 license = "MIT"
