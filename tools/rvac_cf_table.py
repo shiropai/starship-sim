@@ -4,7 +4,8 @@ ratio, for every Raptor nozzle (C89; was C46's RVac-only O/F 3.6 table).
 Usage: tools/.venv/bin/python -I tools/rvac_cf_table.py data/combustion/rvac_cf_table.json core/src/raptor/rvac_tables.rs
 
 NASA CEA v3 rocket problem (shifting equilibrium, infinite-area combustor),
-CH4(L)/O2(L) at 111.643 K / 90.17 K, the same solver and reactant states as
+CH4(L)/O2(L) at the inlet temperatures of data/vehicle.yaml (tools/propellant_state.py,
+ruling 19 §3.2), the same solver and reactant states as
 tools/raptor_l1_tables.py, on the same O/F x Pc grid as its main-chamber
 table (O/F 3.0-4.2, Pc 100-500 bar), so the area-ratio 34.34 slice equals
 MAIN_CF_VAC. That grid covers spec 16.6: the operable O/F 3.2-4.0
@@ -16,6 +17,9 @@ Only CEA output is stored; nothing is fitted here.
 import json
 import sys
 
+import pathlib as _pl, sys as _sys
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import propellant_state  # noqa: E402  (ruling 19 §3.2 inlet state)
 import cea
 import numpy as np
 
@@ -31,7 +35,7 @@ sol = cea.RocketSolution(rs)
 cf = []
 for of in OF:
     w = reac.of_ratio_to_weights(np.array([0.0, 1.0]), np.array([1.0, 0.0]), of)
-    h = reac.calc_property(cea.ENTHALPY, w, np.array([111.643, 90.17]))
+    h = propellant_state.reactant_enthalpy(reac, cea, w)
     plane = []
     for pc in PC_BAR:
         row = []
