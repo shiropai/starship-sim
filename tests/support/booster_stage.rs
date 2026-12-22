@@ -137,7 +137,9 @@ pub fn flight7() -> Flight7 {
     let event = |k: &str| val(&f, &format!("flights.flight7.events.{k}"));
     let c28 = report("data/reports/c28_calibration.json");
     let hold = |v: &Json| v["accel_hold_mps2"].as_f64().unwrap();
-    let fits = [&c28["full_fit"]["nominal"], &c28["full_fit"]["cd_minus"], &c28["full_fit"]["cd_plus"], &c28["fallback"]["low"], &c28["fallback"]["high"]].map(hold);
+    // Without the high end of the liftoff mass: even its best fit misses the
+    // Flight 7 speeds by 40 m/s per window (review 2026-12-22-c section 8.2).
+    let fits = [&c28["full_fit"]["nominal"], &c28["full_fit"]["cd_minus"], &c28["full_fit"]["cd_plus"], &c28["fallback"]["low"]].map(hold);
     Flight7 {
         pitch: CoeffTable::new(vec![col("ground_speed_mps")], col("flight_path_deg").iter().map(|d| d.to_radians()).collect()),
         pitch_sigma: col("sigma_deg").iter().map(|d| d.to_radians()).collect(),
