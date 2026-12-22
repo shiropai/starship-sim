@@ -16,16 +16,34 @@
 //! dynamic pressure must pass in every run; the heat verdicts are recorded in
 //! data/reports/c50_entry_heat.json (the test fails if the limit or the
 //! verdicts change without the report being regenerated).
+//! C105 part 3 (Duet D-39, supervisor D-39 review 1): guidance predicts with
+//! the onboard `NominalAtmosphere`, the simulation flies through the
+//! `TrueAtmosphere`, both from Flight 10's day inputs (data/entry.yaml
+//! space_weather.flight10); the truth's density dispersion stays the
+//! Monte Carlo `density_scale` (density_sigmas = 0, so it is not counted
+//! twice). Entry location: 【找不到】 — no sourced splashdown or hazard-area
+//! coordinates for Flights 10–15 were found (SpaceX pages say only "Indian
+//! Ocean"; the FAA statements give hazard areas without coordinates), so the
+//! site is Starbase as a stand-in, flagged (ENTRY_SITE_FLAG), and the C50
+//! entry results are report-only (D-39 review 2 ruling).
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
 
 #[path = "../support/c95_checks.rs"]
 mod c95_checks;
+#[path = "../support/entry_atm.rs"]
+mod entry_atm;
+use entry_atm::atmospheres;
 use nalgebra::Vector3;
 use starship_core::aero::newtonian::{cylinder, force_over_q};
 use starship_core::determinism::SplitMix64;
+use starship_core::env::dispersion::{NominalAtmosphere, TrueAtmosphere};
 use starship_core::gnc::entry::{try_guidance, try_loads, try_step, EntryModel, EntryState};
+
+/// Entry location used for the NRLMSISE-00 part of both atmospheres.
+const ENTRY_SITE_FLAG: &str =
+    "【找不到】 entry location of Flights 10-15 not found from a sourced document; Starbase coordinates (data/vehicle.yaml) used as a stand-in (D-39 review 2 ruling); C50 entry results report-only";
 
 fn yaml(p: &str) -> serde_yaml::Value {
     let text = std::fs::read_to_string(format!("{}/../data/{p}", env!("CARGO_MANIFEST_DIR"))).unwrap();
@@ -53,20 +71,20 @@ struct Run {
     heat_max: f64,
 }
 
-fn fly(e: &serde_yaml::Value, nominal: &EntryModel, truth: &EntryModel, s0: EntryState) -> Run {
+fn fly(e: &serde_yaml::Value, nominal: &EntryModel, truth: &EntryModel, s0: EntryState, guid: &NominalAtmosphere, sim: &TrueAtmosphere) -> Run {
     let target = val(e, "entry", "target_range");
     let h_flip = val(e, "entry", "flip_altitude");
     let mut s = s0;
     let (mut q_max, mut heat_max) = (0.0f64, 0.0f64);
-    let mut sigma = try_guidance(&s, nominal, target, h_flip).unwrap();
+    let mut sigma = try_guidance(&s, nominal, target, h_flip, guid).unwrap();
     let dt = 0.1;
     let mut t = 0.0;
     loop {
         if (t / 2.0f64).fract() < 1e-9 || (t / 2.0f64).fract() > 1.0 - 1e-9 {
-            sigma = try_guidance(&s, nominal, target, h_flip).unwrap();
+            sigma = try_guidance(&s, nominal, target, h_flip, guid).unwrap();
         }
-        let n = try_step(&s, sigma, truth, dt).unwrap();
-        let (heat, q) = try_loads(&n, truth).unwrap();
+        let n = try_step(&s, sigma, truth, dt, sim).unwrap();
+        let (heat, q) = try_loads(&n, truth, sim).unwrap();
         heat_max = heat_max.max(heat);
         q_max = q_max.max(q);
         if n.h <= h_flip {
@@ -78,6 +96,26 @@ fn fly(e: &serde_yaml::Value, nominal: &EntryModel, truth: &EntryModel, s0: Entr
         t = ((t + dt) * 10.0).round() / 10.0;
         assert!(t < 5000.0, "entry did not finish");
     }
+}
+
+/// `f` of every case, in case order, on all available cores.
+fn in_parallel<T: Sync, R: Send>(cases: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let work = || {
+        let mut done = Vec::new();
+        loop {
+            let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let Some(c) = cases.get(i) else { return done };
+            done.push((i, f(c)));
+        }
+    };
+    let mut all: Vec<(usize, R)> = std::thread::scope(|s| {
+        let handles: Vec<_> = (0..workers).map(|_| s.spawn(work)).collect();
+        handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+    });
+    all.sort_by_key(|(i, _)| *i);
+    all.into_iter().map(|(_, r)| r).collect()
 }
 
 #[test]
@@ -115,7 +153,9 @@ fn c50_nominal_and_monte_carlo() {
     // if even 0.75 × peak exceeds the limit.
     let verdict = |q: f64| c95_checks::heat_verdict(q, heat_lim);
 
-    let nom = fly(&e, &model, &model, s0);
+    let (guid, sim) = atmospheres("flight10");
+    println!("C50: entry site: {ENTRY_SITE_FLAG}");
+    let nom = fly(&e, &model, &model, s0, &guid, &sim);
     println!("C50: nominal: flip miss {:.1} m, peak heat {:.0} kW/m² ({} the {:.0} kW/m² limit), peak q {:.1} kPa", nom.miss, nom.heat_max / 1e3, verdict(nom.heat_max), heat_lim / 1e3, nom.q_max / 1e3);
     assert!(nom.miss.abs() <= miss_lim && nom.q_max <= q_lim);
 
@@ -124,6 +164,9 @@ fn c50_nominal_and_monte_carlo() {
     let (mut worst_miss, mut worst_heat, mut worst_q) = (0.0f64, 0.0f64, 0.0f64);
     let mut fails = 0;
     let (mut n_above, mut n_band, mut n_below) = (0, 0, 0);
+    // Draws in run order from one generator; the flights are independent, so
+    // they run in parallel and are judged in run order (same bits as serial).
+    let mut cases = Vec::with_capacity(runs);
     for _ in 0..runs {
         let mut truth = model;
         truth.density_scale = 1.0 + val(&e, "monte_carlo", "density_scale") * rng.next_signed();
@@ -132,7 +175,9 @@ fn c50_nominal_and_monte_carlo() {
         let mut s = s0;
         s.gamma += val(&e, "monte_carlo", "sigma_fpa").to_radians() * rng.gaussian();
         s.v += val(&e, "monte_carlo", "sigma_speed") * rng.gaussian();
-        let r = fly(&e, &model, &truth, s);
+        cases.push((truth, s));
+    }
+    for r in in_parallel(&cases, |(truth, s)| fly(&e, &model, truth, *s, &guid, &sim)) {
         worst_miss = worst_miss.max(r.miss.abs());
         worst_heat = worst_heat.max(r.heat_max);
         worst_q = worst_q.max(r.q_max);
@@ -155,7 +200,7 @@ fn c50_nominal_and_monte_carlo() {
     assert_eq!(fails, 0);
     println!("C50: heat verdicts (decision 0009 band): nominal {}, Monte Carlo above {n_above}, within band {n_band}, below {n_below}", verdict(nom.heat_max));
     let text = format!(
-        "{{\n \"note\": \"C50 heat-flux verdicts against limits.heat_flux_tps with decision 0009 (+/-25 %): below if 1.25 x peak <= limit, above if 0.75 x peak > limit, otherwise within band. Inputs (angle of attack, mass, nose radius) are still unverified placeholders, so this is a report of the mechanics regression, not a physical verdict (C50 is pending a basis).\",\n \"limit_W_m2\": {heat_lim:.0},\n \"nominal_peak_W_m2\": {:.0},\n \"nominal_verdict\": \"{}\",\n \"monte_carlo\": {{\"runs\": {runs}, \"above\": {n_above}, \"within_band\": {n_band}, \"below\": {n_below}, \"worst_peak_W_m2\": {worst_heat:.0}}}\n}}\n",
+        "{{\n \"note\": \"C50 heat-flux verdicts against limits.heat_flux_tps with decision 0009 (+/-25 %): below if 1.25 x peak <= limit, above if 0.75 x peak > limit, otherwise within band. Inputs (angle of attack, mass, nose radius) are still unverified placeholders, so this is a report of the mechanics regression, not a physical verdict (C50 is pending a basis). Atmosphere (D-39): guidance NominalAtmosphere, simulation TrueAtmosphere, Flight 10 day inputs; entry location not found (Starbase stand-in), so the entry results are report-only.\",\n \"limit_W_m2\": {heat_lim:.0},\n \"nominal_peak_W_m2\": {:.0},\n \"nominal_verdict\": \"{}\",\n \"monte_carlo\": {{\"runs\": {runs}, \"above\": {n_above}, \"within_band\": {n_band}, \"below\": {n_below}, \"worst_peak_W_m2\": {worst_heat:.0}}}\n}}\n",
         nom.heat_max,
         verdict(nom.heat_max)
     );

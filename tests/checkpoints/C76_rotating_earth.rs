@@ -12,6 +12,9 @@
 //! + sin γ cos ψ sin φ (derivation below); the sign printed in the paper (−)
 //! is reported, not used.
 
+#[path = "../support/entry_atm.rs"]
+mod entry_atm;
+use entry_atm::entry_atm;
 use nalgebra::Vector3;
 use starship_core::env::constants::{MU_EARTH, OMEGA_EARTH, R_EARTH_EQ};
 use starship_core::gnc::entry::{try_density, try_step as step2, EntryModel, EntryState};
@@ -78,10 +81,11 @@ fn c76_reduces_to_planar_model() {
     let (h0, v0, g0) = (121_920.0, 7400.0, -0.8f64.to_radians());
     let mut p = EntryState { h: h0, range: 0.0, v: v0, gamma: g0 };
     let mut s = try_from_spherical(0.0, 0.0, R_EARTH_EQ + h0, v0, g0, 90f64.to_radians()).unwrap();
-    let rho = |r: &Vector3<f64>| try_density(r.norm() - R_EARTH_EQ).unwrap();
+    let atm = entry_atm();
+    let rho = |r: &Vector3<f64>| try_density(r.norm() - R_EARTH_EQ, &atm).unwrap();
     let dt = 0.05;
     for _ in 0..12_000 {
-        p = step2(&p, 0.0, &planar, dt).unwrap();
+        p = step2(&p, 0.0, &planar, dt, &atm).unwrap();
         s = try_step(&s, &a, 0.0, env, &rho, dt).unwrap();
     }
     let h = s.r.norm() - R_EARTH_EQ;
@@ -147,3 +151,4 @@ fn c76_vector_model_equals_spherical_equations() {
     println!("C76: vector model vs Lu & Rao eqs. 4–6 (+ sign in eq. 5): worst relative difference {worst:.1e}; with the printed − sign: {worst_printed:.1e}");
     assert!(worst < 1e-9);
 }
+
