@@ -290,6 +290,10 @@ name = "C105_atmosphere_transition"
 path = "../tests/checkpoints/C105_atmosphere_transition.rs"
 
 [[test]]
+name = "C108_radiation"
+path = "../tests/checkpoints/C108_radiation.rs"
+
+[[test]]
 name = "C137_ins_ekf"
 path = "../tests/checkpoints/C137_ins_ekf.rs"
 

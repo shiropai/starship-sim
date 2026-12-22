@@ -2,6 +2,7 @@
 
 pub mod catalytic;
 pub mod conduction;
+pub mod radiation;
 pub mod stagnation;
 pub mod tank;
 pub mod transition;
