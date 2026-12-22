@@ -1,0 +1,1448 @@
+{
+  "band": 0.25,
+  "edge": {
+    "authors_lines": [
+      {
+        "judged": true,
+        "largest": 0.1037,
+        "measured": 2668.0,
+        "reynolds_or_l_over_d": 990200.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0979
+      },
+      {
+        "judged": true,
+        "largest": 0.0663,
+        "measured": 9283.0,
+        "reynolds_or_l_over_d": 4507000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0607
+      },
+      {
+        "judged": true,
+        "largest": 0.0378,
+        "measured": 4284.0,
+        "reynolds_or_l_over_d": 933300.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": 0.0366
+      },
+      {
+        "judged": true,
+        "largest": 0.0228,
+        "measured": 10030.0,
+        "reynolds_or_l_over_d": 2654000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": 0.0216
+      },
+      {
+        "judged": false,
+        "largest": -0.0404,
+        "measured": 3147.0,
+        "reynolds_or_l_over_d": 986900.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": -0.0362
+      },
+      {
+        "judged": false,
+        "largest": -0.0595,
+        "measured": 9725.0,
+        "reynolds_or_l_over_d": 3943000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": -0.0555
+      },
+      {
+        "judged": false,
+        "largest": -0.1084,
+        "measured": 0.01543,
+        "reynolds_or_l_over_d": null,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0249
+      },
+      {
+        "judged": false,
+        "largest": -0.0864,
+        "measured": 0.02205,
+        "reynolds_or_l_over_d": null,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": -0.0064
+      }
+    ],
+    "counterexamples_points_outside": {
+      "sweep_exchanged": 19,
+      "without_49_376": 28
+    },
+    "judged_points_outside": 0,
+    "points": [
+      {
+        "judged": true,
+        "largest": 0.0257,
+        "measured": 3193.0,
+        "reynolds_or_l_over_d": 1131000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0203
+      },
+      {
+        "judged": true,
+        "largest": 0.0969,
+        "measured": 3497.0,
+        "reynolds_or_l_over_d": 1378000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0911
+      },
+      {
+        "judged": true,
+        "largest": 0.0369,
+        "measured": 4229.0,
+        "reynolds_or_l_over_d": 1629000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0315
+      },
+      {
+        "judged": true,
+        "largest": 0.0435,
+        "measured": 4729.0,
+        "reynolds_or_l_over_d": 1888000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.038
+      },
+      {
+        "judged": true,
+        "largest": 0.0452,
+        "measured": 5256.0,
+        "reynolds_or_l_over_d": 2159000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0397
+      },
+      {
+        "judged": true,
+        "largest": 0.0403,
+        "measured": 5655.0,
+        "reynolds_or_l_over_d": 2352000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0349
+      },
+      {
+        "judged": true,
+        "largest": 0.0313,
+        "measured": 6236.0,
+        "reynolds_or_l_over_d": 2629000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0259
+      },
+      {
+        "judged": true,
+        "largest": 0.1014,
+        "measured": 7022.0,
+        "reynolds_or_l_over_d": 3311000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0957
+      },
+      {
+        "judged": true,
+        "largest": -0.0336,
+        "measured": 4647.0,
+        "reynolds_or_l_over_d": 947200.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": -0.033
+      },
+      {
+        "judged": true,
+        "largest": 0.0052,
+        "measured": 5620.0,
+        "reynolds_or_l_over_d": 1259000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": 0.004
+      },
+      {
+        "judged": true,
+        "largest": -0.011,
+        "measured": 6398.0,
+        "reynolds_or_l_over_d": 1454000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": -0.0104
+      },
+      {
+        "judged": true,
+        "largest": 0.0416,
+        "measured": 6596.0,
+        "reynolds_or_l_over_d": 1608000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": 0.0404
+      },
+      {
+        "judged": true,
+        "largest": -0.0574,
+        "measured": 8451.0,
+        "reynolds_or_l_over_d": 1939000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": -0.0568
+      },
+      {
+        "judged": true,
+        "largest": 0.009,
+        "measured": 9590.0,
+        "reynolds_or_l_over_d": 2467000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": 0.0078
+      },
+      {
+        "judged": true,
+        "largest": 0.0806,
+        "measured": 9531.0,
+        "reynolds_or_l_over_d": 2667000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": 0.0793
+      },
+      {
+        "judged": false,
+        "largest": 0.1929,
+        "measured": 4479.0,
+        "reynolds_or_l_over_d": 1294000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.1831
+      },
+      {
+        "judged": false,
+        "largest": 0.1614,
+        "measured": 5889.0,
+        "reynolds_or_l_over_d": 1762000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.1519
+      },
+      {
+        "judged": false,
+        "largest": 0.2348,
+        "measured": 6296.0,
+        "reynolds_or_l_over_d": 2068000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.2247
+      },
+      {
+        "judged": false,
+        "largest": 0.2692,
+        "measured": 7300.0,
+        "reynolds_or_l_over_d": 2575000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.2588
+      },
+      {
+        "judged": false,
+        "largest": 0.1671,
+        "measured": 9028.0,
+        "reynolds_or_l_over_d": 3024000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.1575
+      },
+      {
+        "judged": false,
+        "largest": 0.4648,
+        "measured": 2720.0,
+        "reynolds_or_l_over_d": 1371000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.4505
+      },
+      {
+        "judged": false,
+        "largest": 0.4152,
+        "measured": 2845.0,
+        "reynolds_or_l_over_d": 1389000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.4013
+      },
+      {
+        "judged": false,
+        "largest": 0.4643,
+        "measured": 2952.0,
+        "reynolds_or_l_over_d": 1518000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.4499
+      },
+      {
+        "judged": false,
+        "largest": 0.3998,
+        "measured": 3224.0,
+        "reynolds_or_l_over_d": 1602000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.3861
+      },
+      {
+        "judged": false,
+        "largest": 0.2534,
+        "measured": 4026.0,
+        "reynolds_or_l_over_d": 1842000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.2411
+      },
+      {
+        "judged": false,
+        "largest": 0.2396,
+        "measured": 4257.0,
+        "reynolds_or_l_over_d": 1948000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.2275
+      },
+      {
+        "judged": false,
+        "largest": 0.3142,
+        "measured": 4032.0,
+        "reynolds_or_l_over_d": 1958000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.3013
+      },
+      {
+        "judged": false,
+        "largest": 0.2412,
+        "measured": 4522.0,
+        "reynolds_or_l_over_d": 2104000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.229
+      },
+      {
+        "judged": false,
+        "largest": 0.1821,
+        "measured": 5079.0,
+        "reynolds_or_l_over_d": 2289000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.1705
+      },
+      {
+        "judged": false,
+        "largest": 0.2418,
+        "measured": 4835.0,
+        "reynolds_or_l_over_d": 2289000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.2296
+      },
+      {
+        "judged": false,
+        "largest": 0.3064,
+        "measured": 4805.0,
+        "reynolds_or_l_over_d": 2420000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.2936
+      },
+      {
+        "judged": false,
+        "largest": 0.1713,
+        "measured": 7460.0,
+        "reynolds_or_l_over_d": 3659000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.1598
+      },
+      {
+        "judged": false,
+        "largest": 0.4917,
+        "measured": 0.01097,
+        "reynolds_or_l_over_d": 0.55,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.3715
+      },
+      {
+        "judged": false,
+        "largest": 0.6446,
+        "measured": 0.00995,
+        "reynolds_or_l_over_d": 0.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.5121
+      },
+      {
+        "judged": false,
+        "largest": 0.3763,
+        "measured": 0.01189,
+        "reynolds_or_l_over_d": 1.06,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.2654
+      },
+      {
+        "judged": false,
+        "largest": 0.307,
+        "measured": 0.01252,
+        "reynolds_or_l_over_d": 1.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.2017
+      },
+      {
+        "judged": false,
+        "largest": 0.1285,
+        "measured": 0.0145,
+        "reynolds_or_l_over_d": 1.55,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0376
+      },
+      {
+        "judged": false,
+        "largest": 0.1231,
+        "measured": 0.01457,
+        "reynolds_or_l_over_d": 1.81,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0326
+      },
+      {
+        "judged": true,
+        "largest": 0.1124,
+        "measured": 0.01471,
+        "reynolds_or_l_over_d": 2.06,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0228
+      },
+      {
+        "judged": true,
+        "largest": -0.0949,
+        "measured": 0.0152,
+        "reynolds_or_l_over_d": 2.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0102
+      },
+      {
+        "judged": true,
+        "largest": -0.1347,
+        "measured": 0.0159,
+        "reynolds_or_l_over_d": 2.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0537
+      },
+      {
+        "judged": true,
+        "largest": -0.1585,
+        "measured": 0.01635,
+        "reynolds_or_l_over_d": 2.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0798
+      },
+      {
+        "judged": true,
+        "largest": -0.1611,
+        "measured": 0.0164,
+        "reynolds_or_l_over_d": 3.06,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0826
+      },
+      {
+        "judged": true,
+        "largest": -0.1747,
+        "measured": 0.01667,
+        "reynolds_or_l_over_d": 3.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0975
+      },
+      {
+        "judged": true,
+        "largest": -0.1433,
+        "measured": 0.01606,
+        "reynolds_or_l_over_d": 3.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0632
+      },
+      {
+        "judged": true,
+        "largest": -0.099,
+        "measured": 0.01527,
+        "reynolds_or_l_over_d": 3.81,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0147
+      },
+      {
+        "judged": true,
+        "largest": -0.1124,
+        "measured": 0.0155,
+        "reynolds_or_l_over_d": 4.06,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0293
+      },
+      {
+        "judged": true,
+        "largest": -0.1209,
+        "measured": 0.01565,
+        "reynolds_or_l_over_d": 4.31,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0386
+      },
+      {
+        "judged": true,
+        "largest": -0.1226,
+        "measured": 0.01568,
+        "reynolds_or_l_over_d": 5.31,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0405
+      },
+      {
+        "judged": true,
+        "largest": -0.1124,
+        "measured": 0.0155,
+        "reynolds_or_l_over_d": 5.81,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0293
+      },
+      {
+        "judged": true,
+        "largest": -0.1055,
+        "measured": 0.01538,
+        "reynolds_or_l_over_d": 6.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0218
+      },
+      {
+        "judged": false,
+        "largest": -0.1207,
+        "measured": 0.02291,
+        "reynolds_or_l_over_d": 0.54,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": -0.0437
+      },
+      {
+        "judged": false,
+        "largest": -0.1196,
+        "measured": 0.02288,
+        "reynolds_or_l_over_d": 0.79,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": -0.0424
+      },
+      {
+        "judged": false,
+        "largest": 0.1421,
+        "measured": 0.02076,
+        "reynolds_or_l_over_d": 1.04,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.0553
+      },
+      {
+        "judged": false,
+        "largest": 0.2532,
+        "measured": 0.01892,
+        "reynolds_or_l_over_d": 1.29,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.158
+      },
+      {
+        "judged": false,
+        "largest": 0.2921,
+        "measured": 0.01835,
+        "reynolds_or_l_over_d": 1.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1939
+      },
+      {
+        "judged": false,
+        "largest": 0.2279,
+        "measured": 0.01931,
+        "reynolds_or_l_over_d": 1.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1346
+      },
+      {
+        "judged": false,
+        "largest": 0.2538,
+        "measured": 0.01891,
+        "reynolds_or_l_over_d": 2.05,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1586
+      },
+      {
+        "judged": false,
+        "largest": 0.2837,
+        "measured": 0.01847,
+        "reynolds_or_l_over_d": 2.31,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1862
+      },
+      {
+        "judged": false,
+        "largest": 0.3841,
+        "measured": 0.01713,
+        "reynolds_or_l_over_d": 2.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.279
+      },
+      {
+        "judged": false,
+        "largest": 0.338,
+        "measured": 0.01772,
+        "reynolds_or_l_over_d": 2.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2364
+      },
+      {
+        "judged": false,
+        "largest": 0.3071,
+        "measured": 0.01814,
+        "reynolds_or_l_over_d": 3.05,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2078
+      },
+      {
+        "judged": false,
+        "largest": 0.2775,
+        "measured": 0.01856,
+        "reynolds_or_l_over_d": 3.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1804
+      },
+      {
+        "judged": false,
+        "largest": 0.244,
+        "measured": 0.01906,
+        "reynolds_or_l_over_d": 3.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1495
+      },
+      {
+        "judged": false,
+        "largest": 0.2886,
+        "measured": 0.0184,
+        "reynolds_or_l_over_d": 3.81,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1907
+      },
+      {
+        "judged": false,
+        "largest": 0.2247,
+        "measured": 0.01936,
+        "reynolds_or_l_over_d": 4.05,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1317
+      },
+      {
+        "judged": false,
+        "largest": 0.1993,
+        "measured": 0.01977,
+        "reynolds_or_l_over_d": 4.31,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1082
+      },
+      {
+        "judged": false,
+        "largest": 0.2285,
+        "measured": 0.0193,
+        "reynolds_or_l_over_d": 4.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1352
+      },
+      {
+        "judged": false,
+        "largest": 0.2538,
+        "measured": 0.01891,
+        "reynolds_or_l_over_d": 5.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1586
+      },
+      {
+        "judged": false,
+        "largest": 0.2612,
+        "measured": 0.0188,
+        "reynolds_or_l_over_d": 5.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1654
+      },
+      {
+        "judged": false,
+        "largest": 0.2598,
+        "measured": 0.01882,
+        "reynolds_or_l_over_d": 6.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1641
+      }
+    ]
+  },
+  "note": "C76 part 6 (ruling 42): turbulent swept-cylinder formula, computed/measured - 1. Gate 25 % on every judged point at the typical run and at every corner of the published conditions; the other points are reported only.",
+  "wall": {
+    "authors_lines": [
+      {
+        "judged": true,
+        "largest": 0.0264,
+        "measured": 2668.0,
+        "reynolds_or_l_over_d": 990200.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.004
+      },
+      {
+        "judged": true,
+        "largest": -0.0515,
+        "measured": 9283.0,
+        "reynolds_or_l_over_d": 4507000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": -0.03
+      },
+      {
+        "judged": true,
+        "largest": 0.0292,
+        "measured": 4284.0,
+        "reynolds_or_l_over_d": 933300.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": 0.0067
+      },
+      {
+        "judged": true,
+        "largest": -0.0298,
+        "measured": 10030.0,
+        "reynolds_or_l_over_d": 2654000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": -0.0079
+      },
+      {
+        "judged": false,
+        "largest": 0.0269,
+        "measured": 3147.0,
+        "reynolds_or_l_over_d": 986900.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.0045
+      },
+      {
+        "judged": false,
+        "largest": -0.0373,
+        "measured": 9725.0,
+        "reynolds_or_l_over_d": 3943000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": -0.0156
+      },
+      {
+        "judged": false,
+        "largest": -0.1717,
+        "measured": 0.01543,
+        "reynolds_or_l_over_d": null,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0602
+      },
+      {
+        "judged": false,
+        "largest": 0.1687,
+        "measured": 0.02205,
+        "reynolds_or_l_over_d": null,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.0654
+      }
+    ],
+    "counterexamples_points_outside": {
+      "sweep_exchanged": 20,
+      "without_49_376": 28
+    },
+    "judged_points_outside": 0,
+    "points": [
+      {
+        "judged": true,
+        "largest": -0.0876,
+        "measured": 3193.0,
+        "reynolds_or_l_over_d": 1131000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0669
+      },
+      {
+        "judged": true,
+        "largest": -0.0243,
+        "measured": 3497.0,
+        "reynolds_or_l_over_d": 1378000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0022
+      },
+      {
+        "judged": true,
+        "largest": -0.0776,
+        "measured": 4229.0,
+        "reynolds_or_l_over_d": 1629000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0567
+      },
+      {
+        "judged": true,
+        "largest": -0.0717,
+        "measured": 4729.0,
+        "reynolds_or_l_over_d": 1888000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0508
+      },
+      {
+        "judged": true,
+        "largest": -0.0702,
+        "measured": 5256.0,
+        "reynolds_or_l_over_d": 2159000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0492
+      },
+      {
+        "judged": true,
+        "largest": -0.0746,
+        "measured": 5655.0,
+        "reynolds_or_l_over_d": 2352000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0536
+      },
+      {
+        "judged": true,
+        "largest": -0.0826,
+        "measured": 6236.0,
+        "reynolds_or_l_over_d": 2629000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0619
+      },
+      {
+        "judged": true,
+        "largest": 0.0243,
+        "measured": 7022.0,
+        "reynolds_or_l_over_d": 3311000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 60.0,
+        "typical_run": 0.002
+      },
+      {
+        "judged": true,
+        "largest": -0.0816,
+        "measured": 4647.0,
+        "reynolds_or_l_over_d": 947200.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": -0.0609
+      },
+      {
+        "judged": true,
+        "largest": -0.0465,
+        "measured": 5620.0,
+        "reynolds_or_l_over_d": 1259000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": -0.0249
+      },
+      {
+        "judged": true,
+        "largest": -0.0602,
+        "measured": 6398.0,
+        "reynolds_or_l_over_d": 1454000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": -0.0389
+      },
+      {
+        "judged": true,
+        "largest": 0.0329,
+        "measured": 6596.0,
+        "reynolds_or_l_over_d": 1608000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": 0.0104
+      },
+      {
+        "judged": true,
+        "largest": -0.1042,
+        "measured": 8451.0,
+        "reynolds_or_l_over_d": 1939000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": -0.084
+      },
+      {
+        "judged": true,
+        "largest": -0.0429,
+        "measured": 9590.0,
+        "reynolds_or_l_over_d": 2467000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": -0.0213
+      },
+      {
+        "judged": true,
+        "largest": 0.0715,
+        "measured": 9531.0,
+        "reynolds_or_l_over_d": 2667000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 40.0,
+        "typical_run": 0.0482
+      },
+      {
+        "judged": false,
+        "largest": 0.2412,
+        "measured": 4479.0,
+        "reynolds_or_l_over_d": 1294000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.2141
+      },
+      {
+        "judged": false,
+        "largest": 0.2085,
+        "measured": 5889.0,
+        "reynolds_or_l_over_d": 1762000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.1821
+      },
+      {
+        "judged": false,
+        "largest": 0.2849,
+        "measured": 6296.0,
+        "reynolds_or_l_over_d": 2068000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.2568
+      },
+      {
+        "judged": false,
+        "largest": 0.3206,
+        "measured": 7300.0,
+        "reynolds_or_l_over_d": 2575000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.2918
+      },
+      {
+        "judged": false,
+        "largest": 0.2144,
+        "measured": 9028.0,
+        "reynolds_or_l_over_d": 3024000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 20.0,
+        "typical_run": 0.1879
+      },
+      {
+        "judged": false,
+        "largest": 0.5455,
+        "measured": 2720.0,
+        "reynolds_or_l_over_d": 1371000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.5118
+      },
+      {
+        "judged": false,
+        "largest": 0.4931,
+        "measured": 2845.0,
+        "reynolds_or_l_over_d": 1389000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.4605
+      },
+      {
+        "judged": false,
+        "largest": 0.5449,
+        "measured": 2952.0,
+        "reynolds_or_l_over_d": 1518000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.5112
+      },
+      {
+        "judged": false,
+        "largest": 0.4769,
+        "measured": 3224.0,
+        "reynolds_or_l_over_d": 1602000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.4446
+      },
+      {
+        "judged": false,
+        "largest": 0.3224,
+        "measured": 4026.0,
+        "reynolds_or_l_over_d": 1842000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.2935
+      },
+      {
+        "judged": false,
+        "largest": 0.3079,
+        "measured": 4257.0,
+        "reynolds_or_l_over_d": 1948000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.2793
+      },
+      {
+        "judged": false,
+        "largest": 0.3865,
+        "measured": 4032.0,
+        "reynolds_or_l_over_d": 1958000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.3563
+      },
+      {
+        "judged": false,
+        "largest": 0.3095,
+        "measured": 4522.0,
+        "reynolds_or_l_over_d": 2104000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.2809
+      },
+      {
+        "judged": false,
+        "largest": 0.2472,
+        "measured": 5079.0,
+        "reynolds_or_l_over_d": 2289000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.22
+      },
+      {
+        "judged": false,
+        "largest": 0.3102,
+        "measured": 4835.0,
+        "reynolds_or_l_over_d": 2289000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.2816
+      },
+      {
+        "judged": false,
+        "largest": 0.3784,
+        "measured": 4805.0,
+        "reynolds_or_l_over_d": 2420000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.3483
+      },
+      {
+        "judged": false,
+        "largest": 0.2358,
+        "measured": 7460.0,
+        "reynolds_or_l_over_d": 3659000.0,
+        "source": "TR R-104 fig. 4",
+        "sweep_deg": 10.0,
+        "typical_run": 0.2088
+      },
+      {
+        "judged": false,
+        "largest": 0.4505,
+        "measured": 0.01097,
+        "reynolds_or_l_over_d": 0.55,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.3218
+      },
+      {
+        "judged": false,
+        "largest": 0.5992,
+        "measured": 0.00995,
+        "reynolds_or_l_over_d": 0.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.4573
+      },
+      {
+        "judged": false,
+        "largest": 0.3383,
+        "measured": 0.01189,
+        "reynolds_or_l_over_d": 1.06,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.2196
+      },
+      {
+        "judged": false,
+        "largest": 0.271,
+        "measured": 0.01252,
+        "reynolds_or_l_over_d": 1.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.1582
+      },
+      {
+        "judged": false,
+        "largest": -0.1186,
+        "measured": 0.0145,
+        "reynolds_or_l_over_d": 1.55,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": 0.0
+      },
+      {
+        "judged": false,
+        "largest": -0.1228,
+        "measured": 0.01457,
+        "reynolds_or_l_over_d": 1.81,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0048
+      },
+      {
+        "judged": true,
+        "largest": -0.1311,
+        "measured": 0.01471,
+        "reynolds_or_l_over_d": 2.06,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0142
+      },
+      {
+        "judged": true,
+        "largest": -0.1591,
+        "measured": 0.0152,
+        "reynolds_or_l_over_d": 2.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.046
+      },
+      {
+        "judged": true,
+        "largest": -0.1962,
+        "measured": 0.0159,
+        "reynolds_or_l_over_d": 2.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.088
+      },
+      {
+        "judged": true,
+        "largest": -0.2183,
+        "measured": 0.01635,
+        "reynolds_or_l_over_d": 2.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.1131
+      },
+      {
+        "judged": true,
+        "largest": -0.2207,
+        "measured": 0.0164,
+        "reynolds_or_l_over_d": 3.06,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.1158
+      },
+      {
+        "judged": true,
+        "largest": -0.2333,
+        "measured": 0.01667,
+        "reynolds_or_l_over_d": 3.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.1301
+      },
+      {
+        "judged": true,
+        "largest": -0.2042,
+        "measured": 0.01606,
+        "reynolds_or_l_over_d": 3.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0971
+      },
+      {
+        "judged": true,
+        "largest": -0.163,
+        "measured": 0.01527,
+        "reynolds_or_l_over_d": 3.81,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0504
+      },
+      {
+        "judged": true,
+        "largest": -0.1754,
+        "measured": 0.0155,
+        "reynolds_or_l_over_d": 4.06,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0645
+      },
+      {
+        "judged": true,
+        "largest": -0.1833,
+        "measured": 0.01565,
+        "reynolds_or_l_over_d": 4.31,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0735
+      },
+      {
+        "judged": true,
+        "largest": -0.1849,
+        "measured": 0.01568,
+        "reynolds_or_l_over_d": 5.31,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0752
+      },
+      {
+        "judged": true,
+        "largest": -0.1754,
+        "measured": 0.0155,
+        "reynolds_or_l_over_d": 5.81,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0645
+      },
+      {
+        "judged": true,
+        "largest": -0.169,
+        "measured": 0.01538,
+        "reynolds_or_l_over_d": 6.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 60.0,
+        "typical_run": -0.0572
+      },
+      {
+        "judged": false,
+        "largest": 0.1248,
+        "measured": 0.02291,
+        "reynolds_or_l_over_d": 0.54,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.0254
+      },
+      {
+        "judged": false,
+        "largest": 0.1263,
+        "measured": 0.02288,
+        "reynolds_or_l_over_d": 0.79,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.0267
+      },
+      {
+        "judged": false,
+        "largest": 0.2413,
+        "measured": 0.02076,
+        "reynolds_or_l_over_d": 1.04,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1316
+      },
+      {
+        "judged": false,
+        "largest": 0.362,
+        "measured": 0.01892,
+        "reynolds_or_l_over_d": 1.29,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2416
+      },
+      {
+        "judged": false,
+        "largest": 0.4043,
+        "measured": 0.01835,
+        "reynolds_or_l_over_d": 1.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2802
+      },
+      {
+        "judged": false,
+        "largest": 0.3345,
+        "measured": 0.01931,
+        "reynolds_or_l_over_d": 1.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2165
+      },
+      {
+        "judged": false,
+        "largest": 0.3627,
+        "measured": 0.01891,
+        "reynolds_or_l_over_d": 2.05,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2423
+      },
+      {
+        "judged": false,
+        "largest": 0.3952,
+        "measured": 0.01847,
+        "reynolds_or_l_over_d": 2.31,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2719
+      },
+      {
+        "judged": false,
+        "largest": 0.5044,
+        "measured": 0.01713,
+        "reynolds_or_l_over_d": 2.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.3713
+      },
+      {
+        "judged": false,
+        "largest": 0.4543,
+        "measured": 0.01772,
+        "reynolds_or_l_over_d": 2.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.3257
+      },
+      {
+        "judged": false,
+        "largest": 0.4206,
+        "measured": 0.01814,
+        "reynolds_or_l_over_d": 3.05,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.295
+      },
+      {
+        "judged": false,
+        "largest": 0.3884,
+        "measured": 0.01856,
+        "reynolds_or_l_over_d": 3.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2657
+      },
+      {
+        "judged": false,
+        "largest": 0.352,
+        "measured": 0.01906,
+        "reynolds_or_l_over_d": 3.56,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2325
+      },
+      {
+        "judged": false,
+        "largest": 0.4005,
+        "measured": 0.0184,
+        "reynolds_or_l_over_d": 3.81,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2767
+      },
+      {
+        "judged": false,
+        "largest": 0.3311,
+        "measured": 0.01936,
+        "reynolds_or_l_over_d": 4.05,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2134
+      },
+      {
+        "judged": false,
+        "largest": 0.3035,
+        "measured": 0.01977,
+        "reynolds_or_l_over_d": 4.31,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.1882
+      },
+      {
+        "judged": false,
+        "largest": 0.3352,
+        "measured": 0.0193,
+        "reynolds_or_l_over_d": 4.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2172
+      },
+      {
+        "judged": false,
+        "largest": 0.3627,
+        "measured": 0.01891,
+        "reynolds_or_l_over_d": 5.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2423
+      },
+      {
+        "judged": false,
+        "largest": 0.3707,
+        "measured": 0.0188,
+        "reynolds_or_l_over_d": 5.8,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2495
+      },
+      {
+        "judged": false,
+        "largest": 0.3693,
+        "measured": 0.01882,
+        "reynolds_or_l_over_d": 6.3,
+        "source": "TN D-3094 fig. 12",
+        "sweep_deg": 45.0,
+        "typical_run": 0.2482
+      }
+    ]
+  }
+}

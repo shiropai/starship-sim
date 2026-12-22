@@ -11,6 +11,7 @@
       "cutoff_inclination_deg": 26.5,
       "cutoff_perigee_altitude_km": 2.0,
       "cutoff_radius_minus_equatorial_radius_km": 146.382,
+      "last_solution_flown_on_with_seconds_left": [],
       "latitude_at_82w_deg": 23.45,
       "latitude_at_82w_without_earth_rotation_deg": 23.79,
       "launch_azimuth_inertial_deg": 95.332,
@@ -26,6 +27,9 @@
       "cutoff_inclination_deg": 26.5001,
       "cutoff_perigee_altitude_km": 2.02,
       "cutoff_radius_minus_equatorial_radius_km": 145.726,
+      "last_solution_flown_on_with_seconds_left": [
+        0.22
+      ],
       "latitude_at_82w_deg": 26.59,
       "latitude_at_82w_without_earth_rotation_deg": 26.63,
       "launch_azimuth_inertial_deg": 84.668,

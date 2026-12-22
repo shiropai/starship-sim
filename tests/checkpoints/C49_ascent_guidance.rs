@@ -103,6 +103,9 @@ struct Flight {
     result: [f64; 7],
     /// (time from separation [s], state) at each guidance cycle and at cutoff.
     path: Vec<(f64, State)>,
+    /// Time left [s] at each cycle whose solve failed, so that the last
+    /// solution was flown on.
+    reused: Vec<f64>,
 }
 
 fn run_with(vehicle_key: &str, cycle: f64, dt: f64, m0: f64) -> [f64; 7] {
@@ -143,7 +146,7 @@ fn fly(vehicle_key: &str, cycle: f64, dt: f64, m0: f64, from: &Launch) -> Flight
     // Review 12 R12-1: physically derived start, not fixed numbers.
     let mut p = try_initial_guess(&s, &try_target_plane_normal(&s.r, &s.v, inc).unwrap(), &tgt, &veh).unwrap();
     let mut t = 0.0;
-    let mut path = vec![(t, s)];
+    let (mut path, mut reused) = (vec![(t, s)], Vec::new());
     loop {
         let n = try_target_plane_normal(&s.r, &s.v, inc).unwrap();
         match try_solve_at_height(&s, &n, &tgt, height, &veh, p, dt).unwrap() {
@@ -151,7 +154,10 @@ fn fly(vehicle_key: &str, cycle: f64, dt: f64, m0: f64, from: &Launch) -> Flight
             // With less than a cycle left the equations can become singular
             // (north-east side: cutoff at the plane's highest latitude); the
             // last solution then flies on to cutoff, as in mission::ship.
-            None => assert!(p[3] <= cycle, "guidance failed to converge"),
+            None => {
+                assert!(p[3] <= cycle, "guidance failed to converge");
+                reused.push(p[3]);
+            }
         }
         let fr = try_frame(&s, &n).unwrap();
         if p[3] <= cycle {
@@ -177,7 +183,7 @@ fn fly(vehicle_key: &str, cycle: f64, dt: f64, m0: f64, from: &Launch) -> Flight
         (rp - WGS84_A) / 1e3,
         i.to_degrees()
     );
-    Flight { result: [ea, ep, ei, apogee_tol, perigee_tol, inc_tol, s.m], path }
+    Flight { result: [ea, ep, ei, apogee_tol, perigee_tol, inc_tol, s.m], path, reused }
 }
 
 #[test]
@@ -356,6 +362,8 @@ fn c49_launch_sides_report_only() {
     for mirrored in [false, true] {
         let from = launch(mirrored);
         let flight = fly("vehicle", 2.0, 0.05, m0, &from);
+        // Ruling 41: the side in use must not need the last solution again.
+        assert!(mirrored || flight.reused.is_empty(), "south-east side: a solve failed with {:?} s left", flight.reused);
         let (t, s) = flight.path[flight.path.len() - 1];
         let (ra, rp, i) = try_orbit(&s).unwrap();
         let lat = latitude_at(&flight.path, &from, STRAIT_LONGITUDE_DEG, WGS84_OMEGA);
@@ -366,6 +374,7 @@ fn c49_launch_sides_report_only() {
             "launch_azimuth_inertial_deg": round(from.azimuth.to_degrees(), 3),
             "separation_latitude_deg": round(from.latitude.to_degrees(), 3),
             "cutoff_after_separation_s": round(t, 1),
+            "last_solution_flown_on_with_seconds_left": flight.reused.iter().map(|x| round(*x, 2)).collect::<Vec<_>>(),
             "cutoff_inclination_deg": round(i.to_degrees(), 4),
             "cutoff_apogee_altitude_km": round((ra - WGS84_A) / 1e3, 2),
             "cutoff_perigee_altitude_km": round((rp - WGS84_A) / 1e3, 2),

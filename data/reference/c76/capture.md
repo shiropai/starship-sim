@@ -108,3 +108,37 @@ Pass condition (condition 4, decision 0009, written into the test before the
 rerun): Pr 0.7 and Pr 1, every tabulated point within ±25 %. Result
 2026-12-19: Pr 0.7 1.023 – 1.038, Pr 1 0.873 – 0.981; the pre-D-81 eq. (41)
 law gave Pr 0.7 1.083 – 1.289 and is the counterexample.
+
+## Part 6: turbulent windward line (ruling 42, 2026-12-23)
+
+Files: `tr_r104_fig4.csv` and `tn_d3094_fig12.csv` (digitized; method and reading error in their headers),
+`equilibrium_air.csv` (NASA CEA v3, written by `tools/equilibrium_air_table.py`). Read from page images, not from
+the text layer, which garbles the equations.
+
+| Source | PDF SHA-256 |
+|---|---|
+| NASA TR R-104, https://archive.org/details/DTIC_ADA377149 | 9f6283a74b0cf706fcc2c28a4c9fd4765fd722713f12a4192d5669758bdb7f6e |
+| NASA TN D-3094, https://ntrs.nasa.gov/citations/19660002863 | f1fa383edaf7597cc7206b6eece2168b949900f5d43b28108f2980a6d2530b0c |
+| NASA TM-1998-112224, https://ntrs.nasa.gov/citations/19980037838 | 29ba383586c00fc415704850483a98c87cfc75f89a73bd1ffc341c718572252b |
+| Coleman & Poll, https://ntrs.nasa.gov/citations/20000081770 | af5cbd4858ce746f19f346811ed46c5e65a4e9c2f284262e9f47d998d97ace5a |
+
+TR R-104 eq. (2), report p. 7 (PDF p. 10):
+
+    h_s D/k_inf = (u_R,inf D/nu_inf)^(n/(n+1)) N_Pr^(1/3) (a (mu_w/mu_0) (T_inf p_s)/(T_w p_inf))^(n/(n+1))
+                  (sin L)^((n-1)/(n+1)) [ (49/376) (mu_0/mu_inf) cos L ((D/u_inf) du_1/dx)_s ]^(1/(n+1))
+
+Constants, same page: "these values were taken as a=0.0228 and n=4". The 49/376 is E/delta, eq. (A10), report
+p. 19 (PDF p. 22), from the profiles U/U_1 = (Z/delta)^(1/7), V/V_1 = (Z/delta)^(1/5), eq. (A9).
+
+Eq. (A16), report p. 19:
+
+    h_s l/k_0 = N_Pr^(1/3) (u_R,inf l/nu_0)^(n/(1+n)) (a mu_r rho_r/(mu_0 rho_0))_s^(n/(1+n))
+                (sin L)^((n-1)/(n+1)) ( (49/376) cos L (l/u_inf) du_1/dx )_s^(1/(1+n))
+
+Reference state, report p. 19, below eq. (A17): the reference quantities "were evaluated at the wall temperature
+for comparison with the experimental data of the present report". In general r is "some reference point within the
+boundary layer" (p. 18, below eq. (A5)). TN D-3094 p. 10 takes "the local value external to the boundary layer".
+
+Transition, TM-1998-112224 section 1.3.2: p. 11, Poll's correlation with a gross disturbance begins at R* = 250 and
+is complete at 384; p. 12, without trip wires "attachment-line transition occurred at" R_inf,D = 0.7-0.8e6
+(R* = 650-700), independent of the tunnel noise (Mach 3.5, 45 and 60 deg).
