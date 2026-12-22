@@ -19,7 +19,12 @@
 //!     the same vehicle would have an airspeed above 400 m/s.
 //!  4. Wind from the west lowers the airspeed of a vehicle flying east.
 //!  5. The gust is added to the mean wind in the same axes.
-//!  6. Bad profiles, winds, positions and angles are errors.
+//!  6. At every level of the profile below the fairing band the pressure is the
+//!     stored pressure level within 1e-9; above 86 km it stays below 0.4 Pa.
+//!     Counterexample: the dry-air law is more than 0.5 % off at the ground of
+//!     the most humid flight. For dry air pressure and speed of sound are
+//!     those of US1976 at the same temperature and density.
+//!  7. Bad profiles, winds, positions and angles are errors.
 //! Flight 15 is a held-out flight without a public liftoff time, so it has no
 //! ERA5 profile and is not built here.
 
@@ -31,6 +36,7 @@ use starship_core::env::constants::OMEGA_EARTH;
 use starship_core::env::dispersion::TrueAtmosphere;
 use starship_core::env::earth::{ecef_to_eci, era, geodetic_to_ecef, Geodetic};
 use starship_core::env::flight::FlightEnvironment;
+use starship_core::env::us1976::{self, at_geometric};
 use starship_core::env::nrlmsise00::SpaceWeather;
 use starship_core::env::sounding::{mixing_ratio_from_specific_humidity, time_blend, FlightProfile, MoistProfile, ProfileLevel};
 use starship_core::env::wind::{
@@ -159,6 +165,41 @@ fn c105_flight_environment_joins_the_parts_unchanged() {
     at_ground.sort_unstable();
     at_ground.dedup();
     assert_eq!(at_ground.len(), FLIGHTS.count(), "every flight has its own air");
+}
+
+/// Geometric height of geopotential height `h` (US1976 eq. 18 inverted).
+fn geometric(h: f64) -> f64 {
+    us1976::R0 * h / (us1976::R0 - h)
+}
+
+#[test]
+fn c105_pressure_belongs_to_the_profile() {
+    let mut driest_law: f64 = 0.0;
+    let mut worst: f64 = 0.0;
+    for f in FLIGHTS {
+        let (p, env) = (parts(f), environment(f));
+        let levels = &p.profile.profile.levels;
+        let top = levels[levels.len() - 1].zh_m - p.profile.profile.band_m;
+        let inside: Vec<_> = levels.iter().filter(|l| l.zh_m < top).collect();
+        assert!(inside.len() > 20, "Flight {f}");
+        for l in inside {
+            let a = env.try_at(geometric(l.zh_m)).unwrap();
+            worst = worst.max((a.pressure / l.p_pa - 1.0).abs());
+            let dry = a.air.density * us1976::R_STAR * a.air.temperature / us1976::m0();
+            driest_law = driest_law.max((dry / l.p_pa - 1.0).abs());
+        }
+        for z in [86_000.0, 100_000.0, 120_000.0] {
+            let a = env.try_at(z).unwrap();
+            assert!(a.pressure > 0.0 && a.pressure < 0.4, "Flight {f}: {} Pa at {z} m", a.pressure);
+        }
+    }
+    println!("C105 flight environment: pressure at the levels within {worst:.1e}; dry-air law off by {driest_law:.2e}");
+    assert!(worst < 1e-9, "{worst}");
+    assert!(driest_law > 5e-3, "{driest_law}");
+    // Dry air: the same law as US1976, at its own temperature.
+    let a = at_geometric(5_000.0).unwrap();
+    assert_eq!(us1976::speed_of_sound(a.temperature).to_bits(), a.speed_of_sound.to_bits());
+    assert!((a.density * us1976::R_STAR * a.temperature / us1976::m0() / a.pressure - 1.0).abs() < 1e-14);
 }
 
 #[test]

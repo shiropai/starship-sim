@@ -19,6 +19,13 @@
 //!  - The profile of the launch site is used wherever the vehicle is.
 //!  - Mean wind has no vertical component (ERA5 u and v only). Above the ERA5
 //!    top the mean wind is 0 with `wind::NO_DATA_FLAG`.
+//!  - Pressure (engine back pressure) and speed of sound come from the
+//!    temperature and density of the same point with the ideal-gas law and the
+//!    virtual temperature, so they agree with them; at the profile's levels
+//!    this gives back the stored pressure. Where the air is NRLMSISE-00 the
+//!    sea-level molar mass M₀ is kept; above 86 km the true one is smaller,
+//!    but the pressure there is below 0.4 Pa (US1976, 86 km). The ratio of
+//!    specific heats is that of dry air (US1976 Table 2).
 //!  - Gusts are the caller's: a turbulence state advances once per step, not
 //!    in every integrator stage.
 
@@ -26,7 +33,8 @@ use crate::check::{finite, finite_all, finite_result, InputError};
 use crate::env::constants::OMEGA_EARTH;
 use crate::env::dispersion::TrueAtmosphere;
 use crate::env::earth::{ecef_to_eci, ecef_to_geodetic, eci_to_ecef, Geodetic};
-use crate::env::sounding::{check_moist_profile, MoistProfile, TruthPoint};
+use crate::env::sounding::{check_moist_profile, moist_profile_at, virtual_temperature, MoistProfile, TruthPoint};
+use crate::env::us1976;
 use crate::env::wind::{try_flight_day_mean_wind, Era5Level, MeanWind};
 use crate::gnc::entry::DensityModel;
 use crate::math::{cos, sin};
@@ -42,10 +50,13 @@ pub struct FlightEnvironment {
 }
 
 /// The air at one height: temperature and density with the flag of their
-/// source, and the mean wind with its own.
+/// source, the pressure [Pa] and speed of sound [m/s] that belong to them, and
+/// the mean wind with its own flag.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AirPoint {
     pub air: TruthPoint,
+    pub pressure: f64,
+    pub speed_of_sound: f64,
     pub wind: MeanWind,
 }
 
@@ -69,9 +80,14 @@ impl FlightEnvironment {
         Ok(env)
     }
 
-    /// Temperature, density and mean wind at height `z` [m].
+    /// The air and the mean wind at height `z` [m].
     pub fn try_at(&self, z: f64) -> Result<AirPoint, InputError> {
-        Ok(AirPoint { air: self.atmosphere.try_at_moist_profile(&self.profile, z)?, wind: try_flight_day_mean_wind(&self.wind, self.wind_flag, z)? })
+        let air = self.atmosphere.try_at_moist_profile(&self.profile, z)?;
+        let mixing_ratio = moist_profile_at(&self.profile, z).map_or(0.0, |(_, _, w)| w);
+        let t_v = virtual_temperature(air.temperature, mixing_ratio);
+        let pressure = air.density * us1976::R_STAR * t_v / us1976::m0();
+        let wind = try_flight_day_mean_wind(&self.wind, self.wind_flag, z)?;
+        Ok(AirPoint { air, pressure, speed_of_sound: us1976::speed_of_sound(t_v), wind })
     }
 
     /// The air at ECI position `r` [m] and the velocity of a vehicle moving
