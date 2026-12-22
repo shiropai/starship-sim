@@ -68,11 +68,11 @@
         "pressure_pa": 37600.0,
         "t_plus_s": 58.8
       },
-      "max_q_alpha_pa_deg": 313100.0,
+      "max_q_alpha_pa_deg": 313300.0,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53770.0,
-        "propellant_left_kg": 896200.0,
+        "propellant_left_kg": 896100.0,
         "t_plus_s": 131.4
       },
       "scenario": "hold, linear",
@@ -88,8 +88,8 @@
         "downrange_m": 43150.0,
         "flight_path_deg": 36.71,
         "ground_speed_mps": 1180.1,
-        "height_m": 63850.0,
-        "propellant_left_kg": 809500.0,
+        "height_m": 63840.0,
+        "propellant_left_kg": 809400.0,
         "t_plus_s": 143.2
       },
       "lowest_throttle": 0.574,
@@ -97,11 +97,11 @@
       "max_command_minus_path_deg": 16.7,
       "max_left_out_normal_force_over_thrust": 0.0095,
       "max_q": {
-        "mach": 1.33,
-        "pressure_pa": 33600.0,
-        "t_plus_s": 58.1
+        "mach": 1.34,
+        "pressure_pa": 33700.0,
+        "t_plus_s": 58.2
       },
-      "max_q_alpha_pa_deg": 351700.0,
+      "max_q_alpha_pa_deg": 351900.0,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 58830.0,
@@ -120,7 +120,7 @@
       "hot_staging": {
         "downrange_m": 30240.0,
         "flight_path_deg": 41.79,
-        "ground_speed_mps": 1173.9,
+        "ground_speed_mps": 1173.8,
         "height_m": 45190.0,
         "propellant_left_kg": 1028400.0,
         "t_plus_s": 111.6
@@ -131,12 +131,12 @@
       "max_left_out_normal_force_over_thrust": 0.0081,
       "max_q": {
         "mach": 1.67,
-        "pressure_pa": 40800.0,
+        "pressure_pa": 40900.0,
         "t_plus_s": 62.4
       },
-      "max_q_alpha_pa_deg": 306100.0,
+      "max_q_alpha_pa_deg": 306400.0,
       "meco": {
-        "ground_speed_mps": 1201.0,
+        "ground_speed_mps": 1200.9,
         "height_m": 39640.0,
         "propellant_left_kg": 1043900.0,
         "t_plus_s": 104.7
@@ -153,7 +153,7 @@
       "hot_staging": {
         "downrange_m": 25850.0,
         "flight_path_deg": 44.64,
-        "ground_speed_mps": 1171.8,
+        "ground_speed_mps": 1171.7,
         "height_m": 48120.0,
         "propellant_left_kg": 976400.0,
         "t_plus_s": 113.6
@@ -163,19 +163,19 @@
       "max_command_minus_path_deg": 16.7,
       "max_left_out_normal_force_over_thrust": 0.0095,
       "max_q": {
-        "mach": 1.55,
-        "pressure_pa": 36600.0,
-        "t_plus_s": 61.3
+        "mach": 1.56,
+        "pressure_pa": 36700.0,
+        "t_plus_s": 61.4
       },
-      "max_q_alpha_pa_deg": 351700.0,
+      "max_q_alpha_pa_deg": 351900.0,
       "meco": {
-        "ground_speed_mps": 1201.0,
+        "ground_speed_mps": 1200.9,
         "height_m": 42290.0,
         "propellant_left_kg": 991900.0,
         "t_plus_s": 106.8
       },
       "scenario": "full, vertical",
-      "ship_cutoff_mass_minus_dry_mass_kg": 223200.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": 223100.0,
       "ship_dry_mass_kg": 9150.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "到得了目標軌道",
@@ -188,7 +188,7 @@
         "flight_path_deg": 35.99,
         "ground_speed_mps": 1180.4,
         "height_m": 61080.0,
-        "propellant_left_kg": 853500.0,
+        "propellant_left_kg": 853400.0,
         "t_plus_s": 140.1
       },
       "lowest_throttle": 0.583,
@@ -197,14 +197,14 @@
       "max_left_out_normal_force_over_thrust": 0.0075,
       "max_q": {
         "mach": 1.38,
-        "pressure_pa": 36300.0,
+        "pressure_pa": 36400.0,
         "t_plus_s": 58.1
       },
-      "max_q_alpha_pa_deg": 264000.0,
+      "max_q_alpha_pa_deg": 264200.0,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 56140.0,
-        "propellant_left_kg": 869000.0,
+        "propellant_left_kg": 868900.0,
         "t_plus_s": 133.3
       },
       "scenario": "hold, linear, pitch table +1 sigma",
@@ -219,9 +219,9 @@
       "hot_staging": {
         "downrange_m": 48500.0,
         "flight_path_deg": 32.98,
-        "ground_speed_mps": 1182.8,
+        "ground_speed_mps": 1182.7,
         "height_m": 56030.0,
-        "propellant_left_kg": 907400.0,
+        "propellant_left_kg": 907300.0,
         "t_plus_s": 136.4
       },
       "lowest_throttle": 0.595,
@@ -233,7 +233,7 @@
         "pressure_pa": 39100.0,
         "t_plus_s": 59.5
       },
-      "max_q_alpha_pa_deg": 374800.0,
+      "max_q_alpha_pa_deg": 375100.0,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 51430.0,
@@ -254,7 +254,7 @@
         "flight_path_deg": 33.38,
         "ground_speed_mps": 1223.0,
         "height_m": 60900.0,
-        "propellant_left_kg": 833600.0,
+        "propellant_left_kg": 833500.0,
         "t_plus_s": 141.5
       },
       "lowest_throttle": 0.579,
@@ -266,11 +266,11 @@
         "pressure_pa": 37600.0,
         "t_plus_s": 58.8
       },
-      "max_q_alpha_pa_deg": 313100.0,
+      "max_q_alpha_pa_deg": 313300.0,
       "meco": {
         "ground_speed_mps": 1240.9,
         "height_m": 56100.0,
-        "propellant_left_kg": 849100.0,
+        "propellant_left_kg": 849000.0,
         "t_plus_s": 134.6
       },
       "scenario": "hold, linear, cutoff 40 m/s later",
@@ -283,7 +283,7 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 45900.0,
+        "downrange_m": 45890.0,
         "flight_path_deg": 35.0,
         "ground_speed_mps": 1181.0,
         "height_m": 57720.0,
@@ -296,10 +296,10 @@
       "max_left_out_normal_force_over_thrust": 0.0087,
       "max_q": {
         "mach": 1.45,
-        "pressure_pa": 38300.0,
-        "t_plus_s": 59.0
+        "pressure_pa": 38400.0,
+        "t_plus_s": 59.1
       },
-      "max_q_alpha_pa_deg": 309900.0,
+      "max_q_alpha_pa_deg": 310200.0,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 52900.0,
@@ -329,10 +329,10 @@
       "max_left_out_normal_force_over_thrust": 0.0092,
       "max_q": {
         "mach": 1.44,
-        "pressure_pa": 36100.0,
-        "t_plus_s": 63.1
+        "pressure_pa": 36200.0,
+        "t_plus_s": 63.2
       },
-      "max_q_alpha_pa_deg": 332700.0,
+      "max_q_alpha_pa_deg": 333000.0,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53820.0,
@@ -353,7 +353,7 @@
         "flight_path_deg": 36.69,
         "ground_speed_mps": 1179.4,
         "height_m": 64250.0,
-        "propellant_left_kg": 644900.0,
+        "propellant_left_kg": 644800.0,
         "t_plus_s": 147.5
       },
       "lowest_throttle": 0.593,
@@ -363,12 +363,12 @@
       "max_q": {
         "mach": 1.35,
         "pressure_pa": 32000.0,
-        "t_plus_s": 62.6
+        "t_plus_s": 62.7
       },
-      "max_q_alpha_pa_deg": 339000.0,
+      "max_q_alpha_pa_deg": 339400.0,
       "meco": {
-        "ground_speed_mps": 1200.9,
-        "height_m": 59230.0,
+        "ground_speed_mps": 1200.8,
+        "height_m": 59220.0,
         "propellant_left_kg": 660400.0,
         "t_plus_s": 140.7
       },
@@ -382,11 +382,11 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 31890.0,
-        "flight_path_deg": 40.99,
-        "ground_speed_mps": 1174.0,
-        "height_m": 46500.0,
-        "propellant_left_kg": 857900.0,
+        "downrange_m": 31910.0,
+        "flight_path_deg": 40.98,
+        "ground_speed_mps": 1174.1,
+        "height_m": 46520.0,
+        "propellant_left_kg": 857600.0,
         "t_plus_s": 118.4
       },
       "lowest_throttle": 1.0,
@@ -395,15 +395,15 @@
       "max_left_out_normal_force_over_thrust": 0.0088,
       "max_q": {
         "mach": 1.64,
-        "pressure_pa": 37700.0,
+        "pressure_pa": 37800.0,
         "t_plus_s": 66.6
       },
-      "max_q_alpha_pa_deg": 331000.0,
+      "max_q_alpha_pa_deg": 331400.0,
       "meco": {
-        "ground_speed_mps": 1200.9,
-        "height_m": 41030.0,
-        "propellant_left_kg": 873400.0,
-        "t_plus_s": 111.5
+        "ground_speed_mps": 1201.0,
+        "height_m": 41040.0,
+        "propellant_left_kg": 873200.0,
+        "t_plus_s": 111.6
       },
       "scenario": "full, linear",
       "ship_cutoff_mass_minus_dry_mass_kg": -4900.0,
@@ -417,7 +417,7 @@
       "hot_staging": {
         "downrange_m": 27000.0,
         "flight_path_deg": 44.03,
-        "ground_speed_mps": 1171.8,
+        "ground_speed_mps": 1171.7,
         "height_m": 49780.0,
         "propellant_left_kg": 798900.0,
         "t_plus_s": 120.8
@@ -427,11 +427,11 @@
       "max_command_minus_path_deg": 16.7,
       "max_left_out_normal_force_over_thrust": 0.0091,
       "max_q": {
-        "mach": 1.51,
-        "pressure_pa": 33400.0,
+        "mach": 1.52,
+        "pressure_pa": 33500.0,
         "t_plus_s": 65.5
       },
-      "max_q_alpha_pa_deg": 339000.0,
+      "max_q_alpha_pa_deg": 339400.0,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 44010.0,
@@ -452,7 +452,7 @@
         "flight_path_deg": 35.83,
         "ground_speed_mps": 1179.9,
         "height_m": 61180.0,
-        "propellant_left_kg": 694500.0,
+        "propellant_left_kg": 694400.0,
         "t_plus_s": 144.2
       },
       "lowest_throttle": 0.604,
@@ -461,14 +461,14 @@
       "max_left_out_normal_force_over_thrust": 0.0077,
       "max_q": {
         "mach": 1.4,
-        "pressure_pa": 34800.0,
+        "pressure_pa": 34900.0,
         "t_plus_s": 62.7
       },
-      "max_q_alpha_pa_deg": 281000.0,
+      "max_q_alpha_pa_deg": 281300.0,
       "meco": {
-        "ground_speed_mps": 1201.0,
+        "ground_speed_mps": 1200.9,
         "height_m": 56260.0,
-        "propellant_left_kg": 710000.0,
+        "propellant_left_kg": 709900.0,
         "t_plus_s": 137.3
       },
       "scenario": "hold, linear, pitch table +1 sigma",
@@ -494,14 +494,14 @@
       "max_left_out_normal_force_over_thrust": 0.0111,
       "max_q": {
         "mach": 1.47,
-        "pressure_pa": 37700.0,
+        "pressure_pa": 37800.0,
         "t_plus_s": 63.5
       },
-      "max_q_alpha_pa_deg": 396900.0,
+      "max_q_alpha_pa_deg": 397300.0,
       "meco": {
-        "ground_speed_mps": 1200.9,
+        "ground_speed_mps": 1200.8,
         "height_m": 51400.0,
-        "propellant_left_kg": 768100.0,
+        "propellant_left_kg": 768000.0,
         "t_plus_s": 133.4
       },
       "scenario": "hold, linear, pitch table -1 sigma",
@@ -517,7 +517,7 @@
         "downrange_m": 50980.0,
         "flight_path_deg": 33.2,
         "ground_speed_mps": 1222.4,
-        "height_m": 60910.0,
+        "height_m": 60900.0,
         "propellant_left_kg": 675100.0,
         "t_plus_s": 145.4
       },
@@ -527,14 +527,14 @@
       "max_left_out_normal_force_over_thrust": 0.0092,
       "max_q": {
         "mach": 1.44,
-        "pressure_pa": 36100.0,
-        "t_plus_s": 63.1
+        "pressure_pa": 36200.0,
+        "t_plus_s": 63.2
       },
-      "max_q_alpha_pa_deg": 332700.0,
+      "max_q_alpha_pa_deg": 333000.0,
       "meco": {
         "ground_speed_mps": 1240.9,
         "height_m": 56130.0,
-        "propellant_left_kg": 690700.0,
+        "propellant_left_kg": 690600.0,
         "t_plus_s": 138.6
       },
       "scenario": "hold, linear, cutoff 40 m/s later",
@@ -551,7 +551,7 @@
         "flight_path_deg": 34.8,
         "ground_speed_mps": 1180.5,
         "height_m": 57770.0,
-        "propellant_left_kg": 735300.0,
+        "propellant_left_kg": 735200.0,
         "t_plus_s": 140.1
       },
       "lowest_throttle": 0.623,
@@ -560,12 +560,12 @@
       "max_left_out_normal_force_over_thrust": 0.009,
       "max_q": {
         "mach": 1.45,
-        "pressure_pa": 36600.0,
+        "pressure_pa": 36700.0,
         "t_plus_s": 63.1
       },
-      "max_q_alpha_pa_deg": 331600.0,
+      "max_q_alpha_pa_deg": 331900.0,
       "meco": {
-        "ground_speed_mps": 1200.9,
+        "ground_speed_mps": 1200.8,
         "height_m": 52960.0,
         "propellant_left_kg": 750800.0,
         "t_plus_s": 133.3
@@ -584,10 +584,10 @@
     "pairs": [
       {
         "difference_at_hot_staging": {
-          "ground_speed_mps": 0.096,
-          "height_m": 5.4,
-          "propellant_kg": 120.0,
-          "time_s": 0.007
+          "ground_speed_mps": 0.083,
+          "height_m": 4.7,
+          "propellant_kg": 104.0,
+          "time_s": 0.006
         },
         "scenario": "hold, linear",
         "ship_dry_mass_kg": 265469.0,
@@ -598,10 +598,10 @@
       },
       {
         "difference_at_hot_staging": {
-          "ground_speed_mps": 0.015,
-          "height_m": 7.1,
-          "propellant_kg": 35.0,
-          "time_s": 0.01
+          "ground_speed_mps": 0.023,
+          "height_m": 6.2,
+          "propellant_kg": 20.0,
+          "time_s": 0.009
         },
         "scenario": "hold, vertical",
         "ship_dry_mass_kg": 265469.0,
@@ -612,10 +612,10 @@
       },
       {
         "difference_at_hot_staging": {
-          "ground_speed_mps": 0.018,
-          "height_m": 0.3,
-          "propellant_kg": 23.0,
-          "time_s": 0.0
+          "ground_speed_mps": 0.131,
+          "height_m": 14.8,
+          "propellant_kg": 222.0,
+          "time_s": 0.018
         },
         "scenario": "full, linear",
         "ship_dry_mass_kg": 265469.0,
@@ -626,10 +626,10 @@
       },
       {
         "difference_at_hot_staging": {
-          "ground_speed_mps": 0.091,
-          "height_m": 2.9,
-          "propellant_kg": 97.0,
-          "time_s": 0.003
+          "ground_speed_mps": 0.003,
+          "height_m": 0.1,
+          "propellant_kg": 0.0,
+          "time_s": 0.0
         },
         "scenario": "full, vertical",
         "ship_dry_mass_kg": 265469.0,
@@ -640,10 +640,10 @@
       },
       {
         "difference_at_hot_staging": {
-          "ground_speed_mps": 0.005,
-          "height_m": 0.7,
-          "propellant_kg": 2.0,
-          "time_s": 0.001
+          "ground_speed_mps": 0.014,
+          "height_m": 0.1,
+          "propellant_kg": 13.0,
+          "time_s": 0.0
         },
         "scenario": "hold, linear",
         "ship_dry_mass_kg": 265469.0,
