@@ -75,3 +75,24 @@ The averaging time of the paper's OASPL_max is not stated; SP-8072 gives a
 mean-square level. The 1-s running OASPL at 10.5 km peaks at about 121 dB
 (Fig. 3), lower than OASPL_max at 10 km (125.2 dB). The criteria use
 OASPL_max as printed.
+
+## Corrections after the results (2026-12-22, D-109 review 1)
+
+The pre-registered sections above are left as they were written. These
+corrections came after the results and do not change the stations, the
+tolerance, the efficiencies or the verdict.
+
+- **Averaging time.** The section "Known limitation" said the averaging time of
+  OASPL_max is not stated. That was wrong: page 2 defines OASPL_max as the
+  maximum of the 1-s running OASPL ("the maximum 1-s OASPL, OASPLmax"). The
+  page 5 values carry no separate averaging time. The paper has an unexplained
+  difference: Flight 5 is 125.2 dB at 10 km (p. 5) but about 121 dB at 10.5 km
+  (p. 2). Distance explains 0.4 dB of it, which leaves about 3.8 dB, as large
+  as the 4 dB tolerance.
+- **10.5 km, report only.** Station 13 at 10.5 km (p. 2: about 121 dB for
+  Flights 5 and 6, about 123 dB for Flight 9) is compared in the report as
+  `report_only_10_5_km`. It is not part of the decision.
+- **Elevation of the maximum.** Gee et al. (p. 5) put the peak emission at a
+  vehicle elevation of 20°; this model's maximum falls at 36°–42° (the vehicle
+  rises vertically and the altitude is scanned). Listed as a limitation; levels
+  at 20° were not used to change the verdict.

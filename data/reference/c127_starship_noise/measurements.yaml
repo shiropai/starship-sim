@@ -51,5 +51,19 @@ paper_model:
   thrust_n: 74.0e6
   exit_velocity_m_s: 3200
   note: "eta is acoustic over mechanical power (p. 5). G-30 review 1: 132.2 dB at 5 km is not what eq. 1 gives (131.7 dB); use the measured 131.5 dB."
-not_stated:
-  - "The averaging time of OASPLmax in Fig. 5 is not stated. Fig. 3 (p. 2) gives a maximum 1-s running OASPL of about 121 dB for Flights 5 and 6 at 10.5 km, lower than the 125.2 dB at 10 km, so OASPLmax is a shorter-time maximum 【找不到】."
+averaging_time:
+  # Corrected 2026-12-22 (D-109 review 1, item 1). The earlier text said the
+  # averaging time was not stated; page 2 states it.
+  definition: "1-s: p. 2, Section 3: 'Along with the pressure in pascals is the 1-s running overall sound pressure level (OASPL) in decibels.' and 'the maximum 1-s OASPL, OASPLmax is similar'. The p. 5 values carry no separate averaging time."
+  unexplained_difference: "Within the paper, Flight 5 is 125.2 dB at 10 km (p. 5) and about 121 dB at 10.5 km (p. 2). Spherical spreading over 10 to 10.5 km explains 20 log10(10.5/10) = 0.4 dB, leaving about 3.8 dB unexplained, as large as the 4 dB tolerance."
+report_only_stations:
+  # Added 2026-12-22 after the results (D-109 review 1, item 2): compared and
+  # reported, not part of the pass or fail decision.
+  - id: r10_5km_station13
+    horizontal_range_m: 10500
+    flights: [5, 6]
+    oaspl_max_db: 121
+    approximate: true
+    page: 2
+    quote: "However, the maximum 1-s OASPL, OASPLmax is similar: Flight 9 briefly had the greatest level of around 123 dB whereas Flights 5 and 6 were both approximately 121 dB."
+    flight9_db: 123

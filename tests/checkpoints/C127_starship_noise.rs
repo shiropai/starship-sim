@@ -95,6 +95,12 @@ fn max_level(s: &Setup, range_m: f64) -> (f64, f64) {
     best
 }
 
+/// Measured OASPL_max of the pre-registered station at `range_m`.
+fn measured_at(m: &serde_yaml::Value, range_m: f64) -> f64 {
+    let st = m["stations"].as_sequence().unwrap().iter().find(|s| f(&s["horizontal_range_m"]) == range_m).unwrap_or_else(|| panic!("no station at {range_m} m"));
+    f(&st["oaspl_max_db"])
+}
+
 fn r(x: f64, d: i32) -> f64 {
     let p = 10f64.powi(d);
     (x * p).round() / p
@@ -135,6 +141,22 @@ fn report() -> Value {
     // Counterexample: 1 km prediction carried out with a 1/r law.
     let (p1, _) = max_level(&s, 1000.0);
     let wrong_10km = p1 - 10.0 * (10_000f64 / 1000.0).log10();
+    let m10 = measured_at(&m, 10_000.0);
+    // Report-only stations, added after the results (D-109 review 1).
+    let ro: Vec<Value> = m["report_only_stations"].as_sequence().unwrap().iter().map(|st| {
+        let range = f(&st["horizontal_range_m"]);
+        let meas = f(&st["oaspl_max_db"]);
+        let (pred, h) = max_level(&s, range);
+        json!({
+            "id": st["id"].as_str().unwrap(),
+            "horizontal_range_m": range,
+            "measured_db_approximate": meas,
+            "primary_1_0_percent": { "predicted_db": r(pred, 2), "difference_db": r(pred - meas, 2) },
+            "secondary_0_5_percent": { "predicted_db": r(pred + s.secondary_db, 2), "difference_db": r(pred + s.secondary_db - meas, 2) },
+            "nozzle_exit_altitude_at_max_m": h,
+            "in_decision": false,
+        })
+    }).collect();
     json!({
         "_doc": "C127 / Duet D-109: NASA SP-8072 method 1 (core/src/acoustics/eldred.rs, D-49) against Starship Super Heavy far-field OASPL_max (Gee et al., ACOUSTICS 2025 paper 126, p. 5). Criteria pre-registered in data/reference/c127_starship_noise/README.md before this was computed. Pass or miss is reported as it comes out; nothing is fitted. Written by tests/checkpoints/C127_starship_noise.rs (UPDATE_C127_STARSHIP=1).",
         "inputs": {
@@ -152,6 +174,8 @@ fn report() -> Value {
         "tolerance_db": s.tolerance_db,
         "stations": stations,
         "primary_all_pass": stations_pass(&s, &m),
+        "report_only_10_5_km": ro,
+        "note_after_results": "D-109 review 1: OASPL_max is the maximum 1-s OASPL (paper p. 2). The paper's Flight 5 levels differ by about 3.8 dB between 10 km (125.2 dB, p. 5) and 10.5 km (about 121 dB, p. 2) beyond what distance explains (0.4 dB), as large as the 4 dB tolerance. The model's maximum falls at a vehicle elevation of 36-42 degrees; the paper puts peak emission at 20 degrees (p. 5). Report-only stations are not part of the decision.",
         "spectrum_10_5_km": {
             "measured_peak_band_hz": [flo, fhi],
             "nozzle_exit_altitude_at_max_m": h,
@@ -163,8 +187,8 @@ fn report() -> Value {
         "counterexample_1_over_r": {
             "predicted_1km_db": r(p1, 2),
             "carried_to_10km_db": r(wrong_10km, 2),
-            "measured_10km_db": 125.2,
-            "miss_db": r(wrong_10km - 125.2, 2),
+            "measured_10km_db": m10,
+            "miss_db": r(wrong_10km - m10, 2),
         },
     })
 }
@@ -207,5 +231,6 @@ fn c127_wrong_distance_decay_fails() {
     let s = setup();
     let (p1, _) = max_level(&s, 1000.0);
     let wrong = p1 - 10.0 * 10f64.log10();
-    assert!((wrong - 125.2).abs() > s.tolerance_db, "a 1/r decay from the 1 km prediction gives {wrong} dB at 10 km");
+    let m10 = measured_at(&yaml("data/reference/c127_starship_noise/measurements.yaml"), 10_000.0);
+    assert!((wrong - m10).abs() > s.tolerance_db, "a 1/r decay from the 1 km prediction gives {wrong} dB at 10 km");
 }
