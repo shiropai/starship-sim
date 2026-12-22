@@ -1,0 +1,24 @@
+# MIL-F-8785C, "Military Specification: Flying Qualities of Piloted Airplanes",
+# US Department of Defense, 5 November 1980. Duet D-85 item (5).
+#
+# D-85 review 1 ruling 1: the code uses no number from this document (σ and L
+# come from NASA/TM-2008-215633 Tables 2-70 / 2-71,
+# data/reference/tm2008_table2_70_71.yaml), so this record carries no values.
+# It is a primary that is cited and not yet read. Its record (url, SHA-256)
+# came from Gemini G-20 (review D-85-2): authority DLA ASSIST, hash of a
+# 【非正規】 transfer copy. The fact the C105 test
+# relies on at the low-altitude edge is the altitude coverage of the TM tables
+# themselves (Table 2-70 rows at 304.8 m and 762 m, Table 2-71 from 1 km), not
+# a boundary quoted from MIL-F-8785C.
+title: 'MIL-F-8785C, Military Specification: Flying Qualities of Piloted Airplanes'
+publisher: US Department of Defense
+date: '1980-11-05'
+status: primary_cited_not_yet_read
+url: https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=7180
+url_note: 'Authoritative copy: DLA ASSIST QuickSearch, ident 7180 (Gemini G-20 row 1: revision C of 1980-11-05, supersedes MIL-F-8785B, 95 pages, Distribution Statement A; Notice 2 of 1996-08-28 inactivates it for new design). Each ASSIST download carries a time-stamped watermark, so it has no fixed SHA-256 (G-20 row 3, 【找不到】).'
+pdf_sha256: 51c4e51c3650ab7a5df9ff81e98a075947fc6d2dce97561ce96ffeda7791af8d
+pdf_sha256_status: '【非正規】 SHA-256 of a static third-party transfer copy, Abbott Aerospace UK Ltd technical library (G-20 row 6, downloaded three times with the same hash; review D-85-2: a transfer copy only, not the authority). Not downloaded by Duet. No number from the document is used.'
+pdf_mirror_url: https://www.abbottaerospace.com/downloads/mil-f-8785c-flying-qualities-of-piloted-airplanes/
+pdf_retrieved: null
+values: null
+hwm14: 'not used; no HWM14 code or data is in the repository'
