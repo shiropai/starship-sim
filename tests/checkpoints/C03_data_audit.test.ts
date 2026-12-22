@@ -2,7 +2,7 @@
 // Pass: every physical parameter has a source URL; anything without one is
 // marked design or unverified; otherwise the test fails.
 import { auditDataFile } from '../support/data_audit';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -41,23 +41,22 @@ describe('C03 data audit', () => {
   });
 });
 
-// Constants hard-coded in Rust must equal the sourced values in vehicle.yaml,
-// so the code cannot drift away from the cited data.
-describe('C03 Rust constants match vehicle.yaml', () => {
-  const rs = readFileSync(fileURLToPath(new URL('../../core/src/env/constants.rs', import.meta.url)), 'utf8');
-  const doc = parse(readFileSync(file, 'utf8'));
-  const rust = (name: string) => {
-    const m = rs.match(new RegExp(`pub const ${name}: f64 = ([0-9eE._+-]+);`));
-    if (!m) throw new Error(`constant ${name} not found`);
-    return Number(m[1].replaceAll('_', ''));
-  };
-  it.each([
-    ['MU_EARTH', 'mu'],
-    ['R_EARTH_EQ', 'equatorial_radius'],
-    ['J2', 'j2'],
-    ['OMEGA_EARTH', 'rotation_rate'],
-  ])('%s', (name, key) => {
-    expect(doc.earth[key].status).toBe('sourced');
-    expect(rust(name)).toBe(doc.earth[key].value);
+// One set of Earth constants (C104 part 2): earth.rs, checked against
+// data/earth.yaml by C104. Any other definition in the core could drift away.
+describe('C03 Earth constants are defined once', () => {
+  const core = fileURLToPath(new URL('../../core/src/', import.meta.url));
+  const files = (readdirSync(core, { recursive: true }) as string[]).filter((f) => f.endsWith('.rs'));
+  // GM, equatorial or mean radius, rotation rate, J2 (digit separators removed).
+  const EARTH = /\b(3\.98600\d*e14|398600\.?\d*|637[18]\d{3}(\.\d+)?|637[18]\.\d+|6\.37[18]\d*e[36]|7\.292\d*e-5|1\.0826\d*e-3)\b/;
+  const definitions = (text: string) => text.split('\n').map((l) => l.replace(/\/\/.*/, '').replace(/(\d)_(?=\d)/g, '$1')).filter((l) => EARTH.test(l));
+
+  it.each(['let r = 6_371_000.0;', 'h - 6.371e6', 'const A: f64 = 6_378_137.0;', 'const GM: f64 = 3.986004418e14;', 'const W: f64 = 7.292115e-5;', 'const J: f64 = 1.08263e-3;'])('finds %s', (line) => {
+    expect(definitions(line)).toHaveLength(1);
+  });
+
+  it('only earth.rs defines them', () => {
+    expect(files.length).toBeGreaterThan(20);
+    const found = files.filter((f) => definitions(readFileSync(core + f, 'utf8')).length > 0);
+    expect(found).toEqual(['env/earth.rs']);
   });
 });

@@ -18,7 +18,7 @@
 #[cfg(test)]
 mod tests {
     use nalgebra::{Matrix3, Matrix6, Quaternion, Vector3, Vector4};
-    use crate::env::constants::{MU_EARTH, R_EARTH_EQ};
+    use crate::env::earth::{EGM2008_GM, WGS84_A};
     use crate::fluid::pipe::{friction_factor, pressure_drop, try_friction_factor, try_pressure_drop};
     use crate::fluid::settling::reorientation::{
         burn_settling, leading_edge_accel, settle_time, try_burn_settling, try_leading_edge_accel, try_settle_time, try_ullage_velocity, try_weber, ullage_velocity, weber, BurnSettling,
@@ -65,10 +65,10 @@ mod tests {
         Vector3::new(a[i], a[i + 1], a[i + 2])
     }
 
-    const R0: f64 = R_EARTH_EQ + 200e3;
+    const R0: f64 = WGS84_A + 200e3;
 
     fn circ() -> f64 {
-        (MU_EARTH / R0).sqrt()
+        (EGM2008_GM / R0).sqrt()
     }
 
     /// Ascent: state (r, v, m), vehicle (thrust, mdot), target radii.
@@ -85,7 +85,7 @@ mod tests {
     }
 
     fn target_args() -> Vec<(&'static str, f64, Dom)> {
-        vec![("r_apogee", R_EARTH_EQ + 250e3, Dom::Pos), ("r_perigee", R_EARTH_EQ + 200e3, Dom::Pos), ("inclination", 0.5, Dom::Any), ("r_cutoff", R_EARTH_EQ + 200e3, Dom::Pos)]
+        vec![("r_apogee", WGS84_A + 250e3, Dom::Pos), ("r_perigee", WGS84_A + 200e3, Dom::Pos), ("inclination", 0.5, Dom::Any), ("r_cutoff", WGS84_A + 200e3, Dom::Pos)]
     }
 
     fn entry_state(a: &[f64]) -> entry::EntryState {
@@ -119,7 +119,7 @@ mod tests {
     }
 
     fn s3_args() -> Vec<(&'static str, f64, Dom)> {
-        vec![("r.x", R_EARTH_EQ + 100e3, Dom::Any), ("r.y", 1.0e5, Dom::Any), ("r.z", 2.0e5, Dom::Any), ("v.x", -100.0, Dom::Any), ("v.y", 7000.0, Dom::Any), ("v.z", 300.0, Dom::Any)]
+        vec![("r.x", WGS84_A + 100e3, Dom::Any), ("r.y", 1.0e5, Dom::Any), ("r.z", 2.0e5, Dom::Any), ("v.x", -100.0, Dom::Any), ("v.y", 7000.0, Dom::Any), ("v.z", 300.0, Dom::Any)]
     }
 
     fn aero3(a: &[f64]) -> entry3d::Aero3 {
@@ -258,7 +258,7 @@ mod tests {
             move |a| ascent::try_initial_guess(&ascent_state(a), &v3(a, 7), &target(&a[10..14]), &veh(a, 14)).map(|p| p.iter().copied().collect()).map_err(e),
             move |a| ascent::initial_guess(&ascent_state(a), &v3(a, 7), &target(&a[10..14]), &veh(a, 14)).iter().copied().collect(),
         ));
-        let cut_args = vec![("cut.r", R_EARTH_EQ + 200e3, Dom::Pos), ("cut.v", 7780.0, Dom::NonNeg), ("cut.gamma", 0.0, Dom::Any)];
+        let cut_args = vec![("cut.r", WGS84_A + 200e3, Dom::Pos), ("cut.v", 7780.0, Dom::NonNeg), ("cut.gamma", 0.0, Dom::Any)];
         let cut = |a: &[f64], i: usize| ascent::Cutoff { r: a[i], v: a[i + 1], gamma: a[i + 2] };
         v.push(api(
             "ascent::try_initial_guess_cutoff",
@@ -379,7 +379,7 @@ mod tests {
             |a| entry3d::aero_accel(&s3(a), &aero3(&a[6..10]), a[10], a[11]).iter().copied().collect(),
         ));
         // state 0..6, aero 6..10, sigma 10, spin 11, j2 12, rho0 13, dt 14
-        let rho_fn = |rho0: f64| move |r: &Vector3<f64>| rho0 * crate::math::exp(-(r.norm() - R_EARTH_EQ) / 7000.0);
+        let rho_fn = |rho0: f64| move |r: &Vector3<f64>| rho0 * crate::math::exp(-(r.norm() - WGS84_A) / 7000.0);
         v.push(api(
             "entry3d::try_step",
             &cat(&[s3_args(), aero3_args(), vec![("sigma", 0.3, Dom::Any), ("spin", 1.0, Dom::Any), ("j2", 1.0, Dom::Any), ("rho0 (callback)", 1.2, Dom::NonNeg), ("dt", 0.5, Dom::Pos)]]),
@@ -394,7 +394,7 @@ mod tests {
         ));
         v.push(api(
             "entry3d::try_from_spherical",
-            &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", R_EARTH_EQ + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
+            &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", WGS84_A + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
             move |a| entry3d::try_from_spherical(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat3).map_err(e),
             move |a| flat3(entry3d::from_spherical(a[0], a[1], a[2], a[3], a[4], a[5])),
         ));
@@ -632,16 +632,16 @@ mod tests {
     /// unchanged (inputs as in C88_guidance_navigation_math.rs).
     #[test]
     fn c88_cholesky_guard_still_refuses_singular_cases_without_the_input_checks() {
-        let x = ekf::State::new(R_EARTH_EQ, 0.0, 0.0, 0.0, 7000.0, 0.0);
+        let x = ekf::State::new(WGS84_A, 0.0, 0.0, 0.0, 7000.0, 0.0);
         // σ_r = 0 and P = 0: S = 0 is singular.
         let mut f = ekf::Ekf { x, p: Matrix6::zeros(), accel_psd: 0.0, sigma_r: 0.0 };
-        assert!(!f.update_position(&Vector3::new(R_EARTH_EQ + 5.0, 0.0, 0.0)));
+        assert!(!f.update_position(&Vector3::new(WGS84_A + 5.0, 0.0, 0.0)));
         assert_eq!(f.x, x);
         assert_eq!(f.p, Matrix6::zeros());
         // P = NaN with σ_r = 1: S is NaN.
         let p_nan = Matrix6::identity() * f64::NAN;
         let mut g = ekf::Ekf { x, p: p_nan, accel_psd: 0.0, sigma_r: 1.0 };
-        assert!(!g.update_position(&Vector3::new(R_EARTH_EQ, 0.0, 0.0)));
+        assert!(!g.update_position(&Vector3::new(WGS84_A, 0.0, 0.0)));
         assert_eq!(g.x, x);
         assert_eq!(bits(g.p.as_slice()), bits(p_nan.as_slice()));
     }
