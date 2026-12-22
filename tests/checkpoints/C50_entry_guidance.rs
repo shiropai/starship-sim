@@ -98,6 +98,26 @@ fn fly(e: &serde_yaml::Value, nominal: &EntryModel, truth: &EntryModel, s0: Entr
     }
 }
 
+/// `f` of every case, in case order, on all available cores.
+fn in_parallel<T: Sync, R: Send>(cases: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let work = || {
+        let mut done = Vec::new();
+        loop {
+            let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let Some(c) = cases.get(i) else { return done };
+            done.push((i, f(c)));
+        }
+    };
+    let mut all: Vec<(usize, R)> = std::thread::scope(|s| {
+        let handles: Vec<_> = (0..workers).map(|_| s.spawn(work)).collect();
+        handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+    });
+    all.sort_by_key(|(i, _)| *i);
+    all.into_iter().map(|(_, r)| r).collect()
+}
+
 #[test]
 fn c50_nominal_and_monte_carlo() {
     let e = yaml("entry.yaml");
@@ -144,6 +164,9 @@ fn c50_nominal_and_monte_carlo() {
     let (mut worst_miss, mut worst_heat, mut worst_q) = (0.0f64, 0.0f64, 0.0f64);
     let mut fails = 0;
     let (mut n_above, mut n_band, mut n_below) = (0, 0, 0);
+    // Draws in run order from one generator; the flights are independent, so
+    // they run in parallel and are judged in run order (same bits as serial).
+    let mut cases = Vec::with_capacity(runs);
     for _ in 0..runs {
         let mut truth = model;
         truth.density_scale = 1.0 + val(&e, "monte_carlo", "density_scale") * rng.next_signed();
@@ -152,7 +175,9 @@ fn c50_nominal_and_monte_carlo() {
         let mut s = s0;
         s.gamma += val(&e, "monte_carlo", "sigma_fpa").to_radians() * rng.gaussian();
         s.v += val(&e, "monte_carlo", "sigma_speed") * rng.gaussian();
-        let r = fly(&e, &model, &truth, s, &guid, &sim);
+        cases.push((truth, s));
+    }
+    for r in in_parallel(&cases, |(truth, s)| fly(&e, &model, truth, *s, &guid, &sim)) {
         worst_miss = worst_miss.max(r.miss.abs());
         worst_heat = worst_heat.max(r.heat_max);
         worst_q = worst_q.max(r.q_max);
