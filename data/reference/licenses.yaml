@@ -548,6 +548,13 @@ reference:
         used_in: [data/reference/space_weather/celestrak_sw_rows.csv]
         rights: { status: 待查證, reason: "Rows copied from CelesTrak; neither CelesTrak's terms nor the upstream GFZ (Kp, Ap) and NRC (F10.7) data licences were read." }
         attribution: "CelesTrak, SW-All.csv (Kp/Ap: GFZ Potsdam; F10.7: NRC Canada), URL above, downloaded 2026-12-05 (data/entry.yaml CELESTRAK_SW)."
+      - id: gfz_kp_ap_ap_f107_since_1932
+        title: "GFZ Potsdam, Kp_ap_Ap_SN_F107_since_1932.txt (Kp, ap, Ap from GFZ; F10.7 from DRAO/NRCan), selected rows without the sunspot number"
+        url: "https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_Ap_SN_F107_since_1932.txt"
+        other_urls: ["https://kp.gfz.de/en/data", "https://kp.gfz.de/app/format/Kp_ap_Ap_SN_F107_format.txt"]
+        used_in: [data/reference/space_weather/gfz/kp_ap_f107_rows.csv, data/reference/space_weather/gfz/manifest.yaml]
+        rights: { status: cc_by_4_0, evidence_url: "https://kp.gfz.de/app/format/Kp_ap_Ap_SN_F107_format.txt", evidence_read: "D-110 read the format description on 2026-12-22: 'CC BY 4.0 except for the sunspot numbers contained in these files, which have the CC BY-NC 4.0 license.' The sunspot number column is not stored." }
+        attribution: "Matzka, J., Stolle, C., Yamazaki, Y., Bronkalla, O. and Morschhauser, A. (2021), The geomagnetic Kp index and derived indices of geomagnetic activity, Space Weather, doi:10.1029/2020SW002641; data GFZ Potsdam, CC BY 4.0, downloaded 2026-12-22."
 
   - path: data/reference/tm2008_ksc_density_extremes.yaml
     kind: file
