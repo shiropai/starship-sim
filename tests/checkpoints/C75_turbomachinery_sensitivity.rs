@@ -268,73 +268,81 @@ fn params(d: &Value) -> L1Params {
     }
 }
 
+/// Lowest closable fuel-rich design temperature of one parameter set, scanned
+/// up to the top of the fuel-rich table, with the design point or the scan.
+fn run_case(p: &L1Params, t_opb: f64) -> Case {
+    let closes = |t: f64| design_turbines(p, P0, t_opb, t).is_ok();
+    // Scan in 2 K steps from 900 K to the true top of the fuel-rich table.
+    let table_top = FPB_T.iter().flatten().cloned().fold(0.0, f64::max);
+    let (mut first, mut out_of_table, mut last_error) = (None, Vec::new(), None);
+    let mut kinds: Vec<String> = Vec::new();
+    for t in (0..).map(|i| 900.0 + 2.0 * i as f64).take_while(|t| *t <= table_top) {
+        match design_turbines(p, P0, t_opb, t) {
+            Ok(_) => {
+                first = Some(t);
+                break;
+            }
+            Err(e) => {
+                // D-101: every kind of error met, once (a table lookup by its table).
+                let kind = match &e {
+                    L1Error::OutOfTable(name, ..) => format!("OutOfTable({name})"),
+                    other => format!("{other:?}"),
+                };
+                if !kinds.contains(&kind) {
+                    kinds.push(kind);
+                }
+                match e {
+                    L1Error::OutOfTable(name, a, b) => out_of_table.push(format!("{{\"design_fpb_K\": {t:.0}, \"table\": \"{name}\", \"looked_up\": [{a:.4}, {b:.1}]}}")),
+                    e => last_error = Some((t, e)),
+                }
+            }
+        }
+    }
+    let lookups = format!("\"out_of_table\": [{}]", out_of_table.join(", "));
+    let Some(f) = first else {
+        let last_error = last_error.map_or("none".into(), |(t, e)| format!("{t:.0} K: {e:?}").replace('"', "'"));
+        return Case {
+            min_k: None,
+            json: format!("\"min_closable_fpb_K\": null, \"scanned_to_K\": {table_top:.0}, \"last_error\": \"{last_error}\", {lookups}"),
+            point: None,
+            scan: Some(Scan { top_k: table_top, last_error, kinds }),
+        };
+    };
+    let (mut lo, mut hi) = (f - 2.0, f);
+    while hi - lo > 0.005 {
+        let m = 0.5 * (lo + hi);
+        if closes(m) {
+            hi = m;
+        } else {
+            lo = m;
+        }
+    }
+    let dsg = design_turbines(p, P0, t_opb, hi).unwrap();
+    let mut q = p.clone();
+    q.opb_mixture_ratio = dsg.opb_mixture_ratio;
+    q.fpb_mixture_ratio = dsg.fpb_mixture_ratio;
+    let s = solve(&q, P0).unwrap();
+    let json = format!(
+        "\"min_closable_fpb_K\": {hi:.2}, \"p_opb_bar\": {:.1}, \"p_fpb_bar\": {:.1}, \"opb_of\": {:.2}, \"fpb_of\": {:.4}, {lookups}",
+        s.p_opb / 1e5,
+        s.p_fpb / 1e5,
+        dsg.opb_mixture_ratio,
+        dsg.fpb_mixture_ratio
+    );
+    Case { min_k: Some(hi), json, point: Some((q, s)), scan: None }
+}
+
+/// D-101: a scan that met a solver failure says nothing about closability.
+fn met_solver_failure(kinds: &[String]) -> bool {
+    kinds.iter().any(|k| k.contains("NotConverged"))
+}
+
 #[test]
 fn c75_efficiency_sensitivity() {
     let d = doc();
     let l = |k: &str| val(&d, &format!("raptor.raptor3.l1.{k}"));
     let base = params(&d);
     let t_opb = l("turbine_inlet_temperature_opb");
-    let run = |p: &L1Params| -> Case {
-        let closes = |t: f64| design_turbines(p, P0, t_opb, t).is_ok();
-        // Scan in 2 K steps from 900 K to the true top of the fuel-rich table.
-        let table_top = FPB_T.iter().flatten().cloned().fold(0.0, f64::max);
-        let (mut first, mut out_of_table, mut last_error) = (None, Vec::new(), None);
-        let mut kinds: Vec<String> = Vec::new();
-        for t in (0..).map(|i| 900.0 + 2.0 * i as f64).take_while(|t| *t <= table_top) {
-            match design_turbines(p, P0, t_opb, t) {
-                Ok(_) => {
-                    first = Some(t);
-                    break;
-                }
-                Err(e) => {
-                    // D-101: every kind of error met, once (a table lookup by its table).
-                    let kind = match &e {
-                        L1Error::OutOfTable(name, ..) => format!("OutOfTable({name})"),
-                        other => format!("{other:?}"),
-                    };
-                    if !kinds.contains(&kind) {
-                        kinds.push(kind);
-                    }
-                    match e {
-                        L1Error::OutOfTable(name, a, b) => out_of_table.push(format!("{{\"design_fpb_K\": {t:.0}, \"table\": \"{name}\", \"looked_up\": [{a:.4}, {b:.1}]}}")),
-                        e => last_error = Some((t, e)),
-                    }
-                }
-            }
-        }
-        let lookups = format!("\"out_of_table\": [{}]", out_of_table.join(", "));
-        let Some(f) = first else {
-            let last_error = last_error.map_or("none".into(), |(t, e)| format!("{t:.0} K: {e:?}").replace('"', "'"));
-            return Case {
-                min_k: None,
-                json: format!("\"min_closable_fpb_K\": null, \"scanned_to_K\": {table_top:.0}, \"last_error\": \"{last_error}\", {lookups}"),
-                point: None,
-                scan: Some(Scan { top_k: table_top, last_error, kinds }),
-            };
-        };
-        let (mut lo, mut hi) = (f - 2.0, f);
-        while hi - lo > 0.005 {
-            let m = 0.5 * (lo + hi);
-            if closes(m) {
-                hi = m;
-            } else {
-                lo = m;
-            }
-        }
-        let dsg = design_turbines(p, P0, t_opb, hi).unwrap();
-        let mut q = p.clone();
-        q.opb_mixture_ratio = dsg.opb_mixture_ratio;
-        q.fpb_mixture_ratio = dsg.fpb_mixture_ratio;
-        let s = solve(&q, P0).unwrap();
-        let json = format!(
-            "\"min_closable_fpb_K\": {hi:.2}, \"p_opb_bar\": {:.1}, \"p_fpb_bar\": {:.1}, \"opb_of\": {:.2}, \"fpb_of\": {:.4}, {lookups}",
-            s.p_opb / 1e5,
-            s.p_fpb / 1e5,
-            dsg.opb_mixture_ratio,
-            dsg.fpb_mixture_ratio
-        );
-        Case { min_k: Some(hi), json, point: Some((q, s)), scan: None }
-    };
     // D-101: checks on each case's output.
     let mut worst: f64 = 0.0;
     let mut unsolved: Vec<(String, Scan)> = Vec::new();
@@ -347,11 +355,11 @@ fn c75_efficiency_sensitivity() {
             points.push((name.to_string(), q.clone(), s.clone()));
         }
         if let Some(scan) = &o.scan {
-            assert!(!scan.kinds.iter().any(|k| k.contains("NotConverged")), "{name}: the scan met a solver failure {:?}", scan.kinds);
+            assert!(!met_solver_failure(&scan.kinds), "{name}: the scan met a solver failure {:?}", scan.kinds);
             unsolved.push((name.to_string(), scan.clone()));
         }
     };
-    let nominal = run(&base);
+    let nominal = run_case(&base, t_opb);
     record("nominal (SSME Block IIA, BC98-04)", &nominal);
     let mut rows = vec![format!("  {{\"case\": \"nominal (SSME Block IIA, BC98-04)\", {}}}", nominal.json)];
     type Set = fn(&mut L1Params, f64);
@@ -366,7 +374,7 @@ fn c75_efficiency_sensitivity() {
         for (lab, v) in [("low", lo), ("high", hi)] {
             let mut p = base.clone();
             set(&mut p, v);
-            let c = run(&p);
+            let c = run_case(&p, t_opb);
             record(&format!("{name} {lab} = {v}"), &c);
             println!("C75: {name} {lab} = {v}: {}", c.json);
             rows.push(format!("  {{\"case\": \"{name} {lab} = {v}\", {}}}", c.json));
@@ -424,6 +432,32 @@ fn c75_efficiency_sensitivity() {
     assert!(errs.iter().any(|e| e.starts_with("CH4 shaft power balance")), "wrong turbine efficiency accepted: {errs:?}");
     let note = d["raptor"]["raptor3"]["l1"]["turbine_inlet_temperature_fpb"]["note"].as_str().unwrap_or("");
     assert_eq!(note.contains(FLAG), exceeds, "adjustment {adjust:.2} K, spread {spread:.1} K, {no_design_point} cases without a design point: the note of the design value must carry {FLAG} exactly when the analog uncertainty is exceeded");
+}
+
+#[test]
+fn c75_case_without_a_design_point_is_recorded() {
+    // Program logic only, not a physical claim, and not in the report: with
+    // PR 127's analogs every reported case closes, so the null-row check above
+    // compares two empty lists. A made-up 30 % CH4 pump efficiency (far below
+    // the sourced 69.6-78.1 %) cannot close and exercises that path.
+    let d = doc();
+    let t_opb = val(&d, "raptor.raptor3.l1.turbine_inlet_temperature_opb");
+    let c = run_case(&L1Params { eta_pump_fuel: 0.30, ..params(&d) }, t_opb);
+    println!("C75: synthetic case without a design point: {} {:?}", c.json, c.scan);
+    assert!(c.min_k.is_none() && c.point.is_none());
+    let scan = c.scan.expect("a case without a design point keeps its scan");
+    assert!(!scan.kinds.is_empty(), "no error recorded along the scan");
+    assert!(!met_solver_failure(&scan.kinds), "{:?}", scan.kinds);
+    let table_top = FPB_T.iter().flatten().cloned().fold(0.0, f64::max);
+    assert_eq!(scan.top_k, table_top);
+    let row: serde_json::Value = serde_json::from_str(&format!("{{{}}}", c.json)).unwrap();
+    assert!(row["min_closable_fpb_K"].is_null());
+    assert_eq!(row["scanned_to_K"].to_string(), format!("{table_top:.0}"));
+    assert_eq!(row["last_error"].as_str(), Some(scan.last_error.as_str()));
+
+    // Counterexample: the same list with a solver failure in it is rejected.
+    let with_failure = [scan.kinds, vec![format!("{:?}", L1Error::NotConverged)]].concat();
+    assert!(met_solver_failure(&with_failure), "{with_failure:?}");
 }
 
 #[test]
