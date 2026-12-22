@@ -1095,35 +1095,43 @@ raptor:
       sources: [ S3a ]
       note: "275 tf for the vacuum variant (RVac 3), up from 258 tf (S3a, the SpaceX 2026-05-12 V3 update). Wikipedia S3 (no longer cited here, unofficial; D-84) lists it on the Raptor 3 row as '(vacuum)'; it is NOT the sea-level engine's vacuum thrust."
       kind: physical
+    exit_diameter:
+      value: 2.3
+      unit: m
+      status: sourced
+      kind: physical
+      sources: [ S15 ]
+      note: "SpaceX vehicle page, 'Raptor vacuum (RVAC)' tab: 'DIAMETER 2.3 m / 7.5 ft' (read 2026-12-16, data/reference/raptor_exterior/sources.yaml rvac3_diameter; the tab's 275 tf identifies RVac 3). Read as the nozzle exit diameter; rounding +/-0.05 m. Ruling 27 (2026-12-22)."
     area_ratio:
-      value: 81.75303812
+      value: 107.7350270
       unit: "1"
+      status: simulated
+      kind: physical
+      method: "(raptor.rvac3.exit_diameter / 2 / raptor.raptor3.l1.throat_radius)^2 = (1.15 / 0.1107948)^2 (ruling 27). Labelled simulated, not derived, because the throat radius is an analog value."
+      derived_from: [ raptor.rvac3.exit_diameter, raptor.raptor3.l1.throat_radius ]
+      uncertainty: "103.1-112.5 from the +/-0.05 m rounding of the official diameter; the analog throat is not covered (a throat fitted to thrust instead, 0.11015 m, would give 109.0; data/reports/rvac3_sensitivity.json)."
+      search_log: "D-63 2026-12-16 (Raptor vacuum tab of the SpaceX vehicle page: diameter, height and thrust only), S3a V3 update (thrust only), FAA_APPG (2019 engine only): no published RVac 3 area ratio or throat."
+      replace_with: "A published RVac 3 area ratio or throat diameter (sourced)."
+      note: "Ruling 27 (2026-12-22, MA-005): fixed by the official exit diameter, no longer fitted to thrust. The fit was ill-conditioned: the +/-0.5 tf rounding of 275 tf moved it over 78.2-85.2, and its 81.75 gave a 2.00 m exit against the official 2.3 m. The diameter rounding gives 103.1-112.5. The throat is the Raptor 3 analog (FAA); RVac 3's own throat is not public."
+    chamber_pressure_100:
+      value: 3.5305089598542e+7
+      unit: Pa
       status: calibrated
-      sources: [ S3, S3a ]
+      kind: physical
+      sources: [ S3a, S15 ]
       calibrated_against: [ raptor.rvac3.thrust_vac ]
       pending_checkpoints: [ C46, C47 ]
-      note: "Calibrated, not sourced: RVac 3 nozzle area ratio at which the model gives the published 2,697 kN vacuum thrust (C46, core::raptor::calibration::fit_rvac_area_ratio). The real RVac 3 area ratio is not public."
+      note: "⚠ 模型調整 MA-005 (ruling 27, 2026-12-22): calibrated, not sourced. RVac 3 rated chamber pressure at which the model gives the published 2,697 kN vacuum thrust with the area ratio from the official exit diameter (core::raptor::calibration::fit_rvac_chamber_pressure). 1.1 % below the sea-level engine; the rounding of thrust and diameter together gives 351.8-354.3 bar. Public data cannot tell whether this 1.1 % is pressure, throat or nozzle efficiency."
       assumptions:
-        - text: "RVac 3 shares the sea-level Raptor 3 chamber: same calibrated 100 % chamber pressure and the same throat. Neither is public for RVac 3."
-          depends_on: [ raptor.raptor3.l1.chamber_pressure_100, raptor.raptor3.l1.throat_radius ]
+        - text: "RVac 3 has the same throat as the sea-level Raptor 3 (analog). Not public for RVac 3."
+          depends_on: [ raptor.raptor3.l1.throat_radius ]
         - text: "CF efficiency: same analog value as the sea-level model."
           depends_on: [ raptor.raptor3.l1.cf_efficiency ]
         - text: "Family O/F."
           depends_on: [ raptor.family.mixture_ratio ]
       physical_range:
-        min:
-          value: 34.34
-          unit: "1"
-          status: design
-          kind: numerical
-          evidence: "Table domain, not a physical bound: lower edge of the CEA RVac table (data/combustion/rvac_cf_table.json)."
-        max:
-          value: 200
-          unit: "1"
-          status: design
-          kind: numerical
-          evidence: "Table domain, not a physical bound: upper edge of the CEA RVac table."
-      kind: physical
+        min: { value: 1.0e+7, unit: Pa, status: design, kind: numerical, evidence: "Table domain, not a physical bound: lower edge of the CEA RVac table (data/combustion/rvac_cf_table.json)." }
+        max: { value: 5.0e+7, unit: Pa, status: design, kind: numerical, evidence: "Table domain, not a physical bound: upper edge of the CEA RVac table." }
     thrust_vac_target:
       value: 3.001e+6
       unit: N
@@ -1255,7 +1263,7 @@ raptor:
       kind: physical
       calibrated_against: [ raptor.rvac2.thrust_vac ]
       pending_checkpoints: [ C84 ]
-      note: "Calibrated, not sourced: RVac 2 nozzle area ratio at which the model gives the published 2,530 kN vacuum thrust (C84). The real RVac 2 area ratio is not public."
+      note: "Calibrated, not sourced: RVac 2 nozzle area ratio at which the model gives the published 2,530 kN vacuum thrust (C84). The real RVac 2 area ratio is not public. Known limitation (ruling 27, 2026-12-22): fitted to thrust only, so it is poorly determined: +/-0.5 tf on 258 tf moves it over about 112-124; it implies a 2.41 m exit. The official 2.3 m belongs to the RVac 3 tab and is not used here; the RVac 2 exit diameter has not been found yet."
       assumptions:
         - text: "RVac 2 shares the sea-level Raptor 2 chamber: same calibrated 100 % chamber pressure and the same throat. Neither is public for RVac 2."
           depends_on: [ raptor.raptor2.l1.chamber_pressure_100, raptor.raptor2.l1.throat_radius ]
