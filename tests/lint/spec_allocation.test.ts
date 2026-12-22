@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const spec = readFileSync(root + 'docs/SPEC.md', 'utf8');
 const registry = parse(readFileSync(root + 'data/validation.yaml', 'utf8'));
 
-type Alloc = { id: string; calibrate: string[]; validate: string[]; tunable: string[]; tunable_pending?: string[]; gate: string };
+type Alloc = { id: string; calibrate: string[]; validate: string[]; tunable: string[]; tunable_pending?: string[]; gate: string; report_only_intervals?: string[] };
 
 function table(md: string): Map<string, string[]> {
   const start = md.search(/^#{1,6}\s+16\.6\b/m);
@@ -66,6 +66,17 @@ it.each(alloc.map((a) => [a.id, a] as const))('%s matches §16.6', (id, a) => {
   expect(flights(r[3]), 'validate').toEqual([...a.validate].sort());
   expect(paths(r[4]), 'tunable (spec review 7 R7-2)').toEqual([...a.tunable, ...(a.tunable_pending ?? [])].sort());
   expect(gateClass(r[6]), 'gate').toBe(yamlGate(a.gate));
+});
+
+// Supervisor ruling 28 section 7: the MECO → hot staging interval is report-only.
+const INTERVAL_TEXT: Record<string, string> = { meco_to_hot_staging: 'MECO→熱分離間隔' };
+const reportOnly = (cell: string) => Object.keys(INTERVAL_TEXT).filter((k) => cell.includes(INTERVAL_TEXT[k] + '只報告'));
+
+it('§16.6 and validation.yaml agree on the report-only intervals', () => {
+  for (const a of alloc) expect(reportOnly(rows.get(a.id)![6]), a.id).toEqual(a.report_only_intervals ?? []);
+  expect(alloc.filter((a) => a.report_only_intervals).map((a) => a.id)).toEqual(['A1', 'A6']);
+  // counterexample: the wording that gated the interval is not read as report-only
+  expect(reportOnly('Max-Q 時間 ±3%；MECO→熱分離間隔依上方時間門檻')).toEqual([]);
 });
 
 it('the path parser reads parameter paths and skips numbers', () => {

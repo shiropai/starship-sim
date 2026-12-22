@@ -51,13 +51,16 @@ validations:
 # (read by C76/C77 or the build thread). C52 allows only these as unknown ids.
 flights_not_yet_in_data: [ flight5, flight8, flight10 ]
 
+# report_only_intervals: intervals that are never judged, although the row has other
+# gates. Supervisor ruling 28 section 7: C28 stops at MECO, and C112 takes the
+# Flight 7 interval as an input, so MECO to hot staging is not a prediction.
 allocation:
-  - { id: A1,  item: "Block 2 ascent timeline", checkpoints: [C28], config: block2, calibrate: [flight7], validate: [flight11], tunable: [super_heavy.dry_mass_block2], tunable_pending: [super_heavy.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "liftoff to MECO", segments: 8 }, n_params: 4, n_observables_min: 8, gate: threshold }
+  - { id: A1,  item: "Block 2 ascent timeline", checkpoints: [C28], config: block2, calibrate: [flight7], validate: [flight11], tunable: [super_heavy.dry_mass_block2], tunable_pending: [super_heavy.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "liftoff to MECO", segments: 8 }, n_params: 4, n_observables_min: 8, gate: threshold, report_only_intervals: [meco_to_hot_staging] }
   - { id: A2,  item: "Block 2 booster return and catch", checkpoints: [C31], config: block2, calibrate: [flight7], validate: [flight8], tunable: [], tunable_pending: [super_heavy.boostback_reserve_block2], observables: { source: C76, quantities: [velocity, altitude], window: "hot staging to boostback end", segments: 4 }, n_params: 1, n_observables_min: 4, gate: interval }
   - { id: A3,  item: "Block 2 Ship ascent to SECO", checkpoints: [C34], config: block2, calibrate: [flight10], validate: [flight11], tunable: [ship.dry_mass_block2], tunable_pending: [ship.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "hot staging to SECO", segments: 6 }, n_params: 3, n_observables_min: 6, gate: interval }
   - { id: A4,  item: "Block 2 entry and flip", checkpoints: [C35], config: block2, calibrate: [flight10], validate: [flight11], tunable: [], gate: interval }
   - { id: A5,  item: "Ascent guidance target (input, not validation)", checkpoints: [C49], config: block2, calibrate: [], validate: [], boundary: [flight11], tunable: [], gate: none }
-  - { id: A6,  item: "V3 ascent timeline (product validation, Nicholas 12/4 V3-only): extrapolation of the V2-calibrated model (A1, A3) plus official V3 changes (spec §16.7); Flights 13 and 15 are pure hold-out and never tune any V3 value", checkpoints: [C28], config: v3, calibrate: [], validate: [flight13, flight15], tunable: [], gate: interval }
+  - { id: A6,  item: "V3 ascent timeline (product validation, Nicholas 12/4 V3-only): extrapolation of the V2-calibrated model (A1, A3) plus official V3 changes (spec §16.7); Flights 13 and 15 are pure hold-out and never tune any V3 value", checkpoints: [C28], config: v3, calibrate: [], validate: [flight13, flight15], tunable: [], gate: interval, report_only_intervals: [meco_to_hot_staging] }
   - { id: A7,  item: "Flight 12 (fault-injection case)", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A8,  item: "V3 booster recovery", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A9,  item: "Ship tower catch (Flight 15, Pad 2 tower; Pad 1 arm values not usable directly)", checkpoints: [C36], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
