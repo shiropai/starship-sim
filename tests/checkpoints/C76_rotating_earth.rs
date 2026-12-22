@@ -10,7 +10,9 @@
 //! & Rao (AIAA 2004-0702, eqs. 4–6, dimensional form, heading from north)
 //! within 1e−9 relative, with the centrifugal term of eq. (5) taken as
 //! + sin γ cos ψ sin φ (derivation below); the sign printed in the paper (−)
-//! is reported, not used.
+//! is reported, not used; (5) with the real Ω, the planar model with
+//! `omega_normal` = Ω reproduces the 3-DOF model flying east along the equator
+//! to the tolerances of (3), and leaving the rotation out does not.
 
 #[path = "../support/entry_atm.rs"]
 mod entry_atm;
@@ -75,7 +77,7 @@ fn c76_matches_inertial_integration() {
 #[test]
 fn c76_reduces_to_planar_model() {
     let (mass, sref, cl, cd) = (100_000.0, 400.0, 0.4, 0.8);
-    let planar = EntryModel { mass, sref, cl, cd, nose_radius: 1.0, wall_enthalpy: 0.0, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0 };
+    let planar = EntryModel { mass, sref, cl, cd, nose_radius: 1.0, wall_enthalpy: 0.0, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0, omega_normal: 0.0 };
     let a = Aero3 { mass, sref, cl, cd };
     let env = Env3 { spin: 0.0, j2: 0.0 };
     let (h0, v0, g0) = (121_920.0, 7400.0, -0.8f64.to_radians());
@@ -96,6 +98,81 @@ fn c76_reduces_to_planar_model() {
     gates::gate("C76.planar_range", dx);
     gates::gate("C76.planar_speed", dv);
     assert!(dh < 1.0 && dx < 1.0 && dv < 1e-3);
+}
+
+/// Differences (altitude, range, speed) between the planar model and the 3-DOF
+/// model over the real Earth rotation, flying east along the equator.
+fn equator_differences(omega_normal: f64) -> (f64, f64, f64) {
+    let (mass, sref, cl, cd) = (100_000.0, 400.0, 0.4, 0.8);
+    let planar = EntryModel { mass, sref, cl, cd, nose_radius: 1.0, wall_enthalpy: 0.0, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0, omega_normal };
+    let a = Aero3 { mass, sref, cl, cd };
+    let env = Env3 { spin: 1.0, j2: 0.0 };
+    let (h0, v0, g0) = (121_920.0, 7400.0, -0.8f64.to_radians());
+    let mut p = EntryState { h: h0, range: 0.0, v: v0, gamma: g0 };
+    let mut s = try_from_spherical(0.0, 0.0, WGS84_A + h0, v0, g0, 90f64.to_radians()).unwrap();
+    let atm = entry_atm();
+    let rho = |r: &Vector3<f64>| try_density(r.norm() - WGS84_A, &atm).unwrap();
+    let dt = 0.05;
+    for _ in 0..12_000 {
+        p = step2(&p, 0.0, &planar, dt, &atm).unwrap();
+        s = try_step(&s, &a, 0.0, env, &rho, dt).unwrap();
+    }
+    let range = WGS84_A * s.r.y.atan2(s.r.x);
+    ((s.r.norm() - WGS84_A - p.h).abs(), (range - p.range).abs(), (s.v.norm() - p.v).abs())
+}
+
+#[test]
+fn c76_planar_rotation_terms_match_the_vector_model() {
+    let (dh, dx, dv) = equator_differences(WGS84_OMEGA);
+    println!("C76: 3-DOF (real Ω) vs planar with rotation terms after 600 s, equator: |Δh| {dh:.2e} m, |Δrange| {dx:.2e} m, |Δv| {dv:.2e} m/s");
+    assert!(dh < 1.0 && dx < 1.0 && dv < 1e-3);
+    // Counterexample: the same flight without the terms.
+    let (dh, dx, _) = equator_differences(0.0);
+    println!("C76: without the rotation terms: |Δh| {dh:.0} m, |Δrange| {dx:.0} m");
+    assert!(dh > 1000.0 || dx > 1000.0);
+}
+
+/// Report only: how far the planar model with Ω cos i is from the 3-DOF model
+/// on an orbit plane inclined like Flight 10's (26.5°, unofficial), for entry
+/// at different latitudes, flying north-east or south-east. The entry position
+/// has no source, so this spread is part of C50's uncertainty.
+#[test]
+fn c76_planar_rotation_on_an_inclined_path_report() {
+    let (mass, sref, cl, cd) = (100_000.0, 400.0, 0.4, 0.8);
+    let inclination = 26.5f64.to_radians();
+    let planar = EntryModel { mass, sref, cl, cd, nose_radius: 1.0, wall_enthalpy: 0.0, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0, omega_normal: WGS84_OMEGA * inclination.cos() };
+    let a = Aero3 { mass, sref, cl, cd };
+    let env = Env3 { spin: 1.0, j2: 0.0 };
+    let atm = entry_atm();
+    let rho = |r: &Vector3<f64>| try_density(r.norm() - WGS84_A, &atm).unwrap();
+    let (h0, v0, g0, dt) = (121_920.0, 7415.5, -0.78f64.to_radians(), 0.05);
+    let mut worst = 0.0f64;
+    for (lat, north) in [(-25.0f64, true), (-20.0, true), (0.0, true), (0.0, false), (20.0, false), (-20.0, false)] {
+        let phi = lat.to_radians();
+        // Heading of the inertial velocity from cos i = cos φ sin ψ, then
+        // the Earth's surface speed is taken off its east component.
+        let sin_psi = inclination.cos() / phi.cos();
+        let cos_psi = (1.0 - sin_psi * sin_psi).max(0.0).sqrt() * if north { 1.0 } else { -1.0 };
+        let r0 = WGS84_A + h0;
+        let surface = WGS84_OMEGA * r0 * phi.cos();
+        // Relative speed v0·cos γ along (V sinψ − surface, V cosψ): solve for V.
+        let horizontal = v0 * g0.cos();
+        let v_in = surface * sin_psi + (horizontal * horizontal - (surface * cos_psi).powi(2)).sqrt();
+        let psi = (v_in * sin_psi - surface).atan2(v_in * cos_psi);
+        let mut p = EntryState { h: h0, range: 0.0, v: v0, gamma: g0 };
+        let mut s = try_from_spherical(phi, 0.0, r0, v0, g0, psi).unwrap();
+        let mut path = 0.0;
+        for _ in 0..12_000 {
+            p = step2(&p, 0.0, &planar, dt, &atm).unwrap();
+            let n = try_step(&s, &a, 0.0, env, &rho, dt).unwrap();
+            path += WGS84_A * s.r.normalize().cross(&n.r.normalize()).norm();
+            s = n;
+        }
+        let (dh, dx, dv) = (s.r.norm() - WGS84_A - p.h, path - p.range, s.v.norm() - p.v);
+        println!("C76: 3-DOF minus planar (Ω cos 26.5°), entry latitude {lat}°, heading {}: after 600 s Δh {dh:.0} m, Δrange {:.1} km of {:.0} km, Δv {dv:.1} m/s", if north { "NE" } else { "SE" }, dx / 1e3, path / 1e3);
+        worst = worst.max((dx / path).abs());
+    }
+    println!("C76: worst range difference {:.2} %", worst * 100.0);
 }
 
 /// Speed, flight-path-angle and heading rates from the spherical equations

@@ -156,6 +156,96 @@
   },
   {
    "file": "data/entry.yaml",
+   "path": "vehicle.angle_of_attack.near_branch",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "vehicle.angle_of_attack.far_branch_low",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "vehicle.angle_of_attack.far_branch_high",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.inclination",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.landing_latitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.landing_longitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position.latitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position.longitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position.heading",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_north.latitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_north.longitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_north.heading",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_south.latitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_south.longitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_south.heading",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
    "path": "space_weather.flight15.launch_utc_seconds_of_day",
    "status": "unofficial",
    "via": []

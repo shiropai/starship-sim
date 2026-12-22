@@ -15,7 +15,7 @@ source_files:
   - data/vehicle.yaml
 counts:
   no_snapshot: 27
-  archived: 89
+  archived: 91
 records:
   - file: data/aero_analogs.yaml
     id: BLM1994
@@ -249,6 +249,25 @@ records:
     how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
     queried_url: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='2026-01-01'&STOP_TIME='2026-12-31'&STEP_SIZE='73d'&TIME_TYPE='TT'&QUANTITIES='2,20'&ANG_FORMAT='DEG'&CSV_FORMAT='NO'&EXTRA_PREC='YES'
     lookup_date: 2026-12-22
+  - file: data/entry.yaml
+    id: JSR849
+    url: https://planet4589.org/space/jsr/back/news.849.txt
+    status: archived
+    snapshot_url: http://web.archive.org/web/20260611095147/https://www.planet4589.org/space/jsr/back/news.849.txt
+    snapshot_date: 2026-06-11
+    original_url: https://www.planet4589.org/space/jsr/back/news.849.txt
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://planet4589.org/space/jsr/back/news.849.txt
+    lookup_date: 2026-12-22
+  - file: data/entry.yaml
+    id: SPACEX_SHIP_PAGE_2025
+    url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
+    status: archived
+    snapshot_url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
+    snapshot_date: 2025-05-30
+    original_url: https://www.spacex.com/vehicles/starship/
+    how: 來源網址本身就是 Wayback Machine 快照，日期取自網址中的時間戳。
   - file: data/entry.yaml
     id: F10_PAGE_LAUNCH
     url: https://www.spacex.com/launches/starship-flight-10
