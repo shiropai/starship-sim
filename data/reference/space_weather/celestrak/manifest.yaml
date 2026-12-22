@@ -1,0 +1,26 @@
+# CelesTrak space-weather file used for the Flight 7, 8, 9, 12 and 14
+# NRLMSISE-00 day inputs in data/entry.yaml (Duet D-97, supervisor round 7
+# follow-up 3 / D-86 R2). The whole file is not in git (2.9 MB); the rows
+# used are copied verbatim to sw_rows_d97.csv: for each flight the launch UTC
+# day, the day before (MSIS f107 = previous day's F10.7) and the day after.
+file:
+  url: https://celestrak.org/SpaceData/SW-All.csv
+  publisher: "CelesTrak (T.S. Kelso); Kp/Ap from GFZ Potsdam, F10.7 from NRC Canada (Penticton)"
+  downloaded_utc: "2026-12-19T03:27:56Z"
+  http_last_modified: "Sat, 19 Dec 2026 02:31:22 GMT"
+  http_etag: '"ac2b6b9618fdd1:0"'
+  bytes: 2897972
+  sha256: dd356f24e897cff7d56e0db9d4af335f6cc4e22efd70c8b6d403bd33ebd340be
+  columns_used: "DATE, AP_AVG (daily Ap), F10.7_OBS (observed flux, not 1 AU adjusted), F10.7_DATA_TYPE, F10.7_OBS_CENTER81 (81-day average centred on the day)"
+rows_file: sw_rows_d97.csv
+rows_sha256: 8d0e3f0156bc7719245a17efaf9b56a17e4ccbaf1de92227aea70e5f9a224e58
+launch_days:
+  # Launch UTC from data/reference/clouds/products.yaml flights.<flight>.launch
+  # (SpaceX flight page quote, CT converted to UTC, minute resolution, 【推導】).
+  flight7: { launch_utc: "2025-01-16T22:37Z", minutes_before_utc_midnight: 83 }
+  flight8: { launch_utc: "2025-03-06T23:30Z", minutes_before_utc_midnight: 30 }
+  flight9: { launch_utc: "2025-05-27T23:36Z", minutes_before_utc_midnight: 24 }
+  flight12: { launch_utc: "2026-05-22T22:30Z", minutes_before_utc_midnight: 90 }
+  flight14: { launch_utc: "2026-09-28T12:48Z", minutes_before_utc_midnight: 672 }
+data_type_note: "Every row used has F10.7_DATA_TYPE = OBS. The 81-day centred averages of these days need data up to 40 days later; the latest (2026-09-28) needs 2026-11-07, before this download."
+version_note: "Re-reading the 2026-12-05 rows (data/reference/space_weather/celestrak_sw_rows.csv) in this download: 2025-08-26 to 2026-07-24 unchanged; 2026-11-13 and 2026-11-14 F10.7_OBS_CENTER81 changed 111.2 -> 109.3 and 111.3 -> 109.3 (the centred average then used predicted days). Not changed here (D-97 adds Flights 7, 8, 9, 12, 14 only); reported in the PR."

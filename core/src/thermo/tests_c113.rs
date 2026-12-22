@@ -1,11 +1,6 @@
 // C113 part 10 (Duet D-67): crate-internal tests for thermo::conduction and
 // thermo::tank against closed-form solutions.
 //
-// The first item carries #[cfg(test)] on purpose: the C73 literal audit
-// (tests/checkpoints/C73_first_principle.test.ts) reads only the text before
-// the first "#[cfg(test)]" of a file, and this file is only compiled for
-// tests (it is included from mod.rs with `#[cfg(test)] mod tests_c113;`).
-//
 // What is compared, and where each closed form comes from
 // --------------------------------------------------------
 // 1. Semi-infinite solid, constant surface flux q from t = 0.
@@ -61,7 +56,6 @@
 // forms. Two cases have exact discrete solutions and get round-off bounds
 // instead (derivations at each test): the quasi-steady slab and the tank
 // cases whose right-hand side is constant.
-#[cfg(test)]
 use super::conduction::Wall;
 use super::tank::{step, step_open, Flows, TankProps, TankState};
 use crate::math::{cos, erf, exp, ln, pow, sin};

@@ -69,3 +69,42 @@ transcription method. Summary:
   directly; it equals (max − min)/6 of Table 3-14 at most levels and is up to
   2.2 times smaller than max(|max|, |min|)/3 (0 km) and larger at 20 km. Which
   of the two the model should follow is a model decision, asked in the PR.
+
+## D-81: sweep law derived from TP-2914 eq. (36) (review 1 ruling (b))
+
+`core/src/thermo/stagnation.rs::tauber_swept_cylinder` replaces the cos Λ of
+TP-2914 eq. (41) with the sweep dependence derived from eq. (36); spec §16.1
+rule 9 model adjustment, flag MA 【推導】.
+
+1. Eq. (36), TP-2914 p. 5 (PDF p. 9): Nu_w/√Re_w = 0.57 Pr_wf^0.4
+   (ρ_e μ_e/ρ_w μ_w)_s^n, n = 0.45 for a ratio ≤ 1 (36a), 0.67 for ≥ 1 (36b),
+   so q_w ∝ √(ρ_w μ_w du_e/dx) (ρ_e μ_e/ρ_w μ_w)_s^n (h_aw − h_w).
+2. Constant pressure across the boundary layer, perfect gas, μ ∝ T^0.71
+   (TP-2914 p. 6, PDF p. 10): ρμ ∝ p T^(ω−1), so ρ_w μ_w ∝ p_s at a fixed wall
+   state and (ρ_e μ_e/ρ_w μ_w)_s = (h_w/h_e)^0.29.
+3. p_s ∝ cos²Λ: Newtonian stagnation pressure, TP-2914 eq. (39b) (p. 6, PDF
+   p. 10), applied to the chordwise component V cos Λ (NACA Report 1379
+   p. 13: "u∞ is the chordwise component of the free-stream velocity").
+4. du_e/dx ∝ cos Λ: Newtonian velocity gradient, TP-2914 eq. (39a) (p. 6,
+   PDF p. 10), with p_s − p∞ ∝ cos²Λ and ρ_s independent of Λ (NACA 1379
+   eq. (62), modified Newtonian for M∞ cos Λ > 1.5, pp. 13–14).
+5. h_e = h∞ + ½V²cos²Λ (chordwise flow stagnated, spanwise flow kept; NACA
+   1379 p. 14, t_N0/t_0 = cos²Λ in the M∞ → ∞ limit).
+6. h_aw = h∞ + ½V²(1 − 0.18 sin²Λ), TP-2914's own definition under eq. (41)
+   (p. 7, PDF p. 11): the 0.18 is the unrecovered part of the spanwise
+   kinetic energy (a recovery factor of 0.82). It is the source of the
+   (1 − 0.18 sin²Λ) in eq. (41), so it enters through h_aw only and is not
+   multiplied on again (ruling (b) condition 2).
+7. Result: q(Λ) = q_41(0) · cos^1.5 Λ · R(Λ)^n(Λ)/R(0)^0.45 ·
+   (h_aw(Λ) − h_w)/(h_aw(0) − h_w), R evaluated at every Λ with the actual
+   wall enthalpy (condition 1). For a cold wall R < 1 everywhere and the
+   law is cos^(1.5 + 2·0.45·(0.71 − 1)) = cos^1.239 Λ times the h_aw factor.
+
+NACA 1379 Table III(a) and III(b) are the t_w/t_0 = 0 blocks (cold wall);
+the C76 comparison uses h_w = 0 (`q_impl`), the same condition (condition 3,
+checked 2026-12-19 against the transcription header).
+
+Pass condition (condition 4, decision 0009, written into the test before the
+rerun): Pr 0.7 and Pr 1, every tabulated point within ±25 %. Result
+2026-12-19: Pr 0.7 1.023 – 1.038, Pr 1 0.873 – 0.981; the pre-D-81 eq. (41)
+law gave Pr 0.7 1.083 – 1.289 and is the counterexample.

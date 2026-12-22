@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 382 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 382**，匯出時間 2026-12-21 23:49 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 385 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 385**，匯出時間 2026-12-22 00:15 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -118,7 +118,7 @@ Nov 30, 2026 · @Nicholas
 
 來源：\[S5\] \[S6\]。來源頁面沒有列出各事件的高度與速度，這些值要從官方直播畫面的遙測逐項抄錄（附影片時間戳）後才能使用。Ship 塔臂捕捉已有一次實例：Flight 15（2026-11-13 發射，V3 / Block 3，Pad 2），Ship 在 2026-11-14 被塔臂接住，是第一次接住 Ship；助推器因 boostback 提早結束（燃料不足）自動中止並轉往外海 \[S10\]。SpaceX 只公開事件時間（標示「時間皆為約略」），沒有接觸力、塔臂速度等細節，所以 C36 能比對的只有時間軸，接觸與塔臂參數仍是未公開（標 unverified，由 C77 從官方影片量測）。另外，SpaceX 的時間軸是約略值（Flight 11 頁面同樣標示），不是遙測量測值。
 
-V3 + Raptor 3 已飛 Flight 12、13、15（Flight 14 待查）。Flight 12（2026-05-22，Starbase Pad 2，Booster 19、Ship 39）是第一次 V3 構型、第一次使用 Raptor 3 的飛行 \[S7\] \[S8\]。上升段助推器一具 Raptor 3 提早關機；返回時多具引擎沒有點火，助推器墜入墨西哥灣。Ship 一具引擎失效，仍到達次軌道，落入印度洋。Flight 13（2026-07-24，V3）的 Ship 完整軟著陸於印度洋，約 24 天後回收；助推器落海前 13 具引擎只點燃一部分，硬撞墨西哥灣（二手來源：[Spaceflight Now](https://spaceflightnow.com/2026/05/23/musk-praises-epic-super-heavy-starship-launch/)、[Space.com](https://www.space.com/news/live/spacex-starship-flight-12-launch-updates-may-22-2026)、[Astronomy](https://www.astronomy.com/space-exploration/spacex-launches-starship-test-flight-lucky-number-13/)、[Starlust](https://starlust.org/no-starship-catch-using-tower-on-flight-14-says-space-x-ceo-elon-musk-eyes-over-30-launches-per-day/)；一手數據由 C76、C77 從直播遙測補）。SpaceX 各次飛行頁的時間軸都標「約略」，所以 Flight 12 與 Flight 15 的官方時間軸性質相同；真正的量測值來自直播遙測（C76、C77）。Flight 12 上升段有引擎提早關機，不可當正常上升的校準或驗證，只能當故障注入（引擎失效）比對案例，只報告。
+V3 + Raptor 3 已飛 Flight 12 到 15。Flight 14 是 V3（Booster 21、Ship 41），由 G-27 依 SpaceX 官方頁面與貼文確認；它有一具助推器引擎與一具 RVac 提早熄火，不算正常上升，不能當乾淨的留出驗證。Flight 12（2026-05-22，Starbase Pad 2，Booster 19、Ship 39）是第一次 V3 構型、第一次使用 Raptor 3 的飛行 \[S7\] \[S8\]。上升段助推器一具 Raptor 3 提早關機；返回時多具引擎沒有點火，助推器墜入墨西哥灣。Ship 一具引擎失效，仍到達次軌道，落入印度洋。Flight 13（2026-07-24，V3）的 Ship 完整軟著陸於印度洋，約 24 天後回收；助推器落海前 13 具引擎只點燃一部分，硬撞墨西哥灣（二手來源：[Spaceflight Now](https://spaceflightnow.com/2026/05/23/musk-praises-epic-super-heavy-starship-launch/)、[Space.com](https://www.space.com/news/live/spacex-starship-flight-12-launch-updates-may-22-2026)、[Astronomy](https://www.astronomy.com/space-exploration/spacex-launches-starship-test-flight-lucky-number-13/)、[Starlust](https://starlust.org/no-starship-catch-using-tower-on-flight-14-says-space-x-ceo-elon-musk-eyes-over-30-launches-per-day/)；一手數據由 C76、C77 從直播遙測補）。SpaceX 各次飛行頁的時間軸都標「約略」，所以 Flight 12 與 Flight 15 的官方時間軸性質相同；真正的量測值來自直播遙測（C76、C77）。Flight 12 上升段有引擎提早關機，不可當正常上升的校準或驗證，只能當故障注入（引擎失效）比對案例，只報告。
 
 **來源（查證日 2026-11-30）**
 
@@ -142,7 +142,7 @@ V3 + Raptor 3 已飛 Flight 12、13、15（Flight 14 待查）。Flight 12（202
 
 Wikipedia 是二手來源，M0 建立 `vehicle.yaml` 時應再追到其引用的 SpaceX 官方公告。
 
-驗證時，構型必須和那次飛行一致：Flight 7、8、11 是 Block 2 + Raptor 2，Flight 12、13、15 是 V3 + Raptor 3（Flight 14 待查）。哪次飛行校準、哪次驗證、哪些只報告，一律依 §16.6 驗證資料分配表。拿 Raptor 3 的模型去比 Flight 11 沒有意義。Block 2 的助推器捕捉實例有 Flight 7、Flight 8；Flight 12–14 沒有助推器捕捉（Flight 14 為間接證據，C77 再確認），Flight 5 屬 Block 1，不用。模擬器以「開始再入」作為可跳轉的起始點。
+驗證時，構型必須和那次飛行一致：Flight 7、8、11 是 Block 2 + Raptor 2，Flight 12 到 15 是 V3 + Raptor 3。哪次飛行校準、哪次驗證、哪些只報告，一律依 §16.6 驗證資料分配表。拿 Raptor 3 的模型去比 Flight 11 沒有意義。Block 2 的助推器捕捉實例有 Flight 7、Flight 8；Flight 12–14 沒有助推器捕捉（Flight 14 為間接證據，C77 再確認），Flight 5 屬 Block 1，不用。模擬器以「開始再入」作為可跳轉的起始點。
 
 ## 2. 系統架構
 
@@ -380,23 +380,24 @@ Raptor 引擎模型
 
 *Diagram: 熱分離後任務分成兩條線，兩節都以塔臂捕捉結束 (飛行階段 · 共用 4 段 + 助推器 4 段 + Ship 5 段)*
 
+時刻是 V3 Flight 15 的飛行前計畫值，不是實測\
 倒數與點火 · T−60 s 起\
 起飛與上升 · T+0\
-Max-Q · T+1:02\
-MECO 熱分離 · T+2:39\
+Max-Q · T+0:58\
+MECO 熱分離 · T+2:19、T+2:21\
 Super Heavy 返航\
 Ship 飛行與返回\
-Boostback · 至 T+3:38\
+Boostback · T+2:26 至 3:02\
 滑行下降 · 格柵翼操控\
-著陸點火 · 中央 13 顆（F7）\
-塔臂捕捉 · T+6:55（F7）\
-上升至 SECO · T+8:58\
+著陸點火 · T+6:10 起\
+塔臂捕捉 · T+6:35\
+上升至 SECO · T+8:09\
 滑行或在軌 · 可快轉跳過\
 再入與滑降 · 腹部朝下\
-翻轉與點火 · T+1:06:00\
-塔臂捕捉 · 尚無實例
+翻轉與點火 · T+22:32:18\
+塔臂捕捉 · T+22:32:34
 
-時間取自第 1.3 節的實際飛行紀錄（Flight 11；助推器捕捉取 Flight 7），實際時間由物理結果決定，不是寫死的腳本。
+圖上的時刻是 V3 Flight 15 的飛行前計畫值（SpaceX 標示「時間皆為約略」，\[S10\]；逐項紀錄在 data/reference/flights/flight\_15.yaml），只供說明順序，不得當驗證目標。實際飛行中 Ship 在 2026-11-14 被塔臂接住，助推器則中止返航、轉往外海，沒有捕捉。模擬的時間由物理結果決定，不是寫死的腳本。Block 2 的飛行紀錄見第 1.3 節。
 
 ### 4.1 每個階段的進入、內容與離開條件
 

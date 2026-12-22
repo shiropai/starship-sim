@@ -175,7 +175,9 @@ fn rule4_unchecked_misbehave() {
     assert!(radiative_equilibrium_flux(f64::NAN, 1600.0).is_nan());
     assert!(!sutton_graves(SUTTON_GRAVES_K_AIR, HUGE, 1.0e-300, 2.5e7, 1.0e6).is_finite());
     // Wrong values returned silently.
-    assert!(tauber_swept_cylinder(1.0e-4, 7.0e3, 0.5, PI, 2.0e5, 1.0e6) < 0.0);
+    // Λ = π (outside ±π/2): since D-81's cos^1.5 sweep law the unchecked
+    // function returns NaN there (before: a negative flux from cos Λ = −1).
+    assert!(tauber_swept_cylinder(1.0e-4, 7.0e3, 0.5, PI, 2.0e5, 1.0e6).is_nan());
     assert!(tauber_swept_cylinder(1.0e-4, -7.0e3, 0.5, 0.6, 2.0e5, 1.0e6) < 0.0);
     assert!(radiative_equilibrium_flux(2.0, 1600.0) > radiative_equilibrium_flux(1.0, 1600.0));
     // ... and the checked versions refuse each of them.
