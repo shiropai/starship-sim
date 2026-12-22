@@ -14,6 +14,9 @@
 //! extrapolating to the flip altitude; (7) the tank step refuses a full tank
 //! or a negative mass and stays finite with an empty liquid or gas node.
 
+#[path = "../support/entry_atm.rs"]
+mod entry_atm;
+use entry_atm::entry_atm;
 use starship_core::aero::newtonian::cp_max;
 use starship_core::fluid::slosh::SloshPendulum;
 use starship_core::gnc::entry::{try_predict, EntryModel, EntryState};
@@ -112,7 +115,7 @@ fn c91_entry_predictor_does_not_extrapolate() {
     // drag time constant.
     let m = EntryModel { mass: 100.0, sref: 100.0, cl: 0.0, cd: 50.0, nose_radius: 1.0, wall_enthalpy: 0.0, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0 };
     let s0 = EntryState { h: 2_000.0, range: 0.0, v: 5.0, gamma: 0.0 };
-    let r = try_predict(&s0, 0.0, &m, 100.0, 0.001).unwrap();
+    let r = try_predict(&s0, 0.0, &m, 100.0, 0.001, &entry_atm()).unwrap();
     println!("C91: stopped state h {:.1} m, v {:.3} m/s, range {:.1} m", r.h, r.v, r.range);
     assert!(r.h.is_finite() && r.v.is_finite() && r.range.is_finite());
     assert!(r.h > 100.0, "the predictor must not report the flip altitude for a vehicle that stopped above it");
@@ -133,3 +136,4 @@ fn c91_tank_refuses_inputs_that_divided_by_zero() {
         assert!(n.m_l.is_finite() && n.t_l.is_finite() && n.m_g.is_finite() && n.t_g.is_finite(), "{n:?}");
     }
 }
+
