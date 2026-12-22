@@ -24,7 +24,7 @@ sources:
     url: https://icgem.gfz.de/getmodel/gfc/c50128797a9cb62e936337c890e4425f03f0461d7329b09a8cc8561504465340/EGM2008.gfc
     kind: primary
   IERS_TN36:
-    title: "Petit and Luzum (eds.), IERS Conventions (2010), IERS Technical Note 36, BKG Frankfurt am Main, 2010: ERA eqs. (5.14)-(5.15) p. 52, R(t) = R3(-ERA) eq. (5.5) p. 48, Table 1.1 p. 18; EGM2008 scaling and tide system section 6.1 p. 79. The PDF could not be opened from this session on 2026-12-22 (host refused); the values are taken from the verbatim excerpts in G-14 items 8-11, which the supervisor checked (G-14-review-1)"
+    title: "Petit and Luzum (eds.), IERS Conventions (2010), IERS Technical Note 36, BKG Frankfurt am Main, 2010: ERA eqs. (5.14)-(5.15) p. 52, R(t) = R3(-ERA) eq. (5.5) p. 48, Table 1.1 p. 18; EGM2008 scaling and tide system section 6.1 p. 79. GMST eq. (5.32) p. 61 read 2026-12-22 in the PDF from the Internet Archive snapshot of 2026-12-01 (SHA-256 fdb5b74c5a6135c9d20fd99191741e8b62ac8d712eb96f046e7eeb8fb4236f51). For the other items the PDF could not be opened from the D-01 session on 2026-12-22 (host refused); those values are taken from the verbatim excerpts in G-14 items 8-11, which the supervisor checked (G-14-review-1)"
     url: https://iers-conventions.obspm.fr/content/tn36.pdf
     kind: standard
   G14_EXCERPTS:
@@ -34,6 +34,10 @@ sources:
   USNO_SUN_APPROX:
     title: "U.S. Naval Observatory, Astronomical Applications Department, Computing Approximate Solar Coordinates (about 1 arcminute within two centuries of 2000; essentially The Astronomical Almanac p. C5). Page read 2026-12-22, HTML SHA-256 711f5e9270e1565df80248d952ef387266fce06425dbd61cdc8ddef3423fab03"
     url: https://aa.usno.navy.mil/faq/sun_approx
+    kind: primary
+  USNO_GAST:
+    title: "U.S. Naval Observatory, Astronomical Applications Department, Computing Greenwich Apparent Sidereal Time (GMST formula, about 0.1 second of time). Used only as the independent check of GMST in tests/checkpoints/C104_earth.rs. Page read 2026-12-22, HTML SHA-256 c0a6256702ca71af496015b73f7a61be4c07cb2816dbc438d775a08e08d02371"
+    url: https://aa.usno.navy.mil/faq/GAST
     kind: primary
   NASA_LIBRATE_1988:
     title: "Engblom / Eagle Engineering for NASA JSC, LIBRATE User and Technical Documentation, Eagle Engineering Report 88-208, NASA contract NAS9-17878, 1988, NTRS 19890007522. Appendix H Subroutine MOON (PDF p. 43) and Appendix B Fortran (PDF pp. 24-25), transcribing The Astronomical Almanac 1984 p. D46. PDF SHA-256 c8f9a8645018e6b9cc911b71584fb284dc3b8082e4d4ec92a716642f5f4f053d, read 2026-12-22"
@@ -97,6 +101,27 @@ wgs84:
     formula: "f (2 - f), f = 1/inv_f"
     derived_from: [ wgs84.inv_f ]
     note: "Table 3.3 prints 6.69437999014 x 10^-3; C104 checks f(2-f) against it to 1e-9 relative. Rust: wgs84_e2()"
+  gamma_e:
+    value: 9.7803253359
+    unit: m/s^2
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2 ]
+    note: "Normal gravity at the equator on the ellipsoid, Table 3.4 p. 3-7. Used in eq. (4-1) p. 4-1. Rust: WGS84_GAMMA_E"
+  gravity_k:
+    value: 0.00193185265241
+    unit: "1"
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2 ]
+    note: "Normal gravity formula constant k = b gamma_p / (a gamma_e) - 1, Table 3.4 p. 3-7. Rust: WGS84_K"
+  gravity_m:
+    value: 0.00344978650684
+    unit: "1"
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2 ]
+    note: "m = omega^2 a^2 b / GM, Table 3.4 p. 3-7; used in eq. (4-3) p. 4-2. Rust: WGS84_M"
 
 egm2008:
   # EGM2008, tide-free, used only with its own GM and radius (review 3 item 2;
@@ -171,6 +196,53 @@ era:
     derived_from: [ era.rate_frac ]
     note: "Review 3 item 3: using UTC for UT1 (|UT1-UTC| < 0.9 s) gives an ERA error below 6.6e-5 rad (2 pi x 1.0027 x 0.9 / 86400). Report only; not used by the code."
 
+gmst:
+  # GMST - ERA = c0 + c1 t + ... + c5 t^5, t = Julian centuries of TT since J2000.0,
+  # IERS TN36 eq. (5.32) p. 61 (IAU 2006). Used by equinox_to_cio; converted in code:
+  # arcsec / 3600 -> deg -> rad.
+  c0:
+    value: 0.014506
+    unit: "arcsec"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^0 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[0]"
+  c1:
+    value: 4612.156534
+    unit: "arcsec/cy"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^1 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[1]"
+  c2:
+    value: 1.3915817
+    unit: "arcsec/cy^2"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^2 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[2]"
+  c3:
+    value: -0.00000044
+    unit: "arcsec/cy^3"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^3 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[3]"
+  c4:
+    value: -0.000029956
+    unit: "arcsec/cy^4"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^4 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[4]"
+  c5:
+    value: -0.0000000368
+    unit: "arcsec/cy^5"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^5 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[5]"
+
 frame:
   # ECI in earth.rs is the frame of the equator of date: the IERS chain
   # (precession-nutation, polar motion) is not built (review 3 / Duet.md D-01 allow
@@ -183,8 +255,8 @@ frame:
   # Two right-ascension origins share this equator and must not be mixed: ERA (and so
   # eci_to_ecef) counts from the celestial intermediate origin (CIO), sun_vector and
   # moon_vector from the equinox of date. They are about 0.34 deg apart in 2026 (size
-  # only, docs/duet-review/D-01-review-4.md). A rotation by GMST - ERA is needed before
-  # they are combined; C104 part 2 adds it from a cited formula, with a test.
+  # only, docs/duet-review/D-01-review-4.md). equinox_to_cio
+  # rotates by GMST - ERA (group gmst) and must be applied before they are combined.
   note: "No numeric parameters; see the comment above."
 
 sun:

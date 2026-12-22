@@ -19,7 +19,6 @@
 //! Every threshold is fixed below with its reason, before the run.
 
 use starship_core::env::dispersion::{dispersed_wind, try_dispersed_wind, WindDispersion};
-use starship_core::env::us1976::R0;
 use starship_core::env::wind::*;
 use std::f64::consts::PI;
 

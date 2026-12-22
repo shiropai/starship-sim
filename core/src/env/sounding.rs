@@ -21,6 +21,12 @@
 //! stored level values exactly). Density is dry-air ρ = p M₀ / (R* T) with
 //! M₀ and R* of US1976 (Table 2, section 1.2.4) in `try_at_profile`.
 //!
+//! D-112: heights above mean sea level are turned into the geopotential height
+//! of these files with the WGS84 normal gravity of the site
+//! (`earth::geopotential_height`). The US1976 conversion, made for its own
+//! gravity, reads 20 m too high at 12 km and 77 m at 46 km at Starbase. US1976
+//! keeps its own. The undulation is handled once, in `env::flight`.
+//!
 //! D-105 (review D-86-2): `try_at_moist_profile` uses the virtual
 //! temperature instead, ρ = p M₀ / (R* T_v), w the mixing ratio of water
 //! vapour to dry air (g/g). Definition: NASA/TM-2008-215633 (D. L. Johnson

@@ -1,10 +1,10 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 110,
+ "total": 111,
  "missing_counts": {
   "title": 0,
-  "publisher": 5,
-  "date": 18,
+  "publisher": 6,
+  "date": 19,
   "url": 0,
   "read": 55,
   "url_not_http": 0
@@ -601,6 +601,36 @@
     }
    },
    "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "USNO_GAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": [
+    "publisher",
+    "date"
+   ]
   },
   {
    "file": "data/earth.yaml",

@@ -7,6 +7,7 @@
 //!    Brownsville). Each level stores the mean and sample standard deviation
 //!    of u (towards east) and v (towards north) and the mean geopotential
 //!    height of the level. The profile is linear in geopotential height
+//!    (site gravity, `earth::geopotential_height`, D-112)
 //!    between levels【推導】(the statistics give values at the levels only);
 //!    outside the stored levels there is no data and the functions return
 //!    None. Every value derived from these statistics carries
