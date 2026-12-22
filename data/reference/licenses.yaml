@@ -425,6 +425,14 @@ reference:
       - { id: nozzle_separation_ntrs_19750003989, title: "Schmucker, R. H., Status of flow separation prediction in liquid propellant rocket nozzles (1974)", ntrs: "19750003989", url: "https://ntrs.nasa.gov/citations/19750003989", used_in: [data/reference/nozzle_separation/capture.md, data/reference/nozzle_separation/tm_x_64890_hotfire.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19750003989" }, attribution: ntrs }
       - { id: nozzle_separation_ntrs_19840011402, title: "Schmucker, R. H., Flow processes in overexpanded chemical rocket nozzles.  Part 1:  Flow separation (1984)", ntrs: "19840011402", url: "https://ntrs.nasa.gov/citations/19840011402", used_in: [data/reference/nozzle_separation/capture.md], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19840011402" }, attribution: ntrs }
 
+  - path: data/reference/nozzle_separation_bell
+    kind: directory
+    consulted_only:
+      ntrs: ["20100017649"]
+      note: "The 2009 JPC paper on the same tests, named in capture.md as checked and not used; no data from it is stored."
+    items:
+      - { id: nozzle_separation_bell_ntrs_20100033270, title: "Ruf, J. H., McDaniels, D. M., Brown, A. M., Details of Side Load Test Data and Analysis for a Truncated Ideal Contour Nozzle and a Parabolic Contour Nozzle (2010)", ntrs: "20100033270", url: "https://ntrs.nasa.gov/citations/20100033270", other_urls: ["https://ntrs.nasa.gov/api/citations/20100033270/downloads/20100033270.pdf"], used_in: [data/reference/nozzle_separation_bell/capture.md, data/reference/nozzle_separation_bell/ruf2010_psep.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20100033270" }, attribution: ntrs }
+
   - path: data/reference/nozzle_separation_tp1207
     kind: directory
     items:
