@@ -2,6 +2,13 @@
 //! three measured sets in air (supervisor ruling 47; selection, gates and what
 //! follows from either result: docs/findings/C76_axisymmetric_stagnation_method.md).
 //!
+//! B DID NOT PASS (first run; sets committed in 2bdd1a7, values in ab6c6d2, gates
+//! in 34377fa): G = 1.436 for NACA TN 4354, 0.660 and 0.649 for TN D-4255, 0.929
+//! for TN D-777; A passes (0.959, 0.953) because the two misses are opposite.
+//! The sets, gates and values are unchanged and the failure is locked in below.
+//! So the ±25 % of decision 0009 is not supported and is replaced by an ERROR
+//! RANGE, not a validation (ruling 47 section 3).
+//!
 //! Pass (r = formula over measurement, G = geometric mean of a set):
 //!  A: the geometric mean of the three G, equal weight, is 1 within 14 %
 //!     (0.86 to 1/0.86): root of the squares of the ±10 % of TN D-4255 (p. 5)
@@ -177,7 +184,7 @@ fn report() -> Value {
         .collect();
     json!({
         "title": "C76 part 9: Sutton-Graves at an axisymmetric stagnation point against measurements in air",
-        "note": "Written by C76_axisymmetric_stagnation.rs (UPDATE_C76_AXISYMMETRIC=1). Ratio: formula over measurement. NOT a blind test: the authors' own comparisons had been read before the gates were fixed. TN D-4255 and TN D-777 are digitised and have only three judged points each. The record of TN D-5121 (did not pass) is not changed by this file.",
+        "note": "THE COMPARISON DID NOT PASS (B: two of the three sets lie outside 25 percent, in opposite directions). Written by C76_axisymmetric_stagnation.rs (UPDATE_C76_AXISYMMETRIC=1). Ratio: formula over measurement. NOT a blind test: the authors' own comparisons had been read before the gates were fixed. TN D-4255 and TN D-777 are digitised and have only three judged points each. The record of TN D-5121 (did not pass) is not changed by this file.",
         "pass": passes(&air, 1.0),
         "gates": { "A_combined": [COMBINED_LOW, round(1.0 / COMBINED_LOW, 4)], "B_every_set": [1.0 - SET_BAND, 1.0 + SET_BAND] },
         "counterexamples_pass": { "K_divided_by_sqrt_2": passes(&air, 0.5f64.sqrt()), "K_times_sqrt_2": passes(&air, 2f64.sqrt()) },
@@ -185,8 +192,20 @@ fn report() -> Value {
     })
 }
 
+/// The record of the failure (ruling 47 section 3): not a gate that passes.
+fn did_not_pass(doc: &Value) {
+    const MEANS: [[f64; 3]; 2] = [[1.436, 0.66, 0.929], [1.436, 0.649, 0.929]];
+    let message = "the comparison did NOT pass and its record changed: ask the supervisor, do not adjust";
+    assert_eq!(doc["pass"], false, "{message}");
+    for (case, means) in doc["cases"].as_array().unwrap().iter().zip(MEANS) {
+        assert_eq!((&case["A_combined_within_14_percent"], &case["B_every_set_within_25_percent"]), (&json!(true), &json!(false)), "{message}");
+        let found: Vec<f64> = case["sets"].as_array().unwrap().iter().map(|s| s["geometric_mean"].as_f64().unwrap()).collect();
+        assert_eq!(found, means, "{message}");
+    }
+}
+
 #[test]
-fn c76_axisymmetric_report_and_gates() {
+fn c76_axisymmetric_report_with_the_comparison_failed() {
     let doc = report();
     if std::env::var("UPDATE_C76_AXISYMMETRIC").is_ok() {
         std::fs::write(root(REPORT), serde_json::to_string_pretty(&doc).unwrap() + "\n").unwrap();
@@ -195,7 +214,7 @@ fn c76_axisymmetric_report_and_gates() {
     assert_eq!(doc, stored, "{REPORT} out of date (UPDATE_C76_AXISYMMETRIC=1)");
     let wrong = &doc["counterexamples_pass"];
     assert!(wrong["K_divided_by_sqrt_2"] == false && wrong["K_times_sqrt_2"] == false, "{wrong}");
-    assert_eq!(doc["pass"], true, "A or B did not pass: record it (ruling 47 section 3), change nothing");
+    did_not_pass(&doc);
 }
 
 #[test]
