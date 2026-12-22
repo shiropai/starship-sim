@@ -18,7 +18,25 @@
     "secondary_minus_primary_db": -3.01,
     "thrust_per_engine_n": 2256000.0
   },
+  "note_after_results": "D-109 review 1: OASPL_max is the maximum 1-s OASPL (paper p. 2). The paper's Flight 5 levels differ by about 3.8 dB between 10 km (125.2 dB, p. 5) and 10.5 km (about 121 dB, p. 2) beyond what distance explains (0.4 dB), as large as the 4 dB tolerance. The model's maximum falls at a vehicle elevation of 36-42 degrees; the paper puts peak emission at 20 degrees (p. 5). Report-only stations are not part of the decision.",
   "primary_all_pass": false,
+  "report_only_10_5_km": [
+    {
+      "horizontal_range_m": 10500.0,
+      "id": "r10_5km_station13",
+      "in_decision": false,
+      "measured_db_approximate": 121.0,
+      "nozzle_exit_altitude_at_max_m": 7579.0,
+      "primary_1_0_percent": {
+        "difference_db": 7.86,
+        "predicted_db": 128.86
+      },
+      "secondary_0_5_percent": {
+        "difference_db": 4.85,
+        "predicted_db": 125.85
+      }
+    }
+  ],
   "spectrum_10_5_km": {
     "bands_db": [
       [
