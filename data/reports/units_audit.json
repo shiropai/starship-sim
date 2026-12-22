@@ -27,14 +27,14 @@
    "exact": true
   }
  },
- "total": 605,
+ "total": 601,
  "by_kind": {
   "none": 1,
   "numerical": 49,
-  "physical": 555
+  "physical": 551
  },
  "by_class": {
-  "si": 465,
+  "si": 461,
   "accepted": 92,
   "converted": 22,
   "nonconforming": 26,
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 144
+   "count": 143
   },
   "%": {
    "class": "accepted",
@@ -465,7 +465,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 49
+   "count": 48
   },
   "m/s": {
    "class": "si",
@@ -512,7 +512,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 5
+   "count": 4
   },
   "rad": {
    "class": "si",
@@ -535,7 +535,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 2
+   "count": 1
   },
   "rev": {
    "class": "nonconforming",

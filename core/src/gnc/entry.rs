@@ -10,7 +10,7 @@
 //! location). Nothing in this file fixes F10.7, Ap, the day or the site.
 
 use crate::check::{self, InputError};
-use crate::env::constants::{MU_EARTH, R_EARTH_EQ};
+use crate::env::earth::{EGM2008_GM, WGS84_A};
 use crate::env::dispersion::{NominalAtmosphere, TrueAtmosphere};
 use crate::math::{acos, cos, sin};
 use crate::thermo::stagnation::{sutton_graves, SUTTON_GRAVES_K_AIR};
@@ -41,15 +41,15 @@ pub struct EntryModel {
 type Rho<'a> = &'a dyn Fn(f64) -> Result<f64, InputError>;
 
 fn deriv_with(s: &EntryState, sigma: f64, m: &EntryModel, rho_at: Rho) -> Result<[f64; 4], InputError> {
-    let r = R_EARTH_EQ + s.h;
+    let r = WGS84_A + s.h;
     let rho = rho_at(s.h)? * m.density_scale;
     let q = 0.5 * rho * s.v * s.v;
     let lift = q * m.sref * m.cl * m.aero_scale_l;
     let drag = q * m.sref * m.cd * m.aero_scale_d;
-    let g = MU_EARTH / (r * r);
+    let g = EGM2008_GM / (r * r);
     Ok([
         s.v * sin(s.gamma),
-        s.v * cos(s.gamma) * R_EARTH_EQ / r,
+        s.v * cos(s.gamma) * WGS84_A / r,
         -drag / m.mass - g * sin(s.gamma),
         lift * cos(sigma) / (m.mass * s.v) - (g / s.v - s.v / r) * cos(s.gamma),
     ])
@@ -152,7 +152,7 @@ fn check_state(s: &EntryState) -> Result<(), InputError> {
     check::positive("state.v", s.v)?;
     check::finite("state.gamma", s.gamma)?;
     // The radius R + h must be positive.
-    if !(R_EARTH_EQ + s.h > 0.0) {
+    if !(WGS84_A + s.h > 0.0) {
         return Err(InputError::OutOfDomain("state.h"));
     }
     Ok(())

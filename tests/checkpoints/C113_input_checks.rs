@@ -31,7 +31,7 @@
 mod entry_atm;
 use entry_atm::entry_atm;
 use nalgebra::{Matrix3, Matrix6, Quaternion, Vector3, Vector4};
-use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{EGM2008_GM, WGS84_A};
 use starship_core::fluid::pipe::{try_friction_factor, try_pressure_drop};
 use starship_core::fluid::settling::reorientation::{try_burn_settling, try_leading_edge_accel, try_settle_time, try_ullage_velocity, try_weber, BurnSettling};
 use starship_core::fluid::settling::{try_bond_number, Settling, SettlingMonitor};
@@ -87,10 +87,10 @@ fn v3(a: &[f64], i: usize) -> Vector3<f64> {
     Vector3::new(a[i], a[i + 1], a[i + 2])
 }
 
-const R0: f64 = R_EARTH_EQ + 200e3;
+const R0: f64 = WGS84_A + 200e3;
 
 fn circ() -> f64 {
-    (MU_EARTH / R0).sqrt()
+    (EGM2008_GM / R0).sqrt()
 }
 
 /// Ascent: state (r, v, m), vehicle (thrust, mdot), target radii.
@@ -107,7 +107,7 @@ fn target(a: &[f64]) -> ascent::Target {
 }
 
 fn target_args() -> Vec<(&'static str, f64, Dom)> {
-    vec![("r_apogee", R_EARTH_EQ + 250e3, Dom::Pos), ("r_perigee", R_EARTH_EQ + 200e3, Dom::Pos), ("inclination", 0.5, Dom::Any), ("r_cutoff", R_EARTH_EQ + 200e3, Dom::Pos)]
+    vec![("r_apogee", WGS84_A + 250e3, Dom::Pos), ("r_perigee", WGS84_A + 200e3, Dom::Pos), ("inclination", 0.5, Dom::Any), ("r_cutoff", WGS84_A + 200e3, Dom::Pos)]
 }
 
 fn entry_state(a: &[f64]) -> entry::EntryState {
@@ -141,7 +141,7 @@ fn s3(a: &[f64]) -> entry3d::State3 {
 }
 
 fn s3_args() -> Vec<(&'static str, f64, Dom)> {
-    vec![("r.x", R_EARTH_EQ + 100e3, Dom::Any), ("r.y", 1.0e5, Dom::Any), ("r.z", 2.0e5, Dom::Any), ("v.x", -100.0, Dom::Any), ("v.y", 7000.0, Dom::Any), ("v.z", 300.0, Dom::Any)]
+    vec![("r.x", WGS84_A + 100e3, Dom::Any), ("r.y", 1.0e5, Dom::Any), ("r.z", 2.0e5, Dom::Any), ("v.x", -100.0, Dom::Any), ("v.y", 7000.0, Dom::Any), ("v.z", 300.0, Dom::Any)]
 }
 
 fn aero3(a: &[f64]) -> entry3d::Aero3 {
@@ -264,7 +264,7 @@ fn apis() -> Vec<Api> {
         &cat(&[ascent_state_args(), n_args.clone(), target_args(), veh_pos.clone()]),
         move |a| ascent::try_initial_guess(&ascent_state(a), &v3(a, 7), &target(&a[10..14]), &veh(a, 14)).map(|p| p.iter().copied().collect()).map_err(e),
     ));
-    let cut_args = vec![("cut.r", R_EARTH_EQ + 200e3, Dom::Pos), ("cut.v", 7780.0, Dom::NonNeg), ("cut.gamma", 0.0, Dom::Any)];
+    let cut_args = vec![("cut.r", WGS84_A + 200e3, Dom::Pos), ("cut.v", 7780.0, Dom::NonNeg), ("cut.gamma", 0.0, Dom::Any)];
     let cut = |a: &[f64], i: usize| ascent::Cutoff { r: a[i], v: a[i + 1], gamma: a[i + 2] };
     v.push(api(
         "ascent::try_initial_guess_cutoff",
@@ -360,7 +360,7 @@ fn apis() -> Vec<Api> {
         |a| entry3d::try_aero_accel(&s3(a), &aero3(&a[6..10]), a[10], a[11]).map(|x| x.iter().copied().collect()).map_err(e),
     ));
     // state 0..6, aero 6..10, sigma 10, spin 11, j2 12, rho0 13, dt 14
-    let rho_fn = |rho0: f64| move |r: &Vector3<f64>| rho0 * (-(r.norm() - R_EARTH_EQ) / 7000.0).exp();
+    let rho_fn = |rho0: f64| move |r: &Vector3<f64>| rho0 * (-(r.norm() - WGS84_A) / 7000.0).exp();
     v.push(api(
         "entry3d::try_step",
         &cat(&[s3_args(), aero3_args(), vec![("sigma", 0.3, Dom::Any), ("spin", 1.0, Dom::Any), ("j2", 1.0, Dom::Any), ("rho0 (callback)", 1.2, Dom::NonNeg), ("dt", 0.5, Dom::Pos)]]),
@@ -373,7 +373,7 @@ fn apis() -> Vec<Api> {
     ));
     v.push(api(
         "entry3d::try_from_spherical",
-        &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", R_EARTH_EQ + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
+        &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", WGS84_A + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
         move |a| entry3d::try_from_spherical(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat3).map_err(e),
     ));
     // ---- physics::rigid_body -----------------------------------------------
@@ -579,7 +579,7 @@ fn c113_cases_a_single_number_cannot_express() {
     assert!(ascent::try_predict(&s, &fr, &p, 10.0, &veh, 10.0 / ascent::MAX_PREDICT_STEPS as f64).is_ok());
     // Entry: below the centre of the Earth.
     let m = entry_model(&entry_model_args().iter().map(|x| x.1).collect::<Vec<_>>());
-    assert!(entry::try_step(&entry::EntryState { h: -2.0 * R_EARTH_EQ, range: 0.0, v: 6000.0, gamma: 0.0 }, 0.0, &m, 1.0, &entry_atm()).is_err());
+    assert!(entry::try_step(&entry::EntryState { h: -2.0 * WGS84_A, range: 0.0, v: 6000.0, gamma: 0.0 }, 0.0, &m, 1.0, &entry_atm()).is_err());
     // Entry 3-DOF: a density callback that returns NaN or a negative value.
     let s3 = s3(&s3_args().iter().map(|x| x.1).collect::<Vec<_>>());
     let a3 = aero3(&aero3_args().iter().map(|x| x.1).collect::<Vec<_>>());

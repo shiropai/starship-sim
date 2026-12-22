@@ -14,7 +14,7 @@
 //! RVac 3, simulated per C85, V2 Flight 11 boundary conditions).
 
 use nalgebra::Vector3;
-use starship_core::env::constants::R_EARTH_EQ;
+use starship_core::env::earth::WGS84_A;
 use starship_core::env::earth::WGS84_OMEGA;
 use starship_core::gnc::ascent::{try_frame, try_initial_guess, try_orbit, try_predict, try_solve, try_target_plane_normal, State, Target, Vehicle};
 
@@ -83,15 +83,15 @@ fn run_with(vehicle_key: &str, cycle: f64, dt: f64, m0: f64) -> [f64; 7] {
         a[x][y]["value"].as_f64().unwrap()
     };
     let tgt = Target {
-        r_apogee: R_EARTH_EQ + apogee,
-        r_perigee: R_EARTH_EQ + d("target", "perigee_altitude"),
+        r_apogee: WGS84_A + apogee,
+        r_perigee: WGS84_A + d("target", "perigee_altitude"),
         inclination: inc,
-        r_cutoff: R_EARTH_EQ + d("target", "cutoff_altitude"),
+        r_cutoff: WGS84_A + d("target", "cutoff_altitude"),
     };
     let thrust = d(vehicle_key, "thrust");
     let veh = Vehicle { thrust, mdot: thrust / (d(vehicle_key, "isp_vac") * 9.80665) };
     let lat = d("initial_state", "latitude").to_radians();
-    let r0 = (R_EARTH_EQ + d("initial_state", "altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
+    let r0 = (WGS84_A + d("initial_state", "altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
     let up = r0.normalize();
     let n0 = try_target_plane_normal(&r0, &Vector3::new(0.0, 1.0, 0.0), inc).unwrap();
     let hor = n0.cross(&up).normalize();
@@ -123,8 +123,8 @@ fn run_with(vehicle_key: &str, cycle: f64, dt: f64, m0: f64) -> [f64; 7] {
     println!(
         "C49 [{vehicle_key}, cycle {cycle} s, dt {dt} s]: cutoff after {t:.1} s, mass {:.0} kg; apogee {:.2} km (err {ea:.1} m), perigee {:.2} km (err {ep:.1} m), inclination {:.4}° (err {ei:.2e}°)",
         s.m,
-        (ra - R_EARTH_EQ) / 1e3,
-        (rp - R_EARTH_EQ) / 1e3,
+        (ra - WGS84_A) / 1e3,
+        (rp - WGS84_A) / 1e3,
         i.to_degrees()
     );
     [ea, ep, ei, apogee_tol, perigee_tol, inc_tol, s.m]
@@ -209,7 +209,7 @@ fn c49_start_speed_is_earth_relative() {
     let s = |k: &str| value(&a, &format!("initial_state.{k}"));
     let (lat, fpa) = (s("latitude").to_radians(), s("flight_path").to_radians());
     let inc = flight11_orbit(&yaml("vehicle.yaml"), &["flights", "flight11", "orbit", "inclination"]).to_radians();
-    let r = (R_EARTH_EQ + s("altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
+    let r = (WGS84_A + s("altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
     let up = r.normalize();
     let n = try_target_plane_normal(&r, &Vector3::new(0.0, 1.0, 0.0), inc).unwrap();
     let hor = n.cross(&up).normalize();

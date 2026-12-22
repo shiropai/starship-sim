@@ -249,33 +249,6 @@ sources:
     kind: standard
     publisher: "NGA (National Geospatial-Intelligence Agency)"
 
-earth:
-  mu:
-    value: 3.986004418e+14
-    unit: m^3/s^2
-    status: sourced
-    sources: [ WGS84 ]
-    kind: physical
-  equatorial_radius:
-    value: 6378137.0
-    unit: m
-    status: sourced
-    sources: [ WGS84 ]
-    kind: physical
-  j2:
-    value: 1.08263e-3
-    unit: "1"
-    status: sourced
-    sources: [ WGS84 ]
-    note: "Unnormalised second zonal harmonic, value as quoted in spec §3.3."
-    kind: physical
-  rotation_rate:
-    value: 7.292115e-5
-    unit: rad/s
-    status: sourced
-    sources: [ WGS84 ]
-    kind: physical
-
 calibration_priors:
   # Ruling 15 item 1: prior ranges of the spec 16.6 A1/A3 calibration
   # parameters. Test ranges derived from physics, not vehicle values.

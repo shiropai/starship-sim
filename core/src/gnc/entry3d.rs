@@ -1,7 +1,7 @@
 //! Three-degree-of-freedom entry over a rotating Earth (spec §16.3 C76).
 //!
 //! Point-mass motion written in the Earth-fixed (ECEF) frame, which rotates
-//! about +Z at Ω (env::constants::OMEGA_EARTH):
+//! about +Z at Ω (env::earth::WGS84_OMEGA):
 //!   r' = v
 //!   v' = a_aero + g(r) − 2 Ω×v − Ω×(Ω×r)
 //! (Newton's second law in a rotating frame: Coriolis and centrifugal terms).
@@ -16,7 +16,7 @@
 //! 2004-0702 eqs. 1–6) is cross-checked numerically in the C76 test.
 
 use crate::check::{self, InputError};
-use crate::env::constants::OMEGA_EARTH;
+use crate::env::earth::WGS84_OMEGA;
 use crate::env::gravity;
 use nalgebra::Vector3;
 
@@ -48,7 +48,7 @@ pub struct Env3 {
 
 /// Earth rotation vector [rad/s] (ECEF +Z), scaled by `spin`.
 pub(crate) fn omega(spin: f64) -> Vector3<f64> {
-    Vector3::new(0.0, 0.0, OMEGA_EARTH * spin)
+    Vector3::new(0.0, 0.0, WGS84_OMEGA * spin)
 }
 
 /// Aerodynamic acceleration for density `rho` [kg/m³] and bank `sigma` [rad].
@@ -98,7 +98,7 @@ pub(crate) fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f6
 /// no J2 (the C76 test runs with Env3 { j2: 0 }).
 pub(crate) fn jacobi_point_mass(s: &State3, spin: f64) -> f64 {
     let w = omega(spin);
-    0.5 * s.v.norm_squared() - crate::env::constants::MU_EARTH / s.r.norm() - 0.5 * w.cross(&s.r).norm_squared()
+    0.5 * s.v.norm_squared() - crate::env::earth::EGM2008_GM / s.r.norm() - 0.5 * w.cross(&s.r).norm_squared()
 }
 
 /// Position and Earth-relative velocity from geocentric latitude `lat`,

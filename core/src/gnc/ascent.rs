@@ -13,7 +13,7 @@
 //! finite-difference Jacobian on an RK4 prediction of the burn.
 
 use crate::check::{self, InputError};
-use crate::env::constants::MU_EARTH;
+use crate::env::earth::EGM2008_GM;
 use crate::math::{acos, atan2, cos, sin};
 use nalgebra::{Matrix4, Vector3, Vector4};
 
@@ -47,8 +47,8 @@ impl Target {
     /// Speed and flight-path angle of the target orbit at r_cutoff (ascending).
     pub(crate) fn cutoff_conditions(&self) -> (f64, f64) {
         let a = 0.5 * (self.r_apogee + self.r_perigee);
-        let v = (MU_EARTH * (2.0 / self.r_cutoff - 1.0 / a)).sqrt();
-        let h = (2.0 * MU_EARTH * self.r_apogee * self.r_perigee / (self.r_apogee + self.r_perigee)).sqrt();
+        let v = (EGM2008_GM * (2.0 / self.r_cutoff - 1.0 / a)).sqrt();
+        let h = (2.0 * EGM2008_GM * self.r_apogee * self.r_perigee / (self.r_apogee + self.r_perigee)).sqrt();
         let cos_g = (h / (self.r_cutoff * v)).min(1.0);
         (v, acos(cos_g))
     }
@@ -107,7 +107,7 @@ pub(crate) fn target_plane_normal(r: &Vector3<f64>, v: &Vector3<f64>, inc: f64) 
 
 fn accel(s: &State, u: &Vector3<f64>, veh: &Vehicle) -> Vector3<f64> {
     let rn = s.r.norm();
-    -MU_EARTH / (rn * rn * rn) * s.r + veh.thrust / s.m * u
+    -EGM2008_GM / (rn * rn * rn) * s.r + veh.thrust / s.m * u
 }
 
 /// Speed in the local horizontal plane with the part along the horizontal
@@ -202,7 +202,7 @@ pub(crate) fn initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, ve
     let mut t = 0.5 * s.m / veh.mdot;
     let (mut tilt, mut side) = (0.0, 0.0);
     for _ in 0..20 {
-        let g_net = MU_EARTH / (r_mean * r_mean) - 0.25 * (vh + vh_t) * (vh + vh_t) / r_mean;
+        let g_net = EGM2008_GM / (r_mean * r_mean) - 0.25 * (vh + vh_t) * (vh + vh_t) / r_mean;
         let dvr = (vr_t - vr) + g_net * t;
         let dvh = vh_t - vh;
         let dvn = -vn;
@@ -253,9 +253,9 @@ pub(crate) fn solve_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehi
 /// Apogee and perigee radii and inclination of the osculating orbit.
 pub(crate) fn orbit(s: &State) -> (f64, f64, f64) {
     let h = s.r.cross(&s.v);
-    let e_vec = s.v.cross(&h) / MU_EARTH - s.r.normalize();
+    let e_vec = s.v.cross(&h) / EGM2008_GM - s.r.normalize();
     let e = e_vec.norm();
-    let p = h.norm_squared() / MU_EARTH;
+    let p = h.norm_squared() / EGM2008_GM;
     (p / (1.0 - e), p / (1.0 + e), acos(h.z / h.norm()))
 }
 
