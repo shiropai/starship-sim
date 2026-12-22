@@ -1,0 +1,46 @@
+# Beckwith & Gallagher, NASA TR R-104 (1961), figure 4, report p. 7 (PDF p. 10): Nusselt number h_s D/k_inf
+# on the stagnation line of a yawed cylinder, spanwise station 2, Mach 4.15, against the Reynolds number V D/nu_inf.
+# https://archive.org/details/DTIC_ADA377149 . Digitized 2026-12-23 by eye from the page image (304 dpi scan,
+# enlarged), each mark checked by drawing it back over the figure. Values: logarithmic
+# interpolation between the printed ticks. Reading error 4 px: 0.7 % in both directions.
+# kind: "measured" = data symbol; "theory" = end of the report's own solid (turbulent) line.
+# At 10 deg several symbols overlap; those that cannot be told apart are left out.
+kind,sweep_deg,pixel_x,pixel_y,reynolds,nusselt
+measured,60,433,868,1.131e+06,3193
+measured,60,553,811,1.378e+06,3497
+measured,60,655,692,1.629e+06,4229
+measured,60,745,622,1.888e+06,4729
+measured,60,828,555,2.159e+06,5256
+measured,60,882,508,2.352e+06,5655
+measured,60,952,446,2.629e+06,6236
+measured,60,1097,372,3.311e+06,7022
+measured,40,325,633,9.472e+05,4647
+measured,40,498,512,1.259e+06,5620
+measured,40,586,430,1.454e+06,6398
+measured,40,647,411,1.608e+06,6596
+measured,40,761,254,1.939e+06,8451
+measured,40,912,174,2.467e+06,9590
+measured,40,961,178,2.667e+06,9531
+measured,20,515,656,1.294e+06,4479
+measured,20,703,482,1.762e+06,5889
+measured,20,801,440,2.068e+06,6296
+measured,20,939,347,2.575e+06,7300
+measured,20,1040,213,3.024e+06,9028
+measured,10,550,968,1.371e+06,2720
+measured,10,558,940,1.389e+06,2845
+measured,10,612,917,1.518e+06,2952
+measured,10,645,862,1.602e+06,3224
+measured,10,730,723,1.842e+06,4026
+measured,10,764,688,1.948e+06,4257
+measured,10,767,722,1.958e+06,4032
+measured,10,812,650,2.104e+06,4522
+measured,10,865,577,2.289e+06,5079
+measured,10,865,608,2.289e+06,4835
+measured,10,900,612,2.42e+06,4805
+measured,10,1160,333,3.659e+06,7460
+theory,60,352,980,9.902e+05,2668
+theory,60,1293,195,4.507e+06,9283
+theory,40,316,684,9.333e+05,4284
+theory,40,958,145,2.654e+06,1.003e+04
+theory,10,350,877,9.869e+05,3147
+theory,10,1207,165,3.943e+06,9725

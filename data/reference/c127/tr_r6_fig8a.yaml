@@ -1,0 +1,55 @@
+# NASA TR R-6 (Love, Grigsby, Lee & Woodling, 1959), "Experimental and
+# Theoretical Studies of Axisymmetric Free Jets", NTRS 19980228067,
+# Fig. 8(a), M_j = 1.00, theta_N = 0 deg, gamma_j = 1.400 (air), report p. 82
+# (PDF p. 88). Text p. 6: l/d_j is the distance from the jet exit plane along
+# the axis to the focal point of the intersecting shock pattern or to the
+# Riemann wave (Mach disk).
+# 【推導】 Points digitized from the PDF page at 200 dpi with a grid-calibrated
+# circle finder (method in capture.md). Close clusters may have merged into
+# one point. Abscissa p_j/p_inf is the exit static pressure ratio; for the
+# sonic exit p0/p_j = 1.2^3.5 (isentropic, gamma 1.4).
+source:
+  title: "Experimental and Theoretical Studies of Axisymmetric Free Jets"
+  publisher: NASA
+  report: TR R-6
+  date: 1959
+  url: https://ntrs.nasa.gov/api/citations/19980228067/downloads/19980228067.pdf
+  sha256: 90ff299747ab1d6bc88367961fc08790b02861127002b2a299bf51683db1da7e
+  figure: "Fig. 8(a), M_j = 1.00"
+  page: "report p. 82 (PDF p. 88)"
+gamma_j: 1.4
+exit_mach: 1.0
+# [p_j/p_inf, l/d_j]; lower plot (p_j/p_inf <= 31) then upper plot.
+points:
+  - [2.14, 0.921]
+  - [2.35, 1.166]
+  - [2.61, 1.247]
+  - [2.79, 1.364]
+  - [2.96, 1.469]
+  - [3.17, 1.527]
+  - [3.42, 1.573]
+  - [4.19, 1.795]
+  - [4.89, 1.946]
+  - [5.86, 2.179]
+  - [6.31, 2.261]
+  - [6.96, 2.401]
+  - [7.68, 2.529]
+  - [8.40, 2.657]
+  - [9.10, 2.774]
+  - [9.84, 2.914]
+  - [10.57, 2.960]
+  - [11.24, 3.135]
+  - [12.17, 3.228]
+  - [12.64, 3.310]
+  - [13.36, 3.380]
+  - [14.13, 3.450]
+  - [14.78, 3.520]
+  - [15.50, 3.636]
+  - [16.03, 3.671]
+  - [24.65, 4.394]
+  - [30.86, 4.802]
+  - [25.45, 4.369]
+  - [31.75, 4.790]
+  - [54.40, 6.192]
+  - [90.35, 7.687]
+  - [105.99, 7.991]

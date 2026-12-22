@@ -1,0 +1,724 @@
+{
+  "counterexamples_fail": {
+    "smaller_gradient_only": true,
+    "sum_of_the_gradients": true
+  },
+  "note": "Written by C76_nose_stagnation.rs (UPDATE_C76_NOSE=1). THE MEASURED COMPARISON DID NOT PASS (tn_d5121_measured.pass is false): the formula is lower than every measured row, cause only partly known, so C50 may not use q/0.75 as an upper edge for the nose (ruling 46). TN D-5121 is measured (its error: ±10 %); the STS-2 tables of TM-84580 are calculated, not measured, 14 values of which 12 are judged and 2 lie below the enthalpy range of the formula. Curvatures 1/R_eq in 1/m, the mean of the two principal curvatures. The nose is an UNOFFICIAL photo estimate of a V3 ship. The largest curvature anywhere on the nose is not given: Haack curves have an infinite curvature where they meet the barrel.",
+  "ship_nose": {
+    "families": [
+      {
+        "allowed_shapes": 807,
+        "family": "sphere_and_arc",
+        "ranges": [
+          {
+            "angle_of_attack_deg": 28.0,
+            "lower": 0.5147,
+            "lower_local_only": 0.641,
+            "lower_without_a_family": 0.1388,
+            "stagnation_point_upper": 1.25
+          },
+          {
+            "angle_of_attack_deg": 38.0,
+            "lower": 0.5008,
+            "lower_local_only": 0.641,
+            "lower_without_a_family": 0.182,
+            "stagnation_point_upper": 1.25
+          },
+          {
+            "angle_of_attack_deg": 64.0,
+            "lower": 0.203,
+            "lower_local_only": 0.203,
+            "lower_without_a_family": 0.1179,
+            "stagnation_point_upper": 0.306
+          }
+        ],
+        "tip_radius_has_no_lower_bound": false
+      },
+      {
+        "allowed_shapes": 0,
+        "family": "ellipse",
+        "ranges": [],
+        "tip_radius_has_no_lower_bound": false
+      },
+      {
+        "allowed_shapes": 442,
+        "family": "sphere_and_haack_c0",
+        "ranges": [
+          {
+            "angle_of_attack_deg": 28.0,
+            "lower": 0.4594,
+            "lower_local_only": 0.5676,
+            "lower_without_a_family": 0.1388,
+            "stagnation_point_upper": 1.4061
+          },
+          {
+            "angle_of_attack_deg": 38.0,
+            "lower": 0.4457,
+            "lower_local_only": 0.5676,
+            "lower_without_a_family": 0.182,
+            "stagnation_point_upper": 1.4061
+          },
+          {
+            "angle_of_attack_deg": 64.0,
+            "lower": 0.2088,
+            "lower_local_only": 0.2088,
+            "lower_without_a_family": 0.1179,
+            "stagnation_point_upper": 0.3055
+          }
+        ],
+        "tip_radius_has_no_lower_bound": false
+      },
+      {
+        "allowed_shapes": 217,
+        "family": "sphere_and_haack_c1_3",
+        "ranges": [
+          {
+            "angle_of_attack_deg": 28.0,
+            "lower": 0.6549,
+            "lower_local_only": 0.8273,
+            "lower_without_a_family": 0.1388,
+            "stagnation_point_upper": 1.8824
+          },
+          {
+            "angle_of_attack_deg": 38.0,
+            "lower": 0.6397,
+            "lower_local_only": 0.8273,
+            "lower_without_a_family": 0.182,
+            "stagnation_point_upper": 1.8824
+          },
+          {
+            "angle_of_attack_deg": 64.0,
+            "lower": 0.2227,
+            "lower_local_only": 0.2227,
+            "lower_without_a_family": 0.1179,
+            "stagnation_point_upper": 0.2624
+          }
+        ],
+        "tip_radius_has_no_lower_bound": false
+      }
+    ],
+    "ranges": [
+      {
+        "angle_of_attack_deg": 28.0,
+        "lower": 0.4594,
+        "lower_local_only": 0.5676,
+        "lower_without_a_family": 0.1388,
+        "stagnation_point_upper": 1.8824
+      },
+      {
+        "angle_of_attack_deg": 38.0,
+        "lower": 0.4457,
+        "lower_local_only": 0.5676,
+        "lower_without_a_family": 0.182,
+        "stagnation_point_upper": 1.8824
+      },
+      {
+        "angle_of_attack_deg": 64.0,
+        "lower": 0.203,
+        "lower_local_only": 0.203,
+        "lower_without_a_family": 0.1179,
+        "stagnation_point_upper": 0.306
+      }
+    ],
+    "tip_radius_has_no_lower_bound": false
+  },
+  "title": "C76 part 8: stagnation point with two radii of curvature, and the Ship's nose",
+  "tm84580_calculated": {
+    "band": 0.25,
+    "cases": [
+      {
+        "case": 1,
+        "cylinder": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 1.02,
+              "wall_200_K_colder_and_hotter": [
+                1.024,
+                1.012
+              ],
+              "wall_K": 300.0
+            },
+            {
+              "ratio": 0.986,
+              "wall_200_K_colder_and_hotter": [
+                0.995,
+                0.977
+              ],
+              "wall_K": 1111.0
+            }
+          ],
+          "inferred_wall_K": 2878.0
+        },
+        "enthalpy_MJ_kg": 26.11,
+        "judged": true,
+        "sphere": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 1.057,
+              "wall_200_K_colder_and_hotter": [
+                1.061,
+                1.049
+              ],
+              "wall_K": 300.0
+            },
+            {
+              "ratio": 1.022,
+              "wall_200_K_colder_and_hotter": [
+                1.031,
+                1.012
+              ],
+              "wall_K": 1111.0
+            }
+          ],
+          "inferred_wall_K": 2880.0
+        }
+      },
+      {
+        "case": 2,
+        "cylinder": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 1.03,
+              "wall_200_K_colder_and_hotter": [
+                1.035,
+                1.018
+              ],
+              "wall_K": 300.0
+            },
+            {
+              "ratio": 0.98,
+              "wall_200_K_colder_and_hotter": [
+                0.993,
+                0.967
+              ],
+              "wall_K": 1111.0
+            }
+          ],
+          "inferred_wall_K": 2712.0
+        },
+        "enthalpy_MJ_kg": 18.55,
+        "judged": true,
+        "sphere": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 1.066,
+              "wall_200_K_colder_and_hotter": [
+                1.072,
+                1.054
+              ],
+              "wall_K": 300.0
+            },
+            {
+              "ratio": 1.015,
+              "wall_200_K_colder_and_hotter": [
+                1.028,
+                1.001
+              ],
+              "wall_K": 1111.0
+            }
+          ],
+          "inferred_wall_K": 2716.0
+        }
+      },
+      {
+        "case": 3,
+        "cylinder": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 1.065,
+              "wall_200_K_colder_and_hotter": [
+                1.073,
+                1.047
+              ],
+              "wall_K": 300.0
+            },
+            {
+              "ratio": 0.99,
+              "wall_200_K_colder_and_hotter": [
+                1.01,
+                0.97
+              ],
+              "wall_K": 1111.0
+            }
+          ],
+          "inferred_wall_K": 2365.0
+        },
+        "enthalpy_MJ_kg": 12.78,
+        "judged": true,
+        "sphere": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 1.103,
+              "wall_200_K_colder_and_hotter": [
+                1.112,
+                1.085
+              ],
+              "wall_K": 300.0
+            },
+            {
+              "ratio": 1.026,
+              "wall_200_K_colder_and_hotter": [
+                1.046,
+                1.005
+              ],
+              "wall_K": 1111.0
+            }
+          ],
+          "inferred_wall_K": 2362.0
+        }
+      },
+      {
+        "case": 4,
+        "cylinder": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 0.893,
+              "wall_200_K_colder_and_hotter": [
+                0.932,
+                0.852
+              ],
+              "wall_K": 1752.0
+            }
+          ],
+          "inferred_wall_K": 1761.0
+        },
+        "enthalpy_MJ_kg": 7.73,
+        "judged": true,
+        "sphere": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 0.93,
+              "wall_200_K_colder_and_hotter": [
+                0.971,
+                0.888
+              ],
+              "wall_K": 1752.0
+            }
+          ],
+          "inferred_wall_K": 1744.0
+        }
+      },
+      {
+        "case": 5,
+        "cylinder": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 0.926,
+              "wall_200_K_colder_and_hotter": [
+                0.998,
+                0.852
+              ],
+              "wall_K": 1434.0
+            }
+          ],
+          "inferred_wall_K": 1437.0
+        },
+        "enthalpy_MJ_kg": 4.64,
+        "judged": true,
+        "sphere": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 0.97,
+              "wall_200_K_colder_and_hotter": [
+                1.046,
+                0.892
+              ],
+              "wall_K": 1434.0
+            }
+          ],
+          "inferred_wall_K": 1430.0
+        }
+      },
+      {
+        "case": 6,
+        "cylinder": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 0.993,
+              "wall_200_K_colder_and_hotter": [
+                1.143,
+                0.839
+              ],
+              "wall_K": 1256.0
+            }
+          ],
+          "inferred_wall_K": 1256.0
+        },
+        "enthalpy_MJ_kg": 2.9,
+        "judged": true,
+        "sphere": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 1.036,
+              "wall_200_K_colder_and_hotter": [
+                1.193,
+                0.875
+              ],
+              "wall_K": 1256.0
+            }
+          ],
+          "inferred_wall_K": 1256.0
+        }
+      },
+      {
+        "case": 7,
+        "cylinder": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 1.025,
+              "wall_200_K_colder_and_hotter": [
+                1.284,
+                0.759
+              ],
+              "wall_K": 1190.0
+            }
+          ],
+          "inferred_wall_K": 1195.0
+        },
+        "enthalpy_MJ_kg": 2.19,
+        "judged": false,
+        "sphere": {
+          "computed_over_boundary_layer": [
+            {
+              "ratio": 1.071,
+              "wall_200_K_colder_and_hotter": [
+                1.342,
+                0.793
+              ],
+              "wall_K": 1190.0
+            }
+          ],
+          "inferred_wall_K": 1186.0
+        }
+      }
+    ],
+    "pass": true
+  },
+  "tn_d5121_bodies_at_0_deg_report_only": [
+    {
+      "K": 0.707,
+      "R": 0.0,
+      "measured_effective": 0.738,
+      "newtonian_at_the_axis": 0.707,
+      "subsonic_region": 0.707
+    },
+    {
+      "K": 0.707,
+      "R": 0.2,
+      "measured_effective": 0.772,
+      "newtonian_at_the_axis": 0.707,
+      "subsonic_region": 0.739
+    },
+    {
+      "K": 0.707,
+      "R": 0.4,
+      "measured_effective": 0.817,
+      "newtonian_at_the_axis": 0.707,
+      "subsonic_region": 0.802
+    },
+    {
+      "K": 0.417,
+      "R": 0.0,
+      "measured_effective": 0.587,
+      "newtonian_at_the_axis": 0.417,
+      "subsonic_region": 0.734
+    },
+    {
+      "K": 0.417,
+      "R": 0.2,
+      "measured_effective": 0.609,
+      "newtonian_at_the_axis": 0.417,
+      "subsonic_region": 0.781
+    },
+    {
+      "K": 0.417,
+      "R": 0.4,
+      "measured_effective": 0.64,
+      "newtonian_at_the_axis": 0.417,
+      "subsonic_region": 0.83
+    },
+    {
+      "K": 0.0,
+      "R": 0.0,
+      "measured_effective": 0.317,
+      "newtonian_at_the_axis": 0.0,
+      "subsonic_region": 0.757
+    },
+    {
+      "K": 0.0,
+      "R": 0.2,
+      "measured_effective": 0.377,
+      "newtonian_at_the_axis": 0.0,
+      "subsonic_region": 0.796
+    },
+    {
+      "K": 0.0,
+      "R": 0.4,
+      "measured_effective": 0.455,
+      "newtonian_at_the_axis": 0.0,
+      "subsonic_region": 0.839
+    }
+  ],
+  "tn_d5121_measured": {
+    "band": 0.25,
+    "pass": false,
+    "rows": [
+      {
+        "K": 0.707,
+        "R": 0.0,
+        "alpha_deg": 0.0,
+        "computed_over_measured": [
+          0.745,
+          0.74
+        ]
+      },
+      {
+        "K": 0.707,
+        "R": 0.2,
+        "alpha_deg": 0.0,
+        "computed_over_measured": [
+          0.797,
+          0.791
+        ]
+      },
+      {
+        "K": 0.707,
+        "R": 0.2,
+        "alpha_deg": 8.0,
+        "computed_over_measured": [
+          0.788,
+          0.783
+        ]
+      },
+      {
+        "K": 0.707,
+        "R": 0.2,
+        "alpha_deg": 19.0,
+        "computed_over_measured": [
+          0.751,
+          0.746
+        ]
+      },
+      {
+        "K": 0.707,
+        "R": 0.4,
+        "alpha_deg": 0.0,
+        "computed_over_measured": [
+          0.868,
+          0.862
+        ]
+      },
+      {
+        "K": 0.707,
+        "R": 0.4,
+        "alpha_deg": 10.0,
+        "computed_over_measured": [
+          0.862,
+          0.856
+        ]
+      },
+      {
+        "K": 0.707,
+        "R": 0.4,
+        "alpha_deg": 20.0,
+        "computed_over_measured": [
+          0.845,
+          0.839
+        ]
+      },
+      {
+        "K": 0.417,
+        "R": 0.0,
+        "alpha_deg": 0.0,
+        "computed_over_measured": [
+          0.765,
+          0.76
+        ]
+      },
+      {
+        "K": 0.417,
+        "R": 0.0,
+        "alpha_deg": 6.0,
+        "computed_over_measured": [
+          0.753,
+          0.748
+        ]
+      },
+      {
+        "K": 0.417,
+        "R": 0.0,
+        "alpha_deg": 15.5,
+        "computed_over_measured": [
+          0.726,
+          0.721
+        ]
+      },
+      {
+        "K": 0.417,
+        "R": 0.2,
+        "alpha_deg": 0.0,
+        "computed_over_measured": [
+          0.814,
+          0.808
+        ]
+      },
+      {
+        "K": 0.417,
+        "R": 0.2,
+        "alpha_deg": 5.5,
+        "computed_over_measured": [
+          0.754,
+          0.749
+        ]
+      },
+      {
+        "K": 0.417,
+        "R": 0.2,
+        "alpha_deg": 13.75,
+        "computed_over_measured": [
+          0.776,
+          0.77
+        ]
+      },
+      {
+        "K": 0.417,
+        "R": 0.4,
+        "alpha_deg": 0.0,
+        "computed_over_measured": [
+          0.792,
+          0.786
+        ]
+      },
+      {
+        "K": 0.417,
+        "R": 0.4,
+        "alpha_deg": 9.0,
+        "computed_over_measured": [
+          0.811,
+          0.805
+        ]
+      },
+      {
+        "K": 0.417,
+        "R": 0.4,
+        "alpha_deg": 16.0,
+        "computed_over_measured": [
+          0.796,
+          0.79
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.0,
+        "alpha_deg": 0.0,
+        "computed_over_measured": [
+          0.64,
+          0.635
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.0,
+        "alpha_deg": 5.0,
+        "computed_over_measured": [
+          0.645,
+          0.64
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.0,
+        "alpha_deg": 12.0,
+        "computed_over_measured": [
+          0.607,
+          0.603
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.0,
+        "alpha_deg": 14.5,
+        "computed_over_measured": [
+          0.728,
+          0.722
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.2,
+        "alpha_deg": 0.0,
+        "computed_over_measured": [
+          0.644,
+          0.639
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.2,
+        "alpha_deg": 5.5,
+        "computed_over_measured": [
+          0.626,
+          0.621
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.2,
+        "alpha_deg": 12.5,
+        "computed_over_measured": [
+          0.683,
+          0.678
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.2,
+        "alpha_deg": 18.5,
+        "computed_over_measured": [
+          0.726,
+          0.72
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.4,
+        "alpha_deg": 0.0,
+        "computed_over_measured": [
+          0.791,
+          0.785
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.4,
+        "alpha_deg": 7.5,
+        "computed_over_measured": [
+          0.676,
+          0.671
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.4,
+        "alpha_deg": 11.75,
+        "computed_over_measured": [
+          0.627,
+          0.622
+        ]
+      },
+      {
+        "K": 0.0,
+        "R": 0.4,
+        "alpha_deg": 19.0,
+        "computed_over_measured": [
+          0.678,
+          0.673
+        ]
+      }
+    ],
+    "wall_K": [
+      300.0,
+      400.0
+    ]
+  }
+}

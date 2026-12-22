@@ -1,0 +1,48 @@
+# Bushnell, NASA TN D-3094 (1965), figure 12, report pp. 32-33 (PDF pp. 34-35): heat-transfer coefficient on the
+# stagnation line of the undisturbed swept cylinder (diameter 1 in.), Mach 8, V D/nu_inf = 2.55e5, against the distance
+# l/D from the upstream end. h_bar = h/h_ref, h_ref = 1 Btu/(ft2 s R) = 2.042e4 W/(m2 K) (symbol list, p. 3).
+# https://ntrs.nasa.gov/citations/19660002863 . Digitized 2026-12-23 by eye from the pages rendered at 160 dpi.
+# Reading error 1.5 px: 0.07e-3, 0.5 % of 15e-3.
+# kind: "measured" = data symbol; "theory" = the report's own turbulent line (edge reference state, p. 10).
+kind,sweep_deg,pixel_x,pixel_y,l_over_d,h_bar
+measured,60,163,477.5,0.55,0.01097
+measured,60,205,500,0.80,0.00995
+measured,60,248,457,1.06,0.01189
+measured,60,290,443,1.30,0.01252
+measured,60,332,399,1.55,0.01450
+measured,60,375,397.5,1.81,0.01457
+measured,60,417,394.5,2.06,0.01471
+measured,60,459,383.5,2.30,0.01520
+measured,60,502,368,2.56,0.01590
+measured,60,543,358,2.80,0.01635
+measured,60,586,357,3.06,0.01640
+measured,60,628,351,3.30,0.01667
+measured,60,671,364.5,3.56,0.01606
+measured,60,713,382,3.81,0.01527
+measured,60,756,377,4.06,0.01550
+measured,60,798,373.5,4.31,0.01565
+measured,60,967,373,5.31,0.01568
+measured,60,1051,377,5.81,0.01550
+measured,60,1135,379.5,6.30,0.01538
+theory,60,1051,378.5,,0.01543
+measured,45,211,238,0.54,0.02291
+measured,45,254,239,0.79,0.02288
+measured,45,298,286,1.04,0.02076
+measured,45,341,327,1.29,0.01892
+measured,45,387,340,1.56,0.01835
+measured,45,429,319,1.80,0.01931
+measured,45,471,328,2.05,0.01891
+measured,45,516,338,2.31,0.01847
+measured,45,560,368,2.56,0.01713
+measured,45,602,355,2.80,0.01772
+measured,45,645,346,3.05,0.01814
+measured,45,688,337,3.30,0.01856
+measured,45,732,326,3.56,0.01906
+measured,45,775,341,3.81,0.01840
+measured,45,817,320,4.05,0.01936
+measured,45,862,311,4.31,0.01977
+measured,45,947,322,4.80,0.01930
+measured,45,1033,331,5.30,0.01891
+measured,45,1120,334,5.80,0.01880
+measured,45,1205,334,6.30,0.01882
+theory,45,1136,262,,0.02205

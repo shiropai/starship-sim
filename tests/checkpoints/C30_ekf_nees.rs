@@ -15,7 +15,7 @@
 //! fixed before the run); the Kepler reference handles circular orbits.
 use nalgebra::{Matrix6, Vector3};
 use starship_core::determinism::SplitMix64;
-use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{EGM2008_GM, WGS84_A};
 use starship_core::gnc::ekf::{try_propagate, try_psd_from_sample_sigma, Ekf, State};
 
 /// χ² quantile (Wilson–Hilferty); z is the standard-normal quantile.
@@ -33,9 +33,9 @@ fn kepler(x: &State, dt: f64) -> State {
     let v = Vector3::new(x[3], x[4], x[5]);
     let h = r.cross(&v);
     let rn = r.norm();
-    let e_vec = v.cross(&h) / MU_EARTH - r / rn;
+    let e_vec = v.cross(&h) / EGM2008_GM - r / rn;
     let e = e_vec.norm();
-    let a = 1.0 / (2.0 / rn - v.norm_squared() / MU_EARTH);
+    let a = 1.0 / (2.0 / rn - v.norm_squared() / EGM2008_GM);
     // Perifocal frame: p toward periapsis, q in plane. A circular orbit has
     // no periapsis; any in-plane direction works, so take r̂ (re-audit #26:
     // e_vec / e divided by zero).
@@ -45,7 +45,7 @@ fn kepler(x: &State, dt: f64) -> State {
     let sin_nu = r.dot(&q_hat) / rn;
     let e_anom = (f64::sqrt(1.0 - e * e) * sin_nu).atan2(e + cos_nu);
     let m0 = e_anom - e * e_anom.sin();
-    let n = (MU_EARTH / (a * a * a)).sqrt();
+    let n = (EGM2008_GM / (a * a * a)).sqrt();
     let m = m0 + n * dt;
     let mut ea = m;
     for _ in 0..50 {
@@ -65,8 +65,8 @@ pub fn anees(psd_scale: f64, sr_scale: f64) -> (Vec<f64>, [usize; 5]) {
     let runs = 50;
     let (sigma_a, sigma_r, dt): (f64, f64, f64) = (0.01, 10.0, 0.1);
     let steps = 6000; // 600 s
-    let r0 = R_EARTH_EQ + 400e3;
-    let x_nom = State::new(r0, 0.0, 0.0, 0.0, (MU_EARTH / r0).sqrt(), 0.0);
+    let r0 = WGS84_A + 400e3;
+    let x_nom = State::new(r0, 0.0, 0.0, 0.0, (EGM2008_GM / r0).sqrt(), 0.0);
     let p0 = Matrix6::from_diagonal(&State::new(100.0, 100.0, 100.0, 0.01, 0.01, 0.01));
     let checks = [600usize, 1800, 3000, 4200, 6000];
     let mut sums = vec![0.0f64; checks.len()];
@@ -110,9 +110,9 @@ pub fn interval() -> (f64, f64) {
 fn c30_kepler_reference_is_exact() {
     // Energy and angular momentum of the independent propagator are kept to
     // round-off over one orbit (sanity of the reference itself).
-    let r0 = R_EARTH_EQ + 400e3;
-    let x0 = State::new(r0, 0.0, 0.0, 0.0, 1.01 * (MU_EARTH / r0).sqrt(), 5.0);
-    let en = |x: &State| 0.5 * (x[3] * x[3] + x[4] * x[4] + x[5] * x[5]) - MU_EARTH / (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]).sqrt();
+    let r0 = WGS84_A + 400e3;
+    let x0 = State::new(r0, 0.0, 0.0, 0.0, 1.01 * (EGM2008_GM / r0).sqrt(), 5.0);
+    let en = |x: &State| 0.5 * (x[3] * x[3] + x[4] * x[4] + x[5] * x[5]) - EGM2008_GM / (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]).sqrt();
     let mut x = x0;
     for _ in 0..5600 {
         x = kepler(&x, 1.0);
@@ -123,8 +123,8 @@ fn c30_kepler_reference_is_exact() {
     let k = kepler(&x0, 560.0);
     assert!((Vector3::new(rk[0] - k[0], rk[1] - k[1], rk[2] - k[2])).norm() < 1e-3);
     // Exactly circular orbit (e = 0): finite, and back to the start after one period.
-    let xc = State::new(r0, 0.0, 0.0, 0.0, (MU_EARTH / r0).sqrt(), 0.0);
-    let period = 2.0 * core::f64::consts::PI * (r0 * r0 * r0 / MU_EARTH).sqrt();
+    let xc = State::new(r0, 0.0, 0.0, 0.0, (EGM2008_GM / r0).sqrt(), 0.0);
+    let period = 2.0 * core::f64::consts::PI * (r0 * r0 * r0 / EGM2008_GM).sqrt();
     let c = kepler(&xc, period);
     assert!(c.iter().all(|v| v.is_finite()));
     assert!((Vector3::new(c[0] - xc[0], c[1] - xc[1], c[2] - xc[2])).norm() < 1e-3);

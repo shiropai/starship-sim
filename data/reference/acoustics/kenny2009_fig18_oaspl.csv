@@ -1,0 +1,24 @@
+# Kenny, Hobbs, Plotkin, Pilkey, "Measurement and Characterization of Space
+# Shuttle Solid Rocket Motor Plume Acoustics", AIAA 2009-3161, NTRS
+# 20090023641, fig. 18 "Far-field overall sound pressure level spatial
+# distributions at 50 sec into the firing" (FVM-2 and FSM-15, RSRM horizontal
+# static tests, Promontory, Utah), printed p. 11, PDF p. 16. Microphones on a
+# 304 m arc centred at the nozzle (text, printed p. 4); angle from the average
+# nozzle centerline in the 50 s period, 0 deg = plume direction.
+# Digitized by Duet (D-49 review 1) with digitize/kenny2009_fig18.py.
+# oaspl_db = reading A (rings, centre 110 dB, 5 dB per ring) -- used;
+# oaspl_labels_db = reading B (printed label spacing) -- reported only.
+# Reading uncertainty about +-0.2 dB and +-0.4 deg; the A/B axis ambiguity
+# (up to 3 dB at 120 dB) is larger and is reported separately.
+angle_deg,x_px,y_px,oaspl_db,oaspl_labels_db
+19.9,241.0,212.5,135.5,134.5
+30.0,299.0,210.5,137.8,137.2
+40.1,362.7,219.1,140.5,140.3
+50.1,405.9,259.6,140.7,140.5
+59.9,436.3,309.7,140.3,140.1
+70.0,405.8,383.6,135.0,133.9
+80.0,386.5,435.7,132.1,130.6
+89.9,363.0,478.0,129.7,127.8
+99.8,338.5,512.0,127.7,125.5
+120.0,282.4,558.2,124.3,121.6
+140.2,227.0,577.5,121.6,118.5

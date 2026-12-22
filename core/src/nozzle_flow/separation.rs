@@ -214,3 +214,88 @@ pub fn try_check_nozzle(pc_over_pa: f64, area_ratio_exit: f64, gamma: f64) -> Re
     let pe_over_pa = result("exit_over_ambient", pc_over_pa * wall_pressure_ratio(exit_mach, gamma))?;
     try_check_exit(pe_over_pa, 1.0, exit_mach)
 }
+
+// ---------------------------------------------------------------------------
+// C133 (D-103): NASA TP-1207 eq. (10), contoured (bell) nozzles.
+//
+// [S3] E. L. Morrisette, T. J. Goldberg, "Turbulent-Flow Separation Criteria
+//   for Overexpanded Supersonic Nozzles", NASA TP-1207, NASA Langley, August
+//   1978, NTRS 19780022611 (GOV_PUBLIC_USE_PERMITTED). Printed p. 9 (PDF
+//   p. 13), on Fig. 10 (axisymmetric contoured nozzles), checked on the page
+//   image (D-91, data/reference/nozzle_separation_tp1207/capture.md):
+//     p_s/p_a = 1.082 − 0.363 M_s + 0.0386 M_s²     (10)
+//   "a second-order curve fit to the data (other than ref. 33) between
+//   M_s = 2.4 and M_s = 4.5". M_s is the Mach number just upstream of
+//   separation and p_s the wall pressure there (TP-1207 symbol list). The fit
+//   is used only on 2.4 ≤ M_s ≤ 4.5; outside that the functions return
+//   「超出關聯式範圍」 and never extrapolate. D-91 showed that Schmucker's
+//   eq. (11) lies 7.2 % to 22.0 % above eq. (10) on bell-nozzle data; both
+//   stay available, and Summerfield, for cross-checks.
+// ---------------------------------------------------------------------------
+
+/// [S3] eq. (10): constant term.
+pub const TP1207_EQ10_A0: f64 = 1.082;
+/// [S3] eq. (10): coefficient of M_s (applied as −0.363 M_s).
+pub const TP1207_EQ10_A1: f64 = 0.363;
+/// [S3] eq. (10): coefficient of M_s².
+pub const TP1207_EQ10_A2: f64 = 0.0386;
+/// [S3] p. 9: lower end of the fitted M_s range.
+pub const TP1207_MACH_MIN: f64 = 2.4;
+/// [S3] p. 9: upper end of the fitted M_s range.
+pub const TP1207_MACH_MAX: f64 = 4.5;
+
+fn tp1207_eq10(mach_s: f64) -> f64 {
+    TP1207_EQ10_A0 - TP1207_EQ10_A1 * mach_s + TP1207_EQ10_A2 * mach_s * mach_s
+}
+
+/// TP-1207 criterion [S3] eq. (10) for contoured nozzles: p_s/p_a at the
+/// separation Mach number M_s, only for 2.4 ≤ M_s ≤ 4.5.
+pub fn try_tp1207_contoured(mach_s: f64) -> Result<f64, InputError> {
+    finite("mach_s", mach_s)?;
+    if !(TP1207_MACH_MIN..=TP1207_MACH_MAX).contains(&mach_s) {
+        return Err(InputError::OutOfDomain("mach_s 超出關聯式範圍（TP-1207 式 (10)：2.4 ≤ Ms ≤ 4.5）"));
+    }
+    result("tp1207_contoured", tp1207_eq10(mach_s))
+}
+
+/// Mach number M_s at which eq. (10) predicts separation in a full-flowing
+/// isentropic nozzle: the root of (p_c/p_a)·p(M)/p_c = eq. (10) in
+/// 2.4 ≤ M ≤ 4.5.
+///
+/// The root is unique there. Eq. (10) has its minimum at
+/// M = 0.363/(2·0.0386) ≈ 4.70, so on [2.4, 4.5] it falls, and
+/// d ln(eq. 10)/dM = (−0.363 + 0.0772 M)/eq. (10) lies between about −0.42
+/// (M = 2.4) and −0.07 (M = 4.5). d ln(p/p_c)/dM = −γM/(1 + (γ−1)M²/2) is
+/// at most its value at γ = 5/3, M = 4.5, about −0.97. The difference of the
+/// logarithms therefore falls strictly. A root outside [2.4, 4.5] returns
+/// 「超出關聯式範圍」.
+pub fn try_tp1207_separation_mach(pc_over_pa: f64, gamma: f64) -> Result<f64, InputError> {
+    positive("pc_over_pa", pc_over_pa)?;
+    check_gamma(gamma)?;
+    let f = |m: f64| pc_over_pa * wall_pressure_ratio(m, gamma) - tp1207_eq10(m);
+    if !(f(TP1207_MACH_MIN) > 0.0) {
+        return Err(InputError::OutOfDomain("pc_over_pa 超出關聯式範圍（TP-1207 式 (10) 預測分離點 Ms < 2.4）"));
+    }
+    if f(TP1207_MACH_MAX) > 0.0 {
+        return Err(InputError::OutOfDomain("pc_over_pa 超出關聯式範圍（TP-1207 式 (10) 到 Ms = 4.5 仍未分離）"));
+    }
+    result("tp1207_separation_mach", bisect(f, TP1207_MACH_MIN, TP1207_MACH_MAX))
+}
+
+/// Separation check at the exit with eq. (10): p_e/p_a against eq. (10) at
+/// the exit Mach number, which must lie in 2.4 ≤ M ≤ 4.5.
+pub fn try_check_exit_tp1207(p_exit: f64, p_ambient: f64, exit_mach: f64) -> Result<ExitCheck, InputError> {
+    positive("p_exit", p_exit)?;
+    positive("p_ambient", p_ambient)?;
+    let criterion = try_tp1207_contoured(exit_mach)?;
+    let exit_over_ambient = result("exit_over_ambient", p_exit / p_ambient)?;
+    Ok(ExitCheck { exit_mach, exit_over_ambient, criterion, separated: exit_over_ambient < criterion })
+}
+
+/// [`try_check_nozzle`] with eq. (10) in place of Schmucker's eq. (11).
+pub fn try_check_nozzle_tp1207(pc_over_pa: f64, area_ratio_exit: f64, gamma: f64) -> Result<ExitCheck, InputError> {
+    positive("pc_over_pa", pc_over_pa)?;
+    let exit_mach = try_supersonic_mach(area_ratio_exit, gamma)?;
+    let pe_over_pa = result("exit_over_ambient", pc_over_pa * wall_pressure_ratio(exit_mach, gamma))?;
+    try_check_exit_tp1207(pe_over_pa, 1.0, exit_mach)
+}

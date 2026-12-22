@@ -1,0 +1,42 @@
+# NASA SP-8072 (Eldred, Oct 1971) fig. 5, normalized overall power spectrum of
+# a rocket exhaust flow, curve read off the printed figure (printed p. 8, PDF p. 16).
+# Columns: Strouhal number St = f d_e / U_e; 10 log[W(f) U_e / (W_OA d_e)] in dB.
+# Digitized by Duet (D-49) from a 450 dpi render: tick-centroid calibration,
+# polynomial fit to the curve pixels; see digitize/README.md. Reading
+# uncertainty about ±0.3 dB. 【推導】 values between rows: linear in log10 St.
+strouhal,normalized_power_db
+0.002,-0.8
+0.0025,1.1
+0.00315,3.0
+0.004,4.9
+0.005,6.4
+0.0063,7.8
+0.008,9.0
+0.01,9.9
+0.0125,10.5
+0.016,11.0
+0.02,11.1
+0.025,11.0
+0.0315,10.6
+0.04,10.0
+0.05,9.2
+0.063,8.2
+0.08,7.0
+0.1,5.6
+0.125,4.2
+0.16,2.4
+0.2,0.7
+0.25,-1.0
+0.315,-3.0
+0.4,-5.0
+0.5,-6.9
+0.63,-9.0
+0.8,-11.1
+1.0,-13.1
+1.25,-15.1
+1.6,-17.3
+2.0,-19.2
+2.5,-21.1
+3.15,-23.1
+4.0,-25.1
+5.0,-26.9

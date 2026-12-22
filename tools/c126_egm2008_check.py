@@ -28,14 +28,14 @@ the lattice (H < 130 m); it is neglected and stated.
   * the normal potential's zonal coefficients J2..J10 and U0 are fitted by least
     squares so that U is constant on the WGS84 ellipsoid (the definition in
     STR09/02 section 2.1); the fitted J2 is compared with the repository's
-    sourced J2 = 1.08263e-3 (data/vehicle.yaml earth.j2);
+    J2 = 1.08263e-3 (rounded; the simulator used it until C104 part 2);
   * fully normalised associated Legendre functions by the standard forward
     column recursion, checked against closed forms of low degree and against
     numerical orthonormality;
   * geodetic to geocentric coordinates from the ellipse geometry.
 Constants: WGS84 a and 1/f read from the GLO-30 tile's GeoKeys (GeogSemiMajorAxis,
-GeogInvFlattening); GM and omega from data/vehicle.yaml (earth.mu,
-earth.rotation_rate, WGS84); model GM and R from the gfc header.
+GeogInvFlattening); GM and omega from data/earth.yaml (wgs84.gm,
+wgs84.omega); model GM and R from the gfc header.
 
 Usage: python3 tools/c126_egm2008_check.py --gfc EGM2008.gfc [--cache DIR] [--out FILE]
 Writes <cache>/egm2008_check.json by default, outside the repository: the
@@ -62,6 +62,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Pass thresholds, fixed before the comparison was run (D-20 working notes).
 LATTICE_RESIDUAL_MAX_M = 0.03
 PAD_AGREEMENT_M = 0.03
+J2_ROUNDED = 1.08263e-3
 J2_REPO_TOL = 5e-9
 # Zero-degree term (supervisor ruling D-20-review-1, ruling 1): the computed
 # term must agree with the observed constant difference to within 0.03 m, else
@@ -87,8 +88,8 @@ def sha256(path: str) -> str:
     return h.hexdigest()
 
 
-def vehicle_value(path: str) -> float:
-    text = open(os.path.join(ROOT, "data", "vehicle.yaml"), encoding="utf8").read()
+def yaml_value(path: str, name: str = "vehicle.yaml") -> float:
+    text = open(os.path.join(ROOT, "data", name), encoding="utf8").read()
     block, key = path.split(".")
     i = text.index(f"\n{block}:\n")
     m = re.compile(rf"^  {key}:\n    value: ([-+0-9.eE]+)", re.M).search(text, i)
@@ -278,9 +279,9 @@ def main() -> None:
             keys[key] = geo_doubles[val]
     a = keys[2057]       # GeogSemiMajorAxisGeoKey
     inv_f = keys[2059]   # GeogInvFlatteningGeoKey
-    gm_u = vehicle_value("earth.mu")
-    omega = vehicle_value("earth.rotation_rate")
-    j2_repo = vehicle_value("earth.j2")
+    gm_u = yaml_value("wgs84.gm", "earth.yaml")
+    omega = yaml_value("wgs84.omega", "earth.yaml")
+    j2_repo = J2_ROUNDED
 
     leg_err = check_legendre()
     nf = normal_field(a, inv_f, gm_u, omega)
@@ -291,8 +292,8 @@ def main() -> None:
     nmax = args.nmax or int(header["max_degree"])
 
     grid = GeoTiff(os.path.join(args.cache, "us_nga_egm08_25.tif"))
-    pad_lon = vehicle_value("launch_site.starbase_longitude")
-    pad_lat = vehicle_value("launch_site.starbase_latitude")
+    pad_lon = yaml_value("launch_site.starbase_longitude")
+    pad_lat = yaml_value("launch_site.starbase_latitude")
     offs = [-1.0, -0.5, 0.0, 0.5, 1.0]
     lons = [pad_lon + o for o in offs]
     points = []

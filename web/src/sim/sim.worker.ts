@@ -1,21 +1,25 @@
 /// <reference lib="webworker" />
 import { SnapshotWriter, channelBytes } from './channel';
-import { checkTimeScale, payOwedTime, type FromWorker, type ToWorker } from './protocol';
+import { checkTimeScale, MAX_FLIGHT_TIME_SCALE, MAX_TIME_SCALE, payOwedTime, type AscentInfo, type FromWorker, type ToWorker } from './protocol';
 
 export const PUBLISH_MS = 16; // spec §2.2: one snapshot every 16 ms
 export const DT_MS = 1; // spec §2.2: fixed 1 ms physics step
 export const MAX_STEPS_PER_TICK = 200_000; // guard against a stalled tab catching up
+
+/** The main throttle scenario of C112: Flight 7's held acceleration. */
+const HOLD_ACCELERATION = true;
 
 /** The part of the wasm `Sim` the worker uses. */
 export interface WorkerSim {
   step(n: number): void;
   snapshot_into(out: Float64Array): void;
   set_config(code: number): boolean;
+  load_ascent(shipDryKg: number | null | undefined, hold: boolean): void;
 }
 
 /** What the worker needs from its surroundings; injected so tests can drive it (C93). */
 export interface WorkerEnv {
-  loadSim(): Promise<{ sim: WorkerSim; snapshotLen: number }>;
+  loadSim(): Promise<{ sim: WorkerSim; snapshotLen: number; ascent?: AscentInfo }>;
   post(msg: FromWorker, transfer?: Transferable[]): void;
   now(): number;
   every(ms: number, fn: () => void): () => void;
@@ -34,6 +38,7 @@ export function createSimWorker(env: WorkerEnv) {
   let writer: SnapshotWriter | null = null;
   let fallbackBuf: Float64Array | null = null;
   let timeScale = 1;
+  let maxScale = MAX_TIME_SCALE;
   let paused = false;
   let owedMs = 0;
   let last = 0;
@@ -82,9 +87,9 @@ export function createSimWorker(env: WorkerEnv) {
         }
         last = env.now();
         stop = env.every(PUBLISH_MS, tick);
-        env.post({ type: 'ready', snapshotLen: len, shared: writer !== null });
+        env.post({ type: 'ready', snapshotLen: len, shared: writer !== null, ascent: loaded.ascent });
       } else if (msg.type === 'setTimeScale') {
-        const c = checkTimeScale(msg.scale);
+        const c = checkTimeScale(msg.scale, maxScale);
         if (c.ok) timeScale = c.scale;
         else env.post({ type: 'error', message: c.message });
       } else if (msg.type === 'pause') {
@@ -92,6 +97,16 @@ export function createSimWorker(env: WorkerEnv) {
       } else if (msg.type === 'setConfig') {
         if (!sim) env.post({ type: 'error', message: 'setConfig before init' });
         else if (!sim.set_config(msg.config)) env.post({ type: 'error', message: `unknown config ${msg.config}` });
+        else maxScale = MAX_TIME_SCALE; // set_config drops a loaded flight
+      } else if (msg.type === 'loadAscent') {
+        if (!sim) env.post({ type: 'error', message: 'loadAscent before init' });
+        else {
+          sim.load_ascent(msg.shipDryKg, HOLD_ACCELERATION);
+          maxScale = MAX_FLIGHT_TIME_SCALE;
+          timeScale = Math.min(timeScale, maxScale);
+          owedMs = 0;
+          env.post({ type: 'ascentLoaded', shipDryKg: msg.shipDryKg });
+        }
       }
     } catch (e) {
       fail(e);
@@ -108,7 +123,11 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
     loadSim: async () => {
       const { default: init, Sim } = await import('../wasm/pkg/starship_core.js');
       await init();
-      return { sim: new Sim(), snapshotLen: Sim.snapshot_len() };
+      const range = (hold: boolean): [number, number] => {
+        const [low, high] = Sim.ship_dry_mass_range(hold);
+        return [low, high];
+      };
+      return { sim: new Sim(), snapshotLen: Sim.snapshot_len(), ascent: { shipDryRangeKg: range(HOLD_ACCELERATION), shipDryRangeFullThrustKg: range(!HOLD_ACCELERATION), shipDryAnalogKg: Sim.ship_dry_mass_analog(), flags: Sim.ascent_flags() } };
     },
     post: (msg, transfer = []) => ctx.postMessage(msg, transfer),
     now: () => performance.now(),
