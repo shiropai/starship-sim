@@ -3,6 +3,7 @@ import vehicleYaml from '../../../data/vehicle.yaml?raw';
 import { lookup } from '../data/audit';
 import { auditWithContext } from '../data/allData';
 import operableJson from '../../../data/reports/operable_of_range.json';
+import plausibilityJson from '../../../data/reports/c99_plausibility.json';
 
 interface Param {
   value: number | null;
@@ -69,6 +70,7 @@ export function EnginePanel({ config = 'block2' }: { config?: 'block2' | 'v3' })
         <Readout path="raptor.raptor3.l1.chamber_pressure_100" label="燃燒室壓力（100% 節流）" scale={1e-5} unit="bar" />
         <Readout path="raptor.raptor3.thrust_sl" label="海平面推力" scale={1e-3} unit="kN" />
         <Readout path="raptor.raptor3.isp_sl" label="海平面比衝" unit="s" />
+        <InternalState />
         <FullPowerLevel />
       </div>
     );
@@ -103,7 +105,7 @@ export function FullPowerLevel() {
         富燃設計溫度 {operable.design_point.fuel_rich_design_K.toFixed(2)} K，距設計點無解的折返點 {operable.design_point.fold_K.toFixed(2)} K 只差 {operable.design_point.margin_to_fold_K.toFixed(2)} K
       </div>
       <div data-testid="design-finding" style={{ color: '#f5a623' }}>
-        ⚠ 模型調整（超出類比不確定度）：以這組類比（1973 年 SSME 效率、1981 年甲烷冷卻設計、932 K 富氧），模型引擎的富燃渦輪需要 {operable.design_point.fuel_rich_design_K.toFixed(0)} K，比 SSME 類比高 {operable.design_point.above_analog_K.toFixed(0)} K。Raptor 3 確實在 357 bar 運轉，表示它的效率、冷卻設計或渦輪材料至少有一項明顯優於這些類比。
+        ⚠ 模型調整{operable.design_point.exceeds_analog_uncertainty ? '（超出類比不確定度）' : ''}：以這組類比（1998 年 SSME Block IIA 效率、1981 年甲烷冷卻設計、932 K 富氧），模型引擎的富燃渦輪需要 {operable.design_point.fuel_rich_design_K.toFixed(0)} K，比 SSME 類比高 {operable.design_point.above_analog_K.toFixed(0)} K（{uncertaintyText(operable.design_point)}）。
       </div>
       <div data-testid="fpl-ox">
         富氧渦輪入口 {f.ox_rich_K.toFixed(1)} K（比已展示的 932 K {sign(f.ox_rich_minus_932K)} K，比蘇聯 800 K 設計上限 {sign(f.ox_rich_minus_800K)} K）
@@ -117,14 +119,62 @@ export function FullPowerLevel() {
       </div>
       <div style={{ fontSize: 12 }}>參考值只供比較，不是有來源的上限（上限尚未確立）。</div>
       <div data-testid="model-limits" style={{ marginTop: 8 }}>
-        <strong>模型限制</strong>：動力平衡對類比數據很敏感。①額定點距離無解的折返點只有 {operable.design_point.margin_to_fold_K.toFixed(2)} K；②富燃設計溫度比 SSME 類比高 {operable.design_point.above_analog_K.toFixed(2)} K，超出類比不確定度；③富燃氣體若如 Astrium 實測比平衡冷 7–24%（以未完全反應的混合氣計算），整張表內都沒有可閉合的設計點。有更好的公開數據時，優先替換渦輪泵效率、冷卻夾套壓降、富燃溫度三項。
+        <strong>模型限制</strong>：動力平衡對類比數據很敏感。①額定點距離無解的折返點只有 {operable.design_point.margin_to_fold_K.toFixed(2)} K；②富燃設計溫度比 SSME 類比高 {operable.design_point.above_analog_K.toFixed(2)} K（{uncertaintyText(operable.design_point)}）；③富燃氣體若如 Astrium 實測比平衡冷 7–24%（以未完全反應的混合氣計算），整張表內都沒有可閉合的設計點。有更好的公開數據時，優先替換渦輪泵效率、冷卻夾套壓降、富燃溫度三項。
       </div>
     </section>
   );
 }
 
+const uncertaintyText = (d: Operable['design_point']) =>
+  d.analog_uncertainty_K === null ? '類比不確定度沒有上界' : `類比不確定度 ${d.analog_uncertainty_K.toFixed(1)} K`;
+
+/** C99 / supervisor ruling 26: ratio labels, internal-state labels and units. */
+const RATIO_LABEL: Record<string, string> = {
+  ox_pump_discharge_over_pc: 'LOX 泵出口／燃燒室壓力',
+  fuel_pump_discharge_over_pc: '燃料泵出口／燃燒室壓力',
+  turbine_pr_ox: '富氧渦輪壓比',
+  turbine_pr_fuel: '富燃渦輪壓比',
+};
+const INTERNAL_ROWS: [keyof typeof plausibilityJson.internal_state, string, string, number][] = [
+  ['p_pump_ox_out_bar', 'LOX 泵出口壓力', 'bar', 0],
+  ['p_pump_fuel_out_bar', '燃料泵出口壓力', 'bar', 0],
+  ['p_preburner_ox_bar', '富氧預燃室壓力', 'bar', 0],
+  ['p_preburner_fuel_bar', '富燃預燃室壓力', 'bar', 0],
+  ['power_pump_ox_MW', 'LOX 泵功率', 'MW', 1],
+  ['power_pump_fuel_MW', '燃料泵功率', 'MW', 1],
+  ['turbine_pr_ox', '富氧渦輪壓比', '', 2],
+  ['turbine_pr_fuel', '富燃渦輪壓比', '', 2],
+];
+
+/**
+ * C99 / MA-004: the model's internal pressures, pump powers and turbine
+ * pressure ratios at the design point. They exceed the plausibility gates of
+ * the reference engines, so every one of them carries the flag.
+ */
+export function InternalState() {
+  const flagged = plausibilityJson.ratios.filter((r) => r.flagged);
+  return (
+    <section aria-label="引擎內部狀態" data-testid="internal-state" style={{ border: '1px solid #333', padding: 12, marginTop: 12 }}>
+      <div>引擎內部狀態（模型推算，額定設計點）</div>
+      <ul>
+        {INTERNAL_ROWS.map(([key, label, unit, digits]) => (
+          <li key={key} data-testid="internal-value" data-key={key}>
+            {label}：{plausibilityJson.internal_state[key].toFixed(digits)} {unit}
+            {flagged.length > 0 && <span style={{ color: '#f5a623' }}> ⚠ 模型調整（超出合理性門檻）</span>}
+          </li>
+        ))}
+      </ul>
+      {flagged.length > 0 && (
+        <div data-testid="plausibility-finding" style={{ color: '#f5a623' }}>
+          MA-004：{flagged.map((r) => `${RATIO_LABEL[r.ratio]} ${r.value.toFixed(2)}，超出門檻 ${r.gate.toFixed(2)} 達 ${r.excess_percent.toFixed(1)}%`).join('；')}。以目前最接近的公開類比，模型引擎在 357 bar 下，預燃室壓力必須高於所有參考引擎才能閉合。真實 Raptor 在效率、冷卻夾套壓降、富燃渦輪溫度三者中，至少有一項優於這些類比。推力、流率與比衝不受影響。
+        </div>
+      )}
+    </section>
+  );
+}
+
 type Operable = {
-  design_point: { fuel_rich_design_K: number; fold_K: number; margin_to_fold_K: number; above_analog_K: number };
+  design_point: { fuel_rich_design_K: number; fold_K: number; margin_to_fold_K: number; above_analog_K: number; analog_uncertainty_K: number | null; exceeds_analog_uncertainty: boolean };
   full_power_level: { pc_over_rated: number; ox_rich_K: number; fuel_rich_K: number; ox_rich_minus_932K: number; ox_rich_minus_800K: number; fuel_rich_minus_1111K: number };
   power_limited: { engine_of: number }[];
   high_pressure_branch: { engine_of: number }[];

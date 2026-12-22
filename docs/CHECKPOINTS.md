@@ -39,7 +39,7 @@
 | 待補依據 | C66 | 無 | 無 |
 | 待補依據 | C67 | 無 | 無 |
 | 待補依據 | C68 | 無 | 無 |
-| 進行中 | C76 | D-51、D-81、D-82、D-93、D-97 | D-104（通過（改兩處測試後）） |
+| 進行中 | C76 | D-51、D-81、D-82、D-93、D-97 | D-104（通過（a9c2363，CI 綠後合併）） |
 | 進行中 | C77 | D-41 | 無 |
 | 進行中 | C79 | D-22、D-23 | D-83（通過（362efac，CI 綠後合併）） |
 | 進行中 | C80 | D-14 | 無 |
@@ -50,7 +50,7 @@
 | 進行中 | C100 | D-21、D-93 | 無 |
 | 進行中 | C101 | D-12、D-29、D-42、D-95、D-98 | 無 |
 | 進行中 | C104 | 無 | D-01（進行中）、D-74（已派發） |
-| 進行中 | C105 | D-16、D-18、D-72、D-85、D-86、D-97 | D-39（通過（799eb9c，CI 綠後合併））、D-104（通過（改兩處測試後））、D-105（通過（D-39 之後））、D-106（通過（D-105 之後））、D-108（已派發）、D-110（已派發） |
+| 進行中 | C105 | D-16、D-18、D-72、D-85、D-86、D-97 | D-39（通過（799eb9c，CI 綠後合併））、D-104（通過（a9c2363，CI 綠後合併））、D-105（通過（D-39 之後））、D-106（通過（D-105 之後））、D-108（已派發）、D-110（已派發） |
 | 進行中 | C107 | 無 | 無 |
 | 進行中 | C108 | D-13、D-46、D-71、D-90、D-100 | D-28（通過（5b80e24，CI 綠後合併）） |
 | 進行中 | C113 | D-06、D-08、D-10、D-11、D-24、D-31、D-65、D-67、D-68、D-69 | D-66（通過） |
@@ -169,7 +169,7 @@
 | C96 | 發射場與時間（規格書 §16.9） | ✅（含非正規／模擬數據）（2026-12-07，CI 全綠於 c95d5ba） | `tests/checkpoints/C96_flight7_event_times.test.ts` | 第 1 部分（P0，A1 校準航次最急）：Flight 7 事件時間原本掛 [S6, S6a] 標 sourced，但 S6a 沒有時間軸，實際只靠維基百科。改由官方直播逐格量測（`tools/f7_engine_events.py`，`data/reports/f7_engine_events.json`）：任務時鐘由疊字跳秒的相位定出（假設截斷顯示，相位分散 0.34–0.40 s），助推器 33 顆、Ship 6 顆引擎圖示逐格判斷亮滅。結果：MECO T+155.1 s（維基 152；速度疊字在 154.4 s 停止加速、155.5 s 到頂，互相印證）、熱分離 Ship 引擎全亮 162.0 s（維基 160；助推器速度 160.3 s 開始下降，點火程序最多早 1.7 s）、返航點火 3→12 顆 165.25 s、返航結束 3→0 顆 218.53 s、著陸點火 0→13 顆 391.11 s、捕捉（速度歸零，同 C77）415.0 s。直播看不到的三項（max-q 節流、熱分離環拋棄、跨音速）改標 unofficial 並記錄搜尋。C28 依新 MECO 重算（觀測窗終點取 MECO−1 s 與速度讀數最後一筆的較小者）。剩下：發射台 WGS84 座標、各航次 UTC 發射時刻、計畫時間軸改標計畫值、Flight 11 軌道根數、perigee 範圍、太空天氣重算 第 2 部分（2026-12-06，Gemini G-03，監督審查 G-03-review-1）：Pad 1 座標改用 FAA OE/AAA 發射塔案件 2021-ASW-4185-OE（第 9、10 項 25°59′45.95″N、97°9′16.94″W，2026-12-06 在瀏覽器核對；NAD83，與 WGS84 差約 1–2 m），與 FCC 實驗執照場址點相差 69.8 m、與 USACE SWG-2013-00381 相差 71.3 m；舊的維基座標偏約 250 m，已移除。Pad 2（V3 航次）找不到獨立座標，暫用 FCC 的軌道發射台場址點，標非正規並記錄搜尋。 |
 | C130 | 發射時刻、計畫時間軸與 Flight 11 軌道（規格書 §16.9 的 C96b；Gemini G-02，監督審查 G-02-review-1） | ✅（含非正規／模擬數據）（2026-12-07，CI 全綠於 c95d5ba） | `tests/checkpoints/C130_launch_times_and_orbit.test.ts` | Flight 10、11、13 的發射 UTC 改由 SpaceX 官方任務頁（2026-12-06 在瀏覽器核對原句：6:30、6:23、5:51 p.m. CT）取得，標 sourced；Flight 15 官方頁只有日期，改引 GCAT 22:47:36 UTC，維持非正規並附搜尋紀錄；維基來源移除。Flight 11 的遠地點、傾角與 perigee 範圍其實是 JSR #850 的飛行後獨立估計（不是計畫值），全部改標 unofficial；傾角依審查取 26.4°（GCAT），不確定度涵蓋 26.0–26.5°；導引用的 perigee −1 km 改標 simulated，旗標往下傳。Flight 11、12、13、15 的官方時間軸（All Times Approximate）共 58 個事件全部標為計畫值。傾角改變後，分離點緯度重算為 26.048°（發射台座標同時改為 FAA 一手值），C82 步長報告重產。太空天氣：發射時刻數值未變，指數不需重算 |
 | C97 | 載具總體數據（規格書 §16.9；Gemini G-01，監督審查 G-01-review-2） | ✅（含非正規／模擬數據）（2026-12-11，CI 全綠於 f085b06） | `tests/checkpoints/C97_vehicle_sources.test.ts` | 仍為 unofficial 的 22 筆：18 筆的 search_log 補上 C97 複查（G-01 對 SpaceX 官網與 Updates、FAA 2025/04 Tiered EA、2026/01 LC-39A EIS、2026/02 RTLS Tiered EA 逐筆查無），Pad 2 座標 2 筆沿用 G-03、Flight 11 軌道 2 筆沿用 G-02；最低節流 40% 查無一手，維持類比 unofficial；README 計數與規格版次和 CHECKPOINTS.md 一致（測試核對）；§13 總數改 140；C23 說明改為由 C99 提供入口溫度 |
-| C99 | Raptor L1 類比重建（規格書 §16.9，監督裁定 19；Gemini G-04，監督審查 G-04-review-2） | 進行中（第 1 部分：參考值與門檻、更換前基準） | `tests/checkpoints/C99_l1_plausibility.rs` | 參考值寫入 data/reference/raptor/c99_reference_engines.yaml（SSME BC98-04 104.5% RPL、RD-170 NATO 講義、蘇聯準則）；門檻 泵出口／Pc ≤ 3.04（2.433 × 1.25）、渦輪壓比 ≤ 2.40（1.92 × 1.25），RD-170 的 > 2.40 只是下界。更換前基準（data/reports/c99_steps.json 第 0 步）：LOX 泵 3.762、燃料泵 4.739、渦輪壓比 2.792／2.845，四項都超出門檻。第 2 部分起依裁定 19 §3 順序逐項更換（渦輪泵效率、入口狀態、冷卻壓降、噴注器壓降），每步記錄 |
+| C99 | Raptor L1 類比重建（規格書 §16.9，監督裁定 19、26；Gemini G-04，監督審查 G-04-review-2） | 進行中（替換與重推完成，MA-004 已寫入；等 CI 全綠與合併同意） | `tests/checkpoints/C99_l1_plausibility.rs`, `tests/checkpoints/C99_internal_state.e2e.ts` | 參考值在 data/reference/raptor/c99_reference_engines.yaml；門檻 泵出口／Pc ≤ 3.04、渦輪壓比 ≤ 2.40。替換紀錄在 data/reports/c99_steps.json，結果在 data/reports/c99_plausibility.json：LOX 泵 3.790（+24.6%）、燃料泵 4.767（+56.7%）、渦輪壓比 2.653／3.057（+10.6%／+27.4%），四項都超出，依裁定 26 標「⚠ 模型調整（超出合理性門檻）」MA-004，門檻與選法都不改。測試斷言比值與模型一致，且「超過門檻 ⇔ 帶旗標」 |
 | C107 | 全速域係數表（規格書 §16.9；第 1 部分：Shuttle 稀薄流橋接，Gemini G-05，監督審查 G-05-review-2） | 進行中（第 1 部分完成；全速域係數表、各組橋接的敏感度分析待做） | `tests/checkpoints/C107_shuttle_bridge.rs` | Blanchard、Larman、Moats 1994（JSR 31(4)，NTRS 19960023958）由 12 次 Shuttle 飛行加速度得出的法向、軸向分開橋接式 C̄ = exp[−a (b − log10 Kn)^c] 寫進 vehicle.yaml（aerothermo.bridge\_shuttle\_cn／ca，analog；法向常數依期刊版 0.29981，前身報告 TM-107698 印 0.2998），程式 `rarefied::blanchard_bridge`（Kn 非正或非有限回傳 None）。以 Fig. 11 的 α 40° 端點值重算 C\_N/C\_A 七點 19.383、16.125、9.354、4.064、1.864、1.110、0.904，與圖上 19.38…0.90 相差 ≤ 0.005（門檻事先定）。Orion 參考表（Moss 等 2006，NTRS 20060056443）20 點逐格對照 PDF 影像（Table 2、4、5、6）後寫入 `data/reference/aero/orion_moss2006.yaml`，Cm,cg 由 250 km 的 −0.177 到 75 km 的 −0.0003（Mehta 等 2015 的轉錄順序顛倒，不採用）。剩下：全速域係數表、Starship 攻角下各組橋接參數的敏感度（只報告） |
 | C98 | Starbase 大氣與風資料（規格書 §16.9） | 進行中 | `tests/checkpoints/C98_starbase_igra.test.ts`（D-09 已合併；ERA5 萃取已在 data/reference/era5/，接線待 D-85、D-86） | 派工進度見檔頭總覽 |
 | C108 | 再入加熱（規格書 §16.9） | 進行中 | `tests/checkpoints/C108_transition_catalytic.rs`、`tests/checkpoints/C108_catalytic_brackets.rs`（D-13、D-90、D-100 已合併；輻射 D-28 待合併） | 派工進度見檔頭總覽 |

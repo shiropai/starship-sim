@@ -23,7 +23,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const read = (p: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../data/reports/${p}`, import.meta.url)), 'utf8'));
 const rep = read('operable_of_range.json') as {
-  design_point: { fuel_rich_design_K: number; fold_K: number; margin_to_fold_K: number; analog_K: number; above_analog_K: number };
+  design_point: { fuel_rich_design_K: number; fold_K: number; margin_to_fold_K: number; analog_K: number; above_analog_K: number; analog_uncertainty_K: number | null; exceeds_analog_uncertainty: boolean };
   full_power_level: {
     pc_over_rated: number;
     ox_rich_K: number;
@@ -67,7 +67,12 @@ function problems(s: Shown): string[] {
   need('design-fold', `富燃設計溫度 ${d.fuel_rich_design_K.toFixed(2)} K`);
   need('design-fold', `折返點 ${d.fold_K.toFixed(2)} K`);
   need('design-fold', `只差 ${d.margin_to_fold_K.toFixed(2)} K`);
-  need('design-finding', '⚠ 模型調整（超出類比不確定度）');
+  need('design-finding', '⚠ 模型調整');
+  // Ruling 8 item 4.3 / ruling 26 E-2: the page says so exactly when C75 does.
+  if (s['design-finding'].includes('（超出類比不確定度）') !== d.exceeds_analog_uncertainty) out.push('design-finding: 超出類比不確定度 does not follow the report');
+  const uncertainty = d.analog_uncertainty_K === null ? '類比不確定度沒有上界' : `類比不確定度 ${d.analog_uncertainty_K.toFixed(1)} K`;
+  need('design-finding', uncertainty);
+  need('model-limits', uncertainty);
   need('design-finding', `富燃渦輪需要 ${d.fuel_rich_design_K.toFixed(0)} K`);
   need('design-finding', `比 SSME 類比高 ${d.above_analog_K.toFixed(0)} K`);
   // Full-power-level temperatures with both ox-rich references (ruling 4).
@@ -127,6 +132,7 @@ const BREAK: [string, string][] = [
   ['the adjustment label removed', `(() => { const h = document.querySelector('[data-testid="full-power-level"]').firstElementChild; h.textContent = h.textContent.replace('⚠ 模型調整', ''); })()`],
   ['an adjustment id not in the report', `(() => { const h = document.querySelector('[data-testid="full-power-level"]').firstElementChild; h.textContent = h.textContent.replace(/MA-\\d+/, 'MA-999'); })()`],
   ['power level 110 % instead of the report', `(() => { const h = document.querySelector('[data-testid="full-power-level"]').firstElementChild; h.textContent = h.textContent.replace(/\\d+% 額定/, '110% 額定'); })()`],
+  ['the wrong claim about the analog uncertainty', swap('design-finding', '⚠ 模型調整', d0.exceeds_analog_uncertainty ? '⚠ 模型調整 ' : '⚠ 模型調整（超出類比不確定度）')],
   ['model limits removed', `${T('model-limits')}.remove()`],
 ];
 
