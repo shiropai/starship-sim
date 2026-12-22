@@ -45,10 +45,11 @@ fn c95_c50_report_verdicts_are_recomputed() {
     let r: serde_json::Value = serde_json::from_str(include_str!("../../data/reports/c50_entry_heat.json")).unwrap();
     let lim = r["heat_limit_W_m2"].as_f64().unwrap();
     let cases = r["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 6);
+    assert_eq!(cases.len(), 18);
+    let heat = r["draw_columns"].as_array().unwrap().iter().position(|c| c == "peak_heat_W_m2").unwrap();
     for c in cases {
         assert_eq!(c["nominal"]["heat_verdict"].as_str().unwrap(), c95_checks::heat_verdict(c["nominal"]["peak_heat_W_m2"].as_f64().unwrap(), lim));
-        let peaks: Vec<f64> = c["monte_carlo"]["peak_heat_W_m2"].as_array().unwrap().iter().map(|q| q.as_f64().unwrap()).collect();
+        let peaks: Vec<f64> = c["draws"].as_array().unwrap().iter().map(|d| d[heat].as_f64().unwrap()).collect();
         assert_eq!(peaks.len() as u64, r["runs_per_case"].as_u64().unwrap());
         for (key, verdict) in [("heat_below", "below"), ("heat_within_band", "within band"), ("heat_above", "above")] {
             let n = peaks.iter().filter(|q| c95_checks::heat_verdict(**q, lim) == verdict).count() as u64;

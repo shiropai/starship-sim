@@ -13,7 +13,7 @@
 //!     NaN, never made-up numbers. Block 2 is refused.
 //!  5. The booster's flight stops at hot staging, the snapshot says so, and the
 //!     Ship's vacuum guidance has been started exactly once. The next step
-//!     flies the Ship (C138_ship_sim).
+//!     flies the Ship (C138_ship_report).
 
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;

@@ -27,15 +27,15 @@
    "exact": true
   }
  },
- "total": 603,
+ "total": 620,
  "by_kind": {
   "none": 1,
-  "numerical": 49,
-  "physical": 553
+  "numerical": 50,
+  "physical": 569
  },
  "by_class": {
-  "si": 463,
-  "accepted": 92,
+  "si": 466,
+  "accepted": 106,
   "converted": 22,
   "nonconforming": 26,
   "missing": 0
@@ -295,7 +295,7 @@
    "flags": [
     "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
    ],
-   "count": 64
+   "count": 78
   },
   "deg/cy": {
    "class": "nonconforming",
@@ -465,7 +465,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 48
+   "count": 51
   },
   "m/s": {
    "class": "si",

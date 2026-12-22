@@ -97,7 +97,7 @@ mod tests {
     }
 
     fn entry_model(a: &[f64]) -> entry::EntryModel {
-        entry::EntryModel { mass: a[0], sref: a[1], cl: a[2], cd: a[3], nose_radius: a[4], wall_enthalpy: a[5], density_scale: a[6], aero_scale_l: a[7], aero_scale_d: a[8] }
+        entry::EntryModel { mass: a[0], sref: a[1], cl: a[2], cd: a[3], nose_radius: a[4], wall_enthalpy: a[5], density_scale: a[6], aero_scale_l: a[7], aero_scale_d: a[8], omega_normal: a[9] }
     }
 
     fn entry_model_args() -> Vec<(&'static str, f64, Dom)> {
@@ -111,6 +111,7 @@ mod tests {
             ("density_scale", 1.0, Dom::NonNeg),
             ("aero_scale_l", 1.0, Dom::Any),
             ("aero_scale_d", 1.0, Dom::NonNeg),
+            ("omega_normal", 6.0e-5, Dom::Any),
         ]
     }
 
@@ -337,13 +338,13 @@ mod tests {
         let flat_e = |s: entry::EntryState| vec![s.h, s.range, s.v, s.gamma];
         let atm = entry_atm();
         v.push(api("entry::try_density", &[("h", 80e3, Dom::Any)], move |a| entry::try_density(a[0], &atm).map(|r| vec![r]).map_err(e), move |a| vec![crate::gnc::entry::DensityModel::try_density(&atm, a[0]).unwrap_or(f64::NAN)]));
-        // state 0..4, sigma 4, model 5..14, dt 14
-        let em = |a: &[f64], i: usize| entry_model(&a[i..i + 9]);
+        // state 0..4, sigma 4, model 5..15, dt 15
+        let em = |a: &[f64], i: usize| entry_model(&a[i..i + 10]);
         v.push(api(
             "entry::try_step",
             &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("dt", 1.0, Dom::Pos)]]),
-            move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[14], &atm).map(flat_e).map_err(e),
-            move |a| flat_e(entry::step(&entry_state(a), a[4], &em(a, 5), a[14], &atm)),
+            move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[15], &atm).map(flat_e).map_err(e),
+            move |a| flat_e(entry::step(&entry_state(a), a[4], &em(a, 5), a[15], &atm)),
         ));
         v.push(api(
             "entry::try_loads",
@@ -354,19 +355,19 @@ mod tests {
                 vec![l.0, l.1]
             },
         ));
-        // state 0..4, sigma 4, model 5..14, h_flip 14, dt 15
+        // state 0..4, sigma 4, model 5..15, h_flip 15, dt 16
         v.push(api(
             "entry::try_predict",
             &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("h_flip", 70e3, Dom::Any), ("dt", 1.0, Dom::Pos)]]),
-            move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15], &atm).map(flat_e).map_err(e),
-            move |a| flat_e(entry::predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15], &atm)),
+            move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[15], a[16], &atm).map(flat_e).map_err(e),
+            move |a| flat_e(entry::predict(&entry_state(a), a[4], &em(a, 5), a[15], a[16], &atm)),
         ));
-        // state 0..4, model 4..13, target 13, h_flip 14
+        // state 0..4, model 4..14, target 14, h_flip 15
         v.push(api(
             "entry::try_guidance",
             &cat(&[entry_state_args(), entry_model_args(), vec![("target", 300e3, Dom::Any), ("h_flip", 70e3, Dom::Any)]]),
-            move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[13], a[14], &atm).map(|b| vec![b]).map_err(e),
-            move |a| vec![entry::guidance(&entry_state(a), &em(a, 4), a[13], a[14], &atm)],
+            move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[14], a[15], &atm).map(|b| vec![b]).map_err(e),
+            move |a| vec![entry::guidance(&entry_state(a), &em(a, 4), a[14], a[15], &atm)],
         ));
         // ---- gnc::entry3d ------------------------------------------------------
         let flat3 = |s: entry3d::State3| -> Vec<f64> { s.r.iter().chain(s.v.iter()).copied().collect() };
