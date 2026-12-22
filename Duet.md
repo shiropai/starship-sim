@@ -29,24 +29,30 @@ Duet 是第二個 Claude Code 代理，只在 GitHub 上工作。這份檔案是
 
 **產生區塊（規格 rev 381 §16.9 流程改善）**：job PR 不得改規格 rev 號、checkpoint 統計數字，或任何 `<!-- generated:start -->` 到 `<!-- generated:end -->` 的產生區塊。這些由規格端在改 rev 的同一個 commit、或由製作端合併 PR 後用產生器更新。
 
+**來源存檔（監督第 9 輪通則）**：`data/*.yaml` 新增或改動來源時，同一個 PR 就要用 `node tools/c62_archive_lookup.mjs --query` 重產 `data/reference/archive/source_archive.yaml`，不得手填。這個檔案對每筆派工都視為在允許清單內。連不到 archive.org 時在 PR 寫明，交製作端在 Mac 上跑。
+
+**測試讀取（監督第 9 輪通則）**：測試不得從 note 之類給人看的文字解析數值或日期，要讀結構化欄位；沒有欄位就先加欄位。
+
 Duet 一律不得：直接推 main、合併自己的 PR、修改 `Duet.md`、`Gemini.md`、`docs/SPEC.md`、`docs/CHECKPOINTS.md`、`docs/reviews/`、`docs/duet-review/`、`README.md`、`.github/`，以及任何未列在該筆派工的檔案。`core/Cargo.toml` 只能在檔尾**新增** `[[test]]` 區塊，不可改動既有內容。
 
 ## 主線優先（規格 rev 382 §16.9 流程改善；Nicholas 12/22：「現在全線開始工作」）
 
 關鍵路徑是 C104 → C105 → C112（上升段垂直切片，止於熱分離）。Duet 請依下列順序處理，排在其他派工前面：
 
-1. **D-01（C104，草稿 PR #9）**：最優先。12/13 後沒有新進度，目前只有 Horizons 參考檔與一個測試，`core/src/env/earth.rs` 與 `data/earth.yaml` 還沒寫。審查 3 已裁決全部問題，G-14 的來源摘錄也已在 main（`docs/gemini/deliverables/G-14_C104_earth_constants.md`），可以直接實作。分支和 main 有衝突，先併入最新的 main；做完轉正式。
-2. **D-39（C105，草稿 PR #35）**：程式範圍已做完、CI 全綠，只剩再入地點的問題等監督裁定，裁定後照做並轉正式。
-3. **D-105、D-106**：D-86 合併後 rebase 到 main。
-4. 其他派工照原順序。
+1. **D-01（C104，草稿 PR #9）**：最優先。12/13 後沒有新進度，目前只有 Horizons 參考檔與一個測試，`core/src/env/earth.rs` 與 `data/earth.yaml` 還沒寫。審查 3 已裁決全部問題，G-14 的來源摘錄也已在 main（`docs/gemini/deliverables/G-14_C104_earth_constants.md`），可以直接實作。分支和 main 有衝突，先併入最新的 main；做完轉正式。**期限（監督第 9 輪）：台北時間 12/23 08:00 前 `duet/D-01` 沒有新 commit，就改由製作端做 C104 第 1 部分**，沿用 D-01 的 Horizons 檔與 G-14；那時規格端會把 D-01 的狀態改掉，Duet 看到就停手。
+2. **D-39（C105，草稿 PR #35）**：審查 2 已裁定再入地點用 Starbase 代替、帶旗標、只報告。更新 PR 說明後直接轉正式。
+3. **D-105（PR #122）、D-106（PR #124）**：小修（見各自審查 1），D-86 合併後 rebase 到 main。
+4. **其他必改項**：D-49（0.005 是機械功率的 1.0 %，改標註）、D-83 與 D-95（重產 source_archive）、D-104（改兩處測試）、D-97（加結構化日期欄位）、D-82（主線之後 rebase）。
+5. 其他派工照原順序。
 
 主線上其他人的工作：
 
 | 誰 | 工作 |
 | --- | --- |
-| 監督端 | 裁定 D-39 的再入地點；審查 D-105、D-106；確認已轉正式的 D-85、D-86（CI 全綠） |
-| 製作端 | 合併 D-85、D-86（等 Nicholas 本人同意）；C98 的 ERA5 接線與 10 m 風；D-01 合併後接著做 C104 第 2 部分（既有呼叫端改用同一套地球常數）。第 2 部分原寫「等 C92 時做」，但 C92 排在 C112 之後，而 C112 依賴 C104，照原寫法會卡住，所以提前到 D-01 合併後 |
-| 製作端 | C112：把 L0、6DOF、上升導引接進 `Sim::step` |
+| 製作端 | 依監督第 9 輪的順序合併（等 Nicholas 本人同意，每合併一個等 CI 全綠）：D-86 → D-85 → D-39 → D-105 → D-106；再來 D-93 → D-97 → D-104；其餘順序見 `docs/reviews/review-2026-12-22-round9.md` 第 2 節 |
+| 製作端 | C98 的 ERA5 接線與 10 m 風；D-01 合併後接著做 C104 第 2 部分（既有呼叫端改用同一套地球常數），不等 C92（監督同意） |
+| 製作端 | C50 的 Monte Carlo 改平行跑：輸出必須和現在逐位元相同，不得減少案例數（CI 目前單這一項要 19 分鐘） |
+| 製作端 | C112：把 L0、6DOF、上升導引接進 `Sim::step`；大氣必須呼叫 D-105 的濕空氣版本 |
 
 ## 第一批的挑選理由（規格 rev 374 §16.9）
 
@@ -251,6 +257,16 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-106 | 5 | D-86 |
 | D-107 | test-review-2026-12-19-c 第 3 節（C44 第 2 部分，最後做） | 無 |
 
+## 第十批的挑選理由（2026-12-22，監督第 9 輪審查 docs/reviews/review-2026-12-22-round9.md 第 7 節）
+
+派出 D-108 到 D-110 共 3 件，全部排在「主線優先」一節的工作之後，不佔新的 CH 編號。同一節的第 4 項（AETB-8 與 TUFI 導熱係數出處）派 Gemini G-32；第 5 項（逐格量 Flight 13、15 直播的 MECO、熱分離、SECO）屬製作端，需要下載影片。
+
+| 派工編號 | 來源（第 9 輪第 7 節第幾項） | 前置 |
+| --- | --- | --- |
+| D-108 | 1 | D-39 |
+| D-109 | 2 | D-49 |
+| D-110 | 3 | 無 |
+
 ## 待 D-06 合併後派發
 
 | 派工編號 | CH | 理由 |
@@ -364,7 +380,10 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-101 | C129 第 6 部分（C75 的四個測試檔） | 監督 test-review-2026-12-18-b 第 1(a) 項：外部稽核第 180 行點名的 `C75_branch_stability.rs`、`C75_cooling_jacket_sensitivity.rs`、`C75_fuel_rich_uncertainty.rs`、`C75_turbomachinery_sensitivity.rs`，目前主要只檢查「報告必須是最新的」。做法同 D-04 的 C28：(1) 每個有解的點，斷言功率平衡殘差在求解器容差內，並斷言質量與能量守恆；(2) 無解點的數目與原因逐一列出，並斷言與報告一致；(3) 每個檔案各附一個會被擋下的壞實作（例如渦輪效率代錯、焓差符號反）。敏感度依裁定 8、10 仍只報告，不得把只報告的量當門檻。只改這四個測試檔，不改 `core/src/raptor/` 與資料（C99 屬製作端）；製作端的 C99 若改了報告，以 main 為準 rebase | 上列四個 `tests/checkpoints/C75_*.rs`（只改斷言與新增反例，不改門檻來源）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 每檔有守恆與殘差斷言、無解點一致性斷言、一個被擋下的壞實作（在 PR 說明列出）；沒有把只報告的量當門檻；CI 全綠 | 通過 | | 審查 2：渦輪功率與 c* 獨立重算，3 個反例有效；可合併（合併等 Nicholas 本人同意）。見 docs/duet-review/D-101-review-2.md |
 | D-102 | C129 收尾（總檢查） | **疊在 D-82 與 D-101 上（第八批規則）。** 監督 test-review-2026-12-18-b：新增 `tests/checkpoints/C129_coverage.test.ts` 當作可失敗的總檢查：(1) C129 範圍內每個測試檔都含至少一個壞實作反例；(2) 沒有留下標「自我驗證，待」的行（D-82 合併後 `C76_density_dispersion.rs` 第 42 行應已消失）；(3) 沒有一個測試函式只靠「報告必須是最新的」通過。三條各附反例：把條件改壞的副本必須失敗。C65 部分已移交 C65（規格 rev 378），不在範圍內。C129 的打勾由製作端做 | 新增 `tests/checkpoints/C129_coverage.test.ts` | 三條斷言在 main 上通過，各自的反例失敗；CI 全綠 | 通過（待 D-82、D-101 合併） | | 審查 1：通過；待 D-82、D-101 合併後 CI 綠。見 docs/duet-review/D-102-review-1.md |
 | D-103 | C133（TP-1207 式 (10) 分離準則與獨立鐘形噴嘴資料） | 監督第 8 輪後續第 1 項（D-91 審查 1）：D-91 顯示 Schmucker 準則對鐘形噴嘴偏 +7.2–22 %。在 `core/src/nozzle_flow/separation.rs` 新增 NASA TP-1207 式 (10) 的分離準則（附式號、頁碼與原文適用範圍），並檢查 Raptor 的分離馬赫數 M_s 2.4–4.5 在適用範圍內，範圍外回傳錯誤。另找至少一組獨立的鐘形噴嘴分離數據（不是 TP-1207，也不是 D-52 擬合準則的同一批作者），數位化並附圖號、頁碼與試驗條件，拿來比對式 (10)。比對門檻在算之前寫進 PR 說明；未達門檻照實報告，不放寬。Summerfield 與 Schmucker 準則保留做交叉檢查。前置的 D-52、D-91 都已合併，直接從 main 開分支 | `core/src/nozzle_flow/separation.rs`（只追加式 (10) 與說明）；新增 `data/reference/nozzle_separation_bell/`、`tools/c133_digitize_bell*`；`tests/checkpoints/C133_separation*.rs`（只新增）；`core/Cargo.toml`（只追加 `[[test]]`）；`data/code_constants.yaml`（只追加） | 式 (10) 的實作與原文逐項對照（附頁碼）；反例（係數改錯或範圍檢查拿掉時測試失敗）；獨立資料可重算並附不確定度；比對結果照實報告；新來源已登記在 licenses.yaml；CI 全綠 | 通過 | [PR #120](https://github.com/shiropai/starship-sim/pull/120)（12/20 開，正式） | 審查 1：式 (10) 核對相符，獨立資料中位數 +3～+10 %；Raptor 只報告。可合併（合併等 Nicholas 本人同意）。見 docs/duet-review/D-103-review-1.md |
-| D-104 | C105、C76（Flight 15 的 F10.7 81 日平均改用觀測值） | **疊在 D-97 上（第八批規則；D-97 疊在 D-93 上）。** 監督第 8 輪後續第 2 項（D-97 審查 1）：`data/entry.yaml` 的 `space_weather.flight15.f107a` 現值 111.3 用到了含預報值的 81 日平均。改成只用 CelesTrak 檔裡的觀測值重算（監督算出 109.3，由 Duet 從檔案逐日重算確認，不一致就照實回報），附檔案網址、下載日期、SHA-256、用到的日期列與計算方式，並在 note 寫明 111.3 為何不採用。81 日窗內若有日子只有預報值，寫明如何處理；若處理方式偏離原定義，依 §16.1 規則 9 標模型調整。只改資料，不改程式。**12/22 擴充（回覆 PR #121）**：可改 `tests/checkpoints/C76_space_weather.test.ts` 中 flight15 `f107a` 的那一項檢查，改為由觀測日重算的平均，不得刪除或放寬其他檢查；`core/Cargo.toml` 檔尾追加 `[[test]]` 同意。數值（110.4 或 109.3）與模型調整標記由監督裁定 | `data/entry.yaml`（只改 `space_weather.flight15.f107a`）；`tests/checkpoints/C76_space_weather.test.ts`（只改 flight15 f107a 檢查）；`core/Cargo.toml`（只追加 `[[test]]`）；`data/reference/space_weather/celestrak/`（只追加）；`tests/checkpoints/C105_entry_space_weather*.rs`（只新增 Flight 15 的檢查）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 值可由 CelesTrak 檔逐日重算；反例（把預報日算進去時測試失敗）；C73、C86 通過；CI 全綠 | 通過（改兩處測試後） | [草稿 PR #121](https://github.com/shiropai/starship-sim/pull/121)：檔案範圍已於 12/22 擴充；算出 110.4，和監督的 109.3 不同，待監督裁定 | 審查 1：採 110.4（監督先前的 109.3 混入預報日，更正）；授權改 C76_space_weather.test.ts 第 37 行與 D-39 的 C105_entry_space_weather.rs 第 190 行；12/25 後用完整 81 天重算。見 docs/duet-review/D-104-review-1.md |
+| D-104 | C105、C76（Flight 15 的 F10.7 81 日平均改用觀測值） | **疊在 D-97 上（第八批規則；D-97 疊在 D-93 上）。** 監督第 8 輪後續第 2 項（D-97 審查 1）：`data/entry.yaml` 的 `space_weather.flight15.f107a` 現值 111.3 用到了含預報值的 81 日平均。改成只用 CelesTrak 檔裡的觀測值重算（監督算出 109.3，由 Duet 從檔案逐日重算確認，不一致就照實回報），附檔案網址、下載日期、SHA-256、用到的日期列與計算方式，並在 note 寫明 111.3 為何不採用。81 日窗內若有日子只有預報值，寫明如何處理；若處理方式偏離原定義，依 §16.1 規則 9 標模型調整。只改資料，不改程式。**12/22 擴充（回覆 PR #121）**：可改 `tests/checkpoints/C76_space_weather.test.ts` 中 flight15 `f107a` 的那一項檢查，改為由觀測日重算的平均，不得刪除或放寬其他檢查；`core/Cargo.toml` 檔尾追加 `[[test]]` 同意。數值（110.4 或 109.3）與模型調整標記由監督裁定。**12/22 監督審查 1 裁定**：採 110.4（76 個觀測日平均）；`C105_entry_space_weather.rs` 中 D-39 對 flight15 `f107a` 的核對也由後合併的一方改對 `sw_rows_d104.csv` | `data/entry.yaml`（只改 `space_weather.flight15.f107a`）；`tests/checkpoints/C76_space_weather.test.ts`（只改 flight15 f107a 檢查）；`core/Cargo.toml`（只追加 `[[test]]`）；`data/reference/space_weather/celestrak/`（只追加）；`tests/checkpoints/C105_entry_space_weather*.rs`（只新增 Flight 15 的檢查）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 值可由 CelesTrak 檔逐日重算；反例（把預報日算進去時測試失敗）；C73、C86 通過；CI 全綠 | 通過（改兩處測試後） | [草稿 PR #121](https://github.com/shiropai/starship-sim/pull/121)：檔案範圍已擴充，數值已裁定 | 審查 1：採 110.4（監督先前的 109.3 混入預報日，更正）；授權改 C76_space_weather.test.ts 第 37 行與 D-39 的 C105_entry_space_weather.rs 第 190 行；12/25 後用完整 81 天重算。見 docs/duet-review/D-104-review-1.md |
 | D-105 | C105、C98（真值大氣密度改用虛溫） | **疊在 D-86 上（第八批規則）。** 監督第 8 輪後續第 3 項（D-86 審查 2）：真值大氣的密度改用虛溫計算，ρ = p／(R_d·T_v)，T_v 由 ERA5 的比濕（濕度已在 main，ab6d1e7）與探空的露點求得，式子附出處與頁碼（例如 WMO 或大氣科學教科書）。濕度可忽略的高度以上改回乾空氣，門檻與理由寫明。報告各飛行日乾、濕密度的最大相對差，只報告。飛控用的名目大氣（US1976）不變 | `core/src/env/sounding.rs` 與 `TrueAtmosphere` 的密度計算；`tests/checkpoints/C105_true_atmosphere*.rs`（只新增）；新增 `tools/c105_virtual_temperature.*`、`data/reports/c105_virtual_temperature.json`（由工具產生）；`data/code_constants.yaml`（只追加） | T_v 式與出處逐項對照；比濕為 0 時退回原乾空氣密度（反例）；名目大氣不變；報告由工具重產且 CI 核對一致；CI 全綠 | 通過（待 D-86 合併） | [PR #122](https://github.com/shiropai/starship-sim/pull/122)（12/20 開，正式） | 審查 1：通過；0.61w 近似誤差 2.9e-4 大於自訂門檻 1e-4，改精確式或寫明；C112 須呼叫濕空氣版本。合併等 Nicholas 本人同意。見 docs/duet-review/D-105-review-1.md |
 | D-106 | C105（ERA5 剖面與探空比對） | **疊在 D-86 上（第八批規則）。** 監督第 8 輪後續第 5 項（D-85 審查 2）：D-86 把真值大氣接上 ERA5 之後，拿 IGRA 探空（USM00072250）比對 Flight 7 到 Flight 14 各飛行日的 ERA5 剖面：各氣壓層的溫度、風與密度差。比對門檻在算之前寫進 PR 說明，可引 ERA5 文件裡的探空偏差統計（附頁碼）。ERA5 同化了這些探空，所以兩者不完全獨立，要寫明，結果只報告。ERA5T 的飛行日照 D-86 的旗標標示 | 新增 `tools/c105_era5_vs_sounding.*`、`data/reports/c105_era5_vs_sounding.json`、`tests/checkpoints/C105_era5_vs_sounding*.rs`；`core/Cargo.toml`（只追加 `[[test]]`）；只讀 `data/reference/era5/` 與 `data/reference/flight_day_soundings/` | 每個飛行日每一層都有差值或缺資料的理由；報告可由工具重算且 CI 核對一致；CI 全綠 | 通過（待 D-86 合併） | [PR #124](https://github.com/shiropai/starship-sim/pull/124)（12/20 開，正式，只報告） | 審查 1：通過（只報告、門檻事先寫定）；補 TM 926 授權條目。合併等 Nicholas 本人同意。見 docs/duet-review/D-106-review-1.md |
 | D-107 | C44 第 2 部分（授權「只存事實」掃描） | 監督 test-review-2026-12-19-c 第 3 節。優先序依 §16.9：C44 屬最後一組，排在本批其他派工之後，不得插到現行 P0／P1 前面。寫 `tools/licence_facts_scan` 與測試，輸出 `data/reports/licence_facts_scan.json`。對 `data/reference/licenses.yaml` 每筆「待查證」條目列出：(1) used_in 每個檔案的類型，標出二進位或媒體檔（影像、影片、柵格、模型、壓縮檔）；(2) 檔內每段引號引文，超過一句或超過 200 字元者全部列出，交監督人工判讀（這只是篩選門檻，不是通過標準）；(3) 是否引用影像、影片路徑或嵌入連結。分類：有二進位或媒體、或檔案本身是下載來的，判 A 類；其餘判 B 類候選。只掃描與分類，不改 licenses.yaml 的狀態 | 新增 `tools/licence_facts_scan.*`、`data/reports/licence_facts_scan.json`（由工具產生）、`tests/lint/licence_facts_scan.test.ts` 或 `tests/checkpoints/C44_facts_scan.test.ts` | 每筆「待查證」條目都出現在報告並有 A／B 分類；反例：假影像檔與一段長引文都必須被標出；報告可由工具重產且 CI 核對一致；CI 全綠 | 通過（最後合併） | [PR #123](https://github.com/shiropai/starship-sim/pull/123)（12/20 開，正式） | 審查 1：通過；報表會因 licenses.yaml 變動而過期，排本批最後合併並重產。合併等 Nicholas 本人同意。見 docs/duet-review/D-107-review-1.md |
+| D-108 | C105（再入地點代替值的密度敏感度） | 監督第 9 輪第 7 節第 1 項（D-39 審查 2）：C50 的大氣用 Starbase 座標代替印度洋的再入地點。算出 80、100、120 km 三個高度，Starbase 與印度洋範圍內 NRLMSISE-00 密度的差，說明這個代替造成多大誤差。印度洋的範圍引可引用的界線（例如 IHO S-23，附頁碼），在範圍內取網格，報告最小、最大與中位數；日期與太空天氣用 Flight 10 的觀測值。只報告，不得挑一個座標當真值，也不改 C50。疊在 D-39 上（第八批規則） | 新增 `tools/c105_entry_site_density.*`、`data/reports/c105_entry_site_density.json`（由工具產生）、`tests/checkpoints/C105_entry_site_density*.rs`、`data/reference/ocean_limits/`；`core/Cargo.toml`（只追加 `[[test]]`） | 三個高度都有差值範圍；報告可由工具重產且 CI 核對一致；界線來源附頁碼並登記授權；CI 全綠 | 已派發 |  |  |
+| D-109 | C127（用 Starship 實測噪音驗證 SP-8072） | 監督第 9 輪第 7 節第 2 項（D-49 審查 2）：用 Gee 等人 2025（ACOUSTICS 2025 論文集第 126 篇，見 G-30 第 8 到 10 筆）的 Starship 遠場量測，驗證 D-49 的 SP-8072 模組：1、5、10 km 的 OASPL_max 為 145.7、131.5、125.2 dB，10.5 km 頻譜寬峰在 4–16 Hz。先讀原文核對這些數字與推力、測站條件。測站、容差（SP-8072 的 ±4 dB）與兩個效率（0.5 % 與 1.0 %）的主從，都在計算前寫進 PR 說明；未達成照實報告，不放寬、不擬合。疊在 D-49 上（第八批規則） | 新增 `data/reference/c127_starship_noise/`、`tests/checkpoints/C127_starship_noise*.rs`、`data/reports/c127_starship_noise.json`；`core/Cargo.toml`（只追加 `[[test]]`） | 門檻的 commit 早於計算結果；兩個效率的結果都列出；反例（錯誤的距離衰減會失敗）；授權已登記；CI 全綠 | 已派發 |  |  |
+| D-110 | C44、C105（太空天氣改用 GFZ 合併檔） | 監督第 9 輪第 7 節第 3 項：太空天氣來源由 CelesTrak 改用 GFZ Potsdam 的 Kp、ap、F10.7 合併檔（CC BY 4.0，先讀條款並署名；太陽黑子數的授權不同，不取）。逐日與現有 CelesTrak 的 Ap、F10.7 比對，差異全部列出並說明（觀測值或調整值、初步值或定稿值）。本件只加資料與比對報告；`data/entry.yaml` 改引用 GFZ 留到主線與 D-97、D-104 合併之後另派。連不到 GFZ 就開草稿寫「問題：」 | 新增 `data/reference/space_weather/gfz/`、`tools/c44_gfz_compare.*`、`data/reports/c44_gfz_compare.json`、`tests/checkpoints/C44_gfz_space_weather.test.ts`；`data/reference/licenses.yaml` | 用到的每一天都有比對結果；檔案附網址、下載日期與 SHA-256；不含太陽黑子數；反例；CI 全綠 | 已派發 |  |  |
