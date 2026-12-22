@@ -16,7 +16,10 @@
 //!      temperatures (heat transfer and R̄* ≤ 5 %); in perfect air h* and T*
 //!      give the same R̄* (≤ 1e−12);
 //!  (6) q(T_w) = εσT_w⁴ is solved to 1e−9 and has one solution;
-//!  (7) states outside the table and illegal arguments are errors.
+//!  (7) states outside the table and illegal arguments are errors;
+//!  (8) a wall colder than the coldest temperature searched is marked and its
+//!      flux is not below the one solved without that floor; a warm wall is
+//!      neither marked nor changed.
 //! Report only: 10° and 20° of TR R-104; 45° of TN D-3094, which its p. 10
 //! calls "transitional"; the points with l/D ≤ 2 of fig. 12(b): "undisturbed
 //! infinite-cylinder data were obtained, except in the region near the end
@@ -322,6 +325,34 @@ fn c76_equilibrium_wall_radiates_what_it_receives() {
         assert_eq!(q[0], line.laminar.flux);
         assert!(q.windows(2).all(|w| w[0] <= w[1]));
         assert_eq!(line.flux(line.r_star, reference), q[3], "onset is included");
+    }
+}
+
+/// Perfect air, so the wall below 200 K can be solved for as well.
+#[test]
+fn c76_wall_below_the_table_gets_an_upper_bound() {
+    let (eps, floor, hot) = (0.873, 200.0, 4000.0);
+    let line = |speed: f64, rho: f64, t_inf: f64, cold: f64| {
+        let p_inf = rho * GAS_CONSTANT * t_inf;
+        let sweep = 26.0f64.to_radians();
+        let s = Stream { speed, sweep, h_inf: CP * t_inf, p_inf, p_s: p_inf + rho * (speed * sweep.cos()).powi(2), radius: 4.5 };
+        try_windward_line(&PerfectAir, &s, rho, eps, (cold, hot)).unwrap()
+    };
+    let walls = |l: &WindwardLine| [l.laminar, l.turbulent_wall, l.turbulent_edge];
+    // 30 km and 320 m/s, near the end of the entry of C50; thin air at 1,000 m/s.
+    for (speed, rho, t_inf) in [(320.0, 0.018, 226.5), (1000.0, 1e-8, 187.0)] {
+        let (bound, solved) = (line(speed, rho, t_inf, floor), line(speed, rho, t_inf, 1.0));
+        assert!(bound.bounded && !solved.bounded, "{speed} m/s: {:?} K, {:?} K", walls(&bound).map(|w| w.temperature), walls(&solved).map(|w| w.temperature));
+        assert!(walls(&solved).iter().any(|w| w.temperature < floor), "{:?} K", walls(&solved).map(|w| w.temperature));
+        for (b, s) in walls(&bound).iter().zip(&walls(&solved)) {
+            assert!(b.flux >= s.flux * (1.0 - 1e-9), "bound {} W/m² below the solution {}", b.flux, s.flux);
+            assert!(s.temperature < floor || (b.flux / s.flux - 1.0).abs() < 1e-9, "a wall above the floor was changed");
+        }
+    }
+    let (warm, solved) = (line(3000.0, 1e-3, 250.0, floor), line(3000.0, 1e-3, 250.0, 1.0));
+    assert!(!warm.bounded && !solved.bounded);
+    for (b, s) in walls(&warm).iter().zip(&walls(&solved)) {
+        assert!((b.flux / s.flux - 1.0).abs() < 1e-9);
     }
 }
 
