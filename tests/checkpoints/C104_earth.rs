@@ -31,6 +31,11 @@
 //!  9. Invalid inputs return errors.
 //! 10. data/earth.yaml equals the code: constants by name; the Sun and Moon
 //!     series by recomputing both positions from the yaml coefficients.
+//! 11. Equinox → CIO (part 2): the angle removed equals GMST − ERA to 1e-12
+//!     rad; ERA + (GMST − ERA) equals the USNO GMST formula (a different
+//!     expression) within 0.1 s of time, the accuracy USNO states, over
+//!     2000–2050; the subsolar longitude equals RA − GMST(USNO) within the
+//!     same limit, and without the conversion it is off by more than 30 km.
 
 use nalgebra::Vector3;
 use starship_core::env::earth::*;
@@ -402,6 +407,9 @@ fn c104_yaml_constants_equal_code() {
     ] {
         assert_eq!(yv(&doc, g, k), v, "earth.yaml {g}.{k}");
     }
+    for (i, c) in GMST_MINUS_ERA_ARCSEC.into_iter().enumerate() {
+        assert_eq!(yv(&doc, "gmst", &format!("c{i}")), c, "earth.yaml gmst.c{i}");
+    }
     // Derived values in the yaml agree with the code to their printed digits.
     assert!((yv(&doc, "wgs84", "b") - wgs84_b()).abs() < 1e-4);
     assert!((yv(&doc, "wgs84", "e2") - wgs84_e2()).abs() < 1e-14);
@@ -479,4 +487,68 @@ fn c104_moon_comparison_rejects_the_misprinted_latitude_rate() {
     };
     assert_eq!(failures(None), 0, "the series as used");
     assert_eq!(failures(Some((&key, 60003.18))), 3, "review 4 found three of the five epochs beyond 0.2°");
+}
+
+// ---- 11. Equinox → CIO --------------------------------------------------------
+
+/// 0.1 s of time as an angle (USNO: "accuracy of about 0.1 second of time").
+const USNO_GMST_LIMIT: f64 = 0.1 / 86400.0 * TAU;
+
+/// Smallest signed difference of two angles [rad].
+fn wrap(a: f64) -> f64 {
+    (a + PI).rem_euclid(TAU) - PI
+}
+
+/// GMST [rad] by the USNO formula (aa.usno.navy.mil/faq/GAST), with TT = UT1
+/// as in its second form: the 69 s between them moves GMST by 7 µs of time.
+fn usno_gmst(jd0: f64, hours: f64) -> f64 {
+    let (d_ut, t) = (jd0 - 2451545.0, (jd0 + hours / 24.0 - 2451545.0) / 36525.0);
+    ((6.697375 + 0.065707485828 * d_ut + 1.0027379 * hours + 0.0854103 * t + 0.0000258 * t * t) / 24.0 * TAU).rem_euclid(TAU)
+}
+
+#[test]
+fn c104_gmst_matches_the_usno_formula() {
+    let mut worst: f64 = 0.0;
+    for (jd0, hours) in [(2451544.5, 0.0), (2455197.5, 6.0), (2461041.5, 0.0), (2461187.5, 13.5), (2461405.5, 23.0), (2469807.5, 18.0)] {
+        let gmst = era(jd0, hours / 24.0).unwrap() + gmst_minus_era(jd0 + hours / 24.0).unwrap();
+        let diff = wrap(gmst - usno_gmst(jd0, hours));
+        println!("C104 GMST JD {jd0} + {hours} h: {:+.5} s of time from USNO", diff / TAU * 86400.0);
+        worst = worst.max(diff.abs());
+        // Counterexample: ERA alone is not GMST once precession has built up.
+        if jd0 > 2461000.0 {
+            assert!(wrap(era(jd0, hours / 24.0).unwrap() - usno_gmst(jd0, hours)).abs() > USNO_GMST_LIMIT);
+        }
+    }
+    assert!(worst <= USNO_GMST_LIMIT, "{worst} rad");
+}
+
+#[test]
+fn c104_equinox_to_cio_removes_gmst_minus_era() {
+    for jd in epochs() {
+        for v in [sun_vector(jd).unwrap(), moon_vector(jd).unwrap()] {
+            let w = equinox_to_cio(&v, jd).unwrap();
+            let removed = wrap(v.y.atan2(v.x) - w.y.atan2(w.x));
+            assert!((removed - gmst_minus_era(jd).unwrap()).abs() < 1e-12, "JD {jd}: {removed}");
+            assert_eq!(v.z, w.z);
+        }
+    }
+    assert!(gmst_minus_era(f64::NAN).is_err());
+    assert!(equinox_to_cio(&Vector3::new(f64::NAN, 0.0, 0.0), 2461041.5).is_err());
+}
+
+#[test]
+fn c104_subsolar_longitude_needs_the_conversion() {
+    for jd in epochs() {
+        let (sun, theta) = (sun_position(jd).unwrap(), era(jd, 0.0).unwrap());
+        let expected = sun.ra - usno_gmst(jd, 0.0);
+        let error = |v: &Vector3<f64>| {
+            let e = eci_to_ecef(v, theta).unwrap();
+            wrap(e.y.atan2(e.x) - expected)
+        };
+        let raw = sun_vector(jd).unwrap();
+        let (with, without) = (error(&equinox_to_cio(&raw, jd).unwrap()), error(&raw));
+        println!("C104 subsolar JD {jd}: {:+.2} km converted, {:+.2} km not converted (at the equator)", with * WGS84_A / 1e3, without * WGS84_A / 1e3);
+        assert!(with.abs() <= USNO_GMST_LIMIT, "JD {jd}: {with} rad");
+        assert!(without.abs() * WGS84_A > 30e3, "JD {jd}: {without} rad");
+    }
 }
