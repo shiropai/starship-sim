@@ -1,12 +1,12 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 96,
+ "total": 101,
  "missing_counts": {
   "title": 0,
   "publisher": 2,
   "date": 18,
   "url": 0,
-  "read": 49,
+  "read": 54,
   "url_not_http": 0
  },
  "complete": 36,
@@ -1395,6 +1395,35 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "id": "BC98_04",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "Rocketdyne"
+    },
+    "date": {
+     "field": null,
+     "hint": "1998"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
    "id": "BLM1994",
    "fields": {
     "title": {
@@ -1675,6 +1704,64 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "id": "NASA_TM_2010_216246",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2010"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "NASA_TM_2010_216247",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2010"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
    "id": "NATO_AVT150_TURBO",
    "fields": {
     "title": {
@@ -1728,6 +1815,64 @@
     }
    },
    "missing": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "NTRS_20000091015",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "AIAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2000"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "NTRS_20100033271",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA (NTRS)"
+    },
+    "date": {
+     "field": null,
+     "hint": "2010"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
   },
   {
    "file": "data/vehicle.yaml",
