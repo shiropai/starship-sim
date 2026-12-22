@@ -64,9 +64,11 @@
 //!    flight-day analysis above it is physically inconsistent (D-85 review 1
 //!    ruling 3); the IGRA statistics stay for statistics and Monte Carlo.
 //!    `flight_day_mean_wind` interpolates the ERA5 levels linearly in
-//!    geopotential height; below the lowest ERA5 level (1000 hPa, about
-//!    100 – 210 m') it holds that level's wind with `BELOW_ERA5_FLAG`
-//!    【推導】 (the extract has no flight-day surface wind); above the ERA5 top
+//!    geopotential height. `try_with_surface_wind` puts the flight-day 10 m
+//!    wind (flight_day_surface.csv) under the pressure levels, so the wind
+//!    between 10 m and 1000 hPa (about 60 – 210 m') is interpolated too
+//!    【推導】; below the lowest point given, that point's wind is held with
+//!    `BELOW_ERA5_FLAG`【推導】; above the ERA5 top
 //!    (1 hPa) it is zero with `NO_DATA_FLAG`【找不到】 (no upper-atmosphere
 //!    wind model here: HWM14 is not used). Every output carries the flag of
 //!    the data it came from.
@@ -520,9 +522,33 @@ pub fn era5_time_blend(a: &[Era5Level], b: &[Era5Level], f: f64) -> Vec<Era5Leve
         .collect()
 }
 
-/// Flag on the flight-day mean wind below the lowest ERA5 pressure level:
-/// that level's wind is held down to the ground【推導】.
-pub const BELOW_ERA5_FLAG: &str = "【推導】 below the lowest ERA5 level: that level's wind held (no flight-day surface wind in the ERA5 extract)";
+/// Height above the model surface of the ERA5 10 m wind [m].
+const SURFACE_WIND_HEIGHT_M: f64 = 10.0;
+
+/// The ERA5 10 m wind as a profile point; `zsfc_m` is the geopotential
+/// height of the model surface (flight_day_surface.csv).
+pub fn surface_wind_level(zsfc_m: f64, u10: f64, v10: f64) -> Era5Level {
+    Era5Level { zh_m: zsfc_m + SURFACE_WIND_HEIGHT_M, u: u10, v: v10 }
+}
+
+/// The pressure levels with the 10 m wind as the lowest point. Err when the
+/// surface point is not finite or not below the lowest level (a surface
+/// pressure under 1000 hPa puts that level below ground).
+pub fn try_with_surface_wind(surface: Era5Level, levels: &[Era5Level]) -> Result<Vec<Era5Level>, InputError> {
+    for (n, x) in [("surface.zh_m", surface.zh_m), ("surface.u", surface.u), ("surface.v", surface.v)] {
+        finite(n, x)?;
+    }
+    let first = levels.first().ok_or(InputError::OutOfDomain("levels"))?;
+    if !(surface.zh_m < first.zh_m) {
+        return Err(InputError::OutOfDomain("surface.zh_m"));
+    }
+    Ok(std::iter::once(surface).chain(levels.iter().copied()).collect())
+}
+
+/// Flag on the flight-day mean wind below the lowest ERA5 point given (10 m
+/// with `try_with_surface_wind`, otherwise 1000 hPa): held to the ground
+/// 【推導】.
+pub const BELOW_ERA5_FLAG: &str = "【推導】 below the lowest ERA5 point: that point's wind held to the ground";
 
 /// Flight-day mean wind at geometric altitude `z` [m] from one flight's ERA5
 /// profile (levels sorted by geopotential height): linear in geopotential

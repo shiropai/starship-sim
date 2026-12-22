@@ -63,6 +63,7 @@ extraction:
   - flight: 15
     reason: no actual liftoff clock time in flight_15.yaml
   script: tools/era5_extract.py
+  flight_day_surface: same hours and grid point as the flight-day profiles; zsfc_m = geopotential_at_surface / 9.80665, so the 10 m wind is at geopotential height zsfc_m + 10 m
 era5t_note: ECMWF first releases recent months as preliminary ERA5T and replaces them in final ERA5 a few months later; the 2026 flight-day profiles (Flights 12-14) were read on the extraction date and
   may be ERA5T. Rerun the script to pick up the final values.
 extracted: '2026-12-22'
@@ -796,3 +797,4 @@ outputs:
   climatology_monthly_levels.csv: 620f3ad43bf9abb0def844640f0b73a58216db4729d98796c19a68e21ace2ea4
   climatology_monthly_surface.csv: 88a8e8b669cdee6c75678700375f92509583c3c3eb7eba9b02115e00ed4e9df9
   flight_day_profiles.csv: bab92dda212da87103854388540ae89fcff40ade1853674c13945b3ff846d43f
+  flight_day_surface.csv: 6c9b904793ed80bd6fd4ba2e5ef6b1e83a2f0760760e7ac1f274016f957eda4b

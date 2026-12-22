@@ -775,13 +775,13 @@ fn sha256_hex(data: &[u8]) -> String {
     h.iter().map(|x| format!("{x:08x}")).collect()
 }
 
-/// The ERA5 flight-day CSV, checked against the SHA-256 in manifest.yaml.
-fn era5_flight_days() -> String {
+/// An ERA5 extract CSV, checked against the SHA-256 in manifest.yaml.
+fn era5_csv(name: &str) -> String {
     let dir = format!("{}/../data/reference/era5", env!("CARGO_MANIFEST_DIR"));
     let man: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(format!("{dir}/manifest.yaml")).unwrap()).unwrap();
-    let want = man["outputs"]["flight_day_profiles.csv"].as_str().expect("manifest sha256 of flight_day_profiles.csv");
-    let bytes = std::fs::read(format!("{dir}/flight_day_profiles.csv")).unwrap();
-    assert_eq!(sha256_hex(&bytes), want, "flight_day_profiles.csv does not match manifest.yaml");
+    let want = man["outputs"][name].as_str().unwrap_or_else(|| panic!("manifest has no sha256 of {name}"));
+    let bytes = std::fs::read(format!("{dir}/{name}")).unwrap();
+    assert_eq!(sha256_hex(&bytes), want, "{name} does not match manifest.yaml");
     String::from_utf8(bytes).unwrap()
 }
 
@@ -829,7 +829,7 @@ fn c105_flight_day_mean_wind_from_era5() {
     // Carlo). Independent check: the stored ERA5 levels come back at their
     // own heights, and the time blend is recomputed by hand.
     assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-    let csv = era5_flight_days();
+    let csv = era5_csv("flight_day_profiles.csv");
     let lv = levels(&igra(), None);
     let igra_top = lv.last().unwrap().gph_m;
     let mut report = Vec::new();
@@ -912,4 +912,82 @@ fn c105_flight_day_mean_wind_from_era5() {
     for r in &report {
         println!("C105 flight-day wind: {r}");
     }
+}
+
+/// One analysis hour of flight_day_surface.csv.
+struct SurfaceHour {
+    valid: String,
+    zsfc_m: f64,
+    t2m: f64,
+    sp: f64,
+    u10: f64,
+    v10: f64,
+}
+
+fn era5_surface(csv: &str, f: u32) -> Vec<SurfaceHour> {
+    assert_eq!(csv.lines().next().unwrap(), "flight,liftoff_utc,valid_time_utc,zsfc_m,t2m_K,sp_Pa,u10_ms,v10_ms");
+    csv.lines()
+        .skip(1)
+        .map(|l| l.split(',').collect::<Vec<_>>())
+        .filter(|c| c[0].parse::<u32>().unwrap() == f)
+        .map(|c| {
+            let x = |i: usize| c[i].parse::<f64>().unwrap();
+            SurfaceHour { valid: c[2].to_string(), zsfc_m: x(3), t2m: x(4), sp: x(5), u10: x(6), v10: x(7) }
+        })
+        .collect()
+}
+
+#[test]
+fn c105_flight_day_wind_reaches_10_m() {
+    // C98 ERA5 wiring: the flight-day 10 m wind is the lowest point of the
+    // profile, so the wind is interpolated from 10 m to 1000 hPa and held
+    // only below 10 m.
+    // Pass: for Flights 7-14 the surface hours are the profile hours; the
+    // height of 1000 hPa above the model surface agrees with the hypsometric
+    // equation from sp and t2m within 2 % + 1 m; the wind at 10 m is the
+    // stored 10 m wind and half-way to 1000 hPa the mean of the two (1e-9
+    // m/s, ERA5 flag); below 10 m it is the 10 m wind with BELOW_ERA5_FLAG;
+    // at and above 1000 hPa nothing changes.
+    const R_DRY: f64 = 287.05; // J/(kg K), dry air; humidity is inside the tolerance
+    const G0: f64 = 9.80665;
+    let (pcsv, scsv) = (era5_csv("flight_day_profiles.csv"), era5_csv("flight_day_surface.csv"));
+    for f in 7..=14u32 {
+        let (_, an) = era5_flight(&pcsv, f);
+        let sfc = era5_surface(&scsv, f);
+        assert_eq!(sfc.len(), 2, "Flight {f}");
+        let flag = if f >= 12 { ERA5T_FLAG } else { ERA5_FLAG };
+        for ((valid, prof), s) in an.iter().zip(&sfc) {
+            assert_eq!(valid, &s.valid, "Flight {f}: same analysis hour");
+            let depth = prof[0].zh_m - s.zsfc_m;
+            let hyps = R_DRY * s.t2m / G0 * (s.sp / 1.0e5).ln();
+            assert!((depth - hyps).abs() < 0.02 * depth + 1.0, "Flight {f} {valid}: 1000 hPa {depth:.1} m above the surface, hypsometric {hyps:.1} m");
+
+            let low = surface_wind_level(s.zsfc_m, s.u10, s.v10);
+            let full = try_with_surface_wind(low, prof).unwrap();
+            assert_eq!(full.len(), 38);
+            let at = |h: f64| try_flight_day_mean_wind(&full, flag, geometric(h)).unwrap();
+            let m = at(s.zsfc_m + 10.0 + 1e-6);
+            assert!((m.u - s.u10).abs() < 1e-6 && (m.v - s.v10).abs() < 1e-6 && m.flag == flag, "Flight {f} at 10 m");
+            let m = at(0.5 * (low.zh_m + prof[0].zh_m));
+            assert!((m.u - 0.5 * (s.u10 + prof[0].u)).abs() < 1e-9 && (m.v - 0.5 * (s.v10 + prof[0].v)).abs() < 1e-9 && m.flag == flag);
+            let m = at(s.zsfc_m);
+            assert_eq!((m.u, m.v, m.flag), (s.u10, s.v10, BELOW_ERA5_FLAG));
+            for l in &prof[1..36] {
+                assert_eq!(at(l.zh_m), try_flight_day_mean_wind(prof, flag, geometric(l.zh_m)).unwrap());
+            }
+            // Counterexample: without the 10 m point the 1000 hPa wind is
+            // held to the ground, which is stronger than the 10 m wind.
+            let held = flight_day_mean_wind(prof, flag, geometric(low.zh_m)).unwrap();
+            let (vh, v10) = (held.u.hypot(held.v), s.u10.hypot(s.v10));
+            assert!(held.flag == BELOW_ERA5_FLAG && vh - v10 > 0.1, "Flight {f}: held {vh:.2} m/s, 10 m {v10:.2} m/s");
+            println!("C105 10 m wind: F{f} {valid} 10 m {v10:.2} m/s, 1000 hPa {vh:.2} m/s at {depth:.0} m above the surface");
+        }
+    }
+    // Domain: a surface point at or above the lowest level, or not finite.
+    let (_, an) = era5_flight(&pcsv, 7);
+    let prof = &an[0].1;
+    assert!(try_with_surface_wind(surface_wind_level(prof[0].zh_m, 1.0, 1.0), prof).is_err());
+    assert!(try_with_surface_wind(surface_wind_level(f64::NAN, 1.0, 1.0), prof).is_err());
+    assert!(try_with_surface_wind(surface_wind_level(2.0, f64::NAN, 1.0), prof).is_err());
+    assert!(try_with_surface_wind(surface_wind_level(2.0, 1.0, 1.0), &[]).is_err());
 }

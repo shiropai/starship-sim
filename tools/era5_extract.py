@@ -9,10 +9,12 @@ Outputs (committed):
   climatology_monthly_levels.csv   per month x pressure level, 2021-2025
   climatology_monthly_surface.csv  per month, surface fields
   flight_day_profiles.csv          the two analysis hours that bracket each liftoff
+  flight_day_surface.csv           2 m, 10 m and surface fields for the same hours
   manifest.yaml                    product, version, parameters, SHA-256 of inputs and outputs
 
 Requires xarray, zarr, gcsfs, netCDF4, pyyaml (python -I tools/era5_extract.py RAW_DIR).
-No CDS key is used or read.
+With --flight-surface instead of RAW_DIR, only flight_day_surface.csv and its
+manifest entry are rewritten. No CDS key is used or read.
 """
 
 import csv
@@ -46,6 +48,7 @@ SL_FIELDS = {
     "10m_u_component_of_wind": "u10_ms",
     "10m_v_component_of_wind": "v10_ms",
 }
+FLIGHT_SURFACE_NOTE = "same hours and grid point as the flight-day profiles; zsfc_m = geopotential_at_surface / 9.80665, so the 10 m wind is at geopotential height zsfc_m + 10 m"
 
 
 def sha256(path):
@@ -168,8 +171,53 @@ def profile_rows(ds, flight, utc, hour):
     return rows
 
 
-def write_flight_days():
-    ds = xr.open_zarr(STORE, chunks=None, storage_options={"token": "anon"})
+def open_store():
+    return xr.open_zarr(STORE, chunks=None, storage_options={"token": "anon"})
+
+
+def analysis_hours(utc):
+    """The two hourly analyses that bracket a liftoff."""
+    floor = utc.replace(minute=0, second=0, microsecond=0, tzinfo=None)
+    return floor, floor + dt.timedelta(hours=1)
+
+
+def write_flight_surface(ds, flights):
+    """Surface fields at the bracketing hours. The 10 m wind is 10 m above the model surface, zsfc_m."""
+    path = os.path.join(OUT, "flight_day_surface.csv")
+    point = {"latitude": SITE_LAT, "longitude": SITE_LON}
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["flight", "liftoff_utc", "valid_time_utc", "zsfc_m"] + list(SL_FIELDS.values()))
+        for flight, _, _, utc in flights:
+            for hour in analysis_hours(utc):
+                p = ds[["geopotential_at_surface", *SL_FIELDS]].sel(time=np.datetime64(hour), **point).load()
+                values = [float(p["geopotential_at_surface"]) / G0] + [float(p[v]) for v in SL_FIELDS]
+                if not np.isfinite(values).all():
+                    raise ValueError(f"Flight {flight}: non-finite surface field at {hour}")
+                w.writerow([flight, utc.strftime("%Y-%m-%dT%H:%MZ"), hour.strftime("%Y-%m-%dT%H:00Z")]
+                           + [round(v, 3) for v in values])
+    return path
+
+
+def update_flight_surface():
+    manifest_path = os.path.join(OUT, "manifest.yaml")
+    with open(manifest_path) as f:
+        manifest = yaml.safe_load(f)
+    used = {u["flight"] for u in manifest["extraction"]["flights_used"]}
+    path = write_flight_surface(open_store(), [x for x in liftoffs()[0] if x[0] in used])
+    write_manifest({
+        **manifest,
+        "extraction": {**manifest["extraction"], "flight_day_surface": FLIGHT_SURFACE_NOTE},
+        "outputs": {**manifest["outputs"], os.path.basename(path): sha256(path)},
+    })
+
+
+def write_manifest(manifest):
+    with open(os.path.join(OUT, "manifest.yaml"), "w") as f:
+        yaml.safe_dump(manifest, f, allow_unicode=True, sort_keys=False, width=200)
+
+
+def write_flight_days(ds):
     path = os.path.join(OUT, "flight_day_profiles.csv")
     flights, skipped = liftoffs()
     used = []
@@ -177,8 +225,7 @@ def write_flight_days():
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["flight", "liftoff_utc", "valid_time_utc", "level_hPa", "zh_m", "t_K", "u_ms", "v_ms", "q_kgkg"])
         for flight, name, local, utc in flights:
-            floor = utc.replace(minute=0, second=0, microsecond=0, tzinfo=None)
-            parts = [profile_rows(ds, flight, utc, h) for h in (floor, floor + dt.timedelta(hours=1))]
+            parts = [profile_rows(ds, flight, utc, h) for h in analysis_hours(utc)]
             if any(p is None for p in parts):
                 skipped.append({"flight": flight, "reason": "ARCO store has no finite data for that hour"})
                 continue
@@ -196,8 +243,10 @@ def main(raw_dir):
     q, q_files = load(raw_dir, "q")
     pl = with_humidity(pl, q)
     outputs = [write_levels(pl), write_surface(sl)]
-    fpath, used, skipped = write_flight_days()
-    outputs.append(fpath)
+    ds = open_store()
+    fpath, used, skipped = write_flight_days(ds)
+    used_flights = {u["flight"] for u in used}
+    outputs += [fpath, write_flight_surface(ds, [x for x in liftoffs()[0] if x[0] in used_flights])]
     manifest_path = os.path.join(os.path.dirname(os.path.abspath(raw_dir)), "manifest_arco.jsonl")
     raw = [json.loads(line) for line in open(manifest_path)]
     manifest = {
@@ -220,6 +269,7 @@ def main(raw_dir):
             "flights_used": used,
             "flights_skipped": skipped,
             "script": "tools/era5_extract.py",
+            "flight_day_surface": FLIGHT_SURFACE_NOTE,
         },
         "era5t_note": "ECMWF first releases recent months as preliminary ERA5T and replaces them in final ERA5 a few months later; the 2026 flight-day profiles (Flights 12-14) were read on the extraction date and may be ERA5T. Rerun the script to pick up the final values.",
         "extracted": dt.date.today().isoformat(),
@@ -228,9 +278,8 @@ def main(raw_dir):
         "raw_inputs_not_in_git": [{k: r[k] for k in ("file", "sha256", "bytes")} for r in raw],
         "outputs": {os.path.basename(p): sha256(p) for p in outputs},
     }
-    with open(os.path.join(OUT, "manifest.yaml"), "w") as f:
-        yaml.safe_dump(manifest, f, allow_unicode=True, sort_keys=False, width=200)
+    write_manifest(manifest)
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(update_flight_surface() if sys.argv[1] == "--flight-surface" else main(sys.argv[1]))
