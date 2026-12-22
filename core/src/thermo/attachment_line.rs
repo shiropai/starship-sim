@@ -266,6 +266,9 @@ pub struct WindwardLine {
     pub turbulent_edge: EquilibriumWall,
     /// R̄* with the laminar wall: the state the line is in before transition.
     pub r_star: f64,
+    /// Whether a wall is colder than the coldest temperature searched. Its flux
+    /// is then the radiated flux at that temperature, an upper bound.
+    pub bounded: bool,
 }
 
 impl WindwardLine {
@@ -281,17 +284,30 @@ impl WindwardLine {
     }
 }
 
+/// `try_equilibrium_wall`; a wall that would be colder than `walls.0` is given
+/// at that temperature. The flux falls as the wall warms, so what it radiates
+/// there is an upper bound of the true flux, and nothing is extrapolated.
+fn try_wall_or_bound(eps: f64, walls: (f64, f64), flux: &dyn Fn(f64) -> Result<f64, InputError>) -> Result<EquilibriumWall, InputError> {
+    let radiated = try_radiative_equilibrium_flux(eps, walls.0)?;
+    if flux(walls.0)? < radiated {
+        return Ok(EquilibriumWall { temperature: walls.0, flux: radiated });
+    }
+    try_equilibrium_wall(eps, walls, flux)
+}
+
 /// `rho` is the free-stream density, for the laminar formula (TP-2914 eq. (41));
 /// `walls` the range of wall temperatures searched [K].
 pub fn try_windward_line(air: &dyn AirProperties, s: &Stream, rho: f64, eps: f64, walls: (f64, f64)) -> Result<WindwardLine, InputError> {
     let edge = try_edge(air, s)?;
-    let laminar = try_equilibrium_wall(eps, walls, &|t| try_tauber_swept_cylinder(rho, s.speed, s.radius, s.sweep, s.h_inf, air.enthalpy(t, s.p_s)?))?;
-    let turbulent = |reference| try_equilibrium_wall(eps, walls, &|t| try_turbulent_flux(air, &edge, t, reference));
+    let laminar = try_wall_or_bound(eps, walls, &|t| try_tauber_swept_cylinder(rho, s.speed, s.radius, s.sweep, s.h_inf, air.enthalpy(t, s.p_s)?))?;
+    let turbulent = |reference| try_wall_or_bound(eps, walls, &|t| try_turbulent_flux(air, &edge, t, reference));
+    let (turbulent_wall, turbulent_edge) = (turbulent(Reference::Wall)?, turbulent(Reference::Edge)?);
     Ok(WindwardLine {
         edge,
         laminar,
-        turbulent_wall: turbulent(Reference::Wall)?,
-        turbulent_edge: turbulent(Reference::Edge)?,
+        turbulent_wall,
+        turbulent_edge,
         r_star: try_r_star(air, &edge, laminar.temperature)?,
+        bounded: [laminar, turbulent_wall, turbulent_edge].iter().any(|w| w.temperature <= walls.0),
     })
 }

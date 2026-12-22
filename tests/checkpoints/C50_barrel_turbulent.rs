@@ -24,8 +24,12 @@
 //! A sweep below 20° would have to go to the supervisor first (ruling 43).
 //!
 //! Pass:
-//!  1. every state of every flight lies inside the air table and has an
-//!     equilibrium wall (anything else is an error, never extrapolated);
+//!  1. every state of every flight lies inside the air table (anything else is
+//!     an error, never extrapolated). A wall that would be colder than the
+//!     table's 200 K gets the flux radiated at 200 K, 79 W/m², an upper bound;
+//!     such a state must not set the peak of any column. (Added after the first
+//!     attempt stopped with an error at 30 km and 340 m/s, before any peak had
+//!     been computed or seen.)
 //!  2. the flights are the ones of c50_entry_heat.json: the cold-wall laminar
 //!     peak of every flight equals the value stored there;
 //!  3. laminar ≤ smooth ≤ disturbed ≤ all turbulent, in every flight;
@@ -98,6 +102,7 @@ struct Flown {
 fn fly_one(w: &World, air: &EquilibriumAir, all: &[entry_c50::Draw], (i, f): (usize, Flight)) -> Flown {
     let (ship, eps) = (&w.combos[i].ship, val(&w.e, "limits", "tile_emissivity"));
     let mut peaks = [0.0; 14];
+    let mut bounded = [0.0; 14];
     let mut at_peak: Option<State> = None;
     let mut at_heights: Vec<(String, State)> = Vec::new();
     let mut watch = |h: f64, rho: f64, v: f64| {
@@ -109,11 +114,15 @@ fn fly_one(w: &World, air: &EquilibriumAir, all: &[entry_c50::Draw], (i, f): (us
             at_heights.push((format!("first_below_{level:.0}_m"), s));
         }
         peaks = larger(peaks, &s.heat);
+        if s.line.bounded {
+            bounded = larger(bounded, &s.heat);
+        }
     };
     match f {
         Flight::Side(side) => fly_watched(&Setup { side, ..w.setup() }, ship, ship, start_state(&w.entry), &w.truth, Bank::Guided, &mut watch),
         Flight::Draw(k) => w.fly_draw_watched(ship, &all[k], 1.0, Bank::Guided, &mut watch),
     };
+    assert!(bounded.iter().zip(&peaks).all(|(b, p)| b < p), "a wall below the table sets a peak: {bounded:?} {peaks:?}");
     let states = std::iter::once(("disturbed_peak".to_string(), at_peak.unwrap())).chain(at_heights).collect();
     Flown { peaks: peaks.map(f64::round), states }
 }
