@@ -148,12 +148,7 @@
    ],
    "conservation": "Thrust, mass flow and exit area stay consistent through the same L1 thrust chamber; no balance equation is changed.",
    "holdout_data_used": false,
-   "affected_checkpoints": [
-    "C46",
-    "C47",
-    "C49",
-    "C78"
-   ],
+   "affected_checkpoints": ["C46", "C47", "C49", "C64", "C67", "C78", "C82", "C89"],
    "sensitivity_report_only": "data/reports/rvac3_sensitivity.json",
    "flag": "⚠ 模型調整: RVac 3 rated chamber pressure, mass flow and specific impulse (raptor.rvac3.chamber_pressure_100)"
   }
