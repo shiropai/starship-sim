@@ -5,7 +5,7 @@
 <!-- overview:begin (tools/checkpoint_overview.mjs) -->
 ## 總覽
 
-更新：2026-12-22，規格書 rev 486，共 140 個。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
+更新：2026-12-22，規格書 rev 486，共 140 個；通過的項目中有 19 個含非正規或模擬數據。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
 
 | 狀態 | 數量 | 編號 |
 |---|---|---|
