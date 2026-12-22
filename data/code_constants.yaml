@@ -31,6 +31,8 @@ literals:
     "80_000.0": { count: 1, kind: analog, ref: "Lower edge of the cos² fairing band (C105). Method: Earth-GRAM 2024 User Guide, NASA/TM-20240008432, §2.11.4 eqs (30)-(32), p. 27-28. Edge 【推導】: US1976 (NOAA-S/T 76-1562) p. 9 well-mixed below ~80 km; NRLMSISE-00 source lines 76-78, F10.7/Ap effects not established below 80 km" }
     "86_000.0": { count: 1, kind: sourced, ref: "Upper edge of the fairing band = top of the US1976 geometric-altitude tables (NOAA-S/T 76-1562, 86 km)" }
     "90.0": { count: 1, kind: math, why: "Latitude domain check, |geodetic latitude| <= 90 degrees" }
+  core/src/env/sounding.rs:
+    "0.62197": { count: 1, kind: sourced, ref: "epsilon = M_w / M0 for the exact virtual temperature T_v = T (1 + w/eps)/(1 + w): coefficient 621.97 g/kg of NASA/TM-2008-215633 eq. (6.5) p. 6-4 (NTRS 20090022159) (C105, D-105 review 1)" }
   core/src/env/gravity.rs:
     "1.5": { count: 1, kind: math, why: "J2 acceleration closed form (3/2)" }
     "3.0": { count: 1, kind: math, why: "J2 z-component (3 − 5 z²/r²)" }
@@ -74,16 +76,7 @@ literals:
   core/src/gnc/entry3d.rs:
     "6.0": { count: 2, kind: math, why: "RK4 weights (1/6)" }
   core/src/gnc/entry.rs:
-    "1000.0": { count: 1, kind: unit, why: "m → km for NRLMSISE input" }
-    "12.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE local solar time hard-coded (review 2 B, review 4)" }
-    "150.0": { count: 2, kind: pending, checkpoint: C76, why: "NRLMSISE F10.7 and 81-day F10.7 hard-coded; real space-weather indices in C76" }
-    "26.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE latitude hard-coded; from the trajectory in C76" }
-    "29000.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE seconds of day hard-coded" }
-    "4.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE Ap hard-coded" }
-    "5_000.0": { count: 1, kind: numerical, why: "Lower clamp of the US1976 lookup below sea level (table edge)" }
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
-    "86_000.0": { count: 1, kind: sourced, ref: "US1976 upper limit of the geometric-altitude tables (86 km), switch to NRLMSISE above" }
-    "97.0": { count: 1, kind: pending, checkpoint: C76, why: "NRLMSISE longitude hard-coded" }
   core/src/lib.rs:
     "1.0e-3": { count: 1, kind: numerical, ref: "vehicle.yaml sim.physics_dt (evidence: C82 part 2 step convergence)" }
   core/src/physics/rk4.rs:
@@ -158,5 +151,4 @@ literals:
     "50.0": { count: 1, kind: numerical, why: "Upper end of the supersonic area-Mach bisection bracket (M <= 50)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
-manual:
-  - { file: core/src/gnc/entry.rs, pattern: "iyd: 172", kind: pending, checkpoint: C76, why: "NRLMSISE day of year hard-coded; real flight date and space-weather indices in C76" }
+manual: []

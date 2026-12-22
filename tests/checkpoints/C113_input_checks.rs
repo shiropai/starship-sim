@@ -27,6 +27,9 @@
 //!
 //! All numbers below are test inputs, not physical claims.
 
+#[path = "../support/entry_atm.rs"]
+mod entry_atm;
+use entry_atm::entry_atm;
 use nalgebra::{Matrix3, Matrix6, Quaternion, Vector3, Vector4};
 use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
 use starship_core::fluid::pipe::{try_friction_factor, try_pressure_drop};
@@ -319,31 +322,32 @@ fn apis() -> Vec<Api> {
     ));
     // ---- gnc::entry --------------------------------------------------------
     let flat_e = |s: entry::EntryState| vec![s.h, s.range, s.v, s.gamma];
-    v.push(api("entry::try_density", &[("h", 80e3, Dom::Any)], |a| entry::try_density(a[0]).map(|r| vec![r]).map_err(e),
+    let atm = entry_atm();
+    v.push(api("entry::try_density", &[("h", 80e3, Dom::Any)], move |a| entry::try_density(a[0], &atm).map(|r| vec![r]).map_err(e),
     ));
     // state 0..4, sigma 4, model 5..14, dt 14
     let em = |a: &[f64], i: usize| entry_model(&a[i..i + 9]);
     v.push(api(
         "entry::try_step",
         &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("dt", 1.0, Dom::Pos)]]),
-        move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[14]).map(flat_e).map_err(e),
+        move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[14], &atm).map(flat_e).map_err(e),
     ));
     v.push(api(
         "entry::try_loads",
         &cat(&[entry_state_args(), entry_model_args()]),
-        move |a| entry::try_loads(&entry_state(a), &em(a, 4)).map(|l| vec![l.0, l.1]).map_err(e),
+        move |a| entry::try_loads(&entry_state(a), &em(a, 4), &atm).map(|l| vec![l.0, l.1]).map_err(e),
     ));
     // state 0..4, sigma 4, model 5..14, h_flip 14, dt 15
     v.push(api(
         "entry::try_predict",
         &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("h_flip", 70e3, Dom::Any), ("dt", 1.0, Dom::Pos)]]),
-        move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15]).map(flat_e).map_err(e),
+        move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15], &atm).map(flat_e).map_err(e),
     ));
     // state 0..4, model 4..13, target 13, h_flip 14
     v.push(api(
         "entry::try_guidance",
         &cat(&[entry_state_args(), entry_model_args(), vec![("target", 300e3, Dom::Any), ("h_flip", 70e3, Dom::Any)]]),
-        move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[13], a[14]).map(|b| vec![b]).map_err(e),
+        move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[13], a[14], &atm).map(|b| vec![b]).map_err(e),
     ));
     // ---- gnc::entry3d ------------------------------------------------------
     let flat3 = |s: entry3d::State3| -> Vec<f64> { s.r.iter().chain(s.v.iter()).copied().collect() };
@@ -575,7 +579,7 @@ fn c113_cases_a_single_number_cannot_express() {
     assert!(ascent::try_predict(&s, &fr, &p, 10.0, &veh, 10.0 / ascent::MAX_PREDICT_STEPS as f64).is_ok());
     // Entry: below the centre of the Earth.
     let m = entry_model(&entry_model_args().iter().map(|x| x.1).collect::<Vec<_>>());
-    assert!(entry::try_step(&entry::EntryState { h: -2.0 * R_EARTH_EQ, range: 0.0, v: 6000.0, gamma: 0.0 }, 0.0, &m, 1.0).is_err());
+    assert!(entry::try_step(&entry::EntryState { h: -2.0 * R_EARTH_EQ, range: 0.0, v: 6000.0, gamma: 0.0 }, 0.0, &m, 1.0, &entry_atm()).is_err());
     // Entry 3-DOF: a density callback that returns NaN or a negative value.
     let s3 = s3(&s3_args().iter().map(|x| x.1).collect::<Vec<_>>());
     let a3 = aero3(&aero3_args().iter().map(|x| x.1).collect::<Vec<_>>());
@@ -611,3 +615,4 @@ fn c113_cases_a_single_number_cannot_express() {
     // Pipe: zero velocity is legal (no flow, no drop).
     assert_eq!(try_pressure_drop(1141.0, 1.9e-4, 0.0, 0.3, 5.0, 1.5e-6), Ok(0.0));
 }
+

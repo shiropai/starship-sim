@@ -328,3 +328,15 @@ path = "../tests/checkpoints/C105_true_atmosphere.rs"
 [[test]]
 name = "C105_entry_space_weather_f15"
 path = "../tests/checkpoints/C105_entry_space_weather_f15.rs"
+
+[[test]]
+name = "C105_era5_vs_sounding"
+path = "../tests/checkpoints/C105_era5_vs_sounding.rs"
+
+[[test]]
+name = "C105_true_atmosphere_moist"
+path = "../tests/checkpoints/C105_true_atmosphere_moist.rs"
+
+[[test]]
+name = "C105_entry_space_weather"
+path = "../tests/checkpoints/C105_entry_space_weather.rs"
