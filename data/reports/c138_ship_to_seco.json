@@ -20,12 +20,16 @@
       "guidance cycle and prediction step, inside the range C49 shows converged"
     ],
     "from the booster flight": "c112_ascent.json and its flags",
+    "launch azimuth deg": {
+      "note": "azimuth used in these runs, from north, clockwise; side from ascent.yaml target.launch_azimuth",
+      "value": 95.329
+    },
     "simulated": [
       "ascent.yaml vehicle_v3 (thrust and specific impulse of the six engines)",
       "full thrust from hot staging to cutoff"
     ],
     "unofficial": [
-      "flights.flight11.orbit (guidance target)"
+      "flights.flight10.orbit (guidance target)"
     ]
   },
   "lower_end": "six engines only, no hull: a bound for the calculation, not a possible Ship. The mass left at its cutoff has no physical meaning and is not given as propellant.",
@@ -42,138 +46,138 @@
   "runs": [
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 192000.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1221.0
+        "height_above_ellipsoid_m": 189730.0,
+        "radius_minus_apogee_at_cutoff_m": -2490.0,
+        "radius_minus_equatorial_radius_m": 189510.0,
+        "t_plus_s": 1256.0
       },
       "cutoff": {
-        "burn_s": 305.0,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 236230.0,
+        "burn_s": 304.9,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 236850.0,
         "propellant_left_kg": null,
-        "t_plus_s": 442.0
+        "t_plus_s": 441.8
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": null,
-      "guidance_solutions": 305,
+      "guidance_solutions": 304,
       "hot_staging": {
         "dynamic_pressure_pa": 294.0,
         "ground_speed_mps": 1181.2,
         "height_m": 58080.0,
         "t_plus_s": 137.0
       },
-      "largest_acceleration_mps2": 67.1,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.07,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.206,
+      "largest_acceleration_mps2": 66.9,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.023,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.221,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53280.0,
         "t_plus_s": 130.1
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -4.4,
-        "inclination_deg": -0.000017,
-        "perigee_m": 3.0
+        "apogee_m": -6.5,
+        "inclination_deg": 0.000059,
+        "perigee_m": 18.1
       },
       "scenario": "hold, linear",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1246.0
+        "height_above_ellipsoid_m": 189690.0,
+        "radius_minus_apogee_at_cutoff_m": -2510.0,
+        "radius_minus_equatorial_radius_m": 189490.0,
+        "t_plus_s": 1280.0
       },
       "cutoff": {
-        "burn_s": 328.1,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 249190.0,
-        "propellant_left_kg": 123190.0,
-        "t_plus_s": 466.8
+        "burn_s": 327.9,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 249890.0,
+        "propellant_left_kg": 123890.0,
+        "t_plus_s": 466.7
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": null,
-      "guidance_solutions": 328,
+      "guidance_solutions": 327,
       "hot_staging": {
         "dynamic_pressure_pa": 293.0,
         "ground_speed_mps": 1181.0,
         "height_m": 58100.0,
         "t_plus_s": 138.7
       },
-      "largest_acceleration_mps2": 63.6,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.086,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.19,
+      "largest_acceleration_mps2": 63.4,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.023,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.223,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53300.0,
         "t_plus_s": 131.9
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -4.8,
-        "inclination_deg": -0.00002,
-        "perigee_m": 3.4
+        "apogee_m": -6.7,
+        "inclination_deg": 0.000062,
+        "perigee_m": 19.0
       },
       "scenario": "hold, linear",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191940.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1276.0
+        "height_above_ellipsoid_m": 189650.0,
+        "radius_minus_apogee_at_cutoff_m": -2530.0,
+        "radius_minus_equatorial_radius_m": 189470.0,
+        "t_plus_s": 1310.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 262700.0,
-        "propellant_left_kg": 40.0,
-        "t_plus_s": 496.4
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.3,
+        "mass_kg": 263590.0,
+        "propellant_left_kg": 50.0,
+        "t_plus_s": 496.5
       },
       "dry_mass_end": "upper",
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
         "dynamic_pressure_pa": 292.0,
-        "ground_speed_mps": 1180.8,
+        "ground_speed_mps": 1180.7,
         "height_m": 58120.0,
         "t_plus_s": 141.0
       },
-      "largest_acceleration_mps2": 60.3,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.102,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.194,
+      "largest_acceleration_mps2": 60.1,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.038,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.262,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53340.0,
         "t_plus_s": 134.1
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.3,
-        "inclination_deg": -0.000036,
-        "perigee_m": 4.6
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000046,
+        "perigee_m": 14.5
       },
       "scenario": "hold, linear",
-      "ship_dry_mass_kg": 262656.0
+      "ship_dry_mass_kg": 263535.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191990.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1226.0
+        "height_above_ellipsoid_m": 189740.0,
+        "radius_minus_apogee_at_cutoff_m": -2490.0,
+        "radius_minus_equatorial_radius_m": 189510.0,
+        "t_plus_s": 1261.0
       },
       "cutoff": {
-        "burn_s": 304.8,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 237420.0,
+        "burn_s": 304.6,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 237930.0,
         "propellant_left_kg": null,
-        "t_plus_s": 446.6
+        "t_plus_s": 446.5
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -184,36 +188,36 @@
         "height_m": 63310.0,
         "t_plus_s": 141.8
       },
-      "largest_acceleration_mps2": 66.8,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.055,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.176,
+      "largest_acceleration_mps2": 66.6,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.027,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.21,
       "meco": {
         "ground_speed_mps": 1200.8,
         "height_m": 58260.0,
         "t_plus_s": 135.0
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -7.6,
-        "inclination_deg": -0.000041,
-        "perigee_m": 5.2
+        "apogee_m": -5.7,
+        "inclination_deg": 0.000051,
+        "perigee_m": 15.8
       },
       "scenario": "hold, vertical",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1251.0
+        "height_above_ellipsoid_m": 189700.0,
+        "radius_minus_apogee_at_cutoff_m": -2510.0,
+        "radius_minus_equatorial_radius_m": 189490.0,
+        "t_plus_s": 1285.0
       },
       "cutoff": {
-        "burn_s": 327.8,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 250730.0,
-        "propellant_left_kg": 124730.0,
-        "t_plus_s": 471.5
+        "burn_s": 327.6,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 251320.0,
+        "propellant_left_kg": 125320.0,
+        "t_plus_s": 471.4
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -224,34 +228,34 @@
         "height_m": 63500.0,
         "t_plus_s": 143.8
       },
-      "largest_acceleration_mps2": 63.2,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.07,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.171,
+      "largest_acceleration_mps2": 63.1,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.029,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.218,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 58440.0,
         "t_plus_s": 136.9
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -7.6,
-        "inclination_deg": -0.000044,
-        "perigee_m": 5.4
+        "apogee_m": -5.6,
+        "inclination_deg": 0.000051,
+        "perigee_m": 15.9
       },
       "scenario": "hold, vertical",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191940.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1281.0
+        "height_above_ellipsoid_m": 189660.0,
+        "radius_minus_apogee_at_cutoff_m": -2530.0,
+        "radius_minus_equatorial_radius_m": 189470.0,
+        "t_plus_s": 1315.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 265010.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.3,
+        "mass_kg": 265800.0,
         "propellant_left_kg": 70.0,
         "t_plus_s": 501.7
       },
@@ -260,40 +264,40 @@
       "guidance_solutions": 355,
       "hot_staging": {
         "dynamic_pressure_pa": 141.0,
-        "ground_speed_mps": 1179.1,
-        "height_m": 63720.0,
-        "t_plus_s": 146.2
+        "ground_speed_mps": 1179.2,
+        "height_m": 63730.0,
+        "t_plus_s": 146.3
       },
-      "largest_acceleration_mps2": 59.8,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.103,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.174,
+      "largest_acceleration_mps2": 59.6,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.037,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.241,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 58670.0,
         "t_plus_s": 139.4
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.2,
-        "inclination_deg": -0.000035,
-        "perigee_m": 4.6
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000046,
+        "perigee_m": 14.5
       },
       "scenario": "hold, vertical",
-      "ship_dry_mass_kg": 264941.0
+      "ship_dry_mass_kg": 265732.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 192000.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1197.0
+        "height_above_ellipsoid_m": 189750.0,
+        "radius_minus_apogee_at_cutoff_m": -2480.0,
+        "radius_minus_equatorial_radius_m": 189510.0,
+        "t_plus_s": 1232.0
       },
       "cutoff": {
-        "burn_s": 305.9,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 232390.0,
+        "burn_s": 305.8,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 232900.0,
         "propellant_left_kg": null,
-        "t_plus_s": 417.4
+        "t_plus_s": 417.3
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -304,36 +308,36 @@
         "height_m": 45190.0,
         "t_plus_s": 111.6
       },
-      "largest_acceleration_mps2": 68.2,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.049,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.183,
+      "largest_acceleration_mps2": 68.1,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.024,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.209,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 39640.0,
         "t_plus_s": 104.7
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.2,
-        "inclination_deg": -0.000044,
-        "perigee_m": 5.5
+        "apogee_m": -6.1,
+        "inclination_deg": 0.000054,
+        "perigee_m": 16.8
       },
       "scenario": "full, linear",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1223.0
+        "height_above_ellipsoid_m": 189710.0,
+        "radius_minus_apogee_at_cutoff_m": -2500.0,
+        "radius_minus_equatorial_radius_m": 189490.0,
+        "t_plus_s": 1257.0
       },
       "cutoff": {
-        "burn_s": 328.8,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 245840.0,
-        "propellant_left_kg": 119840.0,
-        "t_plus_s": 443.5
+        "burn_s": 328.7,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 246420.0,
+        "propellant_left_kg": 120420.0,
+        "t_plus_s": 443.4
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -344,116 +348,116 @@
         "height_m": 45810.0,
         "t_plus_s": 114.7
       },
-      "largest_acceleration_mps2": 64.5,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.062,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.178,
+      "largest_acceleration_mps2": 64.3,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.027,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.216,
       "meco": {
         "ground_speed_mps": 1201.0,
         "height_m": 40290.0,
         "t_plus_s": 107.8
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.0,
-        "inclination_deg": -0.000046,
-        "perigee_m": 5.6
+        "apogee_m": -5.9,
+        "inclination_deg": 0.000053,
+        "perigee_m": 16.7
       },
       "scenario": "full, linear",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191950.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1253.0
+        "height_above_ellipsoid_m": 189670.0,
+        "radius_minus_apogee_at_cutoff_m": -2520.0,
+        "radius_minus_equatorial_radius_m": 189470.0,
+        "t_plus_s": 1287.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 259750.0,
-        "propellant_left_kg": 80.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 260510.0,
+        "propellant_left_kg": 50.0,
         "t_plus_s": 473.7
       },
       "dry_mass_end": "upper",
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 1286.0,
+        "dynamic_pressure_pa": 1287.0,
         "ground_speed_mps": 1174.0,
-        "height_m": 46490.0,
+        "height_m": 46480.0,
         "t_plus_s": 118.3
       },
-      "largest_acceleration_mps2": 61.0,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.092,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.178,
+      "largest_acceleration_mps2": 60.8,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.036,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.243,
       "meco": {
-        "ground_speed_mps": 1201.0,
+        "ground_speed_mps": 1200.9,
         "height_m": 41010.0,
         "t_plus_s": 111.4
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.2,
-        "inclination_deg": -0.000033,
-        "perigee_m": 4.5
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000046,
+        "perigee_m": 14.4
       },
       "scenario": "full, linear",
-      "ship_dry_mass_kg": 259668.0
+      "ship_dry_mass_kg": 260459.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 192000.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1199.0
+        "height_above_ellipsoid_m": 189750.0,
+        "radius_minus_apogee_at_cutoff_m": -2480.0,
+        "radius_minus_equatorial_radius_m": 189520.0,
+        "t_plus_s": 1234.0
       },
       "cutoff": {
-        "burn_s": 305.9,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 232140.0,
+        "burn_s": 305.8,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 232560.0,
         "propellant_left_kg": null,
-        "t_plus_s": 419.6
+        "t_plus_s": 419.5
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 305,
       "hot_staging": {
-        "dynamic_pressure_pa": 1036.0,
+        "dynamic_pressure_pa": 1035.0,
         "ground_speed_mps": 1171.7,
         "height_m": 48120.0,
         "t_plus_s": 113.6
       },
-      "largest_acceleration_mps2": 68.3,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.047,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.167,
+      "largest_acceleration_mps2": 68.2,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.021,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.187,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 42290.0,
         "t_plus_s": 106.8
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.4,
-        "inclination_deg": -0.000046,
-        "perigee_m": 5.7
+        "apogee_m": -6.3,
+        "inclination_deg": 0.000056,
+        "perigee_m": 17.5
       },
       "scenario": "full, vertical",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1225.0
+        "height_above_ellipsoid_m": 189720.0,
+        "radius_minus_apogee_at_cutoff_m": -2500.0,
+        "radius_minus_equatorial_radius_m": 189500.0,
+        "t_plus_s": 1260.0
       },
       "cutoff": {
-        "burn_s": 328.9,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 245810.0,
-        "propellant_left_kg": 119810.0,
-        "t_plus_s": 445.7
+        "burn_s": 328.7,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 246290.0,
+        "propellant_left_kg": 120290.0,
+        "t_plus_s": 445.6
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -464,35 +468,35 @@
         "height_m": 48890.0,
         "t_plus_s": 116.9
       },
-      "largest_acceleration_mps2": 64.5,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.061,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.162,
+      "largest_acceleration_mps2": 64.4,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.026,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.197,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 43080.0,
         "t_plus_s": 110.0
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.0,
-        "inclination_deg": -0.000045,
-        "perigee_m": 5.6
+        "apogee_m": -6.0,
+        "inclination_deg": 0.000054,
+        "perigee_m": 16.9
       },
       "scenario": "full, vertical",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191950.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1255.0
+        "height_above_ellipsoid_m": 189670.0,
+        "radius_minus_apogee_at_cutoff_m": -2520.0,
+        "radius_minus_equatorial_radius_m": 189480.0,
+        "t_plus_s": 1290.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 260170.0,
-        "propellant_left_kg": 60.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 260810.0,
+        "propellant_left_kg": 0.0,
         "t_plus_s": 476.1
       },
       "dry_mass_end": "upper",
@@ -504,36 +508,36 @@
         "height_m": 49750.0,
         "t_plus_s": 120.6
       },
-      "largest_acceleration_mps2": 60.9,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.089,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.16,
+      "largest_acceleration_mps2": 60.8,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.035,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.223,
       "meco": {
         "ground_speed_mps": 1200.9,
-        "height_m": 43970.0,
+        "height_m": 43980.0,
         "t_plus_s": 113.8
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.3,
-        "inclination_deg": -0.000032,
-        "perigee_m": 4.6
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000046,
+        "perigee_m": 14.5
       },
       "scenario": "full, vertical",
-      "ship_dry_mass_kg": 260107.0
+      "ship_dry_mass_kg": 260811.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191990.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1223.0
+        "height_above_ellipsoid_m": 189730.0,
+        "radius_minus_apogee_at_cutoff_m": -2490.0,
+        "radius_minus_equatorial_radius_m": 189510.0,
+        "t_plus_s": 1258.0
       },
       "cutoff": {
-        "burn_s": 304.9,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 236840.0,
+        "burn_s": 304.8,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 237390.0,
         "propellant_left_kg": null,
-        "t_plus_s": 443.7
+        "t_plus_s": 443.6
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -544,36 +548,36 @@
         "height_m": 60570.0,
         "t_plus_s": 138.8
       },
-      "largest_acceleration_mps2": 66.9,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.054,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.184,
+      "largest_acceleration_mps2": 66.8,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.025,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.213,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 55600.0,
         "t_plus_s": 131.9
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.2,
-        "inclination_deg": -0.000047,
-        "perigee_m": 5.6
+        "apogee_m": -6.1,
+        "inclination_deg": 0.000055,
+        "perigee_m": 16.9
       },
       "scenario": "hold, linear, pitch table +1 sigma",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1248.0
+        "height_above_ellipsoid_m": 189700.0,
+        "radius_minus_apogee_at_cutoff_m": -2510.0,
+        "radius_minus_equatorial_radius_m": 189490.0,
+        "t_plus_s": 1282.0
       },
       "cutoff": {
-        "burn_s": 327.9,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 250000.0,
-        "propellant_left_kg": 124000.0,
-        "t_plus_s": 468.5
+        "burn_s": 327.8,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 250630.0,
+        "propellant_left_kg": 124630.0,
+        "t_plus_s": 468.4
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -584,35 +588,35 @@
         "height_m": 60620.0,
         "t_plus_s": 140.6
       },
-      "largest_acceleration_mps2": 63.4,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.069,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.179,
+      "largest_acceleration_mps2": 63.2,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.026,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.218,
       "meco": {
         "ground_speed_mps": 1200.9,
-        "height_m": 55660.0,
+        "height_m": 55650.0,
         "t_plus_s": 133.7
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.3,
-        "inclination_deg": -0.000052,
-        "perigee_m": 5.9
+        "apogee_m": -6.2,
+        "inclination_deg": 0.000056,
+        "perigee_m": 17.4
       },
       "scenario": "hold, linear, pitch table +1 sigma",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191940.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1278.0
+        "height_above_ellipsoid_m": 189660.0,
+        "radius_minus_apogee_at_cutoff_m": -2530.0,
+        "radius_minus_equatorial_radius_m": 189470.0,
+        "t_plus_s": 1311.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 263930.0,
-        "propellant_left_kg": 50.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.3,
+        "mass_kg": 264770.0,
+        "propellant_left_kg": 0.0,
         "t_plus_s": 498.4
       },
       "dry_mass_end": "upper",
@@ -621,39 +625,39 @@
       "hot_staging": {
         "dynamic_pressure_pa": 210.0,
         "ground_speed_mps": 1179.6,
-        "height_m": 60690.0,
+        "height_m": 60680.0,
         "t_plus_s": 142.9
       },
-      "largest_acceleration_mps2": 60.1,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.103,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.182,
+      "largest_acceleration_mps2": 59.9,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.037,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.248,
       "meco": {
-        "ground_speed_mps": 1201.0,
+        "ground_speed_mps": 1200.9,
         "height_m": 55730.0,
         "t_plus_s": 136.1
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.3,
-        "inclination_deg": -0.000035,
-        "perigee_m": 4.6
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000047,
+        "perigee_m": 14.6
       },
       "scenario": "hold, linear, pitch table +1 sigma",
-      "ship_dry_mass_kg": 263887.0
+      "ship_dry_mass_kg": 264766.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 192000.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1220.0
+        "height_above_ellipsoid_m": 189730.0,
+        "radius_minus_apogee_at_cutoff_m": -2490.0,
+        "radius_minus_equatorial_radius_m": 189510.0,
+        "t_plus_s": 1255.0
       },
       "cutoff": {
-        "burn_s": 305.2,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 235440.0,
+        "burn_s": 305.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 236120.0,
         "propellant_left_kg": null,
-        "t_plus_s": 440.3
+        "t_plus_s": 440.2
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -664,36 +668,36 @@
         "height_m": 55610.0,
         "t_plus_s": 135.2
       },
-      "largest_acceleration_mps2": 67.3,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.066,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.214,
+      "largest_acceleration_mps2": 67.1,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.054,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.318,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 50980.0,
         "t_plus_s": 128.3
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -5.2,
-        "inclination_deg": -0.000022,
-        "perigee_m": 3.6
+        "apogee_m": -3.6,
+        "inclination_deg": 0.000032,
+        "perigee_m": 10.1
       },
       "scenario": "hold, linear, pitch table -1 sigma",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1245.0
+        "height_above_ellipsoid_m": 189700.0,
+        "radius_minus_apogee_at_cutoff_m": -2510.0,
+        "radius_minus_equatorial_radius_m": 189490.0,
+        "t_plus_s": 1279.0
       },
       "cutoff": {
-        "burn_s": 328.3,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 248170.0,
-        "propellant_left_kg": 122170.0,
-        "t_plus_s": 465.2
+        "burn_s": 328.2,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 248930.0,
+        "propellant_left_kg": 122930.0,
+        "t_plus_s": 465.1
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -704,34 +708,34 @@
         "height_m": 55590.0,
         "t_plus_s": 136.9
       },
-      "largest_acceleration_mps2": 63.9,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.079,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.202,
+      "largest_acceleration_mps2": 63.7,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.049,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.303,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 50970.0,
         "t_plus_s": 130.0
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -5.7,
-        "inclination_deg": -0.000028,
-        "perigee_m": 4.1
+        "apogee_m": -4.0,
+        "inclination_deg": 0.000036,
+        "perigee_m": 11.4
       },
       "scenario": "hold, linear, pitch table -1 sigma",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191940.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1274.0
+        "height_above_ellipsoid_m": 189650.0,
+        "radius_minus_apogee_at_cutoff_m": -2530.0,
+        "radius_minus_equatorial_radius_m": 189470.0,
+        "t_plus_s": 1308.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 261190.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.3,
+        "mass_kg": 262160.0,
         "propellant_left_kg": 30.0,
         "t_plus_s": 494.6
       },
@@ -740,359 +744,359 @@
       "guidance_solutions": 355,
       "hot_staging": {
         "dynamic_pressure_pa": 401.0,
-        "ground_speed_mps": 1182.0,
+        "ground_speed_mps": 1181.9,
         "height_m": 55580.0,
         "t_plus_s": 139.1
       },
-      "largest_acceleration_mps2": 60.7,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.102,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.206,
+      "largest_acceleration_mps2": 60.5,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.038,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.274,
       "meco": {
         "ground_speed_mps": 1200.9,
-        "height_m": 50970.0,
+        "height_m": 50960.0,
         "t_plus_s": 132.2
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.3,
-        "inclination_deg": -0.000036,
-        "perigee_m": 4.6
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000047,
+        "perigee_m": 14.6
       },
       "scenario": "hold, linear, pitch table -1 sigma",
-      "ship_dry_mass_kg": 261162.0
+      "ship_dry_mass_kg": 262129.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191990.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1224.0
+        "height_above_ellipsoid_m": 189730.0,
+        "radius_minus_apogee_at_cutoff_m": -2490.0,
+        "radius_minus_equatorial_radius_m": 189500.0,
+        "t_plus_s": 1258.0
       },
       "cutoff": {
-        "burn_s": 304.1,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 240480.0,
+        "burn_s": 303.9,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 241090.0,
         "propellant_left_kg": null,
-        "t_plus_s": 444.2
+        "t_plus_s": 444.1
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": null,
-      "guidance_solutions": 304,
+      "guidance_solutions": 303,
       "hot_staging": {
         "dynamic_pressure_pa": 233.0,
         "ground_speed_mps": 1222.7,
         "height_m": 60430.0,
         "t_plus_s": 140.1
       },
-      "largest_acceleration_mps2": 65.9,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.072,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.193,
+      "largest_acceleration_mps2": 65.7,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.022,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.214,
       "meco": {
         "ground_speed_mps": 1240.9,
         "height_m": 55600.0,
         "t_plus_s": 133.3
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -4.7,
-        "inclination_deg": -0.000018,
-        "perigee_m": 3.2
+        "apogee_m": -6.7,
+        "inclination_deg": 0.000061,
+        "perigee_m": 18.7
       },
       "scenario": "hold, linear, cutoff 40 m/s later",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191960.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1248.0
+        "height_above_ellipsoid_m": 189690.0,
+        "radius_minus_apogee_at_cutoff_m": -2510.0,
+        "radius_minus_equatorial_radius_m": 189480.0,
+        "t_plus_s": 1283.0
       },
       "cutoff": {
-        "burn_s": 327.1,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 253760.0,
-        "propellant_left_kg": 127760.0,
-        "t_plus_s": 469.0
+        "burn_s": 326.9,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 254460.0,
+        "propellant_left_kg": 128460.0,
+        "t_plus_s": 468.9
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": null,
-      "guidance_solutions": 327,
+      "guidance_solutions": 326,
       "hot_staging": {
         "dynamic_pressure_pa": 233.0,
         "ground_speed_mps": 1222.3,
         "height_m": 60440.0,
         "t_plus_s": 141.9
       },
-      "largest_acceleration_mps2": 62.5,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.092,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.185,
+      "largest_acceleration_mps2": 62.3,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.024,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.22,
       "meco": {
         "ground_speed_mps": 1240.9,
         "height_m": 55620.0,
         "t_plus_s": 135.1
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -4.7,
-        "inclination_deg": -0.00002,
-        "perigee_m": 3.3
+        "apogee_m": -6.7,
+        "inclination_deg": 0.000061,
+        "perigee_m": 18.9
       },
       "scenario": "hold, linear, cutoff 40 m/s later",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191940.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1279.0
+        "height_above_ellipsoid_m": 189640.0,
+        "radius_minus_apogee_at_cutoff_m": -2530.0,
+        "radius_minus_equatorial_radius_m": 189460.0,
+        "t_plus_s": 1313.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154240.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 268180.0,
-        "propellant_left_kg": 80.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.3,
+        "mass_kg": 269120.0,
+        "propellant_left_kg": 50.0,
         "t_plus_s": 499.7
       },
       "dry_mass_end": "upper",
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 232.0,
-        "ground_speed_mps": 1222.1,
+        "dynamic_pressure_pa": 233.0,
+        "ground_speed_mps": 1222.2,
         "height_m": 60460.0,
         "t_plus_s": 144.3
       },
-      "largest_acceleration_mps2": 59.1,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.113,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.189,
+      "largest_acceleration_mps2": 58.9,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.038,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.259,
       "meco": {
         "ground_speed_mps": 1240.9,
         "height_m": 55650.0,
         "t_plus_s": 137.4
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.2,
-        "inclination_deg": -0.000036,
-        "perigee_m": 4.6
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000047,
+        "perigee_m": 14.6
       },
       "scenario": "hold, linear, cutoff 40 m/s later",
-      "ship_dry_mass_kg": 268105.0
+      "ship_dry_mass_kg": 269072.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 192000.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1221.0
+        "height_above_ellipsoid_m": 189730.0,
+        "radius_minus_apogee_at_cutoff_m": -2490.0,
+        "radius_minus_equatorial_radius_m": 189510.0,
+        "t_plus_s": 1256.0
       },
       "cutoff": {
-        "burn_s": 305.0,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 236230.0,
+        "burn_s": 304.9,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 236850.0,
         "propellant_left_kg": null,
-        "t_plus_s": 442.0
+        "t_plus_s": 441.8
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": 0.0,
-      "guidance_solutions": 305,
+      "guidance_solutions": 304,
       "hot_staging": {
         "dynamic_pressure_pa": 294.0,
         "ground_speed_mps": 1181.2,
         "height_m": 58080.0,
         "t_plus_s": 137.0
       },
-      "largest_acceleration_mps2": 67.1,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.07,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.206,
+      "largest_acceleration_mps2": 66.9,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.023,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.221,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53280.0,
         "t_plus_s": 130.1
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -4.4,
-        "inclination_deg": -0.000017,
-        "perigee_m": 3.0
+        "apogee_m": -6.5,
+        "inclination_deg": 0.000059,
+        "perigee_m": 18.1
       },
       "scenario": "hold, linear, Ship drag: Saturn V forebody curve",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1246.0
+        "height_above_ellipsoid_m": 189690.0,
+        "radius_minus_apogee_at_cutoff_m": -2510.0,
+        "radius_minus_equatorial_radius_m": 189490.0,
+        "t_plus_s": 1280.0
       },
       "cutoff": {
-        "burn_s": 328.1,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 249190.0,
-        "propellant_left_kg": 123190.0,
-        "t_plus_s": 466.8
+        "burn_s": 328.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 249880.0,
+        "propellant_left_kg": 123880.0,
+        "t_plus_s": 466.7
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": 0.0,
-      "guidance_solutions": 328,
+      "guidance_solutions": 327,
       "hot_staging": {
         "dynamic_pressure_pa": 293.0,
         "ground_speed_mps": 1181.0,
         "height_m": 58100.0,
         "t_plus_s": 138.7
       },
-      "largest_acceleration_mps2": 63.6,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.086,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.19,
+      "largest_acceleration_mps2": 63.4,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.023,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.223,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53300.0,
         "t_plus_s": 131.9
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -4.8,
-        "inclination_deg": -0.00002,
-        "perigee_m": 3.4
+        "apogee_m": -6.7,
+        "inclination_deg": 0.000062,
+        "perigee_m": 19.0
       },
       "scenario": "hold, linear, Ship drag: Saturn V forebody curve",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191940.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1276.0
+        "height_above_ellipsoid_m": 189650.0,
+        "radius_minus_apogee_at_cutoff_m": -2530.0,
+        "radius_minus_equatorial_radius_m": 189470.0,
+        "t_plus_s": 1310.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 262690.0,
-        "propellant_left_kg": 40.0,
-        "t_plus_s": 496.4
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.3,
+        "mass_kg": 263580.0,
+        "propellant_left_kg": 50.0,
+        "t_plus_s": 496.5
       },
       "dry_mass_end": "upper",
       "dynamic_pressure_where_the_curve_ends_pa": 0.0,
       "guidance_solutions": 355,
       "hot_staging": {
         "dynamic_pressure_pa": 292.0,
-        "ground_speed_mps": 1180.8,
+        "ground_speed_mps": 1180.7,
         "height_m": 58120.0,
         "t_plus_s": 141.0
       },
-      "largest_acceleration_mps2": 60.3,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.102,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.194,
+      "largest_acceleration_mps2": 60.1,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.037,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.262,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53340.0,
         "t_plus_s": 134.1
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.3,
-        "inclination_deg": -0.000036,
-        "perigee_m": 4.6
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000046,
+        "perigee_m": 14.5
       },
       "scenario": "hold, linear, Ship drag: Saturn V forebody curve",
-      "ship_dry_mass_kg": 262656.0
+      "ship_dry_mass_kg": 263535.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191990.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1221.0
+        "height_above_ellipsoid_m": 189730.0,
+        "radius_minus_apogee_at_cutoff_m": -2490.0,
+        "radius_minus_equatorial_radius_m": 189500.0,
+        "t_plus_s": 1256.0
       },
       "cutoff": {
-        "burn_s": 305.0,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 236210.0,
+        "burn_s": 304.9,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 236820.0,
         "propellant_left_kg": null,
-        "t_plus_s": 442.0
+        "t_plus_s": 441.8
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": null,
-      "guidance_solutions": 305,
+      "guidance_solutions": 304,
       "hot_staging": {
         "dynamic_pressure_pa": 294.0,
         "ground_speed_mps": 1181.2,
         "height_m": 58080.0,
         "t_plus_s": 137.0
       },
-      "largest_acceleration_mps2": 67.1,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.07,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.205,
+      "largest_acceleration_mps2": 66.9,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.023,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.22,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53280.0,
         "t_plus_s": 130.1
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -4.5,
-        "inclination_deg": -0.000017,
-        "perigee_m": 3.0
+        "apogee_m": -6.5,
+        "inclination_deg": 0.000059,
+        "perigee_m": 18.1
       },
       "scenario": "hold, linear, Ship drag: coefficient 1.84",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1246.0
+        "height_above_ellipsoid_m": 189690.0,
+        "radius_minus_apogee_at_cutoff_m": -2510.0,
+        "radius_minus_equatorial_radius_m": 189480.0,
+        "t_plus_s": 1280.0
       },
       "cutoff": {
-        "burn_s": 328.1,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 249160.0,
-        "propellant_left_kg": 123160.0,
-        "t_plus_s": 466.8
+        "burn_s": 328.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 249860.0,
+        "propellant_left_kg": 123860.0,
+        "t_plus_s": 466.7
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": null,
-      "guidance_solutions": 328,
+      "guidance_solutions": 327,
       "hot_staging": {
         "dynamic_pressure_pa": 293.0,
         "ground_speed_mps": 1181.0,
         "height_m": 58100.0,
         "t_plus_s": 138.7
       },
-      "largest_acceleration_mps2": 63.6,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.085,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.19,
+      "largest_acceleration_mps2": 63.4,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.023,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.223,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53300.0,
         "t_plus_s": 131.9
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -4.8,
-        "inclination_deg": -0.00002,
-        "perigee_m": 3.3
+        "apogee_m": -6.8,
+        "inclination_deg": 0.000062,
+        "perigee_m": 19.0
       },
       "scenario": "hold, linear, Ship drag: coefficient 1.84",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191940.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1276.0
+        "height_above_ellipsoid_m": 189650.0,
+        "radius_minus_apogee_at_cutoff_m": -2530.0,
+        "radius_minus_equatorial_radius_m": 189460.0,
+        "t_plus_s": 1309.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 262670.0,
-        "propellant_left_kg": 10.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.3,
+        "mass_kg": 263560.0,
+        "propellant_left_kg": 30.0,
         "t_plus_s": 496.5
       },
       "dry_mass_end": "upper",
@@ -1100,40 +1104,40 @@
       "guidance_solutions": 355,
       "hot_staging": {
         "dynamic_pressure_pa": 292.0,
-        "ground_speed_mps": 1180.8,
+        "ground_speed_mps": 1180.7,
         "height_m": 58120.0,
         "t_plus_s": 141.0
       },
-      "largest_acceleration_mps2": 60.3,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.102,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.194,
+      "largest_acceleration_mps2": 60.1,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.037,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.261,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 53340.0,
         "t_plus_s": 134.1
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.3,
-        "inclination_deg": -0.000036,
-        "perigee_m": 4.6
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000047,
+        "perigee_m": 14.5
       },
       "scenario": "hold, linear, Ship drag: coefficient 1.84",
-      "ship_dry_mass_kg": 262656.0
+      "ship_dry_mass_kg": 263535.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 192000.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1197.0
+        "height_above_ellipsoid_m": 189750.0,
+        "radius_minus_apogee_at_cutoff_m": -2480.0,
+        "radius_minus_equatorial_radius_m": 189510.0,
+        "t_plus_s": 1232.0
       },
       "cutoff": {
-        "burn_s": 305.9,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 232380.0,
+        "burn_s": 305.8,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 232890.0,
         "propellant_left_kg": null,
-        "t_plus_s": 417.4
+        "t_plus_s": 417.3
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": 0.0,
@@ -1144,36 +1148,36 @@
         "height_m": 45190.0,
         "t_plus_s": 111.6
       },
-      "largest_acceleration_mps2": 68.2,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.049,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.183,
+      "largest_acceleration_mps2": 68.1,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.024,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.209,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 39640.0,
         "t_plus_s": 104.7
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.2,
-        "inclination_deg": -0.000044,
-        "perigee_m": 5.5
+        "apogee_m": -6.1,
+        "inclination_deg": 0.000054,
+        "perigee_m": 16.8
       },
       "scenario": "full, linear, Ship drag: Saturn V forebody curve",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1790.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1223.0
+        "height_above_ellipsoid_m": 189710.0,
+        "radius_minus_apogee_at_cutoff_m": -2500.0,
+        "radius_minus_equatorial_radius_m": 189490.0,
+        "t_plus_s": 1257.0
       },
       "cutoff": {
-        "burn_s": 328.9,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 245820.0,
-        "propellant_left_kg": 119820.0,
-        "t_plus_s": 443.5
+        "burn_s": 328.7,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 246400.0,
+        "propellant_left_kg": 120400.0,
+        "t_plus_s": 443.4
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": 0.0,
@@ -1184,76 +1188,76 @@
         "height_m": 45810.0,
         "t_plus_s": 114.7
       },
-      "largest_acceleration_mps2": 64.5,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.062,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.178,
+      "largest_acceleration_mps2": 64.3,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.027,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.216,
       "meco": {
         "ground_speed_mps": 1201.0,
         "height_m": 40290.0,
         "t_plus_s": 107.8
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.0,
-        "inclination_deg": -0.000046,
-        "perigee_m": 5.6
+        "apogee_m": -6.0,
+        "inclination_deg": 0.000054,
+        "perigee_m": 16.7
       },
       "scenario": "full, linear, Ship drag: Saturn V forebody curve",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191950.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1253.0
+        "height_above_ellipsoid_m": 189670.0,
+        "radius_minus_apogee_at_cutoff_m": -2520.0,
+        "radius_minus_equatorial_radius_m": 189470.0,
+        "t_plus_s": 1287.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 259730.0,
-        "propellant_left_kg": 70.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 260490.0,
+        "propellant_left_kg": 30.0,
         "t_plus_s": 473.7
       },
       "dry_mass_end": "upper",
       "dynamic_pressure_where_the_curve_ends_pa": 0.0,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 1286.0,
+        "dynamic_pressure_pa": 1287.0,
         "ground_speed_mps": 1174.0,
-        "height_m": 46490.0,
+        "height_m": 46480.0,
         "t_plus_s": 118.3
       },
-      "largest_acceleration_mps2": 61.0,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.091,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.178,
+      "largest_acceleration_mps2": 60.8,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.036,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.243,
       "meco": {
-        "ground_speed_mps": 1201.0,
+        "ground_speed_mps": 1200.9,
         "height_m": 41010.0,
         "t_plus_s": 111.4
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.3,
-        "inclination_deg": -0.000033,
-        "perigee_m": 4.6
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000046,
+        "perigee_m": 14.5
       },
       "scenario": "full, linear, Ship drag: Saturn V forebody curve",
-      "ship_dry_mass_kg": 259668.0
+      "ship_dry_mass_kg": 260459.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 192000.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1197.0
+        "height_above_ellipsoid_m": 189750.0,
+        "radius_minus_apogee_at_cutoff_m": -2480.0,
+        "radius_minus_equatorial_radius_m": 189510.0,
+        "t_plus_s": 1232.0
       },
       "cutoff": {
-        "burn_s": 305.9,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 232290.0,
+        "burn_s": 305.8,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 232800.0,
         "propellant_left_kg": null,
-        "t_plus_s": 417.4
+        "t_plus_s": 417.3
       },
       "dry_mass_end": "lower",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -1264,36 +1268,36 @@
         "height_m": 45190.0,
         "t_plus_s": 111.6
       },
-      "largest_acceleration_mps2": 68.2,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.048,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.183,
+      "largest_acceleration_mps2": 68.1,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.024,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.208,
       "meco": {
         "ground_speed_mps": 1200.9,
         "height_m": 39640.0,
         "t_plus_s": 104.7
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.3,
-        "inclination_deg": -0.000045,
-        "perigee_m": 5.5
+        "apogee_m": -6.2,
+        "inclination_deg": 0.000055,
+        "perigee_m": 16.9
       },
       "scenario": "full, linear, Ship drag: coefficient 1.84",
       "ship_dry_mass_kg": 9150.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191970.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1223.0
+        "height_above_ellipsoid_m": 189710.0,
+        "radius_minus_apogee_at_cutoff_m": -2500.0,
+        "radius_minus_equatorial_radius_m": 189490.0,
+        "t_plus_s": 1257.0
       },
       "cutoff": {
-        "burn_s": 328.9,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 245740.0,
-        "propellant_left_kg": 119740.0,
-        "t_plus_s": 443.5
+        "burn_s": 328.7,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 246310.0,
+        "propellant_left_kg": 120310.0,
+        "t_plus_s": 443.4
       },
       "dry_mass_end": "analog",
       "dynamic_pressure_where_the_curve_ends_pa": null,
@@ -1304,61 +1308,61 @@
         "height_m": 45810.0,
         "t_plus_s": 114.7
       },
-      "largest_acceleration_mps2": 64.5,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.062,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.178,
+      "largest_acceleration_mps2": 64.3,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.026,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.215,
       "meco": {
         "ground_speed_mps": 1201.0,
         "height_m": 40290.0,
         "t_plus_s": 107.8
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -8.1,
-        "inclination_deg": -0.000047,
-        "perigee_m": 5.6
+        "apogee_m": -6.0,
+        "inclination_deg": 0.000054,
+        "perigee_m": 16.8
       },
       "scenario": "full, linear, Ship drag: coefficient 1.84",
       "ship_dry_mass_kg": 126000.0
     },
     {
       "coast_to_apogee": {
-        "height_above_ellipsoid_m": 191950.0,
-        "radius_minus_apogee_at_cutoff_m": -1800.0,
-        "radius_minus_equatorial_radius_m": 190200.0,
-        "t_plus_s": 1253.0
+        "height_above_ellipsoid_m": 189670.0,
+        "radius_minus_apogee_at_cutoff_m": -2520.0,
+        "radius_minus_equatorial_radius_m": 189470.0,
+        "t_plus_s": 1287.0
       },
       "cutoff": {
         "burn_s": 355.5,
-        "height_m": 154230.0,
-        "inertial_speed_mps": 7781.1,
-        "mass_kg": 259650.0,
-        "propellant_left_kg": 70.0,
+        "height_m": 150000.0,
+        "inertial_speed_mps": 7786.4,
+        "mass_kg": 260410.0,
+        "propellant_left_kg": 40.0,
         "t_plus_s": 473.7
       },
       "dry_mass_end": "upper",
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 1286.0,
+        "dynamic_pressure_pa": 1287.0,
         "ground_speed_mps": 1174.1,
-        "height_m": 46490.0,
+        "height_m": 46480.0,
         "t_plus_s": 118.3
       },
-      "largest_acceleration_mps2": 61.0,
-      "largest_turn_of_thrust_at_a_solution_deg": 0.091,
-      "largest_turn_rate_of_thrust_deg_per_s": 0.178,
+      "largest_acceleration_mps2": 60.9,
+      "largest_turn_of_thrust_at_a_solution_deg": 0.036,
+      "largest_turn_rate_of_thrust_deg_per_s": 0.243,
       "meco": {
         "ground_speed_mps": 1201.0,
         "height_m": 41010.0,
         "t_plus_s": 111.4
       },
       "orbit_at_cutoff_minus_target": {
-        "apogee_m": -6.3,
-        "inclination_deg": -0.000033,
-        "perigee_m": 4.5
+        "apogee_m": -5.1,
+        "inclination_deg": 0.000046,
+        "perigee_m": 14.4
       },
       "scenario": "full, linear, Ship drag: coefficient 1.84",
-      "ship_dry_mass_kg": 259580.0
+      "ship_dry_mass_kg": 260371.0
     }
   ],
   "scenario": "上限情境：Ship 全程全推力，已知和 V2 飛行不符",

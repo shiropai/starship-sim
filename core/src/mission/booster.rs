@@ -14,7 +14,7 @@
 use crate::check::{finite, non_negative, positive, InputError};
 use crate::env::earth::{ecef_to_eci, enu_to_ecef, Geodetic, WGS84_OMEGA};
 use crate::env::flight::AirRelative;
-use crate::gnc::ascent::{try_initial_guess, try_solve, try_target_plane_normal, State, Target, Vehicle};
+use crate::gnc::ascent::{try_initial_guess, try_solve_at_height, try_target_plane_normal, State, Target, Vehicle};
 use crate::mission::ascent::{Ascent, Calls, Command};
 use crate::mission::programme::{Programme, ThrottleLaw};
 use crate::mission::sample::{try_sample, Moment, Push};
@@ -83,7 +83,10 @@ impl Masses {
 /// What the Ship's vacuum guidance needs at hot staging.
 #[derive(Clone, Copy, Debug)]
 pub struct ShipStart {
+    /// Target orbit; its cutoff radius is only the starting value.
     pub target: Target,
+    /// Cutoff height above the WGS84 ellipsoid [m].
+    pub cutoff_height: f64,
     pub engines: Vehicle,
     pub engine_count: u32,
     /// Integration step of the guidance prediction [s].
@@ -264,12 +267,12 @@ impl BoosterFlight {
     /// there: steering parameters and time to go of `gnc::ascent`. None when
     /// the target is not found.
     fn try_start_ship_guidance(&self) -> Result<Option<Vector4<f64>>, InputError> {
-        let ShipStart { target, engines, prediction_step, .. } = &self.ship_start;
+        let ShipStart { target, cutoff_height, engines, prediction_step, .. } = &self.ship_start;
         let s = State { r: self.state.r, v: self.state.v, m: self.ship_mass };
         self.ascent.count(|c| c.ship_guidance += 1);
         let normal = try_target_plane_normal(&s.r, &s.v, target.inclination)?;
         let guess = try_initial_guess(&s, &normal, target, engines)?;
-        try_solve(&s, &normal, target, engines, guess, *prediction_step)
+        Ok(try_solve_at_height(&s, &normal, target, *cutoff_height, engines, guess, *prediction_step)?.map(|(law, _)| law))
     }
 
     /// The Ship from this flight's hot staging on, solving its guidance every
@@ -278,9 +281,9 @@ impl BoosterFlight {
         if self.phase != Phase::HotStaging {
             return Err(InputError::OutOfDomain("phase: no hot staging yet"));
         }
-        let ShipStart { target, engines, engine_count, prediction_step } = self.ship_start;
+        let ShipStart { target, cutoff_height, engines, engine_count, prediction_step } = self.ship_start;
         let state = State { r: self.state.r, v: self.state.v, m: self.ship_mass };
-        let plan = ShipPlan { target, engines, engine_count, cycle, prediction_step, drag, zonals: true };
+        let plan = ShipPlan { target, cutoff_height, engines, engine_count, cycle, prediction_step, drag, zonals: true };
         ShipFlight::try_new(&self.ascent, state, self.ship_dry, plan, self.time(), dt)
     }
 

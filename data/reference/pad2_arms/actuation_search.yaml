@@ -1,7 +1,9 @@
 # Ruling 30 (docs/reviews/ruling-2026-12-22-ad-pad2-arms.md): how the Pad 2 catch
 # arms are driven, and whether a non-flight test video after the change to
 # electric actuators can be measured for their speed.
-# Result: actuator type found (primary source); speed and response time 【找不到】.
+# Result: actuator type found (primary source); speed and
+# response time not found in this search, not yet ruled unfindable: two videos
+# have not been watched.
 # Flight videos are not used here: arm motion on held-out flights is not looked at.
 
 item: pad2.catch_arms.actuation
@@ -17,7 +19,7 @@ arm_speed:
   value: null
   unit: deg/s
   status: unverified
-  label: 【找不到】
+  label: 【這次沒找到，尚未認定；還有兩支影片沒看】
 
 documents:
   nsf_2026_04:

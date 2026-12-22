@@ -211,10 +211,11 @@ describe('C100 entry.yaml placeholder records (D-21)', () => {
     const base = records();
     const breaks: [(d: Obj) => string[], (d: Obj) => void][] = [
       [rule1, (d) => { d.records = recs(d).filter((r) => r.path !== 'vehicle.nose_radius'); }],
+      [rule1, (d) => { delete recs(d).find((r) => r.path === 'vehicle.nose_radius')!.placeholder_removed; }],
       [rule1, (d) => { d.records = recs(d).filter((r) => r.path !== 'limits.heat_flux'); }],
-      [rule1, (d) => { recs(d).find((r) => r.path === 'entry.flip_altitude')!.placeholder_removed = true; }],
+      [rule1, (d) => { recs(d).find((r) => r.path === 'limits.flip_miss')!.placeholder_removed = true; }],
       [rule1, (d) => { delete recs(d).find((r) => r.path === 'vehicle.entry_mass')!.replaced_by; }],
-      [rule2, (d) => { recs(d).find((r) => r.path === 'entry.flip_altitude')!.placeholder = 900; }],
+      [rule2, (d) => { recs(d).find((r) => r.path === 'limits.flip_miss')!.placeholder = 900; }],
       [rule3, (d) => { recs(d).find((r) => r.path === 'entry.target_range')!.candidate = { value: 2.2e6, unit: 'm' }; }],
       [rule3, (d) => { recs(d).find((r) => r.path === 'limits.flip_miss')!.search_log = 'none'; }],
       [rule3, (d) => { recs(d).find((r) => r.path === 'monte_carlo.density_scale')!.in_file = 'no_such_block'; }],

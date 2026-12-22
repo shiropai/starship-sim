@@ -166,6 +166,18 @@ name = "C50_entry_guidance"
 path = "../tests/checkpoints/C50_entry_guidance.rs"
 
 [[test]]
+name = "C50_barrel_turbulent"
+path = "../tests/checkpoints/C50_barrel_turbulent.rs"
+
+[[test]]
+name = "C50_feedback"
+path = "../tests/checkpoints/C50_feedback.rs"
+
+[[test]]
+name = "C50_rotation_model"
+path = "../tests/checkpoints/C50_rotation_model.rs"
+
+[[test]]
 name = "C83_config_core"
 path = "../tests/checkpoints/C83_config_core.rs"
 
@@ -212,6 +224,22 @@ path = "../tests/checkpoints/C75_cooling_jacket_sensitivity.rs"
 [[test]]
 name = "C76_swept_cylinder_heating"
 path = "../tests/checkpoints/C76_swept_cylinder_heating.rs"
+
+[[test]]
+name = "C50_nose_stagnation"
+path = "../tests/checkpoints/C50_nose_stagnation.rs"
+
+[[test]]
+name = "C76_axisymmetric_stagnation"
+path = "../tests/checkpoints/C76_axisymmetric_stagnation.rs"
+
+[[test]]
+name = "C76_nose_stagnation"
+path = "../tests/checkpoints/C76_nose_stagnation.rs"
+
+[[test]]
+name = "C76_turbulent_cylinder"
+path = "../tests/checkpoints/C76_turbulent_cylinder.rs"
 
 [[test]]
 name = "C76_rotating_earth"
@@ -316,6 +344,10 @@ path = "../tests/checkpoints/C108_catalytic_brackets.rs"
 [[test]]
 name = "C133_separation_tp1207"
 path = "../tests/checkpoints/C133_separation_tp1207.rs"
+
+[[test]]
+name = "C127_acoustics_eldred"
+path = "../tests/checkpoints/C127_acoustics_eldred.rs"
 
 [[test]]
 name = "C93_coeff_table_alloc"

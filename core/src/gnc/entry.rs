@@ -1,6 +1,8 @@
-//! Ship entry guidance (spec §5.1, C50): planar entry over a spherical,
-//! non-rotating Earth at constant angle of attack, steered with the bank angle
-//! σ. Every guidance cycle a numerical predictor integrates to the flip
+//! Ship entry guidance (spec §5.1, C50): planar entry over a spherical Earth
+//! at constant angle of attack, steered with the bank angle σ. The Earth's
+//! rotation enters through its component normal to the flight plane
+//! (`EntryModel::omega_normal`; exact along the equator, C76 compares it with
+//! the three-dimensional model). Every guidance cycle a numerical predictor integrates to the flip
 //! altitude and bisects cos σ ∈ [0, 1] so that the predicted ground range at
 //! the flip equals the target range (predictor–corrector entry guidance).
 //! Density: from the caller through [`DensityModel`] (C105 part 3, Duet D-39;
@@ -34,6 +36,10 @@ pub struct EntryModel {
     pub density_scale: f64,
     pub aero_scale_l: f64,
     pub aero_scale_d: f64,
+    /// Earth rotation rate along the normal of the flight plane [rad/s]:
+    /// Ω cos i for an orbit plane of inclination i, positive flying east.
+    /// 0 = non-rotating. The speeds of `EntryState` are Earth-relative.
+    pub omega_normal: f64,
 }
 
 /// Density source of the integrator: altitude [m] → density [kg/m³] before
@@ -47,11 +53,13 @@ fn deriv_with(s: &EntryState, sigma: f64, m: &EntryModel, rho_at: Rho) -> Result
     let lift = q * m.sref * m.cl * m.aero_scale_l;
     let drag = q * m.sref * m.cd * m.aero_scale_d;
     let g = EGM2008_GM / (r * r);
+    let w = m.omega_normal;
+    let centrifugal = w * w * r;
     Ok([
         s.v * sin(s.gamma),
         s.v * cos(s.gamma) * WGS84_A / r,
-        -drag / m.mass - g * sin(s.gamma),
-        lift * cos(sigma) / (m.mass * s.v) - (g / s.v - s.v / r) * cos(s.gamma),
+        -drag / m.mass - g * sin(s.gamma) + centrifugal * sin(s.gamma),
+        lift * cos(sigma) / (m.mass * s.v) - (g / s.v - s.v / r) * cos(s.gamma) + 2.0 * w + centrifugal * cos(s.gamma) / s.v,
     ])
 }
 
@@ -167,7 +175,8 @@ fn check_model(m: &EntryModel) -> Result<(), InputError> {
     check::finite("model.wall_enthalpy", m.wall_enthalpy)?;
     check::non_negative("model.density_scale", m.density_scale)?;
     check::finite("model.aero_scale_l", m.aero_scale_l)?;
-    check::non_negative("model.aero_scale_d", m.aero_scale_d)
+    check::non_negative("model.aero_scale_d", m.aero_scale_d)?;
+    check::finite("model.omega_normal", m.omega_normal)
 }
 
 fn finite_state(name: &'static str, s: &EntryState) -> Result<(), InputError> {

@@ -1,7 +1,7 @@
 // C49 — ascent scenario data (spec §13.6, C78).
 // Pass: data/ascent.yaml passes the data audit, and no physical quantity is
 // labelled design (C78: thrust and Isp from the L1 engine model, the
-// separation state from the Flight 11 webcast; only the deliberate test
+// separation state from the Flight 10 webcast; only the deliberate test
 // perturbation and the tolerances are numerical design values).
 import { auditDataFile } from '../support/data_audit';
 import { readFileSync } from 'node:fs';

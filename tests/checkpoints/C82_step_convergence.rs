@@ -5,7 +5,7 @@
 //! order log2(e(2h)/e(h)) is checked only on step pairs whose errors are both
 //! at least 100 times that floor; at least two such pairs exist and every one
 //! lies in 3.5–4.5 (RK4):
-//!  * powered, open loop: the Ship V3 burn from the Flight 11 separation state
+//!  * powered, open loop: the Ship V3 burn from the Flight 10 separation state
 //!    with the steering frozen at the guidance solution at separation, 300 s,
 //!    steps 30 s / 2^k (k = 0..10);
 //!  * vacuum coast: one 400 km J2 orbit (the C60 orbit), steps 51.2 s / 2^k (k = 0..11).
@@ -15,9 +15,9 @@
 //! such. data/reports/convergence_steps.json is current.
 
 use nalgebra::{Matrix3, Vector3};
-use starship_core::env::earth::{EGM2008_GM, WGS84_A};
+use starship_core::env::earth::{geodetic_to_ecef, Geodetic, EGM2008_GM, WGS84_A};
 use starship_core::env::gravity::accel;
-use starship_core::gnc::ascent::{try_frame, try_initial_guess, try_predict, try_solve, try_target_plane_normal, State, Target, Vehicle};
+use starship_core::gnc::ascent::{try_frame, try_initial_guess, try_predict, try_solve_at_height, try_target_plane_normal, State, Target, Vehicle};
 use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
 
 fn yaml(name: &str) -> serde_yaml::Value {
@@ -27,11 +27,20 @@ fn value(doc: &serde_yaml::Value, path: &str) -> f64 {
     path.split('.').fold(doc, |v, k| &v[k])["value"].as_f64().unwrap_or_else(|| panic!("{path}"))
 }
 
-fn setup() -> (State, Vector3<f64>, Target, Vehicle, f64) {
+/// Horizontal launch direction at longitude 0 (x up, y east, z north), from
+/// the launch azimuth: it decides between the two planes of one inclination.
+fn launch_direction(a: &serde_yaml::Value, lat: f64) -> Vector3<f64> {
+    let az = value(a, "target.launch_azimuth").to_radians();
+    az.sin() * Vector3::y() + az.cos() * Vector3::new(-lat.sin(), 0.0, lat.cos())
+}
+
+/// Separation state, target plane, target orbit, engines, inclination and
+/// cutoff height; both heights are above the WGS84 ellipsoid (ruling 40).
+fn setup() -> (State, Vector3<f64>, Target, Vehicle, f64, f64) {
     let (v, a) = (yaml("vehicle.yaml"), yaml("ascent.yaml"));
-    let inc = value(&v, "flights.flight11.orbit.inclination").to_radians();
+    let inc = value(&v, "flights.flight10.orbit.inclination").to_radians();
     let tgt = Target {
-        r_apogee: WGS84_A + value(&v, "flights.flight11.orbit.apogee_altitude"),
+        r_apogee: WGS84_A + value(&v, "flights.flight10.orbit.apogee_altitude"),
         r_perigee: WGS84_A + value(&a, "target.perigee_altitude"),
         inclination: inc,
         r_cutoff: WGS84_A + value(&a, "target.cutoff_altitude"),
@@ -39,31 +48,31 @@ fn setup() -> (State, Vector3<f64>, Target, Vehicle, f64) {
     let thrust = value(&a, "vehicle_v3.thrust");
     let veh = Vehicle { thrust, mdot: thrust / (value(&a, "vehicle_v3.isp_vac") * 9.80665) };
     let lat = value(&a, "initial_state.latitude").to_radians();
-    let r0 = (WGS84_A + value(&a, "initial_state.altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
+    let r0 = geodetic_to_ecef(&Geodetic { lat, lon: 0.0, h: value(&a, "initial_state.altitude") }).unwrap();
     let up = r0.normalize();
-    let n0 = try_target_plane_normal(&r0, &Vector3::new(0.0, 1.0, 0.0), inc).unwrap();
+    let n0 = try_target_plane_normal(&r0, &launch_direction(&a, lat), inc).unwrap();
     let hor = n0.cross(&up).normalize();
     let fpa = value(&a, "initial_state.flight_path").to_radians();
     let vel = value(&a, "initial_state.speed") * (fpa.cos() * hor + fpa.sin() * up);
     let s = State { r: r0, v: vel, m: 85000.0 + value(&v, "ship.propellant_mass_block3") };
-    (s, n0, tgt, veh, inc)
+    (s, n0, tgt, veh, inc, value(&a, "target.cutoff_altitude"))
 }
 
 /// Open loop: steering frozen at the guidance solution at separation, 300 s.
 fn powered_open(dt: f64) -> Vector3<f64> {
-    let (s, n0, tgt, veh, _) = setup();
-    let p = try_solve(&s, &n0, &tgt, &veh, try_initial_guess(&s, &n0, &tgt, &veh).unwrap(), 0.01).unwrap().expect("guidance at separation");
+    let (s, n0, tgt, veh, _, height) = setup();
+    let p = try_solve_at_height(&s, &n0, &tgt, height, &veh, try_initial_guess(&s, &n0, &tgt, &veh).unwrap(), 0.01).unwrap().expect("guidance at separation").0;
     try_predict(&s, &try_frame(&s, &n0).unwrap(), &p, 300.0, &veh, dt).unwrap().r
 }
 
 /// Closed loop: the C49 run, guidance re-solved every 2 s, to cutoff.
 fn powered_closed(dt: f64) -> Vector3<f64> {
-    let (mut s, _, tgt, veh, inc) = setup();
+    let (mut s, _, mut tgt, veh, inc, height) = setup();
     let cycle = 2.0;
     let mut p = try_initial_guess(&s, &try_target_plane_normal(&s.r, &s.v, inc).unwrap(), &tgt, &veh).unwrap();
     loop {
         let n = try_target_plane_normal(&s.r, &s.v, inc).unwrap();
-        p = try_solve(&s, &n, &tgt, &veh, p, dt).unwrap().expect("guidance");
+        (p, tgt) = try_solve_at_height(&s, &n, &tgt, height, &veh, p, dt).unwrap().expect("guidance");
         let fr = try_frame(&s, &n).unwrap();
         if p[3] <= cycle {
             return try_predict(&s, &fr, &p, p[3], &veh, dt).unwrap().r;

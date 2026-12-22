@@ -110,8 +110,9 @@ fn c138_report_is_current() {
         "analog_dry_mass": "ship.dry_mass_dlr_v2_model: DLR's model of the V2 Ship, 126 t. Between the two ends, not an estimate of the V3 Ship.",
         "inputs": {
             "from the booster flight": "c112_ascent.json and its flags",
+            "launch azimuth deg": {"value": (azimuth(&pad2()).to_degrees() * 1e3).round() / 1e3, "note": "azimuth used in these runs, from north, clockwise; side from ascent.yaml target.launch_azimuth"},
             "simulated": ["ascent.yaml vehicle_v3 (thrust and specific impulse of the six engines)", "full thrust from hot staging to cutoff"],
-            "unofficial": ["flights.flight11.orbit (guidance target)"],
+            "unofficial": ["flights.flight10.orbit (guidance target)"],
             "design": ["target.perigee_altitude and target.cutoff_altitude of ascent.yaml", "guidance cycle and prediction step, inside the range C49 shows converged"],
             "analog": ["Ship drag case: Saturn V forebody curve, coefficient 0 above its last Mach number (8)"],
             "derived": ["Ship drag case: coefficient 1.84, stagnation pressure over the whole section (modified Newtonian flow, ratio of specific heats 1.4)"],

@@ -10,7 +10,7 @@
 #   superseded        - entry.yaml already replaced the placeholder's role with a sourced/analog model.
 #   primary_cited_not_yet_read - a primary source is known but was not read; no number.
 #   unverified        - nothing usable found; no number; `search_log` lists what was checked.
-# placeholder_removed: true - entry.yaml no longer has this placeholder (rulings 31 and 33,
+# placeholder_removed: true - entry.yaml no longer has this placeholder (rulings 31, 33, 34, 36 and 37,
 #                       2026-12-22); the record of the D-21 search is kept, `replaced_by` says what stands there now.
 # Every record with a number cites title, publisher, date, url and page.
 # Gemini G-07 (same scope) was not delivered when this file was written; the cross-check is open.
@@ -74,6 +74,8 @@ records:
     search_log: "D-21 2026-12-12: entry mass = V3 Ship dry mass + landing propellant + payload; none is public. vehicle.yaml ship.dry_mass_block2 is itself unverified with a search log (C87 2026-12-04: SpaceX Starship page, FAA 2025 Boca Chica EA Table 2, FAA LC-39A EIS 2.1.2, SpaceX flight pages, NTRS 'SpaceX Starship' 18 records, AIAA via Crossref: no dry mass) and G-01 rows 11-14 (accepted in G-01-review-2) re-checked the SpaceX page and Updates, the FAA 2025/04 Tiered EA, the 2026/01 LC-39A Final EIS and the 2026/02 Additional Trajectories and RTLS Final Tiered EA. D-21 adds: web search 'FAA environmental assessment Starship ship dry mass propellant metric tons Starbase 2025' (FAA pages only; www.faa.gov is not reachable from this session, so the RTLS Tiered EA PDF could not be re-read here). No V3 Ship dry or landing mass found."
 
   - path: vehicle.reference_area
+    placeholder_removed: true
+    replaced_by: "derived 468.0 m^2 = 52 m x 9 m, the Block 2 page snapshot (ruling 34)"
     placeholder: 468.9
     unit: m^2
     verdict: derived
@@ -85,6 +87,8 @@ records:
     note: "【推導】 The placeholder 468.9 used 52.1 m, the Block 2 height (vehicle.yaml ship.height_block2, unofficial, Wikipedia). The product shows V3 only, and SpaceX gives 52 m for the current (V3) Ship, so the V3 candidate is 52 x 9 = 468 m^2. The rectangle is an approximation: the real planform with the nose cone and the four flaps is not published. The reference area must match whatever area the aero coefficients are normalized by (C101/C76)."
 
   - path: vehicle.angle_of_attack
+    placeholder_removed: true
+    replaced_by: "three values, 64, 28 and 38 deg, the ends of the two readings of the attitude icon; all are run (rulings 16 and 36)"
     placeholder: 60
     unit: deg
     verdict: unverified
@@ -92,6 +96,8 @@ records:
     search_log: "D-21 2026-12-12: no SpaceX statement of the Ship's entry angle of attack found. Web search 'Starship ship reentry angle of attack degrees SpaceX official' returned only third-party pages and video uploads. Considered and rejected as an analog: the Space Shuttle flew 40 deg at Mach > 14 (JOOSTEN_1985 p. 113, PDF p. 1, 'a 40 deg angle of attack is flown during the high-speed flight regime (Mach > 14)'), but the Orbiter is a winged body trimmed for L/D near 1 with a 2.5 g limit; the Ship is a cylinder flying belly-first with four flaps, so the Shuttle number does not carry over. A future source could be the attitude read from the official webcast vehicle graphic, if SpaceX shows it to scale."
 
   - path: vehicle.nose_radius
+    placeholder_removed: true
+    replaced_by: "derived D/2 = 4.5 m, the windward cylinder treated as a sphere (ruling 34)"
     placeholder: 4.5
     unit: m
     verdict: derived
@@ -103,6 +109,8 @@ records:
     note: "【推導】 4.5 m is the cylinder radius, valid as the radius of the swept-cylinder formula (already implemented as thermo::stagnation::tauber_swept_cylinder). Used in Sutton-Graves as a sphere nose radius (gnc/entry.rs today) it is an assumption; C76 should use the swept-cylinder form with the angle of attack, which is itself unverified."
 
   - path: vehicle.wall_enthalpy
+    placeholder_removed: true
+    replaced_by: "cold wall, 0 J/kg, a model choice on the conservative side (ruling 34), until the radiative-equilibrium wall of C132 is in"
     placeholder: 1000000
     unit: J/kg
     verdict: derived
@@ -129,6 +137,8 @@ records:
     note: "【推導】 The value depends on the wall temperature, which is a design choice for C76: 1.519 MJ/kg at the analog tile limit 1640 K (hot wall, lowest convective flux), about 0 at 298 K (cold wall, highest flux). The 1 MJ/kg placeholder corresponds to roughly 1280 K by the same formula. Reference state: the code uses h_s = V^2/2 (free-stream enthalpy taken as 0), while h_w here is relative to 298.15 K; the free stream at entry altitudes is ~200-270 K, which shifts h_w by under 0.1 MJ/kg."
 
   - path: entry.interface_altitude
+    placeholder_removed: true
+    replaced_by: "interface_states.interface_altitude, 121,920 m (ruling 37)"
     placeholder: 120000
     unit: m
     verdict: sourced_in_file
@@ -138,6 +148,8 @@ records:
     note: "The same file already defines entry interface as the 121.92 km crossing (Space Shuttle convention) for the per-flight states; the placeholder 120 km disagrees with it."
 
   - path: entry.interface_speed
+    placeholder_removed: true
+    replaced_by: "interface_states.flight10.speed (ruling 34)"
     placeholder: 7300
     unit: m/s
     verdict: sourced_in_file
@@ -147,6 +159,8 @@ records:
     note: "Webcast overlay readings at the 121.92 km crossing for the two V3 flights in entry.yaml (Flight 13: 7413.6 m/s, Flight 15: 7453.5 m/s). Earth-relative, not inertial (entry.yaml interface_states note). Flight 15 is listed as the candidate because it is the latest V3 flight; which flight C76 uses is its choice."
 
   - path: entry.interface_fpa
+    placeholder_removed: true
+    replaced_by: "interface_states.flight10.flight_path_angle (ruling 34)"
     placeholder: -1.5
     unit: deg
     verdict: sourced_in_file
@@ -156,6 +170,8 @@ records:
     note: "Derived in entry.yaml from the webcast altitude rate and speed (gamma = asin(hdot/V)), relative to the local horizontal in the Earth-fixed frame. The placeholder -1.5 deg is twice as steep as both V3 flights."
 
   - path: entry.target_range
+    placeholder_removed: true
+    replaced_by: "derived 7,420 +/- 21 km from the Flight 10 webcast readings, tools/entry_range.py (rulings 34 and 36)"
     placeholder: 2200000
     unit: m
     verdict: unverified
@@ -163,6 +179,8 @@ records:
     search_log: "D-21 2026-12-12: no published ground range from entry interface to a catch tower. The flights in entry.yaml (10, 11, 13, 15) give the interface time, speed and flight-path angle from the webcast, but the overlay carries no position, and SpaceX flight pages give no ground track. A derivation would need the ground track (C76 trajectory reconstruction), which is outside D-21 (no program changes)."
 
   - path: entry.flip_altitude
+    placeholder_removed: true
+    replaced_by: "700 +/- 100 m, read from the Flight 10 webcast at the start of the flip, tools/entry_range.py (ruling 34)"
     placeholder: 1000
     unit: m
     verdict: unverified
