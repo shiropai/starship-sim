@@ -32,10 +32,11 @@ fn c95_c30_rejects_wrong_noise_models() {
 fn c95_c50_one_sided_band_is_caught() {
     let lim = 358_000.0;
     let one_sided = |q: f64| if 1.25 * q <= lim { "below" } else if q > lim { "above" } else { "within band" };
-    assert_eq!(c95_checks::heat_verdict(1.2 * lim, lim), "within band");
+    for (factor, expected) in [(0.55, "below"), (0.7, "within band"), (1.2, "within band"), (1.5, "above")] {
+        assert_eq!(c95_checks::heat_verdict(factor * lim, lim), expected, "{factor} times the limit");
+    }
     assert_eq!(one_sided(1.2 * lim), "above", "the old one-sided band would not be caught");
-    assert_eq!(c95_checks::heat_verdict(1.4 * lim, lim), "above");
-    assert_eq!(one_sided(1.4 * lim), "above");
+    assert_eq!(one_sided(0.7 * lim), "below", "the old lower side would not be caught");
 }
 
 /// Every verdict and count in the committed C50 report is what the shared

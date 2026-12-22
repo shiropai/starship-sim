@@ -204,3 +204,26 @@ use: symbols that touch each other or a grid line made the boxes too wide.
 
 While the unit on the axis of TN D-4255 was checked, the formula was estimated by hand at one point (about 0.66 of the
 measured value). The list and the gates had been committed before that and were not changed.
+
+### Check of the vertical axis of TN D-4255, figure 4 (ruling 48 sections 3 and 8)
+
+Appendix A, printed p. 11, read from the page image: 100 atm, (A2): q sqrt(R/p) = (34 + 1.6 M0)(u/10^4)^(2.57 - 0.013 M0);
+0.1 atm, (A3): (30.8 + 1.255 M0)(u/10^4)^(2.69 - 0.0134 M0). The units of u and q are not stated; ft/s and
+Btu ft^0.5/(ft2 s atm^0.5) are derived (they fit figure 5, below). M0 = 28.97 for air, u = sqrt(2H).
+
+Curves drawn in figure 4 over the equations, read with the same axis fit as the data:
+
+| H, MJ/kg | 10 | 16 | 20 | 28 | 40 |
+|---|---|---|---|---|---|
+| (A2), 100 atm | 1.047 | 1.079 | 1.093 | 1.100 | 1.116 |
+| (A3), 0.1 atm | 1.101 | 1.104 | 1.096 | 1.073 | 1.054 |
+
+The drawn curves are 5 to 12 % above the equations and THE CAUSE IS NOT KNOWN. It is not one factor (one ratio rises, the
+other falls), so it does not look like a wrong scale. Figure 5 (50 % CO2, 50 % N2) with the constants of the appendix table:
+0.1 atm within 1.5 % from 12 to 28 MJ/kg (1 to 3 % low from 34 to 46), 100 atm 2 to 4.5 % high; so the units are right.
+
+The text says the data are "about 15 percent higher" than predicted for 100 atm. The eight points are 19 % above the curve as
+drawn (10 to 27 %) and 29 % above the equation, on average. The readings are kept: there is no basis for a correction. If the
+points were 8 to 9 % high as well, the mean of this set would be about 0.71 and the low side of the error range 0.70 instead of
+0.60; the turbulent barrel would then be below the limit in 2 of the 18 combinations of C50 instead of 1, and nothing else
+would change. 0.60 is the more cautious choice.

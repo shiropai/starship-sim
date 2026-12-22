@@ -75,13 +75,9 @@ pub fn upper(p: &Peaks) -> f64 {
 pub fn lower(p: &Peaks) -> f64 {
     p[1].min(p[2])
 }
-/// Measured values reach 1/0.75 of the computed ones inside C76's gate.
-pub fn is_below(q: f64, limit: f64) -> bool {
-    q / 0.75 <= limit
-}
-pub fn is_above(q: f64, limit: f64) -> bool {
-    0.75 * q > limit
-}
+#[path = "error_range.rs"]
+mod error_range;
+pub use error_range::{is_above, is_above_own_band, is_below, is_below_own_band};
 
 /// One combination: the undisturbed flight on both bank sides, and the draws.
 pub struct Judged {
@@ -91,10 +87,18 @@ pub struct Judged {
 
 impl Judged {
     pub fn upper_all_below(&self, limit: f64) -> bool {
-        self.undisturbed.iter().chain(&self.draws).all(|p| is_below(upper(p), limit))
+        self.upper_all(|q| is_below(q, limit))
     }
     pub fn lower_undisturbed_above(&self, limit: f64) -> bool {
-        self.undisturbed.iter().all(|p| is_above(lower(p), limit))
+        self.lower_undisturbed(|q| is_above(q, limit))
+    }
+    /// The upper edge of every flight, undisturbed or drawn, satisfies `test`.
+    pub fn upper_all(&self, test: impl Fn(f64) -> bool) -> bool {
+        self.undisturbed.iter().chain(&self.draws).all(|p| test(upper(p)))
+    }
+    /// The lower edge of both undisturbed flights satisfies `test`.
+    pub fn lower_undisturbed(&self, test: impl Fn(f64) -> bool) -> bool {
+        self.undisturbed.iter().all(|p| test(lower(p)))
     }
 }
 

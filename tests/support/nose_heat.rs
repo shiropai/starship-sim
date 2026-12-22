@@ -72,9 +72,9 @@ impl Class {
     }
 }
 
-fn is_above(q: f64, limit: f64) -> bool {
-    0.75 * q > limit
-}
+#[path = "error_range.rs"]
+mod error_range;
+use error_range::is_above;
 
 /// Above only when both lower edges are, in the undisturbed flight on both
 /// bank sides. There is no "below" (ruling 46).

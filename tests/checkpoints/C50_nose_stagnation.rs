@@ -10,18 +10,21 @@
 //! Heating: NASA TM-84580 eq. (7) with Sutton–Graves, wall in radiative
 //! equilibrium (emissivity 0.873), Newtonian stagnation pressure, equilibrium
 //! air and a FULLY CATALYTIC wall. Real tiles are less catalytic and heat less;
-//! 0.75 does not cover that, so every "above" carries this condition. The
+//! the error range does not cover that, so every "above" carries this condition. The
 //! curvatures come from c76_nose_stagnation.json: an UNOFFICIAL photo estimate
 //! of a V3 nose, used for a Block 2 ship (analog).
 //!
 //! Verdict, fixed and committed before the run; nothing in it may be changed
 //! after the run:
-//!   - nose "above": 0.75 × lower edge > limit in the undisturbed flight on
+//!   - nose "above": lower edge / 1.45 > limit in the undisturbed flight on
 //!     both bank sides, with the lower edge of the shape families AND with the
 //!     one that needs no family; otherwise "in between";
 //!   - a combination is above if the nose or the barrel
 //!     (c50_barrel_turbulent.json) is above, otherwise in between;
 //!   - all 18 combinations above: not passed; otherwise the data cannot decide.
+//! The run was made with 0.75 q, committed before it. The factor became 1/1.45 by
+//! a rule fixed before the axisymmetric comparison of C76 part 9 failed
+//! (rulings 47 §3 and 48); the stored flights were judged again, not flown again.
 //! The upper curvature at the stagnation point is reported and decides nothing.
 //! The draws are reported and decide nothing, as in the barrel's lower edge.
 //!
@@ -36,7 +39,7 @@
 //!     bound of the formula;
 //!  3. in every flight the columns are in the order of their curvatures;
 //!  4. the verdict rule gives each of its answers on made-up peaks, and one
-//!     bank side, one lower edge alone or 1/1.25 instead of 0.75 is caught;
+//!     bank side, one lower edge alone or the old 0.75 is caught;
 //!  5. data/reports/c50_nose_stagnation.json equals the values computed here:
 //!     the full run (UPDATE_C50=1) writes all draws, the normal run flies both
 //!     undisturbed flights and the first draws again.
@@ -65,7 +68,7 @@ const NOSE: &str = "data/reports/c76_nose_stagnation.json";
 /// The flights of the laminar and the turbulent barrel run.
 const SEED: u64 = 52;
 const RECHECKED_DRAWS: usize = 2;
-const NOTE: &str = "COMPUTED WITH A FULLY CATALYTIC WALL. C76 IS NOT TICKED: to be run again if its formula changes. Written by C50_nose_stagnation.rs (UPDATE_C50=1). Cannot pass C50: the stagnation-point formula did not pass the comparison with measured data (C76 part 8, TN D-5121), so the nose has no upper edge and no combination can be below (ruling 46). Real tiles are less than fully catalytic and heat less, which the factor 0.75 does not cover, so every 'above' carries this condition. Nose shape: UNOFFICIAL photo estimate of a V3 ship, used as an analog for Block 2. The stagnation pressure is Newtonian, slightly high, so the heat flux is about 2 to 4 % high; this makes 'above' slightly easier and is covered by the factor 0.75. Laminar stagnation point only; transition behind it, shock interaction of flaps and nose and tile gaps are not computed. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column. Nose above: 0.75 q > limit with both lower columns, undisturbed, on both bank sides. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).";
+const NOTE: &str = "COMPUTED WITH A FULLY CATALYTIC WALL. C76 IS NOT TICKED: to be run again if its formula changes. Written by C50_nose_stagnation.rs (UPDATE_C50=1). Cannot pass C50: the stagnation-point formula did not pass the comparison with measured data (C76 part 8, TN D-5121; part 9, three axisymmetric sets), so the nose has no upper edge and no combination can be below (ruling 46). Real tiles are less than fully catalytic and heat less, which the error range does not cover, so every 'above' carries this condition. Nose shape: UNOFFICIAL photo estimate of a V3 ship, used as an analog for Block 2. The stagnation pressure is Newtonian, slightly high, so the heat flux is about 2 to 4 % high; this makes 'above' slightly easier and is covered by the factor 1/1.45. Laminar stagnation point only; transition behind it, shock interaction of flaps and nose and tile gaps are not computed. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column. Nose above: q/1.45 > limit with both lower columns, undisturbed, on both bank sides. 1.45 is the high side of the error range of decision 0009 (rulings 47 and 48), chosen after the axisymmetric comparison failed, not a validation; the run was made with 0.75 q (1 combination above) and judged again from the stored values. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).";
 
 #[derive(Clone, Copy)]
 enum Flight {
@@ -172,6 +175,7 @@ fn c50_nose_stagnation_heating() {
     println!("C50 nose: {}; nose and barrel: {}", doc["nose_verdict"], doc["nose_and_barrel_verdict"]);
     match old {
         None => std::fs::write(root(REPORT), text_of(&doc)).unwrap(),
+        Some(_) if rejudge() => std::fs::write(root(REPORT), text_of(&doc)).unwrap(),
         Some(o) => assert_eq!(doc, o, "{REPORT} out of date (UPDATE_C50=1)"),
     }
 }
@@ -179,13 +183,13 @@ fn c50_nose_stagnation_heating() {
 #[test]
 fn c50_nose_verdict_rule() {
     let limit = 300.0;
-    let (hot, cool) = ([420.0, 401.0, 900.0], [420.0, 399.0, 900.0]);
+    let (hot, cool) = ([450.0, 436.0, 900.0], [450.0, 434.0, 900.0]);
     assert_eq!(nose_class(&[hot, hot], limit), Class::Above);
     // The lower edge without a shape family alone keeps it in between, and so
-    // do the other lower edge, one bank side and the limit itself. 399/1.25 is
-    // above the limit, 0.75 × 399 is not.
-    assert!(399.0 / 1.25 > limit);
-    for p in [[cool, cool], [hot, cool], [cool, hot], [[399.0, 401.0, 900.0]; 2], [[400.0, 400.0, 900.0]; 2]] {
+    // do the other lower edge, one bank side and the limit itself. 434 × 0.75
+    // is above the limit, 434/1.45 is not.
+    assert!(0.75 * 434.0 > limit);
+    for p in [[cool, cool], [hot, cool], [cool, hot], [[434.0, 436.0, 900.0]; 2], [[435.0, 435.0, 900.0]; 2]] {
         assert_eq!(nose_class(&p, limit), Class::InBetween, "{p:?}");
     }
     let (a, b) = (Class::Above, Class::InBetween);

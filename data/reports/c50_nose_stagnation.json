@@ -1213,7 +1213,7 @@
         [625968.0, 351274.0, 1228039.0],
         [635917.0, 357310.0, 1245249.0]
       ],
-      "draws_nose_above": 6,
+      "draws_nose_above": 2,
       "dry_mass": "DLR V2 model",
       "entry_mass_kg": 227000.0,
       "main_tank_residual_kg": 70000.0,
@@ -1336,7 +1336,7 @@
         [723008.0, 406391.0, 1414627.0],
         [734743.0, 413148.0, 1436624.0]
       ],
-      "draws_nose_above": 35,
+      "draws_nose_above": 15,
       "dry_mass": "upper end",
       "entry_mass_kg": 292162.0,
       "main_tank_residual_kg": 0.0,
@@ -1459,11 +1459,11 @@
         [823759.0, 463213.0, 1609903.0],
         [836327.0, 470889.0, 1631352.0]
       ],
-      "draws_nose_above": 76,
+      "draws_nose_above": 61,
       "dry_mass": "upper end",
       "entry_mass_kg": 362162.0,
       "main_tank_residual_kg": 70000.0,
-      "nose": "above",
+      "nose": "in between",
       "nose_and_barrel": "above",
       "state_at_the_lower_peak": {
         "height_m": 45642.0,
@@ -1951,7 +1951,7 @@
         [523057.0, 339352.0, 1042896.0],
         [531410.0, 344850.0, 1059053.0]
       ],
-      "draws_nose_above": 1,
+      "draws_nose_above": 0,
       "dry_mass": "DLR V2 model",
       "entry_mass_kg": 227000.0,
       "main_tank_residual_kg": 70000.0,
@@ -2074,7 +2074,7 @@
         [597235.0, 387701.0, 1189198.0],
         [605725.0, 393555.0, 1204780.0]
       ],
-      "draws_nose_above": 13,
+      "draws_nose_above": 6,
       "dry_mass": "upper end",
       "entry_mass_kg": 292162.0,
       "main_tank_residual_kg": 0.0,
@@ -2197,7 +2197,7 @@
         [672290.0, 436892.0, 1335404.0],
         [684476.0, 444954.0, 1358686.0]
       ],
-      "draws_nose_above": 61,
+      "draws_nose_above": 27,
       "dry_mass": "upper end",
       "entry_mass_kg": 362162.0,
       "main_tank_residual_kg": 70000.0,
@@ -2223,7 +2223,7 @@
   "heat_limit_W_m2": 358000.0,
   "nose_and_barrel_verdict": "the data cannot decide",
   "nose_verdict": "the data cannot decide",
-  "note": "COMPUTED WITH A FULLY CATALYTIC WALL. C76 IS NOT TICKED: to be run again if its formula changes. Written by C50_nose_stagnation.rs (UPDATE_C50=1). Cannot pass C50: the stagnation-point formula did not pass the comparison with measured data (C76 part 8, TN D-5121), so the nose has no upper edge and no combination can be below (ruling 46). Real tiles are less than fully catalytic and heat less, which the factor 0.75 does not cover, so every 'above' carries this condition. Nose shape: UNOFFICIAL photo estimate of a V3 ship, used as an analog for Block 2. The stagnation pressure is Newtonian, slightly high, so the heat flux is about 2 to 4 % high; this makes 'above' slightly easier and is covered by the factor 0.75. Laminar stagnation point only; transition behind it, shock interaction of flaps and nose and tile gaps are not computed. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column. Nose above: 0.75 q > limit with both lower columns, undisturbed, on both bank sides. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).",
+  "note": "COMPUTED WITH A FULLY CATALYTIC WALL. C76 IS NOT TICKED: to be run again if its formula changes. Written by C50_nose_stagnation.rs (UPDATE_C50=1). Cannot pass C50: the stagnation-point formula did not pass the comparison with measured data (C76 part 8, TN D-5121; part 9, three axisymmetric sets), so the nose has no upper edge and no combination can be below (ruling 46). Real tiles are less than fully catalytic and heat less, which the error range does not cover, so every 'above' carries this condition. Nose shape: UNOFFICIAL photo estimate of a V3 ship, used as an analog for Block 2. The stagnation pressure is Newtonian, slightly high, so the heat flux is about 2 to 4 % high; this makes 'above' slightly easier and is covered by the factor 1/1.45. Laminar stagnation point only; transition behind it, shock interaction of flaps and nose and tile gaps are not computed. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column. Nose above: q/1.45 > limit with both lower columns, undisturbed, on both bank sides. 1.45 is the high side of the error range of decision 0009 (rulings 47 and 48), chosen after the axisymmetric comparison failed, not a validation; the run was made with 0.75 q (1 combination above) and judged again from the stored values. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).",
   "runs_per_case": 100,
   "seed": 52,
   "title": "C50 nose stagnation point, and nose and barrel together",

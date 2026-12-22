@@ -111,6 +111,10 @@
       "entry_mass_kg": 40780.0,
       "lower_edge_above_in_both_undisturbed_flights": false,
       "main_tank_residual_kg": 0.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": false,
+        "upper_edge_below_in_every_flight": true
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 4974.0,
@@ -259,6 +263,10 @@
       "entry_mass_kg": 110780.0,
       "lower_edge_above_in_both_undisturbed_flights": false,
       "main_tank_residual_kg": 70000.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": false,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 5160.0,
@@ -407,6 +415,10 @@
       "entry_mass_kg": 157000.0,
       "lower_edge_above_in_both_undisturbed_flights": false,
       "main_tank_residual_kg": 0.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": false,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 5210.0,
@@ -549,12 +561,16 @@
         [154939.0, 613448.0, 441495.0, 636222.0, 449941.0, 636222.0, 449941.0, 169356.0, 1104786.0, 497570.0, 1134355.0, 502908.0, 1134355.0, 502908.0],
         [157708.0, 642089.0, 460306.0, 653558.0, 463216.0, 653558.0, 463216.0, 172512.0, 1156757.0, 517475.0, 1169044.0, 518558.0, 1169044.0, 518558.0]
       ],
-      "draws_with_lower_edge_above": 58,
+      "draws_with_lower_edge_above": 16,
       "draws_with_upper_edge_not_below": 100,
       "dry_mass": "DLR V2 model",
       "entry_mass_kg": 227000.0,
       "lower_edge_above_in_both_undisturbed_flights": false,
       "main_tank_residual_kg": 70000.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": false,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 5262.0,
@@ -703,6 +719,10 @@
       "entry_mass_kg": 292162.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 0.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 5306.0,
@@ -851,6 +871,10 @@
       "entry_mass_kg": 362162.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 70000.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 5346.0,
@@ -994,11 +1018,15 @@
         [46809.0, 208628.0, 175656.0, 208628.0, 175656.0, 208628.0, 175656.0, 50343.0, 333024.0, 190428.0, 333024.0, 190428.0, 333024.0, 190428.0]
       ],
       "draws_with_lower_edge_above": 0,
-      "draws_with_upper_edge_not_below": 0,
+      "draws_with_upper_edge_not_below": 50,
       "dry_mass": "lower end",
       "entry_mass_kg": 40780.0,
       "lower_edge_above_in_both_undisturbed_flights": false,
       "main_tank_residual_kg": 0.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": false,
+        "upper_edge_below_in_every_flight": true
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 2622.0,
@@ -1034,7 +1062,7 @@
       "sweep_deg": 62.0,
       "undisturbed": [47265.0, 212600.0, 179638.0, 212600.0, 179638.0, 212600.0, 179638.0, 50882.0, 340535.0, 195232.0, 340535.0, 195232.0, 340535.0, 195232.0],
       "undisturbed_other_bank_side": [47319.0, 212914.0, 179906.0, 212914.0, 179906.0, 212914.0, 179906.0, 50939.0, 341070.0, 195522.0, 341070.0, 195522.0, 341070.0, 195522.0],
-      "upper_edge_below_in_every_flight": true,
+      "upper_edge_below_in_every_flight": false,
       "worst_draw_of_each_column": [52550.0, 248629.0, 212704.0, 248629.0, 212704.0, 248629.0, 212704.0, 56677.0, 405311.0, 233164.0, 405311.0, 233164.0, 405311.0, 233164.0]
     },
     {
@@ -1141,12 +1169,16 @@
         [75876.0, 429883.0, 380868.0, 429883.0, 380868.0, 429883.0, 380868.0, 82769.0, 743493.0, 427313.0, 743493.0, 427313.0, 743493.0, 427313.0],
         [77197.0, 441726.0, 392204.0, 441726.0, 392204.0, 441726.0, 392204.0, 84282.0, 766680.0, 440843.0, 766680.0, 440843.0, 766680.0, 440843.0]
       ],
-      "draws_with_lower_edge_above": 9,
+      "draws_with_lower_edge_above": 4,
       "draws_with_upper_edge_not_below": 100,
       "dry_mass": "lower end",
       "entry_mass_kg": 110780.0,
       "lower_edge_above_in_both_undisturbed_flights": false,
       "main_tank_residual_kg": 70000.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": false,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 2675.0,
@@ -1289,12 +1321,16 @@
         [90634.0, 558072.0, 502739.0, 558072.0, 502739.0, 558072.0, 502739.0, 99336.0, 994869.0, 572496.0, 994869.0, 572496.0, 994869.0, 572496.0],
         [92119.0, 573098.0, 517420.0, 573098.0, 517420.0, 573098.0, 517420.0, 101084.0, 1025564.0, 592020.0, 1025564.0, 592020.0, 1025564.0, 592020.0]
       ],
-      "draws_with_lower_edge_above": 97,
+      "draws_with_lower_edge_above": 75,
       "draws_with_upper_edge_not_below": 100,
       "dry_mass": "DLR V2 model",
       "entry_mass_kg": 157000.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 0.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 2707.0,
@@ -1443,6 +1479,10 @@
       "entry_mass_kg": 227000.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 70000.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 2720.0,
@@ -1591,6 +1631,10 @@
       "entry_mass_kg": 292162.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 0.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 2726.0,
@@ -1739,6 +1783,10 @@
       "entry_mass_kg": 362162.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 70000.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 2779.0,
@@ -1882,11 +1930,15 @@
         [57885.0, 221676.0, 174818.0, 239287.0, 184564.0, 239287.0, 184564.0, 62124.0, 359033.0, 190762.0, 385454.0, 199680.0, 385454.0, 199680.0]
       ],
       "draws_with_lower_edge_above": 0,
-      "draws_with_upper_edge_not_below": 5,
+      "draws_with_upper_edge_not_below": 100,
       "dry_mass": "lower end",
       "entry_mass_kg": 40780.0,
       "lower_edge_above_in_both_undisturbed_flights": false,
       "main_tank_residual_kg": 0.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": false,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 3189.0,
@@ -2029,12 +2081,16 @@
         [93487.0, 490943.0, 401375.0, 490943.0, 401375.0, 490943.0, 401375.0, 101823.0, 856984.0, 449542.0, 856984.0, 449542.0, 856984.0, 449542.0],
         [95155.0, 504309.0, 413169.0, 504309.0, 413169.0, 504309.0, 413169.0, 103707.0, 883236.0, 463479.0, 883236.0, 463479.0, 883236.0, 463479.0]
       ],
-      "draws_with_lower_edge_above": 12,
+      "draws_with_lower_edge_above": 4,
       "draws_with_upper_edge_not_below": 100,
       "dry_mass": "lower end",
       "entry_mass_kg": 110780.0,
       "lower_edge_above_in_both_undisturbed_flights": false,
       "main_tank_residual_kg": 70000.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": false,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 3243.0,
@@ -2177,12 +2233,16 @@
         [111346.0, 635465.0, 529527.0, 635465.0, 529527.0, 635465.0, 529527.0, 121915.0, 1144251.0, 601960.0, 1144251.0, 601960.0, 1144251.0, 601960.0],
         [113275.0, 652798.0, 545325.0, 652798.0, 545325.0, 652798.0, 545325.0, 124138.0, 1179936.0, 621215.0, 1179936.0, 621215.0, 1179936.0, 621215.0]
       ],
-      "draws_with_lower_edge_above": 100,
+      "draws_with_lower_edge_above": 95,
       "draws_with_upper_edge_not_below": 100,
       "dry_mass": "DLR V2 model",
       "entry_mass_kg": 157000.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 0.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 3281.0,
@@ -2331,6 +2391,10 @@
       "entry_mass_kg": 227000.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 70000.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 3291.0,
@@ -2479,6 +2543,10 @@
       "entry_mass_kg": 292162.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 0.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 3347.0,
@@ -2627,6 +2695,10 @@
       "entry_mass_kg": 362162.0,
       "lower_edge_above_in_both_undisturbed_flights": true,
       "main_tank_residual_kg": 70000.0,
+      "own_band_report_only": {
+        "lower_edge_above_in_both_undisturbed_flights": true,
+        "upper_edge_below_in_every_flight": false
+      },
       "states_undisturbed": {
         "disturbed_peak": {
           "edge_temperature_K": 3361.0,
@@ -2683,7 +2755,7 @@
     "cold_wall_all_turbulent_edge_reference"
   ],
   "heat_limit_W_m2": 358000.0,
-  "note": "Written by C50_barrel_turbulent.rs (UPDATE_C50=1). Does not pass C50. The stagnation point of the nose is judged in c50_nose_stagnation.json, together with the class of the barrel given here. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column; radiative-equilibrium wall (emissivity 0.873) except in the cold_wall columns (298 K), which decide nothing. Verdict (rulings 42 and 43): upper edge = transition at R* 250, larger reference state, below if q/0.75 <= limit; lower edge = transition at R* 650, smaller reference state, above if 0.75 q > limit. Extrapolated: the formula was checked at Mach 4 and 8 in cold air, 40 and 60 deg sweep; the entry has dissociated air at 7 km/s and 26, 52 and 62 deg. The stagnation pressure is Newtonian, a few per cent high: with the dynamic part 5 % lower the turbulent flux falls by 3.5 to 6.5 % and the ten combinations above and the two below stay so; 38 deg at 40.8 t could become below (supervisor's own calculation, test review 2026-12-23-f). Tile gaps and steps, shock impingement and conduction into the tiles are not counted. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).",
+  "note": "Written by C50_barrel_turbulent.rs (UPDATE_C50=1). Does not pass C50. The stagnation point of the nose is judged in c50_nose_stagnation.json, together with the class of the barrel given here. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column; radiative-equilibrium wall (emissivity 0.873) except in the cold_wall columns (298 K), which decide nothing. Verdict (rulings 42 and 43): upper edge = transition at R* 250, larger reference state, below if q/0.60 <= limit; lower edge = transition at R* 650, smaller reference state, above if q/1.45 > limit. 0.60 to 1.45 is the error range of decision 0009, taken from the failed axisymmetric comparison (C76 part 9, ruling 48), not a validation; the run was made with 0.75 on both sides and judged again from the stored values. own_band_report_only: the same with 0.75, which the formula met in cold air; it decides nothing. Extrapolated: the formula was checked at Mach 4 and 8 in cold air, 40 and 60 deg sweep; the entry has dissociated air at 7 km/s and 26, 52 and 62 deg. The stagnation pressure is Newtonian, a few per cent high: with the dynamic part 5 % lower the turbulent flux falls by 3.5 to 6.5 % and the ten combinations above stay so (supervisor's own calculation with the factor 0.75, test review 2026-12-23-f). Tile gaps and steps, shock impingement and conduction into the tiles are not counted. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).",
   "runs_per_case": 100,
   "seed": 52,
   "title": "C50 barrel windward line with turbulent flow"
