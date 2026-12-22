@@ -55,7 +55,7 @@ Nicholas 12/22 同意合併這 24 個。D-82 已先進 main，所以改由後面
 | D-39 | `C50_entry_guidance.rs`、`C105_entry_space_weather.rs` | `ExtremeRow` 改 `CvRow`，讀 `tm2008_table3_15.yaml` 的 `cv_density_percent` |
 | D-39 | `C50_entry_guidance.rs` | 與平行化衝突：平行迴圈內的 `fly` 多傳 `&guid, &sim` 兩個參數 |
 | D-39 | `C50_entry_guidance.rs`、`C105_entry_space_weather.rs`、`C113_input_checks.rs`、`C76_rotating_earth.rs`、`C91_numerical_guards.rs` | 日期改讀 `msis_day`，不再解析 note |
-| D-39 | `data/reports/c50_entry_heat.json` | 重產（大氣輸入改變） |
+| D-39 | `data/reports/c50_entry_heat.json` | 不必重產（更正：合併後的樹算出的報表與已提交的相同，見 test-review-2026-12-22-b 第 5 節） |
 | D-105 | `C105_true_atmosphere_moist.rs` | `ExtremeRow` 改 `CvRow` |
 | D-104 | `C76_space_weather.test.ts` 第 37 行、`C105_entry_space_weather.rs` | 改對 110.4（審查 1） |
 
