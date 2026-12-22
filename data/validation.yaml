@@ -57,6 +57,11 @@ flights_not_yet_in_data: [ flight5, flight8, flight10 ]
 allocation:
   - { id: A1,  item: "Block 2 ascent timeline", checkpoints: [C28], config: block2, calibrate: [flight7], validate: [flight11], tunable: [super_heavy.dry_mass_block2], tunable_pending: [super_heavy.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "liftoff to MECO", segments: 8 }, n_params: 4, n_observables_min: 8, gate: threshold, report_only_intervals: [meco_to_hot_staging] }
   - { id: A2,  item: "Block 2 booster return and catch", checkpoints: [C31], config: block2, calibrate: [flight7], validate: [flight8], tunable: [], tunable_pending: [super_heavy.boostback_reserve_block2], observables: { source: C76, quantities: [velocity, altitude], window: "hot staging to boostback end", segments: 4 }, n_params: 1, n_observables_min: 4, gate: interval }
+  # Precondition of the A1 and A3 calibrations (ruling 37 section 6 point 5): the upper end
+  # of the Ship dry-mass range comes from C49, whose start state is read from Flight 11, a
+  # hold-out. Before either calibration starts, the C49 start state, the perigee range and
+  # the cutoff altitude must be redone from Flight 10. Until then no validation against
+  # Flight 11 counts.
   - { id: A3,  item: "Block 2 Ship ascent to SECO", checkpoints: [C34], config: block2, calibrate: [flight10], validate: [flight11], tunable: [ship.dry_mass_block2], tunable_pending: [ship.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "hot staging to SECO", segments: 6 }, n_params: 3, n_observables_min: 6, gate: interval }
   - { id: A4,  item: "Block 2 entry and flip", checkpoints: [C35], config: block2, calibrate: [flight10], validate: [flight11], tunable: [], gate: interval }
   - { id: A5,  item: "Ascent guidance target (input, not validation)", checkpoints: [C49], config: block2, calibrate: [], validate: [], boundary: [flight11], tunable: [], gate: none }
