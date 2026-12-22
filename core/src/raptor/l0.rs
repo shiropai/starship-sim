@@ -70,4 +70,22 @@ impl L0Table {
         let lerp = |v: &[f64]| v[i] + u * (v[i + 1] - v[i]);
         Some((lerp(&self.thrust_vac) - p_amb * self.exit_area, lerp(&self.mdot)))
     }
+
+    /// Throttle that gives `thrust` [N] per engine at back pressure `p_amb`
+    /// [Pa], held at the ends of the table when the thrust is outside it.
+    /// The vacuum thrust increases with throttle (checked by C112).
+    pub fn throttle_for(&self, thrust: f64, p_amb: f64) -> f64 {
+        let vac = thrust + p_amb * self.exit_area;
+        let n = self.throttle.len();
+        if vac <= self.thrust_vac[0] {
+            return self.throttle[0];
+        }
+        for i in 1..n {
+            if vac <= self.thrust_vac[i] {
+                let u = (vac - self.thrust_vac[i - 1]) / (self.thrust_vac[i] - self.thrust_vac[i - 1]);
+                return self.throttle[i - 1] + u * (self.throttle[i] - self.throttle[i - 1]);
+            }
+        }
+        self.throttle[n - 1]
+    }
 }

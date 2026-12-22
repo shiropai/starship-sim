@@ -32,13 +32,12 @@
 
 use crate::check::{finite, finite_all, finite_result, InputError};
 use crate::env::dispersion::TrueAtmosphere;
-use crate::env::earth::{ecef_to_eci, ecef_to_geodetic, eci_to_ecef, Geodetic, WGS84_OMEGA};
+use crate::env::earth::{ecef_to_eci, ecef_to_geodetic, eci_to_ecef, enu_to_ecef, Geodetic, WGS84_OMEGA};
 use crate::env::sounding::{check_moist_profile, moist_profile_at, virtual_temperature, MoistProfile, TruthPoint};
 use crate::env::us1976;
 use crate::env::wind::{try_flight_day_mean_wind, Era5Level, MeanWind};
 use crate::gnc::entry::DensityModel;
-use crate::math::{cos, sin};
-use nalgebra::{Matrix3, Vector3};
+use nalgebra::Vector3;
 
 /// Truth atmosphere and mean wind of one flight.
 #[derive(Clone, Debug)]
@@ -55,6 +54,8 @@ pub struct FlightEnvironment {
 /// the mean wind with its own flag.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AirPoint {
+    /// Height above the geoid [m].
+    pub height: f64,
     pub air: TruthPoint,
     pub pressure: f64,
     pub speed_of_sound: f64,
@@ -68,6 +69,13 @@ pub struct AirRelative {
     pub at: AirPoint,
     /// Velocity relative to the air, ECI axes [m/s].
     pub velocity_eci: Vector3<f64>,
+}
+
+impl AirRelative {
+    /// Dynamic pressure ½ ρ v² [Pa] at the airspeed.
+    pub fn dynamic_pressure(&self) -> f64 {
+        0.5 * self.at.air.density * self.velocity_eci.norm_squared()
+    }
 }
 
 impl FlightEnvironment {
@@ -90,7 +98,7 @@ impl FlightEnvironment {
         let t_v = virtual_temperature(air.temperature, mixing_ratio);
         let pressure = air.density * us1976::R_STAR * t_v / us1976::m0();
         let wind = try_flight_day_mean_wind(&self.wind, self.wind_flag, z)?;
-        Ok(AirPoint { air, pressure, speed_of_sound: us1976::speed_of_sound(t_v), wind })
+        Ok(AirPoint { height: z, air, pressure, speed_of_sound: us1976::speed_of_sound(t_v), wind })
     }
 
     /// The air at ECI position `r` [m] and the velocity of a vehicle moving
@@ -110,12 +118,6 @@ impl FlightEnvironment {
         finite_result("velocity_eci", velocity_eci.iter())?;
         Ok(AirRelative { position, at, velocity_eci })
     }
-}
-
-/// Columns: local east, north and up unit vectors in ECEF at `g`.
-fn enu_to_ecef(g: &Geodetic) -> Matrix3<f64> {
-    let (sp, cp, sl, cl) = (sin(g.lat), cos(g.lat), sin(g.lon), cos(g.lon));
-    Matrix3::from_columns(&[Vector3::new(-sl, cl, 0.0), Vector3::new(-sp * cl, -sp * sl, cp), Vector3::new(cp * cl, cp * sl, sp)])
 }
 
 impl DensityModel for FlightEnvironment {
