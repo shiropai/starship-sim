@@ -11,11 +11,12 @@
       },
       "engines after cutoff": 3,
       "held acceleration m/s2": {
+        "note": "the C28 fit with the highest liftoff mass is left out: its best fit misses the Flight 7 speeds by 40 m/s per window; the other fits differ by less than 0.01 m/s2, so no separate run is made",
         "range of the C28 fits": [
-          18.114,
-          18.422
+          18.288,
+          18.293
         ],
-        "value": 18.126
+        "value": 18.291
       },
       "pitch programme": "Flight 7 flight-path angle against Earth-relative speed (data/reference/webcast/f7_ascent_commands.json)"
     },
@@ -28,7 +29,7 @@
       "note": "not public; possible range, not an estimate: six engines (C49) to the largest that reaches orbit from this flight's hot staging (c112_ship_dry_mass_range.json)",
       "range": [
         9150.0,
-        265469.0
+        265293.0
       ]
     },
     "simulated": [
@@ -52,31 +53,31 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 47140.0,
-        "flight_path_deg": 34.48,
-        "ground_speed_mps": 1181.6,
-        "height_m": 58540.0,
-        "propellant_left_kg": 880600.0,
-        "t_plus_s": 138.2
+        "downrange_m": 46430.0,
+        "flight_path_deg": 34.78,
+        "ground_speed_mps": 1181.2,
+        "height_m": 58080.0,
+        "propellant_left_kg": 887500.0,
+        "t_plus_s": 137.0
       },
-      "lowest_throttle": 0.589,
-      "max_acceleration_mps2": 18.13,
-      "max_command_minus_path_deg": 6.99,
-      "max_left_out_normal_force_over_thrust": 0.0089,
+      "lowest_throttle": 0.596,
+      "max_acceleration_mps2": 18.29,
+      "max_command_minus_path_deg": 6.91,
+      "max_left_out_normal_force_over_thrust": 0.0088,
       "max_q": {
-        "mach": 1.42,
-        "pressure_pa": 37600.0,
-        "t_plus_s": 58.8
+        "mach": 1.44,
+        "pressure_pa": 38000.0,
+        "t_plus_s": 59.0
       },
-      "max_q_alpha_pa_deg": 313300.0,
+      "max_q_alpha_pa_deg": 311400.0,
       "meco": {
         "ground_speed_mps": 1200.9,
-        "height_m": 53770.0,
-        "propellant_left_kg": 896100.0,
-        "t_plus_s": 131.4
+        "height_m": 53280.0,
+        "propellant_left_kg": 903100.0,
+        "t_plus_s": 130.1
       },
       "scenario": "hold, linear",
-      "ship_cutoff_mass_minus_dry_mass_kg": 227400.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": 227300.0,
       "ship_dry_mass_kg": 9150.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "到得了目標軌道",
@@ -85,31 +86,31 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 43150.0,
-        "flight_path_deg": 36.71,
-        "ground_speed_mps": 1180.1,
-        "height_m": 63840.0,
-        "propellant_left_kg": 809400.0,
-        "t_plus_s": 143.2
+        "downrange_m": 42450.0,
+        "flight_path_deg": 37.02,
+        "ground_speed_mps": 1179.7,
+        "height_m": 63310.0,
+        "propellant_left_kg": 817000.0,
+        "t_plus_s": 141.8
       },
-      "lowest_throttle": 0.574,
-      "max_acceleration_mps2": 18.13,
+      "lowest_throttle": 0.581,
+      "max_acceleration_mps2": 18.29,
       "max_command_minus_path_deg": 16.7,
       "max_left_out_normal_force_over_thrust": 0.0095,
       "max_q": {
-        "mach": 1.34,
-        "pressure_pa": 33700.0,
-        "t_plus_s": 58.2
+        "mach": 1.35,
+        "pressure_pa": 34000.0,
+        "t_plus_s": 58.3
       },
       "max_q_alpha_pa_deg": 351900.0,
       "meco": {
-        "ground_speed_mps": 1200.9,
-        "height_m": 58830.0,
-        "propellant_left_kg": 825000.0,
-        "t_plus_s": 136.4
+        "ground_speed_mps": 1200.8,
+        "height_m": 58260.0,
+        "propellant_left_kg": 832500.0,
+        "t_plus_s": 135.0
       },
       "scenario": "hold, vertical",
-      "ship_cutoff_mass_minus_dry_mass_kg": 228600.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": 228400.0,
       "ship_dry_mass_kg": 9150.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "到得了目標軌道",
@@ -184,31 +185,31 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 45670.0,
-        "flight_path_deg": 35.99,
-        "ground_speed_mps": 1180.4,
-        "height_m": 61080.0,
-        "propellant_left_kg": 853400.0,
-        "t_plus_s": 140.1
+        "downrange_m": 44980.0,
+        "flight_path_deg": 36.28,
+        "ground_speed_mps": 1180.0,
+        "height_m": 60570.0,
+        "propellant_left_kg": 860700.0,
+        "t_plus_s": 138.8
       },
-      "lowest_throttle": 0.583,
-      "max_acceleration_mps2": 18.13,
-      "max_command_minus_path_deg": 5.91,
-      "max_left_out_normal_force_over_thrust": 0.0075,
+      "lowest_throttle": 0.59,
+      "max_acceleration_mps2": 18.29,
+      "max_command_minus_path_deg": 5.85,
+      "max_left_out_normal_force_over_thrust": 0.0074,
       "max_q": {
-        "mach": 1.38,
-        "pressure_pa": 36400.0,
-        "t_plus_s": 58.1
+        "mach": 1.4,
+        "pressure_pa": 36800.0,
+        "t_plus_s": 58.3
       },
-      "max_q_alpha_pa_deg": 264200.0,
+      "max_q_alpha_pa_deg": 262500.0,
       "meco": {
         "ground_speed_mps": 1200.9,
-        "height_m": 56140.0,
-        "propellant_left_kg": 868900.0,
-        "t_plus_s": 133.3
+        "height_m": 55600.0,
+        "propellant_left_kg": 876300.0,
+        "t_plus_s": 131.9
       },
       "scenario": "hold, linear, pitch table +1 sigma",
-      "ship_cutoff_mass_minus_dry_mass_kg": 228000.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": 227900.0,
       "ship_dry_mass_kg": 9150.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "到得了目標軌道",
@@ -217,31 +218,31 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 48500.0,
-        "flight_path_deg": 32.98,
-        "ground_speed_mps": 1182.7,
-        "height_m": 56030.0,
-        "propellant_left_kg": 907300.0,
-        "t_plus_s": 136.4
+        "downrange_m": 47780.0,
+        "flight_path_deg": 33.28,
+        "ground_speed_mps": 1182.4,
+        "height_m": 55610.0,
+        "propellant_left_kg": 913900.0,
+        "t_plus_s": 135.2
       },
-      "lowest_throttle": 0.595,
-      "max_acceleration_mps2": 18.13,
-      "max_command_minus_path_deg": 8.16,
-      "max_left_out_normal_force_over_thrust": 0.0108,
+      "lowest_throttle": 0.602,
+      "max_acceleration_mps2": 18.29,
+      "max_command_minus_path_deg": 8.07,
+      "max_left_out_normal_force_over_thrust": 0.0106,
       "max_q": {
-        "mach": 1.47,
-        "pressure_pa": 39100.0,
-        "t_plus_s": 59.5
+        "mach": 1.48,
+        "pressure_pa": 39600.0,
+        "t_plus_s": 59.7
       },
-      "max_q_alpha_pa_deg": 375100.0,
+      "max_q_alpha_pa_deg": 372800.0,
       "meco": {
         "ground_speed_mps": 1200.9,
-        "height_m": 51430.0,
-        "propellant_left_kg": 922900.0,
-        "t_plus_s": 129.5
+        "height_m": 50980.0,
+        "propellant_left_kg": 929400.0,
+        "t_plus_s": 128.3
       },
       "scenario": "hold, linear, pitch table -1 sigma",
-      "ship_cutoff_mass_minus_dry_mass_kg": 226600.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": 226500.0,
       "ship_dry_mass_kg": 9150.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "到得了目標軌道",
@@ -250,31 +251,31 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 50600.0,
-        "flight_path_deg": 33.38,
-        "ground_speed_mps": 1223.0,
-        "height_m": 60900.0,
-        "propellant_left_kg": 833500.0,
-        "t_plus_s": 141.5
+        "downrange_m": 49850.0,
+        "flight_path_deg": 33.67,
+        "ground_speed_mps": 1222.7,
+        "height_m": 60430.0,
+        "propellant_left_kg": 840400.0,
+        "t_plus_s": 140.1
       },
-      "lowest_throttle": 0.579,
-      "max_acceleration_mps2": 18.13,
-      "max_command_minus_path_deg": 6.99,
-      "max_left_out_normal_force_over_thrust": 0.0089,
+      "lowest_throttle": 0.586,
+      "max_acceleration_mps2": 18.29,
+      "max_command_minus_path_deg": 6.91,
+      "max_left_out_normal_force_over_thrust": 0.0088,
       "max_q": {
-        "mach": 1.42,
-        "pressure_pa": 37600.0,
-        "t_plus_s": 58.8
+        "mach": 1.44,
+        "pressure_pa": 38000.0,
+        "t_plus_s": 59.0
       },
-      "max_q_alpha_pa_deg": 313300.0,
+      "max_q_alpha_pa_deg": 311400.0,
       "meco": {
         "ground_speed_mps": 1240.9,
-        "height_m": 56100.0,
-        "propellant_left_kg": 849000.0,
-        "t_plus_s": 134.6
+        "height_m": 55600.0,
+        "propellant_left_kg": 855900.0,
+        "t_plus_s": 133.3
       },
       "scenario": "hold, linear, cutoff 40 m/s later",
-      "ship_cutoff_mass_minus_dry_mass_kg": 231600.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": 231500.0,
       "ship_dry_mass_kg": 9150.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "到得了目標軌道",
@@ -283,65 +284,32 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 45890.0,
-        "flight_path_deg": 35.0,
-        "ground_speed_mps": 1181.0,
-        "height_m": 57720.0,
-        "propellant_left_kg": 892800.0,
-        "t_plus_s": 136.0
+        "downrange_m": 46830.0,
+        "flight_path_deg": 34.58,
+        "ground_speed_mps": 1180.7,
+        "height_m": 58120.0,
+        "propellant_left_kg": 730300.0,
+        "t_plus_s": 141.0
       },
-      "lowest_throttle": 0.601,
-      "max_acceleration_mps2": 18.42,
-      "max_command_minus_path_deg": 6.87,
-      "max_left_out_normal_force_over_thrust": 0.0087,
-      "max_q": {
-        "mach": 1.45,
-        "pressure_pa": 38400.0,
-        "t_plus_s": 59.1
-      },
-      "max_q_alpha_pa_deg": 310200.0,
-      "meco": {
-        "ground_speed_mps": 1200.9,
-        "height_m": 52900.0,
-        "propellant_left_kg": 908300.0,
-        "t_plus_s": 129.1
-      },
-      "scenario": "hold at the highest C28 fit, linear",
-      "ship_cutoff_mass_minus_dry_mass_kg": 227200.0,
-      "ship_dry_mass_kg": 9150.0,
-      "ship_guidance_started": true,
-      "ship_reaches_target": "到得了目標軌道",
-      "ship_time_to_go_s": 305.0
-    },
-    {
-      "completed": true,
-      "hot_staging": {
-        "downrange_m": 47520.0,
-        "flight_path_deg": 34.3,
-        "ground_speed_mps": 1181.1,
-        "height_m": 58570.0,
-        "propellant_left_kg": 723700.0,
-        "t_plus_s": 142.2
-      },
-      "lowest_throttle": 0.61,
-      "max_acceleration_mps2": 18.13,
-      "max_command_minus_path_deg": 7.81,
-      "max_left_out_normal_force_over_thrust": 0.0092,
+      "lowest_throttle": 0.617,
+      "max_acceleration_mps2": 18.29,
+      "max_command_minus_path_deg": 7.78,
+      "max_left_out_normal_force_over_thrust": 0.0091,
       "max_q": {
         "mach": 1.44,
-        "pressure_pa": 36200.0,
+        "pressure_pa": 36500.0,
         "t_plus_s": 63.2
       },
-      "max_q_alpha_pa_deg": 333000.0,
+      "max_q_alpha_pa_deg": 332300.0,
       "meco": {
         "ground_speed_mps": 1200.9,
-        "height_m": 53820.0,
-        "propellant_left_kg": 739200.0,
-        "t_plus_s": 135.4
+        "height_m": 53340.0,
+        "propellant_left_kg": 745900.0,
+        "t_plus_s": 134.2
       },
       "scenario": "hold, linear",
-      "ship_cutoff_mass_minus_dry_mass_kg": -2100.0,
-      "ship_dry_mass_kg": 265469.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": -2000.0,
+      "ship_dry_mass_kg": 265293.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "這個情況到不了軌道",
       "ship_time_to_go_s": 356.0
@@ -349,32 +317,32 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 43190.0,
-        "flight_path_deg": 36.69,
-        "ground_speed_mps": 1179.4,
-        "height_m": 64250.0,
-        "propellant_left_kg": 644800.0,
-        "t_plus_s": 147.5
+        "downrange_m": 42510.0,
+        "flight_path_deg": 36.98,
+        "ground_speed_mps": 1179.1,
+        "height_m": 63720.0,
+        "propellant_left_kg": 652100.0,
+        "t_plus_s": 146.2
       },
-      "lowest_throttle": 0.593,
-      "max_acceleration_mps2": 18.13,
+      "lowest_throttle": 0.6,
+      "max_acceleration_mps2": 18.29,
       "max_command_minus_path_deg": 16.7,
       "max_left_out_normal_force_over_thrust": 0.0091,
       "max_q": {
-        "mach": 1.35,
-        "pressure_pa": 32000.0,
+        "mach": 1.36,
+        "pressure_pa": 32300.0,
         "t_plus_s": 62.7
       },
       "max_q_alpha_pa_deg": 339400.0,
       "meco": {
-        "ground_speed_mps": 1200.8,
-        "height_m": 59220.0,
-        "propellant_left_kg": 660400.0,
-        "t_plus_s": 140.7
+        "ground_speed_mps": 1200.9,
+        "height_m": 58670.0,
+        "propellant_left_kg": 667600.0,
+        "t_plus_s": 139.4
       },
       "scenario": "hold, vertical",
-      "ship_cutoff_mass_minus_dry_mass_kg": 0.0,
-      "ship_dry_mass_kg": 265469.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": 100.0,
+      "ship_dry_mass_kg": 265293.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "到得了目標軌道",
       "ship_time_to_go_s": 355.0
@@ -382,11 +350,11 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 31910.0,
-        "flight_path_deg": 40.98,
-        "ground_speed_mps": 1174.1,
-        "height_m": 46520.0,
-        "propellant_left_kg": 857600.0,
+        "downrange_m": 31890.0,
+        "flight_path_deg": 40.99,
+        "ground_speed_mps": 1174.0,
+        "height_m": 46500.0,
+        "propellant_left_kg": 857900.0,
         "t_plus_s": 118.4
       },
       "lowest_throttle": 1.0,
@@ -398,16 +366,16 @@
         "pressure_pa": 37800.0,
         "t_plus_s": 66.6
       },
-      "max_q_alpha_pa_deg": 331400.0,
+      "max_q_alpha_pa_deg": 331300.0,
       "meco": {
-        "ground_speed_mps": 1201.0,
+        "ground_speed_mps": 1200.9,
         "height_m": 41040.0,
-        "propellant_left_kg": 873200.0,
-        "t_plus_s": 111.6
+        "propellant_left_kg": 873400.0,
+        "t_plus_s": 111.5
       },
       "scenario": "full, linear",
-      "ship_cutoff_mass_minus_dry_mass_kg": -4900.0,
-      "ship_dry_mass_kg": 265469.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": -4700.0,
+      "ship_dry_mass_kg": 265293.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "這個情況到不了軌道",
       "ship_time_to_go_s": 357.0
@@ -417,7 +385,7 @@
       "hot_staging": {
         "downrange_m": 27000.0,
         "flight_path_deg": 44.03,
-        "ground_speed_mps": 1171.7,
+        "ground_speed_mps": 1171.8,
         "height_m": 49780.0,
         "propellant_left_kg": 798900.0,
         "t_plus_s": 120.8
@@ -433,14 +401,14 @@
       },
       "max_q_alpha_pa_deg": 339400.0,
       "meco": {
-        "ground_speed_mps": 1200.9,
+        "ground_speed_mps": 1201.0,
         "height_m": 44010.0,
         "propellant_left_kg": 814400.0,
         "t_plus_s": 113.9
       },
       "scenario": "full, vertical",
-      "ship_cutoff_mass_minus_dry_mass_kg": -4500.0,
-      "ship_dry_mass_kg": 265469.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": -4300.0,
+      "ship_dry_mass_kg": 265293.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "這個情況到不了軌道",
       "ship_time_to_go_s": 356.0
@@ -448,32 +416,32 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 46010.0,
-        "flight_path_deg": 35.83,
-        "ground_speed_mps": 1179.9,
-        "height_m": 61180.0,
-        "propellant_left_kg": 694400.0,
-        "t_plus_s": 144.2
+        "downrange_m": 45320.0,
+        "flight_path_deg": 36.12,
+        "ground_speed_mps": 1179.6,
+        "height_m": 60680.0,
+        "propellant_left_kg": 701500.0,
+        "t_plus_s": 142.9
       },
-      "lowest_throttle": 0.604,
-      "max_acceleration_mps2": 18.13,
-      "max_command_minus_path_deg": 6.63,
-      "max_left_out_normal_force_over_thrust": 0.0077,
+      "lowest_throttle": 0.611,
+      "max_acceleration_mps2": 18.29,
+      "max_command_minus_path_deg": 6.61,
+      "max_left_out_normal_force_over_thrust": 0.0076,
       "max_q": {
-        "mach": 1.4,
-        "pressure_pa": 34900.0,
-        "t_plus_s": 62.7
+        "mach": 1.42,
+        "pressure_pa": 35200.0,
+        "t_plus_s": 62.9
       },
-      "max_q_alpha_pa_deg": 281300.0,
+      "max_q_alpha_pa_deg": 280700.0,
       "meco": {
         "ground_speed_mps": 1200.9,
-        "height_m": 56260.0,
-        "propellant_left_kg": 709900.0,
-        "t_plus_s": 137.3
+        "height_m": 55730.0,
+        "propellant_left_kg": 717000.0,
+        "t_plus_s": 136.1
       },
       "scenario": "hold, linear, pitch table +1 sigma",
-      "ship_cutoff_mass_minus_dry_mass_kg": -1000.0,
-      "ship_dry_mass_kg": 265469.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": -900.0,
+      "ship_dry_mass_kg": 265293.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "這個情況到不了軌道",
       "ship_time_to_go_s": 356.0
@@ -481,32 +449,32 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 48920.0,
-        "flight_path_deg": 32.76,
-        "ground_speed_mps": 1182.2,
-        "height_m": 55980.0,
-        "propellant_left_kg": 752500.0,
-        "t_plus_s": 140.3
+        "downrange_m": 48240.0,
+        "flight_path_deg": 33.04,
+        "ground_speed_mps": 1182.0,
+        "height_m": 55580.0,
+        "propellant_left_kg": 758600.0,
+        "t_plus_s": 139.2
       },
-      "lowest_throttle": 0.616,
-      "max_acceleration_mps2": 18.13,
-      "max_command_minus_path_deg": 9.07,
-      "max_left_out_normal_force_over_thrust": 0.0111,
+      "lowest_throttle": 0.623,
+      "max_acceleration_mps2": 18.29,
+      "max_command_minus_path_deg": 9.03,
+      "max_left_out_normal_force_over_thrust": 0.0109,
       "max_q": {
         "mach": 1.47,
-        "pressure_pa": 37800.0,
+        "pressure_pa": 38100.0,
         "t_plus_s": 63.5
       },
-      "max_q_alpha_pa_deg": 397300.0,
+      "max_q_alpha_pa_deg": 396300.0,
       "meco": {
-        "ground_speed_mps": 1200.8,
-        "height_m": 51400.0,
-        "propellant_left_kg": 768000.0,
-        "t_plus_s": 133.4
+        "ground_speed_mps": 1200.9,
+        "height_m": 50970.0,
+        "propellant_left_kg": 774100.0,
+        "t_plus_s": 132.3
       },
       "scenario": "hold, linear, pitch table -1 sigma",
-      "ship_cutoff_mass_minus_dry_mass_kg": -3600.0,
-      "ship_dry_mass_kg": 265469.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": -3400.0,
+      "ship_dry_mass_kg": 265293.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "這個情況到不了軌道",
       "ship_time_to_go_s": 356.0
@@ -514,68 +482,35 @@
     {
       "completed": true,
       "hot_staging": {
-        "downrange_m": 50980.0,
-        "flight_path_deg": 33.2,
-        "ground_speed_mps": 1222.4,
-        "height_m": 60900.0,
-        "propellant_left_kg": 675100.0,
-        "t_plus_s": 145.4
+        "downrange_m": 50250.0,
+        "flight_path_deg": 33.49,
+        "ground_speed_mps": 1222.1,
+        "height_m": 60450.0,
+        "propellant_left_kg": 681700.0,
+        "t_plus_s": 144.2
       },
-      "lowest_throttle": 0.6,
-      "max_acceleration_mps2": 18.13,
-      "max_command_minus_path_deg": 7.81,
-      "max_left_out_normal_force_over_thrust": 0.0092,
+      "lowest_throttle": 0.607,
+      "max_acceleration_mps2": 18.29,
+      "max_command_minus_path_deg": 7.78,
+      "max_left_out_normal_force_over_thrust": 0.0091,
       "max_q": {
         "mach": 1.44,
-        "pressure_pa": 36200.0,
+        "pressure_pa": 36500.0,
         "t_plus_s": 63.2
       },
-      "max_q_alpha_pa_deg": 333000.0,
+      "max_q_alpha_pa_deg": 332300.0,
       "meco": {
-        "ground_speed_mps": 1240.9,
-        "height_m": 56130.0,
-        "propellant_left_kg": 690600.0,
-        "t_plus_s": 138.6
+        "ground_speed_mps": 1240.8,
+        "height_m": 55640.0,
+        "propellant_left_kg": 697200.0,
+        "t_plus_s": 137.3
       },
       "scenario": "hold, linear, cutoff 40 m/s later",
-      "ship_cutoff_mass_minus_dry_mass_kg": 2900.0,
-      "ship_dry_mass_kg": 265469.0,
+      "ship_cutoff_mass_minus_dry_mass_kg": 3000.0,
+      "ship_dry_mass_kg": 265293.0,
       "ship_guidance_started": true,
       "ship_reaches_target": "到得了目標軌道",
       "ship_time_to_go_s": 355.0
-    },
-    {
-      "completed": true,
-      "hot_staging": {
-        "downrange_m": 46310.0,
-        "flight_path_deg": 34.8,
-        "ground_speed_mps": 1180.5,
-        "height_m": 57770.0,
-        "propellant_left_kg": 735200.0,
-        "t_plus_s": 140.1
-      },
-      "lowest_throttle": 0.623,
-      "max_acceleration_mps2": 18.42,
-      "max_command_minus_path_deg": 7.77,
-      "max_left_out_normal_force_over_thrust": 0.009,
-      "max_q": {
-        "mach": 1.45,
-        "pressure_pa": 36700.0,
-        "t_plus_s": 63.1
-      },
-      "max_q_alpha_pa_deg": 331900.0,
-      "meco": {
-        "ground_speed_mps": 1200.8,
-        "height_m": 52960.0,
-        "propellant_left_kg": 750800.0,
-        "t_plus_s": 133.3
-      },
-      "scenario": "hold at the highest C28 fit, linear",
-      "ship_cutoff_mass_minus_dry_mass_kg": -2200.0,
-      "ship_dry_mass_kg": 265469.0,
-      "ship_guidance_started": true,
-      "ship_reaches_target": "這個情況到不了軌道",
-      "ship_time_to_go_s": 356.0
     }
   ],
   "status": "report only: nothing here validates the model. Pitch table, held acceleration and cutoff speed come from Flight 7 (V2), so a hot-staging height near Flight 7 is an input coming back, not agreement.",
@@ -584,27 +519,27 @@
     "pairs": [
       {
         "difference_at_hot_staging": {
-          "ground_speed_mps": 0.083,
-          "height_m": 4.7,
-          "propellant_kg": 104.0,
+          "ground_speed_mps": 0.032,
+          "height_m": 1.8,
+          "propellant_kg": 44.0,
+          "time_s": 0.002
+        },
+        "scenario": "hold, linear",
+        "ship_dry_mass_kg": 265293.0,
+        "steps_s": [
+          0.01,
+          0.001
+        ]
+      },
+      {
+        "difference_at_hot_staging": {
+          "ground_speed_mps": 0.068,
+          "height_m": 4.9,
+          "propellant_kg": 90.0,
           "time_s": 0.006
         },
-        "scenario": "hold, linear",
-        "ship_dry_mass_kg": 265469.0,
-        "steps_s": [
-          0.01,
-          0.001
-        ]
-      },
-      {
-        "difference_at_hot_staging": {
-          "ground_speed_mps": 0.023,
-          "height_m": 6.2,
-          "propellant_kg": 20.0,
-          "time_s": 0.009
-        },
         "scenario": "hold, vertical",
-        "ship_dry_mass_kg": 265469.0,
+        "ship_dry_mass_kg": 265293.0,
         "steps_s": [
           0.01,
           0.001
@@ -612,13 +547,13 @@
       },
       {
         "difference_at_hot_staging": {
-          "ground_speed_mps": 0.131,
-          "height_m": 14.8,
-          "propellant_kg": 222.0,
-          "time_s": 0.018
+          "ground_speed_mps": 0.062,
+          "height_m": 2.0,
+          "propellant_kg": 72.0,
+          "time_s": 0.002
         },
         "scenario": "full, linear",
-        "ship_dry_mass_kg": 265469.0,
+        "ship_dry_mass_kg": 265293.0,
         "steps_s": [
           0.01,
           0.001
@@ -626,13 +561,13 @@
       },
       {
         "difference_at_hot_staging": {
-          "ground_speed_mps": 0.003,
-          "height_m": 0.1,
-          "propellant_kg": 0.0,
-          "time_s": 0.0
+          "ground_speed_mps": 0.104,
+          "height_m": 4.7,
+          "propellant_kg": 124.0,
+          "time_s": 0.005
         },
         "scenario": "full, vertical",
-        "ship_dry_mass_kg": 265469.0,
+        "ship_dry_mass_kg": 265293.0,
         "steps_s": [
           0.01,
           0.001
@@ -640,13 +575,13 @@
       },
       {
         "difference_at_hot_staging": {
-          "ground_speed_mps": 0.014,
-          "height_m": 0.1,
-          "propellant_kg": 13.0,
-          "time_s": 0.0
+          "ground_speed_mps": 0.008,
+          "height_m": 1.4,
+          "propellant_kg": 18.0,
+          "time_s": 0.002
         },
         "scenario": "hold, linear",
-        "ship_dry_mass_kg": 265469.0,
+        "ship_dry_mass_kg": 265293.0,
         "steps_s": [
           0.002,
           0.001
