@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { SimClient } from './sim/client';
-import { SNAP } from './sim/protocol';
+import { MAX_FLIGHT_TIME_SCALE, SNAP, type AscentInfo } from './sim/protocol';
+import { FlightHud } from './hud/FlightHud';
 import modelAdjustments from '../../data/reports/model_adjustments.json';
 import { CONFIGS, estimatedItems, missingItems, type ConfigId } from './config';
 import { EnginePanel, FlaggedList } from './engine-ui/EnginePanel';
 
 const SCALES = [1, 10, 100] as const;
+/** Spec §8: HUD numbers change at 10 Hz. */
+const HUD_PERIOD_MS = 100;
 
 function formatT(t: number | null): string {
   // Spec §1 data rule: no data → show "--", never a made-up number.
@@ -24,17 +27,39 @@ export function App() {
   const [mode, setMode] = useState<string>('--');
   const [scale, setScale] = useState<number>(1);
   const [simConfig, setSimConfig] = useState<number | null>(null);
+  const [ascent, setAscent] = useState<AscentInfo | null>(null);
+  const [snap, setSnap] = useState<Float64Array | null>(null);
+  /** Ship dry mass of the flight the core confirmed; null while there is none. */
+  const [loadedKg, setLoadedKg] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const client = new SimClient();
     clientRef.current = client;
     let raf = 0;
-    client.ready.then((r) => setMode(r.shared ? 'SharedArrayBuffer' : 'postMessage'));
-    const frame = () => {
-      const snap = client.snapshot();
-      if (snap) {
-        setT(snap[SNAP.T]);
-        setSimConfig(snap[SNAP.CONFIG]);
+    client.onError(setError);
+    client.onAscentLoaded((kg) => {
+      setLoadedKg(kg);
+      setScale((s) => Math.min(s, MAX_FLIGHT_TIME_SCALE));
+    });
+    client.ready.then(
+      (r) => {
+        setMode(r.shared ? 'SharedArrayBuffer' : 'postMessage');
+        setAscent(r.ascent ?? null);
+      },
+      (e: Error) => setError(e.message),
+    );
+    let lastHud = -Infinity;
+    const frame = (now: number) => {
+      const latest = client.snapshot();
+      if (latest) {
+        setT(latest[SNAP.T]);
+        setSimConfig(latest[SNAP.CONFIG]);
+        if (now - lastHud >= HUD_PERIOD_MS) {
+          lastHud = now;
+          // Copied: the client writes the next snapshot into the same array.
+          setSnap(latest.slice());
+        }
       }
       raf = requestAnimationFrame(frame);
     };
@@ -49,7 +74,7 @@ export function App() {
     <main style={{ fontFamily: 'ui-monospace, Menlo, monospace', padding: 24, color: '#e6e6e6', background: '#05070a', minHeight: '100vh' }}>
       <h1 style={{ fontSize: 18, fontWeight: 600 }}>Starship Sim · M0（非官方，依公開資料）</h1>
       <p data-testid="integration-status" style={{ color: '#f0b429' }}>
-        尚未整合：各物理、導引與引擎模組目前分別通過自己的測試，還沒有接成一次完整任務模擬（外部稽核後的規格書 §16.9，整合排在 C104–C112）。這個頁面只示範時間軸與快照通道。
+        還不是完整任務：目前只接通助推段，從發射台到熱分離（C112）。Ship 入軌、返航與兩次捕捉還沒有接進來。
       </p>
       <p>
         模擬時間：<span data-testid="sim-time" data-t={t ?? ''}>{formatT(t)}</span>
@@ -60,6 +85,8 @@ export function App() {
         {SCALES.map((s) => (
           <button
             key={s}
+            data-testid={`scale-${s}`}
+            disabled={loadedKg !== null && s > MAX_FLIGHT_TIME_SCALE}
             onClick={() => {
               setScale(s);
               clientRef.current?.send({ type: 'setTimeScale', scale: s });
@@ -75,6 +102,16 @@ export function App() {
           構型：{CONFIGS.configs.v3.label}（本模擬器只提供 V3；V2 數據只用於內部校準與推算）
         </span>
       </p>
+      {error !== null && <p role="alert" data-testid="sim-error" style={{ color: '#ff6b6b' }}>模擬核心回報錯誤：{error}</p>}
+      <FlightHud
+        snap={snap}
+        ascent={ascent}
+        loadedKg={loadedKg}
+        onLoad={(shipDryKg) => {
+          setError(null);
+          clientRef.current?.send({ type: 'loadAscent', shipDryKg });
+        }}
+      />
       <EstimateBanner />
       <VehicleRoles config="v3" />
       <EnginePanel config="v3" />

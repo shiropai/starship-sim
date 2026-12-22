@@ -41,7 +41,7 @@
 //  7. Mask: the mask is exactly the pixels closer than the stated radius to the
 //     pad pixel (WGS84 metres per degree at the pad latitude, recomputed here
 //     from a and 1/f read from the raster's GeoKeys 2057 and 2059, with a equal
-//     to data/vehicle.yaml earth.equatorial_radius); masked pixels equal the
+//     to data/earth.yaml wgs84.a); masked pixels equal the
 //     median of the land pixels of the ring [radius, radius + width) within
 //     1e-4 m.
 //  8. Independent reference (D-20 row; ruling D-20-review-1). Its output,
@@ -170,8 +170,9 @@ const check: Check | null = HAVE_CHECK ? (JSON.parse(readFileSync(CHECK_PATH, 'u
 const vehicle = readText('data/vehicle.yaml');
 const yamlValue = (key: string) => Number(new RegExp(`\\n  ${key}:\\n    value: ([-0-9.e]+)`).exec(vehicle)![1]);
 const PAD = { lon: yamlValue('starbase_longitude'), lat: yamlValue('starbase_latitude') };
-const J2_REPO = yamlValue('j2');
-const EARTH_A = yamlValue('equatorial_radius');
+// Rounded value that tools/c126_egm2008_check.py compares its fit with.
+const J2_ROUNDED = 1.08263e-3;
+const EARTH_A = Number(/\nwgs84:\n  a:\n    value: ([0-9.]+)/.exec(readText('data/earth.yaml'))![1]);
 const rasters = Object.fromEntries(
   Object.entries(meta.outputs).map(([k, o]) => [k, readTiff(readBin(o.file))]),
 ) as Record<'dem_egm2008' | 'wbm' | 'mask' | 'dem_wgs84_masked', Raster>;
@@ -450,27 +451,27 @@ describe('C126 part 1: Starbase terrain data pipeline', () => {
 
   it.skipIf(!HAVE_CHECK)(`8. independent reference: EGM2008 coefficients synthesis against the grid${HAVE_CHECK ? '' : ' — 略過（授權待查證）: egm2008_check.json is not committed'}`, () => {
     const check = JSON.parse(readFileSync(CHECK_PATH, 'utf8')) as Check;
-    expect(rule8(check, J2_REPO, manifest)).toEqual([]);
+    expect(rule8(check, J2_ROUNDED, manifest)).toEqual([]);
     const tilted = clone(check);
     tilted.points.forEach((p, i) => { p.difference_m += 0.01 * i; p.n_grid_m += 0.01 * i; });
-    expect(rule8(tilted, J2_REPO, manifest).length).toBeGreaterThan(0);
-    expect(rule8(check, J2_REPO * 1.001, manifest).length).toBeGreaterThan(0);
+    expect(rule8(tilted, J2_ROUNDED, manifest).length).toBeGreaterThan(0);
+    expect(rule8(check, J2_ROUNDED * 1.001, manifest).length).toBeGreaterThan(0);
     const noFlag = clone(manifest);
     for (const d of noFlag.datasets) if (d.id === 'egm2008_reference_point') delete d.offset_flag;
-    expect(rule8(check, J2_REPO, noFlag).length).toBeGreaterThan(0);
+    expect(rule8(check, J2_ROUNDED, noFlag).length).toBeGreaterThan(0);
     // Ruling 1 broken cases: a 【推導】 flag while the term misses by more than
     // 0.03 m (or the reverse), a W0 other than the cited one, no term at all.
     const z = check.zero_degree_term!;
     const otherFlag = clone(manifest);
     const wrongLabel = z.label === '【推導】' ? '未解釋的系統差' : '【推導】';
     for (const d of otherFlag.datasets) if (d.id === 'egm2008_reference_point') d.offset_flag = `${wrongLabel} test`;
-    expect(rule8(check, J2_REPO, otherFlag).length).toBeGreaterThan(0);
+    expect(rule8(check, J2_ROUNDED, otherFlag).length).toBeGreaterThan(0);
     const wrongW0 = clone(check);
     wrongW0.zero_degree_term!.w0_m2s2 += 0.88;
-    expect(rule8(wrongW0, J2_REPO, manifest).length).toBeGreaterThan(0);
+    expect(rule8(wrongW0, J2_ROUNDED, manifest).length).toBeGreaterThan(0);
     const noTerm = clone(check);
     delete noTerm.zero_degree_term;
-    expect(rule8(noTerm, J2_REPO, manifest).length).toBeGreaterThan(0);
+    expect(rule8(noTerm, J2_ROUNDED, manifest).length).toBeGreaterThan(0);
     // Report the constant part (not a pass condition).
     console.info(`C126: EGM2008 grid - synthesis = ${check.mean_difference_m.toFixed(3)} m, expected from W0 - U0 ${z.w0_u0_part_m.toFixed(3)} m (${z.label}), shape residual ${check.max_residual_after_mean_m.toFixed(4)} m`);
   });

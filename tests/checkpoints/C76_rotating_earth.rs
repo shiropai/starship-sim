@@ -16,7 +16,7 @@
 mod entry_atm;
 use entry_atm::entry_atm;
 use nalgebra::Vector3;
-use starship_core::env::constants::{MU_EARTH, OMEGA_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{EGM2008_GM, WGS84_OMEGA, WGS84_A};
 use starship_core::gnc::entry::{try_density, try_step as step2, EntryModel, EntryState};
 use starship_core::gnc::entry3d::{deriv, try_from_spherical, try_jacobi_point_mass, try_omega, try_step, Aero3, Env3, State3};
 #[path = "../support/gates.rs"]
@@ -27,7 +27,7 @@ const NO_AERO: Aero3 = Aero3 { mass: 1.0, sref: 0.0, cl: 0.0, cd: 0.0 };
 #[test]
 fn c76_energy_integral_in_rotating_frame() {
     let env = Env3 { spin: 1.0, j2: 0.0 };
-    let mut s = try_from_spherical(20f64.to_radians(), -100f64.to_radians(), R_EARTH_EQ + 400e3, 7300.0, 0.5f64.to_radians(), 70f64.to_radians()).unwrap();
+    let mut s = try_from_spherical(20f64.to_radians(), -100f64.to_radians(), WGS84_A + 400e3, 7300.0, 0.5f64.to_radians(), 70f64.to_radians()).unwrap();
     let e0 = try_jacobi_point_mass(&s, 1.0).unwrap();
     let mut worst = 0.0f64;
     for _ in 0..3000 {
@@ -42,7 +42,7 @@ fn c76_energy_integral_in_rotating_frame() {
 #[test]
 fn c76_matches_inertial_integration() {
     let env = Env3 { spin: 1.0, j2: 1.0 };
-    let s0 = try_from_spherical(26f64.to_radians(), -97f64.to_radians(), R_EARTH_EQ + 120e3, 7400.0, -1f64.to_radians(), 95f64.to_radians()).unwrap();
+    let s0 = try_from_spherical(26f64.to_radians(), -97f64.to_radians(), WGS84_A + 120e3, 7400.0, -1f64.to_radians(), 95f64.to_radians()).unwrap();
     let (dt, n) = (0.5, 4000);
     let mut s = s0;
     for _ in 0..n {
@@ -61,7 +61,7 @@ fn c76_matches_inertial_integration() {
         v += (k1v + (k2v + k3v) * 2.0 + k4v) * (dt / 6.0);
     }
     let t = dt * n as f64;
-    let (c, sn) = ((OMEGA_EARTH * t).cos(), (OMEGA_EARTH * t).sin());
+    let (c, sn) = ((WGS84_OMEGA * t).cos(), (WGS84_OMEGA * t).sin());
     let rot = |x: &Vector3<f64>| Vector3::new(c * x.x + sn * x.y, -sn * x.x + c * x.y, x.z);
     let r_e = rot(&r);
     let v_e = rot(&v) - w.cross(&r_e);
@@ -80,16 +80,16 @@ fn c76_reduces_to_planar_model() {
     let env = Env3 { spin: 0.0, j2: 0.0 };
     let (h0, v0, g0) = (121_920.0, 7400.0, -0.8f64.to_radians());
     let mut p = EntryState { h: h0, range: 0.0, v: v0, gamma: g0 };
-    let mut s = try_from_spherical(0.0, 0.0, R_EARTH_EQ + h0, v0, g0, 90f64.to_radians()).unwrap();
+    let mut s = try_from_spherical(0.0, 0.0, WGS84_A + h0, v0, g0, 90f64.to_radians()).unwrap();
     let atm = entry_atm();
-    let rho = |r: &Vector3<f64>| try_density(r.norm() - R_EARTH_EQ, &atm).unwrap();
+    let rho = |r: &Vector3<f64>| try_density(r.norm() - WGS84_A, &atm).unwrap();
     let dt = 0.05;
     for _ in 0..12_000 {
         p = step2(&p, 0.0, &planar, dt, &atm).unwrap();
         s = try_step(&s, &a, 0.0, env, &rho, dt).unwrap();
     }
-    let h = s.r.norm() - R_EARTH_EQ;
-    let range = R_EARTH_EQ * s.r.y.atan2(s.r.x);
+    let h = s.r.norm() - WGS84_A;
+    let range = WGS84_A * s.r.y.atan2(s.r.x);
     let (dh, dx, dv) = ((h - p.h).abs(), (range - p.range).abs(), (s.v.norm() - p.v).abs());
     println!("C76: 3-DOF (Ω = 0) vs planar after 600 s: h {:.0} m, v {:.1} m/s; |Δh| {dh:.2e} m, |Δrange| {dx:.2e} m, |Δv| {dv:.2e} m/s", p.h, p.v);
     gates::gate("C76.planar_altitude", dh);
@@ -102,8 +102,8 @@ fn c76_reduces_to_planar_model() {
 /// (Lu & Rao 2004 eqs. 4–6 in dimensional form). `sign5` is the sign of the
 /// sin γ cos ψ sin φ term of eq. (5).
 fn lu_rao(lat: f64, r: f64, v: f64, g: f64, psi: f64, lift: f64, drag: f64, sigma: f64, sign5: f64) -> [f64; 3] {
-    let w = OMEGA_EARTH;
-    let gr = MU_EARTH / (r * r);
+    let w = WGS84_OMEGA;
+    let gr = EGM2008_GM / (r * r);
     let (sg, cg, sp, cp, sf, cf) = (g.sin(), g.cos(), psi.sin(), psi.cos(), lat.sin(), lat.cos());
     let vd = -drag - gr * sg + w * w * r * cf * (sg * cf - cg * sf * cp);
     let gd = (lift * sigma.cos() + (v * v / r - gr) * cg) / v + 2.0 * w * cf * sp + w * w * r * cf * (cg * cf + sign5 * sg * cp * sf) / v;
@@ -137,7 +137,7 @@ fn c76_vector_model_equals_spherical_equations() {
     let (mut worst, mut worst_printed) = (0.0f64, 0.0f64);
     for (k, &(lat, psi, g, sigma)) in [(20.0, 70.0, -1.0, 0.0), (-35.0, 200.0, 3.0, 40.0), (50.0, 320.0, -10.0, -60.0), (5.0, 10.0, 20.0, 90.0)].iter().enumerate() {
         let (lat, psi, g, sigma): (f64, f64, f64, f64) = (f64::to_radians(lat), f64::to_radians(psi), f64::to_radians(g), f64::to_radians(sigma));
-        let (r, v, rho) = (R_EARTH_EQ + 70e3, 6000.0, 1e-4);
+        let (r, v, rho) = (WGS84_A + 70e3, 6000.0, 1e-4);
         let q = 0.5 * rho * v * v * a.sref / a.mass;
         let p = projected(lat, 0.3 * k as f64, r, v, g, psi, &a, rho, sigma);
         let l = lu_rao(lat, r, v, g, psi, q * a.cl, q * a.cd, sigma, 1.0);
