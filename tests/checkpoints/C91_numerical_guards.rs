@@ -14,6 +14,9 @@
 //! extrapolating to the flip altitude; (7) the tank step refuses a full tank
 //! or a negative mass and stays finite with an empty liquid or gas node.
 
+#[path = "../support/entry_atm.rs"]
+mod entry_atm;
+use entry_atm::entry_atm;
 use starship_core::aero::newtonian::cp_max;
 use starship_core::fluid::slosh::SloshPendulum;
 use starship_core::gnc::entry::{try_predict, EntryModel, EntryState};
@@ -134,26 +137,3 @@ fn c91_tank_refuses_inputs_that_divided_by_zero() {
     }
 }
 
-/// Test atmosphere for the entry functions (D-39: they take it from the
-/// caller). Test input, not a physical claim: Flight 10's day inputs from
-/// data/entry.yaml space_weather and the Starbase coordinates of
-/// data/vehicle.yaml; only bit identity / error behaviour is checked here.
-fn entry_atm() -> starship_core::env::dispersion::NominalAtmosphere {
-    use starship_core::env::dispersion::{AtmosphereConfig, NominalAtmosphere};
-    use starship_core::env::nrlmsise00::SpaceWeather;
-    let rd = |p: &str| -> serde_yaml::Value { serde_yaml::from_str(&std::fs::read_to_string(format!("{}/../data/{p}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap() };
-    let (e, v) = (rd("entry.yaml"), rd("vehicle.yaml"));
-    let sw = &e["space_weather"]["flight10"];
-    let f = |k: &str| sw[k]["value"].as_f64().unwrap();
-    let t_plus = e["interface_states"]["flight10"]["t_plus"]["value"].as_f64().unwrap();
-    // entry day 2025-08-27 (data/entry.yaml space_weather.flight10.f107 note): day 239
-    let note = sw["f107"]["note"].as_str().unwrap();
-    let i = note.find("entry day ").unwrap() + "entry day ".len();
-    let (y, m, d): (i32, usize, i32) = (note[i..i + 4].parse().unwrap(), note[i + 5..i + 7].parse().unwrap(), note[i + 8..i + 10].parse().unwrap());
-    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
-    let cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-    let doy = cum[m - 1] + d + i32::from(leap && m > 2);
-    let space_weather = SpaceWeather { iyd: (y % 100) * 1000 + doy, sec: (f("launch_utc_seconds_of_day") + t_plus).rem_euclid(86_400.0), f107a: f("f107a"), f107: f("f107"), ap: [f("ap"); 7] };
-    let ls = &v["launch_site"];
-    NominalAtmosphere { cfg: AtmosphereConfig { space_weather, glat_deg: ls["starbase_latitude"]["value"].as_f64().unwrap(), glong_deg: ls["starbase_longitude"]["value"].as_f64().unwrap() } }
-}

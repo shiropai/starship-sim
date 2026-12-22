@@ -24,52 +24,26 @@
 //! twice). Entry location: 【找不到】 — no sourced splashdown or hazard-area
 //! coordinates for Flights 10–15 were found (SpaceX pages say only "Indian
 //! Ocean"; the FAA statements give hazard areas without coordinates), so the
-//! site is a stand-in pending the supervisor's answer (ENTRY_SITE_FLAG) and
-//! the C50 entry results are report-only.
+//! site is Starbase as a stand-in, flagged (ENTRY_SITE_FLAG), and the C50
+//! entry results are report-only (D-39 review 2 ruling).
 //! C73 (spec §16): this checkpoint is 待補依據. Values that are now unverified are
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
 
 #[path = "../support/c95_checks.rs"]
 mod c95_checks;
+#[path = "../support/entry_atm.rs"]
+mod entry_atm;
+use entry_atm::atmospheres;
 use nalgebra::Vector3;
 use starship_core::aero::newtonian::{cylinder, force_over_q};
 use starship_core::determinism::SplitMix64;
-use starship_core::env::dispersion::{AtmosphereConfig, ExtremeRow, NominalAtmosphere, TrueAtmosphere};
-use starship_core::env::nrlmsise00::SpaceWeather;
+use starship_core::env::dispersion::{NominalAtmosphere, TrueAtmosphere};
 use starship_core::gnc::entry::{try_guidance, try_loads, try_step, EntryModel, EntryState};
 
 /// Entry location used for the NRLMSISE-00 part of both atmospheres.
 const ENTRY_SITE_FLAG: &str =
-    "【找不到】 entry location of Flights 10-15 not found from a sourced document; Starbase coordinates (data/vehicle.yaml) used as a stand-in pending the supervisor's ruling; C50 entry results report-only";
-
-fn day_of_year(y: i32, m: usize, d: i32) -> i32 {
-    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
-    let cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-    cum[m - 1] + d + i32::from(leap && m > 2)
-}
-
-/// Guidance and truth atmospheres for Flight 10's entry day (data/entry.yaml
-/// space_weather.flight10; entry UTC = launch + interface_states t_plus).
-fn atmospheres(e: &serde_yaml::Value, v: &serde_yaml::Value) -> (NominalAtmosphere, TrueAtmosphere) {
-    let sw = &e["space_weather"]["flight10"];
-    let f = |k: &str| sw[k]["value"].as_f64().unwrap();
-    let note = sw["f107"]["note"].as_str().unwrap();
-    let i = note.find("entry day ").expect("f107 note names the entry day") + "entry day ".len();
-    let (y, m, d): (i32, usize, i32) = (note[i..i + 4].parse().unwrap(), note[i + 5..i + 7].parse().unwrap(), note[i + 8..i + 10].parse().unwrap());
-    let t_plus = e["interface_states"]["flight10"]["t_plus"]["value"].as_f64().unwrap();
-    let space_weather = SpaceWeather { iyd: (y % 100) * 1000 + day_of_year(y, m, d), sec: (f("launch_utc_seconds_of_day") + t_plus).rem_euclid(86_400.0), f107a: f("f107a"), f107: f("f107"), ap: [f("ap"); 7] };
-    let ls = &v["launch_site"];
-    let cfg = AtmosphereConfig { space_weather, glat_deg: ls["starbase_latitude"]["value"].as_f64().unwrap(), glong_deg: ls["starbase_longitude"]["value"].as_f64().unwrap() };
-    let ext = yaml("reference/tm2008_ksc_density_extremes.yaml");
-    let rows = ext["rows"]
-        .as_sequence()
-        .unwrap()
-        .iter()
-        .map(|r| ExtremeRow { altitude_km: r["altitude_km"].as_f64().unwrap(), max_percent: r["max_percent"].as_f64().unwrap(), min_percent: r["min_percent"].as_f64().unwrap() })
-        .collect();
-    (NominalAtmosphere { cfg }, TrueAtmosphere { cfg, density_sigmas: 0.0, rows })
-}
+    "【找不到】 entry location of Flights 10-15 not found from a sourced document; Starbase coordinates (data/vehicle.yaml) used as a stand-in (D-39 review 2 ruling); C50 entry results report-only";
 
 fn yaml(p: &str) -> serde_yaml::Value {
     let text = std::fs::read_to_string(format!("{}/../data/{p}", env!("CARGO_MANIFEST_DIR"))).unwrap();
@@ -159,7 +133,7 @@ fn c50_nominal_and_monte_carlo() {
     // if even 0.75 × peak exceeds the limit.
     let verdict = |q: f64| c95_checks::heat_verdict(q, heat_lim);
 
-    let (guid, sim) = atmospheres(&e, &v);
+    let (guid, sim) = atmospheres("flight10");
     println!("C50: entry site: {ENTRY_SITE_FLAG}");
     let nom = fly(&e, &model, &model, s0, &guid, &sim);
     println!("C50: nominal: flip miss {:.1} m, peak heat {:.0} kW/m² ({} the {:.0} kW/m² limit), peak q {:.1} kPa", nom.miss, nom.heat_max / 1e3, verdict(nom.heat_max), heat_lim / 1e3, nom.q_max / 1e3);

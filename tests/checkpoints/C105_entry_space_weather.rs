@@ -24,63 +24,15 @@
 //! interface state from data/entry.yaml interface_states. The site is
 //! Starbase (data/vehicle.yaml launch_site), as in C105 part 1.
 
-use starship_core::env::dispersion::{try_faired, AtmosphereConfig, ExtremeRow, NominalAtmosphere, TrueAtmosphere};
-use starship_core::env::nrlmsise00::SpaceWeather;
+#[path = "../support/entry_atm.rs"]
+mod entry_atm;
+use entry_atm::{density_cv, msis_day, site, space_weather};
+use starship_core::env::dispersion::{try_faired, NominalAtmosphere, TrueAtmosphere};
 use starship_core::gnc::entry::{try_density, try_guidance, try_loads, try_predict, try_step, EntryModel, EntryState};
 
 fn yaml(path: &str) -> serde_yaml::Value {
     let text = std::fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
     serde_yaml::from_str(&text).unwrap()
-}
-
-fn day_of_year(y: i32, m: u32, d: u32) -> i32 {
-    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
-    let cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-    cum[(m - 1) as usize] + d as i32 + i32::from(leap && m > 2)
-}
-
-/// Entry date (from the f107 note, "... the day before the entry day
-/// YYYY-MM-DD UTC") and the day before it, as ISO strings.
-fn entry_dates(e: &serde_yaml::Value, flight: &str) -> (String, (i32, u32, u32)) {
-    let note = e["space_weather"][flight]["f107"]["note"].as_str().unwrap();
-    let i = note.find("entry day ").expect("f107 note names the entry day") + "entry day ".len();
-    let date = note[i..i + 10].to_string();
-    let ymd = (date[0..4].parse().unwrap(), date[5..7].parse().unwrap(), date[8..10].parse().unwrap());
-    (date, ymd)
-}
-
-fn space_weather(flight: &str) -> SpaceWeather {
-    let e = yaml("data/entry.yaml");
-    let sw = &e["space_weather"][flight];
-    let v = |k: &str| sw[k]["value"].as_f64().unwrap();
-    let (_, (y, m, d)) = entry_dates(&e, flight);
-    let t_plus = e["interface_states"][flight]["t_plus"]["value"].as_f64().unwrap();
-    let sec = (v("launch_utc_seconds_of_day") + t_plus).rem_euclid(86_400.0);
-    SpaceWeather { iyd: (y % 100) * 1000 + day_of_year(y, m, d), sec, f107a: v("f107a"), f107: v("f107"), ap: [v("ap"); 7] }
-}
-
-fn site(sw: SpaceWeather) -> AtmosphereConfig {
-    let v = yaml("data/vehicle.yaml");
-    let ls = &v["launch_site"];
-    AtmosphereConfig {
-        space_weather: sw,
-        glat_deg: ls["starbase_latitude"]["value"].as_f64().unwrap(),
-        glong_deg: ls["starbase_longitude"]["value"].as_f64().unwrap(),
-    }
-}
-
-fn extremes() -> Vec<ExtremeRow> {
-    let y = yaml("data/reference/tm2008_ksc_density_extremes.yaml");
-    y["rows"]
-        .as_sequence()
-        .unwrap()
-        .iter()
-        .map(|r| ExtremeRow {
-            altitude_km: r["altitude_km"].as_f64().unwrap(),
-            max_percent: r["max_percent"].as_f64().unwrap(),
-            min_percent: r["min_percent"].as_f64().unwrap(),
-        })
-        .collect()
 }
 
 const FLIGHTS: [&str; 4] = ["flight10", "flight11", "flight13", "flight15"];
@@ -137,7 +89,7 @@ fn c105_entry_guidance_and_truth_are_separate() {
 
     // Simulation steps with the truth: a +1σ density changes the step, the
     // guidance answer stays the same bits.
-    let rows = extremes();
+    let rows = density_cv();
     let truth0 = TrueAtmosphere { cfg: site(space_weather("flight10")), density_sigmas: 0.0, rows: rows.clone() };
     let truth1 = TrueAtmosphere { cfg: site(space_weather("flight10")), density_sigmas: 1.0, rows };
     let s_low = EntryState { h: 70_000.0, ..s0 };
@@ -172,7 +124,7 @@ fn c105_entry_indices_are_sourced() {
             let src: Vec<&str> = sw[k]["sources"].as_sequence().unwrap().iter().map(|s| s.as_str().unwrap()).collect();
             assert!(src.contains(&"CELESTRAK_SW"), "{f}.{k} sources {src:?}");
         }
-        let (date, (y, m, d)) = entry_dates(&e, f);
+        let (date, (y, m, d)) = msis_day(f);
         // Day before the entry day.
         let (py, pm, pd) = if d > 1 {
             (y, m, d - 1)
