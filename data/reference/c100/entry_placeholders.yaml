@@ -10,6 +10,8 @@
 #   superseded        - entry.yaml already replaced the placeholder's role with a sourced/analog model.
 #   primary_cited_not_yet_read - a primary source is known but was not read; no number.
 #   unverified        - nothing usable found; no number; `search_log` lists what was checked.
+# placeholder_removed: true - entry.yaml no longer has this placeholder (rulings 31 and 33,
+#                       2026-12-22); the record of the D-21 search is kept, `replaced_by` says what stands there now.
 # Every record with a number cites title, publisher, date, url and page.
 # Gemini G-07 (same scope) was not delivered when this file was written; the cross-check is open.
 meta:
@@ -63,6 +65,8 @@ sources:
 
 records:
   - path: vehicle.entry_mass
+    placeholder_removed: true
+    replaced_by: "no single value: Ship dry mass + vehicle.header_tank_propellant + main-tank residual, one sum per case (rulings 31 and 33)"
     placeholder: 120000
     unit: kg
     verdict: unverified
@@ -173,6 +177,8 @@ records:
     search_log: "D-21 2026-12-12: a vehicle capability (landing-burn thrust, mass, propellant, flap authority); entry.yaml note R4-3 already says it needs landing-burn data (C76). No source states the Ship's correctable range error. Not derivable here because entry_mass and the landing propellant are unverified."
 
   - path: limits.dynamic_pressure
+    placeholder_removed: true
+    replaced_by: "nothing: still unverified; C50 reports the value and does not judge it (ruling 33)"
     placeholder: 30000
     unit: Pa
     verdict: unverified
@@ -189,6 +195,8 @@ records:
     note: "One of the 17 placeholders counted by the audit. C95 removed it; entry.yaml limits.heat_flux_tps (analog, 358 kW/m^2 = eps sigma T^4 from TPSX RCG emissivity and multiple-use temperature limit) replaces it. Nothing left to verify."
 
   - path: monte_carlo.sigma_fpa
+    placeholder_removed: true
+    replaced_by: "analog from G-07 row 13: Orion entry Monte Carlo (Rea and Putnam 2007, Table 1), 1 sigma"
     placeholder: 0.1
     unit: deg
     verdict: unverified
@@ -196,6 +204,8 @@ records:
     search_log: "D-21 2026-12-12: no Starship entry-interface dispersion published. The four flights in entry.yaml span -0.707 to -0.903 deg, but they are different missions, not a dispersion about one target. NTRS API queries 'Orion entry interface flight path angle dispersion Monte Carlo' (0 results) and 'space shuttle entry interface dispersions flight path angle' (1 result, 19750021093, TPS weight study, not dispersions). JOOSTEN_1985 Figures 2-3 show the Shuttle entry corridor and target lines, not a dispersion."
 
   - path: monte_carlo.sigma_speed
+    placeholder_removed: true
+    replaced_by: "analog from G-07 row 14: Orion entry Monte Carlo (Rea and Putnam 2007, Table 1), 1 sigma"
     placeholder: 20
     unit: m/s
     verdict: unverified
@@ -203,6 +213,8 @@ records:
     search_log: "D-21 2026-12-12: as monte_carlo.sigma_fpa (same NTRS queries, same result). The webcast speed at the crossing has a fit sigma of 0.01 m/s (entry.yaml interface_states), which is measurement scatter, not a navigation or deorbit-burn dispersion."
 
   - path: monte_carlo.density_scale
+    removed_from_entry_yaml: true
+    replaced_by: "removed: C50 draws a number of sigmas for the height-dependent table of dispersions (C76, ruling 33)"
     placeholder: 0.1
     unit: "1"
     verdict: superseded
@@ -211,6 +223,8 @@ records:
     note: "entry.yaml dispersions (C76) already defines the density dispersion from NASA/TM-2008-215633 Table 3-14 (KSC columns, data/reference/tm2008_ksc_density_extremes.yaml) through env::dispersion, sigma(h) = max(|max|,|min|)/3. The uniform +/-10 % placeholder has no role left once C76 uses that model; nothing to source."
 
   - path: monte_carlo.aero_scale
+    placeholder_removed: true
+    replaced_by: "analog from G-07 row 16: LifeSat drag dispersion (NASA CR-185706), 1 sigma; the lift value has no source of its own"
     placeholder: 0.05
     unit: "1"
     verdict: unverified

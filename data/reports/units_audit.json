@@ -27,14 +27,14 @@
    "exact": true
   }
  },
- "total": 602,
+ "total": 603,
  "by_kind": {
   "none": 1,
   "numerical": 49,
-  "physical": 552
+  "physical": 553
  },
  "by_class": {
-  "si": 462,
+  "si": 463,
   "accepted": 92,
   "converted": 22,
   "nonconforming": 26,
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 143
+   "count": 142
   },
   "%": {
    "class": "accepted",
@@ -402,7 +402,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 23
+   "count": 25
   },
   "kg m^2": {
    "class": "si",

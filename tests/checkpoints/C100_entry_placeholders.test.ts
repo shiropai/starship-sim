@@ -5,8 +5,10 @@
 //  (1) every parameter in data/entry.yaml that is unverified and carries a
 //      placeholder has exactly one record, and the records number 17 in all
 //      (spec §16.9 count; limits.heat_flux, removed by C95, keeps a record
-//      marked removed_from_entry_yaml);
-//  (2) each record's placeholder and unit equal entry.yaml's;
+//      marked removed_from_entry_yaml); a record marked placeholder_removed
+//      (rulings 31 and 33) names an entry.yaml path that has no placeholder any
+//      more and says what replaced it;
+//  (2) each live record's placeholder and unit equal entry.yaml's;
 //  (3) a number appears only with verdict sourced_in_file, derived or analog;
 //      unverified and primary_cited_not_yet_read records have no number, and an
 //      unverified record has a dated search_log; superseded and
@@ -55,15 +57,21 @@ function placeholders(doc: Obj, prefix = ''): string[] {
 }
 
 const recs = (doc: Obj) => (doc.records as Obj[]) ?? [];
+const isLive = (r: Obj) => r.removed_from_entry_yaml !== true && r.placeholder_removed !== true;
 
 function rule1(doc: Obj): string[] {
   const e: string[] = [];
   const want = placeholders(entry);
-  const live = recs(doc).filter((r) => r.removed_from_entry_yaml !== true).map((r) => r.path as string);
+  const live = recs(doc).filter(isLive).map((r) => r.path as string);
   for (const p of want) if (live.filter((x) => x === p).length !== 1) e.push(`${p}: ${live.filter((x) => x === p).length} records`);
   for (const p of live) if (!want.includes(p)) e.push(`${p}: record for a path that is not an unverified placeholder in entry.yaml`);
   for (const r of recs(doc).filter((r) => r.removed_from_entry_yaml === true))
     if (at(entry, r.path as string) !== undefined) e.push(`${r.path}: marked removed but still in entry.yaml`);
+  for (const r of recs(doc).filter((r) => r.placeholder_removed === true)) {
+    const n = at(entry, r.path as string);
+    if (!isObj(n) || 'placeholder' in n) e.push(`${r.path}: marked placeholder_removed but entry.yaml ${isObj(n) ? 'still has one' : 'has no such path'}`);
+    if (typeof r.replaced_by !== 'string' || r.replaced_by.length === 0) e.push(`${r.path}: no replaced_by`);
+  }
   if (recs(doc).length !== 17) e.push(`${recs(doc).length} records, spec counts 17`);
   return e;
 }
@@ -71,7 +79,7 @@ function rule1(doc: Obj): string[] {
 function rule2(doc: Obj): string[] {
   const e: string[] = [];
   for (const r of recs(doc)) {
-    if (r.removed_from_entry_yaml === true) continue;
+    if (!isLive(r)) continue;
     const n = at(entry, r.path as string);
     if (!isObj(n)) { e.push(`${r.path}: not in entry.yaml`); continue; }
     if (n.placeholder !== r.placeholder) e.push(`${r.path}: placeholder ${r.placeholder} vs entry.yaml ${n.placeholder}`);
@@ -204,6 +212,8 @@ describe('C100 entry.yaml placeholder records (D-21)', () => {
     const breaks: [(d: Obj) => string[], (d: Obj) => void][] = [
       [rule1, (d) => { d.records = recs(d).filter((r) => r.path !== 'vehicle.nose_radius'); }],
       [rule1, (d) => { d.records = recs(d).filter((r) => r.path !== 'limits.heat_flux'); }],
+      [rule1, (d) => { recs(d).find((r) => r.path === 'entry.flip_altitude')!.placeholder_removed = true; }],
+      [rule1, (d) => { delete recs(d).find((r) => r.path === 'vehicle.entry_mass')!.replaced_by; }],
       [rule2, (d) => { recs(d).find((r) => r.path === 'entry.flip_altitude')!.placeholder = 900; }],
       [rule3, (d) => { recs(d).find((r) => r.path === 'entry.target_range')!.candidate = { value: 2.2e6, unit: 'm' }; }],
       [rule3, (d) => { recs(d).find((r) => r.path === 'limits.flip_miss')!.search_log = 'none'; }],

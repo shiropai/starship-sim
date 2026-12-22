@@ -1,0 +1,42 @@
+# Ruling 30 (docs/reviews/ruling-2026-12-22-ad-pad2-arms.md): how the Pad 2 catch
+# arms are driven, and whether a non-flight test video after the change to
+# electric actuators can be measured for their speed.
+# Result: actuator type found (primary source); speed and response time 【找不到】.
+# Flight videos are not used here: arm motion on held-out flights is not looked at.
+
+item: pad2.catch_arms.actuation
+searched: 2026-12-22
+
+actuator_type:
+  value: electromechanical
+  status: sourced
+  kind: primary
+  source: "data/tower.yaml S3A_V3_UPDATE (SpaceX, Introducing Starship V3): shorter arms for faster motion; main actuators changed from hydraulic to electromechanical"
+
+arm_speed:
+  value: null
+  unit: deg/s
+  status: unverified
+  label: 【找不到】
+
+documents:
+  nsf_2026_04:
+    title: "NASASpaceflight, April 2026 article on the Pad 2 refinements before Booster 19"
+    url: https://www.nasaspaceflight.com/2026/04/spacex-refinements-starbase-pad-2-booster-19/
+    kind: secondary
+    read: 2026-12-22
+    finding: "Says the actuators were changed to electric ones and that the arms are fast even in the first operations after the swap. No number. Its embedded video IEQRPAZzaW4 is titled as a deluge test; not checked for arm motion."
+  nsf_2026_05:
+    title: "NASASpaceflight, May 2026 article on the first launch from the pad"
+    url: https://www.nasaspaceflight.com/2026/05/spacex-starship-pad-first-launch/
+    kind: secondary
+    read: 2026-12-22
+    finding: "Says the arms are electromechanical. No number. Its embedded video vYmJ3H_Mhog is a pre-flight update; not checked for arm motion."
+
+searches:
+  - "web search 2026-12-22: Starbase Pad 2 chopsticks swing test, new electric actuators, April 2026 video: no measurable video identified"
+  - "web search 2026-12-22: arm open and close speed test video, electric actuators, 2026: no measurable video identified"
+
+open:
+  - "The two embedded videos have not been watched for arm motion."
+  - "Analogs: ruling 30 needs at least two electric mechanisms with the whole drive train and a large moving inertia, giving a range. None collected yet, so arms.actuator_lag stays unverified."
