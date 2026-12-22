@@ -85,7 +85,7 @@ pending_allocation:
   conditions:
     flight16_ascent_all_engines_nominal: false # engine icons of the official webcast only
     flight16_is_v3: false # first-party source
-    flight13_ascent_overlay_readable: false
+    flight13_ascent_overlay_readable: true # supervisor advice-2026-12-22 section 5: speed and 0.1 km altitude to MECO
     supervisor_confirmed: false
   rows:
     - { id: A6,  item: "V3 ascent timeline, hold-out", calibrate: [], validate: [flight15, flight16], boundary: [], tunable: [], gate: interval, report_only_intervals: [meco_to_hot_staging] }
