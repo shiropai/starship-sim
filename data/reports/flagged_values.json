@@ -108,6 +108,12 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "path": "raptor.rvac3.area_ratio",
+   "status": "simulated",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
    "path": "flights.flight11.orbit.apogee_altitude",
    "status": "unofficial",
    "via": []

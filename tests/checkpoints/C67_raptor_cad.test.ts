@@ -1,11 +1,10 @@
 // C67 — Raptor 3 sea-level and RVac 3 CAD with a quarter cut (spec §15.5).
 // Pass: (1) the area ratio of the built nozzle, (exit radius / throat radius)²,
 // equals the L1/L2 model inputs in vehicle.yaml (raptor3 34.34, analog; rvac3
-// 81.57, calibrated) within 0.1 %; (2) the sea-level engine's largest
+// 107.7, from the official exit diameter) within 0.1 %; (2) the sea-level engine's largest
 // diameter (nozzle exit plus display wall) matches the published 1.3 m (S15)
 // within 0.5 % and its height the published 2.9 m (S15) within 0.5 %; the RVac
-// exit diameter (2.00 m) is not published and is labelled derived in the JSON
-// check below; (3) each quarter-cut model removes one quarter of the volume
+// exit diameter equals the published 2.3 m (S15; ruling 27, MA-005) within 1 mm; (3) each quarter-cut model removes one quarter of the volume
 // (75 % kept, ±0.5 %); (4) every GLB validates with 0 errors.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -36,9 +35,10 @@ describe('C67 Raptor CAD', () => {
     expect(Math.abs(e.total_height / veh.raptor.raptor3.height.value - 1)).toBeLessThanOrEqual(0.005);
     expect(veh.raptor.raptor3.diameter.status).toBe('sourced');
   });
-  it('RVac exit diameter is derived, not published', () => {
-    expect(veh.raptor.rvac3.area_ratio.status).toBe('calibrated');
-    expect(2 * info.rvac3.exit_radius_geometry).toBeCloseTo(2 * 0.1107948 * Math.sqrt(veh.raptor.rvac3.area_ratio.value), 3);
+  it('RVac exit diameter equals the published 2.3 m', () => {
+    expect(veh.raptor.rvac3.area_ratio.status).toBe('simulated');
+    expect(veh.raptor.rvac3.exit_diameter.status).toBe('sourced');
+    expect(Math.abs(2 * info.rvac3.exit_radius_geometry - veh.raptor.rvac3.exit_diameter.value)).toBeLessThan(1e-3);
   });
   it('quarter cut keeps three quarters', () => {
     for (const n of ['raptor3_sl', 'rvac3']) expect(Math.abs(info[n].quarter_volume_fraction - 0.75)).toBeLessThan(0.005);
