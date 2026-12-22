@@ -13,7 +13,10 @@
 //! 0.4 % in all rows); the specific heat of real air adds about 4 %; the rest
 //! is unexplained. So nothing supports the assumption that the formula is at
 //! most 25 % low, and C50 may not call the nose "below" with q/0.75. C76
-//! cannot be ticked with this item failed.
+//! can be ticked only when a new axisymmetric measurement passes with gates
+//! committed first, decision 0009 states the range of use and records this
+//! failure, this record and test stay, the other parts are complete, and the
+//! owner agrees to the wording (ruling 46 section 7).
 //!
 //! Pass, except (1):
 //!  (1) FAILED, see above. NASA TN D-5121 table I, MEASURED, nine blunt bodies at Mach 8 and
