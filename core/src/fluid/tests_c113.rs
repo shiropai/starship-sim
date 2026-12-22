@@ -2,11 +2,6 @@
 // fluid::settling and fluid::slosh against independent solutions, measured
 // pipe-friction data and analytic limits.
 //
-// The first item carries #[cfg(test)] on purpose: the C73 literal audit
-// (tests/checkpoints/C73_first_principle.test.ts) reads only the text before
-// the first "#[cfg(test)]" of a file, and this file is only compiled for
-// tests (it is included from mod.rs with `#[cfg(test)] mod tests_c113;`).
-//
 // Sources
 // -------
 // * Nikuradse, J. (1933), "Strömungsgesetze in rauhen Rohren", VDI
@@ -59,7 +54,6 @@
 // Tolerances are fixed before the runs and derived at each test. RK4
 // convergence tests use the Richardson bound of D-67:
 //   |y_fine − exact| ≤ S |y_coarse − y_fine| / (2⁴ − 1), S = 2 (chosen).
-#[cfg(test)]
 use super::pipe::{friction_factor, pressure_drop, NEWTON_STEPS, RE_LAMINAR};
 use super::settling::reorientation::{settle_time, ullage_velocity, BO_CRIT};
 use super::slosh::{first_mode_omega, xi11, SloshPendulum};

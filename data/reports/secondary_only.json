@@ -1,6 +1,4 @@
 {
  "note": "Sourced values whose every source is secondary or a cited primary not yet read, in every data file (C73, C94; C62 fails on displayed values in this list).",
- "paths": [
-  "sensors.yaml:sensors[16].basis"
- ]
+ "paths": []
 }
