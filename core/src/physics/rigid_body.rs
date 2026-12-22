@@ -207,3 +207,16 @@ pub fn try_derivative(s: &BodyState, inertia: &Matrix3<f64>, inertia_inv: &Matri
     finite_result("derivative", d.dr.iter().chain(d.dv.iter()).chain(d.dq.coords.iter()).chain(d.dw.iter()).chain(core::iter::once(&d.dm)))?;
     Ok(d)
 }
+
+/// C92 (D-15): integrator and contact errors pass into the crate-wide checked
+/// error (the same three kinds), so callers that use `crate::check::InputError`
+/// can propagate them with `?`.
+impl From<InputError> for crate::check::InputError {
+    fn from(e: InputError) -> Self {
+        match e {
+            InputError::NotFinite(n) => crate::check::InputError::NotFinite(n),
+            InputError::OutOfDomain(n) => crate::check::InputError::OutOfDomain(n),
+            InputError::NonFiniteResult(n) => crate::check::InputError::NonFiniteResult(n),
+        }
+    }
+}

@@ -10,7 +10,7 @@
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::{J2, MU_EARTH, R_EARTH_EQ};
 use starship_core::env::gravity::{accel, point_mass};
-use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, try_rk4_step, BodyState, Loads};
 #[path = "../support/gates.rs"]
 mod gates;
 
@@ -49,10 +49,10 @@ fn run(dt: f64, j2: bool) -> (f64, f64) {
     let steps = (period / dt).ceil() as usize;
     let (mut de, mut dh) = (0.0f64, 0.0f64);
     for i in 0..steps {
-        s = rk4_step(i as f64 * dt, &s, dt, |_, x| {
+        s = try_rk4_step(i as f64 * dt, &s, dt, |_, x| {
             let a = if j2 { accel(&x.r) } else { point_mass(&x.r) };
-            try_derivative(x, &inertia, &inertia, &Loads { accel_eci: a, ..Default::default() }).unwrap()
-        });
+            try_derivative(x, &inertia, &inertia, &Loads { accel_eci: a, ..Default::default() })
+        }).unwrap();
         de = de.max(((energy(&s) - e0) / e0).abs());
         dh = dh.max(((mom(&s) - h0) / h0).abs());
     }

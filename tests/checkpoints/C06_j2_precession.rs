@@ -10,7 +10,7 @@
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::{J2, MU_EARTH, R_EARTH_EQ};
 use starship_core::env::gravity::accel;
-use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, try_rk4_step, BodyState, Loads};
 
 fn raan(s: &BodyState) -> f64 {
     let h = s.r.cross(&s.v);
@@ -38,10 +38,10 @@ fn c06_j2_nodal_precession() {
     let mut last_raan: Option<f64> = None;
     for i in 0..steps {
         let prev = s;
-        s = rk4_step(t, &s, h, |_, x| {
+        s = try_rk4_step(t, &s, h, |_, x| {
             let loads = Loads { accel_eci: accel(&x.r), ..Default::default() };
-            try_derivative(x, &inertia, &inertia, &loads).unwrap()
-        });
+            try_derivative(x, &inertia, &inertia, &loads)
+        }).unwrap();
         let t_new = (i + 1) as f64 * h;
         if prev.r.z < 0.0 && s.r.z >= 0.0 {
             // Linear interpolation to the crossing time; Ω from the new state.

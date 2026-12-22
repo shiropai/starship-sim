@@ -10,7 +10,7 @@
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::MU_EARTH;
 use starship_core::env::gravity::point_mass;
-use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, try_rk4_step, BodyState, Loads};
 #[path = "../support/gates.rs"]
 mod gates;
 
@@ -33,10 +33,10 @@ fn c05_circular_orbit_100_revs() {
     let (mut de_max, mut dh_max) = (0.0f64, 0.0f64);
     let mut t = 0.0;
     for i in 0..steps {
-        s = rk4_step(t, &s, h, |_, x| {
+        s = try_rk4_step(t, &s, h, |_, x| {
             let loads = Loads { accel_eci: point_mass(&x.r), ..Default::default() };
-            try_derivative(x, &inertia, &inertia, &loads).unwrap()
-        });
+            try_derivative(x, &inertia, &inertia, &loads)
+        }).unwrap();
         t = (i + 1) as f64 * h;
         de_max = de_max.max(((energy(&s) - e0) / e0).abs());
         dh_max = dh_max.max(((s.r.cross(&s.v).norm() - h0) / h0).abs());

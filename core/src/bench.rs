@@ -7,11 +7,20 @@
 //! sub-steps with event location. `CoastStep` is one 50 ms vacuum step.
 //! Engine parameters are passed in from vehicle.yaml by the caller; nothing
 //! here is vehicle data.
+//!
+//! C92 (Duet D-15): the loads (engines, atmosphere, aerodynamics, gravity) are
+//! evaluated at every RK4 stage from that stage's time and state, not frozen
+//! over the step; the airspeed is the velocity relative to the atmosphere that
+//! turns with the Earth, v − ω×r (ω = WGS84_OMEGA about the ECI z axis,
+//! `env::earth`). Errors pass up as `Result` and leave the wasm exports as JS
+//! exceptions.
 
 use crate::aero::table::CoeffTable;
+use crate::check::InputError;
+use crate::env::earth::WGS84_OMEGA;
 use crate::env::{gravity, us1976};
 use crate::fluid::slosh::SloshPendulum;
-use crate::physics::{contact_signature, derivative, plane_contact, rk4_step, rk4_substeps_events, BodyState, ContactParams, Loads, Plane};
+use crate::physics::{contact_gaps, contact_signature, plane_contact, try_derivative, try_rk4_step, try_rk4_substeps_events, BodyDeriv, BodyState, ContactParams, Loads, Plane};
 use crate::raptor::l0::L0Table;
 use crate::raptor::l1::L1Params;
 use nalgebra::{Matrix3, Vector3};
@@ -67,54 +76,78 @@ impl PoweredStep {
     }
 
     /// Run `n` powered steps; returns a checksum so the work cannot be optimised away.
-    pub fn run(&mut self, n: u32) -> f64 {
+    pub fn run(&mut self, n: u32) -> Result<f64, JsError> {
+        self.try_run(n).map_err(js)
+    }
+}
+
+/// Velocity relative to the atmosphere turning with the Earth, v − ω×r.
+fn airspeed(r: &Vector3<f64>, v: &Vector3<f64>) -> Vector3<f64> {
+    v - Vector3::new(0.0, 0.0, WGS84_OMEGA).cross(r)
+}
+
+fn js(e: InputError) -> JsError {
+    JsError::new(&format!("{e:?}"))
+}
+
+impl PoweredStep {
+    /// Powered-flight loads and derivative at stage time `t` and state `x`.
+    fn rate(&self, t: f64, x: &BodyState) -> Result<BodyDeriv, InputError> {
+        let alt = x.r.norm() - 6.371e6;
+        let atm = us1976::at_geometric(alt.clamp(-5000.0, 86000.0)).ok_or(InputError::OutOfDomain("altitude"))?;
+        let rot = x.try_attitude()?;
+        let mut f_body = Vector3::zeros();
+        let mut tq = Vector3::zeros();
+        let mut mdot = 0.0;
+        for (i, m) in self.mounts.iter().enumerate() {
+            let tau = 0.6 + 0.4 * ((i as f64 * 0.13 + t).fract());
+            let (f, md) = self.l0.eval(tau, atm.pressure).ok_or(InputError::OutOfDomain("throttle"))?;
+            let dir = Vector3::new(1.0, 0.001 * i as f64, -0.001 * i as f64).normalize();
+            f_body += f * dir;
+            tq += m.cross(&(f * dir));
+            mdot -= md;
+        }
+        let va = airspeed(&x.r, &x.v);
+        let mach = (va.norm() / atm.speed_of_sound).clamp(0.3, 5.0);
+        let q = 0.5 * atm.density * va.norm_squared();
+        let mut cf = Vector3::zeros();
+        for (k, c) in cf.iter_mut().enumerate() {
+            *c = self.aero.eval(&[mach, 20.0 + k as f64, 2.0, 5.0]).ok_or(InputError::OutOfDomain("aero table"))?;
+        }
+        let force = rot * (f_body + q * 50.0 * cf);
+        let loads = Loads { force_eci: force, accel_eci: gravity::accel(&x.r), torque_body: tq, mdot };
+        Ok(try_derivative(x, &self.inertia, &self.inv, &loads)?)
+    }
+
+    /// [`PoweredStep::run`] with the error as an [`InputError`].
+    pub fn try_run(&mut self, n: u32) -> Result<f64, InputError> {
         let dt = 1e-3;
         let mut acc = 0.0;
         for _ in 0..n {
-            let alt = self.state.r.norm() - 6.371e6;
-            let atm = us1976::at_geometric(alt.clamp(-5000.0, 86000.0)).unwrap();
-            let rot = self.state.attitude();
-            let mut f_body = Vector3::zeros();
-            let mut tq = Vector3::zeros();
-            let mut mdot = 0.0;
-            for (i, m) in self.mounts.iter().enumerate() {
-                let tau = 0.6 + 0.4 * ((i as f64 * 0.13 + self.t).fract());
-                let (f, md) = self.l0.eval(tau, atm.pressure).unwrap();
-                let dir = Vector3::new(1.0, 0.001 * i as f64, -0.001 * i as f64).normalize();
-                f_body += f * dir;
-                tq += m.cross(&(f * dir));
-                mdot -= md;
-            }
-            let mach = (self.state.v.norm() / atm.speed_of_sound).clamp(0.3, 5.0);
-            let q = 0.5 * atm.density * self.state.v.norm_squared();
-            let mut cf = Vector3::zeros();
-            for (k, c) in cf.iter_mut().enumerate() {
-                *c = self.aero.eval(&[mach, 20.0 + k as f64, 2.0, 5.0]).unwrap();
-            }
             for s in &mut self.slosh {
                 s.step(dt, 9.8, 0.1);
                 acc += s.theta;
             }
-            let force = rot * (f_body + q * 50.0 * cf);
-            let loads = Loads { force_eci: force, accel_eci: gravity::accel(&self.state.r), torque_body: tq, mdot };
-            self.state = rk4_step(self.t, &self.state, dt, |_, x| derivative(x, &self.inertia, &self.inv, &loads));
+            let next = try_rk4_step(self.t, &self.state, dt, |t, x| self.rate(t, x))?;
+            self.state = next;
             // Contact sub-steps (0.1 ms) against a plane near the vehicle, as during a catch.
             let plane = Plane { n: Vector3::new(-1.0, 0.0, 0.0), d0: -self.state.r.x - 19.999 };
-            let (s2, _) = rk4_substeps_events(
+            let (s2, _) = try_rk4_substeps_events(
                 self.t,
                 &self.state,
                 dt,
                 10,
-                |_, x| {
-                    let cl = plane_contact(x, &self.contact_points, &plane, &self.contact);
-                    derivative(x, &self.inertia, &self.inv, &Loads { force_eci: cl.force_eci, torque_body: cl.torque_body, ..Default::default() })
+                |_, x| -> Result<BodyDeriv, InputError> {
+                    let cl = plane_contact(x, &self.contact_points, &plane, &self.contact)?;
+                    Ok(try_derivative(x, &self.inertia, &self.inv, &Loads { force_eci: cl.force_eci, torque_body: cl.torque_body, ..Default::default() })?)
                 },
                 |x| contact_signature(x, &self.contact_points, &plane, &self.contact),
-            );
+                |x| contact_gaps(x, &self.contact_points, &plane),
+            )?;
             acc += s2.r.x * 1e-12;
             self.t += dt;
         }
-        acc + self.state.r.x
+        Ok(acc + self.state.r.x)
     }
 }
 
@@ -130,14 +163,24 @@ impl CoastStep {
     pub fn new() -> CoastStep {
         CoastStep { state: BodyState::new(Vector3::new(6.6e6, 0.0, 0.0), Vector3::new(0.0, 7700.0, 0.0), 1.0e5), inertia: Matrix3::from_diagonal(&Vector3::new(1e7, 2e8, 2e8)) }
     }
-    pub fn run(&mut self, n: u32) -> f64 {
+    pub fn run(&mut self, n: u32) -> Result<f64, JsError> {
+        self.try_run(n).map_err(js)
+    }
+}
+
+impl CoastStep {
+    /// [`CoastStep::run`] with the error as an [`InputError`]; gravity is
+    /// evaluated at every RK4 stage.
+    pub fn try_run(&mut self, n: u32) -> Result<f64, InputError> {
         let dt = 0.05;
-        let inv = self.inertia.try_inverse().unwrap();
+        let inv = self.inertia.try_inverse().ok_or(InputError::OutOfDomain("inertia"))?;
         for i in 0..n {
-            let loads = Loads { accel_eci: gravity::accel(&self.state.r), ..Default::default() };
-            self.state = rk4_step(i as f64 * dt, &self.state, dt, |_, x| derivative(x, &self.inertia, &inv, &loads));
+            let inertia = self.inertia;
+            self.state = try_rk4_step(i as f64 * dt, &self.state, dt, |_, x| -> Result<BodyDeriv, InputError> {
+                Ok(try_derivative(x, &inertia, &inv, &Loads { accel_eci: gravity::accel(&x.r), ..Default::default() })?)
+            })?;
         }
-        self.state.r.x
+        Ok(self.state.r.x)
     }
 }
 
