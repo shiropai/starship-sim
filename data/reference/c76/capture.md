@@ -149,3 +149,32 @@ that" at 45 deg (fig. 16(b)).
 Transition, TM-1998-112224 section 1.3.2: p. 11, Poll's correlation with a gross disturbance begins at R* = 250 and
 is complete at 384; p. 12, without trip wires "attachment-line transition occurred at" R_inf,D = 0.7-0.8e6
 (R* = 650-700), independent of the tunnel noise (Mach 3.5, 45 and 60 deg).
+
+## Part 8: stagnation point with two radii of curvature (rulings 44 and 45, 2026-12-23)
+
+Files: `tn_d5121_table1.csv` (measured), `tm84580_sts2.csv` (calculated). Read from page images.
+
+| Source | PDF SHA-256 |
+|---|---|
+| NASA TM-84580, https://ntrs.nasa.gov/citations/19830007318 | 7348ab6c2b472f803db76464fd2d49d984d9925bdeef9fa08d19acd8597f37f3 |
+| NASA TN D-5121, https://ntrs.nasa.gov/citations/19690013192 | 0fffb8e96174a7a11860060338ce563b60462bcb8ccd88842d244ff4f2ef6c20 |
+| NASA CR-817, https://ntrs.nasa.gov/citations/19670020804 | 3b2d2c03f111c2592f0389c0627b7e0e15902bfc7c94b2813c10f07c0bd4f0f7 |
+
+TM-84580 eqs. (4a), (4b), (5), (6), (7), report pp. 4-5 (PDF pp. 5-6):
+
+    (du_e/dx)_s = (1/R_x) sqrt(2 (p_s - p_inf)/rho_s),  (dw_e/dz)_s = (1/R_z) sqrt(2 (p_s - p_inf)/rho_s),  k = R_x/R_z
+    q_axi = 0.76 Pr^-0.6 (rho_w mu_w)^0.1 (rho_e mu_e)^0.4 [1 + (Le^0.52 - 1) h_D/H_s] (H_s - h_w) sqrt((du_e/dx)_s)
+    q = sqrt((1 + k)/2) q_axi(R_x)
+
+p. 5: the effect "is to yield an effective velocity gradient which is the average of the two principal velocity
+gradients". p. 9: "no other experimental or calculated heating rates are known to be available for general
+three-dimensional stagnation points".
+
+TN D-5121 p. 7 (PDF p. 9), on the scatter of its heat-transfer data: "This inconsistency is attributed to possible
+errors of ±10 percent in the heat-transfer data due to inability to measure the skin thickness exactly." (The text
+layer reads "40 percent"; the page image shows ±10.) Test conditions, p. 4: Mach 8.0, stagnation temperature 1460 R
+(811 K), stagnation pressure 1000 psia (6895 kN/m2), all models R_B = 2.0 in (5.08 cm). Pressures were measured in
+the pitch plane and across it; the gradients come from those pressures (p. 6). The wall temperature is not stated.
+
+CR-817 table I, p. 28 (PDF p. 30), cold wall (g_w = 0), no mass transfer: g_w'/(1 - g_w) = 0.6058 at c = 1, 0.5257 at
+c = 0.5, 0.4362 at c = 0, c the ratio of the two velocity gradients.

@@ -226,6 +226,10 @@ name = "C76_swept_cylinder_heating"
 path = "../tests/checkpoints/C76_swept_cylinder_heating.rs"
 
 [[test]]
+name = "C76_nose_stagnation"
+path = "../tests/checkpoints/C76_nose_stagnation.rs"
+
+[[test]]
 name = "C76_turbulent_cylinder"
 path = "../tests/checkpoints/C76_turbulent_cylinder.rs"
 
