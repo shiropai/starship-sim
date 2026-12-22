@@ -1,9 +1,22 @@
 //! C76 part 8 — laminar stagnation point with two different radii of curvature
 //! (NASA TM-84580 eq. (7)) and the range of the Ship's nose radii (supervisor
-//! rulings 44 and 45; method in docs/findings/C50_nose_stagnation_heat.md).
+//! rulings 44, 45 and 46; method in docs/findings/C50_nose_stagnation_heat.md).
 //!
-//! Pass:
-//!  (1) NASA TN D-5121 table I, MEASURED, nine blunt bodies at Mach 8 and
+//! THE MEASURED COMPARISON (1) DID NOT PASS: computed over measured 0.60–0.87,
+//! 16 of 28 rows outside ±25 % (first run, gates committed before it in
+//! 61bc991). The band, the comparison and the rows are unchanged and the
+//! failure is locked in, so it can neither be dropped nor turn into a pass
+//! unnoticed. The cause is only partly known: eq. (6) is used correctly (own
+//! solution of the similar equations of NACA TN 3513, which takes the wall's
+//! ρμ through the whole layer, 365 W/(m² K) on a sphere of radius R_B against
+//! 337 here; the supervisor's compressible solution agrees with eq. (6) within
+//! 0.4 % in all rows); the specific heat of real air adds about 4 %; the rest
+//! is unexplained. So nothing supports the assumption that the formula is at
+//! most 25 % low, and C50 may not call the nose "below" with q/0.75. C76
+//! cannot be ticked with this item failed.
+//!
+//! Pass, except (1):
+//!  (1) FAILED, see above. NASA TN D-5121 table I, MEASURED, nine blunt bodies at Mach 8 and
 //!      0–20°: with the two measured velocity gradients, every one of the 28
 //!      rows that hold a heat-transfer value within ±25 %, at both ends of the
 //!      wall temperature (300 and 400 K; not published, transient test). Its
@@ -28,8 +41,7 @@
 //!  (6) at every angle of attack of C50 the lower edge without a shape family
 //!      is not above the one with families;
 //!      Where a family still fits with the smallest tip sphere tried, the photo
-//!      sets no lower bound on the tip radius; the report says so, and the
-//!      upper edge of the whole nose does not exist;
+//!      sets no lower bound on the tip radius and the report says so;
 //!  (7) data/reports/c76_nose_stagnation.json equals the values computed here.
 //! Report only: Newtonian gradients from the geometry of the TN D-5121 bodies
 //! at 0°, and the subsonic-region curvature on the same bodies.
@@ -289,23 +301,35 @@ fn report() -> Value {
         .enumerate()
         .map(|(k, name)| {
             let own: Vec<Shape> = f.allowed.iter().filter(|s| s.family == k).cloned().collect();
-            let sharpest = own.iter().map(Shape::sharpest).fold(0.0, f64::max);
-            json!({ "family": name, "allowed_shapes": own.len(), "whole_nose_upper": curvature(sharpest), "tip_radius_has_no_lower_bound": f.unbounded_tip[k], "ranges": if own.is_empty() { vec![] } else { ranges(&own) } })
+            json!({ "family": name, "allowed_shapes": own.len(), "tip_radius_has_no_lower_bound": f.unbounded_tip[k], "ranges": if own.is_empty() { vec![] } else { ranges(&own) } })
         })
         .collect();
     json!({
         "title": "C76 part 8: stagnation point with two radii of curvature, and the Ship's nose",
-        "note": "Written by C76_nose_stagnation.rs (UPDATE_C76_NOSE=1). TN D-5121 is measured (its error: ±10 %); the STS-2 tables of TM-84580 are calculated, not measured, 14 values of which 12 are judged and 2 lie below the enthalpy range of the formula. Curvatures 1/R_eq in 1/m, the mean of the two principal curvatures. The nose is an UNOFFICIAL photo estimate of a V3 ship.",
+        "note": "Written by C76_nose_stagnation.rs (UPDATE_C76_NOSE=1). THE MEASURED COMPARISON DID NOT PASS (tn_d5121_measured.pass is false): the formula is lower than every measured row, cause only partly known, so C50 may not use q/0.75 as an upper edge for the nose (ruling 46). TN D-5121 is measured (its error: ±10 %); the STS-2 tables of TM-84580 are calculated, not measured, 14 values of which 12 are judged and 2 lie below the enthalpy range of the formula. Curvatures 1/R_eq in 1/m, the mean of the two principal curvatures. The nose is an UNOFFICIAL photo estimate of a V3 ship. The largest curvature anywhere on the nose is not given: Haack curves have an infinite curvature where they meet the barrel.",
         "tn_d5121_measured": { "band": BAND, "wall_K": TN_WALLS, "pass": measured_gate(Rule::Mean), "rows": measured },
         "tm84580_calculated": { "band": BAND, "pass": calculated_gate(&air, &cases, Rule::Mean), "cases": calculated },
         "counterexamples_fail": { "sum_of_the_gradients": !(measured_gate(Rule::Sum) && calculated_gate(&air, &cases, Rule::Sum)), "smaller_gradient_only": !(measured_gate(Rule::SmallerOnly) && calculated_gate(&air, &cases, Rule::SmallerOnly)) },
         "tn_d5121_bodies_at_0_deg_report_only": bodies,
-        "ship_nose": { "whole_nose_upper": curvature(f.sharpest), "tip_radius_has_no_lower_bound": f.unbounded_tip.contains(&true), "ranges": ranges(&f.allowed), "families": families },
+        "ship_nose": { "tip_radius_has_no_lower_bound": f.unbounded_tip.contains(&true), "ranges": ranges(&f.allowed), "families": families },
     })
 }
 
+/// The record of the failure (ruling 46): not a gate that passes.
+fn measured_comparison_did_not_pass(measured: &Value) {
+    const OUTSIDE: usize = 16;
+    const LOWEST_AND_HIGHEST: (f64, f64) = (0.603, 0.868);
+    let message = "TN D-5121 did NOT pass and its record changed: ask the supervisor, do not adjust";
+    assert_eq!(measured["pass"], false, "{message}");
+    assert_eq!(measured["band"], BAND);
+    let ratios: Vec<Vec<f64>> = measured["rows"].as_array().unwrap().iter().map(|r| serde_json::from_value(r["computed_over_measured"].clone()).unwrap()).collect();
+    assert_eq!(ratios.iter().filter(|r| !r.iter().all(|x| inside(*x))).count(), OUTSIDE, "{message}");
+    let all = || ratios.iter().flatten().copied();
+    assert_eq!((all().fold(f64::INFINITY, f64::min), all().fold(0.0, f64::max)), LOWEST_AND_HIGHEST, "{message}");
+}
+
 #[test]
-fn c76_nose_report_and_gates() {
+fn c76_nose_report_and_gates_with_the_measured_comparison_failed() {
     let doc = report();
     if std::env::var("UPDATE_C76_NOSE").is_ok() {
         std::fs::write(root(REPORT), serde_json::to_string_pretty(&doc).unwrap() + "\n").unwrap();
@@ -315,14 +339,13 @@ fn c76_nose_report_and_gates() {
     assert_eq!(doc["tn_d5121_measured"]["rows"].as_array().unwrap().len(), 28);
     let cases = doc["tm84580_calculated"]["cases"].as_array().unwrap();
     assert_eq!(cases.iter().filter(|c| c["judged"] == true).count(), 6);
-    assert_eq!(doc["tn_d5121_measured"]["pass"], true, "(1)");
+    measured_comparison_did_not_pass(&doc["tn_d5121_measured"]);
     assert_eq!(doc["tm84580_calculated"]["pass"], true, "(2)");
     let wrong = &doc["counterexamples_fail"];
     assert!(wrong["sum_of_the_gradients"] == true || wrong["smaller_gradient_only"] == true, "(4)");
     for r in doc["ship_nose"]["ranges"].as_array().unwrap() {
         let v = |k: &str| r[k].as_f64().unwrap();
         assert!(v("lower_without_a_family") <= v("lower") && v("lower") <= v("lower_local_only") && v("lower_local_only") <= v("stagnation_point_upper"), "(6) {r}");
-        assert!(v("stagnation_point_upper") <= doc["ship_nose"]["whole_nose_upper"].as_f64().unwrap());
     }
 }
 
@@ -351,7 +374,6 @@ fn c76_nose_shapes() {
         let s = ball.at_stagnation(a.to_radians());
         assert!((s.local_upper * rb - 1.0).abs() < 1e-3, "{s:?}");
     }
-    assert!((ball.sharpest() * rb - 1.0).abs() < 1e-3);
     // At 28° both sides are sonic before the barrel: the average is the sphere's.
     assert!((ball.subsonic_curvature(28f64.to_radians()) * rb - 1.0).abs() < 1e-3);
     // At 64° one side runs onto the barrel and counts as flat.
@@ -381,7 +403,6 @@ fn c76_nose_shapes() {
         assert!(p.allows(s, &none));
         let f = fit(&p);
         let own: Vec<Shape> = f.allowed.iter().filter(|q| q.family == s.family).cloned().collect();
-        assert!(own.iter().map(Shape::sharpest).fold(0.0, f64::max) >= 0.98 * s.sharpest());
         for a in ANGLES_OF_ATTACK {
             let (a, truth) = (a.to_radians(), s.at_stagnation(a.to_radians()));
             let r = range(&p, &own, a);

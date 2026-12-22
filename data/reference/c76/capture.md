@@ -159,6 +159,7 @@ Files: `tn_d5121_table1.csv` (measured), `tm84580_sts2.csv` (calculated). Read f
 | NASA TM-84580, https://ntrs.nasa.gov/citations/19830007318 | 7348ab6c2b472f803db76464fd2d49d984d9925bdeef9fa08d19acd8597f37f3 |
 | NASA TN D-5121, https://ntrs.nasa.gov/citations/19690013192 | 0fffb8e96174a7a11860060338ce563b60462bcb8ccd88842d244ff4f2ef6c20 |
 | NASA CR-817, https://ntrs.nasa.gov/citations/19670020804 | 3b2d2c03f111c2592f0389c0627b7e0e15902bfc7c94b2813c10f07c0bd4f0f7 |
+| NACA TN 3513, https://ntrs.nasa.gov/citations/19930084208 | 484b9ea1689c90790f9504ce9ed77fdcf208dedfd4697164bc38cdc1044b1c10 |
 
 TM-84580 eqs. (4a), (4b), (5), (6), (7), report pp. 4-5 (PDF pp. 5-6):
 
@@ -178,3 +179,8 @@ the pitch plane and across it; the gradients come from those pressures (p. 6). T
 
 CR-817 table I, p. 28 (PDF p. 30), cold wall (g_w = 0), no mass transfer: g_w'/(1 - g_w) = 0.6058 at c = 1, 0.5257 at
 c = 0.5, 0.4362 at c = 0, c the ratio of the two velocity gradients.
+
+NACA TN 3513 (Reshotko and Cohen, 1955), the theory TN D-5121 used for its calculated column: eqs. (B2), Pr 0.7, the
+product of density and viscosity constant through the layer and equal to the wall's; fig. 1(b), p. 15 (PDF p. 16),
+Nu/sqrt(Re_w) about 0.61 at t_w/t_0 = 0, 0.62 at 0.2, 0.64 at 0.6, 0.66 at 1 (read by eye). Used only to look for the
+cause of the failed comparison.

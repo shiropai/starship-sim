@@ -115,12 +115,6 @@ impl Shape {
         let averaged = low.min(self.subsonic_curvature(alpha));
         Stagnation { lower: 0.5 * (averaged + around), local_lower: 0.5 * (low + around), local_upper: 0.5 * (high + around) }
     }
-
-    /// Largest 1/R_eq anywhere on the nose.
-    pub fn sharpest(&self) -> f64 {
-        let tip = if self.sphere > 0.0 { 1.0 / self.sphere } else { 0.0 };
-        self.curve.iter().filter(|p| p.r > 0.0).map(|p| 0.5 * (p.kappa + p.theta.sin() / p.r)).fold(tip, f64::max)
-    }
 }
 
 /// 1/R_eq [1/m] at the stagnation point.
@@ -263,10 +257,8 @@ pub struct Range {
 
 pub struct Fit {
     pub allowed: Vec<Shape>,
-    pub sharpest: f64,
     /// Families that fit with the smallest tip sphere of the grid too: the
-    /// photo then sets no lower bound on the tip radius, `sharpest` depends on
-    /// the grid and no upper edge of the heat flux exists for the whole nose.
+    /// photo then sets no lower bound on the tip radius.
     pub unbounded_tip: [bool; 4],
 }
 
@@ -311,8 +303,7 @@ pub fn fit(p: &Profile) -> Fit {
         })
         .collect();
     assert!(!allowed.is_empty(), "no family fits the profile: stop and ask the supervisor");
-    let sharpest = allowed.iter().map(Shape::sharpest).fold(0.0, f64::max);
-    Fit { allowed, sharpest, unbounded_tip }
+    Fit { allowed, unbounded_tip }
 }
 
 pub fn range(p: &Profile, shapes: &[Shape], alpha: f64) -> Range {

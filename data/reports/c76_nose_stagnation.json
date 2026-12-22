@@ -3,7 +3,7 @@
     "smaller_gradient_only": true,
     "sum_of_the_gradients": true
   },
-  "note": "Written by C76_nose_stagnation.rs (UPDATE_C76_NOSE=1). TN D-5121 is measured (its error: ±10 %); the STS-2 tables of TM-84580 are calculated, not measured, 14 values of which 12 are judged and 2 lie below the enthalpy range of the formula. Curvatures 1/R_eq in 1/m, the mean of the two principal curvatures. The nose is an UNOFFICIAL photo estimate of a V3 ship.",
+  "note": "Written by C76_nose_stagnation.rs (UPDATE_C76_NOSE=1). THE MEASURED COMPARISON DID NOT PASS (tn_d5121_measured.pass is false): the formula is lower than every measured row, cause only partly known, so C50 may not use q/0.75 as an upper edge for the nose (ruling 46). TN D-5121 is measured (its error: ±10 %); the STS-2 tables of TM-84580 are calculated, not measured, 14 values of which 12 are judged and 2 lie below the enthalpy range of the formula. Curvatures 1/R_eq in 1/m, the mean of the two principal curvatures. The nose is an UNOFFICIAL photo estimate of a V3 ship. The largest curvature anywhere on the nose is not given: Haack curves have an infinite curvature where they meet the barrel.",
   "ship_nose": {
     "families": [
       {
@@ -32,15 +32,13 @@
             "stagnation_point_upper": 0.306
           }
         ],
-        "tip_radius_has_no_lower_bound": false,
-        "whole_nose_upper": 1.25
+        "tip_radius_has_no_lower_bound": false
       },
       {
         "allowed_shapes": 0,
         "family": "ellipse",
         "ranges": [],
-        "tip_radius_has_no_lower_bound": false,
-        "whole_nose_upper": 0.0
+        "tip_radius_has_no_lower_bound": false
       },
       {
         "allowed_shapes": 442,
@@ -68,8 +66,7 @@
             "stagnation_point_upper": 0.3055
           }
         ],
-        "tip_radius_has_no_lower_bound": false,
-        "whole_nose_upper": 270.1449
+        "tip_radius_has_no_lower_bound": false
       },
       {
         "allowed_shapes": 217,
@@ -97,8 +94,7 @@
             "stagnation_point_upper": 0.2624
           }
         ],
-        "tip_radius_has_no_lower_bound": false,
-        "whole_nose_upper": 94.7898
+        "tip_radius_has_no_lower_bound": false
       }
     ],
     "ranges": [
@@ -124,8 +120,7 @@
         "stagnation_point_upper": 0.306
       }
     ],
-    "tip_radius_has_no_lower_bound": false,
-    "whole_nose_upper": 270.1449
+    "tip_radius_has_no_lower_bound": false
   },
   "title": "C76 part 8: stagnation point with two radii of curvature, and the Ship's nose",
   "tm84580_calculated": {
