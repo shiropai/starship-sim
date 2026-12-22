@@ -1,0 +1,16 @@
+# NACA TN 4354 (Sabol, 1958), table I(a), real-gas conditions, printed p. 10 (PDF p. 11), read from the page image. Measured.
+# Shock tube, air, glass sphere 1.0 in in diameter, platinum film. q: heat rate at 0.22 ms (p. 8; earlier for the last row).
+# q_constant_rate: from a constant rate of heat input. The accuracy of the heat rate is not stated.
+T1_R,p0_atm,T0_R,q_Btu_ft2_s,q_constant_rate_Btu_ft2_s
+538,8.48,3236,240,226
+510,8.25,3307,307,313
+539,6.90,4833,543,450
+540,4.00,5355,487,526
+532,6.20,5796,491,514
+536,2.63,5742,477,468
+532,6.27,6109,585,581
+532,7.80,6622,765,684
+530,4.37,6570,643,625
+504,9.70,6998,969,862
+523,2.78,7146,692,662
+522,5.02,7934,1297,1356

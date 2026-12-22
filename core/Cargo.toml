@@ -1,6 +1,6 @@
 [package]
 name = "starship-core"
-version = "0.1.0"
+version = "0.1.0-dev"
 edition = "2021"
 description = "Physics, environment, engine and GNC core for the Starship mission simulator"
 license = "MIT"
@@ -166,6 +166,18 @@ name = "C50_entry_guidance"
 path = "../tests/checkpoints/C50_entry_guidance.rs"
 
 [[test]]
+name = "C50_barrel_turbulent"
+path = "../tests/checkpoints/C50_barrel_turbulent.rs"
+
+[[test]]
+name = "C50_feedback"
+path = "../tests/checkpoints/C50_feedback.rs"
+
+[[test]]
+name = "C50_rotation_model"
+path = "../tests/checkpoints/C50_rotation_model.rs"
+
+[[test]]
 name = "C83_config_core"
 path = "../tests/checkpoints/C83_config_core.rs"
 
@@ -212,6 +224,22 @@ path = "../tests/checkpoints/C75_cooling_jacket_sensitivity.rs"
 [[test]]
 name = "C76_swept_cylinder_heating"
 path = "../tests/checkpoints/C76_swept_cylinder_heating.rs"
+
+[[test]]
+name = "C50_nose_stagnation"
+path = "../tests/checkpoints/C50_nose_stagnation.rs"
+
+[[test]]
+name = "C76_axisymmetric_stagnation"
+path = "../tests/checkpoints/C76_axisymmetric_stagnation.rs"
+
+[[test]]
+name = "C76_nose_stagnation"
+path = "../tests/checkpoints/C76_nose_stagnation.rs"
+
+[[test]]
+name = "C76_turbulent_cylinder"
+path = "../tests/checkpoints/C76_turbulent_cylinder.rs"
 
 [[test]]
 name = "C76_rotating_earth"
@@ -342,6 +370,14 @@ name = "C105_entry_space_weather_f15"
 path = "../tests/checkpoints/C105_entry_space_weather_f15.rs"
 
 [[test]]
+name = "C104_horizons_reference"
+path = "../tests/checkpoints/C104_horizons_reference.rs"
+
+[[test]]
+name = "C104_earth"
+path = "../tests/checkpoints/C104_earth.rs"
+
+[[test]]
 name = "C105_era5_vs_sounding"
 path = "../tests/checkpoints/C105_era5_vs_sounding.rs"
 
@@ -360,3 +396,31 @@ path = "../tests/checkpoints/C127_plume_mach_disk.rs"
 [[test]]
 name = "C133_separation_bell"
 path = "../tests/checkpoints/C133_separation_bell.rs"
+
+[[test]]
+name = "C105_flight_environment"
+path = "../tests/checkpoints/C105_flight_environment.rs"
+
+[[test]]
+name = "C112_ascent_step"
+path = "../tests/checkpoints/C112_ascent_step.rs"
+
+[[test]]
+name = "C112_booster_flight"
+path = "../tests/checkpoints/C112_booster_flight.rs"
+
+[[test]]
+name = "C138_ship_report"
+path = "../tests/checkpoints/C138_ship_report.rs"
+
+[[test]]
+name = "C138_ship_ascent"
+path = "../tests/checkpoints/C138_ship_ascent.rs"
+
+[[test]]
+name = "C112_sim_step"
+path = "../tests/checkpoints/C112_sim_step.rs"
+
+[[test]]
+name = "C105_geopotential_height"
+path = "../tests/checkpoints/C105_geopotential_height.rs"

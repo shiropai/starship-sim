@@ -78,7 +78,7 @@
 //! UPDATE_C137=1 cargo test --release --test C137_ins_ekf).
 use nalgebra::{Matrix3, UnitQuaternion, Vector3};
 use serde_json::json;
-use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{EGM2008_GM, WGS84_A};
 use starship_core::gnc::ascent;
 use starship_core::gnc::ekf::{GnssBlackout, InsCov, InsEkf, InsErr, InsNoise};
 use starship_core::sensors::{BiasedSensor, Sensor, SensorSpec};
@@ -215,7 +215,7 @@ fn gauss(rng: &mut starship_core::determinism::SplitMix64) -> Vector3<f64> {
 /// Point-mass gravity, written out here (independent of the filter's).
 fn gravity(r: &Vector3<f64>) -> Vector3<f64> {
     let n = r.norm();
-    -MU_EARTH / (n * n * n) * r
+    -EGM2008_GM / (n * n * n) * r
 }
 
 /// RK4 step of (r, v) with an inertial specific force that depends on time.
@@ -230,9 +230,9 @@ fn rk4(r: &Vector3<f64>, v: &Vector3<f64>, t: f64, dt: f64, a: &dyn Fn(f64) -> V
 
 /// Nominal start: 400 km circular LEO, body x along the velocity.
 fn nominal() -> (Vector3<f64>, Vector3<f64>, UnitQuaternion<f64>) {
-    let r0 = R_EARTH_EQ + 400e3;
+    let r0 = WGS84_A + 400e3;
     let r = Vector3::new(r0, 0.0, 0.0);
-    let v = Vector3::new(0.0, (MU_EARTH / r0).sqrt(), 0.0);
+    let v = Vector3::new(0.0, (EGM2008_GM / r0).sqrt(), 0.0);
     let q = UnitQuaternion::rotation_between(&Vector3::x(), &v.normalize()).unwrap();
     (r, v, q)
 }

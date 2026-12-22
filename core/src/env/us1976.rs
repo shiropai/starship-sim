@@ -65,6 +65,12 @@ pub struct Atmos {
     pub speed_of_sound: f64,
 }
 
+/// Speed of sound [m/s] at (virtual) temperature `t` [K]: γ = 1.40 (Table 2),
+/// sea-level molar mass M₀.
+pub fn speed_of_sound(t: f64) -> f64 {
+    (1.40 * R_STAR * t / m0()).sqrt()
+}
+
 /// Geopotential altitude H [m′] from geometric altitude Z [m].
 pub fn geopotential(z: f64) -> f64 {
     R0 * z / (R0 + z)
@@ -92,7 +98,7 @@ pub fn at_geometric(z: f64) -> Option<Atmos> {
     let (hb, l) = LAYERS[idx];
     let (t, p) = layer(tb, pb, l, h - hb, k);
     let rho = p * m0 / (R_STAR * t);
-    Some(Atmos { temperature: t, pressure: p, density: rho, speed_of_sound: (1.40 * R_STAR * t / m0).sqrt() })
+    Some(Atmos { temperature: t, pressure: p, density: rho, speed_of_sound: speed_of_sound(t) })
 }
 
 /// Temperature and pressure `dh` above a layer base (equations 23a/33a–b of the report).

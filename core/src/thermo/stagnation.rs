@@ -89,8 +89,8 @@ pub fn swept_edge_enthalpy(v: f64, sweep: f64, h_inf: f64) -> f64 {
 /// and R(Λ)^0.45/R(0)^0.45 = (h_e(0)/h_e(Λ))^(0.45 (1−ω)), finite for a cold
 /// wall (h_w = 0). At Λ = 0 in the 36a branch this is eq. (41) exactly; a
 /// wall hot enough for eq. (36b) at Λ = 0 (h_w ≥ h_e(0)) gets the factor
-/// R(0)^0.22 there too, so q is continuous in Λ. Error band ±25 % (decision
-/// 0009). For h∞ = 0 and the
+/// R(0)^0.22 there too, so q is continuous in Λ. Error range, formula over
+/// measurement: 0.60 to 1.45 (decision 0009; not a validation). For h∞ = 0 and the
 /// 36a branch this is eq. (41) with cos Λ replaced by
 /// cos^(1.5 + 2·0.45(ω−1)) Λ = cos^1.239 Λ.
 pub fn tauber_swept_cylinder(rho: f64, v: f64, r: f64, sweep: f64, h_inf: f64, h_w: f64) -> f64 {

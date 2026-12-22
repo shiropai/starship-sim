@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
+import { parse } from 'yaml';
 
 const p = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
 interface Case { parameter: string; factor: number; worst_abs_change: number; needs_source: boolean; clamped_to_valid_range?: boolean; temperature_K?: number }
@@ -25,7 +26,7 @@ function render(): string {
     '|---|---|---|---|---|',
   ];
   for (const c of cases) {
-    const note = c.clamped_to_valid_range ? `−20% 低於流體有效範圍（甲烷三相點），改用 ${c.temperature_K?.toFixed(2)} K` : '';
+    const note = c.clamped_to_valid_range ? `−20% 低於三相點（${c.parameter.endsWith('CH4') ? '甲烷' : '氧'}），改用 ${c.temperature_K?.toFixed(2)} K` : '';
     lines.push(`| \`${c.parameter}\` | ${c.factor} | ${(100 * c.worst_abs_change).toFixed(2)}% | ${c.needs_source ? '需來源' : '在目標內'} | ${note} |`);
   }
   return lines.join('\n') + '\n';
@@ -104,4 +105,28 @@ it('C61 cases agree with independent references; broken cases are rejected', () 
     }
   }
   for (const [name, b] of broken) expect(problems(b, t0).length, name).toBeGreaterThan(0);
+});
+
+// Review 2026-12-23-c §4: the generator once had its inputs typed in, so the
+// sweep was not about the design values any more. Pass: every nominal input in
+// the report equals the vehicle.yaml value it names; changing any one of them
+// is caught.
+const INPUTS: Record<string, string> = {
+  T_CH4_K: 'raptor.family.propellant_inlet_temperature_fuel',
+  T_O2_K: 'raptor.family.propellant_inlet_temperature_ox',
+  chamber_pressure_Pa: 'raptor.raptor3.l1.chamber_pressure_100',
+  mixture_ratio: 'raptor.family.mixture_ratio',
+  area_ratio: 'raptor.raptor3.l1.nozzle_area_ratio',
+};
+
+function staleInputs(nominal: Record<string, number>, vehicle: unknown): string[] {
+  const value = (path: string) => (path.split('.').reduce((n, k) => (n as Record<string, unknown>)[k], vehicle) as { value: number }).value;
+  return Object.entries(INPUTS).filter(([k, path]) => nominal[k] !== value(path)).map(([k]) => k);
+}
+
+it('C61 the temperature sweep starts from the current vehicle.yaml values', () => {
+  const vehicle = parse(readFileSync(p('data/vehicle.yaml'), 'utf8'));
+  expect(temp.inputs_from).toEqual(INPUTS);
+  expect(staleInputs(temp.nominal, vehicle)).toEqual([]);
+  for (const k of Object.keys(INPUTS)) expect(staleInputs({ ...temp.nominal, [k]: temp.nominal[k] * 1.001 }, vehicle), k).toEqual([k]);
 });

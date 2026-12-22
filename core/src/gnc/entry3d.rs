@@ -1,7 +1,7 @@
 //! Three-degree-of-freedom entry over a rotating Earth (spec §16.3 C76).
 //!
 //! Point-mass motion written in the Earth-fixed (ECEF) frame, which rotates
-//! about +Z at Ω (env::constants::OMEGA_EARTH):
+//! about +Z at Ω (env::earth::WGS84_OMEGA):
 //!   r' = v
 //!   v' = a_aero + g(r) − 2 Ω×v − Ω×(Ω×r)
 //! (Newton's second law in a rotating frame: Coriolis and centrifugal terms).
@@ -16,7 +16,7 @@
 //! 2004-0702 eqs. 1–6) is cross-checked numerically in the C76 test.
 
 use crate::check::{self, InputError};
-use crate::env::constants::OMEGA_EARTH;
+use crate::env::earth::WGS84_OMEGA;
 use crate::env::gravity;
 use nalgebra::Vector3;
 
@@ -48,7 +48,7 @@ pub struct Env3 {
 
 /// Earth rotation vector [rad/s] (ECEF +Z), scaled by `spin`.
 pub(crate) fn omega(spin: f64) -> Vector3<f64> {
-    Vector3::new(0.0, 0.0, OMEGA_EARTH * spin)
+    Vector3::new(0.0, 0.0, WGS84_OMEGA * spin)
 }
 
 /// Aerodynamic acceleration for density `rho` [kg/m³] and bank `sigma` [rad].
@@ -98,7 +98,7 @@ pub(crate) fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f6
 /// no J2 (the C76 test runs with Env3 { j2: 0 }).
 pub(crate) fn jacobi_point_mass(s: &State3, spin: f64) -> f64 {
     let w = omega(spin);
-    0.5 * s.v.norm_squared() - crate::env::constants::MU_EARTH / s.r.norm() - 0.5 * w.cross(&s.r).norm_squared()
+    0.5 * s.v.norm_squared() - crate::env::earth::EGM2008_GM / s.r.norm() - 0.5 * w.cross(&s.r).norm_squared()
 }
 
 /// Position and Earth-relative velocity from geocentric latitude `lat`,
@@ -197,4 +197,112 @@ pub fn try_from_spherical(lat: f64, lon: f64, r: f64, v: f64, gamma: f64, psi: f
     let s = from_spherical(lat, lon, r, v, gamma, psi);
     finite_state("from_spherical", &s)?;
     Ok(s)
+}
+
+// ---------------------------------------------------------------------------
+// Entry guidance over the rotating Earth (C50, supervisor rulings 36 and 37).
+// The planar model of `gnc::entry` misses the ground range by 100 km and more
+// from entry interface to the flip once J2 and the rotation act (C50_rotation_
+// model.rs), so the predictor–corrector of that file is repeated here on the
+// vector model. Heights are above the WGS84 ellipsoid; range is the length of
+// the ground track on a sphere of radius WGS84 a, the measure the target range
+// is derived with.
+
+use super::entry::DensityModel;
+use crate::env::earth::{wgs84_b, WGS84_A};
+
+/// Predictor time step [s], as in the planar guidance.
+const PREDICTOR_STEP: f64 = 1.0;
+/// Bisection steps of cos σ, as in the planar guidance.
+const BISECTIONS: usize = 40;
+/// Longest predicted flight [s]; more means the vehicle does not come down.
+const MAX_FLIGHT_TIME: f64 = 20_000.0;
+
+/// Height above the WGS84 ellipsoid [m], measured along the geocentric radius.
+/// It differs from the geodetic height by less than 1 m below 130 km (C50).
+pub fn ellipsoid_height(r: &Vector3<f64>) -> f64 {
+    let n = r.norm();
+    let (s, b) = (r.z / n, wgs84_b());
+    // Ellipse radius at geocentric latitude: 1/ρ² = cos²/a² + sin²/b².
+    n - 1.0 / ((1.0 - s * s) / (WGS84_A * WGS84_A) + s * s / (b * b)).sqrt()
+}
+
+/// Length on a sphere of radius WGS84 a of the ground track between two
+/// nearby positions [m].
+pub fn track_length(from: &Vector3<f64>, to: &Vector3<f64>) -> f64 {
+    WGS84_A * from.cross(to).norm() / (from.norm() * to.norm())
+}
+
+/// End of an entry flight.
+#[derive(Clone, Copy, Debug)]
+pub struct FlipPoint {
+    /// Ground-track length flown from the start state [m].
+    pub range: f64,
+    /// State at the flip altitude.
+    pub state: State3,
+    /// Flight time [s].
+    pub time: f64,
+}
+
+/// Fly with constant bank `sigma` to the height `h_flip` [m]; density from
+/// `atm` at the height above the ellipsoid.
+pub fn try_predict(s0: &State3, a: &Aero3, sigma: f64, env: Env3, h_flip: f64, dt: f64, atm: &dyn DensityModel) -> Result<FlipPoint, InputError> {
+    check_state(s0)?;
+    check_aero(a)?;
+    check_env(env)?;
+    check::finite("sigma", sigma)?;
+    check::finite("h_flip", h_flip)?;
+    check::positive("dt", dt)?;
+    let error = core::cell::Cell::new(None);
+    let rho = |r: &Vector3<f64>| {
+        atm.try_density(ellipsoid_height(r)).unwrap_or_else(|e| {
+            error.set(Some(e));
+            0.0
+        })
+    };
+    let (mut s, mut h) = (*s0, ellipsoid_height(&s0.r));
+    let (mut range, mut time) = (0.0, 0.0);
+    while time < MAX_FLIGHT_TIME {
+        let n = step(&s, a, sigma, env, &rho, dt);
+        if let Some(e) = error.take() {
+            return Err(e);
+        }
+        finite_state("predict", &n)?;
+        let (h_next, leg) = (ellipsoid_height(&n.r), track_length(&s.r, &n.r));
+        if h_next <= h_flip {
+            // Linear in height inside the last step; h > h_flip ≥ h_next.
+            let f = ((h - h_flip) / (h - h_next)).clamp(0.0, 1.0);
+            let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
+            return Ok(FlipPoint { range: range + f * leg, state, time: time + f * dt });
+        }
+        (s, h) = (n, h_next);
+        range += leg;
+        time += dt;
+    }
+    Err(InputError::NonFiniteResult("predict: flip altitude not reached"))
+}
+
+/// Bank angle [rad] that makes the predicted ground range to `h_flip` equal
+/// `target` [m from here]: bisection of cos σ in [0, 1], lift to the side
+/// given by `side` (+1 or −1; no bank reversals). Out of reach on the long
+/// side it returns full lift up, on the short side ±90°.
+pub fn try_guidance(s: &State3, a: &Aero3, side: f64, env: Env3, target: f64, h_flip: f64, atm: &dyn DensityModel) -> Result<f64, InputError> {
+    check::finite("target", target)?;
+    if side != 1.0 && side != -1.0 {
+        return Err(InputError::OutOfDomain("side"));
+    }
+    let bank = |c: f64| side * crate::math::acos(c);
+    let range_at = |c: f64| try_predict(s, a, bank(c), env, h_flip, PREDICTOR_STEP, atm).map(|p| p.range);
+    if range_at(1.0)? < target {
+        return Ok(0.0);
+    }
+    if range_at(0.0)? > target {
+        return Ok(bank(0.0));
+    }
+    let (mut lo, mut hi) = (0.0f64, 1.0f64);
+    for _ in 0..BISECTIONS {
+        let mid = 0.5 * (lo + hi);
+        if range_at(mid)? < target { lo = mid } else { hi = mid }
+    }
+    Ok(bank(0.5 * (lo + hi)))
 }

@@ -7,6 +7,7 @@
 //!    Brownsville). Each level stores the mean and sample standard deviation
 //!    of u (towards east) and v (towards north) and the mean geopotential
 //!    height of the level. The profile is linear in geopotential height
+//!    (site gravity, `earth::geopotential_height`, D-112)
 //!    between levels【推導】(the statistics give values at the levels only);
 //!    outside the stored levels there is no data and the functions return
 //!    None. Every value derived from these statistics carries
@@ -73,7 +74,7 @@
 //!    wind model here: HWM14 is not used). Every output carries the flag of
 //!    the data it came from.
 
-use crate::env::us1976;
+use crate::env::earth::geopotential_height;
 use crate::gnc::check::{finite, InputError};
 use crate::determinism::SplitMix64;
 use core::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI};
@@ -107,8 +108,8 @@ pub struct MeanWind {
 /// Interpolate the IGRA levels at geometric altitude `z` [m]. The levels
 /// must be sorted by geopotential height. None outside the levels (above the
 /// top level there is no HWM14 here: 【找不到】).
-pub fn mean_wind(levels: &[WindLevel], z: f64) -> Option<MeanWind> {
-    let h = us1976::geopotential(z);
+pub fn mean_wind(levels: &[WindLevel], z: f64, lat: f64) -> Option<MeanWind> {
+    let h = geopotential_height(z, lat);
     let first = levels.first()?;
     let last = levels.last()?;
     if !(h >= first.gph_m && h <= last.gph_m) {
@@ -131,10 +132,11 @@ pub fn mean_wind(levels: &[WindLevel], z: f64) -> Option<MeanWind> {
 
 /// Checked `mean_wind`: non-empty, finite, strictly increasing heights,
 /// standard deviations ≥ 0, `z` finite and inside the levels.
-pub fn try_mean_wind(levels: &[WindLevel], z: f64) -> Result<MeanWind, InputError> {
+pub fn try_mean_wind(levels: &[WindLevel], z: f64, lat: f64) -> Result<MeanWind, InputError> {
     check_levels(levels)?;
     finite("z", z)?;
-    mean_wind(levels, z).ok_or(InputError::OutOfDomain("z"))
+    finite("lat", lat)?;
+    mean_wind(levels, z, lat).ok_or(InputError::OutOfDomain("z"))
 }
 
 pub(crate) fn check_levels(levels: &[WindLevel]) -> Result<(), InputError> {
@@ -556,9 +558,9 @@ pub const BELOW_ERA5_FLAG: &str = "【推導】 below the lowest ERA5 point: tha
 /// spread given【找不到】); below the lowest level that level's wind with
 /// `BELOW_ERA5_FLAG`; above the top level zero with `NO_DATA_FLAG`. None for
 /// an empty profile.
-pub fn flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64) -> Option<MeanWind> {
+pub fn flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64, lat: f64) -> Option<MeanWind> {
     let (first, last) = (era5.first()?, era5.last()?);
-    let h = us1976::geopotential(z);
+    let h = geopotential_height(z, lat);
     let at = |u: f64, v: f64, flag: &'static str| MeanWind { u, v, u_sd: 0.0, v_sd: 0.0, flag };
     if h > last.zh_m {
         return Some(at(0.0, 0.0, NO_DATA_FLAG));
@@ -577,7 +579,7 @@ pub fn flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64)
 
 /// Checked `flight_day_mean_wind`: at least one level, levels finite with
 /// strictly increasing heights; `z` finite.
-pub fn try_flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64) -> Result<MeanWind, InputError> {
+pub fn try_flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64, lat: f64) -> Result<MeanWind, InputError> {
     if era5.is_empty() {
         return Err(InputError::OutOfDomain("era5"));
     }
@@ -590,5 +592,6 @@ pub fn try_flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: 
         return Err(InputError::OutOfDomain("era5"));
     }
     finite("z", z)?;
-    flight_day_mean_wind(era5, era5_flag, z).ok_or(InputError::OutOfDomain("era5"))
+    finite("lat", lat)?;
+    flight_day_mean_wind(era5, era5_flag, z, lat).ok_or(InputError::OutOfDomain("era5"))
 }

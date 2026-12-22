@@ -14,6 +14,7 @@ import tower from '../../../data/tower.yaml?raw';
 import sensors from '../../../data/sensors.yaml?raw';
 import fluid from '../../../data/fluid_properties.yaml?raw';
 import aeroAnalogs from '../../../data/aero_analogs.yaml?raw';
+import earth from '../../../data/earth.yaml?raw';
 
 export const DATA_DOCS: Record<string, unknown> = {
   'vehicle.yaml': parse(vehicle),
@@ -23,6 +24,7 @@ export const DATA_DOCS: Record<string, unknown> = {
   'sensors.yaml': parse(sensors),
   'fluid_properties.yaml': parse(fluid),
   'aero_analogs.yaml': parse(aeroAnalogs),
+  'earth.yaml': parse(earth),
 };
 
 /** Audit one data file with all others as context. */

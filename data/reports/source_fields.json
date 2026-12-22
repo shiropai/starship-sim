@@ -1,15 +1,15 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 105,
+ "total": 125,
  "missing_counts": {
   "title": 0,
-  "publisher": 2,
-  "date": 18,
+  "publisher": 6,
+  "date": 19,
   "url": 0,
-  "read": 54,
+  "read": 57,
   "url_not_http": 0
  },
- "complete": 40,
+ "complete": 53,
  "sources": [
   {
    "file": "data/aero_analogs.yaml",
@@ -355,7 +355,7 @@
   },
   {
    "file": "data/ascent.yaml",
-   "id": "F11_WEBCAST",
+   "id": "F10_WEBCAST",
    "fields": {
     "title": {
      "field": "title",
@@ -367,7 +367,7 @@
     },
     "date": {
      "field": null,
-     "hint": "2025-10-13"
+     "hint": "2025-08-26"
     },
     "url": {
      "field": "url",
@@ -384,7 +384,65 @@
   },
   {
    "file": "data/ascent.yaml",
-   "id": "JSR850",
+   "id": "FAA_PEA2022",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "FAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2022"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/ascent.yaml",
+   "id": "FAA_TEA2026",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "FAA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/ascent.yaml",
+   "id": "JSR849",
    "fields": {
     "title": {
      "field": "title",
@@ -396,7 +454,7 @@
     },
     "date": {
      "field": null,
-     "hint": "2025-10-18"
+     "hint": "2025-09-16"
     },
     "url": {
      "field": "url",
@@ -408,6 +466,287 @@
     }
    },
    "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "EGM2008_GFC",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2008"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": [
+    "publisher"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "G14_EXCERPTS",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "IERS"
+    },
+    "date": {
+     "field": null,
+     "hint": "2015"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": null
+    }
+   },
+   "missing": [
+    "read"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "IAU_2015_B3",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "IAU"
+    },
+    "date": {
+     "field": null,
+     "hint": "2015"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "IERS_TN36",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "IERS"
+    },
+    "date": {
+     "field": null,
+     "hint": "2010"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "JPL_HORIZONS_MOON",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "JPL_HORIZONS_SUN",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "2026"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "NASA_LIBRATE_1988",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": null,
+     "hint": "1988"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "USNO_GAST",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": [
+    "publisher",
+    "date"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "USNO_SUN_APPROX",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2000"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": [
+    "publisher"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "id": "WGS84_TR8350_2",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "1984"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": [
+    "publisher"
+   ]
   },
   {
    "file": "data/entry.yaml",
@@ -720,6 +1059,33 @@
   },
   {
    "file": "data/entry.yaml",
+   "id": "JSR849",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2025-09-16"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
    "id": "MSIS_FORTRAN",
    "fields": {
     "title": {
@@ -771,6 +1137,114 @@
     "read": {
      "field": null,
      "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "RAO_CHEN_1992",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "NASA"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "REA_PUTNAM_2007",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "AIAA"
+    },
+    "date": {
+     "field": "date",
+     "hint": "2007"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "SLC37_DRAFT_EIS",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": "2025-04"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "SPACEX_SHIP_PAGE_2025",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2025-05-30"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-23"
     }
    },
    "missing": []
@@ -1502,6 +1976,33 @@
    ]
   },
   {
+   "file": "data/tower.yaml",
+   "id": "S3A_V3_UPDATE",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": "date",
+     "hint": null
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
+  },
+  {
    "file": "data/vehicle.yaml",
    "id": "BC98_04",
    "fields": {
@@ -1558,6 +2059,33 @@
    "missing": [
     "read"
    ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "DLR_HERBERHOLD_2025",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": null,
+     "hint": "SpaceX"
+    },
+    "date": {
+     "field": null,
+     "hint": "2025"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-22"
+    }
+   },
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",
@@ -1751,6 +2279,33 @@
    "missing": [
     "read"
    ]
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "id": "JSR849",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2025-09-16"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "retrieved",
+     "hint": null
+    }
+   },
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",

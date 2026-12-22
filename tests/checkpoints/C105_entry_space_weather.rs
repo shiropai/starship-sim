@@ -41,7 +41,7 @@ const FLIGHTS: [&str; 4] = ["flight10", "flight11", "flight13", "flight15"];
 fn model() -> EntryModel {
     // Test inputs 【推導】: planform 52.1 m × 9 m (vehicle.yaml), the rest of
     // the order of a belly-first entry; not vehicle data.
-    EntryModel { mass: 1.0e5, sref: 52.1 * 9.0, cl: 0.6, cd: 1.2, nose_radius: 4.5, wall_enthalpy: 1.0e6, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0 }
+    EntryModel { mass: 1.0e5, sref: 52.1 * 9.0, cl: 0.6, cd: 1.2, nose_radius: 4.5, wall_enthalpy: 1.0e6, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0, omega_normal: 0.0 }
 }
 
 fn interface_state() -> EntryState {

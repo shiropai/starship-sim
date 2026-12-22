@@ -18,7 +18,7 @@
 #[cfg(test)]
 mod tests {
     use nalgebra::{Matrix3, Matrix6, Quaternion, Vector3, Vector4};
-    use crate::env::constants::{MU_EARTH, R_EARTH_EQ};
+    use crate::env::earth::{EGM2008_GM, WGS84_A};
     use crate::fluid::pipe::{friction_factor, pressure_drop, try_friction_factor, try_pressure_drop};
     use crate::fluid::settling::reorientation::{
         burn_settling, leading_edge_accel, settle_time, try_burn_settling, try_leading_edge_accel, try_settle_time, try_ullage_velocity, try_weber, ullage_velocity, weber, BurnSettling,
@@ -65,10 +65,10 @@ mod tests {
         Vector3::new(a[i], a[i + 1], a[i + 2])
     }
 
-    const R0: f64 = R_EARTH_EQ + 200e3;
+    const R0: f64 = WGS84_A + 200e3;
 
     fn circ() -> f64 {
-        (MU_EARTH / R0).sqrt()
+        (EGM2008_GM / R0).sqrt()
     }
 
     /// Ascent: state (r, v, m), vehicle (thrust, mdot), target radii.
@@ -85,7 +85,7 @@ mod tests {
     }
 
     fn target_args() -> Vec<(&'static str, f64, Dom)> {
-        vec![("r_apogee", R_EARTH_EQ + 250e3, Dom::Pos), ("r_perigee", R_EARTH_EQ + 200e3, Dom::Pos), ("inclination", 0.5, Dom::Any), ("r_cutoff", R_EARTH_EQ + 200e3, Dom::Pos)]
+        vec![("r_apogee", WGS84_A + 250e3, Dom::Pos), ("r_perigee", WGS84_A + 200e3, Dom::Pos), ("inclination", 0.5, Dom::Any), ("r_cutoff", WGS84_A + 200e3, Dom::Pos)]
     }
 
     fn entry_state(a: &[f64]) -> entry::EntryState {
@@ -97,7 +97,7 @@ mod tests {
     }
 
     fn entry_model(a: &[f64]) -> entry::EntryModel {
-        entry::EntryModel { mass: a[0], sref: a[1], cl: a[2], cd: a[3], nose_radius: a[4], wall_enthalpy: a[5], density_scale: a[6], aero_scale_l: a[7], aero_scale_d: a[8] }
+        entry::EntryModel { mass: a[0], sref: a[1], cl: a[2], cd: a[3], nose_radius: a[4], wall_enthalpy: a[5], density_scale: a[6], aero_scale_l: a[7], aero_scale_d: a[8], omega_normal: a[9] }
     }
 
     fn entry_model_args() -> Vec<(&'static str, f64, Dom)> {
@@ -111,6 +111,7 @@ mod tests {
             ("density_scale", 1.0, Dom::NonNeg),
             ("aero_scale_l", 1.0, Dom::Any),
             ("aero_scale_d", 1.0, Dom::NonNeg),
+            ("omega_normal", 6.0e-5, Dom::Any),
         ]
     }
 
@@ -119,7 +120,7 @@ mod tests {
     }
 
     fn s3_args() -> Vec<(&'static str, f64, Dom)> {
-        vec![("r.x", R_EARTH_EQ + 100e3, Dom::Any), ("r.y", 1.0e5, Dom::Any), ("r.z", 2.0e5, Dom::Any), ("v.x", -100.0, Dom::Any), ("v.y", 7000.0, Dom::Any), ("v.z", 300.0, Dom::Any)]
+        vec![("r.x", WGS84_A + 100e3, Dom::Any), ("r.y", 1.0e5, Dom::Any), ("r.z", 2.0e5, Dom::Any), ("v.x", -100.0, Dom::Any), ("v.y", 7000.0, Dom::Any), ("v.z", 300.0, Dom::Any)]
     }
 
     fn aero3(a: &[f64]) -> entry3d::Aero3 {
@@ -258,7 +259,7 @@ mod tests {
             move |a| ascent::try_initial_guess(&ascent_state(a), &v3(a, 7), &target(&a[10..14]), &veh(a, 14)).map(|p| p.iter().copied().collect()).map_err(e),
             move |a| ascent::initial_guess(&ascent_state(a), &v3(a, 7), &target(&a[10..14]), &veh(a, 14)).iter().copied().collect(),
         ));
-        let cut_args = vec![("cut.r", R_EARTH_EQ + 200e3, Dom::Pos), ("cut.v", 7780.0, Dom::NonNeg), ("cut.gamma", 0.0, Dom::Any)];
+        let cut_args = vec![("cut.r", WGS84_A + 200e3, Dom::Pos), ("cut.v", 7780.0, Dom::NonNeg), ("cut.gamma", 0.0, Dom::Any)];
         let cut = |a: &[f64], i: usize| ascent::Cutoff { r: a[i], v: a[i + 1], gamma: a[i + 2] };
         v.push(api(
             "ascent::try_initial_guess_cutoff",
@@ -337,13 +338,13 @@ mod tests {
         let flat_e = |s: entry::EntryState| vec![s.h, s.range, s.v, s.gamma];
         let atm = entry_atm();
         v.push(api("entry::try_density", &[("h", 80e3, Dom::Any)], move |a| entry::try_density(a[0], &atm).map(|r| vec![r]).map_err(e), move |a| vec![crate::gnc::entry::DensityModel::try_density(&atm, a[0]).unwrap_or(f64::NAN)]));
-        // state 0..4, sigma 4, model 5..14, dt 14
-        let em = |a: &[f64], i: usize| entry_model(&a[i..i + 9]);
+        // state 0..4, sigma 4, model 5..15, dt 15
+        let em = |a: &[f64], i: usize| entry_model(&a[i..i + 10]);
         v.push(api(
             "entry::try_step",
             &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("dt", 1.0, Dom::Pos)]]),
-            move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[14], &atm).map(flat_e).map_err(e),
-            move |a| flat_e(entry::step(&entry_state(a), a[4], &em(a, 5), a[14], &atm)),
+            move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[15], &atm).map(flat_e).map_err(e),
+            move |a| flat_e(entry::step(&entry_state(a), a[4], &em(a, 5), a[15], &atm)),
         ));
         v.push(api(
             "entry::try_loads",
@@ -354,19 +355,19 @@ mod tests {
                 vec![l.0, l.1]
             },
         ));
-        // state 0..4, sigma 4, model 5..14, h_flip 14, dt 15
+        // state 0..4, sigma 4, model 5..15, h_flip 15, dt 16
         v.push(api(
             "entry::try_predict",
             &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("h_flip", 70e3, Dom::Any), ("dt", 1.0, Dom::Pos)]]),
-            move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15], &atm).map(flat_e).map_err(e),
-            move |a| flat_e(entry::predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15], &atm)),
+            move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[15], a[16], &atm).map(flat_e).map_err(e),
+            move |a| flat_e(entry::predict(&entry_state(a), a[4], &em(a, 5), a[15], a[16], &atm)),
         ));
-        // state 0..4, model 4..13, target 13, h_flip 14
+        // state 0..4, model 4..14, target 14, h_flip 15
         v.push(api(
             "entry::try_guidance",
             &cat(&[entry_state_args(), entry_model_args(), vec![("target", 300e3, Dom::Any), ("h_flip", 70e3, Dom::Any)]]),
-            move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[13], a[14], &atm).map(|b| vec![b]).map_err(e),
-            move |a| vec![entry::guidance(&entry_state(a), &em(a, 4), a[13], a[14], &atm)],
+            move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[14], a[15], &atm).map(|b| vec![b]).map_err(e),
+            move |a| vec![entry::guidance(&entry_state(a), &em(a, 4), a[14], a[15], &atm)],
         ));
         // ---- gnc::entry3d ------------------------------------------------------
         let flat3 = |s: entry3d::State3| -> Vec<f64> { s.r.iter().chain(s.v.iter()).copied().collect() };
@@ -379,7 +380,7 @@ mod tests {
             |a| entry3d::aero_accel(&s3(a), &aero3(&a[6..10]), a[10], a[11]).iter().copied().collect(),
         ));
         // state 0..6, aero 6..10, sigma 10, spin 11, j2 12, rho0 13, dt 14
-        let rho_fn = |rho0: f64| move |r: &Vector3<f64>| rho0 * crate::math::exp(-(r.norm() - R_EARTH_EQ) / 7000.0);
+        let rho_fn = |rho0: f64| move |r: &Vector3<f64>| rho0 * crate::math::exp(-(r.norm() - WGS84_A) / 7000.0);
         v.push(api(
             "entry3d::try_step",
             &cat(&[s3_args(), aero3_args(), vec![("sigma", 0.3, Dom::Any), ("spin", 1.0, Dom::Any), ("j2", 1.0, Dom::Any), ("rho0 (callback)", 1.2, Dom::NonNeg), ("dt", 0.5, Dom::Pos)]]),
@@ -394,7 +395,7 @@ mod tests {
         ));
         v.push(api(
             "entry3d::try_from_spherical",
-            &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", R_EARTH_EQ + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
+            &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", WGS84_A + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
             move |a| entry3d::try_from_spherical(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat3).map_err(e),
             move |a| flat3(entry3d::from_spherical(a[0], a[1], a[2], a[3], a[4], a[5])),
         ));
@@ -632,16 +633,16 @@ mod tests {
     /// unchanged (inputs as in C88_guidance_navigation_math.rs).
     #[test]
     fn c88_cholesky_guard_still_refuses_singular_cases_without_the_input_checks() {
-        let x = ekf::State::new(R_EARTH_EQ, 0.0, 0.0, 0.0, 7000.0, 0.0);
+        let x = ekf::State::new(WGS84_A, 0.0, 0.0, 0.0, 7000.0, 0.0);
         // σ_r = 0 and P = 0: S = 0 is singular.
         let mut f = ekf::Ekf { x, p: Matrix6::zeros(), accel_psd: 0.0, sigma_r: 0.0 };
-        assert!(!f.update_position(&Vector3::new(R_EARTH_EQ + 5.0, 0.0, 0.0)));
+        assert!(!f.update_position(&Vector3::new(WGS84_A + 5.0, 0.0, 0.0)));
         assert_eq!(f.x, x);
         assert_eq!(f.p, Matrix6::zeros());
         // P = NaN with σ_r = 1: S is NaN.
         let p_nan = Matrix6::identity() * f64::NAN;
         let mut g = ekf::Ekf { x, p: p_nan, accel_psd: 0.0, sigma_r: 1.0 };
-        assert!(!g.update_position(&Vector3::new(R_EARTH_EQ, 0.0, 0.0)));
+        assert!(!g.update_position(&Vector3::new(WGS84_A, 0.0, 0.0)));
         assert_eq!(g.x, x);
         assert_eq!(bits(g.p.as_slice()), bits(p_nan.as_slice()));
     }
