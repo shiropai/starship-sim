@@ -5,7 +5,9 @@
 //      separately in Node with the same Ship dry mass, gives for its last
 //      state: text by text, exactly. The other end of the dry mass gives a
 //      different end state, so the comparison can tell them apart;
-//  (3) the display in that fixed end state looks like the stored picture
+//  (3) after another dry mass is selected the page still names the one flown,
+//      and says that the selection waits for a restart;
+//  (4) the display in that fixed end state looks like the stored picture
 //      (Chromium; at most 1 % of the pixels may differ, set before the first
 //      comparison). A display with a part missing fails the same comparison;
 //      single digits are the business of (2).
@@ -60,10 +62,19 @@ test('C41 the display shows the core\'s flight, and nothing before it', async ({
 
   const hud = page.getByTestId('flight-hud');
   await expect(hud).toHaveScreenshot('flight-hud-hot-staging.png', PIXELS);
-  // The lower end is announced as a bound once it is flown (ruling 29).
+  // The lower end is announced as a bound (ruling 29), and as not yet flown.
+  const flownLine = page.getByTestId('flown-dry-mass');
+  const pending = page.getByTestId('pending-dry-mass');
+  await expect(flownLine).toContainText('乾重上端');
+  await expect(pending).toHaveCount(0);
   await page.getByTestId('dry-mass-lower').check();
-  await page.getByTestId('load-flight').click();
   await expect(page.getByTestId('dry-mass-note')).toContainText('計算用下界');
+  await expect(flownLine).toContainText('乾重上端');
+  await expect(pending).toHaveText('選項已改，按「重新開始」才會套用');
+  expect(await shown(page)).toEqual(upper);
+  await page.getByTestId('load-flight').click();
+  await expect(flownLine).toContainText('乾重下端');
+  await expect(pending).toHaveCount(0);
 
   // Counterexample: a display without its values is not the stored picture.
   await page.evaluate(() => document.querySelector('[data-testid="flight-hud"] dl')!.remove());

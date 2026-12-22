@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { AscentInfo } from '../sim/protocol';
-import { endRuns, type EndRun } from './ends';
-import { flightView, formatNumber } from './flight';
+import { endRuns, SCENARIOS, type EndRun } from './ends';
+import { flightView, formatNumber, NO_DATA } from './flight';
 
 const ENDS = [
   { id: 'upper', index: 1, label: '上端', note: '這是可能範圍的上端，不是估計值' },
@@ -22,14 +22,22 @@ const RESULTS: readonly { id: string; label: string; unit: string; digits: numbe
   { id: 'staging-speed', label: '熱分離速度（對地）', unit: 'km/h', digits: 0, of: (r) => r.hot_staging.ground_speed_mps * KMH_PER_MPS },
 ];
 
+interface Props {
+  snap: Float64Array | null;
+  ascent: AscentInfo | null;
+  /** Ship dry mass of the flight now in the core, as the core confirmed it. */
+  loadedKg: number | null;
+  onLoad: (shipDryKg: number) => void;
+}
+
 /** Booster flight display (C41). Every live number comes from `snap`. */
-export function FlightHud({ snap, ascent, onLoad }: { snap: Float64Array | null; ascent: AscentInfo | null; onLoad: (shipDryKg: number) => void }) {
+export function FlightHud({ snap, ascent, loadedKg, onLoad }: Props) {
   const [end, setEnd] = useState<EndId>('upper');
-  const [flown, setFlown] = useState<EndId | null>(null);
   const view = flightView(snap);
   const mass = (id: EndId) => ascent?.shipDryRangeKg[ENDS.find((e) => e.id === id)!.index] ?? null;
   const tonnes = (id: EndId) => formatNumber(mass(id) === null ? null : mass(id)! / KG_PER_T, 1);
   const chosen = mass(end);
+  const flown = loadedKg === null ? undefined : ENDS.find((e) => mass(e.id) === loadedKg);
 
   return (
     <section data-testid="flight-hud" aria-label="助推段飛行" style={{ border: '1px solid #2b3a4a', borderRadius: 8, padding: 16, marginTop: 12, maxWidth: 880 }}>
@@ -46,18 +54,23 @@ export function FlightHud({ snap, ascent, onLoad }: { snap: Float64Array | null;
           onClick={() => {
             if (chosen === null) return;
             onLoad(chosen);
-            setFlown(end);
           }}
         >
-          {flown === null ? '開始倒數' : '重新開始'}
+          {loadedKg === null ? '開始倒數' : '重新開始'}
         </button>
       </div>
       <p data-testid="dry-mass-note" style={{ color: '#f5a623' }}>
-        乾重未公開；{ENDS.find((e) => e.id === (flown ?? end))!.note}。
+        乾重未公開；{ENDS.find((e) => e.id === end)!.note}。
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 16 }}>
         <strong data-testid="flight-clock" style={{ fontSize: 28 }}>{view.clock}</strong>
         <span data-testid="flight-phase">{view.phase}</span>
+        {loadedKg !== null && (
+          <span data-testid="flown-dry-mass">這次飛行：Ship 乾重{flown?.label ?? ''} {formatNumber(loadedKg / KG_PER_T, 1)} t</span>
+        )}
+        {loadedKg !== null && chosen !== loadedKg && (
+          <span data-testid="pending-dry-mass" style={{ color: '#f5a623' }}>選項已改，按「重新開始」才會套用</span>
+        )}
       </div>
       <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
         {view.values.map((v) => (
@@ -75,25 +88,32 @@ export function FlightHud({ snap, ascent, onLoad }: { snap: Float64Array | null;
   );
 }
 
+const CELL = { paddingLeft: 16, textAlign: 'right' } as const;
+
 function EndsTable({ ascent }: { ascent: AscentInfo | null }) {
-  const runs = ascent ? endRuns(ascent.shipDryRangeKg) : [null, null];
+  const runs = SCENARIOS.flatMap((s) => (ascent ? endRuns(ascent.shipDryRangeKg, s.name) : [null, null]).map((run, i) => ({ key: `${s.id}-${i}`, run })));
   return (
     <table data-testid="flight-ends" style={{ borderCollapse: 'collapse', fontSize: 13 }}>
-      <caption style={{ textAlign: 'left', whiteSpace: 'nowrap', color: '#9fb0c0' }}>Ship 乾重兩端各飛一次的結果（只報告，沒有經過驗證）</caption>
+      <caption style={{ textAlign: 'left', whiteSpace: 'nowrap', color: '#9fb0c0' }}>兩種節流情境、Ship 乾重兩端各飛一次的結果（只報告，沒有經過驗證）。上方的飛行畫面只用主要情境。</caption>
       <thead>
         <tr>
           <th />
-          <th style={{ paddingRight: 16, textAlign: 'right' }}>乾重下端</th>
-          <th style={{ textAlign: 'right' }}>乾重上端</th>
+          {SCENARIOS.map((s) => (
+            <th key={s.id} colSpan={2} style={CELL}>{ascent ? s.label : NO_DATA}</th>
+          ))}
+        </tr>
+        <tr>
+          <th />
+          {SCENARIOS.flatMap((s) => ['乾重下端', '乾重上端'].map((title) => <th key={`${s.id}-${title}`} style={CELL}>{title}</th>))}
         </tr>
       </thead>
       <tbody>
         {RESULTS.map((q) => (
           <tr key={q.id} data-testid={`ends-${q.id}`}>
-            <td style={{ paddingRight: 16 }}>{q.label}</td>
-            {runs.map((r, i) => (
-              <td key={i} style={{ paddingRight: i === 0 ? 16 : 0, textAlign: 'right' }}>
-                {formatNumber(r === null ? null : q.of(r), q.digits)} {q.unit}
+            <td>{q.label}</td>
+            {runs.map(({ key, run }) => (
+              <td key={key} style={CELL}>
+                {formatNumber(run === null ? null : q.of(run), q.digits)} {q.unit}
               </td>
             ))}
           </tr>

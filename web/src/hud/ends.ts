@@ -5,8 +5,15 @@
  */
 import report from '../../../data/reports/c112_ascent.json';
 
-/** The report's main scenario: held acceleration, linear low-speed pitch. */
-export const MAIN_SCENARIO = 'hold, linear';
+/**
+ * The two throttle scenarios shown (review 2026-12-22-h): the one that is flown
+ * and the upper bound. Between them the cutoff moves far more than between the
+ * two ends of the dry mass, so the page may not show one without the other.
+ */
+export const SCENARIOS = [
+  { id: 'main', name: 'hold, linear', label: '主要情境【類比】：加速度平台取自 Flight 7' },
+  { id: 'full', name: 'full, linear', label: '上限情境：全程 100 % 推力' },
+] as const;
 
 export interface FlightEvent {
   t_plus_s: number;
@@ -20,7 +27,7 @@ export interface EndRun {
   hot_staging: FlightEvent;
 }
 
-/** The main-scenario run at each given dry mass; null where the report has none. */
-export function endRuns(rangeKg: readonly [number, number], runs: readonly EndRun[] = report.runs as unknown as EndRun[]): (EndRun | null)[] {
-  return rangeKg.map((m) => runs.find((r) => r.scenario === MAIN_SCENARIO && r.ship_dry_mass_kg === m) ?? null);
+/** One scenario's run at each given dry mass; null where the report has none. */
+export function endRuns(rangeKg: readonly [number, number], scenario: string, runs: readonly EndRun[] = report.runs as unknown as EndRun[]): (EndRun | null)[] {
+  return rangeKg.map((m) => runs.find((r) => r.scenario === scenario && r.ship_dry_mass_kg === m) ?? null);
 }

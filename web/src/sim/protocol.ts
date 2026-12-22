@@ -17,6 +17,8 @@ export interface AscentInfo {
 export type FromWorker =
   | { type: 'ready'; snapshotLen: number; shared: boolean; ascent?: AscentInfo }
   | { type: 'snapshot'; data: Float64Array }
+  /** The core accepted this flight; a refused one gives 'error' instead. */
+  | { type: 'ascentLoaded'; shipDryKg: number }
   | { type: 'error'; message: string };
 
 /** Snapshot field indices (must match core/src/lib.rs SNAPSHOT layout v3). */

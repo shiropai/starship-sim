@@ -33,6 +33,7 @@ export class SimClient {
   private buffer: SharedArrayBuffer | null = null;
   private latest: Float64Array | null = null;
   private listeners: ((message: string) => void)[] = [];
+  private loadedListeners: ((shipDryKg: number) => void)[] = [];
   /** First error reported by the worker, or null. */
   error: string | null = null;
   readonly ready: Promise<{ shared: boolean; ascent?: AscentInfo }>;
@@ -52,6 +53,8 @@ export class SimClient {
           resolve({ shared: m.shared, ascent: m.ascent });
         } else if (m.type === 'snapshot') {
           this.latest = m.data;
+        } else if (m.type === 'ascentLoaded') {
+          for (const fn of this.loadedListeners) fn(m.shipDryKg);
         } else if (m.type === 'error') {
           this.fail(m.message, rejectReady);
         }
@@ -76,6 +79,11 @@ export class SimClient {
   /** Call `fn` for every error the worker reports from now on. */
   onError(fn: (message: string) => void) {
     this.listeners.push(fn);
+  }
+
+  /** Call `fn` each time the core has accepted a flight. */
+  onAscentLoaded(fn: (shipDryKg: number) => void) {
+    this.loadedListeners.push(fn);
   }
 
   send(msg: ToWorker) {

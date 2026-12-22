@@ -103,6 +103,7 @@ export function createSimWorker(env: WorkerEnv) {
           maxScale = MAX_FLIGHT_TIME_SCALE;
           timeScale = Math.min(timeScale, maxScale);
           owedMs = 0;
+          env.post({ type: 'ascentLoaded', shipDryKg: msg.shipDryKg });
         }
       }
     } catch (e) {

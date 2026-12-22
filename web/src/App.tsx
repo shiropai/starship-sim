@@ -29,7 +29,8 @@ export function App() {
   const [simConfig, setSimConfig] = useState<number | null>(null);
   const [ascent, setAscent] = useState<AscentInfo | null>(null);
   const [snap, setSnap] = useState<Float64Array | null>(null);
-  const [flying, setFlying] = useState(false);
+  /** Ship dry mass of the flight the core confirmed; null while there is none. */
+  const [loadedKg, setLoadedKg] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,6 +38,10 @@ export function App() {
     clientRef.current = client;
     let raf = 0;
     client.onError(setError);
+    client.onAscentLoaded((kg) => {
+      setLoadedKg(kg);
+      setScale((s) => Math.min(s, MAX_FLIGHT_TIME_SCALE));
+    });
     client.ready.then(
       (r) => {
         setMode(r.shared ? 'SharedArrayBuffer' : 'postMessage');
@@ -81,7 +86,7 @@ export function App() {
           <button
             key={s}
             data-testid={`scale-${s}`}
-            disabled={flying && s > MAX_FLIGHT_TIME_SCALE}
+            disabled={loadedKg !== null && s > MAX_FLIGHT_TIME_SCALE}
             onClick={() => {
               setScale(s);
               clientRef.current?.send({ type: 'setTimeScale', scale: s });
@@ -101,10 +106,9 @@ export function App() {
       <FlightHud
         snap={snap}
         ascent={ascent}
+        loadedKg={loadedKg}
         onLoad={(shipDryKg) => {
           setError(null);
-          setFlying(true);
-          setScale((s) => Math.min(s, MAX_FLIGHT_TIME_SCALE));
           clientRef.current?.send({ type: 'loadAscent', shipDryKg });
         }}
       />
