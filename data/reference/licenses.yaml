@@ -630,6 +630,15 @@ downloads:
     rights: { status: 待查證, reason: "Code ported from the NRL Fortran; no licence or terms statement for the SPDF distribution was read. The port is in the MIT-licensed repository, so this needs checking first." }
     attribution: "J. M. Picone, A. E. Hedin, D. P. Drob (NRL), NRLMSISE-00 empirical atmosphere model, Fortran source from NASA SPDF."
 
+  - id: ecmwf_tm926
+    title: "B. Ingleby, Diagnostics of radiosonde uncertainties, ECMWF Technical Memorandum 926, May 2025: Fig. 2 (a), (b), p. 7, digitized (dashed Stdev(FG departures)) as the C105 ERA5-vs-radiosonde thresholds"
+    url: "https://www.ecmwf.int/sites/default/files/elibrary/052025/81661-diagnostics-of-radiosonde-uncertainties.pdf"
+    scripts: [tools/c105_era5_vs_sounding.py]
+    derived_files: [tests/checkpoints/C105_era5_vs_sounding.rs, data/reports/c105_era5_vs_sounding.json]
+    rights: { status: cc_by_4_0, evidence_url: "https://www.ecmwf.int/sites/default/files/elibrary/052025/81661-diagnostics-of-radiosonde-uncertainties.pdf", evidence_read: "D-106 read the PDF (SHA-256 74b8f08993cc9f9d7ad2d1b6b57d46da4b11c160e7a8eda3a6e70f341dc286a7) on 2026-12-20; PDF page 2 says the content 'is available for use under a Creative Commons Attribution 4.0 International Public License'" }
+    attribution: "B. Ingleby, Diagnostics of radiosonde uncertainties, ECMWF Technical Memorandum 926, ECMWF, May 2025, CC BY 4.0; Fig. 2 values digitized by starship-sim (D-106)."
+    note: "The PDF is not in the repository; only the digitized threshold values (tool, test, report) are."
+
 code:
   npm:
     - { name: react, version: "18.3.1", license: MIT, url: "https://github.com/facebook/react" }
