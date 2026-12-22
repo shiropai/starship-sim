@@ -25,9 +25,10 @@
 read_date: "2026-12-16"
 # 2026-12-19 (D-77 return after merge): 28 new subdirectories and 10 aero_analogs
 # sources added; their NTRS records were read on 2026-12-19.
+# 2026-12-20 (D-36): c127 added; its six NTRS records were read on 2026-12-20.
 # 2026-12-19 (round-8 merge): archive, dispersions, nozzle_separation_tp1207 and pad2_arms added; their NTRS records were read on 2026-12-19
 # (the two dispersions records already listed elsewhere were not read again).
-updated: "2026-12-19"
+updated: "2026-12-20"
 
 project:
   license: MIT
@@ -273,6 +274,15 @@ reference:
     kind: directory
     items:
       - { id: c127_tr_r6_ntrs_19980228067, title: "E. S. Love, C. E. Grigsby, L. P. Lee, M. J. Woodling, Experimental and Theoretical Studies of Axisymmetric Free Jets, NASA TR R-6 (1959)", ntrs: "19980228067", url: "https://ntrs.nasa.gov/citations/19980228067", other_urls: ["https://ntrs.nasa.gov/api/citations/19980228067/downloads/19980228067.pdf"], used_in: [data/reference/c127_tr_r6/README.md, data/reference/c127_tr_r6/fig8b_mj150.yaml, data/reference/c127_tr_r6/fig8c_mj200.yaml, data/reference/c127_tr_r6/fig8d_mj250.yaml, data/reference/c127_tr_r6/fig8e_mj300.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19980228067" }, attribution: ntrs }
+  - path: data/reference/c127
+    kind: directory
+    items:
+      - { id: c127_ntrs_19980228067, title: "Love, Grigsby, Lee & Woodling, Experimental and Theoretical Studies of Axisymmetric Free Jets, NASA TR R-6 (1959)", ntrs: "19980228067", url: "https://ntrs.nasa.gov/citations/19980228067", used_in: [data/reference/c127/tr_r6_fig8a.yaml, data/reference/c127/capture.md], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19980228067" }, attribution: ntrs }
+      - { id: c127_ntrs_19930091059, title: "Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135 (1953)", ntrs: "19930091059", url: "https://ntrs.nasa.gov/citations/19930091059", used_in: [data/reference/c127/naca1135_table2.yaml, data/reference/c127/capture.md], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19930091059" }, attribution: ntrs }
+      - { id: c127_ntrs_20040013438, title: "Transmittance and Radiance Computations for Rocket Engine Plume Environments (search log only)", ntrs: "20040013438", url: "https://ntrs.nasa.gov/citations/20040013438", used_in: [data/reference/c127/capture.md], rights: { status: ntrs_public_use, determination: PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20040013438" }, attribution: ntrs }
+      - { id: c127_ntrs_19800015868, title: "Summary of solid rocket motor plume flow field and radiation analyses (search log only)", ntrs: "19800015868", url: "https://ntrs.nasa.gov/citations/19800015868", used_in: [data/reference/c127/capture.md], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19800015868" }, attribution: ntrs }
+      - { id: c127_ntrs_20120013683, title: "Frost Growth and Densification on a Flat Surface in Laminar Flow with Variable Humidity (search log only)", ntrs: "20120013683", url: "https://ntrs.nasa.gov/citations/20120013683", used_in: [data/reference/c127/capture.md], rights: { status: ntrs_public_use, determination: PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20120013683" }, attribution: ntrs }
+      - { id: c127_ntrs_19740002747, title: "The control of carbon dioxide cryodeposits (search log only)", ntrs: "19740002747", url: "https://ntrs.nasa.gov/citations/19740002747", used_in: [data/reference/c127/capture.md], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19740002747" }, attribution: ntrs }
 
   - path: data/reference/c131
     kind: directory
