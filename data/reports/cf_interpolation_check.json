@@ -1,6 +1,6 @@
 {
  "generator": "tools/cf_interp_check.py",
- "note": "CEA vacuum CF at points between the CF table nodes (RVac 2/3 calibrated area ratios, epsilon node midpoints, Pc between nodes); C89 compares the table interpolation with these, threshold 0.1 %.",
+ "note": "CEA vacuum CF at points between the CF table nodes (RVac 2/3 area ratios, epsilon node midpoints, Pc between nodes); C89 compares the table interpolation with these, threshold 0.1 %.",
  "threshold_rel": 0.001,
  "points": [
   {
@@ -12,8 +12,8 @@
   {
    "of": 3.2,
    "pc_bar": 150.0,
-   "eps": 81.75303812,
-   "cf_vac_cea": 1.99542847627734
+   "eps": 107.735027,
+   "cf_vac_cea": 2.0156545673181636
   },
   {
    "of": 3.2,
@@ -84,8 +84,8 @@
   {
    "of": 3.2,
    "pc_bar": 337.5,
-   "eps": 81.75303812,
-   "cf_vac_cea": 1.9856789599759088
+   "eps": 107.735027,
+   "cf_vac_cea": 2.005516613472945
   },
   {
    "of": 3.2,
@@ -156,8 +156,8 @@
   {
    "of": 3.2,
    "pc_bar": 362.5,
-   "eps": 81.75303812,
-   "cf_vac_cea": 1.9848738994340576
+   "eps": 107.735027,
+   "cf_vac_cea": 2.004680788987516
   },
   {
    "of": 3.2,
@@ -228,8 +228,8 @@
   {
    "of": 3.6,
    "pc_bar": 150.0,
-   "eps": 81.75303812,
-   "cf_vac_cea": 2.041990705615481
+   "eps": 107.735027,
+   "cf_vac_cea": 2.065577323884148
   },
   {
    "of": 3.6,
@@ -300,8 +300,8 @@
   {
    "of": 3.6,
    "pc_bar": 337.5,
-   "eps": 81.75303812,
-   "cf_vac_cea": 2.0324099647608427
+   "eps": 107.735027,
+   "cf_vac_cea": 2.055311738561651
   },
   {
    "of": 3.6,
@@ -372,8 +372,8 @@
   {
    "of": 3.6,
    "pc_bar": 362.5,
-   "eps": 81.75303812,
-   "cf_vac_cea": 2.031570508266115
+   "eps": 107.735027,
+   "cf_vac_cea": 2.054416366509023
   },
   {
    "of": 3.6,
@@ -444,8 +444,8 @@
   {
    "of": 4.0,
    "pc_bar": 150.0,
-   "eps": 81.75303812,
-   "cf_vac_cea": 2.0612040975563377
+   "eps": 107.735027,
+   "cf_vac_cea": 2.0882044871102905
   },
   {
    "of": 4.0,
@@ -516,8 +516,8 @@
   {
    "of": 4.0,
    "pc_bar": 337.5,
-   "eps": 81.75303812,
-   "cf_vac_cea": 2.054841107535785
+   "eps": 107.735027,
+   "cf_vac_cea": 2.081228546669367
   },
   {
    "of": 4.0,
@@ -588,8 +588,8 @@
   {
    "of": 4.0,
    "pc_bar": 362.5,
-   "eps": 81.75303812,
-   "cf_vac_cea": 2.054278988655321
+   "eps": 107.735027,
+   "cf_vac_cea": 2.0806123404129275
   },
   {
    "of": 4.0,

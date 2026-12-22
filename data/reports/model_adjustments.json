@@ -127,6 +127,30 @@
     "turbine_pr_fuel"
    ],
    "flag": "⚠ 模型調整（超出合理性門檻）: L1 internal pressures (pump discharge, preburner), pump powers, turbine pressure ratios. Not thrust, flow rate or specific impulse."
+  },
+  {
+   "id": "MA-005",
+   "date": "2026-12-22",
+   "decision": "docs/reviews/ruling-2026-12-22-aa-rvac3-geometry.md",
+   "trigger_checkpoint": "C46",
+   "triggered_by": {
+    "kind": "theory",
+    "checkpoint": "C46",
+    "allocation_row": null,
+    "note": "Official RVac 3 exit diameter (D-63) against the exit diameter implied by the thrust fit; no flight or hold-out data involved."
+   },
+   "gap": "RVac 3 area ratio fitted to the 275 tf vacuum thrust alone was 81.75, an exit diameter of 2.00 m against the official 2.3 m; the thrust rounding of 0.5 tf moved the fitted ratio over 78.2-85.2.",
+   "change": "⚠ 模型調整：RVac 3 額定壓力與海平面版不同。面積比改由官方直徑 2.3 m 決定（107.7），推力改為校準 RVac 3 自己的額定燃燒室壓力（353.05 bar，比海平面版低 1.1 %）。這 1.1 % 究竟來自壓力、喉部或噴嘴效率，公開資料分不出來。",
+   "physical_reason": "Thrust fixes only the product of CF efficiency, chamber pressure and throat area. As for the sea-level engine, the geometry takes sourced or analog values and the one official thrust fixes the one unknown, the pressure. The fit is well conditioned: 0.5 tf moves the pressure by less than 0.2 %.",
+   "sources": [
+    "SpaceX vehicle page, 'Raptor vacuum (RVAC)' tab: 2.3 m, 275 tf (S15)",
+    "SpaceX Starship V3 update 2026-05-12: 275 tf (S3a)"
+   ],
+   "conservation": "Thrust, mass flow and exit area stay consistent through the same L1 thrust chamber; no balance equation is changed.",
+   "holdout_data_used": false,
+   "affected_checkpoints": ["C46", "C47", "C49", "C64", "C67", "C78", "C82", "C89"],
+   "sensitivity_report_only": "data/reports/rvac3_sensitivity.json",
+   "flag": "⚠ 模型調整: RVac 3 rated chamber pressure, mass flow and specific impulse (raptor.rvac3.chamber_pressure_100)"
   }
  ]
 }
