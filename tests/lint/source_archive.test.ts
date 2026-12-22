@@ -156,8 +156,8 @@ describe('D-60 audits reject counterexamples', () => {
   }
 });
 
-// A source was read in the snapshot on record; a newer capture may no longer
-// show the quoted figure, so --query must not replace it.
+// The snapshot on record is closer to the date the source was read; a newer
+// capture may no longer show the quoted figure, so --query must not replace it.
 describe('archive lookup: --query keeps the snapshot on record', () => {
   const src = { file: 'data/x.yaml', id: 'A', url: 'https://example.org/a' };
   const newer = { archived_snapshots: { closest: { available: true, status: '200', timestamp: '20261221000000', url: 'http://web.archive.org/web/20261221000000/https://example.org/a' } } };

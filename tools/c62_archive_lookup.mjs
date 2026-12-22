@@ -93,8 +93,8 @@ function fromUrl(base, m) {
   return r;
 }
 
-// A stored archived snapshot is kept by --query too: the source was read in it,
-// and a newer capture may no longer show the quoted figure. `ask` and `pause`
+// A stored archived snapshot is kept by --query too: it is closer to the date the
+// source was read, and a newer capture may no longer show the quoted figure. `ask` and `pause`
 // are replaced in the tests.
 export function record(src, previous, live, date, ask = query, pause = 1500) {
   const base = { file: src.file, id: src.id, url: src.url };
