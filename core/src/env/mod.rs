@@ -6,3 +6,4 @@ pub mod gravity;
 pub mod nrlmsise00;
 pub mod us1976;
 pub mod wind;
+pub mod sounding;

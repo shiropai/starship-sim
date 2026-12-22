@@ -12,6 +12,12 @@
 //!  (4) L_W,b = fig5(St) + L_W − 10 log(U_e/d_e) + 10 log Δf_b,  St = f d_e/U_e
 //!  (5) SPL_b = L_W,b − 10 log r² − 11 + DI(θ, St)
 //!  (6) OASPL = 10 log Σ 10^(SPL_b/10)
+//! Eq. (1) takes 1 % of the exhaust's mechanical power ½ n F U_e as sound:
+//! the note under it (printed p. 28) says it conservatively assumes an
+//! efficiency of one percent, so 0.005 = 0.01 × ½ 【推導】. §2.1.1 (printed
+//! pp. 6–7) gives 0.5 % as the most probable value, which is 3.0 dB lower;
+//! the model keeps the printed eq. (1).
+//!
 //! r and θ are measured from the band's source to the observer, θ from the
 //! flow centreline. The source states an accuracy of ±4 dB for standard
 //! configurations when shielding and reflections are of little importance
@@ -41,8 +47,9 @@ const FIG5_CSV: &str = include_str!("../../../data/reference/acoustics/sp8072_fi
 const FIG10_CSV: &str = include_str!("../../../data/reference/acoustics/sp8072_fig10_directivity.csv");
 const FIG14_CSV: &str = include_str!("../../../data/reference/acoustics/sp8072_fig14_source_location.csv");
 
-/// Eq. (1) acoustic efficiency of the exhaust flow, 0.5 % (SP-8072 p. 28).
-const EFFICIENCY: f64 = 0.005;
+/// Eq. (1) factor on n F U_e (SP-8072 p. 28): the source's conservative 1 %
+/// efficiency times the ½ of the mechanical power ½ n F U_e 【推導】.
+const SOUND_POWER_FACTOR: f64 = 0.005;
 /// Eq. (2) reference power 1e-12 W written as +120 dB (SP-8072 p. 28).
 const POWER_REF_DB: f64 = 120.0;
 /// Eq. (5) 10 log 4π rounded to 11 dB as printed (SP-8072 p. 29).
@@ -150,7 +157,7 @@ fn check(e: &Exhaust) -> Result<(), InputError> {
 /// Eq. (1): overall acoustic power W_OA, W.
 pub fn overall_power_w(e: &Exhaust) -> Result<f64, InputError> {
     check(e)?;
-    let w = EFFICIENCY * f64::from(e.nozzle_count) * e.thrust_n * e.exit_velocity_m_s;
+    let w = SOUND_POWER_FACTOR * f64::from(e.nozzle_count) * e.thrust_n * e.exit_velocity_m_s;
     if w.is_finite() { Ok(w) } else { Err(InputError::NonFiniteResult("overall_power_w")) }
 }
 

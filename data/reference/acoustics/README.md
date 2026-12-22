@@ -192,10 +192,24 @@ changes the differences by −0.6 to +0.6 dB.
 The ground-reflection caveat works in the other direction here: reflection
 raises measured levels, and the free-field prediction is already above
 them. Haynes 2009, using the same data, replaced Eldred's directivity with
-RSRM-measured indices for Ares I. Fitting fig. 10 or the 0.5 % efficiency to
+RSRM-measured indices for Ares I. Fitting fig. 10 or the efficiency to
 these points would make the comparison circular, so neither is done.
 
 The pass condition of D-49 is not met with this data set either. The test
 recomputes the table from the Rust module (0.05 dB) and prints the count; it
 does not claim a pass. The next step is a question to the supervisor in the
 PR.
+
+## Efficiency in eq. (1), and both values in the tables (review 2)
+
+Eq. (1) is W_OA = 0.005 n F U_e. The note under it (printed p. 28) says it
+conservatively assumes an efficiency of one percent, so 0.005 is 1 % of the
+exhaust's mechanical power ½ n F U_e 【推導】, not an efficiency of 0.5 %.
+§2.1.1 (printed pp. 6–7) gives 0.5 % as the most probable value (supervisor's
+reading in D-49 review 2; the PDF's text layer is garbled on those pages).
+
+The model keeps the printed eq. (1). Both comparison tables also list the level
+at the most probable 0.5 % (`predicted_eff_0p5pct_db`), which is
+10 log 2 = 3.01 dB lower everywhere. This was noticed after the results were
+known, so it is **report-only**: the pre-registered criteria used eq. (1) as
+printed, and both stay NOT met.

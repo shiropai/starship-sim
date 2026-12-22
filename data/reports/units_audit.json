@@ -27,17 +27,17 @@
    "exact": true
   }
  },
- "total": 456,
+ "total": 516,
  "by_kind": {
   "none": 1,
-  "numerical": 43,
-  "physical": 412
+  "numerical": 49,
+  "physical": 466
  },
  "by_class": {
-  "si": 397,
-  "accepted": 46,
-  "converted": 10,
-  "nonconforming": 3,
+  "si": 441,
+  "accepted": 53,
+  "converted": 22,
+  "nonconforming": 0,
   "missing": 0
  },
  "units": {
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 96
+   "count": 137
   },
   "%": {
    "class": "accepted",
@@ -64,14 +64,6 @@
    "to_si": 0.01,
    "count": 9
   },
-  "-": {
-   "class": "nonconforming",
-   "symbols": [],
-   "issues": [
-    "\"-\" is not a unit expression"
-   ],
-   "count": 1
-  },
   "1/ft": {
    "class": "converted",
    "symbols": [
@@ -82,7 +74,7 @@
     "SP811_APPB"
    ],
    "to_si": 3.28083989501,
-   "count": 1
+   "count": 3
   },
   "Hz": {
    "class": "si",
@@ -204,7 +196,7 @@
    "flags": [
     "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
    ],
-   "count": 28
+   "count": 29
   },
   "deg/s": {
    "class": "accepted",
@@ -239,6 +231,36 @@
    ],
    "count": 2
   },
+  "deg^-1": {
+   "class": "accepted",
+   "symbols": [
+    "deg^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 57.2957795131,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 3
+  },
+  "deg^-2": {
+   "class": "accepted",
+   "symbols": [
+    "deg^-2"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 3282.80635001,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 3
+  },
   "kg": {
    "class": "si",
    "symbols": [
@@ -250,15 +272,13 @@
    ],
    "count": 22
   },
-  "kg m2": {
-   "class": "nonconforming",
+  "kg m^2": {
+   "class": "si",
    "symbols": [
     "kg",
     "m^2"
    ],
-   "issues": [
-    "exponent 2 written without ^ or a superscript"
-   ],
+   "issues": [],
    "sources": [
     "SP811_CH4"
    ],
@@ -313,7 +333,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 43
+   "count": 44
   },
   "m/s": {
    "class": "si",
@@ -395,39 +415,8 @@
     "SWPC_F107"
    ],
    "to_si": 1e-22,
-   "count": 8
+   "count": 18
   }
  },
- "listed": [
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.raptor3.l1.fuel_rich_gas_model",
-   "kind": "physical",
-   "unit": "-",
-   "class": "nonconforming",
-   "issues": [
-    "\"-\" is not a unit expression"
-   ]
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.raptor3.l1.shaft_inertia_ox",
-   "kind": "physical",
-   "unit": "kg m2",
-   "class": "nonconforming",
-   "issues": [
-    "exponent 2 written without ^ or a superscript"
-   ]
-  },
-  {
-   "file": "data/vehicle.yaml",
-   "path": "raptor.raptor3.l1.shaft_inertia_fuel",
-   "kind": "physical",
-   "unit": "kg m2",
-   "class": "nonconforming",
-   "issues": [
-    "exponent 2 written without ^ or a superscript"
-   ]
-  }
- ]
+ "listed": []
 }

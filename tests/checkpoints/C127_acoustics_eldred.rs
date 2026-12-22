@@ -241,14 +241,14 @@ fn tnd21() -> Vec<Station> {
 fn tnd21_record_matches_committed_table() {
     let got = tnd21();
     let want = rows(CMP);
-    assert_eq!(want[0], ["engine", "azimuth_deg", "measured_oaspl_db", "predicted_oaspl_db", "difference_db", "predicted_with_ve_db"]);
+    assert_eq!(want[0], ["engine", "azimuth_deg", "measured_oaspl_db", "predicted_oaspl_db", "difference_db", "predicted_with_ve_db", "predicted_eff_0p5pct_db"]);
     assert_eq!(got.len(), want.len() - 1);
     let mut within = 0;
     for (s, w) in got.iter().zip(&want[1..]) {
         println!("{} {:>3} meas {:.1} pred {:.1} diff {:+.1} (U_e = V_e: {:.1})", s.engine, s.psi, s.measured, s.predicted, s.predicted - s.measured, s.predicted_ve);
         assert_eq!(s.engine, w[0]);
         assert_eq!(s.psi, w[1].parse::<f64>().unwrap());
-        for (v, c) in [(s.measured, 2), (s.predicted, 3), (s.predicted - s.measured, 4), (s.predicted_ve, 5)] {
+        for (v, c) in [(s.measured, 2), (s.predicted, 3), (s.predicted - s.measured, 4), (s.predicted_ve, 5), (s.predicted - 10.0 * 2f64.log10(), 6)] {
             assert!((v - w[c].parse::<f64>().unwrap()).abs() <= 0.05, "{} {} col {c}", s.engine, s.psi);
         }
         if s.psi >= 30.0 && (s.predicted - s.measured).abs() <= 4.0 {
@@ -302,7 +302,7 @@ fn kenny2009_record_matches_committed_table() {
     let want = rows(KCMP);
     assert_eq!(
         want[0],
-        ["angle_deg", "measured_oaspl_db", "predicted_oaspl_db", "difference_db", "measured_labels_db", "predicted_ue_vac_db", "predicted_pa_85kpa_db"]
+        ["angle_deg", "measured_oaspl_db", "predicted_oaspl_db", "difference_db", "measured_labels_db", "predicted_ue_vac_db", "predicted_pa_85kpa_db", "predicted_eff_0p5pct_db"]
     );
     let mut got = Vec::new();
     for r in &fig[1..] {
@@ -323,7 +323,7 @@ fn kenny2009_record_matches_committed_table() {
         assert_eq!(*psi, w[0].parse::<f64>().unwrap());
         let pv = kenny_oaspl(P_A_PA, true, *psi).unwrap();
         let p85 = kenny_oaspl(85_000.0, false, *psi).unwrap();
-        for (v, c) in [(*m, 1), (*p, 2), (p - m, 3), (pv, 5), (p85, 6)] {
+        for (v, c) in [(*m, 1), (*p, 2), (p - m, 3), (pv, 5), (p85, 6), (p - 10.0 * 2f64.log10(), 7)] {
             assert!((v - w[c].parse::<f64>().unwrap()).abs() <= 0.05, "ψ {psi} col {c}");
         }
         if (p - m).abs() <= 4.0 + 0.2 {

@@ -19,9 +19,11 @@
 # n_params <= n_observables_min.
 #
 # Configurations: raptor_2019 (FAA Appendix G engine); block2 (Block 2 +
-# Raptor 2: Flights 7, 8, 10, 11); v3 (V3 + Raptor 3: Flights 12, 13, 15;
-# Flight 14 unconfirmed); tower (catch-tower arm motion, independent of the
-# booster block).
+# Raptor 2: Flights 7, 8, 10, 11); v3 (V3 + Raptor 3: Flights 12-15;
+# Flight 14 confirmed as B21 / S41 by G-27 from SpaceX's page and posts, but
+# one booster engine and one RVac shut down early, so it is not a clean
+# hold-out flight); tower (catch-tower arm motion, independent of the booster
+# block).
 #
 # Scope (Nicholas 12/3, spec §16.7): block2 (V2) is the main, default
 # configuration. v3 uses official V3 values where published; missing values

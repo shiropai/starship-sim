@@ -39,16 +39,17 @@ describe('C79 dynamic-pressure error budget (R13-1)', () => {
     expect(b.speed.value).not.toBe(450);
   });
 
-  it('sigma_rho/rho follows from the quoted KSC density extremes', () => {
-    const tab = parse(readFileSync(fileURLToPath(new URL('../../data/reference/tm2008_ksc_density_extremes.yaml', import.meta.url)), 'utf8')).rows as { altitude_km: number; max_percent: number; min_percent: number }[];
+  it('sigma_rho/rho follows from TM-2008-215633 Table 3-15 at the max-q altitude', () => {
+    // D-82 review 1: Table 3-15 gives sigma(rho)/rho directly; it replaces one
+    // third of the larger Table 3-14 extreme.
+    const tab = parse(readFileSync(fileURLToPath(new URL('../../data/reference/tm2008_table3_15.yaml', import.meta.url)), 'utf8')).rows as { altitude_km: number; cv_density_percent: number }[];
     const z = b.max_q_altitude.value / 1000;
     const i = tab.findIndex((r, k) => r.altitude_km <= z && tab[k + 1].altitude_km > z);
     const f = (z - tab[i].altitude_km) / (tab[i + 1].altitude_km - tab[i].altitude_km);
-    const hi = tab[i].max_percent + f * (tab[i + 1].max_percent - tab[i].max_percent);
-    const lo = -(tab[i].min_percent + f * (tab[i + 1].min_percent - tab[i].min_percent));
-    const sigma = Math.max(hi, lo) / 3 / 100;
+    const sigma = (tab[i].cv_density_percent + f * (tab[i + 1].cv_density_percent - tab[i].cv_density_percent)) / 100;
     expect(Math.abs(sigma - b.sigma_rho_rel.value)).toBeLessThan(0.0005);
-    expect(b.sigma_rho_rel.pages).toContain(`${tab[i].altitude_km} km +${tab[i].max_percent.toFixed(1)} / ${tab[i].min_percent.toFixed(1)}`);
+    expect(b.sigma_rho_rel.pages).toContain('Table 3-15');
+    expect(b.sigma_rho_rel.pages).toContain(`${tab[i].altitude_km} km ${tab[i].cv_density_percent.toFixed(4)} %`);
   });
 
   it('each term is the formula applied to its inputs, total is the root sum square', () => {

@@ -1,7 +1,7 @@
 {
   "c79_inputs": {
-    "density_term_pa": 396.4,
-    "file_total_pa": 466.2,
+    "density_term_pa": 261.8,
+    "file_total_pa": 358.9,
     "q_pa": 24467.1,
     "rho_kg_m3": 0.4885,
     "speed_m_s": 316.5,
@@ -13,9 +13,9 @@
       "basis": "【推導】 bound read as a 95 % (2 sigma) value",
       "c79_dynamic_pressure": {
         "speed_noise_pa": 69.6,
-        "total_change_pa": -1.7,
-        "total_pa": 464.5,
-        "total_percent_of_q": 1.9
+        "total_change_pa": -2.3,
+        "total_pa": 356.6,
+        "total_percent_of_q": 1.46
       },
       "case": "a/2",
       "ekf_anees": {
@@ -50,8 +50,8 @@
       "c79_dynamic_pressure": {
         "speed_noise_pa": 80.4,
         "total_change_pa": 0.0,
-        "total_pa": 466.2,
-        "total_percent_of_q": 1.91
+        "total_pa": 358.9,
+        "total_percent_of_q": 1.47
       },
       "case": "a/sqrt3",
       "ekf_anees": {
@@ -85,9 +85,9 @@
       "basis": "【推導】 bound read as 1 sigma (G-06-review-1 item 1, conservative end)",
       "c79_dynamic_pressure": {
         "speed_noise_pa": 139.1,
-        "total_change_pa": 13.6,
-        "total_pa": 479.8,
-        "total_percent_of_q": 1.96
+        "total_change_pa": 17.5,
+        "total_pa": 376.4,
+        "total_percent_of_q": 1.54
       },
       "case": "a",
       "ekf_anees": {
@@ -139,7 +139,7 @@
   },
   "findings": {
     "c30_model_limit": "C30's NEES consistency holds only under the a/sqrt3 reading of the 20 m bound; the spec sheet states no statistic, so C30 does not show that the filter is consistent if the bound is 1 sigma. Until the statistic is known, C30's model limits should say so.",
-    "c79_if_bound_is_1_sigma": "The C79 dynamic-pressure budget changes by +13.6 Pa (+2.9 % of the a/sqrt3 total of 466.2 Pa).",
+    "c79_if_bound_is_1_sigma": "The C79 dynamic-pressure budget changes by +17.5 Pa (+4.9 % of the a/sqrt3 total of 358.9 Pa).",
     "ekf_if_bound_is_1_sigma": "If the datasheet's 20 m is a 1 sigma value, the EKF's current setting (sigma_r = 11.55 m, the GUM §4.3.7 reading) is overconfident: ANEES is 10.7–15.6 at every epoch, 1.5–2.2 times the upper end (6.998) of the 95 % interval.",
     "who_writes_c30_limit": "The C30 model-limit text lives in docs/CHECKPOINTS.md, outside Duet's files; this report carries the statement for the producer to copy."
   },

@@ -67,7 +67,7 @@ def case(pa, vac=False):
     fsl = F_VAC - pa * AE
     return fsl, (F_VAC if vac else fsl) / MDOT
 fsl, ue = case(101325.0); _, ue_vac = case(101325.0, True); fsl85, ue85 = case(85000.0)
-lines = ["angle_deg,measured_oaspl_db,predicted_oaspl_db,difference_db,measured_labels_db,predicted_ue_vac_db,predicted_pa_85kpa_db"]
+lines = ["angle_deg,measured_oaspl_db,predicted_oaspl_db,difference_db,measured_labels_db,predicted_ue_vac_db,predicted_pa_85kpa_db,predicted_eff_0p5pct_db"]
 n = 0
 for r in rows('kenny2009_fig18_oaspl.csv')[1:]:
     psi, m, mb = float(r[0]), float(r[3]), float(r[4])
@@ -77,7 +77,7 @@ for r in rows('kenny2009_fig18_oaspl.csv')[1:]:
         print(f"angle {psi} outside fig. 10 (theta < 20 deg), not compared"); continue
     pv = oaspl(fsl, ue_vac, DE, R, psi); p85 = oaspl(fsl85, ue85, DE, R, psi)
     n += abs(p - m) <= 4.0 + 0.2  # SP-8072 +-4 dB + fig. 18 reading uncertainty
-    lines.append(f"{psi:.1f},{m:.1f},{p:.2f},{p - m:+.2f},{mb:.1f},{pv:.2f},{p85:.2f}")
+    lines.append(f"{psi:.1f},{m:.1f},{p:.2f},{p - m:+.2f},{mb:.1f},{pv:.2f},{p85:.2f},{round(p, 2) - 10 * L(2):.2f}")
 hdr = open(os.path.join(REF, 'kenny2009_comparison.csv')).read().split('angle_deg,')[0]
 open(os.path.join(REF, 'kenny2009_comparison.csv'), 'w').write(hdr + "\n".join(lines) + "\n")
 print(f"F_SL {fsl/1e6:.3f} MN, U_e {ue:.1f} m/s, U_e(vac) {ue_vac:.1f}; {n} of {len(lines)-1} within 4.2 dB")

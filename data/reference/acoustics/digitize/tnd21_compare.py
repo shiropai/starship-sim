@@ -46,7 +46,7 @@ def osum(v): return 10 * L(sum(10 ** (x / 10) for x in v))
 LB, FT, PSI, IN2, PA = 4.4482216152605, 0.3048, 6894.757293168, 6.4516e-4, 14.7
 t1 = {r[0]: r for r in rows('tnd21_table1_engines.csv')[1:]}
 t2 = rows('tnd21_table2_spl_50ft.csv'); bands = [float(h[3:]) for h in t2[0][2:]]
-lines = ["engine,azimuth_deg,measured_oaspl_db,predicted_oaspl_db,difference_db,predicted_with_ve_db"]
+lines = ["engine,azimuth_deg,measured_oaspl_db,predicted_oaspl_db,difference_db,predicted_with_ve_db,predicted_eff_0p5pct_db"]
 for r in t2[1:]:
     e = t1[r[0]]; Ae = float(e[2]) * IN2; F = float(e[3]) * LB; pe = float(e[5]); Ve = float(e[6]) * FT
     mdot = (F - (pe - PA) * PSI * Ae) / Ve; de = math.sqrt(4 * Ae / math.pi); psi = float(r[1])
@@ -55,7 +55,7 @@ for r in t2[1:]:
     except ValueError:
         continue
     m = osum([float(v) for v in r[2:]])
-    lines.append(f"{r[0]},{int(psi)},{m:.2f},{p:.2f},{p - m:+.2f},{pv:.2f}")
+    lines.append(f"{r[0]},{int(psi)},{m:.2f},{p:.2f},{p - m:+.2f},{pv:.2f},{round(p, 2) - 10 * L(2):.2f}")
 hdr = open(os.path.join(REF, 'tnd21_comparison.csv')).read().split('engine,')[0]
 open(os.path.join(REF, 'tnd21_comparison.csv'), 'w').write(hdr + "\n".join(lines) + "\n")
 print(len(lines) - 1, 'stations written')
