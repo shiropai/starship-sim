@@ -238,8 +238,8 @@ dimensions:
     status: derived
     label: 【推導】
     unit: m
-    value: 2.0011
-    inputs: [ "data/vehicle.yaml raptor.raptor3.l1.throat_radius (RVac 3 shares it, assumption in raptor.rvac3.area_ratio)", "data/vehicle.yaml raptor.rvac3.area_ratio (calibrated to the 275 tf thrust, 81.55)" ]
+    value: 2.0036
+    inputs: [ "data/vehicle.yaml raptor.raptor3.l1.throat_radius (RVac 3 shares it, assumption in raptor.rvac3.area_ratio)", "data/vehicle.yaml raptor.rvac3.area_ratio (calibrated to the 275 tf thrust, 81.75 since the C99 analog replacements)" ]
     formula: "D_exit = 2 r_t sqrt(eps)"
     check: "report only: 0.30 m below the official 2.3 m. The area ratio that the official diameter implies with the same throat is (1.15 / 0.1107948)^2 = 107.7. C99 is not changed here; see the PR's suggestions."
   rvac3_area_ratio_implied_by_diameter:
