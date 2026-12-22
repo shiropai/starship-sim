@@ -44,7 +44,7 @@
     "note": "Engine self-test (power balance); supervisor ruling 2026-12-04 under Nicholas's delegation. No flight or hold-out data involved."
    },
    "gap": "With the sourced NASA SP-8107 efficiencies, fixed placeholder preburner mixture ratios (40 / 0.35) gave no power-balance point at O/F 3.8; the analog fuel-rich design temperature (SSME 1028.15 K) closes no design point for any ox-rich design temperature from 700 K to 1200 K. Finding (supervisor ruling 3): the SSME 1973 efficiencies (SP-8107) with the 932 K ox-rich temperature support at most about 3 % pump-power margin at 357 bar (efficiencies divided by 1 + m: no closable fuel-rich design temperature up to 1200 K above m of about 3 %); since Raptor 3 runs at this chamber pressure, its turbomachinery efficiencies or its ox-rich temperature must be better than these analogs. Finding (supervisor ruling 7): the rated point is only 0.15 K above the design-point fold (1037.90 K vs 1037.7536 K, no balance point below the fold): with these analogs the model engine has almost no power margin at rated conditions, the same conclusion as the 3 % margin limit. Supervisor ruling 8: with the closest published analogs for the former placeholders (cooling-jacket dP/Pc 0.977 from NASA CR 19810014653 Table IX; NPSH-based pump inlet pressures; minimum throttle 40 % unofficial) the fuel-rich design temperature rises to 1159.99 K, 131.84 K above the SSME analog, beyond the analog uncertainty; at the full power level the fuel-rich inlet is 1218.3 K (107.2 K above the 1981 1111.1 K study criterion, report-only). Finding: with these analogs the model engine needs about 1160 K fuel-rich at rated conditions; since Raptor 3 runs at 357 bar, at least one of its efficiencies, cooling design or turbine materials is clearly better than these analogs. Supervisor ruling 10 K-3 (report-only, data/reports/fuel_rich_uncertainty.json): if the fuel-rich gas were 7 % or 24 % cooler than equilibrium at the same O/F (the deviation read from the Astrium LOX/CH4 gas generator, EUCASS 2013 Fig. 8), modelled per ruling 11 L-1 as an energy-conserving mixture of equilibrium products and unreacted propellant (9 % / 30 % unreacted, with the mixture's own cp and gamma), no design point would close anywhere in the fuel-rich preburner table; with equilibrium the design point is at fuel-rich O/F 0.438, preburners 1146 / 1168 bar, fold 1159.48 K.",
-   "change": "Preburner mixture ratios solved per operating point with fixed turbine geometry (flow capacity m*sqrt(T)/p from the design point); efficiencies switched to SP-8107; design turbine inlet temperatures: ox-rich 932 K (analog, NASA CR 19810014653 p.129; adjustment 0 K, raising it does not help closure), fuel-rich 1159.99 K (1037.90 K before ruling 8) = lowest value on the low-pressure branch (the branch L1 keeps; F-4 found both branches dynamically stable, ruling 9) at which the rated nominal envelope and the full-power-level point (sea level, O/F 3.6, 109 % rated Pc, SSME FPL analog NTRS 19820051474) close (supervisor rulings 3, 4, 7, 8; the O/F sweep does not take part in the choice; the 1111.1 K comparison at the full-power-level point is report-only since ruling 8); 131.84 K above the SSME analog, MORE than the analog uncertainty (⚠ 模型調整（超出類比不確定度）, ruling 8 item 4.3). At the full-power-level point the same geometry balances at 1030.7 K ox-rich (98.7 K above the demonstrated 932 K, 230.7 K above the Soviet 800 K design maximum) and 1100.2 K fuel-rich. Off-design points are solved by pseudo-arclength continuation in all unknowns (ruling 6 F-2); every C45 case balances, O/F 3.2 and 3.3 on the high-pressure branch (loop gain > 1), dynamically stable by the F-4 shaft-speed analysis (ruling 9). The design point folds in the fuel-rich design temperature at 1037.7536 K (F-3); Before ruling 8, 1037.90 K was kept (ruling 7) because between the fold and 1037.82 K the full-power-level point closes only on the high-pressure branch, and a rated point on the fold would be a zero-margin design. Preburner tables to 2,500 bar; off-design solve with backtracking and adaptive continuation (R9-1); inner pressure solve reports PowerInfeasible when the loop gain reaches 1 (ruling 4). Turbine temperature limits unverified (R9-2).",
+   "change": "Preburner mixture ratios solved per operating point with fixed turbine geometry (flow capacity m*sqrt(T)/p from the design point); efficiencies switched to SP-8107; design turbine inlet temperatures: ox-rich 932 K (analog, NASA CR 19810014653 p.129; adjustment 0 K, raising it does not help closure), fuel-rich 1159.99 K (1037.90 K before ruling 8) = lowest value on the low-pressure branch (the branch L1 keeps; F-4 found both branches dynamically stable, ruling 9) at which the rated nominal envelope and the full-power-level point (sea level, O/F 3.6, 109 % rated Pc, SSME FPL analog NTRS 19820051474) close (supervisor rulings 3, 4, 7, 8; the O/F sweep does not take part in the choice; the 1111.1 K comparison at the full-power-level point is report-only since ruling 8); 131.84 K above the SSME analog, MORE than the analog uncertainty (⚠ 模型調整（超出類比不確定度）, ruling 8 item 4.3). At the full-power-level point the same geometry balances at 1030.7 K ox-rich (98.7 K above the demonstrated 932 K, 230.7 K above the Soviet 800 K design maximum) and 1100.2 K fuel-rich. Off-design points are solved by pseudo-arclength continuation in all unknowns (ruling 6 F-2); every C45 case balances, O/F 3.2 and 3.3 on the high-pressure branch (loop gain > 1), dynamically stable by the F-4 shaft-speed analysis (ruling 9). The design point folds in the fuel-rich design temperature at 1037.7536 K (F-3); Before ruling 8, 1037.90 K was kept (ruling 7) because between the fold and 1037.82 K the full-power-level point closes only on the high-pressure branch, and a rated point on the fold would be a zero-margin design. Preburner tables to 2,500 bar; off-design solve with backtracking and adaptive continuation (R9-1); inner pressure solve reports PowerInfeasible when the loop gain reaches 1 (ruling 4). Turbine temperature limits unverified (R9-2). Update C99 (supervisor rulings 19 and 26, 2026-12-22): with the newer analogs (SSME Block IIA efficiencies BC98-04, sub-cooled propellants, SSME hot-gas main injector) the same method gives 1065.79 K, 37.64 K above the SSME analog and within the 91.7 K analog uncertainty (C75), 0.02 K above the design-point fold; the values above are the earlier states. The excess over the plausibility gates is MA-004.",
    "physical_reason": "Staged-combustion engines balance each shaft at every operating point by preburner valves (SSME OPOV/FPOV); turbine nozzles are fixed geometry, so off-design turbine flow follows the choked-nozzle capacity. A single fixed preburner mixture ratio for all operating points is not physical.",
    "sources": [
     "NASA SP-8107 (1974) Tables II-III",
@@ -61,9 +61,10 @@
     "C47",
     "C75",
     "C82",
-    "C84"
+    "C84",
+    "C99"
    ],
-   "flag": "simulated, ⚠ 模型調整（超出類比不確定度）: turbine_inlet_temperature_fpb (+131.84 K vs analog); turbine_inlet_temperature_opb unchanged (0 K)"
+   "flag": "simulated, ⚠ 模型調整: turbine_inlet_temperature_fpb (+37.64 K vs analog, within the C75 analog uncertainty since C99); turbine_inlet_temperature_opb unchanged (0 K)"
   },
   {
    "id": "MA-003",
@@ -89,6 +90,67 @@
     "C76"
    ],
    "flag": "⚠ 模型調整: swept-cylinder heating at non-zero sweep (core::thermo::stagnation::tauber_swept_cylinder)"
+  },
+  {
+   "id": "MA-004",
+   "date": "2026-12-22",
+   "decision": "docs/reviews/ruling-2026-12-11-z-c99-diagnostic.md",
+   "trigger_checkpoint": "C99",
+   "triggered_by": {
+    "kind": "plausibility",
+    "checkpoint": "C99",
+    "allocation_row": null,
+    "note": "Comparison with published reference engines (SSME, RD-170, Soviet guideline); no flight or hold-out data involved."
+   },
+   "gap": "Raptor 3 L1 design point against 1.25 x the reference engines: LOX pump discharge / Pc +24.6 %, fuel pump discharge / Pc +56.7 %, ox-rich turbine pressure ratio +10.6 %, fuel-rich turbine pressure ratio +27.4 % above the gates (data/reports/c99_plausibility.json).",
+   "change": "⚠ 模型調整（超出合理性門檻）：Raptor 3 的泵出口與預燃室壓力、泵功率、渦輪壓比超出參考引擎的合理範圍。數值不調整，只加標示；推力、流率與比衝不受影響（C26 另行驗證）。以目前最接近的公開類比，模型引擎在 357 bar 下，預燃室壓力必須高於所有參考引擎才能閉合。真實 Raptor 在效率、冷卻夾套壓降、富燃渦輪溫度三者中，至少有一項優於這些類比。",
+   "physical_reason": "(a) The design temperature is the lowest value that closes the rated envelope and the 109 % point, so the design point sits 0.02 K above its fold (109 % point loop gain 0.999) and the ratios rise steeply there: the power margin is almost zero. (b) On the fuel side 0.977 of the pump ratio is the cooling-jacket pressure drop (1981 design without film cooling at 5000 psia); the ratio stays above the gate at every fuel-rich temperature in the table. The selection method and the gates are not changed (ruling 26 §2): choosing a temperature by the gates would make three of the four checks true by construction.",
+   "sources": [
+    "Rocketdyne BC98-04 (1998), SSME Block IIA at 104.5 % RPL",
+    "NATO RTO-EN-AVT-150 Paper 5 (RD-170)",
+    "NTRS 19910018906 (Soviet turbine pressure ratio guideline)",
+    "NTRS 19810014653 Table IX (cooling-jacket pressure drop)"
+   ],
+   "conservation": "Mass and shaft power balances unchanged (C45: mass < 1e-9, power < 1e-3).",
+   "holdout_data_used": false,
+   "affected_checkpoints": [
+    "C25",
+    "C27",
+    "C45",
+    "C75",
+    "C99"
+   ],
+   "flagged_ratios": [
+    "ox_pump_discharge_over_pc",
+    "fuel_pump_discharge_over_pc",
+    "turbine_pr_ox",
+    "turbine_pr_fuel"
+   ],
+   "flag": "⚠ 模型調整（超出合理性門檻）: L1 internal pressures (pump discharge, preburner), pump powers, turbine pressure ratios. Not thrust, flow rate or specific impulse."
+  },
+  {
+   "id": "MA-005",
+   "date": "2026-12-22",
+   "decision": "docs/reviews/ruling-2026-12-22-aa-rvac3-geometry.md",
+   "trigger_checkpoint": "C46",
+   "triggered_by": {
+    "kind": "theory",
+    "checkpoint": "C46",
+    "allocation_row": null,
+    "note": "Official RVac 3 exit diameter (D-63) against the exit diameter implied by the thrust fit; no flight or hold-out data involved."
+   },
+   "gap": "RVac 3 area ratio fitted to the 275 tf vacuum thrust alone was 81.75, an exit diameter of 2.00 m against the official 2.3 m; the thrust rounding of 0.5 tf moved the fitted ratio over 78.2-85.2.",
+   "change": "⚠ 模型調整：RVac 3 額定壓力與海平面版不同。面積比改由官方直徑 2.3 m 決定（107.7），推力改為校準 RVac 3 自己的額定燃燒室壓力（353.05 bar，比海平面版低 1.1 %）。這 1.1 % 究竟來自壓力、喉部或噴嘴效率，公開資料分不出來。",
+   "physical_reason": "Thrust fixes only the product of CF efficiency, chamber pressure and throat area. As for the sea-level engine, the geometry takes sourced or analog values and the one official thrust fixes the one unknown, the pressure. The fit is well conditioned: 0.5 tf moves the pressure by less than 0.2 %.",
+   "sources": [
+    "SpaceX vehicle page, 'Raptor vacuum (RVAC)' tab: 2.3 m, 275 tf (S15)",
+    "SpaceX Starship V3 update 2026-05-12: 275 tf (S3a)"
+   ],
+   "conservation": "Thrust, mass flow and exit area stay consistent through the same L1 thrust chamber; no balance equation is changed.",
+   "holdout_data_used": false,
+   "affected_checkpoints": ["C46", "C47", "C49", "C64", "C67", "C78", "C82", "C89"],
+   "sensitivity_report_only": "data/reports/rvac3_sensitivity.json",
+   "flag": "⚠ 模型調整: RVac 3 rated chamber pressure, mass flow and specific impulse (raptor.rvac3.chamber_pressure_100)"
   }
  ]
 }

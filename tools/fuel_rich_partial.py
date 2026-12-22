@@ -17,6 +17,9 @@ follow from its composition (Cantera gri30 ideal gas, no further reaction).
 import json
 import sys
 
+import pathlib as _pl, sys as _sys
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import propellant_state  # noqa: E402  (ruling 19 §3.2 inlet state)
 import cantera as ct
 import cea
 import numpy as np
@@ -30,7 +33,7 @@ T_REAC = np.array([111.643, 90.17])
 
 def h_liq(of):
     w = reac.of_ratio_to_weights(np.array([0.0, 1.0]), np.array([1.0, 0.0]), of)
-    return reac.calc_property(cea.ENTHALPY, w, T_REAC)
+    return propellant_state.reactant_enthalpy(reac, cea, w)
 
 
 def point(of, p_bar, factor):
