@@ -5,7 +5,7 @@
 <!-- overview:begin (tools/checkpoint_overview.mjs) -->
 ## 總覽
 
-更新：2026-12-22，規格書 rev 433，共 140 個。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
+更新：2026-12-22，規格書 rev 435，共 140 個。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
 
 | 狀態 | 數量 | 編號 |
 |---|---|---|
@@ -123,7 +123,7 @@
 |---|---|---|---|
 | C51 | B | 併入 C72 | |
 | C12 | D | ✅ 2026-12-05（CI 全綠於 f045469） | `tests/checkpoints/C12_mesh_convergence.test.ts` | 無黏 Mach 3 圓柱前體（測試案例），N = 40/80/160 結構 O 網格（細化比 2）。SLAU2 在 N160 卡在殘差 1e−2（試過 CFL 1、凍結限制器、Venkat k 1），改用 JST 中心格式後三個網格都收斂到 1e−9（2584／4699／9109 步）；CD 1.20186 → 1.20458 → 1.20650 單調收斂，觀察階數 0.50（激波使精度降階），外插值 1.21109，細網格 GCI 0.48%，低於設定門檻 1%（門檻未改）。cfd/c12/euler.cfg 記錄格式更換的經過。審查 14 R14-3：Roache 漸近範圍比值 GCI₃₂／(r^p·GCI₂₁) = 1.0016，在 1 的 5% 內，安全係數 1.25 成立（寫入 c12_gci.json 並由測試重算；超出 5% 會自動改用 3） |
-| C28 | E | 只報告（乾重不可辨識；含非正規數據） | `tests/checkpoints/C28_ascent_calibration.rs` | A1 校準（Flight 7）：33 具 Raptor 2（L1/L0 模型）、Saturn V 類比阻力（裁定 17，不確定度 57.5%）與有動力底部力、航跡角取自直播高度擬合；從 T+30 起算（之前高度讀數只有整數 km）。直播顯示 T+90 至 MECO 的 (F−D)/m 固定約 18.3 m/s²，所以第 3 段改為加速度保持（1 個參數）。8 段速度增量擬合 4 個參數，用有邊界的最小平方（有效集），從 4 個起點都到同一個最小值：節流 1.00（固定在上限）／0.91、加速度保持 18.29 m/s²、T+30 質量 5,204 t，殘差 6.3 m/s（每段 Δv 的 4.8%）。2026-12-22 更正：先前的解法碰到上限就硬截斷，停在殘差 12.0 m/s 就寫成已收斂（test-review-2026-12-22-c 第 8.2 節）。節流 1 固定在上限後，其餘 3 個參數的最大 |ρ| 為 0.919（< 0.95）；但起飛質量從 4,964 t 到 5,755 t 的最佳殘差只差 1%（6.32 到 6.38 m/s），質量實際上仍定不準，等監督裁定。§16.6 退路把起飛質量固定在先驗兩端：低端 4,964 t 殘差 6.4 m/s，節流 0.85／0.77、加速度保持 18.29 m/s²；高端 7,075 t 推力不足（兩段節流都在上限，殘差 40.5 m/s，31%）。兩端不一致，維持只報告。Cd ×(1±0.575) 對 4 參數擬合影響小（質量差 < 1%）。報告 data/reports/c28_calibration.json；C87 推進劑量與 Flight 11 驗證完成前維持只報告 |
+| C28 | E | 只報告（乾重不可辨識；含非正規數據） | `tests/checkpoints/C28_ascent_calibration.rs` | A1 校準（Flight 7）：33 具 Raptor 2（L1/L0 模型）、Saturn V 類比阻力（裁定 17，不確定度 57.5%）與有動力底部力、航跡角取自直播高度擬合；從 T+30 起算（之前高度讀數只有整數 km）。直播顯示 T+90 至 MECO 的 (F−D)/m 固定約 18.3 m/s²，所以第 3 段改為加速度保持（1 個參數）。8 段速度增量擬合 4 個參數，用有邊界的最小平方（有效集），從 4 個起點都到同一個最小值：節流 1.00（固定在上限）／0.91、加速度保持 18.29 m/s²、T+30 質量 5,204 t，殘差 6.3 m/s（每段 Δv 的 4.8%）。2026-12-22 更正：先前的解法碰到上限就硬截斷，停在殘差 12.0 m/s 就寫成已收斂（test-review-2026-12-22-c 第 8.2 節）。節流 1 固定在上限後，其餘 3 個參數的最大 |ρ| 為 0.919（< 0.95）；但起飛質量從 4,964 t 到 5,755 t 的最佳殘差只差 1%（6.32 到 6.38 m/s），質量實際上仍定不準；監督裁定不可辨識，維持只報告（test-review-2026-12-22-d 第 2 節）。§16.6 退路把起飛質量固定在先驗兩端：低端 4,964 t 殘差 6.4 m/s，節流 0.85／0.77、加速度保持 18.29 m/s²；高端 7,075 t 推力不足（兩段節流都在上限，殘差 40.5 m/s，31%）。兩端不一致，維持只報告。Cd ×(1±0.575) 對 4 參數擬合影響小（質量差 < 1%）。報告 data/reports/c28_calibration.json；C87 推進劑量與 Flight 11 驗證完成前維持只報告 |
 | C31 | E | 待做 | |
 | C33 | E | 待做 | |
 | C34 | E | 待做 | |
@@ -187,7 +187,7 @@
 | C140 | 其餘感測器規格（規格書 §16.9） | 進行中 | `tests/checkpoints/C140_sensor_records.test.ts`（D-22 已合併；寫入 sensors.yaml 為 D-23，已合併） | 派工進度見檔頭總覽 |
 | C93 | 清理（規格書 §16.9） | 進行中 | `tests/checkpoints/C93_conduction_alloc.rs`、`tests/checkpoints/C93_sensor_schedule.rs`、`tests/checkpoints/C93_worker.test.ts`、`tests/checkpoints/C93_coeff_table_alloc.rs`（D-03、D-94 已合併） | 派工進度見檔頭總覽 |
 | C102 | 太空級 GNSS 取代有 600 m/s 出口管制限速的 OEM729（規格書 §16.9） | ✅（含非正規／模擬數據）（含類比數據） 2026-12-18（Duet D-05；監督 test-review-2026-12-18-a §2；CI 全綠於 87073a5） | `tests/checkpoints/C102_gnss_sensitivity.rs`、`tests/checkpoints/C102_gnss_single_source.test.ts`（D-05 已合併） | GNSS 規格全部來自單一太空級文件 L3Harris TruTrak-M HDA L31349 p.1（【類比】同級真實硬體，附相似性理由），沒有感測器引用 OEM729；五種壞檔都被拒絕；σ 三種讀法的敏感度只報告。稽核 #21 的 600 m/s 限速問題已解決 |
-| C112 | 整合第一段，上升段垂直切片（規格書 §16.9） | 進行中 | `tests/checkpoints/C112_ascent_step.rs`、`C112_booster_flight.rs`、`C112_sim_step.rs` | T−60 s 到熱分離的助推段（監督裁定 28）：三自由度平移加指定姿態（不是算出來的），俯仰、加速度平台、關機速度與熱分離間隔取自 Flight 7（V2，類比），Ship 乾重必須由呼叫端給定；只報告：`data/reports/c112_ascent.json`。已接進 `Sim::step`：呼叫端給 Ship 乾重後才載入，每步呼叫空氣、引擎、氣動力、重力、程式各 4 次；熱分離時啟動一次 Ship 真空導引並計入次數（不往下飛）。Ship 乾重上端由這段飛行自己的熱分離狀態二分求得：`data/reports/c112_ship_dry_mass_range.json`；網頁還沒載入（C41）。姿態動力學、引擎啟動與關機過程未建模。**打勾前置**：C28 的擬合沒有收斂，由 PR #139 修正並重產 C28、C112 的報告與輸入表（test-review-2026-12-22-c 第 8.2 節） |
+| C112 | 整合第一段，上升段垂直切片（規格書 §16.9） | 進行中 | `tests/checkpoints/C112_ascent_step.rs`、`C112_booster_flight.rs`、`C112_sim_step.rs` | T−60 s 到熱分離的助推段（監督裁定 28）：三自由度平移加指定姿態（不是算出來的），俯仰、加速度平台、關機速度與熱分離間隔取自 Flight 7（V2，類比），Ship 乾重必須由呼叫端給定；只報告：`data/reports/c112_ascent.json`。已接進 `Sim::step`：呼叫端給 Ship 乾重後才載入，每步呼叫空氣、引擎、氣動力、重力、程式各 4 次；熱分離時啟動一次 Ship 真空導引並計入次數（不往下飛）。Ship 乾重上端由這段飛行自己的熱分離狀態二分求得：`data/reports/c112_ship_dry_mass_range.json`；網頁還沒載入（C41）。姿態動力學、引擎啟動與關機過程未建模。**打勾前置**：C28 擬合修正已完成，C28、C112 的報告與輸入表已重產（PR #139；test-review-2026-12-22-c 第 8.2 節、12-22-d 第 2 節） |
 | C104 | 地球模型（規格書 §16.9） | 進行中 | —（Duet D-01, PR #9；測試在 duet 分支，合併後列出） | 派工進度見檔頭總覽 |
 | C113 | 邊界與 property 測試（規格書 §16.9） | 進行中 | `tests/checkpoints/C113_input_checks.rs`、`tests/checkpoints/C113_env_tower_checks.rs`、`tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs`、`tests/checkpoints/C113_stagnation_checks.rs`，另有 crate 內單元測試（D-06、D-08、D-10、D-11、D-24、D-31、D-65、D-67、D-68、D-69 已合併；D-15、D-66 未合併） | 派工進度見檔頭總覽 |
 | C129 | 其餘無效測試（規格書 §16.9） | 進行中 | —（Duet D-101、D-102 未合併，D-102 會加上 C129 自己的測試檔；已合併的五件改在既有測試上：C16、C17、C20、C24、C57、C81（D-02）、C61 等（D-04）、C58、C82、C83、C86（D-19）、C45（D-38）、C76（D-30）改為獨立參考值比對） | 派工進度見檔頭總覽 |
