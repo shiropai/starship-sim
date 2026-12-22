@@ -6,12 +6,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain .mjs tool without type declarations
-import { overview, withOverview } from '../../tools/checkpoint_overview.mjs';
+import { overview, readmeBlock, withOverview, withReadmeBlock } from '../../tools/checkpoint_overview.mjs';
 
 const read = (p: string) => readFileSync(fileURLToPath(new URL(`../../${p}`, import.meta.url)), 'utf8');
 const doc = read('docs/CHECKPOINTS.md');
 const duet = read('Duet.md');
 const spec = read('docs/SPEC.md');
+const readme = read('README.md');
 
 const regenerated = (d: string, jobs: string, s: string): string => {
   const date = /^更新：(\d{4}-\d{2}-\d{2})，/m.exec(d)?.[1];
@@ -34,5 +35,20 @@ describe('CHECKPOINTS.md overview', () => {
     expect(regenerated(row, duet, spec)).not.toBe(row);
 
     expect(regenerated(doc, duet, spec.replace(/<!-- spec-rev: \d+ -->/, '<!-- spec-rev: 1 -->'))).not.toBe(doc);
+  });
+
+  it('README status line is the generated block (else run: node tools/checkpoint_overview.mjs)', () => {
+    expect(readme).toContain('<!-- generated:start (tools/checkpoint_overview.mjs) -->');
+    expect(readme).toBe(withReadmeBlock(readme, readmeBlock(doc, spec)));
+  });
+
+  it('counterexamples: a hand-edited or stale README block is caught', () => {
+    const edited = readme.replace(/✅ (\d+) 個/, (_, n) => `✅ ${Number(n) + 1} 個`);
+    expect(edited).not.toBe(readme);
+    expect(withReadmeBlock(edited, readmeBlock(doc, spec))).not.toBe(edited);
+    const bumped = spec.replace(/<!-- spec-rev: (\d+) -->/, (_, n) => `<!-- spec-rev: ${Number(n) + 1} -->`);
+    expect(withReadmeBlock(readme, readmeBlock(doc, bumped))).not.toBe(readme);
+    const ticked = doc.replace(/^\| C43 \| G \| 待做 \|/m, '| C43 | G | 進行中 |');
+    expect(withReadmeBlock(readme, readmeBlock(ticked, spec))).not.toBe(readme);
   });
 });

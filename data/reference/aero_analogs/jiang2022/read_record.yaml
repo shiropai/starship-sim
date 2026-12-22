@@ -1,0 +1,128 @@
+# D-98 (Duet, C101): reading record of JIANG2022 (source id in
+# data/aero_analogs.yaml), the X38-like lifting-body paper that Gemini G-17
+# transcribed (docs/gemini/deliverables/G-17_C101_jiang2022.md).
+#
+# How it was read.
+#  - G-17 (2026-12-18) downloaded the publisher's 18-page PDF and read it from
+#    150 DPI page images; its checksum and size are copied below as G-17
+#    reported them. D-98 could not download the PDF: on 2026-12-19 the
+#    publisher's PDF link answered the shell with an Akamai "Access Denied"
+#    (HTTP 403) and the cloud browser with a challenge page, so D-98 did not
+#    re-check the checksum. [PDF not re-checked]
+#  - D-98 (2026-12-19) read the whole article on the publisher's full-text
+#    HTML page (same DOI, CC BY 4.0) in a browser and compared every value
+#    below with it: the text, the two tables (opened in the page's table
+#    viewer) and the equations (MathML rendered by the page; the MathML
+#    accessibility text was read as well). All values agree with G-17.
+#  - Page numbers are the PDF pages that G-17 gives (the paper prints the
+#    same numbers). The HTML page has no page numbers, so D-98 gives the
+#    section it read instead (`html`).
+#  - Printed values are copied as printed; their reading error is half a unit
+#    in the last printed digit (u_print).
+
+retrieved: 2026-12-19
+article:
+  doi: 10.3390/e24060836
+  html: https://www.mdpi.com/1099-4300/24/6/836
+  pdf: https://www.mdpi.com/1099-4300/24/6/836/pdf
+  license: "CC BY 4.0"
+  pages: 18
+  dates: { received: 2022-05-11, revised: 2022-06-05, accepted: 2022-06-11, published: 2022-06-17 }
+  pdf_sha256_g17: e4b021d009174e08ece52cc7544503e592a3f654f94175547bda0907b6d8f42b
+  pdf_bytes_g17: 5517620
+  pdf_rechecked_by_d98: false
+  read_by_d98: "whole article on the HTML page: Sections 1-4, Tables 1-2, Eqs. (24)-(29)"
+
+# Eq. (27), the one item the dispatch asks to confirm character by character
+# against a page image, with the M_inf exponent in particular.
+eq27_confirmation:
+  page: 14
+  html: "Section 3.2, Equation (27)"
+  confirmed_on: 2026-12-19
+  method: >-
+    Publisher's HTML page, Equation (27) as the page renders it (MathML, typeset
+    by the browser), screenshot of the browser window kept by D-98 outside the
+    repository (1440 x 813 px PNG); the same equation's MathML structure read
+    from the page's accessibility tree. The PDF page image (p. 14) could not
+    be opened by D-98; G-17 reports reading it at 150 DPI.
+  screenshot_sha256: 578f713abfa5708dedc8cce025a4df7082700b2adae1bc9deec4fe2abef4ff93
+  as_rendered:
+    - "Delta C_A(nu'_inf, M_inf, alpha) ≈ a^A(M_inf, alpha) + b^A(M_inf, alpha)·nu'_inf + c^A(M_inf, alpha)·nu'_inf^2"
+    - "a^A = −1.26 × 10^−2 − (3.21 × 10^−3)/M_inf^2 + 6.14 × 10^−4·alpha − 5.38 × 10^−6·alpha^2"
+    - "b^A = 1.31 + (2.72 × 10^1)/M_inf^2 − 2.23 × 10^−4·alpha − 7.08 × 10^−5·alpha^2"
+    - "c^A = −0.787 − (2.81 × 10^1)/M_inf^2 + 1.69 × 10^−2·alpha − 1.36 × 10^−4·alpha^2"
+  mach_exponent: 2
+  mach_exponent_evidence: >-
+    In all three coefficients the Mach term is a fraction whose denominator is
+    M with subscript infinity and superscript 2 (MathML msubsup M, ∞, 2); the
+    numerators are written 3.21×10^-3, 2.72×10^1 and 2.81×10^1. Agrees with
+    G-17 row 6.
+  alpha_unit: deg
+  alpha_unit_evidence: "Table 1 gives the angle of attack in degrees (20, 30, 40) and the fit uses those values; the paper prints no unit inside Eq. (27). [推導] alpha in degrees"
+  # Coefficients as [name, value, u_print, unit]. Model:
+  #   a = a0 + a_m/M^2 + a1*alpha + a2*alpha^2, and the same for b and c.
+  coefficients:
+    - [a0, -1.26e-2, 0.005e-2, "1"]
+    - [a_m, -3.21e-3, 0.005e-3, "1"]
+    - [a1, 6.14e-4, 0.005e-4, "deg^-1"]
+    - [a2, -5.38e-6, 0.005e-6, "deg^-2"]
+    - [b0, 1.31, 0.005, "1"]
+    - [b_m, 27.2, 0.05, "1"]
+    - [b1, -2.23e-4, 0.005e-4, "deg^-1"]
+    - [b2, -7.08e-5, 0.005e-5, "deg^-2"]
+    - [c0, -0.787, 0.0005, "1"]
+    - [c_m, -28.1, 0.05, "1"]
+    - [c1, 1.69e-2, 0.005e-2, "deg^-1"]
+    - [c2, -1.36e-4, 0.005e-4, "deg^-2"]
+  definitions:
+    delta_c: { page: 13, html: "Section 3.2, text before Eq. (25)", text: "the viscous force coefficient is defined as the quantity due to viscous interaction [45] which is equal to the difference between UGKS and Euler solutions" }
+    nu_prime: { page: 1, html: "Section 1", text: "nu'_inf = M_inf sqrt(C') / sqrt(Re_L,inf); Re_L,inf is the Reynolds number based on the characteristic length of the vehicle; C' = mu' T_inf / (mu_inf T')" }
+    fit: { page: 14, html: "Section 3.2", text: "the following expression of the viscous axial force coefficient can be obtained by fitting with the least square method" }
+  only_axial: "Only Delta C_A is printed; p. 14: models for other viscous force coefficients can be obtained in a similar way (no coefficients printed for C_N or C_m)."
+
+reference_length: { value: 4.67, unit: m, u_print: 0.005, page: 8, html: "Section 3, text under Figure 1", text: "The reference length of the vehicle, L_ref, is 4.67 m." }
+
+# Table 1, p. 8: free-stream conditions of the fitted cases.
+table1_conditions:
+  page: 8
+  html: "Section 3, Table 1 (table viewer)"
+  columns: [height_km, mach, alpha_deg, solvers]
+  rows:
+    - [[70, 80, 85, 90, 100, 110], 10, [20, 30, 40], "inviscid, viscous"]
+    - [[70, 80, 85, 90, 100, 110], 15, [20], "inviscid, viscous"]
+  text: "A total number of 24 cases and 4 cases are simulated by viscous and inviscid solvers, respectively."
+
+# p. 13 (Fig. 9 text), Ma = 10, alpha = 20 deg.
+force_shares:
+  page: 13
+  html: "Section 3.2, paragraph on Figure 9"
+  condition: "Ma = 10, alpha = 20 deg (p. 16 conclusion (1): typical conditions Ma = 10 and AOA = 20)"
+  text: "For the axial force, the viscous part increases rapidly as the altitude increases, from 34% at 70 km to 87% at 110 km. At 80 km and above, the viscous part exceeds the pressure part. For the normal force, the pressure part is dominant, decreasing from 95% at 70 km to 74% at 110 km, and the viscous part is relatively small."
+  ca_viscous_share: { "70": 0.34, "110": 0.87, u_print: 0.005 }
+  cn_pressure_share: { "70": 0.95, "110": 0.74, u_print: 0.005 }
+
+# Table 2, p. 16: two cases not used in the fit, Ma = 15, alpha = 30 deg.
+# Relative error columns as printed (percent); p. 15 text gives the total
+# pitching moments of case 1.
+table2_validation:
+  page: 16
+  html: "Section 3.2, Table 2 (table viewer)"
+  condition: { mach: 15, alpha_deg: 30 }
+  columns: [no, height_km, ugks_dca, ugks_dcn, ugks_dcm, model_dca, model_dcn, model_dcm, err_dca_pct, err_dcn_pct, err_dcm_pct]
+  u_print: { coefficient: 0.00005, percent: 0.005 }
+  rows:
+    - [1, 80, 0.0918, 0.0448, -0.0221, 0.0904, 0.0486, -0.0243, -1.58, 8.66, 9.87]
+    - [2, 90, 0.2056, 0.1019, -0.0477, 0.1993, 0.1064, -0.0516, -3.07, 4.47, 8.18]
+  total_cm_case1: { page: 15, ugks: -0.2158, model: -0.2180, err_pct: 1.01, text: "the pitching moments obtained by UGKS simulation and predicted by the model are −0.2158 and −0.2180, respectively, resulting in a relative error of only 1.01%" }
+  screenshot_sha256: 0e0abc57785fbe7b3b5ddd82b1c4dcb311502b9b88c81448f3965f398e4837d9
+
+fit_quality:
+  page: 15
+  html: "Section 3.2, Eqs. (28)-(29) and the text after them"
+  pearson_r: { axial: 0.999996, normal: 0.999973, pitching: 0.999863 }
+  max_fit_deviation_dca: { value: 0.018, text: "The dr_i of the viscous axial force is shown in Figure 12. The maximum fitting deviation is only 1.8%." }
+
+# bridge_kn_m: looked for and not found.
+bridge_search:
+  pages_read: "1-18 (G-17, PDF); whole HTML article (D-98)"
+  result: "The paper fits Delta C = C_UGKS - C_Euler as a quadratic in nu'_inf with Mach and alpha terms (Eqs. 25-27). It has no Knudsen-number bridge, no Kn_m, no width and no sin^2 or erf bridge. The only Kn in the paper are the local gradient-length Kn_GLL of Eq. (24), Bird's regime limits 0.01 and 10, and the four global Kn of an earlier paper (Li et al. 2021) quoted on p. 3."
