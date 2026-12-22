@@ -5,7 +5,7 @@
 <!-- overview:begin (tools/checkpoint_overview.mjs) -->
 ## 總覽
 
-更新：2026-12-22，規格書 rev 473，共 140 個。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
+更新：2026-12-22，規格書 rev 478，共 140 個。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
 
 | 狀態 | 數量 | 編號 |
 |---|---|---|
@@ -188,7 +188,7 @@
 | C93 | 清理（規格書 §16.9） | 進行中 | `tests/checkpoints/C93_conduction_alloc.rs`、`tests/checkpoints/C93_sensor_schedule.rs`、`tests/checkpoints/C93_worker.test.ts`、`tests/checkpoints/C93_coeff_table_alloc.rs`（D-03、D-94 已合併） | 派工進度見檔頭總覽 |
 | C102 | 太空級 GNSS 取代有 600 m/s 出口管制限速的 OEM729（規格書 §16.9） | ✅（含非正規／模擬數據）（含類比數據） 2026-12-18（Duet D-05；監督 test-review-2026-12-18-a §2；CI 全綠於 87073a5） | `tests/checkpoints/C102_gnss_sensitivity.rs`、`tests/checkpoints/C102_gnss_single_source.test.ts`（D-05 已合併） | GNSS 規格全部來自單一太空級文件 L3Harris TruTrak-M HDA L31349 p.1（【類比】同級真實硬體，附相似性理由），沒有感測器引用 OEM729；五種壞檔都被拒絕；σ 三種讀法的敏感度只報告。稽核 #21 的 600 m/s 限速問題已解決 |
 | C112 | 整合第一段，上升段垂直切片（規格書 §16.9） | ✅（含非正規／模擬數據）（含類比數據）（只報告）（2026-12-22，監督 test-review-2026-12-22-e 第 1 節；CI 全綠於 0efdffa） | `tests/checkpoints/C112_ascent_step.rs`、`C112_booster_flight.rs`、`C112_sim_step.rs` | T−60 s 到熱分離的助推段（監督裁定 28）：三自由度平移加指定姿態（不是算出來的），俯仰、加速度平台、關機速度與熱分離間隔取自 Flight 7（V2，類比），Ship 乾重必須由呼叫端給定；只報告：`data/reports/c112_ascent.json`。已接進 `Sim::step`：呼叫端給 Ship 乾重後才載入，每步呼叫空氣、引擎、氣動力、重力、程式各 4 次；熱分離時啟動一次 Ship 真空導引並計入次數（不往下飛）。Ship 乾重上端由這段飛行自己的熱分離狀態二分求得：`data/reports/c112_ship_dry_mass_range.json`；網頁還沒載入（C41）。姿態動力學、引擎啟動與關機過程未建模。**打勾只代表積分與接線正確，不代表 V3 上升段已驗證**；驗證屬於規格書 §16.6 的 A6 |
-| C104 | 地球模型（規格書 §16.9） | 進行中 | `tests/checkpoints/C104_horizons_reference.rs`（D-01、PR #135、PR #140 已合併；另有 C104_earth.rs，檔頭還沒寫 Pass 條件，C56 不收，製作端補上後再列出） | 常數已統一到 `core/src/env/earth.rs`；main 四項全綠後打勾（監督審查 12/22-e）；派工進度見檔頭總覽 |
+| C104 | 地球模型（規格書 §16.9） | 進行中 | `tests/checkpoints/C104_earth.rs`、`tests/checkpoints/C104_horizons_reference.rs`（D-01、PR #135、PR #140、PR #144 已合併） | 常數已統一到 `core/src/env/earth.rs`；main 四項全綠後打勾（監督審查 12/22-e）；派工進度見檔頭總覽 |
 | C92 | 積分器（規格書 §16.9） | 進行中 | —（Duet D-15，PR #142；測試在 duet 分支，合併後列出） | 監督審查 1 退回，補三件後再審；派工進度見檔頭總覽 |
 | C113 | 邊界與 property 測試（規格書 §16.9） | 進行中 | `tests/checkpoints/C113_input_checks.rs`、`tests/checkpoints/C113_env_tower_checks.rs`、`tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs`、`tests/checkpoints/C113_stagnation_checks.rs`，另有 crate 內單元測試（D-06、D-08、D-10、D-11、D-24、D-31、D-65、D-66、D-67、D-68、D-69 已合併；D-15 未合併） | 派工進度見檔頭總覽 |
 | C129 | 其餘無效測試（規格書 §16.9） | 進行中 | —（Duet D-102 未合併，合併後會加上 C129 自己的測試檔；C75 的四個測試檔已由 D-101 改完；已合併的五件改在既有測試上：C16、C17、C20、C24、C57、C81（D-02）、C61 等（D-04）、C58、C82、C83、C86（D-19）、C45（D-38）、C76（D-30）改為獨立參考值比對） | 派工進度見檔頭總覽 |
