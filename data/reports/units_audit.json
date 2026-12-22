@@ -27,17 +27,17 @@
    "exact": true
   }
  },
- "total": 456,
+ "total": 534,
  "by_kind": {
   "none": 1,
   "numerical": 43,
-  "physical": 412
+  "physical": 490
  },
  "by_class": {
-  "si": 397,
-  "accepted": 46,
+  "si": 416,
+  "accepted": 85,
   "converted": 10,
-  "nonconforming": 3,
+  "nonconforming": 23,
   "missing": 0
  },
  "units": {
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 96
+   "count": 103
   },
   "%": {
    "class": "accepted",
@@ -175,7 +175,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 4
+   "count": 5
   },
   "W·s³/(m²·m³)·(m⁴/kg)^0.5": {
    "class": "si",
@@ -191,6 +191,29 @@
    ],
    "count": 1
   },
+  "au": {
+   "class": "nonconforming",
+   "symbols": [
+    "au"
+   ],
+   "issues": [
+    "symbol \"au\" is in no list"
+   ],
+   "sources": [],
+   "count": 3
+  },
+  "d": {
+   "class": "accepted",
+   "symbols": [
+    "d"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 86400,
+   "count": 1
+  },
   "deg": {
    "class": "accepted",
    "symbols": [
@@ -204,7 +227,40 @@
    "flags": [
     "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
    ],
-   "count": 28
+   "count": 63
+  },
+  "deg/cy": {
+   "class": "nonconforming",
+   "symbols": [
+    "deg",
+    "cy^-1"
+   ],
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 15
+  },
+  "deg/d": {
+   "class": "accepted",
+   "symbols": [
+    "deg",
+    "d^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 2.02005700462e-7,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 3
   },
   "deg/s": {
    "class": "accepted",
@@ -313,7 +369,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 43
+   "count": 47
   },
   "m/s": {
    "class": "si",
@@ -325,7 +381,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 23
+   "count": 24
   },
   "m/s^2": {
    "class": "si",
@@ -360,6 +416,17 @@
    "sources": [
     "SP811_CH4"
    ],
+   "count": 5
+  },
+  "rad": {
+   "class": "si",
+   "symbols": [
+    "rad"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
    "count": 1
   },
   "rad/s": {
@@ -371,6 +438,31 @@
    "issues": [],
    "sources": [
     "SP811_CH4"
+   ],
+   "count": 2
+  },
+  "rev": {
+   "class": "nonconforming",
+   "symbols": [
+    "rev"
+   ],
+   "issues": [
+    "symbol \"rev\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "rev/d": {
+   "class": "nonconforming",
+   "symbols": [
+    "rev",
+    "d^-1"
+   ],
+   "issues": [
+    "symbol \"rev\" is in no list"
+   ],
+   "sources": [
+    "SP811_CH5"
    ],
    "count": 1
   },
@@ -399,6 +491,206 @@
   }
  },
  "listed": [
+  {
+   "file": "data/earth.yaml",
+   "path": "era.theta0",
+   "kind": "physical",
+   "unit": "rev",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"rev\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "era.rate_frac",
+   "kind": "physical",
+   "unit": "rev/d",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"rev\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "sun.r0",
+   "kind": "physical",
+   "unit": "au",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"au\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "sun.r1",
+   "kind": "physical",
+   "unit": "au",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"au\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "sun.r2",
+   "kind": "physical",
+   "unit": "au",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"au\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam1",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r1",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r2",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r3",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r4",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r5",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r6",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.beta_r1",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.beta_r2",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.beta_r3",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.beta_r4",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.pie_r1",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.pie_r2",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.pie_r3",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.pie_r4",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
   {
    "file": "data/vehicle.yaml",
    "path": "raptor.raptor3.l1.fuel_rich_gas_model",
