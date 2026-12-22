@@ -320,3 +320,7 @@ path = "../tests/checkpoints/C133_separation_tp1207.rs"
 [[test]]
 name = "C104_horizons_reference"
 path = "../tests/checkpoints/C104_horizons_reference.rs"
+
+[[test]]
+name = "C104_earth"
+path = "../tests/checkpoints/C104_earth.rs"

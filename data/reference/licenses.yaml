@@ -373,6 +373,11 @@ reference:
         rights: { status: 待查證, reason: "Notebookcheck terms of use not read; only benchmark figures (minimum, median, maximum) are stored, with the page URLs." }
         attribution: web
 
+  - path: data/reference/horizons
+    kind: directory
+    items:
+      - { id: horizons_jpl_api, title: "NASA/JPL Horizons System API responses (DE441): Sun and Moon geocentric ICRF vectors and observer tables for 2026, raw curl responses with their query URLs", url: "https://ssd.jpl.nasa.gov/api/horizons.api", other_urls: ["https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=", "https://ssd.jpl.nasa.gov", "https://ssd.jpl.nasa.gov/email_list.html", "https://ssd.jpl.nasa.gov/horizons/news.html", "https://ssd.jpl.nasa.gov/horizons/manual.html", "https://ssd.jpl.nasa.gov/horizons/app.html#/x", "https://ssd-api.jpl.nasa.gov/doc/horizons.html", "https://ssd.jpl.nasa.gov/ftp/ssd/horizons_batch.txt", "https://ssd.jpl.nasa.gov/ftp/ssd/SCRIPTS"], used_in: [data/reference/horizons/sun_2026_step73d.txt, data/reference/horizons/moon_2026_step73d.txt, data/reference/horizons/sun_2026_step73d_apparent.txt, data/reference/horizons/moon_2026_step73d_apparent.txt], rights: { status: 待查證, reason: "JPL's terms of use for Horizons output were not read in this session; the files are stored unmodified with the query URL and SHA-256 so the numbers can be traced to JPL. The other addresses are the ones printed inside the responses (query echo and the Horizons footer)." }, attribution: web }
+
   - path: data/reference/mass_properties
     kind: directory
     items:

@@ -18,8 +18,13 @@
 //!     2026-12-31 TDB at 105 120 min (73 d), ephemeris DE441.
 //!  3. The $$SOE … $$EOE block parses to 5 rows at JD 2461041.5 + 73 k (TDB).
 //!
-//! The comparison with the earth.rs Sun/Moon model waits for the G-14
-//! excerpts (D-01-review-1 items 2 and 3); `load` is the parser it will use.
+//! The comparison with the earth.rs Sun/Moon model is in C104_earth.rs. The
+//! observer tables (airless apparent RA/Dec of date and range, with body
+//! data) added for it on 2026-12-22 are checked here the same way (4, 5).
+//!  4. The SHA-256 and byte count of each observer-table body equal its header.
+//!  5. The response echoes the query: observer table from the geocentre,
+//!     2026 at 73 d, TT, quantities 2 and 20, and the 'Units conversion'
+//!     line that earth.yaml quotes for the au and c.
 
 use std::fs;
 
@@ -189,4 +194,30 @@ fn c104_horizons_rows_parse() {
     // First Sun row, as printed in the response (spot check of the parser).
     let sun = load("sun_2026_step73d.txt");
     assert_eq!(sun.rows[0].r_km, [2.607213844816194E+07, -1.328317036500193E+08, -5.757989896221673E+07]);
+}
+
+const APPARENT: [(&str, &str, &str); 2] = [("sun_2026_step73d_apparent.txt", "10", "Sun (10)"), ("moon_2026_step73d_apparent.txt", "301", "Moon (301)")];
+
+fn raw(name: &str) -> (Vec<String>, Vec<u8>) {
+    split(&fs::read(path(name)).unwrap_or_else(|e| panic!("{name}: {e}")))
+}
+
+#[test]
+fn c104_horizons_observer_tables_are_unmodified_and_echo_the_query() {
+    for (name, command, target) in APPARENT {
+        let (header, body) = raw(name);
+        assert_eq!(header_value(&header, "response_bytes").parse::<usize>().unwrap(), body.len(), "{name}: byte count");
+        assert_eq!(header_value(&header, "response_sha256"), sha256_hex(&body), "{name}: SHA-256");
+        let url = header_value(&header, "query_url");
+        for p in [format!("COMMAND='{command}'"), "EPHEM_TYPE='OBSERVER'".into(), "CENTER='500@399'".into(), "TIME_TYPE='TT'".into(), "QUANTITIES='2,20'".into(), "STEP_SIZE='73d'".into(), "OBJ_DATA='YES'".into()] {
+            assert!(url.contains(&p), "{name}: query lacks {p}");
+        }
+        let text = std::str::from_utf8(&body).unwrap();
+        assert!(text.contains(&format!("Target body name: {target}")) && text.contains("{source: DE441}"), "{name}: target");
+        assert!(text.contains("Center body name: Earth (399)"), "{name}: centre");
+        assert!(text.contains("Units conversion: 1 au= 149597870.700 km, c= 299792.458 km/s"), "{name}: units line");
+        assert!(text.contains("Airless apparent right ascension and declination"), "{name}: quantity 2 definition");
+        let rows = text[text.find("$$SOE").unwrap() + 5..text.find("$$EOE").unwrap()].lines().filter(|l| !l.trim().is_empty()).count();
+        assert_eq!(rows, 5, "{name}: five epochs");
+    }
 }

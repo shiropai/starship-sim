@@ -2,6 +2,7 @@
 
 pub mod constants;
 pub mod dispersion;
+pub mod earth;
 pub mod gravity;
 pub mod nrlmsise00;
 pub mod us1976;
