@@ -1,0 +1,781 @@
+# Earth model constants for core/src/env/earth.rs (C104 part 1, Duet D-01).
+#
+# Same parameter rules as data/vehicle.yaml (C03/C73 audit): every number is
+# an object with value, unit, status, kind and its sources. The Rust module
+# keeps the same numbers as code constants; tests/checkpoints/C104_earth.rs
+# checks that every value here equals the code (constants by name, the Sun and
+# Moon series by recomputing the positions from this file).
+#
+# Sources were opened and read on meta.accessed unless the source entry says
+# otherwise. G-14 (docs/gemini/deliverables/G-14_C104_earth_constants.md,
+# checked in docs/gemini-review/G-14-review-1.md) holds the verbatim excerpts.
+
+meta:
+  schema_version: 1
+  accessed: "2026-12-22"
+
+sources:
+  WGS84_TR8350_2:
+    title: "NIMA TR8350.2, Department of Defense World Geodetic System 1984, Its Definition and Relationships with Local Geodetic Systems, 3rd ed. (4 July 1997) with Amendment 1 (3 Jan 2000) and Amendment 2 (23 Jun 2004). Mirror copy (gis-lab.info), not the NGA server; PDF 175 pp., SHA-256 831093a17398000d14c65197ea910843cc80522b7585278ec686b09c6bfcdd13, downloaded 2026-12-22. Table 3.1 p. 3-5, Table 3.3 p. 3-7, eqs. (4-14)-(4-15) p. 4-4"
+    url: https://gis-lab.info/docs/nima-tr8350.2-wgs84fin.pdf
+    kind: standard
+  EGM2008_GFC:
+    title: "NGA EGM Development Team (Pavlis, Holmes, Kenyon, Factor), EGM2008 official coefficient file EGM2008.gfc, ICGEM / GFZ, 2008. Header (earth_gravity_constant, radius, norm fully_normalized, tide_system tide_free) and the gfc lines L=2,3,4 M=0 read 2026-12-22"
+    url: https://icgem.gfz.de/getmodel/gfc/c50128797a9cb62e936337c890e4425f03f0461d7329b09a8cc8561504465340/EGM2008.gfc
+    kind: primary
+  IERS_TN36:
+    title: "Petit and Luzum (eds.), IERS Conventions (2010), IERS Technical Note 36, BKG Frankfurt am Main, 2010: ERA eqs. (5.14)-(5.15) p. 52, R(t) = R3(-ERA) eq. (5.5) p. 48, Table 1.1 p. 18; EGM2008 scaling and tide system section 6.1 p. 79. GMST eq. (5.32) p. 61 read 2026-12-22 in the PDF from the Internet Archive snapshot of 2026-12-01 (SHA-256 fdb5b74c5a6135c9d20fd99191741e8b62ac8d712eb96f046e7eeb8fb4236f51). For the other items the PDF could not be opened from the D-01 session on 2026-12-22 (host refused); those values are taken from the verbatim excerpts in G-14 items 8-11, which the supervisor checked (G-14-review-1)"
+    url: https://iers-conventions.obspm.fr/content/tn36.pdf
+    kind: standard
+  G14_EXCERPTS:
+    title: "Gemini G-14, C104 Earth constants: verbatim excerpts of TR8350.2, IERS TN36, EGM2008.gfc, USNO, NASA NTRS 19890007522 and IAU 2015 B3 (2026-12-13), checked in G-14-review-1"
+    url: https://github.com/shiropai/starship-sim/blob/main/docs/gemini/deliverables/G-14_C104_earth_constants.md
+    kind: secondary
+  USNO_SUN_APPROX:
+    title: "U.S. Naval Observatory, Astronomical Applications Department, Computing Approximate Solar Coordinates (about 1 arcminute within two centuries of 2000; essentially The Astronomical Almanac p. C5). Page read 2026-12-22, HTML SHA-256 711f5e9270e1565df80248d952ef387266fce06425dbd61cdc8ddef3423fab03"
+    url: https://aa.usno.navy.mil/faq/sun_approx
+    kind: primary
+  USNO_GAST:
+    title: "U.S. Naval Observatory, Astronomical Applications Department, Computing Greenwich Apparent Sidereal Time (GMST formula, about 0.1 second of time). Used only as the independent check of GMST in tests/checkpoints/C104_earth.rs. Page read 2026-12-22, HTML SHA-256 c0a6256702ca71af496015b73f7a61be4c07cb2816dbc438d775a08e08d02371"
+    url: https://aa.usno.navy.mil/faq/GAST
+    kind: primary
+  NASA_LIBRATE_1988:
+    title: "Engblom / Eagle Engineering for NASA JSC, LIBRATE User and Technical Documentation, Eagle Engineering Report 88-208, NASA contract NAS9-17878, 1988, NTRS 19890007522. Appendix H Subroutine MOON (PDF p. 43) and Appendix B Fortran (PDF pp. 24-25), transcribing The Astronomical Almanac 1984 p. D46. PDF SHA-256 c8f9a8645018e6b9cc911b71584fb284dc3b8082e4d4ec92a716642f5f4f053d, read 2026-12-22"
+    url: https://ntrs.nasa.gov/citations/19890007522
+    kind: secondary
+  IAU_2015_B3:
+    title: "IAU 2015 Resolution B3 on recommended nominal conversion constants for selected solar and planetary properties, XXIXth General Assembly, Honolulu, 13 Aug 2015: nominal total solar irradiance 1 S_N = 1361 W m^-2 (exact by definition), p. 2; S = 1361 (+-1) W m^-2 2-sigma, p. 3. PDF SHA-256 21644e136a12fe301fc29398433a60dcf1e810b85b14934f8b8499956fd8e4a1, read 2026-12-22"
+    url: https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf
+    kind: standard
+  JPL_HORIZONS_SUN:
+    title: "NASA/JPL Horizons System (DE441), Sun (10) observer table from the geocentre, 2026 at 73 d, with body data; raw response saved as data/reference/horizons/sun_2026_step73d_apparent.txt (downloaded 2026-12-22). Body data 'GM, km^3/s^2 = 132712440041.93938'; 'Units conversion: 1 au= 149597870.700 km, c= 299792.458 km/s'"
+    url: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='10'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='2026-01-01'&STOP_TIME='2026-12-31'&STEP_SIZE='73d'&TIME_TYPE='TT'&QUANTITIES='2,20'&ANG_FORMAT='DEG'&CSV_FORMAT='NO'&EXTRA_PREC='YES'
+    kind: primary
+  JPL_HORIZONS_MOON:
+    title: "NASA/JPL Horizons System (DE441), Moon (301) observer table from the geocentre, 2026 at 73 d, with body data; raw response saved as data/reference/horizons/moon_2026_step73d_apparent.txt (downloaded 2026-12-22). Body data 'GM, km^3/s^2 = 4902.800066'"
+    url: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='2026-01-01'&STOP_TIME='2026-12-31'&STEP_SIZE='73d'&TIME_TYPE='TT'&QUANTITIES='2,20'&ANG_FORMAT='DEG'&CSV_FORMAT='NO'&EXTRA_PREC='YES'
+    kind: primary
+
+wgs84:
+  a:
+    value: 6378137.0
+    unit: "m"
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2, G14_EXCERPTS ]
+    note: "Semi-major axis, Table 3.1 p. 3-5. Rust: WGS84_A"
+  inv_f:
+    value: 298.257223563
+    unit: "1"
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2, G14_EXCERPTS ]
+    note: "Reciprocal of flattening, Table 3.1. Rust: WGS84_INV_F"
+  gm:
+    value: 3.986004418e+14
+    unit: "m^3/s^2"
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2, G14_EXCERPTS ]
+    note: "Earth's gravitational constant, atmosphere included, Table 3.1 (3986004.418 x 10^8). Rust: WGS84_GM"
+  omega:
+    value: 7.292115e-5
+    unit: "rad/s"
+    status: sourced
+    kind: physical
+    sources: [ WGS84_TR8350_2, G14_EXCERPTS ]
+    note: "Angular velocity, Table 3.1 (7292115.0 x 10^-11). Rust: WGS84_OMEGA"
+  b:
+    value: 6356752.3142
+    unit: "m"
+    status: derived
+    kind: physical
+    formula: "a (1 - 1/inv_f)"
+    derived_from: [ wgs84.a, wgs84.inv_f ]
+    note: "Table 3.3 p. 3-7 prints 6356752.3142 m; C104 checks a(1-f) against it to 1e-9 relative. Rust: wgs84_b()"
+  e2:
+    value: 6.69437999014e-3
+    unit: "1"
+    status: derived
+    kind: physical
+    formula: "f (2 - f), f = 1/inv_f"
+    derived_from: [ wgs84.inv_f ]
+    note: "Table 3.3 prints 6.69437999014 x 10^-3; C104 checks f(2-f) against it to 1e-9 relative. Rust: wgs84_e2()"
+
+egm2008:
+  # EGM2008, tide-free, used only with its own GM and radius (review 3 item 2;
+  # IERS TN36 section 6.1 p. 79). Not mixed with the WGS84 geometric C20 or the
+  # IERS zero-tide value.
+  gm:
+    value: 3.986004415e+14
+    unit: "m^3/s^2"
+    status: sourced
+    kind: physical
+    sources: [ EGM2008_GFC, IERS_TN36 ]
+    note: "earth_gravity_constant 0.3986004415E+15 (TT-compatible). Rust: EGM2008_GM"
+  radius:
+    value: 6378136.3
+    unit: "m"
+    status: sourced
+    kind: physical
+    sources: [ EGM2008_GFC, IERS_TN36 ]
+    note: "radius 0.63781363E+07. Rust: EGM2008_A"
+  c20:
+    value: -0.484165143790815e-3
+    unit: "1"
+    status: sourced
+    kind: physical
+    sources: [ EGM2008_GFC ]
+    note: "Fully normalised, tide_free, gfc 2 0. Rust: EGM2008_C20"
+  c30:
+    value: 0.957161207093473e-6
+    unit: "1"
+    status: sourced
+    kind: physical
+    sources: [ EGM2008_GFC ]
+    note: "Fully normalised, gfc 3 0. Rust: EGM2008_C30"
+  c40:
+    value: 0.539965866638991e-6
+    unit: "1"
+    status: sourced
+    kind: physical
+    sources: [ EGM2008_GFC ]
+    note: "Fully normalised, gfc 4 0. Rust: EGM2008_C40"
+
+era:
+  # ERA(Tu) = 2 pi (UT1 Julian day fraction + theta0 + rate_frac Tu), Tu = JD(UT1) - 2451545.0,
+  # IERS TN36 eq. (5.15) p. 52. Rotation ECEF -> ECI R3(-ERA), eq. (5.5).
+  theta0:
+    value: 0.7790572732640
+    unit: "rev"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36, G14_EXCERPTS ]
+    note: "ERA at J2000.0 (TN36 Table 1.1, Defining). Rust: ERA_THETA0"
+  rate_frac:
+    value: 0.00273781191135448
+    unit: "rev/d"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36, G14_EXCERPTS ]
+    note: "dtheta/dt - 1 = 1.00273781191135448 - 1 rev per UT1 day (eq. 5.15). Rust: ERA_RATE_FRAC"
+  jd_j2000:
+    value: 2451545.0
+    unit: "d"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36, G14_EXCERPTS ]
+    note: "Julian date of J2000.0 in Tu (eq. 5.14). Rust: JD_J2000"
+  utc_for_ut1_error_bound:
+    value: 6.6e-5
+    unit: "rad"
+    status: derived
+    kind: physical
+    formula: "2 pi (1 + rate_frac) 0.9 s / 86400 s"
+    derived_from: [ era.rate_frac ]
+    note: "Review 3 item 3: using UTC for UT1 (|UT1-UTC| < 0.9 s) gives an ERA error below 6.6e-5 rad (2 pi x 1.0027 x 0.9 / 86400). Report only; not used by the code."
+
+gmst:
+  # GMST - ERA = c0 + c1 t + ... + c5 t^5, t = Julian centuries of TT since J2000.0,
+  # IERS TN36 eq. (5.32) p. 61 (IAU 2006). Used by equinox_to_cio; converted in code:
+  # arcsec / 3600 -> deg -> rad.
+  c0:
+    value: 0.014506
+    unit: "arcsec"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^0 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[0]"
+  c1:
+    value: 4612.156534
+    unit: "arcsec/cy"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^1 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[1]"
+  c2:
+    value: 1.3915817
+    unit: "arcsec/cy^2"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^2 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[2]"
+  c3:
+    value: -0.00000044
+    unit: "arcsec/cy^3"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^3 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[3]"
+  c4:
+    value: -0.000029956
+    unit: "arcsec/cy^4"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^4 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[4]"
+  c5:
+    value: -0.0000000368
+    unit: "arcsec/cy^5"
+    status: sourced
+    kind: physical
+    sources: [ IERS_TN36 ]
+    note: "Coefficient of t^5 in eq. (5.32). Rust: GMST_MINUS_ERA_ARCSEC[5]"
+
+frame:
+  # ECI in earth.rs is the frame of the equator of date: the IERS chain
+  # (precession-nutation, polar motion) is not built (review 3 / Duet.md D-01 allow
+  # this if the omission is stated). Measured size in 2026 from the Horizons files:
+  # the angle between a body's ICRF geometric direction and its apparent direction of
+  # date is 0.359-0.371 deg for the Sun and 0.363-0.376 deg for the Moon at the five
+  # epochs (it also contains ~20 arcsec of aberration and light time). C104 recomputes
+  # it and checks it stays within 0.35-0.40 deg. Callers that need ICRF/GCRS must add
+  # precession-nutation (C104 part 2 or later).
+  # Two right-ascension origins share this equator and must not be mixed: ERA (and so
+  # eci_to_ecef) counts from the celestial intermediate origin (CIO), sun_vector and
+  # moon_vector from the equinox of date. They are about 0.34 deg apart in 2026 (size
+  # only, docs/duet-review/D-01-review-4.md). equinox_to_cio
+  # rotates by GMST - ERA (group gmst) and must be applied before they are combined.
+  note: "No numeric parameters; see the comment above."
+
+sun:
+  # USNO: D = JD - 2451545.0; g = g0 + g1 D; q = q0 + q1 D; L = q + l1 sin g + l2 sin 2g;
+  # R = r0 - r1 cos g - r2 cos 2g; e = e0 - e1 D; tan RA = cos e sin L / cos L; sin d = sin e sin L.
+  # Accuracy about 1 arcminute within two centuries of 2000 (the page).
+  g0:
+    value: 357.529
+    unit: "deg"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  g1:
+    value: 0.98560028
+    unit: "deg/d"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  q0:
+    value: 280.459
+    unit: "deg"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  q1:
+    value: 0.98564736
+    unit: "deg/d"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  l1:
+    value: 1.915
+    unit: "deg"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  l2:
+    value: 0.020
+    unit: "deg"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  r0:
+    value: 1.00014
+    unit: "au"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  r1:
+    value: 0.01671
+    unit: "au"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  r2:
+    value: 0.00014
+    unit: "au"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  e0:
+    value: 23.439
+    unit: "deg"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+  e1:
+    value: 0.00000036
+    unit: "deg/d"
+    status: sourced
+    kind: physical
+    sources: [ USNO_SUN_APPROX, G14_EXCERPTS ]
+
+moon:
+  # The Astronomical Almanac 1984 p. D46 as transcribed by NASA JSC (NTRS 19890007522):
+  # T = (JD - 2451545.0)/36525; lambda = lam0 + lam1 T + sum lam_ak sin(lam_pk + lam_rk T);
+  # beta = sum beta_ak sin(...); pie = pie0 + sum pie_ak cos(...); RM = 1/sin(pie) Earth radii;
+  # l = cos b cos lam, m = cos_eps cos b sin lam - sin_eps sin b, n = sin_eps cos b sin lam + cos_eps sin b.
+  # Signs of the terms are folded into the amplitudes. Stated accuracy: 0.2 Earth radii, RA 0.3 deg, Dec 0.2 deg.
+  lam0:
+    value: 218.32
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam1:
+    value: 481267.883
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+    note: "Appendix B code 481267.883; Appendix H misprints 481267.833 (review 3 item 4)."
+  lam_a1:
+    value: 6.29
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_p1:
+    value: 134.9
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_r1:
+    value: 477198.85
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_a2:
+    value: -1.27
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_p2:
+    value: 259.2
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_r2:
+    value: -413335.38
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_a3:
+    value: 0.66
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_p3:
+    value: 235.7
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_r3:
+    value: 890534.23
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_a4:
+    value: 0.21
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_p4:
+    value: 269.9
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_r4:
+    value: 954397.70
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_a5:
+    value: -0.19
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_p5:
+    value: 357.5
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_r5:
+    value: 35999.05
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_a6:
+    value: -0.11
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_p6:
+    value: 186.6
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  lam_r6:
+    value: 966404.05
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_a1:
+    value: 5.13
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_p1:
+    value: 93.3
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_r1:
+    value: 483202.03
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_a2:
+    value: 0.28
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_p2:
+    value: 228.2
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_r2:
+    value: 960400.87
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_a3:
+    value: -0.28
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_p3:
+    value: 318.3
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_r3:
+    value: 6003.18
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+    note: "Appendix H 6003.18; Appendix B code prints 60003.18. 6003.18 = beta_r1 - lam_r1 (483202.03 - 477198.85), so 60003.18 is the misprint."
+  beta_a4:
+    value: -0.17
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_p4:
+    value: 217.6
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  beta_r4:
+    value: -407332.20
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie0:
+    value: 0.9508
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_a1:
+    value: 0.0518
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_p1:
+    value: 134.9
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_r1:
+    value: 477198.85
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_a2:
+    value: 0.0095
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_p2:
+    value: 259.2
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_r2:
+    value: -413335.38
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_a3:
+    value: 0.0078
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_p3:
+    value: 235.7
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_r3:
+    value: 890534.23
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_a4:
+    value: 0.0028
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_p4:
+    value: 269.9
+    unit: "deg"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  pie_r4:
+    value: 954397.70
+    unit: "deg/cy"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+  cos_eps:
+    value: 0.9175
+    unit: "1"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+    note: "Fixed obliquity term of the series (cos 23.44 deg rounded as printed)."
+  sin_eps:
+    value: 0.3978
+    unit: "1"
+    status: analog
+    kind: physical
+    sources: [ NASA_LIBRATE_1988, G14_EXCERPTS ]
+    reference_system: "The Astronomical Almanac 1984, p. D46, low-precision lunar formulae"
+    pages: "NTRS 19890007522 Appendix H (PDF p. 43) and Appendix B SUBROUTINE MOON (PDF pp. 24-25)"
+    similarity: "Same formulae, secondary transcription by NASA JSC; the Almanac itself is not openly available (G-14 item 17, review 3 item 4)"
+    note: "Fixed obliquity term of the series (sin 23.44 deg rounded as printed)."
+
+solar:
+  irradiance_1au:
+    value: 1361.0
+    unit: "W/m^2"
+    status: sourced
+    kind: physical
+    sources: [ IAU_2015_B3, G14_EXCERPTS ]
+    note: "Nominal total solar irradiance, exact by definition; the +-1 W/m^2 (2 sigma) of the cycle-23 mean is for reports only (review 3 item 5). Rust: SOLAR_IRRADIANCE_1AU"
+  au:
+    value: 149597870700.0
+    unit: "m"
+    status: sourced
+    kind: physical
+    sources: [ JPL_HORIZONS_SUN ]
+    note: "Horizons 'Units conversion: 1 au= 149597870.700 km'. Rust: AU"
+  c_light:
+    value: 299792458.0
+    unit: "m/s"
+    status: sourced
+    kind: physical
+    sources: [ JPL_HORIZONS_SUN ]
+    note: "Horizons 'c= 299792.458 km/s'. Rust: C_LIGHT"
+  gm_sun:
+    value: 1.3271244004193938e+20
+    unit: "m^3/s^2"
+    status: sourced
+    kind: physical
+    sources: [ JPL_HORIZONS_SUN ]
+    note: "Horizons body data GM 132712440041.93938 km^3/s^2. Rust: GM_SUN"
+  gm_moon:
+    value: 4.902800066e+12
+    unit: "m^3/s^2"
+    status: sourced
+    kind: physical
+    sources: [ JPL_HORIZONS_MOON ]
+    note: "Horizons body data GM 4902.800066 km^3/s^2 (1-sigma 0.0001). Rust: GM_MOON"
