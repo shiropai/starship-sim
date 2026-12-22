@@ -89,7 +89,7 @@
 | 數值 | 用到的 CH | 資料檔有紀錄 | 誰查過 | 性質與下一步 |
 |---|---|---|---|---|
 | tower `arms.actuator_lag` | C32、C90 | 無 | D-41、G-23 | 硬體。G-23 是液壓閥，只屬 Pad 1；Pad 2 需要兩個以上電動整機類比 |
-| tower `arms.damper_min_healthy` | C32、C90 | 無 | D-41、G-23 | 控制設定（門檻）；補一次搜尋後再認定，範圍可先推 |
+| tower `arms.damper_min_healthy` | C32、C90 | 無 | D-41、G-23 | 控制設定（門檻）；已認定【找不到】，範圍由 C32 的需求推，和另外五個控制設定一起送確認 |
 | tower `arms.closed_tolerance` | C32、C90 | 有 | 製（C90）、D-41、G-23 | 控制設定；已認定【找不到】，先推範圍送監督端確認，再兩端都跑 |
 | tower `supervisor.tracking_error_limit` | C32、C90 | 無 | D-41、G-23 | 控制設定；已認定【找不到】，先推範圍送監督端確認，再兩端都跑 |
 | tower `supervisor.sensor_timeout` | C32、C90 | 無 | D-41、G-23 | 控制設定；已認定【找不到】，先推範圍送監督端確認，再兩端都跑 |
