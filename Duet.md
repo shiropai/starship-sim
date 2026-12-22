@@ -8,7 +8,7 @@ Duet 是第二個 Claude Code 代理，只在 GitHub 上工作。這份檔案是
 
 製作端已在下列分支推了新提交（併入 main、解衝突、補必改項）：
 
-| 分支 | 最新提交（台北時間 12/22 13:43） |
+| 分支 | 最新提交（台北時間 12/22 17:33） |
 | --- | --- |
 | `duet/D-28` | d1450e6 |
 | `duet/D-49` | 9f4970d |
@@ -71,7 +71,7 @@ Duet 一律不得：直接推 main、合併自己的 PR、修改 `Duet.md`、`Ge
 4. **D-74（C104 第 3 部分，時間尺度）**：D-96 修完後接著做這件。
 5. **D-107（PR #123，退回）**：不擋主線，排在 D-74 之後，見 docs/duet-review/D-107-review-2.md。(1) YAML 與 JSON 中，鍵名是 `quote`、`quoted` 或以 `_quote` 結尾的值（含清單），整個值算一段引文。(2) 程式檔的字串不列入引文，檔案類型與媒體引用仍要掃。(3) 同一檔案的同一段引文只列一次，附條目 id；旁邊有 `source` 欄就一起列出。(4) 新增反例：`quote:` 後面不加引號的長文、超過一句的短文都必須列出，程式字串不得列出。(5) 重產報告。
 6. **D-111（改用 GFZ，含 Flight 15 的 81 日平均重算）**：D-104 與 D-110 合併後、約 12/25 開始，期限 12/31。
-7. **D-112（C105，ERA5 高度換算）**：PR #136（`c105-flight-environment`，Nicholas 12/22 已同意合併）合併後開始。
+7. **D-112（C105，ERA5 高度換算）**：製作端接手，Duet 不要開始。
 8. **D-15（C92）**：C112 合併後第一個放行，現在先不要動。
 9. 其他派工照原順序。
 
@@ -79,9 +79,9 @@ Duet 一律不得：直接推 main、合併自己的 PR、修改 `Duet.md`、`Ge
 
 | 誰 | 工作 |
 | --- | --- |
-| 製作端 | 依監督第 9 輪的順序合併（等 Nicholas 本人同意，每合併一個等 CI 全綠）：D-86 → D-85 → D-39 → D-105 → D-106；再來 D-93 → D-97 → D-104；其餘順序見 `docs/reviews/review-2026-12-22-round9.md` 第 2 節 |
-| 製作端 | C98 的 ERA5 接線與 10 m 風；D-01 已合併，接著做 C104 第 2 部分（既有呼叫端改用同一套地球常數），不等 C92（監督同意）。**接線前必須先完成**（D-01 審查 4）：加入有出處的 GMST 式子，把日月向量轉到 ERA 所用的座標系，並附測試（轉換前後的差等於 GMST − ERA） |
-| 製作端 | C50 的 Monte Carlo 改平行跑：輸出必須和現在逐位元相同，不得減少案例數（CI 目前單這一項要 19 分鐘） |
+| 製作端 | 合併已通過審查的 PR：每個都要 Nicholas 本人同意，每合併一個等 CI 全綠再合併下一個；順序見檔案開頭的「合併順序」 |
+| 製作端 | C98 的 ERA5 接線與 10 m 風；D-112（C105，ERA5 高度換算） |
+| 製作端 | C104 第 2 部分，不等 C92（監督同意）。第 1 步是 GMST 轉換與測試（PR #135，接線前必須先完成，見 D-01 審查 4）。第 2 步把既有呼叫端改用 `env/earth.rs` 的常數：`env/gravity.rs`、`gnc/ascent.rs`、`gnc/ekf.rs`、`gnc/entry.rs`、`gnc/entry3d.rs`、`gnc/c113_unchecked.rs`、`determinism.rs`；C112 在熱分離啟動的真空導引（`gnc/ascent.rs`）與測試的目標軌道半徑（`R_EARTH_EQ`）也間接用到。a、ω 與 WGS84 的 GM 兩邊相同，但重力走 `EGM2008_GM`（3.986004415e14，相對小 7.5e−10），J2 相對差約 3.5e−6，另有 J3、J4 與參考半徑 6,378,136.3 m，**所以軌跡會有微小變化，不是逐位元相同**：受影響的測試與報告要重跑，並列出每項改變的幅度。**期限：Ship 動力飛行接進 `Sim::step` 之前完成**，不得讓助推段與 Ship 段用兩套常數（監督 test-review-2026-12-22-c 第 5 節） |
 | 製作端 | C112：把 L0、三自由度平移加指定姿態、上升導引接進 `Sim::step`（輸入依監督裁定 28，docs/reviews/ruling-2026-12-22-ab-c112-ascent-inputs.md；不得寫成 6DOF 已接通）；大氣必須呼叫 D-105 的濕空氣版本；外力在 RK4 每個子步內求值，空速扣掉隨地球自轉的大氣速度，並附「改成整步凍結就必須失敗」的測試（監督 test-review-2026-12-22-b 第 13 節） |
 | 製作端 | C138 接上 Ship 再入與翻轉段時，導航濾波器補償 IMU 延遲（D-96 審查；C137 之後做，不擋 C112） |
 
@@ -423,4 +423,4 @@ D-04、D-07、D-08 已合併；監督第四輪（f6f8499）通過 D-05、D-09、
 | D-109 | C127（用 Starship 實測噪音驗證 SP-8072） | 監督第 9 輪第 7 節第 2 項（D-49 審查 2）：用 Gee 等人 2025（ACOUSTICS 2025 論文集第 126 篇，見 G-30 第 8 到 10 筆）的 Starship 遠場量測，驗證 D-49 的 SP-8072 模組：1、5、10 km 的 OASPL_max 為 145.7、131.5、125.2 dB，10.5 km 頻譜寬峰在 4–16 Hz。先讀原文核對這些數字與推力、測站條件。測站、容差（SP-8072 的 ±4 dB）與兩個效率（0.5 % 與 1.0 %）的主從，都在計算前寫進 PR 說明；未達成照實報告，不放寬、不擬合。疊在 D-49 上（第八批規則） | 新增 `data/reference/c127_starship_noise/`、`tests/checkpoints/C127_starship_noise*.rs`、`data/reports/c127_starship_noise.json`；`core/Cargo.toml`（只追加 `[[test]]`） | 門檻的 commit 早於計算結果；兩個效率的結果都列出；反例（錯誤的距離衰減會失敗）；授權已登記；CI 全綠 | 通過（20c6252，Nicholas 12/22 已同意，等 D-49 合併後 CI 綠） | [PR #131](https://github.com/shiropai/starship-sim/pull/131)（12/22 開，正式）：部分未達成，依賴 D-49（PR #57） | 審查 2：兩點必修已改對，「未達成」不變。見 docs/duet-review/D-109-review-2.md |
 | D-110 | C44、C105（太空天氣改用 GFZ 合併檔） | 監督第 9 輪第 7 節第 3 項：太空天氣來源由 CelesTrak 改用 GFZ Potsdam 的 Kp、ap、F10.7 合併檔（CC BY 4.0，先讀條款並署名；太陽黑子數的授權不同，不取）。逐日與現有 CelesTrak 的 Ap、F10.7 比對，差異全部列出並說明（觀測值或調整值、初步值或定稿值）。本件只加資料與比對報告；`data/entry.yaml` 改引用 GFZ 留到主線與 D-97、D-104 合併之後另派。連不到 GFZ 就開草稿寫「問題：」 | 新增 `data/reference/space_weather/gfz/`、`tools/c44_gfz_compare.*`、`data/reports/c44_gfz_compare.json`、`tests/checkpoints/C44_gfz_space_weather.test.ts`；`data/reference/licenses.yaml` | 用到的每一天都有比對結果；檔案附網址、下載日期與 SHA-256；不含太陽黑子數；反例；CI 全綠 | 通過（7282c8c，Nicholas 12/22 已同意，等已核准批次之後、CI 綠後合併） | [PR #129](https://github.com/shiropai/starship-sim/pull/129)（12/22 開，正式） | 審查 1：通過；改用 GFZ 時另派，須含 D-104 日期與 81 日平均。見 docs/duet-review/D-110-review-1.md |
 | D-111 | C105、C44（太空天氣改用 GFZ，含 Flight 15 的 f107a 重算） | 監督 D-110 審查 1 與 test-review-2026-12-22-b 第 9、13 節。**D-104 與 D-110 合併後，而且 2026-12-24 的觀測值已發布才開始，約 12/25。** (1) `data/entry.yaml` 的 `space_weather` 全部飛行改引用 D-110 的 GFZ 檔（單日 F10.7、Ap），並補上 Flight 10、11 升空日的指數（C105 飛行環境缺這兩天，監督 test-review-2026-12-22-b 第 16 節）。(2) 把 `sw_rows_d104.csv` 的日期納入 GFZ 與 CelesTrak 比對，其中的預測列分開標示，不算不一致。(3) 81 日平均 F10.7 由 GFZ 逐日觀測值（未校正到 1 AU 的欄位）重算，各次飛行都要，並與 CelesTrak 的 CENTER81 比對。(4) Flight 15 的視窗是 2026-10-05 到 2026-12-24，目前的 110.4 只含 76 個觀測日；用完整 81 天重算並拿掉「⚠ 模型調整」（這是資料視窗不完整，不是改模型）。只要有一天不是觀測值就停下來在 PR 寫明，不得用預報日補。(5) `celestrak_sw_all` 的授權處理隨引用一起更新。任何數值改變都在 PR 列出幅度與受影響的報告。**期限 12/31**：到時 (4) 沒完成，規格端會登記下一個 MA 編號 | `data/entry.yaml`（只改 `space_weather` 區與來源清單）；`data/reference/space_weather/gfz/`、`data/reference/space_weather/celestrak/`（只追加）；`data/reference/licenses.yaml`；`tools/c44_gfz_compare.*`；`tests/checkpoints/C44_gfz_space_weather.test.ts`、`tests/checkpoints/C76_space_weather*.test.ts`、`tests/checkpoints/C105_entry_space_weather*.rs`（只改太空天氣來源與數值的檢查）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 每個單日值與 81 日平均都能由存檔的 GFZ 列逐日重算；Flight 15 的 81 天全部是觀測值；反例（少一天、混入預報日、誤用 1 AU 校正值時測試失敗）；不含太陽黑子數；Flight 15 的旗標已移除；C73、C86 通過；CI 全綠 | 待前置合併 |  |  |
-| D-112 | C105（ERA5 位勢高度改用當地正常重力） | 監督 test-review-2026-12-22-b 第 16 節。**製作端的 PR #136（`c105-flight-environment`）合併後才開始；C105 打勾前要完成，不擋 C112。** ERA5 與探空剖面用 `us1976::geopotential` 把幾何高度換成位勢高度，用的是緯度約 45° 的標準重力。Starbase（北緯 26°）的正常重力是 9.7903 m/s²，低 0.17 %，換算出的位勢高度偏高：12 km 差 20 m，46 km 差 77 m，密度最多差 1.0 %。新增一個依緯度的換算：WGS84 正常重力公式（NIMA TR8350.2，附式號與頁碼，常數讀 `earth.yaml`），沿高度積分成位勢，再除以 ERA5 位勢高度所用的 9.80665。ERA5、探空與月氣候的剖面查詢都改用它。US1976 標準大氣本身的換算**不動**。輸入高度是橢球高還是平均海平面高要寫明，並和 `c105-flight-environment` 的大地起伏處理一致，不得重複修正。所有改變的數值列在 PR，受影響的報告重產 | `core/src/env/sounding.rs`、`core/src/env/wind.rs`（只改剖面查詢的高度換算）；`core/src/env/earth.rs`（只追加正常重力與位勢函式）；`data/earth.yaml`（只追加常數）；`data/code_constants.yaml`（只追加）；`core/Cargo.toml`（檔尾新增 `[[test]]`）；新增 `tests/checkpoints/C105_geopotential_height.rs`；既有 `tests/checkpoints/C105_*.rs` 中因數值改變而必須更新的期望值（逐項說明，不放寬容差）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 正常重力與公開值比對（赤道、兩極與北緯 45°）；12 km 與 46 km 的高度差重現 20 m 與 77 m（各差 1 m 內）；反例：改回標準重力時測試失敗；US1976 的既有測試一個都不變；C73、C86 通過；CI 全綠 | 待前置合併 |  |  |
+| D-112 | C105（ERA5 位勢高度改用當地正常重力） | 監督 test-review-2026-12-22-b 第 16 節。**製作端自己做，Duet 不要開始。** PR #136 已合併；C105 打勾前要完成，不擋 C112。大地起伏（h − N）已由 `core/src/env/flight.rs` 處理，本件不要再修一次。 ERA5 與探空剖面用 `us1976::geopotential` 把幾何高度換成位勢高度，用的是緯度約 45° 的標準重力。Starbase（北緯 26°）的正常重力是 9.7903 m/s²，低 0.17 %，換算出的位勢高度偏高：12 km 差 20 m，46 km 差 77 m，密度最多差 1.0 %。新增一個依緯度的換算：WGS84 正常重力公式（NIMA TR8350.2，附式號與頁碼，常數讀 `earth.yaml`），沿高度積分成位勢，再除以 ERA5 位勢高度所用的 9.80665。ERA5、探空與月氣候的剖面查詢都改用它。US1976 標準大氣本身的換算**不動**。輸入高度是橢球高還是平均海平面高要寫明，並和 `c105-flight-environment` 的大地起伏處理一致，不得重複修正。所有改變的數值列在 PR，受影響的報告重產 | `core/src/env/sounding.rs`、`core/src/env/wind.rs`（只改剖面查詢的高度換算）；`core/src/env/earth.rs`（只追加正常重力與位勢函式）；`data/earth.yaml`（只追加常數）；`data/code_constants.yaml`（只追加）；`core/Cargo.toml`（檔尾新增 `[[test]]`）；新增 `tests/checkpoints/C105_geopotential_height.rs`；既有 `tests/checkpoints/C105_*.rs` 中因數值改變而必須更新的期望值（逐項說明，不放寬容差）；`data/reports/*.json`（只能在獨立 commit 用既有工具重產） | 正常重力與公開值比對（赤道、兩極與北緯 45°）；12 km 與 46 km 的高度差重現 20 m 與 77 m（各差 1 m 內）；反例：改回標準重力時測試失敗；US1976 的既有測試一個都不變；C73、C86 通過；CI 全綠 | 進行中 | 製作端接手（12/22），不派給 Duet |  |
