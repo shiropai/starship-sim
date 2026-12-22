@@ -16,13 +16,13 @@
 //! * The nominal atmosphere against US1976 (us1976::at_geometric) directly.
 //!
 //! Thresholds are derived where they are used. Day inputs for NRLMSISE-00
-//! above the profile come from data/entry.yaml for Flights 10, 11, 13 and 15;
-//! the other flights have none there, so they use Flight 13's in these tests
-//! (only heights above the profile top, 31 – 47 km and up, depend on them),
-//! and each such case carries OTHER_DAY_SPACE_WEATHER_FLAG and is listed in
-//! the test output (D-86 review 1 R2).
+//! above the profile come from data/entry.yaml, which has them for every
+//! flight since D-97 (only heights above the profile top, 31 – 47 km and up,
+//! depend on them). A flight without its own would use Flight 13's, carry
+//! OTHER_DAY_SPACE_WEATHER_FLAG and be listed; the test checks that none does
+//! (D-86 review 1 R2).
 
-use starship_core::env::dispersion::{try_faired, AtmosphereConfig, ExtremeRow, NominalAtmosphere, TrueAtmosphere};
+use starship_core::env::dispersion::{try_faired, AtmosphereConfig, CvRow, NominalAtmosphere, TrueAtmosphere};
 use starship_core::env::nrlmsise00::SpaceWeather;
 use starship_core::env::sounding::{
     check_profile, dry_density, profile_at, time_blend, FlightProfile, ProfileLevel, ERA5T_FLAG, ERA5_FLAG, NO_LIFTOFF_FLAG,
@@ -93,6 +93,13 @@ fn minutes(t: &str) -> i64 {
 }
 
 
+/// Liftoff "YYYY-MM-DDTHH:MMZ" of a flight, from the ERA5 flight-day file.
+fn liftoff_utc(flight: u32) -> String {
+    let csv = era5_csv();
+    let row = csv.lines().find(|l| l.starts_with(&format!("{flight},"))).unwrap_or_else(|| panic!("flight {flight} not in the ERA5 file"));
+    row.split(',').nth(1).unwrap().to_string()
+}
+
 fn day_of_year(y: i32, m: u32, d: u32) -> i32 {
     let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
     let cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
@@ -104,7 +111,10 @@ fn day_of_year(y: i32, m: u32, d: u32) -> i32 {
 /// one, otherwise Flight 13's with OTHER_DAY_SPACE_WEATHER_FLAG (see module
 /// notes). Decided from the file, not from a list in this test.
 fn space_weather_source(flight: u32) -> (u32, Option<&'static str>) {
-    let e = yaml("data/entry.yaml");
+    space_weather_source_in(&yaml("data/entry.yaml"), flight)
+}
+
+fn space_weather_source_in(e: &serde_yaml::Value, flight: u32) -> (u32, Option<&'static str>) {
     if e["space_weather"][format!("flight{flight}").as_str()].is_mapping() {
         (flight, None)
     } else {
@@ -113,27 +123,35 @@ fn space_weather_source(flight: u32) -> (u32, Option<&'static str>) {
 }
 
 /// NRLMSISE-00 day inputs of a flight from data/entry.yaml (see module notes).
+/// The day is msis_day (entry day for Flights 10, 11, 13 and 15, liftoff day
+/// for the others). The second is the launch second where entry.yaml has one,
+/// otherwise the liftoff time of the ERA5 flight-day file, whose date must be
+/// msis_day.
 fn space_weather(flight: u32) -> SpaceWeather {
     let key = format!("flight{}", space_weather_source(flight).0);
     let e = yaml("data/entry.yaml");
     let sw = &e["space_weather"][key.as_str()];
     let v = |k: &str| sw[k]["value"].as_f64().unwrap();
-    let note = sw["f107"]["note"].as_str().unwrap();
-    let i = note.find("entry day ").unwrap() + "entry day ".len();
-    let date = &note[i..i + 10];
+    let date = sw["msis_day"].as_str().unwrap();
+    let sec = if sw["launch_utc_seconds_of_day"].is_mapping() {
+        v("launch_utc_seconds_of_day")
+    } else {
+        let t = liftoff_utc(flight);
+        assert_eq!(date, &t[0..10], "flight {flight}: inputs are not for the liftoff day");
+        3600.0 * t[11..13].parse::<f64>().unwrap() + 60.0 * t[14..16].parse::<f64>().unwrap()
+    };
     let (y, m, d) = (date[0..4].parse().unwrap(), date[5..7].parse().unwrap(), date[8..10].parse().unwrap());
-    SpaceWeather { iyd: (y % 100) * 1000 + day_of_year(y, m, d), sec: v("launch_utc_seconds_of_day"), f107a: v("f107a"), f107: v("f107"), ap: [v("ap"); 7] }
+    SpaceWeather { iyd: (y % 100) * 1000 + day_of_year(y, m, d), sec, f107a: v("f107a"), f107: v("f107"), ap: [v("ap"); 7] }
 }
 
-fn extremes() -> Vec<ExtremeRow> {
-    yaml("data/reference/tm2008_ksc_density_extremes.yaml")["rows"]
+fn density_cv() -> Vec<CvRow> {
+    yaml("data/reference/tm2008_table3_15.yaml")["rows"]
         .as_sequence()
         .unwrap()
         .iter()
-        .map(|r| ExtremeRow {
+        .map(|r| CvRow {
             altitude_km: r["altitude_km"].as_f64().unwrap(),
-            max_percent: r["max_percent"].as_f64().unwrap(),
-            min_percent: r["min_percent"].as_f64().unwrap(),
+            cv_percent: r["cv_density_percent"].as_f64().unwrap(),
         })
         .collect()
 }
@@ -147,7 +165,7 @@ fn truth(flight: u32, k: f64) -> TrueAtmosphere {
             glong_deg: ls["starbase_longitude"]["value"].as_f64().unwrap(),
         },
         density_sigmas: k,
-        rows: extremes(),
+        rows: density_cv(),
     }
 }
 
@@ -486,15 +504,14 @@ fn other_day_space_weather_is_flagged_and_listed() {
     for (f, src) in &flagged {
         println!("flight {f}: {OTHER_DAY_SPACE_WEATHER_FLAG} (Flight {src}), above the profile top only");
     }
-    // Counterexample: a version that borrows without flagging is caught.
-    let unflagged = |f: u32| -> (u32, Option<&'static str>) {
-        let (src, _) = space_weather_source(f);
-        (src, None)
-    };
-    for (f, _) in &flagged {
-        let (src, flag) = unflagged(*f);
-        assert!(src != *f && flag.is_none(), "flight {f}: the unflagged version should borrow silently");
-    }
+    // Since D-97 every flight has its own inputs.
+    assert!(flagged.is_empty(), "flights on borrowed inputs: {flagged:?}");
+    // Counterexample: with Flight 9's entry removed, the rule borrows Flight
+    // 13's inputs and flags them, and only for Flight 9.
+    let mut without = e.clone();
+    without["space_weather"].as_mapping_mut().unwrap().remove("flight9").unwrap();
+    assert_eq!(space_weather_source_in(&without, 9), (13, Some(OTHER_DAY_SPACE_WEATHER_FLAG)));
+    assert_eq!(space_weather_source_in(&without, 8), (8, None));
 }
 
 #[test]

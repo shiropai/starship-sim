@@ -3,13 +3,13 @@
  "total": 96,
  "missing_counts": {
   "title": 0,
-  "publisher": 21,
-  "date": 35,
+  "publisher": 2,
+  "date": 18,
   "url": 0,
-  "read": 62,
+  "read": 49,
   "url_not_http": 0
  },
- "complete": 21,
+ "complete": 36,
  "sources": [
   {
    "file": "data/aero_analogs.yaml",
@@ -61,13 +61,11 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/aero_analogs.yaml",
@@ -111,8 +109,8 @@
      "hint": "AIAA"
     },
     "date": {
-     "field": null,
-     "hint": null
+     "field": "date",
+     "hint": "2011"
     },
     "url": {
      "field": "url",
@@ -124,7 +122,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -195,26 +192,23 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
      "field": null,
-     "hint": "2022"
+     "hint": "2022-06-17"
     },
     "url": {
      "field": "url",
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "publisher",
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/aero_analogs.yaml",
@@ -229,7 +223,7 @@
      "hint": "AIAA"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -242,7 +236,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -285,11 +278,11 @@
     },
     "publisher": {
      "field": null,
-     "hint": "NASA (NTRS)"
+     "hint": "AIAA"
     },
     "date": {
      "field": null,
-     "hint": null
+     "hint": "2019"
     },
     "url": {
      "field": "url",
@@ -301,7 +294,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -326,13 +318,11 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/aero_analogs.yaml",
@@ -401,7 +391,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -413,14 +403,11 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "publisher",
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/entry.yaml",
@@ -431,7 +418,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -448,7 +435,6 @@
     }
    },
    "missing": [
-    "publisher",
     "date"
    ]
   },
@@ -492,7 +478,7 @@
      "hint": "SpaceX"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -505,7 +491,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -549,7 +534,7 @@
      "hint": "SpaceX"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -562,7 +547,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -606,7 +590,7 @@
      "hint": "SpaceX"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -619,7 +603,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -665,7 +648,7 @@
      "hint": "SpaceX"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -678,7 +661,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -691,7 +673,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -703,14 +685,11 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "publisher",
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/entry.yaml",
@@ -892,7 +871,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -909,7 +888,6 @@
     }
    },
    "missing": [
-    "publisher",
     "date"
    ]
   },
@@ -926,7 +904,7 @@
      "hint": "SpaceX"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -939,7 +917,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -964,13 +941,11 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/sensors.yaml",
@@ -981,7 +956,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -998,7 +973,6 @@
     }
    },
    "missing": [
-    "publisher",
     "date"
    ]
   },
@@ -1065,7 +1039,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -1082,7 +1056,6 @@
     }
    },
    "missing": [
-    "publisher",
     "read"
    ]
   },
@@ -1095,7 +1068,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -1112,7 +1085,6 @@
     }
    },
    "missing": [
-    "publisher",
     "date"
    ]
   },
@@ -1237,7 +1209,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -1253,9 +1225,7 @@
      "hint": "2026-12-12"
     }
    },
-   "missing": [
-    "publisher"
-   ]
+   "missing": []
   },
   {
    "file": "data/sensors.yaml",
@@ -1266,11 +1236,11 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -1282,10 +1252,7 @@
      "hint": "2026-12-05"
     }
    },
-   "missing": [
-    "publisher",
-    "date"
-   ]
+   "missing": []
   },
   {
    "file": "data/sensors.yaml",
@@ -1296,11 +1263,11 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -1312,10 +1279,7 @@
      "hint": "2026-12-04"
     }
    },
-   "missing": [
-    "publisher",
-    "date"
-   ]
+   "missing": []
   },
   {
    "file": "data/sensors.yaml",
@@ -1353,7 +1317,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -1369,9 +1333,7 @@
      "hint": "2026-12-05"
     }
    },
-   "missing": [
-    "publisher"
-   ]
+   "missing": []
   },
   {
    "file": "data/tower.yaml",
@@ -1386,7 +1348,7 @@
      "hint": "SpaceX"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -1399,7 +1361,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -1474,7 +1435,7 @@
      "hint": "SpaceX"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -1487,7 +1448,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -1539,13 +1499,11 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",
@@ -1560,7 +1518,7 @@
      "hint": "FAA"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -1568,14 +1526,11 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "date",
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",
@@ -1625,13 +1580,11 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",
@@ -1646,7 +1599,7 @@
      "hint": "FCC"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -1659,7 +1612,6 @@
     }
    },
    "missing": [
-    "date",
     "read"
    ]
   },
@@ -1730,7 +1682,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -1747,7 +1699,6 @@
     }
    },
    "missing": [
-    "publisher",
     "read"
    ]
   },
@@ -1902,7 +1853,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -1914,14 +1865,12 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
    "missing": [
-    "publisher",
-    "date",
-    "read"
+    "date"
    ]
   },
   {
@@ -1945,13 +1894,12 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
    "missing": [
-    "date",
-    "read"
+    "date"
    ]
   },
   {
@@ -2110,7 +2058,7 @@
      "hint": "SpaceX"
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -2122,9 +2070,7 @@
      "hint": "2026-12-01"
     }
    },
-   "missing": [
-    "date"
-   ]
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",
@@ -2224,7 +2170,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -2236,14 +2182,11 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
-   "missing": [
-    "publisher",
-    "read"
-   ]
+   "missing": []
   },
   {
    "file": "data/vehicle.yaml",
@@ -2266,13 +2209,12 @@
      "hint": null
     },
     "read": {
-     "field": null,
+     "field": "read",
      "hint": null
     }
    },
    "missing": [
-    "date",
-    "read"
+    "date"
    ]
   },
   {
@@ -2313,11 +2255,11 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -2330,8 +2272,6 @@
     }
    },
    "missing": [
-    "publisher",
-    "date",
     "read"
    ]
   },
@@ -2344,11 +2284,11 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
-     "field": null,
+     "field": "date",
      "hint": null
     },
     "url": {
@@ -2361,8 +2301,6 @@
     }
    },
    "missing": [
-    "publisher",
-    "date",
     "read"
    ]
   },
@@ -2375,7 +2313,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -2392,7 +2330,6 @@
     }
    },
    "missing": [
-    "publisher",
     "date",
     "read"
    ]
@@ -2746,7 +2683,7 @@
      "hint": null
     },
     "publisher": {
-     "field": null,
+     "field": "publisher",
      "hint": null
     },
     "date": {
@@ -2763,7 +2700,6 @@
     }
    },
    "missing": [
-    "publisher",
     "read"
    ]
   },

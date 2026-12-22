@@ -1,10 +1,5 @@
 // C113 part 9 (Duet D-69): crate-internal tests for tower::supervisor.
 //
-// The first item carries #[cfg(test)] on purpose: the C73 literal audit
-// (tests/checkpoints/C73_first_principle.test.ts) reads only the text before
-// the first "#[cfg(test)]" of a file, and this file is only compiled for
-// tests (it is included from mod.rs with `#[cfg(test)] mod tests_c113;`).
-//
 // Every phase transition of the supervisor gets at least one case:
 //   Tracking → Closing → Captured            (no fault)
 //   Tracking → Abort                         (damper self-test, tower sensor
@@ -23,7 +18,6 @@
 // rests on them. final_decel and arrival_speed are the sourced Flight 7
 // values of the same file (measured.flight7_decel_final = 1.223 m/s²,
 // measured.flight7_final_approach_speed = 0.53 m/s, official webcast overlay).
-#[cfg(test)]
 use super::supervisor::*;
 use crate::math::ln;
 
