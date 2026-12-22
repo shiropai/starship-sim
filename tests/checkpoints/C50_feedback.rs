@@ -118,24 +118,29 @@ fn c50_feedback_check_rules() {
 fn c50_reachable_draws_that_miss_do_so_because_of_the_onboard_model() {
     let w = World::load();
     let r = report();
-    let case = &r["cases"][ONBOARD_MODEL_COMBO];
-    let c = &w.combos[ONBOARD_MODEL_COMBO];
-    let allowed = case["nominal"]["one_guidance_period_m"].as_f64().unwrap();
     let all = draws(r["seed"].as_u64().unwrap(), r["runs_per_case"].as_u64().unwrap() as usize);
-    let number = |k: usize, column: usize| case["draws"][k][column].as_f64().unwrap();
-    let mut missed: Vec<usize> = (0..all.len()).filter(|&k| number(k, 8) <= w.target && w.target <= number(k, 9) && number(k, 0).abs() > allowed).collect();
+    let allowed = |i: usize| r["cases"][i]["nominal"]["one_guidance_period_m"].as_f64().unwrap();
+    let number = |i: usize, k: usize, column: usize| r["cases"][i]["draws"][k][column].as_f64().unwrap();
+    let missed_by = |i: usize| (0..all.len()).filter(move |&k| number(i, k, 8) <= w.target && w.target <= number(i, k, 9) && number(i, k, 0).abs() > allowed(i)).map(move |k| (i, k));
+    // The update run explains every such draw of every combination.
+    let missed: Vec<(usize, usize)> = if std::env::var("UPDATE_C50").is_ok() {
+        (0..w.combos.len()).flat_map(missed_by).collect()
+    } else {
+        missed_by(ONBOARD_MODEL_COMBO).take(ONBOARD_DRAWS_RECHECKED).collect()
+    };
     assert!(!missed.is_empty(), "no draw to explain");
-    if std::env::var("UPDATE_C50").is_err() {
-        missed.truncate(ONBOARD_DRAWS_RECHECKED);
-    }
-    let with_truth = in_parallel(&missed, |&k| {
-        let (ship, start, air) = w.dispersed(&c.ship, &all[k], 1.0);
+    let with_truth = in_parallel(&missed, |&(i, k)| {
+        let (ship, start, air) = w.dispersed(&w.combos[i].ship, &all[k], 1.0);
         fly(&Setup { onboard: &air, ..w.setup() }, &ship, &ship, start, &air, Bank::Guided).miss
     });
-    for (k, miss) in missed.iter().zip(&with_truth) {
-        println!("C50 α {}°, {:.1} t, draw {k}: miss {:+.0} m, with the draw's own density and aerodynamics on board {miss:+.1} m (allowed {allowed:.0} m)", c.alpha, c.mass / 1e3, number(*k, 0));
+    let mut unexplained = 0;
+    for (&(i, k), miss) in missed.iter().zip(&with_truth) {
+        let c = &w.combos[i];
+        println!("C50 α {}°, {:.1} t, draw {k}: miss {:+.0} m, with the draw's own density and aerodynamics on board {miss:+.1} m (allowed {:.0} m)", c.alpha, c.mass / 1e3, number(i, k, 0), allowed(i));
+        unexplained += usize::from(miss.abs() >= allowed(i));
     }
-    assert!(with_truth.iter().all(|m| m.abs() < allowed), "another cause must be found");
+    println!("C50: {} draws within reach miss by more than one period; {unexplained} of them not because of the onboard model", missed.len());
+    assert_eq!(unexplained, 0, "another cause must be found");
 }
 
 #[test]

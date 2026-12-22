@@ -49,8 +49,9 @@
 //!     and the first 5 draws again, compares them one by one, and recomputes
 //!     every summary from the stored draws.
 //! The original check 4 compared the worst misses of all draws. It failed for
-//! 6 of the 17 combinations within reach (seed 50), because the worst draw
-//! could not reach the target under any command. That result stays in the
+//! 6 of the 17 combinations within reach (seed 50) and was met by 2 more only
+//! through rounding, because the worst draw could not reach the target under
+//! any command. That result stays in the
 //! report. The amended check is judged on new draws only (seed 51, fixed
 //! before the run, one run).
 //! Not passed today: heat flux. Each peak (stagnation, Sutton–Graves, C17) is
@@ -141,7 +142,7 @@ fn summary(table: &[[f64; 10]], target: f64, allowed: f64, heat_limit: f64) -> V
 }
 
 const NOTE: &str = "Written by C50_entry_guidance.rs (UPDATE_C50=1). NOT PASSED: heat flux must not exceed the limit in any case; a combination this model cannot bring to the target does not count as passed; draws out of their own reach count as not arrived when the flip miss is judged (C136). Verdicts follow decision 0009 (+/-25 %): below if 1.25 x peak <= limit, above if 0.75 x peak > limit, otherwise within band. Dynamic pressure and flip miss are values only: neither has a sourced limit. Entry state, position, target range and flip altitude are Flight 10's; the landing point was used for the position and validates nothing. The three angles of attack are the ends of two readings of the attitude icon that cannot be told apart, not measured results. One angle of attack, one drag and one lift coefficient for the whole flight, no bank reversals, cold wall, swept cylinder treated as a sphere of 4.5 m. Draws within reach that still miss by more than one guidance period do so because the onboard model has the standard atmosphere and nominal aerodynamics (shown in C50_feedback.rs). This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36). The lift dispersion uses the drag value and has no source of its own. No density dispersion above 90 km (no data). Atmosphere site: Starbase stand-in.";
-const ORIGINAL_CHECK_4: &str = "The first run (seed 50) used the original check 4: over all draws, guidance re-solved must have a smaller worst miss than the first command held. FAILED for 6 of the 17 combinations within reach: 64 deg at 110.8, 157.0 and 227.0 t, 28 deg at 227.0, 291.2 and 361.2 t. In two more (38 deg at 291.2 and 361.2 t) the two were equal and differed only by rounding. In each the worst draw could not reach the target under any command (C50_feedback.rs repeats those flights). Ruling 38 amended the check; the amended check is judged on the draws below only.";
+const ORIGINAL_CHECK_4: &str = "The first run (seed 50) used the original check 4: over all draws, guidance re-solved must have a smaller worst miss than the first command held. NOT STRICTLY MET by 8 of the 17 combinations within reach: 64 deg at 110.8, 157.0 and 227.0 t, 28 deg at 227.0, 291.2 and 361.2 t failed, and 38 deg at 291.2 and 361.2 t passed only because the two equal misses were rounded differently. In each the worst draw could not reach the target under any command (C50_feedback.rs repeats those flights). Ruling 38 amended the check; the amended check is judged on the draws below only.";
 
 #[test]
 fn c50_start_state_has_the_measured_height_rate_and_heights_are_geodetic() {
@@ -346,9 +347,10 @@ fn c50_nominal_and_monte_carlo() {
     let name = |r: &Value| format!("{} deg, {:.1} t", r["angle_of_attack_deg"], r["entry_mass_kg"].as_f64().unwrap() / 1e3);
     let out: Vec<String> = rows.iter().filter(|r| r["reach"]["target_within_reach"] == json!(false)).map(name).collect();
     let out_draws: serde_json::Map<String, Value> = rows.iter().map(|r| (name(r), r["monte_carlo"]["draws_out_of_own_reach"].clone())).collect();
+    let not_judged: serde_json::Map<String, Value> = rows.iter().filter(|r| r["feedback_check"].as_str().unwrap().starts_with("not judged")).map(|r| (name(r), r["feedback_check"].clone())).collect();
     let doc = json!({
         "title": "C50 Ship entry, Block 2 configuration, entry of Flight 10",
-        "combinations_out_of_reach": out, "draws_out_of_own_reach": out_draws, "original_check_4": ORIGINAL_CHECK_4, "failed_checks": problems,
+        "combinations_out_of_reach": out, "draws_out_of_own_reach": out_draws, "original_check_4": ORIGINAL_CHECK_4, "failed_checks": problems, "check_4_not_judged_and_not_passed": not_judged,
         "highest_dynamic_pressure": highest_q(&rows), "note": NOTE,
         "heat_limit_W_m2": val(&w.e, "limits", "heat_flux_tps"), "target_range_m": w.target, "runs_per_case": runs, "seed": SEED, "draw_columns": COLUMNS,
         "cases": rows,
