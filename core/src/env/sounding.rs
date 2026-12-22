@@ -22,12 +22,20 @@
 //! M₀ and R* of US1976 (Table 2, section 1.2.4) in `try_at_profile`.
 //!
 //! D-105 (review D-86-2): `try_at_moist_profile` uses the virtual
-//! temperature instead, ρ = p M₀ / (R* T_v), T_v ≅ T (1 + 0.61 w), w the
-//! mixing ratio of water vapour to dry air (g/g): NASA/TM-2008-215633 (D. L.
-//! Johnson ed., Terrestrial Environment (Climatic) Criteria Guidelines,
-//! 2008, NTRS 20090022159) § 3.3.1.1, eq. (3.1), p. 3-4 (PDF p. 228), "the temperature at
+//! temperature instead, ρ = p M₀ / (R* T_v), w the mixing ratio of water
+//! vapour to dry air (g/g). Definition: NASA/TM-2008-215633 (D. L. Johnson
+//! ed., Terrestrial Environment (Climatic) Criteria Guidelines, 2008, NTRS
+//! 20090022159) § 3.3.1.1, eq. (3.1), p. 3-4 (PDF p. 228), "the temperature at
 //! which dry air of the same total pressure would have the same density as
-//! the sample of moist air". ERA5 gives specific humidity q (kg vapour per
+//! the sample of moist air". That equation is the approximation
+//! T_v ≅ T (1 + 0.61 w); D-105 review 1 found it 2.9e-4 off at w = 0.0205,
+//! above this module's own 1e-4 threshold, so the code uses the exact form of
+//! the same definition: with Dalton's law, the vapour pressure
+//! e = p w / (ε + w) and the ideal-gas law for each part,
+//! ρ = (p − e) M₀ / (R* T) + e M_w / (R* T) = p M₀ (1 + w) / (R* T (1 + w/ε)),
+//! so T_v = T (1 + w/ε) / (1 + w)【推導】. ε = M_w / M₀ = 0.62197 is the
+//! coefficient 621.97 g/kg of TM-2008 eq. (6.5), p. 6-4, w = 621.97 e / (p − e).
+//! ERA5 gives specific humidity q (kg vapour per
 //! kg moist air), so w = q / (1 − q) (from the definitions of the two,
 //! TM-2008 § 6.2 Definitions, p. 6-3: specific humidity is vapour mass over the total
 //! mass, mixing ratio vapour mass over the dry-air mass)【推導】; the Flight 15 radiosonde gives the dewpoint, turned
@@ -36,7 +44,7 @@
 //! and constant below the lowest level【推導】. Where the profile has no
 //! humidity (w = 0, above the highest level with a measured humidity, and in
 //! NRLMSISE-00 above the profile) the air is dry: the virtual-temperature
-//! correction there is 0.61 w, and data/reports/c105_virtual_temperature.json
+//! correction there is 1 − (1 + w)/(1 + w/ε), and data/reports/c105_virtual_temperature.json
 //! lists it at each such edge. Threshold【推導】: humidity is negligible where
 //! the left-out correction is below 1e-4 of the density, the change a 0.03 K
 //! temperature error makes at 290 K, well under the percent-level density
@@ -116,13 +124,15 @@ pub fn dry_density(p: f64, t: f64) -> f64 {
     p * us1976::m0() / (us1976::R_STAR * t)
 }
 
-/// NASA/TM-2008-215633 eq. (3.1), p. 3-4: T_v ≅ T (1 + 0.61 w).
-pub const VIRTUAL_T_COEFF: f64 = 0.61;
+/// ε = M_w / M₀, the ratio of the molar masses of water vapour and dry air:
+/// the coefficient 621.97 g/kg of NASA/TM-2008-215633 eq. (6.5), p. 6-4.
+pub const EPSILON_WATER: f64 = 0.62197;
 
 /// Virtual temperature [K] of air at temperature t [K] with mixing ratio
-/// w [g/g] (TM-2008-215633 eq. (3.1)).
+/// w [g/g]: T_v = T (1 + w/ε) / (1 + w), the exact form of the definition of
+/// TM-2008-215633 eq. (3.1) (module notes)【推導】.
 pub fn virtual_temperature(t: f64, w: f64) -> f64 {
-    t * (1.0 + VIRTUAL_T_COEFF * w)
+    t * (1.0 + w / EPSILON_WATER) / (1.0 + w)
 }
 
 /// Mixing ratio w [g/g] of a specific humidity q [kg/kg]: w = q / (1 − q).

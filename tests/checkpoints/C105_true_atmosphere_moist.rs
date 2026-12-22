@@ -3,8 +3,12 @@
 //! core/src/env/sounding.rs).
 //!
 //! Formulas, each checked here against its source as written:
-//! - NASA/TM-2008-215633 (NTRS 20090022159) eq. (3.1), p. 3-4:
-//!   T_v ≅ T (1 + 0.61 w), w the mixing ratio (g/g); ρ = p M₀ / (R* T_v).
+//! - NASA/TM-2008-215633 (NTRS 20090022159) eq. (3.1), p. 3-4, defines the
+//!   virtual temperature (ρ = p M₀ / (R* T_v), w the mixing ratio, g/g). Its
+//!   approximation T (1 + 0.61 w) is 2.9e-4 off at w = 0.0205 (D-105 review
+//!   1), so the code uses the exact form T_v = T (1 + w/ε) / (1 + w), with
+//!   ε = 0.62197 from the coefficient 621.97 of eq. (6.5)【推導】; it is
+//!   checked here against the density summed from Dalton's partial pressures.
 //! - w = q / (1 − q) from ERA5 specific humidity (definitions, TM-2008 § 6.2,
 //!   p. 6-3)【推導】.
 //! - Flight 15 radiosonde: TM-2008 eq. (6.3), p. 6-4,
@@ -17,7 +21,7 @@
 //! - Counterexample: with every mixing ratio 0 the moist truth equals the
 //!   dry `try_at_profile` bit for bit at every height, on every flight.
 //! - At each ERA5 level of the liftoff profile the moist density is
-//!   ρ_dry / (1 + 0.61 w) of that level (relative 1e-9, the height round
+//!   ρ_dry (1 + w) / (1 + w/ε) of that level (relative 1e-9, the height round
 //!   trip of the level), and below the dry density near the ground.
 //! - The report is what tools/c105_virtual_temperature.py writes: every ERA5
 //!   entry and every Flight 15 w recomputed here (relative 1e-8).
@@ -28,11 +32,11 @@
 //!   below 1e-4 of the density on every profile.
 //! - Report only (printed): the largest relative density change per flight.
 
-use starship_core::env::dispersion::{try_faired, AtmosphereConfig, ExtremeRow, NominalAtmosphere, TrueAtmosphere};
+use starship_core::env::dispersion::{try_faired, AtmosphereConfig, NominalAtmosphere, TrueAtmosphere};
 use starship_core::env::nrlmsise00::SpaceWeather;
 use starship_core::env::sounding::{
     dry_density, mixing_ratio_from_specific_humidity, moist_density, moist_profile_at, time_blend, virtual_temperature, FlightProfile,
-    MoistProfile, ProfileLevel, ERA5_FLAG, VIRTUAL_T_COEFF,
+    MoistProfile, ProfileLevel, ERA5_FLAG, EPSILON_WATER,
 };
 use starship_core::env::us1976;
 
@@ -48,8 +52,13 @@ fn report() -> serde_json::Value {
     serde_json::from_str(&std::fs::read_to_string(path("data/reports/c105_virtual_temperature.json")).unwrap()).unwrap()
 }
 
+/// ε of TM-2008-215633 eq. (6.5), p. 6-4 (621.97 g/kg), written here
+/// independently of the code's constant.
+const EPS: f64 = 621.97 / 1000.0;
+
+/// Relative density change of the humidity, (ρ_dry − ρ_moist) / ρ_dry.
 fn rel(w: f64) -> f64 {
-    1.0 - 1.0 / (1.0 + 0.61 * w)
+    1.0 - (1.0 + w) / (1.0 + w / EPS)
 }
 
 fn close(a: f64, b: f64, tol: f64) -> bool {
@@ -125,7 +134,7 @@ fn config() -> AtmosphereConfig {
 }
 
 fn truth() -> TrueAtmosphere {
-    TrueAtmosphere { cfg: config(), density_sigmas: 0.0, rows: Vec::<ExtremeRow>::new() }
+    TrueAtmosphere { cfg: config(), density_sigmas: 0.0, rows: Vec::new() }
 }
 
 fn geometric(h: f64) -> f64 {
@@ -134,13 +143,25 @@ fn geometric(h: f64) -> f64 {
 
 #[test]
 fn c105_moist_formulas_are_tm2008() {
-    assert_eq!(VIRTUAL_T_COEFF, 0.61);
-    assert_eq!(virtual_temperature(300.0, 0.01), 300.0 * (1.0 + 0.61 * 0.01));
+    assert!(close(EPSILON_WATER, EPS, 1e-15));
+    assert!(close(virtual_temperature(300.0, 0.01), 300.0 * (1.0 + 0.01 / EPS) / 1.01, 1e-15));
     assert_eq!(mixing_ratio_from_specific_humidity(0.02), 0.02 / 0.98);
     for (p, t) in [(101_325.0, 288.15), (50_000.0, 252.0), (1_000.0, 230.0)] {
         assert_eq!(moist_density(p, t, 0.0).to_bits(), dry_density(p, t).to_bits(), "w = 0 must be the dry density");
-        assert!(close(moist_density(p, t, 0.015), dry_density(p, t) / (1.0 + 0.61 * 0.015), 1e-14));
+        // Independent: Dalton's law, vapour pressure e = p w / (ε + w), each
+        // part an ideal gas, M_w = ε M₀.
+        for w in [0.001, 0.015, 0.0205] {
+            let e = p * w / (EPS + w);
+            let want = ((p - e) * us1976::m0() + e * EPS * us1976::m0()) / (us1976::R_STAR * t);
+            assert!(close(moist_density(p, t, w), want, 1e-13), "p {p} t {t} w {w}");
+        }
     }
+    // Counterexample: the approximation of eq. (3.1) would miss the module's
+    // own 1e-4 threshold at w = 0.0205 (review 1: about 2.9e-4).
+    let w = 0.0205;
+    let approx = 1.0 / (1.0 + 0.61 * w);
+    let exact = (1.0 + w) / (1.0 + w / EPS);
+    assert!((approx - exact).abs() > 1e-4 && (approx - exact).abs() < 4e-4, "{}", approx - exact);
 }
 
 #[test]
@@ -178,7 +199,7 @@ fn c105_moist_density_at_each_level() {
             // conversion, can land a hair above the profile: read it 1 µm lower.
             let (t, rho, wi) = moist_profile_at(&m, geometric(l.zh_m)).or_else(|| moist_profile_at(&m, geometric(l.zh_m) - 1e-6)).unwrap();
             assert!(close(t, l.t_k, 1e-9) && close(wi, *w, 1e-9), "flight {f} level {}", l.p_pa);
-            let want = l.p_pa * us1976::m0() / (us1976::R_STAR * l.t_k * (1.0 + 0.61 * w));
+            let want = l.p_pa * us1976::m0() / (us1976::R_STAR * l.t_k) * (1.0 + w) / (1.0 + w / EPS);
             assert!(close(rho, want, 1e-9), "flight {f} level {}: {rho} vs {want}", l.p_pa);
         }
     }
