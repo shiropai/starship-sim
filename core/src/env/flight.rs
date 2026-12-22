@@ -85,7 +85,7 @@ impl FlightEnvironment {
     pub fn try_new(atmosphere: TrueAtmosphere, profile: MoistProfile, wind: Vec<Era5Level>, wind_flag: &'static str, undulation_m: f64) -> Result<Self, InputError> {
         check_moist_profile(&profile)?;
         finite("undulation_m", undulation_m)?;
-        try_flight_day_mean_wind(&wind, wind_flag, 0.0)?;
+        try_flight_day_mean_wind(&wind, wind_flag, 0.0, atmosphere.latitude())?;
         let env = Self { atmosphere, profile, wind, wind_flag, undulation_m };
         env.try_at(0.0)?;
         Ok(env)
@@ -94,10 +94,10 @@ impl FlightEnvironment {
     /// The air and the mean wind at height `z` [m] above the geoid.
     pub fn try_at(&self, z: f64) -> Result<AirPoint, InputError> {
         let air = self.atmosphere.try_at_moist_profile(&self.profile, z)?;
-        let mixing_ratio = moist_profile_at(&self.profile, z).map_or(0.0, |(_, _, w)| w);
+        let mixing_ratio = moist_profile_at(&self.profile, z, self.atmosphere.latitude()).map_or(0.0, |(_, _, w)| w);
         let t_v = virtual_temperature(air.temperature, mixing_ratio);
         let pressure = air.density * us1976::R_STAR * t_v / us1976::m0();
-        let wind = try_flight_day_mean_wind(&self.wind, self.wind_flag, z)?;
+        let wind = try_flight_day_mean_wind(&self.wind, self.wind_flag, z, self.atmosphere.latitude())?;
         Ok(AirPoint { height: z, air, pressure, speed_of_sound: us1976::speed_of_sound(t_v), wind })
     }
 

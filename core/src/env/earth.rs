@@ -60,6 +60,7 @@
 //!    |UT1−UTC| < 0.9 s, i.e. an ERA error below 6.6e-5 rad (review 3 item 3).
 
 use crate::check::{finite, finite_all, finite_result, non_negative, positive, InputError};
+use crate::env::constants::G0;
 use crate::math;
 use nalgebra::{Matrix3, Vector3};
 
@@ -230,6 +231,48 @@ pub fn ecef_to_geodetic(r: &Vector3<f64>) -> Result<Geodetic, InputError> {
     finite_result("geodetic", [lat, lon, h].iter())?;
     Ok(Geodetic { lat, lon, h })
 }
+
+/// Normal gravity at the equator of the ellipsoid γ_e [m/s²] (TR8350.2 Table 3.4).
+pub const WGS84_GAMMA_E: f64 = 9.7803253359;
+/// Normal gravity formula constant k = b γ_p / (a γ_e) − 1 (Table 3.4).
+pub const WGS84_K: f64 = 0.00193185265241;
+/// m = ω² a² b / GM (Table 3.4).
+pub const WGS84_M: f64 = 0.00344978650684;
+
+/// Normal gravity γ [m/s²] on the ellipsoid at geodetic latitude `lat` [rad]:
+/// Somigliana's closed formula, TR8350.2 eq. (4-1), p. 4-1.
+pub fn normal_gravity(lat: f64) -> f64 {
+    let s2 = math::sin(lat) * math::sin(lat);
+    WGS84_GAMMA_E * (1.0 + WGS84_K * s2) / (1.0 - wgs84_e2() * s2).sqrt()
+}
+
+/// Geopotential height [m'] at height `z` [m] above mean sea level (geoid) and
+/// geodetic latitude `lat` [rad]: ∫γ dz / 9.80665, the quantity in ERA5 and
+/// radiosonde files (US1976 instead uses gravity near latitude 45.5°
+/// everywhere). γ_h is TR8350.2 eq. (4-3), p. 4-2, integrated term by term:
+///
+///   H = γ/g₀ [z − (1 + f + m − 2f sin²φ) z²/a + z³/a²].
+///
+/// The series is taken from sea level; the undulation (tens of metres) changes
+/// γ by 1e-5. The first term left out is of order z⁴/a³: 0.02 m at 46 km, 1 m
+/// at 120 km.
+pub fn geopotential_height(z: f64, lat: f64) -> f64 {
+    let s2 = math::sin(lat) * math::sin(lat);
+    let f = 1.0 / WGS84_INV_F;
+    let x = z / WGS84_A;
+    normal_gravity(lat) / G0 * z * (1.0 - (1.0 + f + WGS84_M - 2.0 * f * s2) * x + x * x)
+}
+
+/// Height above mean sea level [m] of geopotential height `h` [m'] at `lat`:
+/// `geopotential_height` inverted by Newton's method (the slope is γ/g₀ within
+/// 4 % up to 120 km, so the error shrinks by 25 or more per iteration).
+pub fn geometric_height(h: f64, lat: f64) -> f64 {
+    let slope = normal_gravity(lat) / G0;
+    (0..INVERSE_ITERATIONS).fold(h / slope, |z, _| z + (h - geopotential_height(z, lat)) / slope)
+}
+
+/// 120 km × 0.04^14 is far below the rounding of a height in metres.
+const INVERSE_ITERATIONS: u32 = 14;
 
 /// Columns: local east, north and up unit vectors in ECEF at `g`.
 pub(crate) fn enu_to_ecef(g: &Geodetic) -> Matrix3<f64> {

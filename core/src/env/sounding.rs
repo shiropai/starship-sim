@@ -69,6 +69,7 @@
 
 use crate::check::{finite, InputError};
 use crate::env::dispersion::{try_faired, try_sigma_rel, TrueAtmosphere};
+use crate::env::earth::{geometric_height, geopotential_height};
 use crate::env::nrlmsise00::{gtd7, Input, Switches};
 use crate::env::us1976;
 use crate::math::{cos, exp, ln};
@@ -177,8 +178,9 @@ fn locate(p: &FlightProfile, h: f64) -> Option<(usize, bool)> {
 
 /// Temperature and density of the profile alone at geometric altitude `z`:
 /// None above the top level or more than `below_lowest_m` below the lowest.
-pub fn profile_at(p: &FlightProfile, z: f64) -> Option<(f64, f64)> {
-    let h = us1976::geopotential(z);
+/// `z` is above mean sea level, `lat` [rad] the site of the profile.
+pub fn profile_at(p: &FlightProfile, z: f64, lat: f64) -> Option<(f64, f64)> {
+    let h = geopotential_height(z, lat);
     let (i, _) = locate(p, h)?;
     let (t, pr, _) = segment_tp(&p.levels[i], &p.levels[i + 1], h);
     Some((t, dry_density(pr, t)))
@@ -186,12 +188,12 @@ pub fn profile_at(p: &FlightProfile, z: f64) -> Option<(f64, f64)> {
 
 /// Temperature, virtual-temperature density and mixing ratio of the moist
 /// profile alone at geometric altitude `z` (module notes, D-105).
-pub fn moist_profile_at(m: &MoistProfile, z: f64) -> Option<(f64, f64, f64)> {
+pub fn moist_profile_at(m: &MoistProfile, z: f64, lat: f64) -> Option<(f64, f64, f64)> {
     let p = &m.profile;
     if m.mixing_ratio.len() != p.levels.len() {
         return None;
     }
-    let h = us1976::geopotential(z);
+    let h = geopotential_height(z, lat);
     let (i, below) = locate(p, h)?;
     let (t, pr, f) = segment_tp(&p.levels[i], &p.levels[i + 1], h);
     let w = if below { m.mixing_ratio[0] } else { m.mixing_ratio[i] + f * (m.mixing_ratio[i + 1] - m.mixing_ratio[i]) };
@@ -252,18 +254,13 @@ pub fn check_profile(p: &FlightProfile) -> Result<(), InputError> {
     Ok(())
 }
 
-/// Geometric height [m] of geopotential height `h` [m'] (US1976 eq. 18 inverted).
-fn geometric(h: f64) -> f64 {
-    us1976::R0 * h / (us1976::R0 - h)
-}
-
 impl TrueAtmosphere {
     /// Truth atmosphere of a flight: the flight-day profile, faired into
     /// NRLMSISE-00 for the day above it (module notes), density scaled by
     /// 1 + k σ(h) exactly as `try_at`. `try_at` (no profile) is unchanged.
     pub fn try_at_profile(&self, prof: &FlightProfile, z: f64) -> Result<TruthPoint, InputError> {
         check_profile(prof)?;
-        self.at_profile_with(prof, z, |z| profile_at(prof, z))
+        self.at_profile_with(prof, z, |z| profile_at(prof, z, self.latitude()))
     }
 
     /// `try_at_profile` with the virtual-temperature density of the moist
@@ -271,7 +268,12 @@ impl TrueAtmosphere {
     /// 0 it gives exactly `try_at_profile`.
     pub fn try_at_moist_profile(&self, m: &MoistProfile, z: f64) -> Result<TruthPoint, InputError> {
         check_moist_profile(m)?;
-        self.at_profile_with(&m.profile, z, |z| moist_profile_at(m, z).map(|(t, rho, _)| (t, rho)))
+        self.at_profile_with(&m.profile, z, |z| moist_profile_at(m, z, self.latitude()).map(|(t, rho, _)| (t, rho)))
+    }
+
+    /// Geodetic latitude of the site [rad]; it converts the heights of a profile.
+    pub fn latitude(&self) -> f64 {
+        self.cfg.glat_deg.to_radians()
     }
 
     fn at_profile_with<F: Fn(f64) -> Option<(f64, f64)>>(&self, prof: &FlightProfile, z: f64, inside: F) -> Result<TruthPoint, InputError> {
@@ -279,8 +281,8 @@ impl TrueAtmosphere {
         // try_faired validates the day inputs and z the same way as try_at.
         try_faired(&self.cfg, z)?;
         let top = prof.levels[prof.levels.len() - 1].zh_m;
-        let z2 = geometric(top);
-        let z1 = geometric(top - prof.band_m);
+        let z2 = geometric_height(top, self.latitude());
+        let z1 = geometric_height(top - prof.band_m, self.latitude());
         let f = if z <= z1 {
             1.0
         } else if z >= z2 {
