@@ -19,9 +19,11 @@
 # n_params <= n_observables_min.
 #
 # Configurations: raptor_2019 (FAA Appendix G engine); block2 (Block 2 +
-# Raptor 2: Flights 7, 8, 10, 11); v3 (V3 + Raptor 3: Flights 12, 13, 15;
-# Flight 14 unconfirmed); tower (catch-tower arm motion, independent of the
-# booster block).
+# Raptor 2: Flights 7, 8, 10, 11); v3 (V3 + Raptor 3: Flights 12-15;
+# Flight 14 confirmed as B21 / S41 by G-27 from SpaceX's page and posts, but
+# one booster engine and one RVac shut down early, so it is not a clean
+# hold-out flight); tower (catch-tower arm motion, independent of the booster
+# block).
 #
 # Scope (Nicholas 12/3, spec §16.7): block2 (V2) is the main, default
 # configuration. v3 uses official V3 values where published; missing values
@@ -49,13 +51,16 @@ validations:
 # (read by C76/C77 or the build thread). C52 allows only these as unknown ids.
 flights_not_yet_in_data: [ flight5, flight8, flight10 ]
 
+# report_only_intervals: intervals that are never judged, although the row has other
+# gates. Supervisor ruling 28 section 7: C28 stops at MECO, and C112 takes the
+# Flight 7 interval as an input, so MECO to hot staging is not a prediction.
 allocation:
-  - { id: A1,  item: "Block 2 ascent timeline", checkpoints: [C28], config: block2, calibrate: [flight7], validate: [flight11], tunable: [super_heavy.dry_mass_block2], tunable_pending: [super_heavy.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "liftoff to MECO", segments: 8 }, n_params: 4, n_observables_min: 8, gate: threshold }
+  - { id: A1,  item: "Block 2 ascent timeline", checkpoints: [C28], config: block2, calibrate: [flight7], validate: [flight11], tunable: [super_heavy.dry_mass_block2], tunable_pending: [super_heavy.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "liftoff to MECO", segments: 8 }, n_params: 4, n_observables_min: 8, gate: threshold, report_only_intervals: [meco_to_hot_staging] }
   - { id: A2,  item: "Block 2 booster return and catch", checkpoints: [C31], config: block2, calibrate: [flight7], validate: [flight8], tunable: [], tunable_pending: [super_heavy.boostback_reserve_block2], observables: { source: C76, quantities: [velocity, altitude], window: "hot staging to boostback end", segments: 4 }, n_params: 1, n_observables_min: 4, gate: interval }
   - { id: A3,  item: "Block 2 Ship ascent to SECO", checkpoints: [C34], config: block2, calibrate: [flight10], validate: [flight11], tunable: [ship.dry_mass_block2], tunable_pending: [ship.throttle_profile_block2], observables: { source: C76, quantities: [velocity, altitude], window: "hot staging to SECO", segments: 6 }, n_params: 3, n_observables_min: 6, gate: interval }
   - { id: A4,  item: "Block 2 entry and flip", checkpoints: [C35], config: block2, calibrate: [flight10], validate: [flight11], tunable: [], gate: interval }
   - { id: A5,  item: "Ascent guidance target (input, not validation)", checkpoints: [C49], config: block2, calibrate: [], validate: [], boundary: [flight11], tunable: [], gate: none }
-  - { id: A6,  item: "V3 ascent timeline (product validation, Nicholas 12/4 V3-only): extrapolation of the V2-calibrated model (A1, A3) plus official V3 changes (spec §16.7); Flights 13 and 15 are pure hold-out and never tune any V3 value", checkpoints: [C28], config: v3, calibrate: [], validate: [flight13, flight15], tunable: [], gate: interval }
+  - { id: A6,  item: "V3 ascent timeline (product validation, Nicholas 12/4 V3-only): extrapolation of the V2-calibrated model (A1, A3) plus official V3 changes (spec §16.7); Flights 13 and 15 are pure hold-out and never tune any V3 value", checkpoints: [C28], config: v3, calibrate: [], validate: [flight13, flight15], tunable: [], gate: interval, report_only_intervals: [meco_to_hot_staging] }
   - { id: A7,  item: "Flight 12 (fault-injection case)", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A8,  item: "V3 booster recovery", checkpoints: [], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A9,  item: "Ship tower catch (Flight 15, Pad 2 tower; Pad 1 arm values not usable directly)", checkpoints: [C36], config: v3, calibrate: [], validate: [], tunable: [], gate: report_only }
@@ -64,6 +69,24 @@ allocation:
   - { id: A12, item: "ONERA M6 wing", checkpoints: [C13], config: none, calibrate: [], validate: [], tunable: [], gate: threshold }
   - { id: A13, item: "Catch success rate (Monte Carlo)", checkpoints: [C36], config: none, calibrate: [], validate: [], tunable: [], gate: report_only }
   - { id: A14, item: "Raptor 2019 mass flow", checkpoints: [C26], config: raptor_2019, calibrate: [], validate: [], tunable: [], gate: threshold }
-  - { id: A15, item: "Raptor 3 thrust reproduction", checkpoints: [C25, C46, C47], config: raptor3, calibrate: [], validate: [], calibrate_refs: [raptor.raptor3.thrust_sl, raptor.rvac3.thrust_vac], tunable: [raptor.raptor3.l1.chamber_pressure_100, raptor.rvac3.area_ratio], gate: convergence }
+  - { id: A15, item: "Raptor 3 thrust reproduction", checkpoints: [C25, C46, C47], config: raptor3, calibrate: [], validate: [], calibrate_refs: [raptor.raptor3.thrust_sl, raptor.rvac3.thrust_vac], tunable: [raptor.raptor3.l1.chamber_pressure_100, raptor.rvac3.chamber_pressure_100], gate: convergence }
   - { id: A16, item: "CF efficiency (derived from FAA 349.6 s vacuum)", checkpoints: [C75], config: raptor_2019, calibrate: [], validate: [], tunable: [], gate: none }
   - { id: A17, item: "Raptor 2 thrust reproduction", checkpoints: [C84], config: raptor2, calibrate: [], validate: [], calibrate_refs: [raptor.raptor2.thrust_sl, raptor.rvac2.thrust_vac], tunable: [raptor.raptor2.l1.chamber_pressure_100, raptor.rvac2.area_ratio], gate: convergence }
+
+# Changes that Nicholas decided on 2026-12-22 but that are NOT in force yet (spec
+# §16.6 有條件生效的變更; supervisor docs/reviews/advice-2026-12-22-v3-flight-inputs.md).
+# Until every condition holds, `allocation` above is the only valid allocation and
+# Flight 13 stays hold-out data. When they hold, one commit replaces A6, adds A18 and
+# empties this block. If Flight 16 ascent was not nominal the change is dropped.
+# A18 takes flight commands only (flight-path angle against speed, held acceleration,
+# MECO speed, MECO to hot staging), never thrust, mass, propellant or drag.
+pending_allocation:
+  status: pending
+  conditions:
+    flight16_ascent_all_engines_nominal: false # engine icons of the official webcast only
+    flight16_is_v3: false # first-party source
+    flight13_ascent_overlay_readable: true # supervisor advice-2026-12-22 section 5: speed and 0.1 km altitude to MECO
+    supervisor_confirmed: false
+  rows:
+    - { id: A6,  item: "V3 ascent timeline, hold-out", calibrate: [], validate: [flight15, flight16], boundary: [], tunable: [], gate: interval, report_only_intervals: [meco_to_hot_staging] }
+    - { id: A18, item: "V3 flight programme input (commands only)", calibrate: [], validate: [], boundary: [flight13], tunable: [], gate: report_only }

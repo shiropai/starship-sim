@@ -9,16 +9,20 @@ constant-pressure (HP) equilibrium of liquid CH4 + liquid O2 twice:
     given the same total reactant enthalpy as CEA.
 The simulator's table is the Cantera result; CEA is the independent check.
 
-Reactant state: CEA's liquid species CH4(L) and O2(L), whose thermo data are
-defined at the normal boiling points. Raptor's actual (sub-cooled) propellant
-temperatures are not public, so this is a stated modelling choice (design
-parameter), not a Raptor value.
+Reactant state: liquid propellants at the inlet temperatures of
+data/vehicle.yaml (sub-cooled analogs, supervisor ruling 19 §3.2): CEA's
+CH4(L) and O2(L) data (normal boiling point) shifted by the NIST-EOS liquid
+enthalpy change, tools/propellant_state.py. Raptor's actual sub-cooled
+temperatures are not public.
 Grid: O/F 2.6–4.4 (the family value 3.6, source S3, lies on the grid) and
 Pc 50–350 bar (the only published family Pc, 253 bar in 2019, is on the grid).
 """
 import json
 import sys
 
+import pathlib as _pl, sys as _sys
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import propellant_state  # noqa: E402  (ruling 19 §3.2 inlet state)
 import cantera as ct
 import cea
 import numpy as np
@@ -42,7 +46,7 @@ gas = ct.Solution("gri30.yaml")
 rows = []
 for of in OF_GRID:
     w = reac.of_ratio_to_weights(ox_w, fuel_w, of)
-    h_spec = reac.calc_property(cea.ENTHALPY, w, T_REAC)  # J/kg of mixture
+    h_spec = propellant_state.reactant_enthalpy(reac, cea, w)  # J/kg of mixture at the inlet temperatures
     for pc in PC_BAR:
         solver.solve(soln, cea.HP, h_spec / cea.R, pc, w)
         assert soln.converged, (of, pc)

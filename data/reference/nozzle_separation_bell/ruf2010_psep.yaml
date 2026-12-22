@@ -1,0 +1,123 @@
+# C133 (D-103): independent bell-nozzle separation data for NASA TP-1207
+# eq. (10). Transcribed by Duet on 2026-12-20; see capture.md for the method,
+# the conditions and the uncertainty.
+source:
+  title: "J. H. Ruf, D. M. McDaniels, A. M. Brown, Details of Side Load Test Data and Analysis for a Truncated Ideal Contour Nozzle and a Parabolic Contour Nozzle"
+  publisher: "NASA Marshall Space Flight Center; AIAA Joint Propulsion Conference, Nashville TN, 26-28 July 2010 (NTRS report number M10-0862)"
+  date: "2010-07-26"
+  ntrs: "20100033270"
+  url: "https://ntrs.nasa.gov/citations/20100033270"
+  pdf_url: "https://ntrs.nasa.gov/api/citations/20100033270/downloads/20100033270.pdf"
+  pdf_sha256: "cc1dfe5252b68b05632d4c4452cce918c86fbbc17aca4aac84b5571a11764f8c"
+  pdf_pages: 53
+  read: "2026-12-20"
+  rights: "NTRS GOV_PUBLIC_USE_PERMITTED"
+  definition: "Psep = Pw/Pamb at which, for a given location, the flow will just remain attached (p. 15; printed page numbers equal PDF page numbers in this file); the Psep values are the red bold cells of Tables A1b, A2b (TIC) and A3b, A4b (PAR), Appendix A (PDF pp. 43, 45, 46, 47)"
+independence: "Not TP-1207 data (TP-1207 is 1978; this test series ran in 2007 at MSFC) and not by the authors of the criteria in core/src/nozzle_flow/separation.rs (Schmucker; Summerfield; Morrisette and Goldberg)."
+test_conditions:
+  facility: "MSFC Nozzle Test Facility, cold flow; working gas heated dry air (p. 4)"
+  gamma: 1.4
+  gamma_basis: "【推導】 dry air as a calorically perfect gas (NACA Report 1135, gamma = 1.4); the paper gives no gas temperature, and 'heated' is to avoid condensation"
+  nozzles: "TIC (truncated ideal contour) and PAR (parabolic contour), both area ratio 30.5, throat diameter 38.1 mm, aluminium, two rows of static ports at 0 and 180 deg, axial spacing 8.6 mm (p. 7)"
+  regime: "TIC: free shock separation throughout. PAR: free shock separation only for the first eight NPRs of Table A3b and the first seven of Table A4b (p. 19); the later rows are restricted shock separation or the RSS-to-FSS hysteresis and are not transcribed."
+  diffuser: "TIC tables with the diffuser inlet 76 mm downstream, PAR tables with it 127 mm downstream (table titles); the tables chosen are those without the diffuser-inlet effect the paper discusses for 51 mm"
+columns: "x_over_rt: station x/r* (table header). pc_psia, pamb_psia: nozzle total pressure and vacuum-chamber pressure of the row with the red cell (NPR = pc/pamb). prev_pc_pamb_psia: the same for the row above it (lower NPR, the station still separated); null for a first row. psep: the red cell. cell_px: centre of the red cell on the 300 dpi page rendering, from tools/c133_digitize_bell_tables.py."
+tables:
+  - id: tic_0
+    tool_red_cells: 28
+    nozzle: truncated ideal contour (TIC)
+    azimuth_deg: 0
+    table: "A1b"
+    pdf_page: 43
+    points:
+      - { x_over_rt: 0.5867, pc_psia: 79.208, pamb_psia: 13.6595, prev_pc_pamb_psia: null, psep: 0.4837, cell_px: [814, 540] }
+      - { x_over_rt: 1.4933, pc_psia: 114.198, pamb_psia: 13.0925, prev_pc_pamb_psia: [79.208, 13.6595], psep: 0.4186, cell_px: [1006, 566] }
+      - { x_over_rt: 1.9467, pc_psia: 137.722, pamb_psia: 12.794, prev_pc_pamb_psia: [114.198, 13.0925], psep: 0.397, cell_px: [1110, 590] }
+      - { x_over_rt: 2.4, pc_psia: 150.365, pamb_psia: 11.758, prev_pc_pamb_psia: [137.722, 12.794], psep: 0.3812, cell_px: [1215, 616] }
+      - { x_over_rt: 2.8533, pc_psia: 150.236, pamb_psia: 9.826, prev_pc_pamb_psia: [150.365, 11.758], psep: 0.3647, cell_px: [1312, 641] }
+      - { x_over_rt: 3.3067, pc_psia: 150.24, pamb_psia: 8.571, prev_pc_pamb_psia: [150.236, 9.826], psep: 0.3484, cell_px: [1412, 666] }
+      - { x_over_rt: 3.76, pc_psia: 150.096, pamb_psia: 7.4855, prev_pc_pamb_psia: [150.24, 8.571], psep: 0.333, cell_px: [1511, 692] }
+      - { x_over_rt: 4.2133, pc_psia: 150.153, pamb_psia: 6.711, prev_pc_pamb_psia: [150.096, 7.4855], psep: 0.3216, cell_px: [1610, 716] }
+      - { x_over_rt: 4.6667, pc_psia: 150.179, pamb_psia: 5.989, prev_pc_pamb_psia: [150.153, 6.711], psep: 0.3139, cell_px: [1709, 742] }
+      - { x_over_rt: 5.12, pc_psia: 150.376, pamb_psia: 5.4735, prev_pc_pamb_psia: [150.179, 5.989], psep: 0.3015, cell_px: [1808, 767] }
+      - { x_over_rt: 5.5733, pc_psia: 150.233, pamb_psia: 5.0465, prev_pc_pamb_psia: [150.376, 5.4735], psep: 0.2968, cell_px: [1907, 792] }
+      - { x_over_rt: 6.0267, pc_psia: 150.082, pamb_psia: 4.604, prev_pc_pamb_psia: [150.233, 5.0465], psep: 0.288, cell_px: [2006, 817] }
+      - { x_over_rt: 6.48, pc_psia: 150.156, pamb_psia: 4.197, prev_pc_pamb_psia: [150.082, 4.604], psep: 0.2821, cell_px: [2104, 842] }
+      - { x_over_rt: 6.9333, pc_psia: 150.37, pamb_psia: 3.8805, prev_pc_pamb_psia: [150.156, 4.197], psep: 0.2768, cell_px: [2201, 868] }
+      - { x_over_rt: 7.3867, pc_psia: 150.324, pamb_psia: 3.6405, prev_pc_pamb_psia: [150.37, 3.8805], psep: 0.2706, cell_px: [814, 1770] }
+      - { x_over_rt: 7.84, pc_psia: 150.065, pamb_psia: 3.347, prev_pc_pamb_psia: [150.324, 3.6405], psep: 0.2683, cell_px: [910, 1796] }
+      - { x_over_rt: 8.2933, pc_psia: 149.255, pamb_psia: 3.1395, prev_pc_pamb_psia: [150.065, 3.347], psep: 0.2599, cell_px: [1007, 1821] }
+      - { x_over_rt: 8.7467, pc_psia: 149.354, pamb_psia: 2.9615, prev_pc_pamb_psia: [149.255, 3.1395], psep: 0.2543, cell_px: [1110, 1846] }
+      - { x_over_rt: 9.2, pc_psia: 150.247, pamb_psia: 2.768, prev_pc_pamb_psia: [149.354, 2.9615], psep: 0.2529, cell_px: [1215, 1871] }
+      - { x_over_rt: 9.6533, pc_psia: 150.136, pamb_psia: 2.608, prev_pc_pamb_psia: [150.247, 2.768], psep: 0.2477, cell_px: [1312, 1896] }
+      - { x_over_rt: 10.1067, pc_psia: 150.344, pamb_psia: 2.5015, prev_pc_pamb_psia: [150.136, 2.608], psep: 0.2423, cell_px: [1412, 1922] }
+      - { x_over_rt: 10.56, pc_psia: 150.212, pamb_psia: 2.3515, prev_pc_pamb_psia: [150.344, 2.5015], psep: 0.2407, cell_px: [1511, 1946] }
+      - { x_over_rt: 11.0133, pc_psia: 150.286, pamb_psia: 2.226, prev_pc_pamb_psia: [150.212, 2.3515], psep: 0.2403, cell_px: [1610, 1972] }
+      - { x_over_rt: 11.4667, pc_psia: 150.437, pamb_psia: 2.108, prev_pc_pamb_psia: [150.286, 2.226], psep: 0.2396, cell_px: [1709, 1997] }
+      - { x_over_rt: 11.92, pc_psia: 150.425, pamb_psia: 1.931, prev_pc_pamb_psia: [150.437, 2.108], psep: 0.2444, cell_px: [1808, 2022] }
+      - { x_over_rt: 12.3733, pc_psia: 150.396, pamb_psia: 1.7905, prev_pc_pamb_psia: [150.425, 1.931], psep: 0.2497, cell_px: [1907, 2047] }
+      - { x_over_rt: 12.8267, pc_psia: 150.242, pamb_psia: 1.5455, prev_pc_pamb_psia: [150.396, 1.7905], psep: 0.275, cell_px: [2006, 2072] }
+      - { x_over_rt: 13.28, pc_psia: 150.39, pamb_psia: 1.3535, prev_pc_pamb_psia: [150.242, 1.5455], psep: 0.3022, cell_px: [2105, 2098] }
+  - id: tic_180
+    tool_red_cells: 27
+    nozzle: truncated ideal contour (TIC)
+    azimuth_deg: 180
+    table: "A2b"
+    pdf_page: 45
+    points:
+      - { x_over_rt: 1.2667, pc_psia: 101.817, pamb_psia: 13.2675, prev_pc_pamb_psia: null, psep: 0.4219, cell_px: [910, 564] }
+      - { x_over_rt: 1.72, pc_psia: 126.511, pamb_psia: 12.935, prev_pc_pamb_psia: [101.817, 13.2675], psep: 0.409, cell_px: [1007, 590] }
+      - { x_over_rt: 2.1733, pc_psia: 149.531, pamb_psia: 12.6375, prev_pc_pamb_psia: [126.511, 12.935], psep: 0.3888, cell_px: [1110, 615] }
+      - { x_over_rt: 2.6267, pc_psia: 150.289, pamb_psia: 10.695, prev_pc_pamb_psia: [149.531, 12.6375], psep: 0.3807, cell_px: [1215, 640] }
+      - { x_over_rt: 3.08, pc_psia: 150.216, pamb_psia: 9.157, prev_pc_pamb_psia: [150.289, 10.695], psep: 0.3545, cell_px: [1313, 665] }
+      - { x_over_rt: 3.5333, pc_psia: 150.267, pamb_psia: 7.98, prev_pc_pamb_psia: [150.216, 9.157], psep: 0.3381, cell_px: [1410, 690] }
+      - { x_over_rt: 3.9867, pc_psia: 150.191, pamb_psia: 7.0035, prev_pc_pamb_psia: [150.267, 7.98], psep: 0.326, cell_px: [1511, 716] }
+      - { x_over_rt: 4.44, pc_psia: 150.157, pamb_psia: 6.253, prev_pc_pamb_psia: [150.191, 7.0035], psep: 0.3181, cell_px: [1608, 740] }
+      - { x_over_rt: 4.8933, pc_psia: 150.384, pamb_psia: 5.6635, prev_pc_pamb_psia: [150.157, 6.253], psep: 0.3009, cell_px: [1708, 766] }
+      - { x_over_rt: 5.3467, pc_psia: 150.365, pamb_psia: 5.197, prev_pc_pamb_psia: [150.384, 5.6635], psep: 0.3004, cell_px: [1808, 791] }
+      - { x_over_rt: 5.8, pc_psia: 150.394, pamb_psia: 4.7625, prev_pc_pamb_psia: [150.365, 5.197], psep: 0.2929, cell_px: [1907, 816] }
+      - { x_over_rt: 6.2533, pc_psia: 150.362, pamb_psia: 4.3145, prev_pc_pamb_psia: [150.394, 4.7625], psep: 0.2893, cell_px: [2006, 841] }
+      - { x_over_rt: 6.7067, pc_psia: 150.43, pamb_psia: 4.042, prev_pc_pamb_psia: [150.362, 4.3145], psep: 0.2806, cell_px: [2105, 866] }
+      - { x_over_rt: 7.16, pc_psia: 150.187, pamb_psia: 3.721, prev_pc_pamb_psia: [150.43, 4.042], psep: 0.2749, cell_px: [2201, 892] }
+      - { x_over_rt: 7.6133, pc_psia: 150.265, pamb_psia: 3.44, prev_pc_pamb_psia: [150.187, 3.721], psep: 0.2727, cell_px: [814, 1796] }
+      - { x_over_rt: 8.0667, pc_psia: 149.316, pamb_psia: 3.1865, prev_pc_pamb_psia: [150.265, 3.44], psep: 0.2646, cell_px: [910, 1822] }
+      - { x_over_rt: 8.52, pc_psia: 149.404, pamb_psia: 3.015, prev_pc_pamb_psia: [149.316, 3.1865], psep: 0.261, cell_px: [1007, 1846] }
+      - { x_over_rt: 8.9733, pc_psia: 149.973, pamb_psia: 2.831, prev_pc_pamb_psia: [149.404, 3.015], psep: 0.2579, cell_px: [1110, 1872] }
+      - { x_over_rt: 9.4267, pc_psia: 150.101, pamb_psia: 2.6575, prev_pc_pamb_psia: [149.973, 2.831], psep: 0.2581, cell_px: [1214, 1897] }
+      - { x_over_rt: 9.88, pc_psia: 150.317, pamb_psia: 2.521, prev_pc_pamb_psia: [150.101, 2.6575], psep: 0.2523, cell_px: [1312, 1922] }
+      - { x_over_rt: 10.3333, pc_psia: 150.268, pamb_psia: 2.341, prev_pc_pamb_psia: [150.317, 2.521], psep: 0.2525, cell_px: [1412, 1947] }
+      - { x_over_rt: 10.7867, pc_psia: 150.278, pamb_psia: 2.2155, prev_pc_pamb_psia: [150.268, 2.341], psep: 0.2523, cell_px: [1511, 1972] }
+      - { x_over_rt: 11.24, pc_psia: 150.249, pamb_psia: 2.096, prev_pc_pamb_psia: [150.278, 2.2155], psep: 0.2495, cell_px: [1610, 1998] }
+      - { x_over_rt: 11.6933, pc_psia: 150.37, pamb_psia: 1.959, prev_pc_pamb_psia: [150.249, 2.096], psep: 0.2522, cell_px: [1709, 2023] }
+      - { x_over_rt: 12.1467, pc_psia: 150.397, pamb_psia: 1.8005, prev_pc_pamb_psia: [150.37, 1.959], psep: 0.2588, cell_px: [1808, 2048] }
+      - { x_over_rt: 12.6, pc_psia: 150.339, pamb_psia: 1.6355, prev_pc_pamb_psia: [150.397, 1.8005], psep: 0.2672, cell_px: [1907, 2073] }
+      - { x_over_rt: 13.0533, pc_psia: 150.303, pamb_psia: 1.4205, prev_pc_pamb_psia: [150.339, 1.6355], psep: 0.2936, cell_px: [2005, 2099] }
+  - id: par_0
+    tool_red_cells: 23
+    nozzle: parabolic contour (PAR)
+    azimuth_deg: 0
+    table: "A3b"
+    pdf_page: 46
+    points:
+      - { x_over_rt: 1.04, pc_psia: 142.926, pamb_psia: 12.837, prev_pc_pamb_psia: null, psep: 0.3278, cell_px: [1210, 1460] }
+      - { x_over_rt: 1.4933, pc_psia: 150.081, pamb_psia: 11.443, prev_pc_pamb_psia: [142.926, 12.837], psep: 0.3377, cell_px: [1299, 1483] }
+      - { x_over_rt: 1.9467, pc_psia: 150.078, pamb_psia: 9.9045, prev_pc_pamb_psia: [150.081, 11.443], psep: 0.3301, cell_px: [1418, 1506] }
+      - { x_over_rt: 2.4, pc_psia: 150.124, pamb_psia: 8.7265, prev_pc_pamb_psia: [150.078, 9.9045], psep: 0.3085, cell_px: [1587, 1530] }
+      - { x_over_rt: 2.8533, pc_psia: 150.184, pamb_psia: 8.0, prev_pc_pamb_psia: [150.124, 8.7265], psep: 0.3115, cell_px: [924, 1850] }
+      - { x_over_rt: 3.3067, pc_psia: 150.166, pamb_psia: 7.2935, prev_pc_pamb_psia: [150.184, 8.0], psep: 0.302, cell_px: [1021, 1875] }
+      - { x_over_rt: 3.76, pc_psia: 150.158, pamb_psia: 6.6945, prev_pc_pamb_psia: [150.166, 7.2935], psep: 0.2971, cell_px: [1116, 1900] }
+      - { x_over_rt: 4.2133, pc_psia: 150.24, pamb_psia: 6.373, prev_pc_pamb_psia: [150.158, 6.6945], psep: 0.3066, cell_px: [1214, 1924] }
+  - id: par_180
+    tool_red_cells: 20
+    nozzle: parabolic contour (PAR)
+    azimuth_deg: 180
+    table: "A4b"
+    pdf_page: 47
+    points:
+      - { x_over_rt: 1.2667, pc_psia: 141.393, pamb_psia: 12.849, prev_pc_pamb_psia: null, psep: 0.2951, cell_px: [1210, 1453] }
+      - { x_over_rt: 1.72, pc_psia: 150.262, pamb_psia: 10.9565, prev_pc_pamb_psia: [141.393, 12.849], psep: 0.3298, cell_px: [1636, 1475] }
+      - { x_over_rt: 2.1733, pc_psia: 150.255, pamb_psia: 9.3635, prev_pc_pamb_psia: [150.262, 10.9565], psep: 0.3284, cell_px: [910, 1798] }
+      - { x_over_rt: 2.6267, pc_psia: 150.188, pamb_psia: 8.1005, prev_pc_pamb_psia: [150.255, 9.3635], psep: 0.3281, cell_px: [1010, 1822] }
+      - { x_over_rt: 3.08, pc_psia: 150.285, pamb_psia: 7.5895, prev_pc_pamb_psia: [150.188, 8.1005], psep: 0.3108, cell_px: [1110, 1847] }
+      - { x_over_rt: 3.5333, pc_psia: 150.315, pamb_psia: 7.0105, prev_pc_pamb_psia: [150.285, 7.5895], psep: 0.3021, cell_px: [1208, 1872] }
+      - { x_over_rt: 3.9867, pc_psia: 150.246, pamb_psia: 6.626, prev_pc_pamb_psia: [150.315, 7.0105], psep: 0.2916, cell_px: [1308, 1896] }

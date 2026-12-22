@@ -113,8 +113,11 @@ describe('C94 auditor gaps', () => {
     const ev = parse(readFileSync(`${root}data/vehicle.yaml`, 'utf8')).flights.flight7.events as Record<string, { status: string; sources: string[] }>;
     for (const [k, e] of Object.entries(ev)) if (e.status === 'sourced') expect(e.sources.some((x) => x === 'S6' || x === 'S6a'), k).toBe(false);
     const tile = (parse(readFileSync(`${root}data/sensors.yaml`, 'utf8')).sensors as { id: string }[]).findIndex((s) => s.id === 'ss_tile_temp_windward');
-    expect(sec).toContain(`sensors.yaml:sensors[${tile}].basis`); // TV news only
+    // TV news only: since D-84 (G-12 review 1 items 1 and 2) the basis is
+    // labelled unofficial, so it is flagged (C86) and no longer secondary-only.
+    expect(sec).not.toContain(`sensors.yaml:sensors[${tile}].basis`);
     const flagged: { file: string; path: string; via: string[] }[] = JSON.parse(readFileSync(`${root}data/reports/flagged_values.json`, 'utf8')).values;
+    expect(flagged.some((f) => f.file === 'data/sensors.yaml' && f.path === `sensors[${tile}].basis`)).toBe(true);
     const files = new Set(flagged.map((f) => f.file));
     for (const f of ['data/vehicle.yaml', 'data/entry.yaml', 'data/ascent.yaml', 'data/sensors.yaml']) expect(files.has(f), f).toBe(true);
     // Cross-file depends_on is followed: Flight 15's launch time is still

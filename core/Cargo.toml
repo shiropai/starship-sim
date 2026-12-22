@@ -316,3 +316,63 @@ path = "../tests/checkpoints/C108_catalytic_brackets.rs"
 [[test]]
 name = "C133_separation_tp1207"
 path = "../tests/checkpoints/C133_separation_tp1207.rs"
+
+[[test]]
+name = "C93_coeff_table_alloc"
+path = "../tests/checkpoints/C93_coeff_table_alloc.rs"
+
+[[test]]
+name = "C105_true_atmosphere"
+path = "../tests/checkpoints/C105_true_atmosphere.rs"
+
+[[test]]
+name = "C105_entry_space_weather_f15"
+path = "../tests/checkpoints/C105_entry_space_weather_f15.rs"
+
+[[test]]
+name = "C104_horizons_reference"
+path = "../tests/checkpoints/C104_horizons_reference.rs"
+
+[[test]]
+name = "C104_earth"
+path = "../tests/checkpoints/C104_earth.rs"
+
+[[test]]
+name = "C105_era5_vs_sounding"
+path = "../tests/checkpoints/C105_era5_vs_sounding.rs"
+
+[[test]]
+name = "C105_true_atmosphere_moist"
+path = "../tests/checkpoints/C105_true_atmosphere_moist.rs"
+
+[[test]]
+name = "C105_entry_space_weather"
+path = "../tests/checkpoints/C105_entry_space_weather.rs"
+
+[[test]]
+name = "C127_plume_mach_disk"
+path = "../tests/checkpoints/C127_plume_mach_disk.rs"
+
+[[test]]
+name = "C133_separation_bell"
+path = "../tests/checkpoints/C133_separation_bell.rs"
+
+[[test]]
+name = "C105_flight_environment"
+path = "../tests/checkpoints/C105_flight_environment.rs"
+
+[[test]]
+name = "C112_ascent_step"
+path = "../tests/checkpoints/C112_ascent_step.rs"
+
+[[test]]
+name = "C112_booster_flight"
+path = "../tests/checkpoints/C112_booster_flight.rs"
+
+[[test]]
+name = "C112_sim_step"
+path = "../tests/checkpoints/C112_sim_step.rs"
+
+[[test]]
+name = "C105_geopotential_height"
+path = "../tests/checkpoints/C105_geopotential_height.rs"
