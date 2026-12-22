@@ -54,6 +54,7 @@ JOBS = [
     ("tools/raptor_l1_tables.py", [], ["data/combustion/raptor_l1_tables.json", "core/src/raptor/l1_tables.rs"]),
     ("tools/rvac_cf_table.py", [], ["data/combustion/rvac_cf_table.json", "core/src/raptor/rvac_tables.rs"]),
     ("tools/fay_riddell_compare.py", [], ["data/reports/stagnation_heating.json"]),
+    ("tools/equilibrium_air_table.py", [], ["data/reference/c76/equilibrium_air.csv"]),
     ("tools/sensitivity_inlet_temperature.py", [], ["data/reports/sensitivity_inlet_temperature.json"]),
     ("tools/subcooling_cstar.py", [], ["data/reports/subcooling_cstar.json"]),
     ("tools/fluid_properties.py", [], ["data/fluid_properties.yaml"]),

@@ -1,0 +1,12 @@
+# NASA TN D-4255 (Akin and Marvin, 1967), figure 4, printed p. 7 (PDF p. 9), DIGITISED. Measured in air, platinum gage, hemispheres.
+# q sqrt(R/p) in MW/m^1.5 per atm^0.5; the axis prints "x 10^-3, kW/(m^3/2 atm^1/2)". Stated accuracy of q: 10 percent (p. 5).
+# tube 3: 3 in. tube, 19 to 60 atm; tube 6.2: 26 to 160 atm, pressure of each point not given (reported only, ruling 47).
+tube_in,enthalpy_MJ_kg,q_sqrt_R_over_p
+3,16.26,2.731
+3,20.45,3.505
+3,20.70,3.288
+3,32.15,5.150
+6.2,8.13,1.129
+6.2,16.68,2.438
+6.2,17.60,2.804
+6.2,17.97,3.000

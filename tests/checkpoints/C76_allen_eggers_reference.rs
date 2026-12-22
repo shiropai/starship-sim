@@ -71,7 +71,7 @@
 //! so must a reference with K 10 % too large.
 
 use nalgebra::Vector3;
-use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{EGM2008_GM, WGS84_A};
 use starship_core::gnc::entry3d::{deriv, try_aero_accel, try_from_spherical, try_step, Aero3, Env3, State3};
 
 const FT: f64 = 0.3048;
@@ -103,7 +103,7 @@ fn y_entry() -> f64 {
     ENTRY_ALT_FT * FT
 }
 fn rho_at(r: &Vector3<f64>) -> f64 {
-    rho0() * (-(r.norm() - R_EARTH_EQ) / h_scale()).exp()
+    rho0() * (-(r.norm() - WGS84_A) / h_scale()).exp()
 }
 
 /// Closed-form reference, eqs. (13)–(17).
@@ -154,7 +154,7 @@ fn sample(t: f64, s: &State3) -> Sample {
     let up = s.r / r;
     let v = s.v.norm();
     let yd = up.dot(&s.v);
-    Sample { t, y: r - R_EARTH_EQ, yd, v, vd: s.v.dot(&d.v) / v, sin_th: -yd / v, g: MU_EARTH / (r * r) }
+    Sample { t, y: r - WGS84_A, yd, v, vd: s.v.dot(&d.v) / v, sin_th: -yd / v, g: EGM2008_GM / (r * r) }
 }
 
 type Stepper = fn(&State3, f64) -> State3;
@@ -188,7 +188,7 @@ struct Run {
 
 fn integrate(step: Stepper, v_e: f64, theta_deg: f64, h: f64, y_stop: f64) -> Run {
     // Equator, heading east, flight-path angle −θ (below the horizontal).
-    let mut s = try_from_spherical(0.0, 0.0, R_EARTH_EQ + y_entry(), v_e, -theta_deg.to_radians(), 90f64.to_radians()).unwrap();
+    let mut s = try_from_spherical(0.0, 0.0, WGS84_A + y_entry(), v_e, -theta_deg.to_radians(), 90f64.to_radians()).unwrap();
     let mut t = 0.0;
     let mut samples = vec![sample(t, &s)];
     let mut accel_checked = 0.0f64;

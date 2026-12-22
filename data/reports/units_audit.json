@@ -27,17 +27,17 @@
    "exact": true
   }
  },
- "total": 624,
+ "total": 651,
  "by_kind": {
   "none": 1,
-  "numerical": 49,
-  "physical": 574
+  "numerical": 50,
+  "physical": 600
  },
  "by_class": {
-  "si": 480,
-  "accepted": 102,
+  "si": 485,
+  "accepted": 118,
   "converted": 22,
-  "nonconforming": 20,
+  "nonconforming": 26,
   "missing": 0
  },
  "units": {
@@ -183,6 +183,82 @@
    ],
    "count": 1
   },
+  "arcsec": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-1"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy^2": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-2"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy^3": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-3"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy^4": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-4"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy^5": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-5"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
   "au": {
    "class": "nonconforming",
    "symbols": [
@@ -219,7 +295,7 @@
    "flags": [
     "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
    ],
-   "count": 64
+   "count": 80
   },
   "deg/cy": {
    "class": "nonconforming",
@@ -343,7 +419,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 22
+   "count": 25
   },
   "kg m^2": {
    "class": "si",
@@ -406,7 +482,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 49
+   "count": 52
   },
   "m/s": {
    "class": "si",
@@ -430,7 +506,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 16
+   "count": 17
   },
   "m/s^2/sqrt(s)": {
    "class": "si",
@@ -465,7 +541,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 5
+   "count": 4
   },
   "rad": {
    "class": "si",
@@ -488,7 +564,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 2
+   "count": 1
   },
   "rev": {
    "class": "nonconforming",
@@ -558,6 +634,71 @@
    "class": "nonconforming",
    "issues": [
     "symbol \"rev\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c0",
+   "kind": "physical",
+   "unit": "arcsec",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c1",
+   "kind": "physical",
+   "unit": "arcsec/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c2",
+   "kind": "physical",
+   "unit": "arcsec/cy^2",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c3",
+   "kind": "physical",
+   "unit": "arcsec/cy^3",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c4",
+   "kind": "physical",
+   "unit": "arcsec/cy^4",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c5",
+   "kind": "physical",
+   "unit": "arcsec/cy^5",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
    ]
   },
   {
