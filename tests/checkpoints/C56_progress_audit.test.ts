@@ -1,7 +1,8 @@
 // C56 — Progress audit (spec §15.4).
 // Pass: docs/CHECKPOINTS.md agrees with the spec and with what CI runs:
 //  * every checkpoint C01–C72 is listed exactly once (passed table or remaining table);
-//  * every ✅ row names test files that exist, start with its id, state a "Pass"
+//  * every ✅ row names test files that exist (a 進行中 row may name none only
+//    while Duet.md's dispatch table has a job for it that is not 已整合), start with its id, state a "Pass"
 //    criterion, and are actually executed by CI (Cargo [[test]], vitest include,
 //    Playwright testMatch, and the CI workflow commands);
 //  * no test file exists for a checkpoint that is not marked ✅ or 待補依據 (spec §16.2);
@@ -48,6 +49,24 @@ const planned = rows.filter((r) => /^(P\d|—)/.test(r.cells[1] ?? '') && (r.cel
 // Merged ids (spec rev 347 rule 2): kept as a row whose status starts with 併入, never ticked.
 const mergedMain = rows.filter((r) => !/^(P\d|—)/.test(r.cells[1] ?? '') && r.cells[2]?.startsWith('併入'));
 
+// Duet.md dispatch table (## 派工表): | id | CH | content | files | pass | status | ….
+interface Job { id: string; ch: string[]; status: string }
+const duet = read('Duet.md');
+const jobs: Job[] = duet
+  .slice(duet.indexOf('\n## 派工表'))
+  .split('\n')
+  .filter((l) => /^\| D-\d+ \|/.test(l))
+  .map((l) => {
+    const c = l.split('|').map((x) => x.trim());
+    return { id: c[1], ch: c[2].match(/C\d{2,3}/g) ?? [], status: c[6] };
+  });
+// A 進行中 row may name no test yet only while its tests live on an open duet/
+// branch: the dispatch table must hold a job for that checkpoint that is not
+// 已整合 (supervisor, test-review-2026-12-19-b item 3).
+function mayNameNoTest(r: Row, table: Job[]): boolean {
+  return r.cells[2].startsWith('進行中') && /^—（Duet/.test(r.cells[3]) && table.some((j) => j.ch.includes(r.id) && j.status !== '已整合');
+}
+
 describe('C56 progress audit', () => {
   it('lists every checkpoint exactly once with a status', () => {
     const seen = [...passed, ...pendingBasis, ...remaining, ...planned, ...mergedMain].map((r) => r.id);
@@ -60,7 +79,8 @@ describe('C56 progress audit', () => {
   it('passed checkpoints have existing, CI-executed tests with a Pass criterion', () => {
     for (const r of [...passed, ...pendingBasis]) {
       const files = [...r.cells[3].matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/^tests\/checkpoints\//, ''));
-      expect(files.length, `${r.id} names no test`).toBeGreaterThan(0);
+      // Any test the row does name is still checked below.
+      if (!mayNameNoTest(r, jobs)) expect(files.length, `${r.id} names no test`).toBeGreaterThan(0);
       expect(r.cells[4]?.length ?? 0, `${r.id} has no result`).toBeGreaterThan(0);
       for (const f of files) {
         const path = `tests/checkpoints/${f}`;
@@ -72,6 +92,18 @@ describe('C56 progress audit', () => {
         if (f.endsWith('.e2e.ts')) expect(pwCfg.includes('e2e')).toBe(true);
       }
     }
+  });
+
+  it('a Duet row without a test needs an open job in Duet.md', () => {
+    expect(jobs.length).toBeGreaterThan(90);
+    expect(jobs.filter((j) => !j.status).map((j) => j.id)).toEqual([]);
+    const row = (id: string): Row => ({ id, cells: [id, 'G', '進行中', '—（Duet D-77；測試在 duet 分支，合併後列出）', 'x'] });
+    // counterexample: a row whose Duet job (here D-77, as the table has it) is 已整合
+    const merged = jobs.filter((j) => j.id === 'D-77');
+    expect(merged).toEqual([{ id: 'D-77', ch: ['C44'], status: '已整合' }]);
+    expect(mayNameNoTest(row('C44'), merged)).toBe(false);
+    expect(mayNameNoTest(row('C44'), [{ id: 'D-77', ch: ['C44'], status: '進行中' }])).toBe(true);
+    expect(mayNameNoTest(row('C44'), [{ id: 'D-84', ch: ['C62'], status: '進行中' }])).toBe(false);
   });
 
   it('counts ticks that use unofficial or simulated data separately (spec §16.1 rule 7)', () => {

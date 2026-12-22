@@ -55,3 +55,53 @@ fn c24_thrust_coefficient_limits() {
     assert!(cf_opt < cf_inf);
     println!("C24: γ = 1.2, ε = 34.34: C_F(opt) = {cf_opt:.5}, C_F(vac) = {cf_vac:.5}, C_F(∞) = {cf_inf:.5}");
 }
+
+// C129 (independent reference, spec §16.9): the inverse test above checks the
+// solver against the same closed form it inverts. Independent of that closed
+// form, the quasi-one-dimensional conservation laws give the area–velocity
+// relation [推導]: continuity d(ρVA) = 0, Euler dp = −ρV dV and isentropic
+// dp = a² dρ give dA/A = (M² − 1) dV/V; with V = M a and
+// a² = a₀² / (1 + (γ−1)M²/2), dV/V = dM / (M (1 + (γ−1)M²/2)). So
+//   ln(A/A*) = ∫₁^M (m² − 1) / (m (1 + (γ−1)m²/2)) dm,
+// integrated here numerically (composite Simpson, 4000 panels; convergence:
+// the error of the 4000-panel value is about (S₄₀₀₀ − S₂₀₀₀)/15, required
+// ≤ 1e−10, ten times below the check). The library's A/A*(M) must match it to ≤ 1e−9 relative
+// (set before running), and a deliberately broken closed form (exponent
+// (γ+1)/(γ−1) instead of (γ+1)/(2(γ−1))) must fail the same check.
+
+/// ln(A/A*) from the area–velocity relation, Simpson with `n` panels.
+pub fn ln_area_ratio_ode(m: f64, g: f64, n: usize) -> f64 {
+    let f = |x: f64| (x * x - 1.0) / (x * (1.0 + 0.5 * (g - 1.0) * x * x));
+    let h = (m - 1.0) / n as f64;
+    let mut s = f(1.0) + f(m);
+    for i in 1..n {
+        s += f(1.0 + i as f64 * h) * if i % 2 == 1 { 4.0 } else { 2.0 };
+    }
+    s * h / 3.0
+}
+
+fn worst_vs_ode(ar: &dyn Fn(f64, f64) -> f64) -> (f64, f64) {
+    let (mut worst, mut conv) = (0.0f64, 0.0f64);
+    for &g in &[1.10, 1.15, 1.20, 1.25, 1.30, 1.40] {
+        for &m in &[0.05, 0.3, 0.7, 0.99, 1.01, 1.5, 2.0, 3.0, 4.5, 6.0] {
+            let fine = ln_area_ratio_ode(m, g, 4000);
+            conv = conv.max((fine - ln_area_ratio_ode(m, g, 2000)).abs());
+            worst = worst.max((ar(m, g) / fine.exp() - 1.0).abs());
+        }
+    }
+    (worst, conv)
+}
+
+#[test]
+fn c24_area_ratio_matches_conservation_law_integral() {
+    let (worst, conv) = worst_vs_ode(&area_ratio);
+    let broken = |m: f64, g: f64| (1.0 / m) * ((2.0 / (g + 1.0)) * (1.0 + 0.5 * (g - 1.0) * m * m)).powf((g + 1.0) / (g - 1.0));
+    let (worst_broken, _) = worst_vs_ode(&broken);
+    println!("C24/C129: A/A*(M) vs ∫ of the area–velocity relation: worst rel {worst:.2e} (Simpson 2000→4000 change {conv:.1e}); broken exponent {worst_broken:.2e}");
+    assert!(conv / 15.0 <= 1e-10, "quadrature not converged: {conv:e}");
+    assert!(worst <= 1e-9, "A/A*(M) disagrees with the conservation-law integral: {worst:e}");
+    assert!(worst_broken > 1e-9, "the check would not catch a wrong exponent");
+    // The inverse, through the same independent reference.
+    let me = mach_from_area_ratio(RAPTOR_BOOSTER_AREA_RATIO, 1.2, true);
+    assert!((ln_area_ratio_ode(me, 1.2, 4000).exp() / RAPTOR_BOOSTER_AREA_RATIO - 1.0).abs() <= 1e-9);
+}

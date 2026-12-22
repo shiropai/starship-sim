@@ -4,7 +4,7 @@
 
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::G0;
-use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
 use starship_core::PHYSICS_DT;
 #[path = "../support/gates.rs"]
 mod gates;
@@ -13,11 +13,11 @@ mod gates;
 fn c04_vacuum_free_fall_10s() {
     let inertia = Matrix3::identity();
     let loads = Loads { accel_eci: Vector3::new(0.0, 0.0, -G0), ..Default::default() };
-    let mut s = BodyState::new(Vector3::zeros(), Vector3::zeros(), 1.0);
+    let mut s = BodyState::try_new(Vector3::zeros(), Vector3::zeros(), 1.0).unwrap();
     let steps = (10.0 / PHYSICS_DT).round() as usize;
     let mut t = 0.0;
     for i in 0..steps {
-        s = rk4_step(t, &s, PHYSICS_DT, |_, x| derivative(x, &inertia, &inertia, &loads));
+        s = rk4_step(t, &s, PHYSICS_DT, |_, x| try_derivative(x, &inertia, &inertia, &loads).unwrap());
         t = (i + 1) as f64 * PHYSICS_DT;
     }
     let drop_sim = -s.r.z;

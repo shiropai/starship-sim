@@ -19,6 +19,7 @@
 //! supervisor note 2026-12-05). The transitional band is not modelled
 //! separately; feed lines run at Re ~ 1e7, where the choice has no effect.
 
+use crate::check::{self, InputError};
 use crate::math::{ln, log10, pow};
 
 /// Reynolds number below which flow is treated as laminar (NASA SP-125, analog).
@@ -27,7 +28,7 @@ pub const RE_LAMINAR: f64 = 1200.0;
 pub const NEWTON_STEPS: u32 = 4;
 
 /// Darcy friction factor for Reynolds number `re` and relative roughness `rr = ε/D`.
-pub fn friction_factor(re: f64, rr: f64) -> f64 {
+pub(crate) fn friction_factor(re: f64, rr: f64) -> f64 {
     assert!(re > 0.0 && rr >= 0.0);
     if re < RE_LAMINAR {
         return 64.0 / re;
@@ -49,11 +50,37 @@ pub fn friction_factor(re: f64, rr: f64) -> f64 {
 }
 
 /// Pressure drop [Pa] over a straight pipe.
-pub fn pressure_drop(rho: f64, mu: f64, velocity: f64, diameter: f64, length: f64, roughness: f64) -> f64 {
+pub(crate) fn pressure_drop(rho: f64, mu: f64, velocity: f64, diameter: f64, length: f64, roughness: f64) -> f64 {
     let re = rho * velocity.abs() * diameter / mu;
     if re == 0.0 {
         return 0.0;
     }
     let f = friction_factor(re, roughness / diameter);
     f * (length / diameter) * 0.5 * rho * velocity * velocity.abs()
+}
+
+/// Checked [`friction_factor`] (C113): Re > 0 and ε/D ≥ 0, finite; the
+/// unchecked version panics on these.
+pub fn try_friction_factor(re: f64, rr: f64) -> Result<f64, InputError> {
+    check::positive("re", re)?;
+    check::non_negative("rr", rr)?;
+    let f = friction_factor(re, rr);
+    check::finite_result("friction_factor", [f].iter())?;
+    Ok(f)
+}
+
+/// Checked [`pressure_drop`] (C113): ρ, μ, D > 0; L, ε ≥ 0; all finite; the
+/// Reynolds number and the drop must come out finite.
+pub fn try_pressure_drop(rho: f64, mu: f64, velocity: f64, diameter: f64, length: f64, roughness: f64) -> Result<f64, InputError> {
+    check::positive("rho", rho)?;
+    check::positive("mu", mu)?;
+    check::finite("velocity", velocity)?;
+    check::positive("diameter", diameter)?;
+    check::non_negative("length", length)?;
+    check::non_negative("roughness", roughness)?;
+    let re = rho * velocity.abs() * diameter / mu;
+    check::finite_result("reynolds number", [re].iter())?;
+    let dp = pressure_drop(rho, mu, velocity, diameter, length, roughness);
+    check::finite_result("pressure_drop", [dp].iter())?;
+    Ok(dp)
 }

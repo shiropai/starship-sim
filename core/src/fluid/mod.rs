@@ -3,3 +3,7 @@
 pub mod pipe;
 pub mod settling;
 pub mod slosh;
+
+pub use crate::check::InputError;
+#[cfg(test)]
+mod tests_c113;

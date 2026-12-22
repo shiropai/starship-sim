@@ -1,70 +1,124 @@
 /// <reference lib="webworker" />
-import init, { Sim } from '../wasm/pkg/starship_core.js';
 import { SnapshotWriter, channelBytes } from './channel';
-import type { FromWorker, ToWorker } from './protocol';
+import { checkTimeScale, payOwedTime, type FromWorker, type ToWorker } from './protocol';
 
-const ctx = self as unknown as DedicatedWorkerGlobalScope;
-const PUBLISH_MS = 16; // spec §2.2: one snapshot every 16 ms
-const DT_MS = 1; // spec §2.2: fixed 1 ms physics step
-const MAX_STEPS_PER_TICK = 200_000; // guard against a stalled tab catching up
+export const PUBLISH_MS = 16; // spec §2.2: one snapshot every 16 ms
+export const DT_MS = 1; // spec §2.2: fixed 1 ms physics step
+export const MAX_STEPS_PER_TICK = 200_000; // guard against a stalled tab catching up
 
-let sim: Sim | null = null;
-let writer: SnapshotWriter | null = null;
-let fallbackBuf: Float64Array | null = null;
-let timeScale = 1;
-let paused = false;
-let owedMs = 0;
-let last = 0;
-
-function post(msg: FromWorker, transfer: Transferable[] = []) {
-  ctx.postMessage(msg, transfer);
+/** The part of the wasm `Sim` the worker uses. */
+export interface WorkerSim {
+  step(n: number): void;
+  snapshot_into(out: Float64Array): void;
+  set_config(code: number): boolean;
 }
 
-function tick() {
-  if (!sim) return;
-  const now = performance.now();
-  const realMs = now - last;
-  last = now;
-  if (!paused) {
-    // Time acceleration changes how many fixed steps run, never dt.
-    owedMs += realMs * timeScale;
-    const n = Math.min(Math.floor(owedMs / DT_MS), MAX_STEPS_PER_TICK);
-    owedMs -= n * DT_MS;
-    if (n > 0) sim.step(n);
-  }
-  if (writer) {
-    sim.snapshot_into(writer.nextSlot());
-    writer.publish();
-  } else if (fallbackBuf) {
-    sim.snapshot_into(fallbackBuf);
-    const copy = fallbackBuf.slice();
-    post({ type: 'snapshot', data: copy }, [copy.buffer]);
-  }
+/** What the worker needs from its surroundings; injected so tests can drive it (C93). */
+export interface WorkerEnv {
+  loadSim(): Promise<{ sim: WorkerSim; snapshotLen: number }>;
+  post(msg: FromWorker, transfer?: Transferable[]): void;
+  now(): number;
+  every(ms: number, fn: () => void): () => void;
 }
 
-ctx.onmessage = async (ev: MessageEvent<ToWorker>) => {
-  const msg = ev.data;
-  try {
-    if (msg.type === 'init') {
-      await init();
-      sim = new Sim();
-      const len = Sim.snapshot_len();
-      if (msg.buffer && msg.buffer.byteLength >= channelBytes(len)) {
-        writer = new SnapshotWriter(msg.buffer, len);
-      } else {
-        fallbackBuf = new Float64Array(len);
+/**
+ * The physics worker's message handler and tick loop (C93):
+ * - time owed is capped per tick and the excess dropped (payOwedTime);
+ * - setTimeScale refuses NaN, ±Infinity, negative and > MAX_TIME_SCALE with an
+ *   error message and keeps the previous scale;
+ * - an exception in the tick loop is posted as an error and stops the loop,
+ *   instead of being thrown inside setInterval where the main thread never sees it.
+ */
+export function createSimWorker(env: WorkerEnv) {
+  let sim: WorkerSim | null = null;
+  let writer: SnapshotWriter | null = null;
+  let fallbackBuf: Float64Array | null = null;
+  let timeScale = 1;
+  let paused = false;
+  let owedMs = 0;
+  let last = 0;
+  let stop: (() => void) | null = null;
+
+  const fail = (e: unknown) => env.post({ type: 'error', message: e instanceof Error ? `${e.name}: ${e.message}` : String(e) });
+
+  function tick() {
+    if (!sim) return;
+    try {
+      const now = env.now();
+      const realMs = now - last;
+      last = now;
+      if (!paused) {
+        // Time acceleration changes how many fixed steps run, never dt.
+        const r = payOwedTime(owedMs, realMs, timeScale, DT_MS, MAX_STEPS_PER_TICK);
+        owedMs = r.owedMs;
+        if (r.steps > 0) sim.step(r.steps);
       }
-      last = performance.now();
-      setInterval(tick, PUBLISH_MS);
-      post({ type: 'ready', snapshotLen: len, shared: writer !== null });
-    } else if (msg.type === 'setTimeScale') {
-      timeScale = msg.scale;
-    } else if (msg.type === 'pause') {
-      paused = msg.paused;
-    } else if (msg.type === 'setConfig') {
-      if (!sim?.set_config(msg.config)) post({ type: 'error', message: `unknown config ${msg.config}` });
+      if (writer) {
+        sim.snapshot_into(writer.nextSlot());
+        writer.publish();
+      } else if (fallbackBuf) {
+        sim.snapshot_into(fallbackBuf);
+        const copy = fallbackBuf.slice();
+        env.post({ type: 'snapshot', data: copy }, [copy.buffer]);
+      }
+    } catch (e) {
+      stop?.();
+      stop = null;
+      sim = null;
+      fail(e);
     }
-  } catch (e) {
-    post({ type: 'error', message: String(e) });
   }
-};
+
+  async function onMessage(msg: ToWorker) {
+    try {
+      if (msg.type === 'init') {
+        const loaded = await env.loadSim();
+        sim = loaded.sim;
+        const len = loaded.snapshotLen;
+        if (msg.buffer && msg.buffer.byteLength >= channelBytes(len)) {
+          writer = new SnapshotWriter(msg.buffer, len);
+        } else {
+          fallbackBuf = new Float64Array(len);
+        }
+        last = env.now();
+        stop = env.every(PUBLISH_MS, tick);
+        env.post({ type: 'ready', snapshotLen: len, shared: writer !== null });
+      } else if (msg.type === 'setTimeScale') {
+        const c = checkTimeScale(msg.scale);
+        if (c.ok) timeScale = c.scale;
+        else env.post({ type: 'error', message: c.message });
+      } else if (msg.type === 'pause') {
+        paused = msg.paused;
+      } else if (msg.type === 'setConfig') {
+        if (!sim) env.post({ type: 'error', message: 'setConfig before init' });
+        else if (!sim.set_config(msg.config)) env.post({ type: 'error', message: `unknown config ${msg.config}` });
+      }
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  return { onMessage, tick, state: () => ({ owedMs, timeScale, paused, running: stop !== null }) };
+}
+
+// Wire the handler to the real worker scope (absent when a test imports this module).
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
+  const ctx = self as unknown as DedicatedWorkerGlobalScope;
+  const w = createSimWorker({
+    loadSim: async () => {
+      const { default: init, Sim } = await import('../wasm/pkg/starship_core.js');
+      await init();
+      return { sim: new Sim(), snapshotLen: Sim.snapshot_len() };
+    },
+    post: (msg, transfer = []) => ctx.postMessage(msg, transfer),
+    now: () => performance.now(),
+    every: (ms, fn) => {
+      const id = setInterval(fn, ms);
+      return () => clearInterval(id);
+    },
+  });
+  ctx.onmessage = (ev: MessageEvent<ToWorker>) => void w.onMessage(ev.data);
+  // Errors outside the handlers (e.g. a failed module load) also reach the main thread.
+  ctx.addEventListener('error', (ev) => ctx.postMessage({ type: 'error', message: ev.message } satisfies FromWorker));
+  ctx.addEventListener('unhandledrejection', (ev) => ctx.postMessage({ type: 'error', message: String(ev.reason) } satisfies FromWorker));
+}

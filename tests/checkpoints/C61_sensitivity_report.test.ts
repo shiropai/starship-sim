@@ -43,3 +43,65 @@ it('C61 sensitivity sweep covers both parameters, flags correctly, report curren
   if (process.env.UPDATE_SENSITIVITY) writeFileSync(p('docs/sensitivity-report.md'), text);
   expect(readFileSync(p('docs/sensitivity-report.md'), 'utf8')).toBe(text);
 });
+
+// C129 part 2 (external audit 2026-12-05 §4.2 item 2): the check above only
+// re-applies the generator's own rule, so it cannot fail on bad physics.
+// These checks compare each case with a reference that does not come from the
+// generators, and a deliberately broken copy of each case must be rejected.
+//  * Bond threshold, linear ramp a = k t: Settled when Bo = Δρ k t L²/σ exceeds
+//    Bo*(1 + band), so the settle time is proportional to the threshold and the
+//    relative change must be (factor − 1) up to the 1 ms time grid:
+//    |Δ − (f − 1)| ≤ dt / t0 · (1 + f), with t0 the nominal settle time.
+//  * Inlet temperature: c* = p_c A_t / ṁ (definition of characteristic
+//    velocity; Sutton & Biblarz, Rocket Propulsion Elements, characteristic
+//    velocity section, page not checked here), so at the same chamber pressure
+//    and throat area ṁ/A_t changes as 1/c*: Δṁ = −Δc*/(1 + Δc*) to round-off
+//    (≤ 1e−6 absolute, which allows 6 printed digits of the CEA output).
+//    Adding enthalpy raises c*: sign(Δc*) = sign(Δh).
+//  * For every case worst_abs_change is the largest |relative change| listed.
+// Tolerances fixed before running.
+type Rel = Record<string, number>;
+interface FullCase extends Case { relative_change: Rel; delta_h_J_per_kg_propellant?: number }
+const DT = 1e-3;
+
+function problems(c: FullCase, t0: number): string[] {
+  const out: string[] = [];
+  const rel = Object.values(c.relative_change);
+  const worst = Math.max(...rel.map(Math.abs));
+  if (Math.abs(worst - c.worst_abs_change) > 1e-15) out.push('worst_abs_change is not the largest change');
+  if (c.parameter === 'sim.settling_bond_threshold') {
+    const d = c.relative_change.settle_time;
+    if (!(Math.abs(d - (c.factor - 1)) <= (DT / t0) * (1 + c.factor))) out.push(`settle time change ${d} is not ${c.factor - 1} within the grid`);
+  } else {
+    const { c_star: cs, mdot_per_At: md } = c.relative_change;
+    if (!(Math.abs(md + cs / (1 + cs)) <= 1e-6)) out.push(`mass flow ${md} does not follow 1/c* (${cs})`);
+    if (Math.sign(cs) !== Math.sign(c.delta_h_J_per_kg_propellant ?? NaN)) out.push('c* change has the wrong sign for the enthalpy change');
+  }
+  return out;
+}
+
+it('C61 cases agree with independent references; broken cases are rejected', () => {
+  const t0 = bond.nominal.settle_time_s as number;
+  const all = cases as FullCase[];
+  expect(all.length).toBe(6);
+  for (const c of all) expect(problems(c, t0), `${c.parameter} ×${c.factor}`).toEqual([]);
+
+  const broken: [string, FullCase][] = [];
+  for (const c of all) {
+    const copy = (f: (r: Rel) => void, extra: Partial<FullCase> = {}): FullCase => {
+      const r = { ...c.relative_change };
+      f(r);
+      return { ...c, ...extra, relative_change: r };
+    };
+    if (c.parameter === 'sim.settling_bond_threshold') {
+      // settle time growing with the square of the threshold instead of linearly
+      broken.push([`${c.parameter} ×${c.factor} quadratic`, copy((r) => (r.settle_time = c.factor ** 2 - 1), { worst_abs_change: Math.abs(c.factor ** 2 - 1) })]);
+    } else {
+      // mass flow not following 1/c* (doubled change)
+      broken.push([`${c.parameter} ×${c.factor} mdot`, copy((r) => (r.mdot_per_At = 2 * r.mdot_per_At))]);
+      // c* moving against the enthalpy change
+      broken.push([`${c.parameter} ×${c.factor} sign`, copy((r) => { r.c_star = -r.c_star; r.mdot_per_At = -r.c_star / (1 + r.c_star); })]);
+    }
+  }
+  for (const [name, b] of broken) expect(problems(b, t0).length, name).toBeGreaterThan(0);
+});

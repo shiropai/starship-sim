@@ -20,6 +20,7 @@ mod data;
 
 use crate::math::{cos, exp, ln, pow, sin};
 use data::{PARM7, PAVGM, PDM, PTM};
+use crate::check::{finite, finite_all, InputError};
 
 const DGTR: f64 = 1.74533e-2;
 const DR: f64 = 1.72142e-2;
@@ -122,6 +123,34 @@ pub struct Input {
     pub ap: [f64; 7],
 }
 
+/// Day inputs of GTD7 that come from the run's settings rather than from the
+/// trajectory (C105, Duet D-16): date, universal time and solar and magnetic
+/// activity. Nothing here has a default; the caller reads them from its
+/// configuration (for example `data/entry.yaml` `space_weather`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SpaceWeather {
+    /// Year and day as YYDDD (year ignored by the model).
+    pub iyd: i32,
+    /// Universal time [s].
+    pub sec: f64,
+    /// 81-day average F10.7.
+    pub f107a: f64,
+    /// Previous-day F10.7.
+    pub f107: f64,
+    /// AP(1) = daily Ap; AP(2..7) = 3-hour history used when switch 9 = −1.
+    pub ap: [f64; 7],
+}
+
+impl Input {
+    /// GTD7 input at altitude `alt_km` above (`glat`, `glong`) [deg] for the
+    /// given day inputs. Local apparent solar time is STL = SEC/3600 +
+    /// GLONG/15, the consistent value the Fortran header asks for (GTD7
+    /// header, "NOTES ON INPUT VARIABLES", lines 61–68 of nrlmsise00_sub.for).
+    pub fn from_space_weather(sw: &SpaceWeather, alt_km: f64, glat: f64, glong: f64) -> Input {
+        Input { iyd: sw.iyd, sec: sw.sec, alt: alt_km, glat, glong, stl: sw.sec / 3600.0 + glong / 15.0, f107a: sw.f107a, f107: sw.f107, ap: sw.ap }
+    }
+}
+
 /// Outputs of GTD7 in the Fortran's default CGS units.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Output {
@@ -196,6 +225,59 @@ pub fn gtd7(input: &Input, sw: &Switches) -> Output {
         dm28: 0.0,
     };
     gtd7_impl(input, 48, &mut st)
+}
+
+// ---- C113 part 2 (Duet D-08): checked entry points --------------------------
+// Same `try_*` pattern as D-06; error type is the crate's existing
+// `InputError` (crate::check), see us1976.rs.
+//
+// What is checked, and on what basis. Source: the official Fortran
+// nrlmsise00_sub.for, header of SUBROUTINE GTD7 (NRL; NASA SPDF mirror
+// https://spdf.gsfc.nasa.gov/pub/models/old_nonpublic/old_models_from_nssdc/atmospheric/msis/nrlmsise00/nrlmsise00_sub.for,
+// 108 293 bytes, SHA-256 5fc43b10dbd88bdbfbb7c3cf49b9a10ce1016f6183fd3b7396205d43d4ae9f0e,
+// read 2026-12-11):
+// * the day of year DDD = IYD mod 1000 is 1 … 366: header line 37, "IYD -
+//   YEAR AND DAY AS YYDDD (day of year from 1 to 365 (or 366))"; GLOBE7
+//   takes DAY = YRD − INT(YRD/1000)·1000, the same as `iyd % 1000` here;
+// * every real input (SEC, ALT, GLAT, GLONG, STL, F107A, F107, AP(1..7)) and
+//   every switch value is finite: the Fortran has no use for NaN or ±∞ and
+//   they propagate into every output;
+// * |GLAT| ≤ 90°: the definition of geodetic latitude 【推導】 (the header,
+//   line 41, only says "GEODETIC LATITUDE(DEG)");
+// * every output (D(1..9), T(1..2)) is finite: an input that is finite but
+//   drives the model to overflow is refused, not returned as NaN or ∞.
+// The header gives no numeric range for ALT ("from the surface to lower
+// exosphere", lines 6–7), F10.7 or Ap (lines 44–56; lines 76–78 only advise
+// F107 = F107A = 150 and AP = 4 below 80 km). So beyond finiteness nothing
+// else is refused here, and nothing is guessed.
+
+impl Switches {
+    /// Checked `from_sv`: every switch value must be finite.
+    pub fn try_from_sv(sv: &[f64; 25]) -> Result<Self, InputError> {
+        finite_all("sv", sv.iter())?;
+        Ok(Self::from_sv(sv))
+    }
+}
+
+/// Checked `gtd7`; see the list above. Legal results are those of `gtd7`.
+pub fn try_gtd7(input: &Input, sw: &Switches) -> Result<Output, InputError> {
+    if !(1..=366).contains(&(input.iyd % 1000)) {
+        return Err(InputError::OutOfDomain("iyd"));
+    }
+    finite("sec", input.sec)?;
+    finite("alt", input.alt)?;
+    finite("glat", input.glat)?;
+    finite("glong", input.glong)?;
+    finite("stl", input.stl)?;
+    finite("f107a", input.f107a)?;
+    finite("f107", input.f107)?;
+    finite_all("ap", input.ap.iter())?;
+    finite_all("switches", sw.sw.iter().chain(sw.swc.iter()))?;
+    if !(input.glat.abs() <= 90.0) {
+        return Err(InputError::OutOfDomain("glat"));
+    }
+    let out = gtd7(input, sw);
+    if out.d.iter().chain(out.t.iter()).all(|x| x.is_finite()) { Ok(out) } else { Err(InputError::NonFiniteResult("gtd7")) }
 }
 
 const ZN3: [f64; 5] = [32.5, 20.0, 15.0, 10.0, 0.0];

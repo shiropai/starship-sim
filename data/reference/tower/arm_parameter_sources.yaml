@@ -1,0 +1,143 @@
+# C77 data (Duet D-41): non-video sources for the 13 unverified parameters in
+# data/tower.yaml (arms and supervisor groups, plus contact.friction_coefficient).
+# Records only: data/tower.yaml is not changed here. Frame-by-frame video
+# measurement belongs to C77 (production side) and is not part of D-41.
+#
+# verdict:
+#   sourced                    - a non-video primary source read in this session gives the value.
+#   unofficial                 - only a 【非正規】 source gives it, and it was read; candidate set and marked.
+#   primary_cited_not_yet_read - a primary source is known to give it but was not read; no number.
+#   unverified                 - nothing usable found; no number; search_log lists what was checked.
+# Every source has title, publisher, date, https url and a read status (read date, or why not read).
+# Documents read in this session also carry their SHA-256 and page count.
+meta:
+  dispatch: D-41
+  checkpoint: C77
+  written: 2026-12-13
+  tower_yaml_main_commit: 119c412
+  common_finding: "The FAA environmental documents for Boca Chica (2022 PEA, April 2025 Tiered EA, February 2026 Tiered EA) and KSC LC-39A (January 2026 Final EIS) describe the tower and the catch only in words: tower height about 480 ft (146 m), the booster 'caught with the tower's arms', the deluge water used after a tower landing. None gives arm geometry, rates, actuator, damper, control-system timing or contact data. No SpaceX patent on the catch tower was found (USPTO gazette, Google Patents, Justia assignee list)."
+
+sources:
+  FAA_PEA2022:
+    title: "FAA, Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site, June 2022. Section 2.1.4.3 Integration Towers, p. 34 (PDF p. 43): two integration towers, each about 480 ft tall with a 10-ft lightning rod; no arm data anywhere in the text. PDF 13,194,005 bytes, SHA-256 123e6af5a396903752edd64d3d8cf5f318ea0ac577bb2c971239eb47e57f26de"
+    publisher: Federal Aviation Administration
+    date: 2022-06
+    url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    kind: primary
+    read: 2026-12-13
+  FAA_EA2025:
+    title: "FAA, Final Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site, April 2025 (90 pages). p. 2 (PDF p. 10) footnote: the Flight 7 and 8 boosters 'successfully completed a landing burn and tower catch'; section 2.3 Landings, p. 11 (PDF p. 19): landing counts and locations only. SHA-256 db7876a08811e6bb923a81c775740244617a7bacf7895a2907dd29a21e7226cd"
+    publisher: Federal Aviation Administration
+    date: 2025-04
+    url: https://www.faa.gov/media/94346
+    kind: primary
+    read: 2026-12-13
+  FAA_EA2026_TRAJ:
+    title: "FAA, Final Tiered Environmental Assessment for Updates to Airspace Closures for Additional Launch Trajectories and Starship Boca Chica Landings of the SpaceX Starship-Super Heavy Vehicle at the SpaceX Boca Chica Launch Site, February 2026 (32 pages): airspace, landing counts and deluge use; no tower or arm data. SHA-256 f264f9f5a4d3c2777b2c0b44bfa6acedf2ecaa89e0ec56b85ef65e10351bde85"
+    publisher: Federal Aviation Administration
+    date: 2026-02
+    url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf
+    kind: primary
+    read: 2026-12-13
+  FAA_KSC_EIS:
+    title: "FAA, SpaceX Starship-Super Heavy at LC-39A Final EIS, Volume I, January 2026 (444 pages). Section 2.1.4, p. 2-19 (PDF p. 105): Super Heavy returns 'to the tower at LC-39A to be caught with the tower's arms', about 68,000 gal of deluge water after a tower landing; section 2.1.4.1 Super Heavy Catch Tower, p. 2-23 (PDF p. 109): a separate catch tower about 480 ft (146 m) tall. No arm parameters. SHA-256 e618540d4fa87dcf1348b606033812404559769baf856dacda526a36278d2133"
+    publisher: Federal Aviation Administration
+    date: 2026-01
+    url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
+    kind: primary
+    read: 2026-12-13
+  BLUE_ORIGIN_US12139278:
+    title: "E. J. Grillos II, R. D. Jones, System for receiving a descending rocket on a semisubmersible vessel using a suspended cable, US 12,139,278 B2 (Blue Origin LLC), filed 2022-04-26, granted 2024-11-12. A different concept (rocket-mounted boom arms hooking a cable strung between towers), so its figures are not an analog for the SpaceX arms"
+    publisher: United States Patent and Trademark Office (via Google Patents)
+    date: 2024-11-12
+    url: https://patents.google.com/patent/US12139278
+    kind: primary
+    read: 2026-12-13
+  USPTO_OG_US12391413:
+    title: "USPTO Official Gazette entry for US 12,391,413 B2, Systems and methods for airborne recovery and launch of aerial vehicles (General Atomics Aeronautical Systems), returned by a search for SpaceX tower-arm patents; unrelated (aircraft-borne winch and towline)"
+    publisher: United States Patent and Trademark Office
+    date: 2025-08-19
+    url: https://patentsgazette.uspto.gov/week33/OG/html/1537-3/US12391413-20250819.html
+    kind: primary
+    read: 2026-12-13
+  JUSTIA_SPACEX_ASSIGNEE:
+    title: "Justia Patents, patents assigned to Space Exploration Technologies: the page lists one patent (US 7,503,511, pintle injector tip with active cooling, 2009); nothing on towers or catching. The fetch tool served a stored copy dated 2026-09-19"
+    publisher: Justia
+    date: "page undated; stored copy 2026-09-19"
+    url: https://patents.justia.com/assignee/space-exploration-technologies
+    kind: secondary
+    read: 2026-12-13
+  IMECHE_2024:
+    title: "J. Flaig, How to catch a rocket: the engineering behind our generation's 'man on the Moon' moment, IMechE news, 2024-10-17: no numbers for the arms; says only (author's words) that the arms closed in the last few seconds of the descent"
+    publisher: Institution of Mechanical Engineers
+    date: 2024-10-17
+    url: https://imeche.org/news/news-article/how-to-catch-a-rocket-the-engineering-behind-our-generation-s-man-on-the-moon-moment
+    kind: secondary
+    read: 2026-12-13
+
+records:
+  - path: arms.open_angle
+    unit: deg
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: FAA_PEA2022 (whole text searched for tower, arm, catch: only the 480 ft tower height, section 2.1.4.3), FAA_EA2025 (whole text: one footnote that Flights 7 and 8 ended in a tower catch), FAA_EA2026_TRAJ (whole text: no tower or arm data), FAA_KSC_EIS (sections 2.1.4 and 2.1.4.1: 'caught with the tower's arms', tower 480 ft; no geometry). Patents: web searches for SpaceX tower or catch-arm patents found only BLUE_ORIGIN_US12139278 (cable system, not comparable) and USPTO_OG_US12391413 (unrelated); JUSTIA_SPACEX_ASSIGNEE lists no tower patent. A web search for Texas permits (TCEQ, Texas General Land Office, Cameron County) returned only water-permit and coastal-consistency notices by title (TCEQ WQ0005462000, GLO consistency notice); they were not opened, since their subjects are water and coastal use. IMECHE_2024 gives no angle. Nothing gives the fully open arm angle; it stays a C77 video measurement."
+  - path: arms.max_yaw_rate
+    unit: deg/s
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle (FAA_PEA2022, FAA_EA2025, FAA_EA2026_TRAJ, FAA_KSC_EIS, the patent searches, Texas permit notices, IMECHE_2024); none gives an arm swing rate or its limit. IMECHE_2024 says only that the arms closed in the last few seconds (author's words, no rate)."
+  - path: arms.actuator_lag
+    unit: s
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle; none names the arm actuator type (hydraulic or electric) or its response time."
+  - path: arms.damper_nominal
+    unit: "1"
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle; none mentions arm dampers or shock absorbers. IMECHE_2024 quotes an academic on needing 'the right damping' in general terms, with no value."
+  - path: arms.closed_tolerance
+    unit: deg
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13 (adds to the C90 2026-12-05 log in tower.yaml): same documents as arms.open_angle; none gives a closed-position tolerance or any control parameter."
+  - path: arms.damper_min_healthy
+    unit: "1"
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle; none describes a pre-catch damper health check or its threshold."
+  - path: supervisor.tracking_error_limit
+    unit: deg
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle; none gives a tracking-error fault threshold for the arms. The FAA documents describe abort and safing only for the vehicle (automated safing after landing, FAA_KSC_EIS p. 2-19), not for the tower controller."
+  - path: supervisor.sensor_timeout
+    unit: s
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle; none gives a timeout for the tower's arm-angle, vehicle-position or load sensors, or any watchdog timing for the tower controller."
+  - path: supervisor.comm_timeout
+    unit: s
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle; no tower-to-vehicle link timing is published. FCC filings describe radio frequencies, not control-loop timeouts (not re-searched here; G-03 2026-12-06 logged the FCC ELS filings for the pad site)."
+  - path: supervisor.commit_margin
+    unit: s
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle; none gives the time by which a catch abort must be commanded. FAA_KSC_EIS p. 2-19 says only that Super Heavy lands at the catch tower 'or other landing location, such as a floating platform', with no timing."
+  - path: supervisor.hard_impact_speed
+    unit: m/s
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13 (adds to the C90 2026-12-05 log in tower.yaml): same documents as arms.open_angle; no arm load or contact-speed limit is published. BLUE_ORIGIN_US12139278 lists cable engagement speeds of 1 to 25 ft/s, but as example values of a different system (hooks on a cable), not a limit for tower arms, so it is not used even as an analog."
+  - path: scenario.approach_time
+    unit: s
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle; no approach timing is published outside the webcasts. The webcast timing (tower.yaml measured.flight7_speed_zero_time and the deceleration fits) is video data, which belongs to C77 and is not used here."
+  - path: contact.friction_coefficient
+    unit: "1"
+    verdict: unverified
+    candidate: null
+    search_log: "D-41 2026-12-13 (adds to the C77 2026-12-05 log in tower.yaml): same documents as arms.open_angle; none describes the arm rails, the booster's catch pins or their surfaces or lubrication, so the interface condition that would pick a value inside the dry-air range already in tower.yaml (contact.friction_dry_air_low / _high, NASA TN D-5916) is still unknown."

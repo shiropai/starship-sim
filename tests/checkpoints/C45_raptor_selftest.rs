@@ -36,6 +36,10 @@ fn vehicle() -> Value {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();
     serde_yaml::from_str(&text).unwrap()
 }
+fn report(name: &str) -> serde_json::Value {
+    let path = format!("{}/../data/reports/{name}", env!("CARGO_MANIFEST_DIR"));
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
 fn val(doc: &Value, path: &str) -> f64 {
     let mut v = doc;
     for k in path.split('.') {
@@ -174,13 +178,16 @@ fn c45_generated_campaign_passes_all_invariants() {
         .filter(|r| r.case.sweep == Sweep::MixtureRatio)
         .map(|r| format!("  {{\"engine_of\": {:.1}, \"ox_rich_minus_932K\": {:.3}, \"fuel_rich_minus_1111K\": {:.3}, \"loop_gain\": {:.4}}}", r.case.mixture_ratio, r.t_opb - ref_ox, r.t_fpb - ref_f, r.loop_gain))
         .collect();
+    let c75 = report("sensitivity_turbomachinery.json");
     let text = format!(
-        "{{\n \"note\": \"C45 / MA-002, review 9 R9-2, supervisor rulings 3-8: O/F sweep at 100 % throttle, sea level, fixed turbine geometry, and the full-power-level point (109 % rated Pc, SSME FPL analog). Every case balances (mass and power residuals within spec 13.5). Cases are reached by pseudo-arclength continuation from the design point; where the balance branch passes loop gain 1 they lie on the high-pressure branch (listed under high_pressure_branch): balanced; the shaft-speed analysis of ruling 6 F-4 (data/reports/branch_stability.json, accepted in ruling 9) finds both branches dynamically stable, and L1 keeps the low-pressure branch where it exists. No sourced turbine-temperature limit exists, so no case is judged inoperable on temperature; references are report-only (932 K demonstrated ox-rich, ARES; 800 K Soviet ox-rich design maximum, NTRS 19910018906; 1111.1 K = 2000 R fuel-rich 1981 study ground rule; ruling 8 item 4.3 made it report-only at the full-power-level point as well). Fuel-rich temperatures: gas-phase equilibrium (gri30, no solid carbon), supported by the Astrium LOX/CH4 fuel-rich gas generator measurements, which read 7-24 % below equilibrium (supervisor ruling 10; data/reports/fuel_rich_uncertainty.json).\",\n \"design_point\": {{\"fuel_rich_design_K\": {:.2}, \"fold_K\": {:.4}, \"loop_gain_at_fold\": {:.4}, \"margin_to_fold_K\": {:.2}, \"analog_K\": 1028.15, \"above_analog_K\": {:.2}, \"analog_uncertainty\": \"data/reports/sensitivity_turbomachinery.json: 91.7 K spread over the closing SP-8107 same-class efficiency cases; 2 of 8 cases have no design point anywhere in the fuel-rich preburner table\", \"note\": \"rulings 7 and 8: lowest value on the low-pressure branch closing the nominal envelope and the full-power-level point; the design point has no balance point below the fold, so the rated point sits right above no solution. Rederived after the supervisor ruling 19 analog replacements (C99: SSME Block IIA turbopump efficiencies, sub-cooled propellant inlet state, gas-gas main injector dP; data/reports/c99_steps.json). The flag ⚠ 模型調整（超出類比不確定度） (ruling 8 item 4.3) is kept until the supervisor rules whether the C75 SP-8107 efficiency ranges still define the analog uncertainty\"}},\n \"full_power_level\": {{\"pc_over_rated\": {:.2}, \"ox_rich_K\": {:.3}, \"fuel_rich_K\": {:.3}, \"ox_rich_minus_932K\": {:.3}, \"ox_rich_minus_800K\": {:.3}, \"fuel_rich_minus_1111K\": {:.3}, \"loop_gain\": {:.4}}},\n \"power_limited\": [],\n \"high_pressure_branch\": [\n{}\n ],\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"C45 / MA-002, review 9 R9-2, supervisor rulings 3-8: O/F sweep at 100 % throttle, sea level, fixed turbine geometry, and the full-power-level point (109 % rated Pc, SSME FPL analog). Every case balances (mass and power residuals within spec 13.5). Cases are reached by pseudo-arclength continuation from the design point; where the balance branch passes loop gain 1 they lie on the high-pressure branch (listed under high_pressure_branch): balanced; the shaft-speed analysis of ruling 6 F-4 (data/reports/branch_stability.json, accepted in ruling 9) finds both branches dynamically stable, and L1 keeps the low-pressure branch where it exists. No sourced turbine-temperature limit exists, so no case is judged inoperable on temperature; references are report-only (932 K demonstrated ox-rich, ARES; 800 K Soviet ox-rich design maximum, NTRS 19910018906; 1111.1 K = 2000 R fuel-rich 1981 study ground rule; ruling 8 item 4.3 made it report-only at the full-power-level point as well). Fuel-rich temperatures: gas-phase equilibrium (gri30, no solid carbon), supported by the Astrium LOX/CH4 fuel-rich gas generator measurements, which read 7-24 % below equilibrium (supervisor ruling 10; data/reports/fuel_rich_uncertainty.json).\",\n \"design_point\": {{\"fuel_rich_design_K\": {:.2}, \"fold_K\": {:.4}, \"loop_gain_at_fold\": {:.4}, \"margin_to_fold_K\": {:.2}, \"analog_K\": 1028.15, \"above_analog_K\": {:.2}, \"analog_uncertainty_K\": {}, \"exceeds_analog_uncertainty\": {}, \"note\": \"rulings 7 and 8: lowest value on the low-pressure branch closing the nominal envelope and the full-power-level point; the design point has no balance point below the fold, so the rated point sits right above no solution. Rederived after the supervisor ruling 19 analog replacements (C99: SSME Block IIA turbopump efficiencies, sub-cooled propellant inlet state, gas-gas main injector dP; data/reports/c99_steps.json). analog_uncertainty_K: spread over the sourced same-class efficiency envelope (C75, data/reports/sensitivity_turbomachinery.json, ruling 26); null would mean no upper bound\"}},\n \"full_power_level\": {{\"pc_over_rated\": {:.2}, \"ox_rich_K\": {:.3}, \"fuel_rich_K\": {:.3}, \"ox_rich_minus_932K\": {:.3}, \"ox_rich_minus_800K\": {:.3}, \"fuel_rich_minus_1111K\": {:.3}, \"loop_gain\": {:.4}}},\n \"power_limited\": [],\n \"high_pressure_branch\": [\n{}\n ],\n \"cases\": [\n{}\n ]\n}}\n",
         tf_design,
         fold,
         lg_fold,
         tf_design - fold,
         tf_design - 1028.15,
+        if c75["cases_without_design_point"] == 0 { c75["spread_K"].to_string() } else { "null".into() },
+        c75["exceeds_analog_uncertainty"],
         fpl.case.throttle,
         fpl.t_opb,
         fpl.t_fpb,
@@ -201,20 +208,34 @@ fn c45_generated_campaign_passes_all_invariants() {
 #[test]
 fn c45_off_design_reaches_the_high_pressure_branch() {
     // Ruling 6 F-2: an O/F point whose balance lies on the high-pressure
-    // branch must be returned, not PowerInfeasible. With the ruling 8 inputs
-    // (cooling-jacket dP/Pc 0.977) it was the lean end of the sweep, O/F 4.0
-    // (with the earlier jacket value 0.15 it was O/F 3.2); after the ruling 19
-    // analog replacements (C99, data/reports/c99_steps.json) it is the rich
-    // end again, O/F 3.2 (operable_of_range.json high_pressure_branch).
+    // branch must be returned, not PowerInfeasible. Which O/F values those are
+    // depends on the analogs, so they are taken from the O/F sweep computed
+    // here (ruling 26 §5), and each must be stable in branch_stability.json.
     let doc = vehicle();
     let b = base(&doc);
     let l = |k: &str| val(&doc, &format!("raptor.raptor3.l1.{k}"));
     let d = design_turbines(&b, P0, l("turbine_inlet_temperature_opb"), l("turbine_inlet_temperature_fpb")).unwrap();
-    let mut p = b.clone();
-    p.mixture_ratio = 3.2;
-    let (s, ..) = solve_off_design(&p, P0, &d).unwrap_or_else(|e| panic!("O/F 3.2: {e:?}"));
-    println!("C45: O/F 3.2 balances at loop gain {:.4}, preburners {:.1} / {:.1} bar", s.loop_gain, s.p_opb / 1e5, s.p_fpb / 1e5);
-    assert!(s.loop_gain > 1.0, "O/F 3.2 expected on the high-pressure branch, loop gain {:.4}", s.loop_gain);
+    let stability = report("branch_stability.json");
+    let points = stability["points"].as_array().unwrap();
+    let mut high = 0;
+    for c in generate(&campaign(&doc), b.mixture_ratio).into_iter().filter(|c| c.sweep == Sweep::MixtureRatio) {
+        let of = c.mixture_ratio;
+        let p = L1Params { mixture_ratio: of, chamber_pressure: c.throttle * b.chamber_pressure, ..b.clone() };
+        let (s, ..) = solve_off_design(&p, c.p_amb, &d).unwrap_or_else(|e| panic!("O/F {of:.1}: {e:?}"));
+        if s.loop_gain <= 1.0 {
+            continue;
+        }
+        high += 1;
+        println!("C45: O/F {of:.1} balances at loop gain {:.4}, preburners {:.1} / {:.1} bar", s.loop_gain, s.p_opb / 1e5, s.p_fpb / 1e5);
+        let case = points
+            .iter()
+            .find(|x| x["case"].as_str().is_some_and(|n| n.starts_with("MixtureRatio") && n.ends_with(&format!("O/F {of:.2}"))))
+            .unwrap_or_else(|| panic!("O/F {of:.1} is not in branch_stability.json"));
+        assert_eq!(case["branch"], "high", "O/F {of:.1}");
+        assert_eq!(case["stable_any_inertia"], true, "O/F {of:.1}");
+        assert!((case["loop_gain"].as_f64().unwrap() - s.loop_gain).abs() < 1e-4, "O/F {of:.1}: branch_stability.json is stale");
+    }
+    assert!(high > 0, "no O/F point of the sweep lies on the high-pressure branch; this check would test nothing");
 }
 
 #[test]

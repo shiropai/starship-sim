@@ -5,7 +5,7 @@
 //! Inertia diag(1, 2, 3) kg·m² is a test input.
 
 use nalgebra::{Matrix3, Vector3};
-use starship_core::physics::{derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
 use starship_core::PHYSICS_DT;
 #[path = "../support/gates.rs"]
 mod gates;
@@ -14,13 +14,13 @@ fn run(w0: Vector3<f64>, seconds: f64) -> (Vec<BodyState>, Matrix3<f64>) {
     let inertia = Matrix3::from_diagonal(&Vector3::new(1.0, 2.0, 3.0));
     let inv = inertia.try_inverse().unwrap();
     let loads = Loads::default();
-    let mut s = BodyState::new(Vector3::zeros(), Vector3::zeros(), 1.0);
+    let mut s = BodyState::try_new(Vector3::zeros(), Vector3::zeros(), 1.0).unwrap();
     s.w = w0;
     let steps = (seconds / PHYSICS_DT) as usize;
     let mut out = Vec::with_capacity(steps / 100 + 1);
     let mut t = 0.0;
     for i in 0..steps {
-        s = rk4_step(t, &s, PHYSICS_DT, |_, x| derivative(x, &inertia, &inv, &loads));
+        s = rk4_step(t, &s, PHYSICS_DT, |_, x| try_derivative(x, &inertia, &inv, &loads).unwrap());
         t = (i + 1) as f64 * PHYSICS_DT;
         if i % 100 == 0 {
             out.push(s);
@@ -39,8 +39,8 @@ fn c07_conservation() {
     let mut de = 0.0f64;
     let mut dl = 0.0f64;
     for s in &hist {
-        de = de.max(((s.rotational_energy(&inertia) - e0) / e0).abs());
-        dl = dl.max((s.angular_momentum_eci(&inertia) - l0).norm() / l0.norm());
+        de = de.max(((s.try_rotational_energy(&inertia).unwrap() - e0) / e0).abs());
+        dl = dl.max((s.try_angular_momentum_eci(&inertia).unwrap() - l0).norm() / l0.norm());
     }
     println!("C07: 100 s, max |ΔE/E| = {de:.3e}, max |ΔL|/|L| = {dl:.3e}");
     gates::gate("C07.energy_rel_drift", de);

@@ -40,3 +40,51 @@ fn c17_pointwise_and_fay_riddell_report() {
     println!("C17: {} cases, implementation vs eq. (33) worst {worst:.1e}; Sutton–Graves / Fay–Riddell = {rmin:.3} … {rmax:.3}", cases.len());
     assert!(worst <= 1e-12);
 }
+
+/// Sutton–Graves heat flux divided by the independent Fay–Riddell value of
+/// each report case, for a heat-flux function `q(ps, rn, hs, hw)`.
+fn ratios_vs_fay_riddell(q: impl Fn(f64, f64, f64, f64) -> f64) -> Vec<f64> {
+    let json: serde_json::Value =
+        serde_json::from_str(include_str!("../../data/reports/stagnation_heating.json")).unwrap();
+    let rn = json["nose_radius_m"].as_f64().unwrap();
+    json["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            let (ps, hs, hw) = (c["p_stag_pa"].as_f64().unwrap(), c["h_stag_J_kg"].as_f64().unwrap(), c["h_wall_J_kg"].as_f64().unwrap());
+            q(ps, rn, hs, hw) / c["q_fay_riddell_W_m2"].as_f64().expect("Fay–Riddell value missing")
+        })
+        .collect()
+}
+
+/// C129: the Fay–Riddell comparison is now asserted, not only printed.
+/// Reference: Fay & Riddell (1958) evaluated independently with NASA CEA
+/// equilibrium air by tools/fay_riddell_compare.py (data/reports/stagnation_heating.json).
+/// Band: Sutton & Graves, NASA TR R-376 (1971), Table II, p. 39, gives a
+/// maximum error of 10.0 % for the fitted K of air against their computed
+/// stagnation heating, so |q_SG / q_FR − 1| ≤ 0.10 is required.
+/// 【推導】 using the report's fit error as the band against Fay–Riddell is
+/// our reading; the ratios (0.908 … 0.936) were already visible in the old
+/// test's printout when this band was chosen.
+/// Deliberately broken implementations (as in C95) must leave the band.
+#[test]
+fn c17_sutton_graves_agrees_with_fay_riddell_within_report_error() {
+    let band = 0.10;
+    let good = ratios_vs_fay_riddell(|ps, rn, hs, hw| sutton_graves(SUTTON_GRAVES_K_AIR, ps, rn, hs, hw));
+    let worst = good.iter().map(|r| (r - 1.0).abs()).fold(0.0f64, f64::max);
+    println!("C17: {} cases, worst |q_SG / q_FR − 1| = {worst:.3}", good.len());
+    assert!(good.len() >= 9);
+    assert!(worst <= band, "Sutton–Graves leaves the TR R-376 band against Fay–Riddell: {worst}");
+
+    // Broken 1: pressure in Pa instead of atm (unit slip).
+    let b1 = ratios_vs_fay_riddell(|ps, rn, hs, hw| SUTTON_GRAVES_K_AIR * (ps / rn).sqrt() * (hs - hw));
+    // Broken 2: square root dropped (q ∝ p / r_n instead of √(p / r_n)).
+    let b2 = ratios_vs_fay_riddell(|ps, rn, hs, hw| SUTTON_GRAVES_K_AIR * ((ps / ATM) / rn) * (hs - hw));
+    // (A nose-radius slip cannot be caught here: the report cases use r_n = 1 m.)
+    for (name, b) in [("Pa instead of atm", b1), ("no square root", b2)] {
+        let w = b.iter().map(|r| (r - 1.0).abs()).fold(0.0f64, f64::max);
+        println!("C17: broken ({name}) worst |ratio − 1| = {w:.3}");
+        assert!(w > band, "broken Sutton–Graves ({name}) was not caught: {w}");
+    }
+}

@@ -9,7 +9,8 @@
 // an uncertainty covering 26.0-26.5 deg; the guidance perigee is simulated
 // so the flag passes on; (3) every event of the Flight 11, 12, 13 and 15
 // timelines (labelled 'All Times Approximate') is marked planned and none
-// cites Wikipedia.
+// cites Wikipedia; (4) every Flight 7 event measured from the webcast, and the
+// loss of telemetry (which nobody plans), is marked not planned (G-27 review 1).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -68,5 +69,18 @@ describe('C130 launch times and Flight 11 orbit', () => {
     expect(e.interface_states.flight15_spacex_entry_event.planned).toBe(true);
     console.log(`C130: ${n} timeline events marked planned`);
     expect(n).toBeGreaterThan(40);
+  });
+
+  it('Flight 7 measured events are not marked planned', () => {
+    type Events = Record<string, { planned?: boolean; sources: string[] }>;
+    const ACTUAL_ONLY = ['ship_loss_of_telemetry'];
+    const wrong = (ev: Events) => Object.entries(ev)
+      .filter(([k, x]) => (x.sources.includes('F7_WEBCAST') || ACTUAL_ONLY.includes(k)) && x.planned !== false)
+      .map(([k]) => k);
+    const ev = v.flights.flight7.events as Events;
+    expect(Object.values(ev).filter((x) => x.sources.includes('F7_WEBCAST'))).toHaveLength(6);
+    expect(wrong(ev)).toEqual([]);
+    // Counterexample: a measured time marked planned is caught.
+    expect(wrong({ ...ev, meco: { ...ev.meco, planned: true } })).toEqual(['meco']);
   });
 });

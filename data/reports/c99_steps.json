@@ -52,7 +52,13 @@
       "c25": "fails: no design point at the design temperatures (PowerInfeasible, loop gain 1)",
       "c26": "unchanged: +2.00 % (C26 uses Pc, A*, c* only, not the turbomachinery)",
       "c45": "fails: no design point at the design temperatures",
-      "c84": "unchanged: Raptor 2 F_sl 2256.0 kN, F_vac 2530.0 kN (thrust chamber only)"
+      "c84": "unchanged: Raptor 2 F_sl 2256.0 kN, F_vac 2530.0 kN (thrust chamber only)",
+      "no_design_point_errors": {
+        "fuel_rich_scan": "ox-rich 932 K, fuel-rich 1159.99-1289.99 K in 5 K steps: PowerInfeasible 'loop gain reached 1: no shaft balance'; from 1294.99 K OutOfTable FPB_T (requested 1294.99 K at 949.5 bar), the true top of the fuel-rich table at that pressure",
+        "ox_rich_scan": "fuel-rich 1159.99 K, ox-rich 932-962 K: PowerInfeasible 'loop gain reached 1: no shaft balance'; closes from 963.17 K",
+        "cause": "The LOX shaft has no balance: a hotter fuel-rich gas does not help, a 31 K hotter ox-rich gas does.",
+        "added": "2026-12-22, supervisor ruling 26 E-1; rerun of commit f247622 with the scan carried to the table top. Intermediate state: not used for any decision (ruling 25 supplement item 4)."
+      }
     },
     {
       "step": 2,

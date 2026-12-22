@@ -407,8 +407,9 @@ pub fn solve_with_pass_limit(p: &L1Params, p_amb: f64, max_passes: usize) -> Res
     let (mut last_inc, mut growing) = ((f64::INFINITY, f64::INFINITY), 0u32);
     for it in 1..=max_passes {
         let (mut n_opb, mut n_fpb) = map(p_opb, p_fpb)?;
+        const ABOVE_TOP: L1Error = L1Error::PowerInfeasible("no shaft balance below the preburner table top");
         if n_opb > top || n_fpb > top {
-            return Err(L1Error::PowerInfeasible("no shaft balance below the preburner table top"));
+            return Err(ABOVE_TOP);
         }
         // Supervisor ruling 4: near the power limit the loop gain approaches 1
         // and the plain iteration slows down without bound. Every 20 passes a
@@ -440,6 +441,14 @@ pub fn solve_with_pass_limit(p: &L1Params, p_amb: f64, max_passes: usize) -> Res
                                     let (a, b) = map(p_opb, p_fpb)?;
                                     n_opb = a;
                                     n_fpb = b;
+                                    // Same check as before the step (ruling
+                                    // 26 E-1): without it the next lookup
+                                    // left the table and was reported as
+                                    // OutOfTable, although the lowest
+                                    // balance point lies above the table top.
+                                    if n_opb > top || n_fpb > top {
+                                        return Err(ABOVE_TOP);
+                                    }
                                     break;
                                 }
                             }

@@ -1,0 +1,111 @@
+{
+  "design_point": {
+    "fuel_rich_K": 1065.79,
+    "full_power_level_loop_gain": 0.9987,
+    "loop_gain": 0.939,
+    "ox_rich_K": 932.0
+  },
+  "diagnostic_scan": [
+    {
+      "fuel_pump_over_pc": 4.77,
+      "fuel_rich_K": 1065.79,
+      "ox_pump_over_pc": 3.79,
+      "turbine_pr_fuel": 3.06,
+      "turbine_pr_ox": 2.65
+    },
+    {
+      "fuel_pump_over_pc": 4.07,
+      "fuel_rich_K": 1080.0,
+      "ox_pump_over_pc": 3.09,
+      "turbine_pr_fuel": 2.49,
+      "turbine_pr_ox": 2.19
+    },
+    {
+      "fuel_pump_over_pc": 3.75,
+      "fuel_rich_K": 1100.0,
+      "ox_pump_over_pc": 2.78,
+      "turbine_pr_fuel": 2.24,
+      "turbine_pr_ox": 2.01
+    },
+    {
+      "fuel_pump_over_pc": 3.28,
+      "fuel_rich_K": 1160.0,
+      "ox_pump_over_pc": 2.3,
+      "turbine_pr_fuel": 1.85,
+      "turbine_pr_ox": 1.79
+    },
+    {
+      "fuel_pump_over_pc": 3.12,
+      "fuel_rich_K": 1200.0,
+      "ox_pump_over_pc": 2.15,
+      "turbine_pr_fuel": 1.71,
+      "turbine_pr_ox": 1.73
+    },
+    {
+      "fuel_pump_over_pc": 3.19,
+      "fuel_rich_K": 1250.0,
+      "ox_pump_over_pc": 2.21,
+      "turbine_pr_fuel": 1.63,
+      "turbine_pr_ox": 1.78
+    }
+  ],
+  "fuel_pump_ratio_split": {
+    "above_gate_everywhere": true,
+    "cooling_jacket_term": 0.977,
+    "lowest_at_K": 1194.0,
+    "lowest_over_fuel_rich_table": 3.116,
+    "preburner_term": 3.7898
+  },
+  "internal_state": {
+    "p_preburner_fuel_bar": 1176.6,
+    "p_preburner_ox_bar": 1021.3,
+    "p_pump_fuel_out_bar": 1701.9,
+    "p_pump_ox_out_bar": 1353.1,
+    "power_pump_fuel_MW": 82.84,
+    "power_pump_ox_MW": 88.81,
+    "turbine_pr_fuel": 3.057,
+    "turbine_pr_ox": 2.653
+  },
+  "note": "C99, supervisor rulings 19 and 26 (MA-004): Raptor 3 L1 design point against the plausibility gates. The gates are 1.25 x the upper end of the reference engines and are not moved; the diagnostic scan explains and never selects a value.",
+  "ratios": [
+    {
+      "excess_percent": 24.6,
+      "flagged": true,
+      "gate": 3.041,
+      "ratio": "ox_pump_discharge_over_pc",
+      "value": 3.7898
+    },
+    {
+      "excess_percent": 56.7,
+      "flagged": true,
+      "gate": 3.041,
+      "ratio": "fuel_pump_discharge_over_pc",
+      "value": 4.7668
+    },
+    {
+      "excess_percent": 10.6,
+      "flagged": true,
+      "gate": 2.4,
+      "ratio": "turbine_pr_ox",
+      "value": 2.6534
+    },
+    {
+      "excess_percent": 27.4,
+      "flagged": true,
+      "gate": 2.4,
+      "ratio": "turbine_pr_fuel",
+      "value": 3.057
+    }
+  ],
+  "report_only": {
+    "bias_direction": "0.977 is the 5000 psia value; Raptor 3 runs at about 5178 psia, and the same table rises 0.28, 0.52, 0.977 at 3000, 4000, 5000 psia. Without film cooling the true value would be higher, with film cooling lower.",
+    "fuel_pump_over_pc_with_ssme_drop": 3.699,
+    "jacket_inlet_over_pc": {
+      "model": 4.77,
+      "study_assumption": 2.0,
+      "usual_practice_below": 2.25
+    },
+    "ssme_note": "【類比】【推導】 (HPFTP discharge 5950 - fuel preburner 4793 psia) / Pc 2865 psia, BC98-04; includes the preburner injector. Applied at the model's preburner pressure without re-balancing. Differences: hydrogen coolant, chamber and nozzle cooled in parallel. Does not replace 0.977.",
+    "ssme_pump_to_preburner_drop_over_pc": 0.4038
+  }
+}

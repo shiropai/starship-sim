@@ -104,3 +104,86 @@ fn layer(tb: f64, pb: f64, l: f64, dh: f64, k: f64) -> (f64, f64) {
         (t, pb * crate::math::pow(tb / t, k / l))
     }
 }
+
+// ---- C113 part 2 (Duet D-08): checked entry points --------------------------
+// Same `try_*` pattern as D-06 (accepted in docs/duet-review/D-06-review-1.md).
+// The error type is the crate's existing `InputError` (crate::check);
+// D-06 review asks for one crate-level type later (with D-10), so this module
+// adds no new one.
+use crate::check::{finite, InputError};
+
+/// Checked `geopotential`: `z` must be finite and above −r₀, where the
+/// formula H = r₀ Z / (r₀ + Z) has its pole (report equation for H, the
+/// formula itself); a non-finite result is an error.
+pub fn try_geopotential(z: f64) -> Result<f64, InputError> {
+    finite("z", z)?;
+    if !(R0 + z > 0.0) {
+        return Err(InputError::OutOfDomain("z"));
+    }
+    let h = geopotential(z);
+    if h.is_finite() { Ok(h) } else { Err(InputError::NonFiniteResult("geopotential")) }
+}
+
+/// Checked `at_geometric`: `z` must be finite and inside the model's
+/// −5 km … 86 km, the same range `at_geometric` already enforces. Source
+/// (NTRS 19770009539, read 2026-12-11): the lower end is the first row of
+/// Table I, "Geometric Altitude, Metric Units", Z = −5000 m (report p. 51,
+/// PDF p. 66); the upper end is the top of the defined temperature profile,
+/// H₇ = 84.8520 km′ in Table 4 (report p. 3, PDF p. 19), which Table 5
+/// (report p. 4, PDF p. 20) gives as Z₇ = 86 km. Legal results are those of
+/// `at_geometric`.
+pub fn try_at_geometric(z: f64) -> Result<Atmos, InputError> {
+    finite("z", z)?;
+    let a = at_geometric(z).ok_or(InputError::OutOfDomain("z"))?;
+    let all = [a.temperature, a.pressure, a.density, a.speed_of_sound];
+    if all.iter().all(|x| x.is_finite()) { Ok(a) } else { Err(InputError::NonFiniteResult("at_geometric")) }
+}
+
+
+// ---- C105 part 1 (Duet D-16): viscosity and mean free path ------------------
+// Report pages are printed page numbers of NOAA-S/T 76-1562 (NTRS 19770009539,
+// PDF SHA-256 23eb6b68…dcea, read 2026-12-12); the PDF page is 16 higher.
+// The report's tables of both quantities stop at 86 km (p. 18 and p. 19), so
+// these functions are for the −5 … 86 km range of `at_geometric`.
+
+/// β of Sutherland's law [kg/(s·m·K^½)]: 1.458 × 10⁻⁶ (eq. (51) text, p. 19;
+/// Table 2B, p. 2).
+pub const SUTHERLAND_BETA: f64 = 1.458e-6;
+/// Sutherland's constant S [K]: 110.4 K in the eq. (51) text, p. 19. Table 2B
+/// (p. 2) prints "110 K"; the NTRS errata sheet appended to the PDF (PDF
+/// p. 242) confirms 110.4 K, which also reproduces Table III (checked in C105).
+pub const SUTHERLAND_S: f64 = 110.4;
+/// Avogadro constant N_A [kmol⁻¹] (Table 2A, p. 2).
+pub const AVOGADRO: f64 = 6.022169e26;
+/// Effective collision diameter σ [m]: 3.65 × 10⁻¹⁰ m in the text of § 1.3.8,
+/// p. 17 ("suitable for that part of the atmosphere below about 86 km").
+/// Table 2B (p. 2) prints 3.65 × 10⁻¹ m, a factor 10⁹ off (errata sheet, PDF
+/// p. 242).
+pub const COLLISION_DIAMETER: f64 = 3.65e-10;
+
+/// Dynamic viscosity μ = β T^{3/2} / (T + S) [N·s/m²], eq. (51), p. 19.
+pub fn viscosity(t: f64) -> f64 {
+    SUTHERLAND_BETA * t * t.sqrt() / (t + SUTHERLAND_S)
+}
+
+/// Mean free path L = √2 R* T_M / (2π N_A σ² P) [m], eq. (47), p. 17, from
+/// the molecular-scale temperature T_M [K] (what `at_geometric` returns) and
+/// pressure P [Pa].
+pub fn mean_free_path(t_m: f64, p: f64) -> f64 {
+    core::f64::consts::SQRT_2 * R_STAR * t_m / (core::f64::consts::TAU * AVOGADRO * COLLISION_DIAMETER * COLLISION_DIAMETER * p)
+}
+
+/// Checked `viscosity`: T must be finite and > 0 (absolute temperature).
+pub fn try_viscosity(t: f64) -> Result<f64, InputError> {
+    crate::check::positive("t", t)?;
+    let mu = viscosity(t);
+    if mu.is_finite() { Ok(mu) } else { Err(InputError::NonFiniteResult("viscosity")) }
+}
+
+/// Checked `mean_free_path`: T_M and P must be finite and > 0.
+pub fn try_mean_free_path(t_m: f64, p: f64) -> Result<f64, InputError> {
+    crate::check::positive("t_m", t_m)?;
+    crate::check::positive("p", p)?;
+    let l = mean_free_path(t_m, p);
+    if l.is_finite() { Ok(l) } else { Err(InputError::NonFiniteResult("mean_free_path")) }
+}

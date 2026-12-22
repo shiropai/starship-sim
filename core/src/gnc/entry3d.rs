@@ -15,6 +15,7 @@
 //! The spherical-coordinate form of the same equations (Lu & Rao, AIAA
 //! 2004-0702 eqs. 1–6) is cross-checked numerically in the C76 test.
 
+use crate::check::{self, InputError};
 use crate::env::constants::OMEGA_EARTH;
 use crate::env::gravity;
 use nalgebra::Vector3;
@@ -46,12 +47,12 @@ pub struct Env3 {
 }
 
 /// Earth rotation vector [rad/s] (ECEF +Z), scaled by `spin`.
-pub fn omega(spin: f64) -> Vector3<f64> {
+pub(crate) fn omega(spin: f64) -> Vector3<f64> {
     Vector3::new(0.0, 0.0, OMEGA_EARTH * spin)
 }
 
 /// Aerodynamic acceleration for density `rho` [kg/m³] and bank `sigma` [rad].
-pub fn aero_accel(s: &State3, a: &Aero3, rho: f64, sigma: f64) -> Vector3<f64> {
+pub(crate) fn aero_accel(s: &State3, a: &Aero3, rho: f64, sigma: f64) -> Vector3<f64> {
     let vn = s.v.norm();
     if vn == 0.0 || rho == 0.0 {
         return Vector3::zeros();
@@ -80,7 +81,7 @@ pub fn deriv<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env
 }
 
 /// One RK4 step of size `dt` [s].
-pub fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env: Env3, rho_at: &F, dt: f64) -> State3 {
+pub(crate) fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env: Env3, rho_at: &F, dt: f64) -> State3 {
     let add = |s: &State3, k: &State3, h: f64| State3 { r: s.r + k.r * h, v: s.v + k.v * h };
     let k1 = deriv(s, a, sigma, env, rho_at);
     let k2 = deriv(&add(s, &k1, 0.5 * dt), a, sigma, env, rho_at);
@@ -95,7 +96,7 @@ pub fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env:
 /// Jacobi-type energy in the rotating frame with point-mass gravity:
 /// v²/2 − μ/r − |Ω×r|²/2, constant when there are no aerodynamic forces and
 /// no J2 (the C76 test runs with Env3 { j2: 0 }).
-pub fn jacobi_point_mass(s: &State3, spin: f64) -> f64 {
+pub(crate) fn jacobi_point_mass(s: &State3, spin: f64) -> f64 {
     let w = omega(spin);
     0.5 * s.v.norm_squared() - crate::env::constants::MU_EARTH / s.r.norm() - 0.5 * w.cross(&s.r).norm_squared()
 }
@@ -103,11 +104,97 @@ pub fn jacobi_point_mass(s: &State3, spin: f64) -> f64 {
 /// Position and Earth-relative velocity from geocentric latitude `lat`,
 /// longitude `lon` [rad], radius `r` [m], speed `v` [m/s], flight-path angle
 /// `gamma` and heading `psi` (from north, clockwise) [rad].
-pub fn from_spherical(lat: f64, lon: f64, r: f64, v: f64, gamma: f64, psi: f64) -> State3 {
+pub(crate) fn from_spherical(lat: f64, lon: f64, r: f64, v: f64, gamma: f64, psi: f64) -> State3 {
     use crate::math::{cos, sin};
     let up = Vector3::new(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat));
     let east = Vector3::new(-sin(lon), cos(lon), 0.0);
     let north = up.cross(&east);
     let dir = up * sin(gamma) + (north * cos(psi) + east * sin(psi)) * cos(gamma);
     State3 { r: up * r, v: dir * v }
+}
+
+// ---------------------------------------------------------------------------
+// C113: checked entry points (unchecked functions above unchanged).
+
+fn check_state(s: &State3) -> Result<(), InputError> {
+    check::nonzero("state.r", &s.r)?;
+    check::finite_all("state.v", s.v.iter())
+}
+
+fn check_aero(a: &Aero3) -> Result<(), InputError> {
+    check::positive("aero.mass", a.mass)?;
+    check::non_negative("aero.sref", a.sref)?;
+    check::finite("aero.cl", a.cl)?;
+    check::non_negative("aero.cd", a.cd)
+}
+
+fn check_env(env: Env3) -> Result<(), InputError> {
+    check::finite("env.spin", env.spin)?;
+    check::finite("env.j2", env.j2)
+}
+
+fn finite_state(name: &'static str, s: &State3) -> Result<(), InputError> {
+    check::finite_result(name, s.r.iter().chain(s.v.iter()))
+}
+
+/// Checked [`omega`].
+pub fn try_omega(spin: f64) -> Result<Vector3<f64>, InputError> {
+    check::finite("spin", spin)?;
+    Ok(omega(spin))
+}
+
+/// Checked [`aero_accel`]: density ≥ 0, mass > 0.
+pub fn try_aero_accel(s: &State3, a: &Aero3, rho: f64, sigma: f64) -> Result<Vector3<f64>, InputError> {
+    check_state(s)?;
+    check_aero(a)?;
+    check::non_negative("rho", rho)?;
+    check::finite("sigma", sigma)?;
+    let acc = aero_accel(s, a, rho, sigma);
+    check::finite_result("aero_accel", acc.iter())?;
+    Ok(acc)
+}
+
+/// Checked [`step`]: dt > 0; the density callback must return finite values ≥ 0.
+pub fn try_step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env: Env3, rho_at: &F, dt: f64) -> Result<State3, InputError> {
+    check_state(s)?;
+    check_aero(a)?;
+    check::finite("sigma", sigma)?;
+    check_env(env)?;
+    check::positive("dt", dt)?;
+    let bad = core::cell::Cell::new(false);
+    let rho = |r: &Vector3<f64>| {
+        let x = rho_at(r);
+        if !(x.is_finite() && x >= 0.0) {
+            bad.set(true);
+        }
+        x
+    };
+    let n = step(s, a, sigma, env, &rho, dt);
+    if bad.get() {
+        return Err(InputError::OutOfDomain("rho_at"));
+    }
+    finite_state("step", &n)?;
+    Ok(n)
+}
+
+/// Checked [`jacobi_point_mass`].
+pub fn try_jacobi_point_mass(s: &State3, spin: f64) -> Result<f64, InputError> {
+    check_state(s)?;
+    check::finite("spin", spin)?;
+    let e = jacobi_point_mass(s, spin);
+    check::finite_result("jacobi_point_mass", [e].iter())?;
+    Ok(e)
+}
+
+/// Checked [`from_spherical`]: radius > 0, speed ≥ 0.
+pub fn try_from_spherical(lat: f64, lon: f64, r: f64, v: f64, gamma: f64, psi: f64) -> Result<State3, InputError> {
+    check::finite("lat", lat)?;
+    check::finite("lon", lon)?;
+    check::positive("r", r)?;
+    check::non_negative("v", v)?;
+    check::finite("gamma", gamma)?;
+    check::finite("psi", psi)?;
+    let s = from_spherical(lat, lon, r, v, gamma, psi);
+    finite_state("from_spherical", &s)?;
+    Ok(s)
 }
