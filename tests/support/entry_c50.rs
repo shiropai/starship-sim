@@ -4,6 +4,7 @@
 
 use super::entry_aero::{aero, height_rate, start_state, Start, Table};
 use super::entry_atm::atmospheres;
+use starship_core::thermo::stagnation::try_tauber_swept_cylinder;
 use starship_core::check::InputError;
 use starship_core::determinism::SplitMix64;
 use starship_core::env::dispersion::{try_sigma_rel, CvRow};
@@ -58,8 +59,11 @@ impl DensityModel for Shifted<'_> {
 pub struct Run {
     pub miss: f64,
     pub q_max: f64,
+    /// Barrel windward line, swept cylinder (ruling 39).
+    pub barrel_heat_max: f64,
+    /// Earlier model: the barrel as a sphere of the same radius.
     pub heat_max: f64,
-    /// Heights of the two peaks [m].
+    /// Heights of the peak dynamic pressure and of the barrel's peak heat [m].
     pub q_height: f64,
     pub heat_height: f64,
     /// Bank angle at the peak dynamic pressure [rad].
@@ -85,12 +89,23 @@ pub enum Bank {
 #[derive(Clone, Copy)]
 pub struct Ship {
     pub aero: Aero3,
+    /// Radius of the sphere of the earlier model [m].
     pub nose_radius: f64,
+    /// Radius of the barrel [m] and sweep of its windward line [rad].
+    pub barrel_radius: f64,
+    pub sweep: f64,
     pub wall_enthalpy: f64,
 }
 
 impl Ship {
-    /// Stagnation heat flux [W/m²] and dynamic pressure [Pa].
+    /// Heat flux [W/m²] on the windward line of the barrel (TP-2914, C76
+    /// part 2). Free-stream enthalpy 0, as in the sphere model (`try_loads`),
+    /// which also counts only the kinetic energy.
+    pub fn barrel_heat(&self, rho: f64, speed: f64) -> f64 {
+        try_tauber_swept_cylinder(rho, speed, self.barrel_radius, self.sweep, 0.0, self.wall_enthalpy).unwrap()
+    }
+
+    /// Heat flux [W/m²] of the earlier model and dynamic pressure [Pa].
     pub fn loads(&self, s: &State3, air: &dyn DensityModel) -> (f64, f64) {
         let a = self.aero;
         let m = EntryModel { mass: a.mass, sref: a.sref, cl: a.cl, cd: a.cd, nose_radius: self.nose_radius, wall_enthalpy: self.wall_enthalpy, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0, omega_normal: 0.0 };
@@ -110,11 +125,17 @@ pub struct Setup<'a> {
 }
 
 pub fn fly(set: &Setup, nominal: &Ship, truth: &Ship, s0: State3, air: &dyn DensityModel, bank: Bank) -> Run {
+    fly_watched(set, nominal, truth, s0, air, bank, &mut |_, _, _| {})
+}
+
+/// `fly`, telling `watch` the height [m], density [kg/m³] and speed [m/s] after
+/// every step.
+pub fn fly_watched(set: &Setup, nominal: &Ship, truth: &Ship, s0: State3, air: &dyn DensityModel, bank: Bank, watch: &mut dyn FnMut(f64, f64, f64)) -> Run {
     let solve = |s: &State3, flown: f64| try_guidance(s, &nominal.aero, set.side, ENV, set.target - flown, set.h_flip, set.onboard).unwrap();
     let rho = |r: &nalgebra::Vector3<f64>| air.try_density(ellipsoid_height(r)).unwrap();
     let dt = GUIDANCE_PERIOD / f64::from(set.steps);
     let (mut s, mut h, mut range) = (s0, ellipsoid_height(&s0.r), 0.0);
-    let (mut q_max, mut heat_max) = (0.0f64, 0.0f64);
+    let (mut q_max, mut heat_max, mut barrel_heat_max) = (0.0f64, 0.0f64, 0.0f64);
     let (mut q_height, mut heat_height, mut q_bank) = (h, h, 0.0);
     let first = if let Bank::Fixed(b) = bank { b } else { solve(&s, 0.0) };
     let mut sigma = first;
@@ -133,8 +154,11 @@ pub fn fly(set: &Setup, nominal: &Ship, truth: &Ship, s0: State3, air: &dyn Dens
         let n = try_step(&s, &truth.aero, sigma, ENV, &rho, dt).unwrap();
         let (h_next, leg) = (ellipsoid_height(&n.r), track_length(&s.r, &n.r));
         let (heat, q) = truth.loads(&n, air);
-        if heat > heat_max {
-            (heat_max, heat_height) = (heat, h_next);
+        heat_max = heat_max.max(heat);
+        let barrel = truth.barrel_heat(rho(&n.r), n.v.norm());
+        watch(h_next, rho(&n.r), n.v.norm());
+        if barrel > barrel_heat_max {
+            (barrel_heat_max, heat_height) = (barrel, h_next);
         }
         if q > q_max {
             (q_max, q_height, q_bank) = (q, h_next, sigma);
@@ -142,7 +166,7 @@ pub fn fly(set: &Setup, nominal: &Ship, truth: &Ship, s0: State3, air: &dyn Dens
         if h_next <= set.h_flip {
             let f = (h - set.h_flip) / (h - h_next);
             let climb = height_rate(&n);
-            return Run { miss: range + f * leg - set.target, q_max, heat_max, q_height, heat_height, q_bank, flip_speed: (n.v.norm_squared() - climb * climb).max(0.0).sqrt() };
+            return Run { miss: range + f * leg - set.target, q_max, barrel_heat_max, heat_max, q_height, heat_height, q_bank, flip_speed: (n.v.norm_squared() - climb * climb).max(0.0).sqrt() };
         }
         (s, h) = (n, h_next);
         range += leg;
@@ -230,6 +254,12 @@ pub struct World {
     sigma_aero: f64,
 }
 
+/// Sweep of the barrel's windward line [rad] at an angle of attack [deg]: the
+/// angle between the flow and the normal of the cylinder (ruling 39).
+pub fn windward_sweep(alpha: f64) -> f64 {
+    (90.0 - alpha).to_radians()
+}
+
 impl World {
     pub fn load() -> World {
         let (e, v) = (yaml("entry.yaml"), yaml("vehicle.yaml"));
@@ -242,7 +272,7 @@ impl World {
         let mut combos = Vec::new();
         for alpha in angles {
             let (cl, cd) = aero(len, dia, alpha, sref);
-            combos.extend(masses.iter().map(|&(name, dry, main, mass)| Combo { alpha, name, dry, main, mass, ship: Ship { aero: Aero3 { mass, sref, cl, cd }, nose_radius, wall_enthalpy } }));
+            combos.extend(masses.iter().map(|&(name, dry, main, mass)| Combo { alpha, name, dry, main, mass, ship: Ship { aero: Aero3 { mass, sref, cl, cd }, nose_radius, barrel_radius: 0.5 * dia, sweep: windward_sweep(alpha), wall_enthalpy } }));
         }
         let (guid, sim) = atmospheres("flight10");
         let mc = |k: &str| val(&e, "monte_carlo", k);
@@ -275,8 +305,12 @@ impl World {
     }
 
     pub fn fly_draw(&self, ship: &Ship, d: &Draw, lift: f64, bank: Bank) -> Run {
+        self.fly_draw_watched(ship, d, lift, bank, &mut |_, _, _| {})
+    }
+
+    pub fn fly_draw_watched(&self, ship: &Ship, d: &Draw, lift: f64, bank: Bank, watch: &mut dyn FnMut(f64, f64, f64)) -> Run {
         let (truth, start, air) = self.dispersed(ship, d, lift);
-        fly(&self.setup(), ship, &truth, start, &air, bank)
+        fly_watched(&self.setup(), ship, &truth, start, &air, bank, watch)
     }
 
     /// Range at bank `b` held from `s` to the flip altitude [m].

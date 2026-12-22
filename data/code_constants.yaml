@@ -67,7 +67,7 @@ literals:
     "0.25": { count: 1, kind: math, why: "Square of the mean horizontal speed ((v0 + v1)/2)^2 in the centrifugal term of the guidance initial guess (review 12 R12-1)" }
     "10.0": { count: 2, kind: numerical, why: "Residual scaling of the guidance solver (speed, radial speed)" }
     "100.0": { count: 1, kind: numerical, why: "Residual scaling (flight-path angle)" }
-    "1e-3": { count: 1, kind: numerical, why: "Finite-difference step (time-to-go)" }
+    "1e-3": { count: 2, kind: numerical, why: "Finite-difference step (time-to-go); tolerance of the cutoff radius [m] when the cutoff is at a height above the ellipsoid (ruling 40)" }
     "1e-6": { count: 2, kind: numerical, why: "Finite-difference step / convergence tolerance" }
     "1e-9": { count: 1, kind: numerical, why: "Newton convergence tolerance" }
     "1e3": { count: 1, kind: unit, why: "m → km residual scaling" }
@@ -141,6 +141,19 @@ literals:
     "900.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage length (Re_theta/Me)(L/delta) = 900 (C108)" }
     "100.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage depth (Re_theta/Me)(D/delta) = 100 (C108)" }
     "150.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 3: NASP-era smooth-wall criterion Re_theta = 150 Me (range 150-300; named option only) (C108)" }
+  core/src/thermo/attachment_line.rs:
+    "0.7": { count: 1, kind: sourced, ref: "NASA TR R-104 (1961) symbol list p. 2: Prandtl number 0.7 used in all calculations (C76)" }
+    "0.0228": { count: 1, kind: sourced, ref: "NASA TR R-104 p. 7: a = 0.0228, n = 4 in the Blasius skin-friction law (C76)" }
+    "49.0": { count: 1, kind: sourced, ref: "NASA TR R-104 eq. (2) p. 7, eq. (A10) p. 19: E/delta = 49/376 (C76)" }
+    "376.0": { count: 1, kind: sourced, ref: "NASA TR R-104 eq. (2) p. 7, eq. (A10) p. 19: E/delta = 49/376 (C76)" }
+    "250.0": { count: 1, kind: sourced, ref: "NASA TM-1998-112224 (NTRS 19980037838) p. 11: transition begins at R* = 250 with a gross disturbance (C76)" }
+    "650.0": { count: 1, kind: sourced, ref: "NASA TM-1998-112224 p. 12: transition without trip wires at R* = 650-700, lower end (C76)" }
+    "0.8": { count: 1, kind: math, why: "n/(n+1) with n = 4, TR R-104 eq. (2)" }
+    "0.2": { count: 1, kind: math, why: "1/(n+1) with n = 4, TR R-104 eq. (2)" }
+    "0.6": { count: 3, kind: sourced, ref: "(n-1)/(n+1) with n = 4, TR R-104 eq. (2), twice; weight of the recovery state in the reference temperature T* of the R* criterion, NTRS 20000081770 (C76)" }
+    "0.1": { count: 1, kind: sourced, ref: "Weight of the wall state in the reference temperature T* of the R* criterion, NTRS 20000081770 (C76)" }
+    "10.0": { count: 2, kind: math, why: "Base of the decimal logarithms stored in the air table" }
+    "3.0": { count: 2, kind: math, why: "Prandtl-number exponents 1/3 and -2/3, TR R-104 eqs. (5) and (A13)" }
   core/src/thermo/catalytic.rs:
     "0.47": { count: 1, kind: sourced, ref: "Stewart, NASA TM-110383 (1996, NTRS 19960015940) p. 3 eq. 1: Goulard catalytic factor coefficient (C108)" }
     "3.0": { count: 1, kind: math, why: "Schmidt-number exponent -2/3 in Goulard's eq. 1" }

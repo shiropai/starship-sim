@@ -6,7 +6,7 @@ use super::v3_ascent_tables as input;
 use crate::aero::table::CoeffTable;
 use crate::check::InputError;
 use crate::env::dispersion::{AtmosphereConfig, TrueAtmosphere};
-use crate::env::earth::Geodetic;
+use crate::env::earth::{Geodetic, WGS84_A};
 use crate::env::flight::FlightEnvironment;
 use crate::env::nrlmsise00::SpaceWeather;
 use crate::env::sounding::{FlightProfile, MoistProfile, ProfileLevel};
@@ -77,9 +77,10 @@ pub fn try_booster_flight(ship_dry: Option<f64>, hold: bool, dt: f64) -> Result<
     };
     let [lat, lon, h] = input::PAD;
     let masses = Masses { booster_dry: input::BOOSTER_DRY, booster_propellant: input::BOOSTER_PROPELLANT, ship_propellant: input::SHIP_PROPELLANT, ship_dry };
-    let [r_apogee, r_perigee, inclination, r_cutoff] = input::SHIP_TARGET;
+    let [r_apogee, r_perigee, inclination, cutoff_height] = input::SHIP_TARGET;
     let ship = ShipStart {
-        target: Target { r_apogee, r_perigee, inclination, r_cutoff },
+        target: Target { r_apogee, r_perigee, inclination, r_cutoff: WGS84_A + cutoff_height },
+        cutoff_height,
         engines: Vehicle { thrust: input::SHIP_ENGINES[0], mdot: input::SHIP_ENGINES[1] },
         engine_count: input::SHIP_ENGINE_COUNT,
         prediction_step: input::GUIDANCE_STEP,

@@ -20,6 +20,12 @@ meta:
   accessed: "2026-11-30"
 
 sources:
+  JSR849:
+    title: "Jonathan's Space Report No. 849 (2025-09-16), launch table row 'U03 2? x 192 x 26.5' (perigee x apogee km x inclination deg), Ship 37 / Flight 10 (independent post-flight estimate; read by the supervisor, ruling 37)"
+    url: https://planet4589.org/space/jsr/back/news.849.txt
+    kind: unofficial
+    publisher: "Jonathan McDowell (Jonathan's Space Report, planet4589.org)"
+    retrieved: 2026-12-23
   SPACEX_STARSHIP_20250530:
     title: "SpaceX, Starship vehicle page, Wayback Machine snapshot 2025-05-30 16:13:42 (Block 2 era), Starship table: 'PROPELLANT CAPACITY 1,500 t / 3.3 Mlb' (also HEIGHT 52 m). Read in the browser 2026-12-08 (Gemini G-01, review G-01-review-2)"
     url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
@@ -1264,6 +1270,14 @@ raptor:
         max: { value: 200, unit: "1", status: design, kind: numerical, evidence: "Table domain, not a physical bound: upper edge of the CEA RVac table." }
 
 flights:
+  flight10:
+    date: "2025-08-26"
+    configuration: "Block 2 (Ship 37)"
+    config_id: block2
+    sources: [ JSR849 ]
+    orbit:
+      apogee_altitude: { value: 1.92e+5, unit: m, status: unofficial, sources: [ JSR849 ], kind: physical, retrieved: 2026-12-23, note: "JSR No. 849 independent post-flight estimate, orbit before the in-space relight. Guidance input (A5), not validation.", search_log: "Ruling 37 section 6, 2026-12-23 (Flight 10 apogee): the SpaceX Flight 10 page gives no orbit numbers; only JSR No. 849 gives 192 km." }
+      inclination: { value: 26.5, unit: deg, status: unofficial, sources: [ JSR849 ], kind: physical, retrieved: 2026-12-23, note: "JSR No. 849 table row 'U03 2? x 192 x 26.5'; the text gives no uncertainty, ruling 37 runs 26.0-28.0 deg.", search_log: "Ruling 37 section 6, 2026-12-23 (Flight 10 inclination): the SpaceX Flight 10 page gives no orbit numbers; only JSR No. 849." }
   flight11:
     date: "2025-10-13"
     configuration: "Block 2 (B15-2 / S38)"

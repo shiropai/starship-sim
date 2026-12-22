@@ -22,7 +22,7 @@
 
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
-use booster_stage::{ascent, booster_cases, engine_count, flight7, hold, largest_ship_dry_mass, main_cases, masses, pad2, programme, ship_cases, ship_dry_range, ship_start, six_engines_dry, vehicle, GUIDANCE_CYCLE, SHIP_RANGE_REPORT};
+use booster_stage::{ascent, azimuth, booster_cases, engine_count, flight7, hold, largest_ship_dry_mass, main_cases, masses, pad2, programme, ship_cases, ship_dry_range, ship_start, six_engines_dry, vehicle, GUIDANCE_CYCLE, SHIP_RANGE_REPORT};
 use serde_json::{json, Value as Json};
 use starship_core::env::earth::{geodetic_to_ecef, Geodetic, WGS84_A};
 use starship_core::math::acos;
@@ -296,7 +296,7 @@ fn c112_largest_ship_dry_mass_from_its_own_hot_staging() {
         println!("C112 largest Ship dry mass: {} {m}", c.name);
     }
     let text = serde_json::to_string_pretty(&json!({
-        "note": "Written by C112_booster_flight.rs (UPDATE_C112_RANGE=1). Largest V3 Ship dry mass that still reaches the Flight 11 target from the hot staging of this simulated ascent, flown to engine cutoff at full thrust with the EGM2008 zonals (C138, mission::ship); upper end of a possible range, not an estimate. No Ship propellant used before separation.",
+        "note": "Written by C112_booster_flight.rs (UPDATE_C112_RANGE=1). Largest V3 Ship dry mass that still reaches the Flight 10 target from the hot staging of this simulated ascent, flown to engine cutoff at full thrust with the EGM2008 zonals (C138, mission::ship); upper end of a possible range, not an estimate. No Ship propellant used before separation.",
         "bisection_width_kg": BISECTION_WIDTH,
         "largest_dry_mass_kg": top,
         "cases": cases.iter().zip(&found).map(|(c, m)| json!({"scenario": c.name, "largest_dry_mass_kg": m})).collect::<Vec<_>>(),
@@ -364,8 +364,9 @@ fn c112_report_is_current() {
                 "engines after cutoff": f7.engines_after_cutoff,
                 "axial force": "Saturn V forebody and base pressure curves (ruling 17)",
             },
+            "launch azimuth deg": {"value": (azimuth(&pad2()).to_degrees() * 1e3).round() / 1e3, "note": "azimuth used in these runs, from north, clockwise; side from ascent.yaml target.launch_azimuth"},
             "simulated": ["super_heavy.dry_mass_block3", "Raptor 3 thrust and flow (L1/L0 model)", "ascent.yaml vehicle_v3 (Ship engines)", "full throttle as the upper scenario"],
-            "unofficial": ["launch_site.pad2_site_latitude and _longitude", "flights.flight11.orbit (launch azimuth and guidance target)"],
+            "unofficial": ["launch_site.pad2_site_latitude and _longitude", "flights.flight10.orbit (launch azimuth and guidance target)"],
             "assumed": ["booster and Ship propellant tanks full (official capacities)", "launch mount height left out 【找不到】", "launch-site air profile along the whole path"],
             "ship dry mass kg": {"range": ship_dry_range(), "note": "not public; possible range, not an estimate: six engines (C49) with nothing else, a bound for the calculation and not a possible Ship, to the largest over all cases that reaches orbit from its own hot staging (c112_ship_dry_mass_range.json); each run below uses its own case's largest"},
         },

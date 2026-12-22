@@ -153,10 +153,12 @@ pub fn flight7() -> Flight7 {
     }
 }
 
-/// Launch azimuth from the Flight 11 inclination (unofficial guidance input):
-/// sin A = cos i / cos φ, as in data/ascent.yaml.
+/// Launch azimuth from the Flight 10 inclination (unofficial guidance input):
+/// sin A = cos i / cos φ; data/ascent.yaml says which of the two solutions.
 pub fn azimuth(pad: &Geodetic) -> f64 {
-    asin(cos(val(&vehicle(), "flights.flight11.orbit.inclination").to_radians()) / cos(pad.lat))
+    let doc: Value = serde_yaml::from_str(&read("data/ascent.yaml")).unwrap();
+    let north_east = asin(cos(val(&vehicle(), "flights.flight10.orbit.inclination").to_radians()) / cos(pad.lat));
+    if val(&doc, "target.launch_azimuth") > 90.0 { core::f64::consts::PI - north_east } else { north_east }
 }
 
 pub fn programme(throttle: ThrottleLaw, low_speed: LowSpeed) -> Programme {
@@ -261,11 +263,12 @@ pub fn ship_start() -> ShipStart {
     let thrust = val(&a, "vehicle_v3.thrust");
     ShipStart {
         target: Target {
-            r_apogee: WGS84_A + val(&v, "flights.flight11.orbit.apogee_altitude"),
+            r_apogee: WGS84_A + val(&v, "flights.flight10.orbit.apogee_altitude"),
             r_perigee: WGS84_A + val(&a, "target.perigee_altitude"),
-            inclination: val(&v, "flights.flight11.orbit.inclination").to_radians(),
+            inclination: val(&v, "flights.flight10.orbit.inclination").to_radians(),
             r_cutoff: WGS84_A + val(&a, "target.cutoff_altitude"),
         },
+        cutoff_height: val(&a, "target.cutoff_altitude"),
         engines: Vehicle { thrust, mdot: thrust / (val(&a, "vehicle_v3.isp_vac") * G0) },
         engine_count: ["ship.sea_level_engine_count", "ship.rvac_engine_count_block3"].map(|k| node(&v, k)["value"].as_u64().unwrap() as u32).iter().sum(),
         prediction_step: 0.05,
