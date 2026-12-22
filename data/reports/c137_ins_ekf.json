@@ -247,6 +247,70 @@
     "saturated_steps": 321,
     "spd": true
   },
+  "E_rate_step_latency": {
+    "cases": {
+      "step_to_10_deg_s": {
+        "latency_0": {
+          "anees": [
+            15.8014,
+            14.895,
+            13.8902,
+            14.2155,
+            13.5622
+          ],
+          "class": "consistent"
+        },
+        "latency_catalog": {
+          "anees": [
+            19.034,
+            18.0392,
+            16.757,
+            16.8786,
+            16.0525
+          ],
+          "class": "overconfident"
+        }
+      },
+      "step_to_2_deg_s": {
+        "latency_0": {
+          "anees": [
+            15.6621,
+            14.7229,
+            13.3415,
+            14.1183,
+            14.1836
+          ],
+          "class": "consistent"
+        },
+        "latency_catalog": {
+          "anees": [
+            15.923,
+            14.9322,
+            13.46,
+            14.1892,
+            14.2429
+          ],
+          "class": "consistent"
+        }
+      }
+    },
+    "dof": 15,
+    "epochs_s": [
+      20.0,
+      40.0,
+      60.0,
+      90.0,
+      120.0
+    ],
+    "interval": [
+      12.863,
+      17.3248
+    ],
+    "note": "The filter does not model the IMU latency. With a changing rate the attitude lags by about delta-omega times the latency; phases with large rate changes (Ship flip, entry) need latency compensation or more process noise before the filter can be called consistent (producer, C138).",
+    "rate_profile": "0 before 10 s, linear to the final rate at 12 s, then constant, about the fixed axis of the A body rate; final rates 2 and 10 deg/s are test inputs, not vehicle values",
+    "report_only": true,
+    "runs": 40
+  },
   "imu_inputs": {
     "accel": {
       "bias_instability_m_s2_recorded_only": 0.0000490333,
@@ -258,6 +322,9 @@
       "quantum_m_s2": 0.0000186326
     },
     "filter_models_latency": false,
+    "gnss_catalog_hz": 10.0,
+    "gnss_effective_hz": 9.61538,
+    "gnss_note": "GNSS updates every round(imu_hz / gnss_hz) IMU samples; truth and filter use the same schedule",
     "gyro": {
       "bias_instability_deg_s_recorded_only": 0.0000833333,
       "bias_random_walk_deg_s_sqrt_s": 9.82094e-6,
@@ -267,6 +334,7 @@
       "noise_sigma_deg_s": 0.0279508,
       "quantum_deg_s": 0.0000611111
     },
+    "latency_note": "Cases A, B and C have constant true rate and specific force, so they are insensitive to the latency; see E_rate_step_latency.",
     "sample_rate_hz": 125.0,
     "source": "data/sensors.yaml ss_imu_rate_roll and ss_imu_accel_axial (STIM377H TS1673 rev.6, analog; D-83)"
   }
