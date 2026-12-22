@@ -44,9 +44,10 @@
 //!    the CIO; `sun_vector` and `moon_vector` count right ascension from the
 //!    equinox of date. The two origins are about 0.34° apart in 2026 (size
 //!    only, docs/duet-review/D-01-review-4.md). Passing `sun_vector` straight
-//!    to `eci_to_ecef` puts the subsolar point about 37 km off. A rotation by
-//!    GMST − ERA has to come first; it is not built here (C104 part 2, before
-//!    any caller combines them).
+//!    to `eci_to_ecef` puts the subsolar point about 37 km off. Call
+//!    `equinox_to_cio` first: it rotates by GMST − ERA, the polynomial of IERS
+//!    TN36 eq. (5.32), p. 61. The nutation part of the equation of the origins
+//!    (Δψ cos ε, below 20″) is left out; it is under the Sun's stated 1′.
 //!  - Sun and Moon directions are returned in the mean equator and equinox of
 //!    date of their formulas (USNO: obliquity of date; AA D46: fixed
 //!    obliquity terms 0.9175/0.3978). The Moon distance in metres uses the
@@ -60,6 +61,7 @@
 //!    |UT1−UTC| < 0.9 s, i.e. an ERA error below 6.6e-5 rad (review 3 item 3).
 
 use crate::check::{finite, finite_all, finite_result, non_negative, positive, InputError};
+use crate::env::constants::G0;
 use crate::math;
 use nalgebra::{Matrix3, Vector3};
 
@@ -142,15 +144,15 @@ fn r3(theta: f64) -> Matrix3<f64> {
 }
 
 /// Rotation matrix taking ECI (equator of date, x axis at the CIO) to ECEF:
-/// R3(ERA), the inverse of eq. (5.5) R(t) = R3(−ERA). Not for `sun_vector` or
-/// `moon_vector`, whose x axis is the equinox of date (see the module notes).
+/// R3(ERA), the inverse of eq. (5.5) R(t) = R3(−ERA). `sun_vector` and
+/// `moon_vector` have their x axis at the equinox: use `equinox_to_cio` first.
 pub fn eci_to_ecef_matrix(era_rad: f64) -> Result<Matrix3<f64>, InputError> {
     finite("era", era_rad)?;
     Ok(r3(era_rad))
 }
 
-/// ECI (x axis at the CIO) → ECEF position. Not for `sun_vector` or
-/// `moon_vector` (equinox of date): about 0.34° off in 2026.
+/// ECI (x axis at the CIO) → ECEF position. Vectors from `sun_vector` or
+/// `moon_vector` go through `equinox_to_cio` first (else 0.34° off in 2026).
 pub fn eci_to_ecef(r_eci: &Vector3<f64>, era_rad: f64) -> Result<Vector3<f64>, InputError> {
     finite_all("r_eci", r_eci.iter())?;
     Ok(eci_to_ecef_matrix(era_rad)? * r_eci)
@@ -160,6 +162,35 @@ pub fn eci_to_ecef(r_eci: &Vector3<f64>, era_rad: f64) -> Result<Vector3<f64>, I
 pub fn ecef_to_eci(r_ecef: &Vector3<f64>, era_rad: f64) -> Result<Vector3<f64>, InputError> {
     finite_all("r_ecef", r_ecef.iter())?;
     Ok(eci_to_ecef_matrix(era_rad)?.transpose() * r_ecef)
+}
+
+// ---- Equinox → CIO (data/earth.yaml gmst.*) ---------------------------------
+
+/// GMST − ERA polynomial [arcsec, arcsec/cy, … arcsec/cy⁵] in Julian centuries
+/// of TT since J2000.0 (IERS TN36 eq. 5.32, p. 61, IAU 2006).
+pub const GMST_MINUS_ERA_ARCSEC: [f64; 6] =
+    [0.014506, 4612.156534, 1.3915817, -0.00000044, -0.000029956, -0.0000000368];
+/// Days in a Julian century.
+const DAYS_PER_CENTURY: f64 = 36525.0;
+const ARCSEC_PER_DEG: f64 = 3600.0;
+
+/// GMST − ERA [rad] at the TT Julian date `jd_tt`: the right ascension of the
+/// CIO measured from the mean equinox of date (accumulated precession).
+pub fn gmst_minus_era(jd_tt: f64) -> Result<f64, InputError> {
+    finite("jd_tt", jd_tt)?;
+    let t = (jd_tt - JD_J2000) / DAYS_PER_CENTURY;
+    let arcsec = GMST_MINUS_ERA_ARCSEC.iter().rev().fold(0.0, |acc, c| acc * t + c);
+    let angle = (arcsec / ARCSEC_PER_DEG).to_radians();
+    finite_result("gmst_minus_era", [&angle])?;
+    Ok(angle)
+}
+
+/// Vector with right ascension from the equinox of date (`sun_vector`,
+/// `moon_vector`) → the ECI axes of `eci_to_ecef` (x axis at the CIO):
+/// R3(GMST) = R3(ERA) R3(GMST − ERA).
+pub fn equinox_to_cio(v: &Vector3<f64>, jd_tt: f64) -> Result<Vector3<f64>, InputError> {
+    finite_all("v", v.iter())?;
+    Ok(r3(gmst_minus_era(jd_tt)?) * v)
 }
 
 // ---- Geodetic ↔ ECEF -------------------------------------------------------
@@ -229,6 +260,54 @@ pub fn ecef_to_geodetic(r: &Vector3<f64>) -> Result<Geodetic, InputError> {
     let h = p * c + r.z * s - WGS84_A * (1.0 - e2 * s * s).sqrt();
     finite_result("geodetic", [lat, lon, h].iter())?;
     Ok(Geodetic { lat, lon, h })
+}
+
+/// Normal gravity at the equator of the ellipsoid γ_e [m/s²] (TR8350.2 Table 3.4).
+pub const WGS84_GAMMA_E: f64 = 9.7803253359;
+/// Normal gravity formula constant k = b γ_p / (a γ_e) − 1 (Table 3.4).
+pub const WGS84_K: f64 = 0.00193185265241;
+/// m = ω² a² b / GM (Table 3.4).
+pub const WGS84_M: f64 = 0.00344978650684;
+
+/// Normal gravity γ [m/s²] on the ellipsoid at geodetic latitude `lat` [rad]:
+/// Somigliana's closed formula, TR8350.2 eq. (4-1), p. 4-1.
+pub fn normal_gravity(lat: f64) -> f64 {
+    let s2 = math::sin(lat) * math::sin(lat);
+    WGS84_GAMMA_E * (1.0 + WGS84_K * s2) / (1.0 - wgs84_e2() * s2).sqrt()
+}
+
+/// Geopotential height [m'] at height `z` [m] above mean sea level (geoid) and
+/// geodetic latitude `lat` [rad]: ∫γ dz / 9.80665, the quantity in ERA5 and
+/// radiosonde files (US1976 instead uses gravity near latitude 45.5°
+/// everywhere). γ_h is TR8350.2 eq. (4-3), p. 4-2, integrated term by term:
+///
+///   H = γ/g₀ [z − (1 + f + m − 2f sin²φ) z²/a + z³/a²].
+///
+/// The series is taken from sea level; the undulation (tens of metres) changes
+/// γ by 1e-5. The first term left out is of order z⁴/a³: 0.02 m at 46 km, 1 m
+/// at 120 km.
+pub fn geopotential_height(z: f64, lat: f64) -> f64 {
+    let s2 = math::sin(lat) * math::sin(lat);
+    let f = 1.0 / WGS84_INV_F;
+    let x = z / WGS84_A;
+    normal_gravity(lat) / G0 * z * (1.0 - (1.0 + f + WGS84_M - 2.0 * f * s2) * x + x * x)
+}
+
+/// Height above mean sea level [m] of geopotential height `h` [m'] at `lat`:
+/// `geopotential_height` inverted by Newton's method (the slope is γ/g₀ within
+/// 4 % up to 120 km, so the error shrinks by 25 or more per iteration).
+pub fn geometric_height(h: f64, lat: f64) -> f64 {
+    let slope = normal_gravity(lat) / G0;
+    (0..INVERSE_ITERATIONS).fold(h / slope, |z, _| z + (h - geopotential_height(z, lat)) / slope)
+}
+
+/// 120 km × 0.04^14 is far below the rounding of a height in metres.
+const INVERSE_ITERATIONS: u32 = 14;
+
+/// Columns: local east, north and up unit vectors in ECEF at `g`.
+pub(crate) fn enu_to_ecef(g: &Geodetic) -> Matrix3<f64> {
+    let (sp, cp, sl, cl) = (math::sin(g.lat), math::cos(g.lat), math::sin(g.lon), math::cos(g.lon));
+    Matrix3::from_columns(&[Vector3::new(-sl, cl, 0.0), Vector3::new(-sp * cl, -sp * sl, cp), Vector3::new(cp * cl, cp * sl, sp)])
 }
 
 // ---- Gravity ----------------------------------------------------------------
@@ -329,7 +408,7 @@ fn term(f: fn(f64) -> f64, amp: f64, phase: f64, rate: f64, t: f64) -> f64 {
 
 pub fn moon_position(jd: f64) -> Result<MoonPosition, InputError> {
     finite("jd", jd)?;
-    let t = (jd - JD_J2000) / 36525.0;
+    let t = (jd - JD_J2000) / DAYS_PER_CENTURY;
     let s = math::sin;
     let c = math::cos;
     let lam = 218.32 + 481267.883 * t
@@ -367,7 +446,7 @@ pub fn unit_from_ra_dec(ra: f64, dec: f64) -> Result<Vector3<f64>, InputError> {
 }
 
 /// Moon position vector [m] (distance × WGS84 a) in the equator and EQUINOX of
-/// date. Do not pass it to `eci_to_ecef`, whose x axis is the CIO.
+/// date. Use `equinox_to_cio` before `eci_to_ecef`, whose x axis is the CIO.
 pub fn moon_vector(jd: f64) -> Result<Vector3<f64>, InputError> {
     let m = moon_position(jd)?;
     Ok(m.r_earth_radii * WGS84_A * unit_from_ra_dec(m.ra, m.dec)?)
@@ -405,7 +484,7 @@ pub const GM_SUN: f64 = 1.3271244004193938e20;
 pub const GM_MOON: f64 = 4.902800066e12;
 
 /// Sun position vector [m] (distance × au) in the equator and EQUINOX of date.
-/// Do not pass it to `eci_to_ecef`, whose x axis is the CIO.
+/// Use `equinox_to_cio` before `eci_to_ecef`, whose x axis is the CIO.
 pub fn sun_vector(jd: f64) -> Result<Vector3<f64>, InputError> {
     let s = sun_position(jd)?;
     Ok(s.r_au * AU * unit_from_ra_dec(s.ra, s.dec)?)
