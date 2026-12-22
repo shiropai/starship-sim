@@ -15,7 +15,7 @@ source_files:
   - data/vehicle.yaml
 counts:
   no_snapshot: 26
-  archived: 84
+  archived: 85
 records:
   - file: data/aero_analogs.yaml
     id: BLM1994
@@ -205,6 +205,17 @@ records:
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://aa.usno.navy.mil/faq/sun_approx
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
+    id: USNO_GAST
+    url: https://aa.usno.navy.mil/faq/GAST
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261208221925/https://aa.usno.navy.mil/faq/GAST
+    snapshot_date: 2026-12-08
+    original_url: https://aa.usno.navy.mil/faq/GAST
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://aa.usno.navy.mil/faq/GAST
     lookup_date: 2026-12-22
   - file: data/earth.yaml
     id: NASA_LIBRATE_1988
