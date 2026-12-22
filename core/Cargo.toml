@@ -230,6 +230,10 @@ name = "C50_nose_stagnation"
 path = "../tests/checkpoints/C50_nose_stagnation.rs"
 
 [[test]]
+name = "C76_axisymmetric_stagnation"
+path = "../tests/checkpoints/C76_axisymmetric_stagnation.rs"
+
+[[test]]
 name = "C76_nose_stagnation"
 path = "../tests/checkpoints/C76_nose_stagnation.rs"
 
