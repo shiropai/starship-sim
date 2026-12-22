@@ -6,7 +6,8 @@
 //! within the tolerances.
 //! C78: thrust and Isp come from the L1 Raptor 2 model (simulated), the
 //! initial state from the Flight 11 webcast just before separation (sourced /
-//! derived), the cutoff altitude from the same webcast at SECO; the
+//! derived; its speed is Earth-relative, so the rotation of the Earth is added,
+//! supervisor review 2026-12-22-c), the cutoff altitude from the same webcast at SECO; the
 //! deliberate out-of-plane error and the tolerances are numerical design
 //! values (tolerances backed by a step-refinement study). The initial mass is scanned over the whole Ship dry-mass range (ruling
 //! 13); the same scenario runs with the V3 vehicle (vehicle_v3: Raptor 3 +
@@ -14,6 +15,7 @@
 
 use nalgebra::Vector3;
 use starship_core::env::constants::R_EARTH_EQ;
+use starship_core::env::earth::WGS84_OMEGA;
 use starship_core::gnc::ascent::{try_frame, try_initial_guess, try_orbit, try_predict, try_solve, try_target_plane_normal, State, Target, Vehicle};
 
 
@@ -49,6 +51,23 @@ fn scan(vehicle_key: &str) -> (Vec<f64>, f64) {
     (pts, prop)
 }
 
+/// Speed at which the Earth's surface below `r` moves, ω × r [m/s].
+fn ground_motion(r: &Vector3<f64>) -> Vector3<f64> {
+    Vector3::new(0.0, 0.0, WGS84_OMEGA).cross(r)
+}
+
+/// Inertial velocity in the orbit plane (horizontal direction `hor`, vertical
+/// `up`) whose Earth-relative speed is `speed` at flight-path angle `fpa`.
+/// ω × r is horizontal, so both frames share the climb rate; the horizontal
+/// part x solves |x hor − ω × r| = speed cos(fpa), the larger root.
+fn inertial_velocity(r: &Vector3<f64>, hor: &Vector3<f64>, up: &Vector3<f64>, speed: f64, fpa: f64) -> Vector3<f64> {
+    let ground = ground_motion(r);
+    let along = ground.dot(hor);
+    let across2 = ground.norm_squared() - along * along;
+    let x = along + ((speed * fpa.cos()).powi(2) - across2).sqrt();
+    x * hor + speed * fpa.sin() * up
+}
+
 /// Guidance run from the separation state with initial mass `m0`; returns
 /// [apogee error m, perigee error m, inclination error deg, apogee tol,
 /// perigee tol, inclination tol, cutoff mass kg].
@@ -77,7 +96,7 @@ fn run_with(vehicle_key: &str, cycle: f64, dt: f64, m0: f64) -> [f64; 7] {
     let n0 = try_target_plane_normal(&r0, &Vector3::new(0.0, 1.0, 0.0), inc).unwrap();
     let hor = n0.cross(&up).normalize();
     let fpa = d("initial_state", "flight_path").to_radians();
-    let v0 = d("initial_state", "speed") * (fpa.cos() * hor + fpa.sin() * up) + d("initial_state", "out_of_plane_speed") * n0;
+    let v0 = inertial_velocity(&r0, &hor, &up, d("initial_state", "speed"), fpa) + d("initial_state", "out_of_plane_speed") * n0;
     let mut s = State { r: r0, v: v0, m: m0 };
     let (apogee_tol, perigee_tol, inc_tol) = (d("tolerances", "apogee"), d("tolerances", "perigee"), d("tolerances", "inclination"));
 
@@ -182,6 +201,28 @@ fn c49_tolerances_rest_on_converged_errors() {
 }
 
 #[test]
+fn c49_start_speed_is_earth_relative() {
+    // Supervisor review 2026-12-22-c section 2.1: the webcast speed is
+    // Earth-relative, so the start state must give it back once the Earth's
+    // rotation is taken off; taking it as inertial does not.
+    let a = yaml("ascent.yaml");
+    let s = |k: &str| value(&a, &format!("initial_state.{k}"));
+    let (lat, fpa) = (s("latitude").to_radians(), s("flight_path").to_radians());
+    let inc = flight11_orbit(&yaml("vehicle.yaml"), &["flights", "flight11", "orbit", "inclination"]).to_radians();
+    let r = (R_EARTH_EQ + s("altitude")) * Vector3::new(lat.cos(), 0.0, lat.sin());
+    let up = r.normalize();
+    let n = try_target_plane_normal(&r, &Vector3::new(0.0, 1.0, 0.0), inc).unwrap();
+    let hor = n.cross(&up).normalize();
+    let v = inertial_velocity(&r, &hor, &up, s("speed"), fpa);
+    let relative = |v: &Vector3<f64>| v - ground_motion(&r);
+    let as_inertial = s("speed") * (fpa.cos() * hor + fpa.sin() * up);
+    println!("C49 start: Earth-relative {:.1} m/s, inertial {:.1} m/s; reading taken as inertial gives {:.1} m/s Earth-relative", relative(&v).norm(), v.norm(), relative(&as_inertial).norm());
+    assert!((relative(&v).norm() - s("speed")).abs() < 1e-9 && v.dot(&n).abs() < 1e-9);
+    assert!((relative(&v).dot(&up) - s("speed") * fpa.sin()).abs() < 1e-9);
+    assert!((relative(&as_inertial).norm() - s("speed")).abs() > 100.0);
+}
+
+#[test]
 fn c49_largest_dry_mass_that_reaches_orbit_report_only() {
     // Supervisor note on ruling 13: bisection for the largest Ship dry mass
     // with which the target is still reached (cutoff mass >= dry mass),
@@ -190,7 +231,7 @@ fn c49_largest_dry_mass_that_reaches_orbit_report_only() {
     for key in ["vehicle", "vehicle_v3"] {
         let (points, prop) = scan(key);
         let reaches = |dry: f64| run_with(key, 2.0, 0.05, dry + prop)[6] >= dry;
-        let (mut lo, mut hi) = (160000.0, 250000.0);
+        let (mut lo, mut hi) = (160000.0, 340000.0);
         assert!(reaches(lo) && !reaches(hi));
         while hi - lo > 100.0 {
             let m = 0.5 * (lo + hi);
