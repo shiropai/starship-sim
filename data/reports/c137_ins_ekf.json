@@ -1,12 +1,37 @@
 {
   "A_matched": {
     "anees": [
-      15.8916,
-      15.4249,
-      14.2885,
-      14.7009,
-      14.5815
+      15.7023,
+      14.7088,
+      13.5471,
+      14.5836,
+      14.5462
     ],
+    "bias_random_walk": "catalog upper bound (truth and filter)",
+    "class": "consistent",
+    "dof": 15,
+    "epochs_s": [
+      20.0,
+      40.0,
+      60.0,
+      90.0,
+      120.0
+    ],
+    "interval": [
+      12.863,
+      17.3248
+    ],
+    "runs": 40
+  },
+  "A_matched_rw0": {
+    "anees": [
+      15.6503,
+      14.6421,
+      13.5184,
+      14.4939,
+      14.4948
+    ],
+    "bias_random_walk": "0 (lower end; truth and filter)",
     "class": "consistent",
     "dof": 15,
     "epochs_s": [
@@ -26,11 +51,11 @@
     "cases": {
       "gnss_truth11.55_filter20": {
         "anees": [
-          1.33532,
-          1.55342,
-          1.57618,
-          1.19382,
-          1.17367
+          1.56243,
+          2.17603,
+          1.27699,
+          1.04091,
+          0.961203
         ],
         "class": "conservative",
         "dof": 3,
@@ -42,11 +67,11 @@
       },
       "gnss_truth20_filter11.55": {
         "anees": [
-          9.97363,
-          6.56465,
-          7.1859,
-          7.32401,
-          6.88727
+          9.39908,
+          7.74293,
+          7.85547,
+          7.62917,
+          6.33999
         ],
         "class": "overconfident",
         "dof": 3,
@@ -58,11 +83,11 @@
       },
       "gnss_truth20_filter20": {
         "anees": [
-          3.57834,
-          2.84996,
-          2.76341,
-          2.61889,
-          2.54488
+          3.63649,
+          3.43841,
+          2.84129,
+          2.71682,
+          2.32181
         ],
         "class": "consistent",
         "dof": 3,
@@ -72,13 +97,13 @@
           4.09175
         ]
       },
-      "gyro_bias_truth10_filter1_deg_h": {
+      "gyro_bias_truth10x_filter1x_catalog": {
         "anees": [
-          289.26,
-          288.797,
-          288.338,
-          286.619,
-          284.686
+          289.306,
+          288.589,
+          287.31,
+          284.866,
+          277.925
         ],
         "class": "overconfident",
         "dof": 15,
@@ -100,20 +125,20 @@
   },
   "C_blackout": {
     "anees": [
-      15.5907,
-      15.2413,
-      16.3547,
-      15.9013,
-      15.0259,
-      14.7748
+      14.7251,
+      14.339,
+      15.472,
+      15.3602,
+      15.5004,
+      14.9579
     ],
     "anees_q0": [
-      15.8029,
-      16.8756,
-      79.9463,
-      577.993,
-      844.852,
-      1308.75
+      14.9267,
+      15.9777,
+      79.5194,
+      636.654,
+      912.1,
+      1375.05
     ],
     "class": "consistent",
     "class_q0": "overconfident",
@@ -133,9 +158,9 @@
     "monotone": true,
     "runs": 40,
     "sigma_pos_m": {
-      "after_resume_3s": 6.64602,
-      "end": 147.671,
-      "start": 3.65776
+      "after_resume_3s": 6.74513,
+      "end": 255.642,
+      "start": 4.54252
     },
     "source": "AAS 15-134 (NTRS 20150001919) p. 7, Orion EFT-1, analog",
     "spd": true,
@@ -144,15 +169,105 @@
       187.0
     ]
   },
+  "C_blackout_sensitivity": {
+    "epochs_s": [
+      30.0,
+      60.0,
+      120.0,
+      186.0,
+      200.0,
+      220.0
+    ],
+    "no_blackout": {
+      "anees": [
+        14.7251,
+        13.5471,
+        14.5462,
+        15.3161,
+        15.0906,
+        15.4122
+      ],
+      "class": "consistent",
+      "rms_position_error_m": [
+        4.51671,
+        3.29792,
+        3.16714,
+        3.11976,
+        2.7797,
+        3.17253
+      ],
+      "rms_sigma_pos_m": [
+        4.63826,
+        3.75636,
+        3.36996,
+        3.05672,
+        3.0107,
+        2.95963
+      ]
+    },
+    "orion_eft1_window_33_187_s": {
+      "anees": [
+        14.7251,
+        14.339,
+        15.472,
+        15.3602,
+        15.5004,
+        14.9579
+      ],
+      "class": "consistent",
+      "rms_position_error_m": [
+        4.51671,
+        19.5617,
+        94.0498,
+        251.944,
+        4.38392,
+        3.44879
+      ],
+      "rms_sigma_pos_m": [
+        4.63826,
+        19.555,
+        93.91,
+        252.326,
+        4.67642,
+        3.77196
+      ]
+    },
+    "ram_c_frequency_note": "【推導】 The critical electron density of a plasma is proportional to the square of the signal frequency (RAM C: 6.3e8 electrons/cm3 at 225.7 MHz, data/reference/blackout/sources.yaml critical_density, with the f² check there). A Ku-band link (Starlink, which SpaceX says stayed up through entry on Flights 3 and 4, not V3) needs a much higher electron density to black out than an L-band GNSS link, so Starlink staying up does not imply that GNSS does. V3 has no first-hand blackout timestamps; the window stays a scenario input.",
+    "report_only": true,
+    "window_flag": "【類比】 Orion EFT-1 (AAS 15-134, NTRS 20150001919, p. 7); not Starship"
+  },
   "D_chain": {
-    "final_pointing_deg": 0.216885,
+    "final_pointing_deg": 0.268785,
     "gimbal_limit_deg": 10.5,
-    "inverse_attitude_final_pointing_deg": 171.892,
+    "inverse_attitude_final_pointing_deg": 172.158,
     "max_applied_deg": 10.5,
-    "max_command_deg": 37.4295,
-    "nav_error_sigma": 0.448111,
-    "no_saturation_max_deg": 37.3105,
-    "saturated_steps": 320,
+    "max_command_deg": 37.5161,
+    "nav_error_sigma": 0.48522,
+    "no_saturation_max_deg": 37.5161,
+    "saturated_steps": 321,
     "spd": true
+  },
+  "imu_inputs": {
+    "accel": {
+      "bias_instability_m_s2_recorded_only": 0.0000490333,
+      "bias_random_walk_m_s2_sqrt_s": 4.16061e-6,
+      "bias_turn_on_m_s2": 0.0186326,
+      "latency_s": 0.0173,
+      "latency_samples": 2.0,
+      "noise_sigma_m_s2": 0.00447214,
+      "quantum_m_s2": 0.0000186326
+    },
+    "filter_models_latency": false,
+    "gyro": {
+      "bias_instability_deg_s_recorded_only": 0.0000833333,
+      "bias_random_walk_deg_s_sqrt_s": 9.82094e-6,
+      "bias_turn_on_deg_s": 0.00111111,
+      "latency_s": 0.0132,
+      "latency_samples": 2.0,
+      "noise_sigma_deg_s": 0.0279508,
+      "quantum_deg_s": 0.0000611111
+    },
+    "sample_rate_hz": 125.0,
+    "source": "data/sensors.yaml ss_imu_rate_roll and ss_imu_accel_axial (STIM377H TS1673 rev.6, analog; D-83)"
   }
 }
