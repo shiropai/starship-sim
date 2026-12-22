@@ -7,14 +7,15 @@ lookup:
 source_files:
   - data/aero_analogs.yaml
   - data/ascent.yaml
+  - data/earth.yaml
   - data/entry.yaml
   - data/fluid_properties.yaml
   - data/sensors.yaml
   - data/tower.yaml
   - data/vehicle.yaml
 counts:
-  no_snapshot: 21
-  archived: 84
+  no_snapshot: 26
+  archived: 88
 records:
   - file: data/aero_analogs.yaml
     id: BLM1994
@@ -157,6 +158,85 @@ records:
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://x.com/i/broadcasts/1mrGmBjyEZgJy
+    lookup_date: 2026-12-17
+  - file: data/earth.yaml
+    id: WGS84_TR8350_2
+    url: https://gis-lab.info/docs/nima-tr8350.2-wgs84fin.pdf
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261203231848/https://gis-lab.info/docs/nima-tr8350.2-wgs84fin.pdf
+    snapshot_date: 2026-12-03
+    original_url: https://gis-lab.info/docs/nima-tr8350.2-wgs84fin.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://gis-lab.info/docs/nima-tr8350.2-wgs84fin.pdf
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
+    id: EGM2008_GFC
+    url: https://icgem.gfz.de/getmodel/gfc/c50128797a9cb62e936337c890e4425f03f0461d7329b09a8cc8561504465340/EGM2008.gfc
+    status: no_snapshot
+    how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
+    queried_url: https://icgem.gfz.de/getmodel/gfc/c50128797a9cb62e936337c890e4425f03f0461d7329b09a8cc8561504465340/EGM2008.gfc
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
+    id: IERS_TN36
+    url: https://iers-conventions.obspm.fr/content/tn36.pdf
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261201202329/https://iers-conventions.obspm.fr/content/tn36.pdf
+    snapshot_date: 2026-12-01
+    original_url: https://iers-conventions.obspm.fr/content/tn36.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://iers-conventions.obspm.fr/content/tn36.pdf
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
+    id: G14_EXCERPTS
+    url: https://github.com/shiropai/starship-sim/blob/main/docs/gemini/deliverables/G-14_C104_earth_constants.md
+    status: no_snapshot
+    how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
+    queried_url: https://github.com/shiropai/starship-sim/blob/main/docs/gemini/deliverables/G-14_C104_earth_constants.md
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
+    id: USNO_SUN_APPROX
+    url: https://aa.usno.navy.mil/faq/sun_approx
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261203180813/https://aa.usno.navy.mil/faq/sun_approx
+    snapshot_date: 2026-12-03
+    original_url: https://aa.usno.navy.mil/faq/sun_approx
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://aa.usno.navy.mil/faq/sun_approx
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
+    id: NASA_LIBRATE_1988
+    url: https://ntrs.nasa.gov/citations/19890007522
+    status: no_snapshot
+    how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
+    queried_url: https://ntrs.nasa.gov/citations/19890007522
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
+    id: IAU_2015_B3
+    url: https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261204072912/https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf
+    snapshot_date: 2026-12-04
+    original_url: https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
+    id: JPL_HORIZONS_SUN
+    url: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='10'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='2026-01-01'&STOP_TIME='2026-12-31'&STEP_SIZE='73d'&TIME_TYPE='TT'&QUANTITIES='2,20'&ANG_FORMAT='DEG'&CSV_FORMAT='NO'&EXTRA_PREC='YES'
+    status: no_snapshot
+    how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
+    queried_url: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='10'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='2026-01-01'&STOP_TIME='2026-12-31'&STEP_SIZE='73d'&TIME_TYPE='TT'&QUANTITIES='2,20'&ANG_FORMAT='DEG'&CSV_FORMAT='NO'&EXTRA_PREC='YES'
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
+    id: JPL_HORIZONS_MOON
+    url: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='2026-01-01'&STOP_TIME='2026-12-31'&STEP_SIZE='73d'&TIME_TYPE='TT'&QUANTITIES='2,20'&ANG_FORMAT='DEG'&CSV_FORMAT='NO'&EXTRA_PREC='YES'
+    status: no_snapshot
+    how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
+    queried_url: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='2026-01-01'&STOP_TIME='2026-12-31'&STEP_SIZE='73d'&TIME_TYPE='TT'&QUANTITIES='2,20'&ANG_FORMAT='DEG'&CSV_FORMAT='NO'&EXTRA_PREC='YES'
     lookup_date: 2026-12-22
   - file: data/entry.yaml
     id: F10_PAGE_LAUNCH
