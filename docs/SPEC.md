@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 389 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 389**，匯出時間 2026-12-22 00:34 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 390 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 390**，匯出時間 2026-12-22 00:36 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 Nov 30, 2026 · @Nicholas
 
@@ -1489,7 +1489,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 
 Nicholas 12/4 決定（取代 12/3 的「V2 為主軸、V2 與 V3 可選」）：只做三代星艦（V3），二代（V2）的數據同樣拿來利用，最後頁面裡只有 V3。V2 飛行數據用於校準與驗證，也是 V3 缺值的推算基礎；V3 缺的值由 V2 推算並醒目標註，日後有實際數據再補上。寫法依核對 #9 S9-5。
 
-**用語**：本規格書的 V2 是 Block 2 構型（Super Heavy Block 2 + Ship Block 2，Raptor 2 與 RVac 2），已飛 Flight 7、8、10、11。V3 是 Block 3 構型（Super Heavy Block 3 + Ship V3，Raptor 3 與 RVac 3），已飛 Flight 12 到 15。§1.1 的「第二代 Ship（3 + 6，V4 / Block 4）」與這裡的 V2 不是同一個東西，不列入（Nicholas 12/4 只做 V3）。
+**用語**：本規格書的 V2 是 Block 2 構型（Super Heavy Block 2 + Ship Block 2，Raptor 2 與 RVac 2），已飛 Flight 7 到 11。Flight 9 的構型是推導值：SpaceX 的 Flight 9 頁沒有寫世代或引擎版本，只寫助推器是 Flight 7 用過的那一具；Flight 11 頁寫 Flight 11 是第二代 Starship 的最後一次飛行，Flight 12 才是第一次 V3 飛行（依據見 data/reference/flights/flight\_09.yaml）。Flight 9 不在 §16.6 的校準與驗證分配內。V3 是 Block 3 構型（Super Heavy Block 3 + Ship V3，Raptor 3 與 RVac 3），已飛 Flight 12 到 15。§1.1 的「第二代 Ship（3 + 6，V4 / Block 4）」與這裡的 V2 不是同一個東西，不列入（Nicholas 12/4 只做 V3）。
 
 1. **成品構型**：介面、任務模式與引擎台只有 V3（Raptor 3），程式預設載入 v3。V2 參數集（config\_id：block2）留在程式內部，只供校準與驗證測試（C28、C31、C34、C35、C84、C87）。開發順序：先用 V2 跑通校準流程（上升、熱分離、助推器返回捕捉、Ship 上升、再入與翻轉），再把校準後的模型套到 V3 全任務。
 2. 沒有**構型選擇器**：介面不提供 V2 或 V3 的選單（Nicholas 12/4）。模擬核心仍依 config\_id 載入 data/vehicle.yaml 的參數集；只有測試與校準工具可以指定 block2（引擎同時改用 Raptor 2），網頁固定載入 v3。

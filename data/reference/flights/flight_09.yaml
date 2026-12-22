@@ -5,7 +5,17 @@ configuration: block2
 configuration_evidence:
   derivation: '【推導】 Flight 11 page: "This was the final flight of the second-generation Starship and first generation Super Heavy booster, as well as the final launch from the current configuration of Pad 1." Flights 7-10 come before it and the Flight 12 page calls Flight 12 the first V3 flight, so Flight 9 is second-generation (Block 2).'
   source: spacex_f11
+  corroboration: 'Flight 9 mission page (CMS JSON): "The Super Heavy booster supporting the mission made the first ever reflight in the Starship program"; the page says it previously flew on Flight 7 (January 2025). The page states no generation, Block or engine version.'
+  corroboration_source: spacex_f9_mission
 sources:
+- id: spacex_f9_mission
+  publisher: SpaceX
+  url: https://content.spacex.com/api/spacex-website/missions/starship-flight-9
+  title: Starship's Ninth Flight Test
+  page_date: unversioned
+  read: '2026-12-22'
+  access: CMS JSON read through a web-fetch tool.
+  used_for: Configuration only (booster reused from Flight 7).
 - id: spacex_f9
   publisher: SpaceX
   url: https://www.spacex.com/updates/starship-flight-9
