@@ -238,10 +238,10 @@ dimensions:
     status: derived
     label: 【推導】
     unit: m
-    value: 2.0011
-    inputs: [ "data/vehicle.yaml raptor.raptor3.l1.throat_radius (RVac 3 shares it, assumption in raptor.rvac3.area_ratio)", "data/vehicle.yaml raptor.rvac3.area_ratio (calibrated to the 275 tf thrust, 81.55)" ]
+    value: 2.3
+    inputs: [ "data/vehicle.yaml raptor.raptor3.l1.throat_radius (RVac 3 shares it, assumption in raptor.rvac3.area_ratio)", "data/vehicle.yaml raptor.rvac3.area_ratio (derived from the official diameter since ruling 27, 2026-12-22; was 81.75, calibrated to the 275 tf thrust)" ]
     formula: "D_exit = 2 r_t sqrt(eps)"
-    check: "report only: 0.30 m below the official 2.3 m. The area ratio that the official diameter implies with the same throat is (1.15 / 0.1107948)^2 = 107.7. C99 is not changed here; see the PR's suggestions."
+    check: "equals the official 2.3 m by construction since ruling 27 (MA-005); before it, the thrust-fitted area ratio 81.75 gave 2.00 m."
   rvac3_area_ratio_implied_by_diameter:
     status: derived
     label: 【推導】
@@ -249,7 +249,7 @@ dimensions:
     value: 107.7
     inputs: [ rvac3_diameter, "data/vehicle.yaml raptor.raptor3.l1.throat_radius" ]
     formula: "eps = (D / 2 / r_t)^2"
-    check: "report only; valid only if RVac 3 has the Raptor 3 analog throat"
+    check: "used as raptor.rvac3.area_ratio since ruling 27; valid only if RVac 3 has the Raptor 3 analog throat"
 
   # --- not found ---
   raptor3_gimbal_pivot_official:
