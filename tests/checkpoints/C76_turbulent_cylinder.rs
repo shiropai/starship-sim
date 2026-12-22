@@ -1,4 +1,4 @@
-//! C76 part 6 — turbulent heating of the windward line of a swept cylinder
+//! C76 part 7 — turbulent heating of the windward line of a swept cylinder
 //! (NASA TR R-104 eq. (2)/(A16)) and its transition parameter R̄* (supervisor
 //! ruling 42; method in docs/findings/C50_turbulent_windward_line.md).
 //!
@@ -21,7 +21,11 @@
 //! calls "transitional"; the points with l/D ≤ 2 of fig. 12(b): "undisturbed
 //! infinite-cylinder data were obtained, except in the region near the end
 //! plates" (p. 5), the bow shock becomes parallel to the cylinder "about 2 to
-//! 3 diameters from the tip" (p. 6).
+//! 3 diameters from the tip" (p. 6), and the low values there "could be caused
+//! either by end effects or by a tendency to retain laminar flow in this
+//! region" (p. 10). So of the 34 points at 40° and 60°, 28 are judged; 6 end
+//! points are left out on the source's own ground, 4 of them outside ±25 %
+//! (accepted in ruling 43).
 //! The gates were written before the first run and not changed after it, but
 //! the commit meant to show this failed unnoticed, so git holds only the
 //! version after the run. They are not blind either: both figures, with the
@@ -186,6 +190,25 @@ fn table_of(points: &[Point]) -> Vec<Value> {
         .collect()
 }
 
+/// R̄* of the typical runs beside what each report says of its boundary layer
+/// (ruling 43 §5; supports the disturbed onset of 250, not a gate).
+fn r_star_of_the_tests() -> Value {
+    let r = |w: Tunnel, sweep: f64, re: f64| try_r_star(&PerfectAir, &case(&PerfectAir, w, sweep, re, 1.0).edge, w.t_w).unwrap().round();
+    let (d3094, r104) = (d3094_runs()[0], r104_runs()[0]);
+    let range = |sweeps: [f64; 2]| {
+        let all = csv("data/reference/c76/tr_r104_fig4.csv").into_iter().filter(|x| x[0] == "measured").map(|x| (x[1].parse::<f64>().unwrap(), x[4].parse::<f64>().unwrap()));
+        let v: Vec<f64> = all.filter(|(s, _)| sweeps.contains(s)).map(|(s, re)| r(r104, s, re)).collect();
+        [v.iter().copied().fold(f64::INFINITY, f64::min), v.iter().copied().fold(0.0, f64::max)]
+    };
+    json!([
+        { "source": "TN D-3094 60 deg, Re 1.4e5", "r_star": r(d3094, 60.0, 1.4e5), "state": "transition Reynolds number, p. 13" },
+        { "source": "TN D-3094 45 deg, Re 2.55e5", "r_star": r(d3094, 45.0, TN_REYNOLDS), "state": "transitional, p. 10" },
+        { "source": "TN D-3094 60 deg, Re 2.55e5", "r_star": r(d3094, 60.0, TN_REYNOLDS), "state": "turbulent, p. 10" },
+        { "source": "TR R-104 40 and 60 deg", "r_star_range": range([40.0, 60.0]), "state": "turbulent level, p. 7" },
+        { "source": "TR R-104 10 and 20 deg", "r_star_range": range([10.0, 20.0]), "state": "between the laminar and turbulent theory" },
+    ])
+}
+
 #[test]
 fn c76_turbulent_formula_against_measurements() {
     let no_profile = |c: &Case, t_w: f64, r: Reference| code(c, t_w, r) / PROFILE.powf(0.2);
@@ -194,9 +217,10 @@ fn c76_turbulent_formula_against_measurements() {
         try_turbulent_conductance(&PerfectAir, &try_edge(&PerfectAir, &stream).unwrap(), t_w, r).unwrap()
     };
     let mut report = json!({
-        "note": "C76 part 6 (ruling 42): turbulent swept-cylinder formula, computed/measured - 1. Gate 25 % on every judged point at the typical run and at every corner of the published conditions; the other points are reported only.",
+        "note": "C76 part 7 (ruling 42): turbulent swept-cylinder formula, computed/measured - 1. Of the 34 points at 40 and 60 deg, 28 are judged: 25 % on each at the typical run and at every corner of the published conditions. The 6 end points of TN D-3094 fig. 12(b) (l/D <= 2) are left out on the source's own ground (p. 10); 4 of them are outside 25 %. All other points are reported only. r_star: supports the transition onset, not a gate.",
         "band": BAND,
     });
+    report["r_star"] = r_star_of_the_tests();
     let mut failed = Vec::new();
     for reference in REFERENCES {
         let p = points("measured", reference, &code);

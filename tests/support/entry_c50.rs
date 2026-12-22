@@ -125,6 +125,12 @@ pub struct Setup<'a> {
 }
 
 pub fn fly(set: &Setup, nominal: &Ship, truth: &Ship, s0: State3, air: &dyn DensityModel, bank: Bank) -> Run {
+    fly_watched(set, nominal, truth, s0, air, bank, &mut |_, _, _| {})
+}
+
+/// `fly`, telling `watch` the height [m], density [kg/m³] and speed [m/s] after
+/// every step.
+pub fn fly_watched(set: &Setup, nominal: &Ship, truth: &Ship, s0: State3, air: &dyn DensityModel, bank: Bank, watch: &mut dyn FnMut(f64, f64, f64)) -> Run {
     let solve = |s: &State3, flown: f64| try_guidance(s, &nominal.aero, set.side, ENV, set.target - flown, set.h_flip, set.onboard).unwrap();
     let rho = |r: &nalgebra::Vector3<f64>| air.try_density(ellipsoid_height(r)).unwrap();
     let dt = GUIDANCE_PERIOD / f64::from(set.steps);
@@ -150,6 +156,7 @@ pub fn fly(set: &Setup, nominal: &Ship, truth: &Ship, s0: State3, air: &dyn Dens
         let (heat, q) = truth.loads(&n, air);
         heat_max = heat_max.max(heat);
         let barrel = truth.barrel_heat(rho(&n.r), n.v.norm());
+        watch(h_next, rho(&n.r), n.v.norm());
         if barrel > barrel_heat_max {
             (barrel_heat_max, heat_height) = (barrel, h_next);
         }
@@ -298,8 +305,12 @@ impl World {
     }
 
     pub fn fly_draw(&self, ship: &Ship, d: &Draw, lift: f64, bank: Bank) -> Run {
+        self.fly_draw_watched(ship, d, lift, bank, &mut |_, _, _| {})
+    }
+
+    pub fn fly_draw_watched(&self, ship: &Ship, d: &Draw, lift: f64, bank: Bank, watch: &mut dyn FnMut(f64, f64, f64)) -> Run {
         let (truth, start, air) = self.dispersed(ship, d, lift);
-        fly(&self.setup(), ship, &truth, start, &air, bank)
+        fly_watched(&self.setup(), ship, &truth, start, &air, bank, watch)
     }
 
     /// Range at bank `b` held from `s` to the flip altitude [m].

@@ -28,7 +28,7 @@ read_date: "2026-12-16"
 # 2026-12-20 (D-36): c127 added; its six NTRS records were read on 2026-12-20.
 # 2026-12-19 (round-8 merge): archive, dispersions, nozzle_separation_tp1207 and pad2_arms added; their NTRS records were read on 2026-12-19
 # (the two dispersions records already listed elsewhere were not read again).
-# 2026-12-23 (C76 part 6): four sources added to c76; the three NTRS records were read on 2026-12-23.
+# 2026-12-23 (C76 part 7): four sources added to c76; the three NTRS records were read on 2026-12-23.
 updated: "2026-12-23"
 
 project:
@@ -312,7 +312,7 @@ reference:
       - { id: c76_ntrs_19660002863, title: "Bushnell, D. M., Interference heating on a swept cylinder in region of intersection with a wedge at Mach number 8 (1965)", ntrs: "19660002863", url: "https://ntrs.nasa.gov/citations/19660002863", used_in: [data/reference/c76/capture.md, data/reference/c76/tn_d3094_fig12.csv], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19660002863" }, attribution: ntrs }
       - { id: c76_ntrs_19980037838, title: "Coleman, Colin P., Boundary Layer Transition in the Leading Edge Region of a Swept Cylinder in High Speed Flow (1998)", ntrs: "19980037838", url: "https://ntrs.nasa.gov/citations/19980037838", used_in: [data/reference/c76/capture.md], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19980037838" }, attribution: ntrs }
       - { id: c76_ntrs_20000081770, title: "Coleman, Colin P., Poll, D. I. A., Attachment-Line Transition Due to Roughness on a 76 Degree Swept Cylinder at Mach 1.6 (1998)", ntrs: "20000081770", url: "https://ntrs.nasa.gov/citations/20000081770", used_in: [data/reference/c76/capture.md], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20000081770" }, attribution: ntrs }
-      - { id: c76_tr_r104, title: "Beckwith, I. E., Gallagher, J. J., Local Heat Transfer and Recovery Temperatures on a Yawed Cylinder at a Mach Number of 4.15 and High Reynolds Numbers, NASA TR R-104 (1961)", url: "https://archive.org/details/DTIC_ADA377149", used_in: [data/reference/c76/capture.md, data/reference/c76/tr_r104_fig4.csv], rights: { status: 待查證, reason: "NTRS 沒有找到這份報告的紀錄；NASA 自己的技術報告，但沒有讀到寫明條款的頁面（2026-12-23）。" }, attribution: web }
+      - { id: c76_tr_r104, title: "Beckwith, I. E., Gallagher, J. J., Local Heat Transfer and Recovery Temperatures on a Yawed Cylinder at a Mach Number of 4.15 and High Reynolds Numbers, NASA TR R-104 (1961)", url: "https://archive.org/details/DTIC_ADA377149", used_in: [data/reference/c76/capture.md, data/reference/c76/tr_r104_fig4.csv], rights: { status: 待查證, reason: "NTRS 沒有找到這份報告的紀錄；NASA 自己的技術報告，但沒有讀到寫明條款的頁面（2026-12-23）。", facts_only_confirmed: docs/reviews/ruling-2026-12-23-43-c76-turbulent-validation.md }, attribution: web }
 
   - path: data/reference/c80
     kind: directory

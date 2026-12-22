@@ -722,7 +722,40 @@
       }
     ]
   },
-  "note": "C76 part 6 (ruling 42): turbulent swept-cylinder formula, computed/measured - 1. Gate 25 % on every judged point at the typical run and at every corner of the published conditions; the other points are reported only.",
+  "note": "C76 part 7 (ruling 42): turbulent swept-cylinder formula, computed/measured - 1. Of the 34 points at 40 and 60 deg, 28 are judged: 25 % on each at the typical run and at every corner of the published conditions. The 6 end points of TN D-3094 fig. 12(b) (l/D <= 2) are left out on the source's own ground (p. 10); 4 of them are outside 25 %. All other points are reported only. r_star: supports the transition onset, not a gate.",
+  "r_star": [
+    {
+      "r_star": 231.0,
+      "source": "TN D-3094 60 deg, Re 1.4e5",
+      "state": "transition Reynolds number, p. 13"
+    },
+    {
+      "r_star": 280.0,
+      "source": "TN D-3094 45 deg, Re 2.55e5",
+      "state": "transitional, p. 10"
+    },
+    {
+      "r_star": 311.0,
+      "source": "TN D-3094 60 deg, Re 2.55e5",
+      "state": "turbulent, p. 10"
+    },
+    {
+      "r_star_range": [
+        656.0,
+        1421.0
+      ],
+      "source": "TR R-104 40 and 60 deg",
+      "state": "turbulent level, p. 7"
+    },
+    {
+      "r_star_range": [
+        223.0,
+        648.0
+      ],
+      "source": "TR R-104 10 and 20 deg",
+      "state": "between the laminar and turbulent theory"
+    }
+  ],
   "wall": {
     "authors_lines": [
       {

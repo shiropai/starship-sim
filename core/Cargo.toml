@@ -166,6 +166,10 @@ name = "C50_entry_guidance"
 path = "../tests/checkpoints/C50_entry_guidance.rs"
 
 [[test]]
+name = "C50_barrel_turbulent"
+path = "../tests/checkpoints/C50_barrel_turbulent.rs"
+
+[[test]]
 name = "C50_feedback"
 path = "../tests/checkpoints/C50_feedback.rs"
 

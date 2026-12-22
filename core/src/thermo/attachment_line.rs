@@ -1,5 +1,5 @@
 //! Turbulent heating and transition on the windward line of a swept cylinder
-//! (C76 part 6, used by C50; supervisor rulings 41 and 42; method in
+//! (C76 part 7, used by C50; supervisor rulings 41 and 42; method in
 //! docs/findings/C50_turbulent_windward_line.md).
 //!
 //! Heating: Beckwith & Gallagher, NASA TR R-104 (1961), eq. (2) p. 7 and
@@ -150,6 +150,8 @@ pub struct Edge {
     /// Static enthalpy, h∞ + ½(V cos Λ)² [J/kg].
     pub enthalpy: f64,
     pub total_enthalpy: f64,
+    /// Viscosity at the total enthalpy, μ₀ of eq. (2) [Pa·s].
+    pub total_viscosity: f64,
     /// Turbulent recovery enthalpy [J/kg].
     pub recovery_enthalpy: f64,
     pub temperature: f64,
@@ -177,6 +179,7 @@ pub fn try_edge(air: &dyn AirProperties, s: &Stream) -> Result<Edge, InputError>
         spanwise: s.speed * sin(s.sweep),
         enthalpy,
         total_enthalpy,
+        total_viscosity: air.viscosity(air.temperature(total_enthalpy, s.p_s)?, s.p_s)?,
         recovery_enthalpy: enthalpy + pow(PRANDTL, 1.0 / 3.0) * (total_enthalpy - enthalpy),
         temperature,
         gradient,
@@ -203,11 +206,10 @@ pub fn try_turbulent_conductance(air: &dyn AirProperties, e: &Edge, t_w: f64, re
         Reference::Edge => e.temperature,
     };
     let rho_mu = air.density(t_r, e.pressure)? * air.viscosity(t_r, e.pressure)?;
-    let mu_0 = air.viscosity(air.temperature(e.total_enthalpy, e.pressure)?, e.pressure)?;
     let g = pow(PRANDTL, -2.0 / 3.0)
         * pow(FRICTION_A * rho_mu, 0.8)
         * pow(PROFILE * e.gradient, 0.2)
-        * pow(mu_0, -0.6)
+        * pow(e.total_viscosity, -0.6)
         * pow(e.spanwise, 0.6);
     finite_result("conductance", &[g])?;
     Ok(g)

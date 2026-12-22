@@ -64,7 +64,7 @@
 //! no longer decides. NOT JUDGED: the stagnation point of the nose, whose
 //! radius has no source; while that is so the heat flux criterion is not
 //! passed, whatever the barrel gives. LAMINAR ONLY (ruling 41): "below" means
-//! the laminar barrel is below; turbulent heating (C76 part 6) is not included
+//! the laminar barrel is below; turbulent heating (C76 part 7) is not included
 //! yet. The ratio of the two models depends on
 //! the angle of attack only (0.62 at 64°, 0.25 at 28°, 0.36 at 38°), so what
 //! the change does to the peaks could be told from the earlier report; it is

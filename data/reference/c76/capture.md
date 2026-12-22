@@ -109,7 +109,7 @@ rerun): Pr 0.7 and Pr 1, every tabulated point within ±25 %. Result
 2026-12-19: Pr 0.7 1.023 – 1.038, Pr 1 0.873 – 0.981; the pre-D-81 eq. (41)
 law gave Pr 0.7 1.083 – 1.289 and is the counterexample.
 
-## Part 6: turbulent windward line (ruling 42, 2026-12-23)
+## Part 7: turbulent windward line (ruling 42, 2026-12-23)
 
 Files: `tr_r104_fig4.csv` and `tn_d3094_fig12.csv` (digitized; method and reading error in their headers),
 `equilibrium_air.csv` (NASA CEA v3, written by `tools/equilibrium_air_table.py`). Read from page images, not from
@@ -138,6 +138,13 @@ Eq. (A16), report p. 19:
 Reference state, report p. 19, below eq. (A17): the reference quantities "were evaluated at the wall temperature
 for comparison with the experimental data of the present report". In general r is "some reference point within the
 boundary layer" (p. 18, below eq. (A5)). TN D-3094 p. 10 takes "the local value external to the boundary layer".
+
+End region of TN D-3094 fig. 12(b), p. 10: the low heat transfer at the left of the curve "could be caused either
+by end effects or by a tendency to retain laminar flow in this region". Of the 34 points at 40 and 60 deg, 28 are
+judged; the 6 points with l/D <= 2 are left out on this ground, and 4 of those are outside 25 %.
+
+Transition in TN D-3094, p. 13: undisturbed cylinder at 60 deg "approximately 1.4 x 10^5" (fig. 17(b)), "close to
+that" at 45 deg (fig. 16(b)).
 
 Transition, TM-1998-112224 section 1.3.2: p. 11, Poll's correlation with a gross disturbance begins at R* = 250 and
 is complete at 384; p. 12, without trip wires "attachment-line transition occurred at" R_inf,D = 0.7-0.8e6
