@@ -35,15 +35,12 @@ fn day_of_year(y: i32, m: u32, d: u32) -> i32 {
 }
 
 /// Day inputs of one flight's entry, read from data/entry.yaml
-/// (space_weather and interface_states). The entry date is the one the
-/// f107 note states ("... the day before the entry day YYYY-MM-DD UTC").
+/// (space_weather and interface_states). The entry date is its msis_day.
 fn space_weather(flight: &str) -> SpaceWeather {
     let e = yaml("data/entry.yaml");
     let sw = &e["space_weather"][flight];
     let v = |k: &str| sw[k]["value"].as_f64().unwrap();
-    let note = sw["f107"]["note"].as_str().unwrap();
-    let i = note.find("entry day ").expect("f107 note names the entry day") + "entry day ".len();
-    let date = &note[i..i + 10];
+    let date = sw["msis_day"].as_str().expect("msis_day");
     let (y, m, d) = (date[0..4].parse().unwrap(), date[5..7].parse().unwrap(), date[8..10].parse().unwrap());
     let t_plus = e["interface_states"][flight]["t_plus"]["value"].as_f64().unwrap();
     let sec = (v("launch_utc_seconds_of_day") + t_plus).rem_euclid(86_400.0);

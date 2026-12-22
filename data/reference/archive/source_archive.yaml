@@ -1,6 +1,6 @@
 # 由 tools/c62_archive_lookup.mjs 產生（Duet D-60，C62 第 1 部分）。不要手改；改來源後重跑工具。
 lookup:
-  date: 2026-12-19
+  date: 2026-12-22
   status: ran
   method: Wayback Availability JSON API（https://archive.org/wayback/available，說明：https://archive.org/help/wayback_api.php），每個網址查一次最近的快照；只讀既有快照，不送出存檔請求。
   limits: API 只回傳一個快照；no_snapshot 表示查詢當天這個 API 沒有回傳 2xx 快照，不代表 Internet Archive 一定沒有存檔。
@@ -14,8 +14,8 @@ source_files:
   - data/vehicle.yaml
 counts:
   no_snapshot: 21
-  archived: 71
-  unverified: 4
+  archived: 74
+  unverified: 1
 records:
   - file: data/aero_analogs.yaml
     id: BLM1994
@@ -52,15 +52,20 @@ records:
   - file: data/aero_analogs.yaml
     id: BIBB2011
     url: https://ntrs.nasa.gov/api/citations/20110013644/downloads/20110013644.pdf
-    status: unverified
-    label: 【找不到】
-    reason: 新增或改過網址的來源，尚未查詢；執行 --query 更新。
+    status: archived
+    snapshot_url: http://web.archive.org/web/20251223222057/https://ntrs.nasa.gov/api/citations/20110013644/downloads/20110013644.pdf
+    snapshot_date: 2025-12-23
+    original_url: https://ntrs.nasa.gov/api/citations/20110013644/downloads/20110013644.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://ntrs.nasa.gov/api/citations/20110013644/downloads/20110013644.pdf
+    lookup_date: 2026-12-22
   - file: data/aero_analogs.yaml
     id: JIANG2022
     url: https://www.mdpi.com/1099-4300/24/6/836
     status: unverified
     label: 【找不到】
-    reason: 新增或改過網址的來源，尚未查詢；執行 --query 更新。
+    reason: "2026-12-22 查詢 archive.org 失敗四次（timeout: client timeout at 5.0 seconds）。"
   - file: data/aero_analogs.yaml
     id: SCOTT2000
     url: https://ntrs.nasa.gov/citations/20110000799
@@ -97,9 +102,14 @@ records:
   - file: data/aero_analogs.yaml
     id: DWW2008
     url: https://ntrs.nasa.gov/api/citations/20080048218/downloads/20080048218.pdf
-    status: unverified
-    label: 【找不到】
-    reason: 新增或改過網址的來源，尚未查詢；執行 --query 更新。
+    status: archived
+    snapshot_url: http://web.archive.org/web/20240421222506/https://ntrs.nasa.gov/api/citations/20080048218/downloads/20080048218.pdf
+    snapshot_date: 2024-04-21
+    original_url: https://ntrs.nasa.gov/api/citations/20080048218/downloads/20080048218.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://ntrs.nasa.gov/api/citations/20080048218/downloads/20080048218.pdf
+    lookup_date: 2026-12-22
   - file: data/aero_analogs.yaml
     id: SLS_PINIER2014
     url: https://ntrs.nasa.gov/api/citations/20140008834/downloads/20140008834.pdf
@@ -114,9 +124,14 @@ records:
   - file: data/aero_analogs.yaml
     id: SHEA2020
     url: https://ntrs.nasa.gov/api/citations/20200002382/downloads/20200002382.pdf
-    status: unverified
-    label: 【找不到】
-    reason: 新增或改過網址的來源，尚未查詢；執行 --query 更新。
+    status: archived
+    snapshot_url: http://web.archive.org/web/20231119194048/https://ntrs.nasa.gov/api/citations/20200002382/downloads/20200002382.pdf
+    snapshot_date: 2023-11-19
+    original_url: https://ntrs.nasa.gov/api/citations/20200002382/downloads/20200002382.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://ntrs.nasa.gov/api/citations/20200002382/downloads/20200002382.pdf
+    lookup_date: 2026-12-22
   - file: data/ascent.yaml
     id: JSR850
     url: https://planet4589.org/space/jsr/back/news.850.txt

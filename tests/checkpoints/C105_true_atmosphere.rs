@@ -123,22 +123,22 @@ fn space_weather_source_in(e: &serde_yaml::Value, flight: u32) -> (u32, Option<&
 }
 
 /// NRLMSISE-00 day inputs of a flight from data/entry.yaml (see module notes).
-/// The day and second are the entry day and launch second where entry.yaml
-/// has them (Flights 10, 11, 13, 15); D-97's flights are given for the UTC
-/// day of liftoff, whose date and time are in the ERA5 flight-day file.
+/// The day is msis_day (entry day for Flights 10, 11, 13 and 15, liftoff day
+/// for the others). The second is the launch second where entry.yaml has one,
+/// otherwise the liftoff time of the ERA5 flight-day file, whose date must be
+/// msis_day.
 fn space_weather(flight: u32) -> SpaceWeather {
     let key = format!("flight{}", space_weather_source(flight).0);
     let e = yaml("data/entry.yaml");
     let sw = &e["space_weather"][key.as_str()];
     let v = |k: &str| sw[k]["value"].as_f64().unwrap();
-    let note = sw["f107"]["note"].as_str().unwrap();
-    let (date, sec) = if sw["launch_utc_seconds_of_day"].is_mapping() {
-        let i = note.find("entry day ").unwrap() + "entry day ".len();
-        (note[i..i + 10].to_string(), v("launch_utc_seconds_of_day"))
+    let date = sw["msis_day"].as_str().unwrap();
+    let sec = if sw["launch_utc_seconds_of_day"].is_mapping() {
+        v("launch_utc_seconds_of_day")
     } else {
         let t = liftoff_utc(flight);
-        assert!(sw["f107a"]["note"].as_str().unwrap().contains(&t[0..10]), "flight {flight}: inputs are not for the liftoff day {t}");
-        (t[0..10].to_string(), 3600.0 * t[11..13].parse::<f64>().unwrap() + 60.0 * t[14..16].parse::<f64>().unwrap())
+        assert_eq!(date, &t[0..10], "flight {flight}: inputs are not for the liftoff day");
+        3600.0 * t[11..13].parse::<f64>().unwrap() + 60.0 * t[14..16].parse::<f64>().unwrap()
     };
     let (y, m, d) = (date[0..4].parse().unwrap(), date[5..7].parse().unwrap(), date[8..10].parse().unwrap());
     SpaceWeather { iyd: (y % 100) * 1000 + day_of_year(y, m, d), sec, f107a: v("f107a"), f107: v("f107"), ap: [v("ap"); 7] }
