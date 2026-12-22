@@ -326,6 +326,10 @@ name = "C127_acoustics_eldred"
 path = "../tests/checkpoints/C127_acoustics_eldred.rs"
 
 [[test]]
+name = "C140_bias_spec"
+path = "../tests/checkpoints/C140_bias_spec.rs"
+
+[[test]]
 name = "C93_coeff_table_alloc"
 path = "../tests/checkpoints/C93_coeff_table_alloc.rs"
 

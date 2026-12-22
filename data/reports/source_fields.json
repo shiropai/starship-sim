@@ -1,6 +1,6 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 101,
+ "total": 105,
  "missing_counts": {
   "title": 0,
   "publisher": 2,
@@ -9,7 +9,7 @@
   "read": 54,
   "url_not_http": 0
  },
- "complete": 36,
+ "complete": 40,
  "sources": [
   {
    "file": "data/aero_analogs.yaml",
@@ -1119,6 +1119,33 @@
   },
   {
    "file": "data/sensors.yaml",
+   "id": "NASA_CR2008_215281",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": "NASA"
+    },
+    "date": {
+     "field": "date",
+     "hint": "2008"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": "2026-12-18"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
    "id": "NASA_TDRWP_2019",
    "fields": {
     "title": {
@@ -1283,6 +1310,33 @@
   },
   {
    "file": "data/sensors.yaml",
+   "id": "SAFRAN_STIM377H_PRODUCT",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": "date",
+     "hint": "2025-11-21"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": "2026-12-18"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
    "id": "SCHUMANN_1999",
    "fields": {
     "title": {
@@ -1310,6 +1364,33 @@
   },
   {
    "file": "data/sensors.yaml",
+   "id": "STIM377H_TS1673_R6",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": "date",
+     "hint": "2024"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": "2026-12-19"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
    "id": "TABER_2911",
    "fields": {
     "title": {
@@ -1331,6 +1412,33 @@
     "read": {
      "field": null,
      "hint": "2026-12-05"
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/sensors.yaml",
+   "id": "TABER_2911_2003",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": "date",
+     "hint": "2003-12-10"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": "read",
+     "hint": null
     }
    },
    "missing": []
