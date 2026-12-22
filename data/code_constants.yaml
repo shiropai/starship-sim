@@ -139,6 +139,8 @@ literals:
   core/src/tower/supervisor.rs:
     "0.01": { count: 1, kind: numerical, why: "Supervisor cycle 10 ms (spec §6.5)" }
     "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
+  core/src/mission/ascent.rs:
+    "86_400.0": { count: 1, kind: unit, why: "seconds to days for the Earth Rotation Angle" }
   core/src/nozzle_flow/separation.rs:
     "0.4": { count: 1, kind: analog, ref: "Summerfield criterion p_i/p_a = 0.4, a guideline for pc/pa 15-20 from other engines' tests: Schmucker, NASA TM-77396 (1984, NTRS 19840011402) p. 37 eq. (7) (C133)" }
     "15.0": { count: 1, kind: sourced, ref: "Lower edge of the Summerfield range pc/pa = 15: NASA TM-77396 p. 37 (C133)" }

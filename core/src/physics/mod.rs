@@ -7,4 +7,4 @@ pub mod rk4;
 pub use contact::{contact_signature, plane_contact, ContactLoads, ContactParams, Plane};
 pub use rigid_body::{try_derivative, BodyDeriv, BodyState, Loads};
 pub(crate) use rigid_body::derivative;
-pub use rk4::{rk4_step, rk4_substeps, rk4_substeps_events};
+pub use rk4::{try_rk4_step, rk4_step, rk4_substeps, rk4_substeps_events};

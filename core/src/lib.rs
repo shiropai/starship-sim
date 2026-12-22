@@ -15,6 +15,7 @@ pub mod bench;
 pub mod check;
 pub mod determinism;
 pub mod math;
+pub mod mission;
 pub mod raptor;
 pub mod sensors;
 pub mod thermo;
