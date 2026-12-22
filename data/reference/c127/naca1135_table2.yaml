@@ -1,0 +1,19 @@
+# NACA Report 1135 (Ames Research Staff, 1953), "Equations, Tables, and
+# Charts for Compressible Flow", NTRS 19930091059, Table II (gamma = 7/5).
+# Transcribed from the page images: report pp. 634-637 (PDF pp. 23-26).
+# [M, p/p_t, nu (deg)]; p/p_t entries printed with "-1"/"-2" are x10^-1/x10^-2.
+source:
+  title: "Equations, Tables, and Charts for Compressible Flow"
+  publisher: NACA
+  report: Report 1135
+  date: 1953
+  url: https://ntrs.nasa.gov/api/citations/19930091059/downloads/19930091059.pdf
+  sha256: 1971643025181d1216b0b0a359d2a5a3adf5d254d3e158e19ba880b368b86e53
+gamma: 1.4
+rows:
+  - { mach: 1.25, p_over_pt: 0.3861, nu_deg: 4.830, page: 634 }
+  - { mach: 1.50, p_over_pt: 0.2724, nu_deg: 11.905, page: 634 }
+  - { mach: 2.00, p_over_pt: 0.1278, nu_deg: 26.380, page: 634 }
+  - { mach: 2.50, p_over_pt: 0.05853, nu_deg: 39.124, page: 635 }
+  - { mach: 3.00, p_over_pt: 0.02722, nu_deg: 49.757, page: 635 }
+  - { mach: 4.00, p_over_pt: 0.006586, nu_deg: 65.785, page: 637 }
