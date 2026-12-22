@@ -1,5 +1,12 @@
 //! C127 (D-36): plume shock structure from simulator pressures.
 //!
+//! Pass: Prandtl–Meyer angle, isentropic Mach number and initial boundary
+//! angle agree with NACA 1135 Table II within the rounding of its printed
+//! digits; every case outside the tested range and every overexpanded exit
+//! returns OutsideCorrelation; illegal inputs return errors; the Mach disk
+//! keeps its "unverified" status and flags. The Mach disk distance itself is
+//! report only: no source gives a tolerance.
+//!
 //! What is checked:
 //! (1) Mach disk distance vs the sonic-nozzle measurements of NASA TR R-6
 //!     Fig. 8(a) (digitized 【推導】, data/reference/c127/tr_r6_fig8a.yaml)
