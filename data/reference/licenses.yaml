@@ -52,6 +52,12 @@ terms:
     pdf_sha256: "575f4b269ea2c7c963573e4e9b8f40288e3a78442b19ef6dafdc9f4bfd52eb4a"
     page_pdf: 3
     quote: "Environmental data and information produced by NOAA or any Federal agency are available fully and openly to data users unless explicitly exempt from release by Federal law, regulation or policy. These data are in the public domain in the United States."
+  natural_earth_terms:
+    title: "Natural Earth, Terms of Use"
+    publisher: "Natural Earth (naturalearthdata.com)"
+    url: "https://www.naturalearthdata.com/about/terms-of-use/"
+    read: "2026-12-22 (Duet D-108)"
+    quote: "All versions of Natural Earth raster + vector map data found on this website are in the public domain."
 
 attribution_formats:
   ntrs: "Author(s), Title, report or publication, date, NTRS <id>, https://ntrs.nasa.gov/citations/<id> (as in each data file header)."
@@ -429,6 +435,24 @@ reference:
         used_in: [data/reference/nrlmsise00/nrlmsise00_output.txt, data/reference/nrlmsise00/README.md]
         rights: { status: 待查證, reason: "No licence or terms statement was read for the NRLMSISE-00 Fortran distribution on SPDF; the output file is stored unmodified." }
         attribution: "J. M. Picone, A. E. Hedin, D. P. Drob (NRL), NRLMSISE-00, distributed by NASA SPDF, URL above."
+
+  - path: data/reference/ocean_limits
+    kind: directory
+    items:
+      - id: iho_s23_ed3_1953
+        title: "International Hydrographic Organization, Limits of Oceans and Seas, Special Publication No. 23, 3rd edition (1953)"
+        url: "https://iho.int/uploads/user/pubs/standards/s-23/S-23_Ed3_1953_EN.pdf"
+        other_urls: ["https://iho.int/en/standards-and-specifications"]
+        used_in: [data/reference/ocean_limits/s23_indian_ocean.json, data/reference/ocean_limits/README.md]
+        rights: { status: 待查證, reason: "The scanned PDF carries no copyright or licence statement and IHO's terms of use were not read; only the limits of the Indian Ocean and its neighbouring seas are restated, with page numbers." }
+        attribution: "IHO, Limits of Oceans and Seas, S-23, 3rd ed., 1953, sections 39, 42, 43, 45, 48 and 62 (printed pp. 20-36)."
+      - id: natural_earth_10m_land
+        title: "Natural Earth, 1:10m Physical Vectors, Land (ne_10m_land), version 5.1.1"
+        url: "https://naciscdn.org/naturalearth/10m/physical/ne_10m_land.zip"
+        other_urls: ["https://www.naturalearthdata.com/downloads/10m-physical-vectors/", "https://www.naturalearthdata.com/about/terms-of-use/"]
+        used_in: [data/reference/ocean_limits/natural_earth.json, data/reference/ocean_limits/indian_ocean_ring.json, data/reference/ocean_limits/indian_ocean_grid.csv, data/reference/ocean_limits/README.md]
+        rights: { status: public_domain_us, evidence: natural_earth_terms, evidence_url: "https://www.naturalearthdata.com/about/terms-of-use/" }
+        attribution: "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
 
   - path: data/reference/pad2_arms
     kind: directory
