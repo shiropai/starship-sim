@@ -177,7 +177,7 @@
 | C100 | entry.yaml 的 17 個佔位值（規格書 §16.9） | 進行中 | `tests/checkpoints/C100_entry_placeholders.test.ts`（D-21 已合併；整合屬 C76） | 派工進度見檔頭總覽 |
 | C105 | 大氣與風（規格書 §16.9） | 進行中 | `tests/checkpoints/C105_atmosphere_transition.rs`、`tests/checkpoints/C105_igra_compare.test.ts`、`tests/checkpoints/C105_wind_turbulence.rs`、`tests/checkpoints/C105_true_atmosphere.rs`、`tests/checkpoints/C105_flight_environment.rs`（D-16、D-18、D-72、D-85、D-86 已合併；D-39 進行中） | 派工進度見檔頭總覽 |
 | C126 | 環境與相機（規格書 §16.9） | 進行中 | `tests/checkpoints/C126_terrain.test.ts`（D-20 已合併） | 用 G-31 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
-| C127 | 特效與音效（規格書 §16.9） | 進行中 | —（Duet D-36 已合併，測試檔是 C127_plume_mach_disk.rs，但檔頭沒寫 Pass 條件，C56 不收；製作端補上後再列出。D-49、D-109 的測試還在 duet 分支） | 第 1 部分羽流物理；用 G-30 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
+| C127 | 特效與音效（規格書 §16.9） | 進行中 | `tests/checkpoints/C127_plume_mach_disk.rs`（D-36）。D-49、D-109 的測試還在 duet 分支 | 第 1 部分羽流物理；用 G-30 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
 | C132 | TPS 傳導與熱滲入（規格書 §16.9） | 進行中 | —（Duet D-25；測試在 duet 分支，合併後列出） | 第 1 部分 TPS 傳導獨立模組，打勾要等 C108 與 C76 接線；用 G-28 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
 | C115 | 全任務 E2E（規格書 §16.9） | 進行中 | —（Duet D-50；測試在 duet 分支，合併後列出） | 第 0 部分軌道根數工具；派工進度見檔頭總覽 |
 | C116 | 非理想環境蒙地卡羅（規格書 §16.9） | 進行中 | —（Duet D-57；測試在 duet 分支，合併後列出） | 第 0 部分統計工具；派工進度見檔頭總覽 |
