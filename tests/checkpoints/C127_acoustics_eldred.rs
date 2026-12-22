@@ -1,6 +1,9 @@
 //! C127 part 2 (Duet D-49): SP-8072 launch-noise module, checked on its own.
 //! Sound effects only; not wired into the flight physics.
 //!
+//! Pass: items 1 to 7 below hold. Items 8 and 9 only keep two validation
+//! records true to the code; neither of the two validations passed.
+//!
 //! Checks and their bases (thresholds fixed before running unless marked):
 //!  1. Fig. 5 peak: the table's maximum lies at St 0.02 ± one table step, as
 //!     the text says ("the peak ... at a Strouhal number of about 0.02",
