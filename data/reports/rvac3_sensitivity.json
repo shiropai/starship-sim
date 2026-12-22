@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "case": "adopted (MA-005): own chamber pressure",
+      "cf_efficiency": 0.9644,
+      "chamber_pressure_bar": 353.05,
+      "isp_vac_s": 368.65,
+      "mass_flow_kg_s": 746.0,
+      "ship_v3_isp_vac_s": 359.07,
+      "throat_radius_m": 0.11079
+    },
+    {
+      "case": "(a) nozzle efficiency",
+      "cf_efficiency": 0.9537,
+      "chamber_pressure_bar": 357.04,
+      "isp_vac_s": 364.58,
+      "mass_flow_kg_s": 754.34,
+      "ship_v3_isp_vac_s": 357.09,
+      "throat_radius_m": 0.11079
+    },
+    {
+      "case": "(b) own throat",
+      "cf_efficiency": 0.9644,
+      "chamber_pressure_bar": 357.04,
+      "isp_vac_s": 368.84,
+      "mass_flow_kg_s": 745.64,
+      "ship_v3_isp_vac_s": 359.16,
+      "throat_radius_m": 0.11015
+    }
+  ],
+  "note": "Report only (supervisor ruling 27, MA-005): RVac 3 at 2,697 kN and 2.3 m exit diameter. Public data cannot tell whether the 1.1 % difference to the sea-level engine lies in the pressure, the nozzle efficiency or the throat. ship_v3_isp_vac_s: three Raptor 3 and three RVac 3 in vacuum. Any Ship V3 payload or dry-mass result carries the range from the adopted case to case (a)."
+}

@@ -1479,7 +1479,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | A10 | 進入介面狀態（C76） | 不校準 | 不適用 | 無 | V2：Flight 10（供 A4 校準）、Flight 11（供 A4 驗證）；V3：Flight 13、15，Flight 12 只供故障案例。各自只用於同一次飛行 | 只報告；記錄量測不確定度 | 核對 #8 S8-5 |
 | A12 | ONERA M6 機翼（C13） | 無 | 風洞數據：Schmitt & Charpin（AGARD AR-138；NPARC 2308） | 無 | 同一實驗的來流條件 | 各站 mean \|ΔCp\| ≤ sim.cfd\_validation\_mean\_abs\_dcp（0.10，跑之前固定） | 核對 #8 S8-5 |
 | A14 | Raptor 2019 引擎質量流率（C26） | 無（不使用任何校準值） | FAA 2019：525.0 kg/s | 無 | Pc 253 bar、喉部、c\* 效率 | ±3%（ṁ = Pc·A\*/c\*，與 CF 無關） | 核對 #4 S4-1 |
-| A15 | Raptor 3 推力重現（C25、C46、C47、M8、§11.2） | 第 1.2 節有來源的推力：raptor3.thrust\_sl、rvac3.thrust\_vac | 無留出數據 | raptor.raptor3.l1.chamber\_pressure\_100、raptor.rvac3.area\_ratio | 無 | 求解器收斂（殘差 ≤ 1e−6），不是驗證 | 程式審查 1 P1-2；類比輸入：raptor3.l1.throat\_radius、nozzle\_area\_ratio、cstar\_efficiency（analog of 2019 引擎，程式審查 4 R4-1）；Raptor 2 留出驗證無法執行（Pc、喉部未公開） |
+| A15 | Raptor 3 推力重現（C25、C46、C47、M8、§11.2） | 第 1.2 節有來源的推力：raptor3.thrust\_sl、rvac3.thrust\_vac | 無留出數據 | raptor.raptor3.l1.chamber\_pressure\_100、raptor.rvac3.chamber\_pressure\_100 | 無 | 求解器收斂（殘差 ≤ 1e−6），不是驗證 | 程式審查 1 P1-2；類比輸入：raptor3.l1.throat\_radius、nozzle\_area\_ratio、cstar\_efficiency（analog of 2019 引擎，程式審查 4 R4-1）；Raptor 2 留出驗證無法執行（Pc、喉部未公開） |
 | A16 | CF 效率 0.964 | 由 FAA 349.6 s（真空）推導 | 無 | 無（推導值） | 無 | 不作驗證；349.6 s 是 cf\_efficiency 的 derived\_from，C52 禁止再拿來驗證 | 程式審查 3 R3-1 |
 | A17 | Raptor 2 推力重現（C84） | 第 1.2 節有來源的推力：raptor2.thrust\_sl、rvac2.thrust\_vac | 無留出數據 | raptor.raptor2.l1.chamber\_pressure\_100、raptor.rvac2.area\_ratio | 無 | 求解器收斂（殘差 ≤ 1e−6），不是驗證 | §16.7 第 8 點；核對 #10 小修；類比輸入：Raptor 2 的喉部、擴張比、c\* 效率、CF 效率（analog of 2019 引擎）；核對 #11 小修：Flight 7–11 飛行時的 Raptor 2 額定推力可能低於現在的 230 tf，C84 要查證，查不到就寫進 search\_log |
 
