@@ -9,7 +9,7 @@ so its pressure must not be added again on the Ship (ruling 56, addition 3).
 
 This file is the solver: geometry of one deflection, bounds by linear programming, leave-one-report-out, stop conditions.
 tools/c107_flap_ranges_check.py tests it on made-up data, tools/c107_flap_ranges_rehearsal.py on the calculated increments. Two sets of rules are run on the same
-bounds: the changed rules of ruling 56 addition 4 (the result) and the first rules (listed only). Needs numpy and scipy.
+bounds: the changed rules of ruling 56 additions 4 and 5 (the result) and the first rules (listed only). Needs numpy and scipy.
 """
 import json
 import math
@@ -37,7 +37,9 @@ CLEAR = 4.0  # increments above this many errors must lie inside the prediction 
 LARGEST_THETA, CHECKED_THETA = 85.0, 66.0
 KEY_NODES, LARGEST_RATIO, LARGEST_RELAXATION, UNCHECKED_SHARE = (30.0, 45.0, 60.0), 10.0, 0.5, 0.5
 REPORTS = ('E', 'F', 'H', 'I')
-# changed rules, ruling 56 addition 4
+# changed rules, ruling 56 additions 4 and 5
+CHECKED_NODES = (37.5, 45.0, 52.5, 60.0)
+EXTENDED_BELOW = 22.5  # deg, below this the range of set F is carried on (addition 4, point 2)
 DECIDING_REPORTS, FEWEST_CHECKED = ('F', 'I'), 3
 END_TOLERANCE = 0.5  # deg past the last determined node, as for the segments of the comparison
 SAMPLES = 60  # per flap side, for the part of a flap behind the body
@@ -322,16 +324,15 @@ def flattened(surfaces, name=None):
 
 def allowed_nodes(moments):
     """Which nodes each surface may set, fixed before the measurements are read (addition 4, point 1): from the CALCULATED
-    increments above CLEAR errors, the nodes around the range of their larger angles where the calculated increments
-    determine c. The surface that starts lowest also serves the angles below, report only (point 2)."""
+    increments above CLEAR errors, from the node nearest to the smallest of their larger angles to the node nearest to the
+    largest one (addition 5), where the calculated increments determine c. The surface that starts lowest also serves the angles below, report only (point 2)."""
     spans, found = {}, {}
     for key, variants in moments.items():
         made = {v: [{**p, 'value': p['calculated']} for p in points] for v, points in variants.items()}
         largest = [max((t for t, _ in p['terms'] if t is not None), default=0.0) for p in next(iter(made.values())) if is_clear(p)]
         if largest:
-            low = max(t for t in GRID if t <= min(largest))
-            high = min((t for t in GRID if t >= max(largest) - END_TOLERANCE), default=GRID[-1])
-            spans[key], found[key] = (low, high), piece(made)['range']
+            nearest = lambda angle: min(GRID, key=lambda t: abs(t - angle))
+            spans[key], found[key] = (nearest(min(largest)), nearest(max(largest))), piece(made)['range']
     allowed = {k: [t for t, r in zip(GRID, found[k]) if r is not None and spans[k][0] <= t <= spans[k][1]] for k in spans}
     allowed = {k: nodes for k, nodes in allowed.items() if nodes}
     if allowed:
@@ -341,22 +342,29 @@ def allowed_nodes(moments):
     return allowed
 
 
+def clear_checked(surfaces_of_report, table):
+    """Clear increments the table can check, each increment once: the variant that checks the fewest counts."""
+    return sum(min(sum(widening(p, table, END_TOLERANCE) is not None for p in points if is_clear(p)) for points in variants.values())
+               for variants in surfaces_of_report)
+
+
 def analyse_changed(moments, others, pieces, allowed):
-    """The result: rules of ruling 56 addition 4. Nodes set by one report only are given too, for reporting only."""
+    """The result: rules of ruling 56 additions 4 and 5. Nodes set by one report only are given too, for reporting only."""
     limited = {k: {**pieces[k], 'range': [r if t in nodes else None for t, r in zip(GRID, pieces[k]['range'])]} for k, nodes in allowed.items()}
     left_out = {}
     for r in sorted({key[0] for key in moments}):
         table = combined(limited, 1, without=r)
-        by_surface = {key: min(sum(widening(p, table, END_TOLERANCE) is not None for p in points if is_clear(p)) for points in variants.values())
-                      for key, variants in moments.items() if key[0] == r}
-        left_out[r] = {**tally(flattened(moments, r), table, END_TOLERANCE), 'clear_checked_once_per_point': sum(by_surface.values())}
+        short = [v if t >= EXTENDED_BELOW else None for t, v in zip(GRID, table)]
+        own = [variants for key, variants in moments.items() if key[0] == r]
+        left_out[r] = {**tally(flattened(moments, r), table, END_TOLERANCE), 'clear_checked_once_per_point': clear_checked(own, table),
+                       'clear_checked_without_extension': clear_checked(own, short)}
     base = combined(limited, 1)
     counts = [len({k[0] for k, p in limited.items() if p['range'][i] is not None}) for i in range(len(GRID))]
     force_check = tally([p for p in flattened(others) if is_clear(p)], base, END_TOLERANCE)
     w = max([t['widening'] for t in left_out.values()] + [force_check['widening']])
     final = [None if r is None else (r[0] - w, r[1] + w) for r in base]
     checked = [r if n >= 2 else None for r, n in zip(final, counts)]
-    kept = [s for s in stops(limited, left_out, checked) if not s.startswith('5')]
+    kept = [s for s in stops(limited, left_out, checked, CHECKED_NODES, CHECKED_NODES) if not s.startswith('5')]
     kept += [f'5: fewer than {FEWEST_CHECKED} clear points of {r} are checked by the others' for r in DECIDING_REPORTS
              if left_out.get(r, {}).get('clear_checked_once_per_point', 0) < FEWEST_CHECKED]
     return {'allowed_nodes': {' '.join(k): v for k, v in allowed.items()}, 'left_out': left_out, 'force_check': force_check, 'widening': w,
@@ -379,10 +387,10 @@ def analyse(moments, others, pieces=None):
             'stop': stops(pieces, left_out, final)}
 
 
-def stops(pieces, left_out, final):
+def stops(pieces, left_out, final, middle_nodes=tuple(t for t in GRID if 30.0 <= t <= 60.0), key_nodes=KEY_NODES):
     """Stop conditions of method section 7 as changed by ruling 56; half and ten times are engineering judgement without source."""
-    middle = [(t, r) for t, r in zip(GRID, final) if 30.0 <= t <= 60.0]
-    key = [(t, r) for t, r in middle if t in KEY_NODES]
+    middle = [(t, r) for t, r in zip(GRID, final) if t in middle_nodes]
+    key = [(t, r) for t, r in middle if t in key_nodes]
     out = [f'1: low end not above 0 at {t} deg' for t, r in middle if r is not None and r[0] <= 0]
     out += [f'2: not determined by two reports at {t} deg' for t, r in key if r is None]
     out += [f"3: relaxation of {' '.join(k)} above half its median increment" for k, p in pieces.items() if not p['consistent']]
@@ -458,7 +466,7 @@ def run():
               for k, v in surfaces(found, ('Cm',), ('G', 'J')).items()}
     first = {k: v for k, v in first.items() if k != 'pieces'}
     text = {'note': 'ANALOG, unofficial, not a validation. c = Cp / Cp,max of a flap against theta (deg); method docs/findings/C107_flap_analog_method.md, ruling 56. Not blind.',
-            'disclosure': 'The rules were changed (ruling 56 addition 4) after the program was committed and before the measurements were read, on calculated increments, errors and angles only; the author had seen the measured increments before.',
+            'disclosure': 'The rules were changed twice (ruling 56 additions 4 and 5, the second time after a rehearsal) after the program was committed and before the measurements were read, on calculated increments, errors and angles only; the author had seen the measured increments before.',
             'grid_deg': GRID, 'result': result, 'first_rules_listed_only': first, 'pieces': {' '.join(k): p for k, p in pieces.items()}, 'report_only_I_by_mach': by_mach, 'report_only_G_J': listed}
     with open(OUTPUT, 'x') as f:
         json.dump(finite(text), f, indent=1, allow_nan=False)

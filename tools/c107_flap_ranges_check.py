@@ -167,8 +167,11 @@ def check_changed_rules():
     assert ('H', 'flap') not in allowed and allowed['I', 'flap'][-1] == 60.0, allowed
     loud = {**data, ('H', 'flap'): {'one': [{**p, 'value': 9.0} for p in noise]}}
     assert fr.allowed_nodes(loud) == allowed
+    edges = {('I', 'flap'): {'one': [p for p in data['I', 'flap']['one'] if p['terms'][1][0] > 37]}, ('F', 'flap'): data['F', 'flap']}
+    assert fr.allowed_nodes(edges)['I', 'flap'][0] == 37.5  # the nearest node, not the one below
     result = changed(data)
     assert not result['stop'], result['stop']
+    assert result['left_out']['I']['clear_checked_without_extension'] <= result['left_out']['I']['clear_checked_once_per_point']
     few = {**data, ('I', 'flap'): {'one': data['I', 'flap']['one'][:2]}}
     assert any(s.startswith('5') for s in changed(few)['stop'])
 

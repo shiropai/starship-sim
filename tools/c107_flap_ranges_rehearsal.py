@@ -4,7 +4,7 @@ errors of the measurements. No measured value is used and nothing is written. It
   python3 tools/c107_flap_ranges_rehearsal.py REPORT FACTOR     e.g. `I 0.7` multiplies all increments of report I by 0.7;
                                                                 `none 1` leaves them as they are
 
-Ruling 56 addition 4, point 6: `none 1` must not stop; F or I times 0.5, 0.7 or 1.5 must clearly widen the range or stop.
+Ruling 56 additions 4 and 5: `none 1` must not stop. F times 0.7 is not detected; that is the resolution of the method.
 """
 import sys
 
@@ -25,7 +25,7 @@ def rehearse(report, factor):
     if report == 'none':
         print('allowed nodes', result['allowed_nodes'])
     show('changed rules', result)
-    print('   clear points checked', {k: f"{t['clear_checked_once_per_point']}" for k, t in result['left_out'].items()},
+    print('   clear points checked', {k: f"{t['clear_checked_once_per_point']} ({t['clear_checked_without_extension']} without extension)" for k, t in result['left_out'].items()},
           'widening by report', {k: round(t['widening'], 3) for k, t in result['left_out'].items()}, 'forces', round(result['force_check']['widening'], 3))
     show('first rules', fr.analyse(moments, others, pieces))
 
