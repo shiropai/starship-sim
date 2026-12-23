@@ -11,13 +11,13 @@
 //! The force has a jump (damper) and kinks (spring, clamp) at touchdown and
 //! release. Inside an RK4 step that would cost accuracy and can inject energy,
 //! so [`contact_signature`] reports which points are pushing and the
-//! integrator ([`super::rk4::rk4_substeps_events`]) places a step boundary at
+//! integrator ([`super::rk4::try_rk4_substeps_events`]) places a step boundary at
 //! every change.
 //! Tangential friction is regularised Coulomb, which is always dissipative.
 //!
 //! Stiffness, damping and friction are design parameters; the caller passes them.
 
-use super::rigid_body::BodyState;
+use super::rigid_body::{all_finite, BodyState, InputError};
 use nalgebra::Vector3;
 
 #[derive(Clone, Copy, Debug)]
@@ -47,8 +47,42 @@ pub struct ContactLoads {
     pub in_contact: usize,
 }
 
+/// Inputs of a contact call: state valid, points finite, plane normal finite
+/// and non-zero, offset finite, k, c, μ ≥ 0 and v_slip > 0 (C92, D-15).
+fn check_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> Result<(), InputError> {
+    s.check()?;
+    if !all_finite(points.iter().flat_map(|b| b.iter())) {
+        return Err(InputError::NotFinite("points"));
+    }
+    if !(all_finite(plane.n.iter()) && plane.d0.is_finite()) {
+        return Err(InputError::NotFinite("plane"));
+    }
+    if !(plane.n.norm_squared() > 0.0) {
+        return Err(InputError::OutOfDomain("plane.n"));
+    }
+    if !all_finite([p.k, p.c, p.mu, p.v_slip].iter()) {
+        return Err(InputError::NotFinite("contact params"));
+    }
+    if p.k < 0.0 || p.c < 0.0 || p.mu < 0.0 || !(p.v_slip > 0.0) {
+        return Err(InputError::OutOfDomain("contact params"));
+    }
+    Ok(())
+}
+
 /// Contact force and torque from `points` (body frame, relative to CoM).
-pub fn plane_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> ContactLoads {
+/// Invalid inputs or a non-finite result are errors (C92, D-15).
+pub fn plane_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> Result<ContactLoads, InputError> {
+    check_contact(s, points, plane, p)?;
+    let out = plane_contact_unchecked(s, points, plane, p);
+    let (f, t) = (&out.force_eci, &out.torque_body);
+    let finite = all_finite(&[f.x, f.y, f.z, t.x, t.y, t.z, out.stored_energy]);
+    if !finite {
+        return Err(InputError::NonFiniteResult("plane_contact"));
+    }
+    Ok(out)
+}
+
+fn plane_contact_unchecked(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> ContactLoads {
     let rot = s.attitude();
     let w_eci = rot * s.w;
     let mut out = ContactLoads::default();
@@ -101,4 +135,19 @@ pub fn contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, 
         }
     }
     sig
+}
+
+/// Per contact point, the separation from the plane g = n·p − d0 (> 0 apart)
+/// and its rate ġ = n·(v + ω×arm), for the grazing check of
+/// [`super::rk4::try_rk4_substeps_events`] (C92, D-15; detection only).
+pub fn contact_gaps(s: &BodyState, points: &[Vector3<f64>], plane: &Plane) -> Vec<(f64, f64)> {
+    let rot = s.attitude();
+    let w_eci = rot * s.w;
+    points
+        .iter()
+        .map(|b| {
+            let arm = rot * b;
+            (plane.n.dot(&(s.r + arm)) - plane.d0, plane.n.dot(&(s.v + w_eci.cross(&arm))))
+        })
+        .collect()
 }

@@ -5,7 +5,7 @@
 
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::constants::G0;
-use starship_core::physics::{contact_signature, try_derivative, plane_contact, rk4_substeps_events, BodyState, ContactParams, Loads, Plane};
+use starship_core::physics::{contact_gaps, contact_signature, try_derivative, plane_contact, try_rk4_substeps_events, BodyState, ContactParams, Loads, Plane};
 use starship_core::PHYSICS_DT;
 
 const SUBSTEPS: u32 = 10; // 0.1 ms
@@ -24,7 +24,7 @@ fn ground() -> Plane {
 fn energy(c: &Case, s: &BodyState) -> f64 {
     let ke = 0.5 * s.m * s.v.norm_squared() + s.try_rotational_energy(&c.inertia).unwrap();
     let pe = s.m * G0 * s.r.z;
-    ke + pe + plane_contact(s, &c.points, &ground(), &c.params).stored_energy
+    ke + pe + plane_contact(s, &c.points, &ground(), &c.params).map_or(f64::NAN, |l| l.stored_energy)
 }
 
 /// Runs and returns (final state, max energy increase over any single step, energy history).
@@ -36,23 +36,28 @@ fn run(c: &Case, mut s: BodyState, seconds: f64, substeps: u32) -> (BodyState, f
     let mut hist = vec![e_prev];
     for i in 0..steps {
         let t = i as f64 * PHYSICS_DT;
-        let (next, _) = rk4_substeps_events(
+        // A diverging step is now an error instead of a non-finite state
+        // (C92, D-15): treat it as the divergence it is.
+        let Ok((next, _)) = try_rk4_substeps_events(
             t,
             &s,
             PHYSICS_DT,
             substeps,
             |_, x| {
-                let cl = plane_contact(x, &c.points, &ground(), &c.params);
+                let cl = plane_contact(x, &c.points, &ground(), &c.params)?;
                 let loads = Loads {
                     force_eci: cl.force_eci,
                     accel_eci: Vector3::new(0.0, 0.0, -G0),
                     torque_body: cl.torque_body,
                     mdot: 0.0,
                 };
-                try_derivative(x, &c.inertia, &inv, &loads).unwrap()
+                try_derivative(x, &c.inertia, &inv, &loads)
             },
             |x| contact_signature(x, &c.points, &ground(), &c.params),
-        );
+            |x| contact_gaps(x, &c.points, &ground()),
+        ) else {
+            return (s, f64::INFINITY, hist);
+        };
         s = next;
         let e = energy(c, &s);
         if !e.is_finite() {
