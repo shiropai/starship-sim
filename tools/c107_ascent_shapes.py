@@ -3,7 +3,7 @@ coefficient is in this file. x from the nose; body diameters for K, L, M, O; inc
 """
 import math
 
-from c107_ascent_formula import body, many_fins
+from c107_ascent_formula import at_zero, body, many_fins
 
 FULL_CIRCLE = math.pi / 4
 
@@ -126,8 +126,8 @@ _foot = lambda table, diameter_in: {m: re * 1e6 * diameter_in / 12 for m, re in 
 V_RE = _foot({0.4: 5.40, 0.5: 4.00, 0.6: 4.95, 0.8: 5.90, 0.9: 6.25, 1.0: 6.50, 1.2: 6.62, 1.96: 6.92, 2.74: 4.70, 3.48: 6.96, 4.0: 6.30, 4.45: 5.20}, 0.8)
 V_Q = {0.4: 3.33, 0.5: 2.50, 0.6: 4.35, 0.8: 6.49, 0.9: 7.37, 1.0: 8.14, 1.2: 9.14, 1.96: 10.02, 2.74: 6.36, 3.48: 6.36, 4.0: 5.53, 4.45: 3.83}
 W_RE = _foot({2.74: 5.02}, 0.8)  # the only run of the clean shape below 10 deg (PDF p. 44)
-N_RE = _foot({0.7: 8.6, 0.8: 8.6, 0.9: 8.6, 1.0: 8.6, 1.2: 8.6, 1.61: 8.6, 2.01: 12.4, 2.41: 12.4, 2.99: 29.0, 3.39: 29.0, 3.98: 9.2, 4.75: 9.2}, 3.3924)
-N_Q = {0.7: 8.8, 0.8: 9.8, 0.9: 10.6, 1.0: 11.1, 1.2: 12.9, 1.61: 13.9, 2.01: 17.3, 2.41: 21.8, 2.99: 32.0, 3.39: 22.4, 3.98: 10.6, 4.75: 10.5}
+N_RE = _foot({0.7: 8.6, 0.8: 8.6, 0.9: 8.6, 1.0: 8.6, 1.1: 8.6, 1.2: 8.6, 1.4: 8.6, 1.61: 8.6, 2.01: 12.4, 2.41: 12.4, 2.99: 29.0, 3.39: 29.0, 3.98: 9.2, 4.75: 9.2}, 3.3924)
+N_Q = {0.7: 8.8, 0.8: 9.8, 0.9: 10.6, 1.0: 11.1, 1.1: 12.9, 1.2: 12.9, 1.4: 13.9, 1.61: 13.9, 2.01: 17.3, 2.41: 21.8, 2.99: 32.0, 3.39: 22.4, 3.98: 10.6, 4.75: 10.5}
 M_RE = {1.50: 1.25e5, 1.90: 1.25e5, 2.36: 1.25e5, 2.86: 1.25e5}  # 1e6 per foot times 1.50 in; Mach numbers as printed on figs. 4 to 7
 X_RE = {2.37: 0.90e6, 2.98: 1.0e6, 3.90: 1.37e6}  # per inch times 1.00 in, PDF p. 4; the middle one is blurred in print (1.0x)
 AA_RE = {3.00: 0.79e6, 4.24: 0.72e6, 5.05: 0.35e6}  # PDF p. 16; Mach 6.28 is outside the table of the ascent
@@ -156,9 +156,20 @@ NO_STATEMENT = ('K', 'L', 'M', 'O', 'W', 'AB', 'AD', 'AE')
 DERIVATIVE_ERROR = {3.00: (0.15, 0.10), 4.24: (0.15, 0.10), 5.05: (0.20, 0.15)}  # AA, PDF p. 16: slope per radian, centre [d], "maximum"
 
 
-def derivative_error(group, mach):
-    """(slope per radian, centre [d]) at zero angle; AD and AE print none for their coefficients."""
-    return DERIVATIVE_ERROR[mach] if group == 'AA' else (0.0, 0.0)
+N_ANGLES = (-4, -2, 0, 2, 4)  # deg; the report does not say which readings its slopes rest on, so the five points of the error table are assumed
+
+
+def derivative_error(group, mach, n_error=0.020):
+    """(slope per radian, centre [length unit of the shape]) at zero angle; AD and AE print none for their coefficients. N prints slopes and
+    centres but only a balance error: it is carried over through a straight line and the calculated centre."""
+    if group == 'AA':
+        return DERIVATIVE_ERROR[mach]
+    if group != 'N':
+        return 0.0, 0.0
+    force = balance_error('N', mach, n_error)[0] / math.sqrt(sum(math.radians(a) ** 2 for a in N_ANGLES))
+    slope, x = at_zero(SHAPES['N 0 fins'], mach)
+    return force, math.hypot(force, (N_REFERENCE_X - x) / 3.3924 * force) / slope * 3.3924
+
 
 ALPHA_ERROR = {'X': 0.25, 'AB': 0.25}  # deg; X PDF p. 5; AB flow angles of the repeated test, PDF p. 13; the others print none
 ALPHA_ERROR_SLOW = {'AB': 0.7}         # deg, below Mach 0.8, same page

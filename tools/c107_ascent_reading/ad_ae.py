@@ -1,4 +1,4 @@
-"""Adds the readings of AD and AE to points.json. usage: ad_ae.py ad_read.json ae_read.json points.json"""
+"""Adds the readings of AD, AE and N to points.json. usage: ad_ae.py ad_read.json ae_read.json points.json [n_read.json]"""
 import collections
 import json
 import math
@@ -55,14 +55,29 @@ def ae(rows):
         yield {**common, 'value': round(value, 4), 'reading': round(e, 4)}
 
 
-def main(ad_file, ae_file, target):
+N_REFERENCE, N_LENGTH, N_DIAMETER = 36.375 - 1.320, 36.375 - 0.291, 3.3924  # in; centres are counted forward of station 100
+
+
+def n(rows):
+    shared = {page: spread([(r['eye'], r['fit']) for r in rows if r['page'] == page]) for page in {r['page'] for r in rows}}
+    for r in rows:
+        e = error(r, shared[r['page']])
+        value, e = ((math.degrees(r['fit'] / 100), math.degrees(e / 100)) if r['item'] == 'CN slope' else ((N_REFERENCE - r['fit'] * N_DIAMETER) / N_LENGTH, e * N_DIAMETER / N_LENGTH))
+        yield {'set': 'N', 'shape': r['shape'], 'mach': r['mach'], 'item': r['item'], 'alpha': 0.0, 'value': round(value, 4), 'reading': round(e, 4), 'alpha_reading': 0.0, 'figure': r['fig']}
+
+
+def main(ad_file, ae_file, target, n_file=None):
     with open(target) as f:
-        kept = [p for p in json.load(f) if p['set'] not in ('AD', 'AE')]
+        kept = [p for p in json.load(f) if p['set'] not in ('AD', 'AE', 'N')]
     with open(ad_file) as f:
         first = list(ad(json.load(f)))
     with open(ae_file) as f:
         second = list(ae(json.load(f)))
-    points = kept + first + second
+    third = []
+    if n_file:
+        with open(n_file) as f:
+            third = list(n(json.load(f)))
+    points = kept + first + second + third
     with open(target, 'w') as f:
         f.write('[\n' + ',\n'.join(json.dumps(p) for p in points) + '\n]\n')
     print(collections.Counter((p['set'], p['item']) for p in points), len(points))

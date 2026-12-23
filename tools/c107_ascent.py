@@ -155,7 +155,7 @@ def body_rows(series, end, n_error):
         cn_calc, _ = calculated(p, end)
         balance = shapes.balance_error(p['set'], p['mach'], n_error)[1] * shapes.reference(p['shape'])[1] / shapes.SHAPES[p['shape']]['length'] / cn_calc
         out.append(row(p, 'CP', p['value'], centre(p['shape'], *calculated(p, end)), norm(balance, p['reading'])))
-    return out + slope_rows(cn, cm, end, n_error) + derivative_rows(series)
+    return out + slope_rows(cn, cm, end, n_error) + derivative_rows(series, n_error)
 
 
 def zero_angle(p):
@@ -165,11 +165,11 @@ def zero_angle(p):
     return slope if p['item'] == 'CN slope' else x / b['length']
 
 
-def derivative_rows(series):
-    """Derivatives at zero angle printed in the report (set AA)."""
+def derivative_rows(series, n_error=0.020):
+    """Derivatives at zero angle printed in the report (sets AA, AD, AE, N)."""
     out = []
     for p in series.get('CN slope', []) + series.get('CP slope', []):
-        force_error, centre_d = shapes.derivative_error(p['set'], p['mach'])
+        force_error, centre_d = shapes.derivative_error(p['set'], p['mach'], n_error)
         if p['item'] == 'CN slope':
             out.append(row({**p, 'alpha': 0.0}, 'CN slope', p['value'], zero_angle(p), norm(force_error, p['reading'])))
         else:
@@ -221,6 +221,18 @@ def wing_rows(winged, bare, end, n_error, slope_rule):
     return out
 
 
+def printed_wing_slopes(winged, bare, end, n_error, slope_rule):
+    """Slope added by the fins where the report prints slopes only (set N): with fins minus without."""
+    step = 0.1
+    out = []
+    for p in winged:
+        for q in bare:
+            calc = loads(p['shape'], p['mach'], step, end, slope_rule)[0] / math.radians(step)
+            balance = shapes.derivative_error(p['set'], p['mach'], n_error)[0]
+            out.append(row({**p, 'alpha': 0.0}, 'wing CN slope', p['value'] - q['value'], calc, norm(balance, balance, p['reading'], q['reading'])))
+    return out
+
+
 def rows_at(points, end, n_error=0.020, slope_rule=formula.lifting_line_slope):
     series = {}
     for p in points:
@@ -230,6 +242,8 @@ def rows_at(points, end, n_error=0.020, slope_rule=formula.lifting_line_slope):
         if shape in shapes.WINGS:
             bare = next((s['CN'] for s in (series.get((name, body_name(shape), mach, re)), series.get(('K', 'K N1C1', mach, re)) if name == 'O' else None) if s), [])
             out += wing_rows(items.get('CN', []), bare, end, n_error, slope_rule)
+            own_body = series.get((name, body_name(shape), mach, re), {})
+            out += printed_wing_slopes(items.get('CN slope', []), own_body.get('CN slope', []), end, n_error, slope_rule)
         elif name != 'O':  # the body of O is that of K and serves only for the difference
             out += body_rows(items, end, n_error)
     return out
@@ -401,7 +415,7 @@ def averages(by_end):
 def error_of_reading(p, end, n_error=0.020):
     """Standard deviation of the noise put on one reading: the printed bound (or none) with the reading errors."""
     if p['item'] in ('CN slope', 'CP slope'):
-        force_error, centre_d = shapes.derivative_error(p['set'], p['mach'])
+        force_error, centre_d = shapes.derivative_error(p['set'], p['mach'], n_error)
         return norm(p['reading'], force_error if p['item'] == 'CN slope' else centre_d / shapes.SHAPES[p['shape']]['length'])
     if p['item'] == 'CP':
         return p['reading']
