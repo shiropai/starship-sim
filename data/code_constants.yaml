@@ -265,6 +265,8 @@ literals:
     "299792458.0": { count: 1, kind: sourced, ref: "earth.yaml solar.c_light (C104 checks equality)" }
     "1.3271244004193938e20": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_sun (C104 checks equality)" }
     "4.902800066e12": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_moon (C104 checks equality)" }
+  core/src/orbit/elements.rs:
+    "4096.0": { count: 1, kind: numerical, why: "singular-case tolerance 4096 ulp of 1 for e = 0, i = 0 or π, e = 1 (C115, D-50; rv2coe.m uses an absolute 1e-12)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual: []
