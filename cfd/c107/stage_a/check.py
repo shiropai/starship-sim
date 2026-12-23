@@ -4,7 +4,9 @@ import sys
 import numpy as np
 
 import cases
+import far_boundary
 import judge
+import mesh
 
 BAD = []
 
@@ -56,4 +58,13 @@ check('C: starts', cases.start_of('C1') == 'C0' and cases.start_of('C3') == 'A1'
 check('C: meshes', cases.mesh_of('C3f') == 'fine' and cases.mesh_of('C3s2') == 'near_s2' and cases.mesh_of('C3') == 'near')
 text = cases.config(base + 'CFL_ADAPT= YES\nCFL_NUMBER= 2.0\n', 'C5f', 4000, {})
 check('C: second order, CFL number fixed at 2', 'MUSCL_FLOW= YES' in text and 'CFL_ADAPT= NO' in text and 'CFL_ADAPT= YES' not in text and 'VAN_ALBADA_EDGE' in text)
+check('wide: names', cases.bare('C3w') == 'C3' and cases.mesh_of('C3w') == 'wide' and cases.mesh_of('C4ws2') == 'wide_s2' and cases.mesh_of('A1wf') == 'wide_fine')
+check('wide: starts', cases.start_of('C0w') == 'A1w' and cases.start_of('C3ws2') == 'A1ws2' and cases.start_of('A1w') is None)
+check('wide: C0w at 3.1 and level is no cause', not judge.of_domain(-4.8 - 0 * steps, first))
+check('wide: C0w at 5 and falling is', judge.of_domain(-1.7 - steps / 800, first))
+check('wide: C0w at 6.5 and level is', judge.of_domain(-8.2 - 0 * steps, first))
+check('wide: C0w falling but only 2.9 down is not', not judge.of_domain(-1.7 - steps * 2.9 / 3500, first))
+free = {'Mach': np.array([6.0, 6.05, 6.07, 6.0]), 'Pressure': np.array([1000.0, 1009.0, 1000.0, 985.0])}
+check('far boundary: 0.9 % is unchanged, 1.2 and 1.5 % are changed', far_boundary.changed(free).tolist() == [False, False, True, True])
+check('wide: the side moves in the box and in both outlets', mesh.geometry(3, side=7.5).count('7.5') == 3)
 sys.exit(1 if BAD else 0)

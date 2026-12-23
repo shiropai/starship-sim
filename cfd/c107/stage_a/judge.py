@@ -5,7 +5,9 @@ converged solution, so its drop counts from the first step of A0 (ruling 62).
 Ruling 67: a drop of 3 orders that has stopped falling is "reached, but stalled", never "converged"; a cause needs the conditions above and
 1 order more than A0; back to A0 means within 0.5 orders of where A0 stood. The 0.5 and the 1 are the project's own numbers.
 Ruling 69 (C0 to C5): the drop of the largest residual of the last 500 steps counts from the first step of the uniform start on the same mesh,
-and a case passes with 3 orders and at least 1 more than C0. A run SU2 broke off is "diverged", never "stalled"."""
+and a case passes with 3 orders and at least 1 more than C0. A run SU2 broke off is "diverged", never "stalled".
+Ruling 74 (names with w, the wide domain): a run counts only if no node of the far boundary has changed (far_boundary.py). C0w takes the place of
+C0; if C0w itself drops 3 orders and still falls, or 6, the cause was the domain."""
 import csv
 import glob
 import sys
@@ -13,11 +15,12 @@ import sys
 import numpy as np
 
 import cases
+import far_boundary
 
 ORDERS, TAIL = 3.0, 500
 FALLING, FAR_DOWN, GAIN, BACK = 0.5, 6.0, 1.0, 0.5   # orders, ruling 67
 BASE_X = 2.9
-UNIFORM_START = {'': 'A0', 's2': 'A1s2', 'f': 'A4'}   # near_s2 has no second-order uniform start; the first step of the first-order one is used
+UNIFORM_START = {'': 'A0', 's2': 'A1s2', 'f': 'A4', 'w': 'A1w', 'ws2': 'A1ws2', 'wf': 'A1wf'}   # near_s2 has no second-order uniform start; the first step of the first-order one is used, also on the wide ones
 
 
 def residuals(folder):
@@ -75,15 +78,31 @@ def passes(log_residual, start, of_c0, start_c0):
     return bool(np.all(np.isfinite(log_residual)) and drop >= ORDERS and drop >= drop_from(of_c0, start_c0) + GAIN)
 
 
+def of_domain(log_residual, start):
+    """C0w: did the wide domain alone make it converge (ruling 74, section 3, step 5)?"""
+    drop = drop_from(log_residual, start)
+    falls = log_residual[-2 * TAIL:-TAIL].mean() - log_residual[-TAIL:].mean() >= FALLING
+    return bool(np.all(np.isfinite(log_residual)) and drop >= ORDERS and (falls or drop >= FAR_DOWN))
+
+
+def valid(work, name):
+    return far_boundary.report(f'{work}/{cases.mesh_of(name)}.su2', f'{work}/{name}/restart.dat', name) == 0
+
+
 def report_c(work, name):
+    wide = 'w' in name
+    if wide and not diverged(f'{work}/{name}') and not valid(work, name):
+        print(f'{name}: INVALID, the far boundary is not undisturbed; what follows is no verdict')
     if diverged(f'{work}/{name}'):
         print(f'{name}: DIVERGED after {len(residuals(f"{work}/{name}"))} steps')
         return
     r = residuals(f'{work}/{name}')
     start = residuals(f'{work}/{UNIFORM_START[name.removeprefix(cases.bare(name))]}')[0]
-    of_c0, start_c0 = residuals(f'{work}/C0'), residuals(f'{work}/A0')[0]
+    of_c0, start_c0 = residuals(f'{work}/C0w' if wide else f'{work}/C0'), residuals(f'{work}/A1w' if wide else f'{work}/A0')[0]
     verdict = ('stalled, as it must' if drop_from(r, start) < ORDERS else 'NOT STALLED: the other cases cannot be read') if name == 'C0' else (
         'passes' if passes(r, start, of_c0, start_c0) else 'does not pass')
+    if name == 'C0w':
+        verdict = 'converges: THE CAUSE WAS THE DOMAIN, stop and send' if of_domain(r, start) else 'stalls in the wide domain as well'
     print(f'{name}: {verdict}, drop {drop_from(r, start):.2f} orders (C0 {drop_from(of_c0, start_c0):.2f}) in {len(r)} steps')
     print('   mean of each 500 steps', *(f'{r[k:k + TAIL].mean():.2f}' for k in range(0, len(r), TAIL)))
     print('   CFL number of the last 500 steps: lowest {:.2f}, mean {:.2f}, highest {:.2f}'.format(*cfl_numbers(f'{work}/{name}')))
@@ -169,5 +188,7 @@ def report(work, name):
 if __name__ == '__main__':
     for case in sys.argv[2:]:
         (report_c if cases.bare(case) in cases.C_CHANGE else report)(sys.argv[1], case)
+        if case.startswith('A1w') and not diverged(f'{sys.argv[1]}/{case}'):
+            print('   far boundary undisturbed:', valid(sys.argv[1], case))
         if not diverged(f'{sys.argv[1]}/{case}'):
             print('   last 500 steps:', ', '.join(f'{n} {m:.6f} (moves {p:.1e})' for n, (m, p) in coefficients(f'{sys.argv[1]}/{case}').items()))

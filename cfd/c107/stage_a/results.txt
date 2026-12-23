@@ -141,3 +141,151 @@ C4: 25788 nodes, root mean square 10^-6.41
       x 5.644 y 3.000 z 1.553  Mach 6.11  pressure / free stream 0.946  3.1 %
       x 4.691 y 3.000 z 2.191  Mach 6.01  pressure / free stream 1.049  2.5 %
       x 5.672 y 3.000 z 3.325  Mach 5.71  pressure / free stream 1.434  2.3 %
+
+Changed flow on the far boundary before the domain was widened (ruling 74, section 3, step 1), output of far_boundary.py:
+A1: 282 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 282 of 860 (32.8 %), x 1.69 to 5.90, z -0.35 to 5.23, pressure / free stream 1.01 to 1.32
+   below: 0 of 332 (0.0 %)
+   above: 11 of 36 (30.6 %), x 2.94 to 5.90, z 5.23 to 5.23, pressure / free stream 1.01 to 1.17
+C0: 210 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 210 of 860 (24.4 %), x 1.99 to 5.90, z 0.23 to 5.23, pressure / free stream 0.89 to 1.47
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.96 to 1.24
+C1: 210 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 210 of 860 (24.4 %), x 1.99 to 5.90, z 0.23 to 5.23, pressure / free stream 0.89 to 1.47
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.96 to 1.24
+C2: 204 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 204 of 860 (23.7 %), x 1.69 to 5.90, z -0.21 to 5.23, pressure / free stream 0.86 to 1.49
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.95 to 1.25
+C3: 183 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 183 of 860 (21.3 %), x 2.44 to 5.90, z 0.53 to 5.23, pressure / free stream 0.90 to 1.42
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.98 to 1.21
+C4: 206 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 206 of 860 (24.0 %), x 1.99 to 5.90, z 0.23 to 5.23, pressure / free stream 0.87 to 1.48
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.95 to 1.24
+C5: 142 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 142 of 860 (16.5 %), x 2.74 to 5.90, z 0.82 to 5.23, pressure / free stream 0.93 to 1.54
+   below: 0 of 332 (0.0 %)
+   above: 5 of 36 (13.9 %), x 4.42 to 5.90, z 5.23 to 5.23, pressure / free stream 0.99 to 1.30
+
+Set F of phase 1 (box to y = 0.95):
+run/m10c@30.17: 24 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 24 of 529 (4.5 %), x 1.58 to 1.80, z 0.42 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 398 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run/m10c@30.17+cfl: 24 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 24 of 529 (4.5 %), x 1.58 to 1.80, z 0.42 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 398 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run/m10c@30.17+frz1200: 24 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 24 of 529 (4.5 %), x 1.58 to 1.80, z 0.42 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 398 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run/m10c@30.17+frz2400: 24 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 24 of 529 (4.5 %), x 1.58 to 1.80, z 0.42 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 398 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run/m10c@50.21: 106 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 106 of 529 (20.0 %), x 0.89 to 1.80, z 0.24 to 1.20, pressure / free stream 0.78 to 2.15
+   below: 0 of 398 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.15
+run/m10c@50.21+cfl: 106 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 106 of 529 (20.0 %), x 0.89 to 1.80, z 0.24 to 1.20, pressure / free stream 0.78 to 2.15
+   below: 0 of 398 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.15
+run/m10c@50.21+frz1200: 106 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 106 of 529 (20.0 %), x 0.89 to 1.80, z 0.24 to 1.20, pressure / free stream 0.78 to 2.15
+   below: 0 of 398 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.15
+run/m10f@30.17: no restart file kept
+run/m10f@50.21: no restart file kept
+run/m10m@30.17: 0 of 2124 nodes of the far boundary changed by more than 1 %
+   front: 0 of 636 (0.0 %)
+   side: 0 of 894 (0.0 %)
+   below: 0 of 666 (0.0 %)
+   above: 0 of 45 (0.0 %)
+run/m10m@50.21: 95 of 2124 nodes of the far boundary changed by more than 1 %
+   front: 0 of 636 (0.0 %)
+   side: 95 of 894 (10.6 %), x 1.12 to 1.80, z 0.61 to 1.20, pressure / free stream 0.88 to 1.30
+   below: 0 of 666 (0.0 %)
+   above: 11 of 45 (24.4 %), x 1.13 to 1.80, z 1.20 to 1.20, pressure / free stream 0.92 to 1.30
+run/p10c@30.17: 20 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 20 of 529 (3.8 %), x 1.66 to 1.80, z 0.33 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 406 (0.0 %)
+   above: 1 of 35 (2.9 %), x 1.80 to 1.80, z 1.20 to 1.20, pressure / free stream 0.99 to 0.99
+run/p10c@30.17+cfl: 20 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 20 of 529 (3.8 %), x 1.66 to 1.80, z 0.33 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 406 (0.0 %)
+   above: 1 of 35 (2.9 %), x 1.80 to 1.80, z 1.20 to 1.20, pressure / free stream 0.99 to 0.99
+run/p10c@30.17+frz1200: 20 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 20 of 529 (3.8 %), x 1.66 to 1.80, z 0.33 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 406 (0.0 %)
+   above: 1 of 35 (2.9 %), x 1.80 to 1.80, z 1.20 to 1.20, pressure / free stream 0.99 to 0.99
+run/p10c@50.21: 114 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 114 of 529 (21.6 %), x 1.00 to 1.80, z 0.17 to 1.20, pressure / free stream 0.81 to 2.40
+   below: 0 of 406 (0.0 %)
+   above: 10 of 35 (28.6 %), x 1.02 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.40
+run/p10c@50.21+cfl: 114 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 114 of 529 (21.6 %), x 1.00 to 1.80, z 0.17 to 1.20, pressure / free stream 0.81 to 2.40
+   below: 0 of 406 (0.0 %)
+   above: 10 of 35 (28.6 %), x 1.02 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.40
+run/p10c@50.21+frz1200: 114 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 114 of 529 (21.6 %), x 1.00 to 1.80, z 0.17 to 1.20, pressure / free stream 0.81 to 2.40
+   below: 0 of 406 (0.0 %)
+   above: 10 of 35 (28.6 %), x 1.02 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.40
+run/p10f@30.17: no restart file kept
+run/p10f@50.21: no restart file kept
+run/p10m@30.17: 2 of 2125 nodes of the far boundary changed by more than 1 %
+   front: 0 of 636 (0.0 %)
+   side: 2 of 894 (0.2 %), x 1.80 to 1.80, z 0.67 to 0.74, pressure / free stream 0.99 to 0.99
+   below: 0 of 667 (0.0 %)
+   above: 0 of 45 (0.0 %)
+run/p10m@50.21: 94 of 2125 nodes of the far boundary changed by more than 1 %
+   front: 0 of 636 (0.0 %)
+   side: 94 of 894 (10.5 %), x 1.09 to 1.80, z 0.61 to 1.20, pressure / free stream 0.90 to 1.32
+   below: 0 of 667 (0.0 %)
+   above: 11 of 45 (24.4 %), x 1.13 to 1.80, z 1.20 to 1.20, pressure / free stream 0.93 to 1.32
+run2/m10c@30.17+cfl: 18 of 1248 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 16 of 526 (3.0 %), x 1.69 to 1.80, z 0.51 to 1.20, pressure / free stream 0.98 to 0.99
+   below: 2 of 398 (0.5 %), x 1.64 to 1.73, z -0.45 to -0.45, pressure / free stream 1.01 to 1.01
+   above: 1 of 35 (2.9 %), x 1.80 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.98
+run2/m10c@50.21+cfl: 111 of 1248 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 111 of 526 (21.1 %), x 0.93 to 1.80, z 0.24 to 1.20, pressure / free stream 0.79 to 2.22
+   below: 0 of 398 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.90 to 2.22
+run2/p10c@30.17+cfl: 20 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 20 of 529 (3.8 %), x 1.64 to 1.80, z 0.42 to 1.20, pressure / free stream 0.97 to 0.99
+   below: 0 of 406 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run2/p10c@50.21+cfl: 123 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 123 of 529 (23.3 %), x 0.89 to 1.80, z 0.17 to 1.20, pressure / free stream 0.78 to 2.37
+   below: 0 of 406 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.90 to 2.37

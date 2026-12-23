@@ -1,7 +1,8 @@
 """The cases of stage A: mesh, and the lines that differ from base.cfg. A name ending in r starts from the converged solution of the
 case without r and goes on with the settings of A0; a name ending in s2 uses the second mesh.
 C0 to C5 (ruling 69) are second order with the CFL number fixed at 2 and start from a finished solution (START); the endings s2 and f are the
-second and the fine mesh, where the first-order case of the same mesh is run first."""
+second and the fine mesh, where the first-order case of the same mesh is run first. A w before those endings is the domain with the
+outer side moved out (ruling 74): C3w, C3ws2, C3wf."""
 STEPS = 4000   # in one go: a restart sets the CFL number back and the residual jumps (ruling 67)
 SPEED = 6.0 * (1.4 * 287.058 * 60.0) ** 0.5   # free stream [m/s]
 DIAMETER = 1.0
@@ -24,14 +25,14 @@ C_CHANGE = {
     'C2': {'SLOPE_LIMITER_FLOW': 'NONE'}, 'C3': {'SLOPE_LIMITER_FLOW': 'NISHIKAWA_R3'},
     'C4': {'NUM_METHOD_GRAD': 'GREEN_GAUSS'}, 'C5': {'SLOPE_LIMITER_FLOW': 'VAN_ALBADA_EDGE'},
 }
-START = {'C1': 'C0', 'A5a': 'C0', 'A5b': 'C0', **{c + e: 'A1' + e for c in ('C0', 'C2', 'C3', 'C4', 'C5') for e in ('', 's2', 'f')}}
+START = {'C1': 'C0', 'A5a': 'C0', 'A5b': 'C0', **{c + e: 'A1' + e for c in ('C0', 'C2', 'C3', 'C4', 'C5') for e in ('', 's2', 'f', 'w', 'ws2', 'wf')}}
 MESH = {'A0b': 'far', 'A3': 'cut', 'A4': 'fine'}
 TIME_STEPS = {'A5a': 0.1, 'A5b': 0.05}          # [D/V]
 
 
 def bare(name):
     """The case without the ending of its mesh."""
-    return name.removesuffix('s2').removesuffix('f')
+    return name.removesuffix('s2').removesuffix('f').removesuffix('w')
 
 
 def start_of(name):
@@ -40,6 +41,9 @@ def start_of(name):
 
 
 def mesh_of(name):
+    ending = name.removeprefix(bare(name))
+    if ending.startswith('w'):
+        return {'w': 'wide', 'ws2': 'wide_s2', 'wf': 'wide_fine'}[ending]
     if name.endswith('f'):
         return 'fine'
     second = name.endswith('s2')
