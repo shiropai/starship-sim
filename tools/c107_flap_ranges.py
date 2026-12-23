@@ -8,7 +8,8 @@ c is the NET coefficient of both faces of a flap: the rear face was not measured
 so its pressure must not be added again on the Ship (ruling 56, addition 3).
 
 This file is the solver: geometry of one deflection, bounds by linear programming, leave-one-report-out, stop conditions.
-tools/c107_flap_ranges_check.py tests it on made-up data. Needs numpy and scipy.
+tools/c107_flap_ranges_check.py tests it on made-up data, tools/c107_flap_ranges_rehearsal.py on the calculated increments. Two sets of rules are run on the same
+bounds: the changed rules of ruling 56 addition 4 (the result) and the first rules (listed only). Needs numpy and scipy.
 """
 import json
 import math
@@ -36,6 +37,9 @@ CLEAR = 4.0  # increments above this many errors must lie inside the prediction 
 LARGEST_THETA, CHECKED_THETA = 85.0, 66.0
 KEY_NODES, LARGEST_RATIO, LARGEST_RELAXATION, UNCHECKED_SHARE = (30.0, 45.0, 60.0), 10.0, 0.5, 0.5
 REPORTS = ('E', 'F', 'H', 'I')
+# changed rules, ruling 56 addition 4
+DECIDING_REPORTS, FEWEST_CHECKED = ('F', 'I'), 3
+END_TOLERANCE = 0.5  # deg past the last determined node, as for the segments of the comparison
 SAMPLES = 60  # per flap side, for the part of a flap behind the body
 
 
@@ -242,23 +246,33 @@ def combined(pieces, fewest_reports, without=None):
     return out
 
 
-def at(table, theta):
-    """Range at theta from the two nodes around it, None if one of them is missing."""
+def nodes_around(theta):
+    """(index, weight) of the nodes that give the value at theta."""
     i = min(bisect_right(GRID, theta) - 1, len(GRID) - 2)
     share = (theta - GRID[i]) / (GRID[i + 1] - GRID[i])
-    needed = [(table[k], w) for k, w in ((i, 1 - share), (i + 1, share)) if w > 1e-9]
+    return [(k, w) for k, w in ((i, 1 - share), (i + 1, share)) if w > 1e-9]
+
+
+def at(table, theta, tolerance=0.0):
+    """Range at theta from the two nodes around it, None if one of them is missing; up to `tolerance` past the last
+    determined node its own value is used."""
+    around = nodes_around(theta)
+    first, last = around[0][0], around[-1][0]
+    if table[last] is None and table[first] is not None and theta - GRID[first] < tolerance:
+        return table[first]
+    needed = [(table[k], w) for k, w in around]
     if any(r is None for r, _ in needed):
         return None
     return tuple(sum(r[side] * w for r, w in needed) for side in (0, 1))
 
 
-def prediction(point, table, w=0.0):
+def prediction(point, table, w=0.0, tolerance=0.0):
     """Lowest and highest increment; the leeward range is an assumption and is not widened by w."""
     low = high = 0.0
     for theta, factor in point['terms']:
         c = (vacuum(point['mach']), LEEWARD_HIGH)
         if theta is not None:
-            found = at(table, theta)
+            found = at(table, theta, tolerance)
             if found is None:
                 return None
             c = (max(found[0] - w, vacuum(point['mach'])), found[1] + w)
@@ -276,11 +290,11 @@ def held(point, limits):
     return limits[0] - slack <= point['value'] <= limits[1] + slack
 
 
-def widening(point, table):
+def widening(point, table, tolerance=0.0):
     """Smallest w that holds the point; None = cannot be checked; inf = no w does (leeward terms or vacuum in the way)."""
-    if prediction(point, table) is None:
+    if prediction(point, table, 0.0, tolerance) is None:
         return None
-    fits = lambda w: held(point, prediction(point, table, w))
+    fits = lambda w: held(point, prediction(point, table, w, tolerance))
     if fits(0.0):
         return 0.0
     if not fits(100.0):
@@ -292,8 +306,8 @@ def widening(point, table):
     return high
 
 
-def tally(points, table):
-    found = [(p, widening(p, table)) for p in points]
+def tally(points, table, tolerance=0.0):
+    found = [(p, widening(p, table, tolerance)) for p in points]
     finite = [w for _, w in found if w is not None and w != math.inf]
     clear = [w for p, w in found if is_clear(p)]
     return {'points': len(found), 'held': sum(w == 0.0 for w in finite), 'not_checkable': sum(w is None for _, w in found),
@@ -306,9 +320,53 @@ def flattened(surfaces, name=None):
     return [p for key, variants in surfaces.items() if name in (None, key[0]) for points in variants.values() for p in points]
 
 
-def analyse(moments, others):
-    """moments, others: {(report, surface): {variant: points}}; C_m sets the ranges, C_N and C_A only check them (change 3)."""
-    pieces = {key: piece(variants) for key, variants in moments.items()}
+def allowed_nodes(moments):
+    """Which nodes each surface may set, fixed before the measurements are read (addition 4, point 1): from the CALCULATED
+    increments above CLEAR errors, the nodes around the range of their larger angles where the calculated increments
+    determine c. The surface that starts lowest also serves the angles below, report only (point 2)."""
+    spans, found = {}, {}
+    for key, variants in moments.items():
+        made = {v: [{**p, 'value': p['calculated']} for p in points] for v, points in variants.items()}
+        largest = [max((t for t, _ in p['terms'] if t is not None), default=0.0) for p in next(iter(made.values())) if is_clear(p)]
+        if largest:
+            low = max(t for t in GRID if t <= min(largest))
+            high = min((t for t in GRID if t >= max(largest) - END_TOLERANCE), default=GRID[-1])
+            spans[key], found[key] = (low, high), piece(made)['range']
+    allowed = {k: [t for t, r in zip(GRID, found[k]) if r is not None and spans[k][0] <= t <= spans[k][1]] for k in spans}
+    allowed = {k: nodes for k, nodes in allowed.items() if nodes}
+    if allowed:
+        lowest = min(allowed, key=lambda k: allowed[k][0])
+        below = [t for t, r in zip(GRID, found[lowest]) if r is not None and t < allowed[lowest][0]]
+        allowed[lowest] = below + allowed[lowest]
+    return allowed
+
+
+def analyse_changed(moments, others, pieces, allowed):
+    """The result: rules of ruling 56 addition 4. Nodes set by one report only are given too, for reporting only."""
+    limited = {k: {**pieces[k], 'range': [r if t in nodes else None for t, r in zip(GRID, pieces[k]['range'])]} for k, nodes in allowed.items()}
+    left_out = {}
+    for r in sorted({key[0] for key in moments}):
+        table = combined(limited, 1, without=r)
+        by_surface = {key: min(sum(widening(p, table, END_TOLERANCE) is not None for p in points if is_clear(p)) for points in variants.values())
+                      for key, variants in moments.items() if key[0] == r}
+        left_out[r] = {**tally(flattened(moments, r), table, END_TOLERANCE), 'clear_checked_once_per_point': sum(by_surface.values())}
+    base = combined(limited, 1)
+    counts = [len({k[0] for k, p in limited.items() if p['range'][i] is not None}) for i in range(len(GRID))]
+    force_check = tally([p for p in flattened(others) if is_clear(p)], base, END_TOLERANCE)
+    w = max([t['widening'] for t in left_out.values()] + [force_check['widening']])
+    final = [None if r is None else (r[0] - w, r[1] + w) for r in base]
+    checked = [r if n >= 2 else None for r, n in zip(final, counts)]
+    kept = [s for s in stops(limited, left_out, checked) if not s.startswith('5')]
+    kept += [f'5: fewer than {FEWEST_CHECKED} clear points of {r} are checked by the others' for r in DECIDING_REPORTS
+             if left_out.get(r, {}).get('clear_checked_once_per_point', 0) < FEWEST_CHECKED]
+    return {'allowed_nodes': {' '.join(k): v for k, v in allowed.items()}, 'left_out': left_out, 'force_check': force_check, 'widening': w,
+            'base': base, 'reports_per_node': counts, 'final': final, 'stop': sorted(kept)}
+
+
+def analyse(moments, others, pieces=None):
+    """The first rules (additions 1 to 3), listed only. moments, others: {(report, surface): {variant: points}};
+    C_m sets the ranges, C_N and C_A only check them (change 3)."""
+    pieces = pieces or {key: piece(variants) for key, variants in moments.items()}
     reports = sorted({key[0] for key in moments})
     left_out = {r: tally(flattened(moments, r), combined(pieces, 1, without=r)) for r in reports}
     w = max(t['widening'] for t in left_out.values())
@@ -335,16 +393,17 @@ def stops(pieces, left_out, final):
     return out
 
 
-def lookup(final, theta, mach):
-    """c range for the Ship at one theta; `report_only` marks angles without a cross-check."""
+def lookup(result, theta, mach):
+    """c range for the Ship at one theta from the changed rules; `report_only` marks angles without a cross-check."""
     if theta > LARGEST_THETA:
         raise ValueError(f'theta {theta} deg above {LARGEST_THETA}: no measurement')
     if theta <= 0:
         return {'low': vacuum(mach), 'high': LEEWARD_HIGH, 'report_only': False, 'leeward': True}
-    found = at(final, theta)
+    found = at(result['final'], theta, END_TOLERANCE)
     if found is None:
-        raise ValueError(f'theta {theta} deg: fewer than two reports determine c')
-    return {'low': max(found[0], vacuum(mach)), 'high': found[1], 'report_only': theta > CHECKED_THETA, 'leeward': False}
+        raise ValueError(f'theta {theta} deg: no report determines c')
+    single = any(result['reports_per_node'][k] == 1 for k, _ in nodes_around(theta))
+    return {'low': max(found[0], vacuum(mach)), 'high': found[1], 'report_only': single or theta > CHECKED_THETA, 'leeward': False}
 
 
 def hinge_moment(*_):
@@ -376,7 +435,8 @@ def surfaces(found, quantities, sets):
         seen.add(name)
         for variant in compare.variants(row['set']):
             t, mach = terms(row, variant)
-            out.setdefault(surface_of(row), {}).setdefault(variant, []).append({'value': row['value'], 'error': row['error'], 'terms': t, 'mach': mach})
+            out.setdefault(surface_of(row), {}).setdefault(variant, []).append({'value': row['value'], 'calculated': sum(f * math.sin(math.radians(x))**2 for x, f in t if x is not None),
+                                                                                    'error': row['error'], 'terms': t, 'mach': mach})
     return out
 
 
@@ -385,7 +445,9 @@ def run():
         raise SystemExit('flap_ranges.json exists: the measurements are used once (ruling 56)')
     found = frozen_items()
     moments, others = surfaces(found, ('Cm',), REPORTS), surfaces(found, ('CN', 'CA'), REPORTS)
-    result = analyse(moments, others)
+    allowed = allowed_nodes(moments)
+    pieces = {key: piece(variants) for key, variants in moments.items()}
+    result, first = analyse_changed(moments, others, pieces, allowed), analyse(moments, others, pieces)
     by_mach = {}
     for key, variants in moments.items():
         if key[0] == 'I':
@@ -394,12 +456,14 @@ def run():
                 by_mach[f'{key[1]} Mach {m}'] = piece(chosen)
     listed = {' '.join(k): tally([p for ps in v.values() for p in ps], result['final'])
               for k, v in surfaces(found, ('Cm',), ('G', 'J')).items()}
+    first = {k: v for k, v in first.items() if k != 'pieces'}
     text = {'note': 'ANALOG, unofficial, not a validation. c = Cp / Cp,max of a flap against theta (deg); method docs/findings/C107_flap_analog_method.md, ruling 56. Not blind.',
-            'grid_deg': GRID, **result, 'pieces': {' '.join(k): p for k, p in result['pieces'].items()}, 'report_only_I_by_mach': by_mach, 'report_only_G_J': listed}
+            'disclosure': 'The rules were changed (ruling 56 addition 4) after the program was committed and before the measurements were read, on calculated increments, errors and angles only; the author had seen the measured increments before.',
+            'grid_deg': GRID, 'result': result, 'first_rules_listed_only': first, 'pieces': {' '.join(k): p for k, p in pieces.items()}, 'report_only_I_by_mach': by_mach, 'report_only_G_J': listed}
     with open(OUTPUT, 'x') as f:
         json.dump(finite(text), f, indent=1, allow_nan=False)
         f.write('\n')
-    print('stop conditions met:', result['stop'] or 'none')
+    print('stop conditions met:', result['stop'] or 'none', '| first rules:', first['stop'] or 'none')
 
 
 if __name__ == '__main__':

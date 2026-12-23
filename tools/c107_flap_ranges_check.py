@@ -18,7 +18,7 @@ CURVED = lambda t: float(sum(w * TRUE(n) for w, n in zip(fr.weights(max(t, 0.0),
 def point(first, second, value=None, error=0.004, factors=(-0.1, 0.1)):
     terms = tuple((t if t > 0 else None, f) for t, f in zip((first, second), factors))
     exact = sum(f * CURVED(t) for t, f in zip((first, second), factors))
-    return {'terms': terms, 'value': exact if value is None else value, 'error': error, 'mach': MACH, 'exact': exact}
+    return {'terms': terms, 'value': exact if value is None else value, 'error': error, 'mach': MACH, 'exact': exact, 'calculated': exact}
 
 
 def noisy(angles, seed, base=-5.0):
@@ -154,12 +154,39 @@ def check_forces_only_widen():
     assert fr.analyse(reports(), odd)['widening'] > base['widening'] + 0.05
 
 
+def changed(data, others=None):
+    return fr.analyse_changed(data, others or {}, {k: fr.piece(v) for k, v in data.items()}, fr.allowed_nodes(data))
+
+
+def check_changed_rules():
+    """Uninformative surfaces set nothing, and the measured value does not decide who may set a node."""
+    data = {(n, 'flap'): {'one': noisy([t for t in ALL if low <= t <= high], i)} for i, (n, low, high) in enumerate((('F', 10, 58), ('I', 20, 60), ('E', 1, 85)))}
+    noise = [{**p, 'error': 0.2} for p in noisy(ALL, 9)]
+    data['H', 'flap'] = {'one': noise}
+    allowed = fr.allowed_nodes(data)
+    assert ('H', 'flap') not in allowed and allowed['I', 'flap'][-1] == 60.0, allowed
+    loud = {**data, ('H', 'flap'): {'one': [{**p, 'value': 9.0} for p in noise]}}
+    assert fr.allowed_nodes(loud) == allowed
+    result = changed(data)
+    assert not result['stop'], result['stop']
+    few = {**data, ('I', 'flap'): {'one': data['I', 'flap']['one'][:2]}}
+    assert any(s.startswith('5') for s in changed(few)['stop'])
+
+
+def check_end_tolerance():
+    table = [None if t > 60 else (0.0, 1.0) for t in fr.GRID]
+    assert fr.at(table, 60.4, fr.END_TOLERANCE) == (0.0, 1.0)
+    assert fr.at(table, 60.6, fr.END_TOLERANCE) is None and fr.at(table, 60.4) is None
+
+
 def check_lookup():
-    final = fr.analyse(reports(), {})['final']
+    final = changed(reports())
+    alone = {**final, 'reports_per_node': [1] * 13}
+    assert fr.lookup(alone, 40, 20)['report_only'] is True
     assert fr.lookup(final, 40, 20)['report_only'] is False and fr.lookup(final, 70, 20)['report_only'] is True
     assert fr.lookup(final, -10, 20) == {'low': fr.vacuum(20), 'high': 0.04, 'report_only': False, 'leeward': True}
-    assert fr.lookup([(-1.0, 1.0)] * 13, 5, 10)['low'] == fr.vacuum(10)
-    for bad in (lambda: fr.lookup(final, 86, 20), lambda: fr.lookup([None] * 13, 40, 20), fr.hinge_moment):
+    assert fr.lookup({**final, 'final': [(-1.0, 1.0)] * 13}, 5, 10)['low'] == fr.vacuum(10)
+    for bad in (lambda: fr.lookup(final, 86, 20), lambda: fr.lookup({**final, 'final': [None] * 13}, 40, 20), fr.hinge_moment):
         try:
             bad()
         except ValueError:
