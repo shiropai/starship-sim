@@ -45,6 +45,16 @@ jobs:
       - run: npx vite build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npx playwright test --trace off
+      # A failed picture comparison (C41) can only be judged by looking at it.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-pictures
+          path: |
+            test-results/
+            tests/pictures/
+          if-no-files-found: ignore
+          retention-days: 7
 
   offline:
     name: offline results regenerate (C74)

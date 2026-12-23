@@ -14,8 +14,8 @@ source_files:
   - data/tower.yaml
   - data/vehicle.yaml
 counts:
-  no_snapshot: 26
-  archived: 88
+  no_snapshot: 27
+  archived: 98
 records:
   - file: data/aero_analogs.yaml
     id: BLM1994
@@ -138,27 +138,49 @@ records:
     queried_url: https://ntrs.nasa.gov/api/citations/20200002382/downloads/20200002382.pdf
     lookup_date: 2026-12-22
   - file: data/ascent.yaml
-    id: JSR850
-    url: https://planet4589.org/space/jsr/back/news.850.txt
+    id: JSR849
+    url: https://planet4589.org/space/jsr/back/news.849.txt
     status: archived
-    snapshot_url: http://web.archive.org/web/20260612083435/https://www.planet4589.org/space/jsr/back/news.850.txt
-    snapshot_date: 2026-06-12
-    original_url: https://www.planet4589.org/space/jsr/back/news.850.txt
+    snapshot_url: http://web.archive.org/web/20260611095147/https://www.planet4589.org/space/jsr/back/news.849.txt
+    snapshot_date: 2026-06-11
+    original_url: https://www.planet4589.org/space/jsr/back/news.849.txt
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
-    queried_url: https://planet4589.org/space/jsr/back/news.850.txt
+    queried_url: https://planet4589.org/space/jsr/back/news.849.txt
     lookup_date: 2026-12-22
   - file: data/ascent.yaml
-    id: F11_WEBCAST
-    url: https://x.com/i/broadcasts/1mrGmBjyEZgJy
+    id: F10_WEBCAST
+    url: https://x.com/i/broadcasts/1lPKqvNwLREGb
     status: archived
-    snapshot_url: http://web.archive.org/web/20260718183625/https://x.com/i/broadcasts/1mrGmBjyEZgJy
-    snapshot_date: 2026-07-18
-    original_url: https://x.com/i/broadcasts/1mrGmBjyEZgJy
+    snapshot_url: http://web.archive.org/web/20250826214702/https://x.com/i/broadcasts/1lPKqvNwLREGb
+    snapshot_date: 2025-08-26
+    original_url: https://x.com/i/broadcasts/1lPKqvNwLREGb
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
-    queried_url: https://x.com/i/broadcasts/1mrGmBjyEZgJy
-    lookup_date: 2026-12-17
+    queried_url: https://x.com/i/broadcasts/1lPKqvNwLREGb
+    lookup_date: 2026-12-22
+  - file: data/ascent.yaml
+    id: FAA_TEA2026
+    url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261102003731/https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf
+    snapshot_date: 2026-11-02
+    original_url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf
+    lookup_date: 2026-12-22
+  - file: data/ascent.yaml
+    id: FAA_PEA2022
+    url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261218073935/https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    snapshot_date: 2026-12-18
+    original_url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    lookup_date: 2026-12-22
   - file: data/earth.yaml
     id: WGS84_TR8350_2
     url: https://gis-lab.info/docs/nima-tr8350.2-wgs84fin.pdf
@@ -207,6 +229,17 @@ records:
     queried_url: https://aa.usno.navy.mil/faq/sun_approx
     lookup_date: 2026-12-22
   - file: data/earth.yaml
+    id: USNO_GAST
+    url: https://aa.usno.navy.mil/faq/GAST
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261208221925/https://aa.usno.navy.mil/faq/GAST
+    snapshot_date: 2026-12-08
+    original_url: https://aa.usno.navy.mil/faq/GAST
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://aa.usno.navy.mil/faq/GAST
+    lookup_date: 2026-12-22
+  - file: data/earth.yaml
     id: NASA_LIBRATE_1988
     url: https://ntrs.nasa.gov/citations/19890007522
     status: no_snapshot
@@ -238,6 +271,25 @@ records:
     how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
     queried_url: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='2026-01-01'&STOP_TIME='2026-12-31'&STEP_SIZE='73d'&TIME_TYPE='TT'&QUANTITIES='2,20'&ANG_FORMAT='DEG'&CSV_FORMAT='NO'&EXTRA_PREC='YES'
     lookup_date: 2026-12-22
+  - file: data/entry.yaml
+    id: JSR849
+    url: https://planet4589.org/space/jsr/back/news.849.txt
+    status: archived
+    snapshot_url: http://web.archive.org/web/20260611095147/https://www.planet4589.org/space/jsr/back/news.849.txt
+    snapshot_date: 2026-06-11
+    original_url: https://www.planet4589.org/space/jsr/back/news.849.txt
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://planet4589.org/space/jsr/back/news.849.txt
+    lookup_date: 2026-12-22
+  - file: data/entry.yaml
+    id: SPACEX_SHIP_PAGE_2025
+    url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
+    status: archived
+    snapshot_url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
+    snapshot_date: 2025-05-30
+    original_url: https://www.spacex.com/vehicles/starship/
+    how: 來源網址本身就是 Wayback Machine 快照，日期取自網址中的時間戳。
   - file: data/entry.yaml
     id: F10_PAGE_LAUNCH
     url: https://www.spacex.com/launches/starship-flight-10
@@ -364,6 +416,35 @@ records:
     status: no_snapshot
     how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
     queried_url: https://x.com/i/broadcasts/2brajgZlOKRMka
+    lookup_date: 2026-12-22
+  - file: data/entry.yaml
+    id: SLC37_DRAFT_EIS
+    url: https://cdxapps.epa.gov/cdx-enepa-II/public/action/eis/details?eisId=519211
+    status: no_snapshot
+    how: Wayback Availability API 沒有回傳 HTTP 2xx 的快照。
+    queried_url: https://cdxapps.epa.gov/cdx-enepa-II/public/action/eis/details?eisId=519211
+    lookup_date: 2026-12-22
+  - file: data/entry.yaml
+    id: REA_PUTNAM_2007
+    url: https://ntrs.nasa.gov/api/citations/20070023643/downloads/20070023643.pdf
+    status: archived
+    snapshot_url: http://web.archive.org/web/20250925001629/https://ntrs.nasa.gov/api/citations/20070023643/downloads/20070023643.pdf
+    snapshot_date: 2025-09-25
+    original_url: https://ntrs.nasa.gov/api/citations/20070023643/downloads/20070023643.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://ntrs.nasa.gov/api/citations/20070023643/downloads/20070023643.pdf
+    lookup_date: 2026-12-22
+  - file: data/entry.yaml
+    id: RAO_CHEN_1992
+    url: https://ntrs.nasa.gov/api/citations/19960002740/downloads/19960002740.pdf
+    status: archived
+    snapshot_url: http://web.archive.org/web/20240612071855/https://ntrs.nasa.gov/api/citations/19960002740/downloads/19960002740.pdf
+    snapshot_date: 2024-06-12
+    original_url: https://ntrs.nasa.gov/api/citations/19960002740/downloads/19960002740.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://ntrs.nasa.gov/api/citations/19960002740/downloads/19960002740.pdf
     lookup_date: 2026-12-22
   - file: data/entry.yaml
     id: F15_PAGE
@@ -625,6 +706,17 @@ records:
     queried_url: https://ntrs.nasa.gov/citations/19700031870
     lookup_date: 2026-12-22
   - file: data/tower.yaml
+    id: S3A_V3_UPDATE
+    url: https://www.spacex.com/updates#starship-v3
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261222090401/https://www.spacex.com/updates
+    snapshot_date: 2026-12-22
+    original_url: https://www.spacex.com/updates
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://www.spacex.com/updates#starship-v3
+    lookup_date: 2026-12-22
+  - file: data/tower.yaml
     id: F7_WEBCAST
     url: https://x.com/SpaceX/status/1879288668101497144
     status: archived
@@ -634,6 +726,17 @@ records:
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://x.com/SpaceX/status/1879288668101497144
+    lookup_date: 2026-12-22
+  - file: data/vehicle.yaml
+    id: JSR849
+    url: https://planet4589.org/space/jsr/back/news.849.txt
+    status: archived
+    snapshot_url: http://web.archive.org/web/20260611095147/https://www.planet4589.org/space/jsr/back/news.849.txt
+    snapshot_date: 2026-06-11
+    original_url: https://www.planet4589.org/space/jsr/back/news.849.txt
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://planet4589.org/space/jsr/back/news.849.txt
     lookup_date: 2026-12-22
   - file: data/vehicle.yaml
     id: SPACEX_STARSHIP_20250530
@@ -721,13 +824,13 @@ records:
     id: S3a
     url: https://www.spacex.com/updates#starship-v3
     status: archived
-    snapshot_url: http://web.archive.org/web/20261221024626/https://www.spacex.com/updates
-    snapshot_date: 2026-12-21
+    snapshot_url: http://web.archive.org/web/20261214230546/https://www.spacex.com/updates
+    snapshot_date: 2026-12-14
     original_url: https://www.spacex.com/updates
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://www.spacex.com/updates#starship-v3
-    lookup_date: 2026-12-22
+    lookup_date: 2026-12-17
   - file: data/vehicle.yaml
     id: FAA_APPG
     url: https://web.archive.org/web/20211020054702/https://www.faa.gov/space/stakeholder_engagement/spacex_starship/media/Appendix_G_Exhaust_Plume_Calculations.pdf
@@ -886,13 +989,13 @@ records:
     id: S15
     url: https://www.spacex.com/vehicles/starship/
     status: archived
-    snapshot_url: http://web.archive.org/web/20261221024613/https://www.spacex.com/vehicles/starship
-    snapshot_date: 2026-12-21
+    snapshot_url: http://web.archive.org/web/20261214230556/https://www.spacex.com/vehicles/starship
+    snapshot_date: 2026-12-14
     original_url: https://www.spacex.com/vehicles/starship
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://www.spacex.com/vehicles/starship/
-    lookup_date: 2026-12-22
+    lookup_date: 2026-12-17
   - file: data/vehicle.yaml
     id: NSTS1988_MPS
     url: https://web.archive.org/web/2016/https://science.ksc.nasa.gov/shuttle/technology/sts-newsref/sts-mps.html
@@ -909,13 +1012,13 @@ records:
     id: FAA_PEA2022
     url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
     status: archived
-    snapshot_url: http://web.archive.org/web/20261218073935/https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
-    snapshot_date: 2026-12-18
+    snapshot_url: http://web.archive.org/web/20261207003720/https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
+    snapshot_date: 2026-12-07
     original_url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://www.faa.gov/sites/faa.gov/files/2022-06/PEA_for_SpaceX_Starship_Super_Heavy_at_Boca_Chica_FINAL.pdf
-    lookup_date: 2026-12-22
+    lookup_date: 2026-12-17
   - file: data/vehicle.yaml
     id: FAA_EA2025
     url: https://www.faa.gov/media/94346
@@ -931,13 +1034,13 @@ records:
     id: FAA_KSC_EIS
     url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
     status: archived
-    snapshot_url: http://web.archive.org/web/20261219145449/https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
-    snapshot_date: 2026-12-19
+    snapshot_url: http://web.archive.org/web/20261116000726/https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
+    snapshot_date: 2026-11-16
     original_url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf
-    lookup_date: 2026-12-22
+    lookup_date: 2026-12-17
   - file: data/vehicle.yaml
     id: BC98_04
     url: http://large.stanford.edu/courses/2011/ph240/nguyen1/docs/SSME_PRESENTATION.pdf
@@ -1014,6 +1117,17 @@ records:
     capture_status: "200"
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://ntrs.nasa.gov/citations/19710019929
+    lookup_date: 2026-12-22
+  - file: data/vehicle.yaml
+    id: DLR_HERBERHOLD_2025
+    url: https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+    status: archived
+    snapshot_url: http://web.archive.org/web/20251022061222/https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+    snapshot_date: 2025-10-22
+    original_url: https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
     lookup_date: 2026-12-22
   - file: data/vehicle.yaml
     id: WBM1998

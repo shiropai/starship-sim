@@ -87,7 +87,8 @@
    "conservation": "No balance equation is changed; the zero-sweep heat flux equals eq. (41) (cold wall) and the flux goes to zero with the enthalpy difference.",
    "holdout_data_used": false,
    "affected_checkpoints": [
-    "C76"
+    "C76",
+    "C50"
    ],
    "flag": "⚠ 模型調整: swept-cylinder heating at non-zero sweep (core::thermo::stagnation::tauber_swept_cylinder)"
   },

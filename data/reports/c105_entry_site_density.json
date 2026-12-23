@@ -1,0 +1,172 @@
+{
+  "_doc": "C105 / Duet D-108: NRLMSISE-00 density over the IHO S-23 Indian Ocean grid relative to Starbase, Flight 10 entry day. delta = rho(grid point)/rho(Starbase) - 1. Report only; no grid point is the true entry site and C50 is unchanged. Written by tools/c105_entry_site_density.sh (tests/checkpoints/C105_entry_site_density.rs). Design: data/reference/ocean_limits/README.md.",
+  "day": {
+    "ap": 6.0,
+    "f107": 202.3,
+    "f107a": 155.4,
+    "flight": "flight10",
+    "iyd": 25239,
+    "msis_day": "2025-08-27",
+    "source": "data/entry.yaml space_weather.flight10 (CelesTrak SW-All observed values, D-39)",
+    "ut_seconds": 692.8000000000029
+  },
+  "grid": {
+    "file": "data/reference/ocean_limits/indian_ocean_grid.csv",
+    "points_differ": 22,
+    "points_gc": 6962,
+    "points_pc": 6982,
+    "spacing_deg": 1.0
+  },
+  "heights": [
+    {
+      "altitude_km": 80.0,
+      "c50_uses": "US1976 (no site dependence): the stand-in changes nothing",
+      "fairing_weight": 1.0,
+      "great_circle_gc": {
+        "delta": {
+          "max": 0.1914,
+          "max_at": {
+            "lat": -13.5,
+            "lon": 122.5
+          },
+          "median": -0.09429,
+          "min": -0.2908,
+          "min_at": {
+            "lat": -66.5,
+            "lon": 119.5
+          }
+        },
+        "density_kg_m3": {
+          "max": 0.0000203919,
+          "median": 0.0000155022,
+          "min": 0.000012138
+        },
+        "points": 6962
+      },
+      "primary_pc": {
+        "delta": {
+          "max": 0.1914,
+          "max_at": {
+            "lat": -13.5,
+            "lon": 122.5
+          },
+          "median": -0.09346,
+          "min": -0.2908,
+          "min_at": {
+            "lat": -66.5,
+            "lon": 119.5
+          }
+        },
+        "density_kg_m3": {
+          "max": 0.0000203919,
+          "median": 0.0000155164,
+          "min": 0.000012138
+        },
+        "points": 6982
+      },
+      "starbase_density_kg_m3": 0.0000171161
+    },
+    {
+      "altitude_km": 100.0,
+      "c50_uses": "NRLMSISE-00 (the differences below apply)",
+      "fairing_weight": 0.0,
+      "great_circle_gc": {
+        "delta": {
+          "max": 0.2515,
+          "max_at": {
+            "lat": -13.5,
+            "lon": 125.5
+          },
+          "median": 0.03022,
+          "min": -0.1446,
+          "min_at": {
+            "lat": -56.5,
+            "lon": 122.5
+          }
+        },
+        "density_kg_m3": {
+          "max": 5.9799e-7,
+          "median": 4.92251e-7,
+          "min": 4.08714e-7
+        },
+        "points": 6962
+      },
+      "primary_pc": {
+        "delta": {
+          "max": 0.2532,
+          "max_at": {
+            "lat": -13.5,
+            "lon": 126.5
+          },
+          "median": 0.03004,
+          "min": -0.1446,
+          "min_at": {
+            "lat": -56.5,
+            "lon": 122.5
+          }
+        },
+        "density_kg_m3": {
+          "max": 5.98787e-7,
+          "median": 4.92163e-7,
+          "min": 4.08714e-7
+        },
+        "points": 6982
+      },
+      "starbase_density_kg_m3": 4.7781e-7
+    },
+    {
+      "altitude_km": 120.0,
+      "c50_uses": "NRLMSISE-00 (the differences below apply)",
+      "fairing_weight": 0.0,
+      "great_circle_gc": {
+        "delta": {
+          "max": 0.253,
+          "max_at": {
+            "lat": -11.5,
+            "lon": 123.5
+          },
+          "median": 0.06543,
+          "min": -0.1155,
+          "min_at": {
+            "lat": -0.5,
+            "lon": 48.5
+          }
+        },
+        "density_kg_m3": {
+          "max": 2.17058e-8,
+          "median": 1.8457e-8,
+          "min": 1.53232e-8
+        },
+        "points": 6962
+      },
+      "primary_pc": {
+        "delta": {
+          "max": 0.2538,
+          "max_at": {
+            "lat": -13.5,
+            "lon": 126.5
+          },
+          "median": 0.06546,
+          "min": -0.1155,
+          "min_at": {
+            "lat": -0.5,
+            "lon": 48.5
+          }
+        },
+        "density_kg_m3": {
+          "max": 2.17198e-8,
+          "median": 1.84575e-8,
+          "min": 1.53232e-8
+        },
+        "points": 6982
+      },
+      "starbase_density_kg_m3": 1.73235e-8
+    }
+  ],
+  "model": "core/src/env/nrlmsise00 gtd7, default switches (as env::dispersion::faired)",
+  "starbase": {
+    "lat": 25.996097,
+    "lon": -97.154706,
+    "source": "data/vehicle.yaml launch_site"
+  }
+}

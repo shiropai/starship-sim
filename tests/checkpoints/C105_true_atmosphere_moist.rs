@@ -137,8 +137,17 @@ fn truth() -> TrueAtmosphere {
     TrueAtmosphere { cfg: config(), density_sigmas: 0.0, rows: Vec::new() }
 }
 
+/// Geodetic latitude of Starbase [rad] (data/vehicle.yaml), as in the atmosphere
+/// model's site.
+fn lat() -> f64 {
+    let v: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap();
+    v["launch_site"]["starbase_latitude"]["value"].as_f64().unwrap().to_radians()
+}
+
+/// Height of geopotential height `h` with the gravity of the site (D-112;
+/// checked in C105_geopotential_height.rs).
 fn geometric(h: f64) -> f64 {
-    us1976::R0 * h / (us1976::R0 - h)
+    starship_core::env::earth::geometric_height(h, lat())
 }
 
 #[test]
@@ -197,7 +206,7 @@ fn c105_moist_density_at_each_level() {
         for (l, w) in m.profile.levels.iter().zip(&m.mixing_ratio) {
             // The top level itself, round-tripped through the height
             // conversion, can land a hair above the profile: read it 1 µm lower.
-            let (t, rho, wi) = moist_profile_at(&m, geometric(l.zh_m)).or_else(|| moist_profile_at(&m, geometric(l.zh_m) - 1e-6)).unwrap();
+            let (t, rho, wi) = moist_profile_at(&m, geometric(l.zh_m), lat()).or_else(|| moist_profile_at(&m, geometric(l.zh_m) - 1e-6, lat())).unwrap();
             assert!(close(t, l.t_k, 1e-9) && close(wi, *w, 1e-9), "flight {f} level {}", l.p_pa);
             let want = l.p_pa * us1976::m0() / (us1976::R_STAR * l.t_k) * (1.0 + w) / (1.0 + w / EPS);
             assert!(close(rho, want, 1e-9), "flight {f} level {}: {rho} vs {want}", l.p_pa);
