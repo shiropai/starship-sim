@@ -20,7 +20,7 @@ def is_offset(r):
 
 
 def has_cylinder(shape):
-    """Only sets AA, AD and M hold bodies without one; their names end in the length of the cylinder."""
+    """Only sets AA and AD hold bodies without one; their names end in the length of the cylinder."""
     return not (shape.split()[0] in ('AA', 'AD') and shape.endswith('+0'))
 
 

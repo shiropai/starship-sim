@@ -1,4 +1,4 @@
-"""C107 part 2d: normal force and its centre for the full stack in the ascent, with the limits of ruling 74.
+"""C107 part 2d: normal force and its centre for the full stack in the ascent, with the limits of rulings 74 and 75.
 
   python3 tools/c107_ascent_starship.py OUTPUT     writes data/reference/c107/ascent/starship_table.json
 
@@ -27,6 +27,8 @@ CROSSFLOW_RE = tuple(10**(5 + 0.1 * i) for i in range(31))  # 1e5 to 1e8: the wh
 NOSES = {'one': (12.0, 1.3), 'two': (10.9, 0.8)}   # length, tip radius [m] (docs/findings/C107_2d_second_method.md, section 1.3)
 FLAP_ANGLES, PLANES = (90.0, 45.0, 0.0), ('pitch', 'yaw')
 SMALL_STEP = 0.1  # deg, for derivatives at zero angle
+# two sigma [m] of the photo readings, twice the `uncertainty` of data/models/dimensions.yaml
+TWO_SIGMA = {'forward': {'root': 1.0, 'span': 0.6, 'tip': 0.6}, 'aft': {'root': 1.2, 'span': 0.6, 'tip': 1.2}}
 
 
 @functools.lru_cache(maxsize=1)
@@ -88,7 +90,8 @@ def nose_radius(x, nose):
 
 
 def flap_cases(which):
-    """Every measured geometry of a pair of flaps: root chord and local radius at both ends, hinge lines, and the axis on the surface."""
+    """Every measured geometry of a pair of flaps: root chord and local radius at both ends, hinge lines, the axis on the surface, and the span
+    with its error of two sigma (ruling 75). The errors of the two chords change the slope by less than 0.03, so they are left out here."""
     size, lines = dimensions()
     line = lines[which]
     base = size['super_heavy.height'] + line['x_from_base_m']['lower_end']
@@ -101,8 +104,9 @@ def flap_cases(which):
     for top in line['x_from_base_m']['upper_end']:
         for radius in radii:
             for phi, stand_off in dict.fromkeys(pairs):
-                yield {'radius': radius, 'span': size[f'ship.{which}_flap_span'], 'chord': top - line['x_from_base_m']['lower_end'],
-                       'tip': size[f'ship.{which}_flap_tip'], 'base': base, 'phi': phi, 'stand_off': stand_off}
+                for error in (0.0, -TWO_SIGMA[which]['span'], TWO_SIGMA[which]['span']):
+                    yield {'radius': radius, 'span': size[f'ship.{which}_flap_span'] + error, 'chord': top - line['x_from_base_m']['lower_end'],
+                           'tip': size[f'ship.{which}_flap_tip'], 'base': base, 'phi': phi, 'stand_off': stand_off}
 
 
 def wing_of(case):
@@ -129,23 +133,34 @@ def across(case, angle, plane):
     return abs(y if plane == 'pitch' else z)
 
 
+def is_compared(angle, plane, sealed):
+    """Straight out, in pitch, no gap: the only case for which set O measured the wing formula."""
+    return angle == 90.0 and plane == 'pitch' and sealed
+
+
 def flap_loads(case, area, fineness, mach, alpha, angle, plane, sealed):
-    """{end: added C_N}. Straight out, in pitch: the wing formula compared with set O. Otherwise its potential term is scaled by the added
-    mass (ruling 64), and the crossflow term has two ends: nothing, and the section with a wing on the projected plate."""
+    """{end: (least, most) added C_N over every crossflow Reynolds number of the ascent}.
+
+    The compared case is the wing formula, one end for each curve of the bare body. Otherwise the potential term is scaled by the added
+    mass (ruling 64) and the crossflow term has two ends (ruling 75, inferred):
+      high  the drag of the section is the larger of 1.2 and the high curve of the body, less its low curve, and the plate has the full
+            drag without the factor for slender bodies;
+      low   nothing, or the winged section of the formula less the high curve of the body, whichever is less. It can be negative."""
     wing = wing_of(case)
-    shape = {'area': area, 'length': fineness, 'diameter': 1.0}
-    every = [formula.wing_increment(shape, wing, mach, alpha, re / max(math.sin(math.radians(alpha)), 1e-9), formula.lifting_line_slope) for re in CROSSFLOW_RE]
-    straight = {'low': min(e['low'] for e in every), 'high': max(e['high'] for e in every)}
-    if angle == 90.0 and plane == 'pitch' and sealed:
-        return straight
-    a = math.radians(alpha)
-    potential = potential_term(wing, area, mach, alpha)
-    share = mass_share(case['radius'], case['span'], case['phi'], case['stand_off'], angle, sealed)[PLANES.index(plane)]
-    covered = 2 * wing['radius'] * wing['chord']
-    seen = across(case, angle, plane)
-    drag_low = min(formula.drag(mach * math.sin(a), math.log10(re))[0] for re in CROSSFLOW_RE)
-    square = formula.eta(mach * math.sin(a), fineness) * math.sin(a)**2 / area
-    return {'low': potential * share, 'high': potential * share + square * ((formula.WINGED_DRAG - drag_low) * covered + formula.WINGED_DRAG * wing['panels'] * seen)}
+    if is_compared(angle, plane, sealed):
+        shape = {'area': area, 'length': fineness, 'diameter': 1.0}
+        s = max(math.sin(math.radians(alpha)), 1e-9)
+        every = [formula.wing_increment(shape, wing, mach, alpha, re / s, formula.lifting_line_slope) for re in CROSSFLOW_RE]
+        return {end: (min(e[end] for e in every), max(e[end] for e in every)) for end in formula.ENDS}
+    s = math.sin(math.radians(alpha))
+    potential = potential_term(wing, area, mach, alpha) * mass_share(case['radius'], case['span'], case['phi'], case['stand_off'], angle, sealed)[PLANES.index(plane)]
+    covered, plate = 2 * wing['radius'] * wing['chord'], wing['panels'] * across(case, angle, plane)
+    slender, square = formula.eta(mach * s, fineness), s**2 / area
+    curves = [formula.drag(mach * s, math.log10(re)) for re in CROSSFLOW_RE]
+    most = max(slender * (max(formula.WINGED_DRAG, high) - low) * covered + max(formula.WINGED_DRAG, high) * plate for low, high in curves)
+    least = min(slender * (formula.WINGED_DRAG * (covered + plate) - high * covered) for _, high in curves)
+    low, high = potential + square * min(0.0, least), potential + square * most
+    return {'low': (low, low), 'high': (high, high)}
 
 
 def potential_term(wing, area, mach, alpha):
@@ -157,13 +172,19 @@ def potential_term(wing, area, mach, alpha):
 
 
 def flap_stations(case):
-    """(foremost, rearmost) height of the force above the booster base: where slender-body theory puts it, along the leading edge as the span
-    grows, and the centroid of the plates."""
+    """(foremost, centroid of the plates) height of the force above the booster base. Foremost: where slender-body theory puts it, along the
+    leading edge as the span grows. The centroid is no rear limit: at supersonic speed the lift carried by the body reaches further aft."""
     taper, span, r, n = case['chord'] - case['tip'], case['span'], case['radius'], 400
     masses = [open_mass(r, span * i / n) for i in range(n + 1)]
     back = sum((b - a) * (i + 0.5) / n for i, (a, b) in enumerate(zip(masses, masses[1:]))) / masses[-1] * taper
     c, t = case['chord'], case['tip']
     return case['base'] + c - back, case['base'] + (c * c + c * t + t * t) / (3 * (c + t))
+
+
+def foremost_station(which):
+    """Foremost height with both chords taken two sigma either way (ruling 75); the span hardly moves it."""
+    error = TWO_SIGMA[which]
+    return max(flap_stations({**c, 'chord': c['chord'] + i * error['root'], 'tip': c['tip'] + j * error['tip']})[0] for c in flap_cases(which) for i in (-1, 0, 1) for j in (-1, 0, 1))
 
 
 @functools.lru_cache(maxsize=None)
@@ -176,18 +197,30 @@ def flap_calculated(which, mach, alpha, angle, plane):
     for root, sealed in (('filled', True), ('gap', False)):
         every = [flap_loads(c, area, fineness, mach, a, angle, plane, sealed) for c in flap_cases(which) if sealed or c['stand_off'] > 0.0]
         scale = 1.0 if alpha else 1 / math.radians(SMALL_STEP)
-        out[root] = {end: (min(e[end] for e in every) * scale, max(e[end] for e in every) * scale) for end in formula.ENDS}
+        out[root] = {end: (min(e[end][0] for e in every) * scale, max(e[end][1] for e in every) * scale) for end in formula.ENDS}
     return out
 
 
 def flap_entry(which, table, mach, alpha, angle, plane):
+    """{root: outermost C_N and limits, and where each comes from}. Every calculated end is divided first and the outermost taken last
+    (ruling 75, addition 1). The compared case has one curve of the body at each end and takes the ratios of that curve; the other cases mix
+    both curves, so they are divided by the ratios of each."""
+    ratios = {end: limits.at(table, end, 'wing CN', mach, alpha) for end in formula.ENDS}
     out = {}
     for root, by_end in flap_calculated(which, mach, alpha, angle, plane).items():
-        out[root] = {}
-        for end, (least, most) in by_end.items():
-            r = limits.at(table, end, 'wing CN', mach, alpha)
-            out[root][end] = {'C_N': (least, most), 'C_N limits': (least / r[1], most / r[0]), 'set by': {'C_N upper': r[2], 'C_N lower': r[3]}}
+        own = is_compared(angle, plane, root == 'filled')
+        values = [(v, SOURCES[own][end]) for end, both in by_end.items() for v in both]
+        divided = [(v, f'{SOURCES[own][end]}{curve[0].upper()}') for end, both in by_end.items() for curve in formula.ENDS if curve == end or not own
+                   for value in both for v in limits.coefficient(value, ratios[curve])]
+        ends = [min(values), max(values), min(divided), max(divided)]
+        out[root] = {'C_N': (ends[0][0], ends[1][0]), 'C_N limits': (ends[2][0], ends[3][0]), 'from': ' '.join(e[1] for e in ends)}
     return out
+
+
+# first letter of `from`: what was calculated; the limits add the curve whose ratios divided it, L or H
+SOURCES = {True: {'low': 'L', 'high': 'H'}, False: {'low': 'n', 'high': 'x'}}
+SOURCE_NOTE = ('least C_N, most C_N, lower limit, upper limit. L, H: the wing formula with the low or high drag curve of the bare body. '
+               'n, x: the least and the greatest crossflow term of the cases without a measurement. Second letter: the curve whose ratios divided it')
 
 
 def in_downwash(forward, aft):
@@ -236,6 +269,7 @@ def build(comparison):
         for alpha in ALPHAS:
             key = (f'{mach:g}', f'{alpha:g}')
             decided.setdefault(key[0], {})[key[1]] = {e: v.pop('set by') for e, v in body_entry(bodies['one'], table, mach, alpha).items()}
+            decided[key[0]][key[1]]['flaps'] = {e: dict(zip(('C_N upper', 'C_N lower'), limits.at(table, e, 'wing CN', mach, alpha)[2:])) for e in formula.ENDS}
             for n, b in bodies.items():
                 body.setdefault(key[0], {}).setdefault(key[1], {})[n] = without_names(body_entry(b, table, mach, alpha))
                 only = body_entry(b, cylinders, mach, alpha)
@@ -243,17 +277,20 @@ def build(comparison):
             for which in ('forward', 'aft'):
                 for angle in FLAP_ANGLES:
                     for plane in PLANES:
-                        flaps.setdefault(which, {}).setdefault(f'{angle:g}', {}).setdefault(plane, {}).setdefault(key[0], {})[key[1]] = {root: without_names(v) for root, v in flap_entry(which, table, mach, alpha, angle, plane).items()}
-                        decided[key[0]][key[1]].setdefault('flaps', flap_entry(which, table, mach, alpha, angle, plane)['filled']['low']['set by'])
-    stations = {w: {'foremost': max(flap_stations(c)[0] for c in flap_cases(w)), 'rearmost': min(flap_stations(c)[1] for c in flap_cases(w))} for w in ('forward', 'aft')}
+                        flaps.setdefault(which, {}).setdefault(f'{angle:g}', {}).setdefault(plane, {}).setdefault(key[0], {})[key[1]] = flap_entry(which, table, mach, alpha, angle, plane)
+    stations = {w: {'foremost': foremost_station(w), 'centroid of the plates, not a rear limit': min(flap_stations(c)[1] for c in flap_cases(w))} for w in ('forward', 'aft')}
     named = lambda t: {e: {i: {f'{b[0]}-{b[1]}': v for b, v in bands.items()} for i, bands in items.items()} for e, items in t.items()}
     return {'note': 'Full stack, Mach 0.3 to 5, 0 to 15 deg. NOT VALIDATED: the formula did not pass its stop rule; the limits are set by wind-tunnel measurements of other bodies.',
-            'flags': ['no grid fins', 'not validated', 'photo estimates of the nose and flaps', 'moments: combine both limits of C_N with both limits of the station, four combinations at each crossflow end'],
+            'flags': ['no grid fins', 'not validated', 'photo estimates of the nose and flaps', 'moments of the body: combine both limits of C_N with both limits of the station, four combinations at each crossflow end',
+                      'flaps: combine their two limits with the two ends of the body independently, four combinations',
+                      'forward flap span: projected, a lower bound if the flap is not in the image plane',
+                      'flap station: nothing measured to compare with; the centroid of the plates may not be used as a favourable limit',
+                      'stations beyond the 124 m of the vehicle are kept; a case that fails only there is run once more cut at 124 m, for the report only'],
             'units': {'C_N': 'on 63.6 m2; at 0 deg per radian', 'station': 'm above the base of the booster'},
             'labels': {f'{m:g}': mach_labels(comparison['labels'], m) for m in MACHS}, 'ratios': named(table), 'body': body,
             'which reading decides': decided,
             'body, only shapes with a cylinder: reference, narrows nothing': reference,
-            'flaps': flaps, 'flap stations': stations, 'flap rule': 'aft flaps: as listed, and also in the full downwash of the forward ones: max(forward, aft) - forward; run both',
+            'flaps': flaps, 'flap sources': SOURCE_NOTE, 'flap stations': stations, 'flap rule': 'aft flaps: as listed, and also in the full downwash of the forward ones: max(forward, aft) - forward; run both',
             'slow': slow_table()}
 
 

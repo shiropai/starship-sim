@@ -6,7 +6,10 @@ Starship gives that same body, each end of the crossflow drag with its own ratio
 import json
 import math
 import os
+import re
 import sys
+
+import yaml
 
 import c107_ascent as ascent
 import c107_ascent_limits as limits
@@ -43,6 +46,20 @@ def outside(table, rows_by_end, swap=False):
             if not ends[0] - TINY <= r['value'] <= ends[1] + TINY:
                 found.append((end, r['shape'], r['mach'], r['item'], r['alpha']))
     return found, count
+
+
+def disordered(cells):
+    return [k for k, e in cells.items() if e['C_N'][0] > e['C_N'][1] + TINY or e['C_N limits'][0] > e['C_N limits'][1] + TINY]
+
+
+def narrowed(cells):
+    """Cells whose limits do not contain a calculated value below zero, though every range of ratios contains 1."""
+    return [k for k, e in cells.items() if e['C_N'][0] < 0 and (e['C_N limits'][0] > e['C_N'][0] + TINY or e['C_N limits'][1] < e['C_N'][1] - TINY)]
+
+
+# two cells of the table of commit e1c79bd, before ruling 75: the least of its low end with the most of its high end, and its high end alone
+BEFORE = {('aft', 0.0, 'pitch', 5.0, 15.0, 'gap'): {'C_N': (0.0200, -0.0100), 'C_N limits': (0.0160, -0.0100)},
+          ('aft', 90.0, 'yaw', 4.0, 15.0, 'gap'): {'C_N': (-0.0735, -0.0553), 'C_N limits': (-0.0588, -0.0553)}}
 
 
 def main():
@@ -89,10 +106,20 @@ def main():
     check('slope at zero angle is that of slender bodies', abs(starship.body_entry(b, table, 1.0, 0.0)['low']['C_N'] - 2.0) < 1e-6)
     # 2 (s^2 - r^2)^2 / (s R)^2 by hand: r = 4.38, s = 6.48 on the nose, r = 4.5, s = 8.3 on the barrel
     for which, expected in (('forward', 1.224), ('aft', 3.39)):
-        case = next(starship.flap_cases(which))
+        case = next(starship.flap_cases(which))  # the readings themselves, without the error of the span
         slender = 2 * starship.open_mass(case['radius'], case['span']) / b['area']
-        share = starship.flap_calculated(which, 0.8, 0.0, 90.0, 'pitch')['filled']['low'][1] / slender
+        share = starship.flap_loads(case, b['area'], 124 / 9, 0.8, starship.SMALL_STEP, 90.0, 'pitch', True)['low'][1] / math.radians(starship.SMALL_STEP) / slender
         check(f'{which} flaps straight out', abs(slender - expected) < 0.01 and 0.90 <= share <= 1.0, f'slender {slender:.3f} per radian, wing formula over it {share:.3f}')
+    with open(os.path.join(ROOT, 'data/models/dimensions.yaml')) as f:
+        photo = yaml.safe_load(f)['dimensions']
+    for which, errors in starship.TWO_SIGMA.items():
+        stated = {k: 2 * float(re.match(r'1 sigma ([0-9.]+) m', photo[f'ship.{which}_flap_{k}']['photo_estimate']['uncertainty'])[1]) for k in errors}
+        check(f'{which} flaps: errors are twice those of the dimension file', all(abs(stated[k] - v) < 1e-9 for k, v in errors.items()), str(errors))
+    cells = {(which, angle, plane, mach, alpha, root): entry for which in starship.TWO_SIGMA for angle in starship.FLAP_ANGLES for plane in starship.PLANES
+             for mach in starship.MACHS for alpha in starship.ALPHAS for root, entry in starship.flap_entry(which, table, mach, alpha, angle, plane).items()}
+    check('flaps: no lower value above the upper one', not disordered(cells), f'{len(cells)} cells')
+    check('flaps: negative values widen when divided', not narrowed(cells), f'{sum(e["C_N"][0] < 0 for e in cells.values())} cells with a negative value')
+    check('the table of e1c79bd fails both', len(disordered(BEFORE)) == 1 and len(narrowed(BEFORE)) == 1)
     check('in the downwash of the forward flaps', starship.in_downwash(1.23, 3.39) == 3.39 - 1.23 and starship.in_downwash(1.0, 0.4) == 0.0)
     return 1 if failed else 0
 
