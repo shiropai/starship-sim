@@ -16,9 +16,14 @@
 //!     0h, and TAI → UTC gives back 23:59:60. Counterexample: 23:59:60 on a
 //!     day without a leap second, a date before 1972 and one after the
 //!     table's expiry are errors.
-//! The SOFA cookbook example ("SOFA Time Scale and Calendar Tools") named in
-//! the dispatch could not be read: its PDF is served from a host this
-//! session cannot reach. See the PR.
+//!  5. The worked examples of IAU SOFA, "SOFA Time Scale and Calendar Tools",
+//!     software version 18, document revision 1.63, 2023 May 31
+//!     (https://www.iausofa.org/s/sofa_ts_c.pdf), to the digits printed there:
+//!     §1.5 p. 3: 2010 July 24, 11:18:07.318 UTC is TT 11:19:13.502 (to 1 ms);
+//!     §4.4 p. 25: 2006 January 15, 21:24:37.500000 UTC is TAI 21:25:10.500000
+//!     and TT 21:25:42.684000 (to 1 µs); §2.3 p. 5: Julian day number 2449444
+//!     began at noon on 1994 April 1, and JD 2449443.5 was the midnight on
+//!     which 1994 April 1 commenced.
 
 use starship_core::time::{try_calendar, try_jd, try_jdn, try_tai_from_tt, try_tai_from_utc, try_tai_minus_utc, try_tt_from_tai, try_utc_from_tai, Mjd, Utc, LEAP_SECONDS, LEAP_TABLE_EXPIRES_MJD, TT_MINUS_TAI_S};
 
@@ -146,4 +151,40 @@ fn c104_domain_and_round_trip() {
         n += 1;
     }
     println!("C104: {n} UTC/TAI round trips through 2016-12-31 23:59:60");
+}
+
+/// Clock reading (hour, minute, second) of a TAI or TT time, the second
+/// rounded to `digits` decimals as SOFA's iauD2dtf prints it.
+fn clock(t: &Mjd, digits: i32) -> (i64, i64, i64, f64) {
+    let scale = 10f64.powi(digits);
+    let total = (t.sec * scale).round() / scale;
+    let whole = total.floor() as i64;
+    (t.day, whole / 3600, whole % 3600 / 60, ((total - (whole - whole % 60) as f64) * scale).round() / scale)
+}
+
+#[test]
+fn c104_sofa_worked_examples() {
+    // §1.5 p. 3: "The output is 2010/07/24 11:19:13.502".
+    let tai = try_tai_from_utc(&utc(2010, 7, 24, 11, 18, 7.318)).unwrap();
+    let tt = try_tt_from_tai(&tai).unwrap();
+    let (day, h, m, sec) = clock(&tt, 3);
+    println!("C104: SOFA 1.5: TT {h:02}:{m:02}:{sec:06.3} (SOFA 11:19:13.502)");
+    assert_eq!((day, h, m, sec), (try_jdn(2010, 7, 24).unwrap() - 2_400_001, 11, 19, 13.502));
+    // §4.4 p. 25: UTC 21:24:37.500000, TAI 21:25:10.500000, TT 21:25:42.684000.
+    let tai = try_tai_from_utc(&utc(2006, 1, 15, 21, 24, 37.5)).unwrap();
+    let tt = try_tt_from_tai(&tai).unwrap();
+    let d = try_jdn(2006, 1, 15).unwrap() - 2_400_001;
+    let (ta, tt_) = (clock(&tai, 6), clock(&tt, 6));
+    println!("C104: SOFA 4.4: TAI {:02}:{:02}:{:09.6}, TT {:02}:{:02}:{:09.6} (SOFA 21:25:10.500000, 21:25:42.684000)", ta.1, ta.2, ta.3, tt_.1, tt_.2, tt_.3);
+    assert_eq!(ta, (d, 21, 25, 10.5));
+    assert_eq!(tt_, (d, 21, 25, 42.684));
+    // And back to the UTC the example starts from.
+    let u = try_utc_from_tai(&tai).unwrap();
+    assert_eq!((u.year, u.month, u.day, u.hour, u.minute), (2006, 1, 15, 21, 24));
+    assert!((u.second - 37.5).abs() < 1e-9);
+    // §2.3 p. 5: JDN 2449444 began at noon on 1994 April 1; JD 2449443.5 was its midnight.
+    assert_eq!(try_jdn(1994, 4, 1).unwrap(), 2449444);
+    assert_eq!(try_calendar(2449444).unwrap(), (1994, 4, 1));
+    let midnight = try_jd(&Mjd { day: try_jdn(1994, 4, 1).unwrap() - 2_400_001, sec: 0.0 }).unwrap();
+    assert_eq!(midnight.0 + midnight.1, 2449443.5);
 }

@@ -628,6 +628,12 @@ reference:
         used_in: [data/reference/time/leap_seconds.yaml]
         rights: { status: 待查證, reason: "Only the value TT - TAI = 32.184 s, the J2000.0 example and the Fliegel-van Flandern algorithm are used; the site's terms were not read." }
         attribution: "U.S. Naval Observatory, Astronomical Applications Department, FAQ pages TT and JD_formula, read 2026-12-23."
+      - id: sofa_ts_c
+        title: "IAU SOFA Board, SOFA Time Scale and Calendar Tools, software version 18, document revision 1.63 (C), 2023-05-31"
+        url: "https://www.iausofa.org/s/sofa_ts_c.pdf"
+        used_in: [data/reference/time/leap_seconds.yaml]
+        rights: { status: 待查證, reason: "Only the printed results of three worked examples are used as test values; the PDF is not stored and the SOFA terms were not read." }
+        attribution: "IAU SOFA Board, SOFA Time Scale and Calendar Tools (2023), URL above, downloaded 2026-12-23."
 
   - path: data/reference/tm2008_ksc_density_extremes.yaml
     kind: file

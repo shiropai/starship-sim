@@ -58,3 +58,11 @@ rows:
   - { mjd: 56109, date: "2012-07-01", tai_minus_utc_s: 35 }
   - { mjd: 57204, date: "2015-07-01", tai_minus_utc_s: 36 }
   - { mjd: 57754, date: "2017-01-01", tai_minus_utc_s: 37 }
+sofa_examples:
+  title: "SOFA Time Scale and Calendar Tools, software version 18, document revision 1.63 (C)"
+  publisher: "International Astronomical Union, Standards of Fundamental Astronomy (SOFA) Board"
+  date: "2023-05-31"
+  url: "https://www.iausofa.org/s/sofa_ts_c.pdf"
+  retrieved: "2026-12-23T05:19:30Z"
+  sha256: "3e2b54436fa6fabe686db76ff79f79fa21d4afcbdf4d13b1881c77728b74a1aa"
+  used: "Section 1.5 p. 3 (2010-07-24 11:18:07.318 UTC to TT 11:19:13.502), Section 4.4 p. 25 (2006-01-15 21:24:37.5 UTC to TAI 21:25:10.500000 and TT 21:25:42.684000), Section 2.3 p. 5 (JDN 2449444 at noon 1994 April 1); checked in tests/checkpoints/C104_time_scales.rs"
