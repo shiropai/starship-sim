@@ -2,7 +2,7 @@
 
   python3 -I tools/c107_overlap.py list         every pair of symbols of one figure and coefficient, at different settings,
                                                 closer than half a symbol
-  python3 -I tools/c107_overlap.py fit FOLDER   fits both outlines of the ten overlapping C_N pairs of TM X-2508 fig. 9 at the
+  python3 -I tools/c107_overlap.py fit FOLDER   fits both outlines of the ten overlapping C_N pairs of TM X-2611 fig. 9 at the
                                                 same time and writes data/reference/c107/readings_corrections.json
 
 FOLDER holds 19720022344.pdf. The outlines are compared with the ink on the 300 dpi page; rows and columns of the printed grid
