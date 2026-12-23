@@ -1,7 +1,9 @@
 """Verdict of a case of stage A: residual drop, where the residual sits, and the normal Mach number on the outlet (ruling 61).
 usage: judge.py WORKDIR CASE...     Converged: the largest density residual of the last 500 steps is 3 orders below the first step
 and the residual does not rise over those steps. A run that goes back to the settings of A0 (name ending in r) starts from a
-converged solution, so its drop counts from the first step of A0 (ruling 62)."""
+converged solution, so its drop counts from the first step of A0 (ruling 62).
+Ruling 67: a drop of 3 orders that has stopped falling is "reached, but stalled", never "converged"; a cause needs the conditions above and
+1 order more than A0; back to A0 means within 0.5 orders of where A0 stood. The 0.5 and the 1 are the project's own numbers."""
 import csv
 import glob
 import sys
@@ -11,6 +13,7 @@ import numpy as np
 import cases
 
 ORDERS, TAIL = 3.0, 500
+FALLING, FAR_DOWN, GAIN, BACK = 0.5, 6.0, 1.0, 0.5   # orders, ruling 67
 BASE_X = 2.9
 
 
@@ -32,6 +35,34 @@ def converged(log_residual, start=None):
     drop = (log_residual[0] if start is None else start) - tail.max()
     slope = np.polyfit(np.arange(TAIL), tail, 1)[0] * TAIL
     return bool(drop >= ORDERS and slope <= 0.05), drop, slope
+
+
+def state(log_residual):
+    """'stalled', 'reached, but stalled' or 'falls on' (ruling 67)."""
+    ok, drop, _ = converged(log_residual)
+    if not drop >= ORDERS:
+        return 'stalled'
+    falls = log_residual[-2 * TAIL:-TAIL].mean() - log_residual[-TAIL:].mean() >= FALLING
+    return 'falls on' if drop >= FAR_DOWN or (ok and falls) else 'reached, but stalled'
+
+
+def is_cause(log_residual, of_a0):
+    """The change of this case made it converge: the first conditions, and at least one order more than A0."""
+    ok, drop, _ = converged(log_residual)
+    return bool(ok and drop >= converged(of_a0)[1] + GAIN)
+
+
+def back_at(log_residual, of_a0):
+    return bool(abs(log_residual[-TAIL:].mean() - of_a0[-TAIL:].mean()) <= BACK)
+
+
+def cfl_numbers(folder):
+    with open(f'{folder}/history_0.csv') as f:
+        rows = list(csv.reader(f))
+    head = [c.strip().strip('"') for c in rows[0]]
+    tail = [q for q in rows[1:] if len(q) == len(head)][-TAIL:]
+    column = lambda name: np.array([float(q[head.index(name)]) for q in tail])
+    return column('Min CFL').min(), column('Avg CFL').mean(), column('Max CFL').max()
 
 
 def outlet_triangles(mesh):
@@ -65,14 +96,16 @@ def field(folder, name='restart.csv'):
 
 def report(work, name):
     log_residual = residuals(f'{work}/{name}')
+    of_a0 = residuals(f'{work}/A0')
     if name.endswith('r'):
-        first = residuals(f'{work}/A0')
-        ok, drop, slope = converged(log_residual, first[0])
-        print(f'{name}: {"STAYS converged" if ok else "back to a stall"} with the settings of A0, {drop:.2f} orders below the first step of A0, slope {slope:+.3f}')
-        print(f'   last {TAIL} steps: mean {log_residual[-TAIL:].mean():.2f}; A0 stood at {first[-TAIL:].mean():.2f}')
+        print(f'{name}: {"BACK at the level of A0" if back_at(log_residual, of_a0) else "NOT back at the level of A0"} with the settings of A0,'
+              f' mean of the last {TAIL} steps {log_residual[-TAIL:].mean():.2f}, A0 {of_a0[-TAIL:].mean():.2f}')
     else:
-        ok, drop, slope = converged(log_residual)
-        print(f'{name}: {"converged" if ok else "NOT converged"}, drop {drop:.2f} orders, slope {slope:+.3f} per {TAIL} steps')
+        _, drop, slope = converged(log_residual)
+        print(f'{name}: {state(log_residual)}, drop {drop:.2f} orders in {len(log_residual)} steps, slope {slope:+.3f} per {TAIL} steps'
+              + ('' if name == 'A0' else f'; its change is {"a cause, to be confirmed backwards" if is_cause(log_residual, of_a0) else "not the cause"}'))
+    print('   mean of each 500 steps', *(f'{log_residual[k:k + TAIL].mean():.2f}' for k in range(0, len(log_residual), TAIL)))
+    print('   CFL number of the last 500 steps: lowest {:.2f}, mean {:.2f}, highest {:.2f}'.format(*cfl_numbers(f'{work}/{name}')))
     q = field(f'{work}/{name}')
     points = np.stack([q['x'], q['y'], q['z']], axis=1)
     velocity = np.stack([q[f'Momentum_{c}'] / q['Density'] for c in 'xyz'], axis=1)

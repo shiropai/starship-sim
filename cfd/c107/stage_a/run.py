@@ -1,4 +1,4 @@
-"""Runs cases of stage A (cases.py), resumable. usage: run.py WORKDIR CASE...   e.g. A0 A0b A1; A1r needs the finished A1.
+"""Runs cases of stage A (cases.py), each in one go; a finished case is not run again. usage: run.py WORKDIR CASE...   e.g. A0 A0b A1; A1r needs the finished A1.
 Limits of ruling 61: 4 programs of one core, 8 GB, 6 hours of wall clock over all calls, low priority. A file WORKDIR/STOP ends everything.
 Nicholas is told before the first run; the file WORKDIR/TOLD must hold the date and time of that."""
 import os
@@ -25,36 +25,33 @@ def memory(work, name):
     return SAFETY * GB_PER_ELEMENT * elements(f'{work}/{cases.mesh_of(name)}.su2')
 
 
-def chunks_done(folder):
-    return len([q for q in os.listdir(folder) if q.startswith('done_')])
-
-
-def total_chunks(name):
-    return 1 if name in cases.TIME_STEPS else cases.STEPS // cases.CHUNK
+def finished(folder):
+    return os.path.exists(f'{folder}/done')
 
 
 def start(work, name):
+    """Always from the first step: a broken-off run is put aside, never continued (ruling 67)."""
     folder = f'{work}/{name}'
-    os.makedirs(folder, exist_ok=True)
-    k = chunks_done(folder)
-    first_solution = f'{work}/{name[:-1]}/restart.dat' if name.endswith('r') and k == 0 else f'{folder}/restart.dat'
-    if name.endswith('r') and k == 0 and not os.path.exists(first_solution):
-        sys.exit(f'{name} needs the finished solution of {name[:-1]}')
-    resume = os.path.exists(first_solution) and name not in cases.TIME_STEPS
-    if resume:
-        shutil.copy(first_solution, f'{folder}/solution.dat')
-    extra = {'MESH_FILENAME': f'{os.path.abspath(work)}/{cases.mesh_of(name)}.su2', 'RESTART_SOL': 'YES' if resume else 'NO',
-             'SOLUTION_FILENAME': 'solution.dat', 'RESTART_FILENAME': 'restart.dat', 'CONV_FILENAME': f'history_{k}'}
+    if os.path.isdir(folder):
+        os.rename(folder, f'{folder}_broken_off_{time.strftime("%m%d_%H%M%S")}')
+    os.makedirs(folder)
+    follows = name.endswith('r')
+    if follows:
+        if not finished(f'{work}/{name[:-1]}'):
+            sys.exit(f'{name} needs the finished solution of {name[:-1]}')
+        shutil.copy(f'{work}/{name[:-1]}/restart.dat', f'{folder}/solution.dat')
+    extra = {'MESH_FILENAME': f'{os.path.abspath(work)}/{cases.mesh_of(name)}.su2', 'RESTART_SOL': 'YES' if follows else 'NO',
+             'SOLUTION_FILENAME': 'solution.dat', 'RESTART_FILENAME': 'restart.dat', 'CONV_FILENAME': 'history_0'}
     if name in cases.TIME_STEPS:
         extra = {**extra, 'OUTPUT_WRT_FREQ': '100, 100', 'HISTORY_WRT_FREQ_INNER': '1'}
     with open(f'{HERE}/base.cfg') as f:
-        text = cases.config(f.read(), name, cases.CHUNK, extra)
+        text = cases.config(f.read(), name, cases.STEPS, extra)
     with open(f'{folder}/run.cfg', 'w') as f:
         f.write(text)
-    log = open(f'{folder}/run.log', 'a')
+    log = open(f'{folder}/run.log', 'w')
     one_core = {**os.environ, 'OMP_NUM_THREADS': '1'}
-    print(time.strftime('%H:%M:%S'), 'start', name, 'part', k, flush=True)
-    return subprocess.Popen(['nice', '-n', '15', SU2, 'run.cfg'], cwd=folder, stdout=log, stderr=log, env=one_core), k
+    print(time.strftime('%H:%M:%S'), 'start', name, flush=True)
+    return subprocess.Popen(['nice', '-n', '15', SU2, 'run.cfg'], cwd=folder, stdout=log, stderr=log, env=one_core)
 
 
 def used_hours(work, add=0.0):
@@ -67,7 +64,7 @@ def used_hours(work, add=0.0):
 
 
 def stop_all(running, why):
-    for p, _ in running.values():
+    for p in running.values():
         p.terminate()
     sys.exit(why)
 
@@ -87,7 +84,7 @@ def main(work, names):
             stop_all(running, 'stopped by the STOP file')
         if hours > MAX_HOURS:
             stop_all(running, f'{MAX_HOURS} hours used up')
-        for n, (p, k) in list(running.items()):
+        for n, p in list(running.items()):
             if p.poll() is None:
                 continue
             del running[n]
@@ -95,12 +92,11 @@ def main(work, names):
                 failed.append(n)
                 print(time.strftime('%H:%M:%S'), 'FAILED', n, p.returncode, flush=True)
                 continue
-            open(f'{work}/{n}/done_{k}', 'w').close()
-            if k + 1 < total_chunks(n):
-                queue.insert(0, n)
+            open(f'{work}/{n}/done', 'w').close()
+            print(time.strftime('%H:%M:%S'), 'finished', n, flush=True)
         while queue and len(running) < MAX_JOBS and sum(memory(work, n) for n in [*running, queue[0]]) <= MAX_MEMORY:
             n = queue.pop(0)
-            if os.path.isdir(f'{work}/{n}') and chunks_done(f'{work}/{n}') >= total_chunks(n):
+            if finished(f'{work}/{n}'):
                 continue
             running[n] = start(work, n)
         time.sleep(3)

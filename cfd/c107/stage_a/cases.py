@@ -1,6 +1,6 @@
 """The cases of stage A: mesh, and the lines that differ from base.cfg. A name ending in r starts from the converged solution of the
 case without r and goes on with the settings of A0; a name ending in s2 uses the second mesh."""
-STEPS, CHUNK = 4000, 500
+STEPS = 4000   # in one go: a restart sets the CFL number back and the residual jumps (ruling 67)
 SPEED = 6.0 * (1.4 * 287.058 * 60.0) ** 0.5   # free stream [m/s]
 DIAMETER = 1.0
 TIME_SPAN = 50.0       # [D/V], ruling 61
@@ -11,6 +11,7 @@ CHANGE = {
     'A1': {'MUSCL_FLOW': 'NO'},
     'A2': {'SLOPE_LIMITER_FLOW': 'VAN_ALBADA_EDGE'},
     'A2n': {'SLOPE_LIMITER_FLOW': 'NONE'},      # aside: may simply blow up, which is no answer
+    'A8a': {'CFL_NUMBER': '5.0', 'CFL_ADAPT': 'NO'}, 'A8b': {'CFL_NUMBER': '2.0', 'CFL_ADAPT': 'NO'},   # ruling 67
     'A7': {'LINEAR_SOLVER_ERROR': '1E-3', 'LINEAR_SOLVER_ITER': '20'},
 }
 MESH = {'A0b': 'far', 'A3': 'cut', 'A4': 'fine'}

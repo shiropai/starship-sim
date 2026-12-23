@@ -31,6 +31,16 @@ _, mach, _ = judge.normal_mach(square, np.array([[2.0, 0, 0], [0.4, 0, 3], [2, 0
 check('one slow corner marks its face only', abs(mach[0] - 0.4) < 1e-12 and abs(mach[1] - 2) < 1e-12)
 _, mach, _ = judge.normal_mach(square, np.array([[-0.2, 0, 0]] * 4), np.ones(4), faces)
 check('flow back in counts as slow', np.all(mach < 0))
+falling = -1.7 - steps / 800
+check('still falling at 5 orders', judge.state(falling) == 'falls on')
+check('3.4 orders and level is no convergence', judge.state(-1.7 - np.minimum(steps / 500, 3.4)) == 'reached, but stalled')
+check('level after 6.5 orders is far enough down', judge.state(-1.7 - np.minimum(steps / 500, 6.5)) == 'falls on')
+check('2.4 orders is a stall', judge.state(-1.7 - np.minimum(steps / 500, 2.4)) == 'stalled')
+a0 = -1.7 - np.minimum(steps / 500, 3.2)
+check('0.8 orders more than A0 is no cause', not judge.is_cause(-1.7 - np.minimum(steps / 500, 4.0), a0))
+check('1.5 orders more than A0 is one', judge.is_cause(-1.7 - np.minimum(steps / 500, 4.7), a0))
+check('2.9 orders is no cause whatever A0 did', not judge.is_cause(-1.7 - np.minimum(steps / 500, 2.9), -1.7 - np.minimum(steps / 500, 1.0)))
+check('back within half an order', judge.back_at(np.full(2000, -5.3), a0) and not judge.back_at(np.full(2000, -5.6), a0))
 base = 'MUSCL_FLOW= YES\nSLOPE_LIMITER_FLOW= VENKATAKRISHNAN_WANG\n'
 check('A1 replaces its line', 'MUSCL_FLOW= NO' in cases.config(base, 'A1', 500, {}) and 'MUSCL_FLOW= YES' not in cases.config(base, 'A1', 500, {}))
 check('A1r goes back to the settings of A0', 'MUSCL_FLOW= YES' in cases.config(base, 'A1r', 500, {}))
