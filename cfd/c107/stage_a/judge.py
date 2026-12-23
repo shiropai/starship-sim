@@ -3,7 +3,9 @@ usage: judge.py WORKDIR CASE...     Converged: the largest density residual of t
 and the residual does not rise over those steps. A run that goes back to the settings of A0 (name ending in r) starts from a
 converged solution, so its drop counts from the first step of A0 (ruling 62).
 Ruling 67: a drop of 3 orders that has stopped falling is "reached, but stalled", never "converged"; a cause needs the conditions above and
-1 order more than A0; back to A0 means within 0.5 orders of where A0 stood. The 0.5 and the 1 are the project's own numbers."""
+1 order more than A0; back to A0 means within 0.5 orders of where A0 stood. The 0.5 and the 1 are the project's own numbers.
+Ruling 69 (C0 to C5): the drop of the largest residual of the last 500 steps counts from the first step of the uniform start on the same mesh,
+and a case passes with 3 orders and at least 1 more than C0. A run SU2 broke off is "diverged", never "stalled"."""
 import csv
 import glob
 import sys
@@ -15,6 +17,7 @@ import cases
 ORDERS, TAIL = 3.0, 500
 FALLING, FAR_DOWN, GAIN, BACK = 0.5, 6.0, 1.0, 0.5   # orders, ruling 67
 BASE_X = 2.9
+UNIFORM_START = {'': 'A0', 's2': 'A1s2', 'f': 'A4'}   # near_s2 has no second-order uniform start; the first step of the first-order one is used
 
 
 def residuals(folder):
@@ -56,6 +59,45 @@ def back_at(log_residual, of_a0):
     return bool(abs(log_residual[-TAIL:].mean() - of_a0[-TAIL:].mean()) <= BACK)
 
 
+def diverged(folder):
+    """SU2 broke the run off, or a residual is no number."""
+    with open(f'{folder}/run.log', errors='replace') as f:
+        return 'has diverged' in f.read() or not np.all(np.isfinite(residuals(folder)))
+
+
+def drop_from(log_residual, start):
+    return start - log_residual[-TAIL:].max()
+
+
+def passes(log_residual, start, of_c0, start_c0):
+    """Ruling 69: 3 orders, and 1 more than C0."""
+    drop = drop_from(log_residual, start)
+    return bool(np.all(np.isfinite(log_residual)) and drop >= ORDERS and drop >= drop_from(of_c0, start_c0) + GAIN)
+
+
+def report_c(work, name):
+    if diverged(f'{work}/{name}'):
+        print(f'{name}: DIVERGED after {len(residuals(f"{work}/{name}"))} steps')
+        return
+    r = residuals(f'{work}/{name}')
+    start = residuals(f'{work}/{UNIFORM_START[name.removeprefix(cases.bare(name))]}')[0]
+    of_c0, start_c0 = residuals(f'{work}/C0'), residuals(f'{work}/A0')[0]
+    verdict = ('stalled, as it must' if drop_from(r, start) < ORDERS else 'NOT STALLED: the other cases cannot be read') if name == 'C0' else (
+        'passes' if passes(r, start, of_c0, start_c0) else 'does not pass')
+    print(f'{name}: {verdict}, drop {drop_from(r, start):.2f} orders (C0 {drop_from(of_c0, start_c0):.2f}) in {len(r)} steps')
+    print('   mean of each 500 steps', *(f'{r[k:k + TAIL].mean():.2f}' for k in range(0, len(r), TAIL)))
+    print('   CFL number of the last 500 steps: lowest {:.2f}, mean {:.2f}, highest {:.2f}'.format(*cfl_numbers(f'{work}/{name}')))
+
+
+def coefficients(folder):
+    """{coefficient: (mean, largest minus smallest)} over the last 500 steps; the shape is no comparison case (ruling 69)."""
+    with open(f'{folder}/history_0.csv') as f:
+        rows = list(csv.reader(f))
+    head = [c.strip().strip('"') for c in rows[0]]
+    tail = np.array([[float(v) for v in q] for q in rows[1:] if len(q) == len(head)])[-TAIL:]
+    return {n: (tail[:, head.index(k)].mean(), np.ptp(tail[:, head.index(k)])) for n, k in (('C_A', 'CFx'), ('C_N', 'CFz'), ('C_m', 'CMy'))}
+
+
 def cfl_numbers(folder):
     with open(f'{folder}/history_0.csv') as f:
         rows = list(csv.reader(f))
@@ -95,6 +137,9 @@ def field(folder, name='restart.csv'):
 
 
 def report(work, name):
+    if diverged(f'{work}/{name}'):
+        print(f'{name}: DIVERGED after {len(residuals(f"{work}/{name}"))} steps')
+        return
     log_residual = residuals(f'{work}/{name}')
     of_a0 = residuals(f'{work}/A0')
     if name.endswith('r'):
@@ -123,4 +168,6 @@ def report(work, name):
 
 if __name__ == '__main__':
     for case in sys.argv[2:]:
-        report(sys.argv[1], case)
+        (report_c if cases.bare(case) in cases.C_CHANGE else report)(sys.argv[1], case)
+        if not diverged(f'{sys.argv[1]}/{case}'):
+            print('   last 500 steps:', ', '.join(f'{n} {m:.6f} (moves {p:.1e})' for n, (m, p) in coefficients(f'{sys.argv[1]}/{case}').items()))

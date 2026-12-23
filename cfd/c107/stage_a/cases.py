@@ -1,5 +1,7 @@
 """The cases of stage A: mesh, and the lines that differ from base.cfg. A name ending in r starts from the converged solution of the
-case without r and goes on with the settings of A0; a name ending in s2 uses the second mesh."""
+case without r and goes on with the settings of A0; a name ending in s2 uses the second mesh.
+C0 to C5 (ruling 69) are second order with the CFL number fixed at 2 and start from a finished solution (START); the endings s2 and f are the
+second and the fine mesh, where the first-order case of the same mesh is run first."""
 STEPS = 4000   # in one go: a restart sets the CFL number back and the residual jumps (ruling 67)
 SPEED = 6.0 * (1.4 * 287.058 * 60.0) ** 0.5   # free stream [m/s]
 DIAMETER = 1.0
@@ -14,11 +16,31 @@ CHANGE = {
     'A8a': {'CFL_NUMBER': '5.0', 'CFL_ADAPT': 'NO'}, 'A8b': {'CFL_NUMBER': '2.0', 'CFL_ADAPT': 'NO'},   # ruling 67
     'A7': {'LINEAR_SOLVER_ERROR': '1E-3', 'LINEAR_SOLVER_ITER': '20'},
 }
+C_BASE = {'CFL_NUMBER': '2.0', 'CFL_ADAPT': 'NO'}
+CANDIDATES = ('C3', 'C4', 'C5')                # in this order the first one that passes is taken, never by its coefficients
+C_CHANGE = {
+    'C0': {}, 'C1': {'LIMITER_ITER': '0'},     # C1: the limiter stays as it is after the first step
+    'C2': {'SLOPE_LIMITER_FLOW': 'NONE'}, 'C3': {'SLOPE_LIMITER_FLOW': 'NISHIKAWA_R3'},
+    'C4': {'NUM_METHOD_GRAD': 'GREEN_GAUSS'}, 'C5': {'SLOPE_LIMITER_FLOW': 'VAN_ALBADA_EDGE'},
+}
+START = {'C1': 'C0', **{c + e: 'A1' + e for c in ('C0', 'C2', 'C3', 'C4', 'C5') for e in ('', 's2', 'f')}}
 MESH = {'A0b': 'far', 'A3': 'cut', 'A4': 'fine'}
 TIME_STEPS = {'A5a': 0.1, 'A5b': 0.05}          # [D/V]
 
 
+def bare(name):
+    """The case without the ending of its mesh."""
+    return name.removesuffix('s2').removesuffix('f')
+
+
+def start_of(name):
+    """The finished case this one starts from, or None for the uniform stream."""
+    return name[:-1] if name.endswith('r') else START.get(name)
+
+
 def mesh_of(name):
+    if name.endswith('f'):
+        return 'fine'
     second = name.endswith('s2')
     return MESH.get(name.removesuffix('s2'), 'near') + ('_s2' if second else '')
 
@@ -29,9 +51,10 @@ def settings(name, step_count):
         count = round(TIME_SPAN / TIME_STEPS[name])
         return {'TIME_DOMAIN': 'YES', 'TIME_MARCHING': 'DUAL_TIME_STEPPING-2ND_ORDER', 'TIME_ITER': str(count), 'INNER_ITER': str(INNER),
                 'TIME_STEP': f'{TIME_STEPS[name] * DIAMETER / SPEED:.8e}', 'MAX_TIME': f'{TIME_SPAN * DIAMETER / SPEED * 1.01:.8e}'}
-    if name.endswith('r') or name.endswith('s2'):
+    if name.endswith('r'):
         return {'ITER': str(step_count)}
-    return {**CHANGE[name], 'ITER': str(step_count)}
+    change = {**C_BASE, **C_CHANGE[bare(name)]} if bare(name) in C_CHANGE else CHANGE[bare(name)]
+    return {**change, 'ITER': str(step_count)}
 
 
 def config(base, name, step_count, extra):

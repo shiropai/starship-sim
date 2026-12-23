@@ -35,11 +35,11 @@ def start(work, name):
     if os.path.isdir(folder):
         os.rename(folder, f'{folder}_broken_off_{time.strftime("%m%d_%H%M%S")}')
     os.makedirs(folder)
-    follows = name.endswith('r')
+    follows = cases.start_of(name)
     if follows:
-        if not finished(f'{work}/{name[:-1]}'):
-            sys.exit(f'{name} needs the finished solution of {name[:-1]}')
-        shutil.copy(f'{work}/{name[:-1]}/restart.dat', f'{folder}/solution.dat')
+        if not finished(f'{work}/{follows}'):
+            sys.exit(f'{name} needs the finished solution of {follows}')
+        shutil.copy(f'{work}/{follows}/restart.dat', f'{folder}/solution.dat')
     extra = {'MESH_FILENAME': f'{os.path.abspath(work)}/{cases.mesh_of(name)}.su2', 'RESTART_SOL': 'YES' if follows else 'NO',
              'SOLUTION_FILENAME': 'solution.dat', 'RESTART_FILENAME': 'restart.dat', 'CONV_FILENAME': 'history_0'}
     if name in cases.TIME_STEPS:
