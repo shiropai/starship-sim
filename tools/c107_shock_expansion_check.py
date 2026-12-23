@@ -3,6 +3,7 @@ docs/findings/C107_2d_second_method.md, section 1.6. The tolerances were written
 
   python3 tools/c107_shock_expansion_check.py
 """
+import contextlib
 import json
 import math
 import os
@@ -11,7 +12,8 @@ import sys
 import numpy as np
 
 import c107_shock_expansion as se
-from c107_ascent_shapes import ogive
+import c107_ascent_formula as formula
+from c107_ascent_shapes import blunt_ogive, ogive, on_cylinder
 from c107_cone_flow import cone
 
 THEORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data/reference/c107/ascent/theory.json')
@@ -23,6 +25,7 @@ TWO_STEP = 0.04                                         # listed only
 NAMED = ('ogive 3', 5.05)
 
 failed = []
+AHEAD = {}   # radius at the start of an element: radius at its end
 
 
 def report(name, value, limit):
@@ -52,7 +55,7 @@ def bodies(table):
         kind, fineness = shape.split()
         limits = CONE_TABLE if kind == 'cone' else OGIVE_TABLE
         for i, mach in enumerate(table['mach']):
-            got = np.array([se.pointed(profile(kind, float(fineness), a), mach, CIRCLE) for a in table['afterbody_diameters']])
+            got = np.array([se.pointed(profile(kind, float(fineness), a), mach, CIRCLE, axial_moment=False) for a in table['afterbody_diameters']])
             off = got - np.array([slopes[i], table['centre'][shape][i]]).T
             print(f"    {shape} Mach {mach}: slope {np.round(off[:, 0], 3).tolist()} centre {np.round(off[:, 1], 3).tolist()}")
             report(f'{shape} Mach {mach} slope', float(np.abs(off[:, 0]).max()), limits[0])
@@ -94,13 +97,19 @@ def sample(t):
         cn, cm = coarse(points, t, math.radians(float(alpha)), match, look)
         report(f"sample CN, {alpha} deg, integrated as in the report", abs(cn / f['CN'] - 1), SAMPLE)
         report(f"sample Cm, {alpha} deg, integrated as in the report", abs(cm / f['Cm'] - 1), SAMPLE)
+        with printed_corner():
+            cn, cm = coarse(points, t, math.radians(float(alpha)), match, look)
+        report(f"sample CN, {alpha} deg, printed corner and the report's integration", abs(cn / f['CN'] - 1), SAMPLE)
+        report(f"sample Cm, {alpha} deg, printed corner and the report's integration", abs(cm / f['Cm'] - 1), SAMPLE)
 
 
 def body_in_wind(points, radius, alpha, theta):
     xw, yw = se.equivalent(points, radius, alpha, theta)
     rr = (xw[0]**2 + yw[0]**2) / (2 * xw[0])
     psi = math.asin(yw[0] / rr) * np.arange(se.SPHERE_PARTS) / se.SPHERE_PARTS
-    return np.concatenate([rr - rr * np.cos(psi), xw]), np.concatenate([rr * np.sin(psi), yw])
+    xs, ys = np.concatenate([rr - rr * np.cos(psi), xw]), np.concatenate([rr * np.sin(psi), yw])
+    AHEAD.update({round(float(a), 12): float(b) for a, b in zip(ys, ys[1:])})
+    return xs, ys
 
 
 def listed_corner(p, m, gradient, before, after, radius_ahead, radius_here):
@@ -121,20 +130,27 @@ def listed_corner(p, m, gradient, before, after, radius_ahead, radius_here):
     return p_behind, m_behind, right / (1 + math.tan(mach_angle) / math.tan(behind))
 
 
+@contextlib.contextmanager
+def printed_corner():
+    """Every compression corner as printed while the block runs; the radius behind the element comes from `body_in_wind`."""
+    own = se.compress
+    se.compress = lambda p, m, g, before, after, radius: listed_corner(p, m, g, before, after, radius, AHEAD[round(float(radius), 12)])
+    try:
+        yield
+    finally:
+        se.compress = own
+
+
 def as_listed(t, points, look, match):
     """Largest pressure difference from the printed sample when only the compression corner is the printed one."""
-    last, worst, own = len(points) - 1, 0.0, se.compress
-    try:
+    last, worst = len(points) - 1, 0.0
+    with printed_corner():
         for meridian, printed in t['pressure_at_4_deg'].items():
             if meridian == '_order':
                 continue
             xs, ys = body_in_wind(points, t['radius'], math.radians(4), math.radians(float(meridian)))
-            here = {round(float(ys[i - 1]), 12): float(ys[i]) for i in range(1, len(ys))}
-            se.compress = lambda p, m, g, before, after, radius: listed_corner(p, m, g, before, after, radius, here[round(float(radius), 12)])
             p, _ = se.surface_pressure(xs, ys, t['mach'], match, look)
             worst = max(worst, float(np.abs(p[-last:] / np.array(printed) - 1).max()))
-    finally:
-        se.compress = own
     return worst
 
 
@@ -158,7 +174,42 @@ def coarse(points, t, alpha, match, look):
     return 2 / t['area'] * np.trapezoid(across, stations), -2 / t['area'] / t['length'] * np.trapezoid(across * stations, stations)
 
 
+def small_angles():
+    """Slope of a spherical nose from 1 deg against 0.5 and 2 deg. Only listed; test shapes, not Starship."""
+    for name, tip, mach in (('hemisphere + 10 d', 0.5, 1.5), ('hemisphere + 10 d', 0.5, 3.0), ('ogive 3, tip radius .1 d, + 7 d', 0.1, 1.5), ('ogive 3, tip radius .1 d, + 7 d', 0.1, 3.0)):
+        nose = blunt_ogive(0.5 if tip == 0.5 else 3.0, tip)
+        x, r = nose[-1]
+        shape = on_cylinder(nose, 10.0 if tip == 0.5 else 7.0, sphere=tip)
+        found = {}
+        for degrees in (0.5, 1.0, 2.0):
+            se.ALPHA_FOR_SLOPE = math.radians(degrees)
+            formula.shock_expansion_slope.cache_clear()
+            found[degrees] = formula.shock_expansion_slope(shape['profile'], tip, mach, CIRCLE)
+        se.ALPHA_FOR_SLOPE = math.radians(1.0)
+        formula.shock_expansion_slope.cache_clear()
+        slope, x = found[1.0]
+        print(f"    {name}, Mach {mach}: slope {slope:.4f}; 0.5 deg {found[0.5][0] / slope - 1:+.4f}, 2 deg {found[2.0][0] / slope - 1:+.4f}; centre {x:.3f} d, {found[0.5][1] - x:+.4f}, {found[2.0][1] - x:+.4f}")
+
+
+def vanishing_tip():
+    """The same ogive of fineness 3 with 7 d of cylinder by both methods as the tip radius goes to zero. Only listed (section 1.6)."""
+    for mach in (1.5, 3.0):
+        slope, x = se.pointed(profile('ogive', 3.0, 7.0), mach, CIRCLE)
+        line = [f'pointed {slope:.3f} at {x:.2f} d']
+        for tip in (0.1, 0.03, 0.01):
+            blunt = formula.shock_expansion_slope(on_cylinder(blunt_ogive(3.0, tip), 7.0)['profile'], tip, mach, CIRCLE)
+            line.append(f'tip {tip} d {blunt[0]:.3f} at {blunt[1]:.2f} d')
+        print(f"    Mach {mach}: {'; '.join(line)}")
+
+
 def limits():
+    for degrees in (5, 10, 30):
+        length = 0.5 / math.tan(math.radians(degrees))
+        mach = 3.0
+        centre = se.pointed([(0.0, 0.0), (length, 0.5)], mach, CIRCLE)[1] / length
+        report(f'cone of {degrees} deg alone: centre at 2/3 (1 + tan^2) of the length', abs(centre / (2 / 3 * (1 + math.tan(math.radians(degrees))**2)) - 1), 1e-3)
+    ogive_centre = [se.pointed(profile('ogive', 3.0, 0.0), 3.0, CIRCLE, axial_moment=on)[1] for on in (False, True)]
+    print(f'    ogive 3, Mach 3: centre {ogive_centre[0]:.3f} d without and {ogive_centre[1]:.3f} d with the axial pressure')
     own = max(abs(se.pointed(profile('cone', f, 0), m, CIRCLE)[0] / cone(m, math.atan(0.5 / f))[2] - 1) for f in (3.0, 5.0) for m in (1.5, 3.0))
     report('cone alone equals the cone solution', own, 0.005)
     report('very slender ogive and cylinder tend to 2', abs(se.pointed(profile('ogive', 60.0, 60.0), 1.5, CIRCLE)[0] / 2 - 1), 0.01)
@@ -182,6 +233,8 @@ if __name__ == '__main__':
         theory = json.load(f)
     cones(theory['sims']['rows'])
     limits()
+    small_angles()
+    vanishing_tip()
     sample(theory['tn_d_4865'])
     bodies(theory['tr1328'])
     print(f'{len(failed)} outside the limits')

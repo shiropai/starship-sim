@@ -20,16 +20,22 @@ import c107_ascent_shapes as shapes
 from c107_compare import ERROR_MULTIPLE, FEWEST_POINTS, RATIO_STEP, SHIFT_STEP, USABLE, judge, outward, verdict
 
 ALPHA_TOP, ALPHA_EDGE, SLOPE_TOP = 15.0, 0.5, 4.0
-SEGMENTS = ((0.3, 0.8), (0.8, 1.2), (1.2, 2.86), (2.86, 5.05))  # set AA was measured at 5.05
+FIRST_SEGMENTS = ((0.3, 0.8), (0.8, 1.2), (1.2, 2.86), (2.86, 5.05))  # of the first comparison
+CUT = 1.5  # both slopes are compared here (ruling 70)
+SEGMENTS = ((0.3, 0.8), (0.8, 1.2), (1.2, CUT), (CUT, 2.86), (2.86, 5.05))  # set AA was measured at 5.05
 LABEL_BANDS = {'0.4-1.2': lambda m: m <= 1.2, '1.2-1.5': lambda m: 1.2 <= m < 1.5, '1.5-2.86': lambda m: 1.5 <= m <= 2.86, '2.86-3.9': lambda m: 2.86 < m <= 3.9, '3.9-5.0': lambda m: m > 3.9}
 MACH_EDGE = 0.01
+NOTHING = 'no measurement to compare with; no other segment is borrowed'
 INTERPOLATION = 0.25  # share of the step between two bare-body readings counted as error of the value between them
 SEEN = 'N'
-REPORT = {'K': 'KLO', 'L': 'KLO', 'O': 'KLO', 'M': 'M', 'V': 'VW', 'W': 'VW', 'X': 'X', 'AA': 'AA', 'AB': 'AB', 'AC': 'AC', 'N': 'N'}
+LISTED_ABOVE_CUT = ('N', 'AE')  # not slender-nosed bodies for the second-order method: compared with the first slope, listed only
+WIDENS_ONLY = 'AE'              # near relative of N; never a cross-check
+REPORT = {'K': 'KLO', 'L': 'KLO', 'O': 'KLO', 'M': 'M', 'V': 'VW', 'W': 'VW', 'X': 'X', 'AA': 'AA', 'AB': 'AB', 'AC': 'AC', 'AD': 'AD', 'AE': 'AE', 'N': 'N'}
 SAME_SHAPE = 'AB'  # another test of the shape K N1C1: repeats the measurement, not an independent shape
 NOT_INDEPENDENT = 'KLO'
 HIGH_SEGMENT, LAST_WING_MACH = SEGMENTS[-1], 2.0  # wings above Mach 2.86: set O ends at 2.0, so its last Mach number goes with N (ruling 62)
 SHIFTS = ('CP', 'CP slope')
+SLOPES = ('CN slope', 'CP slope')
 
 
 def norm(*parts):
@@ -38,6 +44,11 @@ def norm(*parts):
 
 def within(mach, band):
     return band[0] - MACH_EDGE <= mach <= band[1] + MACH_EDGE
+
+
+def belongs(r, band):
+    """True if the row was calculated with the slope that `band` uses; at the cut every reading is there twice, once with each."""
+    return within(r['mach'], band) and (formula.FIRST_VERSION or r['slope'] == ('first' if band[1] <= CUT else 'second'))
 
 
 def body_name(shape):
@@ -105,8 +116,9 @@ def calculated(p, end):
 
 def row(p, item, value, calculated, error):
     kind = 'CP' if item in SHIFTS else item
+    listed = p['shape'].startswith(shapes.REPORT_ONLY) or (not formula.FIRST_VERSION and p['set'] in LISTED_ABOVE_CUT and p['mach'] > CUT + MACH_EDGE)
     return {'set': p['set'], 'shape': p['shape'], 'mach': p['mach'], 'item': item, 'alpha': p['alpha'], 'value': value, 'calculated': calculated,
-            'error': error, **judge({'item': kind, 'value': value}, calculated, error, False), **({'kept': False} if p['shape'].startswith(shapes.REPORT_ONLY) else {})}
+            'error': error, **judge({'item': kind, 'value': value}, calculated, error, False), **({'kept': False} if listed else {})}
 
 
 def partner(points, p):
@@ -154,19 +166,30 @@ def body_rows(series, end, n_error):
 def zero_angle(p):
     """Limit of the formula at zero angle, where only the potential term is left: the slope per radian or the centre [body lengths]."""
     b = shapes.SHAPES[p['shape']]
-    return 2 * b['base'] / b['area'] if p['item'] == 'CN slope' else b['x_potential'] / b['length']
+    try:
+        slope, x = formula.at_zero(b, p['mach'])
+    except ValueError:  # no supersonic flow on the nose: the method has no value (listed by `no_value`)
+        return None
+    return slope if p['item'] == 'CN slope' else x / b['length']
 
 
 def derivative_rows(series):
     """Derivatives at zero angle printed in the report (set AA)."""
     out = []
     for p in series.get('CN slope', []) + series.get('CP slope', []):
-        force_error, centre_d = shapes.DERIVATIVE_ERROR[p['mach']]
+        force_error, centre_d = shapes.derivative_error(p['set'], p['mach'])
+        if zero_angle(p) is None:
+            continue
         if p['item'] == 'CN slope':
             out.append(row({**p, 'alpha': 0.0}, 'CN slope', p['value'], zero_angle(p), norm(force_error, p['reading'])))
         else:
             out.append(row({**p, 'alpha': 0.0}, 'CP slope', p['value'], zero_angle(p), norm(centre_d / shapes.SHAPES[p['shape']]['length'], p['reading'])))
     return out
+
+
+def no_value(points):
+    """Readings above the cut on noses too blunt for the pointed method."""
+    return sorted({f"{p['shape']} M {p['mach']:g}" for p in points if p['item'] in SLOPES and p['mach'] >= CUT - MACH_EDGE and zero_angle(p) is None})
 
 
 def fitted(points, k, end, n_error, value=lambda p: p['value'], calc=None):
@@ -227,6 +250,17 @@ def rows_at(points, end, n_error=0.020, slope_rule=formula.lifting_line_slope):
     return out
 
 
+def both_slopes(points, end, **options):
+    """`rows_at` with the first slope up to the cut and the second-order one from there, each row saying which."""
+    if formula.FIRST_VERSION:
+        return rows_at(points, end, **options)
+    below = [p for p in points if p['mach'] <= CUT + MACH_EDGE]
+    above = [p for p in points if p['mach'] >= CUT - MACH_EDGE]
+    with formula.only_first_slope():
+        out = [{**r, 'slope': 'first'} for r in rows_at(below, end, **options)]
+    return out + [{**r, 'slope': 'second'} for r in rows_at(above, end, **options)]
+
+
 def summary(rows):
     shift = rows[0]['item'] in SHIFTS
     kept = [r for r in rows if r['kept']]
@@ -240,14 +274,29 @@ def verdicts(by_end):
     """Every set and item, over all Mach numbers and in each segment, at both ends."""
     out = {}
     for end, rows in by_end.items():
-        for band in (None, *SEGMENTS):
+        for band in (None, *segments()):
             groups = {}
             for r in rows:
-                if band is None or within(r['mach'], band):
+                if band is None or belongs(r, band):
                     groups.setdefault((r['set'], r['item']), []).append(r)
             for (name, item), chosen in sorted(groups.items()):
                 out[f"{name} {item} {'all' if band is None else f'{band[0]}-{band[1]}'} {end}"] = summary(chosen)
     return out
+
+
+def segments():
+    return FIRST_SEGMENTS if formula.FIRST_VERSION else SEGMENTS
+
+
+def edges(rows, final, shift):
+    """The reading behind each end of a range, before the outward rounding; cones of 30 deg and more are flagged (ruling 70)."""
+    if not final:
+        return None
+    name = lambda r: {'set': r['set'], 'shape': r['shape'], 'mach': r['mach'], 'alpha': r['alpha'], 'result': round(r['result'], 4),
+                      **({'flag': 'cone of 30 to 40 deg'} if r['set'] == 'AD' and float(r['shape'].split()[1].split('+')[0]) >= 30 else {})}
+    neutral = 0.0 if shift else 1.0
+    low, high = min(rows, key=lambda r: r['result']), max(rows, key=lambda r: r['result'])
+    return {'low': name(low) if low['result'] < neutral else 'exact agreement', 'high': name(high) if high['result'] > neutral else 'exact agreement'}
 
 
 def ranges(by_end):
@@ -256,8 +305,8 @@ def ranges(by_end):
     everything = [r for rows in by_end.values() for r in rows if r['kept']]
     for item in dict.fromkeys(r['item'] for rows in by_end.values() for r in rows):
         shift = item in SHIFTS
-        for band in SEGMENTS:
-            inside = [r for r in everything if r['item'] == item and within(r['mach'], band)]
+        for band in segments():
+            inside = [r for r in everything if r['item'] == item and belongs(r, band)]
             if item.startswith('wing') and band == HIGH_SEGMENT:
                 inside += [r for r in everything if r['item'] == item and r['set'] != SEEN and r['mach'] == LAST_WING_MACH]
             distinct = lambda rows: len({(r['shape'], r['mach'], r['alpha']) for r in rows})
@@ -268,14 +317,15 @@ def ranges(by_end):
             says = None if not seen else 'no unseen set to widen' if not first else 'no contradiction' if final == first else 'widened'
             machs = {r['mach'] for r in fresh}
             edge = next((e for e in band if machs and all(abs(m - e) <= MACH_EDGE for m in machs)), None)
-            out[f'{item} {band[0]}-{band[1]}'] = {'without N': first, 'final': final, 'N': says, 'points': distinct(fresh), **({'only at Mach': edge} if edge else {})}
+            out[f'{item} {band[0]}-{band[1]}'] = {'without N': first, 'final': final, 'N': says, 'points': distinct(fresh), **({'only at Mach': edge} if edge else {}), **({'note': NOTHING} if not final and not formula.FIRST_VERSION else {}),
+                                                   **({} if formula.FIRST_VERSION else {'set by': edges(fresh + seen, final, shift)})}
     return out
 
 
 def labels(by_end):
     """How far each band is cross-checked by independent bodies with at least three clear points (ruling 62)."""
     out = {}
-    rows = [r for r in by_end[formula.ENDS[0]] if r['kept'] and r['set'] != SEEN]
+    rows = [r for r in by_end[formula.ENDS[0]] if r['kept'] and r['set'] not in (SEEN, WIDENS_ONLY) and r.get('slope') != ('first' if r['mach'] >= CUT - MACH_EDGE else 'second')]
     for item in dict.fromkeys(r['item'] for r in by_end[formula.ENDS[0]]):
         for name, holds in LABEL_BANDS.items():
             count = {}
@@ -307,7 +357,7 @@ def averages(by_end):
 def error_of_reading(p, end, n_error=0.020):
     """Standard deviation of the noise put on one reading: the printed bound (or none) with the reading errors."""
     if p['item'] in ('CN slope', 'CP slope'):
-        force_error, centre_d = shapes.DERIVATIVE_ERROR[p['mach']]
+        force_error, centre_d = shapes.derivative_error(p['set'], p['mach'])
         return norm(p['reading'], force_error if p['item'] == 'CN slope' else centre_d / shapes.SHAPES[p['shape']]['length'])
     if p['item'] == 'CP':
         return p['reading']
@@ -330,7 +380,7 @@ def noise_only(points, share=0.5, runs=6, seed=64):
     found, stops = {}, 0
     for _ in range(runs):
         noisy = [{**p, 'value': p['value'] + float(rng.normal(0.0, sigma))} for p, sigma in clean]
-        rows = {'low': rows_at(noisy, 'low')}
+        rows = {'low': both_slopes(noisy, 'low')}
         stops += any('stop' in v['verdict'] or v['verdict'] == 'not usable' for v in verdicts(rows).values())
         for k, v in ranges(rows).items():
             if v['final']:
@@ -340,7 +390,7 @@ def noise_only(points, share=0.5, runs=6, seed=64):
 
 
 def analyse(points, **options):
-    by_end = {end: rows_at(points, end, **options) for end in formula.ENDS}
+    by_end = {end: both_slopes(points, end, **options) for end in formula.ENDS}
     found = verdicts(by_end)
     return {'verdicts': found, 'stops': {k: v['verdict'] for k, v in found.items() if 'stop' in v['verdict'] or v['verdict'] == 'not usable'},
             'sum flags': [k for k, v in found.items() if v['sum_flag']], 'ranges': ranges(by_end), 'labels': labels(by_end), 'averages': averages(by_end), 'rows': by_end}

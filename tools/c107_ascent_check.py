@@ -24,11 +24,14 @@ def check(name, good, detail=''):
 
 
 def derivatives(shape):
-    p = {'set': 'AA', 'shape': shape, 'alpha': 0.0, 'reading': 0.005, 'alpha_reading': 0.0}
+    group = shape.split()[0]
+    p = {'set': group, 'shape': shape, 'alpha': 0.0, 'reading': 0.005, 'alpha_reading': 0.0}
     b = shapes.SHAPES[shape]
-    for mach in shapes.AA_RE:
-        yield {**p, 'mach': mach, 'item': 'CN slope', 'value': 2.0}
-        yield {**p, 'mach': mach, 'item': 'CP slope', 'value': b['x_potential'] / b['length']}
+    for mach in shapes.REYNOLDS[group]:
+        known = [ascent.zero_angle({**p, 'mach': mach, 'item': item}) for item in ('CN slope', 'CP slope')]
+        for item, value in zip(('CN slope', 'CP slope'), known):
+            if value is not None:
+                yield {**p, 'mach': mach, 'item': item, 'value': value}
 
 
 def fake(change=lambda p: p, ends=formula.ENDS):
@@ -37,7 +40,7 @@ def fake(change=lambda p: p, ends=formula.ENDS):
     names = [n for n in shapes.SHAPES if n != 'O'] + list(shapes.WINGS)
     for shape in names:
         group = shape.split()[0]
-        if group == 'AA':
+        if group in ('AA', 'AD', 'AE'):
             out += [change(p) for p in derivatives(shape)]
             continue
         for mach in shapes.REYNOLDS[group]:
@@ -85,6 +88,17 @@ def stopped(result, start):
     return sorted({k.rsplit(' ', 2)[0] for k in result['stops'] if k.startswith(start)})
 
 
+def crossflow_ends():
+    """Ruling 70: the high end below crossflow Mach 0.5 is a function of the Mach number alone."""
+    machs = [0.05 * i for i in range(1, 10)]
+    same = all(formula.drag(m, 5.0)[1] == formula.drag(m, 7.0)[1] for m in machs)
+    check('high end the same at Reynolds numbers of 1e5 and 1e7', same, ', '.join(f'{formula.drag(m, 7.0)[1]:.3f}' for m in machs))
+    check('high end never below the low end', all(formula.drag(m, q)[1] >= formula.drag(m, q)[0] - 1e-9 for m in machs + [0.6, 1.0, 2.0] for q in (4.5, 5.0, 6.0, 6.9)))
+    for shape, mach in (('K N1C1', 0.9), ('K N1C1', 2.0)):
+        ahead, behind = (formula.body_loads(shapes.SHAPES[shape], mach, a, 1e6) for a in (6.0, -6.0))
+        check(f'negative angle mirrors the positive one, Mach {mach}', all(abs(ahead[e][0] + behind[e][0]) < 1e-2 * abs(ahead[e][0]) and abs(ahead[e][1] - behind[e][1]) < 1e-2 for e in formula.ENDS))
+
+
 def formulas():
     for nose, printed in PLANFORM_X.items():
         mine = shapes.SHAPES[f'X {nose}+0']['plan']
@@ -93,7 +107,7 @@ def formulas():
     base_volume = b['base'] * (b['length'] - b['x_potential'])  # equation 2.13: the potential moment is volume - base (length - x)
     volume = sum(math.pi * ((r1 + r2) / 2)**2 * (x2 - x1) for (x1, r1), (x2, r2) in zip(shapes.ogive(3.0, n=2000), shapes.ogive(3.0, n=2000)[1:])) + math.pi / 4 * 7
     check('potential centre against the volume form of eq. 2.13', abs(base_volume / volume - 1) < 1e-3, f'{base_volume:.4f} {volume:.4f}')
-    slope = formula.body_loads(b, 2.0, 0.01, 3.8e5)['low'][0] / math.radians(0.01)
+    slope = formula.body_loads(b, 0.9, 0.01, 3.8e5)['low'][0] / math.radians(0.01)
     check('slender-body slope 2 per radian', abs(slope - 2) < 0.01, f'{slope:.4f}')
     for r, s in ((4.5, 6.6), (4.5, 8.3)):
         wing = {'radius': r, 'span': s - r, 'chord': 10.0, 'panels': 2 * (s - r) * 10.0}
@@ -136,7 +150,7 @@ def rehearsal():
     r = ascent.analyse(fake(lambda p: scaled(in_set('K'), 1.3 if p['shape'] in ('K N1C1', 'K N3C1') else 0.8)(p)))
     check('shapes of set K disagree x 0.8 and x 1.3: range wider', r['ranges']['CN 0.3-0.8']['final'][0] <= 0.8 and r['ranges']['CN 0.3-0.8']['final'][1] >= 1.25, f"{r['ranges']['CN 0.3-0.8']} stops {stopped(r, 'K')}")
     r = ascent.analyse(fake(lambda p: scaled(in_set('M'), 1.3 if p['mach'] < 2 else 0.8)(p)))
-    check('set M disagrees between Mach numbers: range wider', r['ranges']['CN 1.2-2.86']['final'][0] <= 0.8 and r['ranges']['CN 1.2-2.86']['final'][1] >= 1.25, str(r['ranges']['CN 1.2-2.86']))
+    check('set M disagrees between Mach numbers: range wider', r['ranges']['CN 1.5-2.86']['final'][0] <= 0.8 and r['ranges']['CN 1.5-2.86']['final'][1] >= 1.25, str(r['ranges']['CN 1.5-2.86']))
     for name in ('K', 'L', 'M', 'V', 'W', 'X', 'AB', 'AC', 'N'):
         for shift in (0.05, -0.05):
             s = stopped(ascent.analyse(fake(moved(in_set(name), shift))), name)
@@ -172,6 +186,7 @@ def rehearsal():
 
 
 if __name__ == '__main__':
+    crossflow_ends()
     formulas()
     rehearsal()
     sys.exit(f'failed: {FAILED}' if FAILED else 0)

@@ -48,3 +48,58 @@ A7: stalled, drop 2.91 orders in 4000 steps, slope +0.007 per 500 steps; its cha
    CFL number of the last 500 steps: lowest 0.50, mean 0.52, highest 0.97
    outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
    residual behind the base 1.0 %, worst node at [2.12 0.3  0.48]
+
+Follow-up C0 to C5 (ruling 69), 2026-12-24, output of judge.py and run.py:
+C0: NOT STALLED: the other cases cannot be read, drop 3.11 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -4.33 -5.66 -5.65 -5.66 -5.65 -5.66 -5.65 -5.65
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.785991 (moves 7.8e-06), C_N 1.600299 (moves 7.8e-06), C_m -1.776345 (moves 3.4e-06)
+C1: does not pass, drop 3.06 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -6.06 -6.07 -6.07 -6.07 -6.06 -6.06 -6.06 -6.06
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.785993 (moves 1.6e-07), C_N 1.600298 (moves 1.9e-06), C_m -1.776345 (moves 2.4e-06)
+C2: does not pass, drop 1.20 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -2.78 -2.94 -2.94 -2.94 -2.94 -2.94 -2.94 -2.94
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.898665 (moves 5.9e-03), C_N 1.673429 (moves 1.6e-03), C_m -1.772010 (moves 8.7e-05)
+C3: does not pass, drop 1.85 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -3.30 -3.60 -3.60 -3.60 -3.60 -3.60 -3.60 -3.60
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.781682 (moves 0.0e+00), C_N 1.595258 (moves 0.0e+00), C_m -1.771935 (moves 0.0e+00)
+C4: does not pass, drop 3.42 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -4.49 -6.08 -6.08 -6.08 -6.08 -6.08 -6.08 -6.08
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.798655 (moves 1.4e-07), C_N 1.596124 (moves 5.0e-07), C_m -1.769893 (moves 9.7e-07)
+C5: does not pass, drop 0.76 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -2.40 -2.48 -2.48 -2.48 -2.48 -2.48 -2.48 -2.48
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.764121 (moves 2.9e-06), C_N 1.598057 (moves 2.1e-06), C_m -1.769357 (moves 8.3e-08)
+00:06:39 start C0
+00:06:39 start C2
+00:06:39 start C3
+00:06:39 start C4
+00:15:59 finished C2
+00:15:59 start C5
+00:16:17 finished C4
+00:16:20 finished C0
+00:16:23 finished C3
+00:24:53 finished C5
+all done; failed: none ; 1.19 hours used
+00:24:56 start C1
+00:33:40 finished C1
+all done; failed: none ; 1.33 hours used
+
+
+SHA-256 of the solver's own histories (selected columns in histories/):
+f857ee799773c3bc53bc5c61fa8620be626ef141d1b0686f8deab172a26b72d1  C0/history_0.csv
+b6646fc4ac0a0e4b15ce78bee6aeb61125e1cc09cdddf77a4e93bd88e95d2a56  C1/history_0.csv
+a4b7ed27e5472adeb7a50f29726c6ebec6f978fa60499f4e11b70aead57bf3a3  C2/history_0.csv
+4c7313179f3a4787779b35d6e28cfeefb9c927f3957761d685ca234c89a1f51b  C3/history_0.csv
+7d27e50a6995c7e30126c8a6c05f3406deeed44ca7c88105641b5730576ebd74  C4/history_0.csv
+43785beed9ed79f1ee715b66b1c524579f41635654219a25c50ca73bdf74f5bd  C5/history_0.csv
+3745ed5e8bc80bc3d7870bba55c7800f3b0bc128077a00ceeaf89d2e4ad5bd05  C0/run.cfg
+1265eb165709a52568ec56480009659ff3284a1bda76c50f4e1077add28fafed  C1/run.cfg
+3a2e1ca724c7599b4d2c70de0d6384eff724d9fd7db6b608c640dba04fd843d2  C2/run.cfg
+3a8f32aeedbfc6c905b6c737fa6a48524fbc57a593bc6ae556e02d0c92b75d02  C3/run.cfg
+b48f3f726e0a1b55b9a1d19b2fefce16a9f6999568a2f228d7ad482679e51768  C4/run.cfg
+1a9d1d145133b2d1bb6aefaf784a02ae153d1f6432f695501b8ac223a4c7bbe4  C5/run.cfg

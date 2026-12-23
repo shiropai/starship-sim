@@ -135,8 +135,10 @@ def tangents(profile):
     return [(math.atan(s), *c) for s, c in zip(k, corners)], list(zip(at, y))
 
 
-def pointed(profile, mach, area):
-    """(dC_N/d(alpha) per radian, centre of pressure x) of a pointed body of cones, cylinders or one curved nose with a cylinder."""
+def pointed(profile, mach, area, axial_moment=True):
+    """(dC_N/d(alpha) per radian, centre of pressure x) of a pointed body of cones, cylinders or one curved nose with a cylinder.
+    The report integrates loading * r * x; a balance also feels the axial pressure on the slope of the surface, loading * r * r tan(delta)
+    (ruling 71). `axial_moment` False leaves it out, only to compare with the report's own tables."""
     elements, points = tangents(profile)
     if not supersonic(mach, elements[0][0]):
         raise ValueError(f'the flow on a nose of {math.degrees(elements[0][0]):.1f} deg is not supersonic at Mach {mach}')
@@ -159,8 +161,9 @@ def pointed(profile, mach, area):
             if points is not None:
                 nose.append(value(begin))
             xs = np.linspace(begin, stop, CYLINDER_PARTS + 1)
-            f = np.array([value(x) for x in xs]) * (r0 + math.tan(angle) * (xs - x0))
-            force, moment = force + simpson(f, xs), moment + simpson(f * xs, xs)
+            radius = r0 + math.tan(angle) * (xs - x0)
+            f = np.array([value(x) for x in xs]) * radius
+            force, moment = force + simpson(f, xs), moment + simpson(f * (xs + axial_moment * radius * math.tan(angle)), xs)
         elif i:
             nose.append(value(points[i][0]))
         p, gradient, left = along(p2, g2, conical, (stop - x0) / math.cos(angle)) if i else (p2, 0.0, 1.0)
@@ -168,7 +171,8 @@ def pointed(profile, mach, area):
     if points is not None:
         xs, r = np.array(points).T
         f = np.array(nose) * r
-        force, moment = force + simpson(f, xs), moment + simpson(f * xs, xs)
+        slopes = np.tan([e[0] for e in elements])
+        force, moment = force + simpson(f, xs), moment + simpson(f * (xs + axial_moment * r * slopes), xs)
     return 2 * math.pi / area * force, moment / force
 
 

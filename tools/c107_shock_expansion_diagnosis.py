@@ -36,7 +36,7 @@ def from_the_shoulder(profile):
 
 def largest(table, shape, i, mach):
     kind, fineness = shape.split()
-    got = np.array([se.pointed(check.profile(kind, float(fineness), a), mach, check.CIRCLE) for a in table['afterbody_diameters']])
+    got = np.array([se.pointed(check.profile(kind, float(fineness), a), mach, check.CIRCLE, axial_moment=False) for a in table['afterbody_diameters']])
     off = np.abs(got - np.array([table['slope'][shape][i], table['centre'][shape][i]]).T)
     return f'{off[:, 0].max():.3f} {off[:1 if (shape, mach) == check.NAMED else None, 1].max():.3f}'
 
