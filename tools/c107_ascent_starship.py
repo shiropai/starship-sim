@@ -90,8 +90,8 @@ def nose_radius(x, nose):
 
 
 def flap_cases(which):
-    """Every measured geometry of a pair of flaps: root chord and local radius at both ends, hinge lines, the axis on the surface, and the span
-    with its error of two sigma (ruling 75). The errors of the two chords change the slope by less than 0.03, so they are left out here."""
+    """Every measured geometry of a pair of flaps: root chord and local radius at both ends, hinge lines, and the axis on the surface.
+    The errors of the photo readings are added in `flap_calculated`."""
     size, lines = dimensions()
     line = lines[which]
     base = size['super_heavy.height'] + line['x_from_base_m']['lower_end']
@@ -104,9 +104,8 @@ def flap_cases(which):
     for top in line['x_from_base_m']['upper_end']:
         for radius in radii:
             for phi, stand_off in dict.fromkeys(pairs):
-                for error in (0.0, -TWO_SIGMA[which]['span'], TWO_SIGMA[which]['span']):
-                    yield {'radius': radius, 'span': size[f'ship.{which}_flap_span'] + error, 'chord': top - line['x_from_base_m']['lower_end'],
-                           'tip': size[f'ship.{which}_flap_tip'], 'base': base, 'phi': phi, 'stand_off': stand_off}
+                yield {'radius': radius, 'span': size[f'ship.{which}_flap_span'], 'chord': top - line['x_from_base_m']['lower_end'],
+                       'tip': size[f'ship.{which}_flap_tip'], 'base': base, 'phi': phi, 'stand_off': stand_off}
 
 
 def wing_of(case):
@@ -187,17 +186,37 @@ def foremost_station(which):
     return max(flap_stations({**c, 'chord': c['chord'] + i * error['root'], 'tip': c['tip'] + j * error['tip']})[0] for c in flap_cases(which) for i in (-1, 0, 1) for j in (-1, 0, 1))
 
 
+def with_error(case, which, reading, sign):
+    """The same flap with one photo reading two sigma larger or smaller."""
+    key = 'chord' if reading == 'root' else reading
+    return {**case, key: case[key] + sign * TWO_SIGMA[which][reading]}
+
+
+def range_over(cases, loads):
+    """{end: (least, most)} over the measured geometries."""
+    every = [loads(c) for c in cases]
+    return {end: (min(e[end][0] for e in every), max(e[end][1] for e in every)) for end in formula.ENDS}
+
+
 @functools.lru_cache(maxsize=None)
 def flap_calculated(which, mach, alpha, angle, plane):
-    """{root: {end: (least, most) calculated increment over every geometry}}; at zero angle per radian."""
+    """{root: {end: (least, most) calculated increment over every geometry}}; at zero angle per radian. The changes by two sigma of the
+    span, the root and the tip are added to both sides as the root of the sum of their squares (ruling 75, addition 2)."""
     size, _ = dimensions()
     area, fineness = math.pi * size['ship.diameter']**2 / 4, (size['super_heavy.height'] + size['ship.height']) / size['ship.diameter']
     a = alpha or SMALL_STEP
+    scale = 1.0 if alpha else 1 / math.radians(SMALL_STEP)
     out = {}
     for root, sealed in (('filled', True), ('gap', False)):
-        every = [flap_loads(c, area, fineness, mach, a, angle, plane, sealed) for c in flap_cases(which) if sealed or c['stand_off'] > 0.0]
-        scale = 1.0 if alpha else 1 / math.radians(SMALL_STEP)
-        out[root] = {end: (min(e[end][0] for e in every) * scale, max(e[end][1] for e in every) * scale) for end in formula.ENDS}
+        cases = [c for c in flap_cases(which) if sealed or c['stand_off'] > 0.0]
+        loads = lambda c: flap_loads(c, area, fineness, mach, a, angle, plane, sealed)
+        plain = range_over(cases, loads)
+        changed = [[range_over([with_error(c, which, reading, sign) for c in cases], loads) for sign in (-1, 1)] for reading in TWO_SIGMA[which]]
+        out[root] = {}
+        for end, (least, most) in plain.items():
+            down = math.hypot(*(max(0.0, *(least - r[end][0] for r in pair)) for pair in changed))
+            up = math.hypot(*(max(0.0, *(r[end][1] - most for r in pair)) for pair in changed))
+            out[root][end] = ((least - down) * scale, (most + up) * scale)
     return out
 
 
