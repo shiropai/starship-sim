@@ -352,15 +352,16 @@ flap_root_lines:
     photo: F15_SHIP_ORBIT
     line: "plate meets fairing"
     pairs:
-      low: { phi_deg: 57.0, standoff_m: 0.0, phi_front_deg: 60.0 }
+      low: { phi_deg: 57.0, standoff_m: 0.0, phi_front_deg: 59.0 }
       nominal: { phi_deg: 69.0, standoff_m: 0.3, phi_front_deg: 73.0 }
-      high: { phi_deg: 79.0, standoff_m: 0.6, phi_front_deg: 84.0 }
+      high: { phi_deg: 79.0, standoff_m: 0.6, phi_front_deg: 87.0 }
     range:
       low_reason: "stand-off 0: the plate cannot start inside the body; phi 62.5 deg minus 2 sigma"
       high_reason: "stand-off 0.6 m: aft flap of the same ship, 0.47 m plus 2 sigma (analog); phi 74.4 deg plus 2 sigma"
-    derivation: "phi_deg (aft end, 42.2 m from the base) from the camera solution at the given stand-off (chi2 25.0 to 26.4, so the frames do not fix the stand-off); phi_front_deg (47 m) adds the measured turn of the line, 2.9, 4.3 and 5.1 deg for stand-off 0, 0.3 and 0.6 m"
+    derivation: "phi_deg (aft end, 42.2 m from the base) from the camera solution at the given stand-off (chi2 25.0 to 26.4, so the frames do not fix the stand-off); phi_front_deg (47 m) adds the turn of the line: 4.3 deg for the nominal row (three frames together), and the smallest and largest single-frame turn, 1.9 and 8.1 deg, for the ends"
     uncertainty: "turn of the line in single frames at stand-off 0.3 m: 1.9, 5.1 and 8.1 deg over 4.8 m; left-right symmetry assumed"
-    x_from_base_m: { lower_end: 42.2, upper_end: [48.6, 49.1] }
-    x_note: "root length 6.4 m (light line of the fairing, its front end fades out between 46.6 and 48.6 m) and 6.9 m (ship.forward_flap_root); run both"
+    assumptions: "the linear change of phi between 42.2 and 47 m is measured; continuing the same slope forward of 47 m and a constant stand-off along the line are assumptions"
+    x_from_base_m: { lower_end: 42.2, upper_end: [48.3, 49.1] }
+    x_note: "root length 6.1 m (the light line of the fairing is clear up to 48.3 m in the best of three frames, a lower bound) and 6.9 m (ship.forward_flap_root); run both"
     replace_when: "an official drawing, or a frame that shows the forward fairing edge-on"
-    confirmed_by: "docs/reviews/ruling-2026-12-23-54-flap-hinge.md, addition (pairs at the aft end; phi_front_deg not yet confirmed)"
+    confirmed_by: "docs/reviews/ruling-2026-12-23-54-flap-hinge.md, additions 1 and 2"

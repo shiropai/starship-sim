@@ -1,6 +1,7 @@
 """Runs the Euler states of set F one after another, resumable. Nothing here reads the wind-tunnel data.
 usage: run.py WORKDIR STATE...   STATE = <m10|p10|...><c|m|f>@<alpha>, e.g. p10c@30.17; add +2400 for that many steps instead of 1,200
-(continues the same state) or +hllc for the HLLC flux instead of AUSM (a folder of its own).
+(continues the same state) +hllc for the HLLC flux instead of AUSM, or +cfl for the one rerun with a
+lower CFL limit, 5 instead of 20 (plan section 5); the last two get a folder of their own.
 Each state advances in chunks of 600 steps to TOTAL steps; a file WORKDIR/STOP ends everything within seconds, the next call continues
 from the last restart file (written every 100 steps)."""
 import os, subprocess, sys, time
@@ -23,13 +24,15 @@ def parts(name):
 
 def start(name):
     folder, k = parts(name)
-    mesh, alpha = name.removesuffix('+hllc').split('@')
+    mesh, alpha = name.removesuffix('+hllc').removesuffix('+cfl').split('@')
     resume = os.path.exists(f'{folder}/restart.dat')
     if resume:
         os.replace(f'{folder}/restart.dat', f'{folder}/solution.dat')
     text = open(f'{HERE}/euler.cfg').read()
     if name.endswith('+hllc'):
         text = text.replace('CONV_NUM_METHOD_FLOW= AUSM', 'CONV_NUM_METHOD_FLOW= HLLC')
+    if name.endswith('+cfl'):
+        text = text.replace('( 0.5, 1.1, 0.5, 20.0 )', '( 0.5, 1.1, 0.5, 5.0 )')
     text += '\n'.join([
         f'AOA= {alpha}', f'ITER= {CHUNK}', f'RESTART_SOL= {"YES" if os.path.exists(f"{folder}/solution.dat") else "NO"}',
         'SOLUTION_FILENAME= solution.dat', 'RESTART_FILENAME= restart.dat', 'SURFACE_FILENAME= surface',
