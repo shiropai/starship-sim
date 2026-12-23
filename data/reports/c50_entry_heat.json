@@ -48,8 +48,8 @@
     "height_m": 24808.0,
     "peak_q_Pa": 205825.0
   },
-  "nose_stagnation_point": "NOT JUDGED: the nose radius has no source. The heat flux criterion is not passed on the barrel alone (ruling 39).",
-  "note": "Written by C50_entry_guidance.rs (UPDATE_C50=1). NOT PASSED: heat flux must not exceed the limit in any case, and the stagnation point of the nose is not judged because its radius has no source; a combination this model cannot bring to the target does not count as passed; draws out of their own reach count as not arrived when the flip miss is judged (C136). Verdicts follow decision 0009 (+/-25 %): below if 1.25 x peak <= limit, above if 0.75 x peak > limit, otherwise within band. Dynamic pressure and flip miss are values only: neither has a sourced limit. Entry state, position, target range and flip altitude are Flight 10's; the landing point was used for the position and validates nothing. The three angles of attack are the ends of two readings of the attitude icon that cannot be told apart, not measured results. One angle of attack, one drag and one lift coefficient for the whole flight, no bank reversals, cold wall. barrel_*: windward line of the barrel as a swept cylinder (TP-2914, C76 part 2), the values judged; sphere_*: the earlier model, the barrel as a sphere of 4.5 m, for comparison only (ruling 39). The barrel values are LAMINAR ONLY: a verdict 'below' means the laminar barrel is below, not that the barrel passes; turbulent flow is likely at the peak; with it the data cannot decide, see c50_barrel_turbulent.json (rulings 41 to 43). The ratio of the two models depends on the angle of attack only (0.62 at 64 deg, 0.25 at 28 deg, 0.36 at 38 deg), so what the change does to the peaks could be told from the earlier report before this run. Draws within reach that still miss by more than one guidance period do so because the onboard model has the standard atmosphere and nominal aerodynamics (shown in C50_feedback.rs). This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36). The lift dispersion uses the drag value and has no source of its own. No density dispersion above 90 km (no data). Atmosphere site: Starbase stand-in. Seed 52, one run, because the heating model changed; the earlier report (seed 51, sphere only) is in git at bec8847.",
+  "nose_stagnation_point": "NOT JUDGED HERE: see c50_nose_stagnation.json, where the data cannot decide (radius from an unofficial photo estimate). The heat flux criterion is not passed on the barrel alone (ruling 39).",
+  "note": "Written by C50_entry_guidance.rs (UPDATE_C50=1). NOT PASSED: heat flux must not exceed the limit in any case, and the stagnation point of the nose is judged in c50_nose_stagnation.json, where the data cannot decide; a combination this model cannot bring to the target does not count as passed; draws out of their own reach count as not arrived when the flip miss is judged (C136). Verdicts follow the error range of decision 0009 (ruling 48; not a validation): below if peak/0.60 <= limit, above if peak/1.45 > limit, otherwise within band; the run was made with +/-25 % and the stored peaks were judged again. Dynamic pressure and flip miss are values only: neither has a sourced limit. Entry state, position, target range and flip altitude are Flight 10's; the landing point was used for the position and validates nothing. The three angles of attack are the ends of two readings of the attitude icon that cannot be told apart, not measured results. One angle of attack, one drag and one lift coefficient for the whole flight, no bank reversals, cold wall. barrel_*: windward line of the barrel as a swept cylinder (TP-2914, C76 part 2), the values judged; sphere_*: the earlier model, the barrel as a sphere of 4.5 m, for comparison only (ruling 39). The barrel values are LAMINAR ONLY: a verdict 'below' means the laminar barrel is below, not that the barrel passes; turbulent flow is likely at the peak; with it the data cannot decide, see c50_barrel_turbulent.json (rulings 41 to 43). The ratio of the two models depends on the angle of attack only (0.62 at 64 deg, 0.25 at 28 deg, 0.36 at 38 deg), so what the change does to the peaks could be told from the earlier report before this run. Draws within reach that still miss by more than one guidance period do so because the onboard model has the standard atmosphere and nominal aerodynamics (shown in C50_feedback.rs). This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36). The lift dispersion uses the drag value and has no source of its own. No density dispersion above 90 km (no data). Atmosphere site: Starbase stand-in. Seed 52, one run, because the heating model changed; the earlier report (seed 51, sphere only) is in git at bec8847.",
   "original_check_4": "The first run (seed 50) used the original check 4: over all draws, guidance re-solved must have a smaller worst miss than the first command held. NOT STRICTLY MET by 8 of the 17 combinations within reach: 64 deg at 110.8, 157.0 and 227.0 t, 28 deg at 227.0, 291.2 and 361.2 t failed, and 38 deg at 291.2 and 361.2 t passed only because the two equal misses were rounded differently. In each the worst draw could not reach the target under any command (C50_feedback.rs repeats those flights). Ruling 38 amended the check; the amended check is judged on new draws only (seed 51, then the draws below).",
   "runs_per_case": 100,
   "seed": 52,
@@ -617,8 +617,8 @@
       "highest_peak_heat_height_m": 65377.0,
       "highest_peak_q_height_m": 44002.0,
       "sphere_heat_above": 0,
-      "sphere_heat_below": 100,
-      "sphere_heat_within_band": 0,
+      "sphere_heat_below": 0,
+      "sphere_heat_within_band": 100,
       "worst_barrel_peak_heat_W_m2": 163608.0,
       "worst_flip_miss_first_command_held_m": 551154.7,
       "worst_flip_miss_first_command_held_within_own_reach_m": 267666.0,
@@ -638,7 +638,7 @@
       "peak_heat_height_m": 63687.0,
       "peak_q_Pa": 6996.0,
       "peak_q_height_m": 42846.0,
-      "sphere_heat_verdict": "below",
+      "sphere_heat_verdict": "within band",
       "sphere_peak_heat_W_m2": 231274.0
     },
     "reach": {
@@ -653,7 +653,7 @@
         "barrel_peak_heat_W_m2": 144452.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 7011.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 231444.0
       },
       "entry_position_north": {
@@ -662,7 +662,7 @@
         "barrel_peak_heat_W_m2": 145054.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 7097.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 232407.0
       },
       "entry_position_south": {
@@ -671,7 +671,7 @@
         "barrel_peak_heat_W_m2": 142583.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 6707.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 228449.0
       },
       "heights_minus_50_m": {
@@ -680,7 +680,7 @@
         "barrel_peak_heat_W_m2": 144266.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 6983.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 231146.0
       },
       "heights_plus_50_m": {
@@ -689,7 +689,7 @@
         "barrel_peak_heat_W_m2": 144427.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 7010.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 231403.0
       },
       "range_change_without_new_commands_m": {
@@ -704,7 +704,7 @@
         "barrel_peak_heat_W_m2": 144500.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 7026.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 231519.0
       },
       "target_plus_1_sigma": {
@@ -713,11 +713,11 @@
         "barrel_peak_heat_W_m2": 144193.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 6967.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 231029.0
       }
     },
-    "sphere_heat_verdict_worse_of_both_sides": "below"
+    "sphere_heat_verdict_worse_of_both_sides": "within band"
   },
   {
     "angle_of_attack_deg": 64.0,
@@ -838,8 +838,8 @@
       "highest_peak_heat_height_m": 62157.0,
       "highest_peak_q_height_m": 42345.0,
       "sphere_heat_above": 0,
-      "sphere_heat_below": 57,
-      "sphere_heat_within_band": 43,
+      "sphere_heat_below": 0,
+      "sphere_heat_within_band": 100,
       "worst_barrel_peak_heat_W_m2": 206956.0,
       "worst_flip_miss_first_command_held_m": 382916.5,
       "worst_flip_miss_first_command_held_within_own_reach_m": 250427.4,
@@ -859,7 +859,7 @@
       "peak_heat_height_m": 60276.0,
       "peak_q_Pa": 10484.0,
       "peak_q_height_m": 40478.0,
-      "sphere_heat_verdict": "below",
+      "sphere_heat_verdict": "within band",
       "sphere_peak_heat_W_m2": 281018.0
     },
     "reach": {
@@ -874,7 +874,7 @@
         "barrel_peak_heat_W_m2": 175572.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 10510.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 281304.0
       },
       "entry_position_north": {
@@ -883,7 +883,7 @@
         "barrel_peak_heat_W_m2": 176493.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 10639.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 282780.0
       },
       "entry_position_south": {
@@ -892,7 +892,7 @@
         "barrel_peak_heat_W_m2": 172707.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 10058.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 276713.0
       },
       "heights_minus_50_m": {
@@ -901,7 +901,7 @@
         "barrel_peak_heat_W_m2": 175287.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 10465.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 280847.0
       },
       "heights_plus_50_m": {
@@ -910,7 +910,7 @@
         "barrel_peak_heat_W_m2": 175500.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 10503.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 281188.0
       },
       "range_change_without_new_commands_m": {
@@ -925,7 +925,7 @@
         "barrel_peak_heat_W_m2": 175588.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 10523.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 281330.0
       },
       "target_plus_1_sigma": {
@@ -934,11 +934,11 @@
         "barrel_peak_heat_W_m2": 175199.0,
         "flip_miss_m": 0.0,
         "peak_q_Pa": 10445.0,
-        "sphere_heat_verdict": "below",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 280707.0
       }
     },
-    "sphere_heat_verdict_worse_of_both_sides": "below"
+    "sphere_heat_verdict_worse_of_both_sides": "within band"
   },
   {
     "angle_of_attack_deg": 64.0,
@@ -1052,8 +1052,8 @@
     "main_tank_residual_kg": 0.0,
     "monte_carlo": {
       "barrel_heat_above": 0,
-      "barrel_heat_below": 100,
-      "barrel_heat_within_band": 0,
+      "barrel_heat_below": 85,
+      "barrel_heat_within_band": 15,
       "draws_out_of_own_reach": 5,
       "draws_within_own_reach_missing_by_more_than_one_period": 21,
       "highest_peak_heat_height_m": 59783.0,
@@ -1163,7 +1163,7 @@
   },
   {
     "angle_of_attack_deg": 64.0,
-    "barrel_heat_verdict_worse_of_both_sides": "below",
+    "barrel_heat_verdict_worse_of_both_sides": "within band",
     "draws": [
       [0.1, -94652.6, 16765.0, 16651.0, 360309.0, 37589.0, 56620.0, 34.2, 5268372.0, 8360397.0, 224882.0 ],
       [-0.1, -11805.4, 18220.0, 18821.0, 373774.0, 36558.0, 55546.0, 40.8, 5343837.0, 8533983.0, 233286.0 ],
@@ -1273,8 +1273,8 @@
     "main_tank_residual_kg": 70000.0,
     "monte_carlo": {
       "barrel_heat_above": 0,
-      "barrel_heat_below": 100,
-      "barrel_heat_within_band": 0,
+      "barrel_heat_below": 8,
+      "barrel_heat_within_band": 92,
       "draws_out_of_own_reach": 4,
       "draws_within_own_reach_missing_by_more_than_one_period": 17,
       "highest_peak_heat_height_m": 57872.0,
@@ -1293,7 +1293,7 @@
     },
     "nominal": {
       "bank_0_miss_m": 866937.0,
-      "barrel_heat_verdict": "below",
+      "barrel_heat_verdict": "within band",
       "barrel_peak_heat_W_m2": 225276.0,
       "first_command_held_miss_m": 2.0,
       "flip_miss_m": 0.0,
@@ -1311,7 +1311,7 @@
     },
     "sensitivity": {
       "bank_to_the_other_side": {
-        "barrel_heat_verdict": "below",
+        "barrel_heat_verdict": "within band",
         "barrel_heat_verdict_changed": false,
         "barrel_peak_heat_W_m2": 225567.0,
         "flip_miss_m": 0.0,
@@ -1320,7 +1320,7 @@
         "sphere_peak_heat_W_m2": 361407.0
       },
       "entry_position_north": {
-        "barrel_heat_verdict": "below",
+        "barrel_heat_verdict": "within band",
         "barrel_heat_verdict_changed": false,
         "barrel_peak_heat_W_m2": 227375.0,
         "flip_miss_m": 0.0,
@@ -1329,7 +1329,7 @@
         "sphere_peak_heat_W_m2": 364304.0
       },
       "entry_position_south": {
-        "barrel_heat_verdict": "below",
+        "barrel_heat_verdict": "within band",
         "barrel_heat_verdict_changed": false,
         "barrel_peak_heat_W_m2": 220255.0,
         "flip_miss_m": 0.0,
@@ -1338,7 +1338,7 @@
         "sphere_peak_heat_W_m2": 352896.0
       },
       "heights_minus_50_m": {
-        "barrel_heat_verdict": "below",
+        "barrel_heat_verdict": "within band",
         "barrel_heat_verdict_changed": false,
         "barrel_peak_heat_W_m2": 225114.0,
         "flip_miss_m": 0.0,
@@ -1347,7 +1347,7 @@
         "sphere_peak_heat_W_m2": 360680.0
       },
       "heights_plus_50_m": {
-        "barrel_heat_verdict": "below",
+        "barrel_heat_verdict": "within band",
         "barrel_heat_verdict_changed": false,
         "barrel_peak_heat_W_m2": 225439.0,
         "flip_miss_m": 0.0,
@@ -1362,7 +1362,7 @@
         "one_sigma_of_target": 21000.0
       },
       "target_minus_1_sigma": {
-        "barrel_heat_verdict": "below",
+        "barrel_heat_verdict": "within band",
         "barrel_heat_verdict_changed": false,
         "barrel_peak_heat_W_m2": 225603.0,
         "flip_miss_m": 0.0,
@@ -1371,7 +1371,7 @@
         "sphere_peak_heat_W_m2": 361464.0
       },
       "target_plus_1_sigma": {
-        "barrel_heat_verdict": "below",
+        "barrel_heat_verdict": "within band",
         "barrel_heat_verdict_changed": false,
         "barrel_peak_heat_W_m2": 224956.0,
         "flip_miss_m": 0.0,
@@ -1501,8 +1501,8 @@
       "highest_peak_heat_height_m": 68167.0,
       "highest_peak_q_height_m": 45305.0,
       "sphere_heat_above": 0,
-      "sphere_heat_below": 100,
-      "sphere_heat_within_band": 0,
+      "sphere_heat_below": 87,
+      "sphere_heat_within_band": 13,
       "worst_barrel_peak_heat_W_m2": 56677.0,
       "worst_flip_miss_first_command_held_m": 297631.7,
       "worst_flip_miss_first_command_held_within_own_reach_m": 297631.7,
@@ -1942,9 +1942,9 @@
       "draws_within_own_reach_missing_by_more_than_one_period": 4,
       "highest_peak_heat_height_m": 55614.0,
       "highest_peak_q_height_m": 38529.0,
-      "sphere_heat_above": 12,
+      "sphere_heat_above": 4,
       "sphere_heat_below": 0,
-      "sphere_heat_within_band": 88,
+      "sphere_heat_within_band": 96,
       "worst_barrel_peak_heat_W_m2": 139840.0,
       "worst_flip_miss_first_command_held_m": 245813.3,
       "worst_flip_miss_first_command_held_within_own_reach_m": 245813.3,
@@ -2163,9 +2163,9 @@
       "draws_within_own_reach_missing_by_more_than_one_period": 2,
       "highest_peak_heat_height_m": 52159.0,
       "highest_peak_q_height_m": 35964.0,
-      "sphere_heat_above": 95,
+      "sphere_heat_above": 66,
       "sphere_heat_below": 0,
-      "sphere_heat_within_band": 5,
+      "sphere_heat_within_band": 34,
       "worst_barrel_peak_heat_W_m2": 192662.0,
       "worst_flip_miss_first_command_held_m": 229775.9,
       "worst_flip_miss_first_command_held_within_own_reach_m": 229775.9,
@@ -2218,7 +2218,7 @@
         "barrel_peak_heat_W_m2": 125376.0,
         "flip_miss_m": 0.1,
         "peak_q_Pa": 34502.0,
-        "sphere_heat_verdict": "above",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 504400.0
       },
       "heights_minus_50_m": {
@@ -2378,8 +2378,8 @@
     "main_tank_residual_kg": 0.0,
     "monte_carlo": {
       "barrel_heat_above": 0,
-      "barrel_heat_below": 100,
-      "barrel_heat_within_band": 0,
+      "barrel_heat_below": 96,
+      "barrel_heat_within_band": 4,
       "draws_out_of_own_reach": 0,
       "draws_within_own_reach_missing_by_more_than_one_period": 2,
       "highest_peak_heat_height_m": 49005.0,
@@ -2599,8 +2599,8 @@
     "main_tank_residual_kg": 70000.0,
     "monte_carlo": {
       "barrel_heat_above": 0,
-      "barrel_heat_below": 99,
-      "barrel_heat_within_band": 1,
+      "barrel_heat_below": 85,
+      "barrel_heat_within_band": 15,
       "draws_out_of_own_reach": 1,
       "draws_within_own_reach_missing_by_more_than_one_period": 2,
       "highest_peak_heat_height_m": 46545.0,
@@ -3048,8 +3048,8 @@
       "highest_peak_heat_height_m": 61893.0,
       "highest_peak_q_height_m": 43856.0,
       "sphere_heat_above": 0,
-      "sphere_heat_below": 24,
-      "sphere_heat_within_band": 76,
+      "sphere_heat_below": 0,
+      "sphere_heat_within_band": 100,
       "worst_barrel_peak_heat_W_m2": 125980.0,
       "worst_flip_miss_first_command_held_m": 272672.8,
       "worst_flip_miss_first_command_held_within_own_reach_m": 272672.8,
@@ -3489,9 +3489,9 @@
       "draws_within_own_reach_missing_by_more_than_one_period": 0,
       "highest_peak_heat_height_m": 55075.0,
       "highest_peak_q_height_m": 38111.0,
-      "sphere_heat_above": 21,
+      "sphere_heat_above": 6,
       "sphere_heat_below": 0,
-      "sphere_heat_within_band": 79,
+      "sphere_heat_within_band": 94,
       "worst_barrel_peak_heat_W_m2": 211458.0,
       "worst_flip_miss_first_command_held_m": 243490.4,
       "worst_flip_miss_first_command_held_within_own_reach_m": 243490.4,
@@ -3704,15 +3704,15 @@
     "main_tank_residual_kg": 0.0,
     "monte_carlo": {
       "barrel_heat_above": 0,
-      "barrel_heat_below": 100,
-      "barrel_heat_within_band": 0,
+      "barrel_heat_below": 89,
+      "barrel_heat_within_band": 11,
       "draws_out_of_own_reach": 0,
       "draws_within_own_reach_missing_by_more_than_one_period": 0,
       "highest_peak_heat_height_m": 52732.0,
       "highest_peak_q_height_m": 36360.0,
-      "sphere_heat_above": 82,
+      "sphere_heat_above": 55,
       "sphere_heat_below": 0,
-      "sphere_heat_within_band": 18,
+      "sphere_heat_within_band": 45,
       "worst_barrel_peak_heat_W_m2": 263967.0,
       "worst_flip_miss_first_command_held_m": 232499.8,
       "worst_flip_miss_first_command_held_within_own_reach_m": 232499.8,
@@ -3732,7 +3732,7 @@
       "peak_heat_height_m": 49716.0,
       "peak_q_Pa": 34393.0,
       "peak_q_height_m": 32159.0,
-      "sphere_heat_verdict": "above",
+      "sphere_heat_verdict": "within band",
       "sphere_peak_heat_W_m2": 505797.0
     },
     "reach": {
@@ -3747,7 +3747,7 @@
         "barrel_peak_heat_W_m2": 182287.0,
         "flip_miss_m": 0.1,
         "peak_q_Pa": 34565.0,
-        "sphere_heat_verdict": "above",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 507288.0
       },
       "entry_position_north": {
@@ -3756,7 +3756,7 @@
         "barrel_peak_heat_W_m2": 184651.0,
         "flip_miss_m": 0.1,
         "peak_q_Pa": 35254.0,
-        "sphere_heat_verdict": "above",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 513866.0
       },
       "entry_position_south": {
@@ -3765,7 +3765,7 @@
         "barrel_peak_heat_W_m2": 174801.0,
         "flip_miss_m": 0.1,
         "peak_q_Pa": 32337.0,
-        "sphere_heat_verdict": "above",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 486454.0
       },
       "heights_minus_50_m": {
@@ -3774,7 +3774,7 @@
         "barrel_peak_heat_W_m2": 181567.0,
         "flip_miss_m": 0.1,
         "peak_q_Pa": 34306.0,
-        "sphere_heat_verdict": "above",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 505284.0
       },
       "heights_plus_50_m": {
@@ -3783,7 +3783,7 @@
         "barrel_peak_heat_W_m2": 181936.0,
         "flip_miss_m": 0.1,
         "peak_q_Pa": 34480.0,
-        "sphere_heat_verdict": "above",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 506311.0
       },
       "range_change_without_new_commands_m": {
@@ -3798,7 +3798,7 @@
         "barrel_peak_heat_W_m2": 182227.0,
         "flip_miss_m": 0.1,
         "peak_q_Pa": 34569.0,
-        "sphere_heat_verdict": "above",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 507121.0
       },
       "target_plus_1_sigma": {
@@ -3807,11 +3807,11 @@
         "barrel_peak_heat_W_m2": 181288.0,
         "flip_miss_m": 0.1,
         "peak_q_Pa": 34221.0,
-        "sphere_heat_verdict": "above",
+        "sphere_heat_verdict": "within band",
         "sphere_peak_heat_W_m2": 504507.0
       }
     },
-    "sphere_heat_verdict_worse_of_both_sides": "above"
+    "sphere_heat_verdict_worse_of_both_sides": "within band"
   },
   {
     "angle_of_attack_deg": 38.0,
@@ -3925,15 +3925,15 @@
     "main_tank_residual_kg": 70000.0,
     "monte_carlo": {
       "barrel_heat_above": 0,
-      "barrel_heat_below": 96,
-      "barrel_heat_within_band": 4,
+      "barrel_heat_below": 44,
+      "barrel_heat_within_band": 56,
       "draws_out_of_own_reach": 0,
       "draws_within_own_reach_missing_by_more_than_one_period": 0,
       "highest_peak_heat_height_m": 49861.0,
       "highest_peak_q_height_m": 34677.0,
-      "sphere_heat_above": 100,
+      "sphere_heat_above": 95,
       "sphere_heat_below": 0,
-      "sphere_heat_within_band": 0,
+      "sphere_heat_within_band": 5,
       "worst_barrel_peak_heat_W_m2": 320708.0,
       "worst_flip_miss_first_command_held_m": 222877.8,
       "worst_flip_miss_first_command_held_within_own_reach_m": 222877.8,

@@ -3,12 +3,16 @@
 // implementation, so C95 proves the check can fail.
 #![allow(dead_code)]
 
-/// Decision 0009 symmetric ±25 % band (re-audit #25): "below" if 1.25 × peak
-/// ≤ limit, "above" if 0.75 × peak > limit, otherwise "within band".
+#[path = "error_range.rs"]
+mod error_range;
+use error_range::{is_above, is_below};
+
+/// Decision 0009 error range (ruling 48): "below" if peak / 0.60 ≤ limit,
+/// "above" if peak / 1.45 > limit, otherwise "within band".
 pub fn heat_verdict(peak: f64, limit: f64) -> &'static str {
-    if 1.25 * peak <= limit {
+    if is_below(peak, limit) {
         "below"
-    } else if 0.75 * peak > limit {
+    } else if is_above(peak, limit) {
         "above"
     } else {
         "within band"

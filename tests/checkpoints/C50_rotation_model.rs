@@ -4,7 +4,7 @@
 //! bank, do the planar model with `omega_normal` = Ω cos i and the 3-DOF model
 //! `entry3d` with the real rotation and J2 differ by less than 21 km in ground
 //! range (1 sigma of the target range) and by less than 2.5 % in peak dynamic
-//! pressure and in peak heat flux (a tenth of decision 0009's ±25 %)? Every
+//! pressure and in peak heat flux (a tenth of decision 0009's original ±25 %)? Every
 //! angle of attack (64°, 28°, 38°, ruling 16), three masses, six positions on
 //! the track derived back from Flight 10's landing point (ruling 37).
 //!

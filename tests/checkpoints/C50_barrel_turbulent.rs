@@ -1,7 +1,7 @@
 //! C50 — turbulent heating of the barrel's windward line on the flights of
-//! C50_entry_guidance.rs (supervisor rulings 41, 42 and 43). 待補依據: the
-//! stagnation point of the nose is not judged, so C50 does not pass whatever
-//! this file gives.
+//! C50_entry_guidance.rs (supervisor rulings 41, 42 and 43). 待補依據: C50
+//! does not pass whatever this file gives; the stagnation point of the nose is
+//! judged in C50_nose_stagnation.rs.
 //!
 //! Heating: C76 part 7 (TR R-104 eq. (2), equilibrium air), with the wall in
 //! radiative equilibrium at every step, laminar and turbulent alike. The
@@ -14,13 +14,17 @@
 //! threshold may be changed after it:
 //!   upper edge = disturbed onset, the larger of the two reference states;
 //!   lower edge = smooth onset, the smaller of the two;
-//!   - upper edge / 0.75 ≤ limit in all 18 combinations, on both bank sides and
+//!   - upper edge / 0.60 ≤ limit in all 18 combinations, on both bank sides and
 //!     in every draw: the barrel is not above the limit, "unverified" only
 //!     (7 km/s dissociated air, T_w/T_e < 0.6 and 26° sweep are outside the
 //!     validation, and tile gaps are not counted);
-//!   - 0.75 × lower edge > limit in the undisturbed flights of every
+//!   - lower edge / 1.45 > limit in the undisturbed flights of every
 //!     combination: not passed;
 //!   - otherwise the data cannot decide (ruling 39 §3.3).
+//! The run was made with 0.75 on both sides. The factors became 0.60 and 1.45
+//! by a rule fixed before the axisymmetric comparison of C76 part 9 failed
+//! (rulings 47 §3 and 48 §4c); the stored flights were judged again, not flown
+//! again. The barrel's own ±25 % is reported beside it and decides nothing.
 //! A sweep below 20° would have to go to the supervisor first (ruling 43).
 //!
 //! Pass:
@@ -35,7 +39,7 @@
 //!  3. laminar ≤ smooth ≤ disturbed ≤ all turbulent, in every flight;
 //!  4. the sweep of every combination is at least 20°;
 //!  5. the verdict rule gives each of its three answers on made-up peaks, and
-//!     reading it with 1.25 instead of 1/0.75, one bank side, or the wrong
+//!     reading it with the old 0.75, one bank side, or the wrong
 //!     edge is caught;
 //!  6. data/reports/c50_barrel_turbulent.json equals the values computed here:
 //!     the full run (UPDATE_C50=1) writes all draws, the normal run flies both
@@ -44,17 +48,23 @@
 
 #[path = "../support/barrel_turbulent.rs"]
 mod barrel_turbulent;
+#[path = "../support/c50_report.rs"]
+mod c50_report;
 #[path = "../support/entry_aero.rs"]
 mod entry_aero;
 #[path = "../support/entry_atm.rs"]
 mod entry_atm;
 #[path = "../support/entry_c50.rs"]
 mod entry_c50;
+#[path = "../support/rejudge.rs"]
+mod rejudge;
 use barrel_turbulent::*;
+use c50_report::*;
 use entry_aero::start_state;
 use entry_c50::{draws, fly_watched, in_parallel, val, Bank, Setup, World};
+use rejudge::*;
 use serde_json::{json, Value};
-use starship_core::thermo::attachment_line::{AirRow, EquilibriumAir};
+use starship_core::thermo::attachment_line::EquilibriumAir;
 
 const REPORT: &str = "data/reports/c50_barrel_turbulent.json";
 const FLIGHTS: &str = "data/reports/c50_entry_heat.json";
@@ -64,27 +74,7 @@ const RECHECKED_DRAWS: usize = 2;
 const SMALLEST_SWEEP_DEG: f64 = 20.0;
 /// Heights where the state of the flow is reported besides the peak [m].
 const HEIGHTS: [f64; 2] = [60_000.0, 50_000.0];
-const NOTE: &str = "Written by C50_barrel_turbulent.rs (UPDATE_C50=1). Does not pass C50: the stagnation point of the nose is not judged, its radius has no source. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column; radiative-equilibrium wall (emissivity 0.873) except in the cold_wall columns (298 K), which decide nothing. Verdict (rulings 42 and 43): upper edge = transition at R* 250, larger reference state, below if q/0.75 <= limit; lower edge = transition at R* 650, smaller reference state, above if 0.75 q > limit. Extrapolated: the formula was checked at Mach 4 and 8 in cold air, 40 and 60 deg sweep; the entry has dissociated air at 7 km/s and 26, 52 and 62 deg. Tile gaps and steps, shock impingement and conduction into the tiles are not counted. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).";
-
-fn root(p: &str) -> String {
-    format!("{}/../{p}", env!("CARGO_MANIFEST_DIR"))
-}
-
-fn json_file(p: &str) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(root(p)).unwrap()).unwrap()
-}
-
-fn air_table() -> EquilibriumAir {
-    let text = std::fs::read_to_string(root("data/reference/c76/equilibrium_air.csv")).unwrap();
-    let rows: Vec<AirRow> = text
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .skip(1)
-        .map(|l| l.split(',').map(|x| x.parse::<f64>().unwrap()).collect::<Vec<_>>())
-        .map(|v| AirRow { temperature: v[0], log10_pressure: v[1], enthalpy: v[2], log10_density_over_pressure: v[3], log10_viscosity: v[4] })
-        .collect();
-    EquilibriumAir::try_new(&rows).unwrap()
-}
+const NOTE: &str = "Written by C50_barrel_turbulent.rs (UPDATE_C50=1). Does not pass C50. The stagnation point of the nose is judged in c50_nose_stagnation.json, together with the class of the barrel given here. Same flights as c50_entry_heat.json (seed 52). Peak heat flux of each flight in W/m2, one value per column; radiative-equilibrium wall (emissivity 0.873) except in the cold_wall columns (298 K), which decide nothing. Verdict (rulings 42 and 43): upper edge = transition at R* 250, larger reference state, below if q/0.60 <= limit; lower edge = transition at R* 650, smaller reference state, above if q/1.45 > limit. 0.60 to 1.45 is the error range of decision 0009, taken from the failed axisymmetric comparison (C76 part 9, ruling 48), not a validation; the run was made with 0.75 on both sides and judged again from the stored values. own_band_report_only: the same with 0.75, which the formula met in cold air; it decides nothing. Extrapolated: the formula was checked at Mach 4 and 8 in cold air, 40 and 60 deg sweep; the entry has dissociated air at 7 km/s and 26, 52 and 62 deg. The stagnation pressure is Newtonian, a few per cent high: with the dynamic part 5 % lower the turbulent flux falls by 3.5 to 6.5 % and the ten combinations above stay so (supervisor's own calculation with the factor 0.75, test review 2026-12-23-f). Tile gaps and steps, shock impingement and conduction into the tiles are not counted. This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36).";
 
 /// One flight of a combination: an undisturbed one by bank side, or a draw.
 #[derive(Clone, Copy)]
@@ -133,29 +123,6 @@ fn describe(s: &State) -> Value {
         "wall_temperature_K": { "laminar": r(s.line.laminar.temperature), "turbulent_wall_reference": r(s.line.turbulent_wall.temperature), "turbulent_edge_reference": r(s.line.turbulent_edge.temperature) } })
 }
 
-/// Every stored array of numbers on one line.
-fn text_of(doc: &Value) -> String {
-    let mut out = String::new();
-    let mut inside = false;
-    for line in serde_json::to_string_pretty(doc).unwrap().lines() {
-        let t = line.trim_start();
-        let number = t.starts_with(|c: char| c.is_ascii_digit() || c == '-');
-        if number {
-            out.truncate(out.trim_end_matches('\n').len());
-            out.push_str(if inside { " " } else { "" });
-            out.push_str(t);
-        } else if inside && t.starts_with(']') {
-            out.truncate(out.trim_end_matches('\n').len());
-            out.push_str(t);
-        } else {
-            out.push_str(line);
-        }
-        out.push('\n');
-        inside = number;
-    }
-    out
-}
-
 #[test]
 fn c50_barrel_with_turbulent_flow() {
     let update = std::env::var("UPDATE_C50").is_ok();
@@ -197,6 +164,7 @@ fn c50_barrel_with_turbulent_flow() {
             "angle_of_attack_deg": c.alpha, "sweep_deg": c.ship.sweep.to_degrees().round(), "dry_mass": c.name, "main_tank_residual_kg": c.main, "entry_mass_kg": c.mass.round(),
             "upper_edge_below_in_every_flight": j.upper_all_below(limit),
             "lower_edge_above_in_both_undisturbed_flights": j.lower_undisturbed_above(limit),
+            "own_band_report_only": { "upper_edge_below_in_every_flight": j.upper_all(|q| is_below_own_band(q, limit)), "lower_edge_above_in_both_undisturbed_flights": j.lower_undisturbed(|q| is_above_own_band(q, limit)) },
             "draws_with_upper_edge_not_below": j.draws.iter().filter(|p| !is_below(upper(p), limit)).count(),
             "draws_with_lower_edge_above": j.draws.iter().filter(|p| is_above(lower(p), limit)).count(),
             "undisturbed": j.undisturbed[0], "undisturbed_other_bank_side": j.undisturbed[1], "worst_draw_of_each_column": worst,
@@ -212,6 +180,10 @@ fn c50_barrel_with_turbulent_flow() {
     println!("C50 barrel: {}", doc["barrel_verdict"]);
     match old {
         None => std::fs::write(root(REPORT), text_of(&doc)).unwrap(),
+        Some(o) if rejudge() => {
+            assert_only_labels_differ(&o, &doc);
+            std::fs::write(root(REPORT), text_of(&doc)).unwrap();
+        }
         Some(o) => assert_eq!(doc, o, "{REPORT} out of date (UPDATE_C50=1)"),
     }
 }
@@ -225,23 +197,27 @@ fn made_up(lo: f64, hi: f64) -> Peaks {
 fn c50_barrel_verdict_rule() {
     let limit = 300.0;
     let case = |a: Peaks, b: Peaks, d: Peaks| Judged { undisturbed: [a, b], draws: vec![a, d] };
-    let (cool, hot) = (made_up(100.0, 225.0), made_up(401.0, 500.0));
+    let (cool, hot) = (made_up(100.0, 180.0), made_up(436.0, 500.0));
     let of = |c: Vec<Judged>| verdict(&c, limit);
     assert_eq!(of(vec![case(cool, cool, cool), case(cool, cool, cool)]), NOT_EXCEEDED);
     assert_eq!(of(vec![case(hot, hot, cool), case(hot, hot, hot)]), NOT_PASSED);
-    // 230 × 1.25 is below 300, 230/0.75 is not.
-    let slightly = made_up(100.0, 230.0);
-    assert!(1.25 * upper(&slightly) <= limit);
+    // 190/0.75 is below 300, 190/0.60 is not.
+    let slightly = made_up(100.0, 190.0);
+    assert!(is_below_own_band(upper(&slightly), limit));
     for c in [case(cool, cool, slightly), case(cool, slightly, cool), case(slightly, cool, cool)] {
         assert_eq!(of(vec![case(cool, cool, cool), c]), UNDECIDED);
     }
+    // 401 × 0.75 is above 300, 401/1.45 is not.
+    let old_above = made_up(401.0, 500.0);
+    assert!(is_above_own_band(lower(&old_above), limit));
+    assert_eq!(of(vec![case(old_above, old_above, hot)]), UNDECIDED);
     // One bank side, or one combination, that is not above.
     assert_eq!(of(vec![case(hot, cool, hot)]), UNDECIDED);
     assert_eq!(of(vec![case(hot, hot, hot), case(cool, cool, cool)]), UNDECIDED);
     // The limits themselves: ≤ for below, strictly greater for above.
-    assert!(is_below(225.0, limit) && !is_above(400.0, limit));
+    assert!(is_below(180.0, limit) && !is_above(435.0, limit));
     // The smaller reference state sets the lower edge, the larger the upper.
-    assert_eq!((lower(&hot), upper(&hot)), (401.0, 500.0));
+    assert_eq!((lower(&hot), upper(&hot)), (436.0, 500.0));
     let doc = json!({ "a": [1.0, -2.5], "b": [[1.0], [2.0, 3.0]], "c": "1, 2", "d": 4 });
     let text = text_of(&doc);
     assert_eq!(serde_json::from_str::<Value>(&text).unwrap(), doc);

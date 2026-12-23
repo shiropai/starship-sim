@@ -58,12 +58,14 @@
 //! line of the barrel is a swept cylinder (TP-2914, C76 part 2; radius half the
 //! diameter, sweep 90° − angle of attack, cold wall). Each peak is classified
 //! against limits.heat_flux_tps (358 kW/m², analog, C76) with decision 0009's
-//! symmetric ±25 % band, for every combination and draw; the verdict of a
+//! error range (0.60 to 1.45, ruling 48; the run was made with ±25 % and the
+//! stored peaks were judged again), for every combination and draw; the verdict of a
 //! combination is the worse of the two bank sides (ruling 38). The earlier
 //! model, the barrel as a sphere of 4.5 m, stays beside it for comparison and
-//! no longer decides. NOT JUDGED: the stagnation point of the nose, whose
-//! radius has no source; while that is so the heat flux criterion is not
-//! passed, whatever the barrel gives. LAMINAR ONLY (ruling 41): "below" means
+//! no longer decides. NOT JUDGED HERE: the stagnation point of the nose (radius
+//! from an unofficial photo estimate), see C50_nose_stagnation.rs: the data
+//! cannot decide and the heat flux criterion is not passed, whatever the
+//! barrel gives. LAMINAR ONLY (ruling 41): "below" means
 //! the laminar barrel is below; turbulent heating is in
 //! C50_barrel_turbulent.rs (the data cannot decide). The ratio of the two models depends on
 //! the angle of attack only (0.62 at 64°, 0.25 at 28°, 0.36 at 38°), so what
@@ -83,6 +85,8 @@
 
 #[path = "../support/c95_checks.rs"]
 mod c95_checks;
+#[path = "../support/rejudge.rs"]
+mod rejudge;
 #[path = "../support/entry_aero.rs"]
 mod entry_aero;
 #[path = "../support/entry_atm.rs"]
@@ -155,8 +159,8 @@ fn summary(table: &[[f64; 11]], target: f64, allowed: f64, heat_limit: f64) -> V
     })
 }
 
-const NOTE: &str = "Written by C50_entry_guidance.rs (UPDATE_C50=1). NOT PASSED: heat flux must not exceed the limit in any case, and the stagnation point of the nose is not judged because its radius has no source; a combination this model cannot bring to the target does not count as passed; draws out of their own reach count as not arrived when the flip miss is judged (C136). Verdicts follow decision 0009 (+/-25 %): below if 1.25 x peak <= limit, above if 0.75 x peak > limit, otherwise within band. Dynamic pressure and flip miss are values only: neither has a sourced limit. Entry state, position, target range and flip altitude are Flight 10's; the landing point was used for the position and validates nothing. The three angles of attack are the ends of two readings of the attitude icon that cannot be told apart, not measured results. One angle of attack, one drag and one lift coefficient for the whole flight, no bank reversals, cold wall. barrel_*: windward line of the barrel as a swept cylinder (TP-2914, C76 part 2), the values judged; sphere_*: the earlier model, the barrel as a sphere of 4.5 m, for comparison only (ruling 39). The barrel values are LAMINAR ONLY: a verdict 'below' means the laminar barrel is below, not that the barrel passes; turbulent flow is likely at the peak; with it the data cannot decide, see c50_barrel_turbulent.json (rulings 41 to 43). The ratio of the two models depends on the angle of attack only (0.62 at 64 deg, 0.25 at 28 deg, 0.36 at 38 deg), so what the change does to the peaks could be told from the earlier report before this run. Draws within reach that still miss by more than one guidance period do so because the onboard model has the standard atmosphere and nominal aerodynamics (shown in C50_feedback.rs). This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36). The lift dispersion uses the drag value and has no source of its own. No density dispersion above 90 km (no data). Atmosphere site: Starbase stand-in. Seed 52, one run, because the heating model changed; the earlier report (seed 51, sphere only) is in git at bec8847.";
-const NOSE: &str = "NOT JUDGED: the nose radius has no source. The heat flux criterion is not passed on the barrel alone (ruling 39).";
+const NOTE: &str = "Written by C50_entry_guidance.rs (UPDATE_C50=1). NOT PASSED: heat flux must not exceed the limit in any case, and the stagnation point of the nose is judged in c50_nose_stagnation.json, where the data cannot decide; a combination this model cannot bring to the target does not count as passed; draws out of their own reach count as not arrived when the flip miss is judged (C136). Verdicts follow the error range of decision 0009 (ruling 48; not a validation): below if peak/0.60 <= limit, above if peak/1.45 > limit, otherwise within band; the run was made with +/-25 % and the stored peaks were judged again. Dynamic pressure and flip miss are values only: neither has a sourced limit. Entry state, position, target range and flip altitude are Flight 10's; the landing point was used for the position and validates nothing. The three angles of attack are the ends of two readings of the attitude icon that cannot be told apart, not measured results. One angle of attack, one drag and one lift coefficient for the whole flight, no bank reversals, cold wall. barrel_*: windward line of the barrel as a swept cylinder (TP-2914, C76 part 2), the values judged; sphere_*: the earlier model, the barrel as a sphere of 4.5 m, for comparison only (ruling 39). The barrel values are LAMINAR ONLY: a verdict 'below' means the laminar barrel is below, not that the barrel passes; turbulent flow is likely at the peak; with it the data cannot decide, see c50_barrel_turbulent.json (rulings 41 to 43). The ratio of the two models depends on the angle of attack only (0.62 at 64 deg, 0.25 at 28 deg, 0.36 at 38 deg), so what the change does to the peaks could be told from the earlier report before this run. Draws within reach that still miss by more than one guidance period do so because the onboard model has the standard atmosphere and nominal aerodynamics (shown in C50_feedback.rs). This table must not be used to choose an angle of attack, a dry mass, a residual or any other input (rulings 33 and 36). The lift dispersion uses the drag value and has no source of its own. No density dispersion above 90 km (no data). Atmosphere site: Starbase stand-in. Seed 52, one run, because the heating model changed; the earlier report (seed 51, sphere only) is in git at bec8847.";
+const NOSE: &str = "NOT JUDGED HERE: see c50_nose_stagnation.json, where the data cannot decide (radius from an unofficial photo estimate). The heat flux criterion is not passed on the barrel alone (ruling 39).";
 const ORIGINAL_CHECK_4: &str = "The first run (seed 50) used the original check 4: over all draws, guidance re-solved must have a smaller worst miss than the first command held. NOT STRICTLY MET by 8 of the 17 combinations within reach: 64 deg at 110.8, 157.0 and 227.0 t, 28 deg at 227.0, 291.2 and 361.2 t failed, and 38 deg at 291.2 and 361.2 t passed only because the two equal misses were rounded differently. In each the worst draw could not reach the target under any command (C50_feedback.rs repeats those flights). Ruling 38 amended the check; the amended check is judged on new draws only (seed 51, then the draws below).";
 
 #[test]
@@ -262,6 +266,16 @@ fn range_changes(w: &World, c: &Combo) -> Value {
     })
 }
 
+/// The verdicts of a sensitivity flight from its peaks, also when it was read
+/// from the report instead of flown.
+fn labelled(flight: Value, undisturbed: &str, verdict_of: &impl Fn(f64) -> &'static str) -> Value {
+    let of = |k: &str| verdict_of(flight[k].as_f64().unwrap());
+    let (barrel, sphere) = (of("barrel_peak_heat_W_m2"), of("sphere_peak_heat_W_m2"));
+    let labels = [("barrel_heat_verdict", json!(barrel)), ("barrel_heat_verdict_changed", json!(barrel != undisturbed)), ("sphere_heat_verdict", json!(sphere))];
+    let peaks = flight.as_object().unwrap().clone();
+    peaks.into_iter().chain(labels.map(|(k, v)| (k.to_string(), v))).collect()
+}
+
 /// Report entry of one combination, and the checks it fails.
 fn report_case(w: &World, all: &[Draw], flown: &Flown, i: usize, old: Option<&Value>, runs: usize) -> (Value, Vec<String>) {
     let c = &w.combos[i];
@@ -290,9 +304,9 @@ fn report_case(w: &World, all: &[Draw], flown: &Flown, i: usize, old: Option<&Va
         .map(|(k, name)| {
             let v = flown.get(&(i, Flight::Sensitivity(k))).map_or_else(
                 || old.unwrap()["sensitivity"][name].clone(),
-                |r| json!({ "flip_miss_m": tidy(r.miss, 10.0), "peak_q_Pa": tidy(r.q_max, 1.0), "barrel_peak_heat_W_m2": tidy(r.barrel_heat_max, 1.0), "barrel_heat_verdict": verdict_of(r.barrel_heat_max), "barrel_heat_verdict_changed": verdict_of(r.barrel_heat_max) != verdict, "sphere_peak_heat_W_m2": tidy(r.heat_max, 1.0), "sphere_heat_verdict": verdict_of(r.heat_max) }),
+                |r| json!({ "flip_miss_m": tidy(r.miss, 10.0), "peak_q_Pa": tidy(r.q_max, 1.0), "barrel_peak_heat_W_m2": tidy(r.barrel_heat_max, 1.0), "sphere_peak_heat_W_m2": tidy(r.heat_max, 1.0) }),
             );
-            ((*name).to_string(), v)
+            ((*name).to_string(), labelled(v, verdict, &verdict_of))
         })
         .collect();
     let other = |k: &str| sensitivity["bank_to_the_other_side"][k].as_f64().unwrap();
@@ -393,6 +407,10 @@ fn c50_nominal_and_monte_carlo() {
     println!("C50: problems: {problems:?}");
     match old {
         None => std::fs::write(REPORT, report_text(&doc)).unwrap(),
+        Some(o) if rejudge::rejudge() => {
+            rejudge::assert_only_labels_differ(&o, &doc);
+            std::fs::write(REPORT, report_text(&doc)).unwrap();
+        }
         Some(o) => assert_eq!(doc, o, "c50_entry_heat.json out of date (UPDATE_C50=1)"),
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));

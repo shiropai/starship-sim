@@ -17,7 +17,7 @@
 //!     flies the first 5 of them, UPDATE_C50=1 all;
 //!  5. the highest dynamic pressure of all draws is no artefact: with half the
 //!     time step and the atmosphere model itself instead of its table it
-//!     changes by less than 2.5 % (a tenth of decision 0009's ±25 %).
+//!     changes by less than 2.5 % (a tenth of decision 0009's original ±25 %).
 
 #[path = "../support/c95_checks.rs"]
 mod c95_checks;
