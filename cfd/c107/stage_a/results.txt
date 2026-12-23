@@ -1,0 +1,50 @@
+A0: stalled, drop 2.91 orders in 4000 steps, slope +0.007 per 500 steps
+   mean of each 500 steps -4.59 -5.10 -5.09 -5.09 -5.09 -5.09 -5.09 -5.09
+   CFL number of the last 500 steps: lowest 0.50, mean 0.53, highest 1.07
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 0.3 %, worst node at [2.12 0.25 0.51]
+A8a: stalled, drop 2.96 orders in 4000 steps, slope -0.022 per 500 steps; its change is not the cause
+   mean of each 500 steps -4.70 -5.42 -5.42 -5.42 -5.43 -5.42 -5.43 -5.42
+   CFL number of the last 500 steps: lowest 5.00, mean 5.00, highest 5.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 5.9 %, worst node at [2.81 0.25 0.43]
+A8b: stalled, drop 2.92 orders in 4000 steps, slope +0.003 per 500 steps; its change is not the cause
+   mean of each 500 steps -3.75 -5.38 -5.38 -5.38 -5.39 -5.39 -5.38 -5.38
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 3.7 %, worst node at [-0.49  0.29 -0.42]
+A1: falls on, drop 13.62 orders in 4000 steps, slope +0.000 per 500 steps; its change is a cause, to be confirmed backwards
+   mean of each 500 steps -12.12 -15.34 -15.34 -15.34 -15.34 -15.34 -15.34 -15.34
+   CFL number of the last 500 steps: lowest 0.50, mean 0.50, highest 0.50
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.68 at [5.83 0.17 5.23]
+   residual behind the base 43.7 %, worst node at [4.51 2.61 3.77]
+A1r: BACK at the level of A0 with the settings of A0, mean of the last 500 steps -5.46, A0 -5.09
+   mean of each 500 steps -4.92 -5.47 -5.46 -5.46 -5.46 -5.46 -5.47 -5.46
+   CFL number of the last 500 steps: lowest 0.50, mean 0.52, highest 0.73
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 1.3 %, worst node at [2.34 0.27 0.52]
+A2: stalled, drop nan orders in 280 steps, slope +nan per 500 steps; its change is not the cause
+   mean of each 500 steps 6.39
+   CFL number of the last 500 steps: lowest 0.50, mean 7.45, highest 20.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.83 at [ 5.9   2.83 -2.93]
+   residual behind the base 0.0 %, worst node at [-0.47  0.07 -0.28]
+A2n: stalled, drop nan orders in 371 steps, slope +nan per 500 steps; its change is not the cause
+   mean of each 500 steps 6.59
+   CFL number of the last 500 steps: lowest 0.50, mean 8.74, highest 20.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.54 at [ 5.9   2.83 -2.93]
+   residual behind the base 0.0 %, worst node at [-0.47  0.07 -0.28]
+A3: stalled, drop 2.43 orders in 4000 steps, slope +0.325 per 500 steps; its change is not the cause
+   mean of each 500 steps -5.02 -5.72 -5.44 -5.52 -5.57 -5.58 -5.44 -5.52
+   CFL number of the last 500 steps: lowest 0.50, mean 11.05, highest 20.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.28 at [2.9  0.14 0.55]
+   residual behind the base 0.0 %, worst node at [-0.6   0.29 -0.19]
+A4: stalled, drop 2.96 orders in 4000 steps, slope +0.054 per 500 steps; its change is not the cause
+   mean of each 500 steps -5.00 -5.51 -5.52 -5.58 -5.52 -5.54 -5.55 -5.54
+   CFL number of the last 500 steps: lowest 0.50, mean 0.66, highest 3.06
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 1.96 at [5.9  0.05 2.17]
+   residual behind the base 4.6 %, worst node at [2.22 0.35 0.58]
+A7: stalled, drop 2.91 orders in 4000 steps, slope +0.007 per 500 steps; its change is not the cause
+   mean of each 500 steps -4.59 -5.11 -5.10 -5.09 -5.10 -5.09 -5.09 -5.09
+   CFL number of the last 500 steps: lowest 0.50, mean 0.52, highest 0.97
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 1.0 %, worst node at [2.12 0.3  0.48]
