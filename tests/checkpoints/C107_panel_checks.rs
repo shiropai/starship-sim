@@ -20,6 +20,7 @@ type Program = dyn Fn(&[Panel], &[Blocker], &V3, &V3) -> Loads;
 
 const CLOSED_FORM_TOL: f64 = 2e-3; // relative, at the finer mesh
 const SUM_TOL: f64 = 1e-12;
+const BETA_LIMIT: f64 = 20.0; // deg, largest sideslip tried in ruling 52
 const ANGLES: [f64; 7] = [0.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0];
 
 /// Flow for angle of attack about y and sideslip: +x is nose to tail, the
@@ -172,8 +173,13 @@ fn turned(flaps: &[Flap; 4], deg: [f64; 4]) -> Vec<Flap> {
 }
 
 fn vehicle_loads(deg: [f64; 4], v: &V3) -> Loads {
+    loads_with(deg, [true; 4], v)
+}
+
+/// The body with only the flaps marked in `fitted`.
+fn loads_with(deg: [f64; 4], fitted: [bool; 4], v: &V3) -> Loads {
     let (body, flaps) = test_vehicle();
-    let flaps = turned(&flaps, deg);
+    let flaps: Vec<Flap> = turned(&flaps, deg).into_iter().zip(fitted).filter(|(_, on)| *on).map(|(f, _)| f).collect();
     let panels: Vec<Panel> = body.panels(8, 48).into_iter().chain(flaps.iter().flat_map(|f| f.panels(12))).collect();
     let blockers: Vec<Blocker> = std::iter::once(Blocker::Body(&body)).chain(flaps.iter().map(Blocker::Plate)).collect();
     loads(&panels, &blockers, v, &V3::new(5.0, 0.0, 0.0))
@@ -207,19 +213,54 @@ fn sum_of_parts_error(deg: [f64; 4], v: &V3, between: bool) -> f64 {
     (sum - whole).norm() / whole.norm()
 }
 
-/// Finding: the parts add up exactly only without shading between flaps. A
-/// fore flap in front of an aft flap makes up to about 6 % of the force on
-/// this test shape at 0–5°, 1.2 % at 30° and under 0.5 % from 45°, over all
-/// deflections tried. So a table of separate parts needs that shading too.
+/// Finding: parts computed one by one do not add up to the whole. The cause is
+/// mainly a flap shading the BODY, which happens only with sideslip; a fore
+/// flap shades the aft flap far less (corrected in ruling 52: this comment
+/// used to blame the aft flap). So the tables hold increments, see below.
 #[test]
 fn c107_panel_sum_of_parts() {
     let settings = [[0.0; 4], [30.0; 4], [60.0, 60.0, 0.0, 0.0], [-60.0, -60.0, 0.0, 0.0], [80.0; 4], [-80.0; 4]];
-    let worst = |a: f64, between: bool| settings.iter().flat_map(|d| [0.0, 10.0].map(|b| sum_of_parts_error(*d, &flow(a, b), between))).fold(0.0, f64::max);
-    for (a, at_most) in [(0.0, 0.07), (15.0, 0.04), (30.0, 0.015), (45.0, 0.005), (90.0, 0.005)] {
-        assert!(worst(a, false) < SUM_TOL, "alpha {a}");
-        assert!(worst(a, true) < at_most, "alpha {a}: {}", worst(a, true));
+    let worst = |a: f64, betas: &[f64], between: bool| settings.iter().flat_map(|d| betas.iter().map(|b| sum_of_parts_error(*d, &flow(a, *b), between))).fold(0.0, f64::max);
+    for a in [0.0, 15.0, 30.0, 45.0, 90.0] {
+        assert!(worst(a, &[0.0, 10.0], false) < SUM_TOL, "alpha {a}");
     }
-    assert!(worst(0.0, true) > 0.05, "shading between flaps is seen");
+    let (straight, sideslip) = (worst(0.0, &[0.0], true), worst(0.0, &[10.0], true));
+    assert!(straight < 0.005 && sideslip > 0.05, "{straight} {sideslip}");
+}
+
+/// Ruling 52 §8, the way the tables are stored: body, then per side the
+/// increment of the forward flap, then that of the aft flap behind it.
+fn from_increments(deg: [f64; 4], v: &V3) -> Loads {
+    let minus = |a: &Loads, b: &Loads| Loads { force: a.force - b.force, moment: a.moment - b.moment };
+    let plus = |a: &Loads, b: &Loads| Loads { force: a.force + b.force, moment: a.moment + b.moment };
+    let body = loads_with(deg, [false; 4], v);
+    [[true, false], [false, true]].iter().fold(loads_with(deg, [false; 4], v), |sum, side| {
+        let fore = loads_with(deg, [side[0], side[1], false, false], v);
+        let both = loads_with(deg, [side[0], side[1], side[0], side[1]], v);
+        plus(&plus(&sum, &minus(&fore, &body)), &minus(&both, &fore))
+    })
+}
+
+#[test]
+fn c107_stored_increments_give_the_whole() {
+    let settings = [[0.0; 4], [30.0, -20.0, 10.0, 45.0], [60.0, 0.0, -30.0, 80.0], [-60.0, 80.0, 20.0, -80.0], [80.0; 4], [-80.0; 4]];
+    let mut parts_alone = 0.0f64;
+    for deg in settings {
+        for a in ANGLES {
+            for b in [-BETA_LIMIT, -10.0, 0.0, 10.0, BETA_LIMIT] {
+                let v = flow(a, b);
+                let (whole, stored) = (vehicle_loads(deg, &v), from_increments(deg, &v));
+                let scale = whole.force.norm();
+                assert!((whole.force - stored.force).norm() < 1e-9 * scale, "{deg:?} alpha {a} beta {b}: {}", (whole.force - stored.force).norm() / scale);
+                assert!((whole.moment - stored.moment).norm() < 1e-9 * scale, "{deg:?} alpha {a} beta {b}");
+                if b != 0.0 {
+                    parts_alone = parts_alone.max(sum_of_parts_error(deg, &v, true));
+                }
+            }
+        }
+    }
+    // counterexample: bare body plus flaps alone must be caught with sideslip
+    assert!(parts_alone > 0.05, "{parts_alone}");
 }
 
 /// Ruling 51 §2: a flap mounted at an angle to the body axis. Its force has to
