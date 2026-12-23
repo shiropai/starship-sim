@@ -15,6 +15,9 @@
 # - 畫面位置 region 為 [x0, y0, x1, y1]，單位是 CSS 像素，座標系見各照片的 frame。
 #   位置是在 1440×813 視窗中目視框出的近似範圍，只用來指出「在哪裡找」，不是量測值。
 # - 照片辨識全部在雲端瀏覽器以頁面渲染畫面放大 2 到 3 倍目視完成，沒有下載原圖。
+# - D-88：官方直播畫面也當照片（P 開頭），文件是直播本身，另記 webcast 欄位：影片網址、播放器的
+#   經過時間（時:分:秒，從直播開頭算）與畫面上的任務時間 T+；畫面在雲端瀏覽器以官方發射頁內嵌的
+#   X 播放器播放、拖曳進度條定位後目視，沒有下載影片。frame 是播放器所在的 1440×813 視窗。
 # - Fandom wiki 頁面隨時被社群改寫，沒有固定的頁面日期；這類文件的 date 是讀取日（date_kind: read），
 #   頁面上的文字敘述一律當【非正規】，只用來找照片，不當數據來源。
 
@@ -56,6 +59,17 @@ documents:
     url: https://www.spacex.com/launches/starship-flight-15
     location: 頁首主圖（頁面日期標示 November 13, 2026 - November 14, 2026）與正文第 1、2 段
     read_how: 雲端瀏覽器開啟頁面讀正文並放大檢視頁首主圖
+  spacex_flight15_webcast:
+    title: Starship Flight 15（官方直播重播，長 23:28:02）
+    publisher: SpaceX
+    date: '2026-11-13'
+    url: https://x.com/i/broadcasts/2brajgZlOKRMka
+    location: 第 15 次飛行頁 WATCH 按鈕打開的內嵌 X 播放器；網址取自播放器的「Watch on X」連結；各畫面的時間見各照片 webcast 欄位
+    kind: webcast
+    duration: '23:28:02'
+    liftoff_elapsed: '0:49:33'
+    liftoff_note: 播放器經過時間 0:49:33 前後畫面任務時間由倒數轉為 T+00:00:00；各畫面的 elapsed 減 t_plus 應等於此值（容許 2 秒，畫面時間只讀到整秒）
+    read_how: 2026-12-23 雲端瀏覽器開啟 spacex.com 第 15 次飛行頁，按 WATCH 播放內嵌直播，拖曳進度條定位後截取視窗放大目視；日期取該頁標示的升空日
   spacex_updates_florida:
     title: Starship Operations Come to Florida
     publisher: SpaceX
@@ -170,6 +184,60 @@ photos:
       quote: Starship V3 has launched successfully four times to-date from Pad 2 at Starbase, Texas
     frame: {kind: viewport, width_css_px: 1440, height_css_px: 813, note: 頁面捲到頂端時的視窗；主圖以背景方式鋪滿，原圖可能被裁切}
 
+  P6:
+    document: spacex_flight15_webcast
+    where: 直播全幅畫面（機載鏡頭）
+    view: webcast
+    subject: 上升段 Ship 機載鏡頭拍艦身側面，可見 V3 的隔熱瓦與艦身上的 S42 字樣
+    webcast: {elapsed: '0:50:12', t_plus: '00:00:39', panel: full}
+    page_date: '2026-11-13'
+    capture_date:
+      value: '2026-11-13'
+      label: 【推導】
+      reason: 畫面任務時間 T+00:00:39，屬升空後 39 秒；第 15 次飛行頁說 11 月 13 日升空，取該日。
+    config:
+      basis: inferred
+      label: 【推導】
+      reason: 同 P4：第 15 次飛行自 Pad 2 升空，依佛州一文判定為 V3；畫面上的 S42 字樣與 F1 的 S42 一致。
+      source: spacex_updates_florida
+      quote: Starship V3 has launched successfully four times to-date from Pad 2 at Starbase, Texas
+    frame: {kind: viewport, width_css_px: 1440, height_css_px: 813, note: 內嵌播放器開啟時的視窗}
+  P7:
+    document: spacex_flight15_webcast
+    where: 直播分割畫面的左半（機載鏡頭）
+    view: bottom_or_engine_bay
+    subject: 返航段 Super Heavy 尾端，鏡頭由側下方往上看引擎區，可見一排外露的 Raptor 噴嘴（噴嘴上漆有編號），下方是地面與海岸
+    webcast: {elapsed: '0:55:15', t_plus: '00:05:42', panel: left}
+    page_date: '2026-11-13'
+    capture_date:
+      value: '2026-11-13'
+      label: 【推導】
+      reason: 畫面任務時間 T+00:05:42；第 15 次飛行頁說 11 月 13 日升空，取該日。
+    config:
+      basis: inferred
+      label: 【推導】
+      reason: 同 P4 判定第 15 次飛行為 V3。分割畫面兩側沒有文字標示；右半是拍到 S42 字樣的 Ship 機載畫面，左半的 T+00:05:42 落在該頁時程的 Super Heavy 返航推進結束（T+00:03:02）與著陸點火（T+00:06:10）之間，判定左半是 Super Heavy 的機載鏡頭。
+      source: spacex_updates_florida
+      quote: Starship V3 has launched successfully four times to-date from Pad 2 at Starbase, Texas
+    frame: {kind: viewport, width_css_px: 1440, height_css_px: 813, note: 內嵌播放器開啟時的視窗；分割畫面左半在 x 172–707、y 232–532}
+  P8:
+    document: spacex_flight15_webcast
+    where: 直播全幅畫面（地面遠攝）
+    view: webcast
+    subject: Ship 被發射塔的機械臂接住後懸在塔邊，側面遠景
+    webcast: {elapsed: '23:22:11', t_plus: '22:32:39', panel: full}
+    page_date: '2026-11-13'
+    capture_date:
+      value: '2026-11-14'
+      label: 【推導】
+      reason: 畫面任務時間 T+22:32:39，與該頁時程的 Ship 捕捉（T+22:32:34）相符；頁面說 Ship 於 11 月 14 日返回被捕捉，取該日。
+    config:
+      basis: inferred
+      label: 【推導】
+      reason: 同 P4 判定第 15 次飛行為 V3。
+      source: spacex_updates_florida
+      quote: Starship V3 has launched successfully four times to-date from Pad 2 at Starbase, Texas
+    frame: {kind: viewport, width_css_px: 1440, height_css_px: 813, note: 內嵌播放器開啟時的視窗}
   F1:
     document: fandom_ship_42
     where: 頁面圖庫中說明為「S42 landing burn/catch」的照片，以燈箱開啟
@@ -204,20 +272,21 @@ view_coverage:
   side: {status: covered, photos: [P1, P2, P4, P5]}
   closeup: {status: covered, photos: [P3]}
   bottom_or_engine_bay:
-    status: unverified
-    label: 【找不到】
+    status: covered
+    photos: [P7, F1]
     search_log:
       - 2026-12-16 檢視第 12–15 次飛行頁主圖、Starship 載具頁、Updates 頁「Introducing Starship V3」導圖：沒有 V3 的底部或引擎艙照片（P1 與 P4 只看得到尾焰）。
       - 2026-12-16 SpaceX 的 Flickr 相簿與 Starship Fandom wiki 經代理連線被拒（403），未能檢視。
       - 2026-12-17 使用者開放 Fandom 後檢視 wiki 首頁、Super Heavy Booster、Raptor 3、Booster 20、Booster 23、Ship 42 頁的照片：Ship V3 由 F1 補到斜下方看引擎艙的畫面【非正規】；Super Heavy V3 只找到側面靜態點火照（B20、B23），引擎被發射台遮住，仍沒有底部或引擎艙畫面。
-    partial: {ship_v3: [F1], super_heavy_v3: []}
-    next_step: Super Heavy V3 仍缺底部或引擎艙照片：可查 wiki 上 B22 的回收照片，或改用官方直播中的底部畫面（見 webcast）。
+      - 2026-12-23（D-88）SpaceX 的 YouTube 頻道只有到第 10 次飛行（V2）的直播；V3 第 12 到 16 次飛行頁的直播都在 X。開啟第 15 次飛行頁的內嵌直播：T+00:05:42 分割畫面左半拍到 Super Heavy V3 尾端的引擎區（P7）。Ship V3 仍只有 F1【非正規】的斜下方畫面；本次在 T+22:32 前後只看到側面遠景（P8），沒有找到官方的 Ship 尾端仰視畫面。
+    by_vehicle: {super_heavy_v3: [P7], ship_v3: [F1]}
+    next_step: Ship V3 的官方尾端畫面：可在第 15 次飛行直播 T+22:32:16 到 T+22:32:34（著陸點火到捕捉）逐秒檢視塔上鏡頭，或查第 16 次飛行直播。
   webcast:
-    status: unverified
-    label: 【找不到】
+    status: covered
+    photos: [P6, P8]
     search_log:
       - 2026-12-16 各飛行頁的 WATCH 按鈕指向直播，本次未開啟，沒有記錄任何直播畫面的時間戳。
-    next_step: 選定直播畫面時要記錄影片網址與時間戳（時:分:秒），並標明是哪次飛行。
+      - 2026-12-23（D-88）開啟第 15 次飛行頁的內嵌直播（長 23:28:02，經過時間 0:49:33 對應 T+00:00:00），記錄 P6（T+00:00:39）、P7（T+00:05:42）、P8（T+22:32:39）三個畫面。
 
 features:
   super_heavy_v3:
@@ -264,6 +333,7 @@ features:
         quote: the grid fin shaft, actuator, and fixed structure have been moved inside the booster’s main fuel tank for better protection
       search_log:
         - 2026-12-16 放大 P1、P2、P3 的格柵翼根部：渲染解析度下看不出可辨認的外露鉸鏈；官方文字說樞軸、致動器與固定結構已移入燃料箱內。
+        - 2026-12-23（D-88）本次在第 15 次飛行官方直播只找底部與引擎艙、側面與捕捉畫面（P6–P8），沒有逐格搜尋此細節，維持【找不到】。
       next_step: 取得較高解析度的官方近照後再確認外露部分；建模時樞軸節點仍要依裁定 21 命名（C120）。
     raceway:
       name: 外部管線槽（縱向導管罩）
@@ -299,8 +369,7 @@ features:
     aft_end:
       name: 尾端與引擎艙（無個別引擎罩、引擎間隔熱）
       dispatch_item: 引擎艙遮罩（裁定 18 例示）
-      status: unverified
-      label: 【找不到】
+      status: observed
       design_text:
         source: spacex_v3_intro
         location: Super Heavy V3 Change Highlights 第 4 段
@@ -309,7 +378,11 @@ features:
         - 2026-12-16 本檔各照片都沒有拍到 Super Heavy V3 的底部；P1 尾端只有約 20 CSS px 高，看不出細節。
         - 2026-12-16 Flickr 與 Fandom 經代理被拒（403）。
         - 2026-12-17 Fandom 的 B20、B23 靜態點火照都是側拍，引擎與尾端被發射台遮住；Super Heavy Booster 頁正文說 Block 3 取消引擎熱屏蔽【非正規】，與上方官方文字一致，但不是照片證據。
-      next_step: 同 view_coverage.bottom_or_engine_bay。
+        - 2026-12-23 第 15 次飛行官方直播 T+00:05:42（P7）拍到 Super Heavy 尾端引擎區。
+      observations:
+        - {photo: P7, region: [336, 327, 573, 386], note: 一排噴嘴直接外露，各噴嘴外沒有個別的引擎罩；噴嘴上漆有編號；只拍到一側的局部，看不到全部 33 具，也看不出引擎間的隔熱板}
+      cross_check: Gemini G-11 清單第 7 項（super_heavy_v3.aft_skirt_no_engine_shrouds）同樣說外圈引擎直接外露、無個別引擎罩，與 P7 一致。
+      engine_count_note: 照片只拍到局部，引擎數目與排列以 Raptor 與載具構型的一手來源為準，不由照片數。
     quick_disconnects:
       name: 推進劑快速接頭（兩處分開）
       dispatch_item: 其他可見外觀特徵
@@ -321,6 +394,7 @@ features:
         quote: the booster has gone from a single quick disconnect, which is the primary path for loading fuel and oxidizer into the vehicle, to two physically separated connection points
       search_log:
         - 2026-12-16 接頭位於箭體底部與發射台之間，P2 與 P3 的底部被塔、雲霧或畫面下緣遮住，看不到。
+        - 2026-12-23（D-88）本次在第 15 次飛行官方直播只找底部與引擎艙、側面與捕捉畫面（P6–P8），沒有逐格搜尋此細節，維持【找不到】。
       next_step: 找發射台近景的官方照片或直播畫面。
     fairings:
       name: 整流條
@@ -329,6 +403,7 @@ features:
       label: 【找不到】
       search_log:
         - 2026-12-16 P1、P2、P3 的 Super Heavy 箭體上，除管線槽外沒有看到可另外辨認的整流條；官方 V3 介紹文也沒有提到。
+        - 2026-12-23（D-88）本次在第 15 次飛行官方直播只找底部與引擎艙、側面與捕捉畫面（P6–P8），沒有逐格搜尋此細節，維持【找不到】。
       next_step: 監督核對時確認 Super Heavy 是否需要此項；若需要，以較高解析度官方照片確認。
     logo:
       name: 標誌位置
@@ -339,6 +414,7 @@ features:
       search_log:
         - 2026-12-16 P1、P2、P3、P5 的 Super Heavy 上，在渲染解析度下沒有看到標誌或文字。
         - 2026-12-17 Fandom 的 B23 頁正文說 2026-12-16 在 B23 尾段漆上「B23」編號，稱是首個漆上編號的助推器【非正規】；頁面沒有附這個編號的照片，未能確認位置。
+        - 2026-12-23（D-88）本次在第 15 次飛行官方直播只找底部與引擎艙、側面與捕捉畫面（P6–P8），沒有逐格搜尋此細節，維持【找不到】。
       next_step: 以較高解析度官方照片再確認；B23 尾段編號可等 wiki 或官方補上照片後再查。
 
   ship_v3:
@@ -416,6 +492,7 @@ features:
       label: 【找不到】
       search_log:
         - 2026-12-16 P3 左緣可見黑瓦包覆到側面，但渲染解析度下無法分辨是另外的整流條還是隔熱瓦邊緣；官方 V3 介紹文沒有提到。
+        - 2026-12-23（D-88）本次在第 15 次飛行官方直播只找底部與引擎艙、側面與捕捉畫面（P6–P8），沒有逐格搜尋此細節，維持【找不到】。
       next_step: 以較高解析度官方側面照確認。
     aft_end:
       name: 尾端與引擎艙（無個別引擎罩）
@@ -448,4 +525,5 @@ features:
       search_log:
         - 2026-12-16 P1–P4 的 Ship 上，在渲染解析度下沒有看到標誌或文字。
         - 2026-12-17 Fandom 的 S42 頁有一張尾段檢查照片看得到標誌，但沒有記錄畫面位置，也沒有核對原始出處，暫不列入。
+        - 2026-12-23（D-88）P6 機載畫面中央可見艦身上的 S42 字樣（艦體編號，不是 SpaceX 標誌）；當時沒有框出畫面位置，也沒有看到 SpaceX 標誌，維持【找不到】。
       next_step: 以較高解析度官方照片再確認；或回到 wiki 的 S42 尾段檢查照片記錄位置與出處。
