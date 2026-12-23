@@ -39,10 +39,10 @@ def body_section(x,zb,w,rc,sh,zt):
     c0=P((x,0,zb)); c1=P((x,0,zt))
     pl=[P((x,*q)) for q in low]; ps=P((x,*side[-1])); pt=[ps]+[P((x,*q)) for q in top[1:-1]]+[c1]
     return wire([line(c0,pl[0]),spline(pl) if len(pl)>2 else line(*pl),line(pl[-1],ps),spline(pt),line(c1,c0)])
-split=[i for i,b in enumerate(B) if b[0]==.882][0]
 B=[(b[0],b[1],b[2]-(inward(b[0]) if b[0]<=.54 else 0),*b[3:]) for b in B]
-# corner radius fades to a square edge where the body is inside the wing (x .882 to .934)
-bodies=[loft([body_section(*b) for b in B[:split+1]]),loft([body_section(*b) for b in [(.882,0,.092,None)+B[split][4:]]+B[split+1:]])]
+# one loft over all sections: between x .882 (corner radius .0095) and x .934 (square corner) the corner fades linearly.
+# Fig. 2 has no section in between, so the linear fade is an assumption (ruling 55, addition 7)
+bodies=[loft([body_section(*b) for b in B])]
 nv+=1; G.append('v%d=newv;Sphere(v%d)={.010,0,.0518,.010};'%(nv,nv)); ball='v%d'%nv
 # --- wing: planform traced on fig. 1, tip edge at 5 deg from the corner x .919 to half span .2665 at the trailing edge
 X,Y=np.loadtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)),'planform_edge.csv'),delimiter=',',skiprows=2).T
@@ -50,13 +50,15 @@ Y=Y-np.array([inward(x) for x in X]); TIP=.2665-inset
 XC=.919; YC=float(np.interp(XC,X,Y)); XT=1+(TIP-.0785)*T(31)
 def edge(x): return float(np.interp(x,X,Y)) if x<=XC else YC+(x-XC)*(TIP-YC)/(XT-XC)
 thick=lambda y: max(.0106,.0177-.0474*(max(y,.09)-.144)) if y>.09 else .0177+.0474*.054
-INSET={.46:.014,.50:.005,.525:.0008}  # the wing starts inside the body and comes out where the body turns inward
+# the wing starts at x .540, where the body is widest: there its edge is the body's own outline, half width and corner radius
+# (the wing's own rule gives the same radius there, thick(.1172)/2 = .0095), and it comes out behind it as the body turns inward
+START=.54; BODY_W,BODY_R=[b[2:4] for b in B if b[0]==START][0]
 def wing_section(x):
-    w=edge(x)-INSET.get(x,0); t=thick(w); r=t/2
+    w,t=(BODY_W,2*BODY_R) if x==START else (edge(x),thick(edge(x))); r=t/2
     a=arc(w-r,r,r,-90,90,9); c0=P((x,0,0)); c1=P((x,0,thick(0))); m=P((x,.09,thick(0)))
     pa=[P((x,*q)) for q in a]
     return wire([line(c0,pa[0]),spline(pa),line(pa[-1],m),line(m,c1),line(c1,c0)])
-xs=[.46,.50,.525,.555,.58,.61,.64,.67,.70,.74,.80,.86,XC,.98,1.05,XT]
+xs=[START,.555,.58,.61,.64,.67,.70,.74,.80,.86,XC,.98,1.05,XT]
 wing=loft([wing_section(x) for x in xs])
 # hinge line: x .934 at y .090, swept 31 deg; everything of the wing behind it is replaced by the elevon and the fixed tip
 xh=lambda y: .934+(y-.090)*T(31)
