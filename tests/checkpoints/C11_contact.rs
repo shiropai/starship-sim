@@ -140,3 +140,61 @@ fn c11_substeps_keep_stiff_contact_stable() {
     assert!((s_sub.r.z - z_eq).abs() < 1e-6, "did not settle");
     assert!(!(rise_plain <= tol(&case)), "1 ms was expected to be unstable here");
 }
+
+/// Force, torque, signature and gaps written out point by point in inertial
+/// axes, straight from the definitions in `physics::contact`'s header.
+/// `body_torque` false leaves the torque in inertial axes (the broken version).
+fn by_definition(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams, body_torque: bool) -> (Vector3<f64>, Vector3<f64>, u64, Vec<(f64, f64)>) {
+    let rot = s.try_attitude().unwrap();
+    let (mut force, mut torque, mut signature, mut gaps) = (Vector3::zeros(), Vector3::zeros(), 0u64, Vec::new());
+    for (i, b) in points.iter().enumerate() {
+        let arm = rot * b;
+        let vel = s.v + (rot * s.w).cross(&arm);
+        let (gap, rate) = (plane.n.dot(&(s.r + arm)) - plane.d0, plane.n.dot(&vel));
+        gaps.push((gap, rate));
+        let push = -p.k * gap - p.c * rate;
+        if gap >= 0.0 || push <= 0.0 {
+            continue;
+        }
+        signature |= 1 << i;
+        let slip = vel - plane.n * rate;
+        let speed = slip.norm();
+        let friction = if speed > 0.0 { -slip / speed * p.mu * push * (speed / p.v_slip).min(1.0) } else { Vector3::zeros() };
+        let f = plane.n * push + friction;
+        force += f;
+        torque += arm.cross(&f);
+    }
+    (force, if body_torque { rot.inverse() * torque } else { torque }, signature, gaps)
+}
+
+/// The contact code works in body axes (C48); it must agree with the
+/// definition in inertial axes for tilted, spinning bodies and tilted planes.
+#[test]
+fn c11_contact_agrees_with_its_definition_in_inertial_axes() {
+    const RELATIVE: f64 = 1e-10; // rounding: about 1e-15 m on gaps of 1e-3 m and more
+    let p = ContactParams { k: 1e8, c: 1e6, mu: 0.3, v_slip: 0.01 };
+    let points = [Vector3::new(2.0, 1.5, 0.0), Vector3::new(2.0, -1.5, 0.0), Vector3::new(-2.0, 0.0, 1.5), Vector3::new(-2.0, 0.0, -1.5)];
+    let (mut pushing, mut apart, mut broken) = (0, 0, 0);
+    for i in 0..500 {
+        let u = |j: u32| ((i * 7 + j) as f64 * 0.618_033_988_749_895 + j as f64 * 0.37).fract() * 2.0 - 1.0;
+        let mut s = BodyState::try_new(Vector3::new(u(1), u(2), 2.0 + 2.0 * u(3)), Vector3::new(u(4), u(5), u(6)), 1e5).unwrap();
+        s.q = nalgebra::Quaternion::new(u(7), u(8), u(9), u(10) + 1.5);
+        s.w = Vector3::new(u(11), u(12), u(13));
+        let plane = Plane { n: Vector3::new(0.3 * u(14), 0.3 * u(15), 1.0).normalize(), d0: 0.2 * u(16) };
+        let (force, torque, signature, gaps) = by_definition(&s, &points, &plane, &p, true);
+        let got = plane_contact(&s, &points, &plane, &p).unwrap();
+        let scale = force.norm().max(p.k * 1e-3);
+        assert!((got.force_eci - force).norm() <= RELATIVE * scale, "case {i}: force {:?} {force:?}", got.force_eci);
+        assert!((got.torque_body - torque).norm() <= RELATIVE * scale * 4.0, "case {i}: torque {:?} {torque:?}", got.torque_body);
+        assert_eq!(contact_signature(&s, &points, &plane, &p), signature, "case {i}");
+        assert_eq!(got.in_contact, signature.count_ones() as usize, "case {i}");
+        for (a, b) in contact_gaps(&s, &points, &plane).iter().zip(&gaps) {
+            assert!((a.0 - b.0).abs() < 1e-13 && (a.1 - b.1).abs() < 1e-13, "case {i}: {a:?} {b:?}");
+        }
+        if signature == 0 { apart += 1 } else { pushing += 1 }
+        let wrong = by_definition(&s, &points, &plane, &p, false).1;
+        broken += usize::from((got.torque_body - wrong).norm() > RELATIVE * scale * 4.0);
+    }
+    assert!(pushing > 100 && apart > 50, "{pushing} {apart}");
+    assert!(broken > 100, "a torque left in inertial axes must be caught: {broken}");
+}
