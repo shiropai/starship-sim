@@ -87,15 +87,16 @@ pub fn hermite_dip(g0: f64, d0: f64, g1: f64, d1: f64, h: f64) -> Option<f64> {
     // Stationary points: 3a s² + 2b s + c = 0, roots in the cancellation-free
     // form qq/(3a) and c/qq with qq = −(b + sign(b)√disc), so that a nearly
     // quadratic gap (a ≈ 0, e.g. constant acceleration) still gives −c/(2b).
-    let mut cands = Vec::with_capacity(2);
+    // At most two candidates, kept on the stack (no allocation on the hot path).
+    let mut cands = [f64::NAN; 2];
     let disc = b * b - 3.0 * a * c;
     if disc >= 0.0 {
         let qq = -(b + b.signum() * disc.sqrt());
         if a != 0.0 {
-            cands.push(qq / (3.0 * a));
+            cands[0] = qq / (3.0 * a);
         }
         if qq != 0.0 {
-            cands.push(c / qq);
+            cands[1] = c / qq;
         }
     }
     cands
@@ -119,8 +120,9 @@ pub fn hermite_dip(g0: f64, d0: f64, g1: f64, d1: f64, h: f64) -> Option<f64> {
 /// when apart) and its rate ġ. When the signature has not changed but the
 /// cubic Hermite interpolant of some g through its end values and rates dips
 /// to ≤ 0 inside the step ([`hermite_dip`]), the state at that time is
-/// computed; if its signature differs, the event search runs on that shorter
-/// step. Only the detection changes; the contact force model does not.
+/// computed, earliest dip first; the first whose signature differs ends the
+/// step there and the event search runs on that shorter step. Only the
+/// detection changes; the contact force model does not.
 pub fn try_rk4_substeps_events<E, F, G, P>(t: f64, s: &BodyState, h: f64, n: u32, mut f: F, signature: G, gaps: P) -> Result<(BodyState, u32), E>
 where
     E: From<InputError>,
@@ -146,13 +148,22 @@ where
             let mut full = try_rk4_step(tc, &x, span, &mut f)?;
             if signature(&full) == sig0 && guard < MAX_EVENTS_PER_SUBSTEP {
                 let (ga, gb) = (gaps(&x), gaps(&full));
-                let dip = ga.iter().zip(&gb).filter_map(|(a, b)| hermite_dip(a.0, a.1, b.0, b.1, span)).reduce(f64::min);
-                if let Some(td) = dip {
+                // Try the dips in time order and take the first whose state
+                // really changes the signature: an earlier dip that the
+                // interpolant only guessed must not hide a later real contact
+                // (D-15 review 1). No allocation: the next dip after `after`
+                // is found by a scan.
+                let mut after = 0.0f64;
+                loop {
+                    let next = ga.iter().zip(&gb).filter_map(|(a, b)| hermite_dip(a.0, a.1, b.0, b.1, span)).filter(|td| *td > after).reduce(f64::min);
+                    let Some(td) = next else { break };
                     let at_dip = try_rk4_step(tc, &x, td, &mut f)?;
                     if signature(&at_dip) != sig0 {
                         span = td;
                         full = at_dip;
+                        break;
                     }
+                    after = td;
                 }
             }
             if signature(&full) == sig0 || guard >= MAX_EVENTS_PER_SUBSTEP {

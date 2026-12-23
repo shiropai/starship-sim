@@ -207,6 +207,35 @@ fn c92_grazing_contact_detected() {
     assert_eq!(none, 0);
 }
 
+#[test]
+fn c92_grazing_dips_tried_in_time_order() {
+    // D-15 review 1: an earlier dip that does not change the contact state
+    // (here a phantom gap whose interpolant dips at 20 µs but belongs to no
+    // contact point) must not hide the real graze at 50 µs.
+    let (s, pts, plane, p) = graze_setup();
+    let inertia = Matrix3::identity();
+    let rate = |_: f64, x: &BodyState| -> Result<BodyDeriv, InputError> {
+        let cl = plane_contact(x, &pts, &plane, &p)?;
+        try_derivative(x, &inertia, &inertia, &Loads { force_eci: cl.force_eci, accel_eci: Vector3::new(0.0, 0.0, ACC), ..Default::default() })
+    };
+    let sig = |x: &BodyState| contact_signature(x, &pts, &plane, &p);
+    // Phantom: g(τ) = 1 nm − 0.2 mm/s τ + ½ (10 m/s²) τ², lowest −1 nm at 20 µs.
+    let phantom = |x: &BodyState| {
+        let tau = (x.v.z + VDOWN) / ACC; // time since the start, from the exact velocity
+        (1.0e-9 - 2.0e-4 * tau + 0.5 * ACC * tau * tau, -2.0e-4 + ACC * tau)
+    };
+    let both = |x: &BodyState| {
+        let mut g = vec![phantom(x)];
+        g.extend(contact_gaps(x, &pts, &plane));
+        g
+    };
+    let td = hermite_dip(phantom(&s).0, phantom(&s).1, 3.1e-8, 8.0e-4, SUB).unwrap();
+    assert!((td - 2.0e-5).abs() < 1e-12 * SUB, "phantom dip at {td}");
+    let (_, events) = try_rk4_substeps_events(0.0, &s, SUB, 1, rate, sig, both).unwrap();
+    println!("C92: phantom dip at {td:.3e} s before the real graze: events {events}");
+    assert!(events >= 1, "the real graze after a phantom dip was missed");
+}
+
 // ---- illegal input -------------------------------------------------------
 
 fn free(_: f64, x: &BodyState) -> Result<BodyDeriv, InputError> {

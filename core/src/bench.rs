@@ -170,7 +170,10 @@ impl CoastStep {
 
 impl CoastStep {
     /// [`CoastStep::run`] with the error as an [`InputError`]; gravity is
-    /// evaluated at every RK4 stage.
+    /// evaluated at every RK4 stage. The stage time restarts at 0 on each call
+    /// (`i as f64 * dt`); that is harmless while the only load is gravity, which
+    /// does not depend on time, but must become an accumulated time once a
+    /// time-dependent load is added (D-15 review 1).
     pub fn try_run(&mut self, n: u32) -> Result<f64, InputError> {
         let dt = 0.05;
         let inv = self.inertia.try_inverse().ok_or(InputError::OutOfDomain("inertia"))?;
