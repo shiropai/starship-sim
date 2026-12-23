@@ -1,6 +1,6 @@
 //! C28 — Super Heavy Block 2 ascent, spec §16.6 A1 calibration on Flight 7
-//! (supervisor rulings 15 and 17). REPORT ONLY until the C87 propellant load
-//! and the A1 validation on Flight 11 exist (§16.6 A1 boundary conditions).
+//! (supervisor rulings 15 and 17). REPORT ONLY: the masses are not identifiable
+//! and the A1 validation on Flight 11 is pending (§16.6 A1 boundary conditions).
 //!
 //! Model (along the Earth-relative velocity, steering taken from the webcast):
 //!   dv/dt = (N F(τ, p_amb) − D − F_base) / m − g sin γ,  dm/dt = −N ṁ(τ),
@@ -14,8 +14,8 @@
 //!
 //! Calibration (A1): observables are the speed increments of 8 non-overlapping
 //! windows between T+13 and MECO (T+152, sourced); parameters are the initial
-//! stack mass M0 (booster dry mass = M0 − propellant − Ship, which needs the
-//! unpublished loads) and 3 throttle levels τ1 (to the first break), τ2 (max-q
+//! stack mass M0 (booster dry mass = M0 − propellant − Ship, whose dry mass is
+//! unpublished) and 3 throttle levels τ1 (to the first break), τ2 (max-q
 //! throttle bucket), τ3 (to MECO). Break times come from the webcast
 //! acceleration (lowest acceleration and the end of its rise). Least squares
 //! with bounds by an active set (tests/support/bounded_fit.rs; the former
@@ -28,8 +28,8 @@
 //! Cd analog".
 //! Not identifiable (supervisor ruling 2026-12-22-d: a throttle at its bound,
 //! and a residual nearly flat in the liftoff mass) → §16.6 fallback: the liftoff mass
-//! is fixed at the two ends of the priors (booster dry mass, unofficial
-//! propellant loads, Ship prior) and only the throttle law is fitted; when
+//! is fixed at the two ends of the priors (booster and Ship dry mass; both
+//! propellant loads are sourced) and only the throttle law is fitted; when
 //! the two ends disagree the checkpoint stays report only (ruling 15).
 //! Pass (report-only stage): the model and fits run and the report
 //! data/reports/c28_calibration.json is current (UPDATE_C28=1 regenerates).
@@ -381,13 +381,12 @@ fn identifiability(a: &[Vec<f64>]) -> (usize, f64) {
 }
 
 /// Ends of the liftoff mass (§16.6 fallback): booster dry mass at the two ends
-/// of its prior (calibration_priors), booster propellant at the two ends of
-/// the unofficial 3,400-3,650 t range and the Ship at the two ends of its
-/// prior plus 1,500 t propellant.
+/// of its prior (calibration_priors), the Ship at the two ends of its prior, and
+/// the sourced propellant loads of the same SpaceX page (3,400 t and 1,500 t).
 fn liftoff_mass_ends(doc: &Value) -> [f64; 2] {
     let prior = |k: &str| val(doc, &format!("calibration_priors.{k}"));
-    let ship_propellant = val(doc, "ship.propellant_mass");
-    [("min", 3.400e6), ("max", 3.650e6)].map(|(end, booster)| prior(&format!("booster_dry_mass_block2_{end}")) + booster + prior(&format!("ship_dry_mass_block2_{end}")) + ship_propellant)
+    let propellant = val(doc, "super_heavy.propellant_mass_block2") + val(doc, "ship.propellant_mass");
+    ["min", "max"].map(|end| prior(&format!("booster_dry_mass_block2_{end}")) + prior(&format!("ship_dry_mass_block2_{end}")) + propellant)
 }
 
 #[test]
@@ -412,7 +411,7 @@ fn c28_flight7_ascent_calibration_report_only() {
     let report = serde_json::json!({
         "identifiable": false,
         "identifiable_reason": "supervisor ruling 2026-12-22-d: throttle 1 sits at its upper bound, so the correlations hold only if that throttle is known, which it is not (3 of 4 parameters can move); the residual against a fixed liftoff mass (rms_by_fixed_liftoff_mass_t_mps) is nearly flat down to the lowest mass, so the data set no lower limit",
-        "status": "report only (supervisor rulings 15 and review 2026-12-22-c section 8.2): C87 propellant load and the Flight 11 validation are pending, whatever the identifiability below says",
+        "status": "report only (supervisor rulings 15 and review 2026-12-22-c section 8.2): the Flight 11 validation is pending, whatever the identifiability below says",
         "model": "segments: fixed throttle to the first break, fixed throttle in the max-q bucket, acceleration hold to MECO (webcast shows (F - D)/m about 18.3 m/s2 constant from T+90)",
         "method": "least squares with bounds (tests/support/bounded_fit.rs): converged means that the last undamped step is below 1e-4 of the parameter scales and the gradient holds every parameter listed in fixed_at_bound at its bound; rank and correlation are computed with those parameters fixed",
         "breaks_s": [tmin, tend], "windows_s": problem.windows, "observed_speed_mps": problem.obs, "cd_relative_uncertainty": cd_u,
