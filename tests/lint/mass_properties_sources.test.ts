@@ -51,7 +51,9 @@ function rule1(doc: Obj): string[] {
   for (const r of recs(doc)) {
     const n = at(vehicle, r.path as string);
     if (!isObj(n)) { e.push(`${r.path}: not in vehicle.yaml`); continue; }
-    if (n.status !== 'unverified') e.push(`${r.path}: vehicle.yaml status is ${n.status}`);
+    const c = r.candidate;
+    const agrees = r.verdict === 'sourced' && n.status === 'sourced' && isObj(c) && c.value === n.value;
+    if (n.status !== 'unverified' && !agrees) e.push(`${r.path}: vehicle.yaml status is ${n.status}`);
     if (n.unit !== r.unit) e.push(`${r.path}: unit ${r.unit} vs vehicle.yaml ${n.unit}`);
   }
   return e;
@@ -160,7 +162,7 @@ function rule6(doc: Obj): string[] {
 }
 
 const RULES: [string, (d: Obj) => string[], (d: Obj) => void][] = [
-  ['(1) the four paths, unverified in vehicle.yaml, units match', rule1, (d) => { recs(d)[3].path = 'ship.height_block2'; }],
+  ['(1) the four paths, unverified in vehicle.yaml or sourced with the same value, units match', rule1, (d) => { recs(d)[3].path = 'ship.height_block2'; }],
   ['(2) numbers only with a sourced or unofficial verdict, nothing bare', rule2, (d) => { recs(d)[0].candidate = { value: 3400000, unit: 'kg' }; }],
   ['(3) dated D-40 search_log; unread primary marked not read', rule3, (d) => { (srcs(d).MUSK_X_V4 as Obj).read = '2026-12-13'; }],
   ['(4) source fields complete; cited sources exist', rule4, (d) => { (srcs(d).SPACECOM_V4 as Obj).url = 'http://www.space.com/'; }],
@@ -179,6 +181,11 @@ describe('C97 / D-40 counterexamples: each rule rejects a broken copy', () => {
       breakIt(d);
       expect(rule(d).length).toBeGreaterThan(0);
     });
+  it('(1) a sourced candidate that differs from vehicle.yaml is rejected', () => {
+    const d = clone(records());
+    (recs(d)[0].candidate as Obj).value = 3650000;
+    expect(rule1(d).length).toBeGreaterThan(0);
+  });
   it('(2) a bare number in a quote object without a source is rejected', () => {
     const d = clone(records());
     (recs(d)[1].secondary_quotes as Obj[]).push({ text: `${MARK} x`, locator: 'p', value: 70 });

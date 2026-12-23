@@ -33,7 +33,7 @@ mdot, f_vac, n, t_meco = 696.2, 2390.2e3, 33, 152.0
 ve = f_vac / mdot
 S = 6 * 1630 + 1500e3
 out = {"speed_meco_mps": float(vv[T == 152][0]), "gravity_loss_mps": loss, "dv_min_mps": dv, "isp_vac_s": ve / 9.80665}
-for P in (3400e3, 3650e3):
+for P in (3400e3,):  # super_heavy.propellant_mass_block2
     B = min(P, n * mdot * t_meco)
     lo, hi = 0.0, 5e6
     for _ in range(200):
