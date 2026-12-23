@@ -5,7 +5,8 @@ model error; there is no pass line.
   C107_REQUESTS=DIR/requests.json C107_RESULTS=DIR/results.json cargo test --release --manifest-path core/Cargo.toml --test C107_compare_loads
   python3 tools/c107_compare.py report DIR    writes data/reference/c107/comparison.json and prints the summary
 
-The comparison is run once; the output is kept whatever it says.
+The comparison is run once; the output is kept whatever it says. Ruling 53 allows one more run with two corrections (C_A of set A,
+second reading of overlapping symbols): add the word `corrected` after DIR; it writes comparison_corrected.json.
 """
 import json
 import math
@@ -16,6 +17,7 @@ import c107_pairs as pairs
 import c107_shapes as shapes
 
 OUTPUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data/reference/c107/comparison.json')
+OUTPUT_CORRECTED = OUTPUT.replace('comparison.json', 'comparison_corrected.json')
 GAMMA = 1.4
 USABLE, STOP = (0.75, 1.33), (0.5, 2.0)
 SHIFT_USABLE, SHIFT_STOP, SHIFT_POINT_ERROR = 0.03, 0.10, 0.03
@@ -99,30 +101,33 @@ def requests(items):
     return out
 
 
-def coefficients(results, name, part, angle, variant, alpha, mach):
+def coefficients(results, name, part, angle, variant, alpha, mach, corrected=False):
     """CA, CN, Cm of the panel program in the report's own reference quantities."""
     shape = shape_of(name, part, angle, variant)
     fx, fz, my = results[key(name, part, angle, variant, alpha)]
+    if corrected and shape.get('no_axial'):
+        fx = 0.0
     q = pitot_cp(mach) / shape['area']
     return (fx * q, fz * q, my * q / shape['moment_length'])
 
 
-def body_value(results, it, variant, alpha):
+def body_value(results, it, variant, alpha, corrected):
     name, part = it['shape']
-    c = coefficients(results, name, part, None, variant, alpha, pairs.MACH[name])
+    c = coefficients(results, name, part, None, variant, alpha, pairs.MACH[name], corrected)
     if it['item'] != 'CP':
         return c[COMPONENT[it['item']]]
     shape = shape_of(name, part, None, variant)
     return -c[2] / c[1] * shape['moment_length'] / shape['length']
 
 
-def evaluate(it, results, variant):
+def evaluate(it, results, variant, corrected=False):
     """The item with the computed value, total error, angle for the segments and its status under rulings 49 to 52."""
     name, part = it['shape']
     alpha, errors = it['alpha'], it['errors']
     if 'angles' not in it:
-        value = body_value(results, it, variant, alpha)
-        steepness = (body_value(results, it, variant, alpha + SLOPE_STEP) - body_value(results, it, variant, alpha - SLOPE_STEP)) / (2 * SLOPE_STEP)
+        at = lambda a: body_value(results, it, variant, a, corrected)
+        value = at(alpha)
+        steepness = (at(alpha + SLOPE_STEP) - at(alpha - SLOPE_STEP)) / (2 * SLOPE_STEP)
         error = pairs.norm(errors['source'], errors['reading'], errors['alpha'] * steepness)
         angle, shadowed = alpha, False
         area_ratio = None
@@ -207,16 +212,16 @@ def in_reynolds_band(it):
     return abs(it['reynolds_ratio'] - 1) <= pairs.REYNOLDS_BAND and not pairs.UNCLEAR_REYNOLDS & set(it['runs'])
 
 
-def collect():
-    points = pairs.load_points()
+def collect(corrected=False):
+    points = pairs.load_points(corrected)
     flaps, unpaired = pairs.figure_flap_items(points)
     main = pairs.body_items(points) + flaps + pairs.items_i(pairs.I_TOLERANCE, True) + pairs.items_j(True)
     listed = {'I within 0.1 deg, not corrected': pairs.items_i(pairs.I_NARROW, False), 'J mean of all times': pairs.items_j(False)}
     return main, listed, unpaired
 
 
-def prepare(folder):
-    main, listed, unpaired = collect()
+def prepare(folder, corrected=False):
+    main, listed, unpaired = collect(corrected)
     everything = main + [it for items in listed.values() for it in items]
     with open(os.path.join(folder, 'requests.json'), 'w') as f:
         json.dump(requests(everything), f)
@@ -227,11 +232,11 @@ def prepare(folder):
     print('without partner:', unpaired)
 
 
-def report(folder):
+def report(folder, corrected=False):
     with open(os.path.join(folder, 'results.json')) as f:
         results = json.load(f)
-    main, listed, unpaired = collect()
-    run = lambda items, extra=False: [evaluate(it, results, v) for it in items for v in (EXTRA.get(it['set'], ()) if extra else MAIN.get(it['set'], ('drawing',)))]
+    main, listed, unpaired = collect(corrected)
+    run = lambda items, extra=False: [evaluate(it, results, v, corrected) for it in items for v in (EXTRA.get(it['set'], ()) if extra else MAIN.get(it['set'], ('drawing',)))]
     rows = run(main)
     out = {'note': 'Model error of the panel program, not a validation (supervisor rulings 49 to 52). Ratios are calculated / measured; CP is calculated - measured in body lengths.',
            'by set': grouped(rows, 'set', 'variant', 'item'), 'by control and set': grouped(rows, 'set', 'variant', 'config', 'item'),
@@ -240,7 +245,7 @@ def report(folder):
                            'I with printed RN/L within 10 %': grouped([r for r in rows if r['set'] == 'I' and in_reynolds_band(r)], 'variant', 'item'),
                            **{name: grouped(run(items), 'variant', 'item') for name, items in listed.items()}},
            'repeats of set I': pairs.repeats_i(), 'without partner': unpaired, 'points': rows}
-    with open(OUTPUT, 'w') as f:
+    with open(OUTPUT_CORRECTED if corrected else OUTPUT, 'w') as f:
         json.dump(out, f, indent=1, default=str)
         f.write('\n')
     for part in ('by set', *out['listed only']):
@@ -251,4 +256,4 @@ def report(folder):
 
 
 if __name__ == '__main__':
-    {'prepare': prepare, 'report': report}[sys.argv[1]](sys.argv[2])
+    {'prepare': prepare, 'report': report}[sys.argv[1]](sys.argv[2], sys.argv[3:] == ['corrected'])

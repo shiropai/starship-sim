@@ -13,6 +13,7 @@ from c107_check_shuttle_2a import read_reynolds, read_tables as read_i
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 READINGS = os.path.join(HERE, '../data/reference/c107/readings_figures.json')
+CORRECTIONS = os.path.join(HERE, '../data/reference/c107/readings_corrections.json')
 ALPHA_MIN, ALPHA_MAX = 15.0, 90.0
 EDGE = 0.5  # deg: a marker meant to sit at 15 or 90 deg may be read this far outside
 MACH = {'A': 6.86, 'B': 10.46, 'C': 6.83, 'D': 6.77, 'E': 6.8, 'F': 6.0, 'G': 5.8, 'H': 9.94, 'J': 16.0}
@@ -245,6 +246,15 @@ def items_j(common_time=True):
     return out
 
 
-def load_points():
+def load_points(corrected=False):
+    """Figure readings; `corrected` puts in the second reading of overlapping symbols (ruling 53)."""
     with open(READINGS) as f:
-        return json.load(f)['points']
+        points = json.load(f)['points']
+    if not corrected:
+        return points
+    with open(CORRECTIONS) as f:
+        name = lambda p, alpha: (p['set'], p['figure'], p['case'], p['coefficient'], p[alpha])
+        second = {name(p, 'alpha_first'): p for p in json.load(f)['points']}
+    replaced = [{**p, **{k: second[name(p, 'alpha')][k] for k in ('alpha', 'value', 'px')}} if name(p, 'alpha') in second else p for p in points]
+    assert sum(p is not q for p, q in zip(points, replaced)) == len(second), 'a correction has no first reading'
+    return replaced

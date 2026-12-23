@@ -1,0 +1,305 @@
+{
+ "note": "Second reading of ten overlapping pairs, supervisor ruling 53 section 4; tools/c107_overlap.py. Errors as in the first reading.",
+ "points": [
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -20,
+   "coefficient": "CN",
+   "alpha_first": 15.1482,
+   "value_first": 0.193409,
+   "alpha": 15.058,
+   "value": 0.19455,
+   "px": [
+    921.8,
+    2183.3
+   ],
+   "misfit": 0.083
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -10,
+   "coefficient": "CN",
+   "alpha_first": 15.1081,
+   "value_first": 0.193405,
+   "alpha": 15.1616,
+   "value": 0.19441,
+   "px": [
+    924.3,
+    2183.4
+   ],
+   "misfit": 0.083
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -20,
+   "coefficient": "CN",
+   "alpha_first": 18.1405,
+   "value_first": 0.246918,
+   "alpha": 18.0614,
+   "value": 0.24928,
+   "px": [
+    996.5,
+    2149.5
+   ],
+   "misfit": 0.046
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -10,
+   "coefficient": "CN",
+   "alpha_first": 18.1405,
+   "value_first": 0.246918,
+   "alpha": 18.1742,
+   "value": 0.24772,
+   "px": [
+    999.3,
+    2150.5
+   ],
+   "misfit": 0.046
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -20,
+   "coefficient": "CN",
+   "alpha_first": 20.1284,
+   "value_first": 0.293059,
+   "alpha": 20.0512,
+   "value": 0.29539,
+   "px": [
+    1046.1,
+    2121.1
+   ],
+   "misfit": 0.053
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -10,
+   "coefficient": "CN",
+   "alpha_first": 20.1284,
+   "value_first": 0.293059,
+   "alpha": 20.1444,
+   "value": 0.29352,
+   "px": [
+    1048.4,
+    2122.2
+   ],
+   "misfit": 0.053
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -20,
+   "coefficient": "CN",
+   "alpha_first": 30.1067,
+   "value_first": 0.556788,
+   "alpha": 30.0513,
+   "value": 0.55434,
+   "px": [
+    1295.1,
+    1961.0
+   ],
+   "misfit": 0.029
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -10,
+   "coefficient": "CN",
+   "alpha_first": 30.1067,
+   "value_first": 0.556788,
+   "alpha": 30.1494,
+   "value": 0.55966,
+   "px": [
+    1297.6,
+    1957.7
+   ],
+   "misfit": 0.029
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -20,
+   "coefficient": "CN",
+   "alpha_first": 40.1442,
+   "value_first": 0.856766,
+   "alpha": 40.0621,
+   "value": 0.85623,
+   "px": [
+    1544.5,
+    1774.3
+   ],
+   "misfit": 0.032
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": -10,
+   "coefficient": "CN",
+   "alpha_first": 40.1642,
+   "value_first": 0.857573,
+   "alpha": 40.174,
+   "value": 0.85904,
+   "px": [
+    1547.2,
+    1772.6
+   ],
+   "misfit": 0.032
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 0,
+   "coefficient": "CN",
+   "alpha_first": 15.1069,
+   "value_first": 0.22884,
+   "alpha": 15.0812,
+   "value": 0.22853,
+   "px": [
+    922.4,
+    2162.2
+   ],
+   "misfit": 0.066
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 10,
+   "coefficient": "CN",
+   "alpha_first": 15.1873,
+   "value_first": 0.23046,
+   "alpha": 15.1729,
+   "value": 0.23171,
+   "px": [
+    924.6,
+    2160.2
+   ],
+   "misfit": 0.066
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 0,
+   "coefficient": "CN",
+   "alpha_first": 18.0588,
+   "value_first": 0.289592,
+   "alpha": 18.0734,
+   "value": 0.29015,
+   "px": [
+    996.9,
+    2124.2
+   ],
+   "misfit": 0.067
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 10,
+   "coefficient": "CN",
+   "alpha_first": 18.1794,
+   "value_first": 0.290411,
+   "alpha": 18.1696,
+   "value": 0.29121,
+   "px": [
+    999.3,
+    2123.5
+   ],
+   "misfit": 0.067
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 0,
+   "coefficient": "CN",
+   "alpha_first": 20.1069,
+   "value_first": 0.338156,
+   "alpha": 20.1104,
+   "value": 0.33755,
+   "px": [
+    1047.6,
+    2094.9
+   ],
+   "misfit": 0.046
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 10,
+   "coefficient": "CN",
+   "alpha_first": 20.2073,
+   "value_first": 0.338973,
+   "alpha": 20.1937,
+   "value": 0.3398,
+   "px": [
+    1049.7,
+    2093.5
+   ],
+   "misfit": 0.046
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 0,
+   "coefficient": "CN",
+   "alpha_first": 30.1049,
+   "value_first": 0.614773,
+   "alpha": 30.0695,
+   "value": 0.61418,
+   "px": [
+    1295.6,
+    1923.9
+   ],
+   "misfit": 0.057
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 10,
+   "coefficient": "CN",
+   "alpha_first": 30.2053,
+   "value_first": 0.615591,
+   "alpha": 30.1593,
+   "value": 0.61838,
+   "px": [
+    1297.9,
+    1921.3
+   ],
+   "misfit": 0.057
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 0,
+   "coefficient": "CN",
+   "alpha_first": 40.1218,
+   "value_first": 0.927633,
+   "alpha": 40.0736,
+   "value": 0.92659,
+   "px": [
+    1544.8,
+    1730.6
+   ],
+   "misfit": 0.033
+  },
+  {
+   "set": "F",
+   "figure": "F9",
+   "case": 10,
+   "coefficient": "CN",
+   "alpha_first": 40.2022,
+   "value_first": 0.929254,
+   "alpha": 40.1664,
+   "value": 0.93025,
+   "px": [
+    1547.1,
+    1728.4
+   ],
+   "misfit": 0.033
+  }
+ ]
+}

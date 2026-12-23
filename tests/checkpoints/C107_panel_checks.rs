@@ -228,7 +228,7 @@ fn c107_panel_sum_of_parts() {
     assert!(straight < 0.005 && sideslip > 0.05, "{straight} {sideslip}");
 }
 
-/// Ruling 52 §8, the way the tables are stored: body, then per side the
+/// Ruling 52 section 6, the way the tables are stored: body, then per side the
 /// increment of the forward flap, then that of the aft flap behind it.
 fn from_increments(deg: [f64; 4], v: &V3) -> Loads {
     let minus = |a: &Loads, b: &Loads| Loads { force: a.force - b.force, moment: a.moment - b.moment };

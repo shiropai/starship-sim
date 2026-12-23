@@ -33,7 +33,8 @@ def sphere_cone(radius, half_angle, x_center, x_end, r_end, n=60):
 
 
 # A: TN 3861, PDF p. 4: 0.5 in cylinders with ends parallel to the stream; coefficients on length times diameter.
-CYLINDER_A = {'body': [[0.0, 0.25], [4.0, 0.25]], 'reference': [2.0, 0.0, 0.0], 'area': 4.0 * 0.5, 'length': 4.0, 'moment_length': 4.0}
+# With such ends the flow puts no axial force on them, so C_A is 0 (`no_axial`); the profile below has a flat front instead.
+CYLINDER_A = {'body': [[0.0, 0.25], [4.0, 0.25]], 'reference': [2.0, 0.0, 0.0], 'area': 4.0 * 0.5, 'length': 4.0, 'moment_length': 4.0, 'no_axial': True}
 # B: TM X-1487, PDF p. 11 fig. 2(a): diameter 2.98 in, length 6.110 in, moments about the middle; area pi d^2/4, moment length = length.
 CYLINDER_B = {'body': [[0.0, 1.49], [6.11, 1.49]], 'reference': [3.055, 0.0, 0.0], 'area': math.pi * 1.49**2, 'length': 6.11, 'moment_length': 6.11}
 
