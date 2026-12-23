@@ -86,3 +86,26 @@ fn c27_l0_matches_l1_over_domain() {
     assert!(worst_f < 5e-3 && worst_m < 5e-3);
     assert!(table.eval(tmin - 1e-6, 0.0).is_none() && table.eval(1.0 + 1e-6, 0.0).is_none(), "no extrapolation");
 }
+
+/// The lookup starts at an estimated interval (C48). It must give the bits of
+/// a search from the first interval, on even and on uneven grids.
+#[test]
+fn c27_lookup_is_bit_identical_to_a_search_from_the_start() {
+    let search = |t: &L0Table, tau: f64, p: f64| {
+        let i = (0..t.throttle.len() - 1).find(|&i| tau <= t.throttle[i + 1]).unwrap();
+        let u = (tau - t.throttle[i]) / (t.throttle[i + 1] - t.throttle[i]);
+        let at = |v: &[f64]| v[i] + u * (v[i + 1] - v[i]);
+        (at(&t.thrust_vac) - p * t.exit_area, at(&t.mdot))
+    };
+    for power in [1.0, 3.0] {
+        let nodes: Vec<f64> = (0..25).map(|i| 0.4 + 0.6 * (i as f64 / 24.0f64).powf(power)).collect();
+        let t = L0Table { thrust_vac: nodes.iter().map(|x| 2.7e6 * x * x).collect(), mdot: nodes.iter().map(|x| 700.0 * x.sqrt()).collect(), throttle: nodes, exit_area: 1.3 };
+        let (first, last) = (t.throttle[0], t.throttle[24]);
+        let between = (0..=5000).map(|i| (first + (last - first) * i as f64 / 5000.0).clamp(first, last));
+        for tau in between.chain(t.throttle.iter().copied()) {
+            let (a, b) = (t.eval(tau, P0).unwrap(), search(&t, tau, P0));
+            assert_eq!((a.0.to_bits(), a.1.to_bits()), (b.0.to_bits(), b.1.to_bits()), "tau {tau}");
+        }
+        assert!(t.eval(first - 1e-9, P0).is_none() && t.eval(last + 1e-9, P0).is_none());
+    }
+}

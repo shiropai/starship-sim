@@ -18,7 +18,7 @@
 //! Stiffness, damping and friction are design parameters; the caller passes them.
 
 use super::rigid_body::{all_finite, BodyState, InputError};
-use nalgebra::Vector3;
+use nalgebra::{UnitQuaternion, Vector3};
 
 #[derive(Clone, Copy, Debug)]
 pub struct ContactParams {
@@ -49,6 +49,7 @@ pub struct ContactLoads {
 
 /// Inputs of a contact call: state valid, points finite, plane normal finite
 /// and non-zero, offset finite, k, c, μ ≥ 0 and v_slip > 0 (C92, D-15).
+#[inline(always)]
 fn check_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> Result<(), InputError> {
     s.check()?;
     if !all_finite(points.iter().flat_map(|b| b.iter())) {
@@ -71,6 +72,7 @@ fn check_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &Cont
 
 /// Contact force and torque from `points` (body frame, relative to CoM).
 /// Invalid inputs or a non-finite result are errors (C92, D-15).
+#[inline(always)]
 pub fn plane_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> Result<ContactLoads, InputError> {
     check_contact(s, points, plane, p)?;
     let out = plane_contact_unchecked(s, points, plane, p);
@@ -82,19 +84,54 @@ pub fn plane_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &
     Ok(out)
 }
 
+/// The plane and the motion of the body seen in body axes. One contact call
+/// then needs three rotations whatever the number of points, and the force,
+/// the signature and the gaps all read the same gap and gap rate (C48).
+struct BodyFramePlane {
+    /// Attitude, body → ECI.
+    rot: UnitQuaternion<f64>,
+    /// Plane normal.
+    n: Vector3<f64>,
+    /// Height of the centre of mass above the plane, n·r − d0 [m].
+    height: f64,
+    /// Velocity of the centre of mass.
+    v: Vector3<f64>,
+    w: Vector3<f64>,
+}
+
+impl BodyFramePlane {
+    #[inline(always)]
+    fn new(s: &BodyState, plane: &Plane) -> Self {
+        let rot = s.attitude();
+        let to_body = rot.inverse();
+        Self { rot, n: to_body * plane.n, height: plane.n.dot(&s.r) - plane.d0, v: to_body * s.v, w: s.w }
+    }
+
+    /// Gap g = n·p − d0 of the point `b` [m].
+    #[inline(always)]
+    fn gap(&self, b: &Vector3<f64>) -> f64 {
+        self.height + self.n.dot(b)
+    }
+
+    /// Velocity v + ω×b of the point `b` in body axes [m/s].
+    #[inline(always)]
+    fn velocity(&self, b: &Vector3<f64>) -> Vector3<f64> {
+        self.v + self.w.cross(b)
+    }
+}
+
+#[inline(always)]
 fn plane_contact_unchecked(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> ContactLoads {
-    let rot = s.attitude();
-    let w_eci = rot * s.w;
+    let view = BodyFramePlane::new(s, plane);
     let mut out = ContactLoads::default();
+    let mut force_body = Vector3::zeros();
     for b in points {
-        let arm = rot * b;
-        let pos = s.r + arm;
-        let delta = plane.d0 - plane.n.dot(&pos);
+        let delta = -view.gap(b);
         if delta <= 0.0 {
             continue;
         }
-        let vel = s.v + w_eci.cross(&arm);
-        let vn = plane.n.dot(&vel);
+        let vel = view.velocity(b);
+        let vn = view.n.dot(&vel);
         let delta_dot = -vn;
         let fn_mag = (p.k * delta + p.c * delta_dot).max(0.0);
         out.stored_energy += 0.5 * p.k * delta * delta;
@@ -102,34 +139,31 @@ fn plane_contact_unchecked(s: &BodyState, points: &[Vector3<f64>], plane: &Plane
             continue;
         }
         out.in_contact += 1;
-        let vt = vel - plane.n * vn;
+        let vt = vel - view.n * vn;
         let vt_norm = vt.norm();
-        let ft = if vt_norm > 0.0 {
+        let mut f = view.n * fn_mag;
+        if vt_norm > 0.0 {
             let scale = (vt_norm / p.v_slip).min(1.0);
-            -vt / vt_norm * (p.mu * fn_mag * scale)
-        } else {
-            Vector3::zeros()
-        };
-        let f = plane.n * fn_mag + ft;
-        out.force_eci += f;
-        out.torque_body += b.cross(&(rot.inverse() * f));
+            f -= vt * (p.mu * fn_mag * scale / vt_norm);
+        }
+        force_body += f;
+        out.torque_body += b.cross(&f);
     }
+    out.force_eci = view.rot * force_body;
     out
 }
 
 /// Bit i is set when contact point i is pushing (penetrating with F_n > 0).
 /// Supports up to 64 points per call.
 pub fn contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> u64 {
-    let rot = s.attitude();
-    let w_eci = rot * s.w;
+    let view = BodyFramePlane::new(s, plane);
     let mut sig = 0u64;
     for (i, b) in points.iter().enumerate().take(64) {
-        let arm = rot * b;
-        let delta = plane.d0 - plane.n.dot(&(s.r + arm));
+        let delta = -view.gap(b);
         if delta <= 0.0 {
             continue;
         }
-        let delta_dot = -plane.n.dot(&(s.v + w_eci.cross(&arm)));
+        let delta_dot = -view.n.dot(&view.velocity(b));
         if p.k * delta + p.c * delta_dot > 0.0 {
             sig |= 1 << i;
         }
@@ -141,13 +175,6 @@ pub fn contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, 
 /// and its rate ġ = n·(v + ω×arm), for the grazing check of
 /// [`super::rk4::try_rk4_substeps_events`] (C92, D-15; detection only).
 pub fn contact_gaps(s: &BodyState, points: &[Vector3<f64>], plane: &Plane) -> Vec<(f64, f64)> {
-    let rot = s.attitude();
-    let w_eci = rot * s.w;
-    points
-        .iter()
-        .map(|b| {
-            let arm = rot * b;
-            (plane.n.dot(&(s.r + arm)) - plane.d0, plane.n.dot(&(s.v + w_eci.cross(&arm))))
-        })
-        .collect()
+    let view = BodyFramePlane::new(s, plane);
+    points.iter().map(|b| (view.gap(b), view.n.dot(&view.velocity(b)))).collect()
 }

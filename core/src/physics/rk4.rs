@@ -138,16 +138,21 @@ where
     let hs = h / n as f64;
     let mut x = *s;
     let mut events = 0;
+    // Signature and gaps of the state `x`. The end of one step is the start of
+    // the next, so they are carried over instead of computed twice (C48).
+    let mut sig0 = signature(&x);
+    let mut ga = gaps(&x);
     for i in 0..n {
         let mut tc = t + i as f64 * hs;
         let t_end = t + (i + 1) as f64 * hs;
         let mut guard = 0;
         while t_end - tc > 0.0 {
             let mut span = t_end - tc;
-            let sig0 = signature(&x);
             let mut full = try_rk4_step(tc, &x, span, &mut f)?;
-            if signature(&full) == sig0 && guard < MAX_EVENTS_PER_SUBSTEP {
-                let (ga, gb) = (gaps(&x), gaps(&full));
+            let mut sig_full = signature(&full);
+            let mut gb = None;
+            if sig_full == sig0 && guard < MAX_EVENTS_PER_SUBSTEP {
+                let g_full = gaps(&full);
                 // Try the dips in time order and take the first whose state
                 // really changes the signature: an earlier dip that the
                 // interpolant only guessed must not hide a later real contact
@@ -155,19 +160,24 @@ where
                 // is found by a scan.
                 let mut after = 0.0f64;
                 loop {
-                    let next = ga.iter().zip(&gb).filter_map(|(a, b)| hermite_dip(a.0, a.1, b.0, b.1, span)).filter(|td| *td > after).reduce(f64::min);
+                    let next = ga.iter().zip(&g_full).filter_map(|(a, b)| hermite_dip(a.0, a.1, b.0, b.1, span)).filter(|td| *td > after).reduce(f64::min);
                     let Some(td) = next else { break };
                     let at_dip = try_rk4_step(tc, &x, td, &mut f)?;
-                    if signature(&at_dip) != sig0 {
+                    let sig_dip = signature(&at_dip);
+                    if sig_dip != sig0 {
                         span = td;
                         full = at_dip;
+                        sig_full = sig_dip;
                         break;
                     }
                     after = td;
                 }
+                gb = Some(g_full);
             }
-            if signature(&full) == sig0 || guard >= MAX_EVENTS_PER_SUBSTEP {
+            if sig_full == sig0 || guard >= MAX_EVENTS_PER_SUBSTEP {
                 x = full;
+                sig0 = sig_full;
+                ga = gb.unwrap_or_else(|| gaps(&x));
                 break;
             }
             // Bisect for the last time with the old signature.
@@ -186,6 +196,8 @@ where
             // Step to just past the event, so the next step starts with the
             // new signature and the discontinuity sits on a step boundary.
             x = try_rk4_step(tc, &x, hi, &mut f)?;
+            sig0 = signature(&x);
+            ga = gaps(&x);
             tc += hi;
             events += 1;
             guard += 1;
