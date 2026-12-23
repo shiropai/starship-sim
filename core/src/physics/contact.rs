@@ -17,7 +17,7 @@
 //!
 //! Stiffness, damping and friction are design parameters; the caller passes them.
 
-use super::rigid_body::{BodyState, InputError};
+use super::rigid_body::{all_finite, BodyState, InputError};
 use nalgebra::Vector3;
 
 #[derive(Clone, Copy, Debug)]
@@ -51,16 +51,16 @@ pub struct ContactLoads {
 /// and non-zero, offset finite, k, c, μ ≥ 0 and v_slip > 0 (C92, D-15).
 fn check_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> Result<(), InputError> {
     s.check()?;
-    if !points.iter().all(|b| b.iter().all(|x| x.is_finite())) {
+    if !all_finite(points.iter().flat_map(|b| b.iter())) {
         return Err(InputError::NotFinite("points"));
     }
-    if !(plane.n.iter().all(|x| x.is_finite()) && plane.d0.is_finite()) {
+    if !(all_finite(plane.n.iter()) && plane.d0.is_finite()) {
         return Err(InputError::NotFinite("plane"));
     }
-    if !(plane.n.norm() > 0.0) {
+    if !(plane.n.norm_squared() > 0.0) {
         return Err(InputError::OutOfDomain("plane.n"));
     }
-    if ![p.k, p.c, p.mu, p.v_slip].iter().all(|x| x.is_finite()) {
+    if !all_finite([p.k, p.c, p.mu, p.v_slip].iter()) {
         return Err(InputError::NotFinite("contact params"));
     }
     if p.k < 0.0 || p.c < 0.0 || p.mu < 0.0 || !(p.v_slip > 0.0) {
@@ -74,7 +74,8 @@ fn check_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &Cont
 pub fn plane_contact(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> Result<ContactLoads, InputError> {
     check_contact(s, points, plane, p)?;
     let out = plane_contact_unchecked(s, points, plane, p);
-    let finite = out.force_eci.iter().chain(out.torque_body.iter()).chain(core::iter::once(&out.stored_energy)).all(|x| x.is_finite());
+    let (f, t) = (&out.force_eci, &out.torque_body);
+    let finite = all_finite(&[f.x, f.y, f.z, t.x, t.y, t.z, out.stored_energy]);
     if !finite {
         return Err(InputError::NonFiniteResult("plane_contact"));
     }

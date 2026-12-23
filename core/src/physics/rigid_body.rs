@@ -108,12 +108,19 @@ pub enum InputError {
     NonFiniteResult(&'static str),
 }
 
+/// True when every value is finite: one pass with no early exit, so the
+/// compiler can check several values at once (C48: the checks run at every
+/// RK4 stage, D-15).
+pub(crate) fn all_finite<'a, I: IntoIterator<Item = &'a f64>>(xs: I) -> bool {
+    xs.into_iter().fold(true, |a, x| a & x.is_finite())
+}
+
 fn finite_all<'a, I: IntoIterator<Item = &'a f64>>(name: &'static str, xs: I) -> Result<(), InputError> {
-    if xs.into_iter().all(|x| x.is_finite()) { Ok(()) } else { Err(InputError::NotFinite(name)) }
+    if all_finite(xs) { Ok(()) } else { Err(InputError::NotFinite(name)) }
 }
 
 fn finite_result<'a, I: IntoIterator<Item = &'a f64>>(name: &'static str, xs: I) -> Result<(), InputError> {
-    if xs.into_iter().all(|x| x.is_finite()) { Ok(()) } else { Err(InputError::NonFiniteResult(name)) }
+    if all_finite(xs) { Ok(()) } else { Err(InputError::NonFiniteResult(name)) }
 }
 
 fn positive(name: &'static str, x: f64) -> Result<(), InputError> {
@@ -121,16 +128,25 @@ fn positive(name: &'static str, x: f64) -> Result<(), InputError> {
     if x > 0.0 { Ok(()) } else { Err(InputError::OutOfDomain(name)) }
 }
 
-fn state_values(s: &BodyState) -> impl Iterator<Item = &f64> {
-    s.r.iter().chain(s.v.iter()).chain(s.q.coords.iter()).chain(s.w.iter()).chain(core::iter::once(&s.m))
+/// The 14 numbers of a state, as one array for the finiteness checks (a
+/// plain array is checked in one tight loop; a chain of iterators is not).
+pub(crate) fn state_values(s: &BodyState) -> [f64; 14] {
+    let (r, v, q, w) = (&s.r, &s.v, &s.q.coords, &s.w);
+    [r.x, r.y, r.z, v.x, v.y, v.z, q.x, q.y, q.z, q.w, w.x, w.y, w.z, s.m]
+}
+
+fn deriv_values(d: &BodyDeriv) -> [f64; 14] {
+    let (r, v, q, w) = (&d.dr, &d.dv, &d.dq.coords, &d.dw);
+    [r.x, r.y, r.z, v.x, v.y, v.z, q.x, q.y, q.z, q.w, w.x, w.y, w.z, d.dm]
 }
 
 impl BodyState {
     /// Checked state: every component finite, mass > 0, attitude quaternion non-zero.
     pub fn check(&self) -> Result<(), InputError> {
-        finite_all("state", state_values(self))?;
+        finite_all("state", &state_values(self))?;
         positive("state.m", self.m)?;
-        if !(self.q.norm() > 0.0) {
+        // |q|² > 0 exactly when |q| > 0 (nalgebra's norm is the square root of it).
+        if !(self.q.norm_squared() > 0.0) {
             return Err(InputError::OutOfDomain("state.q"));
         }
         Ok(())
@@ -157,10 +173,10 @@ impl BodyState {
     /// Checked [`BodyState::add_scaled`]: finite step; the result must keep mass > 0.
     pub fn try_add_scaled(&self, d: &BodyDeriv, h: f64) -> Result<Self, InputError> {
         self.check()?;
-        finite_all("deriv", d.dr.iter().chain(d.dv.iter()).chain(d.dq.coords.iter()).chain(d.dw.iter()).chain(core::iter::once(&d.dm)))?;
+        finite_all("deriv", &deriv_values(d))?;
         finite_all("h", [h].iter())?;
         let n = self.add_scaled(d, h);
-        finite_result("add_scaled", state_values(&n))?;
+        finite_result("add_scaled", &state_values(&n))?;
         if !(n.m > 0.0) {
             return Err(InputError::OutOfDomain("add_scaled: mass ≤ 0"));
         }
@@ -181,7 +197,7 @@ impl BodyState {
     /// Checked [`BodyState::rotational_energy`].
     pub fn try_rotational_energy(&self, inertia: &Matrix3<f64>) -> Result<f64, InputError> {
         self.check()?;
-        finite_all("inertia", inertia.iter())?;
+        finite_all("inertia", inertia.as_slice())?;
         let e = self.rotational_energy(inertia);
         finite_result("rotational_energy", [e].iter())?;
         Ok(e)
@@ -190,7 +206,7 @@ impl BodyState {
     /// Checked [`BodyState::angular_momentum_eci`].
     pub fn try_angular_momentum_eci(&self, inertia: &Matrix3<f64>) -> Result<Vector3<f64>, InputError> {
         self.check()?;
-        finite_all("inertia", inertia.iter())?;
+        finite_all("inertia", inertia.as_slice())?;
         let h = self.angular_momentum_eci(inertia);
         finite_result("angular_momentum_eci", h.iter())?;
         Ok(h)
@@ -200,11 +216,12 @@ impl BodyState {
 /// Checked [`derivative`]: state checked (mass > 0), inertia, inverse inertia and loads finite.
 pub fn try_derivative(s: &BodyState, inertia: &Matrix3<f64>, inertia_inv: &Matrix3<f64>, loads: &Loads) -> Result<BodyDeriv, InputError> {
     s.check()?;
-    finite_all("inertia", inertia.iter())?;
-    finite_all("inertia_inv", inertia_inv.iter())?;
-    finite_all("loads", loads.force_eci.iter().chain(loads.accel_eci.iter()).chain(loads.torque_body.iter()).chain(core::iter::once(&loads.mdot)))?;
+    finite_all("inertia", inertia.as_slice())?;
+    finite_all("inertia_inv", inertia_inv.as_slice())?;
+    let (f, a, t) = (&loads.force_eci, &loads.accel_eci, &loads.torque_body);
+    finite_all("loads", &[f.x, f.y, f.z, a.x, a.y, a.z, t.x, t.y, t.z, loads.mdot])?;
     let d = derivative(s, inertia, inertia_inv, loads);
-    finite_result("derivative", d.dr.iter().chain(d.dv.iter()).chain(d.dq.coords.iter()).chain(d.dw.iter()).chain(core::iter::once(&d.dm)))?;
+    finite_result("derivative", &deriv_values(&d))?;
     Ok(d)
 }
 

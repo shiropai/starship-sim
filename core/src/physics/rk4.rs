@@ -42,7 +42,7 @@ where
         m: s.m + (k1.dm + 2.0 * k2.dm + 2.0 * k3.dm + k4.dm) * (h / 6.0),
     };
     out.normalize();
-    let finite = out.r.iter().chain(out.v.iter()).chain(out.q.coords.iter()).chain(out.w.iter()).chain(core::iter::once(&out.m)).all(|x| x.is_finite());
+    let finite = super::rigid_body::all_finite(&super::rigid_body::state_values(&out));
     if !finite {
         return Err(InputError::NonFiniteResult("rk4_step").into());
     }

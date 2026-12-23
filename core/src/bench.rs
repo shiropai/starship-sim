@@ -37,6 +37,8 @@ pub struct PoweredStep {
     inertia: Matrix3<f64>,
     inv: Matrix3<f64>,
     mounts: Vec<Vector3<f64>>,
+    /// Unit thrust direction of each engine (fixed, so normalised once).
+    dirs: Vec<Vector3<f64>>,
     contact_points: Vec<Vector3<f64>>,
     contact: ContactParams,
     t: f64,
@@ -69,6 +71,7 @@ impl PoweredStep {
             inv: inertia.try_inverse().unwrap(),
             inertia,
             mounts,
+            dirs: (0..ENGINES).map(|i| Vector3::new(1.0, 0.001 * i as f64, -0.001 * i as f64).normalize()).collect(),
             contact_points,
             contact: ContactParams { k: 1e8, c: 1e6, mu: 0.3, v_slip: 0.01 },
             t: 0.0,
@@ -99,10 +102,9 @@ impl PoweredStep {
         let mut f_body = Vector3::zeros();
         let mut tq = Vector3::zeros();
         let mut mdot = 0.0;
-        for (i, m) in self.mounts.iter().enumerate() {
+        for (i, (m, dir)) in self.mounts.iter().zip(&self.dirs).enumerate() {
             let tau = 0.6 + 0.4 * ((i as f64 * 0.13 + t).fract());
             let (f, md) = self.l0.eval(tau, atm.pressure).ok_or(InputError::OutOfDomain("throttle"))?;
-            let dir = Vector3::new(1.0, 0.001 * i as f64, -0.001 * i as f64).normalize();
             f_body += f * dir;
             tq += m.cross(&(f * dir));
             mdot -= md;
