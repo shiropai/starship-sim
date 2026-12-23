@@ -1,4 +1,5 @@
 {
+ "use": "NOT TO BE USED. The run met stop conditions 1, 2 and 4: the method does not hold (ruling 56 addition 5, ruling 57). Not for the Ship, not as an inferred range, a stop line or a reference. This line was added after the run; every number is as written by the program.",
  "note": "ANALOG, unofficial, not a validation. c = Cp / Cp,max of a flap against theta (deg); method docs/findings/C107_flap_analog_method.md, ruling 56. Not blind.",
  "disclosure": "The rules were changed twice (ruling 56 additions 4 and 5, the second time after a rehearsal) after the program was committed and before the measurements were read, on calculated increments, errors and angles only; the author had seen the measured increments before.",
  "grid_deg": [
