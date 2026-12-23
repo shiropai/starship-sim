@@ -106,7 +106,7 @@ WINGS['N 8 fins'] = ('N 0 fins', {**_FIN, 'factor': many_fins(1.696, 3.27, 8)})
 
 # Ruling 70. AD: NASA CR-413 (NTRS 19660010161): sharp cones of half-angle 10 to 40 deg alone and with 2.5 and 5.0 diameters of cylinder; only
 # the filled symbols of its figures 7 and 8, second-hand from its reference 4. Names: half-angle + cylinder.
-AD_ANGLES = tuple(10 + 2.5 * i for i in range(13))
+AD_ANGLES = tuple(sorted((*(10 + 2.5 * i for i in range(13)), 33.0)))  # measured at 10, 20, 33 and 40 deg
 for angle in AD_ANGLES:
     for after in (0.0, 2.5, 5.0):
         cone_length = 0.5 / math.tan(math.radians(angle))
@@ -133,8 +133,8 @@ X_RE = {2.37: 0.90e6, 2.98: 1.0e6, 3.90: 1.37e6}  # per inch times 1.00 in, PDF 
 AA_RE = {3.00: 0.79e6, 4.24: 0.72e6, 5.05: 0.35e6}  # PDF p. 16; Mach 6.28 is outside the table of the ascent
 AB_RE = {0.4: 3e5, 0.8: 1e6, 1.2: 1e6, 2.0: 1e6}      # only for the error table: every reading brings its own (fig. 4 is drawn over it)
 AC_RE = {2.01: 3.46e6 * 0.3}
-AD_RE = {m: 6e6 * 1.75 / 12 for m in (0.7, 0.8, 0.9, 0.95, 1.0, 1.1, 1.2, 1.5, 2.0)}  # 5.3 to 6.8 million per foot, d 1.75 in; no effect at zero angle
-AE_RE = {m: 1e6 for m in (0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.46, 1.96, 2.99, 4.0)}  # nominal Mach numbers of its table 1; no effect at zero angle
+AD_RE = {m: 6e6 * 1.75 / 12 for m in (0.7, 0.8, 0.9, 0.95, 1.0, 1.1, 1.2, 1.46, 1.5, 1.96, 2.0)}  # 5.3 to 6.8 million per foot, d 1.75 in; no effect at zero angle
+AE_RE = {m: 1e6 for m in (0.5, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.46, 1.53, 1.6, 1.96, 2.0, 2.4, 2.5, 2.99, 4.0, 4.96, 5.04)}  # nominal Mach numbers of its table 1; no effect at zero angle
 REYNOLDS = {'AD': AD_RE, 'AE': AE_RE, 'AA': AA_RE, 'AB': AB_RE, 'AC': AC_RE, 'X': X_RE, 'K': K_RE, 'L': {m: K_RE[m] for m in (0.6, 0.9, 1.2, 2.0)}, 'M': M_RE, 'N': N_RE, 'V': V_RE, 'W': W_RE, 'O': O_RE}
 
 
