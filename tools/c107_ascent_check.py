@@ -150,6 +150,10 @@ def rehearsal():
         check(f'wings of set O x {factor}: stops', bool(s), ', '.join(s))
     s = stopped(ascent.analyse(fake(scaled(lambda p: p['shape'].startswith('O'), -1.0, wings=True))), 'O')
     check('wings of set O of opposite sign: stops', bool(s), ', '.join(s))
+    bare = [{'alpha': a, 'value': v, 'reading': 0.05, 'alpha_reading': 0.1} for a, v in ((8.0, 0.4), (12.0, 0.8))]
+    at = lambda alpha: ascent.bare_at(bare, {'alpha': alpha, 'alpha_reading': 0.1})
+    check('body between two readings: linear, zero at zero angle, none beyond the last', abs(at(10.0)['value'] - 0.6) < 1e-12 and abs(at(4.0)['value'] - 0.2) < 1e-12
+          and at(8.1) is bare[0] and at(13.0) is None and at(10.0)['reading'] > 0.1)
     s = stopped(ascent.analyse(fake(moved(in_set('AA'), 0.05))), 'AA')
     check('centre at zero angle of set AA moved by 0.05: stops', bool(s), ', '.join(s))
     flat = [x for x in r['rows']['low'] if x['shape'].startswith(shapes.REPORT_ONLY)]

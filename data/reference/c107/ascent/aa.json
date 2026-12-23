@@ -1,0 +1,635 @@
+{
+"source": "NACA TN 3527 (NTRS 19930084226), tables I and II, column Experiment; slope per radian on the base area, centre from the vertex in diameters",
+"rows": [
+{
+"nose": "cone 7",
+"afterbody": 0,
+"mach": 3.0,
+"slope": 1.97,
+"centre_d": 4.75
+},
+{
+"nose": "cone 7",
+"afterbody": 2,
+"mach": 3.0,
+"slope": 2.52,
+"centre_d": 5.56
+},
+{
+"nose": "cone 7",
+"afterbody": 4,
+"mach": 3.0,
+"slope": 2.69,
+"centre_d": 5.63
+},
+{
+"nose": "cone 7",
+"afterbody": 6,
+"mach": 3.0,
+"slope": 2.78,
+"centre_d": 5.85
+},
+{
+"nose": "cone 7",
+"afterbody": 10,
+"mach": 3.0,
+"slope": 2.84,
+"centre_d": 6.32
+},
+{
+"nose": "cone 7",
+"afterbody": 0,
+"mach": 4.24,
+"slope": 1.83,
+"centre_d": 4.61
+},
+{
+"nose": "cone 7",
+"afterbody": 2,
+"mach": 4.24,
+"slope": 2.38,
+"centre_d": 5.55
+},
+{
+"nose": "cone 7",
+"afterbody": 4,
+"mach": 4.24,
+"slope": 2.68,
+"centre_d": 6.0
+},
+{
+"nose": "cone 7",
+"afterbody": 6,
+"mach": 4.24,
+"slope": 2.86,
+"centre_d": 6.4
+},
+{
+"nose": "cone 7",
+"afterbody": 10,
+"mach": 4.24,
+"slope": 2.85,
+"centre_d": 6.39
+},
+{
+"nose": "cone 7",
+"afterbody": 0,
+"mach": 5.05,
+"slope": 1.91,
+"centre_d": 4.71
+},
+{
+"nose": "cone 7",
+"afterbody": 2,
+"mach": 5.05,
+"slope": 2.35,
+"centre_d": 5.45
+},
+{
+"nose": "cone 7",
+"afterbody": 4,
+"mach": 5.05,
+"slope": 2.65,
+"centre_d": 5.86
+},
+{
+"nose": "cone 7",
+"afterbody": 6,
+"mach": 5.05,
+"slope": 2.86,
+"centre_d": 6.28
+},
+{
+"nose": "cone 7",
+"afterbody": 10,
+"mach": 5.05,
+"slope": 3.06,
+"centre_d": 6.55
+},
+{
+"nose": "cone 5",
+"afterbody": 0,
+"mach": 3.0,
+"slope": 1.83,
+"centre_d": 3.35
+},
+{
+"nose": "cone 5",
+"afterbody": 2,
+"mach": 3.0,
+"slope": 2.6,
+"centre_d": 4.04
+},
+{
+"nose": "cone 5",
+"afterbody": 4,
+"mach": 3.0,
+"slope": 2.89,
+"centre_d": 4.46
+},
+{
+"nose": "cone 5",
+"afterbody": 6,
+"mach": 3.0,
+"slope": 2.9,
+"centre_d": 4.53
+},
+{
+"nose": "cone 5",
+"afterbody": 10,
+"mach": 3.0,
+"slope": 3.01,
+"centre_d": 4.88
+},
+{
+"nose": "cone 5",
+"afterbody": 0,
+"mach": 4.24,
+"slope": 1.82,
+"centre_d": 3.26
+},
+{
+"nose": "cone 5",
+"afterbody": 2,
+"mach": 4.24,
+"slope": 2.46,
+"centre_d": 4.02
+},
+{
+"nose": "cone 5",
+"afterbody": 4,
+"mach": 4.24,
+"slope": 2.84,
+"centre_d": 4.47
+},
+{
+"nose": "cone 5",
+"afterbody": 6,
+"mach": 4.24,
+"slope": 3.01,
+"centre_d": 4.98
+},
+{
+"nose": "cone 5",
+"afterbody": 10,
+"mach": 4.24,
+"slope": 3.21,
+"centre_d": 5.39
+},
+{
+"nose": "cone 5",
+"afterbody": 0,
+"mach": 5.05,
+"slope": 1.91,
+"centre_d": 3.38
+},
+{
+"nose": "cone 5",
+"afterbody": 2,
+"mach": 5.05,
+"slope": 2.48,
+"centre_d": 3.99
+},
+{
+"nose": "cone 5",
+"afterbody": 4,
+"mach": 5.05,
+"slope": 2.8,
+"centre_d": 4.54
+},
+{
+"nose": "cone 5",
+"afterbody": 6,
+"mach": 5.05,
+"slope": 3.21,
+"centre_d": 5.08
+},
+{
+"nose": "cone 5",
+"afterbody": 10,
+"mach": 5.05,
+"slope": 3.26,
+"centre_d": 5.25
+},
+{
+"nose": "cone 3",
+"afterbody": 0,
+"mach": 3.0,
+"slope": 1.86,
+"centre_d": 2.08
+},
+{
+"nose": "cone 3",
+"afterbody": 2,
+"mach": 3.0,
+"slope": 2.72,
+"centre_d": 2.7
+},
+{
+"nose": "cone 3",
+"afterbody": 4,
+"mach": 3.0,
+"slope": 3.15,
+"centre_d": 3.1
+},
+{
+"nose": "cone 3",
+"afterbody": 6,
+"mach": 3.0,
+"slope": 3.25,
+"centre_d": 3.1
+},
+{
+"nose": "cone 3",
+"afterbody": 10,
+"mach": 3.0,
+"slope": 3.37,
+"centre_d": 3.51
+},
+{
+"nose": "cone 3",
+"afterbody": 0,
+"mach": 4.24,
+"slope": 1.83,
+"centre_d": 2.19
+},
+{
+"nose": "cone 3",
+"afterbody": 2,
+"mach": 4.24,
+"slope": 2.55,
+"centre_d": 2.68
+},
+{
+"nose": "cone 3",
+"afterbody": 4,
+"mach": 4.24,
+"slope": 3.12,
+"centre_d": 3.18
+},
+{
+"nose": "cone 3",
+"afterbody": 6,
+"mach": 4.24,
+"slope": 3.28,
+"centre_d": 3.35
+},
+{
+"nose": "cone 3",
+"afterbody": 10,
+"mach": 4.24,
+"slope": 3.45,
+"centre_d": 3.82
+},
+{
+"nose": "cone 3",
+"afterbody": 0,
+"mach": 5.05,
+"slope": 1.88,
+"centre_d": 2.1
+},
+{
+"nose": "cone 3",
+"afterbody": 2,
+"mach": 5.05,
+"slope": 2.55,
+"centre_d": 2.52
+},
+{
+"nose": "cone 3",
+"afterbody": 4,
+"mach": 5.05,
+"slope": 3.12,
+"centre_d": 3.23
+},
+{
+"nose": "cone 3",
+"afterbody": 6,
+"mach": 5.05,
+"slope": 3.44,
+"centre_d": 3.37
+},
+{
+"nose": "cone 3",
+"afterbody": 10,
+"mach": 5.05,
+"slope": 3.63,
+"centre_d": 3.82
+},
+{
+"nose": "ogive 7",
+"afterbody": 0,
+"mach": 3.0,
+"slope": 2.51,
+"centre_d": 3.79
+},
+{
+"nose": "ogive 7",
+"afterbody": 2,
+"mach": 3.0,
+"slope": 2.72,
+"centre_d": 4.12
+},
+{
+"nose": "ogive 7",
+"afterbody": 4,
+"mach": 3.0,
+"slope": 2.84,
+"centre_d": 4.32
+},
+{
+"nose": "ogive 7",
+"afterbody": 6,
+"mach": 3.0,
+"slope": 2.84,
+"centre_d": 4.4
+},
+{
+"nose": "ogive 7",
+"afterbody": 10,
+"mach": 3.0,
+"slope": 2.85,
+"centre_d": 4.55
+},
+{
+"nose": "ogive 7",
+"afterbody": 0,
+"mach": 4.24,
+"slope": 2.4,
+"centre_d": 3.7
+},
+{
+"nose": "ogive 7",
+"afterbody": 2,
+"mach": 4.24,
+"slope": 2.64,
+"centre_d": 4.08
+},
+{
+"nose": "ogive 7",
+"afterbody": 4,
+"mach": 4.24,
+"slope": 2.92,
+"centre_d": 4.76
+},
+{
+"nose": "ogive 7",
+"afterbody": 6,
+"mach": 4.24,
+"slope": 3.11,
+"centre_d": 4.98
+},
+{
+"nose": "ogive 7",
+"afterbody": 10,
+"mach": 4.24,
+"slope": 3.11,
+"centre_d": 5.16
+},
+{
+"nose": "ogive 7",
+"afterbody": 0,
+"mach": 5.05,
+"slope": 2.29,
+"centre_d": 3.75
+},
+{
+"nose": "ogive 7",
+"afterbody": 2,
+"mach": 5.05,
+"slope": 2.68,
+"centre_d": 4.32
+},
+{
+"nose": "ogive 7",
+"afterbody": 4,
+"mach": 5.05,
+"slope": 2.86,
+"centre_d": 4.86
+},
+{
+"nose": "ogive 7",
+"afterbody": 6,
+"mach": 5.05,
+"slope": 2.94,
+"centre_d": 5.1
+},
+{
+"nose": "ogive 7",
+"afterbody": 10,
+"mach": 5.05,
+"slope": 3.02,
+"centre_d": 5.23
+},
+{
+"nose": "ogive 5",
+"afterbody": 0,
+"mach": 3.0,
+"slope": 2.47,
+"centre_d": 2.7
+},
+{
+"nose": "ogive 5",
+"afterbody": 2,
+"mach": 3.0,
+"slope": 2.75,
+"centre_d": 3.02
+},
+{
+"nose": "ogive 5",
+"afterbody": 4,
+"mach": 3.0,
+"slope": 2.95,
+"centre_d": 3.35
+},
+{
+"nose": "ogive 5",
+"afterbody": 6,
+"mach": 3.0,
+"slope": 3.01,
+"centre_d": 3.5
+},
+{
+"nose": "ogive 5",
+"afterbody": 10,
+"mach": 3.0,
+"slope": 3.06,
+"centre_d": 3.75
+},
+{
+"nose": "ogive 5",
+"afterbody": 0,
+"mach": 4.24,
+"slope": 2.35,
+"centre_d": 2.7
+},
+{
+"nose": "ogive 5",
+"afterbody": 2,
+"mach": 4.24,
+"slope": 2.76,
+"centre_d": 3.15
+},
+{
+"nose": "ogive 5",
+"afterbody": 4,
+"mach": 4.24,
+"slope": 2.96,
+"centre_d": 3.5
+},
+{
+"nose": "ogive 5",
+"afterbody": 6,
+"mach": 4.24,
+"slope": 3.01,
+"centre_d": 3.75
+},
+{
+"nose": "ogive 5",
+"afterbody": 10,
+"mach": 4.24,
+"slope": 3.18,
+"centre_d": 4.09
+},
+{
+"nose": "ogive 5",
+"afterbody": 0,
+"mach": 5.05,
+"slope": 2.18,
+"centre_d": 2.7
+},
+{
+"nose": "ogive 5",
+"afterbody": 2,
+"mach": 5.05,
+"slope": 2.66,
+"centre_d": 3.2
+},
+{
+"nose": "ogive 5",
+"afterbody": 4,
+"mach": 5.05,
+"slope": 2.98,
+"centre_d": 3.73
+},
+{
+"nose": "ogive 5",
+"afterbody": 6,
+"mach": 5.05,
+"slope": 3.24,
+"centre_d": 3.85
+},
+{
+"nose": "ogive 5",
+"afterbody": 10,
+"mach": 5.05,
+"slope": 3.29,
+"centre_d": 4.06
+},
+{
+"nose": "ogive 3",
+"afterbody": 0,
+"mach": 3.0,
+"slope": 2.28,
+"centre_d": 1.65
+},
+{
+"nose": "ogive 3",
+"afterbody": 2,
+"mach": 3.0,
+"slope": 2.98,
+"centre_d": 2.12
+},
+{
+"nose": "ogive 3",
+"afterbody": 4,
+"mach": 3.0,
+"slope": 3.25,
+"centre_d": 2.45
+},
+{
+"nose": "ogive 3",
+"afterbody": 6,
+"mach": 3.0,
+"slope": 3.2,
+"centre_d": 2.49
+},
+{
+"nose": "ogive 3",
+"afterbody": 10,
+"mach": 3.0,
+"slope": 3.32,
+"centre_d": 2.6
+},
+{
+"nose": "ogive 3",
+"afterbody": 0,
+"mach": 4.24,
+"slope": 2.09,
+"centre_d": 1.58
+},
+{
+"nose": "ogive 3",
+"afterbody": 2,
+"mach": 4.24,
+"slope": 2.81,
+"centre_d": 2.17
+},
+{
+"nose": "ogive 3",
+"afterbody": 4,
+"mach": 4.24,
+"slope": 3.11,
+"centre_d": 2.44
+},
+{
+"nose": "ogive 3",
+"afterbody": 6,
+"mach": 4.24,
+"slope": 3.29,
+"centre_d": 2.75
+},
+{
+"nose": "ogive 3",
+"afterbody": 10,
+"mach": 4.24,
+"slope": 3.34,
+"centre_d": 3.12
+},
+{
+"nose": "ogive 3",
+"afterbody": 0,
+"mach": 5.05,
+"slope": 2.01,
+"centre_d": 1.47
+},
+{
+"nose": "ogive 3",
+"afterbody": 2,
+"mach": 5.05,
+"slope": 2.66,
+"centre_d": 2.25
+},
+{
+"nose": "ogive 3",
+"afterbody": 4,
+"mach": 5.05,
+"slope": 2.98,
+"centre_d": 2.75
+},
+{
+"nose": "ogive 3",
+"afterbody": 6,
+"mach": 5.05,
+"slope": 3.16,
+"centre_d": 3.15
+},
+{
+"nose": "ogive 3",
+"afterbody": 10,
+"mach": 5.05,
+"slope": 3.38,
+"centre_d": 3.6
+}
+]
+}

@@ -23,6 +23,7 @@ ALPHA_TOP, ALPHA_EDGE, SLOPE_TOP = 15.0, 0.5, 4.0
 SEGMENTS = ((0.3, 0.8), (0.8, 1.2), (1.2, 2.86), (2.86, 5.05))  # set AA was measured at 5.05
 LABEL_BANDS = {'0.4-1.2': lambda m: m <= 1.2, '1.2-1.5': lambda m: 1.2 <= m < 1.5, '1.5-2.86': lambda m: 1.5 <= m <= 2.86, '2.86-3.9': lambda m: 2.86 < m <= 3.9, '3.9-5.0': lambda m: m > 3.9}
 MACH_EDGE = 0.01
+INTERPOLATION = 0.25  # share of the step between two bare-body readings counted as error of the value between them
 SEEN = 'N'
 REPORT = {'K': 'KLO', 'L': 'KLO', 'O': 'KLO', 'M': 'M', 'V': 'VW', 'W': 'VW', 'X': 'X', 'AA': 'AA', 'AB': 'AB', 'AC': 'AC', 'N': 'N'}
 SAME_SHAPE = 'AB'  # another test of the shape K N1C1: repeats the measurement, not an independent shape
@@ -114,6 +115,23 @@ def partner(points, p):
     return best if best and abs(best['alpha'] - p['alpha']) <= max(p['alpha_reading'] + best['alpha_reading'], 0.05) else None
 
 
+def bare_at(points, p):
+    """Body without wings at the angle of a winged reading: its own point if there is one, else linear between the two neighbours, zero at zero
+    angle by symmetry. A quarter of the step between the neighbours is added to the error; beyond the last neighbour there is no value."""
+    same = partner(points, p)
+    if same:
+        return same
+    alpha = p['alpha']
+    known = sorted(points, key=lambda q: q['alpha'])
+    above = next((q for q in known if q['alpha'] > alpha), None)
+    if above is None or alpha < 0:
+        return None
+    below = next((q for q in reversed(known) if 0 < q['alpha'] < alpha), {**above, 'alpha': 0.0, 'value': 0.0, 'reading': 0.0})
+    share = (alpha - below['alpha']) / (above['alpha'] - below['alpha'])
+    value = below['value'] + share * (above['value'] - below['value'])
+    return {**above, 'alpha': alpha, 'value': value, 'reading': norm(max(above['reading'], below['reading']), INTERPOLATION * (above['value'] - below['value']))}
+
+
 def body_rows(series, end, n_error):
     """C_N, centre of pressure and both slopes of one shape at one Mach number."""
     cn, cm, cp = (sorted(series.get(k, []), key=lambda p: p['alpha']) for k in ('CN', 'Cm', 'CP'))
@@ -181,7 +199,7 @@ def slope_rows(cn, cm, end, n_error):
 
 def wing_rows(winged, bare, end, n_error, slope_rule):
     """C_N added by the wings and its slope; both readings carry their own error."""
-    pairs = [(p, partner(bare, p)) for p in sorted(winged, key=lambda p: p['alpha'])]
+    pairs = [(p, bare_at(bare, p)) for p in sorted(winged, key=lambda p: p['alpha'])]
     pairs = [(p, q) for p, q in pairs if q]
     calc = lambda p: loads(p['shape'], p['mach'], p['alpha'], end, slope_rule)[0]
     both = lambda p, q: norm(point_error(p, end, n_error, slope_rule), point_error(q, end, n_error, slope_rule))
