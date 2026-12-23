@@ -1,7 +1,9 @@
 //! Position and velocity ⇄ classical orbital elements (C115 part 0, Duet D-50).
 //!
 //! The algorithm is that of D. A. Vallado, *Fundamentals of Astrodynamics and
-//! Applications*, Algorithms 9 (RV2COE) and 10 (COE2RV), as written in the
+//! Applications*, Algorithms 9 (RV2COE) and 10 (COE2RV) (3rd ed., 2007,
+//! pp. 121 and 126, Example 2-5, as the code's own reference lines give them;
+//! the book itself was not read, 【找不到】 online), as written in the
 //! author's companion code `rv2coe.m` and `coe2rv.m` (MATLAB, current 2019,
 //! https://celestrak.org/software/vallado/matlab.zip, listed on
 //! https://celestrak.org/software/vallado-sw.php for the fifth edition, 2022):

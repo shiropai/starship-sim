@@ -28,9 +28,11 @@
 //!  3. Physics checks independent of the algorithm: a = −μ/(2ξ), p = h²/μ,
 //!     r_p = p/(1 + e) equals the state's |r| at ν = 0, and the elements of an
 //!     analytic circular orbit are e = 0, a = R.
-//!  4. Example 2-5 of the book itself: 【找不到】 — the book is not online and
-//!     its printed elements could not be read; the script holds only its
-//!     input state. See the PR.
+//!  4. Example 2-5 of the book itself (3rd ed., 2007; rv2coe.m and coe2rv.m
+//!     cite it with Algorithm 9 on p. 121 and Algorithm 10 on p. 126):
+//!     【找不到】 — the book is not online and its printed elements could not
+//!     be read; the script holds only the example's input state, which case 1
+//!     uses. See the PR.
 //!  5. Invalid inputs are errors and no element is NaN.
 //! μ = 3.986004415e14 m³/s² (env::earth::EGM2008_GM, the same value as the
 //! script's mu = 398600.4415 km³/s²); the script's states are in km and km/s.
