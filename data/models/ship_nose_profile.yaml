@@ -1,6 +1,6 @@
 # C28 / C66: Ship V3 nose profile (radius versus distance from the tip),
 # photo estimate. Photo: data/models/dimensions.yaml photos.F15_SHIP_CATCH
-# (official Flight 15 webcast, broadcast 84188 s, T+22:33:34), crop x 900-1320,
+# (official Flight 15 webcast, broadcast 84188 s), crop x 900-1320,
 # y 200-800. Scale: Ship diameter 9 m = 85 px (median over rows 330-415).
 # Method: for each crop row from the tip (row 45) the right-hand silhouette
 # edge (grey level differs from the sky by more than 25) minus the body axis

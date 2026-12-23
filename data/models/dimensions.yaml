@@ -16,15 +16,19 @@ photos:
     view: "from below, slightly oblique; horizontal axis used (least foreshortened)"
   F15_STACK:
     url: https://x.com/i/broadcasts/2brajgZlOKRMka
-    frame: "official Flight 15 webcast, 1080p, broadcast 2950 s (T-0:23): V3 stack on Pad 2, hot-staging ring and grid fins; crop x 830-1030, y 360-520"
+    frame: "official Flight 15 webcast, 1080p, broadcast 2950 s: V3 stack on Pad 2, hot-staging ring and grid fins; crop x 830-1030, y 360-520"
     view: "side view from the ground, camera below the ring (slight upward look)"
   F15_SHIP_CATCH:
     url: https://x.com/i/broadcasts/2brajgZlOKRMka
-    frame: "official Flight 15 webcast, 1080p, broadcast 84188 s (T+22:33:34): drone view of Ship 42 held by the Pad 2 tower arms; crop x 900-1320, y 200-800"
+    frame: "official Flight 15 webcast, 1080p, broadcast 84188 s: drone view of Ship 42 held by the Pad 2 tower arms; crop x 900-1320, y 200-800"
     view: "side view, roughly level, overcast; the forward flap on the left is seen close to planform"
+  F15_SHIP_ORBIT:
+    url: https://x.com/i/broadcasts/2brajgZlOKRMka
+    frame: "official Flight 15 webcast, 1080p, broadcast 84260, 84272, 84276, 84280, 84288, 84296 and 84300 s: drone flying round Ship 42 held by the Pad 2 tower arms"
+    view: "seven directions from one side through windward to the other side, camera level to 30 deg above; distance 95-134 m solved from the frames"
   F15_TOWER:
     url: https://x.com/i/broadcasts/2brajgZlOKRMka
-    frame: "official Flight 15 webcast, 1080p, broadcast 84132 s (T+22:32:38): drone view of the Pad 2 tower holding Ship 42; crop x 780-1080, y 200-1060"
+    frame: "official Flight 15 webcast, 1080p, broadcast 84132 s: drone view of the Pad 2 tower holding Ship 42; crop x 780-1080, y 200-1060"
     view: "oblique from above; one tower face seen nearly face-on; tower base hidden by the overlay"
   F5_CATCH_DRONE:
     url: https://content.spacex.com/cms-assets/assets/Flight5_Booster_Catch_Andy_Drone_20241013_1080_Short_e1547e5356.mp4
@@ -322,3 +326,41 @@ dimensions:
       scale_basis: "Ship diameter 9 m = 56 px at crop row 250, as above"
       measurement: "vertical spacing of the repeated diagonal braces on the visible face (crop rows 383 to 530, 7 braces) = 21 px"
       uncertainty: "1 sigma 0.3 m; the view is oblique from above, which shortens vertical spacings slightly (an underestimate of a few percent)"
+# C107: where the flap plates start on the Ship body, from a camera solution over seven frames (tools/c107_hinge/, method:
+# docs/findings/C107_flap_hinge_method.md section 9; ruling 54 addition). phi: 0 deg = leeward tangent direction,
+# 90 deg = radially outward, increasing to windward; equals 180 deg minus the azimuth of the line from the windward midline.
+# This is the line where the plate meets its fairing. The hinge axis is inside the fairing and was NOT measured.
+# phi and standoff belong together: use one row of `pairs`, never mix rows.
+flap_root_lines:
+  aft:
+    status: photo_estimate
+    photo: F15_SHIP_ORBIT
+    line: "plate meets fairing"
+    pairs:
+      low: { phi_deg: 92.0, standoff_m: 0.33 }
+      nominal: { phi_deg: 95.1, standoff_m: 0.47 }
+      high: { phi_deg: 98.0, standoff_m: 0.61 }
+    scale_basis: "Ship diameter 9 m and length 52 m (vehicle.yaml), used in the camera solution of all seven frames together"
+    uncertainty: "fit gives 95.1 +/- 1.4 deg and 0.47 +/- 0.07 m (1 sigma, chi2 25.4 for 29 degrees of freedom); the ends are 2 sigma; left-right symmetry assumed"
+    x_from_base_m: { lower_end: 0.0, upper_end: [13.0, 13.9] }
+    x_note: "upper end 13.9 m read three times on one frame (rows 660, 659, 659; 0.12 m per 1.5 px), one side only; 13.0 m is ship.aft_flap_root; run both"
+    axis_assumption: "tables take the hinge axis on this line; it may lie up to about 0.5 m further in, so one extra case puts it on the body surface"
+    span_note: "ship.aft_flap_span is measured from the body edge: the plate span is that value minus standoff_m, the tip stays where it is"
+  forward:
+    status: simulated
+    inferred: true
+    photo: F15_SHIP_ORBIT
+    line: "plate meets fairing"
+    pairs:
+      low: { phi_deg: 57.0, standoff_m: 0.0, phi_front_deg: 60.0 }
+      nominal: { phi_deg: 69.0, standoff_m: 0.3, phi_front_deg: 73.0 }
+      high: { phi_deg: 79.0, standoff_m: 0.6, phi_front_deg: 84.0 }
+    range:
+      low_reason: "stand-off 0: the plate cannot start inside the body; phi 62.5 deg minus 2 sigma"
+      high_reason: "stand-off 0.6 m: aft flap of the same ship, 0.47 m plus 2 sigma (analog); phi 74.4 deg plus 2 sigma"
+    derivation: "phi_deg (aft end, 42.2 m from the base) from the camera solution at the given stand-off (chi2 25.0 to 26.4, so the frames do not fix the stand-off); phi_front_deg (47 m) adds the measured turn of the line, 2.9, 4.3 and 5.1 deg for stand-off 0, 0.3 and 0.6 m"
+    uncertainty: "turn of the line in single frames at stand-off 0.3 m: 1.9, 5.1 and 8.1 deg over 4.8 m; left-right symmetry assumed"
+    x_from_base_m: { lower_end: 42.2, upper_end: [48.6, 49.1] }
+    x_note: "root length 6.4 m (light line of the fairing, its front end fades out between 46.6 and 48.6 m) and 6.9 m (ship.forward_flap_root); run both"
+    replace_when: "an official drawing, or a frame that shows the forward fairing edge-on"
+    confirmed_by: "docs/reviews/ruling-2026-12-23-54-flap-hinge.md, addition (pairs at the aft end; phi_front_deg not yet confirmed)"
