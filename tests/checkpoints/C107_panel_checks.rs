@@ -8,6 +8,8 @@
 //! 4. Wrong programs fail these checks: sin and sin³ instead of sin², no
 //!    shading, moments about the wrong station, left and right exchanged,
 //!    Cp_max fixed at 2, a flap force projected with its turn alone.
+//! Pass: closed forms and shading within 0.2 % at the finer mesh; parts and
+//! stored increments sum to the whole within 1e-12; every wrong program fails.
 //! The shapes here are test shapes, not the Ship.
 
 use nalgebra::Vector3;

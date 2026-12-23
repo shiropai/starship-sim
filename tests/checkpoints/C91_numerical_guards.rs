@@ -113,7 +113,7 @@ fn c91_entry_predictor_does_not_extrapolate() {
     // Test inputs: a light, very draggy body (terminal speed about 0.6 m/s)
     // moving level 1.9 km above the flip altitude; step small enough for the
     // drag time constant.
-    let m = EntryModel { mass: 100.0, sref: 100.0, cl: 0.0, cd: 50.0, nose_radius: 1.0, wall_enthalpy: 0.0, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0 };
+    let m = EntryModel { mass: 100.0, sref: 100.0, cl: 0.0, cd: 50.0, nose_radius: 1.0, wall_enthalpy: 0.0, density_scale: 1.0, aero_scale_l: 1.0, aero_scale_d: 1.0, omega_normal: 0.0 };
     let s0 = EntryState { h: 2_000.0, range: 0.0, v: 5.0, gamma: 0.0 };
     let r = try_predict(&s0, 0.0, &m, 100.0, 0.001, &entry_atm()).unwrap();
     println!("C91: stopped state h {:.1} m, v {:.3} m/s, range {:.1} m", r.h, r.v, r.range);

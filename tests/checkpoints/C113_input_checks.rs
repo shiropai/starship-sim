@@ -119,7 +119,7 @@ fn entry_state_args() -> Vec<(&'static str, f64, Dom)> {
 }
 
 fn entry_model(a: &[f64]) -> entry::EntryModel {
-    entry::EntryModel { mass: a[0], sref: a[1], cl: a[2], cd: a[3], nose_radius: a[4], wall_enthalpy: a[5], density_scale: a[6], aero_scale_l: a[7], aero_scale_d: a[8] }
+    entry::EntryModel { mass: a[0], sref: a[1], cl: a[2], cd: a[3], nose_radius: a[4], wall_enthalpy: a[5], density_scale: a[6], aero_scale_l: a[7], aero_scale_d: a[8], omega_normal: a[9] }
 }
 
 fn entry_model_args() -> Vec<(&'static str, f64, Dom)> {
@@ -133,6 +133,7 @@ fn entry_model_args() -> Vec<(&'static str, f64, Dom)> {
         ("density_scale", 1.0, Dom::NonNeg),
         ("aero_scale_l", 1.0, Dom::Any),
         ("aero_scale_d", 1.0, Dom::NonNeg),
+        ("omega_normal", 6.0e-5, Dom::Any),
     ]
 }
 
@@ -279,6 +280,15 @@ fn apis() -> Vec<Api> {
         &cat(&[ascent_state_args(), n_args.clone(), target_args(), veh_pos.clone(), guess_args.clone(), vec![("dt", 1.0, Dom::Pos)]]),
         move |a| ascent::try_solve(&ascent_state(a), &v3(a, 7), &target(&a[10..14]), &veh(a, 14), p4(a, 16), a[20]).map(opt).map_err(e),
     ));
+    let height_args = vec![("height", 200e3, Dom::Any)];
+    v.push(api(
+        "ascent::try_solve_at_height",
+        &cat(&[ascent_state_args(), n_args.clone(), target_args(), height_args, veh_pos.clone(), guess_args.clone(), vec![("dt", 1.0, Dom::Pos)]]),
+        move |a| {
+            let found = ascent::try_solve_at_height(&ascent_state(a), &v3(a, 7), &target(&a[10..14]), a[14], &veh(a, 15), p4(a, 17), a[21]).map_err(e)?;
+            Ok(found.map(|(p, t)| p.iter().copied().chain([t.r_cutoff]).collect()).unwrap_or_default())
+        },
+    ));
     v.push(api(
         "ascent::try_solve_cutoff",
         &cat(&[ascent_state_args(), n_args.clone(), cut_args.clone(), veh_pos.clone(), guess_args.clone(), vec![("dt", 1.0, Dom::Pos)]]),
@@ -325,29 +335,29 @@ fn apis() -> Vec<Api> {
     let atm = entry_atm();
     v.push(api("entry::try_density", &[("h", 80e3, Dom::Any)], move |a| entry::try_density(a[0], &atm).map(|r| vec![r]).map_err(e),
     ));
-    // state 0..4, sigma 4, model 5..14, dt 14
-    let em = |a: &[f64], i: usize| entry_model(&a[i..i + 9]);
+    // state 0..4, sigma 4, model 5..15, dt 15
+    let em = |a: &[f64], i: usize| entry_model(&a[i..i + 10]);
     v.push(api(
         "entry::try_step",
         &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("dt", 1.0, Dom::Pos)]]),
-        move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[14], &atm).map(flat_e).map_err(e),
+        move |a| entry::try_step(&entry_state(a), a[4], &em(a, 5), a[15], &atm).map(flat_e).map_err(e),
     ));
     v.push(api(
         "entry::try_loads",
         &cat(&[entry_state_args(), entry_model_args()]),
         move |a| entry::try_loads(&entry_state(a), &em(a, 4), &atm).map(|l| vec![l.0, l.1]).map_err(e),
     ));
-    // state 0..4, sigma 4, model 5..14, h_flip 14, dt 15
+    // state 0..4, sigma 4, model 5..15, h_flip 15, dt 16
     v.push(api(
         "entry::try_predict",
         &cat(&[entry_state_args(), vec![("sigma", 0.3, Dom::Any)], entry_model_args(), vec![("h_flip", 70e3, Dom::Any), ("dt", 1.0, Dom::Pos)]]),
-        move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[14], a[15], &atm).map(flat_e).map_err(e),
+        move |a| entry::try_predict(&entry_state(a), a[4], &em(a, 5), a[15], a[16], &atm).map(flat_e).map_err(e),
     ));
-    // state 0..4, model 4..13, target 13, h_flip 14
+    // state 0..4, model 4..14, target 14, h_flip 15
     v.push(api(
         "entry::try_guidance",
         &cat(&[entry_state_args(), entry_model_args(), vec![("target", 300e3, Dom::Any), ("h_flip", 70e3, Dom::Any)]]),
-        move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[13], a[14], &atm).map(|b| vec![b]).map_err(e),
+        move |a| entry::try_guidance(&entry_state(a), &em(a, 4), a[14], a[15], &atm).map(|b| vec![b]).map_err(e),
     ));
     // ---- gnc::entry3d ------------------------------------------------------
     let flat3 = |s: entry3d::State3| -> Vec<f64> { s.r.iter().chain(s.v.iter()).copied().collect() };

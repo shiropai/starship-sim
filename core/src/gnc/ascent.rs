@@ -13,7 +13,7 @@
 //! finite-difference Jacobian on an RK4 prediction of the burn.
 
 use crate::check::{self, InputError};
-use crate::env::earth::EGM2008_GM;
+use crate::env::earth::{ecef_to_geodetic, EGM2008_GM};
 use crate::math::{acos, atan2, cos, sin};
 use nalgebra::{Matrix4, Vector3, Vector4};
 
@@ -21,6 +21,15 @@ use nalgebra::{Matrix4, Vector3, Vector4};
 /// guard, not physics): 10⁶ steps is 10⁵ s at dt = 0.1 s, far beyond any
 /// burn, and stops a huge t or a tiny dt from running without end.
 pub const MAX_PREDICT_STEPS: usize = 1_000_000;
+
+/// Change of the cutoff radius [m] at which [`try_solve_at_height`] stops:
+/// far inside the 1 m of ruling 40 section 5, so that a radius corrected at one
+/// guidance cycle and not at the next moves the end state by no more.
+pub const CUTOFF_RADIUS_TOL: f64 = 1e-3;
+
+/// Largest number of solutions of [`try_solve_at_height`] (numerical guard;
+/// the ellipsoid's radius changes by 0.3 % at most, so 2 to 3 suffice).
+pub const MAX_HEIGHT_SOLVES: usize = 10;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Vehicle {
@@ -385,6 +394,32 @@ pub fn try_initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: 
 /// Checked [`solve`]: `Err` for illegal arguments, `Ok(None)` when Newton does not converge.
 pub fn try_solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Result<Option<Vector4<f64>>, InputError> {
     try_solve_cutoff(s, n, &tgt.try_cutoff()?, veh, guess, dt)
+}
+
+/// As [`try_solve`], with the cutoff `height` [m] above the WGS84 ellipsoid
+/// instead of at a fixed radius (ruling 40 section 5): the height is taken at
+/// the predicted cutoff, `tgt.r_cutoff` (only a starting value) is corrected by
+/// what is missing and the burn solved again, until the radius changes by less
+/// than [`CUTOFF_RADIUS_TOL`]. Returns the solution and the target with the
+/// radius it was solved for. The target orbit itself keeps its radii. The
+/// height does not depend on the longitude, so the inertial position serves.
+pub fn try_solve_at_height(s: &State, n: &Vector3<f64>, tgt: &Target, height: f64, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Result<Option<(Vector4<f64>, Target)>, InputError> {
+    check::finite("height", height)?;
+    let (mut tgt, mut p) = (*tgt, guess);
+    for _ in 0..MAX_HEIGHT_SOLVES {
+        let Some(next) = try_solve(s, n, &tgt, veh, p, dt)? else { return Ok(None) };
+        p = next;
+        if !(s.m - veh.mdot * p[3] > 0.0) {
+            return Ok(None);
+        }
+        let end = try_predict(s, &try_frame(s, n)?, &p, p[3], veh, dt)?;
+        let change = height - ecef_to_geodetic(&end.r)?.h;
+        if change.abs() < CUTOFF_RADIUS_TOL {
+            return Ok(Some((p, tgt)));
+        }
+        tgt.r_cutoff += change;
+    }
+    Ok(None)
 }
 
 /// Checked [`solve_cutoff`].

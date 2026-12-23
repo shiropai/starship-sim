@@ -22,7 +22,7 @@
 use crate::check::{finite, positive, InputError};
 use crate::env::earth::{point_mass, zonal_perturbation};
 use crate::env::flight::AirRelative;
-use crate::gnc::ascent::{try_frame, try_initial_guess, try_solve, try_steer, try_target_plane_normal, State, Target, Vehicle};
+use crate::gnc::ascent::{try_frame, try_initial_guess, try_solve_at_height, try_steer, try_target_plane_normal, State, Target, Vehicle};
 use crate::mission::ascent::{Ascent, Calls};
 use crate::mission::sample::{try_sample, try_up, Moment, Push, Sample};
 use nalgebra::{Vector3, Vector4};
@@ -78,7 +78,11 @@ pub enum Drag {
 /// What the flight needs besides the state.
 #[derive(Clone, Copy, Debug)]
 pub struct ShipPlan {
+    /// Target orbit. Its cutoff radius is a starting value, replaced at every
+    /// solution by the one that gives `cutoff_height`.
     pub target: Target,
+    /// Cutoff height above the WGS84 ellipsoid [m].
+    pub cutoff_height: f64,
     /// All engines together, and how many they are.
     pub engines: Vehicle,
     pub engine_count: u32,
@@ -233,7 +237,7 @@ impl ShipFlight {
 
     /// A new solution from the current state; none ends the flight.
     fn try_solve_from(&mut self, guess: Option<Vector4<f64>>) -> Result<(), InputError> {
-        let ShipPlan { target, engines, prediction_step, .. } = &self.plan;
+        let ShipPlan { target, cutoff_height, engines, prediction_step, .. } = &self.plan;
         let s = &self.state;
         self.ascent.count(|c| c.ship_guidance += 1);
         let normal = try_target_plane_normal(&s.r, &s.v, target.inclination)?;
@@ -241,11 +245,12 @@ impl ShipFlight {
             Some(g) => g,
             None => try_initial_guess(s, &normal, target, engines)?,
         };
-        let law = try_solve(s, &normal, target, engines, guess, *prediction_step)?;
+        let found = try_solve_at_height(s, &normal, target, *cutoff_height, engines, guess, *prediction_step)?;
         let frame = try_frame(s, &normal)?;
-        self.solution = law.map(|law| Solution { frame, law, made_at: self.time() });
-        if self.solution.is_none() {
-            self.phase = ShipPhase::NoSolution;
+        self.solution = found.map(|(law, _)| Solution { frame, law, made_at: self.time() });
+        match found {
+            Some((_, target)) => self.plan.target = target,
+            None => self.phase = ShipPhase::NoSolution,
         }
         Ok(())
     }

@@ -2,6 +2,8 @@
 //! shapes written by tools/c107_compare.py into loads of the panel program under
 //! test (starship_core::aero::flapped_body). Pairing, errors and ratios are in the
 //! Python tool. Without C107_REQUESTS only the checks of this file run.
+//! Pass: closed forms of a flap behind a wing plate hold; the comparison itself
+//! has no pass line, it measures the model error (rulings 49 to 53).
 
 use nalgebra::Vector3;
 use serde_json::{json, Value};

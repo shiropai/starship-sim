@@ -1,0 +1,13 @@
+# C127 (Duet D-109): SP-8072 inputs for Super Heavy as flown on Flights 5 and 6
+# (33 Raptor 2). Read by tests/checkpoints/C127_starship_noise.rs; the
+# thrust and exit diameter are read from data/vehicle.yaml at the paths below.
+engine_count: { value: 33, source: "Gee et al. 2025 p. 1 ('33 Raptor engines'); data/vehicle.yaml super_heavy.engine_count" }
+thrust_per_engine: { path: raptor.raptor2.thrust_sl, unit: N, note: "SpaceX 230 tf (S3a in vehicle.yaml)." }
+exit_diameter: { path: raptor.family.exit_diameter_2019, unit: m, flag: 【類比】, note: "2019 Raptor booster engine (FAA Draft PEA Appendix G, Table 1); Raptor 2's own exit diameter is not public." }
+exit_velocity: { value: 3200, unit: m/s, flag: 【推導】, source: "Gee et al. 2025 p. 5: 'U = 3.2 km/s' (exit velocity they assume in eq. 1). SP-8072 asks for the fully expanded exit velocity; no Raptor 2 value is sourced." }
+ground_reflection_db: { value: 6.0, flag: 【推導】, source: "Gee et al. 2025 p. 4: 'measurements made over hard ground (+6 dB re free field)'." }
+altitude_step_m: 1.0
+band_centres: "10^(k/10) Hz, k = 0..33"
+tolerance_db: { value: 4.0, source: "NASA SP-8072 §2.3.1, printed p. 22 (as cited in core/src/acoustics/eldred.rs)" }
+efficiency_primary: { value: 0.01, meaning: "printed eq. (1), W_OA = 0.005 n F U_e = 1.0 % of 1/2 n F U_e (D-49 review 2)" }
+efficiency_secondary: { value: 0.005, meaning: "SP-8072 §2.1.1 most probable value, -3.01 dB on every band" }

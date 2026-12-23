@@ -32,10 +32,11 @@ fn c95_c30_rejects_wrong_noise_models() {
 fn c95_c50_one_sided_band_is_caught() {
     let lim = 358_000.0;
     let one_sided = |q: f64| if 1.25 * q <= lim { "below" } else if q > lim { "above" } else { "within band" };
-    assert_eq!(c95_checks::heat_verdict(1.2 * lim, lim), "within band");
+    for (factor, expected) in [(0.55, "below"), (0.7, "within band"), (1.2, "within band"), (1.5, "above")] {
+        assert_eq!(c95_checks::heat_verdict(factor * lim, lim), expected, "{factor} times the limit");
+    }
     assert_eq!(one_sided(1.2 * lim), "above", "the old one-sided band would not be caught");
-    assert_eq!(c95_checks::heat_verdict(1.4 * lim, lim), "above");
-    assert_eq!(one_sided(1.4 * lim), "above");
+    assert_eq!(one_sided(0.7 * lim), "below", "the old lower side would not be caught");
 }
 
 /// Every verdict and count in the committed C50 report is what the shared
@@ -45,14 +46,18 @@ fn c95_c50_report_verdicts_are_recomputed() {
     let r: serde_json::Value = serde_json::from_str(include_str!("../../data/reports/c50_entry_heat.json")).unwrap();
     let lim = r["heat_limit_W_m2"].as_f64().unwrap();
     let cases = r["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 6);
-    for c in cases {
-        assert_eq!(c["nominal"]["heat_verdict"].as_str().unwrap(), c95_checks::heat_verdict(c["nominal"]["peak_heat_W_m2"].as_f64().unwrap(), lim));
-        let peaks: Vec<f64> = c["monte_carlo"]["peak_heat_W_m2"].as_array().unwrap().iter().map(|q| q.as_f64().unwrap()).collect();
-        assert_eq!(peaks.len() as u64, r["runs_per_case"].as_u64().unwrap());
-        for (key, verdict) in [("heat_below", "below"), ("heat_within_band", "within band"), ("heat_above", "above")] {
-            let n = peaks.iter().filter(|q| c95_checks::heat_verdict(**q, lim) == verdict).count() as u64;
-            assert_eq!(c["monte_carlo"][key].as_u64(), Some(n), "{key}");
+    assert_eq!(cases.len(), 18);
+    for model in ["barrel", "sphere"] {
+        let peak = format!("{model}_peak_heat_W_m2");
+        let heat = r["draw_columns"].as_array().unwrap().iter().position(|c| *c == peak.as_str()).unwrap();
+        for c in cases {
+            assert_eq!(c["nominal"][format!("{model}_heat_verdict")].as_str().unwrap(), c95_checks::heat_verdict(c["nominal"][&peak].as_f64().unwrap(), lim));
+            let peaks: Vec<f64> = c["draws"].as_array().unwrap().iter().map(|d| d[heat].as_f64().unwrap()).collect();
+            assert_eq!(peaks.len() as u64, r["runs_per_case"].as_u64().unwrap());
+            for (key, verdict) in [("below", "below"), ("within_band", "within band"), ("above", "above")] {
+                let n = peaks.iter().filter(|q| c95_checks::heat_verdict(**q, lim) == verdict).count() as u64;
+                assert_eq!(c["monte_carlo"][format!("{model}_heat_{key}")].as_u64(), Some(n), "{model} {key}");
+            }
         }
     }
 }

@@ -166,6 +166,18 @@ name = "C50_entry_guidance"
 path = "../tests/checkpoints/C50_entry_guidance.rs"
 
 [[test]]
+name = "C50_barrel_turbulent"
+path = "../tests/checkpoints/C50_barrel_turbulent.rs"
+
+[[test]]
+name = "C50_feedback"
+path = "../tests/checkpoints/C50_feedback.rs"
+
+[[test]]
+name = "C50_rotation_model"
+path = "../tests/checkpoints/C50_rotation_model.rs"
+
+[[test]]
 name = "C83_config_core"
 path = "../tests/checkpoints/C83_config_core.rs"
 
@@ -214,6 +226,22 @@ name = "C76_swept_cylinder_heating"
 path = "../tests/checkpoints/C76_swept_cylinder_heating.rs"
 
 [[test]]
+name = "C50_nose_stagnation"
+path = "../tests/checkpoints/C50_nose_stagnation.rs"
+
+[[test]]
+name = "C76_axisymmetric_stagnation"
+path = "../tests/checkpoints/C76_axisymmetric_stagnation.rs"
+
+[[test]]
+name = "C76_nose_stagnation"
+path = "../tests/checkpoints/C76_nose_stagnation.rs"
+
+[[test]]
+name = "C76_turbulent_cylinder"
+path = "../tests/checkpoints/C76_turbulent_cylinder.rs"
+
+[[test]]
 name = "C76_rotating_earth"
 path = "../tests/checkpoints/C76_rotating_earth.rs"
 
@@ -252,6 +280,10 @@ path = "../tests/checkpoints/C95_tests_catch_bad_implementations.rs"
 [[test]]
 name = "C107_panel_checks"
 path = "../tests/checkpoints/C107_panel_checks.rs"
+
+[[test]]
+name = "C107_body_table"
+path = "../tests/checkpoints/C107_body_table.rs"
 
 [[test]]
 name = "C107_compare_loads"
@@ -298,6 +330,10 @@ name = "C105_atmosphere_transition"
 path = "../tests/checkpoints/C105_atmosphere_transition.rs"
 
 [[test]]
+name = "C108_radiation"
+path = "../tests/checkpoints/C108_radiation.rs"
+
+[[test]]
 name = "C137_ins_ekf"
 path = "../tests/checkpoints/C137_ins_ekf.rs"
 
@@ -328,6 +364,10 @@ path = "../tests/checkpoints/C133_separation_tp1207.rs"
 [[test]]
 name = "C127_acoustics_eldred"
 path = "../tests/checkpoints/C127_acoustics_eldred.rs"
+
+[[test]]
+name = "C140_bias_spec"
+path = "../tests/checkpoints/C140_bias_spec.rs"
 
 [[test]]
 name = "C93_coeff_table_alloc"
@@ -362,12 +402,20 @@ name = "C105_entry_space_weather"
 path = "../tests/checkpoints/C105_entry_space_weather.rs"
 
 [[test]]
+name = "C105_entry_site_density"
+path = "../tests/checkpoints/C105_entry_site_density.rs"
+
+[[test]]
 name = "C127_plume_mach_disk"
 path = "../tests/checkpoints/C127_plume_mach_disk.rs"
 
 [[test]]
 name = "C133_separation_bell"
 path = "../tests/checkpoints/C133_separation_bell.rs"
+
+[[test]]
+name = "C127_starship_noise"
+path = "../tests/checkpoints/C127_starship_noise.rs"
 
 [[test]]
 name = "C105_flight_environment"

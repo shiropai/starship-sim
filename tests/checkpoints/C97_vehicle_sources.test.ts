@@ -31,6 +31,8 @@ const C97_LOG = /C97 2026-12-11: G-01 row #\d+ .*FAA 2025\/04 Boca Chica Tiered 
 const OTHER_SEARCH: Record<string, RegExp> = {
   'launch_site.pad2_site_latitude': /^G-03 /,
   'launch_site.pad2_site_longitude': /^G-03 /,
+  'flights.flight10.orbit.apogee_altitude': /^Ruling 37 section 6/,
+  'flights.flight10.orbit.inclination': /^Ruling 37 section 6/,
   'flights.flight11.orbit.apogee_altitude': /G-02/,
   'flights.flight11.orbit.inclination': /G-02/,
 };
