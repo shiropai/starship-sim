@@ -1,6 +1,7 @@
 """Runs cases of stage A (cases.py), each in one go; a finished case is not run again. usage: run.py WORKDIR CASE...   e.g. A0 A0b A1; A1r needs the finished A1.
 Limits of ruling 61: 4 programs of one core, 8 GB, 6 hours of wall clock over all calls, low priority. A file WORKDIR/STOP ends everything.
-Nicholas is told before the first run; the file WORKDIR/TOLD must hold the date and time of that."""
+Nicholas is told before the first run; the file WORKDIR/TOLD must hold the date and time of that.
+A5 (ruling 76) needs the file WORKDIR/A5_HOURS: the hours he agreed to for A5 alone, which then replace the limit of 6 hours in all."""
 import os
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ import cases
 HERE = os.path.dirname(os.path.abspath(__file__))
 SU2 = os.path.expanduser('~/Desktop/starship-sim/tools/su2/bin/SU2_CFD')
 MAX_JOBS, MAX_MEMORY, MAX_HOURS = 4, 8.0, 6.0
+TRIAL_STEPS = 100    # of A5b: then its total time is worked out from its speed (ruling 76)
 GB_PER_ELEMENT = 1.67 / 839476   # measured 2026-12-23, first timing run
 SAFETY = 1.5
 
@@ -64,6 +66,28 @@ def used_hours(work, add=0.0):
     return before + add
 
 
+def time_steps_done(path):
+    """Number of whole time steps in the history of a time-accurate run."""
+    if not os.path.exists(path):
+        return 0
+    with open(path) as f:
+        last = f.read().splitlines()[1:]
+    numbers = [int(q.split(',')[0]) for q in last if q.count(',') > 1]
+    return numbers[-1] - numbers[0] if numbers else 0
+
+
+def too_slow(done, hours, planned, agreed):
+    """True once the trial steps are done and the whole run would take longer than agreed."""
+    return done >= TRIAL_STEPS and hours * planned / done > agreed
+
+
+def agreed_hours(work):
+    path = f'{work}/A5_HOURS'
+    if not os.path.exists(path):
+        sys.exit('A5 waits for the word of Nicholas on its hours: no file A5_HOURS (ruling 76)')
+    return float(open(path).read())
+
+
 def stop_all(running, why):
     for p in running.values():
         p.terminate()
@@ -73,18 +97,31 @@ def stop_all(running, why):
 def main(work, names):
     if not os.path.exists(f'{work}/TOLD'):
         sys.exit('Nicholas has not been told yet: no file TOLD')
+    agreed, limit = None, MAX_HOURS
     if any(n in cases.TIME_STEPS for n in names):
-        sys.exit('A5 waits for the approval of its rules and for the word of Nicholas (ruling 72)')
+        if set(names) - set(cases.TIME_STEPS):
+            sys.exit('A5 runs on its own')
+        agreed = agreed_hours(work)
+        limit = used_hours(work) + agreed
+    spent, checked = 0.0, False
     queue, running, failed = list(names), {}, []
     last = time.time()
     while queue or running:
         now = time.time()
+        spent += (now - last) / 3600 if running else 0.0
         hours = used_hours(work, (now - last) / 3600 if running else 0.0)
         last = now
         if os.path.exists(f'{work}/STOP'):
             stop_all(running, 'stopped by the STOP file')
-        if hours > MAX_HOURS:
-            stop_all(running, f'{MAX_HOURS} hours used up')
+        if hours > limit:
+            stop_all(running, f'{limit:.2f} hours used up')
+        if 'A5b' in running and not checked:
+            done, planned = time_steps_done(f'{work}/A5b/history_0.csv'), round(cases.TIME_SPAN / cases.TIME_STEPS['A5b'])
+            if too_slow(done, spent, planned, agreed):
+                stop_all(running, f'A5b would take {spent * planned / done:.1f} hours, agreed {agreed}')
+            if done >= TRIAL_STEPS:
+                checked = True
+                print(f'A5b: {done} time steps in {spent:.2f} hours, {spent * planned / done:.1f} hours in all', flush=True)
         for n, p in list(running.items()):
             if p.poll() is None:
                 continue

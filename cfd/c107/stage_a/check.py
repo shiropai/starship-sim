@@ -6,7 +6,9 @@ import numpy as np
 import cases
 import far_boundary
 import judge
+import judge_a5
 import mesh
+import run
 
 BAD = []
 
@@ -47,7 +49,11 @@ base = 'MUSCL_FLOW= YES\nSLOPE_LIMITER_FLOW= VENKATAKRISHNAN_WANG\n'
 check('A1 replaces its line', 'MUSCL_FLOW= NO' in cases.config(base, 'A1', 500, {}) and 'MUSCL_FLOW= YES' not in cases.config(base, 'A1', 500, {}))
 check('A1r goes back to the settings of A0', 'MUSCL_FLOW= YES' in cases.config(base, 'A1r', 500, {}))
 check('second meshes', cases.mesh_of('A3s2') == 'cut_s2' and cases.mesh_of('A0s2') == 'near_s2' and cases.mesh_of('A1') == 'near')
-check('time steps halve', cases.settings('A5a', 0)['TIME_ITER'] == '502' and cases.settings('A5b', 0)['TIME_ITER'] == '1002' and cases.start_of('A5b') == 'C0')
+check('time steps halve', cases.settings('A5a', 0)['TIME_ITER'] == '502' and cases.settings('A5b', 0)['TIME_ITER'] == '1002' and cases.start_of('A5b') == 'C0w')
+check('A5: the wide mesh', cases.mesh_of('A5a') == 'wide' and cases.mesh_of('A5b') == 'wide')
+check('A5: a time step at -7.7 without the drop is not solved, at -8.4 it is', judge_a5.unsolved(np.array([[-7.0, -7.7]])) == 1.0 and judge_a5.unsolved(np.array([[-7.8, -8.4]])) == 0.0)
+check('A5: 100 of 1000 steps in .5 h are too slow for 4.5 h, in .4 h not', run.too_slow(100, 0.5, 1000, 4.5) and not run.too_slow(100, 0.4, 1000, 4.5))
+check('A5: nothing is said before 100 steps', not run.too_slow(99, 3.0, 1000, 4.5))
 of_c0, first = -1.7 - np.minimum(steps / 500, 2.9), -1.7
 check('C: 4 orders pass', judge.passes(-5.7 - 0 * steps, first, of_c0, first))
 check('C: 3.4 orders are not 1 more than 2.9', not judge.passes(-5.1 - 0 * steps, first, of_c0, first))

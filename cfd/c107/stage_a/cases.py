@@ -8,7 +8,7 @@ SPEED = 6.0 * (1.4 * 287.058 * 60.0) ** 0.5   # free stream [m/s]
 DIAMETER = 1.0
 TIME_SPAN = 50.0       # [D/V], ruling 61
 INNER = 80             # most inner iterations of one time step; it ends earlier once the residual is 2 orders down (ruling 72)
-HISTORY = 2            # time steps a second-order start needs: both are the solution of C0
+HISTORY = 2            # time steps a second-order start needs: both are the solution of C0w
 
 CHANGE = {
     'A0': {}, 'A0b': {}, 'A3': {}, 'A4': {},
@@ -25,8 +25,8 @@ C_CHANGE = {
     'C2': {'SLOPE_LIMITER_FLOW': 'NONE'}, 'C3': {'SLOPE_LIMITER_FLOW': 'NISHIKAWA_R3'},
     'C4': {'NUM_METHOD_GRAD': 'GREEN_GAUSS'}, 'C5': {'SLOPE_LIMITER_FLOW': 'VAN_ALBADA_EDGE'},
 }
-START = {'C1': 'C0', 'A5a': 'C0', 'A5b': 'C0', **{c + e: 'A1' + e for c in ('C0', 'C2', 'C3', 'C4', 'C5') for e in ('', 's2', 'f', 'w', 'ws2', 'wf')}}
-MESH = {'A0b': 'far', 'A3': 'cut', 'A4': 'fine'}
+START = {'C1': 'C0', 'A5a': 'C0w', 'A5b': 'C0w', **{c + e: 'A1' + e for c in ('C0', 'C2', 'C3', 'C4', 'C5') for e in ('', 's2', 'f', 'w', 'ws2', 'wf')}}
+MESH = {'A0b': 'far', 'A3': 'cut', 'A4': 'fine', 'A5a': 'wide', 'A5b': 'wide'}   # A5: ruling 76
 TIME_STEPS = {'A5a': 0.1, 'A5b': 0.05}          # [D/V]
 
 

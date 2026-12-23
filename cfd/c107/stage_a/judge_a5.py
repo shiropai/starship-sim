@@ -1,4 +1,4 @@
-"""Verdict of the time-accurate cases A5a and A5b (docs/findings/C107_3d_plan.md, section 11; ruling 72). Written before any run.
+"""Verdict of the time-accurate cases A5a and A5b (docs/findings/C107_3d_plan.md, section 11; rulings 72 and 76). Written before any run.
 usage: judge_a5.py WORKDIR      reads A5a and A5b      judge_a5.py test      made-up signals only
 Three answers: 'oscillates', 'steady', 'cannot tell' (then the 3-D line is closed as "cause not found"). Times in D/V.
 Every threshold below is the project's own number; none has a source."""
@@ -11,7 +11,9 @@ import cases
 
 FORCES = ('CFx', 'CFz', 'CMy')
 DISCARD = 20.0                    # start-up from the stalled solution, never looked at for the verdict
-INNER_DROP, INNER_LEVEL = 2.0, -7.65   # a time step is solved: 2 orders below its first inner iteration, or 2 orders below where C0 stood
+C0W_STOOD = -6.37                 # mean density residual of the last 500 steps of C0w (results.txt)
+INNER_DROP = 2.0                  # a time step is solved: 2 orders below its first inner iteration, or 2 orders below where C0w stood
+INNER_LEVEL = C0W_STOOD - INNER_DROP
 UNSOLVED = 0.05                   # largest share of unsolved time steps
 FLOOR = 1e-3                      # of the mean: smaller amplitudes and drifts count as none
 SAME_AMPLITUDE, SAME_FREQUENCY = 0.20, 0.10
@@ -136,10 +138,10 @@ def test():
         ('sine, run cut short', 'cannot tell', made_up(lambda t, s, r: wave(t), span=30.0)),
     ]
     bad = 0
-    mixed = np.array([[-4.0, -6.5], [-7.0, -7.7], [-4.0, -5.0], [-5.0, -8.0]])
-    good = by_level_only(mixed) == 0.25 and unsolved(mixed) == 0.25
+    mixed = np.array([[-4.0, -6.5], [-7.8, -8.4], [-4.0, -5.0], [-5.0, -8.0], [-7.0, -7.7]])   # the last one lies below the old level only
+    good = by_level_only(mixed) == 0.2 and unsolved(mixed) == 0.4
     bad += not good
-    print('ok  ' if good else 'FAIL', 'one of four time steps solved by the level only, one not solved')
+    print('ok  ' if good else 'FAIL', 'one of five time steps solved by the level only, two not solved')
     for name, answer, runs in expected:
         got, why = verdict(runs)
         bad += got != answer
@@ -152,7 +154,7 @@ if __name__ == '__main__':
         test()
     found = {n: (*read(f'{sys.argv[1]}/{n}/history_0.csv'), step) for n, step in cases.TIME_STEPS.items()}
     for case, (_, left, _) in found.items():
-        print(f'{case}: {100 * unsolved(left):.1f} % of the time steps not solved, {100 * by_level_only(left):.1f} % solved only by lying below 10^{INNER_LEVEL}')
+        print(f'{case}: {100 * unsolved(left):.1f} % of the time steps not solved, {100 * by_level_only(left):.1f} % solved only by lying below 10^{INNER_LEVEL:.2f}')
     answer, why = verdict(found)
     if answer == 'steady':
         answer = f'steady, which means only: nothing above the floor of {100 * FLOOR:.1f} %'
