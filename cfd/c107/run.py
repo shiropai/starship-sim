@@ -1,5 +1,6 @@
 """Runs the Euler states of set F one after another, resumable. Nothing here reads the wind-tunnel data.
-usage: run.py WORKDIR STATE...   STATE = <m10|p10|...><c|m|f>@<alpha>, e.g. p10c@30.17
+usage: run.py WORKDIR STATE...   STATE = <m10|p10|...><c|m|f>@<alpha>, e.g. p10c@30.17; add +2400 for that many steps instead of 1,200
+(continues the same state) or +hllc for the HLLC flux instead of AUSM (a folder of its own).
 Each state advances in chunks of 600 steps to TOTAL steps; a file WORKDIR/STOP ends everything within seconds, the next call continues
 from the last restart file (written every 100 steps)."""
 import os, subprocess, sys, time
@@ -8,23 +9,28 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHUNK, TOTAL = 600, 1200
 MEMORY = {'c': 1.5, 'm': 3.0, 'f': 6.6}  # GB
 MAX_JOBS, MAX_MEMORY = 4, 14.0
-work, names = sys.argv[1], sys.argv[2:]
+work = sys.argv[1]
+total = {n.removesuffix('+2400'): 2400 if n.endswith('+2400') else TOTAL for n in sys.argv[2:]}
+names = list(total)
 
 
 def parts(name):
     folder = os.path.join(work, name)
     os.makedirs(folder, exist_ok=True)
-    done = [i for i in range(TOTAL // CHUNK) if os.path.exists(f'{folder}/done_{i}')]
+    done = [i for i in range(total[name] // CHUNK) if os.path.exists(f'{folder}/done_{i}')]
     return folder, len(done)
 
 
 def start(name):
     folder, k = parts(name)
-    mesh, alpha = name.split('@')
+    mesh, alpha = name.removesuffix('+hllc').split('@')
     resume = os.path.exists(f'{folder}/restart.dat')
     if resume:
         os.replace(f'{folder}/restart.dat', f'{folder}/solution.dat')
-    text = open(f'{HERE}/euler.cfg').read() + '\n'.join([
+    text = open(f'{HERE}/euler.cfg').read()
+    if name.endswith('+hllc'):
+        text = text.replace('CONV_NUM_METHOD_FLOW= AUSM', 'CONV_NUM_METHOD_FLOW= HLLC')
+    text += '\n'.join([
         f'AOA= {alpha}', f'ITER= {CHUNK}', f'RESTART_SOL= {"YES" if os.path.exists(f"{folder}/solution.dat") else "NO"}',
         'SOLUTION_FILENAME= solution.dat', 'RESTART_FILENAME= restart.dat', 'SURFACE_FILENAME= surface',
         f'CONV_FILENAME= history_{k}_{int(time.time())}', f'MESH_FILENAME= {os.path.abspath(work)}/{mesh}.su2', ''])
@@ -34,7 +40,7 @@ def start(name):
     return subprocess.Popen([SU2, 'run.cfg'], cwd=folder, stdout=log, stderr=log), k
 
 
-queue = [n for n in names if parts(n)[1] < TOTAL // CHUNK]
+queue = [n for n in names if parts(n)[1] < total[n] // CHUNK]
 running = {}
 while queue or running:
     if os.path.exists(f'{work}/STOP'):
@@ -50,7 +56,7 @@ while queue or running:
             continue
         open(f'{work}/{n}/done_{k}', 'w').close()
         print(time.strftime('%H:%M:%S'), 'chunk done', n, k, flush=True)
-        if parts(n)[1] < TOTAL // CHUNK:
+        if parts(n)[1] < total[n] // CHUNK:
             queue.insert(0, n)
     used = sum(MEMORY[n.split('@')[0][-1]] for n in running)
     while queue and len(running) < MAX_JOBS and used + MEMORY[queue[0].split('@')[0][-1]] <= MAX_MEMORY:
