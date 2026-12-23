@@ -1,0 +1,285 @@
+"""C107 part 2d: comparison of the ascent formula with wind-tunnel sets K, L, M, V, W, X, O and N (docs/findings/C107_2d_ascent_method.md,
+sections 4 and 5; rulings 49 to 52, 58 to 63). It measures the size of the model error; it is not a validation.
+
+  python3 tools/c107_ascent.py errors                 table of the reports' own errors, before any coefficient is read
+  python3 tools/c107_ascent.py report POINTS OUTPUT   the comparison; POINTS is a JSON list of readings:
+      {set, shape, mach, item: CN | Cm | CP, alpha, value, reading, alpha_reading, figure}   CP: distance from the nose, body lengths
+
+Set N (its figure 4 was seen early) can only widen a range and is run last. Every result is computed at both ends of the crossflow drag;
+a set is usable only when it is at both.
+"""
+import json
+import math
+import sys
+
+import numpy as np
+
+import c107_ascent_formula as formula
+import c107_ascent_shapes as shapes
+from c107_compare import ERROR_MULTIPLE, FEWEST_POINTS, RATIO_STEP, SHIFT_STEP, USABLE, judge, outward, verdict
+
+ALPHA_TOP, ALPHA_EDGE, SLOPE_TOP = 15.0, 0.5, 4.0
+SEGMENTS = ((0.3, 0.8), (0.8, 1.2), (1.2, 2.86), (2.86, 5.0))
+LABEL_BANDS = {'0.4-1.2': lambda m: m <= 1.2, '1.2-1.5': lambda m: 1.2 <= m < 1.5, '1.5-2.86': lambda m: 1.5 <= m <= 2.86, '2.86-5.0': lambda m: m > 2.86}
+MACH_EDGE = 0.01
+SEEN = 'N'
+REPORT = {'K': 'KLO', 'L': 'KLO', 'O': 'KLO', 'M': 'M', 'V': 'VW', 'W': 'VW', 'X': 'X', 'N': 'N'}
+NOT_INDEPENDENT = 'KLO'
+HIGH_SEGMENT, LAST_WING_MACH = SEGMENTS[-1], 2.0  # wings above Mach 2.86: set O ends at 2.0, so its last Mach number goes with N (ruling 62)
+SHIFTS = ('CP', 'CP slope')
+
+
+def norm(*parts):
+    return math.sqrt(sum(p * p for p in parts))
+
+
+def within(mach, band):
+    return band[0] - MACH_EDGE <= mach <= band[1] + MACH_EDGE
+
+
+def body_name(shape):
+    return shapes.WINGS[shape][0] if shape in shapes.WINGS else shape
+
+
+def loads(shape, mach, alpha, end, slope=formula.wing_slope):
+    """(C_N, C_m) of the bare body, or C_N added by the wings and None."""
+    group = shape.split()[0]
+    b = shapes.SHAPES[body_name(shape)]
+    re = shapes.REYNOLDS[group][mach]
+    if shape in shapes.WINGS:
+        return formula.wing_increment(b, shapes.WINGS[shape][1], mach, alpha, re, slope)[end], None
+    cn, x = formula.body_loads(b, mach, alpha, re)[end]
+    x_ref, unit = shapes.reference(shape)
+    return cn, cn * (x_ref - x) / unit
+
+
+def centre(shape, cn, cm):
+    x_ref, unit = shapes.reference(shape)
+    return (x_ref - cm / cn * unit) / shapes.SHAPES[shape]['length']
+
+
+def centre_error(shape, cn, cm, cn_error, cm_error):
+    _, unit = shapes.reference(shape)
+    return norm(cm_error / cn, cm * cn_error / cn**2) * unit / shapes.SHAPES[shape]['length']
+
+
+def fit(alphas, values):
+    """Least-squares slope per radian and its standard error from the scatter."""
+    x, y = np.radians(alphas), np.array(values)
+    dx = x - x.mean()
+    slope = float(dx @ y / (dx @ dx))
+    rest = y - y.mean() - slope * dx
+    return slope, math.sqrt(float(rest @ rest) / max(len(x) - 2, 1) / float(dx @ dx)), dx / float(dx @ dx)
+
+
+def point_error(p, end, n_error, slope_rule):
+    """Error of one reading: balance, reading and angle of attack times the calculated slope."""
+    k = 0 if p['item'] == 'CN' else 1
+    balance = shapes.balance_error(p['set'], p['mach'], n_error)[k]
+    step = 0.5
+    at = lambda a: total(p['shape'], p['mach'], a, end, slope_rule)[k]
+    steepness = (at(p['alpha'] + step) - at(p['alpha'] - step)) / (2 * step)
+    return norm(balance, p['reading'], norm(shapes.ALPHA_ERROR.get(p['set'], 0.0), p['alpha_reading']) * steepness)
+
+
+def total(shape, mach, alpha, end, slope_rule):
+    """Loads of the shape as it was measured, wings with their body."""
+    if shape not in shapes.WINGS:
+        return loads(shape, mach, alpha, end)
+    added, _ = loads(shape, mach, alpha, end, slope_rule)
+    b = shapes.SHAPES[body_name(shape)]
+    return added + formula.body_loads(b, mach, alpha, shapes.REYNOLDS[shape.split()[0]][mach])[end][0], None
+
+
+def row(p, item, value, calculated, error):
+    kind = 'CP' if item in SHIFTS else item
+    return {'set': p['set'], 'shape': p['shape'], 'mach': p['mach'], 'item': item, 'alpha': p['alpha'], 'value': value, 'calculated': calculated,
+            'error': error, **judge({'item': kind, 'value': value}, calculated, error, False)}
+
+
+def partner(points, p):
+    """The other coefficient, or the body without wings, at the same angle within both reading errors."""
+    best = min(points, key=lambda q: abs(q['alpha'] - p['alpha']), default=None)
+    return best if best and abs(best['alpha'] - p['alpha']) <= max(p['alpha_reading'] + best['alpha_reading'], 0.05) else None
+
+
+def body_rows(series, end, n_error):
+    """C_N, centre of pressure and both slopes of one shape at one Mach number."""
+    cn, cm, cp = (sorted(series.get(k, []), key=lambda p: p['alpha']) for k in ('CN', 'Cm', 'CP'))
+    err = lambda p: point_error(p, end, n_error, formula.wing_slope)
+    calc = lambda p, k: loads(p['shape'], p['mach'], p['alpha'], end)[k]
+    usable = lambda p: -ALPHA_EDGE <= p['alpha'] <= ALPHA_TOP + ALPHA_EDGE
+    out = [row(p, 'CN', p['value'], calc(p, 0), err(p)) for p in cn if usable(p)]
+    for p in (p for p in cn if usable(p) and p['alpha'] > ALPHA_EDGE and p['value'] > 0):
+        other = partner(cm, p)
+        if other:
+            out.append(row(p, 'CP', centre(p['shape'], p['value'], other['value']), centre(p['shape'], calc(p, 0), calc(p, 1)),
+                           centre_error(p['shape'], p['value'], other['value'], err(p), err(other))))
+    for p in (p for p in cp if usable(p) and p['alpha'] > ALPHA_EDGE):
+        cn_calc, _ = loads(p['shape'], p['mach'], p['alpha'], end)
+        balance = shapes.balance_error(p['set'], p['mach'], n_error)[1] * shapes.reference(p['shape'])[1] / shapes.SHAPES[p['shape']]['length'] / cn_calc
+        out.append(row(p, 'CP', p['value'], centre(p['shape'], *loads(p['shape'], p['mach'], p['alpha'], end)), norm(balance, p['reading'])))
+    return out + slope_rows(cn, cm, end, n_error)
+
+
+def fitted(points, k, end, n_error, value=lambda p: p['value'], calc=None):
+    """Measured slope, calculated slope at the same angles, error (larger of balance and reading carried over, and scatter)."""
+    calc = calc or (lambda p: loads(p['shape'], p['mach'], p['alpha'], end)[k])
+    alphas = [p['alpha'] for p in points]
+    slope, scatter, weights = fit(alphas, [value(p) for p in points])
+    carried = norm(*(w * point_error(p, end, n_error, formula.wing_slope) for w, p in zip(weights, points)))
+    return slope, fit(alphas, [calc(p) for p in points])[0], max(scatter, carried)
+
+
+def small(points):
+    chosen = [p for p in points if abs(p['alpha']) <= SLOPE_TOP + ALPHA_EDGE]
+    return chosen if len(chosen) >= FEWEST_POINTS else []
+
+
+def slope_rows(cn, cm, end, n_error):
+    forces, moments = small(cn), small(cm)
+    if not forces:
+        return []
+    p = {**forces[0], 'alpha': 0.0}
+    force = fitted(forces, 0, end, n_error)
+    out = [row(p, 'CN slope', *force)]
+    if moments and force[0] > 0:
+        moment = fitted(moments, 1, end, n_error)
+        out.append(row(p, 'CP slope', centre(p['shape'], force[0], moment[0]), centre(p['shape'], force[1], moment[1]),
+                       centre_error(p['shape'], force[0], moment[0], force[2], moment[2])))
+    return out
+
+
+def wing_rows(winged, bare, end, n_error, slope_rule):
+    """C_N added by the wings and its slope; both readings carry their own error."""
+    pairs = [(p, partner(bare, p)) for p in sorted(winged, key=lambda p: p['alpha'])]
+    pairs = [(p, q) for p, q in pairs if q]
+    calc = lambda p: loads(p['shape'], p['mach'], p['alpha'], end, slope_rule)[0]
+    both = lambda p, q: norm(point_error(p, end, n_error, slope_rule), point_error(q, end, n_error, slope_rule))
+    out = [row(p, 'wing CN', p['value'] - q['value'], calc(p), both(p, q)) for p, q in pairs if -ALPHA_EDGE <= p['alpha'] <= ALPHA_TOP + ALPHA_EDGE]
+    near = [(p, q) for p, q in pairs if abs(p['alpha']) <= SLOPE_TOP + ALPHA_EDGE]
+    if len(near) >= FEWEST_POINTS:
+        alphas = [p['alpha'] for p, _ in near]
+        slope, scatter, weights = fit(alphas, [p['value'] - q['value'] for p, q in near])
+        carried = norm(*(w * both(p, q) for w, (p, q) in zip(weights, near)))
+        out.append(row({**near[0][0], 'alpha': 0.0}, 'wing CN slope', slope, fit(alphas, [calc(p) for p, _ in near])[0], max(scatter, carried)))
+    return out
+
+
+def rows_at(points, end, n_error=0.020, slope_rule=formula.wing_slope):
+    series = {}
+    for p in points:
+        series.setdefault((p['set'], p['shape'], p['mach']), {}).setdefault(p['item'], []).append(p)
+    out = []
+    for (name, shape, mach), items in series.items():
+        if shape in shapes.WINGS:
+            bare = next((s['CN'] for s in (series.get((name, body_name(shape), mach)), series.get(('K', 'K N1C1', mach)) if name == 'O' else None) if s), [])
+            out += wing_rows(items.get('CN', []), bare, end, n_error, slope_rule)
+        elif name != 'O':  # the body of O is that of K and serves only for the difference
+            out += body_rows(items, end, n_error)
+    return out
+
+
+def summary(rows):
+    shift = rows[0]['item'] in SHIFTS
+    kept = [r for r in rows if r['kept']]
+    measured = sum(r['value'] for r in rows)
+    total_ratio = None if shift or not measured else sum(r['calculated'] for r in rows) / measured
+    return {'points': len(rows), 'kept': len(kept), 'mean': sum(r['result'] for r in kept) / len(kept) if kept else None, 'verdict': verdict(rows, shift),
+            'sum_ratio': total_ratio, 'sum_flag': total_ratio is not None and not USABLE[0] <= total_ratio <= USABLE[1]}
+
+
+def verdicts(by_end):
+    """Every set and item, over all Mach numbers and in each segment, at both ends."""
+    out = {}
+    for end, rows in by_end.items():
+        for band in (None, *SEGMENTS):
+            groups = {}
+            for r in rows:
+                if band is None or within(r['mach'], band):
+                    groups.setdefault((r['set'], r['item']), []).append(r)
+            for (name, item), chosen in sorted(groups.items()):
+                out[f"{name} {item} {'all' if band is None else f'{band[0]}-{band[1]}'} {end}"] = summary(chosen)
+    return out
+
+
+def ranges(by_end):
+    """Per item and segment: outermost kept point of the sets not seen early, then what N adds."""
+    out = {}
+    everything = [r for rows in by_end.values() for r in rows if r['kept']]
+    for item in dict.fromkeys(r['item'] for rows in by_end.values() for r in rows):
+        shift = item in SHIFTS
+        for band in SEGMENTS:
+            inside = [r for r in everything if r['item'] == item and within(r['mach'], band)]
+            if item.startswith('wing') and band == HIGH_SEGMENT:
+                inside += [r for r in everything if r['item'] == item and r['set'] != SEEN and r['mach'] == LAST_WING_MACH]
+            distinct = lambda rows: len({(r['shape'], r['mach'], r['alpha']) for r in rows})
+            fresh, seen = [r for r in inside if r['set'] != SEEN], [r for r in inside if r['set'] == SEEN]
+            limits = lambda rows: outward(min(r['result'] for r in rows), max(r['result'] for r in rows), 0.0 if shift else 1.0, SHIFT_STEP if shift else RATIO_STEP)
+            first = limits(fresh) if distinct(fresh) >= FEWEST_POINTS else None
+            final = limits(fresh + seen) if first and seen else first
+            says = None if not seen else 'no unseen set to widen' if not first else 'no contradiction' if final == first else 'widened'
+            out[f'{item} {band[0]}-{band[1]}'] = {'without N': first, 'final': final, 'N': says, 'points': distinct(fresh)}
+    return out
+
+
+def labels(by_end):
+    """How far each band is cross-checked by independent bodies with at least three clear points (ruling 62)."""
+    out = {}
+    rows = [r for r in by_end[formula.ENDS[0]] if r['kept'] and r['set'] != SEEN]
+    for item in dict.fromkeys(r['item'] for r in by_end[formula.ENDS[0]]):
+        for name, holds in LABEL_BANDS.items():
+            count = {}
+            for r in rows:
+                if r['item'] == item and holds(r['mach']):
+                    count[REPORT[r['set']]] = count.get(REPORT[r['set']], 0) + 1
+            have = {k for k, n in count.items() if n >= FEWEST_POINTS}
+            free = have - {NOT_INDEPENDENT}
+            text = 'cross-checked' if len(free) >= 2 else 'no fully independent cross-check' if len(have) >= 2 else 'no cross-check' if have else 'no measurement to compare with'
+            if item.startswith('wing') and not have and name == '2.86-5.0':
+                text = f'no cross-check (set O at Mach {LAST_WING_MACH:g} and N)'
+            out[f'{item} {name}'] = {'label': text, 'clear points': count}
+    return out
+
+
+def analyse(points, **options):
+    by_end = {end: rows_at(points, end, **options) for end in formula.ENDS}
+    found = verdicts(by_end)
+    return {'verdicts': found, 'stops': {k: v['verdict'] for k, v in found.items() if 'stop' in v['verdict'] or v['verdict'] == 'not usable'},
+            'sum flags': [k for k, v in found.items() if v['sum_flag']], 'ranges': ranges(by_end), 'labels': labels(by_end), 'rows': by_end}
+
+
+def error_table():
+    """Lines of the table for the supervisor: what the balance alone allows, from calculated coefficients only."""
+    first = {'K': 'K N2C1', 'L': 'L N7C1C3', 'M': 'M ogive 5+6', 'V': 'V clean', 'W': 'W clean', 'X': 'X 4+3', 'N': 'N 0 fins'}
+    yield 'set | Mach | balance C_N, C_m | C_N at 4, 8, 15 deg | clear from [deg] | slope: value, error with 5 points | centre at 15 deg: error / length'
+    for name, shape in first.items():
+        for mach in shapes.REYNOLDS[name]:
+            e_n, e_m = shapes.balance_error(name, mach)
+            cn = {a: loads(shape, mach, a, 'low') for a in (*range(1, 16),)}
+            clear = next((a for a in cn if cn[a][0] >= ERROR_MULTIPLE * e_n), None)
+            alphas = [-4, -2, 0, 2, 4]
+            slope, _, w = fit(alphas, [loads(shape, mach, a, 'low')[0] for a in alphas])
+            none = name in shapes.NO_STATEMENT
+            yield ' | '.join([name, f'{mach:g}', 'none printed' if none else f'{e_n:.3f}, {e_m:.3f}', ', '.join(f'{cn[a][0]:.2f}' for a in (4, 8, 15)),
+                              '-' if none else str(clear or 'never'), f"{slope:.2f}, {'-' if none else f'{norm(*(w * e_n)):.2f}'}",
+                              '-' if none else f'{centre_error(shape, *cn[15], e_n, e_m):.3f}'])
+
+
+def report(source, output):
+    with open(source) as f:
+        points = json.load(f)
+    result = {'note': 'Model error of the ascent formula, not a validation. Ratios are calculated / measured; centres are calculated - measured in body lengths.',
+              **analyse(points), 'listed only': {'N balance error 0.20': analyse(points, n_error=0.20)['ranges'],
+                                                 'wings with TN 3911 slope': {k: v for k, v in analyse(points, slope_rule=formula.lifting_line_slope)['verdicts'].items() if 'wing' in k}}}
+    with open(output, 'w') as f:
+        json.dump(result, f, indent=1)
+        f.write('\n')
+    print(json.dumps({k: result[k] for k in ('stops', 'sum flags', 'ranges', 'labels')}, indent=1))
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'errors':
+        print('\n'.join(error_table()))
+    else:
+        report(*sys.argv[2:4])
