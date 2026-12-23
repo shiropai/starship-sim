@@ -1,0 +1,237 @@
+{
+ "_doc": "Resolved vertices of data/reference/ocean_limits/s23_indian_ocean.json (written by tools/c105_entry_site_density.py). edge is the kind of the edge from this vertex to the next.",
+ "natural_earth_sha256": "e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc",
+ "vertices": [
+  {
+   "name": "Ras Hafun, eastern extreme",
+   "kind": "ne_rule",
+   "edge": "land",
+   "lon": 51.417038,
+   "lat": 10.433333
+  },
+  {
+   "name": "inland Somalia",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 47.0,
+   "lat": 7.0
+  },
+  {
+   "name": "inland Kenya",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 38.0,
+   "lat": 2.0
+  },
+  {
+   "name": "inland Zambia",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 30.0,
+   "lat": -10.0
+  },
+  {
+   "name": "inland South Africa",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 22.0,
+   "lat": -30.0
+  },
+  {
+   "name": "Cape Agulhas on 20° E",
+   "kind": "ne_rule",
+   "edge": "meridian",
+   "lon": 20.0,
+   "lat": -34.821954
+  },
+  {
+   "name": "20° E at the South Pole",
+   "kind": "pole",
+   "edge": "land",
+   "lon": 20.0,
+   "lat": -90.0
+  },
+  {
+   "name": "146°55' E at the South Pole",
+   "kind": "pole",
+   "edge": "meridian",
+   "lon": 146.916667,
+   "lat": -90.0
+  },
+  {
+   "name": "South East Cape, Tasmania, on 146°55' E",
+   "kind": "ne_rule",
+   "edge": "coast",
+   "lon": 146.916667,
+   "lat": -43.64129
+  },
+  {
+   "name": "South West Cape, Tasmania",
+   "kind": "ne_rule",
+   "edge": "line",
+   "lon": 146.024181,
+   "lat": -43.552504
+  },
+  {
+   "name": "West Cape Howe, Australia",
+   "kind": "s23",
+   "edge": "land",
+   "lon": 117.616667,
+   "lat": -35.133333
+  },
+  {
+   "name": "inland Western Australia 1",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 119.0,
+   "lat": -30.0
+  },
+  {
+   "name": "inland Western Australia 2",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 120.0,
+   "lat": -24.0
+  },
+  {
+   "name": "inland Kimberley",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 125.0,
+   "lat": -19.0
+  },
+  {
+   "name": "Cape Londonderry",
+   "kind": "s23",
+   "edge": "line",
+   "lon": 126.916667,
+   "lat": -13.783333
+  },
+  {
+   "name": "Roti Island, southwest point",
+   "kind": "s23",
+   "edge": "line",
+   "lon": 122.8,
+   "lat": -10.933333
+  },
+  {
+   "name": "Poeloe Dana",
+   "kind": "s23",
+   "edge": "line",
+   "lon": 121.283333,
+   "lat": -10.816667
+  },
+  {
+   "name": "Tanjong Ngoendjoe, southern extreme of Sumba",
+   "kind": "ne_rule",
+   "edge": "coast",
+   "lon": 120.182628,
+   "lat": -10.324233
+  },
+  {
+   "name": "Tanjong Karosso, western point of Sumba",
+   "kind": "ne_rule",
+   "edge": "line",
+   "lon": 118.935395,
+   "lat": -9.553399
+  },
+  {
+   "name": "Toro Doro, Sumbawa",
+   "kind": "s23",
+   "edge": "coast",
+   "lon": 118.5,
+   "lat": -8.883333
+  },
+  {
+   "name": "Tanjong Mangkoen, southwest extreme of Sumbawa",
+   "kind": "s23",
+   "edge": "line",
+   "lon": 116.716667,
+   "lat": -9.016667
+  },
+  {
+   "name": "Lombok, southernmost point",
+   "kind": "ne_rule",
+   "edge": "line",
+   "lon": 116.403087,
+   "lat": -8.954197
+  },
+  {
+   "name": "Bali, southernmost point",
+   "kind": "ne_rule",
+   "edge": "line",
+   "lon": 115.1574,
+   "lat": -8.851821
+  },
+  {
+   "name": "Tanjong Bantenan, southeastern extreme of Java",
+   "kind": "ne_rule",
+   "edge": "land",
+   "lon": 114.555349,
+   "lat": -8.777927
+  },
+  {
+   "name": "inland central Java",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 110.0,
+   "lat": -7.5
+  },
+  {
+   "name": "Java Hoofd",
+   "kind": "s23",
+   "edge": "line",
+   "lon": 105.2,
+   "lat": -6.766667
+  },
+  {
+   "name": "Vlakke Hoek",
+   "kind": "s23",
+   "edge": "land",
+   "lon": 104.583333,
+   "lat": -5.916667
+  },
+  {
+   "name": "inland Sumatra 1",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 102.0,
+   "lat": -2.0
+  },
+  {
+   "name": "inland Sumatra 2",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 99.5,
+   "lat": 2.0
+  },
+  {
+   "name": "inland Aceh",
+   "kind": "inland",
+   "edge": "land",
+   "lon": 97.0,
+   "lat": 4.5
+  },
+  {
+   "name": "Pulau Breueh, north point",
+   "kind": "s23",
+   "edge": "line",
+   "lon": 95.066667,
+   "lat": 5.733333
+  },
+  {
+   "name": "Dondra Head, southern point of Ceylon",
+   "kind": "ne_rule",
+   "edge": "line",
+   "lon": 80.590831,
+   "lat": 5.923733
+  },
+  {
+   "name": "Addu Atoll, southern extremity",
+   "kind": "ne_rule",
+   "edge": "line",
+   "lon": 73.172537,
+   "lat": -0.688572
+  }
+ ]
+}

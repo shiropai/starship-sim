@@ -1,0 +1,69 @@
+# C127 (Duet D-109): Starship Super Heavy far-field launch noise, measured,
+# from Gee, Pulsipher, Kellison and Hart (2025), used to check the SP-8072
+# module (core/src/acoustics/eldred.rs, D-49). Values are quoted; nothing is
+# fitted to them. Page numbers are the paper's own ("Page n of 8").
+source:
+  title: "K. L. Gee, N. L. Pulsipher, M. S. Kellison and G. W. Hart, Measuring the world's most powerful rocket: Noise from Starship Super Heavy, Proceedings of ACOUSTICS 2025 (Australian Acoustical Society), 12-14 November 2025, Joondalup, Australia, paper 126"
+  url: "https://www.acoustics.asn.au/conference_proceedings/AAS2025/papers/p126.pdf"
+  retrieved: "2026-12-22T04:23:13Z"
+  bytes: 1606584
+  sha256: "af20b6f55fdce4e835764009b8e9a71a15f7cd88a8d0c319bdfe71d0c4030c4a"
+  pages: 8
+  licence: "待查證: no copyright or licence statement in the PDF; only values and short quotes are stored, the PDF is not."
+vehicle_flown: "Super Heavy with 33 Raptor 2 engines, ~74 MN at liftoff (p. 1, Section 1). Not V3, not Raptor 3: this is a validation of the method on the flights that were measured."
+stations:
+  # OASPL_max: maximum unweighted overall sound pressure level, dB re 20 uPa,
+  # microphones inverted above a plastic ground plate (p. 2, Section 2).
+  - id: r1km_flight6
+    horizontal_range_m: 1000
+    flight: 6
+    oaspl_max_db: 145.7
+    page: 5
+    quote: "the expected OASPLmax at a horizontal range of 1 km is 145.6 dB. This is excellent agreement with the measured levels of 145.7 dB."
+    flight_note: "Fig. 5(a) (p. 5) shows only Flight 6 points at 1 km; Flight 5 stations were 10-35.5 km (p. 2)."
+  - id: r5km_flight6
+    horizontal_range_m: 5000
+    flight: 6
+    oaspl_max_db: 131.5
+    page: 5
+    quote: "Moving out to 5 km, the expected OASPLmax is 132.2 dB, whereas the measured level is 131.5 dB."
+    flight_note: "Fig. 5(a) shows only Flight 6 points near 5 km."
+  - id: r10km_flight5
+    horizontal_range_m: 10000
+    flight: 5
+    oaspl_max_db: 125.2
+    page: 5
+    quote: "Finally, at 10 km, the predicted OASPLmax is 125.6 dB whereas the Flight 5 measured levels are 125.2 dB."
+    context: "Same page: 'Flight 6's measured levels were nearly 3 dB lower at 10 km, likely due to meteorology (Gee, 2025).' Reported, not a criterion."
+spectrum:
+  horizontal_range_m: 10500
+  station: "station 13 (p. 2, Fig. 2)"
+  peak_band_low_hz: 4
+  peak_band_high_hz: 16
+  page: 5
+  quote: "At 10.5 km, the broad spectral peak falls between 4 and 16 Hz and is fairly consistent across the three launches."
+  what: "maximum one-third octave band spectra (within 3 dB of the maximum overall level), Flights 5, 6 and 9 (p. 5, Section 5)"
+paper_model:
+  # Not used in the check (it is the paper's own model, fitted on these
+  # flights); listed so the two are not confused (G-30 review 1).
+  equation: "OASPLmax = 10 log10(eta F U / r^2) + 117 dB  (eq. 1, p. 5)"
+  eta: 0.0035
+  thrust_n: 74.0e6
+  exit_velocity_m_s: 3200
+  note: "eta is acoustic over mechanical power (p. 5). G-30 review 1: 132.2 dB at 5 km is not what eq. 1 gives (131.7 dB); use the measured 131.5 dB."
+averaging_time:
+  # Corrected 2026-12-22 (D-109 review 1, item 1). The earlier text said the
+  # averaging time was not stated; page 2 states it.
+  definition: "1-s: p. 2, Section 3: 'Along with the pressure in pascals is the 1-s running overall sound pressure level (OASPL) in decibels.' and 'the maximum 1-s OASPL, OASPLmax is similar'. The p. 5 values carry no separate averaging time."
+  unexplained_difference: "Within the paper, Flight 5 is 125.2 dB at 10 km (p. 5) and about 121 dB at 10.5 km (p. 2). Spherical spreading over 10 to 10.5 km explains 20 log10(10.5/10) = 0.4 dB, leaving about 3.8 dB unexplained, as large as the 4 dB tolerance."
+report_only_stations:
+  # Added 2026-12-22 after the results (D-109 review 1, item 2): compared and
+  # reported, not part of the pass or fail decision.
+  - id: r10_5km_station13
+    horizontal_range_m: 10500
+    flights: [5, 6]
+    oaspl_max_db: 121
+    approximate: true
+    page: 2
+    quote: "However, the maximum 1-s OASPL, OASPLmax is similar: Flight 9 briefly had the greatest level of around 123 dB whereas Flights 5 and 6 were both approximately 121 dB."
+    flight9_db: 123
