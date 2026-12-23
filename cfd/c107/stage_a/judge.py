@@ -1,6 +1,7 @@
 """Verdict of a case of stage A: residual drop, where the residual sits, and the normal Mach number on the outlet (ruling 61).
 usage: judge.py WORKDIR CASE...     Converged: the largest density residual of the last 500 steps is 3 orders below the first step
-and the residual does not rise over those steps."""
+and the residual does not rise over those steps. A run that goes back to the settings of A0 (name ending in r) starts from a
+converged solution, so its drop counts from the first step of A0 (ruling 62)."""
 import csv
 import glob
 import sys
@@ -23,12 +24,12 @@ def residuals(folder):
     return np.array(out)
 
 
-def converged(log_residual):
-    """(verdict, drop in orders, slope over the tail in orders per 500 steps)"""
+def converged(log_residual, start=None):
+    """(verdict, drop in orders below `start` or else the first step, slope over the tail in orders per 500 steps)"""
     if len(log_residual) < 2 * TAIL or not np.all(np.isfinite(log_residual)):
         return False, float('nan'), float('nan')
     tail = log_residual[-TAIL:]
-    drop = log_residual[0] - tail.max()
+    drop = (log_residual[0] if start is None else start) - tail.max()
     slope = np.polyfit(np.arange(TAIL), tail, 1)[0] * TAIL
     return bool(drop >= ORDERS and slope <= 0.05), drop, slope
 
@@ -63,8 +64,15 @@ def field(folder, name='restart.csv'):
 
 
 def report(work, name):
-    ok, drop, slope = converged(residuals(f'{work}/{name}'))
-    print(f'{name}: {"converged" if ok else "NOT converged"}, drop {drop:.2f} orders, slope {slope:+.3f} per {TAIL} steps')
+    log_residual = residuals(f'{work}/{name}')
+    if name.endswith('r'):
+        first = residuals(f'{work}/A0')
+        ok, drop, slope = converged(log_residual, first[0])
+        print(f'{name}: {"STAYS converged" if ok else "back to a stall"} with the settings of A0, {drop:.2f} orders below the first step of A0, slope {slope:+.3f}')
+        print(f'   last {TAIL} steps: mean {log_residual[-TAIL:].mean():.2f}; A0 stood at {first[-TAIL:].mean():.2f}')
+    else:
+        ok, drop, slope = converged(log_residual)
+        print(f'{name}: {"converged" if ok else "NOT converged"}, drop {drop:.2f} orders, slope {slope:+.3f} per {TAIL} steps')
     q = field(f'{work}/{name}')
     points = np.stack([q['x'], q['y'], q['z']], axis=1)
     velocity = np.stack([q[f'Momentum_{c}'] / q['Density'] for c in 'xyz'], axis=1)

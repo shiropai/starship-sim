@@ -20,6 +20,8 @@ check('a clean drop of 5 orders passes', judge.converged(-1.7 - np.minimum(steps
 check('a stall after 2.4 orders fails', not judge.converged(-1.7 - np.minimum(steps / 500, 2.4))[0])
 check('a residual that comes back up fails', not judge.converged(-1.7 - np.minimum(steps / 500, 5.0) + np.maximum(steps - 3500, 0) / 400)[0])
 check('nan fails', not judge.converged(np.where(steps > 3000, np.nan, -5.0))[0])
+check('back to A0 and still at -6.7 counts as converged', judge.converged(np.full(2000, -6.7), start=-1.7)[0])
+check('back to A0 and up to a stall at -4.1 does not', not judge.converged(np.minimum(-6.7 + np.arange(2000) / 300, -4.1), start=-1.7)[0])
 square = np.array([[3.0, 0, 0], [3, 1, 0], [3, 1, 1], [3, 0, 1]])
 faces = np.array([[0, 1, 2], [0, 2, 3]])
 fast = np.array([[2.0, 0, 0]] * 4)

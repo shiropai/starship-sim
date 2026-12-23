@@ -75,6 +75,8 @@ def stop_all(running, why):
 def main(work, names):
     if not os.path.exists(f'{work}/TOLD'):
         sys.exit('Nicholas has not been told yet: no file TOLD')
+    if any(n in cases.TIME_STEPS for n in names):
+        sys.exit('A5 needs its verdict written down and committed first (ruling 62)')
     queue, running, failed = list(names), {}, []
     last = time.time()
     while queue or running:
