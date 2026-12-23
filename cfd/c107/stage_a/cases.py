@@ -6,7 +6,8 @@ STEPS = 4000   # in one go: a restart sets the CFL number back and the residual 
 SPEED = 6.0 * (1.4 * 287.058 * 60.0) ** 0.5   # free stream [m/s]
 DIAMETER = 1.0
 TIME_SPAN = 50.0       # [D/V], ruling 61
-INNER = 40             # inner iterations of each time step, fixed
+INNER = 80             # most inner iterations of one time step; it ends earlier once the residual is 2 orders down (ruling 72)
+HISTORY = 2            # time steps a second-order start needs: both are the solution of C0
 
 CHANGE = {
     'A0': {}, 'A0b': {}, 'A3': {}, 'A4': {},
@@ -23,7 +24,7 @@ C_CHANGE = {
     'C2': {'SLOPE_LIMITER_FLOW': 'NONE'}, 'C3': {'SLOPE_LIMITER_FLOW': 'NISHIKAWA_R3'},
     'C4': {'NUM_METHOD_GRAD': 'GREEN_GAUSS'}, 'C5': {'SLOPE_LIMITER_FLOW': 'VAN_ALBADA_EDGE'},
 }
-START = {'C1': 'C0', **{c + e: 'A1' + e for c in ('C0', 'C2', 'C3', 'C4', 'C5') for e in ('', 's2', 'f')}}
+START = {'C1': 'C0', 'A5a': 'C0', 'A5b': 'C0', **{c + e: 'A1' + e for c in ('C0', 'C2', 'C3', 'C4', 'C5') for e in ('', 's2', 'f')}}
 MESH = {'A0b': 'far', 'A3': 'cut', 'A4': 'fine'}
 TIME_STEPS = {'A5a': 0.1, 'A5b': 0.05}          # [D/V]
 
@@ -49,8 +50,9 @@ def settings(name, step_count):
     """Lines that replace those of base.cfg for `name`."""
     if name in TIME_STEPS:
         count = round(TIME_SPAN / TIME_STEPS[name])
-        return {'TIME_DOMAIN': 'YES', 'TIME_MARCHING': 'DUAL_TIME_STEPPING-2ND_ORDER', 'TIME_ITER': str(count), 'INNER_ITER': str(INNER),
-                'TIME_STEP': f'{TIME_STEPS[name] * DIAMETER / SPEED:.8e}', 'MAX_TIME': f'{TIME_SPAN * DIAMETER / SPEED * 1.01:.8e}'}
+        return {**C_BASE, 'TIME_DOMAIN': 'YES', 'TIME_MARCHING': 'DUAL_TIME_STEPPING-2ND_ORDER', 'TIME_ITER': str(count + HISTORY), 'RESTART_ITER': str(HISTORY), 'INNER_ITER': str(INNER),
+                'CONV_FIELD': 'REL_RMS_DENSITY', 'CONV_RESIDUAL_MINVAL': '-2',
+                'TIME_STEP': f'{TIME_STEPS[name] * DIAMETER / SPEED:.8e}', 'MAX_TIME': f'{TIME_SPAN * DIAMETER / SPEED * 1.1:.8e}'}
     if name.endswith('r'):
         return {'ITER': str(step_count)}
     change = {**C_BASE, **C_CHANGE[bare(name)]} if bare(name) in C_CHANGE else CHANGE[bare(name)]

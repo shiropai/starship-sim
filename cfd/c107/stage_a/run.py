@@ -39,7 +39,8 @@ def start(work, name):
     if follows:
         if not finished(f'{work}/{follows}'):
             sys.exit(f'{name} needs the finished solution of {follows}')
-        shutil.copy(f'{work}/{follows}/restart.dat', f'{folder}/solution.dat')
+        for copy in ([f'solution_{i:05d}.dat' for i in range(cases.HISTORY)] if name in cases.TIME_STEPS else ['solution.dat']):
+            shutil.copy(f'{work}/{follows}/restart.dat', f'{folder}/{copy}')
     extra = {'MESH_FILENAME': f'{os.path.abspath(work)}/{cases.mesh_of(name)}.su2', 'RESTART_SOL': 'YES' if follows else 'NO',
              'SOLUTION_FILENAME': 'solution.dat', 'RESTART_FILENAME': 'restart.dat', 'CONV_FILENAME': 'history_0'}
     if name in cases.TIME_STEPS:
@@ -73,7 +74,7 @@ def main(work, names):
     if not os.path.exists(f'{work}/TOLD'):
         sys.exit('Nicholas has not been told yet: no file TOLD')
     if any(n in cases.TIME_STEPS for n in names):
-        sys.exit('A5 needs its verdict written down and committed first (ruling 62)')
+        sys.exit('A5 waits for the approval of its rules and for the word of Nicholas (ruling 72)')
     queue, running, failed = list(names), {}, []
     last = time.time()
     while queue or running:

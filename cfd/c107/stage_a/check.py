@@ -45,7 +45,7 @@ base = 'MUSCL_FLOW= YES\nSLOPE_LIMITER_FLOW= VENKATAKRISHNAN_WANG\n'
 check('A1 replaces its line', 'MUSCL_FLOW= NO' in cases.config(base, 'A1', 500, {}) and 'MUSCL_FLOW= YES' not in cases.config(base, 'A1', 500, {}))
 check('A1r goes back to the settings of A0', 'MUSCL_FLOW= YES' in cases.config(base, 'A1r', 500, {}))
 check('second meshes', cases.mesh_of('A3s2') == 'cut_s2' and cases.mesh_of('A0s2') == 'near_s2' and cases.mesh_of('A1') == 'near')
-check('time steps halve', cases.settings('A5a', 0)['TIME_ITER'] == '500' and cases.settings('A5b', 0)['TIME_ITER'] == '1000')
+check('time steps halve', cases.settings('A5a', 0)['TIME_ITER'] == '502' and cases.settings('A5b', 0)['TIME_ITER'] == '1002' and cases.start_of('A5b') == 'C0')
 of_c0, first = -1.7 - np.minimum(steps / 500, 2.9), -1.7
 check('C: 4 orders pass', judge.passes(-5.7 - 0 * steps, first, of_c0, first))
 check('C: 3.4 orders are not 1 more than 2.9', not judge.passes(-5.1 - 0 * steps, first, of_c0, first))
