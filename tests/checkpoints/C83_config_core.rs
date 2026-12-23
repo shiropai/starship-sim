@@ -14,11 +14,11 @@ fn c83_default_is_v3_block2_internal() {
     assert_eq!(doc["configs"]["default"].as_str(), Some("v3"));
     let mut sim = Sim::new();
     let mut snap = vec![0.0; SNAPSHOT_LEN];
-    sim.snapshot_into(&mut snap);
+    sim.try_snapshot_into(&mut snap).unwrap();
     assert_eq!(sim.config(), CONFIG_V3);
     assert_eq!(snap[3], CONFIG_V3 as f64);
     assert!(sim.set_config(CONFIG_BLOCK2));
-    sim.snapshot_into(&mut snap);
+    sim.try_snapshot_into(&mut snap).unwrap();
     assert_eq!(snap[3], CONFIG_BLOCK2 as f64);
     assert!(!sim.set_config(7));
     assert_eq!(sim.config(), CONFIG_BLOCK2);

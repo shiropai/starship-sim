@@ -25,10 +25,6 @@ literals:
   core/src/aero/newtonian.rs:
     "4.0": { count: 1, kind: math, why: "Rayleigh pitot formula for Cp,max (C14)" }
   core/src/env/constants.rs:
-    "1.08263e-3": { count: 1, kind: sourced, ref: "vehicle.yaml earth.j2 (C03 checks equality)" }
-    "3.986004418e14": { count: 1, kind: sourced, ref: "vehicle.yaml earth.mu" }
-    "6_378_137.0": { count: 1, kind: sourced, ref: "vehicle.yaml earth.equatorial_radius" }
-    "7.292115e-5": { count: 1, kind: sourced, ref: "vehicle.yaml earth.rotation_rate" }
     "9.80665": { count: 1, kind: sourced, ref: "Standard gravity, defined value (CGPM 1901; US1976 eq. constants)" }
     "5.670374419e-8": { count: 1, kind: sourced, ref: "Stefan–Boltzmann constant, CODATA 2018 exact (NIST CODATA)" }
   core/src/env/dispersion.rs:
@@ -71,7 +67,7 @@ literals:
     "0.25": { count: 1, kind: math, why: "Square of the mean horizontal speed ((v0 + v1)/2)^2 in the centrifugal term of the guidance initial guess (review 12 R12-1)" }
     "10.0": { count: 2, kind: numerical, why: "Residual scaling of the guidance solver (speed, radial speed)" }
     "100.0": { count: 1, kind: numerical, why: "Residual scaling (flight-path angle)" }
-    "1e-3": { count: 1, kind: numerical, why: "Finite-difference step (time-to-go)" }
+    "1e-3": { count: 2, kind: numerical, why: "Finite-difference step (time-to-go); tolerance of the cutoff radius [m] when the cutoff is at a height above the ellipsoid (ruling 40)" }
     "1e-6": { count: 2, kind: numerical, why: "Finite-difference step / convergence tolerance" }
     "1e-9": { count: 1, kind: numerical, why: "Newton convergence tolerance" }
     "1e3": { count: 1, kind: unit, why: "m → km residual scaling" }
@@ -80,6 +76,7 @@ literals:
     "3.0": { count: 2, kind: math, why: "Discrete white-noise process covariance (dt³/3)" }
     "6.0": { count: 1, kind: math, why: "dt³/6 term (C30)" }
   core/src/gnc/entry3d.rs:
+    "20_000.0": { count: 1, kind: numerical, why: "Longest predicted flight [s], ten times the longest entry of C50: a guard against a flight that never comes down, returned as an error" }
     "6.0": { count: 2, kind: math, why: "RK4 weights (1/6)" }
   core/src/gnc/entry.rs:
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
@@ -89,9 +86,9 @@ literals:
     "6.0": { count: 5, kind: math, why: "RK4 weight 1/6" }
   core/src/raptor/calibration.rs:
     "3.6": { count: 1, kind: sourced, ref: "Raptor family O/F 3.6 (S3, FAA Appendix G); vehicle.yaml raptor.family.mixture_ratio; RVac CF taken at it (C89)" }
-    "1e-12": { count: 1, kind: numerical, why: "Bisection tolerance" }
+    "1e-12": { count: 2, kind: numerical, why: "Bisection tolerance" }
     "1e-4": { count: 1, kind: numerical, why: "Relative finite-difference step for log sensitivities" }
-    "1e5": { count: 1, kind: unit, why: "Pa → bar" }
+    "1e5": { count: 3, kind: unit, why: "Pa → bar, and the table's pressure range bar → Pa" }
   core/src/raptor/arclength.rs:
     "1.3": { count: 1, kind: numerical, why: "Arclength step growth after a converged corrector" }
     "1e-11": { count: 1, kind: numerical, why: "Newton corrector convergence (largest update)" }
@@ -123,6 +120,10 @@ literals:
     "1e-9": { count: 1, kind: numerical, why: "Mass-conservation residual limit (spec §13.5)" }
   core/src/sensors.rs:
     "1e-12": { count: 1, kind: numerical, why: "Zero-noise guard" }
+  core/src/thermo/radiation.rs:
+    "1.0e6": { count: 1, kind: unit, why: "W per MW (TM-102652 tables give Qr in MW/m^2); table values are in data/reference/c108/tm102652_tables.csv via include_str!" }
+    "1.0e3": { count: 1, kind: unit, why: "m/s per km/s (TM-102652 velocities in km/s)" }
+    "1.0e-2": { count: 1, kind: unit, why: "m per cm (TM-102652 shock standoff in cm)" }
   core/src/thermo/stagnation.rs:
     "0.1113": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.sutton_graves_k_air (NASA TR R-376 Table II)" }
     "101_325.0": { count: 1, kind: unit, why: "Pa per atm (Sutton–Graves uses atm)" }
@@ -144,6 +145,19 @@ literals:
     "900.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage length (Re_theta/Me)(L/delta) = 900 (C108)" }
     "100.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage depth (Re_theta/Me)(D/delta) = 100 (C108)" }
     "150.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 3: NASP-era smooth-wall criterion Re_theta = 150 Me (range 150-300; named option only) (C108)" }
+  core/src/thermo/attachment_line.rs:
+    "0.7": { count: 1, kind: sourced, ref: "NASA TR R-104 (1961) symbol list p. 2: Prandtl number 0.7 used in all calculations (C76)" }
+    "0.0228": { count: 1, kind: sourced, ref: "NASA TR R-104 p. 7: a = 0.0228, n = 4 in the Blasius skin-friction law (C76)" }
+    "49.0": { count: 1, kind: sourced, ref: "NASA TR R-104 eq. (2) p. 7, eq. (A10) p. 19: E/delta = 49/376 (C76)" }
+    "376.0": { count: 1, kind: sourced, ref: "NASA TR R-104 eq. (2) p. 7, eq. (A10) p. 19: E/delta = 49/376 (C76)" }
+    "250.0": { count: 1, kind: sourced, ref: "NASA TM-1998-112224 (NTRS 19980037838) p. 11: transition begins at R* = 250 with a gross disturbance (C76)" }
+    "650.0": { count: 1, kind: sourced, ref: "NASA TM-1998-112224 p. 12: transition without trip wires at R* = 650-700, lower end (C76)" }
+    "0.8": { count: 1, kind: math, why: "n/(n+1) with n = 4, TR R-104 eq. (2)" }
+    "0.2": { count: 1, kind: math, why: "1/(n+1) with n = 4, TR R-104 eq. (2)" }
+    "0.6": { count: 3, kind: sourced, ref: "(n-1)/(n+1) with n = 4, TR R-104 eq. (2), twice; weight of the recovery state in the reference temperature T* of the R* criterion, NTRS 20000081770 (C76)" }
+    "0.1": { count: 1, kind: sourced, ref: "Weight of the wall state in the reference temperature T* of the R* criterion, NTRS 20000081770 (C76)" }
+    "10.0": { count: 2, kind: math, why: "Base of the decimal logarithms stored in the air table" }
+    "3.0": { count: 2, kind: math, why: "Prandtl-number exponents 1/3 and -2/3, TR R-104 eqs. (5) and (A13)" }
   core/src/thermo/catalytic.rs:
     "0.47": { count: 1, kind: sourced, ref: "Stewart, NASA TM-110383 (1996, NTRS 19960015940) p. 3 eq. 1: Goulard catalytic factor coefficient (C108)" }
     "3.0": { count: 1, kind: math, why: "Schmidt-number exponent -2/3 in Goulard's eq. 1" }
@@ -152,6 +166,11 @@ literals:
   core/src/tower/supervisor.rs:
     "0.01": { count: 1, kind: numerical, why: "Supervisor cycle 10 ms (spec §6.5)" }
     "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
+  core/src/mission/ascent.rs:
+    "86_400.0": { count: 1, kind: unit, why: "seconds to days for the Earth Rotation Angle" }
+  core/src/mission/ship.rs:
+    "10_000.0": { count: 1, kind: numerical, why: "Longest coast searched for an apogee [s]: more than one turn of a low orbit (about 5,300 s at 200 km), so it never decides the result" }
+    "6.0": { count: 2, kind: math, why: "weights of the classical fourth-order Runge-Kutta step" }
   core/src/nozzle_flow/separation.rs:
     "0.4": { count: 1, kind: analog, ref: "Summerfield criterion p_i/p_a = 0.4, a guideline for pc/pa 15-20 from other engines' tests: Schmucker, NASA TM-77396 (1984, NTRS 19840011402) p. 37 eq. (7) (C133)" }
     "15.0": { count: 1, kind: sourced, ref: "Lower edge of the Summerfield range pc/pa = 15: NASA TM-77396 p. 37 (C133)" }
@@ -167,6 +186,85 @@ literals:
     "0.0386": { count: 1, kind: analog, ref: "Coefficient of Ms^2 in TP-1207 eq. (10), p. 9 (C133, D-103)" }
     "2.4": { count: 1, kind: sourced, ref: "Lower Ms edge of TP-1207 eq. (10): 'between Ms = 2.4 and Ms = 4.5', NASA TP-1207 p. 9 (C133, D-103)" }
     "4.5": { count: 1, kind: sourced, ref: "Upper Ms edge of TP-1207 eq. (10), NASA TP-1207 p. 9 (C133, D-103)" }
+  core/src/env/earth.rs:
+    "9.7803253359": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gamma_e (C105_geopotential_height checks equality)" }
+    "0.00193185265241": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gravity_k (C105_geopotential_height checks equality)" }
+    "0.00344978650684": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gravity_m (C105_geopotential_height checks equality)" }
+    "6378137.0": { count: 1, kind: sourced, ref: "earth.yaml wgs84.a (C104 checks equality)" }
+    "298.257223563": { count: 1, kind: sourced, ref: "earth.yaml wgs84.inv_f (C104 checks equality)" }
+    "3.986004418e14": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gm (C104 checks equality)" }
+    "7.292115e-5": { count: 1, kind: sourced, ref: "earth.yaml wgs84.omega (C104 checks equality)" }
+    "3.986004415e14": { count: 1, kind: sourced, ref: "earth.yaml egm2008.gm (C104 checks equality)" }
+    "6378136.3": { count: 1, kind: sourced, ref: "earth.yaml egm2008.radius (C104 checks equality)" }
+    "0.484165143790815e-3": { count: 1, kind: sourced, ref: "earth.yaml egm2008.c20 (sign written as unary minus) (C104 checks equality)" }
+    "0.957161207093473e-6": { count: 1, kind: sourced, ref: "earth.yaml egm2008.c30 (C104 checks equality)" }
+    "0.539965866638991e-6": { count: 1, kind: sourced, ref: "earth.yaml egm2008.c40 (C104 checks equality)" }
+    "0.7790572732640": { count: 1, kind: sourced, ref: "earth.yaml era.theta0 (C104 checks equality)" }
+    "0.00273781191135448": { count: 1, kind: sourced, ref: "earth.yaml era.rate_frac (C104 checks equality)" }
+    "2451545.0": { count: 1, kind: sourced, ref: "earth.yaml era.jd_j2000 (C104 checks equality)" }
+    "1e-14": { count: 1, kind: numerical, why: "Convergence tolerance on latitude in ECEF to geodetic (rad, about 6e-8 m)" }
+    "357.529": { count: 1, kind: sourced, ref: "earth.yaml sun.g0, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.98560028": { count: 1, kind: sourced, ref: "earth.yaml sun.g1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "280.459": { count: 1, kind: sourced, ref: "earth.yaml sun.q0, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.98564736": { count: 1, kind: sourced, ref: "earth.yaml sun.q1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "1.915": { count: 1, kind: sourced, ref: "earth.yaml sun.l1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.020": { count: 1, kind: sourced, ref: "earth.yaml sun.l2, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "1.00014": { count: 1, kind: sourced, ref: "earth.yaml sun.r0, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.01671": { count: 1, kind: sourced, ref: "earth.yaml sun.r1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.00014": { count: 1, kind: sourced, ref: "earth.yaml sun.r2, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "23.439": { count: 1, kind: sourced, ref: "earth.yaml sun.e0, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "0.00000036": { count: 1, kind: sourced, ref: "earth.yaml sun.e1, USNO Computing Approximate Solar Coordinates (C104 recomputes the Sun from the yaml)" }
+    "36525.0": { count: 1, kind: unit, why: "Days per Julian century (t of TN36 eq. 5.32 and T of the Moon series, AA D46)" }
+    "3600.0": { count: 1, kind: unit, why: "Arcseconds per degree" }
+    "0.014506": { count: 1, kind: sourced, ref: "earth.yaml gmst.c0, IERS TN36 eq. (5.32) p. 61 (C104 checks equality)" }
+    "4612.156534": { count: 1, kind: sourced, ref: "earth.yaml gmst.c1, IERS TN36 eq. (5.32) p. 61 (C104 checks equality)" }
+    "1.3915817": { count: 1, kind: sourced, ref: "earth.yaml gmst.c2, IERS TN36 eq. (5.32) p. 61 (C104 checks equality)" }
+    "0.00000044": { count: 1, kind: sourced, ref: "earth.yaml gmst.c3, IERS TN36 eq. (5.32) p. 61 (sign written as unary minus) (C104 checks equality)" }
+    "0.000029956": { count: 1, kind: sourced, ref: "earth.yaml gmst.c4, IERS TN36 eq. (5.32) p. 61 (sign written as unary minus) (C104 checks equality)" }
+    "0.0000000368": { count: 1, kind: sourced, ref: "earth.yaml gmst.c5, IERS TN36 eq. (5.32) p. 61 (sign written as unary minus) (C104 checks equality)" }
+    "218.32": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "481267.883": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "6.29": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "134.9": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "477198.85": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "1.27": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "259.2": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "413335.38": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.66": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "235.7": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "890534.23": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.21": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "269.9": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "954397.70": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.19": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "357.5": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "35999.05": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.11": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "186.6": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "966404.05": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "5.13": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "93.3": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "483202.03": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.28": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "228.2": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "960400.87": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "318.3": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "6003.18": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.17": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "217.6": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "407332.20": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.9508": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.0518": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.0095": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.0078": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.0028": { count: 1, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.9175": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "0.3978": { count: 2, kind: analog, ref: "earth.yaml moon.* coefficient, The Astronomical Almanac 1984 p. D46 via NTRS 19890007522 App. H/B (C104 recomputes the Moon from the yaml)" }
+    "1361.0": { count: 1, kind: sourced, ref: "earth.yaml solar.irradiance_1au (C104 checks equality)" }
+    "149597870700.0": { count: 1, kind: sourced, ref: "earth.yaml solar.au (C104 checks equality)" }
+    "299792458.0": { count: 1, kind: sourced, ref: "earth.yaml solar.c_light (C104 checks equality)" }
+    "1.3271244004193938e20": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_sun (C104 checks equality)" }
+    "4.902800066e12": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_moon (C104 checks equality)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual: []

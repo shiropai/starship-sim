@@ -4,15 +4,17 @@
 //! Pass: for injector Δp = 15, 17.5 and 20 % of the downstream stagnation
 //! pressure the Raptor 3 chamber pressure is recalibrated and the L1 network
 //! solved; cases without a power-balance point are reported, not hidden; the
-//! yaml value (15 %) must close; data/reports/sensitivity_injector_dp.json is
+//! current vehicle.yaml pair (main injector and preburner injectors, now
+//! different values) is run as well and must close; data/reports/sensitivity_injector_dp.json is
 //! current. Since MA-002 and supervisor ruling 8 the preburner mixture ratios
 //! are solved, the efficiencies are SP-8107 analogs and the pump inlet
 //! pressures and cooling-jacket Δp are analogs; C75 stays in progress for the
 //! finite-rate fuel-rich chemistry and the F-4 branch stability analysis.
 
 /// Review 8 minor 3: injector pressure drop over the NASA SP-125 range
-/// (15–20 % of the downstream stagnation pressure; vehicle.yaml uses the
-/// lower end). For each value the Raptor 3 chamber pressure is recalibrated
+/// (15–20 % of the downstream stagnation pressure, main and preburner injectors
+/// alike), and the current vehicle.yaml pair, whose main injector lies below
+/// that range. For each value the Raptor 3 chamber pressure is recalibrated
 /// to the sourced 2,452 kN and the L1 network is solved; the report lists the
 /// preburner pressures and pump powers. Thrust-chamber quantities (Pc, ṁ,
 /// Isp) do not depend on the injector Δp; only the turbomachinery does.
@@ -52,10 +54,11 @@ fn c75_injector_dp_sensitivity() {
     let target = v("raptor.raptor3.thrust_sl");
     let t_opb = v("raptor.raptor3.l1.turbine_inlet_temperature_opb");
     let mut rows: Vec<String> = Vec::new();
-    for k in [0.15, 0.175, 0.20] {
+    let current = (base.k_main_injector, base.k_preburner_injector);
+    for (k, k_pb) in [current, (0.15, 0.15), (0.175, 0.175), (0.20, 0.20)] {
         let mut p = base.clone();
         p.k_main_injector = k;
-        p.k_preburner_injector = k;
+        p.k_preburner_injector = k_pb;
         p.chamber_pressure = calibrate_chamber_pressure(&p, target, P0).unwrap();
         // Review 9 R9-3: re-size the design point for each Δp and find the
         // lowest fuel-rich turbine inlet temperature at which it closes
@@ -64,8 +67,8 @@ fn c75_injector_dp_sensitivity() {
         let (mut lo, mut hi) = (950.0, 1200.0);
         if !closes(hi) {
             // 1200 K is near the top of the fuel-rich table (O/F 0.6 ≈ 1216 K at 300 bar).
-            println!("C75: injector Δp {k}: Pc {:.2} bar; no design point with a fuel-rich turbine inlet ≤ 1200 K (ox-rich 932 K)", p.chamber_pressure / 1e5);
-            rows.push(format!("  {{\"k_injector\": {k}, \"pc_bar\": {:.6}, \"min_closable_fpb_K\": null, \"note\": \"no design point with a fuel-rich turbine inlet up to 1200 K (ox-rich 932 K)\"}}", p.chamber_pressure / 1e5));
+            println!("C75: injector Δp {k} main, {k_pb} preburner: Pc {:.2} bar; no design point with a fuel-rich turbine inlet ≤ 1200 K (ox-rich 932 K)", p.chamber_pressure / 1e5);
+            rows.push(format!("  {{\"k_main_injector\": {k}, \"k_preburner_injector\": {k_pb}, \"pc_bar\": {:.6}, \"min_closable_fpb_K\": null, \"note\": \"no design point with a fuel-rich turbine inlet up to 1200 K (ox-rich 932 K)\"}}", p.chamber_pressure / 1e5));
             continue;
         }
         while hi - lo > 0.005 {
@@ -82,18 +85,18 @@ fn c75_injector_dp_sensitivity() {
         q.fpb_mixture_ratio = dsg.fpb_mixture_ratio;
         let s = solve(&q, P0).unwrap();
         println!(
-            "C75: injector Δp {k}: Pc {:.2} bar; lowest closable fuel-rich inlet {hi:.2} K; OPB {:.1} bar, FPB {:.1} bar, LOX pump out {:.1} bar, CH4 pump out {:.1} bar, preburner O/F {:.2} / {:.4}",
+            "C75: injector Δp {k} main, {k_pb} preburner: Pc {:.2} bar; lowest closable fuel-rich inlet {hi:.2} K; OPB {:.1} bar, FPB {:.1} bar, LOX pump out {:.1} bar, CH4 pump out {:.1} bar, preburner O/F {:.2} / {:.4}",
             p.chamber_pressure / 1e5, s.p_opb / 1e5, s.p_fpb / 1e5, s.p_pump_ox_out / 1e5, s.p_pump_fuel_out / 1e5, dsg.opb_mixture_ratio, dsg.fpb_mixture_ratio
         );
         rows.push(format!(
-            "  {{\"k_injector\": {k}, \"pc_bar\": {:.6}, \"min_closable_fpb_K\": {hi:.2}, \"p_opb_bar\": {:.3}, \"p_fpb_bar\": {:.3}, \"p_pump_ox_out_bar\": {:.3}, \"p_pump_fuel_out_bar\": {:.3}, \"opb_of\": {:.4}, \"fpb_of\": {:.5}}}",
+            "  {{\"k_main_injector\": {k}, \"k_preburner_injector\": {k_pb}, \"pc_bar\": {:.6}, \"min_closable_fpb_K\": {hi:.2}, \"p_opb_bar\": {:.3}, \"p_fpb_bar\": {:.3}, \"p_pump_ox_out_bar\": {:.3}, \"p_pump_fuel_out_bar\": {:.3}, \"opb_of\": {:.4}, \"fpb_of\": {:.5}}}",
             p.chamber_pressure / 1e5, s.p_opb / 1e5, s.p_fpb / 1e5, s.p_pump_ox_out / 1e5, s.p_pump_fuel_out / 1e5, dsg.opb_mixture_ratio, dsg.fpb_mixture_ratio
         ));
     }
-    // The value used in vehicle.yaml (15 %) must give a design point.
+    // The first row is the pair used in vehicle.yaml: it must give a design point.
     assert!(!rows[0].contains("null"), "the yaml injector Δp no longer closes the design point");
     let text = format!(
-        "{{\n \"note\": \"Injector pressure drop over the NASA SP-125 range 15-20 % (C75, reviews 8 and 9). MA-002 model: SP-8107 efficiencies, fixed-geometry turbines; for each Δp the design point is re-sized and the lowest closable fuel-rich turbine inlet temperature found (ox-rich at 932 K). Pump inlet pressures and cooling-jacket Δp are analog values since supervisor ruling 8 (NASA CR 19810014653 Tables III and IX).\",\n \"cases\": [\n{}\n ]\n}}\n",
+        "{{\n \"note\": \"Injector pressure drop over the NASA SP-125 range 15-20 % (C75, reviews 8 and 9); the first case is the current vehicle.yaml pair. MA-002 model: SP-8107 efficiencies, fixed-geometry turbines; for each Δp the design point is re-sized and the lowest closable fuel-rich turbine inlet temperature found (ox-rich at 932 K). Pump inlet pressures and cooling-jacket Δp are analog values since supervisor ruling 8 (NASA CR 19810014653 Tables III and IX).\",\n \"cases\": [\n{}\n ]\n}}\n",
         rows.join(",\n")
     );
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reports/sensitivity_injector_dp.json");

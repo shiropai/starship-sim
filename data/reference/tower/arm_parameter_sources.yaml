@@ -90,7 +90,7 @@ records:
     unit: s
     verdict: unverified
     candidate: null
-    search_log: "D-41 2026-12-13: same documents as arms.open_angle; none names the arm actuator type (hydraulic or electric) or its response time."
+    search_log: "D-41 2026-12-13: same documents as arms.open_angle; none names the arm actuator type (hydraulic or electric) or its response time. 2026-12-22 (ruling 30): SpaceX, Introducing Starship V3 (read 2026-12-22; address and text hash in data/tower.yaml), names the type for Pad 2: main actuators changed from hydraulic to electromechanical. No response time, no speed. Search for a measurable test video: data/reference/pad2_arms/actuation_search.yaml."
   - path: arms.damper_nominal
     unit: "1"
     verdict: unverified
