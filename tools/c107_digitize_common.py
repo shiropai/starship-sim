@@ -34,6 +34,8 @@ import c132_digitize_common as cm  # noqa: E402
 DPI = 300
 DARK_BELOW = 140
 LEAST_PX = 2.0
+PLATEAU = 0.04  # an outline this much less dark counts as an equally good place
+REACH_PX = 12  # and is looked for this far up and down
 
 
 def seeds(text):
@@ -137,3 +139,24 @@ def read_marker(im, cal, kind, x0, y0, size, win=5):
         shift = shift + np.array([0.0, size[1] / 6])
     error = cal['residual'] + shift / cal['scale']
     return dict(x=float(value[0]), y=float(value[1]), dx=float(error[0]), dy=float(error[1]), px=[float(b[0]), float(b[1])], score=float(sb))
+
+
+def outline(points):
+    out = []
+    for (x0, y0), (x1, y1) in zip(points[:-1], points[1:]):
+        n = max(int(np.hypot(x1 - x0, y1 - y0) * 2), 1)
+        out += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n) for k in range(n)]
+    return np.array(out)
+
+
+def fit_outline(im, x0, y0, points, win):
+    """Best (score, x, y) and the largest vertical distance to an equally good place."""
+    p = outline(points)
+    def scores(reach):
+        for dx in np.arange(-win, win + 0.5, 1.0):
+            for dy in np.arange(-reach, reach + 0.5, 0.5):
+                c, r = np.rint(p[:, 0] + x0 + dx).astype(int), np.rint(p[:, 1] + y0 + dy).astype(int)
+                yield im[r, c].mean(), -abs(dx) - abs(dy), x0 + dx, y0 + dy
+    best = max(scores(win))
+    spread = max(abs(f[3] - best[3]) for f in scores(REACH_PX) if f[0] >= best[0] - PLATEAU)
+    return best[0], best[2], best[3], spread

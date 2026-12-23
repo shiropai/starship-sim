@@ -1,0 +1,1412 @@
+{
+ "note": "Read under ruling 51 before any computed value was compared with these. Errors are bounds of the reading only; the measurement errors are in docs/findings/C107_coefficient_tables_method.md.",
+ "figures": {
+  "A12": {
+   "ntrs": "19930084664",
+   "sha256": "4b3884fdbd75781c8707748aa906af00974f5e1a995d056c550f64f6c41f5957",
+   "pdf_page": 28,
+   "page": 27,
+   "figure": "12",
+   "quarter_turns": 0,
+   "key": "A12",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0460893,
+      -3.85389e-06
+     ],
+     [
+      -0.000453989,
+      -0.000919025
+     ],
+     [
+      -23.8626,
+      1.58802
+     ]
+    ],
+    "largest_residual": [
+     0.0813101,
+     0.000705938
+    ],
+    "pixels_per_unit": [
+     21.6963,
+     1088.12
+    ]
+   }
+  },
+  "B7a": {
+   "ntrs": "19680002490",
+   "sha256": "c49ae88242c65ffb42c42934dd1cd2ede0d26695c5144093e7c1d05c642724b4",
+   "pdf_page": 27,
+   "page": 25,
+   "figure": "7(a)",
+   "quarter_turns": 0,
+   "key": "B7a",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0678224,
+      -1.04908e-05
+     ],
+     [
+      -0.000547946,
+      -0.00271591
+     ],
+     [
+      -32.1742,
+      6.74801
+     ]
+    ],
+    "largest_residual": [
+     0.0439743,
+     0.00251176
+    ],
+    "pixels_per_unit": [
+     14.744,
+     368.201
+    ]
+   }
+  },
+  "C17": {
+   "ntrs": "20040047231",
+   "sha256": "23507942bc3d878a9aabf7de0066b8a2ee6c7dca4b8a0626019fb210f2a1aae1",
+   "pdf_page": 39,
+   "page": 38,
+   "figure": "17",
+   "quarter_turns": -1,
+   "key": "C17",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0669074,
+      2.31929e-06
+     ],
+     [
+      0.000206423,
+      -0.0013308
+     ],
+     [
+      -44.6597,
+      1.66455
+     ]
+    ],
+    "largest_residual": [
+     0.34457,
+     0.00551079
+    ],
+    "pixels_per_unit": [
+     14.946,
+     751.428
+    ]
+   }
+  },
+  "C18": {
+   "ntrs": "20040047231",
+   "sha256": "23507942bc3d878a9aabf7de0066b8a2ee6c7dca4b8a0626019fb210f2a1aae1",
+   "pdf_page": 40,
+   "page": 39,
+   "figure": "18",
+   "quarter_turns": 0,
+   "key": "C18",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0602913,
+      -2.35182e-06
+     ],
+     [
+      -0.000269109,
+      -0.00120504
+     ],
+     [
+      -26.6883,
+      2.32218
+     ]
+    ],
+    "largest_residual": [
+     0.27889,
+     0.00257468
+    ],
+    "pixels_per_unit": [
+     16.586,
+     829.847
+    ]
+   }
+  },
+  "C19": {
+   "ntrs": "20040047231",
+   "sha256": "23507942bc3d878a9aabf7de0066b8a2ee6c7dca4b8a0626019fb210f2a1aae1",
+   "pdf_page": 41,
+   "page": 40,
+   "figure": "19",
+   "quarter_turns": 0,
+   "key": "C19",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0596625,
+      -5.18348e-06
+     ],
+     [
+      -0.000325423,
+      -0.00119517
+     ],
+     [
+      -18.1811,
+      2.1823
+     ]
+    ],
+    "largest_residual": [
+     0.268396,
+     0.00589946
+    ],
+    "pixels_per_unit": [
+     16.7607,
+     836.69
+    ]
+   }
+  },
+  "C20": {
+   "ntrs": "20040047231",
+   "sha256": "23507942bc3d878a9aabf7de0066b8a2ee6c7dca4b8a0626019fb210f2a1aae1",
+   "pdf_page": 42,
+   "page": 41,
+   "figure": "20",
+   "quarter_turns": 0,
+   "key": "C20",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0604563,
+      7.31667e-06
+     ],
+     [
+      0.000183383,
+      -0.00120414
+     ],
+     [
+      -24.7819,
+      2.23626
+     ]
+    ],
+    "largest_residual": [
+     0.285774,
+     0.00307232
+    ],
+    "pixels_per_unit": [
+     16.5409,
+     830.458
+    ]
+   }
+  },
+  "D3": {
+   "ntrs": "19630003686",
+   "sha256": "fb17ce5b4c9f7f6728f193b8d8d09a995a6395d8cbba64d7e48a394488674e7d",
+   "pdf_page": 9,
+   "page": 8,
+   "figure": "3",
+   "quarter_turns": 0,
+   "key": "D3",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.139794,
+      -2.60661e-05
+     ],
+     [
+      -0.000879263,
+      -0.00278327
+     ],
+     [
+      -75.4572,
+      6.41926
+     ]
+    ],
+    "largest_residual": [
+     0.402796,
+     0.00717875
+    ],
+    "pixels_per_unit": [
+     7.15329,
+     359.275
+    ]
+   }
+  },
+  "E6a": {
+   "ntrs": "19630002677",
+   "sha256": "e96ca14763454c080f2bec358e4b39fe6af71110fd4b9452b2f93d799919eb69",
+   "pdf_page": 27,
+   "page": 26,
+   "figure": "6",
+   "quarter_turns": 0,
+   "key": "E6a",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0455737,
+      2.0211e-07
+     ],
+     [
+      0.000166415,
+      -0.000454653
+     ],
+     [
+      6.16229,
+      0.459739
+     ]
+    ],
+    "largest_residual": [
+     0.0568287,
+     0.000813614
+    ],
+    "pixels_per_unit": [
+     21.9425,
+     2199.49
+    ]
+   }
+  },
+  "E6b": {
+   "ntrs": "19630002677",
+   "sha256": "e96ca14763454c080f2bec358e4b39fe6af71110fd4b9452b2f93d799919eb69",
+   "pdf_page": 27,
+   "page": 26,
+   "figure": "6",
+   "quarter_turns": 0,
+   "key": "E6b",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0454127,
+      -5.78085e-08
+     ],
+     [
+      0.000131911,
+      -0.000454008
+     ],
+     [
+      6.40712,
+      0.757534
+     ]
+    ],
+    "largest_residual": [
+     0.0438112,
+     0.000235416
+    ],
+    "pixels_per_unit": [
+     22.0203,
+     2202.61
+    ]
+   }
+  },
+  "E6c": {
+   "ntrs": "19630002677",
+   "sha256": "e96ca14763454c080f2bec358e4b39fe6af71110fd4b9452b2f93d799919eb69",
+   "pdf_page": 27,
+   "page": 26,
+   "figure": "6",
+   "quarter_turns": 0,
+   "key": "E6c",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0454905,
+      6.27544e-08
+     ],
+     [
+      0.000123395,
+      -0.000451149
+     ],
+     [
+      6.31225,
+      1.05154
+     ]
+    ],
+    "largest_residual": [
+     0.0377813,
+     0.000408693
+    ],
+    "pixels_per_unit": [
+     21.9826,
+     2216.57
+    ]
+   }
+  },
+  "E17b": {
+   "ntrs": "19630002677",
+   "sha256": "e96ca14763454c080f2bec358e4b39fe6af71110fd4b9452b2f93d799919eb69",
+   "pdf_page": 38,
+   "page": 37,
+   "figure": "17",
+   "quarter_turns": -1,
+   "key": "E17b",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0363068,
+      4.00953e-06
+     ],
+     [
+      0.000170431,
+      -0.000726705
+     ],
+     [
+      -63.9211,
+      1.04385
+     ]
+    ],
+    "largest_residual": [
+     0.0314029,
+     0.000809325
+    ],
+    "pixels_per_unit": [
+     27.5428,
+     1376.05
+    ]
+   }
+  },
+  "E17c": {
+   "ntrs": "19630002677",
+   "sha256": "e96ca14763454c080f2bec358e4b39fe6af71110fd4b9452b2f93d799919eb69",
+   "pdf_page": 39,
+   "page": 38,
+   "figure": "17",
+   "quarter_turns": -1,
+   "key": "E17c",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0361516,
+      -7.69667e-06
+     ],
+     [
+      -0.000424764,
+      -0.000726008
+     ],
+     [
+      -28.9181,
+      1.13287
+     ]
+    ],
+    "largest_residual": [
+     0.0217416,
+     0.00134346
+    ],
+    "pixels_per_unit": [
+     27.6594,
+     1377.32
+    ]
+   }
+  },
+  "E17d": {
+   "ntrs": "19630002677",
+   "sha256": "e96ca14763454c080f2bec358e4b39fe6af71110fd4b9452b2f93d799919eb69",
+   "pdf_page": 39,
+   "page": 38,
+   "figure": "17",
+   "quarter_turns": -1,
+   "key": "E17d",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0363928,
+      -6.3756e-06
+     ],
+     [
+      -0.000417392,
+      -0.000726652
+     ],
+     [
+      -64.2924,
+      1.13146
+     ]
+    ],
+    "largest_residual": [
+     0.0692839,
+     0.00107771
+    ],
+    "pixels_per_unit": [
+     27.4763,
+     1376.13
+    ]
+   }
+  },
+  "F9": {
+   "ntrs": "19720022344",
+   "sha256": "e270bdc113896e2e224c69661c41fc8057686d9b6a0474661cbdcc7f1587e08c",
+   "pdf_page": 29,
+   "page": 27,
+   "figure": "9",
+   "quarter_turns": 0,
+   "key": "F9",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0401874,
+      4.77782e-06
+     ],
+     [
+      5.05282e-05,
+      -0.00161069
+     ],
+     [
+      -22.0952,
+      3.70674
+     ]
+    ],
+    "largest_residual": [
+     0.0392468,
+     0.00143513
+    ],
+    "pixels_per_unit": [
+     24.8835,
+     620.851
+    ]
+   }
+  },
+  "F11": {
+   "ntrs": "19720022344",
+   "sha256": "e270bdc113896e2e224c69661c41fc8057686d9b6a0474661cbdcc7f1587e08c",
+   "pdf_page": 35,
+   "page": 33,
+   "figure": "11",
+   "quarter_turns": 0,
+   "key": "F11",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0401732,
+      -3.13969e-06
+     ],
+     [
+      -0.000200802,
+      -0.00161426
+     ],
+     [
+      -20.747,
+      3.61456
+     ]
+    ],
+    "largest_residual": [
+     0.0241373,
+     0.00188161
+    ],
+    "pixels_per_unit": [
+     24.892,
+     619.48
+    ]
+   }
+  },
+  "8a": {
+   "ntrs": "20030005447",
+   "sha256": "336849e966bee210a6bcb088519c7f8992dcc05b0494bd4ec9c61bc859f5134a",
+   "pdf_page": 13,
+   "page": 11,
+   "figure": "8a",
+   "quarter_turns": 0,
+   "key": "8a",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.034524,
+      1.53685e-06
+     ],
+     [
+      0.000456124,
+      -0.00016559
+     ],
+     [
+      -53.4256,
+      0.261635
+     ]
+    ],
+    "largest_residual": [
+     0.0368975,
+     0.000167178
+    ],
+    "pixels_per_unit": [
+     28.963,
+     6038.78
+    ]
+   }
+  },
+  "8b": {
+   "ntrs": "20030005447",
+   "sha256": "336849e966bee210a6bcb088519c7f8992dcc05b0494bd4ec9c61bc859f5134a",
+   "pdf_page": 13,
+   "page": 11,
+   "figure": "8b",
+   "quarter_turns": 0,
+   "key": "8b",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0345151,
+      1.66064e-06
+     ],
+     [
+      0.000465275,
+      -0.000165938
+     ],
+     [
+      -53.2816,
+      0.392029
+     ]
+    ],
+    "largest_residual": [
+     0.0252264,
+     0.000107145
+    ],
+    "pixels_per_unit": [
+     28.9704,
+     6026.08
+    ]
+   }
+  },
+  "9d": {
+   "ntrs": "19990117251",
+   "sha256": "6a4a7e47f1f5933c7860794757fb67f9a3d73eaab223cae1519ffbd32071d827",
+   "pdf_page": 39,
+   "page": 35,
+   "figure": "9(d)",
+   "quarter_turns": 0,
+   "key": "9d",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.0204877,
+      -3.92443e-09
+     ],
+     [
+      -5.96828e-08,
+      -4.31989e-05
+     ],
+     [
+      0.783076,
+      0.0391169
+     ]
+    ],
+    "largest_residual": [
+     0.00628331,
+     3.04378e-05
+    ],
+    "pixels_per_unit": [
+     48.8097,
+     23148.7
+    ]
+   }
+  },
+  "10d": {
+   "ntrs": "19990117251",
+   "sha256": "6a4a7e47f1f5933c7860794757fb67f9a3d73eaab223cae1519ffbd32071d827",
+   "pdf_page": 43,
+   "page": 39,
+   "figure": "10(d)",
+   "quarter_turns": 0,
+   "key": "10d",
+   "axis_fit": {
+    "coefficients": [
+     [
+      0.020487,
+      -1.63268e-09
+     ],
+     [
+      -1.28847e-07,
+      -4.32086e-05
+     ],
+     [
+      0.784122,
+      0.0397595
+     ]
+    ],
+    "largest_residual": [
+     0.00623228,
+     2.33129e-05
+    ],
+    "pixels_per_unit": [
+     48.8114,
+     23143.5
+    ]
+   }
+  },
+  "7(a)": {
+   "ntrs": "19990117251",
+   "sha256": "6a4a7e47f1f5933c7860794757fb67f9a3d73eaab223cae1519ffbd32071d827",
+   "pdf_page": 32,
+   "page": 28,
+   "figure": "7(a)",
+   "quarter_turns": 0,
+   "key": "7(a)",
+   "axis_fit": {
+    "alpha": {
+     "slope": 0.0182839,
+     "intercept": 5.19979,
+     "largest_residual": 0.0595832
+    },
+    "CN": {
+     "slope": -0.000926753,
+     "intercept": 1.31755,
+     "largest_residual": 0.00359343
+    }
+   }
+  },
+  "7(b)": {
+   "ntrs": "19990117251",
+   "sha256": "6a4a7e47f1f5933c7860794757fb67f9a3d73eaab223cae1519ffbd32071d827",
+   "pdf_page": 32,
+   "page": 28,
+   "figure": "7(b)",
+   "quarter_turns": 0,
+   "key": "7(b)",
+   "axis_fit": {
+    "alpha": {
+     "slope": 0.0182839,
+     "intercept": 5.19979,
+     "largest_residual": 0.0595832
+    },
+    "Cm": {
+     "slope": -4.66423e-05,
+     "intercept": 0.0813396,
+     "largest_residual": 0.000447609
+    }
+   }
+  }
+ },
+ "unreadable": [
+  {
+   "set": "C",
+   "figure": "17",
+   "case": "5 deg",
+   "coefficient": "CD",
+   "alpha": 40,
+   "reason": "covered by other symbols"
+  },
+  {
+   "figure": "8a",
+   "case": "baseline",
+   "alpha": 23,
+   "reason": "the marker lies below the bottom axis (-0.06) and is cut off; only the top of its error bar is printed",
+   "set": "G"
+  },
+  {
+   "figure": "7(b)",
+   "case": 0,
+   "column": 1,
+   "reason": "two circles are drawn at this angle of attack; which one is 0 deg cannot be told",
+   "set": "H"
+  }
+ ],
+ "points": [
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CD", "alpha": 15.6303, "alpha_error": 0.173492, "value": 0.0338023, "value_error": 0.00254398, "px": [873.5, 1687.5], "score": 0.462798, "kind": "circle", "size": 17},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CD", "alpha": 30.2015, "alpha_error": 0.173492, "value": 0.186527, "value_error": 0.00254398, "px": [1188.0, 1520.0], "score": 0.481478, "kind": "circle", "size": 17},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CD", "alpha": 45.2829, "alpha_error": 0.173492, "value": 0.4858, "value_error": 0.00254398, "px": [1512.0, 1193.0], "score": 0.223424, "kind": "circle", "size": 17},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CD", "alpha": 60.1651, "alpha_error": 0.173492, "value": 0.848504, "value_error": 0.00254398, "px": [1831.0, 797.0], "score": 0.270267, "kind": "circle", "size": 17},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CD", "alpha": 75.0165, "alpha_error": 0.173492, "value": 1.14872, "value_error": 0.00254398, "px": [2150.0, 469.0], "score": 0.397788, "kind": "circle", "size": 17},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CD", "alpha": 89.9855, "alpha_error": 0.173492, "value": 1.26694, "value_error": 0.00254398, "px": [2473.5, 339.0], "score": 0.335417, "kind": "circle", "size": 17},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CL", "alpha": 15.6849, "alpha_error": 0.173492, "value": 0.0976727, "value_error": 0.00254398, "px": [874.0, 1618.0], "score": 0.507555, "kind": "square", "size": 15},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CL", "alpha": 30.1161, "alpha_error": 0.173492, "value": 0.293605, "value_error": 0.00254398, "px": [1185.0, 1403.5], "score": 0.349626, "kind": "square", "size": 15},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CL", "alpha": 45.1529, "alpha_error": 0.173492, "value": 0.455941, "value_error": 0.00254398, "px": [1509.5, 1225.5], "score": 0.493742, "kind": "square", "size": 15},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CL", "alpha": 60.159, "alpha_error": 0.173492, "value": 0.462958, "value_error": 0.00254398, "px": [1835.0, 1216.5], "score": 0.550443, "kind": "square", "size": 15},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CL", "alpha": 74.9658, "alpha_error": 0.173492, "value": 0.299505, "value_error": 0.00254398, "px": [2158.0, 1393.0], "score": 0.406593, "kind": "square", "size": 15},
+  {"set": "A", "figure": "A12", "case": "cylinder", "coefficient": "CL", "alpha": 90.006, "alpha_error": 0.173492, "value": 0.00230896, "value_error": 0.00254398, "px": [2487.5, 1715.0], "score": 0.54884, "kind": "square", "size": 15},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 36.8204, "alpha_error": 0.179622, "value": 1.48797, "value_error": 0.00794358, "px": [1021.0, 460.0], "score": 0.916624, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 39.859, "alpha_error": 0.179622, "value": 1.42096, "value_error": 0.00794358, "px": [1066.0, 484.5], "score": 0.857382, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 44.8474, "alpha_error": 0.179622, "value": 1.26945, "value_error": 0.00794358, "px": [1140.0, 540.0], "score": 0.910754, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 49.9619, "alpha_error": 0.179622, "value": 1.07039, "value_error": 0.00794358, "px": [1216.0, 613.0], "score": 0.889518, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 55.0067, "alpha_error": 0.179622, "value": 0.86184, "value_error": 0.00794358, "px": [1291.0, 689.5], "score": 0.894103, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 60.0184, "alpha_error": 0.179622, "value": 0.657365, "value_error": 0.00794358, "px": [1365.5, 764.5], "score": 0.899091, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 64.249, "alpha_error": 0.179622, "value": 0.447578, "value_error": 0.00794358, "px": [1428.5, 841.5], "score": 0.797256, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 65.0659, "alpha_error": 0.179622, "value": 0.46239, "value_error": 0.00930154, "px": [1440.5, 836.0], "score": 0.764358, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 74.3039, "alpha_error": 0.179622, "value": 0.194793, "value_error": 0.00794358, "px": [1577.5, 934.0], "score": 0.894264, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 79.3429, "alpha_error": 0.179622, "value": 0.126114, "value_error": 0.00794358, "px": [1652.0, 959.0], "score": 0.899532, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 84.3156, "alpha_error": 0.179622, "value": 0.0642346, "value_error": 0.0120174, "px": [1725.5, 981.5], "score": 0.850183, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CA", "alpha": 89.2203, "alpha_error": 0.179622, "value": 0.002366, "value_error": 0.00794358, "px": [1798.0, 1004.0], "score": 0.865025, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 36.8482, "alpha_error": 0.179622, "value": 0.00424963, "value_error": 0.00397179, "px": [1027.0, 1152.0], "score": 0.909105, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 39.9037, "alpha_error": 0.179622, "value": 0.0128403, "value_error": 0.00397179, "px": [1072.0, 1145.5], "score": 0.916948, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 44.9283, "alpha_error": 0.179622, "value": 0.0267107, "value_error": 0.00397179, "px": [1146.0, 1135.0], "score": 0.926962, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 49.9532, "alpha_error": 0.179622, "value": 0.0412601, "value_error": 0.00397179, "px": [1220.0, 1124.0], "score": 0.897642, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 55.1113, "alpha_error": 0.179622, "value": 0.0496881, "value_error": 0.00397179, "px": [1296.0, 1117.5], "score": 0.912402, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 59.9942, "alpha_error": 0.179622, "value": 0.0486315, "value_error": 0.00397179, "px": [1368.0, 1118.0], "score": 0.911679, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 64.3004, "alpha_error": 0.179622, "value": 0.0469404, "value_error": 0.00397179, "px": [1431.5, 1119.0], "score": 0.829432, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 65.0476, "alpha_error": 0.179622, "value": 0.0495986, "value_error": 0.00397179, "px": [1442.5, 1117.0], "score": 0.780887, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 74.2698, "alpha_error": 0.179622, "value": 0.0448114, "value_error": 0.00397179, "px": [1578.5, 1120.0], "score": 0.908863, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 79.2875, "alpha_error": 0.179622, "value": 0.0417073, "value_error": 0.00397179, "px": [1652.5, 1122.0], "score": 0.8974, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 84.2697, "alpha_error": 0.179622, "value": 0.034532, "value_error": 0.00397179, "px": [1726.0, 1127.0], "score": 0.932633, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "Cm", "alpha": 89.2845, "alpha_error": 0.179622, "value": 0.0239592, "value_error": 0.00397179, "px": [1800.0, 1134.5], "score": 0.905766, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 36.8861, "alpha_error": 0.179622, "value": 1.27545, "value_error": 0.00794358, "px": [1034.5, 2011.0], "score": 0.883121, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 39.8392, "alpha_error": 0.179622, "value": 1.45697, "value_error": 0.0147334, "px": [1077.5, 1944.0], "score": 0.82975, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 44.8883, "alpha_error": 0.179622, "value": 1.77396, "value_error": 0.00794358, "px": [1151.0, 1827.0], "score": 0.872103, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 49.9696, "alpha_error": 0.179622, "value": 2.08279, "value_error": 0.00794358, "px": [1225.0, 1713.0], "score": 0.913972, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 55.1149, "alpha_error": 0.179622, "value": 2.37261, "value_error": 0.00794358, "px": [1300.0, 1606.0], "score": 0.848214, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 60.0485, "alpha_error": 0.179622, "value": 2.62172, "value_error": 0.00794358, "px": [1372.0, 1514.0], "score": 0.81821, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 64.1871, "alpha_error": 0.213534, "value": 2.79626, "value_error": 0.00794358, "px": [1432.5, 1449.5], "score": 0.747224, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 65.0412, "alpha_error": 0.179622, "value": 2.82736, "value_error": 0.00794358, "px": [1445.0, 1438.0], "score": 0.789776, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 74.3532, "alpha_error": 0.179622, "value": 3.09481, "value_error": 0.00794358, "px": [1581.5, 1339.0], "score": 0.8863, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 79.3888, "alpha_error": 0.179622, "value": 3.17687, "value_error": 0.00794358, "px": [1655.5, 1308.5], "score": 0.852113, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 84.2833, "alpha_error": 0.179622, "value": 3.23179, "value_error": 0.00794358, "px": [1727.5, 1288.0], "score": 0.85139, "kind": "solid", "size": 11},
+  {"set": "B", "figure": "B7a", "case": "flat face", "coefficient": "CN", "alpha": 89.3073, "alpha_error": 0.179622, "value": 3.25681, "value_error": 0.00794358, "px": [1801.5, 1278.5], "score": 0.927002, "kind": "solid", "size": 11},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 15.3272, "alpha_error": 0.51184, "value": 0.128217, "value_error": 0.00817239, "px": [893.0, 1156.0], "score": 0.313637, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 15.762, "alpha_error": 0.478386, "value": 0.128898, "value_error": 0.00817239, "px": [899.5, 1155.5], "score": 0.836788, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 20.5701, "alpha_error": 0.478386, "value": 0.188951, "value_error": 0.00817239, "px": [971.5, 1110.5], "score": 0.87963, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 25.5419, "alpha_error": 0.478386, "value": 0.271633, "value_error": 0.00817239, "px": [1046.0, 1048.5], "score": 0.875425, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 30.5482, "alpha_error": 0.478386, "value": 0.347662, "value_error": 0.00817239, "px": [1121.0, 991.5], "score": 0.909722, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 35.1604, "alpha_error": 0.478386, "value": 0.376435, "value_error": 0.00817239, "px": [1190.0, 970.0], "score": 0.637932, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 39.936, "alpha_error": 0.478386, "value": 0.429832, "value_error": 0.00817239, "px": [1261.5, 930.0], "score": 0.641286, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 44.9148, "alpha_error": 0.478386, "value": 0.467268, "value_error": 0.00817239, "px": [1336.0, 902.0], "score": 0.603857, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 49.6923, "alpha_error": 0.478386, "value": 0.508688, "value_error": 0.00817239, "px": [1407.5, 871.0], "score": 0.72599, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 54.7755, "alpha_error": 0.478386, "value": 0.520176, "value_error": 0.00817239, "px": [1483.5, 862.5], "score": 0.739087, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 59.7319, "alpha_error": 0.478386, "value": 0.486413, "value_error": 0.00817239, "px": [1557.5, 888.0], "score": 0.745453, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 65.5308, "alpha_error": 0.478386, "value": 0.413419, "value_error": 0.00817239, "px": [1644.0, 943.0], "score": 0.876429, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 70.4901, "alpha_error": 0.478386, "value": 0.361024, "value_error": 0.00817239, "px": [1718.0, 982.5], "score": 0.87585, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 75.4878, "alpha_error": 0.478386, "value": 0.276691, "value_error": 0.00817239, "px": [1792.5, 1046.0], "score": 0.815801, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 80.4887, "alpha_error": 0.478386, "value": 0.171731, "value_error": 0.00817239, "px": [1867.0, 1125.0], "score": 0.796763, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 85.4884, "alpha_error": 0.478386, "value": 0.0747554, "value_error": 0.00817239, "px": [1941.5, 1198.0], "score": 0.869195, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CL", "alpha": 90.1512, "alpha_error": 0.478386, "value": -0.00759296, "value_error": 0.00817239, "px": [2011.0, 1260.0], "score": 0.56064, "kind": "square", "size": 10},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 15.1056, "alpha_error": 0.478386, "value": 0.0476957, "value_error": 0.00817239, "px": [889.5, 1216.5], "score": 0.294142, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 15.7406, "alpha_error": 0.478386, "value": 0.0517101, "value_error": 0.00817239, "px": [899.0, 1213.5], "score": 0.825367, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 20.5181, "alpha_error": 0.478386, "value": 0.0924653, "value_error": 0.00817239, "px": [970.5, 1183.0], "score": 0.790941, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 25.56, "alpha_error": 0.478386, "value": 0.155188, "value_error": 0.00817239, "px": [1046.0, 1136.0], "score": 0.922103, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 30.4316, "alpha_error": 0.478386, "value": 0.236536, "value_error": 0.00817239, "px": [1119.0, 1075.0], "score": 0.89867, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 35.1036, "alpha_error": 0.478386, "value": 0.311223, "value_error": 0.00817239, "px": [1189.0, 1019.0], "score": 0.672194, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 44.9037, "alpha_error": 0.478386, "value": 0.539131, "value_error": 0.00817239, "px": [1336.0, 848.0], "score": 0.756732, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 49.7342, "alpha_error": 0.478386, "value": 0.669717, "value_error": 0.00817239, "px": [1408.5, 750.0], "score": 0.778955, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 54.8328, "alpha_error": 0.478386, "value": 0.797651, "value_error": 0.00817239, "px": [1485.0, 654.0], "score": 0.5558, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 59.7311, "alpha_error": 0.478386, "value": 0.922917, "value_error": 0.00817239, "px": [1558.5, 560.0], "score": 0.635586, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 65.5002, "alpha_error": 0.478386, "value": 1.04156, "value_error": 0.00817239, "px": [1645.0, 471.0], "score": 0.901928, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 70.4359, "alpha_error": 0.478386, "value": 1.14154, "value_error": 0.00817239, "px": [1719.0, 396.0], "score": 0.86872, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 75.4408, "alpha_error": 0.478386, "value": 1.22689, "value_error": 0.00817239, "px": [1794.0, 332.0], "score": 0.877147, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 80.4138, "alpha_error": 0.478386, "value": 1.30158, "value_error": 0.00817239, "px": [1868.5, 276.0], "score": 0.646024, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 85.3666, "alpha_error": 0.478386, "value": 1.29111, "value_error": 0.00817239, "px": [1942.5, 284.0], "score": 0.720183, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C17", "case": "5 deg", "coefficient": "CD", "alpha": 89.9814, "alpha_error": 0.478386, "value": 1.30325, "value_error": 0.00817239, "px": [2011.5, 275.0], "score": 0.660721, "kind": "circle", "size": 12},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 14.361, "alpha_error": 0.399474, "value": 0.12015, "value_error": 0.00498477, "px": [689.0, 1826.0], "score": 0.782721, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 19.3795, "alpha_error": 0.399474, "value": 0.183822, "value_error": 0.00498477, "px": [772.0, 1773.0], "score": 0.82549, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 24.9991, "alpha_error": 0.399474, "value": 0.239638, "value_error": 0.00498477, "px": [865.0, 1726.5], "score": 0.724632, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 30.7452, "alpha_error": 0.399474, "value": 0.32196, "value_error": 0.00498477, "px": [960.0, 1658.0], "score": 0.820956, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 35.4953, "alpha_error": 0.399474, "value": 0.398898, "value_error": 0.00498477, "px": [1038.5, 1594.0], "score": 0.593382, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 40.8145, "alpha_error": 0.399474, "value": 0.459546, "value_error": 0.00498477, "px": [1126.5, 1543.5], "score": 0.867525, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 45.706, "alpha_error": 0.399474, "value": 0.494904, "value_error": 0.00498477, "px": [1207.5, 1514.0], "score": 0.803186, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 50.5566, "alpha_error": 0.399474, "value": 0.482062, "value_error": 0.00498477, "px": [1288.0, 1524.5], "score": 0.754167, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 55.923, "alpha_error": 0.399474, "value": 0.48366, "value_error": 0.00498477, "px": [1377.0, 1523.0], "score": 0.732966, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 60.8941, "alpha_error": 0.399474, "value": 0.47021, "value_error": 0.00498477, "px": [1459.5, 1534.0], "score": 0.848775, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 65.6154, "alpha_error": 0.399474, "value": 0.418209, "value_error": 0.00498477, "px": [1538.0, 1577.0], "score": 0.664216, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 70.7886, "alpha_error": 0.399474, "value": 0.364985, "value_error": 0.00498477, "px": [1624.0, 1621.0], "score": 0.856127, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 75.4932, "alpha_error": 0.399474, "value": 0.238271, "value_error": 0.00498477, "px": [1702.5, 1726.0], "score": 0.937745, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 80.628, "alpha_error": 0.399474, "value": 0.148294, "value_error": 0.00498477, "px": [1788.0, 1800.5], "score": 0.916912, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 85.2491, "alpha_error": 0.399474, "value": 0.0523119, "value_error": 0.00498477, "px": [1865.0, 1880.0], "score": 0.785049, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CL", "alpha": 90.4452, "alpha_error": 0.399474, "value": -0.0334495, "value_error": 0.00498477, "px": [1951.5, 1951.0], "score": 0.776961, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 14.3465, "alpha_error": 0.399474, "value": 0.0550776, "value_error": 0.00498477, "px": [689.0, 1880.0], "score": 0.863632, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 19.4801, "alpha_error": 0.399474, "value": 0.0946441, "value_error": 0.00498477, "px": [774.0, 1847.0], "score": 0.799116, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 25.039, "alpha_error": 0.399474, "value": 0.148655, "value_error": 0.00498477, "px": [866.0, 1802.0], "score": 0.741305, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 30.6635, "alpha_error": 0.399474, "value": 0.226161, "value_error": 0.00498477, "px": [959.0, 1737.5], "score": 0.843969, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 35.5368, "alpha_error": 0.399474, "value": 0.315145, "value_error": 0.00498477, "px": [1039.5, 1663.5], "score": 0.840762, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 40.8378, "alpha_error": 0.399474, "value": 0.428816, "value_error": 0.00498477, "px": [1127.0, 1569.0], "score": 0.734127, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 45.6891, "alpha_error": 0.399474, "value": 0.553952, "value_error": 0.00498477, "px": [1207.0, 1465.0], "score": 0.821849, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 50.4793, "alpha_error": 0.399474, "value": 0.675476, "value_error": 0.00498477, "px": [1286.0, 1364.0], "score": 0.893841, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 55.7534, "alpha_error": 0.399474, "value": 0.80421, "value_error": 0.00498477, "px": [1373.0, 1257.0], "score": 0.700542, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 60.7845, "alpha_error": 0.399474, "value": 0.92452, "value_error": 0.00498477, "px": [1456.0, 1157.0], "score": 0.80883, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 65.6323, "alpha_error": 0.399474, "value": 1.03399, "value_error": 0.00498477, "px": [1536.0, 1066.0], "score": 0.877676, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 70.6569, "alpha_error": 0.399474, "value": 1.12538, "value_error": 0.00498477, "px": [1619.0, 990.0], "score": 0.506943, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 75.5007, "alpha_error": 0.399474, "value": 1.21677, "value_error": 0.00498477, "px": [1699.0, 914.0], "score": 0.84487, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 80.6367, "alpha_error": 0.399474, "value": 1.26719, "value_error": 0.00498477, "px": [1784.0, 872.0], "score": 0.837026, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 85.2544, "alpha_error": 0.399474, "value": 1.29111, "value_error": 0.00498477, "px": [1860.5, 852.0], "score": 0.763076, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C18", "case": "10 deg", "coefficient": "CD", "alpha": 90.289, "alpha_error": 0.399474, "value": 1.29211, "value_error": 0.00498477, "px": [1944.0, 851.0], "score": 0.78514, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 14.3115, "alpha_error": 0.387723, "value": 0.12134, "value_error": 0.00828983, "px": [554.0, 1722.0], "score": 0.83652, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 19.2803, "alpha_error": 0.387723, "value": 0.182461, "value_error": 0.00828983, "px": [637.0, 1670.5], "score": 0.795588, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 24.8473, "alpha_error": 0.387723, "value": 0.249506, "value_error": 0.00828983, "px": [730.0, 1614.0], "score": 0.787255, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 30.293, "alpha_error": 0.387723, "value": 0.309391, "value_error": 0.00828983, "px": [821.0, 1563.5], "score": 0.907598, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 35.4153, "alpha_error": 0.387723, "value": 0.386634, "value_error": 0.00828983, "px": [906.5, 1498.5], "score": 0.904167, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 40.4438, "alpha_error": 0.387723, "value": 0.448348, "value_error": 0.00828983, "px": [990.5, 1446.5], "score": 0.919118, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 45.3681, "alpha_error": 0.387723, "value": 0.455689, "value_error": 0.00828983, "px": [1073.0, 1440.0], "score": 0.840319, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 50.2909, "alpha_error": 0.387723, "value": 0.457652, "value_error": 0.00828983, "px": [1155.5, 1438.0], "score": 0.774877, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 55.1834, "alpha_error": 0.387723, "value": 0.457824, "value_error": 0.00828983, "px": [1237.5, 1437.5], "score": 0.739828, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 60.1932, "alpha_error": 0.387723, "value": 0.450815, "value_error": 0.00828983, "px": [1321.5, 1443.0], "score": 0.741054, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 65.6684, "alpha_error": 0.387723, "value": 0.399543, "value_error": 0.00828983, "px": [1413.5, 1485.5], "score": 0.650368, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 70.1018, "alpha_error": 0.387723, "value": 0.357326, "value_error": 0.00828983, "px": [1488.0, 1520.5], "score": 0.767402, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 75.5286, "alpha_error": 0.387723, "value": 0.237932, "value_error": 0.00828983, "px": [1579.5, 1620.0], "score": 0.952206, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 80.812, "alpha_error": 0.387723, "value": 0.140064, "value_error": 0.00828983, "px": [1668.5, 1701.5], "score": 0.925245, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 85.4124, "alpha_error": 0.387723, "value": 0.0536096, "value_error": 0.00828983, "px": [1746.0, 1773.5], "score": 0.811397, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CL", "alpha": 89.6501, "alpha_error": 0.387723, "value": -0.0501436, "value_error": 0.00828983, "px": [1817.5, 1860.0], "score": 0.7875, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 14.4149, "alpha_error": 0.387723, "value": 0.0627659, "value_error": 0.00828983, "px": [556.0, 1771.0], "score": 0.897445, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 19.4373, "alpha_error": 0.387723, "value": 0.101771, "value_error": 0.00828983, "px": [640.0, 1738.0], "score": 0.654768, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 24.8832, "alpha_error": 0.387723, "value": 0.162253, "value_error": 0.00828983, "px": [731.0, 1687.0], "score": 0.763883, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 30.3031, "alpha_error": 0.387723, "value": 0.23708, "value_error": 0.00828983, "px": [821.5, 1624.0], "score": 0.926357, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 35.369, "alpha_error": 0.387723, "value": 0.32628, "value_error": 0.00828983, "px": [906.0, 1549.0], "score": 0.919838, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 40.4411, "alpha_error": 0.387723, "value": 0.438189, "value_error": 0.00828983, "px": [990.5, 1455.0], "score": 0.383935, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 45.0313, "alpha_error": 0.387723, "value": 0.533406, "value_error": 0.00828983, "px": [1067.0, 1375.0], "score": 0.703727, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 50.1358, "alpha_error": 0.387723, "value": 0.654874, "value_error": 0.00828983, "px": [1152.0, 1273.0], "score": 0.744784, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 55.12, "alpha_error": 0.387723, "value": 0.772766, "value_error": 0.00828983, "px": [1235.0, 1174.0], "score": 0.671274, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 60.253, "alpha_error": 0.387723, "value": 0.88945, "value_error": 0.00828983, "px": [1320.5, 1076.0], "score": 0.715032, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 65.6231, "alpha_error": 0.387723, "value": 1.00014, "value_error": 0.00828983, "px": [1410.0, 983.0], "score": 0.68849, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 70.1228, "alpha_error": 0.387723, "value": 1.09178, "value_error": 0.00828983, "px": [1485.0, 906.0], "score": 0.77686, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 75.4575, "alpha_error": 0.387723, "value": 1.18215, "value_error": 0.00828983, "px": [1574.0, 830.0], "score": 0.816099, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 80.7215, "alpha_error": 0.387723, "value": 1.23189, "value_error": 0.00828983, "px": [1662.0, 788.0], "score": 0.936082, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 85.2613, "alpha_error": 0.387723, "value": 1.25181, "value_error": 0.00828983, "px": [1738.0, 771.0], "score": 0.729405, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C19", "case": "15 deg", "coefficient": "CD", "alpha": 89.6154, "alpha_error": 0.387723, "value": 1.24665, "value_error": 0.00828983, "px": [1811.0, 775.0], "score": 0.967193, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 14.4163, "alpha_error": 0.406687, "value": 0.108434, "value_error": 0.00548063, "px": [643.0, 1771.0], "score": 0.932598, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 19.3653, "alpha_error": 0.406687, "value": 0.164424, "value_error": 0.00548063, "px": [725.0, 1725.0], "score": 0.929289, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 24.5544, "alpha_error": 0.406687, "value": 0.231281, "value_error": 0.00548063, "px": [811.0, 1670.0], "score": 0.915931, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 30.6211, "alpha_error": 0.406687, "value": 0.292223, "value_error": 0.00548063, "px": [911.5, 1620.0], "score": 0.914093, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 35.5071, "alpha_error": 0.406687, "value": 0.364462, "value_error": 0.00548063, "px": [992.5, 1560.5], "score": 0.836029, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 40.2455, "alpha_error": 0.406687, "value": 0.413804, "value_error": 0.00548063, "px": [1071.0, 1520.0], "score": 0.624632, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 45.4983, "alpha_error": 0.406687, "value": 0.459596, "value_error": 0.00548063, "px": [1158.0, 1482.5], "score": 0.951225, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 50.2113, "alpha_error": 0.406687, "value": 0.477627, "value_error": 0.00548063, "px": [1236.0, 1468.0], "score": 0.864216, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 55.4143, "alpha_error": 0.406687, "value": 0.453571, "value_error": 0.00548063, "px": [1322.0, 1488.5], "score": 0.916176, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 60.1633, "alpha_error": 0.406687, "value": 0.433073, "value_error": 0.00548063, "px": [1400.5, 1506.0], "score": 0.782598, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 65.3082, "alpha_error": 0.406687, "value": 0.393356, "value_error": 0.00548063, "px": [1485.5, 1539.5], "score": 0.661029, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 70.4565, "alpha_error": 0.406687, "value": 0.331363, "value_error": 0.00548063, "px": [1570.5, 1591.5], "score": 0.880515, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 75.2776, "alpha_error": 0.406687, "value": 0.235012, "value_error": 0.00548063, "px": [1650.0, 1672.0], "score": 0.77451, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 80.128, "alpha_error": 0.406687, "value": 0.144082, "value_error": 0.00548063, "px": [1730.0, 1748.0], "score": 0.658578, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 85.4024, "alpha_error": 0.406687, "value": 0.048388, "value_error": 0.00548063, "px": [1817.0, 1828.0], "score": 0.776225, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CL", "alpha": 90.4348, "alpha_error": 0.406687, "value": -0.0467337, "value_error": 0.00548063, "px": [1900.0, 1907.5], "score": 0.817892, "kind": "square", "size": 11},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 14.4826, "alpha_error": 0.406687, "value": 0.069909, "value_error": 0.00548063, "px": [644.0, 1803.0], "score": 0.869356, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 19.495, "alpha_error": 0.406687, "value": 0.10664, "value_error": 0.00548063, "px": [727.0, 1773.0], "score": 0.767605, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 24.6255, "alpha_error": 0.406687, "value": 0.161449, "value_error": 0.00548063, "px": [812.0, 1728.0], "score": 0.906419, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 30.5993, "alpha_error": 0.406687, "value": 0.236829, "value_error": 0.00548063, "px": [911.0, 1666.0], "score": 0.912206, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 35.5428, "alpha_error": 0.406687, "value": 0.328944, "value_error": 0.00548063, "px": [993.0, 1590.0], "score": 0.798044, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 40.2735, "alpha_error": 0.406687, "value": 0.42886, "value_error": 0.00548063, "px": [1071.5, 1507.5], "score": 0.457944, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 45.4854, "alpha_error": 0.406687, "value": 0.544488, "value_error": 0.00548063, "px": [1158.0, 1412.0], "score": 0.858773, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 50.3038, "alpha_error": 0.406687, "value": 0.664283, "value_error": 0.00548063, "px": [1238.0, 1313.0], "score": 0.880406, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 55.3019, "alpha_error": 0.406687, "value": 0.794335, "value_error": 0.00548063, "px": [1321.0, 1205.5], "score": 0.732994, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 60.1212, "alpha_error": 0.406687, "value": 0.908109, "value_error": 0.00548063, "px": [1401.0, 1111.5], "score": 0.791367, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 65.213, "alpha_error": 0.406687, "value": 1.01891, "value_error": 0.00548063, "px": [1485.5, 1020.0], "score": 0.811927, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 70.4283, "alpha_error": 0.406687, "value": 1.11226, "value_error": 0.00548063, "px": [1572.0, 943.0], "score": 0.897154, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 75.2516, "alpha_error": 0.406687, "value": 1.19954, "value_error": 0.00548063, "px": [1652.0, 871.0], "score": 0.625341, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 80.1429, "alpha_error": 0.406687, "value": 1.23746, "value_error": 0.00548063, "px": [1733.0, 840.0], "score": 0.825002, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 85.2173, "alpha_error": 0.406687, "value": 1.26336, "value_error": 0.00548063, "px": [1817.0, 819.0], "score": 0.71168, "kind": "circle", "size": 13},
+  {"set": "C", "figure": "C20", "case": "20 deg", "coefficient": "CD", "alpha": 90.2948, "alpha_error": 0.406687, "value": 1.27, "value_error": 0.00548063, "px": [1901.0, 814.0], "score": 0.785987, "kind": "circle", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 14.9985, "alpha_error": 0.682387, "value": -0.0793413, "value_error": 0.00318638, "px": [650.5, 546.0], "score": 0.818889, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 19.9941, "alpha_error": 0.682387, "value": -0.1088, "value_error": 0.00318638, "px": [686.5, 588.0], "score": 0.359306, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 24.9941, "alpha_error": 0.682387, "value": -0.13478, "value_error": 0.00318638, "px": [722.5, 625.0], "score": 0.473333, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 26.9407, "alpha_error": 0.682387, "value": -0.143221, "value_error": 0.00318638, "px": [736.5, 637.0], "score": 0.374583, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 27.0071, "alpha_error": 0.682387, "value": -0.146008, "value_error": 0.00318638, "px": [737.0, 641.0], "score": 0.377917, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 29.9304, "alpha_error": 0.682387, "value": -0.155886, "value_error": 0.00388222, "px": [758.0, 655.0], "score": 0.409583, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 34.923, "alpha_error": 0.682387, "value": -0.18778, "value_error": 0.00318638, "px": [794.0, 700.5], "score": 0.477778, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 39.9855, "alpha_error": 0.682387, "value": -0.219678, "value_error": 0.00318638, "px": [830.5, 746.0], "score": 0.569722, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 44.9138, "alpha_error": 0.682387, "value": -0.247046, "value_error": 0.00318638, "px": [866.0, 785.0], "score": 0.604167, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 45.1653, "alpha_error": 0.682387, "value": -0.269325, "value_error": 0.00318638, "px": [868.0, 817.0], "score": 0.651667, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 49.982, "alpha_error": 0.682387, "value": -0.274421, "value_error": 0.00318638, "px": [902.5, 824.0], "score": 0.673889, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 50.015, "alpha_error": 0.682387, "value": -0.303649, "value_error": 0.00318638, "px": [903.0, 866.0], "score": 0.586528, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 57.0139, "alpha_error": 0.682387, "value": -0.296668, "value_error": 0.00318638, "px": [953.0, 855.5], "score": 0.55125, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 55.1698, "alpha_error": 0.682387, "value": -0.317806, "value_error": 0.00318638, "px": [940.0, 886.0], "score": 0.638333, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 59.9786, "alpha_error": 0.682387, "value": -0.329164, "value_error": 0.00318638, "px": [974.5, 902.0], "score": 0.538056, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 64.9373, "alpha_error": 0.682387, "value": -0.332526, "value_error": 0.00318638, "px": [1010.0, 906.5], "score": 0.620556, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 70.0943, "alpha_error": 0.682387, "value": -0.344944, "value_error": 0.00318638, "px": [1047.0, 924.0], "score": 0.515833, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 74.9774, "alpha_error": 0.682387, "value": -0.352826, "value_error": 0.00318638, "px": [1082.0, 935.0], "score": 0.6075, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 80.0082, "alpha_error": 0.682387, "value": -0.354453, "value_error": 0.00318638, "px": [1118.0, 937.0], "score": 0.566111, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 85.0144, "alpha_error": 0.682387, "value": -0.375562, "value_error": 0.00318638, "px": [1154.0, 967.0], "score": 0.714444, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 89.7735, "alpha_error": 0.682387, "value": -0.370913, "value_error": 0.00318638, "px": [1188.0, 960.0], "score": 0.568194, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "Cm", "alpha": 90.0241, "alpha_error": 0.682387, "value": -0.393888, "value_error": 0.00318638, "px": [1190.0, 993.0], "score": 0.429861, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 14.6726, "alpha_error": 0.682387, "value": 0.532185, "value_error": 0.0127455, "px": [658.0, 2109.0], "score": 0.539444, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 19.7012, "alpha_error": 0.682387, "value": 0.740005, "value_error": 0.0127455, "px": [693.5, 2034.0], "score": 0.381528, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 24.7281, "alpha_error": 0.682387, "value": 0.942259, "value_error": 0.0127455, "px": [729.0, 1961.0], "score": 0.607222, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 26.7846, "alpha_error": 0.682387, "value": 1.03512, "value_error": 0.0127455, "px": [743.5, 1927.5], "score": 0.636667, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 29.7655, "alpha_error": 0.682387, "value": 1.17791, "value_error": 0.0127455, "px": [764.5, 1876.0], "score": 0.509722, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 34.7985, "alpha_error": 0.682387, "value": 1.39965, "value_error": 0.0127455, "px": [800.0, 1796.0], "score": 0.452361, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 39.8324, "alpha_error": 0.682387, "value": 1.62417, "value_error": 0.0127455, "px": [835.5, 1715.0], "score": 0.530972, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 44.8663, "alpha_error": 0.682387, "value": 1.84869, "value_error": 0.0127455, "px": [871.0, 1634.0], "score": 0.627917, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 44.861, "alpha_error": 0.682387, "value": 1.83199, "value_error": 0.0127455, "px": [871.0, 1640.0], "score": 0.53375, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 49.9666, "alpha_error": 0.682387, "value": 2.06206, "value_error": 0.0127455, "px": [907.0, 1557.0], "score": 0.595278, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 49.8136, "alpha_error": 0.682387, "value": 2.02034, "value_error": 0.0127455, "px": [906.0, 1572.0], "score": 0.529444, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 54.8444, "alpha_error": 0.682387, "value": 2.23512, "value_error": 0.0127455, "px": [941.5, 1494.5], "score": 0.695139, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 56.9404, "alpha_error": 0.682387, "value": 2.23194, "value_error": 0.0127455, "px": [956.5, 1495.5], "score": 0.659028, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 59.8541, "alpha_error": 0.682387, "value": 2.3831, "value_error": 0.0127455, "px": [977.0, 1441.0], "score": 0.619306, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 64.8529, "alpha_error": 0.682387, "value": 2.49628, "value_error": 0.0127455, "px": [1012.5, 1400.0], "score": 0.606667, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 69.9114, "alpha_error": 0.682387, "value": 2.57745, "value_error": 0.0127455, "px": [1048.5, 1370.5], "score": 0.672778, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 74.8885, "alpha_error": 0.682387, "value": 2.62245, "value_error": 0.0127455, "px": [1084.0, 1354.0], "score": 0.783889, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 79.7857, "alpha_error": 0.682387, "value": 2.63546, "value_error": 0.0127455, "px": [1119.0, 1349.0], "score": 0.511944, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 84.8847, "alpha_error": 0.682387, "value": 2.62337, "value_error": 0.0127455, "px": [1155.5, 1353.0], "score": 0.702222, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0", "coefficient": "CN", "alpha": 89.8324, "alpha_error": 0.682387, "value": 2.57513, "value_error": 0.0127455, "px": [1191.0, 1370.0], "score": 0.480278, "kind": "circle", "size": 11},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 14.929, "alpha_error": 0.682387, "value": -0.0789901, "value_error": 0.00318638, "px": [650.0, 545.5], "score": 0.816985, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 20.0781, "alpha_error": 0.682387, "value": -0.0976704, "value_error": 0.00318638, "px": [687.0, 572.0], "score": 0.343924, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 25.0144, "alpha_error": 0.682387, "value": -0.118776, "value_error": 0.00318638, "px": [722.5, 602.0], "score": 0.600116, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 27.0348, "alpha_error": 0.682387, "value": -0.124089, "value_error": 0.00318638, "px": [737.0, 609.5], "score": 0.709635, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 33.0072, "alpha_error": 0.682387, "value": -0.154986, "value_error": 0.00318638, "px": [780.0, 653.5], "score": 0.856916, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 40.0171, "alpha_error": 0.682387, "value": -0.194628, "value_error": 0.00318638, "px": [830.5, 710.0], "score": 0.522941, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 45.0818, "alpha_error": 0.682387, "value": -0.224786, "value_error": 0.00318638, "px": [867.0, 753.0], "score": 0.655237, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 50.0128, "alpha_error": 0.682387, "value": -0.250067, "value_error": 0.00318638, "px": [902.5, 789.0], "score": 0.473418, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 55.0849, "alpha_error": 0.682387, "value": -0.274311, "value_error": 0.00318638, "px": [939.0, 823.5], "score": 0.671007, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 60.11, "alpha_error": 0.682387, "value": -0.28046, "value_error": 0.00318638, "px": [975.0, 832.0], "score": 0.463308, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 59.9663, "alpha_error": 0.682387, "value": -0.283585, "value_error": 0.00318638, "px": [974.0, 836.5], "score": 0.485597, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 65.0635, "alpha_error": 0.682387, "value": -0.287997, "value_error": 0.00318638, "px": [1010.5, 842.5], "score": 0.623987, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 70.016, "alpha_error": 0.682387, "value": -0.296231, "value_error": 0.00318638, "px": [1046.0, 854.0], "score": 0.523231, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 75.035, "alpha_error": 0.682387, "value": -0.30725, "value_error": 0.00318638, "px": [1082.0, 869.5], "score": 0.494792, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 79.977, "alpha_error": 0.682387, "value": -0.323833, "value_error": 0.00318638, "px": [1117.5, 893.0], "score": 0.543919, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 79.9735, "alpha_error": 0.682387, "value": -0.326617, "value_error": 0.00318638, "px": [1117.5, 897.0], "score": 0.483734, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 84.915, "alpha_error": 0.682387, "value": -0.343548, "value_error": 0.00457807, "px": [1153.0, 921.0], "score": 0.77908, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 84.9146, "alpha_error": 0.682387, "value": -0.343896, "value_error": 0.00318638, "px": [1153.0, 921.5], "score": 0.835938, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 90.0065, "alpha_error": 0.682387, "value": -0.352483, "value_error": 0.00318638, "px": [1189.5, 933.5], "score": 0.475104, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "Cm", "alpha": 90.003, "alpha_error": 0.682387, "value": -0.355266, "value_error": 0.00318638, "px": [1189.5, 937.5], "score": 0.573289, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 14.7869, "alpha_error": 0.682387, "value": 0.451444, "value_error": 0.0127455, "px": [659.0, 2138.0], "score": 0.715422, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 19.8094, "alpha_error": 0.682387, "value": 0.639781, "value_error": 0.0127455, "px": [694.5, 2070.0], "score": 0.541749, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 24.8393, "alpha_error": 0.682387, "value": 0.851776, "value_error": 0.0127455, "px": [730.0, 1993.5], "score": 0.686921, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 26.8219, "alpha_error": 0.682387, "value": 0.932126, "value_error": 0.0127455, "px": [744.0, 1964.5], "score": 0.73235, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 32.9148, "alpha_error": 0.682387, "value": 1.18985, "value_error": 0.0127455, "px": [787.0, 1871.5], "score": 0.543733, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 39.9999, "alpha_error": 0.682387, "value": 1.49053, "value_error": 0.0127455, "px": [837.0, 1763.0], "score": 0.474764, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 44.8201, "alpha_error": 0.682387, "value": 1.70257, "value_error": 0.0127455, "px": [871.0, 1686.5], "score": 0.776186, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 49.9138, "alpha_error": 0.682387, "value": 1.89506, "value_error": 0.0127455, "px": [907.0, 1617.0], "score": 0.57031, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 55.0, "alpha_error": 0.682387, "value": 2.06391, "value_error": 0.0127455, "px": [943.0, 1556.0], "score": 0.909288, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 59.7284, "alpha_error": 0.682387, "value": 2.20637, "value_error": 0.0127455, "px": [976.5, 1504.5], "score": 0.308833, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 59.8607, "alpha_error": 0.682387, "value": 2.18269, "value_error": 0.0127455, "px": [977.5, 1513.0], "score": 0.458268, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 64.9896, "alpha_error": 0.682387, "value": 2.26523, "value_error": 0.0127455, "px": [1014.0, 1483.0], "score": 0.716869, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 70.0446, "alpha_error": 0.682387, "value": 2.33527, "value_error": 0.0127455, "px": [1050.0, 1457.5], "score": 0.668775, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 74.9492, "alpha_error": 0.682387, "value": 2.37193, "value_error": 0.0127455, "px": [1085.0, 1444.0], "score": 0.847512, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 79.9932, "alpha_error": 0.682387, "value": 2.40717, "value_error": 0.0127455, "px": [1121.0, 1431.0], "score": 0.355197, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 79.9875, "alpha_error": 0.682387, "value": 2.38908, "value_error": 0.0127455, "px": [1121.0, 1437.5], "score": 0.5487, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 84.875, "alpha_error": 0.682387, "value": 2.37147, "value_error": 0.0127455, "px": [1156.0, 1443.5], "score": 0.644717, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 84.9414, "alpha_error": 0.682387, "value": 2.36033, "value_error": 0.0127455, "px": [1156.5, 1447.5], "score": 0.657552, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 90.1682, "alpha_error": 0.682387, "value": 2.31064, "value_error": 0.0127455, "px": [1194.0, 1465.0], "score": 0.478685, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.32", "coefficient": "CN", "alpha": 90.1617, "alpha_error": 0.682387, "value": 2.28977, "value_error": 0.0127455, "px": [1194.0, 1472.5], "score": 0.324163, "kind": "square", "size": 10},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 14.9303, "alpha_error": 0.682387, "value": -0.0226256, "value_error": 0.00318638, "px": [649.5, 464.5], "score": 0.416667, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 20.0051, "alpha_error": 0.682387, "value": -0.0447817, "value_error": 0.00318638, "px": [686.0, 496.0], "score": 0.376353, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 24.9963, "alpha_error": 0.682387, "value": -0.0777198, "value_error": 0.00318638, "px": [722.0, 543.0], "score": 0.582197, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 26.9455, "alpha_error": 0.682387, "value": -0.0840734, "value_error": 0.00318638, "px": [736.0, 552.0], "score": 0.566035, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 28.0511, "alpha_error": 0.682387, "value": -0.0942149, "value_error": 0.00318638, "px": [744.0, 566.5], "score": 0.514015, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 29.9256, "alpha_error": 0.682387, "value": -0.104392, "value_error": 0.00318638, "px": [757.5, 581.0], "score": 0.460877, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 29.9247, "alpha_error": 0.682387, "value": -0.105088, "value_error": 0.00318638, "px": [757.5, 582.0], "score": 0.448701, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 32.9079, "alpha_error": 0.682387, "value": -0.122971, "value_error": 0.00318638, "px": [779.0, 607.5], "score": 0.539015, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 40.0496, "alpha_error": 0.682387, "value": -0.168883, "value_error": 0.00318638, "px": [830.5, 673.0], "score": 0.455844, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 44.9798, "alpha_error": 0.682387, "value": -0.19486, "value_error": 0.00318638, "px": [866.0, 710.0], "score": 0.574603, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 50.0528, "alpha_error": 0.682387, "value": -0.218408, "value_error": 0.00318638, "px": [902.5, 743.5], "score": 0.526425, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 54.9882, "alpha_error": 0.682387, "value": -0.240209, "value_error": 0.00318638, "px": [938.0, 774.5], "score": 0.550379, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 60.0111, "alpha_error": 0.682387, "value": -0.248098, "value_error": 0.00318638, "px": [974.0, 785.5], "score": 0.418019, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 62.9556, "alpha_error": 0.682387, "value": -0.241276, "value_error": 0.00318638, "px": [995.0, 775.5], "score": 0.491486, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 65.1175, "alpha_error": 0.682387, "value": -0.245204, "value_error": 0.00318638, "px": [1010.5, 781.0], "score": 0.525451, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 64.9619, "alpha_error": 0.682387, "value": -0.257723, "value_error": 0.00318638, "px": [1009.5, 799.0], "score": 0.511941, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 70.2033, "alpha_error": 0.682387, "value": -0.258663, "value_error": 0.00318638, "px": [1047.0, 800.0], "score": 0.397583, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 70.0472, "alpha_error": 0.682387, "value": -0.271529, "value_error": 0.00318638, "px": [1046.0, 818.5], "score": 0.365999, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 75.0723, "alpha_error": 0.682387, "value": -0.277678, "value_error": 0.0035343, "px": [1082.0, 827.0], "score": 0.374495, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 75.0706, "alpha_error": 0.682387, "value": -0.27907, "value_error": 0.00318638, "px": [1082.0, 829.0], "score": 0.439628, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 79.8798, "alpha_error": 0.682387, "value": -0.29008, "value_error": 0.00318638, "px": [1116.5, 844.5], "score": 0.319192, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 80.0763, "alpha_error": 0.682387, "value": -0.300527, "value_error": 0.00318638, "px": [1118.0, 859.5], "score": 0.288276, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 84.9678, "alpha_error": 0.682387, "value": -0.301799, "value_error": 0.00318638, "px": [1153.0, 861.0], "score": 0.434686, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 84.9678, "alpha_error": 0.682387, "value": -0.301799, "value_error": 0.00318638, "px": [1153.0, 861.0], "score": 0.434686, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 89.9265, "alpha_error": 0.682387, "value": -0.305161, "value_error": 0.00318638, "px": [1188.5, 865.5], "score": 0.494823, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "Cm", "alpha": 89.7669, "alpha_error": 0.682387, "value": -0.32081, "value_error": 0.00318638, "px": [1187.5, 888.0], "score": 0.335678, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 14.6691, "alpha_error": 0.682387, "value": 0.299769, "value_error": 0.0127455, "px": [658.5, 2192.5], "score": 0.452146, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 19.4678, "alpha_error": 0.682387, "value": 0.443613, "value_error": 0.0127455, "px": [692.5, 2140.5], "score": 0.28465, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 24.7659, "alpha_error": 0.682387, "value": 0.619373, "value_error": 0.0127455, "px": [730.0, 2077.0], "score": 0.457179, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 26.8079, "alpha_error": 0.682387, "value": 0.666311, "value_error": 0.0127455, "px": [744.5, 2060.0], "score": 0.433207, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 27.9411, "alpha_error": 0.682387, "value": 0.713418, "value_error": 0.0127455, "px": [752.5, 2043.0], "score": 0.421843, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 29.5699, "alpha_error": 0.682387, "value": 0.779916, "value_error": 0.0127455, "px": [764.0, 2019.0], "score": 0.545689, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 32.742, "alpha_error": 0.682387, "value": 0.86422, "value_error": 0.0127455, "px": [786.5, 1988.5], "score": 0.38447, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 39.6583, "alpha_error": 0.682387, "value": 1.07308, "value_error": 0.0127455, "px": [835.5, 1913.0], "score": 0.44504, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 44.8135, "alpha_error": 0.682387, "value": 1.23912, "value_error": 0.0127455, "px": [872.0, 1853.0], "score": 0.507828, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 50.0954, "alpha_error": 0.682387, "value": 1.36339, "value_error": 0.0127455, "px": [909.5, 1808.0], "score": 0.386255, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 54.9534, "alpha_error": 0.682387, "value": 1.47383, "value_error": 0.0127455, "px": [944.0, 1768.0], "score": 0.540783, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 59.797, "alpha_error": 0.682387, "value": 1.53833, "value_error": 0.0127455, "px": [978.5, 1744.5], "score": 0.427291, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 62.737, "alpha_error": 0.822183, "value": 1.5517, "value_error": 0.0155289, "px": [999.5, 1739.5], "score": 0.414015, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 64.9852, "alpha_error": 0.682387, "value": 1.58747, "value_error": 0.0127455, "px": [1015.5, 1726.5], "score": 0.560119, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 69.7456, "alpha_error": 0.682387, "value": 1.61024, "value_error": 0.0127455, "px": [1049.5, 1718.0], "score": 0.453481, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 74.9914, "alpha_error": 0.682387, "value": 1.6204, "value_error": 0.0127455, "px": [1087.0, 1714.0], "score": 0.677453, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 79.8815, "alpha_error": 0.682387, "value": 1.61113, "value_error": 0.0127455, "px": [1122.0, 1717.0], "score": 0.388979, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 84.9792, "alpha_error": 0.682387, "value": 1.59487, "value_error": 0.0127455, "px": [1158.5, 1722.5], "score": 0.33097, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 85.0407, "alpha_error": 0.822183, "value": 1.56842, "value_error": 0.0169206, "px": [1159.0, 1732.0], "score": 0.258892, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 90.6329, "alpha_error": 0.822183, "value": 1.56877, "value_error": 0.0141372, "px": [1199.0, 1731.5], "score": 0.273124, "kind": "diamond", "size": 13},
+  {"set": "D", "figure": "D3", "case": "h/R 0.65", "coefficient": "CN", "alpha": 89.7796, "alpha_error": 0.682387, "value": 1.523, "value_error": 0.0127455, "px": [1193.0, 1748.0], "score": 0.508496, "kind": "diamond", "size": 13},
+  {"set": "E", "figure": "E6a", "case": 0, "coefficient": "Cm", "alpha": 44.9218, "alpha_error": 0.147976, "value": 0.0266256, "value_error": 0.00172292, "px": [847.0, 953.0], "score": 0.670993, "kind": "circle", "size": 16},
+  {"set": "E", "figure": "E6a", "case": 0, "coefficient": "Cm", "alpha": 50.0235, "alpha_error": 0.147976, "value": 0.033468, "value_error": 0.00172292, "px": [959.0, 938.0], "score": 0.653868, "kind": "circle", "size": 16},
+  {"set": "E", "figure": "E6a", "case": 0, "coefficient": "Cm", "alpha": 55.0341, "alpha_error": 0.147976, "value": 0.04031, "value_error": 0.00172292, "px": [1069.0, 923.0], "score": 0.638198, "kind": "circle", "size": 16},
+  {"set": "E", "figure": "E6a", "case": 0, "coefficient": "Cm", "alpha": 60.0017, "alpha_error": 0.147976, "value": 0.0403321, "value_error": 0.00172292, "px": [1178.0, 923.0], "score": 0.594424, "kind": "circle", "size": 16},
+  {"set": "E", "figure": "E6a", "case": 0, "coefficient": "Cm", "alpha": 65.1281, "alpha_error": 0.147976, "value": 0.0421734, "value_error": 0.00172292, "px": [1290.5, 919.0], "score": 0.681575, "kind": "circle", "size": 16},
+  {"set": "E", "figure": "E6a", "case": 0, "coefficient": "Cm", "alpha": 70.0296, "alpha_error": 0.147976, "value": 0.03583, "value_error": 0.00172292, "px": [1398.0, 933.0], "score": 0.659837, "kind": "circle", "size": 16},
+  {"set": "E", "figure": "E6a", "case": 0, "coefficient": "Cm", "alpha": 74.9797, "alpha_error": 0.147976, "value": 0.0210757, "value_error": 0.00172292, "px": [1506.5, 965.5], "score": 0.678461, "kind": "circle", "size": 16},
+  {"set": "E", "figure": "E6a", "case": 0, "coefficient": "Cm", "alpha": 80.0409, "alpha_error": 0.147976, "value": 0.0142783, "value_error": 0.00172292, "px": [1617.5, 980.5], "score": 0.672408, "kind": "circle", "size": 16},
+  {"set": "E", "figure": "E6a", "case": 0, "coefficient": "Cm", "alpha": 84.9657, "alpha_error": 0.147976, "value": 0.00634372, "value_error": 0.00172292, "px": [1725.5, 998.0], "score": 0.792734, "kind": "circle", "size": 16},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 44.9955, "alpha_error": 0.134637, "value": 0.0188141, "value_error": 0.00114343, "px": [845.0, 1627.0], "score": 0.557248, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 49.9895, "alpha_error": 0.134637, "value": 0.0233478, "value_error": 0.00114343, "px": [955.0, 1617.0], "score": 0.675175, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 54.9851, "alpha_error": 0.134637, "value": 0.0226604, "value_error": 0.00114343, "px": [1065.0, 1618.5], "score": 0.601501, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 60.0012, "alpha_error": 0.134637, "value": 0.0296912, "value_error": 0.00114343, "px": [1175.5, 1603.0], "score": 0.632088, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 65.0172, "alpha_error": 0.134637, "value": 0.0367219, "value_error": 0.00114343, "px": [1286.0, 1587.5], "score": 0.758515, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 69.9691, "alpha_error": 0.134637, "value": 0.0303595, "value_error": 0.00114343, "px": [1395.0, 1601.5], "score": 0.684703, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 75.0136, "alpha_error": 0.134637, "value": 0.0176408, "value_error": 0.00114343, "px": [1506.0, 1629.5], "score": 0.684674, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 79.9896, "alpha_error": 0.134637, "value": 0.00628431, "value_error": 0.00114343, "px": [1615.5, 1654.5], "score": 0.757204, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 84.9872, "alpha_error": 0.134637, "value": -0.00144019, "value_error": 0.00114343, "px": [1725.5, 1671.5], "score": 0.705077, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6b", "case": -45, "coefficient": "Cm", "alpha": 89.9633, "alpha_error": 0.134637, "value": -0.0130237, "value_error": 0.00114343, "px": [1835.0, 1697.0], "score": 0.840013, "kind": "square", "size": 14},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 44.9283, "alpha_error": 0.128762, "value": -0.00973422, "value_error": 0.00131099, "px": [842.5, 2352.5], "score": 0.38899, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 50.0685, "alpha_error": 0.128762, "value": -0.00882483, "value_error": 0.00131099, "px": [955.5, 2350.5], "score": 0.404357, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 55.1639, "alpha_error": 0.128762, "value": -0.0103968, "value_error": 0.00131099, "px": [1067.5, 2354.0], "score": 0.377138, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 60.0288, "alpha_error": 0.128762, "value": -0.00114155, "value_error": 0.00131099, "px": [1174.5, 2333.5], "score": 0.384385, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 65.0991, "alpha_error": 0.128762, "value": 0.00585825, "value_error": 0.00131099, "px": [1286.0, 2318.0], "score": 0.501422, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 69.9459, "alpha_error": 0.128762, "value": -0.0018046, "value_error": 0.00131099, "px": [1392.5, 2335.0], "score": 0.394946, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 75.0217, "alpha_error": 0.128762, "value": -0.0148809, "value_error": 0.00131099, "px": [1504.0, 2364.0], "score": 0.506589, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 80.0513, "alpha_error": 0.128762, "value": -0.025476, "value_error": 0.00131099, "px": [1614.5, 2387.5], "score": 0.563467, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 85.0129, "alpha_error": 0.128762, "value": -0.0367479, "value_error": 0.00131099, "px": [1723.5, 2412.5], "score": 0.496869, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E6c", "case": -90, "coefficient": "Cm", "alpha": 90.1333, "alpha_error": 0.128762, "value": -0.0468917, "value_error": 0.00131099, "px": [1836.0, 2435.0], "score": 0.743534, "kind": "diamond", "size": 19},
+  {"set": "E", "figure": "E17b", "case": 0, "coefficient": "CL", "alpha": 14.8962, "alpha_error": 0.140324, "value": 0.14415, "value_error": 0.00371619, "px": [2165.0, 1250.0], "score": 0.308927, "kind": "circle", "size": 9},
+  {"set": "E", "figure": "E17b", "case": 0, "coefficient": "CL", "alpha": 19.9104, "alpha_error": 0.104017, "value": 0.205748, "value_error": 0.00226276, "px": [2303.5, 1166.0], "score": 0.554556, "kind": "circle", "size": 9},
+  {"set": "E", "figure": "E17b", "case": 0, "coefficient": "CL", "alpha": 25.0885, "alpha_error": 0.104017, "value": 0.264821, "value_error": 0.00226276, "px": [2446.5, 1085.5], "score": 0.48446, "kind": "circle", "size": 9},
+  {"set": "E", "figure": "E17b", "case": 0, "coefficient": "CD", "alpha": 14.8906, "alpha_error": 0.140324, "value": 0.555112, "value_error": 0.00226276, "px": [2167.5, 684.5], "score": 0.52381, "kind": "square", "size": 8},
+  {"set": "E", "figure": "E17b", "case": 0, "coefficient": "CD", "alpha": 20.067, "alpha_error": 0.104017, "value": 0.621452, "value_error": 0.00226276, "px": [2310.5, 594.0], "score": 0.235119, "kind": "square", "size": 8},
+  {"set": "E", "figure": "E17b", "case": 0, "coefficient": "CD", "alpha": 24.8968, "alpha_error": 0.122171, "value": 0.695384, "value_error": 0.00226276, "px": [2444.0, 493.0], "score": 0.446429, "kind": "square", "size": 8},
+  {"set": "E", "figure": "E17b", "case": 0, "coefficient": "Cm", "alpha": 15.0878, "alpha_error": 0.104017, "value": -0.0397684, "value_error": 0.00210033, "px": [2174.0, 457.0], "score": 0.752066, "kind": "triangle", "size": [9, 16]},
+  {"set": "E", "figure": "E17c", "case": -20, "coefficient": "CL", "alpha": 15.1132, "alpha_error": 0.112127, "value": 0.13237, "value_error": 0.00279556, "px": [1234.0, 1365.0], "score": 0.273585, "kind": "circle", "size": 9},
+  {"set": "E", "figure": "E17c", "case": -20, "coefficient": "CL", "alpha": 20.0783, "alpha_error": 0.112127, "value": 0.183229, "value_error": 0.00279556, "px": [1370.5, 1293.5], "score": 0.403063, "kind": "circle", "size": 9},
+  {"set": "E", "figure": "E17c", "case": -20, "coefficient": "CL", "alpha": 25.1154, "alpha_error": 0.166358, "value": 0.23371, "value_error": 0.00279556, "px": [1509.0, 1222.5], "score": 0.399627, "kind": "circle", "size": 9},
+  {"set": "E", "figure": "E17c", "case": -20, "coefficient": "CD", "alpha": 15.2028, "alpha_error": 0.166358, "value": 0.563654, "value_error": 0.00279556, "px": [1229.5, 771.0], "score": 0.529762, "kind": "square", "size": 8},
+  {"set": "E", "figure": "E17c", "case": -20, "coefficient": "CD", "alpha": 19.9312, "alpha_error": 0.112127, "value": 0.611659, "value_error": 0.00279556, "px": [1359.5, 703.5], "score": 0.39881, "kind": "square", "size": 8},
+  {"set": "E", "figure": "E17c", "case": -20, "coefficient": "CD", "alpha": 24.889, "alpha_error": 0.130204, "value": 0.681035, "value_error": 0.00279556, "px": [1495.5, 606.5], "score": 0.369048, "kind": "square", "size": 8},
+  {"set": "E", "figure": "E17c", "case": -20, "coefficient": "Cm", "alpha": 14.9271, "alpha_error": 0.0940497, "value": -0.0293782, "value_error": 0.00236584, "px": [1219.0, 526.5], "score": 0.760331, "kind": "triangle", "size": [9, 16]},
+  {"set": "E", "figure": "E17d", "case": -40, "coefficient": "CL", "alpha": 14.7166, "alpha_error": 0.142074, "value": 0.104201, "value_error": 0.00253107, "px": [2187.0, 1394.5], "score": 0.717988, "kind": "circle", "size": 9},
+  {"set": "E", "figure": "E17d", "case": -40, "coefficient": "CL", "alpha": 19.7733, "alpha_error": 0.142074, "value": 0.16327, "value_error": 0.00253107, "px": [2325.0, 1312.0], "score": 0.655544, "kind": "circle", "size": 9},
+  {"set": "E", "figure": "E17d", "case": -40, "coefficient": "CL", "alpha": 24.7538, "alpha_error": 0.142074, "value": 0.216539, "value_error": 0.00253107, "px": [2461.0, 1237.5], "score": 0.610604, "kind": "circle", "size": 9},
+  {"set": "E", "figure": "E17d", "case": -40, "coefficient": "CD", "alpha": 14.7405, "alpha_error": 0.142074, "value": 0.557673, "value_error": 0.00253107, "px": [2180.5, 770.5], "score": 0.654762, "kind": "square", "size": 8},
+  {"set": "E", "figure": "E17d", "case": -40, "coefficient": "CD", "alpha": 19.7357, "alpha_error": 0.142074, "value": 0.604762, "value_error": 0.00253107, "px": [2317.0, 704.5], "score": 0.765377, "kind": "square", "size": 8},
+  {"set": "E", "figure": "E17d", "case": -40, "coefficient": "CD", "alpha": 24.7766, "alpha_error": 0.142074, "value": 0.668194, "value_error": 0.00253107, "px": [2454.5, 616.0], "score": 0.717262, "kind": "square", "size": 8},
+  {"set": "E", "figure": "E17d", "case": -40, "coefficient": "Cm", "alpha": 15.0647, "alpha_error": 0.142074, "value": -0.0132731, "value_error": 0.00223444, "px": [2186.0, 473.5], "score": 0.743802, "kind": "triangle", "size": [9, 16]},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CA", "alpha": 15.0906, "alpha_error": 0.119621, "value": 0.047065, "value_error": 0.000465652, "px": [924.5, 646.0], "score": 0.440972, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CA", "alpha": 18.0646, "alpha_error": 0.119621, "value": 0.0468587, "value_error": 0.000465652, "px": [998.5, 647.5], "score": 0.487361, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CA", "alpha": 20.0941, "alpha_error": 0.119621, "value": 0.0465607, "value_error": 0.000465652, "px": [1049.0, 649.5], "score": 0.433333, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CA", "alpha": 30.1214, "alpha_error": 0.119621, "value": 0.0449082, "value_error": 0.000465652, "px": [1298.5, 660.5], "score": 0.407778, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CA", "alpha": 40.1695, "alpha_error": 0.119621, "value": 0.041162, "value_error": 0.000465652, "px": [1548.5, 684.5], "score": 0.684583, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CA", "alpha": 45.0932, "alpha_error": 0.119621, "value": 0.038885, "value_error": 0.000465652, "px": [1671.0, 699.0], "score": 0.340833, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CA", "alpha": 50.0371, "alpha_error": 0.119621, "value": 0.0362056, "value_error": 0.000465652, "px": [1794.0, 716.0], "score": 0.381111, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CA", "alpha": 53.7954, "alpha_error": 0.119621, "value": 0.0337537, "value_error": 0.000465652, "px": [1887.5, 731.5], "score": 0.5575, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CA", "alpha": 15.1515, "alpha_error": 0.119621, "value": 0.0452939, "value_error": 0.000465652, "px": [926.0, 657.0], "score": 0.408766, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CA", "alpha": 18.1456, "alpha_error": 0.119621, "value": 0.0446047, "value_error": 0.000465652, "px": [1000.5, 661.5], "score": 0.553554, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CA", "alpha": 20.1552, "alpha_error": 0.119621, "value": 0.0439843, "value_error": 0.000465652, "px": [1050.5, 665.5], "score": 0.528286, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CA", "alpha": 30.1419, "alpha_error": 0.119621, "value": 0.0437004, "value_error": 0.000465652, "px": [1299.0, 668.0], "score": 0.34628, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CA", "alpha": 40.1695, "alpha_error": 0.119621, "value": 0.0410009, "value_error": 0.000465652, "px": [1548.5, 685.5], "score": 0.708044, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CA", "alpha": 45.1731, "alpha_error": 0.119621, "value": 0.0404161, "value_error": 0.000465652, "px": [1673.0, 689.5], "score": 0.347727, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CA", "alpha": 50.1568, "alpha_error": 0.119621, "value": 0.0388647, "value_error": 0.000465652, "px": [1797.0, 699.5], "score": 0.598276, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CA", "alpha": 15.1281, "alpha_error": 0.119621, "value": 0.0557632, "value_error": 0.000465652, "px": [925.5, 592.0], "score": 0.323575, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CA", "alpha": 18.0814, "alpha_error": 0.119621, "value": 0.0571674, "value_error": 0.000465652, "px": [999.0, 583.5], "score": 0.373178, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CA", "alpha": 20.1507, "alpha_error": 0.119621, "value": 0.0584805, "value_error": 0.000465652, "px": [1050.5, 575.5], "score": 0.354996, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CA", "alpha": 30.1757, "alpha_error": 0.119621, "value": 0.0641566, "value_error": 0.000465652, "px": [1300.0, 541.0], "score": 0.321555, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CA", "alpha": 40.1009, "alpha_error": 0.119621, "value": 0.067496, "value_error": 0.000465652, "px": [1547.0, 521.0], "score": 0.317027, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CA", "alpha": 45.144, "alpha_error": 0.119621, "value": 0.0688445, "value_error": 0.000465652, "px": [1672.5, 513.0], "score": 0.310227, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CA", "alpha": 50.0871, "alpha_error": 0.119621, "value": 0.0689033, "value_error": 0.000465652, "px": [1795.5, 513.0], "score": 0.354095, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CA", "alpha": 53.8047, "alpha_error": 0.119621, "value": 0.0679811, "value_error": 0.000465652, "px": [1888.0, 519.0], "score": 0.372529, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CA", "alpha": 15.1472, "alpha_error": 0.119621, "value": 0.0587432, "value_error": 0.000975704, "px": [926.0, 573.5], "score": 0.843137, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CA", "alpha": 18.1205, "alpha_error": 0.119621, "value": 0.0606308, "value_error": 0.000975704, "px": [1000.0, 562.0], "score": 0.849673, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CA", "alpha": 20.2101, "alpha_error": 0.119621, "value": 0.0613, "value_error": 0.000975704, "px": [1052.0, 558.0], "score": 0.843137, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CA", "alpha": 30.2144, "alpha_error": 0.119621, "value": 0.068667, "value_error": 0.000975704, "px": [1301.0, 513.0], "score": 0.843137, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CA", "alpha": 40.1589, "alpha_error": 0.119621, "value": 0.0748253, "value_error": 0.000975704, "px": [1548.5, 475.5], "score": 0.838889, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CA", "alpha": 45.1617, "alpha_error": 0.119621, "value": 0.0766566, "value_error": 0.00129784, "px": [1673.0, 464.5], "score": 0.738562, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CA", "alpha": 50.2257, "alpha_error": 0.119621, "value": 0.0755893, "value_error": 0.000975704, "px": [1799.0, 471.5], "score": 0.745098, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CA", "alpha": 53.883, "alpha_error": 0.119621, "value": 0.0748274, "value_error": 0.000975704, "px": [1890.0, 476.5], "score": 0.836601, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "Cm", "alpha": 15.1192, "alpha_error": 0.119621, "value": 0.0100028, "value_error": 0.000232826, "px": [925.0, 814.0], "score": 0.289167, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "Cm", "alpha": 18.1526, "alpha_error": 0.119621, "value": 0.0112289, "value_error": 0.000232826, "px": [1000.5, 799.0], "score": 0.433889, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "Cm", "alpha": 20.1014, "alpha_error": 0.119621, "value": 0.0117237, "value_error": 0.000232826, "px": [1049.0, 793.0], "score": 0.450972, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "Cm", "alpha": 30.128, "alpha_error": 0.119621, "value": 0.0119443, "value_error": 0.000232826, "px": [1298.5, 791.0], "score": 0.355972, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "Cm", "alpha": 40.0765, "alpha_error": 0.119621, "value": 0.00870156, "value_error": 0.000232826, "px": [1546.0, 832.0], "score": 0.339306, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "Cm", "alpha": 45.1013, "alpha_error": 0.119621, "value": 0.00651673, "value_error": 0.000232826, "px": [1671.0, 859.5], "score": 0.44, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "Cm", "alpha": 50.0457, "alpha_error": 0.119621, "value": 0.00441195, "value_error": 0.000232826, "px": [1794.0, 886.0], "score": 0.442361, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "Cm", "alpha": 53.8041, "alpha_error": 0.119621, "value": 0.00298467, "value_error": 0.000232826, "px": [1887.5, 904.0], "score": 0.675694, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "Cm", "alpha": 15.1809, "alpha_error": 0.119621, "value": 0.00766769, "value_error": 0.000232826, "px": [926.5, 843.0], "score": 0.694878, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "Cm", "alpha": 18.1748, "alpha_error": 0.119621, "value": 0.00792709, "value_error": 0.000232826, "px": [1001.0, 840.0], "score": 0.604122, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "Cm", "alpha": 20.164, "alpha_error": 0.119621, "value": 0.00793892, "value_error": 0.000232826, "px": [1050.5, 840.0], "score": 0.514975, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "Cm", "alpha": 30.1717, "alpha_error": 0.119621, "value": 0.00638771, "value_error": 0.000232826, "px": [1299.5, 860.0], "score": 0.575707, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "Cm", "alpha": 40.1617, "alpha_error": 0.119621, "value": 0.00101101, "value_error": 0.000232826, "px": [1548.0, 927.5], "score": 0.587995, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "Cm", "alpha": 45.1672, "alpha_error": 0.119621, "value": -0.00242223, "value_error": 0.000232826, "px": [1672.5, 970.5], "score": 0.571842, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "Cm", "alpha": 50.1325, "alpha_error": 0.119621, "value": -0.00593624, "value_error": 0.000232826, "px": [1796.0, 1014.5], "score": 0.537545, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "Cm", "alpha": 15.1069, "alpha_error": 0.119621, "value": -0.00243985, "value_error": 0.000232826, "px": [924.5, 968.5], "score": 0.425577, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "Cm", "alpha": 18.1015, "alpha_error": 0.119621, "value": -0.0033482, "value_error": 0.000232826, "px": [999.0, 980.0], "score": 0.365999, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "Cm", "alpha": 20.1115, "alpha_error": 0.119621, "value": -0.00446374, "value_error": 0.000232826, "px": [1049.0, 994.0], "score": 0.386093, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "Cm", "alpha": 30.1224, "alpha_error": 0.119621, "value": -0.0111289, "value_error": 0.000232826, "px": [1298.0, 1077.5], "score": 0.276263, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "Cm", "alpha": 40.1138, "alpha_error": 0.119621, "value": -0.0188008, "value_error": 0.000232826, "px": [1546.5, 1173.5], "score": 0.374892, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "Cm", "alpha": 45.0989, "alpha_error": 0.119621, "value": -0.0217107, "value_error": 0.000232826, "px": [1670.5, 1210.0], "score": 0.33925, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "Cm", "alpha": 50.0035, "alpha_error": 0.119621, "value": -0.0245003, "value_error": 0.000232826, "px": [1792.5, 1245.0], "score": 0.427706, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "Cm", "alpha": 53.7815, "alpha_error": 0.119621, "value": -0.0250415, "value_error": 0.000232826, "px": [1886.5, 1252.0], "score": 0.353355, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "Cm", "alpha": 15.2105, "alpha_error": 0.119621, "value": -0.00735185, "value_error": 0.000487852, "px": [927.0, 1029.5], "score": 0.784314, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "Cm", "alpha": 18.2258, "alpha_error": 0.280371, "value": -0.00942783, "value_error": 0.000487852, "px": [1002.0, 1055.5], "score": 0.784314, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "Cm", "alpha": 20.1957, "alpha_error": 0.119621, "value": -0.0105436, "value_error": 0.000487852, "px": [1051.0, 1069.5], "score": 0.856209, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "Cm", "alpha": 30.1265, "alpha_error": 0.119621, "value": -0.0176924, "value_error": 0.000648921, "px": [1298.0, 1159.0], "score": 0.70817, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "Cm", "alpha": 40.1583, "alpha_error": 0.119621, "value": -0.025646, "value_error": 0.000487852, "px": [1547.5, 1258.5], "score": 0.797386, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "Cm", "alpha": 45.1636, "alpha_error": 0.119621, "value": -0.0287974, "value_error": 0.000487852, "px": [1672.0, 1298.0], "score": 0.777778, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "Cm", "alpha": 50.1885, "alpha_error": 0.159809, "value": -0.0310225, "value_error": 0.000648921, "px": [1797.0, 1326.0], "score": 0.705882, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "Cm", "alpha": 53.9661, "alpha_error": 0.119621, "value": -0.0311208, "value_error": 0.000487852, "px": [1891.0, 1327.5], "score": 0.679739, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CN", "alpha": 15.1482, "alpha_error": 0.119621, "value": 0.193409, "value_error": 0.00465652, "px": [924.0, 2184.0], "score": 0.602917, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CN", "alpha": 18.1405, "alpha_error": 0.139715, "value": 0.246918, "value_error": 0.00465652, "px": [998.5, 2151.0], "score": 0.696111, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CN", "alpha": 20.1284, "alpha_error": 0.119621, "value": 0.293059, "value_error": 0.00465652, "px": [1048.0, 2122.5], "score": 0.574306, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CN", "alpha": 30.1067, "alpha_error": 0.119621, "value": 0.556788, "value_error": 0.00465652, "px": [1296.5, 1959.5], "score": 0.646667, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CN", "alpha": 40.1442, "alpha_error": 0.119621, "value": 0.856766, "value_error": 0.00465652, "px": [1546.5, 1774.0], "score": 0.582639, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CN", "alpha": 45.2031, "alpha_error": 0.22009, "value": 1.00555, "value_error": 0.00465652, "px": [1672.5, 1682.0], "score": 0.351806, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CN", "alpha": 50.0008, "alpha_error": 0.119621, "value": 1.15592, "value_error": 0.00465652, "px": [1792.0, 1589.0], "score": 0.360833, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -20, "coefficient": "CN", "alpha": 53.7751, "alpha_error": 0.119621, "value": 1.26348, "value_error": 0.00465652, "px": [1886.0, 1522.5], "score": 0.758889, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CN", "alpha": 15.1081, "alpha_error": 0.119621, "value": 0.193405, "value_error": 0.00465652, "px": [923.0, 2184.0], "score": 0.584804, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CN", "alpha": 18.1405, "alpha_error": 0.119621, "value": 0.246918, "value_error": 0.00465652, "px": [998.5, 2151.0], "score": 0.727865, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CN", "alpha": 20.1284, "alpha_error": 0.119621, "value": 0.293059, "value_error": 0.00465652, "px": [1048.0, 2122.5], "score": 0.612744, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CN", "alpha": 30.1067, "alpha_error": 0.119621, "value": 0.556788, "value_error": 0.00465652, "px": [1296.5, 1959.5], "score": 0.695395, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CN", "alpha": 40.1642, "alpha_error": 0.119621, "value": 0.857573, "value_error": 0.00465652, "px": [1547.0, 1773.5], "score": 0.63356, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CN", "alpha": 45.1621, "alpha_error": 0.119621, "value": 1.03212, "value_error": 0.00465652, "px": [1671.5, 1665.5], "score": 0.533606, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": -10, "coefficient": "CN", "alpha": 50.1006, "alpha_error": 0.119621, "value": 1.17606, "value_error": 0.00465652, "px": [1794.5, 1576.5], "score": 0.403915, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CN", "alpha": 15.1069, "alpha_error": 0.119621, "value": 0.22884, "value_error": 0.00465652, "px": [923.0, 2162.0], "score": 0.464773, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CN", "alpha": 18.0588, "alpha_error": 0.119621, "value": 0.289592, "value_error": 0.00465652, "px": [996.5, 2124.5], "score": 0.570707, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CN", "alpha": 20.1069, "alpha_error": 0.119621, "value": 0.338156, "value_error": 0.00465652, "px": [1047.5, 2094.5], "score": 0.479852, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CN", "alpha": 30.1049, "alpha_error": 0.119621, "value": 0.614773, "value_error": 0.00465652, "px": [1296.5, 1923.5], "score": 0.506133, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CN", "alpha": 40.1218, "alpha_error": 0.119621, "value": 0.927633, "value_error": 0.00465652, "px": [1546.0, 1730.0], "score": 0.462374, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CN", "alpha": 45.1203, "alpha_error": 0.119621, "value": 1.08205, "value_error": 0.00465652, "px": [1670.5, 1634.5], "score": 0.362789, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CN", "alpha": 50.0385, "alpha_error": 0.119621, "value": 1.23645, "value_error": 0.00465652, "px": [1793.0, 1539.0], "score": 0.37004, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 0, "coefficient": "CN", "alpha": 53.8129, "alpha_error": 0.119621, "value": 1.33677, "value_error": 0.00465652, "px": [1887.0, 1477.0], "score": 0.426623, "kind": "diamond", "size": 13},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CN", "alpha": 15.1873, "alpha_error": 0.119621, "value": 0.23046, "value_error": 0.00975704, "px": [925.0, 2161.0], "score": 0.79085, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CN", "alpha": 18.1794, "alpha_error": 0.119621, "value": 0.290411, "value_error": 0.00975704, "px": [999.5, 2124.0], "score": 0.75817, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CN", "alpha": 20.2073, "alpha_error": 0.119621, "value": 0.338973, "value_error": 0.00975704, "px": [1050.0, 2094.0], "score": 0.771242, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CN", "alpha": 30.2053, "alpha_error": 0.199996, "value": 0.615591, "value_error": 0.0161998, "px": [1299.0, 1923.0], "score": 0.712418, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CN", "alpha": 40.2022, "alpha_error": 0.119621, "value": 0.929254, "value_error": 0.00975704, "px": [1548.0, 1729.0], "score": 0.764706, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CN", "alpha": 45.1403, "alpha_error": 0.119621, "value": 1.08769, "value_error": 0.00975704, "px": [1671.0, 1631.0], "score": 0.803922, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CN", "alpha": 50.1556, "alpha_error": 0.119621, "value": 1.3468, "value_error": 0.00975704, "px": [1796.0, 1470.5], "score": 0.784314, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F9", "case": 10, "coefficient": "CN", "alpha": 53.8528, "alpha_error": 0.119621, "value": 1.34724, "value_error": 0.00975704, "px": [1888.0, 1470.5], "score": 0.954248, "kind": "triangle", "size": [11, 19]},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CA", "alpha": 15.0785, "alpha_error": 0.104484, "value": 0.0170548, "value_error": 0.000511012, "px": [895.0, 645.0], "score": 0.499722, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CA", "alpha": 18.0723, "alpha_error": 0.104484, "value": 0.0177578, "value_error": 0.000511012, "px": [969.5, 640.5], "score": 0.388333, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CA", "alpha": 20.2026, "alpha_error": 0.164745, "value": 0.018629, "value_error": 0.000753151, "px": [1022.5, 635.0], "score": 0.4, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CA", "alpha": 30.1659, "alpha_error": 0.124571, "value": 0.0187933, "value_error": 0.000511012, "px": [1270.5, 633.5], "score": 0.473056, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CA", "alpha": 40.1673, "alpha_error": 0.104484, "value": 0.017343, "value_error": 0.000672438, "px": [1519.5, 642.0], "score": 0.353889, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CA", "alpha": 45.1279, "alpha_error": 0.104484, "value": 0.0166585, "value_error": 0.000511012, "px": [1643.0, 646.0], "score": 0.496944, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CA", "alpha": 50.1275, "alpha_error": 0.104484, "value": 0.0150859, "value_error": 0.000511012, "px": [1767.5, 655.5], "score": 0.578056, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CA", "alpha": 54.0036, "alpha_error": 0.104484, "value": 0.0144906, "value_error": 0.000511012, "px": [1864.0, 659.0], "score": 0.410694, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CA", "alpha": 20.1331, "alpha_error": 0.104484, "value": 0.0273467, "value_error": 0.000511012, "px": [1020.5, 581.0], "score": 0.426009, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CA", "alpha": 30.0855, "alpha_error": 0.104484, "value": 0.0349367, "value_error": 0.000511012, "px": [1268.0, 533.5], "score": 0.425947, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CA", "alpha": 40.1766, "alpha_error": 0.104484, "value": 0.0409921, "value_error": 0.000511012, "px": [1519.0, 495.5], "score": 0.579613, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CA", "alpha": 45.1406, "alpha_error": 0.104484, "value": 0.0430518, "value_error": 0.000511012, "px": [1642.5, 482.5], "score": 0.56591, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CA", "alpha": 50.1236, "alpha_error": 0.104484, "value": 0.0442236, "value_error": 0.000511012, "px": [1766.5, 475.0], "score": 0.45678, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "Cm", "alpha": 15.0705, "alpha_error": 0.104484, "value": 0.0072275, "value_error": 0.000255506, "px": [895.5, 785.0], "score": 0.397778, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "Cm", "alpha": 18.0665, "alpha_error": 0.104484, "value": 0.00846685, "value_error": 0.000255506, "px": [970.0, 769.5], "score": 0.494722, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "Cm", "alpha": 20.0967, "alpha_error": 0.104484, "value": 0.00902392, "value_error": 0.000255506, "px": [1020.5, 762.5], "score": 0.436667, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "Cm", "alpha": 30.1387, "alpha_error": 0.104484, "value": 0.00846004, "value_error": 0.000255506, "px": [1270.5, 769.0], "score": 0.50625, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "Cm", "alpha": 40.148, "alpha_error": 0.104484, "value": 0.00285167, "value_error": 0.000255506, "px": [1520.0, 838.0], "score": 0.435833, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "Cm", "alpha": 45.1413, "alpha_error": 0.104484, "value": -0.000517466, "value_error": 0.000255506, "px": [1644.5, 879.5], "score": 0.547917, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "Cm", "alpha": 50.1535, "alpha_error": 0.104484, "value": -0.0043306, "value_error": 0.000336219, "px": [1769.5, 926.5], "score": 0.387639, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "Cm", "alpha": 53.9693, "alpha_error": 0.104484, "value": -0.00458765, "value_error": 0.000255506, "px": [1864.5, 929.5], "score": 0.546944, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "Cm", "alpha": 20.0846, "alpha_error": 0.104484, "value": -0.00389025, "value_error": 0.000255506, "px": [1021.0, 922.5], "score": 0.502575, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "Cm", "alpha": 30.0941, "alpha_error": 0.104484, "value": -0.00945826, "value_error": 0.000255506, "px": [1270.5, 991.0], "score": 0.540004, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "Cm", "alpha": 40.137, "alpha_error": 0.104484, "value": -0.0177303, "value_error": 0.000255506, "px": [1521.0, 1093.0], "score": 0.53632, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "Cm", "alpha": 45.1489, "alpha_error": 0.104484, "value": -0.0216645, "value_error": 0.000255506, "px": [1646.0, 1141.5], "score": 0.56837, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "Cm", "alpha": 50.1431, "alpha_error": 0.104484, "value": -0.0246301, "value_error": 0.000255506, "px": [1770.5, 1178.0], "score": 0.563595, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CN", "alpha": 15.086, "alpha_error": 0.104484, "value": 0.208861, "value_error": 0.00511012, "px": [902.5, 2108.0], "score": 0.441667, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CN", "alpha": 18.0056, "alpha_error": 0.104484, "value": 0.265133, "value_error": 0.00511012, "px": [975.0, 2073.0], "score": 0.413889, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CN", "alpha": 20.06, "alpha_error": 0.104484, "value": 0.309365, "value_error": 0.00511012, "px": [1026.0, 2045.5], "score": 0.386944, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CN", "alpha": 30.0753, "alpha_error": 0.104484, "value": 0.567673, "value_error": 0.00511012, "px": [1274.5, 1885.0], "score": 0.454444, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CN", "alpha": 40.1356, "alpha_error": 0.104484, "value": 0.865528, "value_error": 0.00511012, "px": [1524.0, 1700.0], "score": 0.447917, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CN", "alpha": 45.1354, "alpha_error": 0.104484, "value": 1.01204, "value_error": 0.00511012, "px": [1648.0, 1609.0], "score": 0.485556, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CN", "alpha": 50.0962, "alpha_error": 0.104484, "value": 1.16823, "value_error": 0.00511012, "px": [1771.0, 1512.0], "score": 0.477361, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": -10, "coefficient": "CN", "alpha": 53.9776, "alpha_error": 0.104484, "value": 1.36729, "value_error": 0.00511012, "px": [1867.0, 1388.5], "score": 0.520833, "kind": "circle", "size": 11},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CN", "alpha": 20.1038, "alpha_error": 0.104484, "value": 0.338418, "value_error": 0.00511012, "px": [1027.0, 2027.5], "score": 0.430612, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CN", "alpha": 30.1005, "alpha_error": 0.104484, "value": 0.608835, "value_error": 0.00511012, "px": [1275.0, 1859.5], "score": 0.452629, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CN", "alpha": 40.1013, "alpha_error": 0.104484, "value": 0.912345, "value_error": 0.00511012, "px": [1523.0, 1671.0], "score": 0.508013, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CN", "alpha": 45.1219, "alpha_error": 0.104484, "value": 1.06531, "value_error": 0.00511012, "px": [1647.5, 1576.0], "score": 0.512619, "kind": "square", "size": 10},
+  {"set": "F", "figure": "F11", "case": 0, "coefficient": "CN", "alpha": 50.1419, "alpha_error": 0.104484, "value": 1.21262, "value_error": 0.00511012, "px": [1772.0, 1484.5], "score": 0.582837, "kind": "square", "size": 10},
+  {"set": "G", "figure": "8a", "case": "baseline", "coefficient": "Cm", "alpha": 16.9123, "alpha_error": 0.105951, "value": -0.0418626, "value_error": 0.000498371, "px": [2012.9, 1851.5], "score": 0.988095, "kind": "diamond", "size": 7.5},
+  {"set": "G", "figure": "8a", "case": "baseline", "coefficient": "Cm", "alpha": 19.8775, "alpha_error": 0.105951, "value": -0.0503424, "value_error": 0.000498371, "px": [2098.1, 1903.5], "score": 1.0, "kind": "diamond", "size": 7.5},
+  {"set": "G", "figure": "8b", "case": "flap 3", "coefficient": "Cm", "alpha": 16.8741, "alpha_error": 0.0942624, "value": -0.0233465, "value_error": 0.000522008, "px": [1998.6, 2523.2], "score": 1.0, "kind": "diamond", "size": 7.5},
+  {"set": "G", "figure": "8b", "case": "flap 3", "coefficient": "Cm", "alpha": 19.8976, "alpha_error": 0.0942624, "value": -0.0330258, "value_error": 0.000439036, "px": [2085.4, 2582.4], "score": 1.0, "kind": "diamond", "size": 7.5},
+  {"set": "G", "figure": "8b", "case": "flap 3", "coefficient": "Cm", "alpha": 22.879, "alpha_error": 0.0942624, "value": -0.0437196, "value_error": 0.000439036, "px": [2170.9, 2647.7], "score": 1.0, "kind": "diamond", "size": 7.5},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 20.343, "alpha_error": 0.0472588, "value": 0.00386596, "value_error": 0.000116836, "px": [954.714, 815.929], "score": 0.667815, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 22.582, "alpha_error": 0.0472588, "value": -0.000457444, "value_error": 0.000116836, "px": [1064.0, 916.0], "score": 0.784248, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 24.6454, "alpha_error": 0.0472588, "value": -0.00441671, "value_error": 0.000116836, "px": [1164.71, 1007.64], "score": 0.682459, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 26.7527, "alpha_error": 0.0472588, "value": -0.00800571, "value_error": 0.000116836, "px": [1267.57, 1090.71], "score": 0.696661, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 28.8497, "alpha_error": 0.0472588, "value": -0.0126346, "value_error": 0.000116836, "px": [1369.93, 1197.86], "score": 0.693798, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 30.8897, "alpha_error": 0.0472588, "value": -0.0164797, "value_error": 0.000116836, "px": [1469.5, 1286.86], "score": 0.658409, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 33.0409, "alpha_error": 0.0472588, "value": -0.01972, "value_error": 0.000116836, "px": [1574.5, 1361.86], "score": 0.639179, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 35.0707, "alpha_error": 0.0472588, "value": -0.0219204, "value_error": 0.000116836, "px": [1673.57, 1412.79], "score": 0.66402, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 37.2219, "alpha_error": 0.0472588, "value": -0.0262006, "value_error": 0.000116836, "px": [1778.57, 1511.86], "score": 0.699525, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 39.319, "alpha_error": 0.0472588, "value": -0.0293916, "value_error": 0.000116836, "px": [1880.93, 1585.71], "score": 0.662204, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 0, "coefficient": "Cm", "alpha": 41.3619, "alpha_error": 0.0472588, "value": -0.0326813, "value_error": 0.000116836, "px": [1980.64, 1661.86], "score": 0.731118, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 20.4308, "alpha_error": 0.0472588, "value": 0.00189422, "value_error": 0.000116836, "px": [959.0, 861.571], "score": 0.745581, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 22.5615, "alpha_error": 0.0472588, "value": -0.0026143, "value_error": 0.000116836, "px": [1063.0, 965.929], "score": 0.709701, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 24.6454, "alpha_error": 0.0472588, "value": -0.00761343, "value_error": 0.000116836, "px": [1164.71, 1081.64], "score": 0.858586, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 26.7527, "alpha_error": 0.0472588, "value": -0.0109463, "value_error": 0.000116836, "px": [1267.57, 1158.79], "score": 0.790088, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 28.8702, "alpha_error": 0.0472588, "value": -0.0157449, "value_error": 0.000116836, "px": [1370.93, 1269.86], "score": 0.787774, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 30.9102, "alpha_error": 0.0472588, "value": -0.0201824, "value_error": 0.000116836, "px": [1470.5, 1372.57], "score": 0.771886, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 33.0512, "alpha_error": 0.0472588, "value": -0.0234289, "value_error": 0.000116836, "px": [1575.0, 1447.71], "score": 0.6371, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 35.0707, "alpha_error": 0.0472588, "value": -0.0271907, "value_error": 0.000116836, "px": [1673.57, 1534.79], "score": 0.785459, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 37.2219, "alpha_error": 0.0472588, "value": -0.031079, "value_error": 0.000116836, "px": [1778.57, 1624.79], "score": 0.791246, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 39.319, "alpha_error": 0.0472588, "value": -0.0337917, "value_error": 0.000116836, "px": [1880.93, 1687.57], "score": 0.792403, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 10, "coefficient": "Cm", "alpha": 41.4028, "alpha_error": 0.0472588, "value": -0.0372604, "value_error": 0.000116836, "px": [1982.64, 1767.86], "score": 0.817551, "kind": "square", "size": 12},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 20.4615, "alpha_error": 0.0472588, "value": -0.000435438, "value_error": 0.000116836, "px": [960.5, 915.5], "score": 0.691465, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 22.582, "alpha_error": 0.0472588, "value": -0.00520624, "value_error": 0.000116836, "px": [1064.0, 1025.93], "score": 0.725379, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 24.6659, "alpha_error": 0.0472588, "value": -0.00981349, "value_error": 0.000116836, "px": [1165.71, 1132.57], "score": 0.694545, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 26.7527, "alpha_error": 0.0472588, "value": -0.0156889, "value_error": 0.000116836, "px": [1267.57, 1268.57], "score": 0.775303, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 28.8058, "alpha_error": 0.0472588, "value": -0.0197902, "value_error": 0.000116836, "px": [1367.79, 1363.5], "score": 0.663636, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 30.8795, "alpha_error": 0.0472588, "value": -0.0239994, "value_error": 0.000116836, "px": [1469.0, 1460.93], "score": 0.725379, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 33.0717, "alpha_error": 0.0472588, "value": -0.0280018, "value_error": 0.000116836, "px": [1576.0, 1553.57], "score": 0.756136, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 35.1146, "alpha_error": 0.0472588, "value": -0.0313779, "value_error": 0.000116836, "px": [1675.71, 1631.71], "score": 0.728636, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 37.2014, "alpha_error": 0.0472588, "value": -0.0356643, "value_error": 0.000116836, "px": [1777.57, 1730.93], "score": 0.7275, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 39.3394, "alpha_error": 0.0472588, "value": -0.0395804, "value_error": 0.000116836, "px": [1881.93, 1821.57], "score": 0.657045, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "9d", "case": 20, "coefficient": "Cm", "alpha": 41.4702, "alpha_error": 0.0472588, "value": -0.0415679, "value_error": 0.000116836, "px": [1985.93, 1867.57], "score": 0.759318, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 20.3433, "alpha_error": 0.0472063, "value": 0.00389788, "value_error": 0.00010973, "px": [954.714, 829.929], "score": 0.660714, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 22.5822, "alpha_error": 0.0472063, "value": -0.000469457, "value_error": 0.00010973, "px": [1064.0, 931.0], "score": 0.767229, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 24.6455, "alpha_error": 0.0472063, "value": -0.00438617, "value_error": 0.00010973, "px": [1164.71, 1021.64], "score": 0.699409, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 26.7527, "alpha_error": 0.0472063, "value": -0.00797574, "value_error": 0.00010973, "px": [1267.57, 1104.71], "score": 0.692308, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 28.8497, "alpha_error": 0.0472063, "value": -0.0126054, "value_error": 0.00010973, "px": [1369.93, 1211.86], "score": 0.70651, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 30.8794, "alpha_error": 0.0472063, "value": -0.0164511, "value_error": 0.00010973, "px": [1469.0, 1300.86], "score": 0.66551, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 33.0305, "alpha_error": 0.0472063, "value": -0.0196487, "value_error": 0.00010973, "px": [1574.0, 1374.86], "score": 0.637689, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 35.0704, "alpha_error": 0.0472063, "value": -0.0218865, "value_error": 0.00010973, "px": [1673.57, 1426.64], "score": 0.661273, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 37.2215, "alpha_error": 0.0472063, "value": -0.0262168, "value_error": 0.00010973, "px": [1778.57, 1526.86], "score": 0.692308, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 39.3185, "alpha_error": 0.0472063, "value": -0.0294082, "value_error": 0.00010973, "px": [1880.93, 1600.71], "score": 0.648119, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 0, "coefficient": "Cm", "alpha": 41.3818, "alpha_error": 0.0472063, "value": -0.0326984, "value_error": 0.00010973, "px": [1981.64, 1676.86], "score": 0.736729, "kind": "circle", "size": 14},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 20.5057, "alpha_error": 0.0472063, "value": 0.00174669, "value_error": 0.00010973, "px": [962.643, 879.714], "score": 0.746738, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 22.5617, "alpha_error": 0.0472063, "value": -0.00338912, "value_error": 0.00010973, "px": [1063.0, 998.571], "score": 0.710859, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 24.666, "alpha_error": 0.0472063, "value": -0.00783978, "value_error": 0.00010973, "px": [1165.71, 1101.57], "score": 0.852799, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 26.7527, "alpha_error": 0.0472063, "value": -0.0127688, "value_error": 0.00010973, "px": [1267.57, 1215.64], "score": 0.779356, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 28.8263, "alpha_error": 0.0472063, "value": -0.0168429, "value_error": 0.00010973, "px": [1368.79, 1309.93], "score": 0.784301, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 30.9101, "alpha_error": 0.0472063, "value": -0.0211948, "value_error": 0.00010973, "px": [1470.5, 1410.64], "score": 0.791561, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 33.0817, "alpha_error": 0.0472063, "value": -0.0247844, "value_error": 0.00010973, "px": [1576.5, 1493.71], "score": 0.788089, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 35.1143, "alpha_error": 0.0472063, "value": -0.0288091, "value_error": 0.00010973, "px": [1675.71, 1586.86], "score": 0.863215, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 37.242, "alpha_error": 0.0472063, "value": -0.0317012, "value_error": 0.00010973, "px": [1779.57, 1653.79], "score": 0.859743, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 39.2541, "alpha_error": 0.0472063, "value": -0.0360747, "value_error": 0.00010973, "px": [1877.79, 1755.0], "score": 0.709386, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 15, "coefficient": "Cm", "alpha": 41.4462, "alpha_error": 0.0472063, "value": -0.0386674, "value_error": 0.00010973, "px": [1984.79, 1815.0], "score": 0.75021, "kind": "square", "size": 12},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 20.4618, "alpha_error": 0.0472063, "value": -0.00331797, "value_error": 0.00010973, "px": [960.5, 996.929], "score": 0.704697, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 22.5924, "alpha_error": 0.0472063, "value": -0.00952166, "value_error": 0.00010973, "px": [1064.5, 1140.5], "score": 0.726667, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 24.666, "alpha_error": 0.0472063, "value": -0.0153118, "value_error": 0.00010973, "px": [1165.71, 1274.5], "score": 0.728636, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 26.7527, "alpha_error": 0.0472063, "value": -0.0200834, "value_error": 0.00010973, "px": [1267.57, 1384.93], "score": 0.647955, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 28.8702, "alpha_error": 0.0472063, "value": -0.0253118, "value_error": 0.00010973, "px": [1370.93, 1505.93], "score": 0.728636, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 30.8925, "alpha_error": 0.0472063, "value": -0.0295927, "value_error": 0.00010973, "px": [1469.64, 1605.0], "score": 0.704773, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 33.0714, "alpha_error": 0.0472063, "value": -0.0329539, "value_error": 0.00010973, "px": [1576.0, 1682.79], "score": 0.726439, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 35.0938, "alpha_error": 0.0472063, "value": -0.0371854, "value_error": 0.00010973, "px": [1674.71, 1780.71], "score": 0.776439, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 37.242, "alpha_error": 0.0472063, "value": -0.040775, "value_error": 0.00010973, "px": [1779.57, 1863.79], "score": 0.691212, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 39.339, "alpha_error": 0.0472063, "value": -0.0431115, "value_error": 0.00010973, "px": [1881.93, 1917.86], "score": 0.757273, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "10d", "case": 30, "coefficient": "Cm", "alpha": 41.4052, "alpha_error": 0.0472063, "value": -0.0457042, "value_error": 0.00010973, "px": [1982.79, 1977.86], "score": 0.753788, "kind": "diamond", "size": 17},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 1, "alpha": 20.5473, "alpha_error": 0.132719, "value": 0.313228, "value_error": 0.00730045, "px": [839.4, 1079.0], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 2, "alpha": 22.7889, "alpha_error": 0.132719, "value": 0.356322, "value_error": 0.0156412, "px": [962.0, 1032.5], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 3, "alpha": 24.9281, "alpha_error": 0.132719, "value": 0.412391, "value_error": 0.0147145, "px": [1079.0, 972.0], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 4, "alpha": 26.9832, "alpha_error": 0.132719, "value": 0.468923, "value_error": 0.016568, "px": [1191.4, 911.0], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 5, "alpha": 29.1151, "alpha_error": 0.132719, "value": 0.539356, "value_error": 0.00730045, "px": [1308.0, 835.0], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 6, "alpha": 31.0714, "alpha_error": 0.132719, "value": 0.599595, "value_error": 0.00730045, "px": [1415.0, 770.0], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 7, "alpha": 33.3021, "alpha_error": 0.132719, "value": 0.665951, "value_error": 0.00730045, "px": [1537.0, 698.4], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 8, "alpha": 35.3864, "alpha_error": 0.132719, "value": 0.734345, "value_error": 0.00730045, "px": [1651.0, 624.6], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 9, "alpha": 37.5512, "alpha_error": 0.132719, "value": 0.801998, "value_error": 0.00730045, "px": [1769.4, 551.6], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 10, "alpha": 39.4345, "alpha_error": 0.132719, "value": 0.866129, "value_error": 0.00730045, "px": [1872.4, 482.4], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": 20, "coefficient": "CN", "column": 11, "alpha": 41.7126, "alpha_error": 0.132719, "value": 0.93267, "value_error": 0.00730045, "px": [1997.0, 410.6], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 1, "alpha": 20.5619, "alpha_error": 0.132719, "value": 0.283758, "value_error": 0.0082272, "px": [840.2, 1110.5], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 2, "alpha": 22.7779, "alpha_error": 0.132719, "value": 0.347148, "value_error": 0.00961733, "px": [961.4, 1042.1], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 3, "alpha": 24.9171, "alpha_error": 0.132719, "value": 0.403401, "value_error": 0.0082272, "px": [1078.4, 981.4], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 4, "alpha": 26.932, "alpha_error": 0.132719, "value": 0.457987, "value_error": 0.0082272, "px": [1188.6, 922.5], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 5, "alpha": 29.0968, "alpha_error": 0.132719, "value": 0.519153, "value_error": 0.00730045, "px": [1307.0, 856.5], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 6, "alpha": 31.0458, "alpha_error": 0.132719, "value": 0.578836, "value_error": 0.00730045, "px": [1413.6, 792.1], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 7, "alpha": 33.2289, "alpha_error": 0.132719, "value": 0.645099, "value_error": 0.00730045, "px": [1533.0, 720.6], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 8, "alpha": 35.3316, "alpha_error": 0.132719, "value": 0.714142, "value_error": 0.00730045, "px": [1648.0, 646.1], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 9, "alpha": 37.4708, "alpha_error": 0.132719, "value": 0.781795, "value_error": 0.00776382, "px": [1765.0, 573.1], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 10, "alpha": 39.5003, "alpha_error": 0.132719, "value": 0.846667, "value_error": 0.00776382, "px": [1876.0, 503.1], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": -40, "coefficient": "CN", "column": 11, "alpha": 41.6395, "alpha_error": 0.132719, "value": 0.912467, "value_error": 0.0123976, "px": [1993.0, 432.1], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 1, "alpha": 20.6131, "alpha_error": 0.132719, "value": 0.300254, "value_error": 0.00730045, "px": [843.0, 1089.0], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 2, "alpha": 22.8364, "alpha_error": 0.132719, "value": 0.339177, "value_error": 0.00730045, "px": [964.6, 1047.0], "score": 0.981651, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 3, "alpha": 24.9573, "alpha_error": 0.132719, "value": 0.394783, "value_error": 0.00730045, "px": [1080.6, 987.0], "score": 0.958716, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 4, "alpha": 26.9832, "alpha_error": 0.132719, "value": 0.450851, "value_error": 0.00730045, "px": [1191.4, 926.5], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 5, "alpha": 29.0968, "alpha_error": 0.132719, "value": 0.518041, "value_error": 0.00730045, "px": [1307.0, 854.0], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 6, "alpha": 31.0714, "alpha_error": 0.132719, "value": 0.57828, "value_error": 0.00730045, "px": [1415.0, 789.0], "score": 0.995413, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 7, "alpha": 33.2655, "alpha_error": 0.132719, "value": 0.645099, "value_error": 0.0082272, "px": [1535.0, 716.9], "score": 0.972477, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 8, "alpha": 35.3681, "alpha_error": 0.132719, "value": 0.713956, "value_error": 0.00730045, "px": [1650.0, 642.6], "score": 0.981651, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 9, "alpha": 37.5074, "alpha_error": 0.132719, "value": 0.781609, "value_error": 0.00730045, "px": [1767.0, 569.6], "score": 0.990826, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 10, "alpha": 39.5003, "alpha_error": 0.132719, "value": 0.846482, "value_error": 0.00730045, "px": [1876.0, 499.6], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": 10, "coefficient": "CN", "column": 11, "alpha": 41.6761, "alpha_error": 0.132719, "value": 0.912282, "value_error": 0.00730045, "px": [1995.0, 428.6], "score": 0.981651, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 1, "alpha": 20.5034, "alpha_error": 0.132719, "value": 0.304239, "value_error": 0.00730045, "px": [837.0, 1093.4], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 2, "alpha": 22.8071, "alpha_error": 0.132719, "value": 0.352801, "value_error": 0.0082272, "px": [963.0, 1041.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 3, "alpha": 24.9281, "alpha_error": 0.132719, "value": 0.408406, "value_error": 0.00730045, "px": [1079.0, 981.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 4, "alpha": 26.9393, "alpha_error": 0.132719, "value": 0.464011, "value_error": 0.00961733, "px": [1189.0, 921.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 5, "alpha": 29.0419, "alpha_error": 0.132719, "value": 0.530737, "value_error": 0.00776382, "px": [1304.0, 849.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 6, "alpha": 31.0349, "alpha_error": 0.132719, "value": 0.590976, "value_error": 0.00730045, "px": [1413.0, 784.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 7, "alpha": 33.2107, "alpha_error": 0.132719, "value": 0.659556, "value_error": 0.00730045, "px": [1532.0, 710.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 8, "alpha": 35.3133, "alpha_error": 0.132719, "value": 0.726282, "value_error": 0.00730045, "px": [1647.0, 638.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 9, "alpha": 37.4708, "alpha_error": 0.132719, "value": 0.793935, "value_error": 0.00776382, "px": [1765.0, 565.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 10, "alpha": 39.482, "alpha_error": 0.132719, "value": 0.859735, "value_error": 0.00730045, "px": [1875.0, 494.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": -10, "coefficient": "CN", "column": 11, "alpha": 41.6395, "alpha_error": 0.132719, "value": 0.924607, "value_error": 0.00730045, "px": [1993.0, 424.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 1, "alpha": 20.5217, "alpha_error": 0.132719, "value": 0.303683, "value_error": 0.0174947, "px": [838.0, 1094.0], "score": 0.80791, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 2, "alpha": 22.7706, "alpha_error": 0.132719, "value": 0.350947, "value_error": 0.00776382, "px": [961.0, 1043.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 3, "alpha": 24.811, "alpha_error": 0.132719, "value": 0.416283, "value_error": 0.00730045, "px": [1072.6, 972.5], "score": 0.99435, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 4, "alpha": 26.9576, "alpha_error": 0.132719, "value": 0.463084, "value_error": 0.0082272, "px": [1190.0, 922.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 5, "alpha": 29.0236, "alpha_error": 0.132719, "value": 0.529811, "value_error": 0.00776382, "px": [1303.0, 850.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 6, "alpha": 31.0166, "alpha_error": 0.132719, "value": 0.59005, "value_error": 0.00730045, "px": [1412.0, 785.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 7, "alpha": 33.2107, "alpha_error": 0.132719, "value": 0.657703, "value_error": 0.00776382, "px": [1532.0, 712.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 8, "alpha": 35.295, "alpha_error": 0.132719, "value": 0.724429, "value_error": 0.00730045, "px": [1646.0, 640.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 9, "alpha": 37.4342, "alpha_error": 0.132719, "value": 0.792082, "value_error": 0.00730045, "px": [1763.0, 567.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 10, "alpha": 39.4637, "alpha_error": 0.132719, "value": 0.856954, "value_error": 0.00776382, "px": [1874.0, 497.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": 0, "coefficient": "CN", "column": 11, "alpha": 41.6103, "alpha_error": 0.132719, "value": 0.922754, "value_error": 0.00730045, "px": [1991.4, 426.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 1, "alpha": 20.5399, "alpha_error": 0.132719, "value": 0.290338, "value_error": 0.00776382, "px": [839.0, 1108.4], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 2, "alpha": 22.8437, "alpha_error": 0.132719, "value": 0.350947, "value_error": 0.00776382, "px": [965.0, 1043.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 3, "alpha": 24.9829, "alpha_error": 0.132719, "value": 0.406552, "value_error": 0.00730045, "px": [1082.0, 983.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 4, "alpha": 26.9941, "alpha_error": 0.132719, "value": 0.463084, "value_error": 0.00915395, "px": [1192.0, 922.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 5, "alpha": 29.0858, "alpha_error": 0.132719, "value": 0.528884, "value_error": 0.0082272, "px": [1306.4, 851.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 6, "alpha": 31.0897, "alpha_error": 0.132719, "value": 0.59005, "value_error": 0.0082272, "px": [1416.0, 785.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 7, "alpha": 33.2655, "alpha_error": 0.132719, "value": 0.657703, "value_error": 0.0082272, "px": [1535.0, 712.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 8, "alpha": 35.3681, "alpha_error": 0.132719, "value": 0.724429, "value_error": 0.0082272, "px": [1650.0, 640.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 9, "alpha": 37.5439, "alpha_error": 0.132719, "value": 0.793935, "value_error": 0.00915395, "px": [1769.0, 565.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 10, "alpha": 39.5369, "alpha_error": 0.132719, "value": 0.856954, "value_error": 0.00915395, "px": [1878.0, 497.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": -20, "coefficient": "CN", "column": 11, "alpha": 41.7017, "alpha_error": 0.132719, "value": 0.923125, "value_error": 0.00730045, "px": [1996.4, 425.6], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 1, "alpha": 20.5034, "alpha_error": 0.132719, "value": 0.301366, "value_error": 0.0198116, "px": [837.0, 1091.5], "score": 0.893855, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 2, "alpha": 22.7889, "alpha_error": 0.132719, "value": 0.347704, "value_error": 0.0105441, "px": [962.0, 1041.5], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 3, "alpha": 24.9098, "alpha_error": 0.132719, "value": 0.404699, "value_error": 0.012861, "px": [1078.0, 980.0], "score": 0.955307, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 4, "alpha": 26.9759, "alpha_error": 0.132719, "value": 0.458914, "value_error": 0.0110075, "px": [1191.0, 921.5], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 5, "alpha": 29.0602, "alpha_error": 0.132719, "value": 0.52564, "value_error": 0.00869058, "px": [1305.0, 849.5], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 6, "alpha": 31.0349, "alpha_error": 0.132719, "value": 0.584952, "value_error": 0.0082272, "px": [1413.0, 785.5], "score": 0.977654, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 7, "alpha": 33.2289, "alpha_error": 0.132719, "value": 0.654922, "value_error": 0.00730045, "px": [1533.0, 710.0], "score": 0.994413, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 8, "alpha": 35.3316, "alpha_error": 0.132719, "value": 0.721648, "value_error": 0.00730045, "px": [1648.0, 638.0], "score": 0.994413, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 9, "alpha": 37.4708, "alpha_error": 0.132719, "value": 0.788838, "value_error": 0.00730045, "px": [1765.0, 565.5], "score": 0.994413, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 10, "alpha": 39.482, "alpha_error": 0.132719, "value": 0.853711, "value_error": 0.00961733, "px": [1875.0, 495.5], "score": 0.960894, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(a)", "case": 40, "coefficient": "CN", "column": 11, "alpha": 41.6395, "alpha_error": 0.132719, "value": 0.919974, "value_error": 0.00730045, "px": [1993.0, 424.0], "score": 0.98324, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 1, "alpha": 20.4607, "alpha_error": 0.132719, "value": 0.005406, "value_error": 0.000634178, "px": [834.667, 1623.0], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 2, "alpha": 22.667, "alpha_error": 0.132719, "value": 0.00266965, "value_error": 0.000657499, "px": [955.333, 1681.67], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 3, "alpha": 24.8184, "alpha_error": 0.132719, "value": -0.00238326, "value_error": 0.000634178, "px": [1073.0, 1790.0], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 4, "alpha": 26.8174, "alpha_error": 0.132719, "value": -0.00692311, "value_error": 0.000634178, "px": [1182.33, 1887.33], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 5, "alpha": 28.9261, "alpha_error": 0.132719, "value": -0.0107322, "value_error": 0.000634178, "px": [1297.67, 1969.0], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 6, "alpha": 30.8398, "alpha_error": 0.132719, "value": -0.0145103, "value_error": 0.000634178, "px": [1402.33, 2050.0], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 7, "alpha": 33.0217, "alpha_error": 0.132719, "value": -0.0166092, "value_error": 0.000634178, "px": [1521.67, 2095.0], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 8, "alpha": 35.1609, "alpha_error": 0.132719, "value": -0.0212734, "value_error": 0.000634178, "px": [1638.67, 2195.0], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 9, "alpha": 37.3062, "alpha_error": 0.132719, "value": -0.0226727, "value_error": 0.000634178, "px": [1756.0, 2225.0], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 10, "alpha": 39.2626, "alpha_error": 0.132719, "value": -0.0253624, "value_error": 0.000634178, "px": [1863.0, 2282.67], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -40, "coefficient": "Cm", "column": 11, "alpha": 41.3226, "alpha_error": 0.132719, "value": -0.0297467, "value_error": 0.000634178, "px": [1975.67, 2376.67], "score": 1.0, "kind": "outline", "size": -40},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 1, "alpha": 20.4851, "alpha_error": 0.132719, "value": 0.00484629, "value_error": 0.000634178, "px": [836.0, 1640.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 2, "alpha": 22.667, "alpha_error": 0.132719, "value": 0.00158133, "value_error": 0.000634178, "px": [955.333, 1710.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 3, "alpha": 24.6965, "alpha_error": 0.132719, "value": -0.00339385, "value_error": 0.000680821, "px": [1066.33, 1816.67], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 4, "alpha": 26.8235, "alpha_error": 0.132719, "value": -0.00693866, "value_error": 0.000634178, "px": [1182.67, 1892.67], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 5, "alpha": 28.92, "alpha_error": 0.132719, "value": -0.0109033, "value_error": 0.000634178, "px": [1297.33, 1977.67], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 6, "alpha": 30.8886, "alpha_error": 0.132719, "value": -0.0135774, "value_error": 0.000634178, "px": [1405.0, 2035.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 7, "alpha": 33.0644, "alpha_error": 0.132719, "value": -0.0184282, "value_error": 0.000634178, "px": [1524.0, 2139.0], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 8, "alpha": 35.1426, "alpha_error": 0.132719, "value": -0.0214289, "value_error": 0.000634178, "px": [1637.67, 2203.33], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 9, "alpha": 37.2514, "alpha_error": 0.132719, "value": -0.0241497, "value_error": 0.000634178, "px": [1753.0, 2261.67], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 10, "alpha": 39.3662, "alpha_error": 0.132719, "value": -0.0266062, "value_error": 0.000634178, "px": [1868.67, 2314.33], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -20, "coefficient": "Cm", "column": 11, "alpha": 41.3226, "alpha_error": 0.132719, "value": -0.0295602, "value_error": 0.000634178, "px": [1975.67, 2377.67], "score": 1.0, "kind": "outline", "size": -20},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 1, "alpha": 20.418, "alpha_error": 0.132719, "value": 0.00406892, "value_error": 0.000634178, "px": [832.333, 1656.67], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 2, "alpha": 22.6731, "alpha_error": 0.132719, "value": -0.000486478, "value_error": 0.000774105, "px": [955.667, 1754.33], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 3, "alpha": 24.6538, "alpha_error": 0.132719, "value": -0.00339385, "value_error": 0.000634178, "px": [1064.0, 1816.67], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 4, "alpha": 26.8783, "alpha_error": 0.132719, "value": -0.0104213, "value_error": 0.000634178, "px": [1185.67, 1967.33], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 5, "alpha": 29.0602, "alpha_error": 0.132719, "value": -0.0117428, "value_error": 0.000634178, "px": [1305.0, 1995.67], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 6, "alpha": 30.9556, "alpha_error": 0.132719, "value": -0.01493, "value_error": 0.000634178, "px": [1408.67, 2064.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 7, "alpha": 33.0583, "alpha_error": 0.132719, "value": -0.0182572, "value_error": 0.000634178, "px": [1523.67, 2135.33], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 8, "alpha": 35.0695, "alpha_error": 0.132719, "value": -0.0230302, "value_error": 0.000634178, "px": [1633.67, 2237.67], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 9, "alpha": 37.2758, "alpha_error": 0.132719, "value": -0.0253313, "value_error": 0.000634178, "px": [1754.33, 2287.0], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 10, "alpha": 39.2017, "alpha_error": 0.132719, "value": -0.0278189, "value_error": 0.000634178, "px": [1859.67, 2340.33], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": -10, "coefficient": "Cm", "column": 11, "alpha": 41.3835, "alpha_error": 0.132719, "value": -0.0314259, "value_error": 0.000634178, "px": [1979.0, 2417.67], "score": 1.0, "kind": "outline", "size": -10},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 2, "alpha": 22.6731, "alpha_error": 0.132719, "value": -0.000673047, "value_error": 0.000750784, "px": [955.667, 1758.33], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 3, "alpha": 24.6294, "alpha_error": 0.132719, "value": -0.00431892, "value_error": 0.000634178, "px": [1062.67, 1836.5], "score": 0.988701, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 4, "alpha": 26.7565, "alpha_error": 0.132719, "value": -0.00821355, "value_error": 0.000634178, "px": [1179.0, 1920.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 5, "alpha": 28.9322, "alpha_error": 0.132719, "value": -0.0129866, "value_error": 0.000634178, "px": [1298.0, 2022.33], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 6, "alpha": 30.8277, "alpha_error": 0.132719, "value": -0.0165081, "value_error": 0.000634178, "px": [1401.67, 2097.83], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 7, "alpha": 32.9852, "alpha_error": 0.132719, "value": -0.0201851, "value_error": 0.000680821, "px": [1519.67, 2176.67], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 8, "alpha": 35.0147, "alpha_error": 0.132719, "value": -0.0222917, "value_error": 0.000634178, "px": [1630.67, 2221.83], "score": 0.988701, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 9, "alpha": 37.288, "alpha_error": 0.132719, "value": -0.0265906, "value_error": 0.000657499, "px": [1755.0, 2314.0], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 10, "alpha": 39.226, "alpha_error": 0.132719, "value": -0.0297778, "value_error": 0.000634178, "px": [1861.0, 2382.33], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 0, "coefficient": "Cm", "column": 11, "alpha": 41.3592, "alpha_error": 0.132719, "value": -0.0329884, "value_error": 0.000634178, "px": [1977.67, 2451.17], "score": 1.0, "kind": "outline", "size": 0},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 1, "alpha": 20.6253, "alpha_error": 0.132719, "value": 0.00260591, "value_error": 0.000704142, "px": [843.667, 1679.33], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 2, "alpha": 22.801, "alpha_error": 0.132719, "value": -0.000845623, "value_error": 0.000750784, "px": [962.667, 1753.33], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 3, "alpha": 24.733, "alpha_error": 0.132719, "value": -0.00507452, "value_error": 0.000657499, "px": [1068.33, 1844.0], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 4, "alpha": 26.9759, "alpha_error": 0.132719, "value": -0.0106405, "value_error": 0.000657499, "px": [1191.0, 1963.33], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 5, "alpha": 29.0115, "alpha_error": 0.132719, "value": -0.0142164, "value_error": 0.000657499, "px": [1302.33, 2040.0], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 6, "alpha": 30.8398, "alpha_error": 0.132719, "value": -0.0177768, "value_error": 0.000727463, "px": [1402.33, 2116.33], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 7, "alpha": 33.0644, "alpha_error": 0.132719, "value": -0.0202955, "value_error": 0.000634178, "px": [1524.0, 2170.33], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 8, "alpha": 35.1305, "alpha_error": 0.132719, "value": -0.0252395, "value_error": 0.000657499, "px": [1637.0, 2276.33], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 9, "alpha": 37.3672, "alpha_error": 0.132719, "value": -0.0257137, "value_error": 0.000680821, "px": [1759.33, 2286.5], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 10, "alpha": 39.3479, "alpha_error": 0.132719, "value": -0.0317539, "value_error": 0.000657499, "px": [1867.67, 2416.0], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 10, "coefficient": "Cm", "column": 11, "alpha": 41.4567, "alpha_error": 0.132719, "value": -0.0336351, "value_error": 0.000657499, "px": [1983.0, 2456.33], "score": 1.0, "kind": "outline", "size": 10},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 1, "alpha": 20.4973, "alpha_error": 0.132719, "value": 0.00139321, "value_error": 0.000680821, "px": [836.667, 1709.33], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 2, "alpha": 22.6731, "alpha_error": 0.132719, "value": -0.0028046, "value_error": 0.000634178, "px": [955.667, 1799.33], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 3, "alpha": 24.8245, "alpha_error": 0.132719, "value": -0.00801299, "value_error": 0.000634178, "px": [1073.33, 1911.0], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 4, "alpha": 26.9454, "alpha_error": 0.132719, "value": -0.0118998, "value_error": 0.000634178, "px": [1189.33, 1994.33], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 5, "alpha": 28.9627, "alpha_error": 0.132719, "value": -0.0145196, "value_error": 0.00105396, "px": [1299.67, 2050.5], "score": 0.91411, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 6, "alpha": 30.8581, "alpha_error": 0.132719, "value": -0.017699, "value_error": 0.000634178, "px": [1403.33, 2118.67], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 7, "alpha": 33.1192, "alpha_error": 0.132719, "value": -0.022923, "value_error": 0.000634178, "px": [1527.0, 2230.67], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 8, "alpha": 35.1183, "alpha_error": 0.132719, "value": -0.025706, "value_error": 0.0011006, "px": [1636.33, 2290.33], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 9, "alpha": 37.2697, "alpha_error": 0.132719, "value": -0.0275095, "value_error": 0.000634178, "px": [1754.0, 2329.0], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 10, "alpha": 39.3053, "alpha_error": 0.132719, "value": -0.0312875, "value_error": 0.000634178, "px": [1865.33, 2410.0], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 20, "coefficient": "Cm", "column": 11, "alpha": 41.4262, "alpha_error": 0.132719, "value": -0.0331532, "value_error": 0.000634178, "px": [1981.33, 2450.0], "score": 1.0, "kind": "outline", "size": 20},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 1, "alpha": 20.4607, "alpha_error": 0.132719, "value": -0.00168363, "value_error": 0.000937353, "px": [834.667, 1775.0], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 2, "alpha": 22.6426, "alpha_error": 0.132719, "value": -0.00319173, "value_error": 0.000634178, "px": [954.0, 1807.33], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 3, "alpha": 24.7391, "alpha_error": 0.132719, "value": -0.00847785, "value_error": 0.000634178, "px": [1068.67, 1920.67], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 4, "alpha": 26.8235, "alpha_error": 0.132719, "value": -0.0123492, "value_error": 0.000634178, "px": [1182.67, 2003.67], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 5, "alpha": 28.9566, "alpha_error": 0.132719, "value": -0.0148756, "value_error": 0.000960674, "px": [1299.33, 2057.83], "score": 0.905028, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 6, "alpha": 30.7362, "alpha_error": 0.132719, "value": -0.0175886, "value_error": 0.000634178, "px": [1396.67, 2116.0], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 7, "alpha": 32.9608, "alpha_error": 0.132719, "value": -0.0204727, "value_error": 0.000914032, "px": [1518.33, 2177.83], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 8, "alpha": 35.1061, "alpha_error": 0.132719, "value": -0.0260931, "value_error": 0.00105396, "px": [1635.67, 2298.33], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 9, "alpha": 37.2697, "alpha_error": 0.132719, "value": -0.0269793, "value_error": 0.000657499, "px": [1754.0, 2317.33], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 10, "alpha": 39.2078, "alpha_error": 0.132719, "value": -0.0314103, "value_error": 0.000634178, "px": [1860.0, 2412.33], "score": 1.0, "kind": "outline", "size": 40},
+  {"set": "H", "figure": "7(b)", "case": 40, "coefficient": "Cm", "column": 11, "alpha": 41.3287, "alpha_error": 0.132719, "value": -0.031869, "value_error": 0.000634178, "px": [1976.0, 2422.17], "score": 0.994413, "kind": "outline", "size": 40}
+ ]
+}
