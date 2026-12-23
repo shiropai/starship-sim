@@ -158,10 +158,17 @@ def body_rows(series, end, n_error):
     return out + slope_rows(cn, cm, end, n_error) + derivative_rows(series, n_error)
 
 
+def wing_slope_at_zero(p, end, slope_rule):
+    step = 0.1  # deg
+    return loads(p['shape'], p['mach'], step, end, slope_rule)[0] / math.radians(step)
+
+
 def zero_angle(p):
     """Limit of the formula at zero angle, where only the potential term is left: the slope per radian or the centre [body lengths]."""
-    b = shapes.SHAPES[p['shape']]
+    b = shapes.SHAPES[body_name(p['shape'])]
     slope, x = formula.at_zero(b, p['mach'])
+    if p['shape'] in shapes.WINGS:
+        slope += wing_slope_at_zero(p, 'low', formula.lifting_line_slope)
     return slope if p['item'] == 'CN slope' else x / b['length']
 
 
@@ -223,11 +230,10 @@ def wing_rows(winged, bare, end, n_error, slope_rule):
 
 def printed_wing_slopes(winged, bare, end, n_error, slope_rule):
     """Slope added by the fins where the report prints slopes only (set N): with fins minus without."""
-    step = 0.1
     out = []
     for p in winged:
         for q in bare:
-            calc = loads(p['shape'], p['mach'], step, end, slope_rule)[0] / math.radians(step)
+            calc = wing_slope_at_zero(p, end, slope_rule)
             balance = shapes.derivative_error(p['set'], p['mach'], n_error)[0]
             out.append(row({**p, 'alpha': 0.0}, 'wing CN slope', p['value'] - q['value'], calc, norm(balance, balance, p['reading'], q['reading'])))
     return out
@@ -240,7 +246,7 @@ def rows_at(points, end, n_error=0.020, slope_rule=formula.lifting_line_slope):
     out = []
     for (name, shape, mach, re), items in series.items():
         if shape in shapes.WINGS:
-            bare = next((s['CN'] for s in (series.get((name, body_name(shape), mach, re)), series.get(('K', 'K N1C1', mach, re)) if name == 'O' else None) if s), [])
+            bare = next((s['CN'] for s in (series.get((name, body_name(shape), mach, re)), series.get(('K', 'K N1C1', mach, re)) if name == 'O' else None) if s and 'CN' in s), [])
             out += wing_rows(items.get('CN', []), bare, end, n_error, slope_rule)
             own_body = series.get((name, body_name(shape), mach, re), {})
             out += printed_wing_slopes(items.get('CN slope', []), own_body.get('CN slope', []), end, n_error, slope_rule)
@@ -496,6 +502,7 @@ def report(source, output):
     result = {'note': 'Model error of the ascent formula, not a validation. Ratios are calculated / measured; centres are calculated - measured in body lengths.',
               **analyse(points), 'second-order slope, only reported': second_order(points), 'listed only': {'N balance error 0.20': analyse(points, n_error=0.20)['ranges'],
                                                  'wings with slope pi A / 2': {k: v for k, v in analyse(points, slope_rule=formula.wing_slope)['verdicts'].items() if 'wing' in k}},
+              'without the cones of 10, 33 and 40 deg of AD, reference only, narrows nothing': analyse([p for p in points if p['set'] != 'AD' or p['shape'].startswith('AD 20')])['ranges'],
               'noise only': [noise_only(points, share) for share in (1 / 3, 0.5, 1.0)]}
     with open(output, 'w') as f:
         json.dump(result, f, indent=1)
