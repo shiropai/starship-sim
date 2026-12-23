@@ -39,12 +39,12 @@ def rounded_ogive():
     return [p for p in tip if p[0] < joint[0]] + [p for p in full if p[0] >= joint[0]]
 
 
-SHAPES['K N4C1'] = on_cylinder(rounded_ogive(), 7.0, sphere=0.2)
+SHAPES['K N4C1'] = on_cylinder(rounded_ogive(), 7.0, pointed=False)
 
 # M: TM X-1658, PDF p. 9 fig. 1: nose and afterbody fineness ratios; moments at half the length
 for name, nose, after in (('cylinder', 0, 6), ('cylinder', 0, 8), ('cone', 3, 4), ('cone', 3, 6), ('cone', 3, 8), ('ogive', 3, 6), ('ogive', 5, 2), ('ogive', 5, 4), ('ogive', 5, 6)):
     front = [(0.0, 0.5)] if name == 'cylinder' else [(0.0, 0.0), (float(nose), 0.5)] if name == 'cone' else ogive(float(nose))
-    SHAPES[f'M {name} {nose}+{after}'] = on_cylinder(front, float(after), shock_expansion=name != 'cylinder')
+    SHAPES[f'M {name} {nose}+{after}'] = on_cylinder(front, float(after), pointed=name != 'cylinder')
 
 
 
@@ -65,7 +65,7 @@ def blunt_ogive(length, tip, n=60):
 X_NOSES = {1: (4.986, 0.0), 2: (5.009, 0.05), 3: (2.995, 0.10), 4: (5.060, 0.10), 5: (7.051, 0.10), 6: (4.980, 0.25), 7: (5.009, 0.50)}
 for nose, (nose_length, tip) in X_NOSES.items():
     for after in (0.0, 1.002, 2.005, 3.007):
-        SHAPES[f'X {nose}+{after:.0f}'] = on_cylinder(blunt_ogive(nose_length, tip), after, sphere=tip or None) if after else body(blunt_ogive(nose_length, tip), FULL_CIRCLE, 1.0, sphere=tip or None)
+        SHAPES[f'X {nose}+{after:.0f}'] = on_cylinder(blunt_ogive(nose_length, tip), after, pointed=not tip) if after else body(blunt_ogive(nose_length, tip), FULL_CIRCLE, 1.0, pointed=not tip)
 
 # Ruling 64. AA: NACA TN 3527, PDF p. 15 and 16: cones and tangent ogives of fineness ratio 3, 5, 7 alone and with 2, 4, 6, 10 diameters of
 # cylinder, d 1 in. AB: NASA CR-61365, PDF p. 31 fig. 2: ogive 3 d and cylinder 7 d, THE SAME SHAPE as K N1C1 in two other tunnels; second
@@ -75,7 +75,7 @@ for nose in (3, 5, 7):
         for after in (0, 2, 4, 6, 10):
             SHAPES[f'AA {kind} {nose}+{after}'] = on_cylinder(front, float(after)) if after else body(front, FULL_CIRCLE, 1.0)
 SHAPES['AB O/C'] = on_cylinder(ogive(3.0), 7.0)
-SHAPES['AB O/C/F/C'] = body(ogive(1.5, 0.5) + [(4.0, 0.25), (4.54, 0.5), (10.0, 0.5)], FULL_CIRCLE, 1.0, shock_expansion=False)
+SHAPES['AB O/C/F/C'] = body(ogive(1.5, 0.5) + [(4.0, 0.25), (4.54, 0.5), (10.0, 0.5)], FULL_CIRCLE, 1.0, pointed=False)
 SHAPES['AC body 1'] = on_cylinder(ogive(5.0), 5.0)
 REPORT_ONLY = ('M cylinder', 'AB O/C/F/C')  # not slender; ruling 64 sections 1.4 and 2.2
 
@@ -85,15 +85,15 @@ N_TOP, N_TAIL = 36.375, 0.291
 N_BASE_RADIUS = math.sqrt(10.97 / math.pi)
 _N = [(36.375, 0.0), (35.735, 0.343 / 2), (32.03, 0.343 / 2), (31.683, 0.694 / 2), (31.682, 0.0), (30.764, 0.0), (29.269, 1.016), (26.860, 1.016), (22.425, 1.716),
       (12.346, 1.716), (12.345, 1.696), (2.546, 1.696), (0.713, N_BASE_RADIUS), (N_TAIL, N_BASE_RADIUS)]
-SHAPES['N 0 fins'] = body([(N_TOP - s, r) for s, r in _N], 9.03865, 3.3924, open_parts=[(N_TOP - 31.683, N_TOP - 30.764)], shock_expansion=False)
+SHAPES['N 0 fins'] = body([(N_TOP - s, r) for s, r in _N], 9.03865, 3.3924, open_parts=[(N_TOP - 31.683, N_TOP - 30.764)], pointed=False)
 N_REFERENCE_X = N_TOP - 1.320  # vehicle station 100
 
 # V: CR-141549, PDF p. 41 fig. 1 and p. 38; W: CR-134435, PDF p. 47 fig. 2 and p. 37. Area .503 in^2, moment length .800 in
 SRB_AREA = 0.503
 V_LENGTH = 9.806
-SHAPES['V clean'] = body(round_cone(0.073, 18.0, 1.068, 0.4) + [(8.924, 0.4), (V_LENGTH - 0.353, 1.141 / 2), (V_LENGTH - 0.352, 0.36), (V_LENGTH, 0.809 / 2)], SRB_AREA, 0.8, sphere=0.073)
+SHAPES['V clean'] = body(round_cone(0.073, 18.0, 1.068, 0.4) + [(8.924, 0.4), (V_LENGTH - 0.353, 1.141 / 2), (V_LENGTH - 0.352, 0.36), (V_LENGTH, 0.809 / 2)], SRB_AREA, 0.8, pointed=False)
 W_LENGTH = 9.808
-SHAPES['W clean'] = body(round_cone(0.077, 18.0, 1.059, 0.4) + [(1.059 + 7.931, 0.4), (W_LENGTH - 0.294, 1.082 / 2), (W_LENGTH - 0.293, 0.36), (W_LENGTH, 0.798 / 2)], SRB_AREA, 0.8, sphere=0.077)
+SHAPES['W clean'] = body(round_cone(0.077, 18.0, 1.059, 0.4) + [(1.059 + 7.931, 0.4), (W_LENGTH - 0.294, 1.082 / 2), (W_LENGTH - 0.293, 0.36), (W_LENGTH, 0.798 / 2)], SRB_AREA, 0.8, pointed=False)
 
 # O: TM X-3309, table 1: exposed (s - r)/d, root chord, exposed area of both panels, on the body N1C1 of K
 SHAPES['O'] = SHAPES['K N1C1']
@@ -117,7 +117,7 @@ for angle in AD_ANGLES:
 _AE = [(0.0, 0.0), (0.033 / math.tan(math.radians(15.0)), 0.033), (0.60, 0.033), (0.66, 0.07), (0.661, 0.0), (0.884, 0.0), (0.885, 0.0105), (1.168, 0.1945),
        (1.631, 0.1945), (2.479, 0.328), (3.772, 0.328), (4.347, 0.5), (10.456, 0.5)]
 for number in (4, 5):
-    SHAPES[f'AE {number}'] = body(_AE, FULL_CIRCLE, 1.0, open_parts=[(0.66, 0.885)], shock_expansion=False)
+    SHAPES[f'AE {number}'] = body(_AE, FULL_CIRCLE, 1.0, open_parts=[(0.66, 0.885)], pointed=False)
 
 K_RE = {0.6: 6.5e5, 0.9: 6.5e5, 1.2: 3.8e5, 1.5: 3.8e5, 2.0: 3.8e5}
 O_RE = {0.6: 4.3e5, 0.9: 4.3e5, 1.2: 3.8e5, 1.5: 3.8e5, 2.0: 3.8e5}

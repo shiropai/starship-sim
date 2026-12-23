@@ -3,7 +3,9 @@ changed on purpose, stand in for the measurements. The angles of attack and the 
 
   python3 tools/c107_ascent_check.py        exit 0 when every check and every rehearsal case does what it must
 """
+import json
 import math
+import os
 import sys
 
 import c107_ascent as ascent
@@ -14,6 +16,8 @@ ALPHAS = {'X': (0, 5, 10, 15), 'AB': (5, 10, 15), 'AC': tuple(range(-10, 11))}
 USUAL_ALPHAS = (-4, -2, 0, 2, 4, 6, 8, 10, 12, 15)
 READING, READING_ALPHA = 0.02, 0.05
 PLANFORM_X = {1: 3.340, 2: 3.476, 3: 2.155, 4: 3.614, 5: 5.080, 6: 4.065, 7: 4.893}  # square inches, TM X-311 fig. 1(a); some digits are blurred
+STORED = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data/reference/c107/ascent/')
+LATER = ('AD', 'AE', 'N')   # read after the first comparison
 FAILED = []
 
 
@@ -85,7 +89,7 @@ def in_set(name):
 
 
 def stopped(result, start):
-    return sorted({k.rsplit(' ', 2)[0] for k in result['stops'] if k.startswith(start)})
+    return sorted({k.rsplit(' ', 1)[0] for k in result['new stops'] if k.startswith(start)})
 
 
 def crossflow_ends():
@@ -131,9 +135,68 @@ def formulas():
               ', '.join(f'{formula.wing_slope(aspect, m):.2f} / {formula.lifting_line_slope(aspect, m, sweep):.2f}' for m in (0.6, 0.9)))
 
 
+def near(a, b):
+    """Equal up to the rounding of the stored file."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(near(a[k], b[k]) for k in a)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(near(x, y) for x, y in zip(a, b))
+    if isinstance(a, float) or isinstance(b, float):
+        return a is not None and b is not None and abs(a - b) <= 6e-5 * max(1.0, abs(b))
+    return a == b
+
+
+def first_comparison():
+    """The first formula still gives the stored comparison of 2026-12-23 (its readings only; no reading of a later set)."""
+    with open(STORED + 'points.json') as f:
+        points = [p for p in json.load(f) if p['set'] not in LATER]
+    with open(STORED + 'comparison.json') as f:
+        stored = json.load(f)
+    formula.FIRST_VERSION = True
+    try:
+        again = json.loads(json.dumps(ascent.analyse(points)))
+    finally:
+        formula.FIRST_VERSION = False
+    for part in ('verdicts', 'stops', 'sum flags', 'ranges', 'labels', 'averages', 'rows'):
+        check(f'first comparison comes out again: {part}', near(again[part], stored[part]))
+
+
+def ruling_73():
+    """Ends too far apart, the round nose, and the second-order slope that enters nothing."""
+    low = {'item': 'CN', 'value': 1.5, 'calculated': 1.0, 'kept': True, 'beyond': False, 'result': 1 / 1.5}
+    high = {**low, 'calculated': 2.1, 'result': 2.1 / 1.5}
+    one = ascent.against_both(low, high)
+    check('between ends a factor 2.1 apart: not kept, listed as untested', not one['kept'] and one['untested'])
+    one = ascent.against_both(low, {**high, 'calculated': 1.9})
+    check('between ends a factor 1.9 apart: kept, no error', one['kept'] and one['result'] == 1.0)
+    one = ascent.against_both({**low, 'value': 4.2, 'result': 1 / 4.2}, {**high, 'value': 4.2, 'result': 0.5})
+    check('outside ends far apart: judged against the nearer end', one['kept'] and one['result'] == 0.5)
+    shift = {'item': 'CP', 'value': 0.5, 'calculated': 0.44, 'kept': True, 'beyond': False, 'result': -0.06}
+    one = ascent.against_both(shift, {**shift, 'calculated': 0.55, 'result': 0.05})
+    check('centres 0.11 lengths apart: untested', one['untested'] and not one['kept'])
+    rows = [{'set': 'K', 'shape': 'K N1C1', 'mach': 0.6, 'alpha': a, 'error': 0.0, **low} for a in (8, 10, 12)]
+    found = ascent.between_verdicts({'low': rows, 'high': [{**r, 'calculated': 2.1} for r in rows]})
+    check('a set of untested points does not pass', all('no ability' in v['verdict'] for v in found.values()), str({k: v['verdict'] for k, v in found.items()}))
+    pointed = [{'set': 'K', 'shape': s, 'mach': 0.6, 'item': i, 'alpha': a, 'value': v} for s, i, a, v in
+               (('K N1C1', 'CN', 8.0, 0.8), ('K N4C1', 'CN', 8.1, 0.891), ('K N1C1', 'CP', 8.0, 0.4), ('K N4C1', 'CP', 8.1, 0.3), ('K N4C1', 'CN', 12.0, 9.0))]
+    change = ascent.bluntness(pointed)
+    check('round nose: ratio of C_N / alpha 1.1 and shift -0.1 at the smallest common angle', abs(change['CN 0.3-0.8']['most'] - 1.1) < 1e-9 and abs(change['CP 0.3-0.8']['least'] + 0.1) < 1e-9)
+    for limits, name in (((0.9, 1.2), 'CN'), ((-0.02, 0.03), 'CP')):
+        wider = ascent.blunter(limits, change[f'{name} 0.3-0.8'], name == 'CP')
+        check(f'round nose only widens: {name}', wider[0] <= limits[0] and wider[1] >= limits[1] and wider != limits, f'{limits} to {wider}')
+    data = fake()
+    before = ascent.analyse(data)['ranges']
+    ascent.second_order(data)
+    check('the second-order listing leaves the formula and the ranges as they were', ascent.analyse(data)['ranges'] == before)
+
+
 def rehearsal():
     r = ascent.analyse(fake())
-    check('perfect data: no stop', not r['stops'], str(r['stops'])[:200])
+    check('perfect data: no stop', not r['new stops'], str(r['new stops'])[:200])
+    print('     the old rule would stop:', sorted(r['stops']))
+    for ends in (('low',), ('high',), ('low', 'low', 'high'), ('low', 'high', 'high')):
+        found = ascent.analyse(fake(ends=ends))['new stops']
+        check(f'data between the ends ({", ".join(ends)}): no stop', not found, str(found)[:200])
     print('     half the width of the crossflow drag band, seen as an error:', {k: v['final'] for k, v in r['ranges'].items()})
     exact = ascent.analyse(fake(ends=('low',)))['rows']['low']
     worst = {shift: max(abs(x['result'] - (0 if shift else 1)) for x in exact if x['kept'] and (x['item'] in ascent.SHIFTS) == shift) for shift in (True, False)}
@@ -146,17 +209,17 @@ def rehearsal():
             s = stopped(ascent.analyse(fake(scaled(in_set(name), factor))), name)
             check(f'set {name} measured x {factor}: stops', bool(s), ', '.join(s))
     r = ascent.analyse(fake(scaled(in_set('K'), 0.85)))
-    check('set K x 0.85: no stop, range wider', not r['stops'] and r['ranges']['CN 0.3-0.8']['final'][1] > base['CN 0.3-0.8']['final'][1], str(r['ranges']['CN 0.3-0.8']))
+    check('set K x 0.85: no stop, range wider', not r['new stops'] and r['ranges']['CN 0.3-0.8']['without N'][1] > base['CN 0.3-0.8']['without N'][1], str(r['ranges']['CN 0.3-0.8']))
     r = ascent.analyse(fake(lambda p: scaled(in_set('K'), 1.3 if p['shape'] in ('K N1C1', 'K N3C1') else 0.8)(p)))
     check('shapes of set K disagree x 0.8 and x 1.3: range wider', r['ranges']['CN 0.3-0.8']['final'][0] <= 0.8 and r['ranges']['CN 0.3-0.8']['final'][1] >= 1.25, f"{r['ranges']['CN 0.3-0.8']} stops {stopped(r, 'K')}")
     r = ascent.analyse(fake(lambda p: scaled(in_set('M'), 1.3 if p['mach'] < 2 else 0.8)(p)))
-    check('set M disagrees between Mach numbers: range wider', r['ranges']['CN 1.5-2.86']['final'][0] <= 0.8 and r['ranges']['CN 1.5-2.86']['final'][1] >= 1.25, str(r['ranges']['CN 1.5-2.86']))
+    check('set M disagrees between Mach numbers: range wider', r['ranges']['CN 1.2-2.86']['final'][0] <= 0.8 and r['ranges']['CN 1.2-2.86']['final'][1] >= 1.25, str(r['ranges']['CN 1.2-2.86']))
     for name in ('K', 'L', 'M', 'V', 'W', 'X', 'AB', 'AC', 'N'):
         for shift in (0.05, -0.05):
             s = stopped(ascent.analyse(fake(moved(in_set(name), shift))), name)
             check(f'centre of set {name} moved by {shift}: stops', bool(s), ', '.join(s))
     r = ascent.analyse(fake(scaled(in_set('N'), 0.85)))
-    check('set N x 0.85: widens', any(v['N'] == 'widened' for v in r['ranges'].values()) and not r['stops'], str({k: v['N'] for k, v in r['ranges'].items() if v['N']}))
+    check('set N x 0.85: widens', any(v['N'] == 'widened' for v in r['ranges'].values()) and not r['new stops'], str({k: v['N'] for k, v in r['ranges'].items() if v['N']}))
     check('set N x 0.85: the ranges without N stay', all(v['without N'] == base[k]['without N'] for k, v in r['ranges'].items()))
     check('set N x 0.6: stops', bool(stopped(ascent.analyse(fake(scaled(in_set('N'), 0.6))), 'N')))
     for factor in (0.6, 1.6):
@@ -188,5 +251,7 @@ def rehearsal():
 if __name__ == '__main__':
     crossflow_ends()
     formulas()
+    first_comparison()
+    ruling_73()
     rehearsal()
     sys.exit(f'failed: {FAILED}' if FAILED else 0)

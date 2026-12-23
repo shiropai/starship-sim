@@ -39,6 +39,12 @@ def unsolved(residuals):
     return float(np.mean(~((first - last >= INNER_DROP) | (last <= INNER_LEVEL))))
 
 
+def by_level_only(residuals):
+    """Share of time steps that count as solved only because they lie below INNER_LEVEL (ruling 73, section 5)."""
+    first, last = residuals.T
+    return float(np.mean((first - last < INNER_DROP) & (last <= INNER_LEVEL)))
+
+
 def describe(signal, step):
     """Mean, amplitude (root 2 times the standard deviation about a straight line), main frequency and the share of the variance in its peak."""
     t = np.arange(len(signal)) * step
@@ -130,6 +136,10 @@ def test():
         ('sine, run cut short', 'cannot tell', made_up(lambda t, s, r: wave(t), span=30.0)),
     ]
     bad = 0
+    mixed = np.array([[-4.0, -6.5], [-7.0, -7.7], [-4.0, -5.0], [-5.0, -8.0]])
+    good = by_level_only(mixed) == 0.25 and unsolved(mixed) == 0.25
+    bad += not good
+    print('ok  ' if good else 'FAIL', 'one of four time steps solved by the level only, one not solved')
     for name, answer, runs in expected:
         got, why = verdict(runs)
         bad += got != answer
@@ -140,5 +150,10 @@ def test():
 if __name__ == '__main__':
     if sys.argv[1] == 'test':
         test()
-    answer, why = verdict({n: (*read(f'{sys.argv[1]}/{n}/history_0.csv'), step) for n, step in cases.TIME_STEPS.items()})
+    found = {n: (*read(f'{sys.argv[1]}/{n}/history_0.csv'), step) for n, step in cases.TIME_STEPS.items()}
+    for case, (_, left, _) in found.items():
+        print(f'{case}: {100 * unsolved(left):.1f} % of the time steps not solved, {100 * by_level_only(left):.1f} % solved only by lying below 10^{INNER_LEVEL}')
+    answer, why = verdict(found)
+    if answer == 'steady':
+        answer = f'steady, which means only: nothing above the floor of {100 * FLOOR:.1f} %'
     print(answer, *why, sep='\n   ')

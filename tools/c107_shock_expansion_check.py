@@ -12,7 +12,6 @@ import sys
 import numpy as np
 
 import c107_shock_expansion as se
-import c107_ascent_formula as formula
 from c107_ascent_shapes import blunt_ogive, ogive, on_cylinder
 from c107_cone_flow import cone
 
@@ -22,6 +21,7 @@ CONE_PRESSURE, CONE_SLOPE = 0.001, 0.005
 CONE_TABLE, OGIVE_TABLE = (0.04, 0.06), (0.06, 0.08)   # slope per radian, centre in diameters
 SAMPLE, REFINED, REFINED_CENTRE = 0.01, 0.01, 0.02
 TWO_STEP = 0.04                                         # listed only
+LONGEST_ELEMENT = 1 / 60                                # of the body length, for the spherical noses
 NAMED = ('ogive 3', 5.05)
 
 failed = []
@@ -174,19 +174,27 @@ def coarse(points, t, alpha, match, look):
     return 2 / t['area'] * np.trapezoid(across, stations), -2 / t['area'] / t['length'] * np.trapezoid(across * stations, stations)
 
 
+def spherical(profile, sphere, mach, area):
+    """(slope, centre) of a spherical nose by the method of TN D-4865. NOT USED FOR ANY COEFFICIENT (ruling 73): it breaks down on long cylinders."""
+    points = [profile[0]]
+    for (x0, r0), (x1, r1) in zip(profile, profile[1:]):
+        parts = max(math.ceil((x1 - x0) / (LONGEST_ELEMENT * profile[-1][0])), 1)
+        points += [(x0 + (x1 - x0) * i / parts, r0 + (r1 - r0) * i / parts) for i in range(1, parts + 1)]
+    on_sphere = [i for i, (x, y) in enumerate(points) if abs(math.hypot(x - sphere, y) - sphere) < 1e-6 * sphere]
+    return se.blunt(points[max(on_sphere):], sphere, mach, area)
+
+
 def small_angles():
     """Slope of a spherical nose from 1 deg against 0.5 and 2 deg. Only listed; test shapes, not Starship."""
     for name, tip, mach in (('hemisphere + 10 d', 0.5, 1.5), ('hemisphere + 10 d', 0.5, 3.0), ('ogive 3, tip radius .1 d, + 7 d', 0.1, 1.5), ('ogive 3, tip radius .1 d, + 7 d', 0.1, 3.0)):
         nose = blunt_ogive(0.5 if tip == 0.5 else 3.0, tip)
         x, r = nose[-1]
-        shape = on_cylinder(nose, 10.0 if tip == 0.5 else 7.0, sphere=tip)
+        shape = on_cylinder(nose, 10.0 if tip == 0.5 else 7.0, pointed=False)
         found = {}
         for degrees in (0.5, 1.0, 2.0):
             se.ALPHA_FOR_SLOPE = math.radians(degrees)
-            formula.shock_expansion_slope.cache_clear()
-            found[degrees] = formula.shock_expansion_slope(shape['profile'], tip, mach, CIRCLE)
+            found[degrees] = spherical(shape['profile'], tip, mach, CIRCLE)
         se.ALPHA_FOR_SLOPE = math.radians(1.0)
-        formula.shock_expansion_slope.cache_clear()
         slope, x = found[1.0]
         print(f"    {name}, Mach {mach}: slope {slope:.4f}; 0.5 deg {found[0.5][0] / slope - 1:+.4f}, 2 deg {found[2.0][0] / slope - 1:+.4f}; centre {x:.3f} d, {found[0.5][1] - x:+.4f}, {found[2.0][1] - x:+.4f}")
 
@@ -197,7 +205,7 @@ def vanishing_tip():
         slope, x = se.pointed(profile('ogive', 3.0, 7.0), mach, CIRCLE)
         line = [f'pointed {slope:.3f} at {x:.2f} d']
         for tip in (0.1, 0.03, 0.01):
-            blunt = formula.shock_expansion_slope(on_cylinder(blunt_ogive(3.0, tip), 7.0)['profile'], tip, mach, CIRCLE)
+            blunt = spherical(on_cylinder(blunt_ogive(3.0, tip), 7.0)['profile'], tip, mach, CIRCLE)
             line.append(f'tip {tip} d {blunt[0]:.3f} at {blunt[1]:.2f} d')
         print(f"    Mach {mach}: {'; '.join(line)}")
 

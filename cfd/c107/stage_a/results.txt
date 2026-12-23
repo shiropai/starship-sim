@@ -103,3 +103,41 @@ a4b7ed27e5472adeb7a50f29726c6ebec6f978fa60499f4e11b70aead57bf3a3  C2/history_0.c
 3a8f32aeedbfc6c905b6c737fa6a48524fbc57a593bc6ae556e02d0c92b75d02  C3/run.cfg
 b48f3f726e0a1b55b9a1d19b2fefce16a9f6999568a2f228d7ad482679e51768  C4/run.cfg
 1a9d1d145133b2d1bb6aefaf784a02ae153d1f6432f695501b8ac223a4c7bbe4  C5/run.cfg
+
+Where the residual sits (ruling 73, section 4), output of worst_nodes.py C0 C1 C3 C4:
+C0: 25788 nodes, root mean square 10^-5.65
+   worst 10: 84.5 % of the sum of squares; without them 10^-6.05; shock layer, nose 72.4 % (6), wall of the nose 7.1 % (2), wall of the cylinder 5.0 % (2)
+   worst 100: 97.2 % of the sum of squares; without them 10^-6.43; shock layer, nose 76.6 % (21), wall of the nose 8.3 % (10), wall of the cylinder 7.2 % (16), shock layer, cylinder 3.3 % (18), disturbed flow at the outer side boundary 1.5 % (29), undisturbed stream 0.2 % (2), behind the base 0.1 % (4)
+   worst 1000: 99.7 % of the sum of squares; without them 10^-6.92; shock layer, nose 76.7 % (99), wall of the nose 8.6 % (108), wall of the cylinder 7.5 % (91), shock layer, cylinder 3.7 % (206), disturbed flow at the outer side boundary 2.2 % (144), behind the base 0.8 % (333), undisturbed stream 0.2 % (12), edge of the base 0.0 % (7)
+      x -0.694 y 0.056 z -0.087  Mach 6.43  pressure / free stream 0.865  46.9 %
+      x -0.614 y 0.057 z -0.166  Mach 6.70  pressure / free stream 0.748  11.3 %
+      x -0.577 y 0.066 z -0.227  Mach 5.45  pressure / free stream 1.137  9.1 %
+      x -0.542 y 0.096 z -0.176  Mach 0.86  pressure / free stream 26.117  4.7 %
+      x 2.302 y 0.326 z 0.462  Mach 4.81  pressure / free stream 0.093  3.5 %
+C1: 25788 nodes, root mean square 10^-6.58
+   worst 10: 28.2 % of the sum of squares; without them 10^-6.65; shock layer, cylinder 14.7 % (4), behind the base 9.7 % (4), wall of the cylinder 2.0 % (1), edge of the base 1.8 % (1)
+   worst 100: 70.7 % of the sum of squares; without them 10^-6.85; shock layer, cylinder 29.7 % (40), behind the base 21.5 % (26), wall of the cylinder 15.5 % (28), edge of the base 4.0 % (6)
+   worst 1000: 98.3 % of the sum of squares; without them 10^-7.45; shock layer, cylinder 42.7 % (434), behind the base 31.0 % (375), wall of the cylinder 19.8 % (157), edge of the base 4.8 % (34)
+      x 2.196 y 0.274 z 0.553  Mach 5.00  pressure / free stream 0.070  7.9 %
+      x 2.990 y 0.327 z 0.554  Mach 1.84  pressure / free stream 0.775  2.6 %
+      x 2.919 y 0.401 z 0.530  Mach 5.28  pressure / free stream 0.131  2.5 %
+      x 2.234 y 0.173 z 0.633  Mach 2.26  pressure / free stream 0.612  2.4 %
+      x 2.927 y 0.416 z 0.604  Mach 5.38  pressure / free stream 0.139  2.4 %
+C3: 25788 nodes, root mean square 10^-3.60
+   worst 10: 58.3 % of the sum of squares; without them 10^-3.79; disturbed flow at the outer side boundary 42.5 % (7), behind the base 15.8 % (3)
+   worst 100: 98.2 % of the sum of squares; without them 10^-4.47; disturbed flow at the outer side boundary 68.7 % (64), behind the base 28.7 % (31), undisturbed stream 0.4 % (3), shock layer, cylinder 0.4 % (2)
+   worst 1000: 100.0 % of the sum of squares; without them 10^-7.60; disturbed flow at the outer side boundary 69.4 % (223), behind the base 29.5 % (595), undisturbed stream 0.6 % (119), shock layer, cylinder 0.5 % (63)
+      x 2.893 y 3.000 z 1.663  Mach 6.06  pressure / free stream 0.942  10.4 %
+      x 5.596 y 2.421 z 1.227  Mach 5.58  pressure / free stream 1.447  8.7 %
+      x 5.676 y 3.000 z 1.261  Mach 6.13  pressure / free stream 0.898  7.9 %
+      x 3.793 y 3.000 z 1.668  Mach 6.13  pressure / free stream 0.908  7.0 %
+      x 5.500 y 3.000 z 1.116  Mach 6.07  pressure / free stream 0.916  6.5 %
+C4: 25788 nodes, root mean square 10^-6.41
+   worst 10: 26.6 % of the sum of squares; without them 10^-6.47; disturbed flow at the outer side boundary 24.4 % (9), undisturbed stream 2.1 % (1)
+   worst 100: 80.0 % of the sum of squares; without them 10^-6.76; disturbed flow at the outer side boundary 67.6 % (76), behind the base 5.6 % (14), undisturbed stream 4.8 % (4), shock layer, cylinder 1.8 % (5), wall of the cylinder 0.4 % (1)
+   worst 1000: 99.4 % of the sum of squares; without them 10^-7.52; disturbed flow at the outer side boundary 73.4 % (190), behind the base 13.6 % (444), shock layer, cylinder 6.5 % (293), undisturbed stream 4.9 % (13), wall of the cylinder 0.9 % (50), edge of the base 0.0 % (10)
+      x 4.388 y 3.000 z 2.710  Mach 5.99  pressure / free stream 1.063  4.4 %
+      x 4.539 y 3.000 z 2.450  Mach 5.98  pressure / free stream 1.088  3.9 %
+      x 5.644 y 3.000 z 1.553  Mach 6.11  pressure / free stream 0.946  3.1 %
+      x 4.691 y 3.000 z 2.191  Mach 6.01  pressure / free stream 1.049  2.5 %
+      x 5.672 y 3.000 z 3.325  Mach 5.71  pressure / free stream 1.434  2.3 %
