@@ -278,6 +278,18 @@ name = "C95_tests_catch_bad_implementations"
 path = "../tests/checkpoints/C95_tests_catch_bad_implementations.rs"
 
 [[test]]
+name = "C107_panel_checks"
+path = "../tests/checkpoints/C107_panel_checks.rs"
+
+[[test]]
+name = "C107_body_table"
+path = "../tests/checkpoints/C107_body_table.rs"
+
+[[test]]
+name = "C107_compare_loads"
+path = "../tests/checkpoints/C107_compare_loads.rs"
+
+[[test]]
 name = "C107_shuttle_bridge"
 path = "../tests/checkpoints/C107_shuttle_bridge.rs"
 
