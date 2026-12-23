@@ -237,7 +237,7 @@
     "window_flag": "【類比】 Orion EFT-1 (AAS 15-134, NTRS 20150001919, p. 7); not Starship"
   },
   "D_chain": {
-    "final_pointing_deg": 0.268785,
+    "final_pointing_deg": 0.268786,
     "gimbal_limit_deg": 10.5,
     "inverse_attitude_final_pointing_deg": 172.158,
     "max_applied_deg": 10.5,
