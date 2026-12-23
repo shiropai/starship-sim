@@ -18,6 +18,9 @@
 //!   longitude λ (x̂ to r); for i > 90° the last two are measured the other way,
 //!   as Vallado does.
 //!
+//! Transcendental functions go through `crate::math` (libm), as the
+//! determinism lint requires (spec §11.4).
+//!
 //! Differences from the companion code, for this crate's rules: SI units (m,
 //! m/s, m³/s²) and μ passed in; an undefined angle is `None` instead of the
 //! code's 999999.1 marker, so no NaN or sentinel can leave; a parabolic orbit
@@ -26,6 +29,7 @@
 //! μ ≤ 0, r = 0, r ∥ v so that h = 0) are errors.
 
 use crate::check::InputError;
+use crate::math::{atan2, cos, sin};
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
 use nalgebra::Vector3;
 
@@ -124,7 +128,7 @@ pub fn try_rv_to_elements(r: &Vector3<f64>, v: &Vector3<f64>, mu: f64) -> Result
     let xi = vm * vm / 2.0 - mu / rm;
     let conic = if (ecc - 1.0).abs() <= TOL { Conic::Parabolic } else if ecc < 1.0 { Conic::Elliptic } else { Conic::Hyperbolic };
     let a = if conic == Conic::Parabolic { None } else { Some(-mu / (2.0 * xi)) };
-    let incl = h.x.hypot(h.y).atan2(h.z);
+    let incl = atan2((h.x * h.x + h.y * h.y).sqrt(), h.z);
     let circular = ecc <= TOL;
     let equatorial = incl <= TOL || (PI - incl) <= TOL || nm <= TOL * hm;
     let geometry = match (circular, equatorial) {
@@ -137,27 +141,27 @@ pub fn try_rv_to_elements(r: &Vector3<f64>, v: &Vector3<f64>, mu: f64) -> Result
     // Signed angle from a to b about ĥ, in [0, 2π): the same angle as
     // Vallado's acos plus sign test (n_y, e_z, r·v, r_z), whose signs agree
     // with (a × b)·ĥ in each case, but without acos's √ε loss near 0 and π.
-    let turn = |a: &Vector3<f64>, b: &Vector3<f64>| full_turn(a.cross(b).dot(&hh).atan2(a.dot(b)));
-    let raan = (!equatorial).then(|| full_turn(n.y.atan2(n.x)));
+    let turn = |a: &Vector3<f64>, b: &Vector3<f64>| full_turn(atan2(a.cross(b).dot(&hh), a.dot(b)));
+    let raan = (!equatorial).then(|| full_turn(atan2(n.y, n.x)));
     let argp = (geometry == Geometry::Inclined).then(|| turn(&n, &e));
     let nu = (!circular).then(|| turn(&e, r));
     let arglat = (!equatorial).then(|| turn(&n, r));
     let retro = incl > FRAC_PI_2;
     let flip = |l: f64| if retro { full_turn(-l) } else { l };
-    let lonper = (geometry == Geometry::Equatorial).then(|| flip(full_turn(e.y.atan2(e.x))));
-    let truelon = (geometry == Geometry::CircularEquatorial).then(|| flip(full_turn(r.y.atan2(r.x))));
+    let lonper = (geometry == Geometry::Equatorial).then(|| flip(full_turn(atan2(e.y, e.x))));
+    let truelon = (geometry == Geometry::CircularEquatorial).then(|| flip(full_turn(atan2(r.y, r.x))));
     let out = Elements { p, a, ecc, incl, raan, argp, nu, arglat, lonper, truelon, conic, geometry };
     let values = [Some(p), a, Some(ecc), Some(incl), raan, argp, nu, arglat, lonper, truelon];
     if values.iter().flatten().all(|x| x.is_finite()) { Ok(out) } else { Err(InputError::NonFiniteResult("rv_to_elements")) }
 }
 
 fn rot3(x: &Vector3<f64>, ang: f64) -> Vector3<f64> {
-    let (s, c) = ang.sin_cos();
+    let (s, c) = (sin(ang), cos(ang));
     Vector3::new(c * x.x + s * x.y, -s * x.x + c * x.y, x.z)
 }
 
 fn rot1(x: &Vector3<f64>, ang: f64) -> Vector3<f64> {
-    let (s, c) = ang.sin_cos();
+    let (s, c) = (sin(ang), cos(ang));
     Vector3::new(x.x, c * x.y + s * x.z, -s * x.y + c * x.z)
 }
 
@@ -185,7 +189,7 @@ pub fn try_elements_to_rv(el: &Elements, mu: f64) -> Result<(Vector3<f64>, Vecto
         Geometry::Equatorial => (0.0, need(el.lonper, "lonper")?, need(el.nu, "nu")?),
         Geometry::CircularEquatorial => (0.0, 0.0, need(el.truelon, "truelon")?),
     };
-    let (s, c) = nu.sin_cos();
+    let (s, c) = (sin(nu), cos(nu));
     let den = 1.0 + el.ecc * c;
     if !(den > 0.0) {
         return Err(InputError::OutOfDomain("nu beyond the hyperbola's asymptote"));
