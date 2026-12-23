@@ -135,9 +135,12 @@ pub fn fit(f: impl Fn(&[f64]) -> Option<Vec<f64>>, start: &[f64], b: &Bounds) ->
             return Some(point);
         }
         if point.last_step < NEAR {
-            let Some(next) = refine(&f, &point, b) else { return Some(point) };
-            (x, residual) = (next.x, next.residual);
-            continue;
+            if let Some(next) = refine(&f, &point, b) {
+                (x, residual) = (next.x, next.residual);
+                continue;
+            }
+            // Refused where one of those jumps lies between the two points:
+            // damped steps, each of which must lower the sum of squares, go on.
         }
         // More damping until the sum of squares falls.
         let accepted = loop {
