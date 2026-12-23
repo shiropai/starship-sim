@@ -358,7 +358,7 @@ fn c112_report_is_current() {
         "inputs": {
             "analog": {
                 "pitch programme": "Flight 7 flight-path angle against Earth-relative speed (data/reference/webcast/f7_ascent_commands.json)",
-                "held acceleration m/s2": {"value": f7.plateau, "range of the C28 fits": f7.plateau_range, "note": "the C28 fit with the highest liftoff mass is left out: its best fit misses the Flight 7 speeds by 40 m/s per window; the other fits differ by less than 0.01 m/s2, so no separate run is made"},
+                "held acceleration m/s2": {"value": f7.plateau, "range of the C28 fits": f7.plateau_range, "note": "the C28 fit with the highest liftoff mass is left out: its best fit misses the Flight 7 speeds by 33 m/s per window; the other fits differ by less than 0.01 m/s2, so no separate run is made"},
                 "cutoff speed m/s": round(f7.cutoff_speed, 1),
                 "cutoff to hot staging s": {"value": round(f7.cutoff_to_staging, 2), "uncertainty": "-1.7 / +0.2 s (ruling 22 point 5)", "note": "an input here: A6 must not count it as a prediction"},
                 "engines after cutoff": f7.engines_after_cutoff,

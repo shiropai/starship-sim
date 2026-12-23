@@ -11,7 +11,7 @@
       },
       "engines after cutoff": 3,
       "held acceleration m/s2": {
-        "note": "the C28 fit with the highest liftoff mass is left out: its best fit misses the Flight 7 speeds by 40 m/s per window; the other fits differ by less than 0.01 m/s2, so no separate run is made",
+        "note": "the C28 fit with the highest liftoff mass is left out: its best fit misses the Flight 7 speeds by 33 m/s per window; the other fits differ by less than 0.01 m/s2, so no separate run is made",
         "range of the C28 fits": [
           18.275,
           18.28
