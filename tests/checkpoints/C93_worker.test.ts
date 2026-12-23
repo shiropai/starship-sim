@@ -30,6 +30,7 @@ function harness(sim: Partial<WorkerSim> = {}) {
     step: (n) => void steps.push(n),
     snapshot_into: (out) => out.fill(1),
     set_config: (c) => c === 0 || c === 1,
+    load_ascent: () => {},
     ...sim,
   };
   const w = createSimWorker({

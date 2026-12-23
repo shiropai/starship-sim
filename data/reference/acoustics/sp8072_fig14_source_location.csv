@@ -1,0 +1,42 @@
+# NASA SP-8072 fig. 14, axial location of the apparent source of each
+# frequency band, solid line "Deflected, open scoop, ref. 31" which the text
+# (printed p. 29, step 5) uses; printed p. 15, PDF p. 23.
+# Columns: Strouhal number St = f d_e / U_e; x/d_e (distance along the flow
+# axis from the nozzle exit in exit diameters).
+# Digitized by Duet (D-49); see digitize/README.md. Curve ends at St 1.6;
+# 【推導】 above that the last row is used (source at the nozzle exit region).
+# Between rows: linear in log10 St and log10 x/d_e (the figure is log-log).
+strouhal,x_over_de
+0.0015,36.34
+0.002,36.27
+0.0025,35.87
+0.00315,35.33
+0.004,35.02
+0.005,34.41
+0.0063,33.63
+0.008,32.8
+0.01,31.9
+0.0125,31.04
+0.016,29.96
+0.02,28.76
+0.025,27.59
+0.0315,26.18
+0.04,24.67
+0.05,23.11
+0.063,21.52
+0.08,19.7
+0.1,17.85
+0.125,16.18
+0.16,14.14
+0.2,12.34
+0.25,10.7
+0.315,9.07
+0.4,7.45
+0.5,6.0
+0.63,4.67
+0.8,3.41
+1.0,2.34
+1.25,1.32
+1.4,0.74
+1.5,0.47
+1.6,0.27

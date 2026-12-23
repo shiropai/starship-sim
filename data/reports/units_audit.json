@@ -27,17 +27,17 @@
    "exact": true
   }
  },
- "total": 516,
+ "total": 651,
  "by_kind": {
   "none": 1,
-  "numerical": 49,
-  "physical": 466
+  "numerical": 50,
+  "physical": 600
  },
  "by_class": {
-  "si": 441,
-  "accepted": 53,
+  "si": 485,
+  "accepted": 118,
   "converted": 22,
-  "nonconforming": 0,
+  "nonconforming": 26,
   "missing": 0
  },
  "units": {
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 137
+   "count": 142
   },
   "%": {
    "class": "accepted",
@@ -155,7 +155,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 36
+   "count": 43
   },
   "W/m^2": {
    "class": "si",
@@ -167,7 +167,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 4
+   "count": 5
   },
   "W·s³/(m²·m³)·(m⁴/kg)^0.5": {
    "class": "si",
@@ -183,6 +183,105 @@
    ],
    "count": 1
   },
+  "arcsec": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-1"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy^2": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-2"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy^3": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-3"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy^4": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-4"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "arcsec/cy^5": {
+   "class": "nonconforming",
+   "symbols": [
+    "arcsec",
+    "cy^-5"
+   ],
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "au": {
+   "class": "nonconforming",
+   "symbols": [
+    "au"
+   ],
+   "issues": [
+    "symbol \"au\" is in no list"
+   ],
+   "sources": [],
+   "count": 3
+  },
+  "d": {
+   "class": "accepted",
+   "symbols": [
+    "d"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 86400,
+   "count": 1
+  },
   "deg": {
    "class": "accepted",
    "symbols": [
@@ -196,7 +295,40 @@
    "flags": [
     "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
    ],
-   "count": 29
+   "count": 80
+  },
+  "deg/cy": {
+   "class": "nonconforming",
+   "symbols": [
+    "deg",
+    "cy^-1"
+   ],
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 15
+  },
+  "deg/d": {
+   "class": "accepted",
+   "symbols": [
+    "deg",
+    "d^-1"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "to_si": 2.02005700462e-7,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 3
   },
   "deg/s": {
    "class": "accepted",
@@ -213,7 +345,24 @@
    "flags": [
     "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
    ],
-   "count": 7
+   "count": 15
+  },
+  "deg/s/sqrt(s)": {
+   "class": "accepted",
+   "symbols": [
+    "deg",
+    "s^-1.5"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4",
+    "SP811_CH5"
+   ],
+   "to_si": 0.0174532925199,
+   "flags": [
+    "【推導】 deg = ° (SP 811 Table 6 writes the symbol °)"
+   ],
+   "count": 2
   },
   "deg/sqrt(h)": {
    "class": "accepted",
@@ -270,7 +419,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 22
+   "count": 25
   },
   "kg m^2": {
    "class": "si",
@@ -333,7 +482,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 44
+   "count": 52
   },
   "m/s": {
    "class": "si",
@@ -345,7 +494,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 23
+   "count": 24
   },
   "m/s^2": {
    "class": "si",
@@ -357,7 +506,19 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 8
+   "count": 17
+  },
+  "m/s^2/sqrt(s)": {
+   "class": "si",
+   "symbols": [
+    "m",
+    "s^-2.5"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
+   "count": 2
   },
   "m^2": {
    "class": "si",
@@ -380,6 +541,17 @@
    "sources": [
     "SP811_CH4"
    ],
+   "count": 4
+  },
+  "rad": {
+   "class": "si",
+   "symbols": [
+    "rad"
+   ],
+   "issues": [],
+   "sources": [
+    "SP811_CH4"
+   ],
    "count": 1
   },
   "rad/s": {
@@ -394,6 +566,31 @@
    ],
    "count": 1
   },
+  "rev": {
+   "class": "nonconforming",
+   "symbols": [
+    "rev"
+   ],
+   "issues": [
+    "symbol \"rev\" is in no list"
+   ],
+   "sources": [],
+   "count": 1
+  },
+  "rev/d": {
+   "class": "nonconforming",
+   "symbols": [
+    "rev",
+    "d^-1"
+   ],
+   "issues": [
+    "symbol \"rev\" is in no list"
+   ],
+   "sources": [
+    "SP811_CH5"
+   ],
+   "count": 1
+  },
   "s": {
    "class": "si",
    "symbols": [
@@ -403,7 +600,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 82
+   "count": 86
   },
   "sfu": {
    "class": "converted",
@@ -418,5 +615,271 @@
    "count": 18
   }
  },
- "listed": []
+ "listed": [
+  {
+   "file": "data/earth.yaml",
+   "path": "era.theta0",
+   "kind": "physical",
+   "unit": "rev",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"rev\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "era.rate_frac",
+   "kind": "physical",
+   "unit": "rev/d",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"rev\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c0",
+   "kind": "physical",
+   "unit": "arcsec",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c1",
+   "kind": "physical",
+   "unit": "arcsec/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c2",
+   "kind": "physical",
+   "unit": "arcsec/cy^2",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c3",
+   "kind": "physical",
+   "unit": "arcsec/cy^3",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c4",
+   "kind": "physical",
+   "unit": "arcsec/cy^4",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "gmst.c5",
+   "kind": "physical",
+   "unit": "arcsec/cy^5",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"arcsec\" is in no list",
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "sun.r0",
+   "kind": "physical",
+   "unit": "au",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"au\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "sun.r1",
+   "kind": "physical",
+   "unit": "au",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"au\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "sun.r2",
+   "kind": "physical",
+   "unit": "au",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"au\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam1",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r1",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r2",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r3",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r4",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r5",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.lam_r6",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.beta_r1",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.beta_r2",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.beta_r3",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.beta_r4",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.pie_r1",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.pie_r2",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.pie_r3",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  },
+  {
+   "file": "data/earth.yaml",
+   "path": "moon.pie_r4",
+   "kind": "physical",
+   "unit": "deg/cy",
+   "class": "nonconforming",
+   "issues": [
+    "symbol \"cy\" is in no list"
+   ]
+  }
+ ]
 }

@@ -112,7 +112,7 @@ fn c89_bad_inputs_are_errors() {
 #[test]
 fn c89_rvac_uses_the_l1_thrust_chamber_and_l0() {
     let doc = vehicle();
-    let p = raptor3(&doc);
+    let p = L1Params { chamber_pressure: val(&doc, "raptor.rvac3.chamber_pressure_100"), ..raptor3(&doc) };
     let eps = val(&doc, "raptor.rvac3.area_ratio");
     let rv = L1Params { area_ratio: eps, ..p.clone() };
     let (_, _, _, f_vac, _) = thrust_chamber(&rv, 0.0).unwrap();
@@ -127,7 +127,7 @@ fn c89_rvac_uses_the_l1_thrust_chamber_and_l0() {
 /// Review 18 R18-1: the table interpolation between ε (and Pc) nodes agrees
 /// with CEA computed directly there (data/reports/cf_interpolation_check.json,
 /// tools/cf_interp_check.py, rerun by C74) within 0.1 % (fixed beforehand),
-/// including the calibrated RVac 2 and RVac 3 area ratios.
+/// including the RVac 2 (calibrated) and RVac 3 (from the exit diameter) area ratios.
 #[test]
 fn c89_interpolation_between_nodes_matches_cea() {
     let r: serde_json::Value = serde_json::from_str(include_str!("../../data/reports/cf_interpolation_check.json")).unwrap();
@@ -147,6 +147,6 @@ fn c89_interpolation_between_nodes_matches_cea() {
         }
     }
     println!("C89: interpolation vs CEA between nodes, worst {:.2e} at O/F {}, Pc {} bar, ε {:.2}", worst.0, worst.1, worst.2, worst.3);
-    assert_eq!(seen_rvac, 18, "both calibrated RVac area ratios at 9 O/F-Pc points");
+    assert_eq!(seen_rvac, 18, "both RVac area ratios at 9 O/F-Pc points");
     assert!(worst.0 <= 1e-3);
 }

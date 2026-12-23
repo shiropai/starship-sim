@@ -242,9 +242,17 @@ fn sounding_levels(s: &serde_json::Value) -> Vec<ProfileLevel> {
         .collect()
 }
 
-/// Geometric height of geopotential height h (US1976 eq. 18 inverted).
+/// Geodetic latitude of Starbase [rad] (data/vehicle.yaml), as in the atmosphere
+/// model's site.
+fn lat() -> f64 {
+    let v: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap()).unwrap();
+    v["launch_site"]["starbase_latitude"]["value"].as_f64().unwrap().to_radians()
+}
+
+/// Height of geopotential height `h` with the gravity of the site (D-112;
+/// checked in C105_geopotential_height.rs).
 fn geometric(h: f64) -> f64 {
-    us1976::R0 * h / (us1976::R0 - h)
+    starship_core::env::earth::geometric_height(h, lat())
 }
 
 #[test]
@@ -289,7 +297,7 @@ fn stored_levels_are_reproduced_exactly() {
             // The top level is checked 1 mm below: the h → z → h round trip
             // can land a few ulp above it, where the profile has no value.
             let h = if i == top { l.zh_m - 1e-3 } else { l.zh_m };
-            let (t, rho) = profile_at(p, geometric(h)).unwrap();
+            let (t, rho) = profile_at(p, geometric(h), lat()).unwrap();
             // T is linear in h: 1 mm moves it by |dT/dh| × 1e-3 ≤ 0.1 K/m × 1e-3.
             let tol = if i == top { 1e-4 } else { 1e-9 };
             assert!((t - l.t_k).abs() < tol, "{}: level {i} T {t} vs {}", p.flag, l.t_k);
@@ -319,7 +327,7 @@ fn era5_levels_are_in_hydrostatic_balance_with_the_dry_density() {
             let dpdh = -(w[1].p_pa - w[0].p_pa) / dh;
             // Mean density of the layer for T linear and ln p linear in h:
             // the midpoint of the profile's own interpolation.
-            let (_, rho_mid) = profile_at(&p, geometric(w[0].zh_m + dh / 2.0)).unwrap();
+            let (_, rho_mid) = profile_at(&p, geometric(w[0].zh_m + dh / 2.0), lat()).unwrap();
             let r = dpdh / (rho_mid * us1976::G0_PRIME) - 1.0;
             worst = worst.max(r.abs());
             // Bound: water vapour makes Tv ≈ T (1 + 0.61 q) (virtual
@@ -420,7 +428,7 @@ fn junction_above_the_profile_is_continuous() {
         let sr = (at(z2 + d).temperature - at(z2).temperature) / d;
         assert!((sl - sr).abs() < 1e-5, "flight {f}: slope jump at z2 {}", sl - sr);
         // Counterexample: a hard switch at z2.
-        let (tp, _) = profile_at(p, geometric(top - 1e-3)).unwrap();
+        let (tp, _) = profile_at(p, geometric(top - 1e-3), lat()).unwrap();
         let tm = at(z2 + d).temperature;
         println!("flight {f} ({}): top {top:.0} m', T profile {tp:.2} K vs NRLMSISE-00 {tm:.2} K", p.flag);
         // The value test above has the power to see a hard switch: the step
@@ -538,7 +546,7 @@ fn counterexamples_are_rejected() {
     }
     // Below the lowest level by more than below_lowest_m: no data.
     let low = geometric(good.levels[0].zh_m - good.below_lowest_m - 1.0);
-    assert!(profile_at(&good, low).is_none());
+    assert!(profile_at(&good, low, lat()).is_none());
     assert!(atm.try_at_profile(&good, low).is_err());
     // The pad (vehicle.yaml launch_site) is inside.
     assert!(atm.try_at_profile(&good, 0.0).is_ok());

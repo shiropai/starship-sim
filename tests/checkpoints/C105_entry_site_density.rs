@@ -25,6 +25,9 @@
 //!    model that ignored latitude and longitude would give Δ = 0
 //!    everywhere), and the faired atmosphere C50 uses equals NRLMSISE-00 at
 //!    100 and 120 km and US1976 at 80 km, where the site has no effect.
+//!
+//! Pass: checks 1 to 3 hold. The density differences themselves are reported
+//! and have no pass limit.
 
 #[path = "../support/entry_atm.rs"]
 mod entry_atm;

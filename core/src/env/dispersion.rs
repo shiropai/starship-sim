@@ -235,16 +235,16 @@ pub struct WindDispersion {
 
 /// Dispersed mean wind (u east, v north) at geometric altitude `z`, or None
 /// outside the IGRA levels.
-pub fn dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64) -> Option<MeanWind> {
-    let m = wind::mean_wind(levels, z)?;
+pub fn dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64, lat: f64) -> Option<MeanWind> {
+    let m = wind::mean_wind(levels, z, lat)?;
     Some(MeanWind { u: m.u + d.k_u * m.u_sd, v: m.v + d.k_v * m.v_sd, ..m })
 }
 
 /// Checked `dispersed_wind`: valid levels (see `wind::try_mean_wind`),
 /// finite k, `z` finite and inside the levels.
-pub fn try_dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64) -> Result<MeanWind, InputError> {
+pub fn try_dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64, lat: f64) -> Result<MeanWind, InputError> {
     finite("k_u", d.k_u)?;
     finite("k_v", d.k_v)?;
-    wind::try_mean_wind(levels, z)?;
-    dispersed_wind(levels, d, z).ok_or(InputError::OutOfDomain("z"))
+    wind::try_mean_wind(levels, z, lat)?;
+    dispersed_wind(levels, d, z, lat).ok_or(InputError::OutOfDomain("z"))
 }
