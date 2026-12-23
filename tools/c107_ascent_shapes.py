@@ -67,6 +67,18 @@ for nose, (nose_length, tip) in X_NOSES.items():
     for after in (0.0, 1.002, 2.005, 3.007):
         SHAPES[f'X {nose}+{after:.0f}'] = on_cylinder(blunt_ogive(nose_length, tip), after) if after else body(blunt_ogive(nose_length, tip), FULL_CIRCLE, 1.0)
 
+# Ruling 64. AA: NACA TN 3527, PDF p. 15 and 16: cones and tangent ogives of fineness ratio 3, 5, 7 alone and with 2, 4, 6, 10 diameters of
+# cylinder, d 1 in. AB: NASA CR-61365, PDF p. 31 fig. 2: ogive 3 d and cylinder 7 d, THE SAME SHAPE as K N1C1 in two other tunnels; second
+# shape with a 25 deg frustum, report only. AC: NASA TM X-56, PDF p. 11 fig. 1: body 1, ogive 5 d and cylinder 5 d, d 3.6 in.
+for nose in (3, 5, 7):
+    for kind, front in (('cone', [(0.0, 0.0), (float(nose), 0.5)]), ('ogive', ogive(float(nose)))):
+        for after in (0, 2, 4, 6, 10):
+            SHAPES[f'AA {kind} {nose}+{after}'] = on_cylinder(front, float(after)) if after else body(front, FULL_CIRCLE, 1.0)
+SHAPES['AB O/C'] = on_cylinder(ogive(3.0), 7.0)
+SHAPES['AB O/C/F/C'] = body(ogive(1.5, 0.5) + [(4.0, 0.25), (4.54, 0.5), (10.0, 0.5)], FULL_CIRCLE, 1.0)
+SHAPES['AC body 1'] = on_cylinder(ogive(5.0), 5.0)
+REPORT_ONLY = ('M cylinder', 'AB O/C/F/C')  # not slender; ruling 64 sections 1.4 and 2.2
+
 # N: CR-74458, PDF p. 22 fig. 2, stations M.S. counted from the tail. Service module 2.032 from the 8 deg 58 min adapter; base area 10.97 in^2
 # (PDF p. 8, engine skirts included); escape motor .343, its flare .694; the tower between motor and capsule is open lattice.
 N_TOP, N_TAIL = 36.375, 0.291
@@ -103,7 +115,10 @@ N_RE = _foot({0.7: 8.6, 0.8: 8.6, 0.9: 8.6, 1.0: 8.6, 1.2: 8.6, 1.61: 8.6, 2.01:
 N_Q = {0.7: 8.8, 0.8: 9.8, 0.9: 10.6, 1.0: 11.1, 1.2: 12.9, 1.61: 13.9, 2.01: 17.3, 2.41: 21.8, 2.99: 32.0, 3.39: 22.4, 3.98: 10.6, 4.75: 10.5}
 M_RE = {1.50: 1.25e5, 1.90: 1.25e5, 2.30: 1.25e5, 2.86: 1.25e5}  # 1e6 per foot times 1.50 in; the two middle Mach numbers are to be read
 X_RE = {2.37: 0.90e6, 2.98: 1.0e6, 3.90: 1.37e6}  # per inch times 1.00 in, PDF p. 4; the middle one is blurred in print (1.0x)
-REYNOLDS = {'X': X_RE, 'K': K_RE, 'L': {m: K_RE[m] for m in (0.6, 0.9, 1.2, 2.0)}, 'M': M_RE, 'N': N_RE, 'V': V_RE, 'W': W_RE, 'O': O_RE}
+AA_RE = {3.00: 0.79e6, 4.24: 0.72e6, 5.05: 0.35e6}  # PDF p. 16; Mach 6.28 is outside the table of the ascent
+AB_RE = {0.4: 3e5, 0.8: 1e6, 1.2: 1e6, 2.0: 1e6}      # only for the error table: every reading brings its own (fig. 4 is drawn over it)
+AC_RE = {2.01: 3.46e6 * 0.3}
+REYNOLDS = {'AA': AA_RE, 'AB': AB_RE, 'AC': AC_RE, 'X': X_RE, 'K': K_RE, 'L': {m: K_RE[m] for m in (0.6, 0.9, 1.2, 2.0)}, 'M': M_RE, 'N': N_RE, 'V': V_RE, 'W': W_RE, 'O': O_RE}
 
 
 def balance_error(group, mach, n_error=0.020):
@@ -115,18 +130,24 @@ def balance_error(group, mach, n_error=0.020):
         return (n_error * 11.6 / N_Q[mach],) * 2
     if group == 'X':  # PDF p. 5, "maximum inaccuracies"
         return 0.150, 0.150
+    if group == 'AC':  # PDF p. 6: C_L and C_m
+        return 0.009, 0.001
     return 0.0, 0.0  # K, L, M, O: none in the text; W: the accuracy column of its table is empty
 
 
-NO_STATEMENT = ('K', 'L', 'M', 'O', 'W')
-ALPHA_ERROR = {'X': 0.25}  # deg, PDF p. 5; the others print none
+NO_STATEMENT = ('K', 'L', 'M', 'O', 'W', 'AB')
+DERIVATIVE_ERROR = {3.00: (0.15, 0.10), 4.24: (0.15, 0.10), 5.05: (0.20, 0.15)}  # AA, PDF p. 16: slope per radian, centre [d], "maximum"
+ALPHA_ERROR = {'X': 0.25, 'AB': 0.25}  # deg; X PDF p. 5; AB flow angles of the repeated test, PDF p. 13; the others print none
+ALPHA_ERROR_SLOW = {'AB': 0.7}         # deg, below Mach 0.8, same page
 
 
 def reference(shape):
     """(x of the moment reference, moment length) of the C_m printed for this shape."""
     group = shape.split()[0]
-    if group in 'KO':  # 4 diameters ahead of the base
+    if group in ('K', 'O'):  # 4 diameters ahead of the base
         return SHAPES[shape if group == 'K' else 'O']['length'] - 4.0, 1.0
-    if group in 'MX':
+    if group == 'AC':  # about the middle, on the body length (PDF p. 5)
+        return 5.0, 10.0
+    if group in ('M', 'X'):
         return SHAPES[shape]['length'] / 2, 1.0
-    return {'L': (0.0, 1.0), 'N': (N_REFERENCE_X, 3.3924), 'V': (5.721, 0.8), 'W': (5.557, 0.8)}[group]
+    return {'L': (0.0, 1.0), 'AA': (0.0, 1.0), 'AB': (0.0, 1.0), 'N': (N_REFERENCE_X, 3.3924), 'V': (5.721, 0.8), 'W': (5.557, 0.8)}[group]

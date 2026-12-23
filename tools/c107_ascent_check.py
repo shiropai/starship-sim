@@ -10,7 +10,7 @@ import c107_ascent as ascent
 import c107_ascent_formula as formula
 import c107_ascent_shapes as shapes
 
-ALPHAS = {'X': (0, 5, 10, 15)}
+ALPHAS = {'X': (0, 5, 10, 15), 'AB': (5, 10, 15), 'AC': tuple(range(-10, 11))}
 USUAL_ALPHAS = (-4, -2, 0, 2, 4, 6, 8, 10, 12, 15)
 READING, READING_ALPHA = 0.02, 0.05
 PLANFORM_X = {1: 3.340, 2: 3.476, 3: 2.155, 4: 3.614, 5: 5.080, 6: 4.065, 7: 4.893}  # square inches, TM X-311 fig. 1(a); some digits are blurred
@@ -23,19 +23,31 @@ def check(name, good, detail=''):
         FAILED.append(name)
 
 
+def derivatives(shape):
+    p = {'set': 'AA', 'shape': shape, 'alpha': 0.0, 'reading': 0.005, 'alpha_reading': 0.0}
+    b = shapes.SHAPES[shape]
+    for mach in shapes.AA_RE:
+        yield {**p, 'mach': mach, 'item': 'CN slope', 'value': 2.0}
+        yield {**p, 'mach': mach, 'item': 'CP slope', 'value': b['x_potential'] / b['length']}
+
+
 def fake(change=lambda p: p, ends=formula.ENDS):
     """Readings that agree with the formula (mean of the chosen ends), each passed through `change`."""
     out = []
     names = [n for n in shapes.SHAPES if n != 'O'] + list(shapes.WINGS)
     for shape in names:
         group = shape.split()[0]
+        if group == 'AA':
+            out += [change(p) for p in derivatives(shape)]
+            continue
         for mach in shapes.REYNOLDS[group]:
             for alpha in ALPHAS.get(group, USUAL_ALPHAS):
-                both = [ascent.total(shape, mach, alpha, end, formula.wing_slope) for end in ends]
+                both = [ascent.total(shape, mach, alpha, end, formula.lifting_line_slope) for end in ends]
                 p = {'set': group, 'shape': shape, 'mach': mach, 'alpha': alpha, 'reading': READING, 'alpha_reading': READING_ALPHA}
                 out.append(change({**p, 'item': 'CN', 'value': sum(b[0] for b in both) / len(both)}))
                 if both[0][1] is not None:
-                    out.append(change({**p, 'item': 'Cm', 'value': sum(b[1] for b in both) / len(both)}))
+                    unit = shapes.reference(shape)[1] if group == 'AC' else 1.0  # its moments are on the body length
+                    out.append(change({**p, 'item': 'Cm', 'reading': READING / unit, 'value': sum(b[1] for b in both) / len(both)}))
     return out
 
 
@@ -43,6 +55,8 @@ def scaled(chosen, factor, wings=False):
     """Loads of the chosen readings times `factor`; with `wings`, only the part the wings add."""
     def change(p):
         if not chosen(p):
+            return p
+        if p['item'] == 'CP slope':
             return p
         if not wings:
             return {**p, 'value': p['value'] * factor}
@@ -54,6 +68,8 @@ def scaled(chosen, factor, wings=False):
 def moved(chosen, shift):
     """Centre of pressure moved aft by `shift` body lengths."""
     def change(p):
+        if p['item'] == 'CP slope' and chosen(p):
+            return {**p, 'value': p['value'] + shift}
         if p['item'] != 'Cm' or not chosen(p):
             return p
         cn = sum(ascent.loads(p['shape'], p['mach'], p['alpha'], e)[0] for e in formula.ENDS) / 2
@@ -111,7 +127,7 @@ def rehearsal():
     for k, v in r['labels'].items():
         print('     label', k, v['label'], v['clear points'])
     base = r['ranges']
-    for name in 'KLMVWX':
+    for name in ('K', 'L', 'M', 'V', 'W', 'X', 'AA', 'AB', 'AC'):
         for factor in (0.6, 1.6):
             s = stopped(ascent.analyse(fake(scaled(in_set(name), factor))), name)
             check(f'set {name} measured x {factor}: stops', bool(s), ', '.join(s))
@@ -121,7 +137,7 @@ def rehearsal():
     check('shapes of set K disagree x 0.8 and x 1.3: range wider', r['ranges']['CN 0.3-0.8']['final'][0] <= 0.8 and r['ranges']['CN 0.3-0.8']['final'][1] >= 1.25, f"{r['ranges']['CN 0.3-0.8']} stops {stopped(r, 'K')}")
     r = ascent.analyse(fake(lambda p: scaled(in_set('M'), 1.3 if p['mach'] < 2 else 0.8)(p)))
     check('set M disagrees between Mach numbers: range wider', r['ranges']['CN 1.2-2.86']['final'][0] <= 0.8 and r['ranges']['CN 1.2-2.86']['final'][1] >= 1.25, str(r['ranges']['CN 1.2-2.86']))
-    for name in 'KLMVWXN':
+    for name in ('K', 'L', 'M', 'V', 'W', 'X', 'AB', 'AC', 'N'):
         for shift in (0.05, -0.05):
             s = stopped(ascent.analyse(fake(moved(in_set(name), shift))), name)
             check(f'centre of set {name} moved by {shift}: stops', bool(s), ', '.join(s))
@@ -134,6 +150,19 @@ def rehearsal():
         check(f'wings of set O x {factor}: stops', bool(s), ', '.join(s))
     s = stopped(ascent.analyse(fake(scaled(lambda p: p['shape'].startswith('O'), -1.0, wings=True))), 'O')
     check('wings of set O of opposite sign: stops', bool(s), ', '.join(s))
+    s = stopped(ascent.analyse(fake(moved(in_set('AA'), 0.05))), 'AA')
+    check('centre at zero angle of set AA moved by 0.05: stops', bool(s), ', '.join(s))
+    flat = [x for x in r['rows']['low'] if x['shape'].startswith(shapes.REPORT_ONLY)]
+    check('flat cylinders of set M and the frustum body are only reported', len(flat) > 0 and not any(x['kept'] for x in flat))
+    check('segment 2.86-5.05 of the slope does not rest on Mach 2.86 alone', 'only at Mach' not in r['ranges']['CN slope 2.86-5.05'])
+    without = ascent.analyse([p for p in fake() if p['set'] in 'KLM'])
+    check('without set AA it would, and says so', without['ranges']['CN slope 2.86-5.05'].get('only at Mach') == 2.86, str(without['ranges']['CN slope 2.86-5.05']))
+    check('Mach 3.9 to 5 is not called cross-checked', r['labels']['CN 3.9-5.0']['label'] != 'cross-checked', r['labels']['CN 3.9-5.0']['label'])
+    for share in (1 / 3, 0.5, 1.0):
+        noise = ascent.noise_only(fake(), share)
+        print(f"     noise only, {share:.2f} of the printed error: {noise['draws that stop']} of {noise['draws']} draws stop;", noise['ranges'])
+        if share < 1:
+            check(f'noise of {share:.2f} of the printed error: no stop', noise['draws that stop'] == 0)
     s = stopped(ascent.analyse(fake(scaled(in_set('V'), 0.1))), 'V')
     check('set V nearly zero, below its own error: the points are kept and stop', bool(s), ', '.join(s))
 

@@ -15,7 +15,7 @@ import sys
 
 import numpy as np
 
-from c107_compare import RATIO_STEP, USABLE, judge, outward, verdict
+from c107_compare import FEWEST_POINTS, RATIO_STEP, USABLE, judge, outward, verdict
 
 STATIONS = 20000
 # ARL-TR-3169 table 1, calibres from the nose; 2-calibre ogive and cylinder, flat base.
@@ -26,6 +26,7 @@ EDGE = 0.03
 SAME_MACH = 0.05
 FIRST_SOURCE, SECOND_SOURCE = 'ARL-TR-3169', 'ARL-TR-4929'
 REPRINT_LIMIT = 3.0
+TOO_SCATTERED = 0.25   # ruling 66: such a segment is not judged
 # TN D-1956: reference radius and radius of the aft cylinder [ft], integral below equation 5, deflection of the base read from figure 5
 # (two readings: 0.766 and 0.774 basic, 0.833 and 0.834 with fins; the nose is 1).
 SATURN = {'reference_radius': 0.214, 'base_radius': 0.217, 'basic': (1.763, 0.770), 'fins': (1.718, 0.8335)}
@@ -110,12 +111,13 @@ def same_condition(points):
 
 
 def scatter(points):
-    """Pooled standard deviation of repeated conditions; None when nothing was repeated."""
+    """Pooled standard deviation of repeated conditions, each value over the mean of its condition (ruling 66: the calculated values run
+    from -4.5 to -50, so one absolute figure would hide the small ones); None when nothing was repeated."""
     groups = [g for g in same_condition(points) if len(g) > 1]
     freedom = sum(len(g) - 1 for g in groups)
     if not freedom:
         return None
-    return math.sqrt(sum((p['value'] - sum(q['value'] for q in g) / len(g))**2 for g in groups for p in g) / freedom)
+    return math.sqrt(sum((p['value'] / (sum(q['value'] for q in g) / len(g)) - 1)**2 for g in groups for p in g) / freedom)
 
 
 def segment_of(p):
@@ -142,10 +144,11 @@ def rows_of(points):
     for segment in {segment_of(p) for p in points} - {None}:
         inside = [p for p in points if segment_of(p) == segment]
         spread = scatter(inside)
+        means = {id(p): sum(q['value'] for q in g) / len(g) for g in same_condition(inside) for p in g}
         for p in inside:
             calculated, own = (spinner(p['length'], p['centre']), 0.0) if p['set'] == 'P' else bending(p['shape'])
-            error = norm(p['reading'], spread or 0.0, own)
-            report_only = p.get('shape') == 'fins'
+            error = norm(p['reading'], (spread or 0.0) * abs(means[id(p)]), own)
+            report_only = p.get('shape') == 'fins' or (spread or 0.0) >= TOO_SCATTERED
             out.append({**p, 'item': 'damping', 'segment': segment, 'calculated': calculated, 'error': error, 'scatter': spread,
                         **judge({'item': 'damping', 'value': p['value'], 'report_only': report_only}, calculated, error, False)})
     return out
@@ -163,8 +166,8 @@ def summary(rows):
 
 
 def groups_of(rows):
-    """Decisive: every segment and the whole set. PROPOSED in addition: every centre of gravity and every length, because an error that
-    follows the centre of gravity can average out."""
+    """Every segment and the whole set, and every centre of gravity and every length (ruling 66), because an error that follows the
+    centre of gravity can average out."""
     named = {}
     for r in rows:
         band = f"{r['segment'][0]}-{r['segment'][1]}"
@@ -175,24 +178,39 @@ def groups_of(rows):
 
 
 def negative_damping(points):
-    """The largest negative damping of set S, reading error added, as kappa on the arm and on the length; None when nothing is negative."""
+    """The largest negative damping that set S allows, value plus reading error (ruling 66), as kappa on the arm and on the length; None
+    when even that is not negative."""
     out = {}
     for axis in ('pitch', 'yaw'):
-        bad = [(p, kappa(p['value'] + p['reading'], p['centre'])) for p in points if p['set'] == 'S' and p['axis'] == axis and p['value'] > 0]
+        bad = [(p, kappa(p['value'] + p['reading'], p['centre'])) for p in points if p['set'] == 'S' and p['axis'] == axis and p['value'] + p['reading'] > 0]
         out[axis] = {name: max(k[i] for _, k in bad) if bad else None for i, name in enumerate(('on arm^2', 'on length^2'))}
+    return out
+
+
+def labels(rows):
+    """One report and one family of shapes: nothing in set P is an independent check of the rest (ruling 66)."""
+    out = {}
+    for name, segments in SEGMENTS.items():
+        for s in segments:
+            inside = [r for r in rows if r['set'] == name and r['segment'] == s and r.get('shape') != 'fins']
+            loose = any((r['scatter'] or 0.0) >= TOO_SCATTERED for r in inside)
+            enough = sum(r['kept'] for r in inside) >= FEWEST_POINTS
+            out[f'{name} {s[0]}-{s[1]}'] = 'scatter too large, no measurement to compare with' if loose else 'no cross-check' if enough else 'no measurement to compare with'
     return out
 
 
 def analyse(points):
     kept, checks = reprints(points)
     found = groups_of(rows_of(kept)) | groups_of(rows_of([p for p in points if p['set'] == 'Q']))
+    rows = rows_of(kept) + rows_of([p for p in points if p['set'] == 'Q'])
     failed = lambda v: 'stop' in v['verdict'] or v['verdict'].startswith('not usable')
-    stops = {k: v['verdict'] for k, v in found.items() if failed(v)}
+    listed = lambda k, v: (' centre ' in k or ' length ' in k) and v['kept'] < FEWEST_POINTS  # ruling 66: too few points, only listed
+    stops = {k: v['verdict'] for k, v in found.items() if failed(v) and not listed(k, v)}
     if not all(c['agree'] for c in checks):
         stops['reprints'] = 'the two reports differ by more than 3 reading errors: stop'
     return {'groups': found, 'stops': stops, 'rigid body usable': not any(k.startswith(('P', 'reprints')) for k in stops),
             'sum flags': [k for k, v in found.items() if v['sum_flag']], 'reprints': checks, 'negative damping': negative_damping(points),
-            'rows': rows_of(kept) + rows_of([p for p in points if p['set'] == 'Q'])}
+            'labels': labels(rows), 'relative scatter': {f"{r['set']} {r['segment'][0]}-{r['segment'][1]}": r['scatter'] for r in rows}, 'rows': rows}
 
 
 def table():

@@ -69,8 +69,8 @@ def check_formula():
     check('TN D-1956 printed formula', near(damping.bending('basic')[0] * 1.763 * 0.214**2, 0.217**2 * 0.770**2, 1e-12))
 
 
-def fake(change=lambda p: p['value']):
-    """Two shots per condition, SCATTER either side of the calculated value; both reports hold the length 7 shots at Mach 2.5."""
+def fake(change=lambda p: p['value'], spread=SCATTER):
+    """Two shots per condition, `spread` either side of the calculated value; both reports hold the length 7 shots at Mach 2.5."""
     out = []
     for source, machs in MACHS.items():
         for length in damping.CENTRES if source == 'ARL-TR-3169' else (7,):
@@ -78,7 +78,7 @@ def fake(change=lambda p: p['value']):
                 for mach in machs:
                     for sign in (-1, 1):
                         p = {'set': 'P', 'source': source, 'figure': 'fake', 'length': length, 'centre': centre, 'mach': mach, 'reading': READING}
-                        out.append({**p, 'value': change({**p, 'value': damping.spinner(length, centre) * (1 + sign * SCATTER)})})
+                        out.append({**p, 'value': change({**p, 'value': damping.spinner(length, centre) * (1 + sign * spread)})})
     for shape in ('basic', 'fins'):
         for mach in (0.7, 0.9, 1.1, 1.2, 1.6, 2.0, 2.87):
             p = {'set': 'Q', 'figure': 'fake', 'shape': shape, 'mach': mach, 'reading': 0.01}
@@ -120,9 +120,17 @@ def rehearse():
     check('one reprint drawn wrong: stop', 'reprints' in one['stops'])
     twice = damping.analyse(fake())['groups']['P length 7']['points']
     check('shots printed twice count once', twice == 6 * 6, str(twice))
+    loose = damping.analyse(fake(spread=0.14))  # two shots at +-0.14 have a standard deviation of 0.20
+    rear = loose['groups']['P centre R']
+    check('scatter of 20 %: the small values of the rear centre stay clear', rear['kept'] == rear['points'], f"{rear['kept']} of {rear['points']}, relative scatter {loose['relative scatter']['P 1.2-2.5']:.3f}")
+    wild = damping.analyse(fake(spread=0.20))
+    check('scatter above 25 %: not judged', wild['labels']['P 1.2-2.5'].startswith('scatter too large') and wild['groups']['P all']['kept'] == 0, wild['labels']['P 1.2-2.5'])
+    check('set P is never called cross-checked', exact['labels']['P 1.2-2.5'] == 'no cross-check')
     s = lambda v, axis='pitch': {'set': 'S', 'axis': axis, 'centre': 'max q', 'mach': 1.2, 'alpha': 2, 'value': v, 'reading': 0.1}
     got = damping.negative_damping([s(0.9), s(-3.0), s(-1.0, 'yaw')])
     check('negative damping: largest positive coefficient only', got['yaw']['on arm^2'] is None and near(got['pitch']['on arm^2'], damping.kappa(1.0, 'max q')[0], 1e-12))
+    got = damping.negative_damping([s(-0.04), s(-3.0)])
+    check('a reading of -0.04 +- 0.1 can still be negative damping', near(got['pitch']['on arm^2'], damping.kappa(0.06, 'max q')[0], 1e-9))
 
 
 if __name__ == '__main__':

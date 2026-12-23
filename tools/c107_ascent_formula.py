@@ -111,7 +111,7 @@ def wing_slope(aspect, mach, sweep_deg=0.0):
 def lifting_line_slope(aspect, mach, sweep_deg=0.0):
     """Subsonic slope for any aspect ratio (Lowry and Polhamus, NACA TN 3911, NTRS 19930084818,
     appendix, eq. A2 with the sweep of the half-chord line and the Mach correction that follows it, section slope 2 pi); it tends to pi A / 2
-    for small A. PROPOSED for the wings of set O, not in the frozen method: listed only."""
+    for small A. Ruling 64: this one decides; the first rule, pi A / 2, is only listed."""
     beta2 = max(1 - mach**2, 0.0)
     if mach >= SLENDER_BELOW_MACH:
         return wing_slope(aspect, mach)
