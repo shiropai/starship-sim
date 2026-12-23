@@ -4,6 +4,9 @@ Method: docs/findings/C107_flap_analog_method.md and supervisor ruling 56. ANALO
   python3 tools/c107_flap_ranges.py run     reads the measurements ONCE and writes data/reference/c107/flap_ranges.json;
                                             refuses if that file exists
 
+c is the NET coefficient of both faces of a flap: the rear face was not measured apart and is contained in the increments,
+so its pressure must not be added again on the Ship (ruling 56, addition 3).
+
 This file is the solver: geometry of one deflection, bounds by linear programming, leave-one-report-out, stop conditions.
 tools/c107_flap_ranges_check.py tests it on made-up data. Needs numpy and scipy.
 """
@@ -12,6 +15,7 @@ import math
 import os
 import statistics
 import sys
+from bisect import bisect_right
 
 import numpy as np
 from scipy.optimize import linprog
@@ -21,8 +25,11 @@ import c107_pairs as pairs
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data/reference/c107')
 SOURCE, OUTPUT = (os.path.join(FOLDER, n) for n in ('comparison_corrected.json', 'flap_ranges.json'))
-GRID = tuple(7.5 * i for i in range(13))  # deg, where the bounds are reported
-SPACINGS = (15.0, 7.5)  # deg, both broken lines are run (ruling 56, change 7)
+# Nodes [deg] of the two broken lines (ruling 56, change 7 and addition 2: 66 deg ends the cross-checked range, so that
+# nothing below it leans on 75 deg). The bounds are reported at the nodes of the finer line, which include the coarser ones.
+LINES = ((0.0, 15.0, 30.0, 45.0, 60.0, 66.0, 75.0, 90.0),
+         (0.0, 7.5, 15.0, 22.5, 30.0, 37.5, 45.0, 52.5, 60.0, 66.0, 75.0, 82.5, 90.0))
+GRID = LINES[1]
 LEEWARD_HIGH = 0.04  # ruling 56, question 3; recomputed by leeward_edge() below
 WIDEST_NODE = 1.0  # wider than 0 to Cp,max: not determined (change 4)
 CLEAR = 4.0  # increments above this many errors must lie inside the prediction themselves (change 5)
@@ -180,9 +187,8 @@ def solve(objective, a, low, high, limits):
     return result.fun
 
 
-def bounds(points, spacing):
+def bounds(points, nodes):
     """Smallest common relaxation e and the (low, high) of c at every GRID angle, all errors widened by 2 e (change 1)."""
-    nodes = np.arange(0.0, 90.0 + spacing / 2, spacing)
     least = min(vacuum(p['mach']) for p in points)
     limits = [(least, LEEWARD_HIGH)] + [(least, None)] * (len(nodes) - 1)
     a, low, high = rows(points, nodes)
@@ -206,13 +212,22 @@ def union(ranges):
 
 
 def piece(points_by_variant):
-    """Bounds of one control surface: all variants of the open dimensions and both spacings, united; None = not determined."""
-    results = [bounds(points, spacing) for points in points_by_variant.values() for spacing in SPACINGS]
+    """Bounds of one control surface: all variants of the open dimensions and both lines, united; None = not determined."""
+    results = [bounds(points, nodes) for points in points_by_variant.values() for nodes in LINES]
     united = union([r[1] for r in results])
     e = max(r[0] for r in results)
     typical = statistics.median(abs(p['value']) for p in next(iter(points_by_variant.values())))
-    return {'relaxation': e, 'median_increment': typical, 'consistent': e <= LARGEST_RELAXATION * typical,
+    return {'relaxation': e, 'median_increment': typical, 'consistent': bool(e <= LARGEST_RELAXATION * typical),
             'range': [r if r[1] - r[0] <= WIDEST_NODE else None for r in united], 'raw': united}
+
+
+def finite(value):
+    """The same data with null for a missing bound, since JSON has no infinity."""
+    if isinstance(value, dict):
+        return {k: finite(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [finite(v) for v in value]
+    return None if isinstance(value, float) and not math.isfinite(value) else value
 
 
 # ---- all surfaces together ----
@@ -229,9 +244,9 @@ def combined(pieces, fewest_reports, without=None):
 
 def at(table, theta):
     """Range at theta from the two nodes around it, None if one of them is missing."""
-    i = min(int(theta // 7.5), len(GRID) - 2)
-    share = theta / 7.5 - i
-    needed = [(table[i], 1 - share)] + ([(table[i + 1], share)] if share > 1e-9 else [])
+    i = min(bisect_right(GRID, theta) - 1, len(GRID) - 2)
+    share = (theta - GRID[i]) / (GRID[i + 1] - GRID[i])
+    needed = [(table[k], w) for k, w in ((i, 1 - share), (i + 1, share)) if w > 1e-9]
     if any(r is None for r, _ in needed):
         return None
     return tuple(sum(r[side] * w for r, w in needed) for side in (0, 1))
@@ -283,6 +298,7 @@ def tally(points, table):
     clear = [w for p, w in found if is_clear(p)]
     return {'points': len(found), 'held': sum(w == 0.0 for w in finite), 'not_checkable': sum(w is None for _, w in found),
             'never_held': sum(w == math.inf for _, w in found), 'clear': len(clear), 'clear_not_checkable': sum(w is None for w in clear),
+            'clear_never_held': sum(w == math.inf for w in clear),
             'widening': max(finite, default=0.0)}
 
 
@@ -315,6 +331,7 @@ def stops(pieces, left_out, final):
     out += [f'4: high / low above {LARGEST_RATIO:.0f} at {t} deg' for t, r in key if r is not None and (r[0] <= 0 or r[1] / r[0] > LARGEST_RATIO)]
     out += [f'5: half or more of the clear points of {r} cannot be checked' for r, t in left_out.items()
             if t['clear'] and t['clear_not_checkable'] >= UNCHECKED_SHARE * t['clear']]
+    out += [f'6: {t["clear_never_held"]} clear points of {r} are held by no widening' for r, t in left_out.items() if t['clear_never_held']]
     return out
 
 
@@ -380,7 +397,7 @@ def run():
     text = {'note': 'ANALOG, unofficial, not a validation. c = Cp / Cp,max of a flap against theta (deg); method docs/findings/C107_flap_analog_method.md, ruling 56. Not blind.',
             'grid_deg': GRID, **result, 'pieces': {' '.join(k): p for k, p in result['pieces'].items()}, 'report_only_I_by_mach': by_mach, 'report_only_G_J': listed}
     with open(OUTPUT, 'x') as f:
-        json.dump(text, f, indent=1)
+        json.dump(finite(text), f, indent=1, allow_nan=False)
         f.write('\n')
     print('stop conditions met:', result['stop'] or 'none')
 

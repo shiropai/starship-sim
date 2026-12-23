@@ -127,6 +127,27 @@ def check_not_checkable():
     assert any(s.startswith('2') for s in result['stop']) and any(s.startswith('5') for s in result['stop'])
 
 
+def check_66_degrees_ends_the_checked_range():
+    """A look-up at 63 deg uses 60 and 66 deg only (ruling 56, additions 2 and 3)."""
+    marked = [(float(t), float(t)) for t in fr.GRID]
+    assert all(abs(fr.at(marked, t)[0] - t) < 1e-9 for t in (0, 3, 15, 37.5, 63, 66, 70, 80, 85, 90))
+    for node, needed in ((60, True), (66, True), (75, False), (52.5, False), (82.5, False)):
+        holed = [None if t == node else r for t, r in zip(fr.GRID, marked)]
+        assert (fr.at(holed, 63) is None) == needed, node
+    for line in fr.LINES:
+        used = [n for n, w in zip(line, fr.weights(63.0, line)) if w > 0]
+        assert used == [60.0, 66.0]
+    assert set(fr.LINES[0]) <= set(fr.GRID)
+
+
+def check_never_held_stops():
+    """A clear increment between two leeward angles fits no widening and must stop the run."""
+    data = reports()
+    data['F', 'flap'] = {'one': data['F', 'flap']['one'] + [point(-20, -5, value=0.05, error=0.004)]}
+    result = fr.analyse(data, {})
+    assert result['left_out']['F']['clear_never_held'] == 1 and any(s.startswith('6') for s in result['stop'])
+
+
 def check_forces_only_widen():
     base = fr.analyse(reports(), {})
     odd = {('F', 'flap'): {'one': [point(-5, 40, value=0.09)]}}
