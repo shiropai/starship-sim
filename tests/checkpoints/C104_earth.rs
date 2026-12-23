@@ -1,7 +1,8 @@
 //! C104 part 1 (Duet D-01): Earth model in core/src/env/earth.rs.
 //!
-//! Every pass condition and tolerance below was fixed before the comparison
-//! was run (Duet.md D-01 pass conditions as amended by D-01-review-3):
+//! Pass conditions. Each one and its tolerance was fixed before the comparison
+//! was run (Duet.md D-01 pass conditions as amended by D-01-review-3; 11 is
+//! part 2, PR #135):
 //!  1. WGS84 derived constants b = a(1−f) and e² = f(2−f) equal the printed
 //!     TR8350.2 Table 3.3 values to 1e-9 relative.
 //!  2. Geodetic → ECEF → geodetic round trip ≤ 1 mm in position (checked as
@@ -410,6 +411,9 @@ fn c104_yaml_constants_equal_code() {
     for (i, c) in GMST_MINUS_ERA_ARCSEC.into_iter().enumerate() {
         assert_eq!(yv(&doc, "gmst", &format!("c{i}")), c, "earth.yaml gmst.c{i}");
     }
+    // J2 of env::gravity, and the rounded WGS84/EGM96 value of spec section 3.3.
+    assert_eq!(egm2008_j2(), -unnormalised_zonal(2).unwrap());
+    assert!((egm2008_j2() - 1.08263e-3).abs() < 5e-9);
     // Derived values in the yaml agree with the code to their printed digits.
     assert!((yv(&doc, "wgs84", "b") - wgs84_b()).abs() < 1e-4);
     assert!((yv(&doc, "wgs84", "e2") - wgs84_e2()).abs() < 1e-14);

@@ -5,7 +5,9 @@
 //! and initial state always reproduce the same trajectory.
 
 use check::InputError;
-use mission::booster::{BoosterFlight, ATTITUDE_FLAG};
+use mission::booster::{BoosterFlight, Phase, ATTITUDE_FLAG};
+use mission::sample::Sample;
+use mission::ship::{Drag, ShipFlight, THRUST_FLAG};
 use wasm_bindgen::prelude::*;
 
 pub mod physics;
@@ -29,7 +31,7 @@ pub mod vehicle;
 pub const PHYSICS_DT: f64 = 1.0e-3;
 
 /// Snapshot layout version. Bump whenever the field order changes.
-pub const SNAPSHOT_VERSION: u32 = 3;
+pub const SNAPSHOT_VERSION: u32 = 4;
 
 /// Number of f64 fields in a snapshot (grows as modules are added).
 pub const SNAPSHOT_LEN: usize = 24;
@@ -47,6 +49,8 @@ pub struct Sim {
     config: u8,
     /// Booster stage from T−60 s to hot staging (C112); None until loaded.
     flight: Option<BoosterFlight>,
+    /// The Ship from hot staging to engine cutoff (C138); None before it.
+    ship: Option<ShipFlight>,
 }
 
 impl Sim {
@@ -57,24 +61,39 @@ impl Sim {
             return Err(InputError::OutOfDomain("config: the ascent is V3 only"));
         }
         self.flight = Some(mission::v3::try_booster_flight(ship_dry, hold, PHYSICS_DT)?);
+        self.ship = None;
         self.steps = 0;
         self.t = 0.0;
         Ok(())
     }
 
     /// Advance `n` fixed physics steps of `PHYSICS_DT`. A loaded flight moves
-    /// with every step until hot staging, where it stops.
+    /// with every step: the booster stage to hot staging, then the Ship to
+    /// engine cutoff, where it stops. The booster is not flown after separation.
     pub fn try_step(&mut self, n: u32) -> Result<(), InputError> {
         for _ in 0..n {
-            if let Some(flight) = &mut self.flight {
-                flight.try_step()?;
-            }
+            self.try_step_flight()?;
             self.steps += 1;
             // Time is derived from the integer step count to avoid
             // accumulating floating-point error over long missions.
             self.t = self.steps as f64 * PHYSICS_DT;
         }
         Ok(())
+    }
+
+    fn try_step_flight(&mut self) -> Result<(), InputError> {
+        let Some(booster) = &mut self.flight else { return Ok(()) };
+        if booster.phase != Phase::HotStaging {
+            return booster.try_step();
+        }
+        if self.ship.is_none() {
+            self.ship = Some(booster.try_ship_flight(mission::v3::GUIDANCE_CYCLE, Drag::None, PHYSICS_DT)?);
+        }
+        self.ship.as_mut().map_or(Ok(()), ShipFlight::try_step)
+    }
+
+    pub fn ship(&self) -> Option<&ShipFlight> {
+        self.ship.as_ref()
     }
 
     pub fn flight(&self) -> Option<&BoosterFlight> {
@@ -97,9 +116,12 @@ impl Sim {
             none[0] = 0.0;
             return Ok(none);
         };
-        let (s, r, v) = (f.try_sample()?, f.state.r, f.state.v);
+        let (code, s, r, v, propellant): (u8, Sample, _, _, f64) = match &self.ship {
+            Some(ship) => (ship.phase.code(), ship.try_sample()?, ship.state.r, ship.state.v, ship.propellant()),
+            None => (f.phase.code(), f.try_sample()?, f.state.r, f.state.v, f.propellant()),
+        };
         Ok([
-            f64::from(f.phase.code()), s.t, r.x, r.y, r.z, v.x, v.y, v.z, s.mass, f.propellant(), s.height, s.ground_speed, s.flight_path,
+            f64::from(code), s.t, r.x, r.y, r.z, v.x, v.y, v.z, s.mass, propellant, s.height, s.ground_speed, s.flight_path,
             s.pitch, s.alpha, s.mach, s.dynamic_pressure, s.throttle, f64::from(s.engines), s.thrust,
         ])
     }
@@ -113,7 +135,7 @@ fn js(e: InputError) -> JsError {
 impl Sim {
     #[wasm_bindgen(constructor)]
     pub fn new() -> Sim {
-        Sim { t: 0.0, steps: 0, config: CONFIG_V3, flight: None }
+        Sim { t: 0.0, steps: 0, config: CONFIG_V3, flight: None, ship: None }
     }
 
     /// `try_step` for the page; a failed step is thrown.
@@ -126,14 +148,20 @@ impl Sim {
         self.try_load_ascent(ship_dry_kg, hold).map_err(js)
     }
 
-    /// Lower and upper end of the possible Ship dry mass [kg]; not estimates.
-    pub fn ship_dry_mass_range() -> Vec<f64> {
-        mission::v3::SHIP_DRY_MASS_RANGE.to_vec()
+    /// Lower and upper end of the possible Ship dry mass [kg] for one throttle
+    /// scenario of `load_ascent`; not estimates.
+    pub fn ship_dry_mass_range(hold: bool) -> Vec<f64> {
+        mission::v3::ship_dry_mass_range(hold).to_vec()
+    }
+
+    /// Dry mass of DLR's V2 Ship model [kg]: analog, not an estimate of V3.
+    pub fn ship_dry_mass_analog() -> f64 {
+        mission::v3::ANALOG_SHIP_DRY_MASS
     }
 
     /// What the page must say next to the flight's numbers.
     pub fn ascent_flags() -> String {
-        format!("{ATTITUDE_FLAG}；{}", mission::v3::INPUT_FLAGS)
+        format!("{ATTITUDE_FLAG}；{THRUST_FLAG}；{}", mission::v3::INPUT_FLAGS)
     }
 
     /// Simulation time in seconds.
@@ -142,6 +170,7 @@ impl Sim {
         if id == CONFIG_BLOCK2 || id == CONFIG_V3 {
             self.config = id;
             self.flight = None;
+            self.ship = None;
             true
         } else {
             false
@@ -156,10 +185,11 @@ impl Sim {
         self.t
     }
 
-    /// Fill `out` with the current snapshot (see `SNAPSHOT_LEN`). Layout v3:
+    /// Fill `out` with the current snapshot (see `SNAPSHOT_LEN`). Layout v4:
     /// version, t, steps, config, then the flight: phase (0 = none loaded, the
     /// rest NaN), mission time [s], position and velocity in ECI [m, m/s],
-    /// mass, booster propellant [kg], height above the geoid [m],
+    /// mass, propellant [kg] of the booster until hot staging and then of the
+    /// Ship, height above the geoid [m],
     /// Earth-relative speed [m/s], flight-path angle, commanded pitch, angle of
     /// attack [rad], Mach number, dynamic pressure [Pa], throttle, running
     /// engines, thrust [N].
@@ -179,3 +209,4 @@ impl Default for Sim {
 }
 pub mod nozzle_flow;
 #[cfg(test)] mod math_tests_c113;
+pub mod acoustics;

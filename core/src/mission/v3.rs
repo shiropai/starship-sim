@@ -6,7 +6,7 @@ use super::v3_ascent_tables as input;
 use crate::aero::table::CoeffTable;
 use crate::check::InputError;
 use crate::env::dispersion::{AtmosphereConfig, TrueAtmosphere};
-use crate::env::earth::Geodetic;
+use crate::env::earth::{Geodetic, WGS84_A};
 use crate::env::flight::FlightEnvironment;
 use crate::env::nrlmsise00::SpaceWeather;
 use crate::env::sounding::{FlightProfile, MoistProfile, ProfileLevel};
@@ -23,6 +23,20 @@ pub const INPUT_FLAGS: &str = "【類比】俯仰、加速度平台、關機速�
 /// The two ends of the possible Ship dry mass [kg]: six engines (C49) and the
 /// largest that still reaches orbit from this flight's hot staging. Not estimates.
 pub const SHIP_DRY_MASS_RANGE: [f64; 2] = input::SHIP_DRY_MASS_RANGE;
+
+/// Dry mass [kg] of DLR's model of the V2 Ship: an analog case between the two
+/// ends, not an estimate of the V3 Ship.
+pub const ANALOG_SHIP_DRY_MASS: f64 = input::ANALOG_SHIP_DRY_MASS;
+
+/// Time between two solutions of the Ship's guidance [s] (C49 shows 0.5 to 2 s
+/// converged).
+pub const GUIDANCE_CYCLE: f64 = 1.0;
+
+/// The range for one throttle scenario of `try_booster_flight`: its own upper
+/// end, so that the flight at that end does reach orbit (ruling 29 section 3).
+pub fn ship_dry_mass_range(hold: bool) -> [f64; 2] {
+    [SHIP_DRY_MASS_RANGE[0], input::LARGEST_SHIP_DRY_MASS[usize::from(!hold)]]
+}
 
 fn line(x: &[f64], y: &[f64]) -> CoeffTable {
     CoeffTable::new(vec![x.to_vec()], y.to_vec())
@@ -63,10 +77,12 @@ pub fn try_booster_flight(ship_dry: Option<f64>, hold: bool, dt: f64) -> Result<
     };
     let [lat, lon, h] = input::PAD;
     let masses = Masses { booster_dry: input::BOOSTER_DRY, booster_propellant: input::BOOSTER_PROPELLANT, ship_propellant: input::SHIP_PROPELLANT, ship_dry };
-    let [r_apogee, r_perigee, inclination, r_cutoff] = input::SHIP_TARGET;
+    let [r_apogee, r_perigee, inclination, cutoff_height] = input::SHIP_TARGET;
     let ship = ShipStart {
-        target: Target { r_apogee, r_perigee, inclination, r_cutoff },
+        target: Target { r_apogee, r_perigee, inclination, r_cutoff: WGS84_A + cutoff_height },
+        cutoff_height,
         engines: Vehicle { thrust: input::SHIP_ENGINES[0], mdot: input::SHIP_ENGINES[1] },
+        engine_count: input::SHIP_ENGINE_COUNT,
         prediction_step: input::GUIDANCE_STEP,
     };
     BoosterFlight::try_new(Ascent::new(try_environment()?, stage, input::LIFTOFF_JD_UT1), programme, input::ENGINE_COUNT, Geodetic { lat, lon, h }, &masses, ship, input::START, dt)

@@ -2,8 +2,10 @@
 //! Earth Rotation Angle, J2–J4 zonal gravity, low-precision Sun and Moon
 //! positions, third-body perturbation and cannonball solar radiation pressure.
 //!
-//! New module only: no existing caller uses it yet (C104 part 2 moves the
-//! callers over). Every constant below is also in `data/earth.yaml` with its
+//! The only Earth constants in the project (C104 part 2 moved every caller
+//! here; C03 checks that no other file defines one). Shape and rotation are
+//! WGS84; gravity and orbits use EGM2008's GM, with J2 and the radius that
+//! belong to it. Every constant below is also in `data/earth.yaml` with its
 //! source; `tests/checkpoints/C104_earth.rs` checks the two are equal.
 //!
 //! Sources (full citations and page numbers in `data/earth.yaml`):
@@ -112,6 +114,11 @@ pub fn unnormalised_zonal(n: usize) -> Result<f64, InputError> {
         return Err(InputError::OutOfDomain("degree"));
     }
     Ok(((2 * n + 1) as f64).sqrt() * EGM2008_ZONAL[n - 2])
+}
+
+/// Unnormalised J2 = −√5 C̄20, to be used with `EGM2008_GM` and `EGM2008_A`.
+pub fn egm2008_j2() -> f64 {
+    -5f64.sqrt() * EGM2008_C20
 }
 
 // ---- Earth Rotation Angle (data/earth.yaml era.*) --------------------------

@@ -15,8 +15,7 @@
 //! exceptions.
 
 use crate::check::InputError;
-use crate::env::constants::MU_EARTH;
-use crate::env::earth::WGS84_OMEGA;
+use crate::env::earth::{EGM2008_GM, WGS84_A, WGS84_OMEGA};
 use crate::env::gravity;
 use crate::env::nrlmsise00::{gtd7, Input, Switches};
 use crate::physics::{try_derivative, try_rk4_step, BodyDeriv, BodyState, Loads};
@@ -74,8 +73,8 @@ pub fn try_determinism_hash(seed: u64, steps: u32) -> Result<u64, InputError> {
     let mut rng = SplitMix64(seed);
     let inertia = Matrix3::from_diagonal(&Vector3::new(1.0e6, 1.2e6, 0.4e6));
     let inv = inertia.try_inverse().ok_or(InputError::OutOfDomain("inertia"))?;
-    let r0 = 6_371_000.0 + 180_000.0;
-    let mut s = BodyState::new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, (MU_EARTH / r0).sqrt(), 0.0), 1.0e5);
+    let r0 = WGS84_A + 180_000.0;
+    let mut s = BodyState::new(Vector3::new(r0, 0.0, 0.0), Vector3::new(0.0, (EGM2008_GM / r0).sqrt(), 0.0), 1.0e5);
     s.w = Vector3::new(0.01, -0.02, 0.005);
     let sw = Switches::default();
     let dt = 1e-3;
@@ -86,7 +85,7 @@ pub fn try_determinism_hash(seed: u64, steps: u32) -> Result<u64, InputError> {
         let t0 = i as f64 * dt;
         let mut rho_out = 0.0;
         s = try_rk4_step(t0, &s, dt, |t, x| -> Result<BodyDeriv, InputError> {
-            let alt_km = (x.r.norm() - 6_371_000.0) / 1000.0;
+            let alt_km = (x.r.norm() - WGS84_A) / 1000.0;
             let atm = gtd7(&Input { iyd: 172, sec: 29000.0 + t, alt: alt_km, glat: 0.0, glong: 0.0, stl: 12.0, f107a: 150.0, f107: 150.0, ap: [4.0; 7] }, &sw);
             let rho = atm.density_si();
             if t == t0 {

@@ -17,7 +17,7 @@
 
 use crate::aero::table::CoeffTable;
 use crate::check::InputError;
-use crate::env::earth::WGS84_OMEGA;
+use crate::env::earth::{WGS84_A, WGS84_OMEGA};
 use crate::env::{gravity, us1976};
 use crate::fluid::slosh::SloshPendulum;
 use crate::physics::{contact_gaps, contact_signature, plane_contact, try_derivative, try_rk4_step, try_rk4_substeps_events, BodyDeriv, BodyState, ContactParams, Loads, Plane};
@@ -93,7 +93,7 @@ fn js(e: InputError) -> JsError {
 impl PoweredStep {
     /// Powered-flight loads and derivative at stage time `t` and state `x`.
     fn rate(&self, t: f64, x: &BodyState) -> Result<BodyDeriv, InputError> {
-        let alt = x.r.norm() - 6.371e6;
+        let alt = x.r.norm() - WGS84_A;
         let atm = us1976::at_geometric(alt.clamp(-5000.0, 86000.0)).ok_or(InputError::OutOfDomain("altitude"))?;
         let rot = x.try_attitude()?;
         let mut f_body = Vector3::zeros();

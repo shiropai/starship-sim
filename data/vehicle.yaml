@@ -20,6 +20,12 @@ meta:
   accessed: "2026-11-30"
 
 sources:
+  JSR849:
+    title: "Jonathan's Space Report No. 849 (2025-09-16), launch table row 'U03 2? x 192 x 26.5' (perigee x apogee km x inclination deg), Ship 37 / Flight 10 (independent post-flight estimate; read by the supervisor, ruling 37)"
+    url: https://planet4589.org/space/jsr/back/news.849.txt
+    kind: unofficial
+    publisher: "Jonathan McDowell (Jonathan's Space Report, planet4589.org)"
+    retrieved: 2026-12-23
   SPACEX_STARSHIP_20250530:
     title: "SpaceX, Starship vehicle page, Wayback Machine snapshot 2025-05-30 16:13:42 (Block 2 era), Starship table: 'PROPELLANT CAPACITY 1,500 t / 3.3 Mlb' (also HEIGHT 52 m). Read in the browser 2026-12-08 (Gemini G-01, review G-01-review-2)"
     url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
@@ -185,6 +191,10 @@ sources:
     title: "NASA SP-125, Huzel & Huang, Design of Liquid Propellant Rocket Engines, 2nd ed. (1971)"
     url: https://ntrs.nasa.gov/citations/19710019929
     kind: primary
+  DLR_HERBERHOLD_2025:
+    title: "M. Herberhold, L. Bussler, M. Sippel, J. Wilken, Comparison of SpaceX's Starship with winged heavy-lift launcher options for Europe, CEAS Space Journal (2025), doi 10.1007/s12567-025-00625-8, DLR elib 214509 (CC BY 4.0): Table 3 (PDF p. 6) and Table 5 (PDF p. 15), read on the page images 2026-12-22; the PDF prints no page numbers"
+    url: https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+    kind: secondary
   WBM1998:
     title: "Wilmoth, Blanchard & Moss, Rarefied Transitional Bridging of Blunt Body Aerodynamics, 21st International Symposium on Rarefied Gas Dynamics, Marseille 1998 (NTRS 20040095951), eq. 1-4, Tables 1-2"
     url: https://ntrs.nasa.gov/citations/20040095951
@@ -248,33 +258,6 @@ sources:
     url: https://earth-info.nga.mil/php/download.php?file=coord-wgs84
     kind: standard
     publisher: "NGA (National Geospatial-Intelligence Agency)"
-
-earth:
-  mu:
-    value: 3.986004418e+14
-    unit: m^3/s^2
-    status: sourced
-    sources: [ WGS84 ]
-    kind: physical
-  equatorial_radius:
-    value: 6378137.0
-    unit: m
-    status: sourced
-    sources: [ WGS84 ]
-    kind: physical
-  j2:
-    value: 1.08263e-3
-    unit: "1"
-    status: sourced
-    sources: [ WGS84 ]
-    note: "Unnormalised second zonal harmonic, value as quoted in spec §3.3."
-    kind: physical
-  rotation_rate:
-    value: 7.292115e-5
-    unit: rad/s
-    status: sourced
-    sources: [ WGS84 ]
-    kind: physical
 
 calibration_priors:
   # Ruling 15 item 1: prior ranges of the spec 16.6 A1/A3 calibration
@@ -683,6 +666,17 @@ ship:
     note: "V3 Ship dry mass: not public, and not yet simulable from V2 (the V2 value is open, C87)."
     search_log: "C85 search 2026-12-04, V3 Ship dry mass: S15, S13, S14, S10 and S3a give no Ship dry mass; FAA_EA2025 and FAA_KSC_EIS give envelopes only; NTRS and AIAA (Crossref) have no SpaceX figure. It cannot be simulated from V2 either: the V2 Ship dry mass itself is unknown (C87: owned by C34 / A3). Stays unverified until A3 calibrates the V2 value; then C85 scales it like the booster."
     pending_checkpoints: [ C34, C28 ]
+  dry_mass_dlr_v2_model:
+    value: 126000
+    unit: kg
+    status: analog
+    kind: physical
+    sources: [ DLR_HERBERHOLD_2025 ]
+    reference_system: "DLR's own bottom-up mass model of a Starship V2 (9 m diameter, 1,500 t of propellant, Raptor 3 engines), built before that vehicle flew"
+    pages: "Table 5, PDF p. 15: 2nd stage dry mass 126 t, propellant 1500 t, total 1626 t. V1 model for comparison: Table 3, PDF p. 6: 118 t, 1200 t, 1318 t (data/reference/mass_properties/dlr_2025_starship.yaml)"
+    similarity: "Same diameter and close propellant load to the V3 Ship (1,600 t), but another configuration; the paper says it does not investigate V3."
+    note: "One extra case of C138 (supervisor review 2026-12-22-g). Not an estimate of the V3 Ship, not a calibration answer for C34, not a validation reference. The paper gives no uncertainty for it, and none is assumed here."
+    replace_with: "A SpaceX, FAA or NASA figure for the Block 3 / V3 Ship dry mass (status sourced)."
   flap_count:
     value: 4
     unit: "1"
@@ -1276,6 +1270,14 @@ raptor:
         max: { value: 200, unit: "1", status: design, kind: numerical, evidence: "Table domain, not a physical bound: upper edge of the CEA RVac table." }
 
 flights:
+  flight10:
+    date: "2025-08-26"
+    configuration: "Block 2 (Ship 37)"
+    config_id: block2
+    sources: [ JSR849 ]
+    orbit:
+      apogee_altitude: { value: 1.92e+5, unit: m, status: unofficial, sources: [ JSR849 ], kind: physical, retrieved: 2026-12-23, note: "JSR No. 849 independent post-flight estimate, orbit before the in-space relight. Guidance input (A5), not validation.", search_log: "Ruling 37 section 6, 2026-12-23 (Flight 10 apogee): the SpaceX Flight 10 page gives no orbit numbers; only JSR No. 849 gives 192 km." }
+      inclination: { value: 26.5, unit: deg, status: unofficial, sources: [ JSR849 ], kind: physical, retrieved: 2026-12-23, note: "JSR No. 849 table row 'U03 2? x 192 x 26.5'; the text gives no uncertainty, ruling 37 runs 26.0-28.0 deg.", search_log: "Ruling 37 section 6, 2026-12-23 (Flight 10 inclination): the SpaceX Flight 10 page gives no orbit numbers; only JSR No. 849." }
   flight11:
     date: "2025-10-13"
     configuration: "Block 2 (B15-2 / S38)"

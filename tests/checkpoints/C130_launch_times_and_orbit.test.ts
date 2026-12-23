@@ -3,11 +3,12 @@
 // Pass: (1) the launch UTC of Flights 10, 11 and 13 is sourced on the SpaceX
 // mission page (primary, read in the browser) and equals the stated CT time
 // + 5 h (CDT) to the second; Flight 15 stays unofficial (GCAT) with a search
-// log; no Wikipedia source remains; (2) the Flight 11 apogee, inclination and
-// perigee range are unofficial on JSR #850 (an independent post-flight
-// estimate, not a planned value) and the inclination is 26.4 deg (GCAT) with
-// an uncertainty covering 26.0-26.5 deg; the guidance perigee is simulated
-// so the flag passes on; (3) every event of the Flight 11, 12, 13 and 15
+// log; no Wikipedia source remains; (2) the Flight 11 apogee and inclination
+// are unofficial on JSR #850 (an independent post-flight estimate, not a
+// planned value) and the inclination is 26.4 deg (GCAT) with an uncertainty
+// covering 26.0-26.5 deg; the guidance target is Flight 10's (JSR #849,
+// ruling 37 section 6), unofficial, and its perigee is simulated so the flag
+// passes on; (3) every event of the Flight 11, 12, 13 and 15
 // timelines (labelled 'All Times Approximate') is marked planned and none
 // cites Wikipedia; (4) every Flight 7 event measured from the webcast, and the
 // loss of telemetry (which nobody plans), is marked not planned (G-27 review 1).
@@ -37,7 +38,7 @@ describe('C130 launch times and Flight 11 orbit', () => {
     for (const id of Object.keys(e.sources)) expect(id.startsWith('WIKI_'), id).toBe(false);
   });
 
-  it('Flight 11 orbit and perigee range are the unofficial JSR #850 estimate', () => {
+  it('Flight 11 orbit is the unofficial JSR #850 estimate; the guidance target is that of Flight 10', () => {
     const o = v.flights.flight11.orbit;
     for (const k of ['apogee_altitude', 'inclination']) {
       expect(o[k].status, k).toBe('unofficial');
@@ -46,12 +47,19 @@ describe('C130 launch times and Flight 11 orbit', () => {
     expect(v.sources.S5b.kind).toBe('unofficial');
     expect(o.inclination.value).toBe(26.4);
     expect(o.inclination.note).toContain('26.0-26.5');
+    const target = v.flights.flight10.orbit;
+    for (const k of ['apogee_altitude', 'inclination']) {
+      expect(target[k].status, k).toBe('unofficial');
+      expect(target[k].sources, k).toEqual(['JSR849']);
+    }
+    expect([target.apogee_altitude.value, target.inclination.value]).toEqual([192_000, 26.5]);
     for (const k of ['perigee_min', 'perigee_max']) {
+      expect(a.target[k].sources, k).toEqual(['JSR849']);
       expect(a.target[k].status, k).toBe('unofficial');
       expect(a.target[k].note, k).not.toContain('planned initial');
     }
-    expect(a.target.perigee_min.value).toBe(-6000);
-    expect(a.target.perigee_max.value).toBe(4000);
+    expect(a.target.perigee_min.value).toBe(-5000);
+    expect(a.target.perigee_max.value).toBe(9000);
     expect(a.target.perigee_altitude.status).toBe('simulated');
     expect(a.sources.S5).toBeUndefined();
   });

@@ -8,21 +8,21 @@
 //! stricter test of the scheme.
 
 use nalgebra::{Matrix3, Vector3};
-use starship_core::env::constants::MU_EARTH;
+use starship_core::env::earth::EGM2008_GM;
 use starship_core::env::gravity::point_mass;
 use starship_core::physics::{try_derivative, try_rk4_step, BodyState, Loads};
 #[path = "../support/gates.rs"]
 mod gates;
 
 fn energy(s: &BodyState) -> f64 {
-    0.5 * s.v.norm_squared() - MU_EARTH / s.r.norm()
+    0.5 * s.v.norm_squared() - EGM2008_GM / s.r.norm()
 }
 
 #[test]
 fn c05_circular_orbit_100_revs() {
     let r0 = 6_778_137.0; // test input
-    let v0 = (MU_EARTH / r0).sqrt();
-    let period = 2.0 * std::f64::consts::PI * (r0.powi(3) / MU_EARTH).sqrt();
+    let v0 = (EGM2008_GM / r0).sqrt();
+    let period = 2.0 * std::f64::consts::PI * (r0.powi(3) / EGM2008_GM).sqrt();
     let h = 1.0;
     let steps = (100.0 * period / h).ceil() as usize;
 
