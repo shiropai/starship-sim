@@ -294,3 +294,39 @@ impl BiasedSensor {
         Ok(v)
     }
 }
+
+/// Bias terms of one catalog sensor, in the sensor's own unit (D-83): the
+/// data/sensors.yaml fields `bias_turn_on` (σ of the constant bias drawn at
+/// power-on), `bias_instability` (Allan-deviation minimum) and
+/// `bias_random_walk` (σ_rw [unit/√s]). The caller reads the fields; this
+/// module does not parse YAML.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BiasSpec {
+    pub turn_on_sigma: f64,
+    /// Recorded only: the flat part of the Allan curve is not a random walk
+    /// (IEEE Std 952-1997 gives no conversion), so the model does not read it.
+    pub instability: f64,
+    pub random_walk: f64,
+}
+
+impl BiasedSensor {
+    /// [`BiasedSensor`] from catalog bias terms: bias0 = `turn_on_sigma` · n,
+    /// n one standard normal draw from the bias generator (seeded by `seed`),
+    /// and σ_rw = `random_walk`. `instability` is not used.
+    pub fn from_bias_spec(sensor: Sensor, bias: BiasSpec, seed: u64) -> Self {
+        let mut rng = SplitMix64(seed);
+        let mut spare = None;
+        let bias0 = bias.turn_on_sigma * box_muller(&mut rng, &mut spare);
+        Self { sensor, bias: bias0, bias_rw: bias.random_walk, rng, spare }
+    }
+
+    /// Checked [`BiasedSensor::from_bias_spec`]: a valid inner spec and
+    /// finite, non-negative bias terms.
+    pub fn try_from_bias_spec(sensor: Sensor, bias: BiasSpec, seed: u64) -> Result<Self, InputError> {
+        check_spec(&sensor.spec)?;
+        check::non_negative("turn_on_sigma", bias.turn_on_sigma)?;
+        check::non_negative("instability", bias.instability)?;
+        check::non_negative("random_walk", bias.random_walk)?;
+        Ok(Self::from_bias_spec(sensor, bias, seed))
+    }
+}

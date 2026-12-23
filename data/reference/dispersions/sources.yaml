@@ -324,11 +324,12 @@ parameters:
     status: sourced_in_repo
     label: 【類比】
     repo_source: sensors
-    source_key: TABER_2911
+    source_key: TABER_2911_2003
     statistic: one_sigma_from_uniform_bound
-    bound: { kind: fraction_of_range_max, fraction: 0.0025 }
-    bound_quote: "static error band ±0.25 % FSO"
+    bound: { kind: fraction_of_range_max, fraction: 0.0015 }
+    bound_quote: "Output Noise: Less than 15 millivolts peak to peak at less than 300 kHz"
     sensor_ids: [sh_lox_ullage_pressure, sh_ch4_ullage_pressure, ss_lox_ullage_pressure, ss_ch4_ullage_pressure, sh_center_engine_pc, ss_rvac_pc]
+    note: "【舊版規格書】【推導】 D-83 (review D-83-2 R1): the white noise comes from the 2003 Model 2911 data sheet (same model, superseded revision; the current 10/2021 sheet gives no noise figure). Bound a = 15 mV p-p / 2 = 7.5 mV over the 5 V full scale output = 0.0015 of range_max, σ = a/√3. The static error band (±0.25 % FSO) is quasi-static, not per-sample noise (G-18), and is no longer used here; the bias (bias_turn_on) keeps the whole ±1 % total error band."
   - id: sensor_level_cr190763
     category: sensor
     status: sourced_in_repo
@@ -411,23 +412,23 @@ parameters:
     status: sourced_in_repo
     label: 【類比】
     repo_source: sensors
-    source_key: NOVATEL_HG1700
+    source_key: STIM377H_TS1673_R6
     statistic: one_sigma_from_random_walk
-    random_walk: { value: 0.02, unit: "m/s/sqrt(h)" }
-    bound_quote: "Velocity random walk 0.02 m/s/√hr"
+    random_walk: { value: 0.024, unit: "m/s/sqrt(h)" }
+    bound_quote: "Velocity Random Walk Allan Variance @25°C 0.024 m/s/√h"
     sensor_ids: [sh_imu_accel_axial, ss_imu_accel_axial]
-    note: "D-23 replaced the ISA-100C velocity random walk with the HG1700-AG58 one (one data sheet for the whole IMU, C140); σ = 0.02/60 × √100 Hz."
+    note: "D-83 replaced the HG1700-AG58 velocity random walk (0.02 m/s/√hr, D-23) with the STIM377H one (TS1673 rev.6 Table 5-5 p. 11, 10 g accelerometers); σ = 0.024/60 × √125 samples/s. The id keeps its D-23 name so that the row can be followed in history; the IMU is now the STIM377H."
   - id: sensor_gyro_hg1700
     category: sensor
     status: sourced_in_repo
     label: 【類比】
     repo_source: sensors
-    source_key: NOVATEL_HG1700
+    source_key: STIM377H_TS1673_R6
     statistic: one_sigma_from_random_walk
-    random_walk: { value: 0.125, unit: "deg/sqrt(h)" }
-    bound_quote: "Angular random walk 0.125 °/√hr"
+    random_walk: { value: 0.15, unit: "deg/sqrt(h)" }
+    bound_quote: "Angular Random Walk Allan Variance @25°C 0.15 °/√h"
     sensor_ids: [sh_imu_rate_pitch, ss_imu_rate_roll]
-    note: "D-23 replaced the LN-200 angle random walk with the HG1700-AG58 one (C140); σ = 0.125/60 × √100 Hz."
+    note: "D-83 replaced the HG1700-AG58 angle random walk (0.125 °/√hr, D-23) with the STIM377H one (TS1673 rev.6 Table 5-3 p. 9, 400 °/s gyros); σ = 0.15/60 × √125 samples/s. The id keeps its D-23 name so that the row can be followed in history; the IMU is now the STIM377H."
   - id: sensor_dynamic_pressure
     category: sensor
     status: unverified

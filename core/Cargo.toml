@@ -318,6 +318,10 @@ name = "C105_atmosphere_transition"
 path = "../tests/checkpoints/C105_atmosphere_transition.rs"
 
 [[test]]
+name = "C108_radiation"
+path = "../tests/checkpoints/C108_radiation.rs"
+
+[[test]]
 name = "C137_ins_ekf"
 path = "../tests/checkpoints/C137_ins_ekf.rs"
 
@@ -348,6 +352,10 @@ path = "../tests/checkpoints/C133_separation_tp1207.rs"
 [[test]]
 name = "C127_acoustics_eldred"
 path = "../tests/checkpoints/C127_acoustics_eldred.rs"
+
+[[test]]
+name = "C140_bias_spec"
+path = "../tests/checkpoints/C140_bias_spec.rs"
 
 [[test]]
 name = "C93_coeff_table_alloc"
