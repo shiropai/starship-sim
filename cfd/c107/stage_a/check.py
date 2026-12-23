@@ -1,0 +1,37 @@
+"""Checks of the stage A tools on made-up data; nothing is solved. Exits 1 on a failure."""
+import sys
+
+import numpy as np
+
+import cases
+import judge
+
+BAD = []
+
+
+def check(name, good):
+    print('ok ' if good else 'BAD', name)
+    if not good:
+        BAD.append(name)
+
+
+steps = np.arange(4000)
+check('a clean drop of 5 orders passes', judge.converged(-1.7 - np.minimum(steps / 500, 5.0))[0])
+check('a stall after 2.4 orders fails', not judge.converged(-1.7 - np.minimum(steps / 500, 2.4))[0])
+check('a residual that comes back up fails', not judge.converged(-1.7 - np.minimum(steps / 500, 5.0) + np.maximum(steps - 3500, 0) / 400)[0])
+check('nan fails', not judge.converged(np.where(steps > 3000, np.nan, -5.0))[0])
+square = np.array([[3.0, 0, 0], [3, 1, 0], [3, 1, 1], [3, 0, 1]])
+faces = np.array([[0, 1, 2], [0, 2, 3]])
+fast = np.array([[2.0, 0, 0]] * 4)
+area, mach, _ = judge.normal_mach(square, fast, np.ones(4), faces)
+check('outlet at Mach 2, area 1', abs(area.sum() - 1) < 1e-12 and np.allclose(mach, 2))
+_, mach, _ = judge.normal_mach(square, np.array([[2.0, 0, 0], [0.4, 0, 3], [2, 0, 0], [2, 0, 0]]), np.ones(4), faces)
+check('one slow corner marks its face only', abs(mach[0] - 0.4) < 1e-12 and abs(mach[1] - 2) < 1e-12)
+_, mach, _ = judge.normal_mach(square, np.array([[-0.2, 0, 0]] * 4), np.ones(4), faces)
+check('flow back in counts as slow', np.all(mach < 0))
+base = 'MUSCL_FLOW= YES\nSLOPE_LIMITER_FLOW= VENKATAKRISHNAN_WANG\n'
+check('A1 replaces its line', 'MUSCL_FLOW= NO' in cases.config(base, 'A1', 500, {}) and 'MUSCL_FLOW= YES' not in cases.config(base, 'A1', 500, {}))
+check('A1r goes back to the settings of A0', 'MUSCL_FLOW= YES' in cases.config(base, 'A1r', 500, {}))
+check('second meshes', cases.mesh_of('A3s2') == 'cut_s2' and cases.mesh_of('A0s2') == 'near_s2' and cases.mesh_of('A1') == 'near')
+check('time steps halve', cases.settings('A5a', 0)['TIME_ITER'] == '500' and cases.settings('A5b', 0)['TIME_ITER'] == '1000')
+sys.exit(1 if BAD else 0)
