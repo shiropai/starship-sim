@@ -1,4 +1,4 @@
-"""Rehearsal of c107_belly_compare.py with made-up points at the conditions of the tests (rulings 62, 64 and 65). No measurement is used.
+"""Rehearsal of c107_belly_compare.py with made-up points at the conditions of the tests (rulings 62, 64, 65 and 76). No measurement is used.
 
     python3 tools/c107_belly_rehearsal.py
 """
@@ -6,6 +6,7 @@ import functools
 import random
 
 import c107_belly_compare as compare
+import c107_plates as plates
 
 SEEDS = 20
 N1_SIGMA, OTHER_SIGMA = 0.02, 0.03   # C_N on the area of the report [assumed for the rehearsal]; no report states the accuracy
@@ -44,11 +45,47 @@ def between(part):
     return lambda pair, i: pair[0] + part * (pair[1] - pair[0])
 
 
+def ruling_76(expect):
+    """One case for each change of ruling 76; every one of them fails with the program of commit 96eb7cf0."""
+    def group(name, panel, values, pair, mach=0.9, alpha=66.0, stations=None):
+        """Points with ends set by hand in place of the calculated ones."""
+        real, compare.calculated = compare.calculated, lambda *_: (pair, (0.5, 0.6) if stations else None)
+        try:
+            points = [{'group': name, 'panel': panel, 'mach': mach, 'alpha': alpha, 'sigma': 0.03, 'value': v} for v in values]
+            return compare.analyse([{**p, 'station': s} for p, s in zip(points, stations)] if stations else points)
+        finally:
+            compare.calculated = real
+
+    of = lambda result: next(iter(result.values()))['verdict']
+    near_zero = (0.01, 1.0)
+    expect('1. clearly below a lower end too small for a ratio: wrong sign, unusable', of(group('N2 45', 'N2 F2 45', [0.5, 0.5, 0.5, -0.3], near_zero)) == 'unusable')
+    expect('1. clearly outside a range round zero: stop', of(group('N2 45', 'N2 F2 45', [0.05, 0.05, -0.4], (-0.02, 0.1))) == 'stop')
+    fore_and_aft = group('N1 tail', 'N1 tail 0', [0.9] * 4, (0.8, 1.0), stations=[0.44, 0.44, 0.66, 0.66])
+    expect('2. centres of pressure .06 ahead and .06 behind do not cancel', of(fore_and_aft) == 'stop')
+    usable = lambda name, panel, alpha: group(name, panel, [0.9] * 4, (0.8, 1.0), alpha=alpha)
+    few = lambda name, panel, alpha: group(name, panel, [0.9] * 2, (0.8, 1.0), alpha=alpha)
+    nothing = compare.consequences({**few('N1 tail', 'N1 tail 0', 66.0), **few('N2 45', 'N2 F2 45', 50.0)})
+    expect('3. nothing to compare lets nothing through', not nothing['alpha 60 to 90'] and not nothing['flap 45 and 0'])
+    low_only = compare.consequences(usable('N1 tail', 'N1 tail 0', 58.0))
+    expect('3. N1 usable below 60 deg only does not let 60 to 90 deg through', not low_only['alpha 60 to 90'])
+    both = compare.consequences({**usable('N1 tail', 'N1 tail 0', 66.0), **usable('N2 45', 'N2 F2 45', 50.0)})
+    expect('3. usable ones do', both['alpha 60 to 90'] and both['flap 45 and 0'])
+    stopped = compare.consequences({**usable('N1 tail', 'N1 tail 0', 66.0), **group('O', 'O W1', [0.5] * 4, (0.8, 1.0), alpha=40.0)})
+    expect('4. O stops at Mach .9: no 30 to 60 deg from .8 to 1.2', stopped.get('no alpha 30 to 60 at Mach') == [(0.8, 1.2)] and stopped['alpha 60 to 90'])
+    part = plates.plate(0.36, 1.01, 40.0)[0] / plates.plate(0.64, 1.01, 40.0)[0]
+    slow = plates.low_speed(0.36, 40.0)[0] / plates.low_speed(0.64, 40.0)[0]
+    expect('5. below the measured aspect ratios the low end shrinks as at low speed', part < 0.8 and abs(part - slow) < 1e-6, f'{part:.2f}')
+    expect('5. the high end does not, nor does anything at 60 deg', plates.plate(0.36, 1.01, 40.0)[1] == plates.plate(0.64, 1.01, 40.0)[1] and plates.plate(0.36, 1.01, 60.0) == plates.plate(0.64, 1.01, 60.0))
+    seen = compare.with_errors([{'group': 'N1 tail', 'reading': 0.005}, {'group': 'O', 'reading': 0.04}])
+    expect('errors: the larger of reading and assumed', [p['sigma'] for p in seen] == [0.02, 0.04] and compare.with_errors(seen, assumed=False)[0]['sigma'] == 0.005)
+    expect('ratios widen both ends, a negative one outward', compare.widened((-0.2, 1.0), (0.8, 1.25)) == (-0.25, 1.25) and compare.widened((0.4, 1.0), (0.8, 1.0)) == (0.4 * 0.8, 1.0))
+
+
 def main():
     compare.calculated = calculated
     good = True
 
-    def expect(name, holds, detail):
+    def expect(name, holds, detail=''):
         nonlocal good
         good &= bool(holds)
         print('ok ' if holds else 'BAD', name, detail)
@@ -69,6 +106,7 @@ def main():
     tally, result = counts(made_up(between(0.5), station=0.05))
     held = {k[0] for k, v in result.items() if v['verdict'] == 'stop'}
     expect('a centre of pressure 0.05 beyond the range stops', held == {'N1 tail', 'N2 0', 'N2 30', 'N2 45'}, sorted(held))
+    ruling_76(expect)
     for part in (0.0, 0.5, 1.0):
         stops = total = 0
         for seed in range(SEEDS):

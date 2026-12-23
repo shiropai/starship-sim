@@ -1,7 +1,7 @@
 """Normal force of a flat plate, both ends, from measured plates (C107 part 2b, ruling 65; data/reference/c107/plates.json).
 
 `plate(aspect, mach, angle)` gives (least, most) on the area of the plate for a stream at `angle` to its plane. Every choice the data
-leave open widens the pair: the two aspect ratios and the two Mach numbers around the wanted ones, the attached and the separated
+leave open widens the pair (below the lowest aspect ratio measured, ruling 76, the low end also shrinks as it does at low speed): the two aspect ratios and the two Mach numbers around the wanted ones, the attached and the separated
 state, the two supports of the transonic tests, and the angles above those measured at supersonic speed.
 """
 import functools
@@ -113,13 +113,22 @@ def supersonic(curve, angle):
     return value, min(value * (math.sin(math.radians(angle)) / math.sin(math.radians(last)))**2, pressure_bound(curve['mach']))
 
 
+def narrower(aspect, lowest, angle):
+    """Low end at low speed of this aspect ratio / that of the lowest one measured at this Mach number, at most 1 (analog)."""
+    if aspect >= lowest or angle <= 0.0:
+        return 1.0
+    return min(1.0, low_speed(aspect, angle)[0] / low_speed(lowest, angle)[0])
+
+
 def station(mach, aspect, angle):
     """(least, most) at one of the Mach numbers of the measurements."""
     if mach == LOW_SPEED_MACH:
         return low_speed(aspect, angle)
     group, ends = ('transonic', transonic) if mach < 1.5 else ('supersonic', supersonic)
-    curves = {c['aspect']: c for c in data()[group]['curves'] if abs(c['mach'] - mach) < 0.02 and (group == 'supersonic' or measured(c, angle))}
+    at_mach = [c for c in data()[group]['curves'] if abs(c['mach'] - mach) < 0.02]
+    curves = {c['aspect']: c for c in at_mach if group == 'supersonic' or measured(c, angle)}
     low, high = outer(ends(c, angle) for c in around(curves, aspect))
+    low *= narrower(aspect, min(c['aspect'] for c in at_mach), angle)   # the lowest at this Mach number, also where it has a gap at this angle
     if group == 'transonic' and aspect > WIDEST_FINITE and angle > 0.0:
         # no wide plate was measured here: the gain by infinite span at low speed is carried over (analog)
         high *= max(1.0, infinite_span(angle) / low_speed(WIDEST_FINITE, angle)[0])
