@@ -254,6 +254,10 @@ name = "C107_panel_checks"
 path = "../tests/checkpoints/C107_panel_checks.rs"
 
 [[test]]
+name = "C107_compare_loads"
+path = "../tests/checkpoints/C107_compare_loads.rs"
+
+[[test]]
 name = "C107_shuttle_bridge"
 path = "../tests/checkpoints/C107_shuttle_bridge.rs"
 

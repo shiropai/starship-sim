@@ -26,6 +26,12 @@ def read_tables(path=PATH):
     return runs
 
 
+def read_reynolds(path=PATH):
+    """RN/L printed for each run, millions per foot."""
+    with open(path) as lines:
+        return {f[1]: float(f[6]) for f in map(str.split, lines) if f and f[0] == 'R'}
+
+
 def misfit(row):
     """Largest residual of the three relations, each divided by what one unit in the last printed digits allows."""
     alpha, cn, ca, clm, xcp, cl, cd = row
