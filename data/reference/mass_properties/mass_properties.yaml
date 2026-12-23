@@ -1,6 +1,6 @@
 # C97 supplement (Duet D-40): verification records for the four parameters in
 # data/vehicle.yaml, other than Raptor, that are still unverified. Records only:
-# data/vehicle.yaml is not changed here (integration is the production side's).
+# data/vehicle.yaml takes a value only after the production side has read the source itself.
 #
 # verdict:
 #   sourced                    - a primary source read in this session gives the value; candidate set.
@@ -28,12 +28,12 @@ sources:
     kind: primary
     read: 2026-12-13
   SPACEX_STARSHIP_20250530:
-    title: "SpaceX, Starship vehicle page, Wayback Machine snapshot 2025-05-30 16:13:42 (Block 2 era). Cited in vehicle.yaml for the Ship's 1,500 t; Gemini G-01 (docs/gemini/deliverables/G-01_C97_vehicle_sources.md, #10) quotes only its STARSHIP block"
+    title: "SpaceX, Starship vehicle page, Wayback Machine snapshot 2025-05-30 16:13:42 (Block 2 era). Cited in vehicle.yaml for the Ship's 1,500 t; Gemini G-01 (docs/gemini/deliverables/G-01_C97_vehicle_sources.md, #10) quotes only its STARSHIP block, G-22 the SUPER HEAVY block"
     publisher: SpaceX (archived by the Internet Archive)
     date: 2025-05-30
     url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
     kind: primary
-    read: "not read: web.archive.org is blocked from this session (2026-12-13)"
+    read: "2026-12-22 (production side, in the browser)"
   MUSK_X_V4:
     title: "Elon Musk, post on X about Starship V4 length (as quoted by SPACECOM_V4 and TESLANORTH_V4). Post time 2026-11-16T01:33:41Z (UTC), derived from the post id, see records[ship.height_v4].post_time"
     publisher: "Elon Musk (X account @elonmusk)"
@@ -88,10 +88,13 @@ records:
   - path: super_heavy.propellant_mass_block2
     configuration: "V2 / Block 2 Super Heavy"
     unit: kg
-    verdict: unverified
-    candidate: null
+    verdict: sourced
+    candidate:
+      value: 3400000
+      source: SPACEX_STARSHIP_20250530
+      locator: "SUPER HEAVY block: 'PROPELLANT CAPACITY 3,400 t / 7.5 Mlb'"
     search_log: "D-40 2026-12-13 (adds to the C87 2026-12-04 and G-01 2026-12-11 logs in vehicle.yaml): SpaceX Starship page read in a browser (SPACEX_STARSHIP_PAGE_20261213): 3,650 t for the current, unversioned booster (V3 per S15), nothing for Block 2. Web search 'Super Heavy Block 2 booster propellant capacity 3,400 t SpaceX': Wikipedia and its mirrors, Engadget and the SpaceX page only; the 3,400 t figure traces to the Wikipedia infobox (S1), which contradicts its own body, so it is not used. SPACEX_X_V3_LOAD (>5,000 t on the V3 stack) is V3 and combined, so it says nothing about Block 2. PAYLOAD_V3 gives no masses. FAA documents give envelopes only (FAA_EA2025 Table 2; FAA_KSC_EIS 2.1.2), as already logged."
-    next: "Lead not yet read: the Block 2-era SpaceX page (SPACEX_STARSHIP_20250530) probably has a SUPER HEAVY block beside the STARSHIP block that G-01 quoted. web.archive.org is blocked from this session (2026-12-13), so someone who can open it (Gemini or the production side) should read that block. vehicle.yaml's own plan (review R7-1, measure it from the Flight 7 webcast fill gauges) stands meanwhile."
+    next: "Done: the SUPER HEAVY block was read in the browser on 2026-12-22 (Gemini G-22 found it); vehicle.yaml uses the value."
 
   - path: ship.height_v4
     configuration: "V4 Ship (future vehicle; the product shows V3 only)"
