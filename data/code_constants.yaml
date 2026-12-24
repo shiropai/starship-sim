@@ -15,6 +15,8 @@ whole_file:
   core/src/env/us1976.rs: { kind: sourced, ref: "U.S. Standard Atmosphere 1976 (NOAA-S/T 76-1562) tables and constants; C09, C59" }
   core/src/bench.rs: { kind: numerical, ref: "Performance harness (C48): fixed workload, results are timings only" }
   core/src/determinism.rs: { kind: math, ref: "SplitMix64 and Box–Muller algorithm constants (C42)" }
+  core/src/env/sun.rs: { kind: sourced, ref: "NREL SPA, Reda & Andreas, NREL/TP-560-34302 (rev. Jan 2008): eqs. 4-47 constants and Tables A4.2, A4.3; C126_sun_spa checks Tables A4.1 and A5.1" }
+  core/src/env/sky.rs: { kind: sourced, ref: "Hansen-Travis (1974) and Bodhaine et al. (1999) Rayleigh optical depth formulas as printed in NOAA NEUBrew, Rayleigh optical depths used by Brewer (5/29/09), p. 1; C126_sun_sky checks its Table 1" }
 literals:
   core/src/acoustics/eldred.rs:
     "0.005": { count: 1, kind: sourced, ref: "NASA SP-8072 (1971) eq. 1, printed p. 28: factor on n F U_e; the note there assumes a conservative 1 % efficiency, and 0.005 = 0.01 x 1/2 of the mechanical power (C127, D-49)" }

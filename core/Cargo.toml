@@ -460,3 +460,11 @@ path = "../tests/checkpoints/C115_orbit_elements.rs"
 [[test]]
 name = "C116_stats_intervals"
 path = "../tests/checkpoints/C116_stats_intervals.rs"
+
+[[test]]
+name = "C126_sun_spa"
+path = "../tests/checkpoints/C126_sun_spa.rs"
+
+[[test]]
+name = "C126_sun_sky"
+path = "../tests/checkpoints/C126_sun_sky.rs"
