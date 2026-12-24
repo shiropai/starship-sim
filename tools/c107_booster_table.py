@@ -103,7 +103,7 @@ def table():
     return {
         'note': 'Super Heavy V3 tail first, engines off. NOT VALIDATED. Angles are away from tail-first flight. Coefficients on the area of the cylinder, 63.6 m2.',
         'flags': ['body: ends of an analog at Mach 0.6 to 3.48 only; every Mach number carries its own standing',
-                  'one shape: V, W and X are the same solid rocket booster', 'fins: sizes are photo estimates', 'fins: axial force not included',
+                  'one shape: V, W and X are the same solid rocket booster', 'fins: sizes are photo estimates', 'fins: axial force stands apart in fin_axial_result.json and has to be added; without it drag and trim are too small',
                   'fins: G3 and G4 are second hand', 'no hinge moment', 'fins and body do not influence each other apart from the upwash'],
         'body': body_part(),
         'axial': {'rule': 'least and most of the measured Mach numbers on both sides, main value interpolated; 0 to 10 deg; none above Mach 4.96',
