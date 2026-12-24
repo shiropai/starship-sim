@@ -1,5 +1,5 @@
-"""Inferred range of the force and moment of one Starship flap at 60 to 90 deg angle of attack below Mach 1.46 (C107 part 2b, section 4e of
-docs/findings/C107_2b_flap_method.md; rulings 83, 85). simulated, inferred, not validated: never a reference or a pass threshold.
+"""Inferred range of the force and moment of one Starship flap at 60 to 90 deg angle of attack, aft below Mach 1.46, forward below 1.96 (C107 part 2b, section 4e of
+docs/findings/C107_2b_flap_method.md; rulings 83, 85, 88). simulated, inferred, not validated: never a reference or a pass threshold.
 
 The two physical ends of c107_belly_flaps.py are only widened, by everything N1 and N4 measured outside them. Force and moment stand apart: any
 force of the range may go with any moment. No number for the Starship before the search (G-40) is on record and the supervisor has confirmed it.
@@ -15,8 +15,10 @@ import c107_belly_compare as compare
 import c107_belly_flaps as flaps
 import c107_belly_table as table
 
-TOP_MACH = compare.STEEP_MACHS[0]            # not included: from here on N4 measured without a stop
-WIDENING = ('N1 tail 0', 'N1 tail -20', 'N4 F2', 'N4 F3')          # fixed before anything was computed (ruling 85, point 4)
+SIDE_PANELS = ('N1 tail 0', 'N1 tail -20', 'N4 F2', 'N4 F3')       # fixed before anything was computed (ruling 85, point 4)
+LEANING_PANELS = ('N2 F2 30', 'N2 F6 30', 'N2 F7 30')               # most like the forward flap; they stopped at Mach 0.8 to 1.2 (ruling 88)
+TOP_MACH = {'aft': compare.STEEP_MACHS[0], 'forward': 1.96}         # not included: from here on the measured table answers
+WIDENING = {'aft': SIDE_PANELS, 'forward': SIDE_PANELS + LEANING_PANELS}
 LISTED_ONLY = ('N1 wing',)                   # how much wider it would be with this one is listed, not used
 FLAP_ANGLES = (0.0, 45.0, 60.0, 90.0)
 POSITIONS = 201                              # places on the model at which the moment is compared, then refined
@@ -88,17 +90,23 @@ def excesses(point, shares, lines_of=model_lines):
     return out
 
 
-def widening(points, shares, panels=WIDENING, lines_of=model_lines):
-    """The one group of all points of `panels` below TOP_MACH at 60 to 90 deg: least and most ratio, largest parts above and below. Nothing is
+def counts(which, mach):
+    """The points at Mach 1.96 itself widen the forward flap too: that can only make its range wider."""
+    return mach < TOP_MACH[which] or which == 'forward' and mach == TOP_MACH[which]
+
+
+def widening(points, shares, which, lines_of=model_lines):
+    """The one group of all points of WIDENING[which] at 60 to 90 deg: least and most ratio, largest parts above and below. Nothing is
     averaged or dropped; points without a moment widen the force only."""
+    panels = WIDENING[which]
     low, high = compare.ALPHA_BANDS[1]
-    used = [p for p in points if p['panel'] in panels and p['mach'] < TOP_MACH and low <= p['alpha'] <= high]
+    used = [p for p in points if p['panel'] in panels and counts(which, p['mach']) and low <= p['alpha'] <= high]
     if {p['panel'] for p in used} != set(panels):
         raise ValueError('a report of the group has no points')
     found = [excesses(p, shares, lines_of) for p in used]
     ratios = [f['ratio'] for f in found if f['ratio'] is not None]
     most = lambda kind: {s: tuple(max(f[kind][s][i] for f in found if f[kind]) for i in (0, 1)) for s in SCALES}
-    return {'points': len(used), 'without moment': sum(f['moment'] is None for f in found), 'without ratio': len(found) - len(ratios),
+    return {'which': which, 'points': len(used), 'without moment': sum(f['moment'] is None for f in found), 'without ratio': len(found) - len(ratios),
             'ratios': (min([1.0, *ratios]), max([1.0, *ratios])), 'force': most('force'), 'moment': most('moment')}
 
 
@@ -133,12 +141,14 @@ def search_record():
 
 def in_scope(which, mach, alpha, angle):
     low, high = compare.ALPHA_BANDS[1]
-    if which not in table.LIKE or not 0.0 < mach < TOP_MACH or not low <= alpha <= high or angle not in FLAP_ANGLES:
+    if which not in table.LIKE or not 0.0 < mach < TOP_MACH[which] or not low <= alpha <= high or angle not in FLAP_ANGLES:
         raise ValueError(f'{which} flap at {angle} deg, alpha {alpha} deg, Mach {mach}: outside the inferred range')
 
 
 def flap(found, by, size, which, mach, alpha):
     """Widened ranges [m2, m3] of one flap from the calculated ones {C_N, C_Y, station: (least, most)}."""
+    if by['which'] != which:
+        raise ValueError(f"the widening of the {by['which']} flap is not that of the {which} flap")
     scale = {'flap': max(map(abs, found['C_N'])), 'body': body_force(size['ship.diameter'] / 2, size['ship.height'], mach, alpha) / 2}
     both_ways = {**by, 'force': {s: (max(v),) * 2 for s, v in by['force'].items()}}          # nothing says which way the side force errs
     return {k: widened_force(v, by, scale) if k == 'C_N' else widened_force(v, both_ways, scale) if k == 'C_Y' else widened_moment(v, by, scale, size['ship.height'], which)

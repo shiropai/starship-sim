@@ -2,14 +2,15 @@
 
 NASA TR R-474 eq. 2.12 and 2.13 with both ends of the crossflow drag of section 2 of the method; C_A = C_A(0) cos^2 a (eq. 2.18).
 A point: {group, shape, mach, alpha, re (on the diameter), cn, sigma, and optionally x (centre of pressure from the nose, in lengths),
-ca, ca_zero (C_A of the same model and Mach number at zero angle), sigma_ca}. Ratios are MEASURED / CALCULATED.
+ca, ca_zero (C_A of the same model and Mach number at zero angle), sigma_ca}; sigma_small and sigma_ca_small are the smaller errors of the
+second judgement (ruling 88). Ratios are MEASURED / CALCULATED.
 """
 import math
 from collections import defaultdict
 
 import c107_ascent_formula as formula
 import c107_ascent_shapes as shapes
-from c107_belly_compare import CLEAR, ORDER, band, outside, verdict
+from c107_belly_compare import CLEAR, FEWEST, ORDER, band, outside, verdict
 
 MACH_BANDS = ((0.0, 0.8), (0.8, 1.2), (1.2, 2.86), (2.86, 5.0))
 ALPHA_BANDS = ((30.0, 60.0), (60.0, 90.0))
@@ -50,10 +51,10 @@ def critical_floor():
     return min(formula.slow_drag(first + (last - first) * i / (steps - 1))[0] for i in range(steps))
 
 
-def calculated(shape, mach, alpha, reynolds):
+def calculated(shape, mach, alpha, reynolds, crossflow=drag):
     """((C_N low, high), (centre least, most) from the nose in lengths)."""
     b = shape if isinstance(shape, dict) else shape_of(shape)
-    ends = formula.body_loads(b, mach, alpha, reynolds, crossflow=drag).values()
+    ends = formula.body_loads(b, mach, alpha, reynolds, crossflow=crossflow).values()
     return tuple(sorted(v[0] for v in ends)), tuple(sorted(v[1] / b['length'] for v in ends))
 
 
@@ -67,9 +68,14 @@ def row(point, value, sigma, pair, stations=None):
             'shift': outside(point['x'], stations) if clear and stations and 'x' in point else None}
 
 
-def normal_row(point):
-    pair, stations = calculated(point['shape'], point['mach'], point['alpha'], point['re'])
+def normal_row(point, crossflow=drag):
+    pair, stations = calculated(point['shape'], point['mach'], point['alpha'], point['re'], crossflow)
     return row(point, point['cn'], point['sigma'], pair, stations)
+
+
+def wide_row(point):
+    """With the wider upper ends of ruling 70: listed next to the result, report only."""
+    return normal_row(point, None)
 
 
 def axial_row(point):
@@ -92,33 +98,98 @@ def check(points):
             raise ValueError(f'outside the comparison: {p}')
 
 
-def analyse(points, make=normal_row):
-    """{(group, Mach band, angle band): verdict}; the V2 points below the limit appear as the group 'V2 low Re', report only."""
+def smaller_errors(point):
+    """The same point with the smaller of its two errors (ruling 88, section 2.5)."""
+    return {**point, **{k: point[f'{k}_small'] for k in ('sigma', 'sigma_ca') if k in point}}
+
+
+def worst_of(verdicts):
+    return max((v for v in verdicts if v in ORDER), key=ORDER.index, default='nothing to compare')
+
+
+def judge(points, make):
+    """One report in one cell: as a whole and at every single Mach number, each with the larger and the smaller error. Any stop holds;
+    the widest range and the largest shift of the centre count."""
+    runs = []
+    for version in (points, [smaller_errors(p) for p in points]):
+        rows = [make(p) for p in version]
+        by_mach = defaultdict(list)
+        for r in rows:
+            by_mach[r['mach']].append(r)
+        runs.append((verdict(rows), {m: verdict(v)['verdict'] for m, v in by_mach.items()}))
+    wholes = [w for w, _ in runs]
+    counted = [w for w in wholes if 'range' in w]
+    shifts = [abs(w['largest_shift']) for w in counted if w['largest_shift'] is not None]
+    return {'verdict': worst_of([v for w, single in runs for v in (w['verdict'], *single.values())]), 'whole': [w['verdict'] for w in wholes], 'by_mach': [single for _, single in runs],
+            'points': len(points), 'used': min(w['used'] for w in wholes), 'range': (min(w['range'][0] for w in counted), max(w['range'][1] for w in counted)) if counted else None,
+            'largest_shift': max(shifts) if shifts else None, 'only_no_contradiction': any(w['only_no_contradiction'] for w in counted)}
+
+
+def grouped(points):
     check(points)
     groups = defaultdict(list)
     for p in points:
-        groups[(p['group'] if deciding(p) else 'V2 low Re', *cell(p))].append(make(p))
+        groups[(p['group'] if deciding(p) else 'V2 low Re', *cell(p))].append(p)
+    return sorted(groups.items())
+
+
+def analyse(points, make=normal_row):
+    """{(group, Mach band, angle band): verdict}; the V2 points below the limit appear as the group 'V2 low Re', report only."""
+    return {key: {**judge(found, make), 'report_only': key[0] == 'V2 low Re'} for key, found in grouped(points)}
+
+
+def analyse_axial(points):
+    """As `analyse`, with the differences measured - calculated. At 60 to 90 deg the calculated value nears 0: no ratio, no verdict."""
     out = {}
-    for key, rows in sorted(groups.items()):
-        out[key] = {**verdict(rows), 'report_only': key[0] == 'V2 low Re'}
-        if make is axial_row:
-            out[key]['differences'] = (min(r['difference'] for r in rows), max(r['difference'] for r in rows))
+    for key, found in grouped(points):
+        differences = [axial_row(p)['difference'] for p in found]
+        judged = judge(found, axial_row) if key[2] == ALPHA_BANDS[0] else {'verdict': 'not checked', 'points': len(found)}
+        out[key] = {**judged, 'report_only': key[0] == 'V2 low Re', 'differences': (min(differences), max(differences))}
     return out
 
 
 def released(result):
-    """{(Mach band, angle band): what the Ship may use}: every report on its own; one stop closes the cell."""
+    """{(Mach band, angle band): what the Ship may use}: every report on its own; one stop closes the cell. Below Mach 0.8 the cell is report
+    only without FEWEST usable points of V2 beyond the critical Reynolds number (ruling 88, section 2.4)."""
     out = {}
     for m in MACH_BANDS:
         for a in ALPHA_BANDS:
             found = {k[0]: v for k, v in result.items() if k[1:] == (m, a) and not v['report_only']}
             held = {g: v for g, v in found.items() if v['verdict'] != 'nothing to compare'}
-            worst = max((v['verdict'] for v in held.values()), key=ORDER.index, default='nothing to compare')
-            entry = {'verdict': worst, 'sources': sorted({SOURCES[g] for g in held}), 'stopped_by': sorted(g for g, v in held.items() if v['verdict'] != 'usable')}
+            worst = worst_of([v['verdict'] for v in held.values()])
+            sources = sorted({SOURCES[g] for g in held})
+            entry = {'verdict': worst, 'sources': sources, 'stopped_by': sorted(g for g, v in held.items() if v['verdict'] != 'usable')}
             if worst == 'usable':
                 shifts = [v['largest_shift'] for v in held.values() if v['largest_shift'] is not None]
+                enough = m != MACH_BANDS[0] or held.get('V2', {'used': 0})['used'] >= FEWEST
                 entry |= {'ratios': (min(v['range'][0] for v in held.values()), max(v['range'][1] for v in held.values())),
-                          'shifts': (min(0.0, *shifts), max(0.0, *shifts)) if shifts else None,
+                          'shifts': (-max(shifts), max(shifts)) if shifts else None, 'single_shape': len(sources) == 1, 'report_only': not enough,
                           'only_no_contradiction': any(v['only_no_contradiction'] for v in held.values())}
             out[m, a] = entry
     return out
+
+
+def released_axial(result):
+    """{(Mach band, angle band): {verdict, ratios or None, differences}}: one stop at 30 to 60 deg closes that cell; above it only differences."""
+    out = {}
+    for key in sorted({k[1:] for k in result}):
+        found = [v for k, v in result.items() if k[1:] == key and not v['report_only']]
+        if not found:
+            continue
+        differences = min(v['differences'][0] for v in found), max(v['differences'][1] for v in found)
+        if key[1] == ALPHA_BANDS[1]:
+            out[key] = {'verdict': 'not checked', 'ratios': None, 'differences': differences}
+            continue
+        held = [v for v in found if v['verdict'] != 'nothing to compare']
+        worst = worst_of([v['verdict'] for v in held])
+        ratios = (min(v['range'][0] for v in held), max(v['range'][1] for v in held)) if worst == 'usable' else None
+        out[key] = {'verdict': worst, 'ratios': ratios, 'differences': differences}
+    return out
+
+
+def axial_output(value, entry):
+    """(least, most) of the axial force of the Ship from its calculated `value`: ratio or difference, whichever goes further out."""
+    if entry['verdict'] not in ('usable', 'not checked'):
+        raise ValueError(f"no axial force: {entry['verdict']}")
+    ends = [value + d for d in entry['differences']] + [value * r for r in entry['ratios'] or (1.0,)]
+    return min(ends), max(ends)

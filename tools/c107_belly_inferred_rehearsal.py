@@ -13,7 +13,7 @@ SIGMA = 0.02
 SIZE = {'ship.diameter': 2.0, 'ship.height': 12.0}          # made up
 ANY_RULING = min(p.name for p in inferred.RULINGS.glob('ruling-*.md'))     # some file that exists: made up like everything here
 GOOD_RECORD = {'searched': {'製作端': 'a', '規格端': 'b', 'Gemini': 'c'}, 'supervisor_confirmed': ANY_RULING}
-CONDITIONS = [(panel, mach, alpha) for panel in inferred.WIDENING for mach in (0.3, 0.6, 0.9, 1.2) for alpha in (62.0, 75.0, 88.0)]
+CONDITIONS = [(panel, mach, alpha) for panel in inferred.WIDENING['forward'] for mach in (0.3, 0.6, 0.9, 1.2) for alpha in (62.0, 75.0, 88.0)]
 PLAIN = {'C_N': (1.0, 4.0), 'C_Y': (-0.5, 0.5), 10.0: (-9.0, 3.0)}
 lines_of = functools.lru_cache(maxsize=None)(inferred.model_lines)
 
@@ -55,8 +55,8 @@ def main():
         good &= bool(holds)
         print('ok ' if holds else 'BAD', name, detail)
 
-    by_of = lambda points, lines=lines_of: inferred.widening(points, SHARES, lines_of=lines)
-    out_of = lambda by, which='aft', found=PLAIN: inferred.flap(found, by, SIZE, which, 0.6, 75.0)
+    by_of = lambda points, lines=lines_of, which='aft': inferred.widening(points, SHARES, which, lines_of=lines)
+    out_of = lambda by, which='aft', found=PLAIN: inferred.flap(found, {**by, 'which': which}, SIZE, which, 0.6, 75.0)
     holds = lambda outer, inner: outer[0] <= inner[0] + 1e-9 and outer[1] >= inner[1] - 1e-9
 
     same = lambda a, b: all(abs(x - y) < 1e-6 for x, y in zip(a, b))
@@ -80,7 +80,7 @@ def main():
     zero_low = lambda *c: ((0.0, 0.0), (0.4, -0.2))                                      # calculated force 0 to 0.4 sq in
     below = by_of([{**p, 'value': -0.5} for p in inside], zero_low)
     out = out_of(below)
-    expect('an end of the force at 0, measured clearly below: no ratio, but the range widens', below['without ratio'] == len(inside) and out['C_N'][0] < PLAIN['C_N'][0] - 0.1, f"{below['without ratio']} points, {out['C_N']}")
+    expect('an end of the force at 0, measured clearly below: no ratio, but the range widens', below['without ratio'] == below['points'] and out['C_N'][0] < PLAIN['C_N'][0] - 0.1, f"{below['without ratio']} points, {out['C_N']}")
     expect('without the excess that case would widen nothing', compare.widened(PLAIN['C_N'], below['ratios']) == PLAIN['C_N'])
 
     peak = inferred.largest_excess(0.0, 1.0, [(1.0, 0.0), (-1.0, 1.0)], (0.0, 1.0))     # gap 1 - max(x, 1 - x): 0 at both ends, 0.5 in the middle
@@ -98,13 +98,22 @@ def main():
         expect(f'ends {pair}: the old range stays inside', all(holds(v, pair) for v in out.values()))
     expect('1.5 of the upper end: ratio 1.5', abs(by_of(both)['ratios'][1] - 1.5) < 1e-6)
 
-    one = inside[:-1] + [{**inside[-1], 'station': inside[-1]['station'] - 0.5}]
+    last = max(i for i, p in enumerate(inside) if p['panel'] == 'N4 F3')
+    one = [{**p, 'station': p['station'] - 0.5} if i == last else p for i, p in enumerate(inside)]
     expect('a single point outside counts in full, no mean', by_of(one)['moment']['flap'][0] > 0.3, by_of(one)['moment']['flap'])
     wing = inside + [{**inside[0], 'panel': 'N1 wing', 'value': 99.0}, {**inside[0], 'mach': 1.46, 'value': 99.0}, {**inside[0], 'alpha': 59.0, 'value': 99.0}]
     expect('the wing of N1, Mach 1.46 and 59 deg are not used', by_of(wing) == by_of(inside))
     expect('a report without points is refused', refused(by_of, [p for p in inside if p['panel'] != 'N4 F3']))
     bare = [{k: v for k, v in p.items() if k != 'station'} if i % 2 else p for i, p in enumerate(ahead)]
-    expect('points without a moment widen the force only', by_of(bare)['without moment'] == len(bare) // 2)
+    expect('points without a moment widen the force only', by_of(bare)['without moment'] == sum('station' not in p for p in bare if p['panel'] in inferred.WIDENING['aft']))
+
+    leaning = [{**p, 'station': p['station'] - 0.4} if p['panel'] == 'N2 F6 30' else p for p in inside]
+    expect('a leaning panel outside: the forward flap widens, the aft flap does not', by_of(leaning) == by_of(inside) and by_of(leaning, which='forward')['moment']['flap'][0] > by_of(inside, which='forward')['moment']['flap'][0] + 0.1)
+    side = next(p for p in inside if p['panel'] == 'N4 F2')
+    count = lambda mach, which: by_of(inside + [{**side, 'mach': mach}], which=which)['points'] - by_of(inside, which=which)['points']
+    expect('N4 at Mach 1.46 and 1.96 counts for the forward flap only, 2.74 for neither', [count(m, w) for m in (1.46, 1.96, 2.74) for w in ('aft', 'forward')] == [0, 1, 0, 1, 0, 0])
+    expect('the forward flap needs the leaning panels', refused(lambda: by_of([p for p in inside if p['panel'] != 'N2 F7 30'], which='forward')) and by_of([p for p in inside if p['panel'] != 'N2 F7 30'])['points'] > 0)
+    expect('the widening of one flap is refused for the other', refused(inferred.flap, PLAIN, by_of(inside), SIZE, 'forward', 0.6, 75.0))
 
     records = (None, {}, {'searched': GOOD_RECORD['searched']}, *({**GOOD_RECORD, 'supervisor_confirmed': v} for v in ('yes', True, '', 'ruling-that-does-not-exist.md', '../reviews/' + ANY_RULING)), {**GOOD_RECORD, 'searched': {'製作端': 'a', '規格端': 'b', 'Duet': 'c'}},
                {**GOOD_RECORD, 'searched': {'製作端': 'a', 'Gemini': 'c'}}, {**GOOD_RECORD, 'searched': {'製作端': 'a', '規格端': '', 'Gemini': 'c'}})
@@ -112,7 +121,9 @@ def main():
     expect('there is no record now', inferred.search_record() is None)
     inferred.confirmed(GOOD_RECORD)
     expect('outside the scope is refused with a good record too', all(refused(inferred.starship, *q, 'filled', by, GOOD_RECORD) for q in (
-        ('aft', 1.46, 75.0, 90.0), ('aft', 0.6, 59.0, 90.0), ('aft', 0.6, 91.0, 90.0), ('aft', 0.6, 75.0, 30.0), ('aft', 0.0, 75.0, 90.0), ('wing', 0.6, 75.0, 90.0))))
+        ('aft', 1.46, 75.0, 90.0), ('forward', 1.96, 75.0, 90.0), ('aft', 0.6, 59.0, 90.0), ('aft', 0.6, 91.0, 90.0), ('aft', 0.6, 75.0, 30.0), ('aft', 0.0, 75.0, 90.0), ('wing', 0.6, 75.0, 90.0))))
+    inferred.in_scope('forward', 1.9, 75.0, 90.0)
+    expect('forward flap between Mach 1.46 and 1.96: in scope, refused without the record', refused(inferred.starship, 'forward', 1.7, 75.0, 90.0, 'filled', by, None))
     print('all as expected' if good else 'NOT as expected')
     return 0 if good else 1
 
