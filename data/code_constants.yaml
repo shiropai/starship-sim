@@ -271,6 +271,8 @@ literals:
     "299792458.0": { count: 1, kind: sourced, ref: "earth.yaml solar.c_light (C104 checks equality)" }
     "1.3271244004193938e20": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_sun (C104 checks equality)" }
     "4.902800066e12": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_moon (C104 checks equality)" }
+  core/src/time/scales.rs:
+    "32.184": { count: 1, kind: sourced, ref: "TT - TAI exactly, USNO Terrestrial Time (TT) page; data/reference/time/leap_seconds.yaml tt_minus_tai_s (C104 part 3, D-74)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual: []

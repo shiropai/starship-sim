@@ -1,0 +1,68 @@
+# D-74 (C104 part 3): TAI − UTC from 1972 January 1, copied row by row from the
+# IERS Earth Orientation Center file Leap_Second.dat. The table in
+# core/src/time/scales.rs (LEAP_SECONDS) must equal this list (C104_time_scales).
+source:
+  title: "Leap_Second.dat: Value of TAI-UTC in second"
+  publisher: "IERS Earth Orientation Center, Observatoire de Paris"
+  url: "https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat"
+  version: "Updated through IERS Bulletin 72 issued in July 2026"
+  expires: "28 June 2027 (file header: File expires on 28 June 2027)"
+  expires_mjd: 61584
+  retrieved: "2026-12-23T02:23:13Z"
+  sha256: "6cb6f5d4b819f2e568e25db4b0b26d89dedf031fdffb18bc94d40f4e94e268d7"
+bulletin_c:
+  title: "IERS Bulletin C 72, Information on UTC - TAI"
+  publisher: "IERS Earth Orientation Center, Observatoire de Paris"
+  date: "2026-07-06"
+  url: "https://datacenter.iers.org/data/latestVersion/bulletinC.txt"
+  retrieved: "2026-12-23T02:23:13Z"
+  sha256: "310e172eadacacca3adf92cb9bd646fcc0d6320e35e996a106d2644ede3b52f0"
+  states: "No leap second at the end of December 2026; UTC - TAI = -37 s from 2017 January 1, 0h UTC, until further notice"
+tt_minus_tai_s:
+  value: 32.184
+  status: sourced
+  source: "U.S. Naval Observatory, Astronomical Applications, Terrestrial Time (TT): TT = TAI + 32.184 seconds exactly"
+  url: "https://aa.usno.navy.mil/faq/TT"
+  read: "2026-12-23"
+jd_algorithm:
+  source: "Fliegel, H. F. and van Flandern, T. C. 1968, Communications of the ACM 11, 657, as printed by U.S. Naval Observatory, Converting Between Julian Dates and Gregorian Calendar Dates"
+  url: "https://aa.usno.navy.mil/faq/JD_formula"
+  read: "2026-12-23"
+# mjd: first UTC day the value holds; tai_minus_utc_s: TAI − UTC in seconds.
+rows:
+  - { mjd: 41317, date: "1972-01-01", tai_minus_utc_s: 10 }
+  - { mjd: 41499, date: "1972-07-01", tai_minus_utc_s: 11 }
+  - { mjd: 41683, date: "1973-01-01", tai_minus_utc_s: 12 }
+  - { mjd: 42048, date: "1974-01-01", tai_minus_utc_s: 13 }
+  - { mjd: 42413, date: "1975-01-01", tai_minus_utc_s: 14 }
+  - { mjd: 42778, date: "1976-01-01", tai_minus_utc_s: 15 }
+  - { mjd: 43144, date: "1977-01-01", tai_minus_utc_s: 16 }
+  - { mjd: 43509, date: "1978-01-01", tai_minus_utc_s: 17 }
+  - { mjd: 43874, date: "1979-01-01", tai_minus_utc_s: 18 }
+  - { mjd: 44239, date: "1980-01-01", tai_minus_utc_s: 19 }
+  - { mjd: 44786, date: "1981-07-01", tai_minus_utc_s: 20 }
+  - { mjd: 45151, date: "1982-07-01", tai_minus_utc_s: 21 }
+  - { mjd: 45516, date: "1983-07-01", tai_minus_utc_s: 22 }
+  - { mjd: 46247, date: "1985-07-01", tai_minus_utc_s: 23 }
+  - { mjd: 47161, date: "1988-01-01", tai_minus_utc_s: 24 }
+  - { mjd: 47892, date: "1990-01-01", tai_minus_utc_s: 25 }
+  - { mjd: 48257, date: "1991-01-01", tai_minus_utc_s: 26 }
+  - { mjd: 48804, date: "1992-07-01", tai_minus_utc_s: 27 }
+  - { mjd: 49169, date: "1993-07-01", tai_minus_utc_s: 28 }
+  - { mjd: 49534, date: "1994-07-01", tai_minus_utc_s: 29 }
+  - { mjd: 50083, date: "1996-01-01", tai_minus_utc_s: 30 }
+  - { mjd: 50630, date: "1997-07-01", tai_minus_utc_s: 31 }
+  - { mjd: 51179, date: "1999-01-01", tai_minus_utc_s: 32 }
+  - { mjd: 53736, date: "2006-01-01", tai_minus_utc_s: 33 }
+  - { mjd: 54832, date: "2009-01-01", tai_minus_utc_s: 34 }
+  - { mjd: 56109, date: "2012-07-01", tai_minus_utc_s: 35 }
+  - { mjd: 57204, date: "2015-07-01", tai_minus_utc_s: 36 }
+  - { mjd: 57754, date: "2017-01-01", tai_minus_utc_s: 37 }
+sofa_examples:
+  title: "SOFA Time Scale and Calendar Tools, software version 18, document revision 1.63 (C)"
+  publisher: "International Astronomical Union, Standards of Fundamental Astronomy (SOFA) Board"
+  date: "2023-05-31"
+  url: "https://www.iausofa.org/s/sofa_ts_c.pdf"
+  retrieved: "2026-12-23T05:19:30Z"
+  sha256: "3e2b54436fa6fabe686db76ff79f79fa21d4afcbdf4d13b1881c77728b74a1aa"
+  used: "Section 1.5 p. 3 (2010-07-24 11:18:07.318 UTC to TT 11:19:13.502), Section 4.4 p. 25 (2006-01-15 21:24:37.5 UTC to TAI 21:25:10.500000 and TT 21:25:42.684000), Section 2.3 p. 5 (JDN 2449444 at noon 1994 April 1); checked in tests/checkpoints/C104_time_scales.rs"
