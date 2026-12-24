@@ -1,5 +1,5 @@
 """The last check of why the second-order Euler runs stall (ruling 79). usage: run.py WORKDIR STAGE_A_WORKDIR
-Builds (build.sh), then D0 and D0p, D1 with D2, D2r; judge.py is asked after D0 and at the end. Needs the file WORKDIR/AGREED with the words and the
+Builds (build.sh), then D0 and D0p (and D0c if they are equal only at first, ruling 82), D1 with D2, D2r; judge.py is asked after D0 and at the end. Needs the file WORKDIR/AGREED with the words and the
 time of Nicholas's agreement. A file WORKDIR/STOP ends everything. MAX_HOURS counts building and solving over all calls; nothing is run twice."""
 import os
 import shutil
@@ -14,9 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MAX_HOURS, PATIENCE = 1.5, 5.0
 CASES = {   # program, environment, steps, starts from (stage A case or a case here)
     'D0': ('SU2_CFD_plain', {}, 200, 'A1w'), 'D0p': ('SU2_CFD_c107', {}, 200, 'A1w'),
-    'D1': ('SU2_CFD_c107', {'C107_HOLD': '41'}, 2000, 'C0w'), 'D2': ('SU2_CFD_c107', {'C107_STAY': '1'}, 4000, 'C0w'),
+    'D0c': ('SU2_CFD_c107', {}, 2000, 'C0w'), 'D1': ('SU2_CFD_c107', {'C107_HOLD': '41'}, 2000, 'C0w'), 'D2': ('SU2_CFD_c107', {'C107_STAY': '1'}, 4000, 'C0w'),
     'D2r': ('SU2_CFD_c107', {}, 2000, 'D2')}
-ROUNDS = (('D0', 'D0p'), ('D1', 'D2'), ('D2r',))       # at most two programs of one core
+ROUNDS = (('D1', 'D2'), ('D2r',))       # at most two programs of one core
 
 
 def config(text, steps):
@@ -56,6 +56,8 @@ def used_hours(work, add=0.0):
 
 
 def end(running):
+    if not running:
+        return
     for p in running.values():
         if p.poll() is None:
             os.killpg(p.pid, signal.SIGTERM) if p.args[0] == 'zsh' else p.terminate()
@@ -86,22 +88,35 @@ def watch(work, running):
             end(running)
 
 
+def together(work, stage_a, names):
+    left = [n for n in names if not os.path.exists(f'{work}/{n}/done')]
+    running = {}
+    try:
+        for n in left:
+            running[n] = start(work, stage_a, n)
+        watch(work, running)
+    finally:
+        end({n: p for n, p in running.items() if p.poll() is None})
+    for n in left:
+        open(f'{work}/{n}/done', 'w').close()
+
+
 def main(work, stage_a):
     if not os.path.exists(f'{work}/AGREED'):
         sys.exit('waits for the agreement of Nicholas: no file AGREED')
     signal.signal(signal.SIGTERM, lambda *_: sys.exit('ended by a signal'))
     with open(f'{work}/build.log', 'a') as log:
         watch(work, {'build': subprocess.Popen(['zsh', f'{HERE}/build.sh', work], stdout=log, stderr=log, start_new_session=True)})
+    together(work, stage_a, ('D0', 'D0p'))
+    verdict = judge.same_program(work, stage_a)
+    if verdict == 'different':
+        sys.exit('D0 differs from the original program within 20 steps: stop and look at the build (rulings 79, 82)')
+    if verdict == 'same at first':
+        together(work, stage_a, ('D0c',))
+        if not judge.control(work, stage_a):
+            sys.exit('the control D0c does not stall as C0w did: stop (ruling 82)')
     for names in ROUNDS:
-        left = [n for n in names if not os.path.exists(f'{work}/{n}/done')]
-        running = {}
-        for n in left:
-            running[n] = start(work, stage_a, n)
-        watch(work, running)
-        for n in left:
-            open(f'{work}/{n}/done', 'w').close()
-        if 'D0' in names and not judge.same_program(work, stage_a):
-            sys.exit('D0 differs from the original program: stop and look at the build (ruling 79)')
+        together(work, stage_a, names)
     judge.report(work, stage_a)
     print(f'{used_hours(work):.2f} hours used', flush=True)
 
