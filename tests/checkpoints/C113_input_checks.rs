@@ -2,8 +2,8 @@
 //! §16.9 C113, Duet D-06).
 //!
 //! Pass (fixed before running):
-//!  1. Table-driven: for every public function in `gnc::{ascent, ekf, entry,
-//!     entry3d}`, `physics::rigid_body` and `fluid::{pipe, settling, slosh}`
+//!  1. Table-driven: for every public function in `gnc::{ascent, attitude,
+//!     ekf, entry, entry3d}`, `physics::rigid_body` and `fluid::{pipe, settling, slosh}`
 //!     the checked `try_*` entry point is called with each numeric argument
 //!     replaced in turn by NaN, +∞, −∞, 0, −1, −10³⁰⁰ and +10³⁰⁰:
 //!       - NaN and ±∞ must return Err;
@@ -36,7 +36,7 @@ use starship_core::fluid::pipe::{try_friction_factor, try_pressure_drop};
 use starship_core::fluid::settling::reorientation::{try_burn_settling, try_leading_edge_accel, try_settle_time, try_ullage_velocity, try_weber, BurnSettling};
 use starship_core::fluid::settling::{try_bond_number, Settling, SettlingMonitor};
 use starship_core::fluid::slosh::{try_first_mode_omega, SloshPendulum};
-use starship_core::gnc::{ascent, ekf, entry, entry3d};
+use starship_core::gnc::{ascent, attitude, ekf, entry, entry3d};
 use starship_core::physics::rigid_body::{try_derivative, BodyDeriv, BodyState, Loads};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -298,6 +298,27 @@ fn apis() -> Vec<Api> {
         "ascent::try_orbit",
         &ascent_state_args(),
         |a| ascent::try_orbit(&ascent_state(a)).map(|o| vec![o.0, o.1, o.2]).map_err(e),
+    ));
+    // ---- gnc::attitude -----------------------------------------------------
+    v.push(api(
+        "attitude::try_gains",
+        &[("inertia", 2.0e9, Dom::Pos), ("aero_moment", 3.0e8, Dom::Any), ("control_moment", 2.5e9, Dom::Pos), ("omega", 0.6, Dom::Pos), ("zeta", 0.7, Dom::Pos)],
+        |a| attitude::try_gains(&attitude::Plant { inertia: a[0], aero_moment: a[1], control_moment: a[2] }, a[3], a[4]).map(|g| vec![g.proportional, g.derivative]).map_err(e),
+    ));
+    v.push(api(
+        "attitude::Actuator::try_step",
+        &[("frequency", 25.0, Dom::Pos), ("damping", 0.6, Dom::Pos), ("rate_limit", 0.14, Dom::Pos), ("angle_limit", 0.18, Dom::Pos), ("angle", 0.01, Dom::Any), ("rate", 0.02, Dom::Any), ("command", 0.05, Dom::Any), ("dt", 0.02, Dom::Pos)],
+        |a| {
+            attitude::Actuator { frequency: a[0], damping: a[1], rate_limit: a[2], angle_limit: a[3] }
+                .try_step(&attitude::ActuatorState { angle: a[4], rate: a[5] }, a[6], a[7])
+                .map(|s| vec![s.angle, s.rate])
+                .map_err(e)
+        },
+    ));
+    v.push(api(
+        "attitude::try_allocate",
+        &[("pitch", 0.02, Dom::Any), ("yaw", -0.05, Dom::Any), ("roll", 0.01, Dom::Any), ("limit", 0.18, Dom::Pos)],
+        |a| attitude::try_allocate(a[0], a[1], a[2], a[3]).map(|d| vec![d.pitch, d.yaw, d.roll]).map_err(e),
     ));
     // ---- gnc::ekf ----------------------------------------------------------
     let x_args = ekf_args()[..6].to_vec();
