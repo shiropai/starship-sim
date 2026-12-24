@@ -1,0 +1,4 @@
+# Inputs of tools/c111_stack_mass.py that are not read from data/vehicle.yaml or data/reference/c136/cg_inputs.yaml (C111 method, section 2.1).
+inputs:
+  ship_dry_mass_top: { value: 269072.0, unit: kg, status: derived, from: "data/reports/c112_ascent.json, inputs, 'ship dry mass kg': the largest that reaches orbit from its own hot staging" }
+  levels: { value: 21, unit: "1", status: design, from: "steps of the booster propellant from full to empty; the flight interpolates the masses, not the results" }
