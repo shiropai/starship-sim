@@ -57,12 +57,20 @@ impl L0Table {
 
     /// (thrust [N], mass flow [kg/s]) at throttle `tau` and ambient pressure
     /// `p_amb` [Pa]; `None` outside the table (no extrapolation).
+    #[inline(always)]
     pub fn eval(&self, tau: f64, p_amb: f64) -> Option<(f64, f64)> {
         let n = self.throttle.len();
         if tau < self.throttle[0] || tau > self.throttle[n - 1] {
             return None;
         }
-        let mut i = 0;
+        // The nodes are evenly spaced, so start at the estimated interval; the
+        // two loops then end at the first i with tau ≤ throttle[i + 1], the
+        // interval a search from 0 finds, whatever the estimate was (C48).
+        let estimate = (tau - self.throttle[0]) / (self.throttle[n - 1] - self.throttle[0]) * (n - 1) as f64;
+        let mut i = (estimate as usize).min(n - 2);
+        while i > 0 && !(tau > self.throttle[i]) {
+            i -= 1;
+        }
         while i + 2 < n && tau > self.throttle[i + 1] {
             i += 1;
         }
