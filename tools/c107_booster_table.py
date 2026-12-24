@@ -1,5 +1,5 @@
-"""Tables of Super Heavy flying tail first: axial force, grid fins, and the three cases of the landing burn (C107 part 2c, rulings 58, 60, 77, 80, 84).
-The body is not here: no Mach band is supported by measurements yet.
+"""Tables of Super Heavy flying tail first: axial force, grid fins, and the three cases of the landing burn (C107 part 2c, rulings 58, 60, 77, 80, 84, 86).
+The body is given as a rule with its ratios and labels (`c107_booster_ends.superheavy`, ruling 86), not as numbers: it needs the Reynolds number of the flight.
 
     python3 tools/c107_booster_table.py            (writes data/reference/c107/booster/superheavy_table.json)
 """
@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 import c107_booster as booster
+import c107_booster_ends as last
 import c107_booster_shapes as shapes
 from c107_booster_run import FOLDER, plain
 
@@ -78,6 +79,13 @@ def landing_burn(normal, moment, axial):
     return {'as without jets': (normal, moment, axial), 'none': (0.0, 0.0, 0.0), 'turned round, no axial force': (-normal, -moment, 0.0)}
 
 
+def body_part():
+    found = json.loads((FOLDER / 'ends_result.json').read_text())
+    steps = {'0.6-1.2': 1.0, 'above 1.2, below 1.9': 1.5, '1.9-3.48': 2.5}
+    return {'rule': 'c107_booster_ends.superheavy: eight cases, all have to agree; conclusions that rest on a report-only Mach number are report only',
+            'ratios': found['released'], 'centre moved by, body lengths': found['largest shift'], 'standing': {name: last.standing(m) for name, m in steps.items()}}
+
+
 def table():
     readings = json.loads((FOLDER / 'points.json').read_text())
     faces = json.loads((FOLDER / 'g3_fins_2_4.json').read_text())
@@ -94,9 +102,10 @@ def table():
             for name, facing in (('side', False), ('windward or leeward', True))}
     return {
         'note': 'Super Heavy V3 tail first, engines off. NOT VALIDATED. Angles are away from tail-first flight. Coefficients on the area of the cylinder, 63.6 m2.',
-        'flags': ['no body: normal force and moment of the body are not supported by measurements in any Mach band',
+        'flags': ['body: ends of an analog at Mach 0.6 to 3.48 only; every Mach number carries its own standing',
                   'one shape: V, W and X are the same solid rocket booster', 'fins: sizes are photo estimates', 'fins: axial force not included',
                   'fins: G3 and G4 are second hand', 'no hinge moment', 'fins and body do not influence each other apart from the upwash'],
+        'body': body_part(),
         'axial': {'rule': 'least and most of the measured Mach numbers on both sides, main value interpolated; 0 to 10 deg; none above Mach 4.96',
                   'least, main, most': axial, 'below Mach 0.4': axial_range(axial, 0.0, 0.0),
                   'below Mach 0.4, rule': 'analog and derived: main value of Mach 0.4, most of Mach 0.4 to 0.6, least of them times sqrt(1 - 0.4^2); Reynolds number, ground and tower not included'},

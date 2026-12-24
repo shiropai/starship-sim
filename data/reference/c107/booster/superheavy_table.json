@@ -1,7 +1,7 @@
 {
  "note": "Super Heavy V3 tail first, engines off. NOT VALIDATED. Angles are away from tail-first flight. Coefficients on the area of the cylinder, 63.6 m2.",
  "flags": [
-  "no body: normal force and moment of the body are not supported by measurements in any Mach band",
+  "body: ends of an analog at Mach 0.6 to 3.48 only; every Mach number carries its own standing",
   "one shape: V, W and X are the same solid rocket booster",
   "fins: sizes are photo estimates",
   "fins: axial force not included",
@@ -9,6 +9,45 @@
   "no hinge moment",
   "fins and body do not influence each other apart from the upwash"
  ],
+ "body": {
+  "rule": "c107_booster_ends.superheavy: eight cases, all have to agree; conclusions that rest on a report-only Mach number are report only",
+  "ratios": {
+   "0.0-0.8": [
+    1.0,
+    1.0
+   ],
+   "0.8-1.2": [
+    1.0,
+    1.3014
+   ],
+   "1.2-5.0": [
+    0.47,
+    1.6884
+   ]
+  },
+  "centre moved by, body lengths": {
+   "0.0-0.8": 0.0,
+   "0.8-1.2": 0.0085,
+   "1.2-5.0": 0.0434
+  },
+  "standing": {
+   "0.6-1.2": {
+    "report_only": false,
+    "at_most": "未驗證",
+    "label": "【類比】同一類外形、同一個風洞、沒看過的資料檢查過；沒有平頭圓柱的檢查"
+   },
+   "above 1.2, below 1.9": {
+    "report_only": true,
+    "at_most": "只報告",
+    "label": "模型在馬赫 1.5 比量測低，沒有通過"
+   },
+   "1.9-3.48": {
+    "report_only": false,
+    "at_most": "未驗證",
+    "label": "【類比】誤差若取小，規則會因為馬赫 1.5 而不放行整段；馬赫 1.9 以上各自都沒有停"
+   }
+  }
+ },
  "axial": {
   "rule": "least and most of the measured Mach numbers on both sides, main value interpolated; 0 to 10 deg; none above Mach 4.96",
   "least, main, most": {

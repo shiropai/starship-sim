@@ -29,13 +29,16 @@ ROOTS = {'filled': True, 'gap': False}
 # reports with fins at the place of the flap: the hinge of the aft flap is at 92 to 98 deg from the leeward line, that of the forward one at
 # 57 to 79 deg, which is 11 to 33 deg off the side as the fins N2 30
 LIKE = {'aft': ('N2 0', 'N3 wings', 'O', 'N4'), 'forward': ('N2 0', 'N2 30', 'N3 wings', 'O', 'N4')}
-# (flap, part): Mach numbers and flap angles. Forward flap below 60 deg: N2 30 stops at Mach 0.9 and 1.2, its next measurement is Mach 1.96
+# (flap, part): Mach numbers and flap angles. Forward flap: N2 30 stops at Mach 0.9 and 1.2 below and above 60 deg, its next measurement is
+# Mach 1.96; the fins of N4 stand at the side and cannot replace it (ruling 87)
 SCOPE = {('aft', 'shallow'): (0.6, 4.96, (90.0,)), ('forward', 'shallow'): (1.96, 4.96, (90.0,)),
-         ('aft', 'steep'): (*compare.STEEP_MACHS, compare.STEEP_ANGLES), ('forward', 'steep'): (*compare.STEEP_MACHS, compare.STEEP_ANGLES)}
+         ('aft', 'steep'): (*compare.STEEP_MACHS, compare.STEEP_ANGLES), ('forward', 'steep'): (1.96, 4.96, compare.STEEP_ANGLES)}
 NOTES = ('not validated: the two ends are up to several times apart, the measurements only do not contradict them',
          'N1 (two tails, alpha 56 to 86 deg, Mach 0.3 to 1.1) stopped on the point of attack and stays failed',
          'N4 stopped at Mach 0.6 to 1.2 above 60 deg; nothing is measured between Mach 1.2 and 1.46; its fins stand at a flap angle of 60 deg',
          'N4 at 50 to 60 deg and Mach 0.6: unusable (point of attack), beside the aft flap at 30 to 60 deg',
+         'forward flap from Mach 1.96 only: the fins like it (N2 30) stopped at Mach 0.8 to 1.2; at alpha 60 to 90 deg they have only 3 points at Mach 1.96 to 2.86 and '
+         'a single one above, which cannot be judged',
          'N2 and N4 come from one wind tunnel and one series', 'flap angles of 45 and 0 deg are not given', 'no hinge moment, no moving flap, no wake of the forward flap on the aft one')
 
 
@@ -158,7 +161,7 @@ def check(table):
         good &= bool(holds)
         print('ok ' if holds else 'BAD', name, detail)
     expect('nothing where the reports stop or nothing is measured', all(refused(lambda q=q: look_up(table, *q, 20.0)) for q in (
-        ('aft', 1.2, 70.0, 90.0), ('aft', 1.4, 70.0, 60.0), ('aft', 5.0, 70.0, 90.0), ('aft', 0.5, 40.0, 90.0), ('forward', 1.2, 40.0, 90.0), ('forward', 0.6, 40.0, 90.0),
+        ('aft', 1.2, 70.0, 90.0), ('aft', 1.4, 70.0, 60.0), ('aft', 5.0, 70.0, 90.0), ('aft', 0.5, 40.0, 90.0), ('forward', 1.2, 40.0, 90.0), ('forward', 0.6, 40.0, 90.0), ('forward', 1.5, 70.0, 90.0), ('forward', 1.9, 85.0, 60.0),
         ('aft', 2.0, 40.0, 60.0), ('aft', 2.0, 70.0, 45.0), ('aft', 2.0, 70.0, 0.0), ('forward', 2.0, 70.0, 45.0), ('aft', 2.0, 29.0, 90.0), ('aft', 2.0, 91.0, 90.0))))
     groups, size = json.loads((FOLDER / 'comparison.json').read_text())['assumed']['groups'], starship.dimensions()[0]
     area, diameter = math.pi * size['ship.diameter']**2 / 4, size['ship.diameter']

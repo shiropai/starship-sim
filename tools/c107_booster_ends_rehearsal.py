@@ -89,6 +89,8 @@ def main():
         return False
     expect('Super Heavy: refused below Mach 0.6, above 3.48, beyond 30 deg and where a band is withheld',
            refused(ranges, 1e7, 0.5, 10.0) and refused(ranges, 1e7, 3.6, 10.0) and refused(ranges, 1e7, 0.9, 31.0) and refused(slow, 1e7, 0.9, 10.0) and not refused(ranges, 1e7, 0.6, 10.0))
+    says = {m: ends.standing(m) for m in (0.6, 1.2, 1.21, 1.5, 1.89, 1.9, 3.48)}
+    expect('Mach above 1.2 and below 1.9 is report only, the rest at most unverified', [m for m, v in says.items() if v['report_only']] == [1.21, 1.5, 1.89] and all(v['label'] for v in says.values()))
     eight = ends.superheavy({b: (1.0, 1.0) for b in bands}, {b: 0.0 for b in bands}, 1e7, 0.6, 10.0)
     length, station = shapes.BOOSTER['length'], 0.3
     moments = [cn * (x / length - station) for cn, x in eight.values()]

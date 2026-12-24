@@ -16,6 +16,8 @@ from c107_belly_compare import band, verdict
 
 SEEN, CHECKS = ('V', 'W', 'X'), ('S', 'C6', 'C8')
 BANDS = {(0.0, 0.8): (0.6, 0.8), (0.8, 1.2): (0.8, 1.2), (1.2, 5.0): (1.2, 3.48)}    # band of the verdicts: Mach numbers it may be given out for
+ANALOG = '【類比】'
+FAILED_AT, SOUND_FROM = 1.2, 1.9                  # Mach numbers between which the band is report only (ruling 86)
 NEAR = 7.0                      # deg: a straight line through the points this close to the axis
 SLOPE_WITHIN, SLOPE_AT, SLOPE_POINTS = 10.0, 7.0, 5      # deg, deg: the slope near the axis against that of the ends (ruling 84)
 FAR_APART = 2.0                 # ends further apart: "no contradiction", never "agrees"
@@ -114,10 +116,21 @@ def released(results, single=None, slope=None):
     return out
 
 
+def standing(mach):
+    """What may be said about the body at this Mach number (ruling 86); goes with every output."""
+    if not BANDS[0.0, 0.8][0] <= mach <= BANDS[1.2, 5.0][1]:
+        raise ValueError(f'Mach {mach}: {booster.UNSUPPORTED}')
+    if mach <= FAILED_AT:
+        return {'report_only': False, 'at_most': '未驗證', 'label': ANALOG + '同一類外形、同一個風洞、沒看過的資料檢查過；沒有平頭圓柱的檢查'}
+    if mach < SOUND_FROM:
+        return {'report_only': True, 'at_most': '只報告', 'label': '模型在馬赫 1.5 比量測低，沒有通過'}
+    return {'report_only': False, 'at_most': '未驗證', 'label': ANALOG + '誤差若取小，規則會因為馬赫 1.5 而不放行整段；馬赫 1.9 以上各自都沒有停'}
+
+
 def superheavy(ranges, shifts, reynolds_per_m, mach, angle):
     """Eight (C_N, x from the engine end) of the plain cylinder of Super Heavy: the force of the engine end none or whole, with the low or the high
     crossflow drag, widened by the ratios, and the centre moved by the largest measured shift either way. The two ends alone do not hold the
-    largest and the least moment (ruling 84). Run all eight; different conclusions: report only."""
+    largest and the least moment (ruling 84). Run all eight; different conclusions: report only. Give `standing(mach)` with the result."""
     allowed = [ranges[part] for part, (low, high) in BANDS.items() if low <= mach <= high and part[0] < mach <= part[1]]
     if not allowed or allowed[0] == booster.UNSUPPORTED or not 0.0 <= angle <= booster.ANGLE_TOP:
         raise ValueError(f'Mach {mach}, {angle} deg: {booster.UNSUPPORTED}')

@@ -11,7 +11,8 @@ import c107_belly_inferred as inferred
 SHARES = (0.45, 0.70)            # made up: parts of the length
 SIGMA = 0.02
 SIZE = {'ship.diameter': 2.0, 'ship.height': 12.0}          # made up
-GOOD_RECORD = {'searched': {'製作端': 'a', '規格端': 'b', 'Gemini': 'c'}, 'supervisor_confirmed': True}
+ANY_RULING = min(p.name for p in inferred.RULINGS.glob('ruling-*.md'))     # some file that exists: made up like everything here
+GOOD_RECORD = {'searched': {'製作端': 'a', '規格端': 'b', 'Gemini': 'c'}, 'supervisor_confirmed': ANY_RULING}
 CONDITIONS = [(panel, mach, alpha) for panel in inferred.WIDENING for mach in (0.3, 0.6, 0.9, 1.2) for alpha in (62.0, 75.0, 88.0)]
 PLAIN = {'C_N': (1.0, 4.0), 'C_Y': (-0.5, 0.5), 10.0: (-9.0, 3.0)}
 lines_of = functools.lru_cache(maxsize=None)(inferred.model_lines)
@@ -105,7 +106,7 @@ def main():
     bare = [{k: v for k, v in p.items() if k != 'station'} if i % 2 else p for i, p in enumerate(ahead)]
     expect('points without a moment widen the force only', by_of(bare)['without moment'] == len(bare) // 2)
 
-    records = (None, {}, {'searched': GOOD_RECORD['searched']}, {**GOOD_RECORD, 'supervisor_confirmed': 'yes'}, {**GOOD_RECORD, 'searched': {'製作端': 'a', '規格端': 'b', 'Duet': 'c'}},
+    records = (None, {}, {'searched': GOOD_RECORD['searched']}, *({**GOOD_RECORD, 'supervisor_confirmed': v} for v in ('yes', True, '', 'ruling-that-does-not-exist.md', '../reviews/' + ANY_RULING)), {**GOOD_RECORD, 'searched': {'製作端': 'a', '規格端': 'b', 'Duet': 'c'}},
                {**GOOD_RECORD, 'searched': {'製作端': 'a', 'Gemini': 'c'}}, {**GOOD_RECORD, 'searched': {'製作端': 'a', '規格端': '', 'Gemini': 'c'}})
     expect('no Starship numbers without a complete search record', all(refused(inferred.starship, 'aft', 0.6, 75.0, 90.0, 'filled', by, r) for r in records))
     expect('there is no record now', inferred.search_record() is None)

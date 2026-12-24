@@ -22,6 +22,7 @@ FLAP_ANGLES = (0.0, 45.0, 60.0, 90.0)
 POSITIONS = 201                              # places on the model at which the moment is compared, then refined
 SCALES = ('flap', 'body')
 SEARCH_RECORD = table.FOLDER / 'low_speed_search.json'
+RULINGS = Path(__file__).resolve().parent.parent / 'docs/reviews'
 SEARCHERS, FEWEST_SEARCHERS = {'製作端', '規格端', 'Duet', 'Gemini'}, 3
 
 
@@ -117,9 +118,12 @@ def widened_moment(pair, by, scale, length, which):
 
 
 def confirmed(record):
-    """Refuses unless at least three have searched, Gemini among them, each with a record, and the supervisor has confirmed "not found"."""
+    """Refuses unless at least three have searched, Gemini among them, each with a record, and `supervisor_confirmed` names the
+    ruling in docs/reviews that confirms "not found" (ruling 87)."""
     searched = {who for who, where in (record or {}).get('searched', {}).items() if who in SEARCHERS and where}
-    if len(searched) < FEWEST_SEARCHERS or 'Gemini' not in searched or record.get('supervisor_confirmed') is not True:
+    ruling = (record or {}).get('supervisor_confirmed')
+    named = isinstance(ruling, str) and Path(ruling).name == ruling and ruling.startswith('ruling-') and (RULINGS / ruling).is_file()
+    if len(searched) < FEWEST_SEARCHERS or 'Gemini' not in searched or not named:
         raise ValueError('no inferred flap forces: the search is not on record or the supervisor has not confirmed it')
 
 

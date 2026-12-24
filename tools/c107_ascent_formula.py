@@ -124,15 +124,15 @@ def at_zero(shape, mach):
     return 2 * shape['base'] / shape['area'], shape['x_potential']
 
 
-def body_loads(shape, mach, alpha, reynolds):
-    """{end: (C_N, x of its centre)}; the centre at zero angle is that of the potential term."""
+def body_loads(shape, mach, alpha, reynolds, crossflow=None):
+    """{end: (C_N, x of its centre)}; the centre at zero angle is that of the potential term. `crossflow`: another `drag` (part 2b)."""
     a = math.radians(alpha)
     slope, x_zero = at_zero(shape, mach)
     potential = slope / 2 * math.sin(2 * a) * math.cos(a / 2)
     mach_n, re_n = mach * abs(math.sin(a)), max(reynolds * abs(math.sin(a)), 1.0)
     factor = eta(mach_n, shape['length'] / shape['diameter']) * shape['plan'] / shape['area'] * math.sin(a) * abs(math.sin(a))
     out = {}
-    for end, c in zip(ENDS, drag(mach_n, math.log10(re_n))):
+    for end, c in zip(ENDS, (crossflow or drag)(mach_n, math.log10(re_n))):
         cross = factor * c
         total = potential + cross
         centre = (potential * x_zero + cross * shape['x_plan']) / total if total else x_zero
