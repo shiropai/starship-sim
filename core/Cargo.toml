@@ -476,3 +476,7 @@ path = "../tests/checkpoints/C111_attitude_law.rs"
 [[test]]
 name = "C111_stack_aero"
 path = "../tests/checkpoints/C111_stack_aero.rs"
+
+[[test]]
+name = "C111_ascent_flight"
+path = "../tests/checkpoints/C111_ascent_flight.rs"

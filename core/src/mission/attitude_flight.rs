@@ -1,0 +1,518 @@
+//! C111: the ascent of the full stack with its attitude computed, from release
+//! to hot staging (docs/findings/C111_ascent_control_method.md; rulings 99
+//! and 101). Translation, thrust, axial force, throttle law, cutoff and staging are
+//! those of C112 (`mission::ascent`, `mission::programme`); added are the normal
+//! force of the stack, the turn of the engines and the rotation.
+//!
+//! Body axes: x̂ along the vehicle to the nose, ŷ in the pitch plane (down
+//! range), ẑ in the yaw plane. "Pitch, yaw" below are the components along ŷ
+//! and ẑ. A positive attitude error is the nose displaced from the reference
+//! towards ŷ (ẑ); a positive engine deflection turns the nose that way.
+//!
+//! Left out: change of the inertia and of the centre of mass within a step
+//! (−İω, jet damping, swinging engines: C106, D-27), bending (C106), slosh
+//! (C110), rolling moment of the air (no data), engine failure (C133, C139),
+//! start and shutdown (C109), force of the grid fins, actuators stalled by the load.
+
+use crate::aero::stack::{NormalForce, StackAero};
+use crate::aero::table::CoeffTable;
+use crate::check::{finite, finite_all, non_negative, positive, InputError};
+use crate::env::earth::{ecef_to_eci, enu_to_ecef, Geodetic, WGS84_OMEGA};
+use crate::env::flight::AirRelative;
+use crate::gnc::attitude::{try_allocate, try_gains, Actuator, ActuatorState, Gains, Plant};
+use crate::mission::ascent::{Ascent, Command};
+use crate::mission::booster::Phase;
+use crate::mission::programme::{Programme, ThrottleLaw};
+use crate::physics::{try_rk4_step, BodyDeriv, BodyState};
+use nalgebra::{Matrix3, Quaternion, Rotation3, UnitQuaternion, Vector2, Vector3};
+
+/// Mass properties against the propellant left in the booster [kg].
+#[derive(Clone, Debug)]
+pub struct MassProperties {
+    /// Height of the centre of mass above the base [m].
+    pub centre: CoeffTable,
+    /// Moments of inertia about it, across and along the vehicle [kg m²].
+    pub across: CoeffTable,
+    pub along: CoeffTable,
+    /// Distance of the centre of mass from the axis [m].
+    pub offset: CoeffTable,
+}
+
+/// The engines that swing.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Gimbal {
+    /// Engines that swing, before and after main engine cutoff.
+    pub engines: u32,
+    pub engines_after_meco: u32,
+    /// Mean distance of these engines from the axis, before and after [m].
+    pub roll_arm: f64,
+    pub roll_arm_after_meco: f64,
+    /// Height of the pivots above the base [m].
+    pub pivot: f64,
+    pub actuator: Actuator,
+}
+
+/// Damping moment of the air: +ρ V S max(κ_ℓ ℓ², κ_L L²) ω per plane, only
+/// between two Mach numbers. Positive κ drives the motion (the case of
+/// C107 part 2e); all zero is the other case.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Damping {
+    /// (pitch, yaw), with the distance from the centre of mass to the base.
+    pub by_arm: Vector2<f64>,
+    /// (pitch, yaw), with the length of the vehicle.
+    pub by_length: Vector2<f64>,
+    pub length: f64,
+    pub mach: [f64; 2],
+}
+
+/// The vehicle as it is flown.
+#[derive(Clone, Debug)]
+pub struct Truth {
+    pub aero: StackAero,
+    /// Constant offset of the body coefficient (pitch, yaw).
+    pub aero_offset: Vector2<f64>,
+    pub mass: MassProperties,
+    /// Direction in which the centre of mass lies off the axis (unit or zero).
+    pub offset_direction: Vector2<f64>,
+    /// Direction error of the thrust of all engines [rad] (pitch, yaw).
+    pub misalignment: Vector2<f64>,
+    pub damping: Damping,
+    pub gimbal: Gimbal,
+}
+
+/// The vehicle as the flight computer believes it to be.
+#[derive(Clone, Debug)]
+pub struct Nominal {
+    /// Slope C_Nα [1/rad] and C_Nα x [m/rad] against Mach number, per plane.
+    pub slope: [CoeffTable; 2],
+    pub slope_moment: [CoeffTable; 2],
+    pub mass: MassProperties,
+    pub pivot: f64,
+}
+
+/// The control law: frequency [rad/s], damping, share κ of the attitude gain
+/// given to the angle of attack (0 is the case that counts), factor on the
+/// gains (1; others for the checks) and control period [s].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Law {
+    pub omega: f64,
+    pub zeta: f64,
+    pub load_relief: f64,
+    pub gain_factor: Vector2<f64>,
+    pub period: f64,
+    /// Integration steps per control period.
+    pub substeps: u32,
+}
+
+/// Where the vehicle is told to point.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Reference {
+    /// The table of the programme (C112).
+    Table,
+    /// Vertical until `time` [s], then tipped by `angle` [rad] until the
+    /// Earth-relative velocity has turned as far, then along that velocity.
+    GravityTurn { time: f64, angle: f64 },
+}
+
+/// A discrete gust: speed [m/s] against height above the geoid [m], held at the
+/// ends of the table, in one direction (east, north, up; unit).
+#[derive(Clone, Debug)]
+pub struct GustShape {
+    pub speed: CoeffTable,
+    pub direction: Vector3<f64>,
+}
+
+impl GustShape {
+    pub fn try_at(&self, height: f64) -> Result<Vector3<f64>, InputError> {
+        finite("height", height)?;
+        let axis = &self.speed.axes[0];
+        let speed = self.speed.try_eval(&[height.clamp(axis[0], axis[axis.len() - 1])])?.ok_or(InputError::OutOfDomain("height"))?;
+        Ok(self.direction * speed)
+    }
+}
+
+/// Everything that stays the same during the flight.
+#[derive(Clone, Debug)]
+pub struct Setup {
+    pub ascent: Ascent,
+    pub programme: Programme,
+    pub reference: Reference,
+    pub engine_count: u32,
+    pub pad: Geodetic,
+    /// Stack without booster propellant [kg].
+    pub empty_stack: f64,
+    pub truth: Truth,
+    pub nominal: Nominal,
+    pub law: Law,
+    pub gust: Option<GustShape>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Ending {
+    HotStaging,
+    OutOfPropellant,
+    /// The angle of attack left the tables: the case failed.
+    OutsideTables,
+}
+
+/// What one control cycle saw, true values.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Cycle {
+    pub t: f64,
+    pub height: f64,
+    pub mach: f64,
+    pub dynamic_pressure: f64,
+    /// Angle of attack [deg] and attitude error [rad] (pitch, yaw).
+    pub alpha: Vector2<f64>,
+    pub error: Vector2<f64>,
+    pub rate: Vector2<f64>,
+    /// Deflection of the engines [rad] and the one that would balance the
+    /// steady moments at this moment.
+    pub deflection: Vector2<f64>,
+    pub trim: Vector2<f64>,
+    pub gains: [Gains; 2],
+}
+
+pub struct AttitudeFlight {
+    setup: Setup,
+    pub state: BodyState,
+    pub phase: Phase,
+    clear_speed: Option<f64>,
+    actuators: [ActuatorState; 3],
+    /// Command computed in the last cycle; it acts in this one.
+    waiting: Vector3<f64>,
+    cycles: u64,
+    ending: Option<Ending>,
+}
+
+/// Directions and speeds at one evaluation.
+struct Local {
+    up: Vector3<f64>,
+    along: Vector3<f64>,
+    ground_velocity: Vector3<f64>,
+}
+
+/// Engines at one evaluation: throttle, number, thrust of one [N], and those
+/// that swing with their arm for roll.
+struct Engines {
+    throttle: f64,
+    running: u32,
+    each: f64,
+    swinging: f64,
+    roll_arm: f64,
+}
+
+impl MassProperties {
+    fn at(table: &CoeffTable, propellant: f64) -> Result<f64, InputError> {
+        let axis = &table.axes[0];
+        table.try_eval(&[propellant.clamp(axis[0], axis[axis.len() - 1])])?.ok_or(InputError::OutOfDomain("propellant"))
+    }
+}
+
+/// Table value at `mach`, held outside its ends.
+fn held(table: &CoeffTable, mach: f64) -> Result<f64, InputError> {
+    MassProperties::at(table, mach)
+}
+
+impl Setup {
+    fn check(&self) -> Result<(), InputError> {
+        positive("empty_stack", self.empty_stack)?;
+        positive("control period", self.law.period)?;
+        non_negative("load relief", self.law.load_relief)?;
+        finite_all("gain factor", self.law.gain_factor.iter())?;
+        finite_all("misalignment", self.truth.misalignment.iter())?;
+        finite_all("offset direction", self.truth.offset_direction.iter())?;
+        let g = &self.truth.gimbal;
+        if self.law.substeps == 0 {
+            return Err(InputError::OutOfDomain("substeps"));
+        }
+        if g.engines == 0 || g.engines > self.engine_count || g.engines_after_meco == 0 || g.engines_after_meco > self.programme.engines_after_meco {
+            return Err(InputError::OutOfDomain("engines that swing"));
+        }
+        Ok(())
+    }
+
+    fn try_local(&self, t: f64, s: &BodyState, air: &AirRelative) -> Result<Local, InputError> {
+        let era = self.ascent.try_era(t)?;
+        let axes = enu_to_ecef(&air.position);
+        let (sin_az, cos_az) = (crate::math::sin(self.programme.azimuth), crate::math::cos(self.programme.azimuth));
+        Ok(Local {
+            up: ecef_to_eci(&(axes * Vector3::z()), era)?,
+            along: ecef_to_eci(&(axes * Vector3::new(sin_az, cos_az, 0.0)), era)?,
+            ground_velocity: s.v - Vector3::new(0.0, 0.0, WGS84_OMEGA).cross(&s.r),
+        })
+    }
+
+    /// The air with the gust added.
+    fn try_air(&self, t: f64, s: &BodyState) -> Result<AirRelative, InputError> {
+        let era = self.ascent.try_era(t)?;
+        let air = self.ascent.air.try_relative(&s.r, &s.v, era, &Vector3::zeros())?;
+        let Some(gust) = &self.gust else { return Ok(air) };
+        let extra = ecef_to_eci(&(enu_to_ecef(&air.position) * gust.try_at(air.at.height)?), era)?;
+        Ok(AirRelative { velocity_eci: air.velocity_eci - extra, ..air })
+    }
+
+    fn try_engines(&self, s: &BodyState, air: &AirRelative, phase: Phase) -> Result<Engines, InputError> {
+        let (stage, g) = (&self.ascent.stage, &self.truth.gimbal);
+        let after = matches!(phase, Phase::AfterCutoff { .. });
+        let running = if after { self.programme.engines_after_meco } else { self.engine_count };
+        let throttle = match self.programme.throttle {
+            ThrottleLaw::Full => stage.engine.throttle[stage.engine.throttle.len() - 1],
+            ThrottleLaw::HoldAcceleration(a) => stage.engine.throttle_for((a * s.m + stage.try_axial_force(air)?) / f64::from(running), air.at.pressure),
+        };
+        let (each, _) = stage.engine.eval(throttle, air.at.pressure).ok_or(InputError::OutOfDomain("throttle"))?;
+        let (swinging, roll_arm) = if after { (g.engines_after_meco, g.roll_arm_after_meco) } else { (g.engines, g.roll_arm) };
+        Ok(Engines { throttle, running, each, swinging: f64::from(swinging), roll_arm })
+    }
+
+    /// Direction the long axis is told to take (ECI, unit).
+    fn try_reference(&self, t: f64, local: &Local, clear_speed: Option<f64>) -> Result<Vector3<f64>, InputError> {
+        let tipped = |from_vertical: f64| crate::math::sin(from_vertical) * local.along + crate::math::cos(from_vertical) * local.up;
+        match self.reference {
+            Reference::Table => {
+                let pitch = self.programme.try_pitch(local.ground_velocity.norm(), clear_speed)?;
+                Ok(crate::math::cos(pitch) * local.along + crate::math::sin(pitch) * local.up)
+            }
+            Reference::GravityTurn { time, .. } if t < time => Ok(local.up),
+            Reference::GravityTurn { angle, .. } => {
+                let v = &local.ground_velocity;
+                let turned = v.norm() > 0.0 && crate::math::atan2(v.dot(&local.along), v.dot(&local.up)) >= angle;
+                Ok(if turned { v.normalize() } else { tipped(angle) })
+            }
+        }
+    }
+}
+
+/// Angle of attack [deg] (pitch, yaw) of a stream with these body components.
+fn angle_of_attack(v: &Vector3<f64>) -> Vector2<f64> {
+    let across = Vector2::new(-v.y, -v.z);
+    let size = across.norm();
+    if size > 0.0 { across * (crate::math::atan2(size, v.x).to_degrees() / size) } else { Vector2::zeros() }
+}
+
+/// Force [N] across the axis (pitch, yaw) and moments [N m]: roll, and the ones
+/// that turn the nose towards ŷ and ẑ.
+struct Across {
+    force: Vector2<f64>,
+    axial_loss: f64,
+    roll: f64,
+    moment: Vector2<f64>,
+}
+
+impl AttitudeFlight {
+    /// On the pad at T+0, upright, with full tanks, released at the first step.
+    pub fn try_new(setup: Setup, booster_propellant: f64) -> Result<Self, InputError> {
+        setup.check()?;
+        positive("booster_propellant", booster_propellant)?;
+        let held = setup.ascent.try_held(&setup.pad, setup.empty_stack + booster_propellant, 0.0)?;
+        let air = setup.try_air(0.0, &held)?;
+        let local = setup.try_local(0.0, &held, &air)?;
+        let axes = Matrix3::from_columns(&[local.up, local.along, local.up.cross(&local.along)]);
+        let q = UnitQuaternion::from_rotation_matrix(&Rotation3::from_matrix_unchecked(axes)).into_inner();
+        // it turns with the Earth until release
+        let w = axes.transpose() * Vector3::new(0.0, 0.0, WGS84_OMEGA);
+        Ok(Self { setup, state: BodyState { q, w, ..held }, phase: Phase::Rising, clear_speed: None, actuators: [ActuatorState::default(); 3], waiting: Vector3::zeros(), cycles: 0, ending: None })
+    }
+
+    pub fn time(&self) -> f64 {
+        self.cycles as f64 * self.setup.law.period
+    }
+
+    pub fn setup(&self) -> &Setup {
+        &self.setup
+    }
+
+    pub fn ending(&self) -> Option<Ending> {
+        self.ending
+    }
+
+    pub fn propellant(&self) -> f64 {
+        self.state.m - self.setup.empty_stack
+    }
+
+    fn rotation(s: &BodyState) -> Matrix3<f64> {
+        UnitQuaternion::from_quaternion(s.q).to_rotation_matrix().into_inner()
+    }
+
+    /// Coefficients of the air on the true vehicle; None outside the tables.
+    fn try_aero(&self, axes: &Matrix3<f64>, air: &AirRelative) -> Result<Option<(NormalForce, Vector2<f64>)>, InputError> {
+        let body = axes.transpose() * air.velocity_eci;
+        let alpha = angle_of_attack(&body);
+        let mach = air.velocity_eci.norm() / air.at.speed_of_sound;
+        Ok(self.setup.truth.aero.try_eval(mach, &alpha, &self.setup.truth.aero_offset)?.map(|n| (n, alpha)))
+    }
+
+    /// Moments that act without any deflection, and the moment per radian of it.
+    fn try_steady(&self, s: &BodyState, air: &AirRelative, engines: &Engines, aero: &NormalForce) -> Result<(Vector2<f64>, f64), InputError> {
+        let (truth, propellant) = (&self.setup.truth, s.m - self.setup.empty_stack);
+        let centre = MassProperties::at(&truth.mass.centre, propellant)?;
+        let arm = centre - truth.gimbal.pivot;
+        let thrust = f64::from(engines.running) * engines.each;
+        let axial = self.setup.ascent.stage.try_axial_force(air)?;
+        let area = self.setup.ascent.stage.reference_area;
+        let offset = truth.offset_direction * MassProperties::at(&truth.mass.offset, propellant)?;
+        let moment = aero.about(centre) * (air.dynamic_pressure() * area) + offset * (thrust - axial) + truth.misalignment.map(crate::math::sin) * (thrust * arm);
+        Ok((moment, engines.swinging * engines.each * arm))
+    }
+
+    fn try_across(&self, s: &BodyState, air: &AirRelative, engines: &Engines, aero: &NormalForce, d: &Vector3<f64>) -> Result<Across, InputError> {
+        let truth = &self.setup.truth;
+        let (steady, per_radian) = self.try_steady(s, air, engines, aero)?;
+        let (turned, swung) = (Vector2::new(crate::math::sin(d.x), crate::math::sin(d.y)), engines.swinging * engines.each);
+        let thrust = f64::from(engines.running) * engines.each;
+        let force = aero.force * (air.dynamic_pressure() * self.setup.ascent.stage.reference_area) - turned * swung - truth.misalignment.map(crate::math::sin) * thrust;
+        Ok(Across { force, axial_loss: swung * (1.0 - crate::math::cos(d.norm())), roll: swung * engines.roll_arm * crate::math::sin(d.z), moment: steady + turned * per_radian + self.try_damping(s, air)? })
+    }
+
+    fn try_damping(&self, s: &BodyState, air: &AirRelative) -> Result<Vector2<f64>, InputError> {
+        let (d, speed) = (&self.setup.truth.damping, air.velocity_eci.norm());
+        let mach = speed / air.at.speed_of_sound;
+        if mach < d.mach[0] || mach > d.mach[1] {
+            return Ok(Vector2::zeros());
+        }
+        let arm = MassProperties::at(&self.setup.truth.mass.centre, s.m - self.setup.empty_stack)?;
+        let size = |k: usize| (d.by_arm[k] * arm * arm).max(d.by_length[k] * d.length * d.length);
+        let scale = air.at.air.density * speed * self.setup.ascent.stage.reference_area;
+        Ok(Vector2::new(size(0) * s.w.z, -size(1) * s.w.y) * scale)
+    }
+
+    /// Rate of change with the engines at `d` (pitch, yaw, roll) [rad]; None
+    /// outside the aerodynamic tables.
+    fn try_rate(&self, t: f64, s: &BodyState, d: &Vector3<f64>) -> Result<Option<BodyDeriv>, InputError> {
+        let air = self.setup.try_air(t, s)?;
+        let axes = Self::rotation(s);
+        let Some((aero, _)) = self.try_aero(&axes, &air)? else { return Ok(None) };
+        let engines = self.setup.try_engines(s, &air, self.phase)?;
+        let across = self.try_across(s, &air, &engines, &aero, d)?;
+        let along = self.setup.ascent.try_rate(t, s, &air, &Command { axis: axes.column(0).into(), throttle: engines.throttle, engines: engines.running })?;
+        let extra = axes * Vector3::new(-across.axial_loss, across.force.x, across.force.y);
+        let propellant = s.m - self.setup.empty_stack;
+        let mass = &self.setup.truth.mass;
+        let wide = MassProperties::at(&mass.across, propellant)?;
+        let inertia = Vector3::new(MassProperties::at(&mass.along, propellant)?, wide, wide);
+        let torque = Vector3::new(across.roll, -across.moment.y, across.moment.x);
+        let dw = (torque - s.w.cross(&inertia.component_mul(&s.w))).component_div(&inertia);
+        let dq = s.q * Quaternion::from_parts(0.0, s.w) * 0.5;
+        Ok(Some(BodyDeriv { dv: along.dv + extra / s.m, dq, dw, ..along }))
+    }
+
+    /// The flight computer: the command for the next cycle and what it saw.
+    fn try_cycle(&self) -> Result<Option<(Vector3<f64>, Cycle)>, InputError> {
+        let (t, s, law) = (self.time(), &self.state, &self.setup.law);
+        let air = self.setup.try_air(t, s)?;
+        let axes = Self::rotation(s);
+        let Some((aero, alpha)) = self.try_aero(&axes, &air)? else { return Ok(None) };
+        let local = self.setup.try_local(t, s, &air)?;
+        let engines = self.setup.try_engines(s, &air, self.phase)?;
+        let reference = axes.transpose() * self.setup.try_reference(t, &local, self.clear_speed)?;
+        let error = angle_of_attack(&reference) * core::f64::consts::PI / 180.0;
+        let rate = Vector2::new(s.w.z, -s.w.y);
+        let mach = air.velocity_eci.norm() / air.at.speed_of_sound;
+        let gains = self.try_schedule(mach, air.dynamic_pressure(), &engines)?;
+        let ask = |k: usize| {
+            let g = &gains[k];
+            let mixed = (1.0 - law.load_relief) * error[k] + law.load_relief * alpha[k].to_radians();
+            Gains { proportional: g.proportional * law.gain_factor.x, derivative: g.derivative * law.gain_factor.y }.command(mixed, rate[k])
+        };
+        let roll = self.try_roll_command(&engines)?;
+        let limit = self.setup.truth.gimbal.actuator.angle_limit;
+        let command = try_allocate(ask(0), ask(1), roll, limit)?;
+        let (steady, per_radian) = self.try_steady(s, &air, &engines, &aero)?;
+        let seen = Cycle { t, height: air.at.height, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, gains };
+        Ok(Some((Vector3::new(command.pitch, command.yaw, command.roll), seen)))
+    }
+
+    /// Gains of both planes from the nominal vehicle (method, section 3).
+    fn try_schedule(&self, mach: f64, pressure: f64, engines: &Engines) -> Result<[Gains; 2], InputError> {
+        let (n, law) = (&self.setup.nominal, &self.setup.law);
+        let centre = MassProperties::at(&n.mass.centre, self.propellant())?;
+        let inertia = MassProperties::at(&n.mass.across, self.propellant())?;
+        let scale = pressure * self.setup.ascent.stage.reference_area;
+        let gains = |k: usize| -> Result<Gains, InputError> {
+            let aero_moment = scale * (held(&n.slope_moment[k], mach)? - centre * held(&n.slope[k], mach)?);
+            try_gains(&Plant { inertia, aero_moment, control_moment: engines.swinging * engines.each * (centre - n.pivot) }, law.omega, law.zeta)
+        };
+        Ok([gains(0)?, gains(1)?])
+    }
+
+    /// Roll is held at rest with the same frequency and damping; its error is
+    /// the roll rate and the angle turned since release is not corrected.
+    fn try_roll_command(&self, engines: &Engines) -> Result<f64, InputError> {
+        let along = MassProperties::at(&self.setup.nominal.mass.along, self.propellant())?;
+        let law = &self.setup.law;
+        let gains = try_gains(&Plant { inertia: along, aero_moment: 0.0, control_moment: engines.swinging * engines.each * engines.roll_arm }, law.omega, law.zeta)?;
+        Ok(gains.command(0.0, self.state.w.x))
+    }
+
+    /// One control period. The command of the cycle before acts in it (a delay
+    /// of one period). None once the flight has ended.
+    pub fn try_cycle_step(&mut self) -> Result<Option<Cycle>, InputError> {
+        if self.ending.is_some() {
+            return Ok(None);
+        }
+        let Some((next, seen)) = self.try_cycle()? else {
+            self.ending = Some(Ending::OutsideTables);
+            return Ok(None);
+        };
+        let command = self.waiting;
+        let dt = self.setup.law.period / f64::from(self.setup.law.substeps);
+        for i in 0..self.setup.law.substeps {
+            if !self.try_substep(self.time() + f64::from(i) * dt, &command, dt)? {
+                self.ending = Some(Ending::OutsideTables);
+                return Ok(Some(seen));
+            }
+        }
+        self.waiting = next;
+        self.cycles += 1;
+        self.try_update_phase()?;
+        Ok(Some(seen))
+    }
+
+    /// False when the flight left the tables. The engines move linearly between
+    /// the ends of the actuator step.
+    fn try_substep(&mut self, t: f64, command: &Vector3<f64>, dt: f64) -> Result<bool, InputError> {
+        let actuator = &self.setup.truth.gimbal.actuator;
+        let mut after = self.actuators;
+        for (k, a) in after.iter_mut().enumerate() {
+            *a = actuator.try_step(&self.actuators[k], command[k], dt)?;
+        }
+        let angles = |a: &[ActuatorState; 3]| Vector3::new(a[0].angle, a[1].angle, a[2].angle);
+        let (from, to) = (angles(&self.actuators), angles(&after));
+        let mut inside = true;
+        let still = BodyDeriv { dr: Vector3::zeros(), dv: Vector3::zeros(), dq: Quaternion::from_parts(0.0, Vector3::zeros()), dw: Vector3::zeros(), dm: 0.0 };
+        let next = try_rk4_step(t, &self.state, dt, |at, s| -> Result<BodyDeriv, InputError> {
+            let rate = self.try_rate(at, s, &(from + (to - from) * ((at - t) / dt)))?;
+            inside &= rate.is_some();
+            Ok(rate.unwrap_or(still))
+        })?;
+        if inside {
+            self.state = next;
+            self.actuators = after;
+        }
+        Ok(inside)
+    }
+
+    fn try_update_phase(&mut self) -> Result<(), InputError> {
+        let (t, programme) = (self.time(), &self.setup.programme);
+        if self.propellant() <= 0.0 {
+            self.phase = Phase::OutOfPropellant;
+            self.ending = Some(Ending::OutOfPropellant);
+            return Ok(());
+        }
+        let air = self.setup.try_air(t, &self.state)?;
+        let speed = self.setup.try_local(t, &self.state, &air)?.ground_velocity.norm();
+        match self.phase {
+            Phase::Rising if air.position.h - self.setup.pad.h >= programme.tower_clear_height => {
+                self.clear_speed = Some(speed);
+                self.phase = Phase::Pitching;
+            }
+            Phase::Pitching if speed >= programme.meco_speed => self.phase = Phase::AfterCutoff { since: t },
+            Phase::AfterCutoff { since } if t - since >= programme.meco_to_staging => {
+                self.phase = Phase::HotStaging;
+                self.ending = Some(Ending::HotStaging);
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+}
