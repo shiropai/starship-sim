@@ -15,5 +15,5 @@ inputs:
   dry_mass_top_v3: { value: 277334.0, unit: kg, status: derived, from: "data/reports/c49_dry_mass_range.json, largest that reaches orbit" }
   dry_mass_dlr: { value: 126000.0, unit: kg, status: analog, from: "ship.dry_mass_dlr_v2_model; extra case, not an estimate" }
   engine_length: { value: 3.1, unit: m, status: unofficial, from: "raptor.raptor2 length (Wikipedia S3); the mass of an engine lies between its exit and its top" }
-  skin_mass_per_area: { value: 30.92, unit: kg/m^2, status: unofficial, from: "1,600 kg per ring of 9 m x 1.83 m, Wikipedia SpaceX Starship (spacecraft), read 2026-12-24" }
+  skin_mass_per_area: { value: 30.92, unit: kg/m^2, status: unofficial, from: "1,600 kg per ring of 9 m x 1.83 m, Wikipedia SpaceX Starship (spacecraft), fixed version 1391196527 of 2026-12-12" }
   tile_mass: { value: 10400.0, unit: kg, status: analog, from: "DLR (Herberhold et al. 2025) section 2.1.4: tiles, mat, pins and 15 % margin for the V1 Ship" }

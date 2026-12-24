@@ -488,7 +488,7 @@ reference:
   - path: data/reference/c136
     kind: directory
     items:
-      - { id: c136_wikipedia_starship_spacecraft, title: "Wikipedia: SpaceX Starship (spacecraft), mass of one steel ring and place of the header tanks", url: "https://en.wikipedia.org/wiki/SpaceX_Starship_(spacecraft)", used_in: [data/reference/c136/cg_inputs.yaml], rights: { status: 待查證, reason: "維基百科的授權頁這次沒有讀；repo 只存一個數字與一句改寫的事實（2026-12-24）。" }, attribution: web }
+      - { id: c136_wikipedia_starship_spacecraft, title: "Wikipedia: SpaceX Starship (spacecraft), mass of one steel ring and place of the header tanks, fixed version of 2026-12-12", url: "https://en.wikipedia.org/w/index.php?oldid=1391196527", used_in: [data/reference/c136/cg_inputs.yaml], rights: { status: 待查證, reason: "維基百科的授權頁這次沒有讀；repo 只存一個數字與一句改寫的事實（2026-12-24）。" }, attribution: web }
 
   - path: data/reference/mass_properties
     kind: directory

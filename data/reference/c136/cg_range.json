@@ -1,13 +1,14 @@
 {
  "note": "Range, not an estimate. Fixed before any trim result. x from the engine end, z away from the windward side.",
  "flags": [
-  "spread layer is inferred",
-  "lower dry mass: six engines only, a bound for calculation, not a possible Ship",
+  "spread layer is inferred and has to be run; strict layer is listed only",
+  "strict layer, lower dry mass: six engines only, a bound for calculation, not a possible Ship",
   "position of the V3 header tanks not found"
  ],
  "cases": [
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 9780.0,
    "main_tank_residual": 0.0,
    "layer": "strict",
@@ -17,12 +18,13 @@
     38.669
    ],
    "z": [
-    -3.49,
-    3.49
+    -3.421,
+    3.421
    ]
   },
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 126000.0,
    "main_tank_residual": 0.0,
    "layer": "strict",
@@ -32,12 +34,13 @@
     48.537
    ],
    "z": [
-    -4.238,
-    4.238
+    -4.22,
+    4.22
    ]
   },
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 261162.0,
    "main_tank_residual": 0.0,
    "layer": "strict",
@@ -47,27 +50,29 @@
     50.139
    ],
    "z": [
-    -4.359,
-    4.359
+    -4.349,
+    4.349
    ]
   },
   {
    "ship": "Block 2",
-   "dry_mass": 9780.0,
+   "engines": 9780.0,
+   "dry_mass": 62676.724,
    "main_tank_residual": 0.0,
    "layer": "spread",
-   "entry_mass": 40780.0,
+   "entry_mass": 93676.724,
    "x": [
-    32.124,
-    38.669
+    27.759,
+    30.608
    ],
    "z": [
-    -3.421,
+    -1.807,
     0.0
    ]
   },
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 126000.0,
    "main_tank_residual": 0.0,
    "layer": "spread",
@@ -77,12 +82,13 @@
     36.585
    ],
    "z": [
-    -1.078,
-    0.0
+    -2.234,
+    1.155
    ]
   },
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 261162.0,
    "main_tank_residual": 0.0,
    "layer": "spread",
@@ -92,12 +98,13 @@
     40.675
    ],
    "z": [
-    -0.579,
-    0.0
+    -2.526,
+    1.946
    ]
   },
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 9780.0,
    "main_tank_residual": 70000.0,
    "layer": "strict",
@@ -107,12 +114,13 @@
     39.897
    ],
    "z": [
-    -4.128,
-    4.128
+    -4.103,
+    4.103
    ]
   },
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 126000.0,
    "main_tank_residual": 70000.0,
    "layer": "strict",
@@ -122,12 +130,13 @@
     46.093
    ],
    "z": [
-    -4.319,
-    4.319
+    -4.306,
+    4.306
    ]
   },
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 261162.0,
    "main_tank_residual": 70000.0,
    "layer": "strict",
@@ -137,27 +146,29 @@
     48.298
    ],
    "z": [
-    -4.386,
-    4.386
+    -4.378,
+    4.378
    ]
   },
   {
    "ship": "Block 2",
-   "dry_mass": 9780.0,
+   "engines": 9780.0,
+   "dry_mass": 62676.724,
    "main_tank_residual": 70000.0,
    "layer": "spread",
-   "entry_mass": 110780.0,
+   "entry_mass": 163676.724,
    "x": [
-    14.272,
-    33.974
+    17.543,
+    30.878
    ],
    "z": [
-    -4.103,
+    -2.959,
     0.0
    ]
   },
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 126000.0,
    "main_tank_residual": 70000.0,
    "layer": "spread",
@@ -167,12 +178,13 @@
     34.936
    ],
    "z": [
-    -2.133,
-    0.0
+    -2.933,
+    0.799
    ]
   },
   {
    "ship": "Block 2",
+   "engines": 9780.0,
    "dry_mass": 261162.0,
    "main_tank_residual": 70000.0,
    "layer": "spread",
@@ -182,12 +194,13 @@
     38.851
    ],
    "z": [
-    -1.337,
-    0.0
+    -2.907,
+    1.57
    ]
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 9150.0,
    "main_tank_residual": 0.0,
    "layer": "strict",
@@ -203,6 +216,7 @@
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 126000.0,
    "main_tank_residual": 0.0,
    "layer": "strict",
@@ -218,6 +232,7 @@
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 277334.0,
    "main_tank_residual": 0.0,
    "layer": "strict",
@@ -233,21 +248,23 @@
   },
   {
    "ship": "V3",
-   "dry_mass": 9150.0,
+   "engines": 9150.0,
+   "dry_mass": 62046.724,
    "main_tank_residual": 0.0,
    "layer": "spread",
-   "entry_mass": 40150.0,
+   "entry_mass": 93046.724,
    "x": [
-    32.809,
-    39.227
+    28.025,
+    30.794
    ],
    "z": [
-    -3.474,
+    -1.819,
     0.0
    ]
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 126000.0,
    "main_tank_residual": 0.0,
    "layer": "spread",
@@ -257,12 +274,13 @@
     36.754
    ],
    "z": [
-    -1.078,
-    0.0
+    -2.245,
+    1.167
    ]
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 277334.0,
    "main_tank_residual": 0.0,
    "layer": "spread",
@@ -272,12 +290,13 @@
     41.011
    ],
    "z": [
-    -0.549,
-    0.0
+    -2.549,
+    2.0
    ]
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 9150.0,
    "main_tank_residual": 70000.0,
    "layer": "strict",
@@ -293,6 +312,7 @@
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 126000.0,
    "main_tank_residual": 70000.0,
    "layer": "strict",
@@ -308,6 +328,7 @@
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 277334.0,
    "main_tank_residual": 70000.0,
    "layer": "strict",
@@ -323,21 +344,23 @@
   },
   {
    "ship": "V3",
-   "dry_mass": 9150.0,
+   "engines": 9150.0,
+   "dry_mass": 62046.724,
    "main_tank_residual": 70000.0,
    "layer": "spread",
-   "entry_mass": 110150.0,
+   "entry_mass": 163046.724,
    "x": [
-    14.568,
-    33.749
+    17.756,
+    30.714
    ],
    "z": [
-    -4.126,
+    -2.97,
     0.0
    ]
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 126000.0,
    "main_tank_residual": 70000.0,
    "layer": "spread",
@@ -347,12 +370,13 @@
     34.859
    ],
    "z": [
-    -2.133,
-    0.0
+    -2.941,
+    0.807
    ]
   },
   {
    "ship": "V3",
+   "engines": 9150.0,
    "dry_mass": 277334.0,
    "main_tank_residual": 70000.0,
    "layer": "spread",
@@ -362,8 +386,8 @@
     39.086
    ],
    "z": [
-    -1.28,
-    0.0
+    -2.91,
+    1.63
    ]
   }
  ],

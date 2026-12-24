@@ -5,7 +5,7 @@
 
 x: distance from the engine end [m]; z: away from the windward side [m], 0 on the axis. Two layers. Strict: whatever has no source may sit at either
 end of the vehicle. Spread [inferred]: skin, tiles and engines at their places, the rest spread evenly over the aft or over the front section.
-No flight, no trim result and no aerodynamic coefficient enters.
+No flight, no trim result and no aerodynamic coefficient enters. Ruling 89: the spread layer has to be run, the strict one is only listed.
 """
 import itertools
 import json
@@ -107,8 +107,13 @@ def wall(g, low, high):
     return area, moment / area
 
 
+def known(g, engines):
+    """Engines, skin and tiles: the least a Ship of the spread layer can weigh (ruling 89)."""
+    return engines + wall(g, 0.0, g['length'])[0] * g['skin_mass_per_area'] + g['tile_mass']
+
+
 def dry(g, tank, mass, engines, side, layer):
-    """[(mass, x)] of the dry Ship. At the lower end of the range (engines only) nothing is left to place."""
+    """[(mass, x)] of the dry Ship. Strict layer, lower end (engines only): nothing is left to place."""
     place = [(engines, 0.0 if side == 'rear' else g['engine_length'])]
     left = mass - engines
     if left <= 0:
@@ -118,7 +123,7 @@ def dry(g, tank, mass, engines, side, layer):
     area, middle = wall(g, 0.0, g['length'])
     skin = area * g['skin_mass_per_area']
     left -= skin + g['tile_mass']
-    if left < 0:
+    if left < -1e-6:
         raise ValueError('skin, tiles and engines alone exceed the dry mass')
     common, top = tank['start'][0] + tank['oxygen'], tank['start'][1] + tank['oxygen'] + tank['methane']
     section = (0.0, common) if side == 'rear' else (top, g['length'])
@@ -135,27 +140,29 @@ def cases(g):
     out = []
     for (ship, (capacity, engines, masses)), left, layer in itertools.product(ships.items(), (0.0, g['residual_mass']), ('strict', 'spread')):
         tank = tanks(g, capacity)
-        for mass in masses:
+        for mass in (masses if layer == 'strict' else (known(g, engines), *masses[1:])):
             ends = [mean(dry(g, tank, mass, engines, s, layer) + headers(g, tank, s) + residual(g, tank, left, s, layer)) for s in ('rear', 'front')]
-            out.append({'ship': ship, 'dry_mass': mass, 'main_tank_residual': left, 'layer': layer, 'entry_mass': mass + g['header_mass'] + left, 'x': ends})
+            out.append({'ship': ship, 'engines': engines, 'dry_mass': mass, 'main_tank_residual': left, 'layer': layer, 'entry_mass': mass + g['header_mass'] + left, 'x': ends})
     return out
 
 
-def lowest_z(g, mass, left, layer):
-    """Lowest z of the centre of mass: strict, everything without a source at the wall; spread, tiles on the windward half and liquid at the wall."""
-    total = mass + g['header_mass'] + left
-    if layer == 'strict':
-        return -g['radius'] * (total - min(mass, g['engines_v3'])) / total
-    tiles = g['tile_mass'] if mass > g['engines_block2'] else 0.0
-    return -(tiles * 2 / math.pi + left + g['header_mass']) * g['radius'] / total
+def heights(g, case):
+    """(lowest, highest) z of the centre of mass. Strict: everything but the engines at the wall. Spread: what has no source on the windward or
+    on the leeward half of the wall; tiles on the windward half and liquid at the wall below, both on the axis for the upper end."""
+    total, half = case['entry_mass'], 2 / math.pi * g['radius']
+    if case['layer'] == 'strict':
+        most = g['radius'] * (total - case['engines']) / total
+        return -most, most
+    unknown = max(0.0, case['dry_mass'] - known(g, case['engines'])) * half
+    liquid = (g['header_mass'] + case['main_tank_residual']) * g['radius']
+    return -(unknown + g['tile_mass'] * half + liquid) / total, unknown / total
 
 
 def result(g):
-    rows = [{**c, 'z': (lowest_z(g, c['dry_mass'], c['main_tank_residual'], c['layer']), -lowest_z(g, c['dry_mass'], c['main_tank_residual'], 'strict') if c['layer'] == 'strict' else 0.0)}
-            for c in cases(g)]
+    rows = [{**c, 'z': heights(g, c)} for c in cases(g)]
     envelope = {layer: (min(r['x'][0] for r in rows if r['layer'] == layer), max(r['x'][1] for r in rows if r['layer'] == layer)) for layer in ('strict', 'spread')}
     return {'note': 'Range, not an estimate. Fixed before any trim result. x from the engine end, z away from the windward side.',
-            'flags': ['spread layer is inferred', 'lower dry mass: six engines only, a bound for calculation, not a possible Ship', 'position of the V3 header tanks not found'],
+            'flags': ['spread layer is inferred and has to be run; strict layer is listed only', 'strict layer, lower dry mass: six engines only, a bound for calculation, not a possible Ship', 'position of the V3 header tanks not found'],
             'cases': rows, 'envelope_x': envelope}
 
 
@@ -171,8 +178,10 @@ def checks(g):
     found = cases(g)
     by = {(c['ship'], c['dry_mass'], c['main_tank_residual'], c['layer']): c['x'] for c in found}
     yield 'rear end behind front end', all(c['x'][0] < c['x'][1] for c in found)
-    yield 'strict holds spread', all(by[k[:3] + ('strict',)][0] <= v[0] and v[1] <= by[k[:3] + ('strict',)][1] for k, v in by.items() if k[3] == 'spread')
+    yield 'strict holds spread', all(by[k[:3] + ('strict',)][0] <= v[0] and v[1] <= by[k[:3] + ('strict',)][1] for k, v in by.items() if k[3] == 'spread' and k[:3] + ('strict',) in by)
     yield 'inside the vehicle', all(0 < x < g['length'] for c in found for x in c['x'])
+    yield 'lightest spread Ship: only liquid and engines move it', all(c['x'][1] - c['x'][0] < 12 for c in found if c['layer'] == 'spread' and c['main_tank_residual'] == 0 and c['dry_mass'] < 1e5)
+    yield 'z reaches both sides once there is unknown structure', all(heights(g, c)[0] < 0 < heights(g, c)[1] for c in found if c['layer'] == 'spread' and c['dry_mass'] > 1e5)
     yield 'even cylinder balances at its middle', math.isclose(wall(g, 0.0, 30.0)[1], 15.0, rel_tol=1e-6)
     volume = 20.0
     depth, end = fill_from_tip(g, volume)
