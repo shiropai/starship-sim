@@ -14,6 +14,7 @@ import c107_belly_models as models
 
 FOLDER = Path(__file__).resolve().parent.parent / 'data/reference/c107/belly'
 LOWEST_ALPHA = 30.0            # the bands of the comparison start here
+HIGHEST_ALPHA = 90.0           # deg: the schedule of N4 ends here; symbols read at 90.0 to 90.1 deg are the 90 deg ones
 SAME_ANGLE = 0.8               # deg: symbols of one curve printed twice
 FARTHEST = 0.5                 # deg: how far beyond the end of the curve without panels its last value is still taken
 MACHS = (0.3, 0.6, 0.8, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.5, 1.96, 2.0, 2.74, 3.48, 4.96)
@@ -112,7 +113,7 @@ def points(readings):
                 for alpha, value, error in force:
                     if alpha < LOWEST_ALPHA:
                         continue
-                    point = {'group': group, 'panel': panel, 'mach': mach, 'alpha': round(alpha, 2), 'value': round(value, 4), 'reading': round(error, 4)}
+                    point = {'group': group, 'panel': panel, 'mach': mach, 'alpha': round(min(alpha, HIGHEST_ALPHA), 2), 'value': round(value, 4), 'reading': round(error, 4)}
                     near = min(moments, key=lambda m: abs(m[0] - alpha), default=None)
                     if near and abs(near[0] - alpha) <= SAME_ANGLE:
                         point['station'] = round((model['moment_centre'] - near[1] * model['reference_length'] / value) / model['length'], 4)

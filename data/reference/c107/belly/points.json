@@ -983,5 +983,5 @@
 {"group": "N4", "panel": "N4 F3", "mach": 4.96, "alpha": 84.11, "value": 0.9781, "reading": 0.0631, "station": 0.9071},
 {"group": "N4", "panel": "N4 F3", "mach": 4.96, "alpha": 86.13, "value": 0.9521, "reading": 0.0639, "station": 0.909},
 {"group": "N4", "panel": "N4 F3", "mach": 4.96, "alpha": 88.11, "value": 0.9391, "reading": 0.0628, "station": 0.9094},
-{"group": "N4", "panel": "N4 F3", "mach": 4.96, "alpha": 90.05, "value": 0.9262, "reading": 0.0624, "station": 0.9106}
+{"group": "N4", "panel": "N4 F3", "mach": 4.96, "alpha": 90.0, "value": 0.9262, "reading": 0.0624, "station": 0.9106}
 ]
