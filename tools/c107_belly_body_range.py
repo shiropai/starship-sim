@@ -10,7 +10,10 @@ C_A of the Ship = C_A(0) cos^2 alpha + either of the `axial` differences; C_A(0)
 import functools
 import json
 import math
+import multiprocessing
 import sys
+
+import numpy as np
 
 import c107_ascent_formula as formula
 import c107_ascent_starship as starship
@@ -26,18 +29,21 @@ ALPHAS = (30.0, 32.5, 35.0, 37.5, 40.0, 42.5, 45.0, 47.5, 50.0, 52.5, 55.0, 57.5
 REGIMES = {'below 2e5': (1e5, 2e5 * (1 - 1e-9)), '2e5 to 2e6': (2e5, 2e6 * (1 - 1e-9)), 'above 2e6': (2e6, 1e8)}
 REYNOLDS_STEPS = 21
 COLUMNS = ('mach', 'alpha', 'C_N least', 'C_N most', 'centre lowest', 'centre highest', 'axial difference least', 'axial difference most', 'flags')
+PROCESSES = 8
+FINER = 6                        # parts of every step in which the straight lines are checked
 REPORT_ONLY_TO = body.MACH_BANDS[1][1]          # ruling 94: at 30 to 60 deg and Mach 1.2 or less nothing may rest on the values
 FLAG = 'the formula did not pass its stop rule; the range is set by the measurements; not a validation; decided after the results were seen'
 NOTES = ('another shape may lie outside: without the shapes X the centre of 60 of 62 of their points at Mach 2.86 to 5 and 60 to 90 deg is outside, without B the '
          'normal force of 20 of 21 of its points at Mach 1.2 to 2.86 and 30 to 60 deg (ruling 94); the Ship is another shape',
          'axial differences come from the solid rocket booster only (V, W), and its C_A contains the base with its skirt',
          'base force: only W prints it, 0.186 to 0.223 at Mach 2.74 and 31 to 53 deg on its own area and skirt; no report gives it elsewhere',
-         'no flaps, no side force of asymmetric vortices, no engine jets, no turning', 'the Reynolds number of the Ship is beyond every measurement; no trend is continued')
+         'flags belong to the point asked for: compute them there (`flags`), never take them from a row', 'no flaps, no side force of asymmetric vortices, no engine jets, no turning', 'the Reynolds number of the Ship is beyond every measurement; no trend is continued')
 
 
 @functools.lru_cache(maxsize=1)
 def limits():
-    """{(Mach band, angle band): {ratios, shift, axial}} over every single point, with both errors, the report-only points included."""
+    """{(Mach band, angle band): {ratios, shift, axial}} over every single point, with both errors, the report-only points included.
+    A point on a common edge counts in the cells on both sides (ruling 96)."""
     points = json.loads((readings.FOLDER / 'points.json').read_text())
     return limits_of(points)
 
@@ -46,7 +52,7 @@ def limits_of(points):
     out = {}
     for m in body.MACH_BANDS:
         for a in body.ALPHA_BANDS:
-            found = [q for p in points if body.cell(p) == (m, a) for q in (p, body.smaller_errors(p))]
+            found = [q for p in points if m in touching(p['mach'], body.MACH_BANDS) and a in touching(p['alpha'], body.ALPHA_BANDS) for q in (p, body.smaller_errors(p))]
             rows = [body.normal_row(p) for p in found]
             if not rows or any(r['ratio'] is None for r in rows):
                 raise ValueError(f'Mach {m}, {a} deg: a cell without points or a point without a ratio')
@@ -97,6 +103,7 @@ def outside_own_range(table, points):
     return wrong
 
 
+@functools.lru_cache(maxsize=None)
 def ship(nose):
     size, _ = starship.dimensions()
     radius, height = size['ship.diameter'] / 2, size['ship.height']
@@ -111,12 +118,57 @@ def across_regime(mach, alpha, regime):
     return tuple((min(e[i][0] for e in every), max(e[i][1] for e in every)) for i in (0, 1))
 
 
-def entry(table, mach, alpha, regime):
-    pair, stations = across_regime(mach, alpha, regime)
-    limit, height = limits_at(table, mach, alpha), starship.dimensions()[0]['ship.height']
-    force, centre = widened(pair, stations, limit)
-    above = lambda ends: [round(height * (1 - x), 2) for x in reversed(ends)]
-    return [mach, alpha, *(round(v, 4) for v in force), *above(centre), *(round(v, 4) for v in limit['axial']), *flags(mach, alpha)]
+def direct(mach, alpha, regime):
+    """(C_N least, most, centre lowest, highest [m above the base]) computed at this very point."""
+    height = starship.dimensions()[0]['ship.height']
+    force, centre = widened(*across_regime(mach, alpha, regime), limits_at(limits(), mach, alpha))
+    return (*force, height * (1 - centre[1]), height * (1 - centre[0]))
+
+
+def finer(steps):
+    """Every step cut in FINER equal parts."""
+    return np.unique(np.round(np.concatenate([np.linspace(a, b, FINER + 1) for a, b in zip(steps, steps[1:])]), 9))
+
+
+def direct_row(given):
+    mach, regime = given
+    return [direct(float(mach), float(a), regime) for a in finer(ALPHAS)]
+
+
+def straight(corners, u, v):
+    """Straight-line interpolation in both directions; corners [Mach side][angle side]."""
+    return (1 - u) * (1 - v) * corners[0, 0] + u * (1 - v) * corners[1, 0] + (1 - u) * v * corners[0, 1] + u * v * corners[1, 1]
+
+
+def pushed_outward(fine):
+    """Values at the rows of the table, each moved outward by the most that straight lines inside a cell beside it would be too narrow (ruling 96).
+    `fine`: [Mach][angle][C_N least, most, centre lowest, highest] on the finer steps."""
+    rows, outward = fine[::FINER, ::FINER].copy(), np.array([-1.0, 1.0, -1.0, 1.0])
+    parts, extra = np.linspace(0, 1, FINER + 1), np.zeros_like(rows)
+    u, v = (g[..., None] for g in np.meshgrid(parts, parts, indexing='ij'))
+    for i in range(rows.shape[0] - 1):
+        for j in range(rows.shape[1] - 1):
+            inside = fine[i * FINER:(i + 1) * FINER + 1, j * FINER:(j + 1) * FINER + 1]
+            short = np.maximum((outward * (inside - straight(rows[i:i + 2, j:j + 2], u, v))).max(axis=(0, 1)), 0.0)
+            extra[i:i + 2, j:j + 2] = np.maximum(extra[i:i + 2, j:j + 2], short)
+    return rows + outward * extra, extra
+
+
+def lookup(record, mach, alpha, regime):
+    """{'values': C_N least, most, centre lowest, highest, axial least, most; 'flags'}: straight lines between the rows, the flags of the point itself."""
+    i, j = (min(max(int(np.searchsorted(steps, x, side='right')) - 1, 0), len(steps) - 2) for steps, x in ((MACHS, mach), (ALPHAS, alpha)))
+    if not (MACHS[0] <= mach <= MACHS[-1] and ALPHAS[0] <= alpha <= ALPHAS[-1]):
+        raise ValueError(f'Mach {mach}, {alpha} deg: outside the table')
+    rows, wide = record['table'][regime], len(ALPHAS)
+    corners = np.array([[rows[(i + m) * wide + j + a][2:8] for a in (0, 1)] for m in (0, 1)])
+    values = straight(corners, (mach - MACHS[i]) / (MACHS[i + 1] - MACHS[i]), (alpha - ALPHAS[j]) / (ALPHAS[j + 1] - ALPHAS[j]))
+    return {'values': [float(x) for x in values], 'flags': flags(mach, alpha)}
+
+
+def rows_of(regime, pool):
+    values, extra = pushed_outward(np.array(pool.map(direct_row, [(m, regime) for m in finer(MACHS)])))
+    rows = [[m, a, *(round(float(x), 4) for x in values[i, j]), *(round(x, 4) for x in limits_at(limits(), m, a)['axial']), *flags(m, a)] for i, m in enumerate(MACHS) for j, a in enumerate(ALPHAS)]
+    return rows, [round(float(x), 4) for x in extra.max(axis=(0, 1))]
 
 
 def with_cylinder(point):
@@ -126,12 +178,15 @@ def with_cylinder(point):
 
 def build():
     table = limits()
+    with multiprocessing.Pool(PROCESSES) as pool:
+        made = {r: rows_of(r, pool) for r in REGIMES}
     named = lambda t: {run.name(k): {n: [round(x, 4) for x in v] if isinstance(v, tuple) else round(v, 4) for n, v in c.items()} for k, c in t.items()}
     size, _ = starship.dimensions()
     return {'note': FLAG, 'notes': NOTES, 'units': 'C_N on 63.6 m2; centre in m above the base of the Ship; axial: differences to add to C_A(0) cos^2 alpha', 'height': size['ship.height'],
             'limits': named(table), 'limits without the noses alone (listed, not used)': named(limits_of([p for p in json.loads((readings.FOLDER / 'points.json').read_text()) if with_cylinder(p)])),
             'regimes': {k: [float(f'{x:.3g}') for x in v] for k, v in REGIMES.items()},
-            'columns': COLUMNS, 'table': {r: [entry(table, m, a, r) for m in MACHS for a in ALPHAS] for r in REGIMES}}
+            'columns': COLUMNS, 'rows moved outward by at most (C_N least, most, centre lowest, highest)': {r: v[1] for r, v in made.items()},
+            'table': {r: v[0] for r, v in made.items()}}
 
 
 def written(record):

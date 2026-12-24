@@ -1,16 +1,32 @@
 """Rehearsal of c107_belly_body_range with made-up points, then its check on the real ones: python3 -B tools/c107_belly_body_range_rehearsal.py"""
 import json
 import math
+import random
+
+import numpy as np
 
 import c107_belly_body as body
 import c107_belly_body_range as ranged
 import c107_belly_body_rehearsal as made
 
 LOW, HIGH = body.ALPHA_BANDS
+SEED, TRIES, FORCE_SHORT, CENTRE_SHORT = 96, 2000, 0.005, 0.05       # ruling 96: random points, most that the table may be too narrow (part of C_N, m)
 
 
 def with_axial(points, more=0.0):
     return [{**p, 'ca_zero': 0.8, 'ca': 0.8 * math.cos(math.radians(p['alpha']))**2 + more, 'sigma_ca': 0.02, 'sigma_ca_small': 0.01} if p['group'] == 'V' else p for p in points]
+
+
+def against_direct(record):
+    """Largest (part of C_N, m) by which the table is narrower, and wider, than the program itself at random points."""
+    draw, short, wide = random.Random(SEED), [0.0, 0.0], [0.0, 0.0]
+    for _ in range(TRIES):
+        mach, alpha, regime = draw.uniform(ranged.MACHS[0], ranged.MACHS[-1]), draw.uniform(30.0, 90.0), draw.choice(list(ranged.REGIMES))
+        exact, read = ranged.direct(mach, alpha, regime), ranged.lookup(record, mach, alpha, regime)['values']
+        for i, sign in enumerate((-1, 1, -1, 1)):
+            out = sign * (read[i] - exact[i]) / (abs(exact[i]) if i < 2 else 1.0)
+            short[i // 2], wide[i // 2] = max(short[i // 2], -out), max(wide[i // 2], out)
+    return short, wide
 
 
 def refused(function, *given):
@@ -54,9 +70,21 @@ def main():
            and len(ranged.outside_own_range({k: {**c, 'axial': (0.0, 0.0)} for k, c in cells.items()}, moved)) == len(made.points('V')))
     expect('a cell without points refuses', refused(ranged.limits_of, [p for p in moved if p['mach'] < 2.86]))
 
+    edge = [{**p, 'cn': p['cn'] * 0.5, 'mach': 0.8} if i == 0 else p for i, p in enumerate(p for p in moved if body.cell(p) == (body.MACH_BANDS[0], HIGH))]
+    both = ranged.limits_of([p for p in moved if body.cell(p) != (body.MACH_BANDS[0], HIGH)] + edge)
+    expect('a point on Mach 0.8 counts on both sides', all(both[m, HIGH]['ratios'][0] < 0.55 for m in body.MACH_BANDS[:2]) and near(both[body.MACH_BANDS[3], HIGH]['ratios'], (1, 1)))
+    n = ranged.FINER
+    bent = np.array([[[abs(i - 1.5 * n), -abs(i - 1.5 * n), 0.0, 0.0] for _ in range(n + 1)] for i in range(3 * n + 1)], float)
+    rows, extra = ranged.pushed_outward(bent)
+    expect('a bend inside a cell moves its corners outward, straight parts stay', near(rows[1, 0], (0.5 * n - 0.5 * n, 0.0, 0.0, 0.0)) and near(extra[0, 0], (0, 0, 0, 0)) and near(extra[2, 1], (0.5 * n, 0.5 * n, 0, 0)), rows[1, 0])
+
     real, table = json.loads((ranged.readings.FOLDER / 'points.json').read_text()), ranged.limits()
     outside = ranged.outside_own_range(table, real)
     expect('real points: every one in the range of its own shape', not outside, f'{len(real)} points')
+    record = json.loads(ranged.TARGET.read_text())
+    short, wide = against_direct(record)
+    expect('stored table against the program at random points: too narrow by at most', short[0] <= FORCE_SHORT and short[1] <= CENTRE_SHORT, f'{short[0]:.4%} of C_N, {short[1]:.3f} m; wider by up to {wide[0]:.1%}, {wide[1]:.2f} m')
+    expect('flags are those of the point, not of a row', ranged.lookup(record, 0.399, 60.01, 'above 2e6')['flags'] == ['no_measurement'] and ranged.lookup(record, 0.401, 59.9, 'above 2e6')['flags'] == ['report_only'])
     print('all as expected' if good else 'NOT as expected')
     return 0 if good else 1
 
