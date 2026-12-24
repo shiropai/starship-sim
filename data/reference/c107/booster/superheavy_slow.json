@@ -1,0 +1,5474 @@
+{
+ "note": "Super Heavy V3 below Mach 0.6, engines off. NOT VALIDATED. Angles are away from tail-first flight. Coefficients on 63.6 m2, stations in m from the engine end.",
+ "ratios": [
+  1.0,
+  1.3014
+ ],
+ "centre moved by, body lengths": 0.0085,
+ "borrowed from Mach": "0.8-1.2",
+ "not included": [
+  "side force of a one-sided wake (listed as a sensitivity)",
+  "shedding",
+  "tower and ground",
+  "jets",
+  "effect of the grid fins on the body"
+ ],
+ "up to 30 deg": {
+  "label": "【類比】【推導】雷諾數比量測高一個數量級以上，沒有檢查",
+  "cases": "C_N, station",
+  "rows": [
+   {
+    "mach": 0.0,
+    "angle": 0.0,
+    "side force": [
+     -0.0,
+     0.0
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 2.0,
+    "side force": [
+     -0.0126,
+     0.0126
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0012,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0012,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0126,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0126,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.092,
+      -0.13
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.092,
+      1.094
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.1033,
+      3.7685
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.1033,
+      4.9925
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 5.0,
+    "side force": [
+     -0.0784,
+     0.0784
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0077,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0077,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0784,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0784,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.2335,
+      0.5726
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.2335,
+      1.7966
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.3042,
+      8.6692
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.3042,
+      9.8932
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 7.5,
+    "side force": [
+     -0.1759,
+     0.1759
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0172,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0172,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.1759,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.1759,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.3533,
+      1.1435
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.3533,
+      2.3675
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.512,
+      11.7556
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.512,
+      12.9796
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 10.0,
+    "side force": [
+     -0.3113,
+     0.3113
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0305,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0305,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.3113,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.3113,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.4739,
+      1.7045
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.4739,
+      2.9285
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.7547,
+      14.2376
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.7547,
+      15.4616
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 15.0,
+    "side force": [
+     -0.6916,
+     0.6916
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0677,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0677,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.6916,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.6916,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.7129,
+      2.8091
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.7129,
+      4.0331
+     ],
+     "whole engine end, high crossflow, -1": [
+      1.3367,
+      18.0137
+     ],
+     "whole engine end, high crossflow, 1": [
+      1.3367,
+      19.2377
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 20.0,
+    "side force": [
+     -1.2077,
+     1.2077
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1183,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1183,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.2077,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.2077,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.9421,
+      3.9085
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.9421,
+      5.1325
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.0315,
+      20.7895
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.0315,
+      22.0135
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 25.0,
+    "side force": [
+     -1.844,
+     1.844
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1806,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1806,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.844,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.844,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.1539,
+      5.0232
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.1539,
+      6.2472
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.8173,
+      22.9509
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.8173,
+      24.1749
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 30.0,
+    "side force": [
+     -2.5811,
+     2.5811
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.2528,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.2528,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      2.5811,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      2.5811,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.3415,
+      6.173
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.3415,
+      7.397
+     ],
+     "whole engine end, high crossflow, -1": [
+      3.6697,
+      24.7084
+     ],
+     "whole engine end, high crossflow, 1": [
+      3.6697,
+      25.9324
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 0.0,
+    "side force": [
+     -0.0,
+     0.0
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 2.0,
+    "side force": [
+     -0.0126,
+     0.0126
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0012,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0012,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0126,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0126,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.092,
+      -0.13
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.092,
+      1.094
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.1033,
+      3.7685
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.1033,
+      4.9925
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 5.0,
+    "side force": [
+     -0.0784,
+     0.0784
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0077,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0077,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0784,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0784,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.2335,
+      0.5726
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.2335,
+      1.7966
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.3042,
+      8.6692
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.3042,
+      9.8932
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 7.5,
+    "side force": [
+     -0.1759,
+     0.1759
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0172,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0172,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.1759,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.1759,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.3533,
+      1.1435
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.3533,
+      2.3675
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.512,
+      11.7556
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.512,
+      12.9796
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 10.0,
+    "side force": [
+     -0.3113,
+     0.3113
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0305,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0305,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.3113,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.3113,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.4739,
+      1.7045
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.4739,
+      2.9285
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.7547,
+      14.2376
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.7547,
+      15.4616
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 15.0,
+    "side force": [
+     -0.6916,
+     0.6916
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0677,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0677,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.6916,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.6916,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.7129,
+      2.8091
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.7129,
+      4.0331
+     ],
+     "whole engine end, high crossflow, -1": [
+      1.3367,
+      18.0137
+     ],
+     "whole engine end, high crossflow, 1": [
+      1.3367,
+      19.2377
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 20.0,
+    "side force": [
+     -1.2077,
+     1.2077
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1183,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1183,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.2077,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.2077,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.9421,
+      3.9085
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.9421,
+      5.1325
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.0315,
+      20.7895
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.0315,
+      22.0135
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 25.0,
+    "side force": [
+     -1.844,
+     1.844
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1806,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1806,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.844,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.844,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.1539,
+      5.0232
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.1539,
+      6.2472
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.8173,
+      22.9509
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.8173,
+      24.1749
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 30.0,
+    "side force": [
+     -2.5811,
+     2.5811
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.2528,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.2528,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      2.5811,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      2.5811,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.3415,
+      6.173
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.3415,
+      7.397
+     ],
+     "whole engine end, high crossflow, -1": [
+      3.6697,
+      24.7084
+     ],
+     "whole engine end, high crossflow, 1": [
+      3.6697,
+      25.9324
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 0.0,
+    "side force": [
+     -0.0,
+     0.0
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 2.0,
+    "side force": [
+     -0.0126,
+     0.0126
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0012,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0012,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0126,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0126,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.092,
+      -0.13
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.092,
+      1.094
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.1033,
+      3.7685
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.1033,
+      4.9925
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 5.0,
+    "side force": [
+     -0.0784,
+     0.0784
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0077,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0077,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0784,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0784,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.2335,
+      0.5726
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.2335,
+      1.7966
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.3042,
+      8.6692
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.3042,
+      9.8932
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 7.5,
+    "side force": [
+     -0.1759,
+     0.1759
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0172,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0172,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.1759,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.1759,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.3533,
+      1.1435
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.3533,
+      2.3675
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.512,
+      11.7556
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.512,
+      12.9796
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 10.0,
+    "side force": [
+     -0.3113,
+     0.3113
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0305,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0305,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.3113,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.3113,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.4739,
+      1.7045
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.4739,
+      2.9285
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.7547,
+      14.2376
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.7547,
+      15.4616
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 15.0,
+    "side force": [
+     -0.6916,
+     0.6916
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0677,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0677,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.6916,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.6916,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.7129,
+      2.8091
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.7129,
+      4.0331
+     ],
+     "whole engine end, high crossflow, -1": [
+      1.3367,
+      18.0137
+     ],
+     "whole engine end, high crossflow, 1": [
+      1.3367,
+      19.2377
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 20.0,
+    "side force": [
+     -1.2078,
+     1.2078
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1183,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1183,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.2078,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.2078,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.9421,
+      3.9088
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.9421,
+      5.1328
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.0316,
+      20.7901
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.0316,
+      22.0141
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 25.0,
+    "side force": [
+     -1.8454,
+     1.8454
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1808,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1808,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.8454,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.8454,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.1541,
+      5.0269
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.1541,
+      6.2509
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.8187,
+      22.9574
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.8187,
+      24.1814
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 30.0,
+    "side force": [
+     -2.5849,
+     2.5849
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.2532,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.2532,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      2.5849,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      2.5849,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.3418,
+      6.1811
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.3418,
+      7.4051
+     ],
+     "whole engine end, high crossflow, -1": [
+      3.6735,
+      24.7195
+     ],
+     "whole engine end, high crossflow, 1": [
+      3.6735,
+      25.9435
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 0.0,
+    "side force": [
+     -0.0,
+     0.0
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 2.0,
+    "side force": [
+     -0.0126,
+     0.0126
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0012,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0012,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0126,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0126,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.092,
+      -0.13
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.092,
+      1.094
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.1033,
+      3.7685
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.1033,
+      4.9925
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 5.0,
+    "side force": [
+     -0.0784,
+     0.0784
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0077,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0077,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0784,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0784,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.2335,
+      0.5726
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.2335,
+      1.7966
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.3042,
+      8.6692
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.3042,
+      9.8932
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 7.5,
+    "side force": [
+     -0.1759,
+     0.1759
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0172,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0172,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.1759,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.1759,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.3533,
+      1.1435
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.3533,
+      2.3675
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.512,
+      11.7556
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.512,
+      12.9796
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 10.0,
+    "side force": [
+     -0.3113,
+     0.3113
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0305,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0305,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.3113,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.3113,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.4739,
+      1.7045
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.4739,
+      2.9285
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.7547,
+      14.2376
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.7547,
+      15.4616
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 15.0,
+    "side force": [
+     -0.6919,
+     0.6919
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0678,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0678,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.6919,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.6919,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.7129,
+      2.8106
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.7129,
+      4.0346
+     ],
+     "whole engine end, high crossflow, -1": [
+      1.3371,
+      18.018
+     ],
+     "whole engine end, high crossflow, 1": [
+      1.3371,
+      19.242
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 20.0,
+    "side force": [
+     -1.2096,
+     1.2096
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1185,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1185,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.2096,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.2096,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.9423,
+      3.9148
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.9423,
+      5.1388
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.0335,
+      20.8033
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.0335,
+      22.0273
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 25.0,
+    "side force": [
+     -1.8489,
+     1.8489
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1811,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1811,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.8489,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.8489,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.1544,
+      5.0359
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.1544,
+      6.2599
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.8222,
+      22.9727
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.8222,
+      24.1967
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 30.0,
+    "side force": [
+     -2.5906,
+     2.5906
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.2538,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.2538,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      2.5906,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      2.5906,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.3424,
+      6.1934
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.3424,
+      7.4174
+     ],
+     "whole engine end, high crossflow, -1": [
+      3.6793,
+      24.7362
+     ],
+     "whole engine end, high crossflow, 1": [
+      3.6793,
+      25.9602
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 0.0,
+    "side force": [
+     -0.0,
+     0.0
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 2.0,
+    "side force": [
+     -0.0126,
+     0.0126
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0012,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0012,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0126,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0126,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.092,
+      -0.13
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.092,
+      1.094
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.1033,
+      3.7685
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.1033,
+      4.9925
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 5.0,
+    "side force": [
+     -0.0784,
+     0.0784
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0077,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0077,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0784,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0784,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.2335,
+      0.5726
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.2335,
+      1.7966
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.3042,
+      8.6692
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.3042,
+      9.8932
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 7.5,
+    "side force": [
+     -0.1759,
+     0.1759
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0172,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0172,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.1759,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.1759,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.3533,
+      1.1435
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.3533,
+      2.3675
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.512,
+      11.7556
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.512,
+      12.9796
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 10.0,
+    "side force": [
+     -0.3114,
+     0.3114
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0305,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0305,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.3114,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.3114,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.4739,
+      1.7048
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.4739,
+      2.9288
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.7548,
+      14.2386
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.7548,
+      15.4626
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 15.0,
+    "side force": [
+     -0.6927,
+     0.6927
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0679,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0679,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.6927,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.6927,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.713,
+      2.8142
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.713,
+      4.0382
+     ],
+     "whole engine end, high crossflow, -1": [
+      1.3379,
+      18.0284
+     ],
+     "whole engine end, high crossflow, 1": [
+      1.3379,
+      19.2524
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 20.0,
+    "side force": [
+     -1.2115,
+     1.2115
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1187,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1187,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.2115,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.2115,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.9425,
+      3.9208
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.9425,
+      5.1448
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.0353,
+      20.8165
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.0353,
+      22.0405
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 25.0,
+    "side force": [
+     -1.8524,
+     1.8524
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1814,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1814,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.8524,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.8524,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.1547,
+      5.0448
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.1547,
+      6.2688
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.8257,
+      22.9879
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.8257,
+      24.2119
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 30.0,
+    "side force": [
+     -2.61,
+     2.61
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.2552,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.2552,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      2.61,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      2.61,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.3438,
+      6.2235
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.3438,
+      7.4475
+     ],
+     "whole engine end, high crossflow, -1": [
+      3.6986,
+      24.7918
+     ],
+     "whole engine end, high crossflow, 1": [
+      3.6986,
+      26.0158
+     ]
+    }
+   },
+   {
+    "mach": 0.5,
+    "angle": 0.0,
+    "side force": [
+     -0.0,
+     0.0
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ]
+    }
+   },
+   {
+    "mach": 0.5,
+    "angle": 2.0,
+    "side force": [
+     -0.0126,
+     0.0126
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0012,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0012,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0126,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0126,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.092,
+      -0.13
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.092,
+      1.094
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.1033,
+      3.7685
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.1033,
+      4.9925
+     ]
+    }
+   },
+   {
+    "mach": 0.5,
+    "angle": 5.0,
+    "side force": [
+     -0.0784,
+     0.0784
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0077,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0077,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0784,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0784,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.2335,
+      0.5726
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.2335,
+      1.7966
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.3042,
+      8.6692
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.3042,
+      9.8932
+     ]
+    }
+   },
+   {
+    "mach": 0.5,
+    "angle": 7.5,
+    "side force": [
+     -0.1759,
+     0.1759
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0172,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0172,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.1759,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.1759,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.3533,
+      1.1435
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.3533,
+      2.3675
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.512,
+      11.7556
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.512,
+      12.9796
+     ]
+    }
+   },
+   {
+    "mach": 0.5,
+    "angle": 10.0,
+    "side force": [
+     -0.3116,
+     0.3116
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0305,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0305,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.3116,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.3116,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.4739,
+      1.7065
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.4739,
+      2.9305
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.755,
+      14.2454
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.755,
+      15.4694
+     ]
+    }
+   },
+   {
+    "mach": 0.5,
+    "angle": 15.0,
+    "side force": [
+     -0.6935,
+     0.6935
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0679,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0679,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.6935,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.6935,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.7131,
+      2.8177
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.7131,
+      4.0417
+     ],
+     "whole engine end, high crossflow, -1": [
+      1.3387,
+      18.0387
+     ],
+     "whole engine end, high crossflow, 1": [
+      1.3387,
+      19.2627
+     ]
+    }
+   },
+   {
+    "mach": 0.5,
+    "angle": 20.0,
+    "side force": [
+     -1.2133,
+     1.2133
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1189,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1189,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.2133,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.2133,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.9427,
+      3.9269
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.9427,
+      5.1509
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.0371,
+      20.8297
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.0371,
+      22.0537
+     ]
+    }
+   },
+   {
+    "mach": 0.5,
+    "angle": 25.0,
+    "side force": [
+     -1.8736,
+     1.8736
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1826,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1826,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.8736,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.8736,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.1559,
+      5.0761
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.1559,
+      6.3001
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.8469,
+      23.0802
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.8469,
+      24.3042
+     ]
+    }
+   },
+   {
+    "mach": 0.5,
+    "angle": 30.0,
+    "side force": [
+     -2.6656,
+     2.6656
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.2573,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.2573,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      2.6656,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      2.6656,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.346,
+      6.2709
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.346,
+      7.4949
+     ],
+     "whole engine end, high crossflow, -1": [
+      3.7542,
+      24.9487
+     ],
+     "whole engine end, high crossflow, 1": [
+      3.7542,
+      26.1727
+     ]
+    }
+   },
+   {
+    "mach": 0.59,
+    "angle": 0.0,
+    "side force": [
+     -0.0,
+     0.0
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.0,
+      36.612
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.0,
+      35.388
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.0,
+      36.612
+     ]
+    }
+   },
+   {
+    "mach": 0.59,
+    "angle": 2.0,
+    "side force": [
+     -0.0126,
+     0.0126
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0012,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0012,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0126,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0126,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.092,
+      -0.13
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.092,
+      1.094
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.1033,
+      3.7685
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.1033,
+      4.9925
+     ]
+    }
+   },
+   {
+    "mach": 0.59,
+    "angle": 5.0,
+    "side force": [
+     -0.0784,
+     0.0784
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0077,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0077,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.0784,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.0784,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.2335,
+      0.5726
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.2335,
+      1.7966
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.3042,
+      8.6692
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.3042,
+      9.8932
+     ]
+    }
+   },
+   {
+    "mach": 0.59,
+    "angle": 7.5,
+    "side force": [
+     -0.176,
+     0.176
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0172,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0172,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.176,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.176,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.3533,
+      1.1442
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.3533,
+      2.3682
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.5121,
+      11.7594
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.5121,
+      12.9834
+     ]
+    }
+   },
+   {
+    "mach": 0.59,
+    "angle": 10.0,
+    "side force": [
+     -0.3118,
+     0.3118
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.0305,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.0305,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.3118,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.3118,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.474,
+      1.708
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.474,
+      2.932
+     ],
+     "whole engine end, high crossflow, -1": [
+      0.7552,
+      14.2514
+     ],
+     "whole engine end, high crossflow, 1": [
+      0.7552,
+      15.4754
+     ]
+    }
+   },
+   {
+    "mach": 0.59,
+    "angle": 15.0,
+    "side force": [
+     -0.6942,
+     0.6942
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.068,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.068,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      0.6942,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      0.6942,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.7131,
+      2.8209
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.7131,
+      4.0449
+     ],
+     "whole engine end, high crossflow, -1": [
+      1.3394,
+      18.048
+     ],
+     "whole engine end, high crossflow, 1": [
+      1.3394,
+      19.272
+     ]
+    }
+   },
+   {
+    "mach": 0.59,
+    "angle": 20.0,
+    "side force": [
+     -1.2222,
+     1.2222
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1194,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1194,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.2222,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.2222,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      0.9432,
+      3.946
+     ],
+     "whole engine end, low crossflow, 1": [
+      0.9432,
+      5.17
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.046,
+      20.8925
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.046,
+      22.1165
+     ]
+    }
+   },
+   {
+    "mach": 0.59,
+    "angle": 25.0,
+    "side force": [
+     -1.9038,
+     1.9038
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.1838,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.1838,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      1.9038,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      1.9038,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.1571,
+      5.1072
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.1571,
+      6.3312
+     ],
+     "whole engine end, high crossflow, -1": [
+      2.8771,
+      23.2096
+     ],
+     "whole engine end, high crossflow, 1": [
+      2.8771,
+      24.4336
+     ]
+    }
+   },
+   {
+    "mach": 0.59,
+    "angle": 30.0,
+    "side force": [
+     -2.7183,
+     2.7183
+    ],
+    "cases": {
+     "no engine end, low crossflow, -1": [
+      0.2597,
+      35.388
+     ],
+     "no engine end, low crossflow, 1": [
+      0.2597,
+      36.612
+     ],
+     "no engine end, high crossflow, -1": [
+      2.7183,
+      35.388
+     ],
+     "no engine end, high crossflow, 1": [
+      2.7183,
+      36.612
+     ],
+     "whole engine end, low crossflow, -1": [
+      1.3484,
+      6.3228
+     ],
+     "whole engine end, low crossflow, 1": [
+      1.3484,
+      7.5468
+     ],
+     "whole engine end, high crossflow, -1": [
+      3.8069,
+      25.0932
+     ],
+     "whole engine end, high crossflow, 1": [
+      3.8069,
+      26.3172
+     ]
+    }
+   }
+  ]
+ },
+ "beyond 30 deg, up to Mach 0.4": {
+  "label": "物理上限，不是預測；【類比】【推導】雷諾數比量測高一個數量級以上，沒有檢查",
+  "cases": "C_N, station, C_A; beyond 90 deg: C_N the same at 180 deg - angle, C_A with the other sign",
+  "rows": [
+   {
+    "mach": 0.0,
+    "angle": 30,
+    "side force": [
+     -3.9621,
+     3.9621
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      5.1018,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      5.1018,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1397
+     ],
+     "whole at the engine end, whole axial force": [
+      5.1018,
+      0.0,
+      1.1397
+     ],
+     "whole at the nose end, whole axial force": [
+      5.1018,
+      72.0,
+      1.1397
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 35,
+    "side force": [
+     -5.2137,
+     5.2137
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      6.3463,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      6.3463,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1326
+     ],
+     "whole at the engine end, whole axial force": [
+      6.3463,
+      0.0,
+      1.1326
+     ],
+     "whole at the nose end, whole axial force": [
+      6.3463,
+      72.0,
+      1.1326
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 40,
+    "side force": [
+     -6.5478,
+     6.5478
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      7.6907,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      7.6907,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1429
+     ],
+     "whole at the engine end, whole axial force": [
+      7.6907,
+      0.0,
+      1.1429
+     ],
+     "whole at the nose end, whole axial force": [
+      7.6907,
+      72.0,
+      1.1429
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 45,
+    "side force": [
+     -7.9237,
+     7.9237
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      9.0463,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      9.0463,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1226
+     ],
+     "whole at the engine end, whole axial force": [
+      9.0463,
+      0.0,
+      1.1226
+     ],
+     "whole at the nose end, whole axial force": [
+      9.0463,
+      72.0,
+      1.1226
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 50,
+    "side force": [
+     -9.2997,
+     9.2997
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      10.3724,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      10.3724,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0727
+     ],
+     "whole at the engine end, whole axial force": [
+      10.3724,
+      0.0,
+      1.0727
+     ],
+     "whole at the nose end, whole axial force": [
+      10.3724,
+      72.0,
+      1.0727
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 55,
+    "side force": [
+     -10.6338,
+     10.6338
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      11.6784,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      11.6784,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0446
+     ],
+     "whole at the engine end, whole axial force": [
+      11.6784,
+      0.0,
+      1.0446
+     ],
+     "whole at the nose end, whole axial force": [
+      11.6784,
+      72.0,
+      1.0446
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 60,
+    "side force": [
+     -11.8856,
+     11.8856
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      13.298,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      13.298,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.4124
+     ],
+     "whole at the engine end, whole axial force": [
+      13.298,
+      0.0,
+      1.4124
+     ],
+     "whole at the nose end, whole axial force": [
+      13.298,
+      72.0,
+      1.4124
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 65,
+    "side force": [
+     -13.017,
+     13.017
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      14.2537,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      14.2537,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.2367
+     ],
+     "whole at the engine end, whole axial force": [
+      14.2537,
+      0.0,
+      1.2367
+     ],
+     "whole at the nose end, whole axial force": [
+      14.2537,
+      72.0,
+      1.2367
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 70,
+    "side force": [
+     -13.9937,
+     13.9937
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      14.9288,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      14.9288,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.9352
+     ],
+     "whole at the engine end, whole axial force": [
+      14.9288,
+      0.0,
+      0.9352
+     ],
+     "whole at the nose end, whole axial force": [
+      14.9288,
+      72.0,
+      0.9352
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 75,
+    "side force": [
+     -14.7859,
+     14.7859
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.6269,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.6269,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.841
+     ],
+     "whole at the engine end, whole axial force": [
+      15.6269,
+      0.0,
+      0.841
+     ],
+     "whole at the nose end, whole axial force": [
+      15.6269,
+      72.0,
+      0.841
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 80,
+    "side force": [
+     -15.3696,
+     15.3696
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.9601,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.9601,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.5905
+     ],
+     "whole at the engine end, whole axial force": [
+      15.9601,
+      0.0,
+      0.5905
+     ],
+     "whole at the nose end, whole axial force": [
+      15.9601,
+      72.0,
+      0.5905
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 85,
+    "side force": [
+     -15.7271,
+     15.7271
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.022,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.022,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.2949
+     ],
+     "whole at the engine end, whole axial force": [
+      16.022,
+      0.0,
+      0.2949
+     ],
+     "whole at the nose end, whole axial force": [
+      16.022,
+      72.0,
+      0.2949
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 88,
+    "side force": [
+     -15.8282,
+     15.8282
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.9461,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.9461,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.1179
+     ],
+     "whole at the engine end, whole axial force": [
+      15.9461,
+      0.0,
+      0.1179
+     ],
+     "whole at the nose end, whole axial force": [
+      15.9461,
+      72.0,
+      0.1179
+     ]
+    }
+   },
+   {
+    "mach": 0.0,
+    "angle": 90,
+    "side force": [
+     -15.8475,
+     15.8475
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.8475,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.8475,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, whole axial force": [
+      15.8475,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, whole axial force": [
+      15.8475,
+      72.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 30,
+    "side force": [
+     -3.9621,
+     3.9621
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      5.1018,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      5.1018,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1397
+     ],
+     "whole at the engine end, whole axial force": [
+      5.1018,
+      0.0,
+      1.1397
+     ],
+     "whole at the nose end, whole axial force": [
+      5.1018,
+      72.0,
+      1.1397
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 35,
+    "side force": [
+     -5.2137,
+     5.2137
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      6.3463,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      6.3463,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1326
+     ],
+     "whole at the engine end, whole axial force": [
+      6.3463,
+      0.0,
+      1.1326
+     ],
+     "whole at the nose end, whole axial force": [
+      6.3463,
+      72.0,
+      1.1326
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 40,
+    "side force": [
+     -6.5478,
+     6.5478
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      7.6907,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      7.6907,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1429
+     ],
+     "whole at the engine end, whole axial force": [
+      7.6907,
+      0.0,
+      1.1429
+     ],
+     "whole at the nose end, whole axial force": [
+      7.6907,
+      72.0,
+      1.1429
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 45,
+    "side force": [
+     -7.9237,
+     7.9237
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      9.0463,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      9.0463,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1226
+     ],
+     "whole at the engine end, whole axial force": [
+      9.0463,
+      0.0,
+      1.1226
+     ],
+     "whole at the nose end, whole axial force": [
+      9.0463,
+      72.0,
+      1.1226
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 50,
+    "side force": [
+     -9.2997,
+     9.2997
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      10.3724,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      10.3724,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0727
+     ],
+     "whole at the engine end, whole axial force": [
+      10.3724,
+      0.0,
+      1.0727
+     ],
+     "whole at the nose end, whole axial force": [
+      10.3724,
+      72.0,
+      1.0727
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 55,
+    "side force": [
+     -10.6338,
+     10.6338
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      11.6784,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      11.6784,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0446
+     ],
+     "whole at the engine end, whole axial force": [
+      11.6784,
+      0.0,
+      1.0446
+     ],
+     "whole at the nose end, whole axial force": [
+      11.6784,
+      72.0,
+      1.0446
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 60,
+    "side force": [
+     -11.8856,
+     11.8856
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      13.298,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      13.298,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.4124
+     ],
+     "whole at the engine end, whole axial force": [
+      13.298,
+      0.0,
+      1.4124
+     ],
+     "whole at the nose end, whole axial force": [
+      13.298,
+      72.0,
+      1.4124
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 65,
+    "side force": [
+     -13.017,
+     13.017
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      14.2537,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      14.2537,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.2367
+     ],
+     "whole at the engine end, whole axial force": [
+      14.2537,
+      0.0,
+      1.2367
+     ],
+     "whole at the nose end, whole axial force": [
+      14.2537,
+      72.0,
+      1.2367
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 70,
+    "side force": [
+     -13.9937,
+     13.9937
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      14.9288,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      14.9288,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.9352
+     ],
+     "whole at the engine end, whole axial force": [
+      14.9288,
+      0.0,
+      0.9352
+     ],
+     "whole at the nose end, whole axial force": [
+      14.9288,
+      72.0,
+      0.9352
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 75,
+    "side force": [
+     -14.7859,
+     14.7859
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.6269,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.6269,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.841
+     ],
+     "whole at the engine end, whole axial force": [
+      15.6269,
+      0.0,
+      0.841
+     ],
+     "whole at the nose end, whole axial force": [
+      15.6269,
+      72.0,
+      0.841
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 80,
+    "side force": [
+     -15.3696,
+     15.3696
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.9601,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.9601,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.5905
+     ],
+     "whole at the engine end, whole axial force": [
+      15.9601,
+      0.0,
+      0.5905
+     ],
+     "whole at the nose end, whole axial force": [
+      15.9601,
+      72.0,
+      0.5905
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 85,
+    "side force": [
+     -15.7271,
+     15.7271
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.022,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.022,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.2949
+     ],
+     "whole at the engine end, whole axial force": [
+      16.022,
+      0.0,
+      0.2949
+     ],
+     "whole at the nose end, whole axial force": [
+      16.022,
+      72.0,
+      0.2949
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 88,
+    "side force": [
+     -15.8282,
+     15.8282
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.9461,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.9461,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.1179
+     ],
+     "whole at the engine end, whole axial force": [
+      15.9461,
+      0.0,
+      0.1179
+     ],
+     "whole at the nose end, whole axial force": [
+      15.9461,
+      72.0,
+      0.1179
+     ]
+    }
+   },
+   {
+    "mach": 0.1,
+    "angle": 90,
+    "side force": [
+     -15.8475,
+     15.8475
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.8475,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.8475,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, whole axial force": [
+      15.8475,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, whole axial force": [
+      15.8475,
+      72.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 30,
+    "side force": [
+     -3.9621,
+     3.9621
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      5.1018,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      5.1018,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1397
+     ],
+     "whole at the engine end, whole axial force": [
+      5.1018,
+      0.0,
+      1.1397
+     ],
+     "whole at the nose end, whole axial force": [
+      5.1018,
+      72.0,
+      1.1397
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 35,
+    "side force": [
+     -5.2137,
+     5.2137
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      6.3463,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      6.3463,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1326
+     ],
+     "whole at the engine end, whole axial force": [
+      6.3463,
+      0.0,
+      1.1326
+     ],
+     "whole at the nose end, whole axial force": [
+      6.3463,
+      72.0,
+      1.1326
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 40,
+    "side force": [
+     -6.5478,
+     6.5478
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      7.6907,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      7.6907,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1429
+     ],
+     "whole at the engine end, whole axial force": [
+      7.6907,
+      0.0,
+      1.1429
+     ],
+     "whole at the nose end, whole axial force": [
+      7.6907,
+      72.0,
+      1.1429
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 45,
+    "side force": [
+     -7.9237,
+     7.9237
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      9.0463,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      9.0463,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1226
+     ],
+     "whole at the engine end, whole axial force": [
+      9.0463,
+      0.0,
+      1.1226
+     ],
+     "whole at the nose end, whole axial force": [
+      9.0463,
+      72.0,
+      1.1226
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 50,
+    "side force": [
+     -9.2997,
+     9.2997
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      10.3724,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      10.3724,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0727
+     ],
+     "whole at the engine end, whole axial force": [
+      10.3724,
+      0.0,
+      1.0727
+     ],
+     "whole at the nose end, whole axial force": [
+      10.3724,
+      72.0,
+      1.0727
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 55,
+    "side force": [
+     -10.6338,
+     10.6338
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      11.6784,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      11.6784,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0446
+     ],
+     "whole at the engine end, whole axial force": [
+      11.6784,
+      0.0,
+      1.0446
+     ],
+     "whole at the nose end, whole axial force": [
+      11.6784,
+      72.0,
+      1.0446
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 60,
+    "side force": [
+     -11.8856,
+     11.8856
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      13.298,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      13.298,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.4124
+     ],
+     "whole at the engine end, whole axial force": [
+      13.298,
+      0.0,
+      1.4124
+     ],
+     "whole at the nose end, whole axial force": [
+      13.298,
+      72.0,
+      1.4124
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 65,
+    "side force": [
+     -13.017,
+     13.017
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      14.2537,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      14.2537,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.2367
+     ],
+     "whole at the engine end, whole axial force": [
+      14.2537,
+      0.0,
+      1.2367
+     ],
+     "whole at the nose end, whole axial force": [
+      14.2537,
+      72.0,
+      1.2367
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 70,
+    "side force": [
+     -13.9937,
+     13.9937
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      14.9288,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      14.9288,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.9352
+     ],
+     "whole at the engine end, whole axial force": [
+      14.9288,
+      0.0,
+      0.9352
+     ],
+     "whole at the nose end, whole axial force": [
+      14.9288,
+      72.0,
+      0.9352
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 75,
+    "side force": [
+     -14.7896,
+     14.7896
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.6306,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.6306,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.841
+     ],
+     "whole at the engine end, whole axial force": [
+      15.6306,
+      0.0,
+      0.841
+     ],
+     "whole at the nose end, whole axial force": [
+      15.6306,
+      72.0,
+      0.841
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 80,
+    "side force": [
+     -15.3881,
+     15.3881
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.9786,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.9786,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.5905
+     ],
+     "whole at the engine end, whole axial force": [
+      15.9786,
+      0.0,
+      0.5905
+     ],
+     "whole at the nose end, whole axial force": [
+      15.9786,
+      72.0,
+      0.5905
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 85,
+    "side force": [
+     -15.7551,
+     15.7551
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.05,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.05,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.2949
+     ],
+     "whole at the engine end, whole axial force": [
+      16.05,
+      0.0,
+      0.2949
+     ],
+     "whole at the nose end, whole axial force": [
+      16.05,
+      72.0,
+      0.2949
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 88,
+    "side force": [
+     -15.8589,
+     15.8589
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.9769,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.9769,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.1179
+     ],
+     "whole at the engine end, whole axial force": [
+      15.9769,
+      0.0,
+      0.1179
+     ],
+     "whole at the nose end, whole axial force": [
+      15.9769,
+      72.0,
+      0.1179
+     ]
+    }
+   },
+   {
+    "mach": 0.2,
+    "angle": 90,
+    "side force": [
+     -15.8788,
+     15.8788
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.8788,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.8788,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, whole axial force": [
+      15.8788,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, whole axial force": [
+      15.8788,
+      72.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 30,
+    "side force": [
+     -3.9621,
+     3.9621
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      5.1018,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      5.1018,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1397
+     ],
+     "whole at the engine end, whole axial force": [
+      5.1018,
+      0.0,
+      1.1397
+     ],
+     "whole at the nose end, whole axial force": [
+      5.1018,
+      72.0,
+      1.1397
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 35,
+    "side force": [
+     -5.2137,
+     5.2137
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      6.3463,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      6.3463,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1326
+     ],
+     "whole at the engine end, whole axial force": [
+      6.3463,
+      0.0,
+      1.1326
+     ],
+     "whole at the nose end, whole axial force": [
+      6.3463,
+      72.0,
+      1.1326
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 40,
+    "side force": [
+     -6.5489,
+     6.5489
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      7.6918,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      7.6918,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1429
+     ],
+     "whole at the engine end, whole axial force": [
+      7.6918,
+      0.0,
+      1.1429
+     ],
+     "whole at the nose end, whole axial force": [
+      7.6918,
+      72.0,
+      1.1429
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 45,
+    "side force": [
+     -7.9637,
+     7.9637
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      9.0863,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      9.0863,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1226
+     ],
+     "whole at the engine end, whole axial force": [
+      9.0863,
+      0.0,
+      1.1226
+     ],
+     "whole at the nose end, whole axial force": [
+      9.0863,
+      72.0,
+      1.1226
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 50,
+    "side force": [
+     -9.3882,
+     9.3882
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      10.4609,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      10.4609,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0727
+     ],
+     "whole at the engine end, whole axial force": [
+      10.4609,
+      0.0,
+      1.0727
+     ],
+     "whole at the nose end, whole axial force": [
+      10.4609,
+      72.0,
+      1.0727
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 55,
+    "side force": [
+     -10.7779,
+     10.7779
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      11.8224,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      11.8224,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0446
+     ],
+     "whole at the engine end, whole axial force": [
+      11.8224,
+      0.0,
+      1.0446
+     ],
+     "whole at the nose end, whole axial force": [
+      11.8224,
+      72.0,
+      1.0446
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 60,
+    "side force": [
+     -12.0889,
+     12.0889
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      13.5013,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      13.5013,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.4124
+     ],
+     "whole at the engine end, whole axial force": [
+      13.5013,
+      0.0,
+      1.4124
+     ],
+     "whole at the nose end, whole axial force": [
+      13.5013,
+      72.0,
+      1.4124
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 65,
+    "side force": [
+     -13.2794,
+     13.2794
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      14.5161,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      14.5161,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.2367
+     ],
+     "whole at the engine end, whole axial force": [
+      14.5161,
+      0.0,
+      1.2367
+     ],
+     "whole at the nose end, whole axial force": [
+      14.5161,
+      72.0,
+      1.2367
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 70,
+    "side force": [
+     -14.3112,
+     14.3112
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.2464,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.2464,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.9352
+     ],
+     "whole at the engine end, whole axial force": [
+      15.2464,
+      0.0,
+      0.9352
+     ],
+     "whole at the nose end, whole axial force": [
+      15.2464,
+      72.0,
+      0.9352
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 75,
+    "side force": [
+     -15.1437,
+     15.1437
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.9847,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.9847,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.841
+     ],
+     "whole at the engine end, whole axial force": [
+      15.9847,
+      0.0,
+      0.841
+     ],
+     "whole at the nose end, whole axial force": [
+      15.9847,
+      72.0,
+      0.841
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 80,
+    "side force": [
+     -15.7566,
+     15.7566
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.3471,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.3471,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.5905
+     ],
+     "whole at the engine end, whole axial force": [
+      16.3471,
+      0.0,
+      0.5905
+     ],
+     "whole at the nose end, whole axial force": [
+      16.3471,
+      72.0,
+      0.5905
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 85,
+    "side force": [
+     -16.1323,
+     16.1323
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.4272,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.4272,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.2949
+     ],
+     "whole at the engine end, whole axial force": [
+      16.4272,
+      0.0,
+      0.2949
+     ],
+     "whole at the nose end, whole axial force": [
+      16.4272,
+      72.0,
+      0.2949
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 88,
+    "side force": [
+     -16.2386,
+     16.2386
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.3566,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.3566,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.1179
+     ],
+     "whole at the engine end, whole axial force": [
+      16.3566,
+      0.0,
+      0.1179
+     ],
+     "whole at the nose end, whole axial force": [
+      16.3566,
+      72.0,
+      0.1179
+     ]
+    }
+   },
+   {
+    "mach": 0.3,
+    "angle": 90,
+    "side force": [
+     -16.2589,
+     16.2589
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.2589,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.2589,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, whole axial force": [
+      16.2589,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, whole axial force": [
+      16.2589,
+      72.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 30,
+    "side force": [
+     -3.9699,
+     3.9699
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      5.1097,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      5.1097,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1397
+     ],
+     "whole at the engine end, whole axial force": [
+      5.1097,
+      0.0,
+      1.1397
+     ],
+     "whole at the nose end, whole axial force": [
+      5.1097,
+      72.0,
+      1.1397
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 35,
+    "side force": [
+     -5.2628,
+     5.2628
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      6.3954,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      6.3954,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1326
+     ],
+     "whole at the engine end, whole axial force": [
+      6.3954,
+      0.0,
+      1.1326
+     ],
+     "whole at the nose end, whole axial force": [
+      6.3954,
+      72.0,
+      1.1326
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 40,
+    "side force": [
+     -6.6553,
+     6.6553
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      7.7983,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      7.7983,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1429
+     ],
+     "whole at the engine end, whole axial force": [
+      7.7983,
+      0.0,
+      1.1429
+     ],
+     "whole at the nose end, whole axial force": [
+      7.7983,
+      72.0,
+      1.1429
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 45,
+    "side force": [
+     -8.1054,
+     8.1054
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      9.228,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      9.228,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.1226
+     ],
+     "whole at the engine end, whole axial force": [
+      9.228,
+      0.0,
+      1.1226
+     ],
+     "whole at the nose end, whole axial force": [
+      9.228,
+      72.0,
+      1.1226
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 50,
+    "side force": [
+     -9.5514,
+     9.5514
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      10.6241,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      10.6241,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0727
+     ],
+     "whole at the engine end, whole axial force": [
+      10.6241,
+      0.0,
+      1.0727
+     ],
+     "whole at the nose end, whole axial force": [
+      10.6241,
+      72.0,
+      1.0727
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 55,
+    "side force": [
+     -10.9606,
+     10.9606
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      12.0052,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      12.0052,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.0446
+     ],
+     "whole at the engine end, whole axial force": [
+      12.0052,
+      0.0,
+      1.0446
+     ],
+     "whole at the nose end, whole axial force": [
+      12.0052,
+      72.0,
+      1.0446
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 60,
+    "side force": [
+     -12.2893,
+     12.2893
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      13.7017,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      13.7017,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.4124
+     ],
+     "whole at the engine end, whole axial force": [
+      13.7017,
+      0.0,
+      1.4124
+     ],
+     "whole at the nose end, whole axial force": [
+      13.7017,
+      72.0,
+      1.4124
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 65,
+    "side force": [
+     -13.4952,
+     13.4952
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      14.732,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      14.732,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      1.2367
+     ],
+     "whole at the engine end, whole axial force": [
+      14.732,
+      0.0,
+      1.2367
+     ],
+     "whole at the nose end, whole axial force": [
+      14.732,
+      72.0,
+      1.2367
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 70,
+    "side force": [
+     -14.54,
+     14.54
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      15.4751,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      15.4751,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.9352
+     ],
+     "whole at the engine end, whole axial force": [
+      15.4751,
+      0.0,
+      0.9352
+     ],
+     "whole at the nose end, whole axial force": [
+      15.4751,
+      72.0,
+      0.9352
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 75,
+    "side force": [
+     -15.3899,
+     15.3899
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.2308,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.2308,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.841
+     ],
+     "whole at the engine end, whole axial force": [
+      16.2308,
+      0.0,
+      0.841
+     ],
+     "whole at the nose end, whole axial force": [
+      16.2308,
+      72.0,
+      0.841
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 80,
+    "side force": [
+     -16.0174,
+     16.0174
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.6079,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.6079,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.5905
+     ],
+     "whole at the engine end, whole axial force": [
+      16.6079,
+      0.0,
+      0.5905
+     ],
+     "whole at the nose end, whole axial force": [
+      16.6079,
+      72.0,
+      0.5905
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 85,
+    "side force": [
+     -16.4023,
+     16.4023
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.6972,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.6972,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.2949
+     ],
+     "whole at the engine end, whole axial force": [
+      16.6972,
+      0.0,
+      0.2949
+     ],
+     "whole at the nose end, whole axial force": [
+      16.6972,
+      72.0,
+      0.2949
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 88,
+    "side force": [
+     -16.5112,
+     16.5112
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.6292,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.6292,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.1179
+     ],
+     "whole at the engine end, whole axial force": [
+      16.6292,
+      0.0,
+      0.1179
+     ],
+     "whole at the nose end, whole axial force": [
+      16.6292,
+      72.0,
+      0.1179
+     ]
+    }
+   },
+   {
+    "mach": 0.4,
+    "angle": 90,
+    "side force": [
+     -16.5344,
+     16.5344
+    ],
+    "cases": {
+     "none, no axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, no axial force": [
+      16.5344,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, no axial force": [
+      16.5344,
+      72.0,
+      0.0
+     ],
+     "none, whole axial force": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "whole at the engine end, whole axial force": [
+      16.5344,
+      0.0,
+      0.0
+     ],
+     "whole at the nose end, whole axial force": [
+      16.5344,
+      72.0,
+      0.0
+     ]
+    }
+   }
+  ]
+ }
+}
