@@ -6,6 +6,9 @@
 //! (half a unit is 5e-5) and λ to 0.1 nm (0.01 nm in the shifted column), so
 //! the check allows 5e-5 plus |dτ/dλ| times half the λ print step, with
 //! dτ/dλ taken by a central difference over that half step.
+//! Pass: every optical depth and every ratio of Table 1 within that allowance;
+//! wavelengths outside the formulas' domain are refused. This file covers the
+//! sea-level Rayleigh optical depth only, not the whole of C126.
 use starship_core::check::InputError;
 use starship_core::env::sky::{try_rayleigh_tau_bodhaine, try_rayleigh_tau_hansen_travis};
 
