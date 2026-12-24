@@ -139,7 +139,7 @@ def watch(work, queue, running, failed, agreed, limit, last):
         if hours > limit:
             stop_all(work, running, f'{limit:.2f} hours used up')
         if 'A5b' in running and not checked:
-            done, planned = time_steps_done(f'{work}/A5b/history_0.csv'), round(cases.TIME_SPAN / cases.TIME_STEPS['A5b'])
+            done, planned = time_steps_done(cases.time_history(f'{work}/A5b')), round(cases.TIME_SPAN / cases.TIME_STEPS['A5b'])
             if too_slow(done, spent, planned, agreed):
                 stop_all(work, running, f'A5b would take {spent * planned / done:.1f} hours, agreed {agreed}')
             if done >= TRIAL_STEPS:

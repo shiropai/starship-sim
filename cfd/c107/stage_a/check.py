@@ -57,6 +57,7 @@ check('A5: the wide mesh', cases.mesh_of('A5a') == 'wide' and cases.mesh_of('A5b
 check('A5: a time step at -7.7 without the drop is not solved, at -8.4 it is', judge_a5.unsolved(np.array([[-7.0, -7.7]])) == 1.0 and judge_a5.unsolved(np.array([[-7.8, -8.4]])) == 0.0)
 check('A5: 100 of 1000 steps in .5 h are too slow for 4.5 h, in .4 h not', run.too_slow(100, 0.5, 1000, 4.5) and not run.too_slow(100, 0.4, 1000, 4.5))
 check('A5: nothing is said before 100 steps', not run.too_slow(99, 3.0, 1000, 4.5))
+check('A5: the history file has the name SU2 gives it', cases.time_history('A5b') == 'A5b/history_0_00002.csv')
 DEAF = "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print('up', flush=True); time.sleep(60)"
 deaf = {i: subprocess.Popen([sys.executable, '-c', DEAF], stdout=subprocess.PIPE) for i in range(2)}
 for p in deaf.values():

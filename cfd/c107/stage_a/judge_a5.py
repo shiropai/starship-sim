@@ -152,7 +152,7 @@ def test():
 if __name__ == '__main__':
     if sys.argv[1] == 'test':
         test()
-    found = {n: (*read(f'{sys.argv[1]}/{n}/history_0.csv'), step) for n, step in cases.TIME_STEPS.items()}
+    found = {n: (*read(cases.time_history(f'{sys.argv[1]}/{n}')), step) for n, step in cases.TIME_STEPS.items()}
     for case, (_, left, _) in found.items():
         print(f'{case}: {100 * unsolved(left):.1f} % of the time steps not solved, {100 * by_level_only(left):.1f} % solved only by lying below 10^{INNER_LEVEL:.2f}')
     answer, why = verdict(found)

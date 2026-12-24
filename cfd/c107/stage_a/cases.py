@@ -67,3 +67,8 @@ def config(base, name, step_count, extra):
     lines = {**settings(name, step_count), **extra}
     kept = [q for q in base.splitlines() if q.split('=')[0].strip() not in lines]
     return '\n'.join(kept + [f'{k}= {v}' for k, v in lines.items()]) + '\n'
+
+
+def time_history(folder):
+    """History file of a time-accurate run: SU2 adds the number of the first time step to the name."""
+    return f'{folder}/history_0_{HISTORY:05d}.csv'
