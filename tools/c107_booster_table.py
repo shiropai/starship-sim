@@ -1,4 +1,4 @@
-"""Tables of Super Heavy flying tail first: axial force, grid fins, and the three cases of the landing burn (C107 part 2c, rulings 58, 60, 77, 80).
+"""Tables of Super Heavy flying tail first: axial force, grid fins, and the three cases of the landing burn (C107 part 2c, rulings 58, 60, 77, 80, 84).
 The body is not here: no Mach band is supported by measurements yet.
 
     python3 tools/c107_booster_table.py            (writes data/reference/c107/booster/superheavy_table.json)
@@ -7,18 +7,24 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
+
 import c107_booster as booster
 import c107_booster_shapes as shapes
 from c107_booster_run import FOLDER, plain
 
 MACHS = (0.3, 0.5, 0.65, 0.8, 0.85, 0.9, 0.95, 1.0, 1.1, 1.2, 1.6, 2.0, 2.25, 2.5, 3.0, 4.0, 5.0)
 FACING = 45.0                   # deg from the windward or leeward line: the fin takes the wider range
+SLOW = 0.4                      # Mach number: below it the axial force of Mach 0.4 to 0.6 is used on [analog, ruling 84]
 AXIAL_ANGLE = 10.0              # deg from tail-first flight: the measurements of the axial force end here
 
 
 def axial_range(axial, mach, angle):
     """(least, main, most) C_A on the area of the cylinder: least and most of the measured Mach numbers on both sides, main value between them."""
     machs = sorted(axial)
+    if abs(angle) <= AXIAL_ANGLE and 0.0 <= mach < SLOW - booster.SAME:
+        near = [axial[m] for m in machs if m <= 0.6 + booster.SAME]
+        return min(v[0] for v in near) * math.sqrt(1 - SLOW**2), axial[machs[0]][1], max(v[2] for v in near)
     if abs(angle) > AXIAL_ANGLE or not machs[0] - booster.SAME <= mach <= machs[-1] + booster.SAME:
         raise ValueError(f'no measured axial force at Mach {mach}, {angle} deg')
     sides = sorted(booster.neighbours(mach, machs))
@@ -41,7 +47,12 @@ def facing_cell(points, reading, with_body):
         k, error = p['cn'] / whole, booster.STATED_AS * reading / abs(whole)
         found += [(k - error) / (fin['share'] if k < error else 1.0), (k + error) / fin['share']]
     k, own = (min(found), max(found)), booster.frame_factor(fin, 2.5)
-    return {'k': k, 'part': (k[0] / own, k[1] / own)}
+    return {'k': k, 'part': (k[0] / own, k[1] / own), 'upright': k[0] / booster.frame_factor(on_its_side(fin), 2.5)}
+
+
+def on_its_side(fin):
+    """The windward and leeward fins meet the flow along their height: width and height change places (ruling 84)."""
+    return {**fin, 'width': fin['height'], 'height': fin['width']}
 
 
 def fin_k(stations, cell, dip, mach, angle, facing, size='main'):
@@ -53,7 +64,7 @@ def fin_k(stations, cell, dip, mach, angle, facing, size='main'):
         return booster.fin_range(stations, mach, angle, dip, fin)
     top = booster.frame_factor(fin, mach)
     low, high = booster.moved(cell, top)
-    return min(0.0, low, cell['part'][1] * top), max(top, high), abs(mach - 2.5) < booster.SAME
+    return min(0.0, low, cell['part'][1] * top, cell['upright'] * booster.frame_factor(on_its_side(fin), mach)), max(top, high), abs(mach - 2.5) < booster.SAME
 
 
 def fin_force(k, alpha, deflection, with_body, size='main'):
@@ -86,8 +97,9 @@ def table():
         'flags': ['no body: normal force and moment of the body are not supported by measurements in any Mach band',
                   'one shape: V, W and X are the same solid rocket booster', 'fins: sizes are photo estimates', 'fins: axial force not included',
                   'fins: G3 and G4 are second hand', 'no hinge moment', 'fins and body do not influence each other apart from the upwash'],
-        'axial': {'rule': 'least and most of the measured Mach numbers on both sides, main value interpolated; 0 to 10 deg; none below Mach 0.4 or above 4.96',
-                  'least, main, most': axial},
+        'axial': {'rule': 'least and most of the measured Mach numbers on both sides, main value interpolated; 0 to 10 deg; none above Mach 4.96',
+                  'least, main, most': axial, 'below Mach 0.4': axial_range(axial, 0.0, 0.0),
+                  'below Mach 0.4, rule': 'analog and derived: main value of Mach 0.4, most of Mach 0.4 to 0.6, least of them times sqrt(1 - 0.4^2); Reynolds number, ground and tower not included'},
         'fins': {'rule': 'C_N of one fin = k sin(2 (u angle + deflection)) b h / S, u: upwash factor or 1, k and u of the same case; the band is that of |angle + deflection|; '
                          'run both cases, both ends of k and all three sizes; above 30 deg: error',
                  'windward or leeward': 'fins within 45 deg of the windward or leeward line, decided at every step from the direction of the flow; measured at Mach 2.5 only, '
@@ -103,7 +115,9 @@ def table():
 def check():
     axial = {0.4: (1.0, 2.0, 3.0), 0.8: (0.5, 3.0, 5.0), 1.2: (2.0, 4.0, 4.5)}
     assert axial_range(axial, 0.6, 0.0) == (0.5, 2.5, 5.0) and axial_range(axial, 0.8, 5.0) == (0.5, 3.0, 5.0) and axial_range(axial, 1.2, 0.0) == (0.5, 4.0, 5.0)
-    for mach, angle in ((0.3, 0.0), (1.3, 0.0), (0.8, 11.0)):
+    slow = {0.4: (1.0, 2.0, 3.0), 0.5: (0.9, 2.1, 3.5), 0.6: (1.1, 2.2, 3.1), 0.9: (0.1, 9.0, 9.0)}
+    assert np.allclose(axial_range(slow, 0.1, 0.0), (0.9 * math.sqrt(0.84), 2.0, 3.5)) and axial_range(slow, 0.4, 0.0)[1] == 2.0
+    for mach, angle in ((-0.1, 0.0), (0.3, 11.0), (1.3, 0.0), (0.8, 11.0)):
         try:
             axial_range(axial, mach, angle)
         except ValueError:
@@ -117,7 +131,8 @@ def check():
     assert math.isclose(cell['k'][0], -0.3 / fin['share']) and math.isclose(cell['k'][1], 0.6 / fin['share'])
     low, high, measured = fin_k({}, cell, None, 2.5, 10.0, True)
     top = booster.frame_factor(shapes.BOOSTER_FINS['main'], 2.5)
-    assert math.isclose(low, cell['part'][0] * top) and high == top and measured and not fin_k({}, cell, None, 0.9, 10.0, True)[2]
+    along = cell['upright'] * booster.frame_factor(on_its_side(shapes.BOOSTER_FINS['main']), 2.5)
+    assert math.isclose(low, min(along, cell['part'][0] * top)) and along < cell['part'][0] * top and high == top and measured and not fin_k({}, cell, None, 0.9, 10.0, True)[2]
     assert fin_k({}, facing_cell(fake[:3], 0.0, True), None, 2.5, 10.0, True)[0] == 0.0
     assert fin_force((-0.2, 1.0), -5.0, 0.0, True)[0] < 0 < fin_force((-0.2, 1.0), -5.0, 0.0, True)[1]
     assert landing_burn(2.0, -3.0, 5.0)['turned round, no axial force'] == (-2.0, 3.0, 0.0)

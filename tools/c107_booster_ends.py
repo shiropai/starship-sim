@@ -17,6 +17,7 @@ from c107_belly_compare import band, verdict
 SEEN, CHECKS = ('V', 'W', 'X'), ('S', 'C6', 'C8')
 BANDS = {(0.0, 0.8): (0.6, 0.8), (0.8, 1.2): (0.8, 1.2), (1.2, 5.0): (1.2, 3.48)}    # band of the verdicts: Mach numbers it may be given out for
 NEAR = 7.0                      # deg: a straight line through the points this close to the axis
+SLOPE_WITHIN, SLOPE_AT, SLOPE_POINTS = 10.0, 7.0, 5      # deg, deg: the slope near the axis against that of the ends (ruling 84)
 FAR_APART = 2.0                 # ends further apart: "no contradiction", never "agrees"
 
 
@@ -58,25 +59,78 @@ def by_mach(sets):
     return out
 
 
-def released(results, single=None):
+def slopes(sets):
+    """{(group, Mach number): slope of C_N per deg within SLOPE_WITHIN, its error, that of both ends, and what it says}. The intercept is free.
+    Mach numbers without SLOPE_POINTS points, or with points on one side only, are left out."""
+    out = {}
+    for group, points in sets.items():
+        errors = booster.errors_of(group, points)
+        for mach in sorted({p['mach'] for p in points}):
+            near = [(p['angle'], p['cn']) for p in points if p['mach'] == mach and abs(p['angle']) <= SLOPE_WITHIN]
+            angles = np.array([a for a, _ in near])
+            if len(near) < SLOPE_POINTS or not angles.min() < 0 < angles.max():
+                continue
+            slope = float(np.polyfit(*zip(*near), 1)[0])
+            error = errors[mach] / float(np.sqrt(np.sum((angles - angles.mean())**2)))
+            low, high = sorted(cn / SLOPE_AT for cn, _ in two_ends(shapes.MODELS[group], mach, SLOPE_AT).values())
+            says = 'stop' if booster.outside(slope, (low, high)) and abs(booster.outside(slope, (low, high))) > booster.CLEAR * error else \
+                'cannot tell' if booster.CLEAR * error > high - low else 'no contradiction'
+            out[group, mach] = {'slope': slope, 'error': error, 'ends': (low, high), 'verdict': says, 'points': len(near)}
+    return out
+
+
+def lowest_checked(sets):
+    """{(group, Mach number): least angle [deg] at which a point counted}; below it only the slope was checked, if that."""
+    out = {}
+    for group, points in sets.items():
+        for row in booster.body_rows(group, points, two_ends):
+            if row['ratio'] is not None and (row['clear'] or row['differs']):
+                key = group, row['mach']
+                out[key] = min(out.get(key, row['angle']), row['angle'])
+    return out
+
+
+def largest_shifts(sets):
+    """{Mach band: largest distance of a measured centre of force outside the ends, body lengths}, every report."""
+    out = {part: 0.0 for part in booster.BODY_BANDS}
+    for group, points in sets.items():
+        for row in booster.body_rows(group, points, two_ends):
+            if row['shift'] is not None:
+                out[row['band']] = max(out[row['band']], abs(row['shift']))
+    return out
+
+
+def released(results, single=None, slope=None):
     """{Mach band: (least, most ratio) or UNSUPPORTED}. Needs a usable check, and no report, seen or not, that stops, neither in the whole band nor
-    at one of its Mach numbers (`single`, from by_mach); every ratio widens."""
+    at one of its Mach numbers (`single`, from by_mach) nor in its slope near the axis (`slope`, from slopes); every ratio widens."""
     out = {}
     for part in booster.BODY_BANDS:
         here = {g: v for (g, b), v in results.items() if b == part}
         checked = any(here.get(g, {}).get('verdict') == 'usable' for g in CHECKS)
-        alone = [v for (_, mach), v in (single or {}).items() if band(mach, booster.BODY_BANDS) == part]
+        alone = [v for (_, mach), v in [*(single or {}).items(), *(slope or {}).items()] if band(mach, booster.BODY_BANDS) == part]
         bad = any(v['verdict'] in ('stop', 'unusable') for v in [*here.values(), *alone])
         ranges = [v['range'] for v in here.values() if 'range' in v]
         out[part] = (min(1.0, *(r[0] for r in ranges)), max(1.0, *(r[1] for r in ranges))) if checked and not bad else booster.UNSUPPORTED
     return out
 
 
-def superheavy(ranges, reynolds_per_m, mach, angle):
-    """{end: (C_N, x from the engine end)} of the plain cylinder of Super Heavy, widened. Run both ends; different conclusions: report only."""
+def superheavy(ranges, shifts, reynolds_per_m, mach, angle):
+    """Eight (C_N, x from the engine end) of the plain cylinder of Super Heavy: the force of the engine end none or whole, with the low or the high
+    crossflow drag, widened by the ratios, and the centre moved by the largest measured shift either way. The two ends alone do not hold the
+    largest and the least moment (ruling 84). Run all eight; different conclusions: report only."""
     allowed = [ranges[part] for part, (low, high) in BANDS.items() if low <= mach <= high and part[0] < mach <= part[1]]
     if not allowed or allowed[0] == booster.UNSUPPORTED or not 0.0 <= angle <= booster.ANGLE_TOP:
         raise ValueError(f'Mach {mach}, {angle} deg: {booster.UNSUPPORTED}')
     model = {'body': shapes.BOOSTER, 'reynolds': {mach: reynolds_per_m * shapes.BOOSTER_DIAMETER}}
     ends, (least, most) = two_ends(model, mach, angle), allowed[0]
-    return {'low': (ends['low'][0] * least, ends['low'][1]), 'high': (ends['high'][0] * most, ends['high'][1])}
+    whole, centre = ends['high']
+    middle, length = shapes.BOOSTER['x_plan'], shapes.BOOSTER['length']
+    high_side = whole * centre / middle
+    move = shifts[band(mach, booster.BODY_BANDS)] * length
+    out = {}
+    for face_name, face in (('no engine end', 0.0), ('whole engine end', (whole - high_side) * most)):
+        for side_name, side in (('low crossflow', ends['low'][0] * least), ('high crossflow', high_side * most)):
+            total = face + side
+            for way in (-1, 1):
+                out[face_name, side_name, way] = total, (side * middle / total if total else middle) + way * move
+    return out
