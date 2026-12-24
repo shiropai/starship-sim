@@ -18,6 +18,9 @@ The scripts expect the page images (400 dpi, `pdftoppm -r 400 -gray`) in their w
 - N1 is not read at Mach 1.1 for the tail at -20 deg (not drawn there).
 - O has no wing data above 28 deg at Mach 1.2, and none above 43 deg at Mach 0.9.
 
+## Third fin report (`n5/`)
+N5 = DMS-DR-1228, NTRS 19720019153, 300 dpi: C_N PDF pages 40-44 and 100-104, forebody C_m pages 60-64 and 120-124. `n5_first.py` finds the symbols with drawn outlines, `n5_read.py` with the mean picture of the clear ones, `n5_twin.py` looks for a symbol missing on one chart at the angle where the other chart has it, `n5_overlap.py` holds the 13 that were placed by eye first, `n5_check.py` compares, `n5_write.py` writes `readings_n5.json`. Two false circles (Mach 1.1 at 69.1 deg, Mach 1.05 at 69.4 deg) are left out.
+
 ## Bodies alone (`body/`)
 Copies of the scripts that read V, V2, W, K, X and B1 into `data/reference/c107/belly/body/`. They expect 300 dpi page images in `k/` and `b/` of the working folder.
 
