@@ -142,14 +142,27 @@ fn julian_day(y: i32, m: u32, d: f64, tz_h: f64) -> f64 {
     jd
 }
 
+/// Refuses a date that is not in the calendar eq. 4 uses: Julian through 1582
+/// October 4 (a leap year every fourth year), Gregorian from October 15; the
+/// ten days between do not exist.
+fn check_date(year: i32, month: u32, day: u32) -> Result<(), InputError> {
+    if !(1..=12).contains(&month) { return Err(InputError::OutOfDomain("month")); }
+    let every_fourth = year.rem_euclid(4) == 0;
+    let leap = if year <= 1582 { every_fourth } else { (every_fourth && year % 100 != 0) || year % 400 == 0 };
+    let days = [31, if leap { 29 } else { 28 }, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][(month - 1) as usize];
+    let skipped = year == 1582 && month == 10 && (5..=14).contains(&day);
+    if !(1..=days).contains(&day) || skipped { return Err(InputError::OutOfDomain("day")); }
+    Ok(())
+}
+
 /// Checked Julian Day (eq. 4): `day` carries the decimal time of day in UT
 /// (for example 1.5 is the 1st at 12:00 UT). Years from −4712 (the start of
 /// the Julian date, §3.1) are accepted; Table A4.1 checks it.
 pub fn try_julian_day(year: i32, month: u32, day: f64) -> Result<f64, InputError> {
     if year < -4712 { return Err(InputError::OutOfDomain("year")); }
-    if !(1..=12).contains(&month) { return Err(InputError::OutOfDomain("month")); }
     finite("day", day)?;
-    if !(1.0..32.0).contains(&day) { return Err(InputError::OutOfDomain("day")); }
+    // A negative day becomes 0 here, which no month has.
+    check_date(year, month, day as u32)?;
     Ok(julian_day(year, month, day, 0.0))
 }
 
@@ -166,8 +179,7 @@ fn poly(terms: &[f64], jme: f64) -> f64 {
 /// Evaluate the SPA (report §3.1–3.16) for one input.
 pub fn try_spa(inp: &SpaInput) -> Result<SpaOutput, InputError> {
     if !(-2000..=6000).contains(&inp.year) { return Err(InputError::OutOfDomain("year")); }
-    if !(1..=12).contains(&inp.month) { return Err(InputError::OutOfDomain("month")); }
-    if !(1..=31).contains(&inp.day) { return Err(InputError::OutOfDomain("day")); }
+    check_date(inp.year, inp.month, inp.day)?;
     if inp.hour > 23 { return Err(InputError::OutOfDomain("hour")); }
     if inp.minute > 59 { return Err(InputError::OutOfDomain("minute")); }
     finite("second", inp.second)?;

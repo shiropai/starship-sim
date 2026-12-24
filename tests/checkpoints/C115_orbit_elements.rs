@@ -32,7 +32,17 @@
 //!     cite it with Algorithm 9 on p. 121 and Algorithm 10 on p. 126):
 //!     【找不到】 — the book is not online and its printed elements could not
 //!     be read; the script holds only the example's input state, which case 1
-//!     uses. See the PR.
+//!     uses. **The condition "equal to the digits printed in the book" is NOT
+//!     met**, and stays open until the book is found. For comparison only, not
+//!     a threshold: values 【二手】 quoted from example 2.5 by the open-source
+//!     test file poliastro `test_orbit.py`, beside the supervisor's own
+//!     recomputation (docs/duet-review/D-50-review-1.md):
+//!       p 11,067.79 km (11,067.798), e 0.832853 (0.832853), i 87.870°
+//!       (87.8691°), Ω 227.89° (227.8983°), ω 53.38° (53.3849°), ν 92.335°
+//!       (92.3352°).
+//!     The inclination differs by 0.0009°, more than half a unit of the digits
+//!     quoted; rounded intermediate values in the book would explain it, but
+//!     the book was not read.
 //!  5. Invalid inputs are errors and no element is NaN.
 //! μ = 3.986004415e14 m³/s² (env::earth::EGM2008_GM, the same value as the
 //! script's mu = 398600.4415 km³/s²); the script's states are in km and km/s.

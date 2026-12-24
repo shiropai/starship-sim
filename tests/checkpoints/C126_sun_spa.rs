@@ -160,6 +160,19 @@ fn invalid_inputs_are_refused() {
     assert_eq!(try_julian_day(2000, 13, 1.0), Err(InputError::OutOfDomain("month")));
     assert_eq!(try_julian_day(2000, 1, 0.5), Err(InputError::OutOfDomain("day")));
     assert_eq!(try_julian_day(2000, 1, f64::NAN), Err(InputError::NotFinite("day")));
+    // Dates that are not in the calendar: the length of the month, the leap
+    // years of the Julian (through 1582) and the Gregorian calendar, and the
+    // ten days left out in October 1582.
+    for (year, month, day) in [(2025, 2, 30), (2025, 2, 29), (2024, 2, 30), (1900, 2, 29), (2025, 4, 31), (1582, 10, 5), (1582, 10, 14)] {
+        let e = Err(InputError::OutOfDomain("day"));
+        assert_eq!(try_julian_day(year, month, f64::from(day) + 0.5), e, "{year}-{month}-{day}");
+        assert_eq!(try_spa(&SpaInput { year, month, day, ..base }).map(|_| 0.0), e, "{year}-{month}-{day}");
+    }
+    for (year, month, day) in [(2024, 2, 29), (2000, 2, 29), (1500, 2, 29), (-4712, 2, 29), (1582, 10, 4), (1582, 10, 15)] {
+        assert!(try_julian_day(year, month, f64::from(day) + 0.5).is_ok(), "{year}-{month}-{day}");
+    }
+    // October 15 follows October 4.
+    assert_eq!(try_julian_day(1582, 10, 15.0).unwrap() - try_julian_day(1582, 10, 4.0).unwrap(), 1.0);
     // The poles and the range ends are accepted and give finite angles.
     for inp in [
         SpaInput { latitude_deg: 90.0, ..base },

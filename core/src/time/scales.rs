@@ -24,7 +24,8 @@
 //!
 //! Domain: UTC from 1972 January 1 (MJD 41317), when the table starts (before
 //! it UTC had rate offsets, which this module does not model), up to the
-//! table's expiry date. Outside it every conversion is an error.
+//! table's expiry date. Outside it every conversion is an error. Dates, Julian
+//! dates, TAI and TT: from the start of the Julian day count to the year 9999.
 
 use crate::check::InputError;
 
@@ -48,6 +49,13 @@ pub const LEAP_SECONDS: [(i64, i64); 28] = [
 /// table covers is the day before.
 pub const LEAP_TABLE_EXPIRES_MJD: i64 = 61584;
 
+/// Last calendar year accepted (four digits), a numerical limit that keeps the
+/// integer arithmetic and the day count exact, and the day number of its end.
+const LAST_YEAR: i64 = 9999;
+const LAST_JDN: i64 = 5_373_484;
+/// JDN − MJD at 0h of a day.
+const JDN_MINUS_MJD: i64 = 2_400_001;
+
 /// A modified Julian day number and the seconds into that day of one time
 /// scale. For TAI and TT `sec` is in [0, 86400); a UTC day can be one second
 /// longer (see [`Utc`]).
@@ -70,8 +78,13 @@ pub struct Utc {
 }
 
 /// Julian day number of the Gregorian date (the JD at its noon), Fliegel &
-/// van Flandern. Month 1–12, day valid for the month; the JD must be > 0.
+/// van Flandern. Month 1–12, day valid for the month; the JD must be > 0 and
+/// the year at most 9999.
 pub fn try_jdn(year: i64, month: i64, day: i64) -> Result<i64, InputError> {
+    // The Julian day count starts in the year −4713.
+    if !(-4713..=LAST_YEAR).contains(&year) {
+        return Err(InputError::OutOfDomain("year"));
+    }
     if !(1..=12).contains(&month) {
         return Err(InputError::OutOfDomain("month"));
     }
@@ -91,7 +104,7 @@ pub fn try_jdn(year: i64, month: i64, day: i64) -> Result<i64, InputError> {
 
 /// Gregorian date of a Julian day number (GDATE of Fliegel & van Flandern).
 pub fn try_calendar(jdn: i64) -> Result<(i64, i64, i64), InputError> {
-    if jdn <= 0 {
+    if !(1..=LAST_JDN).contains(&jdn) {
         return Err(InputError::OutOfDomain("jdn"));
     }
     let mut l = jdn + 68569;
@@ -110,7 +123,7 @@ pub fn try_calendar(jdn: i64) -> Result<(i64, i64, i64), InputError> {
 /// The MJD day number of a date: MJD = JD − 2400000.5, and the JD at 0h of
 /// the date is its JDN − 0.5, so MJD = JDN − 2400001.
 fn mjd_day(year: i64, month: i64, day: i64) -> Result<i64, InputError> {
-    Ok(try_jdn(year, month, day)? - 2_400_001)
+    Ok(try_jdn(year, month, day)? - JDN_MINUS_MJD)
 }
 
 /// TAI − UTC [s] on the UTC day `mjd`.
@@ -132,16 +145,28 @@ fn utc_day_length(mjd: i64) -> Result<i64, InputError> {
     Ok(DAY_S + tomorrow - today)
 }
 
-/// Seconds into a day, carried into whole days so that 0 ≤ sec < 86400.
-fn normalise(day: i64, sec: f64) -> Mjd {
+/// Seconds into a day, carried into whole days so that 0 ≤ sec < 86400. A
+/// time outside the range of dates is an error.
+fn try_normalise(day: i64, sec: f64) -> Result<Mjd, InputError> {
+    if !sec.is_finite() {
+        return Err(InputError::NotFinite("sec"));
+    }
+    let days = 1 - JDN_MINUS_MJD..=LAST_JDN - JDN_MINUS_MJD;
+    // The sum in f64 cannot overflow; its rounding is far below one day
+    // wherever the result is in range.
+    let near = day as f64 + sec / DAY_S as f64;
+    if !days.contains(&day) || near < *days.start() as f64 || near >= (*days.end() + 1) as f64 {
+        return Err(InputError::OutOfDomain("time outside the range of dates"));
+    }
     let carry = (sec / DAY_S as f64).floor();
     let rest = sec - carry * DAY_S as f64;
     // A rest that rounds to 86400 belongs to the next day.
-    if rest >= DAY_S as f64 {
+    let out = if rest >= DAY_S as f64 {
         Mjd { day: day + carry as i64 + 1, sec: rest - DAY_S as f64 }
     } else {
         Mjd { day: day + carry as i64, sec: rest }
-    }
+    };
+    if days.contains(&out.day) { Ok(out) } else { Err(InputError::OutOfDomain("time outside the range of dates")) }
 }
 
 /// TAI of a UTC calendar time. Errors: an invalid date or clock time, a
@@ -160,22 +185,19 @@ pub fn try_tai_from_utc(t: &Utc) -> Result<Mjd, InputError> {
         return Err(InputError::OutOfDomain("second (60 only in the last minute of a leap-second day)"));
     }
     let sec_utc = (t.hour * 3600 + t.minute * MINUTE_S) as f64 + t.second;
-    Ok(normalise(day, sec_utc + try_tai_minus_utc(day)? as f64))
+    try_normalise(day, sec_utc + try_tai_minus_utc(day)? as f64)
 }
 
 /// UTC calendar time of a TAI time, with second 60 during a leap second.
 pub fn try_utc_from_tai(t: &Mjd) -> Result<Utc, InputError> {
-    if !t.sec.is_finite() {
-        return Err(InputError::NotFinite("sec"));
-    }
-    let t = normalise(t.day, t.sec);
+    let t = try_normalise(t.day, t.sec)?;
     // The UTC day is either the TAI day or the one before (TAI − UTC > 0).
     for day in [t.day, t.day - 1] {
         // A day outside the table cannot hold this time; the other one may.
         let (Ok(off), Ok(len)) = (try_tai_minus_utc(day), utc_day_length(day)) else { continue };
         let sec_utc = (t.day - day) as f64 * DAY_S as f64 + t.sec - off as f64;
         if sec_utc >= 0.0 && sec_utc < len as f64 {
-            let (year, month, d) = try_calendar(day + 2_400_001)?;
+            let (year, month, d) = try_calendar(day + JDN_MINUS_MJD)?;
             let (hour, minute, second) = if sec_utc >= DAY_S as f64 {
                 (23, 59, MINUTE_S as f64 + (sec_utc - DAY_S as f64))
             } else {
@@ -190,26 +212,17 @@ pub fn try_utc_from_tai(t: &Mjd) -> Result<Utc, InputError> {
 
 /// TT of a TAI time: TT = TAI + 32.184 s.
 pub fn try_tt_from_tai(t: &Mjd) -> Result<Mjd, InputError> {
-    if !t.sec.is_finite() {
-        return Err(InputError::NotFinite("sec"));
-    }
-    Ok(normalise(t.day, t.sec + TT_MINUS_TAI_S))
+    try_normalise(t.day, t.sec + TT_MINUS_TAI_S)
 }
 
 /// TAI of a TT time.
 pub fn try_tai_from_tt(t: &Mjd) -> Result<Mjd, InputError> {
-    if !t.sec.is_finite() {
-        return Err(InputError::NotFinite("sec"));
-    }
-    Ok(normalise(t.day, t.sec - TT_MINUS_TAI_S))
+    try_normalise(t.day, t.sec - TT_MINUS_TAI_S)
 }
 
 /// Two-part Julian date (day part at the preceding 0h, as JD = JDN − 0.5, and
 /// the fraction of the day) of a TAI or TT time; the sum is the JD.
 pub fn try_jd(t: &Mjd) -> Result<(f64, f64), InputError> {
-    if !t.sec.is_finite() {
-        return Err(InputError::NotFinite("sec"));
-    }
-    let t = normalise(t.day, t.sec);
-    Ok(((t.day + 2_400_001) as f64 - 0.5, t.sec / DAY_S as f64))
+    let t = try_normalise(t.day, t.sec)?;
+    Ok(((t.day + JDN_MINUS_MJD) as f64 - 0.5, t.sec / DAY_S as f64))
 }

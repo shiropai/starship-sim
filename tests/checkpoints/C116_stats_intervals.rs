@@ -12,12 +12,13 @@
 //!     8 successes, set write decimals 6): the Wilson and exact-binomial
 //!     tables at 50, 75, 90, 95, 99, 99.9, 99.99 and 99.999 %, each limit to
 //!     the 6 decimals printed: Wilson to half a unit in the last place; the
-//!     exact limits to one unit, because Dataplot cuts them off instead of
-//!     rounding (checked against exact rational roots, see the test).
+//!     exact limits to one unit: the printed values lie within one unit of
+//!     the exact rational roots, neither always rounded nor always cut off;
+//!     the cause was not looked into.
 //!     https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/propconf.htm
 //!  4. Dataplot "Exact Binomial Confidence Limits" (n = 25, p = 0.8, 95 %):
 //!     0.592962 and 0.9316878, to 1e-6 (the exact roots are 0.5929626 and
-//!     0.9316885: Dataplot's root finder), and to 1e-12 of the exact roots.
+//!     0.9316885; why they differ was not looked into), and to 1e-12 of the exact roots.
 //!     https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbici.htm
 //!  5. Percentiles, e-Handbook §7.2.6.2 (twelve resistivities): the 90th
 //!     percentile 95.1981 (R6, the Handbook's method) and 95.1957 (R7), to
@@ -93,9 +94,10 @@ fn c116_dataplot_proportion_tables() {
         let (lo, hi) = try_wilson(8, 30, *c).unwrap();
         digits(lo, w.0, 6, &format!("Wilson {c} lower, 8 of 30"));
         digits(hi, w.1, 6, &format!("Wilson {c} upper, 8 of 30"));
-        // Dataplot cuts the exact limits off at 6 decimals rather than
-        // rounding them (0.3850077 prints as 0.385007; exact reference
-        // 0.38500769605), so within one unit of the last decimal.
+        // The printed exact limits lie within one unit of the last decimal of
+        // the exact rational roots, neither always rounded nor always cut
+        // off (0.12279481 is printed 0.122795, 0.63281344 is printed
+        // 0.632814). The cause was not looked into.
         let (lo, hi) = try_clopper_pearson(8, 30, *c).unwrap();
         digits_within(lo, e.0, 6, 2.0, &format!("exact {c} lower, 8 of 30"));
         digits_within(hi, e.1, 6, 2.0, &format!("exact {c} upper, 8 of 30"));
@@ -105,8 +107,8 @@ fn c116_dataplot_proportion_tables() {
 #[test]
 fn c116_dataplot_exact_binomial_limits() {
     // Printed 0.592962 and 0.9316878; the exact rational roots are
-    // 0.5929625677 and 0.9316885360, so Dataplot's values are cut off (lower)
-    // or off by 7.5e-7 (upper, its root finder's tolerance). Checked to 1e-6
+    // 0.5929625677 and 0.9316885360, so Dataplot's values are within
+    // one unit of the 6th decimal; the cause was not looked into. Checked to 1e-6
     // against the printed values and to 1e-12 against the exact roots.
     let (lo, hi) = try_clopper_pearson(20, 25, 0.95).unwrap();
     digits_within(lo, 0.592962, 6, 2.0, "exact 95 % lower, 20 of 25");

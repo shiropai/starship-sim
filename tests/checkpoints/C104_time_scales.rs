@@ -188,3 +188,36 @@ fn c104_sofa_worked_examples() {
     let midnight = try_jd(&Mjd { day: try_jdn(1994, 4, 1).unwrap() - 2_400_001, sec: 0.0 }).unwrap();
     assert_eq!(midnight.0 + midnight.1, 2449443.5);
 }
+
+/// Numbers beyond the range of dates are errors, not made-up dates, and do not
+/// overflow (D-74 review 1).
+#[test]
+fn c104_out_of_range_numbers_are_errors() {
+    for year in [i64::MIN, -4714, 10_000, i64::MAX] {
+        assert!(try_jdn(year, 1, 1).is_err(), "year {year}");
+        assert!(try_tai_from_utc(&utc(year, 1, 1, 0, 0, 0.0)).is_err(), "year {year}");
+    }
+    let last = try_jdn(9999, 12, 31).unwrap();
+    assert_eq!(try_calendar(last).unwrap(), (9999, 12, 31));
+    for jdn in [i64::MIN, 0, last + 1, i64::MAX] {
+        assert!(try_calendar(jdn).is_err(), "jdn {jdn}");
+    }
+    let last_day = last - 2_400_001;
+    let bad = [(0, 1e300), (0, -1e300), (0, f64::MAX), (i64::MAX, 0.0), (i64::MIN, 0.0), (i64::MAX, -1e300), (last_day + 1, 0.0), (-2_400_001, 0.0), (0, f64::NAN), (0, f64::INFINITY)];
+    for (day, sec) in bad {
+        let t = Mjd { day, sec };
+        assert!(try_tt_from_tai(&t).is_err(), "TT of {t:?}");
+        assert!(try_tai_from_tt(&t).is_err(), "TAI of {t:?}");
+        assert!(try_utc_from_tai(&t).is_err(), "UTC of {t:?}");
+        assert!(try_jd(&t).is_err(), "JD of {t:?}");
+    }
+    // One second past either end.
+    assert!(try_jd(&Mjd { day: last_day, sec: 86_400.0 }).is_err());
+    assert!(try_jd(&Mjd { day: -2_400_000, sec: -1.0 }).is_err());
+    for day in [i64::MIN, i64::MAX] {
+        assert!(try_tai_minus_utc(day).is_err());
+    }
+    // The ends themselves are accepted.
+    assert_eq!(try_jd(&Mjd { day: last_day, sec: 43_200.0 }).unwrap(), (last as f64 - 0.5, 0.5));
+    assert!(try_jd(&Mjd { day: -2_400_000, sec: 0.0 }).is_ok());
+}
