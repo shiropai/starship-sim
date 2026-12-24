@@ -1,4 +1,4 @@
-"""Turns the readings of N1, N2, N3 and O into the points of c107_belly_compare.py (C107 part 2b, ruling 76).
+"""Turns the readings of N1, N2, N3, O and N4 into the points of c107_belly_compare.py (C107 part 2b, rulings 76, 78).
 
     python3 tools/c107_belly_points.py        writes data/reference/c107/belly/points.json
 
@@ -17,6 +17,7 @@ LOWEST_ALPHA = 30.0            # the bands of the comparison start here
 SAME_ANGLE = 0.8               # deg: symbols of one curve printed twice
 FARTHEST = 0.5                 # deg: how far beyond the end of the curve without panels its last value is still taken
 MACHS = (0.3, 0.6, 0.8, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.5, 1.96, 2.0, 2.74, 3.48, 4.96)
+N4_MACHS = (0.6, 0.9, 1.2, 1.46, 2.74, 4.96)                # as in the table of test conditions and in the rehearsal
 N3_AREA = {'B2': 4.6225, 'W6B2': 4.6225, 'W9B2V1': 7.7005}      # sq in, printed on the coefficient pages
 
 # panel: (group, configuration with the panels, configuration without them, model or None when no moment was read)
@@ -25,11 +26,16 @@ PAIRS = {
     'N2': {f'N2 {fin} {place}': (f'N2 {place}', f'{body}{fin} {place}', f'{body} body', models.N2[body])
            for fin, body in (('F2', 'N1B1'), ('F6', 'N1B1'), ('F7', 'N2B2')) for place in (0, 30, 45)},
     'N3': {'N3 W6': ('N3 wings', 'W6B2', 'B2', None), 'N3 W9': ('N3 wings', 'W9B2V1', 'B2', None)},
-    'O': {f'O {w}': ('O', w, 'body', None) for w in ('W1', 'W2', 'W3', 'W4', 'W5')}}
+    'O': {f'O {w}': ('O', w, 'body', None) for w in ('W1', 'W2', 'W3', 'W4', 'W5')},
+    'N4': {f'N4 {fin}': ('N4', f'N1B7{fin}', 'N1B7', models.N4) for fin in ('F2', 'F3')}}
 
 
-def nominal(mach):
-    return min(MACHS, key=lambda m: abs(m - mach))
+def machs(report):
+    return N4_MACHS if report == 'N4' else MACHS
+
+
+def nominal(report, mach):
+    return min(machs(report), key=lambda m: abs(m - mach))
 
 
 def to_model_area(report, row):
@@ -60,7 +66,7 @@ def curves(readings):
     for r in readings:
         if r.get('used', True):
             value, error = to_model_area(r['report'], r)
-            by_page[r['report'], r['coef'], r['config'], nominal(r['mach'])][r['page']].append((r['alpha'], value, r['alpha_error'], error))
+            by_page[r['report'], r['coef'], r['config'], nominal(r['report'], r['mach'])][r['page']].append((r['alpha'], value, r['alpha_error'], error))
     twice = defaultdict(list)
     for key, pages in by_page.items():
         twice[key[:2]] += print_errors(list(pages.values()))
@@ -95,7 +101,7 @@ def points(readings):
     out = []
     for report, panels in PAIRS.items():
         for panel, (group, config, bare, model) in panels.items():
-            for mach in MACHS:
+            for mach in machs(report):
                 key = lambda coef, name: (report, coef, name, mach)
                 if key('CN', config) not in found or key('CN', bare) not in found:
                     continue

@@ -1,6 +1,6 @@
 # Reading scripts of C107 part 2b
 
-They turned the figures of four reports into `data/reference/c107/belly/readings.json` (one line per symbol). `tools/c107_belly_points.py` makes the increments from it.
+They turned the figures of five reports into `data/reference/c107/belly/readings.json` (one line per symbol). `tools/c107_belly_points.py` makes the increments from it.
 The scripts expect the page images (400 dpi, `pdftoppm -r 400 -gray`) in their working folder and `tools/` on the path; the images are not kept here.
 
 | set | report | PDF pages | scripts, in order |
@@ -8,11 +8,12 @@ The scripts expect the page images (400 dpi, `pdftoppm -r 400 -gray`) in their w
 | N1 | DMS-DR-1191, NTRS 19720012246 | C_N 293, 295, 299, 301-305; C_m 306, 308, 312, 314-318 | `n1.py`, `seeds1.py`, `read1.py` |
 | N2 | DMS-DR-1208, NTRS 19720007225 | C_N 58-60, 88, 102, 128, 129, 164-167, 232, 246, 247, 271; C_m 61-63, 89, 103, 130, 131, 168-171, 233, 248, 249, 272 | `n2.py`, `t2.py`, `t3.py`, `n2fix.py`, `n2wide.py` |
 | N3 | DMS-DR-1160, NTRS 19720026221 | C_N 55, 85, 95 | `n3.py`, `n3read.py`, `n3b.py`, `n3fix.py` |
+| N4 | DMS-DR-1245, NTRS 19720015249 (300 dpi) | C_m 29-34; C_N 35-40 | `n4.py` |
 | O | NASA TM X-3309, NTRS 19760007992 | C_N 19, 23, 31, 35, 59, 63, 71, 75 | `o1.py`, `o2.py`, `o3.py` |
 
 `assemble.py` puts them together. `auto.py`, `plain.py`, `det.py` and `grid.py` find the frames and the symbols of N1 and N2.
 
-- The axes are fitted to all grid lines. Every symbol was drawn back on the page and looked at; the ones moved by eye are listed in `n2fix.py`, `n3fix.py` and `o3.py`.
+- The axes are fitted to all grid lines. Every symbol was drawn back on the page and looked at; the ones moved by eye are listed in `n2fix.py`, `n3fix.py`, `o3.py` and `n4.py` (`EYE`, 36 of 732).
 - Symbols that lie under others were not guessed: 63 of N1 (outline score below 0.6, kept in the file as not used), 1 pair of N2 (F2 at 45 deg, C_N at 41.8 and 49.9 deg), 6 of N3, 6 of O.
 - N1 is not read at Mach 1.1 for the tail at -20 deg (not drawn there).
 - O has no wing data above 28 deg at Mach 1.2, and none above 43 deg at Mach 0.9.

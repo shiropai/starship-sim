@@ -1,6 +1,6 @@
-"""Puts the readings of N1, N2, N3 and O into data/reference/c107/belly/readings.json, one line per symbol.
+"""Puts the readings of N1, N2, N3, O and N4 into data/reference/c107/belly/readings.json, one line per symbol.
 
-    python3 assemble.py n1.json n2c.json n3c.json o2.json readings.json
+    python3 assemble.py n1.json n2c.json n3c.json o2.json n4.json readings.json
 
 `error` and `alpha_error` are the error of the two readings, `used` is false for symbols that could not be read (`why`).
 """
@@ -31,6 +31,12 @@ def old_style(report, rows):
         yield row(report, d, coef, d['case'], d['x'], d['y'], dx, dy, seen, 'hidden by other symbols')
 
 
+def fitted(report, rows):
+    """N4: every symbol carries the difference of two fits (never below 2 px, for triangles a sixth of their height more) plus the residual of the axes."""
+    for d in rows:
+        yield row(report, d, d['coef'], d['case'], d['x'], d['y'], d['dx'], d['dy'])
+
+
 def two_values(report, rows, px, grid):
     """N3 and O: rms difference of the two readings of a curve / sqrt 2, or that of the symbol if larger, with the residual of the axes."""
     curves = collections.defaultdict(list)
@@ -47,8 +53,8 @@ def two_values(report, rows, px, grid):
 
 
 if __name__ == '__main__':
-    n1, n2, n3, o = (json.load(open(p)) for p in sys.argv[1:5])
-    rows = [*old_style('N1', n1), *old_style('N2', n2), *two_values('N3', n3, PX_N3, GRID_N3), *two_values('O', o, PX_O, GRID_O)]
-    with open(sys.argv[5], 'w') as f:
+    n1, n2, n3, o, n4 = (json.load(open(p)) for p in sys.argv[1:6])
+    rows = [*old_style('N1', n1), *old_style('N2', n2), *two_values('N3', n3, PX_N3, GRID_N3), *two_values('O', o, PX_O, GRID_O), *fitted('N4', n4)]
+    with open(sys.argv[6], 'w') as f:
         f.write('[\n' + ',\n'.join(json.dumps(r) for r in rows) + '\n]\n')
     print(len(rows), collections.Counter((r['report'], r.get('used', True)) for r in rows))
