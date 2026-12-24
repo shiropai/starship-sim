@@ -2,7 +2,8 @@
 
     python3 tools/c107_booster_reading/assemble.py g2.json g3.json g4.json      (outputs of g2_read.py, g3_read.py, g4_read.py)
 
-Body: angle = 180 deg - alpha, C_N, C_m, C_A as printed. Fins: `reading` is the larger of the rms difference of two readings / sqrt 2 and half
+Body: angle = 180 deg - alpha, C_N and C_A as printed, C_m with its sign turned: the reports count the centre of pressure from the nose
+(x = reference - C_m / C_N D), tools/c107_booster.py from the engine end with the same formula. Fins: `reading` is the larger of the rms difference of two readings / sqrt 2 and half
 the radius of the symbol (method, section 5)."""
 import json
 import math
@@ -15,6 +16,9 @@ import v_table
 import w_table
 import x_table
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import c107_booster_shapes as shapes
+
 ROOT = Path(__file__).resolve().parents[2]
 G1_FILE = ROOT / 'data/reference/c111/orion_fig23_fig27.yaml'
 G1_HALF_RADIUS = 2.5 / 152.04 * 0.08 / 2        # symbol 5 units wide on fig. 23, where 152.04 units are .08
@@ -26,10 +30,20 @@ G4_CURVE_AT_07 = 0.0253                          # middle of the drawn line at M
 
 def body():
     def point(mach, alpha, cn, cm, ca, **where):
-        return {'mach': mach, 'angle': round(180.0 - alpha, 3), 'cn': cn, 'cm': cm, 'ca': ca, **where}
+        return {'mach': mach, 'angle': round(180.0 - alpha, 3), 'cn': cn, 'cm': -cm, 'ca': ca, **where}
     return {'V': [point(m, a, cn, cm, ca, page=page) for m, page, a, cn, cm, ca, _ in v_table.rows()],
             'W': [point(m, a, cn, cm, ca, page=page, run=run, nozzle=nozzle) for m, nozzle, page, run, a, cn, cm, ca, _ in w_table.rows()],
             'X': [point(m, a, cn, cm, ca, page=page) for m, page, a, cn, ca, cm, _, _ in x_table.rows()]}
+
+
+def check_centres(points):
+    """The centre from the engine end must be 1 - the printed XCP/L of V and W wherever C_N is not close to 0."""
+    for name, table, alphas in (('V', v_table, 2), ('W', w_table, 4)):
+        model = shapes.MODELS[name]
+        for point, row in zip(points[name], table.rows()):
+            if abs(point['cn']) > 0.3:
+                found = (model['reference'] - point['cm'] / point['cn'] * model['diameter']) / model['length']
+                assert abs(180.0 - row[alphas] - point['angle']) < 1e-6 and abs(found - (1.0 - row[-1])) < 2e-3, (name, point, row)
 
 
 def orion():
@@ -67,6 +81,7 @@ def shape(g4):
 if __name__ == '__main__':
     g2, g3, g4 = (json.loads(Path(name).read_text()) for name in sys.argv[1:4])
     record = {'body': body(), 'fins': fins(g2, g3), 'G4': shape(g4)}
+    check_centres(record['body'])
     target = ROOT / 'data/reference/c107/booster/points.json'
     target.parent.mkdir(exist_ok=True)
     lines = []
