@@ -427,7 +427,7 @@ reference:
     items:
       - { id: exterior_details_web_starship_spacex_fandom_com, title: "Starship SpaceX Wiki (Fandom) pages and images, 2 address(es)", url: "https://starship-spacex.fandom.com/wiki/Booster_23_(B23)", other_urls: ["https://starship-spacex.fandom.com/wiki/Ship_42_(S42)"], used_in: [data/reference/exterior_details/v3_details.yaml], rights: { status: 待查證, reason: "Fandom licensing page not read; wiki text and images are unofficial references and only measurements read from them are stored, not the images." }, attribution: web }
       - { id: exterior_details_web_www_spacex_com, title: "SpaceX web pages, 6 address(es)", url: "https://www.spacex.com/launches/starship-flight-12", other_urls: ["https://www.spacex.com/launches/starship-flight-13", "https://www.spacex.com/launches/starship-flight-14", "https://www.spacex.com/launches/starship-flight-15", "https://www.spacex.com/updates#starship-to-florida", "https://www.spacex.com/updates#starship-v3"], used_in: [data/reference/exterior_details/v3_details.yaml], rights: { status: 待查證, reason: "SpaceX website terms of use not read; only figures and facts quoted from the pages are stored, with the page URLs." }, attribution: web }
-      - { id: exterior_details_web_x_com, title: "Posts on X, 1 address(es)", url: "https://x.com/_MaxQ_/status/2121724641756787140", used_in: [data/reference/exterior_details/v3_details.yaml], rights: { status: 待查證, reason: "Posts on X; X terms and the authors' rights were not read. Only facts quoted from the posts are stored." }, attribution: web }
+      - { id: exterior_details_web_x_com, title: "Posts on X, 2 address(es)", url: "https://x.com/_MaxQ_/status/2121724641756787140", other_urls: ["https://x.com/i/broadcasts/2brajgZlOKRMka"], used_in: [data/reference/exterior_details/v3_details.yaml], rights: { status: 待查證, reason: "Posts on X; X terms and the authors' rights were not read. Only facts quoted from the posts are stored." }, attribution: web }
 
   - path: data/reference/flight_day_soundings
     kind: directory
@@ -659,6 +659,30 @@ reference:
         used_in: [data/reference/space_weather/gfz/kp_ap_f107_rows.csv, data/reference/space_weather/gfz/manifest.yaml]
         rights: { status: cc_by_4_0, evidence_url: "https://kp.gfz.de/app/format/Kp_ap_Ap_SN_F107_format.txt", evidence_read: "D-110 read the format description on 2026-12-22: 'CC BY 4.0 except for the sunspot numbers contained in these files, which have the CC BY-NC 4.0 license.' The sunspot number column is not stored." }
         attribution: "Matzka, J., Stolle, C., Yamazaki, Y., Bronkalla, O. and Morschhauser, A. (2021), The geomagnetic Kp index and derived indices of geomagnetic activity, Space Weather, doi:10.1029/2020SW002641; data GFZ Potsdam, CC BY 4.0, downloaded 2026-12-22."
+
+  - path: data/reference/time
+    kind: directory
+    items:
+      - id: iers_leap_second_dat
+        title: "IERS Earth Orientation Center, Leap_Second.dat (TAI-UTC since 1972), through Bulletin C 72"
+        url: "https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat"
+        other_urls: ["https://datacenter.iers.org/data/latestVersion/bulletinC.txt"]
+        used_in: [data/reference/time/leap_seconds.yaml]
+        rights: { status: 待查證, reason: "Rows of TAI-UTC (dates and whole seconds) copied from the IERS file; the IERS terms of use were not read." }
+        attribution: "IERS Earth Orientation Center, Observatoire de Paris: Leap_Second.dat (updated through Bulletin 72, July 2026) and Bulletin C 72 (2026-07-06), URLs above, downloaded 2026-12-23."
+      - id: usno_tt_jd_formula
+        title: "U.S. Naval Observatory, Astronomical Applications: Terrestrial Time (TT) and Converting Between Julian Dates and Gregorian Calendar Dates"
+        url: "https://aa.usno.navy.mil/faq/TT"
+        other_urls: ["https://aa.usno.navy.mil/faq/JD_formula"]
+        used_in: [data/reference/time/leap_seconds.yaml]
+        rights: { status: 待查證, reason: "Only the value TT - TAI = 32.184 s, the J2000.0 example and the Fliegel-van Flandern algorithm are used; the site's terms were not read." }
+        attribution: "U.S. Naval Observatory, Astronomical Applications Department, FAQ pages TT and JD_formula, read 2026-12-23."
+      - id: sofa_ts_c
+        title: "IAU SOFA Board, SOFA Time Scale and Calendar Tools, software version 18, document revision 1.63 (C), 2023-05-31"
+        url: "https://www.iausofa.org/s/sofa_ts_c.pdf"
+        used_in: [data/reference/time/leap_seconds.yaml]
+        rights: { status: 待查證, reason: "Only the printed results of three worked examples are used as test values; the PDF is not stored and the SOFA terms were not read." }
+        attribution: "IAU SOFA Board, SOFA Time Scale and Calendar Tools (2023), URL above, downloaded 2026-12-23."
 
   - path: data/reference/tm2008_ksc_density_extremes.yaml
     kind: file
