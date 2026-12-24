@@ -83,6 +83,17 @@ def n3_wing(name):
     raise ValueError(name)
 
 
+# N4: DMS-DR-1245, figures 2 to 4 and 6, tables I to III: two wedge fins on the end of a cylinder with a 40 deg cone, no wing. The root lies on
+# the side of the body at the height of the axis and the fin leans 30 deg to the leeward side: a flap angle of 60 deg, not a place round the body.
+N4_RE = tuple(k * 1e6 * 1.346 / 12 for k in (4.7, 4.9, 5.0, 6.3, 6.5, 6.7))     # table I, taken as million per foot
+N4 = {'length': 5.443, 'area': 1.423, 'reference_length': 5.443, 'moment_centre': 3.266}
+
+
+def n4_fin(name):
+    span, sweep = {'F2': (1.055, 13.45), 'F3': (0.703, 2.88)}[name]
+    return panel(0.673, 0.673, 0.0, 30.0, span, 1.204, 0.401, N4['length'], reynolds=N4_RE, sweep=sweep)
+
+
 # O: NASA TM X-3309, table 1, dimensions in body diameters (as in c107_ascent_shapes.py): thin wings straight out on a cylinder.
 O_LENGTH = 7.0
 

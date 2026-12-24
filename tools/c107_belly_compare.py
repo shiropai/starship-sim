@@ -29,6 +29,7 @@ PANELS = {
        for fin in ('F2', 'F6', 'F7') for place in (0, 30, 45)},
     **{f'N3 {w}': (lambda w=w: models.n3_wing(w), models.N3) for w in ('W6', 'W9')},
     **{f'N3 canard {i}': (lambda i=i: models.n3_canard(float(i)), models.N3) for i in (0, -20, -40, -60)},
+    **{f'N4 {fin}': (lambda fin=fin: models.n4_fin(fin), models.N4) for fin in ('F2', 'F3')},
     **{f'O {w}': (lambda w=w: models.o_wing(w), {'length': 7.0, 'area': math.pi / 4}) for w in ('W1', 'W2', 'W3', 'W4', 'W5')}}
 ORDER = ('usable', 'stop', 'unusable')
 REPORT_ONLY = ('N1 wing', 'N3 canard')
@@ -127,3 +128,22 @@ def consequences(result):
             'flap 45 and 0': not bad(n2) and any(v == 'usable' for v in n2.values()),
             'no alpha 30 to 60 at Mach': sorted({key[1] for name in ('N3', 'O') for key, v in of(name).items() if v in ORDER[1:]}),
             'stopped': sorted({key[0] for key, v in held.items() if v in ORDER[1:]})}
+
+
+N1_LEAST = 0.61          # least mean of measured / calculated moment of the N1 tail at 60 to 90 deg (Mach 0.8, stabiliser -20 deg) [analog, ruling 78]
+N1_REACH = 1.2           # Mach number up to which it lowers the low end
+
+
+def steep_output(result):
+    """{Mach band: what the table of flap angle 90 deg may give at 60 to 90 deg} after N4 (ruling 78). N1 stays failed next to every table."""
+    n4 = {key[1]: v['verdict'] for key, v in result.items() if key[0] == 'N4' and key[2] == ALPHA_BANDS[1]}
+    out = {b: 'output' if n4.get(b) == 'usable' else 'nothing' for b in MACH_BANDS[1:]}
+    return {MACH_BANDS[0]: 'report only' if out[MACH_BANDS[1]] == 'output' else 'nothing', **out}
+
+
+def steep_ends(pair, mach, ratios):
+    """Both ends for the Starship at 60 to 90 deg: the ratios of N4 widen them, and up to Mach 1.2 the low end takes N1_LEAST as well."""
+    low, high = widened(pair, (1.0, *ratios))
+    if mach > N1_REACH:
+        return low, high
+    return (low * N1_LEAST if low > 0 else low / N1_LEAST), high
