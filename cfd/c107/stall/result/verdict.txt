@@ -1,0 +1,16 @@
+06:10:37 start D0
+06:10:37 start D0p
+D0: same, at most 0.0e+00 orders from the original program
+D0p: same, at most 0.0e+00 orders from the original program
+06:11:14 start D1
+06:11:14 start D2
+06:22:44 start D2r
+D1  hit: strongest period 42 (0.31); at 21 and 22: 0.00, 0.00
+D2  hit: drop 13.26 orders, C0w 3.56
+D2r hit: period 22, mean of the last 500 steps -6.41, D2 -15.05, C0w -6.37 (for information)
+D1: edges at first order, last 500 steps 269 to 271 of 220163 (0.12 %)
+D2: edges at first order, last 500 steps 271 to 271 of 220163 (0.12 %)
+D2r: edges at first order, last 500 steps 269 to 271 of 220163 (0.12 %)
+D2: 271 edges, between [-0.72  0.   -0.78] and [3.11 0.75 0.83]; list in edges_last.csv
+CAUSE CONFIRMED
+0.42 hours used
