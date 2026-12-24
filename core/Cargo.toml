@@ -452,3 +452,7 @@ path = "../tests/checkpoints/C92_integrator.rs"
 [[test]]
 name = "C104_time_scales"
 path = "../tests/checkpoints/C104_time_scales.rs"
+
+[[test]]
+name = "C115_orbit_elements"
+path = "../tests/checkpoints/C115_orbit_elements.rs"
