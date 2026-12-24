@@ -9,4 +9,6 @@ pub mod nrlmsise00;
 pub mod us1976;
 pub mod wind;
 pub mod sounding;
+pub mod sun;
+pub mod sky;
 #[cfg(test)] mod tests_c113;
