@@ -38,7 +38,7 @@ def cases():
     release = lambda found: body.released(body.analyse(found))
     exact = release(everything())
     yield 'on the formula: every cell usable, ratios 1', all(v['verdict'] == 'usable' and all(abs(q - 1) < 1e-9 for q in v['ratios']) for v in exact.values())
-    yield 'sources: SRB is one shape', exact[SUPERSONIC, STEEP]['sources'] == ['B', 'SRB', 'X']
+    yield 'sources: SRB is one shape', exact[SUPERSONIC, STEEP]['sources'] == ['B', 'K', 'SRB', 'X']
     yield 'whole set 1.5 times: stop', all(v['verdict'] == 'stop' for v in release(everything(factor=lambda i: 1.5)).values())
     yield 'whole set 2.5 times: unusable', all(v['verdict'] == 'unusable' for v in release(everything(factor=lambda i: 2.5)).values())
     spread = release(points('V2', factor=lambda i: 1.25 if i % 2 else 1.0))
