@@ -79,6 +79,8 @@ def errors_of(group, points):
     model, machs = shapes.MODELS[group], sorted({p['mach'] for p in points})
     if group in shapes.BALANCE:
         return {m: balance(group, model, m)[0] for m in machs}
+    if all('sigma' in p for p in points):                        # C6, C8: found by c107_booster_ends.cylinder_errors
+        return {m: max(p['sigma'] for p in points if p['mach'] == m) for m in machs}
     own = {m: lopsided([p for p in points if p['mach'] == m]) for m in machs}
     one_side = [e[0] for e in own.values() if e and not e[1]]
     known = {m: e[0] if e[1] else rms(one_side) for m, e in own.items() if e}
