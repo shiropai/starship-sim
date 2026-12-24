@@ -16,8 +16,9 @@
 #   位置是在 1440×813 視窗中目視框出的近似範圍，只用來指出「在哪裡找」，不是量測值。
 # - 照片辨識全部在雲端瀏覽器以頁面渲染畫面放大 2 到 3 倍目視完成，沒有下載原圖。
 # - D-88：官方直播畫面也當照片（P 開頭），文件是直播本身，另記 webcast 欄位：影片網址、播放器的
-#   經過時間（時:分:秒，從直播開頭算）與畫面上的任務時間 T+；畫面在雲端瀏覽器以官方發射頁內嵌的
+#   經過時間（時:分:秒，從直播開頭算）與分割畫面的哪一半；畫面在雲端瀏覽器以官方發射頁內嵌的
 #   X 播放器播放、拖曳進度條定位後目視，沒有下載影片。frame 是播放器所在的 1440×813 視窗。
+#   第 15 次飛行是留出航次（裁定 54），所以只記播放器經過時間，不記畫面上的任務時間與事件時刻。
 # - Fandom wiki 頁面隨時被社群改寫，沒有固定的頁面日期；這類文件的 date 是讀取日（date_kind: read），
 #   頁面上的文字敘述一律當【非正規】，只用來找照片，不當數據來源。
 
@@ -67,8 +68,6 @@ documents:
     location: 第 15 次飛行頁 WATCH 按鈕打開的內嵌 X 播放器；網址取自播放器的「Watch on X」連結；各畫面的時間見各照片 webcast 欄位
     kind: webcast
     duration: '23:28:02'
-    liftoff_elapsed: '0:49:33'
-    liftoff_note: 播放器經過時間 0:49:33 前後畫面任務時間由倒數轉為 T+00:00:00；各畫面的 elapsed 減 t_plus 應等於此值（容許 2 秒，畫面時間只讀到整秒）
     read_how: 2026-12-23 雲端瀏覽器開啟 spacex.com 第 15 次飛行頁，按 WATCH 播放內嵌直播，拖曳進度條定位後截取視窗放大目視；日期取該頁標示的升空日
   spacex_updates_florida:
     title: Starship Operations Come to Florida
@@ -189,12 +188,12 @@ photos:
     where: 直播全幅畫面（機載鏡頭）
     view: webcast
     subject: 上升段 Ship 機載鏡頭拍艦身側面，可見 V3 的隔熱瓦與艦身上的 S42 字樣
-    webcast: {elapsed: '0:50:12', t_plus: '00:00:39', panel: full}
+    webcast: {elapsed: '0:50:12', panel: full}
     page_date: '2026-11-13'
     capture_date:
       value: '2026-11-13'
       label: 【推導】
-      reason: 畫面任務時間 T+00:00:39，屬升空後 39 秒；第 15 次飛行頁說 11 月 13 日升空，取該日。
+      reason: 直播長約 23.5 小時，跨頁面標示的 11 月 13 日到 14 日；這一格在直播開頭一小時內，取頁面標示的升空日 11 月 13 日。
     config:
       basis: inferred
       label: 【推導】
@@ -207,16 +206,16 @@ photos:
     where: 直播分割畫面的左半（機載鏡頭）
     view: bottom_or_engine_bay
     subject: 返航段 Super Heavy 尾端，鏡頭由側下方往上看引擎區，可見一排外露的 Raptor 噴嘴（噴嘴上漆有編號），下方是地面與海岸
-    webcast: {elapsed: '0:55:15', t_plus: '00:05:42', panel: left}
+    webcast: {elapsed: '0:55:15', panel: left}
     page_date: '2026-11-13'
     capture_date:
       value: '2026-11-13'
       label: 【推導】
-      reason: 畫面任務時間 T+00:05:42；第 15 次飛行頁說 11 月 13 日升空，取該日。
+      reason: 這一格在直播開頭一小時內（理由同 P6），取頁面標示的升空日 11 月 13 日。
     config:
       basis: inferred
       label: 【推導】
-      reason: 同 P4 判定第 15 次飛行為 V3。分割畫面兩側沒有文字標示；右半是拍到 S42 字樣的 Ship 機載畫面，左半的 T+00:05:42 落在該頁時程的 Super Heavy 返航推進結束（T+00:03:02）與著陸點火（T+00:06:10）之間，判定左半是 Super Heavy 的機載鏡頭。
+      reason: 同 P4 判定第 15 次飛行為 V3。分割畫面兩側沒有文字標示；右半同時是拍到 S42 字樣的 Ship 機載畫面，所以左半是另一具載具的鏡頭；左半是一排外露、漆有編號的噴嘴，判定是 Super Heavy 尾端的機載鏡頭。只憑畫面，不能完全排除是其他鏡頭。
       source: spacex_updates_florida
       quote: Starship V3 has launched successfully four times to-date from Pad 2 at Starbase, Texas
     frame: {kind: viewport, width_css_px: 1440, height_css_px: 813, note: 內嵌播放器開啟時的視窗；分割畫面左半在 x 172–707、y 232–532}
@@ -225,12 +224,12 @@ photos:
     where: 直播全幅畫面（地面遠攝）
     view: webcast
     subject: Ship 被發射塔的機械臂接住後懸在塔邊，側面遠景
-    webcast: {elapsed: '23:22:11', t_plus: '22:32:39', panel: full}
+    webcast: {elapsed: '23:22:11', panel: full}
     page_date: '2026-11-13'
     capture_date:
       value: '2026-11-14'
       label: 【推導】
-      reason: 畫面任務時間 T+22:32:39，與該頁時程的 Ship 捕捉（T+22:32:34）相符；頁面說 Ship 於 11 月 14 日返回被捕捉，取該日。
+      reason: 畫面是 Ship 被機械臂接住；頁面說 Ship 於 11 月 14 日返回 Starbase 被捕捉，取該日。
     config:
       basis: inferred
       label: 【推導】
@@ -278,15 +277,15 @@ view_coverage:
       - 2026-12-16 檢視第 12–15 次飛行頁主圖、Starship 載具頁、Updates 頁「Introducing Starship V3」導圖：沒有 V3 的底部或引擎艙照片（P1 與 P4 只看得到尾焰）。
       - 2026-12-16 SpaceX 的 Flickr 相簿與 Starship Fandom wiki 經代理連線被拒（403），未能檢視。
       - 2026-12-17 使用者開放 Fandom 後檢視 wiki 首頁、Super Heavy Booster、Raptor 3、Booster 20、Booster 23、Ship 42 頁的照片：Ship V3 由 F1 補到斜下方看引擎艙的畫面【非正規】；Super Heavy V3 只找到側面靜態點火照（B20、B23），引擎被發射台遮住，仍沒有底部或引擎艙畫面。
-      - 2026-12-23（D-88）SpaceX 的 YouTube 頻道只有到第 10 次飛行（V2）的直播；V3 第 12 到 16 次飛行頁的直播都在 X。開啟第 15 次飛行頁的內嵌直播：T+00:05:42 分割畫面左半拍到 Super Heavy V3 尾端的引擎區（P7）。Ship V3 仍只有 F1【非正規】的斜下方畫面；本次在 T+22:32 前後只看到側面遠景（P8），沒有找到官方的 Ship 尾端仰視畫面。
+      - 2026-12-23（D-88）SpaceX 的 YouTube 頻道只有到第 10 次飛行（V2）的直播；V3 第 12 到 15 次飛行的直播都在 X。開啟第 15 次飛行頁的內嵌直播：播放器 0:55:15 的分割畫面左半拍到 Super Heavy V3 尾端的引擎區（P7）。Ship V3 仍只有 F1【非正規】的斜下方畫面；本次在播放器 23:22 前後只看到側面遠景（P8），沒有找到官方的 Ship 尾端仰視畫面。
     by_vehicle: {super_heavy_v3: [P7], ship_v3: [F1]}
-    next_step: Ship V3 的官方尾端畫面：可在第 15 次飛行直播 T+22:32:16 到 T+22:32:34（著陸點火到捕捉）逐秒檢視塔上鏡頭，或查第 16 次飛行直播。
+    next_step: Ship V3 的官方尾端畫面：可在第 15 次飛行直播 P8（播放器 23:22:11）之前約一分鐘逐秒檢視塔上鏡頭。
   webcast:
     status: covered
     photos: [P6, P8]
     search_log:
       - 2026-12-16 各飛行頁的 WATCH 按鈕指向直播，本次未開啟，沒有記錄任何直播畫面的時間戳。
-      - 2026-12-23（D-88）開啟第 15 次飛行頁的內嵌直播（長 23:28:02，經過時間 0:49:33 對應 T+00:00:00），記錄 P6（T+00:00:39）、P7（T+00:05:42）、P8（T+22:32:39）三個畫面。
+      - 2026-12-23（D-88）開啟第 15 次飛行頁的內嵌直播（長 23:28:02），記錄 P6（播放器 0:50:12）、P7（0:55:15）、P8（23:22:11）三個畫面。
 
 features:
   super_heavy_v3:
@@ -378,7 +377,7 @@ features:
         - 2026-12-16 本檔各照片都沒有拍到 Super Heavy V3 的底部；P1 尾端只有約 20 CSS px 高，看不出細節。
         - 2026-12-16 Flickr 與 Fandom 經代理被拒（403）。
         - 2026-12-17 Fandom 的 B20、B23 靜態點火照都是側拍，引擎與尾端被發射台遮住；Super Heavy Booster 頁正文說 Block 3 取消引擎熱屏蔽【非正規】，與上方官方文字一致，但不是照片證據。
-        - 2026-12-23 第 15 次飛行官方直播 T+00:05:42（P7）拍到 Super Heavy 尾端引擎區。
+        - 2026-12-23 第 15 次飛行官方直播播放器 0:55:15（P7）拍到 Super Heavy 尾端引擎區。
       observations:
         - {photo: P7, region: [336, 327, 573, 386], note: 一排噴嘴直接外露，各噴嘴外沒有個別的引擎罩；噴嘴上漆有編號；只拍到一側的局部，看不到全部 33 具，也看不出引擎間的隔熱板}
       cross_check: Gemini G-11 清單第 7 項（super_heavy_v3.aft_skirt_no_engine_shrouds）同樣說外圈引擎直接外露、無個別引擎罩，與 P7 一致。

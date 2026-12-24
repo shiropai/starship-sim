@@ -19,11 +19,11 @@
 // read date as its date; a photo from it records the file caption, uploader,
 // licence and original credit, and a detail resting only on such photos is
 // marked 【非正規】 too.
-// D-88: an official webcast is a document of kind webcast with its length and
-// the player time at liftoff; a frame from it is a P photo that records the
-// player's elapsed time, the on-screen mission time T+ and which panel of the
-// picture it is, and elapsed − T+ must equal the liftoff time within 2 s, so a
-// mistyped timestamp is caught against the other frames' clock.
+// D-88: an official webcast is a document of kind webcast with its length; a
+// frame from it is a P photo that records the player's elapsed time (inside
+// the webcast) and which panel of the picture it is. Flight 15 is a held-out
+// flight (ruling 54), so a frame must not carry the on-screen mission time:
+// a t_plus field is refused (D-88 review 1).
 // Each audit has a counterexample that it must reject.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -46,9 +46,6 @@ const hms = (t: string): number => {
   const [h, m, x] = t.split(':').map(Number);
   return m < 60 && x < 60 ? h * 3600 + m * 60 + x : NaN;
 };
-// Frame times are read to the whole second, and the liftoff second falls
-// between two whole-second readings, so two frames may differ by up to 2 s.
-const CLOCK_TOL_S = 2;
 
 function auditDocuments(docs: any): string[] {
   const errs: string[] = [];
@@ -59,8 +56,8 @@ function auditDocuments(docs: any): string[] {
     if (d.date && !DATE.test(String(d.date))) errs.push(`${id}: bad date`);
     if (d.kind === 'community_wiki' && (d.label !== '【非正規】' || d.date_kind !== 'read')) errs.push(`${id}: community wiki not marked 【非正規】 with a read date`);
     if (d.kind === 'webcast') {
-      if (!HMS.test(String(d.duration)) || !HMS.test(String(d.liftoff_elapsed))) errs.push(`${id}: webcast without duration or liftoff time`);
-      else if (!(hms(d.liftoff_elapsed) < hms(d.duration))) errs.push(`${id}: liftoff time not inside the webcast`);
+      if (!HMS.test(String(d.duration)) || !(hms(String(d.duration)) > 0)) errs.push(`${id}: webcast without duration`);
+      for (const k of ['liftoff_elapsed', 'liftoff_note']) if (d[k] !== undefined) errs.push(`${id}: webcast carries ${k}, which gives back the mission time`);
     }
     if (d.kind !== undefined && d.kind !== 'community_wiki' && d.kind !== 'webcast') errs.push(`${id}: unknown document kind ${d.kind}`);
   }
@@ -85,12 +82,9 @@ function auditPhotos(s: any): string[] {
     } else if (!/^P\d+$/.test(id)) errs.push(`${id}: official photo not numbered P`);
     if (d.kind === 'webcast') {
       const w = p.webcast ?? {};
-      if (!HMS.test(String(w.elapsed)) || !HMS.test(String(w.t_plus))) errs.push(`${id}: webcast frame without elapsed and T+ timestamps`);
-      else {
-        const e = hms(w.elapsed), t = hms(w.t_plus);
-        if (!(e <= hms(String(d.duration)))) errs.push(`${id}: elapsed time past the end of the webcast`);
-        if (!(Math.abs(e - t - hms(String(d.liftoff_elapsed))) <= CLOCK_TOL_S)) errs.push(`${id}: elapsed minus T+ is not the liftoff time`);
-      }
+      if (!HMS.test(String(w.elapsed)) || Number.isNaN(hms(String(w.elapsed)))) errs.push(`${id}: webcast frame without an elapsed time`);
+      else if (!(hms(String(w.elapsed)) <= hms(String(d.duration)))) errs.push(`${id}: elapsed time past the end of the webcast`);
+      if (w.t_plus !== undefined) errs.push(`${id}: webcast frame carries the mission time T+`);
       if (!['full', 'left', 'right'].includes(w.panel)) errs.push(`${id}: webcast frame without panel`);
     } else if (p.view === 'webcast' || p.webcast !== undefined) errs.push(`${id}: webcast frame not from a webcast document`);
     const c = p.capture_date ?? {};
@@ -250,10 +244,12 @@ const cases: Case[] = [
   ['wiki photo without original credit', (s) => delete s.photos.F1.wiki_file.original_source, auditPhotos],
   ['wiki photo numbered as official', (s) => { s.photos.P9 = s.photos.F1; delete s.photos.F1; }, auditPhotos],
   ['wiki-only detail unmarked', (s) => delete s.features.ship_v3.aft_end.label, auditFeatures],
-  ['webcast without liftoff time', (s) => delete s.documents.spacex_flight15_webcast.liftoff_elapsed, (s) => auditDocuments(s.documents)],
-  ['webcast frame without timestamp', (s) => delete s.photos.P7.webcast.t_plus, auditPhotos],
-  ['webcast timestamp off the clock', (s) => (s.photos.P7.webcast.t_plus = '00:05:52'), auditPhotos],
-  ['webcast frame past the end', (s) => (s.photos.P8.webcast = { elapsed: '24:00:00', t_plus: '23:10:27', panel: 'full' }), auditPhotos],
+  ['webcast without duration', (s) => delete s.documents.spacex_flight15_webcast.duration, (s) => auditDocuments(s.documents)],
+  ['webcast with liftoff time', (s) => (s.documents.spacex_flight15_webcast.liftoff_elapsed = '0:10:00'), (s) => auditDocuments(s.documents)],
+  ['webcast frame without timestamp', (s) => delete s.photos.P7.webcast.elapsed, auditPhotos],
+  ['webcast timestamp malformed', (s) => (s.photos.P7.webcast.elapsed = '0:75:15'), auditPhotos],
+  ['webcast frame carries T+', (s) => (s.photos.P7.webcast.t_plus = '00:01:00'), auditPhotos],
+  ['webcast frame past the end', (s) => (s.photos.P8.webcast.elapsed = '24:00:00'), auditPhotos],
   ['webcast view from a still page', (s) => (s.photos.P4.view = 'webcast'), auditPhotos],
   ['fewer than four photos', (s) => {
     const keep = new Set(['P1', 'P2', 'P3']);
