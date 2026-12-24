@@ -61,18 +61,18 @@ def main():
     expect('points at 50 to 60 deg only: nothing is given out', outcome(low_only)[1] == nothing)
     expect('N4 never frees the flap angles 45 and 0', not compare.consequences(outcome(made_up(middle(0.5)))[0])['flap 45 and 0'])
     ends = compare.steep_ends
-    expect('N1 lowers the low end up to Mach 1.2 only', abs(ends((1.0, 2.0), 1.2, (0.9, 1.1))[0] - 0.9 * 0.61) < 1e-12 and ends((1.0, 2.0), 1.3, (0.9, 1.1)) == (0.9, 2.2))
-    expect('it never narrows', ends((-1.0, 2.0), 0.6, ())[0] < -1.0 and ends((1.0, 2.0), 0.6, (1.1,)) == (0.61, 2.2))
+    expect('the ratios widen and never narrow', ends((1.0, 2.0), 1.46, (0.9, 1.1)) == (0.9, 2.2) and ends((1.0, 2.0), 4.96, (1.1,)) == (1.0, 2.2) and ends((-1.0, 2.0), 2.0, (0.5, 1.2))[0] == -1.2)
     both = {60.0: (1.0, 3.0), 90.0: (0.8, 2.5)}
     expect('between 60 and 90 deg the least and the most of both', compare.steep_pair(both, 75.0) == (0.8, 3.0) and compare.steep_pair(both, 60.0) == both[60.0])
 
-    def refused(pairs, angle):
+    def refused(function, *given):
         try:
-            compare.steep_pair(pairs, angle)
+            function(*given)
         except ValueError:
             return True
         return False
-    expect('45, 0, 59.9 and 95 deg are refused', all(refused(both, a) for a in (45.0, 0.0, 59.9, 95.0)))
+    expect('45, 0, 59.9 and 95 deg are refused', all(refused(compare.steep_pair, both, a) for a in (45.0, 0.0, 59.9, 95.0)))
+    expect('Mach 0.6, 1.2, 1.45 and 5 are refused', all(refused(ends, (1.0, 2.0), m, ()) for m in (0.6, 1.2, 1.45, 5.0)))
     allowed = lambda points: {a: outcome(points)[1] for a in compare.STEEP_ANGLES}
     expect('N4 stops: neither 60 nor 90 deg is given out', all(v == nothing for v in allowed(made_up(lambda pair, i: 0.6 * pair[0])).values()))
     for part in (0.0, 0.5, 1.0):

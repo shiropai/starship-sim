@@ -130,8 +130,7 @@ def consequences(result):
             'stopped': sorted({key[0] for key, v in held.items() if v in ORDER[1:]})}
 
 
-N1_LEAST = 0.61          # least mean of measured / calculated moment of the N1 tail at 60 to 90 deg (Mach 0.8, stabiliser -20 deg) [analog, ruling 78]
-N1_REACH = 1.2           # Mach number up to which it lowers the low end
+STEEP_MACHS = (1.46, 4.96)   # measured by N4 without a stop; Mach 1.2 stopped and nothing lies between 1.2 and 1.46 (ruling 83)
 STEEP_ANGLES = (60.0, 90.0)        # deg: flap angles the table may give at 60 to 90 deg (ruling 81); the fins of N4 stand at the first
 
 
@@ -143,11 +142,10 @@ def steep_output(result):
 
 
 def steep_ends(pair, mach, ratios):
-    """Both ends for the Starship at 60 to 90 deg: the ratios of N4 widen them, and up to Mach 1.2 the low end takes N1_LEAST as well."""
-    low, high = widened(pair, (1.0, *ratios))
-    if mach > N1_REACH:
-        return low, high
-    return (low * N1_LEAST if low > 0 else low / N1_LEAST), high
+    """Both ends for the Starship at 60 to 90 deg, widened by the ratios of N4."""
+    if not STEEP_MACHS[0] <= mach <= STEEP_MACHS[1]:
+        raise ValueError(f'Mach {mach}: at 60 to 90 deg angle of attack the flaps are covered at Mach {STEEP_MACHS[0]} to {STEEP_MACHS[1]} only')
+    return widened(pair, (1.0, *ratios))
 
 
 def steep_pair(pairs, angle):
