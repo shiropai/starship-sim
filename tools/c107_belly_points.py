@@ -1,12 +1,14 @@
 """Turns the readings of N1, N2, N3, O and N4 into the points of c107_belly_compare.py (C107 part 2b, rulings 76, 78).
 
     python3 tools/c107_belly_points.py        writes data/reference/c107/belly/points.json
+    python3 tools/c107_belly_points.py n5     writes data/reference/c107/belly/points_n5.json (N5 widens only, so it stays out of the comparison)
 
 A point is the increment of a pair of panels: configuration with the panels minus the one without, at the angle of attack of the first;
 the second is interpolated linearly between its neighbours. No calculated value is used here.
 """
 import json
 import math
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -19,6 +21,7 @@ SAME_ANGLE = 0.8               # deg: symbols of one curve printed twice
 FARTHEST = 0.5                 # deg: how far beyond the end of the curve without panels its last value is still taken
 MACHS = (0.3, 0.6, 0.8, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.5, 1.96, 2.0, 2.74, 3.48, 4.96)
 N4_MACHS = (0.6, 0.9, 1.2, 1.46, 2.74, 4.96)                # as in the table of test conditions and in the rehearsal
+N5_MACHS = (0.8, 0.9, 0.95, 1.05, 1.1)                     # the transonic part only: nothing between 1.10 and 2.00
 N3_AREA = {'B2': 4.6225, 'W6B2': 4.6225, 'W9B2V1': 7.7005}      # sq in, printed on the coefficient pages
 
 # panel: (group, configuration with the panels, configuration without them, model or None when no moment was read)
@@ -28,11 +31,12 @@ PAIRS = {
            for fin, body in (('F2', 'N1B1'), ('F6', 'N1B1'), ('F7', 'N2B2')) for place in (0, 30, 45)},
     'N3': {'N3 W6': ('N3 wings', 'W6B2', 'B2', None), 'N3 W9': ('N3 wings', 'W9B2V1', 'B2', None)},
     'O': {f'O {w}': ('O', w, 'body', None) for w in ('W1', 'W2', 'W3', 'W4', 'W5')},
-    'N4': {f'N4 {fin}': ('N4', f'N1B7{fin}', 'N1B7', models.N4) for fin in ('F2', 'F3')}}
+    'N4': {f'N4 {fin}': ('N4', f'N1B7{fin}', 'N1B7', models.N4) for fin in ('F2', 'F3')},
+    'N5': {f'N5 {fin} r{k}': ('N5', f'B1{fin}', 'B1S1' if fin.startswith('S1') else 'B1', model) for fin in models.N5_FINS for k, model in enumerate(models.N5)}}
 
 
 def machs(report):
-    return N4_MACHS if report == 'N4' else MACHS
+    return {'N4': N4_MACHS, 'N5': N5_MACHS}.get(report, MACHS)
 
 
 def nominal(report, mach):
@@ -122,6 +126,7 @@ def points(readings):
 
 
 if __name__ == '__main__':
-    result, prints = points(json.loads((FOLDER / 'readings.json').read_text()))
-    (FOLDER / 'points.json').write_text('[\n' + ',\n'.join(json.dumps(p) for p in result) + '\n]\n')
+    tail = '_n5' if sys.argv[1:] == ['n5'] else ''
+    result, prints = points(json.loads((FOLDER / f'readings{tail}.json').read_text()))
+    (FOLDER / f'points{tail}.json').write_text('[\n' + ',\n'.join(json.dumps(p) for p in result) + '\n]\n')
     print(len(result), 'points; two prints of a curve differ by (rms / sqrt 2)', {' '.join(k): round(v, 4) for k, v in prints.items()})

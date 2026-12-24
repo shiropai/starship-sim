@@ -7,6 +7,9 @@ import functools
 
 import c107_belly_compare as compare
 import c107_belly_inferred as inferred
+import c107_belly_inferred_run as widened_run
+import c107_belly_models as models
+import c107_belly_points as pointed
 
 SHARES = (0.45, 0.70)            # made up: parts of the length
 SIGMA = 0.02
@@ -114,6 +117,26 @@ def main():
     expect('N4 at Mach 1.46 and 1.96 counts for the forward flap only, 2.74 for neither', [count(m, w) for m in (1.46, 1.96, 2.74) for w in ('aft', 'forward')] == [0, 1, 0, 1, 0, 0])
     expect('the forward flap needs the leaning panels', refused(lambda: by_of([p for p in inside if p['panel'] != 'N2 F7 30'], which='forward')) and by_of([p for p in inside if p['panel'] != 'N2 F7 30'])['points'] > 0)
     expect('the widening of one flap is refused for the other', refused(inferred.flap, PLAIN, by_of(inside), SIZE, 'forward', 0.6, 75.0))
+
+    fins = widened_run.centres()
+    expect('N5: the trapezoids have the area and the centre of the drawn fins', all(abs(s['ahead']['trapezoid'] - s['ahead']['drawing']) < 1e-9 and abs(s['area'] - (s['chord'] + s['tip']) / 2 * s['span']) < 1e-9 for s in fins.values()),
+           {n: (round(s['area'], 3), {k: round(v, 4) for k, v in s['ahead'].items()}) for n, s in fins.items()})
+    expect('N5: exposed areas as printed in table III', abs(fins['S1V1']['area'] - 7.262) < 0.02 and abs(fins['S1V2']['area'] - 5.460) < 0.02 and abs(fins['V2']['area'] - 7.45) < 0.02)
+    third = [{**p, 'station': p['station'] - 0.3} if p['panel'] == 'N5 S1V2 r3' else p for p in inside]
+    expect('N5: one moment reference alone widens the moment of both flaps', all(by_of(third, which=w)['moment']['flap'][0] > by_of(inside, which=w)['moment']['flap'][0] + 0.1 for w in ('aft', 'forward')))
+    expect('N5: a fin without any point is refused', all(refused(lambda: by_of([p for p in inside if not p['panel'].startswith(f'N5 {fin} ')], which=w)) for fin in ('V2', 'S1V1', 'S1V2') for w in ('aft', 'forward')))
+    without = widened_run.groups('aft')['without N5']
+    expect('listed beside: the group without N5 does not see it', inferred.widening(third, SHARES, 'aft', lines_of, without) == inferred.widening(inside, SHARES, 'aft', lines_of, without))
+
+    curve = lambda config, coef, height, machs: [{'report': 'N5', 'page': 1, 'coef': coef, 'config': config, 'mach': m, 'alpha': a, 'value': height + a / 100, 'alpha_error': 0.1, 'error': 0.01} for m in machs for a in (60.0, 65.0, 70.0)]
+    every, some = pointed.N5_MACHS, (0.8, 0.95, 1.1)
+    made = [q for coef, up in (('CN', 1.0), ('CM', -1.0)) for config, height, machs in (('B1', 0.0, every), ('B1V2', up, some), ('B1S1', 0.2 * up, every), ('B1S1V1', 1.5 * up, every), ('B1S1V2', -0.5 * up, every)) for q in curve(config, coef, height, machs)]
+    increments, _ = pointed.points(made)
+    values = {p['panel']: p['value'] for p in increments}
+    expect('N5: differences of the right pairs', [round(values[f'N5 {f} r0'], 3) for f in ('V2', 'S1V1', 'S1V2')] == [1.0, 1.3, -0.7])
+    expect('N5: no difference where one configuration is missing, and it is listed', widened_run.missing(increments) == ['V2 Mach 0.9', 'V2 Mach 1.05'])
+    expect('N5: station from each moment reference', all(abs(next(p['station'] for p in increments if p['panel'] == f'N5 V2 r{k}') - (c + ref) / 17.981) < 1e-3 for k, (c, ref) in enumerate(models.N5_REFERENCES)))
+    expect('N5: points against the expected sign are listed and stay in', {p['panel'][:7] for p in widened_run.wrong_way(increments)} == {'N5 S1V2'} and sum(p['panel'] == 'N5 S1V2 r0' for p in increments) == 15)
 
     records = (None, {}, {'searched': GOOD_RECORD['searched']}, *({**GOOD_RECORD, 'supervisor_confirmed': v} for v in ('yes', True, '', 'ruling-that-does-not-exist.md', '../reviews/' + ANY_RULING)), {**GOOD_RECORD, 'searched': {'製作端': 'a', '規格端': 'b', 'Duet': 'c'}},
                {**GOOD_RECORD, 'searched': {'製作端': 'a', 'Gemini': 'c'}}, {**GOOD_RECORD, 'searched': {'製作端': 'a', '規格端': '', 'Gemini': 'c'}})

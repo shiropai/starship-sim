@@ -1,7 +1,7 @@
 """Inferred range of the force and moment of one Starship flap at 60 to 90 deg angle of attack, aft below Mach 1.46, forward below 1.96 (C107 part 2b, section 4e of
 docs/findings/C107_2b_flap_method.md; rulings 83, 85, 88). simulated, inferred, not validated: never a reference or a pass threshold.
 
-The two physical ends of c107_belly_flaps.py are only widened, by everything N1 and N4 measured outside them. Force and moment stand apart: any
+The two physical ends of c107_belly_flaps.py are only widened, by everything N1, N4 and N5 (and N2 at 30 deg for the forward flap) measured outside them. Force and moment stand apart: any
 force of the range may go with any moment. No number for the Starship before the search (G-40) is on record and the supervisor has confirmed it.
 """
 import json
@@ -18,7 +18,8 @@ import c107_belly_table as table
 SIDE_PANELS = ('N1 tail 0', 'N1 tail -20', 'N4 F2', 'N4 F3')       # fixed before anything was computed (ruling 85, point 4)
 LEANING_PANELS = ('N2 F2 30', 'N2 F6 30', 'N2 F7 30')               # most like the forward flap; they stopped at Mach 0.8 to 1.2 (ruling 88)
 TOP_MACH = {'aft': compare.STEEP_MACHS[0], 'forward': 1.96}         # not included: from here on the measured table answers
-WIDENING = {'aft': SIDE_PANELS, 'forward': SIDE_PANELS + LEANING_PANELS}
+THIRD_REPORT = tuple(p for p in compare.PANELS if p.startswith('N5 '))        # rulings 91 and 92; each fin with the four ways to take its moment reference
+WIDENING = {'aft': SIDE_PANELS + THIRD_REPORT, 'forward': SIDE_PANELS + LEANING_PANELS + THIRD_REPORT}
 LISTED_ONLY = ('N1 wing',)                   # how much wider it would be with this one is listed, not used
 FLAP_ANGLES = (0.0, 45.0, 60.0, 90.0)
 POSITIONS = 201                              # places on the model at which the moment is compared, then refined
@@ -95,10 +96,10 @@ def counts(which, mach):
     return mach < TOP_MACH[which] or which == 'forward' and mach == TOP_MACH[which]
 
 
-def widening(points, shares, which, lines_of=model_lines):
+def widening(points, shares, which, lines_of=model_lines, panels=None):
     """The one group of all points of WIDENING[which] at 60 to 90 deg: least and most ratio, largest parts above and below. Nothing is
-    averaged or dropped; points without a moment widen the force only."""
-    panels = WIDENING[which]
+    averaged or dropped; points without a moment widen the force only. `panels`: another group, to be listed beside the one that is used."""
+    panels = panels or WIDENING[which]
     low, high = compare.ALPHA_BANDS[1]
     used = [p for p in points if p['panel'] in panels and counts(which, p['mach']) and low <= p['alpha'] <= high]
     if {p['panel'] for p in used} != set(panels):

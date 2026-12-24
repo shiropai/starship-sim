@@ -30,6 +30,7 @@ PANELS = {
     **{f'N3 {w}': (lambda w=w: models.n3_wing(w), models.N3) for w in ('W6', 'W9')},
     **{f'N3 canard {i}': (lambda i=i: models.n3_canard(float(i)), models.N3) for i in (0, -20, -40, -60)},
     **{f'N4 {fin}': (lambda fin=fin: models.n4_fin(fin), models.N4) for fin in ('F2', 'F3')},
+    **{f'N5 {fin} r{k}': (lambda fin=fin: models.n5_fin(fin), model) for fin in models.N5_FINS for k, model in enumerate(models.N5)},     # widens only, never judged
     **{f'O {w}': (lambda w=w: models.o_wing(w), {'length': 7.0, 'area': math.pi / 4}) for w in ('W1', 'W2', 'W3', 'W4', 'W5')}}
 ORDER = ('usable', 'stop', 'unusable')
 REPORT_ONLY = ('N1 wing', 'N3 canard')

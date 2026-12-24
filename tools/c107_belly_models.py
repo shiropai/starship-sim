@@ -1,4 +1,4 @@
-"""Wind-tunnel models of C107 part 2b (N1, N2, N3), dimensions in inches from the drawings and dimension sheets of the reports.
+"""Wind-tunnel models of C107 part 2b (N1 to N5), dimensions in inches from the drawings and dimension sheets of the reports.
 
 Only drawings, dimension sheets and test conditions were read for this file, no coefficients. `lower_end`: distance of the lower end
 of the root from the nose. Heights are counted from the axis towards the leeward side.
@@ -92,6 +92,59 @@ N4 = {'length': 5.443, 'area': 1.423, 'reference_length': 5.443, 'moment_centre'
 def n4_fin(name):
     span, sweep = {'F2': (1.055, 13.45), 'F3': (0.703, 2.88)}[name]
     return panel(0.673, 0.673, 0.0, 30.0, span, 1.204, 0.401, N4['length'], reynolds=N4_RE, sweep=sweep)
+
+
+# N5: DMS-DR-1228, figures 4, 5, 6 and 10 and table III: two radial fins 30 deg above the horizontal at the end of the body B1, without or with the
+# shroud S1. The drawn fins are polygons with a notch at the lower edge; the trapezoid of the calculation has their exposed area, their reach and
+# their centre along the body (ruling 92). The moment reference and its length are printed in ways that do not agree: four combinations.
+N5_LENGTH, N5_BODY = 17.981, 1.762
+N5_RE = tuple(k * 1e6 * 0.2937 for k in (3.55, 3.75, 3.8, 3.9, 3.95))
+N5_REFERENCES = tuple((centre, length) for centre in (10.789, 10.475) for length in (17.981, 17.46))
+N5 = tuple({'length': N5_LENGTH, 'area': 9.75, 'reference_length': length, 'moment_centre': centre} for centre, length in N5_REFERENCES)
+N5_DRAWN = {'V1': ((0.0, 0.0), (0.0, 4.45), (2.952, 2.350), (2.952, 0.748), (0.867, 0.0)),        # (height above the body, distance ahead of its end)
+            'V2': ((0.0, 0.0), (0.0, 3.95), (2.689, 2.033), (2.689, 0.647), (0.867, 0.0))}
+N5_SHROUD = ((0.0, 3.58), (0.618, 2.05), (0.8695, 0.0))
+N5_FINS = {'V2': ('V2', False), 'S1V1': ('V1', True), 'S1V2': ('V2', True)}
+
+
+def centre_of_area(polygon):
+    """(area, mean height, mean distance ahead) of a polygon."""
+    pairs = [(a, b, a[0] * b[1] - b[0] * a[1]) for a, b in zip(polygon, polygon[1:] + polygon[:1])]
+    twice = sum(c for *_, c in pairs)
+    return abs(twice) / 2, *(sum((a[i] + b[i]) * c for a, b, c in pairs) / (3 * twice) for i in (0, 1))
+
+
+def n5_exposed(name):
+    """The drawn fin, without the part inside the shroud where there is one."""
+    fin, shroud = N5_FINS[name]
+    drawn = N5_DRAWN[fin]
+    if not shroud:
+        return drawn
+    return (*reversed(N5_SHROUD), *drawn[1:4])            # both fins begin on the body, ahead of the shroud
+
+
+def n5_shape(name):
+    """{radius, span, chord, tip, sweep} of the trapezoid and, for the record, its centre and that of the drawn fin [lengths of the body]."""
+    fin, shroud = N5_FINS[name]
+    area, height, ahead = centre_of_area(n5_exposed(name))
+    reach = N5_BODY + N5_DRAWN[fin][2][0]
+    radius = (N5_BODY + N5_BODY + N5_SHROUD[-1][0]) / 2 if shroud else N5_BODY
+    if shroud:
+        tip = N5_DRAWN[fin][2][1] - N5_DRAWN[fin][3][1]
+        span, chord = equal_area(reach, radius, area, tip)
+    else:
+        span, chord = reach - radius, N5_DRAWN[fin][1][1]
+        tip = 2 * area / span - chord
+    middle, outward = (chord**2 + chord * tip + tip**2) / (3 * (chord + tip)), span * (chord + 2 * tip) / (3 * (chord + tip))
+    sweep = math.degrees(math.atan2(middle - ahead, outward))     # of the lower edge, so that the centre along the body is that of the drawing
+    return {'radius': radius, 'span': span, 'chord': chord, 'tip': tip, 'sweep': sweep, 'area': area,
+            'ahead': {'drawing': ahead / N5_LENGTH, 'trapezoid': (middle - math.tan(math.radians(sweep)) * outward) / N5_LENGTH, 'square lower edge': middle / N5_LENGTH},
+            'from_axis': {'drawing': N5_BODY + height, 'trapezoid': radius + outward}}
+
+
+def n5_fin(name):
+    s, place = n5_shape(name), math.radians(30.0)
+    return panel(s['radius'], s['radius'] * math.cos(place), s['radius'] * math.sin(place), 30.0, s['span'], s['chord'], s['tip'], N5_LENGTH, reynolds=N5_RE, sweep=s['sweep'])
 
 
 # O: NASA TM X-3309, table 1, dimensions in body diameters (as in c107_ascent_shapes.py): thin wings straight out on a cylinder.
