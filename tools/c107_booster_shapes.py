@@ -42,9 +42,9 @@ BOOSTER_DIAMETER, BOOSTER_LENGTH = 9.0, 72.0
 BOOSTER = formula.body([(0.0, 4.5), (BOOSTER_LENGTH, 4.5)], math.pi / 4 * BOOSTER_DIAMETER**2, BOOSTER_DIAMETER, pointed=False)
 
 
-def fin(width, height, chord, inner, radius, area, share=None):
+def fin(width, height, chord, inner, radius, area, share):
     """Grid fin: width b across the flow, along the force; height h away from the body; chord c; first lattice row at `inner` from the axis
-    of a body of `radius`; `area`: reference area of its coefficients; `share`: lattice outline / (b h), None where it has no source."""
+    of a body of `radius`; `area`: reference area of its coefficients; `share`: lattice outline / (b h), None for the booster."""
     return {'width': width, 'height': height, 'chord': chord, 'inner': inner, 'outer': inner + height, 'radius': radius, 'area': area, 'share': share}
 
 
@@ -53,8 +53,8 @@ def fin(width, height, chord, inner, radius, area, share=None):
 # G2: ICAS 2004-092, PDF p. 2 table 2 (15 cells, 375 mm2) and p. 4 fig. 2; width 45 px of 92 px = 30 mm [F, +-.5 mm]
 # G3: ARL-TR-2318, PDF p. 16 text (span 1.1, chord .17 calibers); width two cell diagonals of .25 [F from fig. 7, +-.05]
 FINS = {'G1': fin(3.140, 3.858, 0.364, 5.94 + 1.05, 5.94, math.pi / 4 * 11.88**2, 0.9), 'G2': fin(14.7, 30.0, 5.0, 10.16, 10.16, 324.3, 375.0 / (14.7 * 30.0)),
-        'G3': fin(0.50, 1.1, 0.17, 0.5, 0.5, math.pi / 4)}
+        'G3': fin(0.50, 1.1, 0.17, 0.5, 0.5, math.pi / 4, 375.0 / (14.7 * 30.0))}   # outline of G3 without a source: the smaller of the other two [analog]
 FIN_FORCE_ERROR = {('G2', m): 0.01 * 400.0 / (q * 324.3) for m, q in ((0.5, 0.032), (0.8, 0.057), (1.2, 0.079), (2.0, 0.091))}   # 1 % of 400 N, q in MPa, PDF p. 2
-BOOSTER_FINS = {'main': fin(3.58, 3.75, 1.47, 4.5, 4.5, BOOSTER['area']), 'small': fin(3.38, 3.55, 1.32, 4.5, 4.5, BOOSTER['area']),
-                'large': fin(3.78, 3.95, 1.62, 4.5, 4.5, BOOSTER['area'])}   # photo estimates, +-.2, .2 and .15 m
+BOOSTER_FINS = {'main': fin(3.58, 3.75, 1.47, 4.5, 4.5, BOOSTER['area'], None), 'small': fin(3.38, 3.55, 1.32, 4.5, 4.5, BOOSTER['area'], None),
+                'large': fin(3.78, 3.95, 1.62, 4.5, 4.5, BOOSTER['area'], None)}   # photo estimates, +-.2, .2 and .15 m
 FIN_COUNT, FIN_STATION = 3, BOOSTER_LENGTH - 4.88    # the station from the engine end is a photo estimate too
