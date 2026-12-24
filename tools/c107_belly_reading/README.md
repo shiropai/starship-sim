@@ -17,3 +17,15 @@ The scripts expect the page images (400 dpi, `pdftoppm -r 400 -gray`) in their w
 - Symbols that lie under others were not guessed: 63 of N1 (outline score below 0.6, kept in the file as not used), 1 pair of N2 (F2 at 45 deg, C_N at 41.8 and 49.9 deg), 6 of N3, 6 of O.
 - N1 is not read at Mach 1.1 for the tail at -20 deg (not drawn there).
 - O has no wing data above 28 deg at Mach 1.2, and none above 43 deg at Mach 0.9.
+
+## Bodies alone (`body/`)
+Copies of the scripts that read V, V2, W, K, X and B1 into `data/reference/c107/belly/body/`. They expect 300 dpi page images in `k/` and `b/` of the working folder.
+
+| set | report | PDF pages | scripts |
+|---|---|---|---|
+| V | NASA CR-141549, NTRS 19750021090 | 661-681 | typed from print; `v_check.py` |
+| V2 | DMS-DR-2277, NTRS 19760020253 | 153-195, table I 19-27 | typed from print; `v2_check.py` |
+| W | NASA CR-134435, NTRS 19750003950 | 226-229 | typed from print |
+| K | NASA TM X-3128, NTRS 19750004825 | figs. 3a-7a, 10a-14a | `k_read.py`, `k_dup.py` |
+| X | NASA TM X-311, NTRS 19650014315 | 18, 19, 31, 32, 33 | `xfit.py`, `xrun.py`, `xread.py` |
+| B | DMS-DR-1228, NTRS 19720019153 | 40-48, 100-108 | `b_read.py`, `b_match.py` |
