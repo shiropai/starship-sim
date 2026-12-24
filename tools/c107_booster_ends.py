@@ -140,10 +140,15 @@ def superheavy(ranges, shifts, reynolds_per_m, mach, angle):
     middle, length = shapes.BOOSTER['x_plan'], shapes.BOOSTER['length']
     high_side = whole * centre / middle
     move = shifts[band(mach, booster.BODY_BANDS)] * length
-    out = {}
-    for face_name, face in (('no engine end', 0.0), ('whole engine end', (whole - high_side) * most)):
-        for side_name, side in (('low crossflow', ends['low'][0] * least), ('high crossflow', high_side * most)):
-            total = face + side
+    return eight(whole - high_side, (ends['low'][0], high_side), (least, most), move)
+
+
+def eight(face, sides, ratios, move):
+    """{case: (C_N, x from the engine end)}: `face` none or whole, `sides` least or most, times the ratios, the centre moved by `move` metres either way."""
+    middle, out = shapes.BOOSTER['x_plan'], {}
+    for face_name, end in (('no engine end', 0.0), ('whole engine end', face * ratios[1])):
+        for side_name, side in (('low crossflow', sides[0] * ratios[0]), ('high crossflow', sides[1] * ratios[1])):
+            total = end + side
             for way in (-1, 1):
                 out[face_name, side_name, way] = total, (side * middle / total if total else middle) + way * move
     return out
