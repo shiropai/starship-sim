@@ -132,10 +132,11 @@ def consequences(result):
 
 N1_LEAST = 0.61          # least mean of measured / calculated moment of the N1 tail at 60 to 90 deg (Mach 0.8, stabiliser -20 deg) [analog, ruling 78]
 N1_REACH = 1.2           # Mach number up to which it lowers the low end
+STEEP_ANGLES = (60.0, 90.0)        # deg: flap angles the table may give at 60 to 90 deg (ruling 81); the fins of N4 stand at the first
 
 
 def steep_output(result):
-    """{Mach band: what the table of flap angle 90 deg may give at 60 to 90 deg} after N4 (ruling 78). N1 stays failed next to every table."""
+    """{Mach band: what the tables of both STEEP_ANGLES may give at 60 to 90 deg} after N4 (rulings 78, 81). N1 stays failed next to every table."""
     n4 = {key[1]: v['verdict'] for key, v in result.items() if key[0] == 'N4' and key[2] == ALPHA_BANDS[1]}
     out = {b: 'output' if n4.get(b) == 'usable' else 'nothing' for b in MACH_BANDS[1:]}
     return {MACH_BANDS[0]: 'report only' if out[MACH_BANDS[1]] == 'output' else 'nothing', **out}
@@ -147,3 +148,12 @@ def steep_ends(pair, mach, ratios):
     if mach > N1_REACH:
         return low, high
     return (low * N1_LEAST if low > 0 else low / N1_LEAST), high
+
+
+def steep_pair(pairs, angle):
+    """Both ends at a flap angle of 60 to 90 deg from {60.0: pair, 90.0: pair}: between the two angles their least and most, no line drawn."""
+    if set(pairs) != set(STEEP_ANGLES) or not STEEP_ANGLES[0] <= angle <= STEEP_ANGLES[1]:
+        raise ValueError(f'flap angle {angle} deg: at 60 to 90 deg angle of attack the table holds {STEEP_ANGLES[0]:.0f} to {STEEP_ANGLES[1]:.0f} deg only')
+    if angle in pairs:
+        return pairs[angle]
+    return min(p[0] for p in pairs.values()), max(p[1] for p in pairs.values())

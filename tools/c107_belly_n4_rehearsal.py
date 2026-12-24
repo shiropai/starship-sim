@@ -63,6 +63,18 @@ def main():
     ends = compare.steep_ends
     expect('N1 lowers the low end up to Mach 1.2 only', abs(ends((1.0, 2.0), 1.2, (0.9, 1.1))[0] - 0.9 * 0.61) < 1e-12 and ends((1.0, 2.0), 1.3, (0.9, 1.1)) == (0.9, 2.2))
     expect('it never narrows', ends((-1.0, 2.0), 0.6, ())[0] < -1.0 and ends((1.0, 2.0), 0.6, (1.1,)) == (0.61, 2.2))
+    both = {60.0: (1.0, 3.0), 90.0: (0.8, 2.5)}
+    expect('between 60 and 90 deg the least and the most of both', compare.steep_pair(both, 75.0) == (0.8, 3.0) and compare.steep_pair(both, 60.0) == both[60.0])
+
+    def refused(pairs, angle):
+        try:
+            compare.steep_pair(pairs, angle)
+        except ValueError:
+            return True
+        return False
+    expect('45, 0, 59.9 and 95 deg are refused', all(refused(both, a) for a in (45.0, 0.0, 59.9, 95.0)))
+    allowed = lambda points: {a: outcome(points)[1] for a in compare.STEEP_ANGLES}
+    expect('N4 stops: neither 60 nor 90 deg is given out', all(v == nothing for v in allowed(made_up(lambda pair, i: 0.6 * pair[0])).values()))
     for part in (0.0, 0.5, 1.0):
         stops = sum(v == 'nothing' for seed in range(SEEDS) for v in outcome(made_up(middle(part), random.Random(seed)))[1].values())
         expect(f'noise at {part:.1f} of the way: false stops', stops <= 0.05 * SEEDS * len(bands), f'{stops} of {SEEDS * len(bands)}')
