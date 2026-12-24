@@ -1,0 +1,19 @@
+# Inputs of tools/c136_cg_range.py (C136, ruling 87 section 4). No flight data and no trim result.
+inputs:
+  length: { value: 52.0, unit: m, status: sourced, from: "ship.height_block3; Block 2 is 52.1 m (unofficial), the 0.1 m is ignored" }
+  radius: { value: 4.5, unit: m, status: sourced, from: "half of 9 m, SpaceX vehicle page" }
+  capacity_block2: { value: 1500000.0, unit: kg, status: sourced, from: "SpaceX vehicle page of 2025-05-30" }
+  capacity_v3: { value: 1600000.0, unit: kg, status: sourced, from: "SpaceX vehicle page (S15)" }
+  mixture_ratio: { value: 3.6, unit: "1", status: sourced, from: "raptor.family.mixture_ratio; used to split the propellant [inferred]" }
+  density_oxygen: { value: 1141.17, unit: kg/m^3, status: sourced, from: "data/fluid_properties.yaml, saturated: the largest volume" }
+  density_methane: { value: 422.36, unit: kg/m^3, status: sourced, from: "data/fluid_properties.yaml, saturated: the largest volume" }
+  header_mass: { value: 31000.0, unit: kg, status: analog, from: "entry.header_tank_propellant (ruling 31)" }
+  residual_mass: { value: 70000.0, unit: kg, status: analog, from: "entry.main_tank_residual_upper (ruling 31)" }
+  engines_block2: { value: 9780.0, unit: kg, status: derived, from: "data/reports/c49_dry_mass_range.json, six engines; also the lower end of the dry mass" }
+  engines_v3: { value: 9150.0, unit: kg, status: derived, from: "data/reports/c49_dry_mass_range.json, six engines; also the lower end of the dry mass" }
+  dry_mass_top_block2: { value: 261162.0, unit: kg, status: derived, from: "data/reports/c49_dry_mass_range.json, largest that reaches orbit" }
+  dry_mass_top_v3: { value: 277334.0, unit: kg, status: derived, from: "data/reports/c49_dry_mass_range.json, largest that reaches orbit" }
+  dry_mass_dlr: { value: 126000.0, unit: kg, status: analog, from: "ship.dry_mass_dlr_v2_model; extra case, not an estimate" }
+  engine_length: { value: 3.1, unit: m, status: unofficial, from: "raptor.raptor2 length (Wikipedia S3); the mass of an engine lies between its exit and its top" }
+  skin_mass_per_area: { value: 30.92, unit: kg/m^2, status: unofficial, from: "1,600 kg per ring of 9 m x 1.83 m, Wikipedia SpaceX Starship (spacecraft), read 2026-12-24" }
+  tile_mass: { value: 10400.0, unit: kg, status: analog, from: "DLR (Herberhold et al. 2025) section 2.1.4: tiles, mat, pins and 15 % margin for the V1 Ship" }
