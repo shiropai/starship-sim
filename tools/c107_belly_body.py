@@ -17,16 +17,23 @@ ALPHA_BANDS = ((30.0, 60.0), (60.0, 90.0))
 LEAST_MACH, MEASURED_FROM = 0.2, 0.4
 TRANSCRITICAL, CRITICAL = 2e6, 2e5
 ROUGH, SUBCRITICAL = 1.04, 1.2            # upper ends: rough cylinder beyond the critical range, smooth one before it (method, section 2)
-SOURCES = {'V': 'SRB', 'W': 'SRB', 'V2': 'SRB', 'K': 'K', 'X': 'X'}
+SOURCES = {'V': 'SRB', 'W': 'SRB', 'V2': 'SRB', 'K': 'K', 'X': 'X', 'B': 'B'}
 
 # V2: DMS-DR-2277, PDF p. 37 table III and p. 39 fig. 2 (inches); the nozzle at the skirt is not dimensioned, taken in proportion to V
 V2_LENGTH, V2_REFERENCE, V2_DIAMETER = 15.326, 8.683, 1.25
 V2 = formula.body(shapes.round_cone(0.114, 18.167, 1.655, 0.625) + [(15.326 - 1.278, 0.625), (15.326 - 0.459, 1.690 / 2), (15.326 - 0.458, 0.5625), (15.326, 1.247 / 2)],
                   1.227, V2_DIAMETER, pointed=False)
 
+# B: DMS-DR-1228, configuration B1 alone, PDF p. 28 fig. 2, p. 18 and 14 (inches): sphere .979, cone 31 deg 15 min, cone 14 deg, cylinder.
+# No centre of pressure: the moment reference is 60 % of the length in the text and in figure 10, 12.29 in with 17.46 in in the data headings.
+# No axial force: nothing was measured at zero angle. No errors are given: .03 as for K (assumed, ruling 91).
+B_LENGTH, B_DIAMETER, B_ERROR = 17.981, 3.524, 0.03
+B = formula.body(shapes.round_cone(0.979, 31.25, 3.026 - 1.749, 2.652 / 2) + [(3.026, B_DIAMETER / 2), (B_LENGTH, B_DIAMETER / 2)], 9.75, B_DIAMETER, pointed=False)
+OWN = {'V2': V2, 'B': B}
+
 
 def shape_of(name):
-    return V2 if name == 'V2' else shapes.SHAPES[name]
+    return OWN[name] if name in OWN else shapes.SHAPES[name]
 
 
 def drag(mach_n, log_re):

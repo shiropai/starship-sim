@@ -10,6 +10,7 @@ cd $work
 [[ $(shasum -a 256 su2.tgz | cut -d' ' -f1) == $sha ]] || { echo 'the source is not the one that was read'; exit 1 }
 [[ -d SU2-8.6.0 ]] || tar xzf su2.tgz
 cd SU2-8.6.0
+export SSL_CERT_FILE=/etc/ssl/cert.pem    # the python3 here has no certificates of its own; the ones of macOS, still checked
 export CC='clang -arch x86_64' CXX='clang++ -arch x86_64'
 [[ -d build ]] || python3 meson.py setup build -Dwith-mpi=disabled -Dcpu-arch= -Denable-cgns=false -Denable-tecio=false
 make_it() { nice -n 15 ./ninja -C build -j 4 SU2_CFD/src/SU2_CFD && cp build/SU2_CFD/src/SU2_CFD $work/$1; }

@@ -3,9 +3,9 @@ import math
 
 import c107_belly_body as body
 
-MACHS = {'V': (0.4, 0.6, 0.8, 0.9, 1.2, 1.96, 2.74, 3.48, 4.45), 'V2': (0.4, 0.6, 0.8, 1.0, 1.2, 2.0, 3.5), 'X': (2.37, 2.98, 3.90), 'K': (0.6, 0.9, 1.2, 2.0)}
-SHAPE = {'V': 'V clean', 'V2': 'V2', 'X': 'X 1+3', 'K': 'K N1C1'}
-RE = {'V': 4.2e5, 'V2': 5e6, 'X': 1e6, 'K': 4e5}
+MACHS = {'V': (0.4, 0.6, 0.8, 0.9, 1.2, 1.96, 2.74, 3.48, 4.45), 'V2': (0.4, 0.6, 0.8, 1.0, 1.2, 2.0, 3.5), 'X': (2.37, 2.98, 3.90), 'K': (0.6, 0.9, 1.2, 2.0), 'B': (0.8, 0.9, 0.95, 1.05, 1.1, 2.0, 2.7, 3.5, 4.0)}
+SHAPE = {'V': 'V clean', 'V2': 'V2', 'X': 'X 1+3', 'K': 'K N1C1', 'B': 'B'}
+RE = {'V': 4.2e5, 'V2': 5e6, 'X': 1e6, 'K': 4e5, 'B': 1.1e6}
 LOW, SUPERSONIC = body.MACH_BANDS[0], body.MACH_BANDS[2]
 STEEP = body.ALPHA_BANDS[1]
 
@@ -38,7 +38,7 @@ def cases():
     release = lambda found: body.released(body.analyse(found))
     exact = release(everything())
     yield 'on the formula: every cell usable, ratios 1', all(v['verdict'] == 'usable' and all(abs(q - 1) < 1e-9 for q in v['ratios']) for v in exact.values())
-    yield 'sources: SRB is one shape', exact[SUPERSONIC, STEEP]['sources'] == ['K', 'SRB', 'X'] or exact[SUPERSONIC, STEEP]['sources'] == ['SRB', 'X']
+    yield 'sources: SRB is one shape', exact[SUPERSONIC, STEEP]['sources'] == ['B', 'SRB', 'X']
     yield 'whole set 1.5 times: stop', all(v['verdict'] == 'stop' for v in release(everything(factor=lambda i: 1.5)).values())
     yield 'whole set 2.5 times: unusable', all(v['verdict'] == 'unusable' for v in release(everything(factor=lambda i: 2.5)).values())
     spread = release(points('V2', factor=lambda i: 1.25 if i % 2 else 1.0))
@@ -70,6 +70,14 @@ def cases():
     seen = body.analyse(big)['X', SUPERSONIC, STEEP]
     yield 'large errors hide it, small ones stop it', seen['whole'][0] != 'stop' and seen['verdict'] == 'stop'
     yield 'one shape alone is said', alone['single_shape'] and not exact[SUPERSONIC, STEEP]['single_shape']
+
+    bare = [{k: v for k, v in p.items() if k != 'x'} for p in points('B')]
+    second = release(points('V') + bare)[body.MACH_BANDS[1], STEEP]
+    yield 'B without a centre of pressure: a second shape, shifts from the others', second['sources'] == ['B', 'SRB'] and not second['single_shape'] and second['shifts'] is not None
+    yield 'B does not stand in for V2', release(points('V') + bare)[LOW, STEEP]['report_only']
+    yield 'B stopped closes the cell', release(points('V') + [{**p, 'cn': 1.6 * p['cn']} for p in bare])[body.MACH_BANDS[1], STEEP]['stopped_by'] == ['B']
+    sphere = body.B['profile'][30]
+    yield 'B: the sphere meets its cone without a step', abs((body.B['profile'][31][1] - sphere[1]) / (body.B['profile'][31][0] - sphere[0]) - math.tan(math.radians(31.25))) < 0.02
 
     def axial(offset, factor=1.0):
         zero = lambda p: 0.5 * math.cos(math.radians(p['alpha']))**2
