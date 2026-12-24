@@ -22,6 +22,8 @@ SUPERSONIC = 1.2
 FIN_MACH = {'G1': (0.9,), 'G2': (0.5, 0.8, 1.2, 2.0), 'G3': (2.5,)}
 CHOKING = (0.8, 1.6)            # Mach numbers whose lower end takes the shape of G4
 SETTLED = 0.8                   # the subsonic stations end here
+AXIAL_NEAR = (0.0, 10.0)         # deg: angles of the first table of the axial force
+FEWEST_AXIAL = 3                # points of a Mach number in a cell beyond 10 deg
 STATED_AS = 2.0                 # a stated error is read as a standard deviation: the interval of a point is 2 of them wide on each side
 SAME = 1e-9
 UNSUPPORTED = '沒有量測支持'
@@ -145,19 +147,25 @@ def body_support(results):
     return out
 
 
-def axial(sets):
-    """{Mach number: (lower end, main, upper end)} of C_A on the area of the cylinder at 0 to 10 deg. Main: measured / (area of skirt and nozzle /
-    area of the cylinder); upper end: not converted. The stated error of the balance goes outwards at both ends; W and X state none."""
+def axial(sets, cell=AXIAL_NEAR):
+    """{Mach number: (lower end, main, upper end)} of C_A on the area of the cylinder over the angles of `cell`, 0 to 10 deg if not given. Main: measured /
+    (area of skirt and nozzle / area of the cylinder); upper end: not converted. The stated error of the balance goes outwards at both ends; W and X
+    state none. In the cells beyond 10 deg (ruling 97) a Mach number with fewer than FEWEST_AXIAL points gives its upper end to both neighbours instead."""
     found = defaultdict(list)
     for group, points in sets.items():
         model = shapes.MODELS[group]
         ratio = model['area_ratio']
         for p in points:
-            if abs(p['angle']) <= 10.0 and 'ca' in p:
+            if cell[0] <= abs(p['angle']) <= cell[1] and 'ca' in p:
                 stated = balance(group, model, p['mach'])
                 error, ca = stated[2] if stated else 0.0, abs(p['ca'])
                 found[p['mach']].append(((ca - error) / ratio, ca / ratio, ca + error))
-    return {m: (min(v[0] for v in values), sum(v[1] for v in values) / len(values), max(v[2] for v in values)) for m, values in sorted(found.items())}
+    kept = {m: v for m, v in sorted(found.items()) if cell == AXIAL_NEAR or len(v) >= FEWEST_AXIAL}
+    tops = {m: max(v[2] for v in values) for m, values in kept.items()}
+    for m in set(found) - set(kept):
+        beside = {max((k for k in kept if k < m), default=None), min((k for k in kept if k > m), default=None)} - {None}
+        tops = {k: max(top, *(v[2] for v in found[m])) if k in beside else top for k, top in tops.items()}
+    return {m: (min(v[0] for v in values), sum(v[1] for v in values) / len(values), tops[m]) for m, values in kept.items()}
 
 
 # --- grid fins ------------------------------------------------------------------------------------------------------------------------

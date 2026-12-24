@@ -132,7 +132,131 @@
    0.5702,
    1.5998
   ],
-  "below Mach 0.4, rule": "analog and derived: main value of Mach 0.4, most of Mach 0.4 to 0.6, least of them times sqrt(1 - 0.4^2); Reynolds number, ground and tower not included"
+  "below Mach 0.4, rule": "analog and derived: main value of Mach 0.4, most of Mach 0.4 to 0.6, least of them times sqrt(1 - 0.4^2); Reynolds number, ground and tower not included",
+  "beyond 10 deg, rule": "main and most of the cell, least = that of 0 to 10 deg x cos^2 angle; at 20 deg the wider cell; below Mach 0.4 main of Mach 0.4 and most of Mach 0.4 to 0.6; the main value jumps at 10 and 20 deg because it is a mean over a cell: conclusions rest on the ends; error beyond 30 deg",
+  "beyond 10 deg, label": "【類比】【推導】同一類外形（固體助推器），馬赫 1.2 以下只有 V 一份，沒有平頭圓柱的檢查；最多「未驗證」",
+  "beyond 10 deg": {
+   "10-20": {
+    "0.4": {
+     "main": 0.7848,
+     "most": 1.9604
+    },
+    "0.6": {
+     "main": 0.8119,
+     "most": 1.9763
+    },
+    "0.9": {
+     "main": 0.9249,
+     "most": 2.1765
+    },
+    "1.2": {
+     "main": 1.2249,
+     "most": 2.6755
+    },
+    "1.96": {
+     "main": 1.5052,
+     "most": 3.5029
+    },
+    "2.3": {
+     "main": 1.4432,
+     "most": 2.7763
+    },
+    "2.7": {
+     "main": 1.3821,
+     "most": 2.6951
+    },
+    "2.74": {
+     "main": 1.5993,
+     "most": 3.5079
+    },
+    "2.96": {
+     "main": 1.3529,
+     "most": 2.6037
+    },
+    "3.48": {
+     "main": 1.4125,
+     "most": 3.4678
+    },
+    "4.0": {
+     "main": 1.2911,
+     "most": 2.7562
+    },
+    "4.45": {
+     "main": 1.2321,
+     "most": 2.6419
+    },
+    "4.63": {
+     "main": 1.3218,
+     "most": 2.7122
+    },
+    "4.96": {
+     "main": 1.5486,
+     "most": 3.3248
+    }
+   },
+   "20-30": {
+    "0.4": {
+     "main": 0.9295,
+     "most": 2.1102
+    },
+    "0.6": {
+     "main": 0.9538,
+     "most": 2.1298
+    },
+    "0.9": {
+     "main": 1.0749,
+     "most": 2.3107
+    },
+    "1.2": {
+     "main": 1.314,
+     "most": 2.752
+    },
+    "1.96": {
+     "main": 1.6013,
+     "most": 3.5125
+    },
+    "2.3": {
+     "main": 1.5582,
+     "most": 2.9214
+    },
+    "2.7": {
+     "main": 1.5588,
+     "most": 2.9476
+    },
+    "2.74": {
+     "main": 1.8235,
+     "most": 3.5002
+    },
+    "2.96": {
+     "main": 1.5634,
+     "most": 2.9518
+    },
+    "3.48": {
+     "main": 1.5528,
+     "most": 3.5917
+    },
+    "4.0": {
+     "main": 1.4948,
+     "most": 3.3844
+    },
+    "4.45": {
+     "main": 1.3721,
+     "most": 3.1481
+    },
+    "4.63": {
+     "main": 1.4989,
+     "most": 2.8826
+    },
+    "4.96": {
+     "main": 1.734,
+     "most": 3.4191
+    }
+   }
+  },
+  "sensitivity beyond 30 deg, below Mach 0.4": {
+   "most": 2.1298,
+   "rule": "the most of superheavy_slow.json is lower because it is on the area of the flat end: C135 runs this one too if it flies there; another conclusion: cannot tell"
+  }
  },
  "fins": {
   "rule": "C_N of one fin = k sin(2 (u angle + deflection)) b h / S, u: upwash factor or 1, k and u of the same case; the band is that of |angle + deflection|; run both cases, both ends of k and all three sizes; above 30 deg: error",

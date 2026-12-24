@@ -104,7 +104,7 @@ def table():
         'not included': ['side force of a one-sided wake (listed as a sensitivity)', 'shedding', 'tower and ground', 'jets', 'effect of the grid fins on the body'],
         'up to 30 deg': {'label': LABEL, 'cases': 'C_N, station', 'rows': [{'mach': m, 'angle': a, 'side force': side_sensitivity(m, a), 'cases': row(shallow(m, a))} for m in MACHS for a in ANGLES]},
         'beyond 30 deg, up to Mach 0.4': {'label': STEEP_LABEL, 'cases': 'C_N, station, C_A; beyond 90 deg: C_N the same at 180 deg - angle, C_A with the other sign',
-                                         'rows': [{'mach': m, 'angle': round(a), 'side force': side_sensitivity(m, a), 'cases': row(steep(m, a))} for m in MACHS if m <= STEEP_TOP for a in STEEP_ANGLES]}})
+                                         'rows': [{'mach': m, 'angle': a, 'side force': side_sensitivity(m, a), 'cases': row(steep(m, a))} for m in MACHS if m <= STEEP_TOP for a in STEEP_ANGLES]}})
 
 
 if __name__ == '__main__':
