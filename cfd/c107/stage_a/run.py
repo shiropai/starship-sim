@@ -4,6 +4,7 @@ Nicholas is told before the first run; the file WORKDIR/TOLD must hold the date 
 A5 (ruling 76) needs the file WORKDIR/A5_HOURS: the hours he agreed to for A5 alone, which then replace the limit of 6 hours in all."""
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -13,6 +14,7 @@ import cases
 HERE = os.path.dirname(os.path.abspath(__file__))
 SU2 = os.path.expanduser('~/Desktop/starship-sim/tools/su2/bin/SU2_CFD')
 MAX_JOBS, MAX_MEMORY, MAX_HOURS = 4, 8.0, 6.0
+PATIENCE = 5.0       # seconds between asking a solver to stop and ending it
 TRIAL_STEPS = 100    # of A5b: then its total time is worked out from its speed (ruling 76)
 GB_PER_ELEMENT = 1.67 / 839476   # measured 2026-12-23, first timing run
 SAFETY = 1.5
@@ -88,9 +90,19 @@ def agreed_hours(work):
     return float(open(path).read())
 
 
-def stop_all(running, why):
+def stop_all(work, running, why):
+    """Ends every solver and waits until it is gone: SU2 may ignore the first signal (seen 2026-12-24)."""
+    asked = time.time()
     for p in running.values():
         p.terminate()
+    end = asked + PATIENCE
+    for p in running.values():
+        try:
+            p.wait(max(end - time.time(), 0.1))
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()
+    used_hours(work, (time.time() - asked) / 3600)
     sys.exit(why)
 
 
@@ -103,22 +115,33 @@ def main(work, names):
             sys.exit('A5 runs on its own')
         agreed = agreed_hours(work)
         limit = used_hours(work) + agreed
-    spent, checked = 0.0, False
     queue, running, failed = list(names), {}, []
     last = time.time()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit('ended by a signal'))
+    try:
+        watch(work, queue, running, failed, agreed, limit, last)
+    finally:
+        left = [p for p in running.values() if p.poll() is None]
+        for p in left:
+            p.kill()
+            p.wait()
+
+
+def watch(work, queue, running, failed, agreed, limit, last):
+    spent, checked = 0.0, False
     while queue or running:
         now = time.time()
         spent += (now - last) / 3600 if running else 0.0
         hours = used_hours(work, (now - last) / 3600 if running else 0.0)
         last = now
         if os.path.exists(f'{work}/STOP'):
-            stop_all(running, 'stopped by the STOP file')
+            stop_all(work, running, 'stopped by the STOP file')
         if hours > limit:
-            stop_all(running, f'{limit:.2f} hours used up')
+            stop_all(work, running, f'{limit:.2f} hours used up')
         if 'A5b' in running and not checked:
             done, planned = time_steps_done(f'{work}/A5b/history_0.csv'), round(cases.TIME_SPAN / cases.TIME_STEPS['A5b'])
             if too_slow(done, spent, planned, agreed):
-                stop_all(running, f'A5b would take {spent * planned / done:.1f} hours, agreed {agreed}')
+                stop_all(work, running, f'A5b would take {spent * planned / done:.1f} hours, agreed {agreed}')
             if done >= TRIAL_STEPS:
                 checked = True
                 print(f'A5b: {done} time steps in {spent:.2f} hours, {spent * planned / done:.1f} hours in all', flush=True)

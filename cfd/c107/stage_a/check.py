@@ -1,5 +1,8 @@
 """Checks of the stage A tools on made-up data; nothing is solved. Exits 1 on a failure."""
+import subprocess
 import sys
+import tempfile
+import time
 
 import numpy as np
 
@@ -54,6 +57,18 @@ check('A5: the wide mesh', cases.mesh_of('A5a') == 'wide' and cases.mesh_of('A5b
 check('A5: a time step at -7.7 without the drop is not solved, at -8.4 it is', judge_a5.unsolved(np.array([[-7.0, -7.7]])) == 1.0 and judge_a5.unsolved(np.array([[-7.8, -8.4]])) == 0.0)
 check('A5: 100 of 1000 steps in .5 h are too slow for 4.5 h, in .4 h not', run.too_slow(100, 0.5, 1000, 4.5) and not run.too_slow(100, 0.4, 1000, 4.5))
 check('A5: nothing is said before 100 steps', not run.too_slow(99, 3.0, 1000, 4.5))
+DEAF = "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print('up', flush=True); time.sleep(60)"
+deaf = {i: subprocess.Popen([sys.executable, '-c', DEAF], stdout=subprocess.PIPE) for i in range(2)}
+for p in deaf.values():
+    p.stdout.readline()
+run.PATIENCE, said, began = 1.0, None, time.time()
+with tempfile.TemporaryDirectory() as work:
+    try:
+        run.stop_all(work, deaf, 'enough')
+    except SystemExit as e:
+        said = str(e)
+    counted = run.used_hours(work) * 3600
+check('stop: two programs that ignore the first signal are ended, and the time is counted', said == 'enough' and all(p.poll() is not None for p in deaf.values()) and 1.0 <= counted <= time.time() - began)
 of_c0, first = -1.7 - np.minimum(steps / 500, 2.9), -1.7
 check('C: 4 orders pass', judge.passes(-5.7 - 0 * steps, first, of_c0, first))
 check('C: 3.4 orders are not 1 more than 2.9', not judge.passes(-5.1 - 0 * steps, first, of_c0, first))
