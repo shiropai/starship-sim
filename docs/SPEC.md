@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 851 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 851**，匯出時間 2026-12-25 03:17 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 852 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 852**，匯出時間 2026-12-25 03:18 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 2026年11月30日 · @Nicholas
 
@@ -1485,7 +1485,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督裁定 97（12/25，C107 的 2c 助推器低速機身與 10–30° 軸向力） | 馬赫 0.6 以下的機身表通過；10–30° 的軸向力改用量測，分兩格，所有馬赫數一起補；C106 由 Duet 的 D-27 做，製作端不同時做；製作端接著寫 C111 的做法與設計，再做第 B 階段的第一步，C111 的程式等 D-27 合併；兩件做完時 D-27 還沒人開始，才由製作端接手，先改派工表再動工 | [ruling-2026-12-25-97-c107-booster-slow-body.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-97-c107-booster-slow-body.md) | §16.9 C107、C135 已改 |
 | 監督裁定 98（12/25，C136 重心第三層「部件估算」） | 做法改三處後凍結，現在不做；攤開層跑完，每一種氣動組合都有重心能讓結論成立才做 | [ruling-2026-12-25-98-c136-cg-components.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-98-c136-cg-components.md) | §16.9 C136 已改 |
 | 監督裁定 99（12/25，C111 上升段姿態控制的做法） | 方向核准，改七處後凍結；可以先寫程式與檢查，正式計算等 D-27 與 D-116 合併；襟翼速率不設下限，由 C136 反求 | [ruling-2026-12-25-99-c111-ascent-control-method.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-99-c111-ascent-control-method.md) | §16.9 C111、C136 已改 |
-| 監督裁定 100（12/25，C107 三維計算第 B0 步） | B0 有效；三維這條線暫停，不關閉也不往第二步走，等 G-40 回來再決定；第二步若要做，先多做一道最便宜的檢查；三維計算還沒有算出任何襟翼數字。更正原文一句：風洞資料做的表不是只有 90°，上升段有 90°、45°、0°，腹飛有 90° 與 60°（60° 只在馬赫 1.46 以上），都是未驗證的兩端範圍；馬赫 5 以上、腹飛低速段與鉸鏈力矩還沒有 | [ruling-2026-12-25-100-c107-stage-b0.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-100-c107-stage-b0.md) | §16.9 C107 已改 |
+| 監督裁定 100（12/25，C107 三維計算第 B0 步） | B0 有效；三維這條線暫停，不關閉也不往第二步走，等 G-40 回來再決定；第二步若要做，先多做一道最便宜的檢查；三維計算還沒有算出任何襟翼數字。更正原文一句：風洞資料做的表不是只有 90°，上升段有 90°、45°、0°，腹飛攻角 60–90° 有 90° 與 60°，都只在馬赫 1.46–4.96（前襟翼從 1.96）；攻角 30–60° 只有 90°，後襟翼從馬赫 0.6、前襟翼從 1.96；都是未驗證的兩端範圍；馬赫 5 以上、腹飛低速段與鉸鏈力矩還沒有 | [ruling-2026-12-25-100-c107-stage-b0.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-100-c107-stage-b0.md) | §16.9 C107 已改 |
 | 監督裁定 101（12/25，C111 做法定稿、C136 第 1 段做法） | C111 的做法通過並凍結；C136 攻角給定的再入方向核准，改六處後凍結，排在 C111 的程式之後；兩項都還沒有計算結果 | [ruling-2026-12-25-101-c136-entry-given-angle.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-101-c136-entry-given-angle.md) | §16.9 C111、C136 已改 |
 | 監督裁定 102（12/25，C111 離架時的大攻角與馬赫 0.3–0.4 的界線） | 離架時攻角 90° 上下不算超出，馬赫 0.3 以下算到 105°；馬赫 0.3–0.4 延伸到 30°，最多「未驗證」；「配平不了」與「超出表格」分開寫；規則在看到結果之前定下，不再改 | [ruling-2026-12-25-102-c111-low-speed-angle.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-102-c111-low-speed-angle.md) | §16.9 C111 已改 |
 
