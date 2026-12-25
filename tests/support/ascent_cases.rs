@@ -1,0 +1,206 @@
+// One case of the C111 ascent from the stored ranges (docs/findings/
+// C111_ascent_control_method.md, sections 2, 3 and 5.2). Building a case says
+// nothing about its result.
+#![allow(dead_code)]
+
+use super::booster_stage::{ascent, azimuth, engine_count, masses, node, pad2, programme, read, val, vehicle, LIFTOFF_JD};
+use super::stack_aero::{End, Ends, Tables};
+use nalgebra::Vector2;
+use serde_json::Value as Json;
+use serde_yaml::Value;
+use starship_core::aero::table::CoeffTable;
+use starship_core::env::flight::FlightEnvironment;
+use starship_core::gnc::attitude::Actuator;
+use starship_core::mission::ascent::Ascent;
+use starship_core::mission::attitude_flight::{Damping, Gimbal, GustShape, Law, MassProperties, Nominal, Reference, Setup, Truth};
+use starship_core::mission::programme::{LowSpeed, ThrottleLaw};
+
+/// The two mass cases: the lowest centre of mass, which is worse for the arm of
+/// the air and for the arm of the engines, with either end of the inertia 【推導】.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Inertia {
+    Least,
+    Most,
+}
+
+/// Everything that tells one case from another, wind apart.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Case {
+    pub ends: Ends,
+    pub driven: bool,
+    pub fast_actuator: bool,
+    pub throttle: ThrottleLaw,
+    pub inertia: Inertia,
+    /// Pivot at the top of its range.
+    pub high_pivot: bool,
+    pub ship_dry: f64,
+    /// Sign of the offset of the centre of mass and of the thrust direction
+    /// error along the wind: +1 adds to a moment that turns into the wind.
+    pub offset_sign: f64,
+}
+
+pub struct Inputs {
+    tables: Tables,
+    aero: Json,
+    mass: Json,
+    control: Value,
+    vehicle: Value,
+}
+
+fn json(path: &str) -> Json {
+    serde_json::from_str(&read(path)).unwrap()
+}
+
+impl Inputs {
+    pub fn load() -> Self {
+        Self {
+            tables: Tables::load(),
+            aero: json("data/reference/c107/ascent/starship_table.json"),
+            mass: json("data/reference/c111/stack_mass.json"),
+            control: serde_yaml::from_str(&read("data/reference/c111/control_inputs.yaml")).unwrap(),
+            vehicle: vehicle(),
+        }
+    }
+
+    fn control(&self, key: &str) -> &Value {
+        &node(&self.control, &format!("inputs.{key}"))["value"]
+    }
+
+    fn number(&self, key: &str) -> f64 {
+        self.control(key).as_f64().unwrap_or_else(|| panic!("{key}"))
+    }
+
+    fn pair(&self, key: &str) -> [f64; 2] {
+        [0, 1].map(|i| self.control(key)[i].as_f64().unwrap_or_else(|| panic!("{key}")))
+    }
+
+    pub fn actuator(&self, fast: bool) -> Actuator {
+        let a = node(&self.control, if fast { "inputs.actuators.fast" } else { "inputs.actuators.slow" });
+        let f = |k: &str| a[k].as_f64().unwrap();
+        Actuator {
+            frequency: 2.0 * core::f64::consts::PI * f("frequency"),
+            damping: f("damping"),
+            rate_limit: f("rate").to_radians(),
+            angle_limit: val(&self.vehicle, "tvc.gimbal_limit").to_radians(),
+        }
+    }
+
+    /// (propellant [kg], value) over the stored levels, propellant ascending.
+    fn against_propellant(&self, rows: impl Fn(usize) -> (f64, f64)) -> CoeffTable {
+        let full = val(&self.vehicle, "super_heavy.propellant_mass_block3");
+        let count = self.mass["spread"].as_array().unwrap().len();
+        let (left, values): (Vec<f64>, Vec<f64>) = (0..count).rev().map(|i| rows(i)).unzip();
+        CoeffTable::new(vec![left.iter().map(|f| f * full).collect()], values)
+    }
+
+    /// Column of the spread over all 24 stored cases.
+    fn spread(&self, column: usize) -> CoeffTable {
+        let rows = self.mass["spread"].as_array().unwrap();
+        self.against_propellant(|i| (rows[i][0].as_f64().unwrap(), rows[i][column].as_f64().unwrap()))
+    }
+
+    /// The outermost value of some columns over the stored cases.
+    fn outermost(&self, columns: [usize; 2], pick: fn(f64, f64) -> f64, of: fn(f64) -> f64) -> CoeffTable {
+        let cases = self.mass["cases"].as_array().unwrap();
+        self.against_propellant(|i| {
+            let rows: Vec<&Json> = cases.iter().map(|c| &c["rows"][i]).collect();
+            let values = rows.iter().flat_map(|r| columns.map(|c| of(r[c].as_f64().unwrap())));
+            (rows[0][0].as_f64().unwrap(), values.reduce(pick).unwrap())
+        })
+    }
+
+    pub fn mass(&self, inertia: Inertia) -> MassProperties {
+        let (across, along): (usize, fn(f64, f64) -> f64) = if inertia == Inertia::Least { (4, f64::min) } else { (5, f64::max) };
+        MassProperties { centre: self.spread(1), across: self.spread(across), along: self.outermost([5, 6], along, |x| x), offset: self.outermost([7, 8], f64::max, f64::abs) }
+    }
+
+    /// The middle of both ends, on the axis: only for the gains.
+    pub fn nominal_mass(&self) -> MassProperties {
+        let middle = |a: CoeffTable, b: CoeffTable| CoeffTable::new(a.axes.clone(), a.values.iter().zip(&b.values).map(|(x, y)| 0.5 * (x + y)).collect());
+        let zero = |t: CoeffTable| CoeffTable::new(t.axes.clone(), vec![0.0; t.values.len()]);
+        MassProperties {
+            centre: middle(self.spread(1), self.spread(2)),
+            across: middle(self.spread(4), self.spread(5)),
+            along: middle(self.outermost([5, 6], f64::min, |x| x), self.outermost([5, 6], f64::max, |x| x)),
+            offset: zero(self.spread(1)),
+        }
+    }
+
+    /// Slope of the formula at 0 deg [1/rad] and its moment about the base
+    /// [m/rad]: body, plus both pairs of flaps at the middle of the formula's
+    /// values (roots, ends) and of "aft flaps in the downwash or not".
+    pub fn nominal_slopes(&self, flap_angle: u32) -> [[CoeffTable; 2]; 2] {
+        let body = self.aero["body"].as_object().unwrap();
+        let mut machs: Vec<(f64, &String)> = body.keys().map(|k| (k.parse().unwrap(), k)).collect();
+        machs.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mean = |xs: Vec<f64>| xs.iter().sum::<f64>() / xs.len() as f64;
+        let angle = flap_angle.to_string();
+        let flap = |which: &str, plane: &str, m: &str| {
+            let roots = self.aero["flaps"][which][angle.as_str()][plane][m]["0"].as_object().unwrap();
+            mean(roots.values().flat_map(|r| [0, 1].map(|i| r["C_N"][i].as_f64().unwrap())).collect())
+        };
+        let station = |which: &str| self.aero["flap stations"][which]["foremost"].as_f64().unwrap();
+        let row = |plane: &str, m: &str| {
+            let ends: Vec<&Json> = body[m]["0"].as_object().unwrap().values().flat_map(|n| n.as_object().unwrap().values()).collect();
+            let (cn, x) = (mean(ends.iter().map(|e| e["C_N"].as_f64().unwrap()).collect()), mean(ends.iter().map(|e| e["station"].as_f64().unwrap()).collect()));
+            let (forward, alone) = (flap("forward", plane, m), flap("aft", plane, m));
+            let aft = 0.5 * (alone + (forward.max(alone) - forward));
+            (cn + forward + aft, cn * x + forward * station("forward") + aft * station("aft"))
+        };
+        let axis: Vec<f64> = machs.iter().map(|m| m.0).collect();
+        let table = |plane: &str, moment: bool| {
+            let values = machs.iter().map(|m| if moment { row(plane, m.1).1 } else { row(plane, m.1).0 }).collect();
+            CoeffTable::new(vec![axis.clone()], values)
+        };
+        [["pitch", "yaw"].map(|p| table(p, false)), ["pitch", "yaw"].map(|p| table(p, true))]
+    }
+
+    /// The setup of `case` in this air, the wind blowing towards `towards` [rad
+    /// from north, east positive].
+    pub fn setup(&self, case: &Case, env: FlightEnvironment, towards: f64, gust: Option<GustShape>, reference: Reference, law: Law) -> Setup {
+        let least = |k: &str, high: bool| self.pair(k)[usize::from(high)];
+        let pivot = |high: bool| least("pivot_height", high);
+        let turn = towards - azimuth(&pad2());
+        // the nose turns towards where the wind blows to: ŷ down range, ẑ = up × along
+        let into = Vector2::new(turn.cos(), -turn.sin()) * case.offset_sign;
+        let (slope, slope_moment) = self.nominal_slopes(case.ends.flap_angle).into();
+        let pair = |k: &str| if case.driven { Vector2::from(self.pair(k)) } else { Vector2::zeros() };
+        Setup {
+            ascent: Ascent::new(env, ascent().stage.clone(), LIFTOFF_JD),
+            programme: programme(case.throttle, LowSpeed::Vertical),
+            reference,
+            engine_count: engine_count(),
+            pad: pad2(),
+            empty_stack: masses(Some(case.ship_dry)).try_empty_stack().unwrap(),
+            truth: Truth {
+                aero: self.tables.stack(&case.ends),
+                aero_offset: into * self.number("zero_offset"),
+                mass: self.mass(case.inertia),
+                offset_direction: into,
+                misalignment: into * self.number("thrust_direction_error").to_radians(),
+                damping: Damping {
+                    by_arm: pair("driving_moment_by_arm"),
+                    by_length: pair("driving_moment_by_length"),
+                    length: ["super_heavy", "ship"].iter().map(|v| val(&self.vehicle, &format!("{v}.height_block3"))).sum(),
+                    mach: self.pair("driving_moment_mach"),
+                },
+                gimbal: Gimbal {
+                    engines: val(&self.vehicle, "super_heavy.gimballed_engine_count") as u32,
+                    engines_after_meco: 3,
+                    roll_arm: self.number("gimballed_engine_arm"),
+                    roll_arm_after_meco: self.number("inner_engine_arm"),
+                    pivot: pivot(case.high_pivot),
+                    actuator: self.actuator(case.fast_actuator),
+                },
+            },
+            nominal: Nominal { slope, slope_moment, mass: self.nominal_mass(), pivot: 0.5 * (pivot(false) + pivot(true)) },
+            law,
+            gust,
+        }
+    }
+}
+
+/// End of the crossflow and all the others that a case needs at least once.
+pub fn first_ends() -> Ends {
+    Ends { force: End::High, station: End::High, crossflow: End::High, flaps: End::High, flap_angle: 90, downwash: false, tail: false }
+}

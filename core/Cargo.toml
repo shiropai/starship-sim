@@ -484,3 +484,7 @@ path = "../tests/checkpoints/C111_ascent_flight.rs"
 [[test]]
 name = "C111_wind_and_turn"
 path = "../tests/checkpoints/C111_wind_and_turn.rs"
+
+[[test]]
+name = "C111_cases"
+path = "../tests/checkpoints/C111_cases.rs"

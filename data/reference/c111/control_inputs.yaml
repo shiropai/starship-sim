@@ -1,0 +1,16 @@
+# Inputs of the C111 cases that are not read from data/vehicle.yaml, C107 part 2d or stack_mass.json (C111 method, section 2).
+# Analogs and derived limits, both ends of a range: no estimate of Starship.
+inputs:
+  gimballed_engine_arm: { value: 2.0216, unit: m, status: derived, from: "(3 × 0.86 m + 10 × 2.37 m) / 13: radii of the inner and middle ring read from a photo (Block 2)" }
+  inner_engine_arm: { value: 0.86, unit: m, status: unofficial, from: "radius of the inner ring of three engines, read from a photo (Block 2)" }
+  pivot_height: { value: [0.0, 3.1], unit: m, status: derived, from: "0 to the length of the engine (unofficial)" }
+  actuators:
+    slow: { frequency: 3.0, damping: 0.5, rate: 5.0, status: analog, from: "data/reference/actuators/sources.yaml: msfc_ema_tvc_actuator (design requirement) and saturn_v_engine_tvc (F-1)" }
+    fast: { frequency: 4.0, damping: 0.6, rate: 8.0, status: analog, from: "the same entries: first-phase test and J-2 (S-II)" }
+  actuator_units: "Hz, 1, deg/s"
+  thrust_direction_error: { value: 0.1, unit: deg, status: analog, from: "Saturn V AS-511 S-IC, NTRS 19730025090, section 10.2; one flight, not a statistical limit" }
+  driving_moment_by_arm: { value: [14.7, 7.3], unit: "1", status: analog, from: "docs/findings/C107_2e_damping_method.md, section 6: pitch, yaw, with the squared distance from the centre of mass to the base" }
+  driving_moment_by_length: { value: [2.93, 1.44], unit: "1", status: analog, from: "same table, with the squared length of the vehicle" }
+  driving_moment_mach: { value: [0.3, 1.3], unit: "1", status: analog, from: "ruling 69" }
+  reported_ship_dry_mass: { value: 126000.0, unit: kg, status: analog, from: "ruling 99: DLR model of the V2 Ship" }
+  zero_offset: { value: 0.06, unit: "1", status: simulated, from: "ruling 70: constant offset of C_N, used for trim and control margin, not for the stability slope" }
