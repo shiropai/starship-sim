@@ -1,0 +1,1226 @@
+{
+ "note": "c_x of one fin on the outline b h. NOT VALIDATED. Run the outer and the inner ends; only the same conclusion with both may be written, at most as unverified.",
+ "label": "【類比】沒有交叉檢查",
+ "flags": [
+  "cell size and web thickness of Super Heavy are unknown: the inner ends cannot stand alone",
+  "G1 main balance: the report does not say whether base pressure was removed, may contain it",
+  "G3 is second hand; its width is read from a drawing",
+  "above Mach 4.6 the solid plate of Mach 4.6 is used [extrapolated]",
+  "no engine jets, wake of the body, brackets, hot-staging ring or hinge moment"
+ ],
+ "points": [
+  {
+   "group": "G1",
+   "way": "main balance",
+   "mach": 0.5,
+   "alpha": 0.0,
+   "c_x": 0.3174,
+   "sigma": 0.0033
+  },
+  {
+   "group": "G1",
+   "way": "main balance",
+   "mach": 0.7,
+   "alpha": 0.0,
+   "c_x": 0.3871,
+   "sigma": 0.0033
+  },
+  {
+   "group": "G1",
+   "way": "main balance",
+   "mach": 0.9,
+   "alpha": 0.0,
+   "c_x": 0.5488,
+   "sigma": 0.0033
+  },
+  {
+   "group": "G1",
+   "way": "main balance",
+   "mach": 1.1,
+   "alpha": 0.0,
+   "c_x": 0.666,
+   "sigma": 0.0033
+  },
+  {
+   "group": "G1",
+   "way": "main balance",
+   "mach": 1.3,
+   "alpha": 0.0,
+   "c_x": 0.4921,
+   "sigma": 0.0033
+  },
+  {
+   "group": "G1",
+   "way": "main balance",
+   "mach": 1.6,
+   "alpha": 0.0,
+   "c_x": 0.4919,
+   "sigma": 0.0033
+  },
+  {
+   "group": "G1",
+   "way": "main balance",
+   "mach": 1.8,
+   "alpha": 0.0,
+   "c_x": 0.4271,
+   "sigma": 0.0033
+  },
+  {
+   "group": "G1",
+   "way": "main balance",
+   "mach": 2.0,
+   "alpha": 0.0,
+   "c_x": 0.3928,
+   "sigma": 0.0033
+  },
+  {
+   "group": "G1",
+   "way": "main balance",
+   "mach": 2.5,
+   "alpha": 0.0,
+   "c_x": 0.3652,
+   "sigma": 0.0033
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": -14.703,
+   "c_x": 0.3635,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": -12.201,
+   "c_x": 0.3648,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": -10.19,
+   "c_x": 0.3646,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": -8.192,
+   "c_x": 0.3673,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": -6.181,
+   "c_x": 0.3648,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": -4.163,
+   "c_x": 0.3652,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": -2.146,
+   "c_x": 0.3739,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": -0.129,
+   "c_x": 0.3737,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": 1.888,
+   "c_x": 0.3729,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": 3.918,
+   "c_x": 0.3665,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": 5.941,
+   "c_x": 0.3677,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": 7.965,
+   "c_x": 0.3697,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": 9.995,
+   "c_x": 0.3661,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": 12.019,
+   "c_x": 0.3649,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 0.5,
+   "alpha": 14.565,
+   "c_x": 0.3657,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": -14.691,
+   "c_x": 0.3899,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": -12.151,
+   "c_x": 0.3983,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": -10.127,
+   "c_x": 0.4032,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": -8.103,
+   "c_x": 0.4064,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": -6.08,
+   "c_x": 0.4078,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": -4.05,
+   "c_x": 0.4073,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": -2.02,
+   "c_x": 0.4092,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": 0.048,
+   "c_x": 0.4064,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": 2.014,
+   "c_x": 0.4114,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": 4.038,
+   "c_x": 0.4093,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": 6.055,
+   "c_x": 0.4112,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": 8.079,
+   "c_x": 0.4089,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": 10.096,
+   "c_x": 0.4057,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": 12.125,
+   "c_x": 0.4015,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G1",
+   "way": "fin balances",
+   "mach": 2.0,
+   "alpha": 14.666,
+   "c_x": 0.3949,
+   "sigma": 0.0028
+  },
+  {
+   "group": "G3",
+   "way": "with fins less body",
+   "mach": 2.5,
+   "alpha": 0,
+   "c_x": 0.0993,
+   "sigma": 0.0101
+  },
+  {
+   "group": "G3",
+   "way": "with fins less body",
+   "mach": 2.5,
+   "alpha": 2,
+   "c_x": 0.0996,
+   "sigma": 0.0101
+  },
+  {
+   "group": "G3",
+   "way": "with fins less body",
+   "mach": 2.5,
+   "alpha": 4,
+   "c_x": 0.1013,
+   "sigma": 0.0103
+  },
+  {
+   "group": "G3",
+   "way": "with fins less body",
+   "mach": 2.5,
+   "alpha": 6,
+   "c_x": 0.1039,
+   "sigma": 0.0106
+  },
+  {
+   "group": "G3",
+   "way": "with fins less body",
+   "mach": 2.5,
+   "alpha": 8,
+   "c_x": 0.1055,
+   "sigma": 0.0107
+  },
+  {
+   "group": "G3",
+   "way": "with fins less body",
+   "mach": 2.5,
+   "alpha": 10,
+   "c_x": 0.1046,
+   "sigma": 0.0106
+  },
+  {
+   "group": "G3",
+   "way": "with fins less body",
+   "mach": 2.5,
+   "alpha": 12,
+   "c_x": 0.1027,
+   "sigma": 0.0104
+  },
+  {
+   "group": "G3",
+   "way": "with fins less body",
+   "mach": 2.5,
+   "alpha": 14,
+   "c_x": 0.1016,
+   "sigma": 0.0103
+  }
+ ],
+ "inner by Mach": {
+  "0.5": [
+   0.3109,
+   0.3796
+  ],
+  "0.7": [
+   0.3806,
+   0.3936
+  ],
+  "0.9": [
+   0.5423,
+   0.5554
+  ],
+  "1.1": [
+   0.6594,
+   0.6725
+  ],
+  "1.3": [
+   0.4855,
+   0.4986
+  ],
+  "1.6": [
+   0.4854,
+   0.4984
+  ],
+  "1.8": [
+   0.4205,
+   0.4336
+  ],
+  "2.0": [
+   0.3843,
+   0.417
+  ],
+  "2.5": [
+   0.0791,
+   0.3717
+  ]
+ },
+ "Super Heavy": {
+  "main": {
+   "0.3": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.197
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2526
+     ],
+     "inner": null
+    }
+   },
+   "0.5": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.197
+     ],
+     "inner": [
+      0.3109,
+      0.3936
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2526
+     ],
+     "inner": [
+      0.0656,
+      0.0831
+     ]
+    }
+   },
+   "0.7": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.2913
+     ],
+     "inner": [
+      0.3109,
+      0.5554
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2725
+     ],
+     "inner": [
+      0.0656,
+      0.1172
+     ]
+    }
+   },
+   "0.9": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.5076
+     ],
+     "inner": [
+      0.3806,
+      0.6725
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3181
+     ],
+     "inner": [
+      0.0803,
+      0.1419
+     ]
+    }
+   },
+   "1.1": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.5479
+     ],
+     "inner": [
+      0.4855,
+      0.6725
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3266
+     ],
+     "inner": [
+      0.1025,
+      0.1419
+     ]
+    }
+   },
+   "1.3": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.1233
+     ],
+     "inner": [
+      0.4854,
+      0.6725
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4481
+     ],
+     "inner": [
+      0.1024,
+      0.1419
+     ]
+    }
+   },
+   "1.6": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.1233
+     ],
+     "inner": [
+      0.4205,
+      0.4986
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4481
+     ],
+     "inner": [
+      0.0887,
+      0.1052
+     ]
+    }
+   },
+   "1.8": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.0589
+     ],
+     "inner": [
+      0.3843,
+      0.4984
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4345
+     ],
+     "inner": [
+      0.0811,
+      0.1052
+     ]
+    }
+   },
+   "2": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.0144
+     ],
+     "inner": [
+      0.0791,
+      0.4336
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4251
+     ],
+     "inner": [
+      0.0167,
+      0.0915
+     ]
+    }
+   },
+   "2.5": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.9488
+     ],
+     "inner": [
+      0.0791,
+      0.417
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4113
+     ],
+     "inner": [
+      0.0167,
+      0.088
+     ]
+    }
+   },
+   "3": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.9144
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.404
+     ],
+     "inner": null
+    }
+   },
+   "4": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.8811
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.397
+     ],
+     "inner": null
+    }
+   },
+   "5": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.8708
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3948
+     ],
+     "inner": null
+    }
+   }
+  },
+  "small": {
+   "0.3": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.197
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2258
+     ],
+     "inner": null
+    }
+   },
+   "0.5": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.197
+     ],
+     "inner": [
+      0.3109,
+      0.3936
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2258
+     ],
+     "inner": [
+      0.0586,
+      0.0742
+     ]
+    }
+   },
+   "0.7": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.2913
+     ],
+     "inner": [
+      0.3109,
+      0.5554
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2436
+     ],
+     "inner": [
+      0.0586,
+      0.1047
+     ]
+    }
+   },
+   "0.9": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.5076
+     ],
+     "inner": [
+      0.3806,
+      0.6725
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2843
+     ],
+     "inner": [
+      0.0718,
+      0.1268
+     ]
+    }
+   },
+   "1.1": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.5479
+     ],
+     "inner": [
+      0.4855,
+      0.6725
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2919
+     ],
+     "inner": [
+      0.0916,
+      0.1268
+     ]
+    }
+   },
+   "1.3": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.1233
+     ],
+     "inner": [
+      0.4854,
+      0.6725
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4005
+     ],
+     "inner": [
+      0.0916,
+      0.1268
+     ]
+    }
+   },
+   "1.6": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.1233
+     ],
+     "inner": [
+      0.4205,
+      0.4986
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4005
+     ],
+     "inner": [
+      0.0793,
+      0.094
+     ]
+    }
+   },
+   "1.8": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.0589
+     ],
+     "inner": [
+      0.3843,
+      0.4984
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3883
+     ],
+     "inner": [
+      0.0725,
+      0.094
+     ]
+    }
+   },
+   "2": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.0144
+     ],
+     "inner": [
+      0.0791,
+      0.4336
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3799
+     ],
+     "inner": [
+      0.0149,
+      0.0818
+     ]
+    }
+   },
+   "2.5": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.9488
+     ],
+     "inner": [
+      0.0791,
+      0.417
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3676
+     ],
+     "inner": [
+      0.0149,
+      0.0787
+     ]
+    }
+   },
+   "3": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.9144
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3611
+     ],
+     "inner": null
+    }
+   },
+   "4": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.8811
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3548
+     ],
+     "inner": null
+    }
+   },
+   "5": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.8708
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3529
+     ],
+     "inner": null
+    }
+   }
+  },
+  "large": {
+   "0.3": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.197
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2809
+     ],
+     "inner": null
+    }
+   },
+   "0.5": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.197
+     ],
+     "inner": [
+      0.3109,
+      0.3936
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.2809
+     ],
+     "inner": [
+      0.073,
+      0.0924
+     ]
+    }
+   },
+   "0.7": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.2913
+     ],
+     "inner": [
+      0.3109,
+      0.5554
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3031
+     ],
+     "inner": [
+      0.073,
+      0.1303
+     ]
+    }
+   },
+   "0.9": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.5076
+     ],
+     "inner": [
+      0.3806,
+      0.6725
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3538
+     ],
+     "inner": [
+      0.0893,
+      0.1578
+     ]
+    }
+   },
+   "1.1": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.5479
+     ],
+     "inner": [
+      0.4855,
+      0.6725
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.3633
+     ],
+     "inner": [
+      0.114,
+      0.1578
+     ]
+    }
+   },
+   "1.3": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.1233
+     ],
+     "inner": [
+      0.4854,
+      0.6725
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4983
+     ],
+     "inner": [
+      0.1139,
+      0.1578
+     ]
+    }
+   },
+   "1.6": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.1233
+     ],
+     "inner": [
+      0.4205,
+      0.4986
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4983
+     ],
+     "inner": [
+      0.0987,
+      0.117
+     ]
+    }
+   },
+   "1.8": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.0589
+     ],
+     "inner": [
+      0.3843,
+      0.4984
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4832
+     ],
+     "inner": [
+      0.0902,
+      0.117
+     ]
+    }
+   },
+   "2": {
+    "c_x": {
+     "outer": [
+      0.0,
+      2.0144
+     ],
+     "inner": [
+      0.0791,
+      0.4336
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4728
+     ],
+     "inner": [
+      0.0186,
+      0.1018
+     ]
+    }
+   },
+   "2.5": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.9488
+     ],
+     "inner": [
+      0.0791,
+      0.417
+     ]
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4574
+     ],
+     "inner": [
+      0.0186,
+      0.0979
+     ]
+    }
+   },
+   "3": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.9144
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4493
+     ],
+     "inner": null
+    }
+   },
+   "4": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.8811
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4415
+     ],
+     "inner": null
+    }
+   },
+   "5": {
+    "c_x": {
+     "outer": [
+      0.0,
+      1.8708
+     ],
+     "inner": null
+    },
+    "C_A of one fin": {
+     "outer": [
+      0.0,
+      0.4391
+     ],
+     "inner": null
+    }
+   }
+  }
+ },
+ "arm_m": {
+  "main": 6.375,
+  "small": 6.275,
+  "large": 6.475
+ }
+}

@@ -8,6 +8,10 @@
 //! printed digit, widened to 8 ulp of the value where the report prints more
 //! digits than an f64 holds (L1, R0, L0). The one exception is the hour angle
 //! H, explained at its check.
+//! Pass: the Julian days of Table A4.1 and the values of Table A5.1, zenith
+//! 50.11162 deg and azimuth 194.34024 deg included, within that rule, except H
+//! and H' (explained at their checks); inputs outside the algorithm's domain
+//! are refused. This file covers the Sun position only, not all of C126.
 use starship_core::check::InputError;
 use starship_core::env::sun::{try_julian_day, try_spa, SpaInput};
 

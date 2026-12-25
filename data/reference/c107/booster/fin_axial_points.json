@@ -1,0 +1,293 @@
+{
+ "note": "Axial force of grid fins, read for C107 part 2c section 16 (rulings 84, 86). No ratio is formed here.",
+ "G1": {
+  "18": {
+   "points": [
+    {
+     "at": 0.5,
+     "first": 0.13869,
+     "second": 0.13883
+    },
+    {
+     "at": 0.699,
+     "first": 0.16915,
+     "second": 0.16928
+    },
+    {
+     "at": 0.898,
+     "first": 0.23986,
+     "second": 0.23999
+    },
+    {
+     "at": 1.09,
+     "first": 0.29112,
+     "second": 0.29112
+    },
+    {
+     "at": 1.301,
+     "first": 0.2151,
+     "second": 0.21511
+    },
+    {
+     "at": 1.603,
+     "first": 0.21498,
+     "second": 0.21511
+    },
+    {
+     "at": 1.801,
+     "first": 0.18669,
+     "second": 0.18669
+    },
+    {
+     "at": 2.0,
+     "first": 0.17173,
+     "second": 0.17173
+    },
+    {
+     "at": 2.5,
+     "first": 0.15963,
+     "second": 0.15963
+    }
+   ],
+   "symbol_radius": 0.00285
+  },
+  "19": {
+   "points": [
+    {
+     "at": -14.703,
+     "first": 0.15886,
+     "second": 0.15898
+    },
+    {
+     "at": -12.201,
+     "first": 0.15945,
+     "second": 0.15945
+    },
+    {
+     "at": -10.19,
+     "first": 0.15933,
+     "second": 0.15945
+    },
+    {
+     "at": -8.192,
+     "first": 0.1605,
+     "second": 0.16061
+    },
+    {
+     "at": -6.181,
+     "first": 0.15945,
+     "second": 0.15945
+    },
+    {
+     "at": -4.163,
+     "first": 0.15957,
+     "second": 0.15968
+    },
+    {
+     "at": -2.146,
+     "first": 0.16341,
+     "second": 0.16353
+    },
+    {
+     "at": -0.129,
+     "first": 0.16329,
+     "second": 0.16342
+    },
+    {
+     "at": 1.888,
+     "first": 0.16295,
+     "second": 0.16306
+    },
+    {
+     "at": 3.918,
+     "first": 0.16015,
+     "second": 0.16027
+    },
+    {
+     "at": 5.941,
+     "first": 0.16073,
+     "second": 0.16073
+    },
+    {
+     "at": 7.965,
+     "first": 0.16155,
+     "second": 0.16166
+    },
+    {
+     "at": 9.995,
+     "first": 0.16003,
+     "second": 0.16003
+    },
+    {
+     "at": 12.019,
+     "first": 0.15945,
+     "second": 0.15956
+    },
+    {
+     "at": 14.565,
+     "first": 0.1598,
+     "second": 0.15991
+    }
+   ],
+   "symbol_radius": 0.00245
+  },
+  "20": {
+   "points": [
+    {
+     "at": -14.691,
+     "first": 0.17043,
+     "second": 0.17043
+    },
+    {
+     "at": -12.151,
+     "first": 0.17404,
+     "second": 0.17416
+    },
+    {
+     "at": -10.127,
+     "first": 0.17625,
+     "second": 0.17625
+    },
+    {
+     "at": -8.103,
+     "first": 0.17765,
+     "second": 0.17765
+    },
+    {
+     "at": -6.08,
+     "first": 0.17823,
+     "second": 0.17835
+    },
+    {
+     "at": -4.05,
+     "first": 0.178,
+     "second": 0.17811
+    },
+    {
+     "at": -2.02,
+     "first": 0.17882,
+     "second": 0.17893
+    },
+    {
+     "at": 0.048,
+     "first": 0.17765,
+     "second": 0.17765
+    },
+    {
+     "at": 2.014,
+     "first": 0.17986,
+     "second": 0.17986
+    },
+    {
+     "at": 4.038,
+     "first": 0.17893,
+     "second": 0.17893
+    },
+    {
+     "at": 6.055,
+     "first": 0.17974,
+     "second": 0.17974
+    },
+    {
+     "at": 8.079,
+     "first": 0.1787,
+     "second": 0.17881
+    },
+    {
+     "at": 10.096,
+     "first": 0.17729,
+     "second": 0.17742
+    },
+    {
+     "at": 12.125,
+     "first": 0.17544,
+     "second": 0.17555
+    },
+    {
+     "at": 14.666,
+     "first": 0.17264,
+     "second": 0.17264
+    }
+   ],
+   "symbol_radius": 0.00245
+  }
+ },
+ "G3": {
+  "mach": 2.5,
+  "symbol_radius": 0.0026,
+  "points": [
+   {
+    "alpha": 0,
+    "body": 0.1895,
+    "with_fins": 0.4677,
+    "printed": [
+     true,
+     true
+    ]
+   },
+   {
+    "alpha": 2,
+    "body": 0.1906,
+    "with_fins": 0.4695,
+    "printed": [
+     false,
+     false
+    ]
+   },
+   {
+    "alpha": 4,
+    "body": 0.1916,
+    "with_fins": 0.4754,
+    "printed": [
+     false,
+     false
+    ]
+   },
+   {
+    "alpha": 6,
+    "body": 0.1922,
+    "with_fins": 0.4833,
+    "printed": [
+     false,
+     false
+    ]
+   },
+   {
+    "alpha": 8,
+    "body": 0.1928,
+    "with_fins": 0.4882,
+    "printed": [
+     false,
+     false
+    ]
+   },
+   {
+    "alpha": 10,
+    "body": 0.1928,
+    "with_fins": 0.4859,
+    "printed": [
+     true,
+     true
+    ]
+   },
+   {
+    "alpha": 12,
+    "body": 0.193,
+    "with_fins": 0.4807,
+    "printed": [
+     false,
+     true
+    ]
+   },
+   {
+    "alpha": 14,
+    "body": 0.1936,
+    "with_fins": 0.4782,
+    "printed": [
+     true,
+     false
+    ]
+   }
+  ]
+ }
+}
