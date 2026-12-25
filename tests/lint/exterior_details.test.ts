@@ -19,6 +19,11 @@
 // read date as its date; a photo from it records the file caption, uploader,
 // licence and original credit, and a detail resting only on such photos is
 // marked 【非正規】 too.
+// D-88: an official webcast is a document of kind webcast with its length; a
+// frame from it is a P photo that records the player's elapsed time (inside
+// the webcast) and which panel of the picture it is. Flight 15 is a held-out
+// flight (ruling 54), so a frame must not carry the on-screen mission time:
+// a t_plus field is refused (D-88 review 1).
 // Each audit has a counterexample that it must reject.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +41,11 @@ const REQUIRED: Record<string, string[]> = {
 };
 const VIEWS = ['side', 'closeup', 'bottom_or_engine_bay', 'webcast'];
 const DATE = /^\d{4}-\d\d-\d\d$/;
+const HMS = /^\d+:\d\d:\d\d$/;
+const hms = (t: string): number => {
+  const [h, m, x] = t.split(':').map(Number);
+  return m < 60 && x < 60 ? h * 3600 + m * 60 + x : NaN;
+};
 
 function auditDocuments(docs: any): string[] {
   const errs: string[] = [];
@@ -45,7 +55,11 @@ function auditDocuments(docs: any): string[] {
     for (const f of ['title', 'publisher', 'date', 'location', 'read_how']) if (!d[f]) errs.push(`${id}: missing ${f}`);
     if (d.date && !DATE.test(String(d.date))) errs.push(`${id}: bad date`);
     if (d.kind === 'community_wiki' && (d.label !== '【非正規】' || d.date_kind !== 'read')) errs.push(`${id}: community wiki not marked 【非正規】 with a read date`);
-    if (d.kind !== undefined && d.kind !== 'community_wiki') errs.push(`${id}: unknown document kind ${d.kind}`);
+    if (d.kind === 'webcast') {
+      if (!HMS.test(String(d.duration)) || !(hms(String(d.duration)) > 0)) errs.push(`${id}: webcast without duration`);
+      for (const k of ['liftoff_elapsed', 'liftoff_note']) if (d[k] !== undefined) errs.push(`${id}: webcast carries ${k}, which gives back the mission time`);
+    }
+    if (d.kind !== undefined && d.kind !== 'community_wiki' && d.kind !== 'webcast') errs.push(`${id}: unknown document kind ${d.kind}`);
   }
   return errs;
 }
@@ -66,6 +80,13 @@ function auditPhotos(s: any): string[] {
       if (!/裁定 18/.test(String(w.use_rule))) errs.push(`${id}: wiki photo without the ruling-18 use rule`);
       if (!/^F\d+$/.test(id)) errs.push(`${id}: wiki photo not numbered F`);
     } else if (!/^P\d+$/.test(id)) errs.push(`${id}: official photo not numbered P`);
+    if (d.kind === 'webcast') {
+      const w = p.webcast ?? {};
+      if (!HMS.test(String(w.elapsed)) || Number.isNaN(hms(String(w.elapsed)))) errs.push(`${id}: webcast frame without an elapsed time`);
+      else if (!(hms(String(w.elapsed)) <= hms(String(d.duration)))) errs.push(`${id}: elapsed time past the end of the webcast`);
+      if (w.t_plus !== undefined) errs.push(`${id}: webcast frame carries the mission time T+`);
+      if (!['full', 'left', 'right'].includes(w.panel)) errs.push(`${id}: webcast frame without panel`);
+    } else if (p.view === 'webcast' || p.webcast !== undefined) errs.push(`${id}: webcast frame not from a webcast document`);
     const c = p.capture_date ?? {};
     if (!c.reason) errs.push(`${id}: capture date without reason`);
     if (c.value === null) {
@@ -208,14 +229,14 @@ const cases: Case[] = [
   ['unknown photo cited', (s) => (s.features.ship_v3.nose.observations[0].photo = 'P9'), auditFeatures],
   ['unverified with a number', (s) => (s.features.ship_v3.side_fairing.width_m = 1), auditFeatures],
   ['unverified without search log', (s) => (s.features.super_heavy_v3.logo.search_log = []), auditFeatures],
-  ['unverified with observations', (s) => (s.features.super_heavy_v3.aft_end.observations = [{ photo: 'P1', region: [0, 0, 1, 1] }]), auditFeatures],
+  ['unverified with observations', (s) => (s.features.super_heavy_v3.quick_disconnects.observations = [{ photo: 'P1', region: [0, 0, 1, 1] }]), auditFeatures],
   ['dispatch category dropped', (s) => delete s.features.ship_v3.logo, auditFeatures],
   ['design text without quote', (s) => delete s.features.ship_v3.aft_flaps.design_text.quote, auditFeatures],
   ['grid fin count not in quote', (s) => (s.features.super_heavy_v3.grid_fins.count = 4), auditLabels],
   ['docking drogue identity unmarked', (s) => (s.features.ship_v3.leeward_dark_panels.identity = 'docking drogues'), auditLabels],
   ['logo without no-logo rule', (s) => delete s.features.ship_v3.logo.model_rule, auditLabels],
   ['frost without condition note', (s) => delete s.features.super_heavy_v3.frost.condition_note, auditLabels],
-  ['missing view unmarked', (s) => delete s.view_coverage.bottom_or_engine_bay.label, auditLabels],
+  ['missing view unmarked', (s) => (s.view_coverage.bottom_or_engine_bay = { status: 'unverified', search_log: ['x'] }), auditLabels],
   ['covered view with wrong photo', (s) => s.view_coverage.closeup.photos.push('P1'), auditLabels],
   ['wiki page unmarked', (s) => delete s.documents.fandom_ship_42.label, (s) => auditDocuments(s.documents)],
   ['wiki page dated as if published', (s) => delete s.documents.fandom_ship_42.date_kind, (s) => auditDocuments(s.documents)],
@@ -223,6 +244,13 @@ const cases: Case[] = [
   ['wiki photo without original credit', (s) => delete s.photos.F1.wiki_file.original_source, auditPhotos],
   ['wiki photo numbered as official', (s) => { s.photos.P9 = s.photos.F1; delete s.photos.F1; }, auditPhotos],
   ['wiki-only detail unmarked', (s) => delete s.features.ship_v3.aft_end.label, auditFeatures],
+  ['webcast without duration', (s) => delete s.documents.spacex_flight15_webcast.duration, (s) => auditDocuments(s.documents)],
+  ['webcast with liftoff time', (s) => (s.documents.spacex_flight15_webcast.liftoff_elapsed = '0:10:00'), (s) => auditDocuments(s.documents)],
+  ['webcast frame without timestamp', (s) => delete s.photos.P7.webcast.elapsed, auditPhotos],
+  ['webcast timestamp malformed', (s) => (s.photos.P7.webcast.elapsed = '0:75:15'), auditPhotos],
+  ['webcast frame carries T+', (s) => (s.photos.P7.webcast.t_plus = '00:01:00'), auditPhotos],
+  ['webcast frame past the end', (s) => (s.photos.P8.webcast.elapsed = '24:00:00'), auditPhotos],
+  ['webcast view from a still page', (s) => (s.photos.P4.view = 'webcast'), auditPhotos],
   ['fewer than four photos', (s) => {
     const keep = new Set(['P1', 'P2', 'P3']);
     walk(s.features, '', (x) => { if (Array.isArray(x.observations)) x.observations = x.observations.filter((o: any) => keep.has(o.photo)); });

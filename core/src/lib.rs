@@ -210,3 +210,6 @@ impl Default for Sim {
 pub mod nozzle_flow;
 #[cfg(test)] mod math_tests_c113;
 pub mod acoustics;
+pub mod time;
+pub mod orbit;
+pub mod stats;
