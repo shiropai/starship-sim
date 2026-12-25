@@ -128,9 +128,9 @@ fn first_version_is_unchanged() {
     }
 }
 
-/// Cores and longest time [s] of the full run (ruling 104).
+/// Cores and longest time [s] of the full run (rulings 104 and 107).
 const CORES: usize = 8;
-const LONGEST: u64 = 3_600;
+const LONGEST: u64 = 4_500;
 
 /// Flies `cases` four times (as they are, half step, two broken logics), judges
 /// checks 2, 3 and 4 and stores all in C136_OUT. When the time is over no further

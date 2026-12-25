@@ -259,12 +259,13 @@ impl Reversals {
         (now, Self { left: self.left - u32::from(now), ..*self })
     }
 
-    /// Second version, steps 2 and 3 (method, section 11.2; rulings 105, 106):
-    /// None when the predicted crossrange `kept` [m] is within the allowed one,
-    /// else the plan, made anew by eq. 4 when no reversal is left.
+    /// Second version, steps 2 and 3 (method, section 11.2; rulings 105 to 107).
+    /// Within the allowed crossrange `kept` [m] the plan is not made anew: one of
+    /// the reversals left, if any, stays to bring it to 0, None without one.
+    /// Outside, the plan is made anew by eq. 4 when no reversal is left.
     pub fn try_plan_for(&self, kept: f64, most: f64) -> Result<Option<Self>, InputError> {
         if kept.abs() < self.allowed {
-            return Ok(None);
+            return Ok((self.left > 0).then_some(Self { left: 1, ..*self }));
         }
         if self.left > 0 {
             return Ok(Some(*self));
@@ -286,7 +287,7 @@ impl Reversals {
         let through = crosses(ends[1]);
         let leaves = !through && ends[1].abs() > ends[0].abs();
         let past = (kept > 0.0) == (ends[0] > 0.0) && ends[0].abs() < kept.abs();
-        if leaves && (past || (self.left == 1 && ends[0].abs() < self.allowed)) {
+        if leaves && (past || (self.left == 1 && ends[0].abs() < self.allowed.min(kept.abs()))) {
             return Ok(Some(0.0));
         }
         // the earliest time, to 2^-HALVINGS of the interval, from which `holds`

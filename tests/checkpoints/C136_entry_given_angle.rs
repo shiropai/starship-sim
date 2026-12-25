@@ -42,7 +42,7 @@ use entry_aero::start_state;
 use entry_atm::atmospheres;
 use entry_c50::{start, val, yaml, World, ENV};
 use entry_given::{json, programmes, Air, Angles, Stores};
-use entry_given_flight::{course, try_fly, Lateral, Mission, Version, STEPS};
+use entry_given_flight::{course, pieces, try_fly, Lateral, Mission, Order, Turn, Version, STEPS};
 use nalgebra::Vector3;
 use starship_core::aero::belly_range::flags;
 use starship_core::check::InputError;
@@ -269,8 +269,9 @@ fn reversals_follow_the_paper() {
 #[test]
 fn second_version_follows_its_rules() {
     let plan = |left: u32| Reversals { allowed: 100.0, left };
-    // step 2: within the allowed crossrange nothing happens; step 3: eq. 4 again
-    assert_eq!(plan(3).try_plan_for(-99.0, 4.0).unwrap(), None);
+    // step 2: within the allowed crossrange one reversal stays; step 3: eq. 4 again
+    assert_eq!(plan(3).try_plan_for(-99.0, 4.0).unwrap(), Some(plan(1)));
+    assert_eq!(plan(0).try_plan_for(-99.0, 4.0).unwrap(), None);
     assert_eq!(plan(3).try_plan_for(-101.0, 4.0).unwrap(), Some(plan(3)));
     assert_eq!(plan(0).try_plan_for(1_700.0, 4.0).unwrap(), Some(plan(3)));
     assert_eq!(plan(0).try_plan_for(100.0, 4.0).unwrap(), Some(plan(1)));
@@ -286,6 +287,10 @@ fn second_version_follows_its_rules() {
     // step 4 (b): last one, already inside, going out on the other side
     assert_eq!(moment(1, -2_000.0, 90.0, 95.0), Some(0.0));
     assert_eq!(moment(1, -2_000.0, 110.0, 115.0), None);
+    // ruling 107: within the allowed crossrange a reversal that is left brings it to 0,
+    near(plan(3).try_plan_for(-98.0, 4.0).unwrap().unwrap().try_moment(-98.0, 2.0, &|t| Ok(300.0 - 200.0 * t)).unwrap(), 1.5);
+    // and a small one is not changed for a larger one
+    assert_eq!(moment(1, 3.0, 90.0, 95.0), None);
     // step 5, two left: K = 16^(1/2) = 4, so 1,600 against 400
     near(moment(2, -1_600.0, 1_000.0, 200.0), 1.5);
     assert_eq!(moment(2, -1_600.0, 399.0, 300.0), Some(0.0));
@@ -298,4 +303,19 @@ fn second_version_follows_its_rules() {
     assert_eq!(moment(1, -1_600.0, 300.0, 150.0), None);
     assert_eq!(moment(1, -1_600.0, 0.0, -100.0), Some(0.0));
     assert_eq!(moment(0, -1_600.0, 300.0, -100.0), None);
+}
+
+/// Every reversal is listed once, also one exactly at the end of the 2 s
+/// (ruling 107), and the banks before and after it fill the 2 s.
+#[test]
+fn every_reversal_is_in_the_list() {
+    let dt = 2.0 / f64::from(STEPS);
+    for turn in [0.0, 0.05, 3.0 * dt, 0.7313, 2.0 - 1e-3, 2.0] {
+        let all = pieces(STEPS, 10.0, Order { before: 0.4, turn: Some(turn) });
+        assert_eq!(all.iter().filter(|p| p.turn != Turn::No).count(), 1, "{turn}");
+        let before: f64 = all.iter().filter(|p| p.sigma > 0.0).map(|p| p.length).sum();
+        assert!((before - turn).abs() < 1e-12 && (all.iter().map(|p| p.length).sum::<f64>() - 2.0).abs() < 1e-12, "{turn}: {before}");
+        assert_eq!(all.last().unwrap().turn == Turn::AtEnd, turn == 2.0);
+    }
+    assert!(pieces(STEPS, 10.0, Order { before: 0.4, turn: None }).iter().all(|p| p.turn == Turn::No && p.sigma == 0.4));
 }

@@ -100,9 +100,44 @@ struct Memory {
 /// Bank of the coming 2 s: `before` until `turn` [s], if there is one, then the
 /// same to the other side.
 #[derive(Clone, Copy)]
-struct Order {
-    before: f64,
-    turn: Option<f64>,
+pub struct Order {
+    pub before: f64,
+    pub turn: Option<f64>,
+}
+
+/// Where in a piece the reversal falls.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Turn {
+    No,
+    AtStart,
+    /// Exactly at the end of the 2 s: the next cycle flies the other bank.
+    AtEnd,
+}
+
+/// Piece of the coming 2 s with one bank: length [s], end [s from the start].
+#[derive(Clone, Copy, Debug)]
+pub struct Piece {
+    pub length: f64,
+    pub end: f64,
+    pub sigma: f64,
+    pub turn: Turn,
+}
+
+/// The coming 2 s in `steps` steps, one of them cut where the bank reverses.
+pub fn pieces(steps: u32, t0: f64, order: Order) -> Vec<Piece> {
+    let dt = GUIDANCE_PERIOD / f64::from(steps);
+    let turn = order.turn.unwrap_or(f64::INFINITY);
+    (0..steps).flat_map(|k| {
+        let (from, to) = (f64::from(k) * dt, f64::from(k + 1) * dt);
+        let whole = |sigma: f64, turn: Turn| vec![Piece { length: dt, end: t0 + to, sigma, turn }];
+        if turn <= from {
+            whole(-order.before, if turn == from { Turn::AtStart } else { Turn::No })
+        } else if turn >= to {
+            whole(order.before, if k + 1 == steps && order.turn.is_some() { Turn::AtEnd } else { Turn::No })
+        } else {
+            vec![Piece { length: turn - from, end: t0 + turn, sigma: order.before, turn: Turn::No }, Piece { length: to - turn, end: t0 + to, sigma: -order.before, turn: Turn::AtStart }]
+        }
+    }).collect()
 }
 
 impl Mission<'_> {
@@ -160,23 +195,6 @@ impl Mission<'_> {
         }
         Ok((turn, Memory { side: -m.side, plan: Reversals { left: plan.left - 1, ..plan }, ..m }))
     }
-
-    /// Pieces of the coming 2 s: length [s], end [s from the start], bank.
-    fn pieces(&self, t0: f64, order: Order) -> Vec<(f64, f64, f64)> {
-        let dt = GUIDANCE_PERIOD / f64::from(self.steps);
-        let turn = order.turn.unwrap_or(f64::INFINITY);
-        (0..self.steps).flat_map(|k| {
-            let (from, to) = (f64::from(k) * dt, f64::from(k + 1) * dt);
-            let end = t0 + to;
-            if turn <= from {
-                vec![(dt, end, -order.before)]
-            } else if turn >= to {
-                vec![(dt, end, order.before)]
-            } else {
-                vec![(turn - from, t0 + turn, order.before), (to - turn, end, -order.before)]
-            }
-        }).collect()
-    }
 }
 
 pub fn try_fly(m: &Mission, watch: &mut dyn FnMut(&Seen)) -> Result<Arrival, InputError> {
@@ -195,12 +213,13 @@ pub fn try_fly(m: &Mission, watch: &mut dyn FnMut(&Seen)) -> Result<Arrival, Inp
         let t0 = f64::from(cycle) * GUIDANCE_PERIOD;
         let (order, next) = m.try_order(&s, leg, m.target - range, memory)?;
         memory = next;
-        let mut to_come = order.turn;
-        for (length, t, sigma) in m.pieces(t0, order) {
-            if let Some(turn) = to_come.filter(|turn| t0 + turn < t) {
-                to_come = None;
-                let density = m.truth.air.try_air(h)?.density;
-                reversals.push(Reversal { t: t0 + turn, sigma, dynamic_pressure: 0.5 * density * s.v.norm_squared() });
+        let reversal = |s: &State3, h: f64| -> Result<Reversal, InputError> {
+            let density = m.truth.air.try_air(h)?.density;
+            Ok(Reversal { t: t0 + order.turn.unwrap_or(0.0), sigma: -order.before, dynamic_pressure: 0.5 * density * s.v.norm_squared() })
+        };
+        for Piece { length, end: t, sigma, turn } in pieces(m.steps, t0, order) {
+            if turn == Turn::AtStart {
+                reversals.push(reversal(&s, h)?);
             }
             let (n, then) = m.truth.try_step(&s, leg, sigma, length)?;
             let (h_next, part) = (ellipsoid_height(&n.r), track_length(&s.r, &n.r));
@@ -214,6 +233,9 @@ pub fn try_fly(m: &Mission, watch: &mut dyn FnMut(&Seen)) -> Result<Arrival, Inp
             watch(&Seen { t, state: n, leg: then, sigma });
             (s, leg, h) = (n, then, h_next);
             range += part;
+            if turn == Turn::AtEnd {
+                reversals.push(reversal(&s, h)?);
+            }
         }
     }
     Err(InputError::NonFiniteResult("the entry does not end"))
