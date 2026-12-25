@@ -15,7 +15,7 @@ source_files:
   - data/vehicle.yaml
 counts:
   no_snapshot: 27
-  archived: 98
+  archived: 99
 records:
   - file: data/aero_analogs.yaml
     id: BLM1994
@@ -363,6 +363,17 @@ records:
     how: Wayback Availability API 回傳的最近快照。
     queried_url: https://celestrak.org/SpaceData/SW-All.csv
     lookup_date: 2026-12-22
+  - file: data/entry.yaml
+    id: GFZ_KP_AP_F107
+    url: https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_Ap_SN_F107_since_1932.txt
+    status: archived
+    snapshot_url: http://web.archive.org/web/20261223045148/https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_Ap_SN_F107_since_1932.txt
+    snapshot_date: 2026-12-23
+    original_url: https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_Ap_SN_F107_since_1932.txt
+    capture_status: "200"
+    how: Wayback Availability API 回傳的最近快照。
+    queried_url: https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_Ap_SN_F107_since_1932.txt
+    lookup_date: 2026-12-25
   - file: data/entry.yaml
     id: MSIS_FORTRAN
     url: https://spdf.gsfc.nasa.gov/pub/models/old_nonpublic/old_models_from_nssdc/atmospheric/msis/nrlmsise00/nrlmsise00_sub.for
