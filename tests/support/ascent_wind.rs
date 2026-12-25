@@ -128,3 +128,10 @@ pub fn turbulence(seed: u64, ground: f64) -> Vec<GustShape> {
     let axis: Vec<f64> = heights.iter().map(|h| h + ground).collect();
     [Vector3::x(), Vector3::y(), Vector3::z()].into_iter().enumerate().map(|(k, direction)| GustShape { speed: CoeffTable::new(vec![axis.clone()], speeds.iter().map(|s| s[k]).collect()), direction }).collect()
 }
+
+/// Direction [rad from north, east positive] the wind of `env` blows to at
+/// `height` above the ground [m].
+pub fn blows_towards(env: &FlightEnvironment, height: f64) -> f64 {
+    let wind = env.try_at(height + super::booster_stage::ground_height()).unwrap().wind;
+    wind.u.atan2(wind.v)
+}

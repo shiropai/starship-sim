@@ -1,0 +1,121 @@
+//! C111 part 8: the program that flies the cases in shares and writes the rows
+//! (docs/findings/C111_ascent_control_method.md, section 5.2; ruling 103).
+//!
+//! Pass (fixed before the first run), made-up stack only:
+//!  1. shares of any number hold every base case exactly once;
+//!  2. every base case gives one row without wind, one with the choice and four
+//!     with a gust, one more for each flight that passes 90 deg, and each verdict is one of the known ones;
+//!  3. flying the same base case twice gives the same bytes;
+//!  4. the formal plan refuses to start while no gains are chosen.
+//!  5. one share and four shares give the same rows, byte for byte.
+//! Joining the files is checked by C111_shards.test.ts. `write_a_share` (ignored) is what the workflow calls.
+//! NOT covered: Starship; linear margins (D-116).
+
+#[path = "../support/ascent_cases.rs"]
+mod ascent_cases;
+#[path = "../support/ascent_formal_plan.rs"]
+mod ascent_formal_plan;
+#[path = "../support/ascent_made_up_plan.rs"]
+mod ascent_made_up_plan;
+#[path = "../support/ascent_outcome.rs"]
+mod ascent_outcome;
+#[path = "../support/ascent_rows.rs"]
+mod ascent_rows;
+#[path = "../support/ascent_screen.rs"]
+mod ascent_screen;
+#[path = "../support/ascent_wind.rs"]
+mod ascent_wind;
+#[path = "../support/booster_stage.rs"]
+mod booster_stage;
+#[path = "../support/made_up_stack.rs"]
+mod made_up_stack;
+#[path = "../support/stack_aero.rs"]
+mod stack_aero;
+
+use ascent_formal_plan::Formal;
+use ascent_made_up_plan::MadeUp;
+use ascent_rows::{share_of, try_rows, Plan};
+
+#[test]
+fn shares_hold_every_case_once() {
+    for shares in [1, 3, 4, 20] {
+        let mut all: Vec<usize> = (0..shares).flat_map(|s| share_of(50, s, shares)).collect();
+        all.sort_unstable();
+        assert_eq!(all, (0..50).collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn rows_are_complete_and_repeatable() {
+    let plan = MadeUp::load();
+    let rows = try_rows(&plan, 3).unwrap();
+    assert_eq!(rows.len(), 6);
+    // base case 9 tumbles: past 90 deg every flight has a second one
+    let tumbling = try_rows(&plan, 9).unwrap();
+    let past = |tail: bool| tumbling.iter().filter(|r| r["tail"] == tail && (tail || r["result"]["largest_alpha_deg"].as_f64().unwrap() > 90.0)).count();
+    assert!(past(true) > 0 && past(true) == past(false));
+    assert_eq!((&rows[0]["wind"], rows[1]["chosen"].as_array().unwrap().len()), (&"W0".into(), 4));
+    for r in rows.iter().filter(|r| r.get("result").is_some()) {
+        let verdict = r["result"]["verdict"].as_str().unwrap();
+        assert!(["Passed", "TrimExhausted", "OutsideTables", "HitGround", "OutOfPropellant", "NoOrbit"].contains(&verdict), "{verdict}");
+    }
+    let text = |rows: &[serde_json::Value]| rows.iter().map(ToString::to_string).collect::<Vec<_>>();
+    assert_eq!(text(&rows), text(&try_rows(&plan, 3).unwrap()));
+}
+
+#[test]
+fn formal_plan_waits_for_the_gains() {
+    assert_eq!(Formal::try_load().err(), Some("no gains are chosen yet (D-116, review of the program)"));
+}
+
+/// (base case, its rows as text) of one share, by base case, on all cores. The
+/// engine table counts its calls and cannot be shared, so every thread loads a
+/// plan of its own.
+fn fly_share(load: &(dyn Fn() -> Box<dyn Plan> + Sync), share: usize, shares: usize) -> Vec<(usize, String)> {
+    let bases = share_of(load().count(), share, shares);
+    let threads = std::thread::available_parallelism().map_or(1, usize::from).min(bases.len().max(1));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let done = std::sync::Mutex::new(Vec::with_capacity(bases.len()));
+    let work = || {
+        let plan = load();
+        while let Some(base) = bases.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+            let rows = try_rows(plan.as_ref(), *base).unwrap_or_else(|e| panic!("base case {base}: {e:?}"));
+            let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
+            done.lock().unwrap().push((*base, text));
+        }
+    };
+    std::thread::scope(|scope| (0..threads).for_each(|_| drop(scope.spawn(work))));
+    let mut done = done.into_inner().unwrap();
+    done.sort_by_key(|d| d.0);
+    done
+}
+
+#[test]
+fn one_share_and_four_shares_give_the_same_rows() {
+    let load = || -> Box<dyn Plan> { Box::new(MadeUp::load()) };
+    let mut four: Vec<(usize, String)> = (0..4).flat_map(|i| fly_share(&load, i, 4)).collect();
+    four.sort_by_key(|d| d.0);
+    assert_eq!(four.len(), MadeUp::load().count());
+    assert!(fly_share(&load, 0, 1) == four, "the rows differ");
+}
+
+/// C111_PLAN (made-up or formal), C111_SHARE, C111_SHARES, C111_OUT.
+#[test]
+#[ignore]
+fn write_a_share() {
+    let text = |k: &str| std::env::var(k).unwrap_or_else(|_| panic!("{k} is not set"));
+    let number = |k: &str| text(k).parse::<usize>().unwrap_or_else(|_| panic!("{k} is not a number"));
+    let (share, shares, name) = (number("C111_SHARE"), number("C111_SHARES"), text("C111_PLAN"));
+    assert!(share < shares, "share {share} of {shares}");
+    let load = || -> Box<dyn Plan> {
+        match name.as_str() {
+            "made-up" => Box::new(MadeUp::load()),
+            "formal" => Box::new(Formal::try_load().unwrap()),
+            other => panic!("unknown plan {other}"),
+        }
+    };
+    let rows: String = fly_share(&load, share, shares).into_iter().map(|d| d.1).collect();
+    let plan = load();
+    let head = serde_json::json!({ "plan": plan.name(), "count": plan.count(), "share": share, "shares": shares });
+    std::fs::write(text("C111_OUT"), format!("{head}\n{rows}")).unwrap();
+}

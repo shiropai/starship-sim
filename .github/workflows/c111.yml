@@ -1,0 +1,83 @@
+# The cloud part of the C111 calculation (docs/findings/
+# C111_ascent_control_method.md, section 5.2; ruling 103). Started by hand only.
+# The result is an artifact that anyone can download: not reviewed, not
+# validated. Nothing is written back to the repository.
+name: C111 stage 1
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full commit id (40 characters) to run
+        required: true
+        type: string
+      plan:
+        description: Cases to fly
+        required: true
+        default: made-up
+        type: choice
+        options: [made-up, formal]
+
+permissions:
+  contents: read
+
+env:
+  C111_SHARES: 8
+
+jobs:
+  fly:
+    name: share ${{ matrix.share }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      C111_COMMIT: ${{ inputs.commit }}
+      C111_PLAN: ${{ inputs.plan }}
+      C111_SHARE: ${{ matrix.share }}
+    steps:
+      - name: Only a full commit id
+        run: '[[ "$C111_COMMIT" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: C111_OUT="$RUNNER_TEMP/raw.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C111_run -- --ignored --exact write_a_share
+      - run: mkdir "$RUNNER_TEMP/sealed" && node tools/c111_shards.mjs seal "$RUNNER_TEMP/raw.jsonl" "$RUNNER_TEMP/sealed/share-$C111_SHARE.jsonl" "$C111_COMMIT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-share-${{ matrix.share }}
+          path: ${{ runner.temp }}/sealed/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs only when every share worked.
+  join:
+    needs: fly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c111-share-*
+          path: ${{ runner.temp }}/shares
+          merge-multiple: true
+      - run: node tools/c111_shards.mjs join "$RUNNER_TEMP/shares" "$RUNNER_TEMP/joined"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-not-reviewed-not-validated
+          path: ${{ runner.temp }}/joined/
+          if-no-files-found: error
+          retention-days: 90

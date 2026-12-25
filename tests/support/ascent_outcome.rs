@@ -27,10 +27,16 @@ pub struct Outcome {
     /// Largest `trim` over the limit of the deflection, and its Mach number.
     pub trim_share: f64,
     pub trim_mach: f64,
+    /// Mach number at which `trim` first reached the limit. What the flight does
+    /// after that has no meaning.
+    pub exhausted_mach: Option<f64>,
     /// Time with the deflection at its limit [s].
     pub at_limit: f64,
     /// Largest dynamic pressure × angle of attack [Pa deg].
     pub largest_q_alpha: f64,
+    /// Largest angle of attack [deg]; past 90 deg the case is flown again with
+    /// the slender-body term at the tail.
+    pub largest_alpha: f64,
     /// Time in the tables without a measurement (Mach 0.3 to 0.4, above 15
     /// deg) [s], and the largest angle of attack there [deg].
     pub wide_time: f64,
@@ -60,7 +66,7 @@ pub struct Limits {
 }
 
 pub fn blank() -> Outcome {
-    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, at_limit: 0.0, largest_q_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None }
+    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, at_limit: 0.0, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None }
 }
 
 pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
@@ -69,8 +75,10 @@ pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
     Outcome {
         trim_share: o.trim_share.max(share),
         trim_mach: if share > o.trim_share { c.mach } else { o.trim_mach },
+        exhausted_mach: o.exhausted_mach.or((share >= 1.0).then_some(c.mach)),
         at_limit: o.at_limit + when(c.deflection.norm() >= AT_LIMIT * l.deflection, l.period),
         largest_q_alpha: o.largest_q_alpha.max(c.dynamic_pressure * alpha),
+        largest_alpha: o.largest_alpha.max(alpha),
         wide_time: o.wide_time + when(c.region == Region::Wide, l.period),
         wide_alpha: o.wide_alpha.max(when(c.region == Region::Wide, alpha)),
         slow_share: o.slow_share.max(when(c.region == Region::Slow, c.aero_share)),

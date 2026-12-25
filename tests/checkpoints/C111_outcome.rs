@@ -68,10 +68,14 @@ fn gathered_numbers_are_those_worked_out_by_hand() {
     let second = Cycle { height: 200.0, drift: 9.0, mach: 0.35, dynamic_pressure: 6000.0, alpha: Vector2::new(0.0, 20.0), error: Vector2::zeros(), rate: Vector2::new(0.0, 0.01), deflection: Vector2::zeros(), trim: Vector2::new(0.5 * LIMITS.deflection, 0.0), region: Region::Wide, aero_share: 0.3, ..first };
     let third = Cycle { mach: 1.0, dynamic_pressure: 30_000.0, alpha: Vector2::new(2.0, 0.0), trim: Vector2::zeros(), region: Region::Main, ..second };
     let o = [first, second, third].iter().fold(blank(), |o, c| add(o, c, &LIMITS));
+    assert_eq!(o.exhausted_mach, None);
+    let spent = |mach: f64, share: f64| Cycle { mach, trim: Vector2::new(share * LIMITS.deflection, 0.0), ..first };
+    let late = [spent(0.4, 0.9), spent(0.5, 1.0), spent(0.6, 3.0)].iter().fold(blank(), |o, c| add(o, c, &LIMITS));
+    assert_eq!(late.exhausted_mach, Some(0.5));
     let close = |a: f64, b: f64| (a - b).abs() < 1e-12 * b.abs().max(1.0);
     assert!(close(o.trim_share, 0.5) && close(o.trim_mach, 0.35), "{o:?}");
     assert!(close(o.at_limit, 0.02) && close(o.wide_time, 0.02) && close(o.wide_alpha, 20.0));
-    assert!(close(o.largest_q_alpha, 120_000.0) && close(o.slow_share, 0.05) && close(o.drift_at_tower, 3.0));
+    assert!(close(o.largest_alpha, 50.0) && close(o.largest_q_alpha, 120_000.0) && close(o.slow_share, 0.05) && close(o.drift_at_tower, 3.0));
     assert!(close(o.largest_error, 0.05) && close(o.last_error, 0.0) && close(o.last_rate, 0.01));
 }
 
