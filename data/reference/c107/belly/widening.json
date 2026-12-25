@@ -1,0 +1,517 @@
+{
+ "note": "widening of the calculated ends, not forces; simulated, inferred, not validated",
+ "ratio": "measured / nearer calculated end",
+ "sha256": {
+  "points.json": "10be7cbca70409e0f178efc51f8a9be36be4bcfb3d0b7bb4062d9161d4dcdc84",
+  "points_n5.json": "4ea4c56e8b86d1992a38a168bdeead97984b794b09b4d44af49174583432137f"
+ },
+ "fins of N5": {
+  "V2": {
+   "radius": 1.762,
+   "span": 2.689,
+   "chord": 3.95,
+   "tip": 1.5946,
+   "sweep": -8.9935,
+   "area": 7.4547,
+   "ahead": {
+    "drawing": 0.0919,
+    "trapezoid": 0.0919,
+    "square lower edge": 0.0817
+   },
+   "from_axis": {
+    "drawing": 2.8933,
+    "trapezoid": 2.9161
+   }
+  },
+  "S1V1": {
+   "radius": 2.1968,
+   "span": 2.5173,
+   "chord": 4.1666,
+   "tip": 1.602,
+   "sweep": -24.6088,
+   "area": 7.2605,
+   "ahead": {
+    "drawing": 0.1128,
+    "trapezoid": 0.1128,
+    "square lower edge": 0.0855
+   },
+   "from_axis": {
+    "drawing": 3.2579,
+    "trapezoid": 3.2689
+   }
+  },
+  "S1V2": {
+   "radius": 2.1968,
+   "span": 2.2543,
+   "chord": 3.4565,
+   "tip": 1.386,
+   "sweep": -26.4252,
+   "area": 5.4581,
+   "ahead": {
+    "drawing": 0.0981,
+    "trapezoid": 0.0981,
+    "square lower edge": 0.0714
+   },
+   "from_axis": {
+    "drawing": 3.1846,
+    "trapezoid": 3.1632
+   }
+  }
+ },
+ "N5 not measured": [
+  "V2 Mach 0.9",
+  "V2 Mach 1.05"
+ ],
+ "N5 against the expected sign": [
+  {
+   "panel": "N5 V2 r0",
+   "mach": 0.95,
+   "alpha": 82.67,
+   "value": -0.1863,
+   "station": -2.697
+  },
+  {
+   "panel": "N5 V2 r0",
+   "mach": 0.95,
+   "alpha": 84.21,
+   "value": -0.2627,
+   "station": -1.7463
+  },
+  {
+   "panel": "N5 V2 r0",
+   "mach": 0.95,
+   "alpha": 85.8,
+   "value": -0.4095,
+   "station": -0.928
+  },
+  {
+   "panel": "N5 V2 r1",
+   "mach": 0.95,
+   "alpha": 82.67,
+   "value": -0.1863,
+   "station": -2.6015
+  },
+  {
+   "panel": "N5 V2 r1",
+   "mach": 0.95,
+   "alpha": 84.21,
+   "value": -0.2627,
+   "station": -1.6784
+  },
+  {
+   "panel": "N5 V2 r1",
+   "mach": 0.95,
+   "alpha": 85.8,
+   "value": -0.4095,
+   "station": -0.8837
+  },
+  {
+   "panel": "N5 V2 r2",
+   "mach": 0.95,
+   "alpha": 82.67,
+   "value": -0.1863,
+   "station": -2.7145
+  },
+  {
+   "panel": "N5 V2 r2",
+   "mach": 0.95,
+   "alpha": 84.21,
+   "value": -0.2627,
+   "station": -1.7638
+  },
+  {
+   "panel": "N5 V2 r2",
+   "mach": 0.95,
+   "alpha": 85.8,
+   "value": -0.4095,
+   "station": -0.9454
+  },
+  {
+   "panel": "N5 V2 r3",
+   "mach": 0.95,
+   "alpha": 82.67,
+   "value": -0.1863,
+   "station": -2.6189
+  },
+  {
+   "panel": "N5 V2 r3",
+   "mach": 0.95,
+   "alpha": 84.21,
+   "value": -0.2627,
+   "station": -1.6958
+  },
+  {
+   "panel": "N5 V2 r3",
+   "mach": 0.95,
+   "alpha": 85.8,
+   "value": -0.4095,
+   "station": -0.9012
+  }
+ ],
+ "widening": {
+  "aft": {
+   "used": {
+    "which": "aft",
+    "points": 915,
+    "without moment": 18,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.2201
+     ],
+     "body": [
+      0.0917,
+      0.0568
+     ]
+    }
+   },
+   "without N5": {
+    "which": "aft",
+    "points": 227,
+    "without moment": 6,
+    "without ratio": 0,
+    "ratios": [
+     0.7699,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.0802
+     ],
+     "body": [
+      0.0,
+      0.0301
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.0975
+     ],
+     "body": [
+      0.0917,
+      0.0341
+     ]
+    }
+   },
+   "moment reference 10.789 in, length 17.981 in": {
+    "which": "aft",
+    "points": 399,
+    "without moment": 9,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.218
+     ],
+     "body": [
+      0.0917,
+      0.0563
+     ]
+    }
+   },
+   "moment reference 10.789 in, length 17.46 in": {
+    "which": "aft",
+    "points": 399,
+    "without moment": 9,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.2127
+     ],
+     "body": [
+      0.0917,
+      0.0549
+     ]
+    }
+   },
+   "moment reference 10.475 in, length 17.981 in": {
+    "which": "aft",
+    "points": 399,
+    "without moment": 9,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.2201
+     ],
+     "body": [
+      0.0917,
+      0.0568
+     ]
+    }
+   },
+   "moment reference 10.475 in, length 17.46 in": {
+    "which": "aft",
+    "points": 399,
+    "without moment": 9,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.2148
+     ],
+     "body": [
+      0.0917,
+      0.0555
+     ]
+    }
+   }
+  },
+  "forward": {
+   "used": {
+    "which": "forward",
+    "points": 957,
+    "without moment": 18,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.2201
+     ],
+     "body": [
+      0.0917,
+      0.0568
+     ]
+    }
+   },
+   "without N5": {
+    "which": "forward",
+    "points": 269,
+    "without moment": 6,
+    "without ratio": 0,
+    "ratios": [
+     0.74,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.0802
+     ],
+     "body": [
+      0.0,
+      0.0376
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.0975
+     ],
+     "body": [
+      0.0917,
+      0.0341
+     ]
+    }
+   },
+   "moment reference 10.789 in, length 17.981 in": {
+    "which": "forward",
+    "points": 441,
+    "without moment": 9,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.218
+     ],
+     "body": [
+      0.0917,
+      0.0563
+     ]
+    }
+   },
+   "moment reference 10.789 in, length 17.46 in": {
+    "which": "forward",
+    "points": 441,
+    "without moment": 9,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.2127
+     ],
+     "body": [
+      0.0917,
+      0.0549
+     ]
+    }
+   },
+   "moment reference 10.475 in, length 17.981 in": {
+    "which": "forward",
+    "points": 441,
+    "without moment": 9,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.2201
+     ],
+     "body": [
+      0.0917,
+      0.0568
+     ]
+    }
+   },
+   "moment reference 10.475 in, length 17.46 in": {
+    "which": "forward",
+    "points": 441,
+    "without moment": 9,
+    "without ratio": 0,
+    "ratios": [
+     -0.3025,
+     1.0
+    ],
+    "force": {
+     "flap": [
+      0.0,
+      0.5144
+     ],
+     "body": [
+      0.0,
+      0.1328
+     ]
+    },
+    "moment": {
+     "flap": [
+      0.2447,
+      0.2148
+     ],
+     "body": [
+      0.0917,
+      0.0555
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,368 @@
+A0: stalled, drop 2.91 orders in 4000 steps, slope +0.007 per 500 steps
+   mean of each 500 steps -4.59 -5.10 -5.09 -5.09 -5.09 -5.09 -5.09 -5.09
+   CFL number of the last 500 steps: lowest 0.50, mean 0.53, highest 1.07
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 0.3 %, worst node at [2.12 0.25 0.51]
+A8a: stalled, drop 2.96 orders in 4000 steps, slope -0.022 per 500 steps; its change is not the cause
+   mean of each 500 steps -4.70 -5.42 -5.42 -5.42 -5.43 -5.42 -5.43 -5.42
+   CFL number of the last 500 steps: lowest 5.00, mean 5.00, highest 5.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 5.9 %, worst node at [2.81 0.25 0.43]
+A8b: stalled, drop 2.92 orders in 4000 steps, slope +0.003 per 500 steps; its change is not the cause
+   mean of each 500 steps -3.75 -5.38 -5.38 -5.38 -5.39 -5.39 -5.38 -5.38
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 3.7 %, worst node at [-0.49  0.29 -0.42]
+A1: falls on, drop 13.62 orders in 4000 steps, slope +0.000 per 500 steps; its change is a cause, to be confirmed backwards
+   mean of each 500 steps -12.12 -15.34 -15.34 -15.34 -15.34 -15.34 -15.34 -15.34
+   CFL number of the last 500 steps: lowest 0.50, mean 0.50, highest 0.50
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.68 at [5.83 0.17 5.23]
+   residual behind the base 43.7 %, worst node at [4.51 2.61 3.77]
+A1r: BACK at the level of A0 with the settings of A0, mean of the last 500 steps -5.46, A0 -5.09
+   mean of each 500 steps -4.92 -5.47 -5.46 -5.46 -5.46 -5.46 -5.47 -5.46
+   CFL number of the last 500 steps: lowest 0.50, mean 0.52, highest 0.73
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 1.3 %, worst node at [2.34 0.27 0.52]
+A2: stalled, drop nan orders in 280 steps, slope +nan per 500 steps; its change is not the cause
+   mean of each 500 steps 6.39
+   CFL number of the last 500 steps: lowest 0.50, mean 7.45, highest 20.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.83 at [ 5.9   2.83 -2.93]
+   residual behind the base 0.0 %, worst node at [-0.47  0.07 -0.28]
+A2n: stalled, drop nan orders in 371 steps, slope +nan per 500 steps; its change is not the cause
+   mean of each 500 steps 6.59
+   CFL number of the last 500 steps: lowest 0.50, mean 8.74, highest 20.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.54 at [ 5.9   2.83 -2.93]
+   residual behind the base 0.0 %, worst node at [-0.47  0.07 -0.28]
+A3: stalled, drop 2.43 orders in 4000 steps, slope +0.325 per 500 steps; its change is not the cause
+   mean of each 500 steps -5.02 -5.72 -5.44 -5.52 -5.57 -5.58 -5.44 -5.52
+   CFL number of the last 500 steps: lowest 0.50, mean 11.05, highest 20.00
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.28 at [2.9  0.14 0.55]
+   residual behind the base 0.0 %, worst node at [-0.6   0.29 -0.19]
+A4: stalled, drop 2.96 orders in 4000 steps, slope +0.054 per 500 steps; its change is not the cause
+   mean of each 500 steps -5.00 -5.51 -5.52 -5.58 -5.52 -5.54 -5.55 -5.54
+   CFL number of the last 500 steps: lowest 0.50, mean 0.66, highest 3.06
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 1.96 at [5.9  0.05 2.17]
+   residual behind the base 4.6 %, worst node at [2.22 0.35 0.58]
+A7: stalled, drop 2.91 orders in 4000 steps, slope +0.007 per 500 steps; its change is not the cause
+   mean of each 500 steps -4.59 -5.11 -5.10 -5.09 -5.10 -5.09 -5.09 -5.09
+   CFL number of the last 500 steps: lowest 0.50, mean 0.52, highest 0.97
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.21 at [5.9  0.1  2.14]
+   residual behind the base 1.0 %, worst node at [2.12 0.3  0.48]
+
+Follow-up C0 to C5 (ruling 69), 2026-12-24, output of judge.py and run.py:
+C0: NOT STALLED: the other cases cannot be read, drop 3.11 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -4.33 -5.66 -5.65 -5.66 -5.65 -5.66 -5.65 -5.65
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.785991 (moves 7.8e-06), C_N 1.600299 (moves 7.8e-06), C_m -1.776345 (moves 3.4e-06)
+C1: does not pass, drop 3.06 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -6.06 -6.07 -6.07 -6.07 -6.06 -6.06 -6.06 -6.06
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.785993 (moves 1.6e-07), C_N 1.600298 (moves 1.9e-06), C_m -1.776345 (moves 2.4e-06)
+C2: does not pass, drop 1.20 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -2.78 -2.94 -2.94 -2.94 -2.94 -2.94 -2.94 -2.94
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.898665 (moves 5.9e-03), C_N 1.673429 (moves 1.6e-03), C_m -1.772010 (moves 8.7e-05)
+C3: does not pass, drop 1.85 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -3.30 -3.60 -3.60 -3.60 -3.60 -3.60 -3.60 -3.60
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.781682 (moves 0.0e+00), C_N 1.595258 (moves 0.0e+00), C_m -1.771935 (moves 0.0e+00)
+C4: does not pass, drop 3.42 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -4.49 -6.08 -6.08 -6.08 -6.08 -6.08 -6.08 -6.08
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.798655 (moves 1.4e-07), C_N 1.596124 (moves 5.0e-07), C_m -1.769893 (moves 9.7e-07)
+C5: does not pass, drop 0.76 orders (C0 3.11) in 4000 steps
+   mean of each 500 steps -2.40 -2.48 -2.48 -2.48 -2.48 -2.48 -2.48 -2.48
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.764121 (moves 2.9e-06), C_N 1.598057 (moves 2.1e-06), C_m -1.769357 (moves 8.3e-08)
+00:06:39 start C0
+00:06:39 start C2
+00:06:39 start C3
+00:06:39 start C4
+00:15:59 finished C2
+00:15:59 start C5
+00:16:17 finished C4
+00:16:20 finished C0
+00:16:23 finished C3
+00:24:53 finished C5
+all done; failed: none ; 1.19 hours used
+00:24:56 start C1
+00:33:40 finished C1
+all done; failed: none ; 1.33 hours used
+
+
+SHA-256 of the solver's own histories (selected columns in histories/):
+f857ee799773c3bc53bc5c61fa8620be626ef141d1b0686f8deab172a26b72d1  C0/history_0.csv
+b6646fc4ac0a0e4b15ce78bee6aeb61125e1cc09cdddf77a4e93bd88e95d2a56  C1/history_0.csv
+a4b7ed27e5472adeb7a50f29726c6ebec6f978fa60499f4e11b70aead57bf3a3  C2/history_0.csv
+4c7313179f3a4787779b35d6e28cfeefb9c927f3957761d685ca234c89a1f51b  C3/history_0.csv
+7d27e50a6995c7e30126c8a6c05f3406deeed44ca7c88105641b5730576ebd74  C4/history_0.csv
+43785beed9ed79f1ee715b66b1c524579f41635654219a25c50ca73bdf74f5bd  C5/history_0.csv
+3745ed5e8bc80bc3d7870bba55c7800f3b0bc128077a00ceeaf89d2e4ad5bd05  C0/run.cfg
+1265eb165709a52568ec56480009659ff3284a1bda76c50f4e1077add28fafed  C1/run.cfg
+3a2e1ca724c7599b4d2c70de0d6384eff724d9fd7db6b608c640dba04fd843d2  C2/run.cfg
+3a8f32aeedbfc6c905b6c737fa6a48524fbc57a593bc6ae556e02d0c92b75d02  C3/run.cfg
+b48f3f726e0a1b55b9a1d19b2fefce16a9f6999568a2f228d7ad482679e51768  C4/run.cfg
+1a9d1d145133b2d1bb6aefaf784a02ae153d1f6432f695501b8ac223a4c7bbe4  C5/run.cfg
+
+Where the residual sits (ruling 73, section 4), output of worst_nodes.py C0 C1 C3 C4:
+C0: 25788 nodes, root mean square 10^-5.65
+   worst 10: 84.5 % of the sum of squares; without them 10^-6.05; shock layer, nose 72.4 % (6), wall of the nose 7.1 % (2), wall of the cylinder 5.0 % (2)
+   worst 100: 97.2 % of the sum of squares; without them 10^-6.43; shock layer, nose 76.6 % (21), wall of the nose 8.3 % (10), wall of the cylinder 7.2 % (16), shock layer, cylinder 3.3 % (18), disturbed flow at the outer side boundary 1.5 % (29), undisturbed stream 0.2 % (2), behind the base 0.1 % (4)
+   worst 1000: 99.7 % of the sum of squares; without them 10^-6.92; shock layer, nose 76.7 % (99), wall of the nose 8.6 % (108), wall of the cylinder 7.5 % (91), shock layer, cylinder 3.7 % (206), disturbed flow at the outer side boundary 2.2 % (144), behind the base 0.8 % (333), undisturbed stream 0.2 % (12), edge of the base 0.0 % (7)
+      x -0.694 y 0.056 z -0.087  Mach 6.43  pressure / free stream 0.865  46.9 %
+      x -0.614 y 0.057 z -0.166  Mach 6.70  pressure / free stream 0.748  11.3 %
+      x -0.577 y 0.066 z -0.227  Mach 5.45  pressure / free stream 1.137  9.1 %
+      x -0.542 y 0.096 z -0.176  Mach 0.86  pressure / free stream 26.117  4.7 %
+      x 2.302 y 0.326 z 0.462  Mach 4.81  pressure / free stream 0.093  3.5 %
+C1: 25788 nodes, root mean square 10^-6.58
+   worst 10: 28.2 % of the sum of squares; without them 10^-6.65; shock layer, cylinder 14.7 % (4), behind the base 9.7 % (4), wall of the cylinder 2.0 % (1), edge of the base 1.8 % (1)
+   worst 100: 70.7 % of the sum of squares; without them 10^-6.85; shock layer, cylinder 29.7 % (40), behind the base 21.5 % (26), wall of the cylinder 15.5 % (28), edge of the base 4.0 % (6)
+   worst 1000: 98.3 % of the sum of squares; without them 10^-7.45; shock layer, cylinder 42.7 % (434), behind the base 31.0 % (375), wall of the cylinder 19.8 % (157), edge of the base 4.8 % (34)
+      x 2.196 y 0.274 z 0.553  Mach 5.00  pressure / free stream 0.070  7.9 %
+      x 2.990 y 0.327 z 0.554  Mach 1.84  pressure / free stream 0.775  2.6 %
+      x 2.919 y 0.401 z 0.530  Mach 5.28  pressure / free stream 0.131  2.5 %
+      x 2.234 y 0.173 z 0.633  Mach 2.26  pressure / free stream 0.612  2.4 %
+      x 2.927 y 0.416 z 0.604  Mach 5.38  pressure / free stream 0.139  2.4 %
+C3: 25788 nodes, root mean square 10^-3.60
+   worst 10: 58.3 % of the sum of squares; without them 10^-3.79; disturbed flow at the outer side boundary 42.5 % (7), behind the base 15.8 % (3)
+   worst 100: 98.2 % of the sum of squares; without them 10^-4.47; disturbed flow at the outer side boundary 68.7 % (64), behind the base 28.7 % (31), undisturbed stream 0.4 % (3), shock layer, cylinder 0.4 % (2)
+   worst 1000: 100.0 % of the sum of squares; without them 10^-7.60; disturbed flow at the outer side boundary 69.4 % (223), behind the base 29.5 % (595), undisturbed stream 0.6 % (119), shock layer, cylinder 0.5 % (63)
+      x 2.893 y 3.000 z 1.663  Mach 6.06  pressure / free stream 0.942  10.4 %
+      x 5.596 y 2.421 z 1.227  Mach 5.58  pressure / free stream 1.447  8.7 %
+      x 5.676 y 3.000 z 1.261  Mach 6.13  pressure / free stream 0.898  7.9 %
+      x 3.793 y 3.000 z 1.668  Mach 6.13  pressure / free stream 0.908  7.0 %
+      x 5.500 y 3.000 z 1.116  Mach 6.07  pressure / free stream 0.916  6.5 %
+C4: 25788 nodes, root mean square 10^-6.41
+   worst 10: 26.6 % of the sum of squares; without them 10^-6.47; disturbed flow at the outer side boundary 24.4 % (9), undisturbed stream 2.1 % (1)
+   worst 100: 80.0 % of the sum of squares; without them 10^-6.76; disturbed flow at the outer side boundary 67.6 % (76), behind the base 5.6 % (14), undisturbed stream 4.8 % (4), shock layer, cylinder 1.8 % (5), wall of the cylinder 0.4 % (1)
+   worst 1000: 99.4 % of the sum of squares; without them 10^-7.52; disturbed flow at the outer side boundary 73.4 % (190), behind the base 13.6 % (444), shock layer, cylinder 6.5 % (293), undisturbed stream 4.9 % (13), wall of the cylinder 0.9 % (50), edge of the base 0.0 % (10)
+      x 4.388 y 3.000 z 2.710  Mach 5.99  pressure / free stream 1.063  4.4 %
+      x 4.539 y 3.000 z 2.450  Mach 5.98  pressure / free stream 1.088  3.9 %
+      x 5.644 y 3.000 z 1.553  Mach 6.11  pressure / free stream 0.946  3.1 %
+      x 4.691 y 3.000 z 2.191  Mach 6.01  pressure / free stream 1.049  2.5 %
+      x 5.672 y 3.000 z 3.325  Mach 5.71  pressure / free stream 1.434  2.3 %
+
+Changed flow on the far boundary before the domain was widened (ruling 74, section 3, step 1), output of far_boundary.py:
+A1: 282 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 282 of 860 (32.8 %), x 1.69 to 5.90, z -0.35 to 5.23, pressure / free stream 1.01 to 1.32
+   below: 0 of 332 (0.0 %)
+   above: 11 of 36 (30.6 %), x 2.94 to 5.90, z 5.23 to 5.23, pressure / free stream 1.01 to 1.17
+C0: 210 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 210 of 860 (24.4 %), x 1.99 to 5.90, z 0.23 to 5.23, pressure / free stream 0.89 to 1.47
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.96 to 1.24
+C1: 210 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 210 of 860 (24.4 %), x 1.99 to 5.90, z 0.23 to 5.23, pressure / free stream 0.89 to 1.47
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.96 to 1.24
+C2: 204 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 204 of 860 (23.7 %), x 1.69 to 5.90, z -0.21 to 5.23, pressure / free stream 0.86 to 1.49
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.95 to 1.25
+C3: 183 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 183 of 860 (21.3 %), x 2.44 to 5.90, z 0.53 to 5.23, pressure / free stream 0.90 to 1.42
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.98 to 1.21
+C4: 206 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 206 of 860 (24.0 %), x 1.99 to 5.90, z 0.23 to 5.23, pressure / free stream 0.87 to 1.48
+   below: 0 of 332 (0.0 %)
+   above: 7 of 36 (19.4 %), x 3.83 to 5.90, z 5.23 to 5.23, pressure / free stream 0.95 to 1.24
+C5: 142 of 1575 nodes of the far boundary changed by more than 1 %
+   front: 0 of 448 (0.0 %)
+   side: 142 of 860 (16.5 %), x 2.74 to 5.90, z 0.82 to 5.23, pressure / free stream 0.93 to 1.54
+   below: 0 of 332 (0.0 %)
+   above: 5 of 36 (13.9 %), x 4.42 to 5.90, z 5.23 to 5.23, pressure / free stream 0.99 to 1.30
+
+Set F of phase 1 (box to y = 0.95):
+run/m10c@30.17: 24 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 24 of 529 (4.5 %), x 1.58 to 1.80, z 0.42 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 398 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run/m10c@30.17+cfl: 24 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 24 of 529 (4.5 %), x 1.58 to 1.80, z 0.42 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 398 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run/m10c@30.17+frz1200: 24 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 24 of 529 (4.5 %), x 1.58 to 1.80, z 0.42 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 398 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run/m10c@30.17+frz2400: 24 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 24 of 529 (4.5 %), x 1.58 to 1.80, z 0.42 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 398 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run/m10c@50.21: 106 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 106 of 529 (20.0 %), x 0.89 to 1.80, z 0.24 to 1.20, pressure / free stream 0.78 to 2.15
+   below: 0 of 398 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.15
+run/m10c@50.21+cfl: 106 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 106 of 529 (20.0 %), x 0.89 to 1.80, z 0.24 to 1.20, pressure / free stream 0.78 to 2.15
+   below: 0 of 398 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.15
+run/m10c@50.21+frz1200: 106 of 1251 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 106 of 529 (20.0 %), x 0.89 to 1.80, z 0.24 to 1.20, pressure / free stream 0.78 to 2.15
+   below: 0 of 398 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.15
+run/m10f@30.17: no restart file kept
+run/m10f@50.21: no restart file kept
+run/m10m@30.17: 0 of 2124 nodes of the far boundary changed by more than 1 %
+   front: 0 of 636 (0.0 %)
+   side: 0 of 894 (0.0 %)
+   below: 0 of 666 (0.0 %)
+   above: 0 of 45 (0.0 %)
+run/m10m@50.21: 95 of 2124 nodes of the far boundary changed by more than 1 %
+   front: 0 of 636 (0.0 %)
+   side: 95 of 894 (10.6 %), x 1.12 to 1.80, z 0.61 to 1.20, pressure / free stream 0.88 to 1.30
+   below: 0 of 666 (0.0 %)
+   above: 11 of 45 (24.4 %), x 1.13 to 1.80, z 1.20 to 1.20, pressure / free stream 0.92 to 1.30
+run/p10c@30.17: 20 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 20 of 529 (3.8 %), x 1.66 to 1.80, z 0.33 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 406 (0.0 %)
+   above: 1 of 35 (2.9 %), x 1.80 to 1.80, z 1.20 to 1.20, pressure / free stream 0.99 to 0.99
+run/p10c@30.17+cfl: 20 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 20 of 529 (3.8 %), x 1.66 to 1.80, z 0.33 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 406 (0.0 %)
+   above: 1 of 35 (2.9 %), x 1.80 to 1.80, z 1.20 to 1.20, pressure / free stream 0.99 to 0.99
+run/p10c@30.17+frz1200: 20 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 20 of 529 (3.8 %), x 1.66 to 1.80, z 0.33 to 1.20, pressure / free stream 0.96 to 0.99
+   below: 0 of 406 (0.0 %)
+   above: 1 of 35 (2.9 %), x 1.80 to 1.80, z 1.20 to 1.20, pressure / free stream 0.99 to 0.99
+run/p10c@50.21: 114 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 114 of 529 (21.6 %), x 1.00 to 1.80, z 0.17 to 1.20, pressure / free stream 0.81 to 2.40
+   below: 0 of 406 (0.0 %)
+   above: 10 of 35 (28.6 %), x 1.02 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.40
+run/p10c@50.21+cfl: 114 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 114 of 529 (21.6 %), x 1.00 to 1.80, z 0.17 to 1.20, pressure / free stream 0.81 to 2.40
+   below: 0 of 406 (0.0 %)
+   above: 10 of 35 (28.6 %), x 1.02 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.40
+run/p10c@50.21+frz1200: 114 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 114 of 529 (21.6 %), x 1.00 to 1.80, z 0.17 to 1.20, pressure / free stream 0.81 to 2.40
+   below: 0 of 406 (0.0 %)
+   above: 10 of 35 (28.6 %), x 1.02 to 1.80, z 1.20 to 1.20, pressure / free stream 0.91 to 2.40
+run/p10f@30.17: no restart file kept
+run/p10f@50.21: no restart file kept
+run/p10m@30.17: 2 of 2125 nodes of the far boundary changed by more than 1 %
+   front: 0 of 636 (0.0 %)
+   side: 2 of 894 (0.2 %), x 1.80 to 1.80, z 0.67 to 0.74, pressure / free stream 0.99 to 0.99
+   below: 0 of 667 (0.0 %)
+   above: 0 of 45 (0.0 %)
+run/p10m@50.21: 94 of 2125 nodes of the far boundary changed by more than 1 %
+   front: 0 of 636 (0.0 %)
+   side: 94 of 894 (10.5 %), x 1.09 to 1.80, z 0.61 to 1.20, pressure / free stream 0.90 to 1.32
+   below: 0 of 667 (0.0 %)
+   above: 11 of 45 (24.4 %), x 1.13 to 1.80, z 1.20 to 1.20, pressure / free stream 0.93 to 1.32
+run2/m10c@30.17+cfl: 18 of 1248 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 16 of 526 (3.0 %), x 1.69 to 1.80, z 0.51 to 1.20, pressure / free stream 0.98 to 0.99
+   below: 2 of 398 (0.5 %), x 1.64 to 1.73, z -0.45 to -0.45, pressure / free stream 1.01 to 1.01
+   above: 1 of 35 (2.9 %), x 1.80 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.98
+run2/m10c@50.21+cfl: 111 of 1248 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 111 of 526 (21.1 %), x 0.93 to 1.80, z 0.24 to 1.20, pressure / free stream 0.79 to 2.22
+   below: 0 of 398 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.90 to 2.22
+run2/p10c@30.17+cfl: 20 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 20 of 529 (3.8 %), x 1.64 to 1.80, z 0.42 to 1.20, pressure / free stream 0.97 to 0.99
+   below: 0 of 406 (0.0 %)
+   above: 2 of 35 (5.7 %), x 1.71 to 1.80, z 1.20 to 1.20, pressure / free stream 0.98 to 0.99
+run2/p10c@50.21+cfl: 123 of 1259 nodes of the far boundary changed by more than 1 %
+   front: 0 of 379 (0.0 %)
+   side: 123 of 529 (23.3 %), x 0.89 to 1.80, z 0.17 to 1.20, pressure / free stream 0.78 to 2.37
+   below: 0 of 406 (0.0 %)
+   above: 11 of 35 (31.4 %), x 0.93 to 1.80, z 1.20 to 1.20, pressure / free stream 0.90 to 2.37
+
+# wide domain, side boundary at 7.5 m (plan section 12), 2026-12-24
+A1w: falls on, drop 13.43 orders in 4000 steps, slope -0.000 per 500 steps; its change is a cause, to be confirmed backwards
+   mean of each 500 steps -12.13 -15.21 -15.21 -15.21 -15.21 -15.21 -15.21 -15.21
+   CFL number of the last 500 steps: lowest 0.50, mean 0.50, highest 0.50
+   outlet: normal Mach below 1 on 0.00 % of the area, lowest 2.69 at [5.83 0.17 5.23]
+   residual behind the base 44.5 %, worst node at [0.98 0.54 2.5 ]
+A1w: 0 of 2504 nodes of the far boundary changed by more than 1 %
+   front: 0 of 949 (0.0 %)
+   side: 0 of 860 (0.0 %)
+   below: 0 of 775 (0.0 %)
+   above: 0 of 51 (0.0 %)
+   far boundary undisturbed: True
+   last 500 steps: C_A 0.663608 (moves 0.0e+00), C_N 1.452711 (moves 0.0e+00), C_m -1.623175 (moves 0.0e+00)
+C0w: 0 of 2504 nodes of the far boundary changed by more than 1 %
+   front: 0 of 949 (0.0 %)
+   side: 0 of 860 (0.0 %)
+   below: 0 of 775 (0.0 %)
+   above: 0 of 51 (0.0 %)
+C0w: stalls in the wide domain as well, drop 3.56 orders (C0 3.56) in 4000 steps
+   mean of each 500 steps -4.70 -6.38 -6.42 -6.33 -6.42 -6.34 -6.41 -6.37
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.791873 (moves 1.5e-07), C_N 1.609902 (moves 1.3e-06), C_m -1.776704 (moves 2.9e-06)
+C3w: 0 of 2504 nodes of the far boundary changed by more than 1 %
+   front: 0 of 949 (0.0 %)
+   side: 0 of 860 (0.0 %)
+   below: 0 of 775 (0.0 %)
+   above: 0 of 51 (0.0 %)
+C3w: does not pass, drop 3.38 orders (C0 3.56) in 4000 steps
+   mean of each 500 steps -4.35 -5.51 -5.53 -5.53 -5.54 -5.53 -5.53 -5.53
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.788355 (moves 2.4e-05), C_N 1.606335 (moves 1.6e-05), C_m -1.774673 (moves 5.0e-05)
+C4w: 0 of 2504 nodes of the far boundary changed by more than 1 %
+   front: 0 of 949 (0.0 %)
+   side: 0 of 860 (0.0 %)
+   below: 0 of 775 (0.0 %)
+   above: 0 of 51 (0.0 %)
+C4w: does not pass, drop 3.36 orders (C0 3.56) in 4000 steps
+   mean of each 500 steps -4.58 -6.08 -6.08 -6.08 -6.07 -6.08 -6.08 -6.08
+   CFL number of the last 500 steps: lowest 2.00, mean 2.00, highest 2.00
+   last 500 steps: C_A 0.811581 (moves 3.0e-07), C_N 1.612362 (moves 2.3e-06), C_m -1.775800 (moves 5.3e-06)
+A1w: 33089 nodes, root mean square 10^-15.21
+   worst 10: 1.8 % of the sum of squares; without them 10^-15.21; shock layer, cylinder 1.6 % (9), behind the base 0.2 % (1)
+   worst 100: 9.6 % of the sum of squares; without them 10^-15.23; undisturbed stream 3.7 % (43), shock layer, cylinder 3.1 % (27), behind the base 1.9 % (20), disturbed flow at the outer side boundary 0.8 % (10)
+   worst 1000: 44.1 % of the sum of squares; without them 10^-15.33; undisturbed stream 28.3 % (696), behind the base 6.5 % (137), shock layer, cylinder 5.6 % (88), disturbed flow at the outer side boundary 3.7 % (78), shock layer, nose 0.0 % (1)
+      x 0.976 y 0.542 z 2.500  Mach 5.21  pressure / free stream 1.520  0.3 %
+      x 3.731 y 1.908 z 4.830  Mach 5.76  pressure / free stream 1.162  0.2 %
+      x 2.108 y 2.028 z 2.416  Mach 5.59  pressure / free stream 1.270  0.2 %
+      x 1.696 y 0.750 z 3.013  Mach 5.24  pressure / free stream 1.455  0.2 %
+      x 2.271 y 0.436 z 4.341  Mach 5.71  pressure / free stream 1.195  0.2 %
+C0w: 33089 nodes, root mean square 10^-6.85
+   worst 10: 29.5 % of the sum of squares; without them 10^-6.92; shock layer, cylinder 25.2 % (8), wall of the cylinder 2.5 % (1), behind the base 1.8 % (1)
+   worst 100: 74.4 % of the sum of squares; without them 10^-7.14; shock layer, cylinder 49.5 % (54), behind the base 13.7 % (28), wall of the cylinder 10.1 % (15), edge of the base 1.1 % (3)
+   worst 1000: 99.3 % of the sum of squares; without them 10^-7.91; shock layer, cylinder 58.8 % (395), behind the base 24.9 % (493), wall of the cylinder 13.1 % (71), edge of the base 2.5 % (41)
+      x 2.369 y 0.263 z 0.677  Mach 3.27  pressure / free stream 0.274  4.4 %
+      x 2.334 y 0.326 z 0.621  Mach 4.98  pressure / free stream 0.105  4.2 %
+      x 2.380 y 0.351 z 0.668  Mach 5.06  pressure / free stream 0.126  3.7 %
+      x 2.362 y 0.199 z 0.568  Mach 2.30  pressure / free stream 0.414  3.7 %
+      x 2.397 y 0.295 z 0.722  Mach 3.79  pressure / free stream 0.231  3.0 %
+C3w: 33089 nodes, root mean square 10^-5.59
+   worst 10: 42.6 % of the sum of squares; without them 10^-5.71; edge of the base 40.1 % (9), behind the base 2.5 % (1)
+   worst 100: 85.4 % of the sum of squares; without them 10^-6.01; edge of the base 59.1 % (38), behind the base 24.5 % (58), wall of the cylinder 1.7 % (3), shock layer, cylinder 0.2 % (1)
+   worst 1000: 99.9 % of the sum of squares; without them 10^-7.20; edge of the base 60.6 % (101), behind the base 36.9 % (852), wall of the cylinder 2.1 % (21), shock layer, cylinder 0.3 % (26)
+      x 2.971 y 0.241 z 0.379  Mach 1.20  pressure / free stream 0.721  8.2 %
+      x 2.961 y 0.226 z 0.438  Mach 0.51  pressure / free stream 1.832  7.1 %
+      x 2.811 y 0.254 z 0.430  Mach 6.00  pressure / free stream 0.022  5.3 %
+      x 3.039 y 0.230 z 0.381  Mach 1.15  pressure / free stream 1.010  4.6 %
+      x 2.841 y 0.299 z 0.401  Mach 5.62  pressure / free stream 0.070  3.9 %
+C4w: 33089 nodes, root mean square 10^-6.62
+   worst 10: 38.2 % of the sum of squares; without them 10^-6.73; shock layer, cylinder 23.1 % (6), wall of the cylinder 15.1 % (4)
+   worst 100: 76.9 % of the sum of squares; without them 10^-6.94; shock layer, cylinder 51.6 % (65), wall of the cylinder 22.4 % (23), edge of the base 1.8 % (7), behind the base 1.0 % (5)
+   worst 1000: 97.5 % of the sum of squares; without them 10^-7.41; shock layer, cylinder 62.2 % (449), wall of the cylinder 24.7 % (100), behind the base 7.5 % (404), edge of the base 3.0 % (42), undisturbed stream 0.0 % (5)
+      x 2.320 y 0.224 z 0.619  Mach 2.69  pressure / free stream 0.351  6.9 %
+      x 2.391 y 0.266 z 0.615  Mach 3.93  pressure / free stream 0.144  6.0 %
+      x 2.353 y 0.268 z 0.521  Mach 4.78  pressure / free stream 0.072  5.3 %
+      x 2.333 y 0.165 z 0.472  Mach 2.12  pressure / free stream 0.453  4.2 %
+      x 2.393 y 0.164 z 0.472  Mach 2.14  pressure / free stream 0.458  3.6 %
