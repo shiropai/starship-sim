@@ -82,11 +82,16 @@ pub fn deriv<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env
 
 /// One RK4 step of size `dt` [s].
 pub(crate) fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f64, env: Env3, rho_at: &F, dt: f64) -> State3 {
+    runge_kutta(s, dt, |s| deriv(s, a, sigma, env, rho_at))
+}
+
+/// One RK4 step with any derivative.
+pub(crate) fn runge_kutta(s: &State3, dt: f64, rate: impl Fn(&State3) -> State3) -> State3 {
     let add = |s: &State3, k: &State3, h: f64| State3 { r: s.r + k.r * h, v: s.v + k.v * h };
-    let k1 = deriv(s, a, sigma, env, rho_at);
-    let k2 = deriv(&add(s, &k1, 0.5 * dt), a, sigma, env, rho_at);
-    let k3 = deriv(&add(s, &k2, 0.5 * dt), a, sigma, env, rho_at);
-    let k4 = deriv(&add(s, &k3, dt), a, sigma, env, rho_at);
+    let k1 = rate(s);
+    let k2 = rate(&add(s, &k1, 0.5 * dt));
+    let k3 = rate(&add(s, &k2, 0.5 * dt));
+    let k4 = rate(&add(s, &k3, dt));
     State3 {
         r: s.r + (k1.r + (k2.r + k3.r) * 2.0 + k4.r) * (dt / 6.0),
         v: s.v + (k1.v + (k2.v + k3.v) * 2.0 + k4.v) * (dt / 6.0),
@@ -116,24 +121,24 @@ pub(crate) fn from_spherical(lat: f64, lon: f64, r: f64, v: f64, gamma: f64, psi
 // ---------------------------------------------------------------------------
 // C113: checked entry points (unchecked functions above unchanged).
 
-fn check_state(s: &State3) -> Result<(), InputError> {
+pub(crate) fn check_state(s: &State3) -> Result<(), InputError> {
     check::nonzero("state.r", &s.r)?;
     check::finite_all("state.v", s.v.iter())
 }
 
-fn check_aero(a: &Aero3) -> Result<(), InputError> {
+pub(crate) fn check_aero(a: &Aero3) -> Result<(), InputError> {
     check::positive("aero.mass", a.mass)?;
     check::non_negative("aero.sref", a.sref)?;
     check::finite("aero.cl", a.cl)?;
     check::non_negative("aero.cd", a.cd)
 }
 
-fn check_env(env: Env3) -> Result<(), InputError> {
+pub(crate) fn check_env(env: Env3) -> Result<(), InputError> {
     check::finite("env.spin", env.spin)?;
     check::finite("env.j2", env.j2)
 }
 
-fn finite_state(name: &'static str, s: &State3) -> Result<(), InputError> {
+pub(crate) fn finite_state(name: &'static str, s: &State3) -> Result<(), InputError> {
     check::finite_result(name, s.r.iter().chain(s.v.iter()))
 }
 
@@ -212,11 +217,11 @@ use super::entry::DensityModel;
 use crate::env::earth::{wgs84_b, WGS84_A};
 
 /// Predictor time step [s], as in the planar guidance.
-const PREDICTOR_STEP: f64 = 1.0;
+pub(crate) const PREDICTOR_STEP: f64 = 1.0;
 /// Bisection steps of cos σ, as in the planar guidance.
-const BISECTIONS: usize = 40;
+pub(crate) const BISECTIONS: usize = 40;
 /// Longest predicted flight [s]; more means the vehicle does not come down.
-const MAX_FLIGHT_TIME: f64 = 20_000.0;
+pub(crate) const MAX_FLIGHT_TIME: f64 = 20_000.0;
 
 /// Height above the WGS84 ellipsoid [m], measured along the geocentric radius.
 /// It differs from the geodetic height by less than 1 m below 130 km (C50).

@@ -78,13 +78,17 @@ fn try_flown(plan: &dyn Plan, setup: Setup, propellant: f64) -> Result<Outcome, 
 /// Angle of attack [deg] past which the place of the slender-body term matters.
 const PAST: f64 = 90.0;
 
-/// One flight and, when it passed 90 deg, the same with the term at the tail.
-fn try_both(plan: &dyn Plan, base: usize, wind: Wind, towards: f64, gusts: &[GustShape], label: &Value) -> Result<Vec<Value>, InputError> {
+/// One flight and, when it passed 90 deg, the same with the term at the tail;
+/// the case passes only when both do. `calm`: mass of the Ship in orbit without
+/// wind [kg]; the propellant left and how much less it is are reported only.
+fn try_both(plan: &dyn Plan, base: usize, wind: Wind, towards: f64, gusts: &[GustShape], label: &Value, calm: Option<f64>) -> Result<Vec<Value>, InputError> {
     let row = |tail: bool| -> Result<(Outcome, Value), InputError> {
         let o = try_flown(plan, plan.setup(base, wind, towards, gusts.to_vec(), tail), plan.propellant(base))?;
         let mut r = label.clone();
         r["tail"] = json!(tail);
         r["result"] = outcome_json(&o, plan.ship()[0]);
+        r["result"]["propellant_left_kg"] = json!(o.ship_mass.map(|m| m - plan.ship()[0]));
+        r["result"]["less_than_without_wind_kg"] = json!(calm.zip(o.ship_mass).map(|(c, m)| c - m));
         Ok((o, r))
     };
     let (o, first) = row(false)?;
@@ -96,7 +100,8 @@ pub fn try_rows(plan: &dyn Plan, base: usize) -> Result<Vec<Value>, InputError> 
     let (ground, propellant) = (ground_height(), plan.propellant(base));
     let calm = plan.setup(base, Wind::None, plan.pitch_plane(), Vec::new(), false);
     let path = try_path(&calm, propellant, PATH_STEP)?;
-    let mut out = try_both(plan, base, Wind::None, plan.pitch_plane(), &[], &json!({ "base": base, "case": plan.describe(base), "wind": "W0" }))?;
+    let mut out = try_both(plan, base, Wind::None, plan.pitch_plane(), &[], &json!({ "base": base, "case": plan.describe(base), "wind": "W0" }), None)?;
+    let calm_mass = out[0]["result"]["ship_mass_kg"].as_f64();
     let cases = gust_cases();
     // the offsets lie in the plane of the wind at the height of the gust
     let blown = |c: &GustCase| {
@@ -120,7 +125,7 @@ pub fn try_rows(plan: &dyn Plan, base: usize) -> Result<Vec<Value>, InputError> 
     for i in chosen {
         let (towards, shape) = blown(&cases[i]);
         let label = json!({ "base": base, "wind": "W1", "gust_base_m": cases[i].base, "thickness_m": cases[i].thickness });
-        out.extend(try_both(plan, base, Wind::Day, towards, &[shape], &label)?);
+        out.extend(try_both(plan, base, Wind::Day, towards, &[shape], &label, calm_mass)?);
     }
     Ok(out)
 }

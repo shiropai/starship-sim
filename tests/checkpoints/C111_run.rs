@@ -59,6 +59,10 @@ fn rows_are_complete_and_repeatable() {
         let verdict = r["result"]["verdict"].as_str().unwrap();
         assert!(["Passed", "TrimExhausted", "OutsideTables", "HitGround", "OutOfPropellant", "NoOrbit"].contains(&verdict), "{verdict}");
     }
+    let kg = |r: &serde_json::Value, k: &str| r["result"][k].as_f64().unwrap();
+    assert_eq!(kg(&rows[0], "propellant_left_kg"), kg(&rows[0], "ship_mass_kg") - plan.ship()[0]);
+    assert!(rows[0]["result"]["less_than_without_wind_kg"].is_null());
+    assert_eq!(kg(&rows[2], "less_than_without_wind_kg"), kg(&rows[0], "ship_mass_kg") - kg(&rows[2], "ship_mass_kg"));
     let text = |rows: &[serde_json::Value]| rows.iter().map(ToString::to_string).collect::<Vec<_>>();
     assert_eq!(text(&rows), text(&try_rows(&plan, 3).unwrap()));
 }

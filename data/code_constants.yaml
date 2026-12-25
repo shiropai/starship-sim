@@ -84,6 +84,14 @@ literals:
   core/src/gnc/ekf.rs:
     "3.0": { count: 2, kind: math, why: "Discrete white-noise process covariance (dt³/3)" }
     "6.0": { count: 1, kind: math, why: "dt³/6 term (C30)" }
+  core/src/aero/belly_range.rs:
+    "2e5": { count: 1, kind: sourced, why: "Crossflow Reynolds number at which the kind of crossflow changes; the table is stored per kind", ref: "docs/findings/C107_2b_belly_method.md section 11; data/reference/c107/belly/body/starship_range.json" }
+    "2e6": { count: 1, kind: sourced, why: "Second border of the kinds of crossflow", ref: "docs/findings/C107_2b_belly_method.md section 11; data/reference/c107/belly/body/starship_range.json" }
+    "60.0": { count: 1, kind: numerical, why: "Border [deg] of the flag report_only (supervisor ruling 94); it marks a value and changes none" }
+    "1.2": { count: 1, kind: numerical, why: "Border [Mach] of the flag report_only (supervisor ruling 94); it marks a value and changes none" }
+    "0.4": { count: 1, kind: numerical, why: "Border [Mach] of the flag no_measurement (supervisor ruling 94); it marks a value and changes none" }
+  core/src/gnc/entry_body.rs:
+    "5.0": { count: 1, kind: numerical, why: "Mach number at which the two stored tables of the Ship's body meet (C136 part 1, method section 3)" }
   core/src/gnc/entry3d.rs:
     "20_000.0": { count: 1, kind: numerical, why: "Longest predicted flight [s], ten times the longest entry of C50: a guard against a flight that never comes down, returned as an error" }
     "6.0": { count: 2, kind: math, why: "RK4 weights (1/6)" }

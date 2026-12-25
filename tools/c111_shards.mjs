@@ -1,8 +1,8 @@
 // Seals the shares of the C111 calculation and joins them (ruling 103).
 //   node tools/c111_shards.mjs seal  <raw> <out> <full commit id>
 //   node tools/c111_shards.mjs join  <directory of sealed shares> <out directory>
-// A share that is missing, repeated, cut off or from another commit, plan or
-// input stops the joining: nothing is written then.
+// A share that is missing, repeated, cut off or from another commit,
+// compiler, plan or input stops the joining: nothing is written then.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -69,7 +69,7 @@ export function joinShares(texts) {
   const [first] = shares;
   const same = JSON.stringify([origin(first.head), first.head.shares]);
   for (const { name, head } of shares) {
-    if (JSON.stringify([origin(head), head.shares]) !== same) throw new Error(`${name}: another commit, plan, input or number of shares`);
+    if (JSON.stringify([origin(head), head.shares]) !== same) throw new Error(`${name}: another commit, compiler, plan, input or number of shares`);
   }
   const numbers = shares.map((s) => s.head.share);
   if (numbers.length !== first.head.shares || numbers.some((n, i) => n !== i)) throw new Error(`shares ${numbers.join(', ')} of ${first.head.shares}`);
@@ -83,7 +83,7 @@ function originOf(commit) {
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
   if (git('rev-parse', 'HEAD') !== commit) throw new Error('the checked-out commit is another one');
   if (git('status', '--porcelain', '--untracked-files=no') !== '') throw new Error('tracked files were changed');
-  return { commit, data_tree: git('rev-parse', 'HEAD:data'), inputs: Object.fromEntries(INPUTS.map((p) => [p, sha256(readFileSync(p))])) };
+  return { commit, rustc: execFileSync('rustc', ['--version', '--verbose'], { encoding: 'utf8' }).trim(), data_tree: git('rev-parse', 'HEAD:data'), inputs: Object.fromEntries(INPUTS.map((p) => [p, sha256(readFileSync(p))])) };
 }
 
 function main([command, from, to, commit]) {

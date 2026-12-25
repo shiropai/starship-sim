@@ -7,5 +7,7 @@ pub mod check;
 pub mod ekf;
 pub mod entry;
 pub mod entry3d;
+pub mod entry_body;
+pub mod entry_range;
 
 pub use crate::check::InputError;

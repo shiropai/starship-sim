@@ -500,3 +500,7 @@ path = "../tests/checkpoints/C111_screen.rs"
 [[test]]
 name = "C111_run"
 path = "../tests/checkpoints/C111_run.rs"
+
+[[test]]
+name = "C136_entry_given_angle"
+path = "../tests/checkpoints/C136_entry_given_angle.rs"

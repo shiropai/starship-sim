@@ -3,8 +3,8 @@
 //
 // Pass (fixed before the first run): the joined rows are the same bytes for one
 // share and for four, whatever the order of the files; a share that is missing,
-// repeated, cut off, changed, or from another commit, input or plan stops the
-// joining; every named input exists; the workflow starts only by hand, reads
+// repeated, cut off, changed, or from another commit, compiler, input or plan
+// stops the joining; every named input exists; the workflow starts only by hand, reads
 // only, uses no secret, checks out the full commit id it was given, and joins
 // only when every share worked.
 import { existsSync, readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { FLAG, INPUTS, joinShares, seal } from '../../tools/c111_shards.mjs';
 
 const COMMIT = 'a'.repeat(40);
 const COUNT = 10;
-const origin = { commit: COMMIT, data_tree: 'b'.repeat(40), inputs: { x: '1' } };
+const origin = { commit: COMMIT, rustc: 'rustc 1', data_tree: 'b'.repeat(40), inputs: { x: '1' } };
 const raw = (share: number, shares: number, count = COUNT, plan = 'made-up') => {
   const bases = Array.from({ length: count }, (_, i) => i).filter((i) => i % shares === share);
   const rows = bases.flatMap((base) => [{ base, wind: 'W0' }, { base, wind: 'W1' }]);
@@ -44,7 +44,7 @@ describe('C111 shares', () => {
     const cut = all['share-1.jsonl'].split('\n').slice(0, -2).join('\n');
     expect(() => joinShares(sealed(4, { 1: `${cut}\n` }))).toThrow('cut off');
     expect(() => joinShares(sealed(4, { 1: all['share-1.jsonl'].replace('W0', 'W9') }))).toThrow('changed');
-    for (const other of [{ ...origin, commit: 'c'.repeat(40) }, { ...origin, inputs: { x: '2' } }]) {
+    for (const other of [{ ...origin, commit: 'c'.repeat(40) }, { ...origin, inputs: { x: '2' } }, { ...origin, rustc: 'rustc 2' }]) {
       expect(() => joinShares(sealed(4, { 1: seal(raw(1, 4), other) }))).toThrow('another commit');
     }
     expect(() => joinShares(sealed(4, { 1: seal(raw(1, 4, COUNT, 'formal'), origin) }))).toThrow('another commit');
