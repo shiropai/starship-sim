@@ -18,7 +18,7 @@ use starship_core::gnc::entry_range::{Corridor, EntryAir, Leg};
 /// Every tenth case is for the development of the second lateral logic; the others
 /// may not fly with it before the program is final and reviewed (ruling 105).
 pub const DEVELOPMENT: usize = 10;
-pub const SECOND_IS_FINAL: bool = false;
+pub const SECOND_IS_FINAL: bool = true;
 
 /// Whether the target lies between the ranges at bank 0 and 90 deg.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
