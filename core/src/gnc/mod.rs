@@ -8,3 +8,4 @@ pub mod entry;
 pub mod entry3d;
 
 pub use crate::check::InputError;
+pub mod margins;
