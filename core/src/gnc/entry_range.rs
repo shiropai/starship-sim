@@ -64,6 +64,9 @@ pub struct Course<'a> {
     pub h_flip: f64,
 }
 
+/// Halvings of a guidance period to find when to reverse (1 ms of 2 s).
+const MOMENT_HALVINGS: usize = 11;
+
 /// Halvings of a step to find where the leg changes.
 const CROSSING_HALVINGS: usize = 40;
 
@@ -123,6 +126,19 @@ impl Course<'_> {
             let (n, then, flown) = self.try_to_change(&s, leg, sigma, left)?;
             (s, leg) = (n, then);
             left -= flown;
+        }
+        Ok((s, leg))
+    }
+
+    /// The state after `time` [s] with constant bank, in steps of the prediction
+    /// (1 s, the last one shorter).
+    pub fn try_after(&self, s: &State3, leg: Leg, sigma: f64, time: f64) -> Result<(State3, Leg), InputError> {
+        check::non_negative("time", time)?;
+        let (mut s, mut leg, mut left) = (*s, leg, time);
+        while left > 0.0 {
+            let dt = left.min(PREDICTOR_STEP);
+            (s, leg) = self.try_step(&s, leg, sigma, dt)?;
+            left -= dt;
         }
         Ok((s, leg))
     }
@@ -241,5 +257,56 @@ impl Reversals {
     pub fn decide(&self, kept: f64, reversed: f64) -> (bool, Self) {
         let now = self.ratio(kept).is_some_and(|k| kept.abs() > k * reversed.abs());
         (now, Self { left: self.left - u32::from(now), ..*self })
+    }
+
+    /// Second version, steps 2 and 3 (method, section 11.2; rulings 105, 106):
+    /// None when the predicted crossrange `kept` [m] is within the allowed one,
+    /// else the plan, made anew by eq. 4 when no reversal is left.
+    pub fn try_plan_for(&self, kept: f64, most: f64) -> Result<Option<Self>, InputError> {
+        if kept.abs() < self.allowed {
+            return Ok(None);
+        }
+        if self.left > 0 {
+            return Ok(Some(*self));
+        }
+        let new = Self::try_new(kept, self.allowed, most)?;
+        Ok(Some(Self { left: new.left.max(1), ..new }))
+    }
+
+    /// Second version, steps 4 and 5: when to reverse within the next `period`
+    /// [s], None for not yet. `mirrored(τ)` is the crossrange [m] after flying on
+    /// for τ and reversing then.
+    pub fn try_moment(&self, kept: f64, period: f64, mirrored: &dyn Fn(f64) -> Result<f64, InputError>) -> Result<Option<f64>, InputError> {
+        let Some(k) = self.ratio(kept) else { return Ok(None) };
+        let ends = [mirrored(0.0)?, mirrored(period)?];
+        if ends[0] == 0.0 {
+            return Ok((kept != 0.0).then_some(0.0));
+        }
+        let crosses = |x: f64| x == 0.0 || (x > 0.0) != (ends[0] > 0.0);
+        let through = crosses(ends[1]);
+        let leaves = !through && ends[1].abs() > ends[0].abs();
+        let past = (kept > 0.0) == (ends[0] > 0.0) && ends[0].abs() < kept.abs();
+        if leaves && (past || (self.left == 1 && ends[0].abs() < self.allowed)) {
+            return Ok(Some(0.0));
+        }
+        // the earliest time, to 2^-HALVINGS of the interval, from which `holds`
+        let first = |until: f64, holds: &dyn Fn(f64) -> bool| -> Result<f64, InputError> {
+            let (mut before, mut after) = (0.0, until);
+            for _ in 0..MOMENT_HALVINGS {
+                let middle = 0.5 * (before + after);
+                if holds(mirrored(middle)?) { after = middle } else { before = middle }
+            }
+            Ok(after)
+        };
+        if self.left == 1 {
+            return if through { first(period, &crosses).map(Some) } else { Ok(None) };
+        }
+        let small = |x: f64| kept.abs() > k * x.abs();
+        if small(ends[0]) {
+            return Ok(Some(0.0));
+        }
+        // it may hold only in between, where the mirrored crossrange goes through 0
+        let until = if through { first(period, &crosses)? } else { period };
+        if through || small(ends[1]) { first(until, &small).map(Some) } else { Ok(None) }
     }
 }

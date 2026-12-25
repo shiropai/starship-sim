@@ -5,7 +5,7 @@ use super::entry_aero::{height_rate, start_state};
 use super::entry_atm::atmospheres;
 use super::entry_c50::{start, val, yaml};
 use super::entry_given::{json, programmes, Air, Angles, Stores, BASE_PRESSURE};
-use super::entry_given_flight::{course, try_fly, Arrival, Lateral, Mission, Seen, STEPS};
+use super::entry_given_flight::{course, try_fly, Arrival, Lateral, Mission, Seen, Version, STEPS};
 use super::entry_given_moment::range;
 use nalgebra::Vector3;
 use serde_json::{json, Value};
@@ -14,6 +14,11 @@ use starship_core::check::InputError;
 use starship_core::gnc::entry3d::{ellipsoid_height, State3};
 use starship_core::gnc::entry_body::RangedBody;
 use starship_core::gnc::entry_range::{Corridor, EntryAir, Leg};
+
+/// Every tenth case is for the development of the second lateral logic; the others
+/// may not fly with it before the program is final and reviewed (ruling 105).
+pub const DEVELOPMENT: usize = 10;
+pub const SECOND_IS_FINAL: bool = false;
 
 /// Whether the target lies between the ranges at bank 0 and 90 deg.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,6 +74,7 @@ pub struct Case {
     pub base_pressure: bool,
     pub steps: u32,
     pub lateral: Lateral,
+    pub version: Version,
 }
 
 pub struct Entries {
@@ -119,11 +125,17 @@ impl Entries {
             for angles in 0..self.programmes.len() {
                 for ends in 0..4usize {
                     let upper = [ends & 1 == 1, ends & 2 == 2];
-                    out.extend([1.0, -1.0].map(|side| Case { mass, angles, upper, onboard: upper, side, base_pressure: false, steps: STEPS, lateral: Lateral::Smith }));
+                    out.extend([1.0, -1.0].map(|side| Case { mass, angles, upper, onboard: upper, side, base_pressure: false, steps: STEPS, lateral: Lateral::Smith, version: Version::First }));
                 }
             }
         }
         out
+    }
+
+    /// Place of the case in the list of the main ones.
+    pub fn number(&self, c: &Case) -> usize {
+        let ends = usize::from(c.upper[0]) + 2 * usize::from(c.upper[1]);
+        ((c.mass * self.programmes.len() + c.angles) * 4 + ends) * 2 + usize::from(c.side < 0.0)
     }
 
     fn body(&self, c: &Case, upper: [bool; 2]) -> RangedBody {
@@ -131,11 +143,14 @@ impl Entries {
     }
 
     pub fn try_fly(&self, c: &Case, watch: &mut dyn FnMut(&Seen)) -> Result<Arrival, InputError> {
+        if c.version == Version::Second && !SECOND_IS_FINAL && self.number(c) % DEVELOPMENT != 0 {
+            return Err(InputError::OutOfDomain("second version not final: only the development cases may fly (ruling 105)"));
+        }
         let (flown, thought) = (self.body(c, c.upper), self.body(c, c.onboard));
         let truth = course(&flown, &self.truth, self.h_flip);
         let leg = flown.leg_at_start(truth.try_mach(&self.start)?);
         let corridor = Corridor::try_new(&self.start.r, &self.landing)?;
-        try_fly(&Mission { onboard: course(&thought, &self.nominal, self.h_flip), truth, start: self.start, leg, target: self.target, corridor, side: c.side, lateral: c.lateral, steps: c.steps }, watch)
+        try_fly(&Mission { onboard: course(&thought, &self.nominal, self.h_flip), truth, start: self.start, leg, target: self.target, corridor, side: c.side, lateral: c.lateral, version: c.version, steps: c.steps }, watch)
     }
 
     /// The row of one case; a flight that stops with an error is a row too.
@@ -143,7 +158,14 @@ impl Entries {
         let label = self.label(c);
         let mut seen = Record::new(self, c);
         match self.try_fly(c, &mut |s| seen.add(s)) {
-            Ok(a) => json!({ "case": label, "result": self.arrival(&a), "along": seen.json() }),
+            Ok(a) => {
+                let mut result = self.arrival(&a);
+                if c.version == Version::Second {
+                    result["planned_anew"] = json!(a.replanned);
+                    result["cycles_with_the_last_bank"] = json!(a.held);
+                }
+                json!({ "case": label, "result": result, "along": seen.json() })
+            }
             Err(e) => json!({ "case": label, "error": format!("{e:?}") }),
         }
     }

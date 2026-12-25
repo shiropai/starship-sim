@@ -21,6 +21,7 @@
 //! 10. force ÷ (dynamic pressure × coefficient) is 63.6 m² on both sides of
 //!     Mach 5 and 468 m² in the path of C50, each from its own file;
 //! 11. C_p,max from the grid is within 0.2 % of the direct value;
+//!     method 11.4: each rule of the second lateral logic on lines by hand;
 //! 12. reversals: the number planned, K, and the two cases without a quotient
 //!     as worked out by hand.
 //! Checks 2, 3 and 4 need the cases themselves and run with them. NOT covered:
@@ -41,7 +42,7 @@ use entry_aero::start_state;
 use entry_atm::atmospheres;
 use entry_c50::{start, val, yaml, World, ENV};
 use entry_given::{json, programmes, Air, Angles, Stores};
-use entry_given_flight::{course, try_fly, Lateral, Mission, STEPS};
+use entry_given_flight::{course, try_fly, Lateral, Mission, Version, STEPS};
 use nalgebra::Vector3;
 use starship_core::aero::belly_range::flags;
 use starship_core::check::InputError;
@@ -103,13 +104,21 @@ fn bank_is_the_old_one_with_lift_up_and_arrives_with_lift_down() {
             assert_eq!(c.try_bank(&entry(), FIRST, side, target).unwrap().sigma, old, "{target} {side}");
         }
     }
-    let down = fixed(-0.3);
-    let c = course(&down, air(), FLIP);
-    let ends = c.try_bank(&entry(), FIRST, 1.0, 0.0).unwrap().reach;
-    let target = 0.5 * (ends[0] + ends[1]);
-    let corridor = Corridor::try_new(&entry().r, &c.try_predict(&entry(), FIRST, 0.0, 1.0).unwrap().state.r).unwrap();
-    let arrival = try_fly(&Mission { onboard: c, truth: c, start: entry(), leg: FIRST, target, corridor, side: 1.0, lateral: Lateral::Smith, steps: STEPS }, &mut |_| {}).unwrap();
-    assert!(arrival.range_error.abs() < arrival.allowed && arrival.crossrange.abs() < arrival.allowed, "{arrival:?}");
+    for (lift, body) in [("up", fixed(0.3)), ("down", fixed(-0.3))] {
+        let c = course(&body, air(), FLIP);
+        let ends = c.try_bank(&entry(), FIRST, 1.0, 0.0).unwrap().reach;
+        let target = 0.5 * (ends[0] + ends[1]);
+        let corridor = Corridor::try_new(&entry().r, &c.try_predict(&entry(), FIRST, 0.0, 1.0).unwrap().state.r).unwrap();
+        for (version, side) in [(Version::First, 1.0), (Version::Second, 1.0), (Version::Second, -1.0)] {
+            let m = Mission { onboard: c, truth: c, start: entry(), leg: FIRST, target, corridor, side, lateral: Lateral::Smith, version, steps: STEPS };
+            let arrival = try_fly(&m, &mut |_| {}).unwrap();
+            println!("lift {lift}, {version:?} {side}: range {:.1} m, crossrange {:.1} m, allowed {:.1} m", arrival.range_error, arrival.crossrange, arrival.allowed);
+            // the first version is only held to the case it was checked with (lift down)
+            if version == Version::Second || lift == "down" {
+                assert!(arrival.range_error.abs() < arrival.allowed && arrival.crossrange.abs() < arrival.allowed, "{arrival:?}");
+            }
+        }
+    }
 }
 
 /// Constant air, for the fall with a closed form.
@@ -253,4 +262,40 @@ fn reversals_follow_the_paper() {
     assert_eq!(two.decide(0.0, 0.0).0, false);
     assert_eq!(Reversals { left: 0, ..two }.decide(16e3, 0.0), (false, Reversals { left: 0, ..two }));
     assert!(Reversals::try_new(f64::NAN, 1e3, 4.0).is_err() && Reversals::try_new(1.0, 0.0, 4.0).is_err() && Reversals::try_new(1.0, 1.0, 1.0).is_err());
+}
+
+/// Method, sections 11.2 and 11.4: every rule of the second version on lines
+/// drawn by hand. Allowed 100 m, period 2 s.
+#[test]
+fn second_version_follows_its_rules() {
+    let plan = |left: u32| Reversals { allowed: 100.0, left };
+    // step 2: within the allowed crossrange nothing happens; step 3: eq. 4 again
+    assert_eq!(plan(3).try_plan_for(-99.0, 4.0).unwrap(), None);
+    assert_eq!(plan(3).try_plan_for(-101.0, 4.0).unwrap(), Some(plan(3)));
+    assert_eq!(plan(0).try_plan_for(1_700.0, 4.0).unwrap(), Some(plan(3)));
+    assert_eq!(plan(0).try_plan_for(100.0, 4.0).unwrap(), Some(plan(1)));
+    // the mirrored crossrange goes in a straight line from `a` to `b` in 2 s
+    let moment = |left: u32, kept: f64, a: f64, b: f64| plan(left).try_moment(kept, 2.0, &|t| Ok(a + (b - a) * t / 2.0)).unwrap();
+    let near = |got: Option<f64>, wanted: f64| assert!(got.is_some_and(|t| (t - wanted).abs() < 2e-3), "{got:?}, not {wanted}");
+    // step 4 (a): past, and going away; not while it still comes nearer to 0
+    assert_eq!(moment(3, -2_000.0, -1_000.0, -1_100.0), Some(0.0));
+    assert_eq!(moment(1, -2_000.0, -1_000.0, -600.0), None);
+    assert_eq!(moment(3, -2_000.0, -1_000.0, -900.0), None);
+    // farther out than staying: no use
+    assert_eq!(moment(3, -2_000.0, -2_100.0, -2_200.0), None);
+    // step 4 (b): last one, already inside, going out on the other side
+    assert_eq!(moment(1, -2_000.0, 90.0, 95.0), Some(0.0));
+    assert_eq!(moment(1, -2_000.0, 110.0, 115.0), None);
+    // step 5, two left: K = 16^(1/2) = 4, so 1,600 against 400
+    near(moment(2, -1_600.0, 1_000.0, 200.0), 1.5);
+    assert_eq!(moment(2, -1_600.0, 399.0, 300.0), Some(0.0));
+    assert_eq!(moment(2, -1_600.0, 1_000.0, 500.0), None);
+    // what the first version jumped over: true at neither end, only in between
+    assert_eq!(plan(2).decide(-1_600.0, 985.0).0 || plan(2).decide(-1_600.0, -1_184.0).0, false);
+    near(moment(2, -1_600.0, 985.0, -1_184.0), 2.0 * (985.0 - 400.0) / (985.0 + 1_184.0));
+    // the last one waits for 0
+    near(moment(1, -1_600.0, 300.0, -100.0), 1.5);
+    assert_eq!(moment(1, -1_600.0, 300.0, 150.0), None);
+    assert_eq!(moment(1, -1_600.0, 0.0, -100.0), Some(0.0));
+    assert_eq!(moment(0, -1_600.0, 300.0, -100.0), None);
 }

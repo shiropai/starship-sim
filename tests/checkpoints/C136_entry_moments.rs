@@ -29,9 +29,9 @@ mod entry_given_moment;
 
 use entry_given::Stores;
 use entry_c50::in_parallel_on;
-use entry_given_cases::{Case, Entries, Reach};
+use entry_given_cases::{Case, Entries, Reach, DEVELOPMENT, SECOND_IS_FINAL};
 use entry_given_checks::{verdicts, Flown};
-use entry_given_flight::Lateral;
+use entry_given_flight::{Lateral, Version};
 use entry_given_moment::{moment, range};
 
 #[test]
@@ -101,26 +101,50 @@ fn rules_of_the_checks_find_what_they_should() {
     assert!(!pass(&verdicts(&[good], &[good], &[good], &[stray]))[2] && !pass(&verdicts(&[good], &[good], &[stray], &[good]))[2]);
 }
 
+/// Until the second version is final only the development cases may fly with it.
+#[test]
+fn second_version_is_locked_to_the_development_cases() {
+    let w = Entries::load();
+    for (i, c) in w.main_cases().iter().enumerate() {
+        assert_eq!(w.number(c), i);
+    }
+    let other = Case { version: Version::Second, ..w.main_cases()[DEVELOPMENT + 1] };
+    assert!(SECOND_IS_FINAL || w.try_fly(&other, &mut |_| {}).is_err());
+}
+
+/// The first version after the change of the program: every 97th row is the one
+/// stored in the first round (C136_ROUND1), to the last digit.
+#[test]
+#[ignore = "needs the result file of the first round"]
+fn first_version_is_unchanged() {
+    let text = std::fs::read_to_string(std::env::var("C136_ROUND1").expect("C136_ROUND1")).unwrap();
+    let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let w = Entries::load();
+    let cases = w.main_cases();
+    for i in (0..10).map(|i| i * 97) {
+        // through text, as the stored one
+        let row: serde_json::Value = serde_json::from_str(&w.row(&cases[i]).to_string()).unwrap();
+        assert!(row == stored["sets"]["plain"][i], "case {i}");
+    }
+}
+
 /// Cores and longest time [s] of the full run (ruling 104).
 const CORES: usize = 8;
 const LONGEST: u64 = 3_600;
 
-/// All 960 main cases with checks 2, 3 and 4. When the time is over no further
+/// Flies `cases` four times (as they are, half step, two broken logics), judges
+/// checks 2, 3 and 4 and stores all in C136_OUT. When the time is over no further
 /// flight starts and what there is is stored without a verdict.
-#[test]
-#[ignore = "formal run (ruling 104)"]
-fn all_main_cases() {
+fn fly_and_judge(w: &Entries, cases: &[Case]) {
     let out = std::env::var("C136_OUT").expect("C136_OUT");
     let clock = std::time::Instant::now();
-    let w = Entries::load();
-    let cases = w.main_cases();
     let note = "NOT REVIEWED, NOT VALIDATED, simulated: bounds, not probabilities; body only, no flaps";
     let write = |v: serde_json::Value| std::fs::write(&out, serde_json::to_string(&v).unwrap()).unwrap();
     let kinds: [(&str, fn(&Case) -> Case); 4] = [("plain", |c| *c), ("half step", |c| Case { steps: 2 * c.steps, ..*c }), ("never reverses", |c| Case { lateral: Lateral::NeverReverse, ..*c }), ("wrong way", |c| Case { lateral: Lateral::WrongWay, ..*c })];
     let mut sets = serde_json::Map::new();
     let mut read = Vec::new();
     for (name, change) in kinds {
-        let rows = in_parallel_on(CORES, &cases, |c| (clock.elapsed().as_secs() < LONGEST).then(|| w.row(&change(c))));
+        let rows = in_parallel_on(CORES, cases, |c| (clock.elapsed().as_secs() < LONGEST).then(|| w.row(&change(c))));
         let complete = rows.iter().all(Option::is_some);
         read.push(rows.iter().map(|r| r.as_ref().and_then(Flown::read)).collect::<Vec<_>>());
         sets.insert(name.into(), serde_json::json!(rows));
@@ -131,4 +155,22 @@ fn all_main_cases() {
     let checks = verdicts(&read[0], &read[1], &read[2], &read[3]);
     write(serde_json::json!({ "note": note, "complete": true, "checks": checks, "sets": sets }));
     println!("{checks}");
+}
+
+/// All 960 main cases with checks 2, 3 and 4, first version.
+#[test]
+#[ignore = "formal run (ruling 104)"]
+fn all_main_cases() {
+    let w = Entries::load();
+    fly_and_judge(&w, &w.main_cases());
+}
+
+/// The 96 development cases with the second version (ruling 105, section 4).
+#[test]
+#[ignore = "development of the second lateral logic"]
+fn development_cases() {
+    let w = Entries::load();
+    let cases: Vec<Case> = w.main_cases().into_iter().step_by(DEVELOPMENT).map(|c| Case { version: Version::Second, ..c }).collect();
+    assert_eq!(cases.len(), 96);
+    fly_and_judge(&w, &cases);
 }
