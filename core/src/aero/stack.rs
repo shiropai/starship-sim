@@ -11,10 +11,14 @@
 //!     plane and at one station, with α_p and α_y the two components of the
 //!     angle of attack 【推導】: the tables hold one plane at a time.
 //!
-//! Below `slow_below` the second set of tables is used. The two sets are not
-//! smoothed into each other. No table is extrapolated upwards in Mach number
-//! or in angle: outside, the answer is None. Below the lowest Mach number the
-//! coefficients of that Mach number are held 【推導】.
+//! Three sets of tables (ruling 102): `slow` below Mach `slow_below`, `wide`
+//! from there to its last Mach number for angles beyond those of `main`, and
+//! `main`. They are not smoothed into each other. The angle runs from 0 to
+//! 180 deg: at release the stream is the wind alone, at 90 deg to the axis.
+//! No table is extrapolated upwards in Mach number or in angle: outside, the
+//! answer is None. That says that the force is not known there, not that the
+//! vehicle cannot bear it. Below the lowest Mach number the coefficients of
+//! that Mach number are held 【推導】.
 
 use super::table::CoeffTable;
 use crate::check::{finite_all, finite_result, non_negative, InputError};
@@ -41,8 +45,18 @@ pub struct StackSegment {
 pub struct StackAero {
     pub main: StackSegment,
     pub slow: StackSegment,
+    /// Larger angles just above `slow_below`; nothing measured to compare with.
+    pub wide: StackSegment,
     /// Mach number below which `slow` is used.
     pub slow_below: f64,
+}
+
+/// Which set of tables an answer comes from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Region {
+    Slow,
+    Wide,
+    Main,
 }
 
 /// Coefficients on the reference area of the tables, (pitch, yaw).
@@ -51,6 +65,7 @@ pub struct NormalForce {
     pub force: Vector2<f64>,
     /// Σ C x [m], x the height above the base of the booster.
     pub moment: Vector2<f64>,
+    pub region: Region,
 }
 
 impl NormalForce {
@@ -62,7 +77,7 @@ impl NormalForce {
 }
 
 impl StackSegment {
-    fn eval(&self, mach: f64, alpha: &Vector2<f64>, offset: &Vector2<f64>) -> Result<Option<NormalForce>, InputError> {
+    fn eval(&self, mach: f64, alpha: &Vector2<f64>, offset: &Vector2<f64>, region: Region) -> Result<Option<NormalForce>, InputError> {
         let total = alpha.norm();
         let at = [mach.max(self.body.axes[0][0]), total];
         let (Some(body), Some(station)) = (self.body.try_eval(&at)?, self.body_station.try_eval(&at)?) else {
@@ -70,13 +85,13 @@ impl StackSegment {
         };
         let along = if total > 0.0 { alpha / total } else { Vector2::zeros() };
         let force = along * body + offset;
-        let mut sum = NormalForce { force, moment: force * station };
+        let mut sum = NormalForce { force, moment: force * station, region };
         for pair in &self.flaps {
             let (Some(p), Some(y)) = (pair.pitch.try_eval(&[at[0], alpha.x.abs()])?, pair.yaw.try_eval(&[at[0], alpha.y.abs()])?) else {
                 return Ok(None);
             };
             let force = Vector2::new(p * alpha.x.signum(), y * alpha.y.signum());
-            sum = NormalForce { force: sum.force + force, moment: sum.moment + force * pair.station };
+            sum = NormalForce { force: sum.force + force, moment: sum.moment + force * pair.station, region };
         }
         Ok(Some(sum))
     }
@@ -90,7 +105,15 @@ impl StackAero {
         non_negative("mach", mach)?;
         finite_all("alpha", alpha.iter())?;
         finite_all("offset", offset.iter())?;
-        let found = if mach < self.slow_below { &self.slow } else { &self.main }.eval(mach, alpha, offset)?;
+        let angles = &self.main.body.axes[1];
+        let (segment, region) = if mach < self.slow_below {
+            (&self.slow, Region::Slow)
+        } else if alpha.norm() > angles[angles.len() - 1] {
+            (&self.wide, Region::Wide)
+        } else {
+            (&self.main, Region::Main)
+        };
+        let found = segment.eval(mach, alpha, offset, region)?;
         if let Some(n) = &found {
             finite_result("normal force", n.force.iter().chain(n.moment.iter()))?;
         }

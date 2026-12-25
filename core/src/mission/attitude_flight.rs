@@ -14,7 +14,7 @@
 //! (C110), rolling moment of the air (no data), engine failure (C133, C139),
 //! start and shutdown (C109), force of the grid fins, actuators stalled by the load.
 
-use crate::aero::stack::{NormalForce, StackAero};
+use crate::aero::stack::{NormalForce, Region, StackAero};
 use crate::aero::table::CoeffTable;
 use crate::check::{finite, finite_all, non_negative, positive, InputError};
 use crate::env::earth::{ecef_to_eci, enu_to_ecef, Geodetic, WGS84_OMEGA};
@@ -151,8 +151,11 @@ pub struct Setup {
 pub enum Ending {
     HotStaging,
     OutOfPropellant,
-    /// The angle of attack left the tables: the case failed.
+    /// The angle of attack left the tables: not known, neither passed nor
+    /// "more than the vehicle can bear" (ruling 102).
     OutsideTables,
+    /// Back at the height of the pad.
+    HitGround,
 }
 
 /// What one control cycle saw, true values.
@@ -170,6 +173,10 @@ pub struct Cycle {
     /// steady moments at this moment.
     pub deflection: Vector2<f64>,
     pub trim: Vector2<f64>,
+    /// Set of tables the force came from.
+    pub region: Region,
+    /// Aerodynamic moment over the largest moment of the engines.
+    pub aero_share: f64,
     pub gains: [Gains; 2],
 }
 
@@ -405,7 +412,7 @@ impl AttitudeFlight {
         let local = self.setup.try_local(t, s, &air)?;
         let engines = self.setup.try_engines(s, &air, self.phase)?;
         let reference = axes.transpose() * self.setup.try_reference(t, &local, self.clear_speed)?;
-        let error = angle_of_attack(&reference) * core::f64::consts::PI / 180.0;
+        let error = angle_of_attack(&reference).map(f64::to_radians);
         let rate = Vector2::new(s.w.z, -s.w.y);
         let mach = air.velocity_eci.norm() / air.at.speed_of_sound;
         let gains = self.try_schedule(mach, air.dynamic_pressure(), &engines)?;
@@ -418,7 +425,9 @@ impl AttitudeFlight {
         let limit = self.setup.truth.gimbal.actuator.angle_limit;
         let command = try_allocate(ask(0), ask(1), roll, limit)?;
         let (steady, per_radian) = self.try_steady(s, &air, &engines, &aero)?;
-        let seen = Cycle { t, height: air.at.height, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, gains };
+        let centre = MassProperties::at(&self.setup.truth.mass.centre, self.propellant())?;
+        let aero_moment = aero.about(centre) * (air.dynamic_pressure() * self.setup.ascent.stage.reference_area);
+        let seen = Cycle { t, height: air.at.height, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, region: aero.region, aero_share: aero_moment.norm() / (per_radian * crate::math::sin(limit)), gains };
         Ok(Some((Vector3::new(command.pitch, command.yaw, command.roll), seen)))
     }
 
@@ -500,6 +509,10 @@ impl AttitudeFlight {
             return Ok(());
         }
         let air = self.setup.try_air(t, &self.state)?;
+        if air.position.h < self.setup.pad.h {
+            self.ending = Some(Ending::HitGround);
+            return Ok(());
+        }
         let speed = self.setup.try_local(t, &self.state, &air)?.ground_velocity.norm();
         match self.phase {
             Phase::Rising if air.position.h - self.setup.pad.h >= programme.tower_clear_height => {

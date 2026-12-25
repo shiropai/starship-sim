@@ -17,7 +17,10 @@
 //!     deflection called `trim`, within 2 %;
 //!  4. the sound controller reaches hot staging in a gust; the three broken ones
 //!     (wrong sign, half of the aerodynamic term, 0.1 deg/s) do not, or miss the
-//!     attitude by more than ten times as much;
+//!     attitude by more than ten times as much. Falling back to the height of
+//!     the pad ends a flight as `HitGround` (added after the first run, in which
+//!     a broken controller flew into the ground and the air model refused the
+//!     height; the condition of this check is unchanged);
 //!  5. halving the step changes the largest attitude error by less than 1 %;
 //!  6. a stream outside the tables ends the flight as `OutsideTables`; a setup
 //!     with impossible numbers is refused.
@@ -53,7 +56,7 @@ fn aero(slope: f64, widest: f64) -> StackAero {
     let axes = || vec![vec![0.0, 6.0], vec![0.0, widest]];
     let line = |s: f64| CoeffTable::new(axes(), vec![0.0, s * widest * RAD, 0.0, s * widest * RAD]);
     let segment = StackSegment { body: line(slope), body_station: CoeffTable::new(axes(), vec![STATION; 4]), flaps: Vec::<FlapPair>::new() };
-    StackAero { main: segment.clone(), slow: segment, slow_below: 0.3 }
+    StackAero { main: segment.clone(), wide: segment.clone(), slow: segment, slow_below: 0.3 }
 }
 
 fn mass(offset: f64) -> MassProperties {
@@ -100,7 +103,7 @@ fn fly(s: Setup, end: f64) -> (Vec<Cycle>, AttitudeFlight) {
     let mut flight = AttitudeFlight::try_new(s, FULL).unwrap();
     let mut seen = Vec::new();
     while flight.time() < end {
-        let Some(c) = flight.try_cycle_step().unwrap() else { break };
+        let Some(c) = flight.try_cycle_step().unwrap_or_else(|e| panic!("{e:?} {:?}", seen.last())) else { break };
         seen.push(c);
     }
     (seen, flight)

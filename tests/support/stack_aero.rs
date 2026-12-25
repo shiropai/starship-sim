@@ -36,9 +36,13 @@ pub struct Ends {
     pub flap_angle: u32,
     /// The aft flaps in the full downwash of the forward ones.
     pub downwash: bool,
+    /// Past 90 deg: the slender-body term at the tail, or gone (ruling 102).
+    pub tail: bool,
 }
 
 impl Ends {
+    /// Every combination with the slender-body term gone past 90 deg; `tail`
+    /// makes a difference only for flights that pass 90 deg.
     pub fn all() -> Vec<Ends> {
         let mut out = Vec::new();
         for force in End::BOTH {
@@ -47,7 +51,7 @@ impl Ends {
                     for flaps in End::BOTH {
                         for flap_angle in [90, 45, 0] {
                             for downwash in [false, true] {
-                                out.push(Ends { force, station, crossflow, flaps, flap_angle, downwash });
+                                out.push(Ends { force, station, crossflow, flaps, flap_angle, downwash, tail: false });
                             }
                         }
                     }
@@ -60,7 +64,7 @@ impl Ends {
 
 pub struct Tables {
     table: Value,
-    slow_flaps: Value,
+    low_speed: Value,
 }
 
 fn json(path: &str) -> Value {
@@ -87,11 +91,11 @@ const ROOTS: [&str; 2] = ["filled", "gap"];
 
 impl Tables {
     pub fn load() -> Self {
-        Self { table: json("data/reference/c107/ascent/starship_table.json"), slow_flaps: json("data/reference/c111/slow_flaps.json") }
+        Self { table: json("data/reference/c107/ascent/starship_table.json"), low_speed: json("data/reference/c111/low_speed.json") }
     }
 
     pub fn stack(&self, ends: &Ends) -> StackAero {
-        StackAero { main: self.main(ends), slow: self.slow(ends), slow_below: axis(&self.table["body"])[0].0 }
+        StackAero { main: self.main(ends), slow: self.slow(ends), wide: self.wide(ends), slow_below: axis(&self.table["body"])[0].0 }
     }
 
     fn station(&self, which: &str) -> f64 {
@@ -123,25 +127,48 @@ impl Tables {
         }
     }
 
-    fn slow(&self, ends: &Ends) -> StackSegment {
-        let body = &self.table["slow"]["body"];
-        let machs = axis(body);
-        let angles = axis(&body["0.1"]);
-        let axes = vec![numbers(&machs), [0.0].into_iter().chain(numbers(&angles)).collect::<Vec<_>>()];
-        let value = |m: &str, a: &str, key: &str, end: End| end.outer(NOSES.iter().map(|n| number(&body[m][a][*n][ends.crossflow.key()][key])));
-        // the column at 0 deg is added: no force, the station of the first angle
-        let grid = |key: &str, end: End, zero: bool| {
-            let row = |m: &(f64, String)| {
-                let first = if zero { 0.0 } else { value(&m.1, &angles[0].1, key, end) };
-                std::iter::once(first).chain(angles.iter().map(|a| value(&m.1, &a.1, key, end))).collect::<Vec<_>>()
-            };
-            CoeffTable::new(axes.clone(), machs.iter().flat_map(row).collect())
-        };
-        let most = |which: &str| -> Vec<f64> { self.slow_flaps["C_N most"][which].as_array().unwrap().iter().flat_map(|r| r.as_array().unwrap()).map(number).collect() };
-        let (forward, aft) = (most("forward"), most("aft"));
-        let kept = |v: Vec<f64>| CoeffTable::new(axes.clone(), if ends.flaps == End::Low { vec![0.0; v.len()] } else { v });
-        let aft = if ends.downwash { forward.iter().zip(&aft).map(|(f, a)| f.max(*a) - f).collect() } else { aft };
-        let pair = |v: Vec<f64>, which: &str| FlapPair { pitch: kept(v.clone()), yaw: kept(v), station: self.station(which) };
-        StackSegment { body: grid("C_N", ends.force, true), body_station: grid("station", ends.station, false), flaps: vec![pair(forward, "forward"), pair(aft, "aft")] }
+    /// A stored grid (rows of Mach number) over these axes.
+    fn grid(axes: &[Vec<f64>], rows: &Value) -> CoeffTable {
+        CoeffTable::new(axes.to_vec(), rows.as_array().unwrap().iter().flat_map(|r| r.as_array().unwrap()).map(number).collect())
     }
+
+    /// Body tables of one stored part: force and station at the wanted ends.
+    fn low_body(axes: &[Vec<f64>], part: &Value, ends: &Ends) -> (CoeffTable, CoeffTable) {
+        let force = if ends.force == End::Low { "C_N least" } else { "C_N most" };
+        let station = if ends.station == End::Low { "station rearmost" } else { "station foremost" };
+        let part = &part[ends.crossflow.key()];
+        (Self::grid(axes, &part[force]), Self::grid(axes, &part[station]))
+    }
+
+    /// Both pairs from the largest forces, or none at the low end.
+    fn low_flaps(&self, axes: &[Vec<f64>], ends: &Ends, most: impl Fn(&str, &str) -> Value) -> Vec<FlapPair> {
+        let table = |which: &str, plane: &str| {
+            let mut t = Self::grid(axes, &most(which, plane));
+            if which == "aft" && ends.downwash {
+                let forward = Self::grid(axes, &most("forward", plane));
+                t.values = t.values.iter().zip(&forward.values).map(|(a, f)| f.max(*a) - f).collect();
+            }
+            if ends.flaps == End::Low { CoeffTable::new(axes.to_vec(), vec![0.0; t.values.len()]) } else { t }
+        };
+        ["forward", "aft"].map(|w| FlapPair { pitch: table(w, "pitch"), yaw: table(w, "yaw"), station: self.station(w) }).into()
+    }
+
+    fn slow(&self, ends: &Ends) -> StackSegment {
+        let slow = &self.low_speed["slow"];
+        let axes = [list(&slow["mach"]), list(&slow["angle deg"])];
+        let (body, body_station) = Self::low_body(&axes, &slow["body"][if ends.tail { "at the tail" } else { "gone" }], ends);
+        StackSegment { body, body_station, flaps: self.low_flaps(&axes, ends, |which, _| slow["flaps most"][which].clone()) }
+    }
+
+    fn wide(&self, ends: &Ends) -> StackSegment {
+        let wide = &self.low_speed["wide"];
+        let (mach, open) = (list(&wide["mach"]), ends.flap_angle.to_string());
+        let (body, body_station) = Self::low_body(&[mach.clone(), list(&wide["angle deg"])], &wide["body"], ends);
+        let flaps = self.low_flaps(&[mach, list(&wide["flap angle of attack deg"])], ends, |which, plane| wide["flaps most"][which][open.as_str()][plane].clone());
+        StackSegment { body, body_station, flaps }
+    }
+}
+
+fn list(v: &Value) -> Vec<f64> {
+    v.as_array().unwrap().iter().map(number).collect()
 }

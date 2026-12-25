@@ -10,9 +10,11 @@
 //!  3. every combination of ends reads the stored table: at every node the body
 //!     alone and the body with flaps equal the numbers of the file within
 //!     1e-12, and no combination lies outside the ends of the body;
-//!  4. outside the tables the answer is None (Mach above 5, more than 15 deg
-//!     from Mach 0.3 on, more than 90 deg below), below Mach 0.1 the
-//!     coefficients of Mach 0.1 are held;
+//!  4. outside the tables the answer is None: Mach above 5, more than 15 deg
+//!     above Mach 0.4, more than 30 deg from Mach 0.3 to 0.4, more than
+//!     105 deg below (ruling 102); below Mach 0.1 the coefficients of Mach 0.1
+//!     are held; at 15 deg the body of `wide` is the one of the main table and
+//!     at 90 deg both treatments of the tail give the same force and moment;
 //!  5. arguments that are not finite or below 0 (Mach) are refused.
 //! NOT covered: whether the tables are right (they are not validated), grid
 //! fins (not in the tables), trim, margins, flight.
@@ -22,7 +24,7 @@ mod stack_aero;
 
 use nalgebra::Vector2;
 use stack_aero::{End, Ends, Tables};
-use starship_core::aero::stack::{FlapPair, StackAero, StackSegment};
+use starship_core::aero::stack::{FlapPair, NormalForce, Region, StackAero, StackSegment};
 use starship_core::aero::table::CoeffTable;
 use starship_core::check::InputError;
 
@@ -37,7 +39,7 @@ fn segment(slope: f64, station: f64, pitch: f64, yaw: f64) -> StackSegment {
 }
 
 fn made_up(pitch: f64, yaw: f64) -> StackAero {
-    StackAero { main: segment(0.05, 100.0, pitch, yaw), slow: segment(0.5, 60.0, pitch, yaw), slow_below: 0.3 }
+    StackAero { main: segment(0.05, 100.0, pitch, yaw), slow: segment(0.5, 60.0, pitch, yaw), wide: segment(0.05, 100.0, pitch, yaw), slow_below: 0.3 }
 }
 
 fn near(a: f64, b: f64) -> bool {
@@ -107,13 +109,42 @@ fn every_combination_reads_the_stored_tables() {
 
 #[test]
 fn nothing_is_extrapolated_upwards() {
-    let ends = Ends { force: End::High, station: End::High, crossflow: End::High, flaps: End::High, flap_angle: 90, downwash: false };
-    let stack = Tables::load().stack(&ends);
+    let tables = Tables::load();
+    let ends = Ends { force: End::High, station: End::High, crossflow: End::High, flaps: End::High, flap_angle: 90, downwash: false, tail: false };
+    let stack = tables.stack(&ends);
     let at = |m: f64, a: f64| stack.try_eval(m, &Vector2::new(0.0, a), &NONE).unwrap();
-    assert!(at(5.0, 15.0).is_some() && at(5.01, 1.0).is_none() && at(0.3, 15.1).is_none());
-    assert!(at(0.299, 90.0).is_some() && at(0.299, 90.1).is_none());
+    assert!(at(5.0, 15.0).is_some() && at(5.01, 1.0).is_none() && at(0.401, 15.1).is_none());
+    assert!(at(0.4, 30.0).is_some() && at(0.4, 30.1).is_none() && at(0.3, 30.1).is_none());
+    assert!(at(0.299, 105.0).is_some() && at(0.299, 105.1).is_none());
+    assert_eq!([at(0.299, 20.0), at(0.3, 20.0), at(0.3, 15.0)].map(|n| n.unwrap().region), [Region::Slow, Region::Wide, Region::Main]);
     assert_eq!(at(0.0, 30.0), at(0.1, 30.0));
     assert_eq!(at(1.0, 0.0).unwrap().force, NONE);
+}
+
+#[test]
+fn the_sets_of_tables_meet_as_the_rules_say() {
+    let tables = Tables::load();
+    for ends in Ends::all() {
+        let bare = |tail: bool| {
+            let mut s = tables.stack(&Ends { tail, ..ends });
+            for part in [&mut s.main, &mut s.slow, &mut s.wide] {
+                part.flaps.clear();
+            }
+            s
+        };
+        let (gone, tail) = (bare(false), bare(true));
+        let at = |s: &StackAero, m: f64, a: f64| s.try_eval(m, &Vector2::new(a, 0.0), &NONE).unwrap().unwrap();
+        let close = |a: NormalForce, b: NormalForce, within: f64| (a.force.x / b.force.x - 1.0).abs() < within && (a.moment.x / b.moment.x - 1.0).abs() < within;
+        for m in [0.3, 0.35, 0.4] {
+            assert!(close(at(&gone, m, 15.0), at(&gone, m, 15.0 + 1e-9), 1e-3), "{ends:?} Mach {m}");
+        }
+        for m in [0.05, 0.15, 0.29] {
+            assert_eq!(at(&gone, m, 90.0), at(&tail, m, 90.0));
+            assert!(close(at(&gone, m, 90.0 + 1e-9), at(&gone, m, 90.0), 1e-6) && close(at(&tail, m, 90.0 + 1e-9), at(&gone, m, 90.0), 1e-6));
+            let (g, t) = (at(&gone, m, 100.0), at(&tail, m, 100.0));
+            assert!(t.force.x > g.force.x && close(NormalForce { force: g.force, ..t }, g, 2e-3), "the term at the tail adds force and no moment about the base");
+        }
+    }
 }
 
 #[test]
