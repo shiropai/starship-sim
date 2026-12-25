@@ -60,6 +60,8 @@ pub struct Arrival {
     pub allowed_horizontal: f64,
     /// Range of the first prediction at 0 and 90 deg, nearer first [m].
     pub reach: [f64; 2],
+    /// The same in the air that is flown through (ruling 104).
+    pub reach_truth: [f64; 2],
     pub planned: u32,
     pub reversals: Vec<Reversal>,
     /// Cycles in which both ends of the bank gave ranges closer than χ_f.
@@ -76,6 +78,9 @@ pub fn try_fly(m: &Mission, watch: &mut dyn FnMut(&Seen)) -> Result<Arrival, Inp
     let end = |s: &State3, leg: Leg, sigma: f64| m.onboard.try_predict(s, leg, sigma, 1.0);
     let (mut s, mut leg, mut h) = (m.start, m.leg, ellipsoid_height(&m.start.r));
     let first = m.onboard.try_bank(&s, leg, m.side, m.target)?;
+    let [upright, sideways] = [0.0, m.side * core::f64::consts::FRAC_PI_2].map(|b| m.truth.try_predict(&s, leg, b, 1.0).map(|p| p.range));
+    let (upright, sideways) = (upright?, sideways?);
+    let reach_truth = [upright.min(sideways), upright.max(sideways)];
     let flip = end(&s, leg, first.sigma)?;
     let (allowed, allowed_horizontal) = (flip.state.v.norm() * GUIDANCE_PERIOD, horizontal(&flip.state) * GUIDANCE_PERIOD);
     let mut plan = Reversals::try_new(m.corridor.crossrange(&flip.state.r), allowed, MOST_RATIO)?;
@@ -112,7 +117,7 @@ pub fn try_fly(m: &Mission, watch: &mut dyn FnMut(&Seen)) -> Result<Arrival, Inp
                 let f = ((h - m.truth.h_flip) / (h - h_next)).clamp(0.0, 1.0);
                 let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
                 watch(&Seen { t: t - (1.0 - f) * dt, state, leg, sigma });
-                return Ok(Arrival { state, t: t - (1.0 - f) * dt, range_error: range + f * part - m.target, crossrange: m.corridor.crossrange(&state.r), allowed, allowed_horizontal, reach: first.reach, planned, reversals, without_lift });
+                return Ok(Arrival { state, t: t - (1.0 - f) * dt, range_error: range + f * part - m.target, crossrange: m.corridor.crossrange(&state.r), allowed, allowed_horizontal, reach: first.reach, reach_truth, planned, reversals, without_lift });
             }
             watch(&Seen { t, state: n, leg: then, sigma });
             (s, leg, h) = (n, then, h_next);

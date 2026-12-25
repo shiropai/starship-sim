@@ -15,6 +15,33 @@ use starship_core::gnc::entry3d::{ellipsoid_height, State3};
 use starship_core::gnc::entry_body::RangedBody;
 use starship_core::gnc::entry_range::{Corridor, EntryAir, Leg};
 
+/// Whether the target lies between the ranges at bank 0 and 90 deg.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reach {
+    Yes,
+    /// The two airs do not agree: listed, neither passed nor failed.
+    Border,
+    No,
+}
+
+impl Reach {
+    /// From the gaps [m] in the nominal air and in the air of the day.
+    pub fn of(gaps: [f64; 2]) -> Self {
+        match gaps.map(|g| g == 0.0) {
+            [true, true] => Self::Yes,
+            [false, false] => Self::No,
+            _ => Self::Border,
+        }
+    }
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Yes => "yes",
+            Self::Border => "border",
+            Self::No => "no",
+        }
+    }
+}
+
 /// Knudsen number (free path ÷ diameter) above which the flow is no longer
 /// taken as continuous (method, section 3).
 const RAREFIED: f64 = 0.01;
@@ -131,13 +158,13 @@ impl Entries {
     fn arrival(&self, a: &Arrival) -> Value {
         let (h, speed) = (ellipsoid_height(&a.state.r), a.state.v.norm());
         let air = self.truth.try_air(h).unwrap();
-        // the target is out of reach when the first prediction says so
-        let gap = (a.reach[0] - self.target).max(self.target - a.reach[1]).max(0.0);
+        // within reach only when the predictions in both airs hold the target (ruling 104)
+        let gaps = [a.reach, a.reach_truth].map(|r| (r[0] - self.target).max(self.target - r[1]).max(0.0));
         json!({
             "flip": { "speed_m_s": speed, "path_angle_deg": (height_rate(&a.state) / speed).clamp(-1.0, 1.0).asin().to_degrees(), "dynamic_pressure_Pa": 0.5 * air.density * speed * speed, "mach": speed / air.speed_of_sound, "time_s": a.t },
             "range_error_m": a.range_error, "crossrange_m": a.crossrange, "allowed_m": a.allowed, "allowed_from_horizontal_speed_m": a.allowed_horizontal,
             "distance_to_landing_point_m": a.state.r.normalize().dot(&self.landing).clamp(-1.0, 1.0).acos() * starship_core::env::earth::WGS84_A,
-            "reach_m": a.reach, "reachable": gap == 0.0, "gap_m": gap,
+            "reach_m": { "nominal_air": a.reach, "air_of_the_day": a.reach_truth }, "gap_m": { "nominal_air": gaps[0], "air_of_the_day": gaps[1] }, "within_reach": Reach::of(gaps).name(),
             "reversals_planned": a.planned,
             "reversals": a.reversals.iter().map(|r| json!({ "time_s": r.t, "bank_deg": r.sigma.to_degrees(), "dynamic_pressure_Pa": r.dynamic_pressure })).collect::<Vec<_>>(),
             "cycles_without_usable_lift": a.without_lift,

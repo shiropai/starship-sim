@@ -28,8 +28,8 @@ mod entry_given_flight;
 mod entry_given_moment;
 
 use entry_given::Stores;
-use entry_c50::in_parallel;
-use entry_given_cases::{Case, Entries};
+use entry_c50::in_parallel_on;
+use entry_given_cases::{Case, Entries, Reach};
 use entry_given_checks::{verdicts, Flown};
 use entry_given_flight::Lateral;
 use entry_given_moment::{moment, range};
@@ -79,9 +79,9 @@ fn ten_flights_for_the_time() {
 
 #[test]
 fn rules_of_the_checks_find_what_they_should() {
-    let good = Some(Flown { reachable: true, range_error: 1.0, crossrange: 100.0, allowed: 300.0, speed: 90.0 });
+    let good = Some(Flown { reach: Reach::Yes, range_error: 1.0, crossrange: 100.0, allowed: 300.0, speed: 90.0 });
     let stray = good.map(|f| Flown { crossrange: -400.0, ..f });
-    let far = good.map(|f| Flown { reachable: false, range_error: -2e5, ..f });
+    let far = good.map(|f| Flown { reach: Reach::No, range_error: -2e5, ..f });
     let pass = |v: &serde_json::Value| ["check_2", "check_3", "check_4"].map(|k| v[k]["pass"].as_bool().unwrap());
     assert_eq!(pass(&verdicts(&[good, far], &[good, far], &[stray, far], &[stray, far])), [true; 3]);
     // a half step that ends 31 m or 0.2 % elsewhere
@@ -90,25 +90,45 @@ fn rules_of_the_checks_find_what_they_should() {
     }
     assert!(!pass(&verdicts(&[good, stray], &[good, stray], &[stray, stray], &[stray, stray]))[1]);
     assert!(!pass(&verdicts(&[None], &[None], &[stray], &[stray]))[1]);
+    // on the border: neither passed nor failed
+    let border = stray.map(|f| Flown { reach: Reach::Border, ..f });
+    let with_border = verdicts(&[good, border], &[good, border], &[stray, border], &[stray, border]);
+    assert_eq!((pass(&with_border), &with_border["border"]), ([true; 3], &serde_json::json!([1])));
+    assert_eq!([[0.0, 0.0], [0.0, 9.0], [9.0, 0.0], [9.0, 9.0]].map(Reach::of), [Reach::Yes, Reach::Border, Reach::Border, Reach::No]);
     // nothing within reach shows nothing
     assert_eq!(pass(&verdicts(&[far], &[far], &[far], &[far])), [true, false, false]);
     // broken logic that does as well as the right one
     assert!(!pass(&verdicts(&[good], &[good], &[good], &[stray]))[2] && !pass(&verdicts(&[good], &[good], &[stray], &[good]))[2]);
 }
 
-/// All 960 main cases with checks 2, 3 and 4.
+/// Cores and longest time [s] of the full run (ruling 104).
+const CORES: usize = 8;
+const LONGEST: u64 = 3_600;
+
+/// All 960 main cases with checks 2, 3 and 4. When the time is over no further
+/// flight starts and what there is is stored without a verdict.
 #[test]
-#[ignore = "formal run: only after the supervisor's review"]
+#[ignore = "formal run (ruling 104)"]
 fn all_main_cases() {
     let out = std::env::var("C136_OUT").expect("C136_OUT");
+    let clock = std::time::Instant::now();
     let w = Entries::load();
     let cases = w.main_cases();
-    let fly = |change: fn(&Case) -> Case| in_parallel(&cases, |c| w.row(&change(c)));
-    let plain = fly(|c| *c);
-    let others = [fly(|c| Case { steps: 2 * c.steps, ..*c }), fly(|c| Case { lateral: Lateral::NeverReverse, ..*c }), fly(|c| Case { lateral: Lateral::WrongWay, ..*c })];
-    let read = |rows: &[serde_json::Value]| rows.iter().map(Flown::read).collect::<Vec<_>>();
-    let checks = verdicts(&read(&plain), &read(&others[0]), &read(&others[1]), &read(&others[2]));
-    println!("{checks:#}");
-    let all = serde_json::json!({ "note": "NOT REVIEWED, NOT VALIDATED: bounds, not probabilities; body only", "checks": checks, "rows": plain });
-    std::fs::write(out, serde_json::to_string(&all).unwrap()).unwrap();
+    let note = "NOT REVIEWED, NOT VALIDATED, simulated: bounds, not probabilities; body only, no flaps";
+    let write = |v: serde_json::Value| std::fs::write(&out, serde_json::to_string(&v).unwrap()).unwrap();
+    let kinds: [(&str, fn(&Case) -> Case); 4] = [("plain", |c| *c), ("half step", |c| Case { steps: 2 * c.steps, ..*c }), ("never reverses", |c| Case { lateral: Lateral::NeverReverse, ..*c }), ("wrong way", |c| Case { lateral: Lateral::WrongWay, ..*c })];
+    let mut sets = serde_json::Map::new();
+    let mut read = Vec::new();
+    for (name, change) in kinds {
+        let rows = in_parallel_on(CORES, &cases, |c| (clock.elapsed().as_secs() < LONGEST).then(|| w.row(&change(c))));
+        let complete = rows.iter().all(Option::is_some);
+        read.push(rows.iter().map(|r| r.as_ref().and_then(Flown::read)).collect::<Vec<_>>());
+        sets.insert(name.into(), serde_json::json!(rows));
+        write(serde_json::json!({ "note": note, "complete": false, "sets": sets }));
+        println!("{name}: {} s, complete: {complete}", clock.elapsed().as_secs());
+        assert!(complete, "the time is over: stored without a verdict");
+    }
+    let checks = verdicts(&read[0], &read[1], &read[2], &read[3]);
+    write(serde_json::json!({ "note": note, "complete": true, "checks": checks, "sets": sets }));
+    println!("{checks}");
 }

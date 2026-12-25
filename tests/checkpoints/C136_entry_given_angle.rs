@@ -11,7 +11,8 @@
 //!     every stored point are those of the Python tool, the values within 1e-9;
 //!  7. moments: in C136_entry_moments.rs;
 //!  8. with lift up the bank is that of `try_guidance` bit for bit, with lift
-//!     down the flight still ends at the target, within the speed × 2 s;
+//!     down the flight still ends at the target, range and crossrange within
+//!     the speed × 2 s;
 //!  9. the change of angle falls at the same place for the 1 s prediction and
 //!     the 0.1 s flight (at the Mach number of the change within 1e-6; the first
 //!     version compared the speed a second later, which measures the step of
@@ -108,7 +109,7 @@ fn bank_is_the_old_one_with_lift_up_and_arrives_with_lift_down() {
     let target = 0.5 * (ends[0] + ends[1]);
     let corridor = Corridor::try_new(&entry().r, &c.try_predict(&entry(), FIRST, 0.0, 1.0).unwrap().state.r).unwrap();
     let arrival = try_fly(&Mission { onboard: c, truth: c, start: entry(), leg: FIRST, target, corridor, side: 1.0, lateral: Lateral::Smith, steps: STEPS }, &mut |_| {}).unwrap();
-    assert!(arrival.range_error.abs() < arrival.allowed, "{arrival:?}");
+    assert!(arrival.range_error.abs() < arrival.allowed && arrival.crossrange.abs() < arrival.allowed, "{arrival:?}");
 }
 
 /// Constant air, for the fall with a closed form.

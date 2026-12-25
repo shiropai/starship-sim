@@ -102,11 +102,6 @@ pub struct Stores {
     pub diameter: f64,
 }
 
-/// How part 2a may be wrong: calculated ÷ measured (ruling 53, section 3d), up to
-/// this angle [deg]: C_N low and high, C_A low and high. On a border the wider.
-const FAST_ERRORS: [(f64, f64, [[f64; 2]; 2]); 3] =
-    [(15.0, 30.0, [[0.75, 1.20], [0.40, 1.0]]), (30.0, 60.0, [[0.80, 1.0], [0.70, 1.0]]), (60.0, 90.0, [[0.90, 1.0], [0.65, 1.0]])];
-
 /// Printed base pressure of an SRB with its skirt (W, Mach 2.74), report only.
 pub const BASE_PRESSURE: f64 = 0.223;
 
@@ -155,13 +150,15 @@ impl Stores {
     /// C_N and C_A of part 2a at `alpha` [deg] for C_p,max = 1, at the chosen ends.
     pub fn fast(&self, alpha: f64, upper: [bool; 2]) -> [f64; 2] {
         let angles: Vec<f64> = self.fast["angle_deg"].as_array().unwrap().iter().map(|a| a.as_f64().unwrap()).collect();
-        let bands: Vec<_> = FAST_ERRORS.iter().filter(|b| b.0 <= alpha && alpha <= b.1).collect();
+        // calculated ÷ measured (ruling 53), from the file; on a border both rows
+        let bands: Vec<_> = self.fast["model_error"]["rows"].as_array().unwrap().iter().filter(|r| r["from_deg"].as_f64().unwrap() <= alpha && alpha <= r["to_deg"].as_f64().unwrap()).collect();
         assert!(!bands.is_empty(), "{alpha} deg: no error of part 2a");
         std::array::from_fn(|k| {
             let values = self.fast[["CN", "CA"][k]]["value"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
             let plain = CoeffTable::new(vec![angles.clone()], values).eval(&[alpha]).unwrap();
+            let error = |row: &Value, end: usize| row[["CN", "CA"][k]][end].as_f64().unwrap();
             // the smallest ratio calculated ÷ measured gives the largest force
-            let ratio = if upper[k] { bands.iter().map(|b| b.2[k][0]).fold(f64::MAX, f64::min) } else { bands.iter().map(|b| b.2[k][1]).fold(f64::MIN, f64::max) };
+            let ratio = if upper[k] { bands.iter().map(|b| error(b, 0)).fold(f64::MAX, f64::min) } else { bands.iter().map(|b| error(b, 1)).fold(f64::MIN, f64::max) };
             plain / ratio
         })
     }
