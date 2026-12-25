@@ -15,12 +15,18 @@ use starship_core::mission::ascent::Ascent;
 use starship_core::mission::attitude_flight::{Damping, Gimbal, GustShape, Law, MassProperties, Nominal, Reference, Setup, Truth};
 use starship_core::mission::programme::{LowSpeed, ThrottleLaw};
 
-/// The two mass cases: the lowest centre of mass, which is worse for the arm of
-/// the air and for the arm of the engines, with either end of the inertia 【推導】.
+/// The three mass cases of ruling 103, each with its own end of the pivot
+/// 【推導】: the lowest centre of mass is worst for the arms of the air and of the
+/// engines, the highest with the least inertia answers the engines most strongly.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Inertia {
-    Least,
-    Most,
+pub enum MassCase {
+    LowLeast,
+    LowMost,
+    HighLeast,
+}
+
+impl MassCase {
+    pub const ALL: [MassCase; 3] = [MassCase::LowLeast, MassCase::LowMost, MassCase::HighLeast];
 }
 
 /// Everything that tells one case from another, wind apart.
@@ -30,12 +36,11 @@ pub struct Case {
     pub driven: bool,
     pub fast_actuator: bool,
     pub throttle: ThrottleLaw,
-    pub inertia: Inertia,
-    /// Pivot at the top of its range.
-    pub high_pivot: bool,
+    pub mass: MassCase,
     pub ship_dry: f64,
-    /// Sign of the offset of the centre of mass and of the thrust direction
-    /// error along the wind: +1 adds to a moment that turns into the wind.
+    /// Sign of the moments of the three offsets (centre of mass, thrust
+    /// direction, C_N at 0 deg) in the plane of the wind: +1 turns the nose the
+    /// way an unstable body turns in it.
     pub offset_sign: f64,
 }
 
@@ -109,9 +114,9 @@ impl Inputs {
         })
     }
 
-    pub fn mass(&self, inertia: Inertia) -> MassProperties {
-        let (across, along): (usize, fn(f64, f64) -> f64) = if inertia == Inertia::Least { (4, f64::min) } else { (5, f64::max) };
-        MassProperties { centre: self.spread(1), across: self.spread(across), along: self.outermost([5, 6], along, |x| x), offset: self.outermost([7, 8], f64::max, f64::abs) }
+    pub fn mass(&self, case: MassCase) -> MassProperties {
+        let (across, along): (usize, fn(f64, f64) -> f64) = if case == MassCase::LowMost { (5, f64::max) } else { (4, f64::min) };
+        MassProperties { centre: self.spread(if case == MassCase::HighLeast { 2 } else { 1 }), across: self.spread(across), along: self.outermost([5, 6], along, |x| x), offset: self.outermost([7, 8], f64::max, f64::abs) }
     }
 
     /// The middle of both ends, on the axis: only for the gains.
@@ -156,8 +161,9 @@ impl Inputs {
     }
 
     /// The setup of `case` in this air, the wind blowing towards `towards` [rad
-    /// from north, east positive].
-    pub fn setup(&self, case: &Case, env: FlightEnvironment, towards: f64, gust: Option<GustShape>, reference: Reference, law: Law) -> Setup {
+    /// from north, east positive]; without wind the offsets lie in the pitch
+    /// plane when `towards` is the launch azimuth.
+    pub fn setup(&self, case: &Case, env: FlightEnvironment, towards: f64, gusts: Vec<GustShape>, reference: Reference, law: Law) -> Setup {
         let least = |k: &str, high: bool| self.pair(k)[usize::from(high)];
         let pivot = |high: bool| least("pivot_height", high);
         let turn = towards - azimuth(&pad2());
@@ -175,7 +181,7 @@ impl Inputs {
             truth: Truth {
                 aero: self.tables.stack(&case.ends),
                 aero_offset: into * self.number("zero_offset"),
-                mass: self.mass(case.inertia),
+                mass: self.mass(case.mass),
                 offset_direction: into,
                 misalignment: into * self.number("thrust_direction_error").to_radians(),
                 damping: Damping {
@@ -189,13 +195,13 @@ impl Inputs {
                     engines_after_meco: 3,
                     roll_arm: self.number("gimballed_engine_arm"),
                     roll_arm_after_meco: self.number("inner_engine_arm"),
-                    pivot: pivot(case.high_pivot),
+                    pivot: pivot(case.mass != MassCase::HighLeast),
                     actuator: self.actuator(case.fast_actuator),
                 },
             },
             nominal: Nominal { slope, slope_moment, mass: self.nominal_mass(), pivot: 0.5 * (pivot(false) + pivot(true)) },
             law,
-            gust,
+            gusts,
         }
     }
 }

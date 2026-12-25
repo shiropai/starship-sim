@@ -19,7 +19,12 @@
 //!     angle by less than 0.1 % (failed at 0.16 % in the first run: the last
 //!     stage of the step that ends at the tip time already saw the tipped axis;
 //!     corrected in the solver, the limit is unchanged);
-//!  5. a wanted angle that no tip gives is None, impossible arguments are refused.
+//!  5. the turbulence of 400 seeds has, between 2 and 10 km, a standard deviation
+//!     within 10 % of the table for each component and a mean below 10 % of it;
+//!     (40 seeds at first: about 160 independent samples, too few for that
+//!     limit, which is unchanged); the same seed gives the same field, another
+//!     seed another one;
+//!  6. a wanted angle that no tip gives is None, impossible arguments are refused.
 //! NOT covered: whether soundings and ERA5 are right (C98, C105), the choice of
 //! the worst gust heights, trim, margins.
 
@@ -30,11 +35,11 @@ mod booster_stage;
 #[path = "../support/made_up_stack.rs"]
 mod made_up_stack;
 
-use ascent_wind::{classical, envelope, envelope_environment, gust, gust_bases, still_environment, THICKNESSES};
+use ascent_wind::{classical, envelope, envelope_environment, gust, gust_bases, severe, still_environment, turbulence, THICKNESSES};
 use booster_stage::LIFTOFF_JD;
 use made_up_stack::{setup, FULL, RAD, TURN};
 use starship_core::check::InputError;
-use starship_core::env::wind::{classical_amplitude, classical_gust};
+use starship_core::env::wind::{classical_amplitude, classical_gust, turbulence_at};
 use starship_core::mission::ascent::Ascent;
 use starship_core::mission::attitude_flight::{Reference, Setup};
 use starship_core::mission::gravity_turn::{try_solve_tip, try_to_cutoff};
@@ -127,4 +132,30 @@ fn no_tip_and_bad_arguments() {
     assert_eq!(try_solve_tip(&s, FULL, TIME, f64::NAN, MOST, 0.2).err(), Some(InputError::NotFinite("wanted")));
     assert_eq!(try_to_cutoff(&s, FULL, 0.0).err(), Some(InputError::OutOfDomain("dt")));
     assert_eq!(try_to_cutoff(&s, -1.0, 0.1).err(), Some(InputError::OutOfDomain("booster_propellant")));
+}
+
+#[test]
+fn turbulence_has_the_strength_of_the_table() {
+    let rows = severe();
+    let (mut sums, mut squares, mut count) = ([0.0; 3], [0.0; 3], 0.0);
+    for seed in 0..400 {
+        let field = turbulence(seed, 0.0);
+        for i in 0..80 {
+            let h = 2_000.0 + 100.0 * f64::from(i);
+            let sigma = turbulence_at(&rows, h).unwrap().sigma;
+            for k in 0..3 {
+                let x = field[k].try_at(h).unwrap()[k] / sigma[k];
+                sums[k] += x;
+                squares[k] += x * x;
+            }
+            count += 1.0;
+        }
+    }
+    for k in 0..3 {
+        let (mean, deviation) = (sums[k] / count, (squares[k] / count).sqrt());
+        println!("component {k}: mean {mean}, deviation {deviation}");
+        assert!(mean.abs() < 0.1 && (deviation - 1.0).abs() < 0.1, "component {k}: {mean} {deviation}");
+    }
+    let at = |seed: u64| turbulence(seed, 0.0)[0].try_at(5_000.0).unwrap();
+    assert!(at(1) == at(1) && at(1) != at(2));
 }

@@ -1,0 +1,94 @@
+//! C111 part 6: what a flight is counted as (docs/findings/
+//! C111_ascent_control_method.md, sections 4.1 and 5). Made-up stack only
+//! (tests/support/made_up_stack.rs).
+//!
+//! Pass (fixed before the first run):
+//!  1. every ending has its own verdict; trim that ran out counts before
+//!     "outside the tables", and exactly the limit counts as run out; a flight
+//!     "outside the tables" is never "passed";
+//!  2. the gathered numbers of three hand-written cycles are the ones worked
+//!     out by hand;
+//!  3. a sound made-up flight passes with a light Ship and is `NoOrbit` with a
+//!     dry mass above the mass left; with 40 times the normal force the trim runs
+//!     out; with tables up to 0.5 deg the same gust gives `OutsideTables`;
+//!  4. a flight that does not end in the given time is an error.
+//! NOT covered: Starship; margins (D-116).
+
+#[path = "../support/ascent_outcome.rs"]
+mod ascent_outcome;
+#[path = "../support/booster_stage.rs"]
+mod booster_stage;
+#[path = "../support/made_up_stack.rs"]
+mod made_up_stack;
+
+use ascent_outcome::{add, blank, try_fly, verdict, Limits, Outcome, Verdict};
+use booster_stage::ship_start;
+use made_up_stack::{aero, setup, FULL, RAD, SLOPE, TURN};
+use nalgebra::{Vector2, Vector3};
+use starship_core::aero::stack::Region;
+use starship_core::aero::table::CoeffTable;
+use starship_core::check::InputError;
+use starship_core::gnc::attitude::Gains;
+use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Ending, GustShape, Setup};
+
+const LIMITS: Limits = Limits { deflection: 10.5 * RAD, period: 0.02, tower_top: 150.0 };
+/// Mass of the made-up Ship and its propellant [kg].
+const SHIP: f64 = 1.7e6;
+
+#[test]
+fn every_ending_has_its_own_verdict() {
+    let o = |ending: Option<Ending>, trim_share: f64, ship_mass: Option<f64>| Outcome { ending, trim_share, ship_mass, ..blank() };
+    let cases = [
+        (o(Some(Ending::HotStaging), 0.5, Some(130e3)), Verdict::Passed),
+        (o(Some(Ending::HotStaging), 0.5, Some(120e3)), Verdict::NoOrbit),
+        (o(Some(Ending::HotStaging), 0.5, None), Verdict::NoOrbit),
+        (o(Some(Ending::HotStaging), 1.0, Some(130e3)), Verdict::TrimExhausted),
+        (o(Some(Ending::OutsideTables), 0.5, None), Verdict::OutsideTables),
+        (o(Some(Ending::OutsideTables), 1.2, None), Verdict::TrimExhausted),
+        (o(None, 0.5, Some(130e3)), Verdict::OutsideTables),
+        (o(Some(Ending::HitGround), 0.5, None), Verdict::HitGround),
+        (o(Some(Ending::OutOfPropellant), 0.5, None), Verdict::OutOfPropellant),
+    ];
+    for (outcome, wanted) in cases {
+        assert_eq!(verdict(&outcome, 126e3), wanted, "{outcome:?}");
+    }
+}
+
+#[test]
+fn gathered_numbers_are_those_worked_out_by_hand() {
+    let gains = [Gains { proportional: 1.0, derivative: 1.0 }; 2];
+    let first = Cycle {
+        t: 0.0, height: 100.0, drift: 3.0, mach: 0.2, dynamic_pressure: 100.0, alpha: Vector2::new(30.0, 40.0), error: Vector2::new(0.03, 0.04), rate: Vector2::zeros(),
+        deflection: Vector2::new(LIMITS.deflection, 0.0), trim: Vector2::new(0.0, 0.25 * LIMITS.deflection), region: Region::Slow, aero_share: 0.05, gains,
+    };
+    let second = Cycle { height: 200.0, drift: 9.0, mach: 0.35, dynamic_pressure: 6000.0, alpha: Vector2::new(0.0, 20.0), error: Vector2::zeros(), rate: Vector2::new(0.0, 0.01), deflection: Vector2::zeros(), trim: Vector2::new(0.5 * LIMITS.deflection, 0.0), region: Region::Wide, aero_share: 0.3, ..first };
+    let third = Cycle { mach: 1.0, dynamic_pressure: 30_000.0, alpha: Vector2::new(2.0, 0.0), trim: Vector2::zeros(), region: Region::Main, ..second };
+    let o = [first, second, third].iter().fold(blank(), |o, c| add(o, c, &LIMITS));
+    let close = |a: f64, b: f64| (a - b).abs() < 1e-12 * b.abs().max(1.0);
+    assert!(close(o.trim_share, 0.5) && close(o.trim_mach, 0.35), "{o:?}");
+    assert!(close(o.at_limit, 0.02) && close(o.wide_time, 0.02) && close(o.wide_alpha, 20.0));
+    assert!(close(o.largest_q_alpha, 120_000.0) && close(o.slow_share, 0.05) && close(o.drift_at_tower, 3.0));
+    assert!(close(o.largest_error, 0.05) && close(o.last_error, 0.0) && close(o.last_rate, 0.01));
+}
+
+fn gusty(slope: f64) -> Setup {
+    let gust = GustShape { speed: CoeffTable::new(vec![vec![3000.0, 3100.0, 4000.0, 4100.0]], vec![0.0, 20.0, 20.0, 0.0]), direction: Vector3::x() };
+    Setup { gusts: vec![gust], ..setup(slope, TURN) }
+}
+
+fn fly(s: Setup) -> Outcome {
+    try_fly(&mut AttitudeFlight::try_new(s, FULL).unwrap(), &LIMITS, &ship_start(), SHIP, 400.0).unwrap()
+}
+
+#[test]
+fn made_up_flights_get_the_verdict_they_should() {
+    let sound = fly(gusty(SLOPE));
+    let left = sound.ship_mass.expect("a way to the orbit");
+    assert_eq!((verdict(&sound, 0.9 * left), verdict(&sound, 1.1 * left)), (Verdict::Passed, Verdict::NoOrbit));
+    assert_eq!(verdict(&fly(gusty(40.0 * SLOPE)), 0.0), Verdict::TrimExhausted);
+    let mut narrow = gusty(SLOPE);
+    narrow.truth.aero = aero(SLOPE, 0.5);
+    assert_eq!(verdict(&fly(narrow), 0.0), Verdict::OutsideTables);
+    let early = try_fly(&mut AttitudeFlight::try_new(gusty(SLOPE), FULL).unwrap(), &LIMITS, &ship_start(), SHIP, 10.0);
+    assert_eq!(early.err(), Some(InputError::OutOfDomain("the flight does not end")));
+}

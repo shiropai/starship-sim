@@ -58,7 +58,7 @@ pub fn setup(slope: f64, reference: Reference) -> Setup {
         },
         nominal: Nominal { slope: slopes(slope), slope_moment: slopes(slope * STATION), mass: mass(0.0), pivot: 1.5 },
         law: Law { omega: 0.8, zeta: 0.9, load_relief: 0.0, gain_factor: Vector2::new(1.0, 1.0), period: 0.02, substeps: 1 },
-        gust: None,
+        gusts: Vec::new(),
     }
 }
 

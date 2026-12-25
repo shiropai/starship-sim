@@ -1,0 +1,111 @@
+// What one C111 flight showed, gathered cycle by cycle (docs/findings/
+// C111_ascent_control_method.md, sections 4.1 and 5).
+#![allow(dead_code)]
+
+use starship_core::aero::stack::Region;
+use starship_core::check::InputError;
+use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Ending};
+use starship_core::mission::booster::ShipStart;
+
+/// How a case counts. "Outside the tables" is "not known": neither passed nor
+/// a sign that the vehicle cannot bear it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Passed,
+    /// The deflection that balances the steady moments reached the limit.
+    TrimExhausted,
+    OutsideTables,
+    HitGround,
+    OutOfPropellant,
+    /// Hot staging reached, but the Ship does not get to the orbit.
+    NoOrbit,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Outcome {
+    pub ending: Option<Ending>,
+    /// Largest `trim` over the limit of the deflection, and its Mach number.
+    pub trim_share: f64,
+    pub trim_mach: f64,
+    /// Time with the deflection at its limit [s].
+    pub at_limit: f64,
+    /// Largest dynamic pressure × angle of attack [Pa deg].
+    pub largest_q_alpha: f64,
+    /// Time in the tables without a measurement (Mach 0.3 to 0.4, above 15
+    /// deg) [s], and the largest angle of attack there [deg].
+    pub wide_time: f64,
+    pub wide_alpha: f64,
+    /// Below the first Mach number of the main table: largest moment of the air
+    /// over the largest moment of the engines.
+    pub slow_share: f64,
+    /// Horizontal distance from the pad when the tower is cleared [m].
+    pub drift_at_tower: f64,
+    /// Largest attitude error [rad]; error [rad] and rate [rad/s] at the end.
+    pub largest_error: f64,
+    pub last_error: f64,
+    pub last_rate: f64,
+    /// Mass of the Ship at the target orbit [kg], None without hot staging or
+    /// without a way to the target.
+    pub ship_mass: Option<f64>,
+}
+
+/// Share of the limit from which the deflection counts as "at the limit".
+const AT_LIMIT: f64 = 0.999;
+
+pub struct Limits {
+    pub deflection: f64,
+    pub period: f64,
+    /// Height above the geoid at which the tower is cleared [m].
+    pub tower_top: f64,
+}
+
+pub fn blank() -> Outcome {
+    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, at_limit: 0.0, largest_q_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None }
+}
+
+pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
+    let (share, alpha, error) = (c.trim.norm() / l.deflection, c.alpha.norm(), c.error.norm());
+    let when = |yes: bool, x: f64| if yes { x } else { 0.0 };
+    Outcome {
+        trim_share: o.trim_share.max(share),
+        trim_mach: if share > o.trim_share { c.mach } else { o.trim_mach },
+        at_limit: o.at_limit + when(c.deflection.norm() >= AT_LIMIT * l.deflection, l.period),
+        largest_q_alpha: o.largest_q_alpha.max(c.dynamic_pressure * alpha),
+        wide_time: o.wide_time + when(c.region == Region::Wide, l.period),
+        wide_alpha: o.wide_alpha.max(when(c.region == Region::Wide, alpha)),
+        slow_share: o.slow_share.max(when(c.region == Region::Slow, c.aero_share)),
+        drift_at_tower: if c.height < l.tower_top { c.drift } else { o.drift_at_tower },
+        largest_error: o.largest_error.max(error),
+        last_error: error,
+        last_rate: c.rate.norm(),
+        ..o
+    }
+}
+
+/// Flies to the end and gathers; a flight still going at `latest` [s] is an error.
+pub fn try_fly(flight: &mut AttitudeFlight, l: &Limits, start: &ShipStart, ship: f64, latest: f64) -> Result<Outcome, InputError> {
+    let mut o = blank();
+    while let Some(c) = flight.try_cycle_step()? {
+        o = add(o, &c, l);
+        if flight.time() > latest {
+            return Err(InputError::OutOfDomain("the flight does not end"));
+        }
+    }
+    let ship_mass = if flight.ending() == Some(Ending::HotStaging) { flight.try_ship_cutoff_mass(start, ship)? } else { None };
+    Ok(Outcome { ending: flight.ending(), ship_mass, ..o })
+}
+
+/// Conditions 3 and 4 of the method for a Ship of dry mass `dry` [kg]. Trim that
+/// ran out comes first: what follows in such a flight has no meaning.
+pub fn verdict(o: &Outcome, dry: f64) -> Verdict {
+    if o.trim_share >= 1.0 {
+        return Verdict::TrimExhausted;
+    }
+    match o.ending {
+        Some(Ending::HotStaging) if o.ship_mass.is_some_and(|m| m >= dry) => Verdict::Passed,
+        Some(Ending::HotStaging) => Verdict::NoOrbit,
+        Some(Ending::HitGround) => Verdict::HitGround,
+        Some(Ending::OutOfPropellant) => Verdict::OutOfPropellant,
+        Some(Ending::OutsideTables) | None => Verdict::OutsideTables,
+    }
+}

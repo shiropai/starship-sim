@@ -17,7 +17,7 @@
 use crate::aero::stack::{NormalForce, Region, StackAero};
 use crate::aero::table::CoeffTable;
 use crate::check::{finite, finite_all, non_negative, positive, InputError};
-use crate::env::earth::{ecef_to_eci, enu_to_ecef, Geodetic, WGS84_OMEGA};
+use crate::env::earth::{ecef_to_eci, enu_to_ecef, geodetic_to_ecef, Geodetic, WGS84_OMEGA};
 use crate::env::flight::AirRelative;
 use crate::gnc::attitude::{try_allocate, try_gains, Actuator, ActuatorState, Gains, Plant};
 use crate::mission::ascent::{Ascent, Command};
@@ -69,7 +69,9 @@ pub struct Damping {
 #[derive(Clone, Debug)]
 pub struct Truth {
     pub aero: StackAero,
-    /// Constant offset of the body coefficient (pitch, yaw).
+    /// Constant offset of the body coefficient (pitch, yaw): its size, and the
+    /// direction in which its MOMENT turns the nose. The force points the other
+    /// way while the body's force acts below the centre of mass (ruling 103).
     pub aero_offset: Vector2<f64>,
     pub mass: MassProperties,
     /// Direction in which the centre of mass lies off the axis (unit or zero).
@@ -114,7 +116,7 @@ pub enum Reference {
     GravityTurn { time: f64, angle: f64 },
 }
 
-/// A discrete gust: speed [m/s] against height above the geoid [m], held at the
+/// A gust or one component of turbulence: speed [m/s] against height above the geoid [m], held at the
 /// ends of the table, in one direction (east, north, up; unit).
 #[derive(Clone, Debug)]
 pub struct GustShape {
@@ -144,7 +146,8 @@ pub struct Setup {
     pub truth: Truth,
     pub nominal: Nominal,
     pub law: Law,
-    pub gust: Option<GustShape>,
+    /// All added to the wind of the air; none is allowed.
+    pub gusts: Vec<GustShape>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -163,6 +166,8 @@ pub enum Ending {
 pub struct Cycle {
     pub t: f64,
     pub height: f64,
+    /// Horizontal distance from the pad [m].
+    pub drift: f64,
     pub mach: f64,
     pub dynamic_pressure: f64,
     /// Angle of attack [deg] and attitude error [rad] (pitch, yaw).
@@ -250,12 +255,15 @@ impl Setup {
         })
     }
 
-    /// The air with the gust added.
+    /// The air with the gusts added.
     pub(crate) fn try_air(&self, t: f64, s: &BodyState) -> Result<AirRelative, InputError> {
         let era = self.ascent.try_era(t)?;
         let air = self.ascent.air.try_relative(&s.r, &s.v, era, &Vector3::zeros())?;
-        let Some(gust) = &self.gust else { return Ok(air) };
-        let extra = ecef_to_eci(&(enu_to_ecef(&air.position) * gust.try_at(air.at.height)?), era)?;
+        if self.gusts.is_empty() {
+            return Ok(air);
+        }
+        let local = self.gusts.iter().try_fold(Vector3::zeros(), |sum, g| Ok::<_, InputError>(sum + g.try_at(air.at.height)?))?;
+        let extra = ecef_to_eci(&(enu_to_ecef(&air.position) * local), era)?;
         Ok(AirRelative { velocity_eci: air.velocity_eci - extra, ..air })
     }
 
@@ -342,11 +350,19 @@ impl AttitudeFlight {
     }
 
     /// Coefficients of the air on the true vehicle; None outside the tables.
-    fn try_aero(&self, axes: &Matrix3<f64>, air: &AirRelative) -> Result<Option<(NormalForce, Vector2<f64>)>, InputError> {
+    fn try_aero(&self, axes: &Matrix3<f64>, air: &AirRelative, centre: f64) -> Result<Option<(NormalForce, Vector2<f64>)>, InputError> {
         let body = axes.transpose() * air.velocity_eci;
         let alpha = angle_of_attack(&body);
         let mach = air.velocity_eci.norm() / air.at.speed_of_sound;
-        Ok(self.setup.truth.aero.try_eval(mach, &alpha, &self.setup.truth.aero_offset)?.map(|n| (n, alpha)))
+        let truth = &self.setup.truth;
+        let Some(plain) = truth.aero.try_eval(mach, &alpha, &Vector2::zeros())? else { return Ok(None) };
+        if truth.aero_offset == Vector2::zeros() {
+            return Ok(Some((plain, alpha)));
+        }
+        let Some(with) = truth.aero.try_eval(mach, &alpha, &truth.aero_offset)? else { return Ok(None) };
+        let extra = NormalForce { force: with.force - plain.force, moment: with.moment - plain.moment, ..plain };
+        let side = if extra.about(centre).dot(&truth.aero_offset) < 0.0 { -1.0 } else { 1.0 };
+        Ok(Some((NormalForce { force: plain.force + extra.force * side, moment: plain.moment + extra.moment * side, ..plain }, alpha)))
     }
 
     /// Moments that act without any deflection, and the moment per radian of it.
@@ -388,7 +404,8 @@ impl AttitudeFlight {
     fn try_rate(&self, t: f64, s: &BodyState, d: &Vector3<f64>) -> Result<Option<BodyDeriv>, InputError> {
         let air = self.setup.try_air(t, s)?;
         let axes = Self::rotation(s);
-        let Some((aero, _)) = self.try_aero(&axes, &air)? else { return Ok(None) };
+        let centre = MassProperties::at(&self.setup.truth.mass.centre, s.m - self.setup.empty_stack)?;
+        let Some((aero, _)) = self.try_aero(&axes, &air, centre)? else { return Ok(None) };
         let engines = self.setup.try_engines(s, &air, self.phase)?;
         let across = self.try_across(s, &air, &engines, &aero, d)?;
         let along = self.setup.ascent.try_rate(t, s, &air, &Command { axis: axes.column(0).into(), throttle: engines.throttle, engines: engines.running })?;
@@ -408,7 +425,8 @@ impl AttitudeFlight {
         let (t, s, law) = (self.time(), &self.state, &self.setup.law);
         let air = self.setup.try_air(t, s)?;
         let axes = Self::rotation(s);
-        let Some((aero, alpha)) = self.try_aero(&axes, &air)? else { return Ok(None) };
+        let centre = MassProperties::at(&self.setup.truth.mass.centre, self.propellant())?;
+        let Some((aero, alpha)) = self.try_aero(&axes, &air, centre)? else { return Ok(None) };
         let local = self.setup.try_local(t, s, &air)?;
         let engines = self.setup.try_engines(s, &air, self.phase)?;
         let reference = axes.transpose() * self.setup.try_reference(t, &local, self.clear_speed)?;
@@ -425,10 +443,16 @@ impl AttitudeFlight {
         let limit = self.setup.truth.gimbal.actuator.angle_limit;
         let command = try_allocate(ask(0), ask(1), roll, limit)?;
         let (steady, per_radian) = self.try_steady(s, &air, &engines, &aero)?;
-        let centre = MassProperties::at(&self.setup.truth.mass.centre, self.propellant())?;
         let aero_moment = aero.about(centre) * (air.dynamic_pressure() * self.setup.ascent.stage.reference_area);
-        let seen = Cycle { t, height: air.at.height, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, region: aero.region, aero_share: aero_moment.norm() / (per_radian * crate::math::sin(limit)), gains };
+        let seen = Cycle { t, height: air.at.height, drift: self.try_drift(&air.position)?, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, region: aero.region, aero_share: aero_moment.norm() / (per_radian * crate::math::sin(limit)), gains };
         Ok(Some((Vector3::new(command.pitch, command.yaw, command.roll), seen)))
+    }
+
+    /// Horizontal distance from the pad [m], in the horizon plane of the pad.
+    fn try_drift(&self, position: &Geodetic) -> Result<f64, InputError> {
+        let pad = &self.setup.pad;
+        let apart = enu_to_ecef(pad).transpose() * (geodetic_to_ecef(position)? - geodetic_to_ecef(pad)?);
+        Ok(apart.xy().norm())
     }
 
     /// Gains of both planes from the nominal vehicle (method, section 3).

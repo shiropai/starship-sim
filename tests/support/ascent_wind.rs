@@ -9,7 +9,7 @@ use super::booster_stage::{parts, read};
 use nalgebra::Vector3;
 use starship_core::aero::table::CoeffTable;
 use starship_core::env::flight::FlightEnvironment;
-use starship_core::env::wind::{classical_amplitude, classical_gust, ClassicalGust, Era5Level};
+use starship_core::env::wind::{classical_amplitude, classical_gust, try_turbulence_at, ClassicalGust, DrydenGenerator, Era5Level, TurbulenceRow};
 use starship_core::mission::attitude_flight::GustShape;
 
 pub const ENVELOPE_FLAG: &str = "monthly maximum of the wind-speed percentile, USM00072250; unexplained systematic difference to NCEI";
@@ -99,4 +99,32 @@ pub fn gust(base: f64, thickness: f64, ground: f64, towards: f64) -> GustShape {
     heights.dedup();
     let speeds = heights.iter().map(|h| classical_gust(&g, amplitude, base, thickness, *h)).collect();
     GustShape { speed: CoeffTable::new(vec![heights.iter().map(|h| h + ground).collect()], speeds), direction: Vector3::new(towards.sin(), towards.cos(), 0.0) }
+}
+
+/// Severe turbulence of TM-2008-215633: Table 2-70 up to 1 km, Table 2-71
+/// above (its 1 km row is the same). Columns: height; σ and L of the two
+/// horizontal components and of the vertical one.
+pub fn severe() -> Vec<TurbulenceRow> {
+    let doc: serde_yaml::Value = serde_yaml::from_str(&read("data/reference/tm2008_table2_70_71.yaml")).unwrap();
+    let rows = |key: &str| -> Vec<Vec<f64>> { doc[key]["rows"].as_sequence().unwrap().iter().map(|r| r.as_sequence().unwrap().iter().map(|x| x.as_f64().unwrap()).collect()).collect() };
+    let low = rows("table_2_70").into_iter().map(|r| TurbulenceRow { height_m: r[0], sigma: [r[1], r[2], r[3]], scale: [r[4], r[5], r[6]] });
+    let high = rows("table_2_71").into_iter().skip(1).map(|r| TurbulenceRow { height_m: 1e3 * r[0], sigma: [r[7], r[7], r[8]], scale: [1e3 * r[10], 1e3 * r[10], 1e3 * r[11]] });
+    low.chain(high).collect()
+}
+
+/// Spacing of the turbulence in height [m] and the height it reaches [m].
+pub const TURBULENCE_STEP: f64 = 5.0;
+const TURBULENCE_TOP: f64 = 80_000.0;
+
+/// Severe Dryden turbulence as a frozen field that depends on the height only
+/// 【推導】: the vehicle meets it by climbing, so on a slanting path the changes
+/// come faster than over the true distance. East, north and up component.
+pub fn turbulence(seed: u64, ground: f64) -> Vec<GustShape> {
+    let rows = severe();
+    let lowest = rows[0].height_m;
+    let mut generator = DrydenGenerator::new(seed);
+    let heights: Vec<f64> = (0..=(TURBULENCE_TOP / TURBULENCE_STEP) as usize).map(|i| i as f64 * TURBULENCE_STEP).collect();
+    let speeds: Vec<[f64; 3]> = heights.iter().map(|h| generator.try_step(&try_turbulence_at(&rows, h.max(lowest)).unwrap(), 1.0, TURBULENCE_STEP).unwrap()).collect();
+    let axis: Vec<f64> = heights.iter().map(|h| h + ground).collect();
+    [Vector3::x(), Vector3::y(), Vector3::z()].into_iter().enumerate().map(|(k, direction)| GustShape { speed: CoeffTable::new(vec![axis.clone()], speeds.iter().map(|s| s[k]).collect()), direction }).collect()
 }

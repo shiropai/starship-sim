@@ -30,7 +30,10 @@
 //!  8. without normal force, with the programme and masses of C112, the Ship
 //!     started at hot staging reaches the orbit with a mass within 1 % of the
 //!     Ship's mass of what the C112 flight with a perfect attitude gives; before
-//!     hot staging the question is an error.
+//!     hot staging the question is an error;
+//!  9. the offset of C_N turns the nose the same way whether the force of the
+//!     body acts above or below the centre of mass, in the ratio of the two arms
+//!     within 1e-9 (ruling 103).
 //! NOT covered: margins (D-116), changing inertia (D-27), wind envelopes, the
 //! ranges of the method, any trajectory of the real vehicle.
 
@@ -103,7 +106,7 @@ fn mirrored_and_exchanged_gusts_give_mirrored_and_exchanged_answers() {
     let azimuth = setup(SLOPE, VERTICAL).programme.azimuth;
     let (e, n) = (azimuth.sin(), azimuth.cos());
     let run = |g: Option<GustShape>| {
-        let (cycles, _) = fly(Setup { gust: g, ..setup(SLOPE, VERTICAL) }, 50.0);
+        let (cycles, _) = fly(Setup { gusts: g.into_iter().collect(), ..setup(SLOPE, VERTICAL) }, 50.0);
         assert_eq!(cycles.len(), 2500);
         cycles
     };
@@ -135,7 +138,7 @@ fn engines_settle_at_the_trim_deflection() {
 
 #[test]
 fn sound_controller_arrives_and_broken_ones_do_not() {
-    let base = || Setup { gust: Some(gust(1.0, 0.0)), ..setup(SLOPE, TURN) };
+    let base = || Setup { gusts: vec![gust(1.0, 0.0)], ..setup(SLOPE, TURN) };
     let size = |c: &Cycle| c.error.norm();
     let (cycles, flight) = fly(base(), 400.0);
     assert_eq!(flight.ending(), Some(Ending::HotStaging));
@@ -165,7 +168,7 @@ fn sound_controller_arrives_and_broken_ones_do_not() {
 #[test]
 fn half_the_step_gives_the_same_answer() {
     let run = |substeps: u32| {
-        let mut s = Setup { gust: Some(gust(1.0, 0.0)), ..setup(SLOPE, TURN) };
+        let mut s = Setup { gusts: vec![gust(1.0, 0.0)], ..setup(SLOPE, TURN) };
         s.law.substeps = substeps;
         largest(&fly(s, 60.0).0, |c| c.error.norm())
     };
@@ -175,7 +178,7 @@ fn half_the_step_gives_the_same_answer() {
 
 #[test]
 fn outside_the_tables_and_impossible_setups() {
-    let mut s = Setup { gust: Some(gust(1.0, 0.0)), ..setup(SLOPE, VERTICAL) };
+    let mut s = Setup { gusts: vec![gust(1.0, 0.0)], ..setup(SLOPE, VERTICAL) };
     s.truth.aero = aero(SLOPE, 0.5);
     assert_eq!(fly(s, 60.0).1.ending(), Some(Ending::OutsideTables));
     let refused = |change: &dyn Fn(&mut Setup)| {
@@ -224,4 +227,20 @@ fn ship_starts_from_hot_staging_as_in_c112() {
     let (wanted, got) = (ideal.ship_cutoff_mass().unwrap(), flight.try_ship_cutoff_mass(&ship_start(), ship).unwrap().unwrap());
     println!("difference {:.4} % of the Ship", 100.0 * (got - wanted) / ship);
     assert!((got - wanted).abs() < 0.01 * ship);
+}
+
+#[test]
+fn zero_offset_keeps_the_sign_of_its_moment() {
+    let trim = |station: f64| {
+        let mut s = setup(0.0, VERTICAL);
+        s.truth.aero_offset = Vector2::new(0.06, 0.0);
+        for part in [&mut s.truth.aero.main, &mut s.truth.aero.wide, &mut s.truth.aero.slow] {
+            part.body_station.values.fill(station);
+        }
+        fly(s, 0.02).0[0].trim
+    };
+    // centre of mass at 48 m
+    let (above, below) = (trim(95.0), trim(20.0));
+    assert!(above.x < 0.0 && above.y == 0.0, "{above:?}");
+    assert!((above.x / below.x - (95.0 - 48.0) / (48.0 - 20.0)).abs() < 1e-9, "{above:?} {below:?}");
 }
