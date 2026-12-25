@@ -468,3 +468,7 @@ path = "../tests/checkpoints/C126_sun_spa.rs"
 [[test]]
 name = "C126_sun_sky"
 path = "../tests/checkpoints/C126_sun_sky.rs"
+
+[[test]]
+name = "C109_npsh"
+path = "../tests/checkpoints/C109_npsh.rs"
