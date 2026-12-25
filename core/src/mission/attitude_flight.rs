@@ -21,7 +21,7 @@ use crate::env::earth::{ecef_to_eci, enu_to_ecef, Geodetic, WGS84_OMEGA};
 use crate::env::flight::AirRelative;
 use crate::gnc::attitude::{try_allocate, try_gains, Actuator, ActuatorState, Gains, Plant};
 use crate::mission::ascent::{Ascent, Command};
-use crate::mission::booster::Phase;
+use crate::mission::booster::{Phase, ShipStart};
 use crate::mission::programme::{Programme, ThrottleLaw};
 use crate::physics::{try_rk4_step, BodyDeriv, BodyState};
 use nalgebra::{Matrix3, Quaternion, Rotation3, UnitQuaternion, Vector2, Vector3};
@@ -499,6 +499,18 @@ impl AttitudeFlight {
             self.actuators = after;
         }
         Ok(inside)
+    }
+
+    /// Mass [kg] with which a Ship of `ship_mass` reaches the target of `start`
+    /// from this flight's hot staging, by the guidance of C112; None when the
+    /// target is not found, an error before hot staging. Ship and stack count as
+    /// the same point; the attitude left at hot staging is not used.
+    pub fn try_ship_cutoff_mass(&self, start: &ShipStart, ship_mass: f64) -> Result<Option<f64>, InputError> {
+        positive("ship_mass", ship_mass)?;
+        if self.ending != Some(Ending::HotStaging) {
+            return Err(InputError::OutOfDomain("phase: no hot staging yet"));
+        }
+        Ok(start.try_guidance(self.state.r, self.state.v, ship_mass)?.map(|g| start.cutoff_mass(ship_mass, &g)))
     }
 
     fn try_update_phase(&mut self) -> Result<(), InputError> {

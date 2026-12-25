@@ -26,7 +26,11 @@
 //!  5. halving the step changes the largest attitude error by less than 1 %;
 //!  6. a stream outside the tables ends the flight as `OutsideTables`; a setup
 //!     with impossible numbers is refused;
-//!  7. `aero_share` on the pad equals the ratio worked out by hand within 0.1 %.
+//!  7. `aero_share` on the pad equals the ratio worked out by hand within 0.1 %;
+//!  8. without normal force, with the programme and masses of C112, the Ship
+//!     started at hot staging reaches the orbit with a mass within 1 % of the
+//!     Ship's mass of what the C112 flight with a perfect attitude gives; before
+//!     hot staging the question is an error.
 //! NOT covered: margins (D-116), changing inertia (D-27), wind envelopes, the
 //! ranges of the method, any trajectory of the real vehicle.
 
@@ -35,13 +39,15 @@ mod booster_stage;
 #[path = "../support/made_up_stack.rs"]
 mod made_up_stack;
 
-use booster_stage::engine_count;
+use booster_stage::{analog_ship_dry_mass, engine_count, masses, pad2, ship_start};
 use made_up_stack::{aero, constant, mass, setup, FULL, RAD, SLOPE, STATION, TURN, VERTICAL};
 use nalgebra::{Vector2, Vector3};
 use starship_core::aero::table::CoeffTable;
 use starship_core::check::InputError;
 use starship_core::mission::ascent::Command;
 use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Ending, GustShape, Setup};
+use starship_core::mission::attitude_flight::Reference;
+use starship_core::mission::booster::BoosterFlight;
 use starship_core::mission::programme::ThrottleLaw;
 
 /// 20 m/s over 1 km from 3 km on.
@@ -200,4 +206,22 @@ fn share_of_the_air_is_the_one_worked_out_by_hand() {
     assert!(alpha > 1.0 && first.dynamic_pressure > 0.1, "{first:?}");
     println!("share {} by hand {}", first.aero_share, air / control);
     assert!((first.aero_share / (air / control) - 1.0).abs() < 1e-3);
+}
+
+#[test]
+fn ship_starts_from_hot_staging_as_in_c112() {
+    let m = masses(Some(analog_ship_dry_mass()));
+    let ship = m.try_ship().unwrap();
+    let mut s = setup(0.0, Reference::Table);
+    s.empty_stack = m.try_empty_stack().unwrap();
+    let mut ideal = BoosterFlight::try_new(s.ascent.clone(), s.programme.clone(), engine_count(), pad2(), &m, ship_start(), 0.0, 0.02).unwrap();
+    while !ideal.finished() {
+        ideal.try_step().unwrap();
+    }
+    let mut flight = AttitudeFlight::try_new(s, m.booster_propellant).unwrap();
+    assert_eq!(flight.try_ship_cutoff_mass(&ship_start(), ship).err(), Some(InputError::OutOfDomain("phase: no hot staging yet")));
+    while flight.try_cycle_step().unwrap().is_some() {}
+    let (wanted, got) = (ideal.ship_cutoff_mass().unwrap(), flight.try_ship_cutoff_mass(&ship_start(), ship).unwrap().unwrap());
+    println!("difference {:.4} % of the Ship", 100.0 * (got - wanted) / ship);
+    assert!((got - wanted).abs() < 0.01 * ship);
 }
