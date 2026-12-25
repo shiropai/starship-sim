@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 849 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 849**，匯出時間 2026-12-25 03:07 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 851 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 851**，匯出時間 2026-12-25 03:17 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 2026年11月30日 · @Nicholas
 
@@ -1478,14 +1478,14 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督裁定 90（12/24，C107 的 2b 機身可以讀係數，助推器機身馬赫 0.6 以下的做法） | 裁定 88 的五處修改通過，2b 機身可以讀係數、算一次；助推器機身馬赫 0.6 以下的做法核准、改三處，不併進 G-40；TM-89112 外形不合，不當類比；C107、C135、C136 的目標與打勾條件不變 | [ruling-2026-12-24-90-c107-low-mach-body.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-24-90-c107-low-mach-body.md) | §16.9 C107、C135 已改 |
 | 監督裁定 91（12/24，DMS-DR-1228 怎麼用） | 機身加進 2b 比對；翼只用來放寬低速段推論值，不能放行，讀係數前先送審；低速段改寫「沒有找到直接量測；有類比已用來放寬；另有 n 份未讀」，三方查完後才寫；規格端這一方的查找完成 | [ruling-2026-12-24-91-c107-dr1228.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-24-91-c107-dr1228.md) | §16.9 C107 已改 |
 | 監督裁定 92（12/25，DMS-DR-1228 的機身 B 與翼 N5） | 可以讀 B1，只用法向力；N5 的規則在開圖前核准，補三點後和其他點一起算一次放寬量，仍沒有星艦的數字；C136 重心範圍的三處修改通過 | [ruling-2026-12-25-92-c107-n5-rules.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-92-c107-n5-rules.md) | §16.9 C107、C136 已改 |
-| 監督裁定 93（12/25，C107 三維計算停住的原因與第 B 階段） | 原因確認成立，只對這一個案例；第 B 階段分兩步，第一步只看現有輸出，第二步最多 2 小時，規則審過後要 Nicholas 另外同意；第 C 階段等 G-40；還沒有襟翼數字 | [ruling-2026-12-25-93-c107-stall-confirmed.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-93-c107-stall-confirmed.md) | §16.9 C107 已改 |
+| 監督裁定 93（12/25，C107 三維計算停住的原因與第 B 階段） | 原因確認成立，只對這一個案例；第 B 階段分兩步，第一步只看現有輸出，第二步最多 2 小時，規則審過後要 Nicholas 另外同意；第 C 階段等 G-40；三維計算還沒有算出任何襟翼數字 | [ruling-2026-12-25-93-c107-stall-confirmed.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-93-c107-stall-confirmed.md) | §16.9 C107 已改 |
 | 監督裁定 94（12/25，C107 的 2b 機身比對結果） | 結果有效，八格全停，公式做法結案；C136 改用量測決定的範圍當輸入，看過結果才定，不是通過；攻角 30–60°、馬赫 1.2 以下只報告；機身表要先送審 | [ruling-2026-12-25-94-c107-2b-body-result.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-94-c107-2b-body-result.md) | §16.9 C107、C136 已改 |
 | 監督裁定 95（12/25，C107 的 N5 放寬結果） | 結果成立，規則不改，N5 結案；低速段推論值的法向力範圍會跨過 0，只跑兩端；C136 腹飛低速段的配平幾乎確定只能寫「不能確定」，仍照跑照列；還沒有星艦的數字 | [ruling-2026-12-25-95-c107-n5-result.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-95-c107-n5-result.md) | §16.9 C107、C136 已改 |
 | 監督裁定 96（12/25，C107 的 2b 星艦機身範圍表） | 通過，改兩處：交界上的量測點兩側都算，內插不能讓範圍變窄；改完、測試過並提交後可以接進 C136，監督只看差異；仍是帶旗標的輸入，不是驗證 | [ruling-2026-12-25-96-c107-2b-body-range.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-96-c107-2b-body-range.md) | §16.9 C107、C136 已改 |
 | 監督裁定 97（12/25，C107 的 2c 助推器低速機身與 10–30° 軸向力） | 馬赫 0.6 以下的機身表通過；10–30° 的軸向力改用量測，分兩格，所有馬赫數一起補；C106 由 Duet 的 D-27 做，製作端不同時做；製作端接著寫 C111 的做法與設計，再做第 B 階段的第一步，C111 的程式等 D-27 合併；兩件做完時 D-27 還沒人開始，才由製作端接手，先改派工表再動工 | [ruling-2026-12-25-97-c107-booster-slow-body.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-97-c107-booster-slow-body.md) | §16.9 C107、C135 已改 |
 | 監督裁定 98（12/25，C136 重心第三層「部件估算」） | 做法改三處後凍結，現在不做；攤開層跑完，每一種氣動組合都有重心能讓結論成立才做 | [ruling-2026-12-25-98-c136-cg-components.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-98-c136-cg-components.md) | §16.9 C136 已改 |
 | 監督裁定 99（12/25，C111 上升段姿態控制的做法） | 方向核准，改七處後凍結；可以先寫程式與檢查，正式計算等 D-27 與 D-116 合併；襟翼速率不設下限，由 C136 反求 | [ruling-2026-12-25-99-c111-ascent-control-method.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-99-c111-ascent-control-method.md) | §16.9 C111、C136 已改 |
-| 監督裁定 100（12/25，C107 三維計算第 B0 步） | B0 有效；三維這條線暫停，不關閉也不往第二步走，等 G-40 回來再決定；第二步若要做，先多做一道最便宜的檢查；還沒有襟翼數字 | [ruling-2026-12-25-100-c107-stage-b0.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-100-c107-stage-b0.md) | §16.9 C107 已改 |
+| 監督裁定 100（12/25，C107 三維計算第 B0 步） | B0 有效；三維這條線暫停，不關閉也不往第二步走，等 G-40 回來再決定；第二步若要做，先多做一道最便宜的檢查；三維計算還沒有算出任何襟翼數字。更正原文一句：風洞資料做的表不是只有 90°，上升段有 90°、45°、0°，腹飛有 90° 與 60°（60° 只在馬赫 1.46 以上），都是未驗證的兩端範圍；馬赫 5 以上、腹飛低速段與鉸鏈力矩還沒有 | [ruling-2026-12-25-100-c107-stage-b0.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-100-c107-stage-b0.md) | §16.9 C107 已改 |
 | 監督裁定 101（12/25，C111 做法定稿、C136 第 1 段做法） | C111 的做法通過並凍結；C136 攻角給定的再入方向核准，改六處後凍結，排在 C111 的程式之後；兩項都還沒有計算結果 | [ruling-2026-12-25-101-c136-entry-given-angle.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-101-c136-entry-given-angle.md) | §16.9 C111、C136 已改 |
 | 監督裁定 102（12/25，C111 離架時的大攻角與馬赫 0.3–0.4 的界線） | 離架時攻角 90° 上下不算超出，馬赫 0.3 以下算到 105°；馬赫 0.3–0.4 延伸到 30°，最多「未驗證」；「配平不了」與「超出表格」分開寫；規則在看到結果之前定下，不再改 | [ruling-2026-12-25-102-c111-low-speed-angle.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/ruling-2026-12-25-102-c111-low-speed-angle.md) | §16.9 C111 已改 |
 
