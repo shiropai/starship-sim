@@ -1,0 +1,404 @@
+{
+ "note": "Range, not an estimate. Fixed before any trim result. x from the engine end, z away from the windward side.",
+ "flags": [
+  "spread layer is inferred and has to be run; strict layer is listed only",
+  "strict layer, lower dry mass: six engines only, a bound for calculation, not a possible Ship",
+  "position of the V3 header tanks not found"
+ ],
+ "cases": [
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 9780.0,
+   "main_tank_residual": 0.0,
+   "layer": "strict",
+   "entry_mass": 40780.0,
+   "x": [
+    32.124,
+    38.669
+   ],
+   "z": [
+    -3.421,
+    3.421
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 126000.0,
+   "main_tank_residual": 0.0,
+   "layer": "strict",
+   "entry_mass": 157000.0,
+   "x": [
+    8.344,
+    48.537
+   ],
+   "z": [
+    -4.22,
+    4.22
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 261162.0,
+   "main_tank_residual": 0.0,
+   "layer": "strict",
+   "entry_mass": 292162.0,
+   "x": [
+    4.484,
+    50.139
+   ],
+   "z": [
+    -4.349,
+    4.349
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 62676.724,
+   "main_tank_residual": 0.0,
+   "layer": "spread",
+   "entry_mass": 93676.724,
+   "x": [
+    27.759,
+    30.608
+   ],
+   "z": [
+    -1.807,
+    0.0
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 126000.0,
+   "main_tank_residual": 0.0,
+   "layer": "spread",
+   "entry_mass": 157000.0,
+   "x": [
+    19.824,
+    36.585
+   ],
+   "z": [
+    -2.234,
+    1.155
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 261162.0,
+   "main_tank_residual": 0.0,
+   "layer": "spread",
+   "entry_mass": 292162.0,
+   "x": [
+    14.393,
+    40.675
+   ],
+   "z": [
+    -2.526,
+    1.946
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 9780.0,
+   "main_tank_residual": 70000.0,
+   "layer": "strict",
+   "entry_mass": 110780.0,
+   "x": [
+    12.13,
+    39.897
+   ],
+   "z": [
+    -4.103,
+    4.103
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 126000.0,
+   "main_tank_residual": 70000.0,
+   "layer": "strict",
+   "entry_mass": 227000.0,
+   "x": [
+    5.92,
+    46.093
+   ],
+   "z": [
+    -4.306,
+    4.306
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 261162.0,
+   "main_tank_residual": 70000.0,
+   "layer": "strict",
+   "entry_mass": 362162.0,
+   "x": [
+    3.71,
+    48.298
+   ],
+   "z": [
+    -4.378,
+    4.378
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 62676.724,
+   "main_tank_residual": 70000.0,
+   "layer": "spread",
+   "entry_mass": 163676.724,
+   "x": [
+    17.543,
+    30.878
+   ],
+   "z": [
+    -2.959,
+    0.0
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 126000.0,
+   "main_tank_residual": 70000.0,
+   "layer": "spread",
+   "entry_mass": 227000.0,
+   "x": [
+    14.905,
+    34.936
+   ],
+   "z": [
+    -2.933,
+    0.799
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "engines": 9780.0,
+   "dry_mass": 261162.0,
+   "main_tank_residual": 70000.0,
+   "layer": "spread",
+   "entry_mass": 362162.0,
+   "x": [
+    12.36,
+    38.851
+   ],
+   "z": [
+    -2.907,
+    1.57
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 9150.0,
+   "main_tank_residual": 0.0,
+   "layer": "strict",
+   "entry_mass": 40150.0,
+   "x": [
+    32.809,
+    39.227
+   ],
+   "z": [
+    -3.474,
+    3.474
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 126000.0,
+   "main_tank_residual": 0.0,
+   "layer": "strict",
+   "entry_mass": 157000.0,
+   "x": [
+    8.39,
+    48.734
+   ],
+   "z": [
+    -4.238,
+    4.238
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 277334.0,
+   "main_tank_residual": 0.0,
+   "layer": "strict",
+   "entry_mass": 308334.0,
+   "x": [
+    4.272,
+    50.337
+   ],
+   "z": [
+    -4.366,
+    4.366
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 62046.724,
+   "main_tank_residual": 0.0,
+   "layer": "spread",
+   "entry_mass": 93046.724,
+   "x": [
+    28.025,
+    30.794
+   ],
+   "z": [
+    -1.819,
+    0.0
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 126000.0,
+   "main_tank_residual": 0.0,
+   "layer": "spread",
+   "entry_mass": 157000.0,
+   "x": [
+    20.122,
+    36.754
+   ],
+   "z": [
+    -2.245,
+    1.167
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 277334.0,
+   "main_tank_residual": 0.0,
+   "layer": "spread",
+   "entry_mass": 308334.0,
+   "x": [
+    14.479,
+    41.011
+   ],
+   "z": [
+    -2.549,
+    2.0
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 9150.0,
+   "main_tank_residual": 70000.0,
+   "layer": "strict",
+   "entry_mass": 110150.0,
+   "x": [
+    12.265,
+    40.107
+   ],
+   "z": [
+    -4.126,
+    4.126
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 126000.0,
+   "main_tank_residual": 70000.0,
+   "layer": "strict",
+   "entry_mass": 227000.0,
+   "x": [
+    5.952,
+    46.229
+   ],
+   "z": [
+    -4.319,
+    4.319
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 277334.0,
+   "main_tank_residual": 70000.0,
+   "layer": "strict",
+   "entry_mass": 378334.0,
+   "x": [
+    3.571,
+    48.537
+   ],
+   "z": [
+    -4.391,
+    4.391
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 62046.724,
+   "main_tank_residual": 70000.0,
+   "layer": "spread",
+   "entry_mass": 163046.724,
+   "x": [
+    17.756,
+    30.714
+   ],
+   "z": [
+    -2.97,
+    0.0
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 126000.0,
+   "main_tank_residual": 70000.0,
+   "layer": "spread",
+   "entry_mass": 227000.0,
+   "x": [
+    15.183,
+    34.859
+   ],
+   "z": [
+    -2.941,
+    0.807
+   ]
+  },
+  {
+   "ship": "V3",
+   "engines": 9150.0,
+   "dry_mass": 277334.0,
+   "main_tank_residual": 70000.0,
+   "layer": "spread",
+   "entry_mass": 378334.0,
+   "x": [
+    12.56,
+    39.086
+   ],
+   "z": [
+    -2.91,
+    1.63
+   ]
+  }
+ ],
+ "envelope_x": {
+  "strict": [
+   3.571,
+   50.337
+  ],
+  "spread": [
+   12.36,
+   41.011
+  ]
+ }
+}

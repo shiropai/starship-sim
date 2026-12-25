@@ -1,0 +1,29 @@
+{
+ "source": "ARL-TR-2318 fig. 16 (PDF p. 30), reprinting DERA wind-tunnel points (Simpson 1997); second hand",
+ "position": "plus configuration (roll 0), seen from the rear looking forward fin 1 at 3 o'clock and fin 4 at 12 o'clock (PDF text to section 3.1.4): fin 2 bottom, windward; fin 4 top, leeward",
+ "use": "only to widen (ruling 80): the figure had been seen before the rule",
+ "error of the report": "not stated",
+ "reading": 0.00535,
+ "covered": "the marker lies under a solid one; read from the connecting lines on both sides",
+ "not read": "0 deg, covered",
+ "points": [
+  {"mach": 2.5, "alpha": -3.98, "cn": -0.0595, "second reading": -0.0597, "fin": 2},
+  {"mach": 2.5, "alpha": -1.97, "cn": -0.0356, "second reading": -0.0353, "fin": 2},
+  {"mach": 2.5, "alpha": 2.03, "cn": 0.0333, "second reading": 0.0372, "fin": 2},
+  {"mach": 2.5, "alpha": 4.02, "cn": 0.0706, "second reading": 0.0699, "fin": 2},
+  {"mach": 2.5, "alpha": 8.01, "cn": 0.1498, "second reading": 0.1496, "fin": 2},
+  {"mach": 2.5, "alpha": 12.02, "cn": 0.223, "second reading": 0.225, "fin": 2, "covered": true},
+  {"mach": 2.5, "alpha": 16.0, "cn": 0.3, "second reading": 0.2997, "fin": 2},
+  {"mach": 2.5, "alpha": 20.04, "cn": 0.3822, "second reading": 0.3825, "fin": 2},
+  {"mach": 2.5, "alpha": 24.06, "cn": 0.4676, "second reading": 0.4674, "fin": 2},
+  {"mach": 2.5, "alpha": -3.98, "cn": -0.0646, "second reading": -0.0634, "fin": 4},
+  {"mach": 2.5, "alpha": -1.97, "cn": -0.0263, "second reading": -0.0266, "fin": 4},
+  {"mach": 2.5, "alpha": 2.03, "cn": 0.0385, "second reading": 0.0356, "fin": 4},
+  {"mach": 2.5, "alpha": 4.02, "cn": 0.0608, "second reading": 0.061, "fin": 4},
+  {"mach": 2.5, "alpha": 8.0, "cn": 0.0521, "second reading": 0.0523, "fin": 4},
+  {"mach": 2.5, "alpha": 12.02, "cn": -0.0269, "second reading": -0.0289, "fin": 4, "covered": true},
+  {"mach": 2.5, "alpha": 15.98, "cn": -0.1116, "second reading": -0.1104, "fin": 4},
+  {"mach": 2.5, "alpha": 20.0, "cn": -0.1384, "second reading": -0.1387, "fin": 4},
+  {"mach": 2.5, "alpha": 24.01, "cn": -0.0952, "second reading": -0.095, "fin": 4}
+ ]
+}
