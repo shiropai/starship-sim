@@ -56,6 +56,12 @@ impl Air {
         out
     }
 
+    /// Mean free path [m].
+    pub fn free_path(&self, h: f64) -> f64 {
+        let a = (self.at)(h);
+        us1976::mean_free_path(a.temperature, a.density * us1976::R_STAR * a.temperature / us1976::m0())
+    }
+
     pub fn cp_directly(&self, h: f64, speed: f64) -> Result<f64, InputError> {
         let a = (self.at)(h);
         let pressure = a.density * us1976::R_STAR * a.temperature / us1976::m0();
@@ -158,6 +164,30 @@ impl Stores {
             let ratio = if upper[k] { bands.iter().map(|b| b.2[k][0]).fold(f64::MAX, f64::min) } else { bands.iter().map(|b| b.2[k][1]).fold(f64::MIN, f64::max) };
             plain / ratio
         })
+    }
+
+    /// Centre of pressure of part 2a [m above the engine end]: nearest and
+    /// farthest, over the noses and the shift of ruling 53.
+    pub fn fast_centre(&self, alpha: f64) -> [f64; 2] {
+        let angles: Vec<f64> = self.fast["angle_deg"].as_array().unwrap().iter().map(|a| a.as_f64().unwrap()).collect();
+        let length = self.fast["reference_length_m"].as_f64().unwrap();
+        let read = |k: &str, nose: &str| CoeffTable::new(vec![angles.clone()], self.fast[k][nose].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect()).eval(&[alpha]).unwrap();
+        let mut out = [f64::INFINITY, f64::NEG_INFINITY];
+        for row in self.fast["model_error"]["rows"].as_array().unwrap() {
+            let n = |k: &str| row[k].as_f64().unwrap();
+            if alpha < n("from_deg") || alpha > n("to_deg") {
+                continue;
+            }
+            for nose in ["value", "highest_nose", "lowest_nose"] {
+                for shift in row["centre_of_pressure"].as_array().unwrap() {
+                    // calculated less measured, from the nose: the measured one lies higher by it
+                    let c = (read("Cm", nose) / read("CN", nose) + shift.as_f64().unwrap()) * length;
+                    out = [out[0].min(c), out[1].max(c)];
+                }
+            }
+        }
+        assert!(out[0] < out[1], "{alpha} deg: no error of the centre");
+        out
     }
 
     pub fn body(&self, mass: f64, a: &Angles, upper: [bool; 2], base_pressure: f64) -> RangedBody {
