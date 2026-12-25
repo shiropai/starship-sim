@@ -197,7 +197,7 @@
 | C134 | 貯箱熱力與管路（規格書 §16.9） | 進行中 | —（Duet D-114、D-115；測試在 duet 分支，合併後列出） | 第 1、2 部分飽和性質、管件損失與水錘；派工進度見檔頭總覽 |
 | C139 | 其他故障注入（規格書 §16.9） | 進行中 | —（Duet D-118；測試在 duet 分支，合併後列出） | 第 1 部分感測器故障模型；派工進度見檔頭總覽 |
 | C133 | 噴流分離、TVC 與熄火（規格書 §16.9） | 進行中 | `tests/checkpoints/C133_separation.rs`、`tests/checkpoints/C133_separation_tp1207.rs`、`tests/checkpoints/C133_separation_bell.rs`（D-52 第 0 部分、D-91、D-103 已合併；D-91 的結果：Schmucker 準則對鐘形噴嘴偏高 7.2–22 %） | 第 0 部分噴嘴流分離準則；用 G-29 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
-| C136 | Ship 再入與翻轉（規格書 §16.9） | 進行中（第 1 段：給定攻角的再入，查表、分段飛行、縱向與橫向導引的程式；做法見裁定 101。第一輪 960 條第 3 條檢查沒過（129 條橫程超過門檻）；第二版橫向邏輯只跑過 96 條開發用的，等監督端；只有機身、沒有襟翼） | `tests/checkpoints/C136_entry_given_angle.rs`、`C136_entry_moments.rs` | 橫向導引 NTRS 20160001182 式 4、5；不能說襟翼做得到這個攻角 |
+| C136 | Ship 再入與翻轉（規格書 §16.9） | 進行中（第 1 段：給定攻角的再入，查表、分段飛行、縱向與橫向導引的程式；做法見裁定 101。第一輪 960 條第 3 條檢查沒過（129 條橫程超過門檻）；第二版第 3 條也沒過（到得了的 798 條裡 2 條橫程超過門檻），第 4 條沒跑完、不能判定，不再改規則，等監督端；只有機身、沒有襟翼） | `tests/checkpoints/C136_entry_given_angle.rs`、`C136_entry_moments.rs` | 橫向導引 NTRS 20160001182 式 4、5；不能說襟翼做得到這個攻角 |
 | C137 | EKF 與感測器誤差（規格書 §16.9） | 進行中 | `tests/checkpoints/C137_ins_ekf.rs`（D-17、D-96 已合併；IMU 參數改讀 sensors.yaml，黑障敏感度只報告） | 派工進度見檔頭總覽 |
 | C140 | 其餘感測器規格（規格書 §16.9） | 進行中 | `tests/checkpoints/C140_sensor_records.test.ts`、`tests/checkpoints/C140_bias_spec.rs`（D-22、D-23、D-83 已合併；IMU 改用 STIM377H，偏差與雜訊分欄） | 派工進度見檔頭總覽 |
 | C93 | 清理（規格書 §16.9） | 進行中 | `tests/checkpoints/C93_conduction_alloc.rs`、`tests/checkpoints/C93_sensor_schedule.rs`、`tests/checkpoints/C93_worker.test.ts`、`tests/checkpoints/C93_coeff_table_alloc.rs`（D-03、D-94 已合併） | 派工進度見檔頭總覽 |
