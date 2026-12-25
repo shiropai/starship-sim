@@ -132,19 +132,40 @@ fn first_version_is_unchanged() {
 const CORES: usize = 8;
 const LONGEST: u64 = 4_500;
 
+/// Longest time [s] of the completion and of the report-only sets (ruling 108).
+const LONGEST_COMPLETION: u64 = 2_700;
+const LONGEST_REPORT_ONLY: u64 = 3_600;
+
+type Change = fn(&Case) -> Case;
+const KINDS: [(&str, Change); 4] = [("plain", |c| *c), ("half step", |c| Case { steps: 2 * c.steps, ..*c }), ("never reverses", |c| Case { lateral: Lateral::NeverReverse, ..*c }), ("wrong way", |c| Case { lateral: Lateral::WrongWay, ..*c })];
+
+fn read_file(variable: &str) -> serde_json::Value {
+    serde_json::from_str(&std::fs::read_to_string(std::env::var(variable).expect(variable)).unwrap()).unwrap()
+}
+
+/// The row as it reads back from a file.
+fn through_text(row: &serde_json::Value) -> serde_json::Value {
+    serde_json::from_str(&row.to_string()).unwrap()
+}
+
 /// Flies `cases` four times (as they are, half step, two broken logics), judges
-/// checks 2, 3 and 4 and stores all in C136_OUT. When the time is over no further
-/// flight starts and what there is is stored without a verdict.
-fn fly_and_judge(w: &Entries, cases: &[Case]) {
+/// checks 2, 3 and 4 and stores all in C136_OUT. Rows that `stored` already holds
+/// are taken from there and not flown. When the time is over no further flight
+/// starts and what there is is stored without a verdict.
+fn fly_and_judge(w: &Entries, cases: &[Case], stored: &serde_json::Value, longest: u64) {
     let out = std::env::var("C136_OUT").expect("C136_OUT");
     let clock = std::time::Instant::now();
+    let numbered: Vec<(usize, &Case)> = cases.iter().enumerate().collect();
     let note = "NOT REVIEWED, NOT VALIDATED, simulated: bounds, not probabilities; body only, no flaps";
     let write = |v: serde_json::Value| std::fs::write(&out, serde_json::to_string(&v).unwrap()).unwrap();
-    let kinds: [(&str, fn(&Case) -> Case); 4] = [("plain", |c| *c), ("half step", |c| Case { steps: 2 * c.steps, ..*c }), ("never reverses", |c| Case { lateral: Lateral::NeverReverse, ..*c }), ("wrong way", |c| Case { lateral: Lateral::WrongWay, ..*c })];
     let mut sets = serde_json::Map::new();
     let mut read = Vec::new();
-    for (name, change) in kinds {
-        let rows = in_parallel_on(CORES, cases, |c| (clock.elapsed().as_secs() < LONGEST).then(|| w.row(&change(c))));
+    for (name, change) in KINDS {
+        let rows = in_parallel_on(CORES, &numbered, |(i, c)| {
+            let known = &stored["sets"][name][*i];
+            if !known.is_null() { return Some(known.clone()) }
+            (clock.elapsed().as_secs() < longest).then(|| w.row(&change(c)))
+        });
         let complete = rows.iter().all(Option::is_some);
         read.push(rows.iter().map(|r| r.as_ref().and_then(Flown::read)).collect::<Vec<_>>());
         sets.insert(name.into(), serde_json::json!(rows));
@@ -160,12 +181,116 @@ fn fly_and_judge(w: &Entries, cases: &[Case]) {
     println!("check 3: {} not passing, {fresh} of them outside every tenth case of this list", missed.len());
 }
 
+fn second_version(w: &Entries) -> Vec<Case> {
+    w.main_cases().into_iter().map(|c| Case { version: Version::Second, ..c }).collect()
+}
+
+/// For each case the first one in the list with the same track: the track knows
+/// the entry mass only, not the ship's name or centre of mass (ruling 108).
+fn first_alike(w: &Entries, cases: &[Case]) -> Vec<usize> {
+    let alike = |a: &Case, b: &Case| w.masses[a.mass].entry == w.masses[b.mass].entry && Case { mass: 0, ..*a } == Case { mass: 0, ..*b };
+    cases.iter().map(|c| cases.iter().position(|d| alike(c, d)).unwrap()).collect()
+}
+
+#[test]
+fn the_960_cases_are_800_tracks() {
+    let w = Entries::load();
+    let first = first_alike(&w, &w.main_cases());
+    let twice: Vec<usize> = (0..first.len()).filter(|i| first[*i] != *i).collect();
+    assert_eq!((first.len(), twice.len()), (960, 160));
+    // both of a pair are development cases, or neither is
+    assert!(twice.iter().all(|i| i - first[*i] == 480 && i % DEVELOPMENT == first[*i] % DEVELOPMENT));
+}
+
+/// Cases with the same track must have the same `result`, to the last digit.
+fn assert_twins_agree(first: &[usize], rows: &serde_json::Value, name: &str) {
+    for (i, j) in first.iter().enumerate().filter(|(i, j)| i != *j) {
+        let both = [&rows[i], &rows[*j]];
+        if both.iter().all(|r| !r.is_null()) {
+            assert!(!both[0]["result"].is_null() && both[0]["result"] == both[1]["result"], "{name}: {i} and {j}");
+        }
+    }
+}
+
+/// Flies what the stopped run of the second version (C136_STORED) lacks and judges
+/// all four sets together (ruling 108, section 3). First twelve stored flights are
+/// flown again and must be the same to the last digit. C136_OUT must be a new file.
+#[test]
+#[ignore = "formal run: completes the stopped one (ruling 108)"]
+fn complete_the_second_version() {
+    assert!(SECOND_IS_FINAL, "the second version is not final");
+    let out = std::env::var("C136_OUT").expect("C136_OUT");
+    assert!(!std::path::Path::new(&out).exists(), "{out} exists: not overwritten");
+    let clock = std::time::Instant::now();
+    let stored = read_file("C136_STORED");
+    let w = Entries::load();
+    let cases = second_version(&w);
+    let never = stored["sets"]["never reverses"].as_array().unwrap();
+    let flown = |i: &usize| !never[*i].is_null();
+    let ends = [(0..never.len()).find(flown).unwrap(), (0..never.len()).rev().find(flown).unwrap()];
+    let again: Vec<(usize, usize)> = (0..10).map(|i| (0, i * 97)).chain(ends.map(|i| (2, i))).collect();
+    let same = in_parallel_on(CORES, &again, |(k, i)| through_text(&w.row(&KINDS[*k].1(&cases[*i]))) == stored["sets"][KINDS[*k].0][*i]);
+    println!("flown again (set, case): {again:?}, the same: {same:?}, {} s", clock.elapsed().as_secs());
+    assert!(same.iter().all(|s| *s), "not the stored flights");
+    let first = first_alike(&w, &cases);
+    for (name, _) in KINDS {
+        assert_twins_agree(&first, &stored["sets"][name], name);
+    }
+    fly_and_judge(&w, &cases, &stored, LONGEST_COMPLETION - clock.elapsed().as_secs());
+    let merged = read_file("C136_OUT");
+    for (name, _) in KINDS {
+        assert_twins_agree(&first, &merged["sets"][name], name);
+    }
+    println!("flights with the same track agree");
+}
+
+/// Report only: the main cases with the base pressure, and with the guidance using
+/// the other end of both C_N and C_A than the simulation (method, sections 3, 4).
+fn report_only_sets(w: &Entries) -> [(&'static str, Vec<Case>); 2] {
+    let cases = second_version(w);
+    [
+        ("base pressure", cases.iter().map(|c| Case { base_pressure: true, ..*c }).collect()),
+        ("crossed ends", cases.iter().map(|c| Case { onboard: c.upper.map(|u| !u), ..*c }).collect()),
+    ]
+}
+
+#[test]
+fn report_only_sets_differ_from_the_main_cases_as_written() {
+    let w = Entries::load();
+    let [(_, base), (_, crossed)] = report_only_sets(&w);
+    assert!(base.len() == 960 && base.iter().all(|c| c.base_pressure && c.onboard == c.upper));
+    assert!(crossed.len() == 960 && crossed.iter().all(|c| !c.base_pressure && c.onboard[0] != c.upper[0] && c.onboard[1] != c.upper[1]));
+}
+
+/// Flown once, no verdict, only when check 4 has passed in C136_STORED (ruling 108).
+#[test]
+#[ignore = "formal run, report only: after check 4 has passed (ruling 108)"]
+fn base_pressure_and_crossed_ends() {
+    let judged = read_file("C136_STORED");
+    assert!(judged["complete"] == true && judged["checks"]["check_4"]["pass"] == true, "check 4 has not passed");
+    let out = std::env::var("C136_OUT").expect("C136_OUT");
+    assert!(!std::path::Path::new(&out).exists(), "{out} exists: not overwritten");
+    let clock = std::time::Instant::now();
+    let w = Entries::load();
+    let mut sets = serde_json::Map::new();
+    let mut complete = true;
+    for (name, cases) in report_only_sets(&w) {
+        let rows = in_parallel_on(CORES, &cases, |c| (clock.elapsed().as_secs() < LONGEST_REPORT_ONLY).then(|| w.row(c)));
+        complete &= rows.iter().all(Option::is_some);
+        sets.insert(name.into(), serde_json::json!(rows));
+        let note = "NOT REVIEWED, NOT VALIDATED, simulated, REPORT ONLY: bounds, not probabilities; body only, no flaps";
+        std::fs::write(&out, serde_json::json!({ "note": note, "complete": complete && sets.len() == 2, "sets": sets }).to_string()).unwrap();
+        println!("{name}: {} s, complete: {complete}", clock.elapsed().as_secs());
+    }
+    assert!(complete, "the time is over: stored as it is");
+}
+
 /// All 960 main cases with checks 2, 3 and 4, first version.
 #[test]
 #[ignore = "formal run (ruling 104)"]
 fn all_main_cases() {
     let w = Entries::load();
-    fly_and_judge(&w, &w.main_cases());
+    fly_and_judge(&w, &w.main_cases(), &serde_json::Value::Null, LONGEST);
 }
 
 /// All 960 main cases with the second version; runs only when it is final. Check
@@ -175,8 +300,8 @@ fn all_main_cases() {
 fn all_main_cases_second_version() {
     assert!(SECOND_IS_FINAL, "the second version is not final");
     let w = Entries::load();
-    let cases: Vec<Case> = w.main_cases().into_iter().map(|c| Case { version: Version::Second, ..c }).collect();
-    fly_and_judge(&w, &cases);
+    let cases = second_version(&w);
+    fly_and_judge(&w, &cases, &serde_json::Value::Null, LONGEST);
 }
 
 /// The 96 development cases with the second version (ruling 105, section 4).
@@ -186,5 +311,5 @@ fn development_cases() {
     let w = Entries::load();
     let cases: Vec<Case> = w.main_cases().into_iter().step_by(DEVELOPMENT).map(|c| Case { version: Version::Second, ..c }).collect();
     assert_eq!(cases.len(), 96);
-    fly_and_judge(&w, &cases);
+    fly_and_judge(&w, &cases, &serde_json::Value::Null, LONGEST);
 }
