@@ -12,6 +12,7 @@ use crate::mission::ascent::Command;
 use crate::mission::attitude_flight::{Reference, Setup};
 use crate::mission::booster::Phase;
 use crate::physics::BodyState;
+use nalgebra::Vector3;
 
 /// Halvings of the bracket: 60 bring any bracket to rounding.
 const HALVINGS: u32 = 60;
@@ -32,11 +33,17 @@ pub struct AtCutoff {
     pub largest_alpha: f64,
 }
 
+/// `try_follow` without looking on the way.
+pub fn try_to_cutoff(setup: &Setup, booster_propellant: f64, dt: f64) -> Result<Option<AtCutoff>, InputError> {
+    try_follow(setup, booster_propellant, dt, |_, _, _| {})
+}
+
 /// Flies `setup` with an ideal attitude to the cutoff speed of its programme
 /// in steps of `dt` [s]. A step ends at the tip time, and the whole step before
 /// it is flown upright: a jump inside a step would leave an error of first order
-/// in `dt`. None when it falls back or never gets there.
-pub fn try_to_cutoff(setup: &Setup, booster_propellant: f64, dt: f64) -> Result<Option<AtCutoff>, InputError> {
+/// in `dt`. `see` gets the time, the state and the axis after every step. None
+/// when it falls back or never gets there.
+pub fn try_follow(setup: &Setup, booster_propellant: f64, dt: f64, mut see: impl FnMut(f64, &BodyState, &Vector3<f64>)) -> Result<Option<AtCutoff>, InputError> {
     positive("dt", dt)?;
     positive("booster_propellant", booster_propellant)?;
     let mut s = setup.ascent.try_held(&setup.pad, setup.empty_stack + booster_propellant, 0.0)?;
@@ -75,6 +82,7 @@ pub fn try_to_cutoff(setup: &Setup, booster_propellant: f64, dt: f64) -> Result<
             clear = Some((t, speed));
         }
         let axis = setup.try_reference(t, &local, clear.map(|c| c.1))?;
+        see(t, &s, &axis);
         if axis.angle(&local.ground_velocity) < f64::EPSILON.sqrt() {
             largest = largest.max(axis.angle(&air.velocity_eci));
         }

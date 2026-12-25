@@ -5,7 +5,8 @@
 //! Pass (fixed before the first run):
 //!  1. every ending has its own verdict; trim that ran out counts before
 //!     "outside the tables", and exactly the limit counts as run out; a flight
-//!     "outside the tables" is never "passed";
+//!     "outside the tables" is never "passed"; with trim run out the other
+//!     ending is still named;
 //!  2. the gathered numbers of three hand-written cycles are the ones worked
 //!     out by hand;
 //!  3. a sound made-up flight passes with a light Ship and is `NoOrbit` with a
@@ -21,7 +22,7 @@ mod booster_stage;
 #[path = "../support/made_up_stack.rs"]
 mod made_up_stack;
 
-use ascent_outcome::{add, blank, try_fly, verdict, Limits, Outcome, Verdict};
+use ascent_outcome::{add, also, blank, try_fly, verdict, Limits, Outcome, Verdict};
 use booster_stage::ship_start;
 use made_up_stack::{aero, setup, FULL, RAD, SLOPE, TURN};
 use nalgebra::{Vector2, Vector3};
@@ -52,6 +53,9 @@ fn every_ending_has_its_own_verdict() {
     for (outcome, wanted) in cases {
         assert_eq!(verdict(&outcome, 126e3), wanted, "{outcome:?}");
     }
+    assert_eq!(also(&o(Some(Ending::OutsideTables), 1.2, None)), Some(Ending::OutsideTables));
+    assert_eq!(also(&o(Some(Ending::OutsideTables), 0.9, None)), None);
+    assert_eq!(also(&o(Some(Ending::HotStaging), 1.2, None)), None);
 }
 
 #[test]

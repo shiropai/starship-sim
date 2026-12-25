@@ -492,3 +492,7 @@ path = "../tests/checkpoints/C111_cases.rs"
 [[test]]
 name = "C111_outcome"
 path = "../tests/checkpoints/C111_outcome.rs"
+
+[[test]]
+name = "C111_screen"
+path = "../tests/checkpoints/C111_screen.rs"

@@ -305,6 +305,13 @@ fn angle_of_attack(v: &Vector3<f64>) -> Vector2<f64> {
     if size > 0.0 { across * (crate::math::atan2(size, v.x).to_degrees() / size) } else { Vector2::zeros() }
 }
 
+/// Body axes with x̂ along `axis` (unit) and ẑ as close to up × along as it can
+/// be: exactly that when the axis lies in the launch plane.
+fn body_axes(axis: &Vector3<f64>, local: &Local) -> Matrix3<f64> {
+    let y = local.up.cross(&local.along).cross(axis).normalize();
+    Matrix3::from_columns(&[*axis, y, axis.cross(&y)])
+}
+
 /// Force [N] across the axis (pitch, yaw) and moments [N m]: roll, and the ones
 /// that turn the nose towards ŷ and ẑ.
 struct Across {
@@ -322,11 +329,37 @@ impl AttitudeFlight {
         let held = setup.ascent.try_held(&setup.pad, setup.empty_stack + booster_propellant, 0.0)?;
         let air = setup.try_air(0.0, &held)?;
         let local = setup.try_local(0.0, &held, &air)?;
-        let axes = Matrix3::from_columns(&[local.up, local.along, local.up.cross(&local.along)]);
+        let axes = body_axes(&local.up, &local);
         let q = UnitQuaternion::from_rotation_matrix(&Rotation3::from_matrix_unchecked(axes)).into_inner();
         // it turns with the Earth until release
         let w = axes.transpose() * Vector3::new(0.0, 0.0, WGS84_OMEGA);
         Ok(Self { setup, state: BodyState { q, w, ..held }, phase: Phase::Rising, clear_speed: None, actuators: [ActuatorState::default(); 3], waiting: Vector3::zeros(), cycles: 0, ending: None })
+    }
+
+    /// Height above the geoid [m] of a state at time `t` [s].
+    pub fn try_height(&self, t: f64, state: &BodyState) -> Result<f64, InputError> {
+        Ok(self.setup.try_air(t, state)?.at.height)
+    }
+
+    /// Speed of sound [m/s] there.
+    pub fn try_speed_of_sound(&self, t: f64, state: &BodyState) -> Result<f64, InputError> {
+        Ok(self.setup.try_air(t, state)?.at.speed_of_sound)
+    }
+
+    /// What a cycle would see at time `t` [s] with this position, speed and mass
+    /// and the axis exactly along `axis`, engines still, in the wind with `gusts`:
+    /// the static picture for choosing the gusts, not a flight. None outside the
+    /// tables. This moves the flight there: keep one for this purpose only.
+    pub fn try_static(&mut self, t: f64, state: &BodyState, axis: &Vector3<f64>, gusts: Vec<GustShape>) -> Result<Option<Cycle>, InputError> {
+        non_negative("t", t)?;
+        self.setup.gusts = gusts;
+        let local = self.setup.try_local(t, state, &self.setup.try_air(t, state)?)?;
+        let q = UnitQuaternion::from_rotation_matrix(&Rotation3::from_matrix_unchecked(body_axes(axis, &local))).into_inner();
+        self.state = BodyState { q, w: Vector3::zeros(), ..*state };
+        self.phase = Phase::Pitching;
+        self.cycles = (t / self.setup.law.period).round() as u64;
+        self.actuators = [ActuatorState::default(); 3];
+        Ok(self.try_cycle()?.map(|c| c.1))
     }
 
     pub fn time(&self) -> f64 {

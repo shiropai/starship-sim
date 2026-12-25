@@ -98,6 +98,19 @@ impl StackSegment {
 }
 
 impl StackAero {
+    /// Largest angle of attack [deg] the tables hold at `mach`; None above the
+    /// last Mach number.
+    pub fn widest(&self, mach: f64) -> Option<f64> {
+        let ends = |s: &StackSegment| s.body.axes.iter().map(|a| a[a.len() - 1]).collect::<Vec<_>>();
+        let (slow, wide, main) = (ends(&self.slow), ends(&self.wide), ends(&self.main));
+        match mach {
+            m if m < self.slow_below => Some(slow[1]),
+            m if m <= wide[0] => Some(wide[1]),
+            m if m <= main[0] => Some(main[1]),
+            _ => None,
+        }
+    }
+
     /// Force and moment at `mach` for the angle of attack `alpha` [deg]
     /// (pitch, yaw) with the constant `offset` of the body coefficient. None
     /// outside the tables.

@@ -95,6 +95,12 @@ pub fn try_fly(flight: &mut AttitudeFlight, l: &Limits, start: &ShipStart, ship:
     Ok(Outcome { ending: flight.ending(), ship_mass, ..o })
 }
 
+/// What else happened in a flight whose trim ran out: how it ended when that was
+/// not hot staging. Listed beside the verdict.
+pub fn also(o: &Outcome) -> Option<Ending> {
+    o.ending.filter(|e| o.trim_share >= 1.0 && *e != Ending::HotStaging)
+}
+
 /// Conditions 3 and 4 of the method for a Ship of dry mass `dry` [kg]. Trim that
 /// ran out comes first: what follows in such a flight has no meaning.
 pub fn verdict(o: &Outcome, dry: f64) -> Verdict {
