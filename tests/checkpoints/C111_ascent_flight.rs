@@ -16,83 +16,33 @@
 //!  3. with the centre of mass off the axis the engines settle at the
 //!     deflection called `trim`, within 2 %;
 //!  4. the sound controller reaches hot staging in a gust; the three broken ones
-//!     (wrong sign, half of the aerodynamic term, 0.1 deg/s) do not, or miss the
-//!     attitude by more than ten times as much. Falling back to the height of
+//!     (wrong sign, half of the aerodynamic term, 0.1 deg/s) hit the ground or
+//!     miss the attitude by more than ten times as much. `OutsideTables` does
+//!     not count as broken: it means "not known" (tightened by the supervisor's
+//!     review of 2026-12-25). Falling back to the height of
 //!     the pad ends a flight as `HitGround` (added after the first run, in which
 //!     a broken controller flew into the ground and the air model refused the
-//!     height; the condition of this check is unchanged);
+//!     height; this did not loosen the check);
 //!  5. halving the step changes the largest attitude error by less than 1 %;
 //!  6. a stream outside the tables ends the flight as `OutsideTables`; a setup
-//!     with impossible numbers is refused.
+//!     with impossible numbers is refused;
+//!  7. `aero_share` on the pad equals the ratio worked out by hand within 0.1 %.
 //! NOT covered: margins (D-116), changing inertia (D-27), wind envelopes, the
 //! ranges of the method, any trajectory of the real vehicle.
 
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
+#[path = "../support/made_up_stack.rs"]
+mod made_up_stack;
 
-use booster_stage::{ascent, engine_count, environment, pad2, programme, LIFTOFF_JD};
+use booster_stage::engine_count;
+use made_up_stack::{aero, constant, mass, setup, FULL, RAD, SLOPE, STATION, TURN, VERTICAL};
 use nalgebra::{Vector2, Vector3};
-use starship_core::aero::stack::{FlapPair, StackAero, StackSegment};
 use starship_core::aero::table::CoeffTable;
 use starship_core::check::InputError;
-use starship_core::gnc::attitude::Actuator;
-use starship_core::mission::ascent::{Ascent, Command};
-use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Damping, Ending, Gimbal, GustShape, Law, MassProperties, Nominal, Reference, Setup, Truth};
-use starship_core::mission::programme::{LowSpeed, ThrottleLaw};
-
-const FULL: f64 = 3.65e6;
-const EMPTY: f64 = 2.0e6;
-const LENGTH: f64 = 124.0;
-const STATION: f64 = 95.0;
-const SLOPE: f64 = 4.0;
-const RAD: f64 = std::f64::consts::PI / 180.0;
-
-fn constant(v: f64) -> CoeffTable {
-    CoeffTable::new(vec![vec![0.0, 1.0]], vec![v, v])
-}
-
-/// Force of `slope` per radian at STATION, up to `widest` deg.
-fn aero(slope: f64, widest: f64) -> StackAero {
-    let axes = || vec![vec![0.0, 6.0], vec![0.0, widest]];
-    let line = |s: f64| CoeffTable::new(axes(), vec![0.0, s * widest * RAD, 0.0, s * widest * RAD]);
-    let segment = StackSegment { body: line(slope), body_station: CoeffTable::new(axes(), vec![STATION; 4]), flaps: Vec::<FlapPair>::new() };
-    StackAero { main: segment.clone(), wide: segment.clone(), slow: segment, slow_below: 0.3 }
-}
-
-fn mass(offset: f64) -> MassProperties {
-    let line = |empty: f64, full: f64| CoeffTable::new(vec![vec![0.0, FULL]], vec![empty, full]);
-    MassProperties { centre: line(80.0, 48.0), across: line(1.2e9, 6.0e9), along: line(1.0e7, 5.0e7), offset: constant(offset) }
-}
-
-/// A flight that rises straight up unless `reference` says otherwise.
-fn setup(slope: f64, reference: Reference) -> Setup {
-    let stage = ascent().stage.clone();
-    let actuator = Actuator { frequency: 18.0, damping: 0.5, rate_limit: 5.0 * RAD, angle_limit: 10.5 * RAD };
-    let slopes = |v: f64| [constant(v), constant(v)];
-    Setup {
-        ascent: Ascent::new(environment(7), stage, LIFTOFF_JD),
-        programme: programme(ThrottleLaw::HoldAcceleration(18.0), LowSpeed::Vertical),
-        reference,
-        engine_count: engine_count(),
-        pad: pad2(),
-        empty_stack: EMPTY,
-        truth: Truth {
-            aero: aero(slope, 180.0),
-            aero_offset: Vector2::zeros(),
-            mass: mass(0.0),
-            offset_direction: Vector2::zeros(),
-            misalignment: Vector2::zeros(),
-            damping: Damping { by_arm: Vector2::zeros(), by_length: Vector2::zeros(), length: LENGTH, mach: [0.3, 1.3] },
-            gimbal: Gimbal { engines: 13, engines_after_meco: 3, roll_arm: 2.0, roll_arm_after_meco: 0.86, pivot: 1.5, actuator },
-        },
-        nominal: Nominal { slope: slopes(slope), slope_moment: slopes(slope * STATION), mass: mass(0.0), pivot: 1.5 },
-        law: Law { omega: 0.8, zeta: 0.9, load_relief: 0.0, gain_factor: Vector2::new(1.0, 1.0), period: 0.02, substeps: 1 },
-        gust: None,
-    }
-}
-
-const VERTICAL: Reference = Reference::GravityTurn { time: 1e9, angle: 0.0 };
-const TURN: Reference = Reference::GravityTurn { time: 12.0, angle: 0.03 };
+use starship_core::mission::ascent::Command;
+use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Ending, GustShape, Setup};
+use starship_core::mission::programme::ThrottleLaw;
 
 /// 20 m/s over 1 km from 3 km on.
 fn gust(east: f64, north: f64) -> GustShape {
@@ -189,7 +139,8 @@ fn sound_controller_arrives_and_broken_ones_do_not() {
     let fails = |s: Setup, name: &str| {
         let (cycles, flight) = fly(s, 400.0);
         let missed = late(&cycles);
-        assert!(flight.ending() != Some(Ending::HotStaging) || missed > 10.0 * sound, "{name}: {:?}, {} deg", flight.ending(), missed / RAD);
+        println!("{name}: {:?}, {} deg, sound {} deg", flight.ending(), missed / RAD, sound / RAD);
+        assert!(flight.ending() == Some(Ending::HitGround) || missed > 10.0 * sound, "{name}: {:?}, {} deg", flight.ending(), missed / RAD);
     };
     let mut wrong = base();
     wrong.law.gain_factor.x = -1.0;
@@ -232,4 +183,21 @@ fn outside_the_tables_and_impossible_setups() {
     assert_eq!(refused(&|s| s.truth.gimbal.engines = 34), Some(InputError::OutOfDomain("engines that swing")));
     assert_eq!(refused(&|s| s.truth.gimbal.engines_after_meco = 4), Some(InputError::OutOfDomain("engines that swing")));
     assert_eq!(refused(&|s| s.truth.misalignment.x = f64::NAN), Some(InputError::NotFinite("misalignment")));
+}
+
+#[test]
+fn share_of_the_air_is_the_one_worked_out_by_hand() {
+    let mut s = setup(SLOPE, VERTICAL);
+    s.programme.throttle = ThrottleLaw::HoldAcceleration(14.0);
+    let area = s.ascent.stage.reference_area;
+    let first = fly(s, 0.02).0.remove(0);
+    // centre of mass 48 m, force at 95 m, pivot at 1.5 m; the wind alone blows
+    let alpha = first.alpha.norm() * RAD;
+    let air = SLOPE * alpha * first.dynamic_pressure * area * (95.0 - 48.0);
+    // 14 m/s2 on 5,650 t; 13 of the engines swing by 10.5 deg. The axial force
+    // of the wind (below 0.01 % of the thrust) is left out.
+    let control = 14.0 * 5.65e6 * 13.0 / f64::from(engine_count()) * (48.0 - 1.5) * (10.5 * RAD).sin();
+    assert!(alpha > 1.0 && first.dynamic_pressure > 0.1, "{first:?}");
+    println!("share {} by hand {}", first.aero_share, air / control);
+    assert!((first.aero_share / (air / control) - 1.0).abs() < 1e-3);
 }

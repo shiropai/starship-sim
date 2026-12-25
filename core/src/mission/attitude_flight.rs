@@ -193,17 +193,17 @@ pub struct AttitudeFlight {
 }
 
 /// Directions and speeds at one evaluation.
-struct Local {
-    up: Vector3<f64>,
-    along: Vector3<f64>,
-    ground_velocity: Vector3<f64>,
+pub(crate) struct Local {
+    pub(crate) up: Vector3<f64>,
+    pub(crate) along: Vector3<f64>,
+    pub(crate) ground_velocity: Vector3<f64>,
 }
 
 /// Engines at one evaluation: throttle, number, thrust of one [N], and those
 /// that swing with their arm for roll.
-struct Engines {
-    throttle: f64,
-    running: u32,
+pub(crate) struct Engines {
+    pub(crate) throttle: f64,
+    pub(crate) running: u32,
     each: f64,
     swinging: f64,
     roll_arm: f64,
@@ -239,7 +239,7 @@ impl Setup {
         Ok(())
     }
 
-    fn try_local(&self, t: f64, s: &BodyState, air: &AirRelative) -> Result<Local, InputError> {
+    pub(crate) fn try_local(&self, t: f64, s: &BodyState, air: &AirRelative) -> Result<Local, InputError> {
         let era = self.ascent.try_era(t)?;
         let axes = enu_to_ecef(&air.position);
         let (sin_az, cos_az) = (crate::math::sin(self.programme.azimuth), crate::math::cos(self.programme.azimuth));
@@ -251,7 +251,7 @@ impl Setup {
     }
 
     /// The air with the gust added.
-    fn try_air(&self, t: f64, s: &BodyState) -> Result<AirRelative, InputError> {
+    pub(crate) fn try_air(&self, t: f64, s: &BodyState) -> Result<AirRelative, InputError> {
         let era = self.ascent.try_era(t)?;
         let air = self.ascent.air.try_relative(&s.r, &s.v, era, &Vector3::zeros())?;
         let Some(gust) = &self.gust else { return Ok(air) };
@@ -259,7 +259,7 @@ impl Setup {
         Ok(AirRelative { velocity_eci: air.velocity_eci - extra, ..air })
     }
 
-    fn try_engines(&self, s: &BodyState, air: &AirRelative, phase: Phase) -> Result<Engines, InputError> {
+    pub(crate) fn try_engines(&self, s: &BodyState, air: &AirRelative, phase: Phase) -> Result<Engines, InputError> {
         let (stage, g) = (&self.ascent.stage, &self.truth.gimbal);
         let after = matches!(phase, Phase::AfterCutoff { .. });
         let running = if after { self.programme.engines_after_meco } else { self.engine_count };
@@ -273,7 +273,7 @@ impl Setup {
     }
 
     /// Direction the long axis is told to take (ECI, unit).
-    fn try_reference(&self, t: f64, local: &Local, clear_speed: Option<f64>) -> Result<Vector3<f64>, InputError> {
+    pub(crate) fn try_reference(&self, t: f64, local: &Local, clear_speed: Option<f64>) -> Result<Vector3<f64>, InputError> {
         let tipped = |from_vertical: f64| crate::math::sin(from_vertical) * local.along + crate::math::cos(from_vertical) * local.up;
         match self.reference {
             Reference::Table => {
