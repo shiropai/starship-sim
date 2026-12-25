@@ -155,6 +155,9 @@ fn fly_and_judge(w: &Entries, cases: &[Case]) {
     let checks = verdicts(&read[0], &read[1], &read[2], &read[3]);
     write(serde_json::json!({ "note": note, "complete": true, "checks": checks, "sets": sets }));
     println!("{checks}");
+    let missed = checks["check_3"]["cases_not_passing"].as_array().unwrap();
+    let fresh = missed.iter().filter(|i| i.as_u64().unwrap() as usize % DEVELOPMENT != 0).count();
+    println!("check 3: {} not passing, {fresh} of them outside every tenth case of this list", missed.len());
 }
 
 /// All 960 main cases with checks 2, 3 and 4, first version.
@@ -163,6 +166,17 @@ fn fly_and_judge(w: &Entries, cases: &[Case]) {
 fn all_main_cases() {
     let w = Entries::load();
     fly_and_judge(&w, &w.main_cases());
+}
+
+/// All 960 main cases with the second version; runs only when it is final. Check
+/// 3 is also counted for the 864 cases not used in the development.
+#[test]
+#[ignore = "formal run: only after the review of the final program (ruling 106)"]
+fn all_main_cases_second_version() {
+    assert!(SECOND_IS_FINAL, "the second version is not final");
+    let w = Entries::load();
+    let cases: Vec<Case> = w.main_cases().into_iter().map(|c| Case { version: Version::Second, ..c }).collect();
+    fly_and_judge(&w, &cases);
 }
 
 /// The 96 development cases with the second version (ruling 105, section 4).
