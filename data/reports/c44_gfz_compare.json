@@ -201,5 +201,674 @@
   "identical": 23,
   "differs": 0,
   "missing_in_gfz": 0
+ },
+ "d111": {
+  "note": "D-111: GFZ download of manifest_d111.yaml. flights: NRLMSISE-00 inputs of every data/entry.yaml space_weather day recomputed from the stored GFZ rows (f107 observed F10.7 of the previous day, ap daily Ap, f107a mean observed F10.7 over the 81 days centred on the day, days without a value left out), with entry.yaml and CelesTrak F10.7_OBS_CENTER81 of the same day. d104_window: the CelesTrak rows of sw_rows_d104.csv against GFZ, predicted rows apart. gfz_downloads: the D-110 rows against this download.",
+  "gfz_source": {
+   "url": "https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_Ap_SN_F107_since_1932.txt",
+   "retrieved": "2026-12-25T02:14:00Z",
+   "sha256": "06ff8654ca5805321d166bb94b9116756ec9809470d404d6719808fff2819884"
+  },
+  "flights": [
+   {
+    "flight": "flight7",
+    "msis_day": "2025-01-16",
+    "f107": 173.5,
+    "ap": 14,
+    "f107a": 193.303,
+    "f107a_sum": 15270.9,
+    "observed_days": 79,
+    "missing_days": [
+     "2025-02-12",
+     "2025-02-17"
+    ],
+    "entry_yaml": {
+     "f107": 173.5,
+     "f107a": 193.3,
+     "ap": 14
+    },
+    "celestrak_center81": {
+     "value": 192.8,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": -0.503
+    }
+   },
+   {
+    "flight": "flight8",
+    "msis_day": "2025-03-06",
+    "f107": 156.5,
+    "ap": 6,
+    "f107a": 173.386,
+    "f107a_sum": 13697.5,
+    "observed_days": 79,
+    "missing_days": [
+     "2025-02-12",
+     "2025-02-17"
+    ],
+    "entry_yaml": {
+     "f107": 156.5,
+     "f107a": 173.4,
+     "ap": 6
+    },
+    "celestrak_center81": {
+     "value": 173.4,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": 0.014
+    }
+   },
+   {
+    "flight": "flight9",
+    "msis_day": "2025-05-27",
+    "f107": 132.9,
+    "ap": 14,
+    "f107a": 136.765,
+    "f107a_sum": 11078,
+    "observed_days": 81,
+    "missing_days": [],
+    "entry_yaml": {
+     "f107": 132.9,
+     "f107a": 136.8,
+     "ap": 14
+    },
+    "celestrak_center81": {
+     "value": 136.8,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": 0.035
+    }
+   },
+   {
+    "flight": "flight10",
+    "msis_day": "2025-08-27",
+    "f107": 202.3,
+    "ap": 6,
+    "f107a": 155.389,
+    "f107a_sum": 12586.5,
+    "observed_days": 81,
+    "missing_days": [],
+    "entry_yaml": {
+     "f107": 202.3,
+     "f107a": 155.4,
+     "ap": 6
+    },
+    "celestrak_center81": {
+     "value": 155.4,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": 0.011
+    }
+   },
+   {
+    "flight": "flight10_liftoff",
+    "msis_day": "2025-08-26",
+    "f107": 174.9,
+    "ap": 7,
+    "f107a": 155.673,
+    "f107a_sum": 12609.5,
+    "observed_days": 81,
+    "missing_days": [],
+    "entry_yaml": {
+     "f107": 174.9,
+     "f107a": 155.7,
+     "ap": 7
+    },
+    "celestrak_center81": {
+     "value": 155.7,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": 0.027
+    }
+   },
+   {
+    "flight": "flight11",
+    "msis_day": "2025-10-14",
+    "f107": 141.4,
+    "ap": 7,
+    "f107a": 144.333,
+    "f107a_sum": 11691,
+    "observed_days": 81,
+    "missing_days": [],
+    "entry_yaml": {
+     "f107": 141.4,
+     "f107a": 144.3,
+     "ap": 7
+    },
+    "celestrak_center81": {
+     "value": 144.3,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": -0.033
+    }
+   },
+   {
+    "flight": "flight11_liftoff",
+    "msis_day": "2025-10-13",
+    "f107": 142.5,
+    "ap": 21,
+    "f107a": 145.074,
+    "f107a_sum": 11751,
+    "observed_days": 81,
+    "missing_days": [],
+    "entry_yaml": {
+     "f107": 142.5,
+     "f107a": 145.1,
+     "ap": 21
+    },
+    "celestrak_center81": {
+     "value": 145.1,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": 0.026
+    }
+   },
+   {
+    "flight": "flight12",
+    "msis_day": "2026-05-22",
+    "f107": 117.9,
+    "ap": 4,
+    "f107a": 131.228,
+    "f107a_sum": 10498.2,
+    "observed_days": 80,
+    "missing_days": [
+     "2026-05-09"
+    ],
+    "entry_yaml": {
+     "f107": 117.9,
+     "f107a": 131.2,
+     "ap": 4
+    },
+    "celestrak_center81": {
+     "value": 131.1,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": -0.127
+    }
+   },
+   {
+    "flight": "flight13",
+    "msis_day": "2026-07-24",
+    "f107": 147.6,
+    "ap": 7,
+    "f107a": 129.395,
+    "f107a_sum": 10481,
+    "observed_days": 81,
+    "missing_days": [],
+    "entry_yaml": {
+     "f107": 147.6,
+     "f107a": 129.4,
+     "ap": 7
+    },
+    "celestrak_center81": {
+     "value": 129.4,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": 0.005
+    }
+   },
+   {
+    "flight": "flight14",
+    "msis_day": "2026-09-28",
+    "f107": 97.4,
+    "ap": 3,
+    "f107a": 110.516,
+    "f107a_sum": 8951.8,
+    "observed_days": 81,
+    "missing_days": [],
+    "entry_yaml": {
+     "f107": 97.4,
+     "f107a": 110.5,
+     "ap": 3
+    },
+    "celestrak_center81": {
+     "value": 110.5,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": -0.016
+    }
+   },
+   {
+    "flight": "flight15",
+    "msis_day": "2026-11-14",
+    "f107": 119.3,
+    "ap": 3,
+    "f107a": 108.896,
+    "f107a_sum": 8820.6,
+    "observed_days": 81,
+    "missing_days": [],
+    "entry_yaml": {
+     "f107": 119.3,
+     "f107a": 108.9,
+     "ap": 3
+    },
+    "celestrak_center81": {
+     "value": 108.9,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
+     "minus_gfz": 0.004
+    }
+   }
+  ],
+  "d104_window": {
+   "file": "data/reference/space_weather/celestrak/sw_rows_d104.csv",
+   "days": [
+    {
+     "date": "2026-10-05",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-06",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-07",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-08",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-09",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-10",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-11",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-12",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-13",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-14",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-15",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-16",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-17",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-18",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-19",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-20",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-21",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-22",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-23",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-24",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-25",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-26",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-27",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-28",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-29",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-30",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-10-31",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-01",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-02",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-03",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-04",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-05",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-06",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-07",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-08",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-09",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-10",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-11",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-12",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-13",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-14",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-15",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-16",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-17",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-18",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-19",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-20",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-21",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-22",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-23",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-24",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-25",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-26",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-27",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-28",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-29",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-11-30",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-01",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-02",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-03",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-04",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-05",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-06",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-07",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-08",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-09",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-10",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-11",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-12",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-13",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-14",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-15",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-16",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-17",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-18",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-19",
+     "status": "identical",
+     "differences": []
+    },
+    {
+     "date": "2026-12-20",
+     "status": "celestrak_predicted",
+     "celestrak_type": "PRD",
+     "celestrak_f107": 87.8,
+     "gfz_f107": 82.1
+    },
+    {
+     "date": "2026-12-21",
+     "status": "celestrak_predicted",
+     "celestrak_type": "PRD",
+     "celestrak_f107": 87.8,
+     "gfz_f107": 84.4
+    },
+    {
+     "date": "2026-12-22",
+     "status": "celestrak_predicted",
+     "celestrak_type": "PRD",
+     "celestrak_f107": 82.7,
+     "gfz_f107": 87.4
+    },
+    {
+     "date": "2026-12-23",
+     "status": "celestrak_predicted",
+     "celestrak_type": "PRD",
+     "celestrak_f107": 82.7,
+     "gfz_f107": 87.9
+    },
+    {
+     "date": "2026-12-24",
+     "status": "celestrak_predicted",
+     "celestrak_type": "PRD",
+     "celestrak_f107": 82.7,
+     "gfz_f107": 92
+    }
+   ],
+   "summary": {
+    "days": 81,
+    "identical": 76,
+    "differs": 0,
+    "celestrak_predicted": 5,
+    "missing_in_gfz": 0
+   }
+  },
+  "gfz_downloads": {
+   "days": 23,
+   "differences": []
+  }
  }
 }

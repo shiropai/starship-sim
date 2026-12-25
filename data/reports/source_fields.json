@@ -1,6 +1,6 @@
 {
  "note": "C73 source-field report (D-61): report only, data files are not changed. field = explicit key; hint = found in the title by the rules in tools/c73_source_fields.mjs; missing = neither.",
- "total": 125,
+ "total": 126,
  "missing_counts": {
   "title": 0,
   "publisher": 6,
@@ -9,7 +9,7 @@
   "read": 57,
   "url_not_http": 0
  },
- "complete": 53,
+ "complete": 54,
  "sources": [
   {
    "file": "data/aero_analogs.yaml",
@@ -1026,6 +1026,33 @@
     "read": {
      "field": "read",
      "hint": null
+    }
+   },
+   "missing": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "id": "GFZ_KP_AP_F107",
+   "fields": {
+    "title": {
+     "field": "title",
+     "hint": null
+    },
+    "publisher": {
+     "field": "publisher",
+     "hint": null
+    },
+    "date": {
+     "field": null,
+     "hint": "2021"
+    },
+    "url": {
+     "field": "url",
+     "hint": null
+    },
+    "read": {
+     "field": null,
+     "hint": "2026-12-25"
     }
    },
    "missing": []
