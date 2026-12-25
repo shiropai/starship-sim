@@ -248,3 +248,121 @@ impl From<InputError> for crate::check::InputError {
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// C106 (D-27): variable-mass rotation. New types and functions only: the
+// fields of `BodyState` and `Loads`, and the signature and results of
+// `derivative` and `try_derivative`, are unchanged (more than ten files use
+// them; Duet.md D-27, 12/25 note).
+//
+// Source: F. O. Eke, "Dynamics of Variable Mass Systems", final technical
+// report of NASA grant NAG-2-4003, University of California, Davis,
+// NASA/CR-1998-208246, NTRS 19980210404, eq. (4.1), printed p. 41:
+//
+//   M = I·α + ω × I·ω + (ᴮdI/dt)·ω + ∫_B ρ [p × (ω × p)] (v_r·n) dS
+//
+// about the instantaneous mass centre, in the body frame B. Its assumptions
+// (p. 40-41): the internal flow is axisymmetric and has no whirl, so the
+// relative angular-momentum terms of eq. (3.12) vanish (eq. 3.17, p. 36).
+// (ᴮdI/dt)·ω is the −İω term; the surface integral is the jet damping moment
+// (p. 37, after eq. 3.18). For a circular exit of radius R with a uniform
+// v_r·n, eq. (4.10) p. 43 gives it as −ṁ[(ℓ² + R²/4)(ω_x b₁ + ω_y b₂) +
+// (R²/2) ω_z b₃] (ṁ < 0 while mass is lost, ℓ = distance from the mass
+// centre to the exit plane on the axis). `JetExit::try_damping_matrix` is
+// the same integral for an exit at any position and orientation:
+//   ṁ_out [ (|c|² E − c cᵀ) + (R²/4)(E + n nᵀ) ],
+// which reduces to eq. (4.10) for c = −ℓ b₃, n = b₃ (C106 checks this and
+// checks the matrix against a direct quadrature of the integral).
+// Translation is not changed: the thrust and any other force stay in
+// `Loads::force_eci`, as for `try_derivative`.
+
+/// Central inertia of a variable-mass body at one instant and its rate (C106).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct VaryingInertia {
+    /// Inertia about the instantaneous mass centre, body axes [kg·m²].
+    pub inertia: Matrix3<f64>,
+    /// Inverse of `inertia` [1/(kg·m²)].
+    pub inertia_inv: Matrix3<f64>,
+    /// Rate of `inertia` seen in the body frame, ᴮdI/dt [kg·m²/s] (Eke eq. 4.1).
+    pub inertia_dot: Matrix3<f64>,
+}
+
+impl VaryingInertia {
+    /// Checked constructor: finite, invertible inertia; the inverse is computed here.
+    pub fn try_new(inertia: Matrix3<f64>, inertia_dot: Matrix3<f64>) -> Result<Self, InputError> {
+        finite_all("inertia", inertia.as_slice())?;
+        finite_all("inertia_dot", inertia_dot.as_slice())?;
+        let inertia_inv = inertia.try_inverse().ok_or(InputError::OutOfDomain("inertia: singular"))?;
+        finite_result("inertia_inv", inertia_inv.as_slice())?;
+        Ok(Self { inertia, inertia_inv, inertia_dot })
+    }
+}
+
+/// A circular nozzle exit through which mass leaves the body (C106).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct JetExit {
+    /// Centre of the exit plane relative to the mass centre, body axes [m].
+    pub centre: Vector3<f64>,
+    /// Outward normal of the exit plane, body axes (normalised here; must be non-zero).
+    pub normal: Vector3<f64>,
+    /// Exit radius [m] (≥ 0).
+    pub radius: f64,
+}
+
+impl JetExit {
+    /// Checked exit: finite, radius ≥ 0, non-zero normal.
+    pub fn check(&self) -> Result<(), InputError> {
+        let (c, n) = (&self.centre, &self.normal);
+        finite_all("exit", &[c.x, c.y, c.z, n.x, n.y, n.z, self.radius])?;
+        if !(self.radius >= 0.0) {
+            return Err(InputError::OutOfDomain("exit.radius"));
+        }
+        if !(n.norm_squared() > 0.0) {
+            return Err(InputError::OutOfDomain("exit.normal"));
+        }
+        Ok(())
+    }
+
+    /// Jet damping matrix D with jet damping moment = −D ω for a mass outflow
+    /// rate `mdot_out` [kg/s] (> 0 while mass leaves; uniform v_r·n over the
+    /// exit). See the section comment for the formula and its source.
+    pub fn try_damping_matrix(&self, mdot_out: f64) -> Result<Matrix3<f64>, InputError> {
+        self.check()?;
+        finite_all("mdot_out", [mdot_out].iter())?;
+        let c = self.centre;
+        let n = self.normal / self.normal.norm();
+        let quarter_r2 = 0.5 * 0.5 * self.radius * self.radius;
+        let e = Matrix3::identity();
+        let d = (e * c.norm_squared() - c * c.transpose() + (e + n * n.transpose()) * quarter_r2) * mdot_out;
+        finite_result("damping_matrix", d.as_slice())?;
+        Ok(d)
+    }
+}
+
+/// Checked variable-mass derivative (C106): translation and quaternion as in
+/// [`try_derivative`]; rotation from Eke eq. (4.1):
+///   I ω̇ = τ − ω × I ω − (ᴮdI/dt) ω − D ω,
+/// with D from `exit` for a mass outflow of −`loads.mdot` (no exit: D = 0,
+/// e.g. mass moving inside the body without leaving it). With
+/// `inertia_dot = 0` and no exit the result equals `try_derivative` bit for bit.
+pub fn try_derivative_variable(s: &BodyState, vi: &VaryingInertia, loads: &Loads, exit: Option<&JetExit>) -> Result<BodyDeriv, InputError> {
+    s.check()?;
+    finite_all("inertia", vi.inertia.as_slice())?;
+    finite_all("inertia_inv", vi.inertia_inv.as_slice())?;
+    finite_all("inertia_dot", vi.inertia_dot.as_slice())?;
+    let (f, a, t) = (&loads.force_eci, &loads.accel_eci, &loads.torque_body);
+    finite_all("loads", &[f.x, f.y, f.z, a.x, a.y, a.z, t.x, t.y, t.z, loads.mdot])?;
+    let damping = match exit {
+        Some(x) => x.try_damping_matrix(-loads.mdot)?,
+        None => Matrix3::zeros(),
+    };
+    let dv = loads.force_eci / s.m + loads.accel_eci;
+    let iw = vi.inertia * s.w;
+    let extra = vi.inertia_dot * s.w + damping * s.w;
+    let dw = vi.inertia_inv * (loads.torque_body - s.w.cross(&iw) - extra);
+    let omega = Quaternion::new(0.0, s.w.x, s.w.y, s.w.z);
+    let dq = s.q * omega * 0.5;
+    let d = BodyDeriv { dr: s.v, dv, dq, dw, dm: loads.mdot };
+    finite_result("derivative_variable", &deriv_values(&d))?;
+    Ok(d)
+}
