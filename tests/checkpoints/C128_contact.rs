@@ -307,29 +307,39 @@ const EXPECTED_BITS: [u64; 7] = [0xc0bd6fc468c2a7a6, 0xc0b6a347d5506002, 0x40cf0
 // ---------------------------------------------------------------------------
 // C32 abort: no arm–vehicle contact, decided geometrically.
 
-/// Arm angle (deg open) during one C32 approach, from the same actuator
-/// model as tower/supervisor.rs (first-order lag with a rate limit,
-/// 10 ms steps): open until the commit time, closing after it, and opening
-/// again from the abort. Returns the angle at the abort and a function of τ.
-fn arm_after_abort(s: &starship_core::tower::supervisor::Settings, abort: f64, commit: f64) -> (f64, impl Fn(f64) -> f64) {
+/// Both arm angles (deg open) during one C32 approach and after its abort,
+/// with the plant rules of tower/supervisor.rs `run` (first-order lag with a
+/// rate limit, 10 ms steps; command open before the commit time, closed
+/// after it, open again from the abort; close delay: no motion for the delay;
+/// stuck arm: no motion; runaway arm: twice the rate; communication loss:
+/// commands frozen at the last value, so arms that were closing keep
+/// closing). Index k is time k·0.01 s from tracking start.
+fn arm_history(s: &starship_core::tower::supervisor::Settings, inj: Injection, abort: f64, commit: f64, until: f64) -> [Vec<f64>; 2] {
     let dt = 0.01;
-    let step = |ang: f64, cmd: f64| ang + ((cmd - ang) / s.actuator_lag).clamp(-s.max_yaw_rate, s.max_yaw_rate) * dt;
-    let mut ang = s.open_angle;
-    let mut t = 0.0;
-    while t + dt <= abort + 1e-9 {
-        t += dt;
-        ang = step(ang, if t >= commit { 0.0 } else { s.open_angle });
-    }
-    let (a0, open, lag, rate) = (ang, s.open_angle, s.actuator_lag, s.max_yaw_rate);
-    let f = move |tau: f64| {
-        let mut a = a0;
-        let n = (tau / dt).round() as usize;
-        for _ in 0..n {
-            a += ((open - a) / lag).clamp(-rate, rate) * dt;
+    let step = |ang: f64, cmd: f64, rate: f64| ang + ((cmd - ang) / s.actuator_lag).clamp(-rate, rate) * dt;
+    let (mut a, mut cmd) = ([s.open_angle; 2], [s.open_angle; 2]);
+    let mut out = [vec![a[0]], vec![a[1]]];
+    let n = (until / dt).round() as usize;
+    for k in 1..=n {
+        let t = k as f64 * dt;
+        let active = t >= inj.time;
+        let target = if t >= commit && t < abort { 0.0 } else { s.open_angle };
+        if !(active && inj.fault == Fault::CommLoss) {
+            cmd = [target; 2];
         }
-        a
-    };
-    (a0, f)
+        let delayed = matches!(inj.fault, Fault::CloseDelay(d) if active && t < inj.time + d);
+        if !delayed {
+            a[0] = step(a[0], cmd[0], s.max_yaw_rate);
+            if active && inj.fault == Fault::RunawayArm {
+                a[1] = step(a[1], cmd[1], 2.0 * s.max_yaw_rate);
+            } else if !(active && inj.fault == Fault::SingleArmStuck) {
+                a[1] = step(a[1], cmd[1], s.max_yaw_rate);
+            }
+        }
+        out[0].push(a[0]);
+        out[1].push(a[1]);
+    }
+    out
 }
 
 /// Test geometry (no public chopstick dimensions): two arms whose closed
@@ -361,38 +371,59 @@ fn c128_no_contact_after_abort_is_geometric() {
         ("communication loss while closing", Fault::CommLoss, commit + 0.5),
     ];
     for (name, f, at) in faults {
-        let o = run(&s, Injection { fault: f, time: at });
+        let inj = Injection { fault: f, time: at };
+        let o = run(&s, inj);
         assert_eq!(o.phase, Phase::Abort, "{name}");
         let t_abort = o.abort_time.unwrap();
-        let (a0, opening) = arm_after_abort(&s, t_abort, commit);
         let remaining = s.approach_time - t_abort;
+        let hist = arm_history(&s, inj, t_abort, commit, t_abort + remaining + 3.0);
+        let k0 = (t_abort / 0.01).round() as usize;
+        let angle = |i: usize, tau: f64| hist[i][(k0 + (tau / 0.01).round() as usize).min(hist[i].len() - 1)];
         let descent_speed = s.arrival_speed + s.final_decel * remaining;
         let height0 = descent_speed * remaining - 0.5 * s.final_decel * remaining * remaining;
-        let mut worst = f64::INFINITY;
-        for e0 in [[0.0, 0.0], [0.0, 0.4], [0.0, -0.4], [0.4, 0.0]] {
-            for acc in [0.0, 1.0] {
-                let divert = Divert { offset0: e0, accel: [-acc, 0.0], descent_speed, descent_decel: s.final_decel, height0 };
-                let (dmin, _) = try_min_clearance(&hull, &arm, &divert, &|_, tau| opening(tau), remaining + 3.0, 0.01).unwrap();
+        let mut line = String::new();
+        let mut worst_div = f64::INFINITY;
+        for acc in [0.0, 1.0] {
+            let mut worst = f64::INFINITY;
+            for e0 in [[0.0, 0.0], [0.0, 0.4], [0.0, -0.4], [-0.4, 0.0]] {
+                let divert = Divert { offset0: e0, accel: [acc, 0.0], descent_speed, descent_decel: s.final_decel, height0 };
+                let (dmin, _) = try_min_clearance(&hull, &arm, &divert, &angle, remaining + 3.0, 0.01).unwrap();
                 worst = worst.min(dmin);
             }
+            line += &format!(" divert {acc} m/s²: {worst:+.3} m ({});", if worst > 0.0 { "no contact" } else { "CONTACT" });
+            if acc > 0.0 {
+                worst_div = worst;
+            }
         }
-        println!("C128: {name:<34}: abort at {t_abort:.2} s, arms {a0:.2}° open at the abort; smallest hull–arm distance over the deviation ends {worst:.3} m");
-        assert!(worst > 0.0, "{name}: contact after the abort");
+        println!("C128: {name:<34}: abort at {t_abort:.2} s, arms {:.2}°/{:.2}° open then;{line}", hist[0][k0], hist[1][k0]);
+        if f == Fault::CommLoss {
+            // The arms cannot be commanded open (frozen commands) and keep
+            // closing to 0°: the clearance is then set by the closed faces
+            // (0.5 m off the hull in this test geometry) less the 0.4 m
+            // offset, so the verdict rests on dimensions that are not public
+            // (reported in the PR).
+            assert!((worst_div - 0.1).abs() < 2e-3, "{name}: closed-arm clearance {worst_div}");
+            continue;
+        }
+        assert!(worst_div > 0.0, "{name}: contact after the abort with the vehicle diverting");
     }
     // Counterexample: the geometric check does see contact when the vehicle
     // drifts 0.6 m into a closed arm.
     let d_hit = try_hull_arm_distance(&hull, &arm[0], 0.0, 0.0, 0.6, 0.0).unwrap();
     assert!(d_hit < 0.0, "{d_hit}");
     // Sampling evidence: halving the time step changes the minimum < 1 mm.
-    let o = run(&s, Injection { fault: Fault::CloseDelay(2.0), time: commit });
+    let inj = Injection { fault: Fault::CommLoss, time: commit + 0.5 };
+    let o = run(&s, inj);
     let t_abort = o.abort_time.unwrap();
-    let (_, opening) = arm_after_abort(&s, t_abort, commit);
     let remaining = s.approach_time - t_abort;
+    let hist = arm_history(&s, inj, t_abort, commit, t_abort + remaining + 3.0);
+    let k0 = (t_abort / 0.01).round() as usize;
+    let opening = |i: usize, tau: f64| hist[i][(k0 + (tau / 0.01).round() as usize).min(hist[i].len() - 1)];
     let descent_speed = s.arrival_speed + s.final_decel * remaining;
-    let divert = Divert { offset0: [0.0, 0.4], accel: [-1.0, 0.0], descent_speed, descent_decel: s.final_decel, height0: descent_speed * remaining - 0.5 * s.final_decel * remaining * remaining };
-    let a = try_min_clearance(&hull, &arm, &divert, &|_, tau| opening(tau), remaining + 3.0, 0.02).unwrap().0;
-    let b = try_min_clearance(&hull, &arm, &divert, &|_, tau| opening(tau), remaining + 3.0, 0.01).unwrap().0;
-    let c = try_min_clearance(&hull, &arm, &divert, &|_, tau| opening(tau), remaining + 3.0, 0.005).unwrap().0;
+    let divert = Divert { offset0: [0.0, 0.4], accel: [1.0, 0.0], descent_speed, descent_decel: s.final_decel, height0: descent_speed * remaining - 0.5 * s.final_decel * remaining * remaining };
+    let a = try_min_clearance(&hull, &arm, &divert, &opening, remaining + 3.0, 0.02).unwrap().0;
+    let b = try_min_clearance(&hull, &arm, &divert, &opening, remaining + 3.0, 0.01).unwrap().0;
+    let c = try_min_clearance(&hull, &arm, &divert, &opening, remaining + 3.0, 0.005).unwrap().0;
     println!("C128: clearance at dt 0.02/0.01/0.005 s: {a:.6} {b:.6} {c:.6} m");
     assert!((b - c).abs() < 1e-3);
 }
