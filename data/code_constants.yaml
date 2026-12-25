@@ -277,6 +277,15 @@ literals:
     "32.184": { count: 1, kind: sourced, ref: "TT - TAI exactly, USNO Terrestrial Time (TT) page; data/reference/time/leap_seconds.yaml tt_minus_tai_s (C104 part 3, D-74)" }
   core/src/orbit/elements.rs:
     "4096.0": { count: 1, kind: numerical, why: "singular-case tolerance 4096 ulp of 1 for e = 0, i = 0 or π, e = 1 (C115, D-50; rv2coe.m uses an absolute 1e-12)" }
+  core/src/gnc/margins.rs:
+    "1.0e3": { count: 1, kind: numerical, why: "default frequency range: 1e3 below the smallest and above the largest root magnitude (C111 part 1, D-116); C111_margins shows the crossings do not change with a range 100x wider" }
+    "0.1": { count: 1, kind: numerical, why: "a root with |Re r| < 0.1 |r| (damping ratio below about 0.1) gets extra grid points around its frequency" }
+    "20.0": { count: 1, kind: numerical, why: "half-width of that extra band, 20 |Re r| (the resonance peak half-power width is 2 |Re r|)" }
+    "0.25": { count: 2, kind: numerical, why: "spacing in that band, |Re r|/4; and the Nyquist winding must be within 0.25 of an integer" }
+    "1.0e-6": { count: 1, kind: numerical, why: "indentation radius around imaginary-axis poles, 1e-6 (1 + |omega|), capped at half the distance to the next grid point" }
+    "1.0e-12": { count: 1, kind: numerical, why: "an eigenvalue with |Im| <= 1e-12 |r| is taken as real (companion-matrix roots)" }
+    "180.0": { count: 3, kind: math, why: "phase margin PM = 180 deg + phase, wrapped to (-180, 180]" }
+    "360.0": { count: 3, kind: math, why: "wrapping a phase in degrees by whole turns" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual: []
