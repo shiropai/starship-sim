@@ -171,6 +171,8 @@ literals:
     "3.0": { count: 1, kind: math, why: "Schmidt-number exponent -2/3 in Goulard's eq. 1" }
   core/src/thermo/tank.rs:
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
+  core/src/thermo/tps.rs:
+    "4.0": { count: 1, kind: math, why: "Radiation derivative d(εσT⁴)/dT = 4εσT³ in the Newton Jacobian (C132)" }
   core/src/tower/supervisor.rs:
     "0.01": { count: 1, kind: numerical, why: "Supervisor cycle 10 ms (spec §6.5)" }
     "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
