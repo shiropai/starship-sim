@@ -1,0 +1,79 @@
+# D-119 / C131 part 1 — Stardust Sample Return Capsule geometry and two flow
+# states for the rarefied pitching-moment check. Analog: a 0.8128 m capsule,
+# not Starship (see data/reference/c131/sources.yaml, record
+# stardust_transitional_moment, for similarity and scope).
+# Source: R. G. Wilmoth, R. A. Mitcheltree, J. N. Moss, "Low-Density
+# Aerodynamics of the Stardust Sample Return Capsule", AIAA 97-2510, NASA
+# Langley Research Center, 1997, NTRS 20040105522
+# (https://ntrs.nasa.gov/api/citations/20040105522/downloads/20040105522.pdf,
+# SHA-256 dbc6cfe3d63c202170fd26ad0053ca43df89492d3744aca8f3ec9df0f7060add).
+# PDF page n = printed "n of 9". Read 2026-12-26 from the text layer; the
+# nomenclature (π and squares dropped by the text layer) on a render of p. 1.
+read_date: "2026-12-26"
+document: wilmoth_1997
+analog: true
+geometry:
+  fore_half_angle_deg:
+    value: 60
+    page_pdf: 2
+    quote: "consists of a 60-deg half-angle, spherically-blunted cone forebody with a 30-deg half-angle conical afterbody."
+  aft_half_angle_deg:
+    value: 30
+    page_pdf: 2
+    quote: "consists of a 60-deg half-angle, spherically-blunted cone forebody with a 30-deg half-angle conical afterbody."
+  nose_radius_m:
+    value: 0.2286
+    page_pdf: 2
+    quote: "The nose radius, Rn, is 0.2286 m, the shoulder radius, Rs, is 0.01905 m, and the overall diameter, Db, is 0.8128 m."
+  shoulder_radius_m:
+    value: 0.01905
+    page_pdf: 2
+    quote: "The nose radius, Rn, is 0.2286 m, the shoulder radius, Rs, is 0.01905 m, and the overall diameter, Db, is 0.8128 m."
+  overall_diameter_m:
+    value: 0.8128
+    page_pdf: 2
+    quote: "The nose radius, Rn, is 0.2286 m, the shoulder radius, Rs, is 0.01905 m, and the overall diameter, Db, is 0.8128 m."
+  base_radius_m:
+    value: 0.2116
+    page_pdf: 2
+    quote: "The afterbody base has a radius of 0.2116 m."
+  cg_from_nose_m:
+    value: 0.2987
+    page_pdf: 2
+    quote: "The center of gravity of the baseline configuration is 0.2987 m aft of the nose (xcg/Db = 0.3675)."
+reference:
+  area: "pi Rb^2"
+  length: "Db"
+  knudsen_length: "Db"
+  page_pdf: 1
+  quote: "Aref Reference area (= πRb^2), m^2 ... Cm Pitching moment coefficient, My/(½ρ∞V∞^2 Aref Lref) ... Kn Knudsen number, λ/Db ... Lref Reference length (= Db), m"
+  quote_note: "Nomenclature, read on a render of PDF p. 1."
+wall:
+  page_pdf: 3
+  quote: "Gas-surface interactions are assumed to be fully diffuse with full energy accommodation to the surface temperature."
+# Table 1 rows used: the free-molecular end (134.75 km) and the continuum end
+# (75.98 km). Columns: altitude km, velocity m/s, number density 1/m^3, mole
+# fractions O2, N2, O, T∞ K, Tw K, Knudsen number, Mach number.
+states:
+  - altitude_km: 134.75
+    velocity_m_s: 12597.1
+    mole_fraction: { o2: 0.0659, n2: 0.6716, o: 0.2625 }
+    t_inf_k: 577.23
+    t_wall_k: 400
+    knudsen: 12.8
+    mach: 23.96
+    page_pdf: 3
+    quote: "134.75 12,597.1 1.48832x10^17 0.0659 0.6716 0.2625 577.23 400 12.8 23.96"
+  - altitude_km: 75.98
+    velocity_m_s: 12486.8
+    mole_fraction: { o2: 0.2385, n2: 0.7615, o: 0.0000 }
+    t_inf_k: 218.14
+    t_wall_k: 1800
+    knudsen: 0.00266
+    mach: 42.17
+    page_pdf: 3
+    quote: "75.98 12,486.8 5.73854x10^20 0.2385 0.7615 0.0000 218.14 1,800 0.00266 42.17"
+claims:
+  - id: stability_changes_with_knudsen
+    page_pdf: 6
+    quote: "the vehicle exhibits a static instability in the free-molecular regime (Kn=12.8), approaches neutral stability at Kn=0.136, and is stable with a trim angle of 0° near the hypersonic continuum."
