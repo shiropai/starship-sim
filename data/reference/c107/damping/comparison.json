@@ -1,0 +1,381 @@
+{
+ "note": "Model error of the damping formula, not a validation. Ratios are calculated / measured. Set P is read from reprints [second hand].",
+ "groups": {
+  "P 0.7-1.2": {
+   "points": 38,
+   "kept": 38,
+   "mean": 0.82383,
+   "verdict": "usable",
+   "opposite sign": 0,
+   "sum_ratio": 0.83747,
+   "sum_flag": false,
+   "range": [
+    0.5,
+    1.4
+   ]
+  },
+  "P 1.2-2.5": {
+   "points": 51,
+   "kept": 51,
+   "mean": 0.56897,
+   "verdict": "stop",
+   "opposite sign": 0,
+   "sum_ratio": 0.56803,
+   "sum_flag": true,
+   "range": [
+    0.25,
+    1.05
+   ]
+  },
+  "P all": {
+   "points": 89,
+   "kept": 89,
+   "mean": 0.67779,
+   "verdict": "stop",
+   "opposite sign": 0,
+   "sum_ratio": 0.66014,
+   "sum_flag": true,
+   "range": [
+    0.25,
+    1.4
+   ]
+  },
+  "P centre F": {
+   "points": 29,
+   "kept": 29,
+   "mean": 0.86252,
+   "verdict": "usable",
+   "opposite sign": 0,
+   "sum_ratio": 0.83538,
+   "sum_flag": false,
+   "range": [
+    0.65,
+    1.4
+   ]
+  },
+  "P centre M": {
+   "points": 31,
+   "kept": 31,
+   "mean": 0.68232,
+   "verdict": "stop",
+   "opposite sign": 0,
+   "sum_ratio": 0.62732,
+   "sum_flag": true,
+   "range": [
+    0.4,
+    1.0
+   ]
+  },
+  "P centre R": {
+   "points": 29,
+   "kept": 29,
+   "mean": 0.4882,
+   "verdict": "not usable",
+   "opposite sign": 0,
+   "sum_ratio": 0.43333,
+   "sum_flag": true,
+   "range": [
+    0.25,
+    1.0
+   ]
+  },
+  "P length 5": {
+   "points": 10,
+   "kept": 10,
+   "mean": 0.56273,
+   "verdict": "stop",
+   "opposite sign": 0,
+   "sum_ratio": 0.57173,
+   "sum_flag": true,
+   "range": [
+    0.3,
+    1.0
+   ]
+  },
+  "P length 7": {
+   "points": 72,
+   "kept": 72,
+   "mean": 0.71228,
+   "verdict": "stop",
+   "opposite sign": 0,
+   "sum_ratio": 0.70712,
+   "sum_flag": true,
+   "range": [
+    0.25,
+    1.4
+   ]
+  },
+  "P length 9": {
+   "points": 7,
+   "kept": 7,
+   "mean": 0.48737,
+   "verdict": "not usable",
+   "opposite sign": 0,
+   "sum_ratio": 0.495,
+   "sum_flag": true,
+   "range": [
+    0.3,
+    1.0
+   ]
+  },
+  "Q basic 0.7-1.2": {
+   "points": 22,
+   "kept": 22,
+   "mean": 1.379,
+   "verdict": "stop",
+   "opposite sign": 0,
+   "sum_ratio": 1.2438,
+   "sum_flag": false,
+   "range": [
+    0.8,
+    3.15
+   ]
+  },
+  "Q basic 1.2-2.87": {
+   "points": 9,
+   "kept": 0,
+   "mean": null,
+   "verdict": "report only",
+   "opposite sign": 0,
+   "sum_ratio": 2.046,
+   "sum_flag": true,
+   "range": null
+  },
+  "Q basic all": {
+   "points": 31,
+   "kept": 22,
+   "mean": 1.379,
+   "verdict": "stop",
+   "opposite sign": 0,
+   "sum_ratio": 1.4035,
+   "sum_flag": true,
+   "range": [
+    0.8,
+    3.15
+   ]
+  }
+ },
+ "stops": {
+  "P 1.2-2.5": "stop",
+  "P all": "stop",
+  "P centre M": "stop",
+  "P centre R": "not usable",
+  "P length 5": "stop",
+  "P length 7": "stop",
+  "P length 9": "not usable",
+  "Q basic 0.7-1.2": "stop",
+  "Q basic all": "stop"
+ },
+ "rigid body usable": false,
+ "sum flags": [
+  "P 1.2-2.5",
+  "P all",
+  "P centre M",
+  "P centre R",
+  "P length 5",
+  "P length 7",
+  "P length 9",
+  "Q basic 1.2-2.87",
+  "Q basic all"
+ ],
+ "reprints": [
+  {
+   "centre": "F",
+   "second": -34.88,
+   "first": -34.75,
+   "agree": true
+  },
+  {
+   "centre": "F",
+   "second": -34.6,
+   "first": -34.75,
+   "agree": true
+  },
+  {
+   "centre": "M",
+   "second": -32.59,
+   "first": -32.64,
+   "agree": true
+  },
+  {
+   "centre": "M",
+   "second": -32.59,
+   "first": -32.64,
+   "agree": true
+  },
+  {
+   "centre": "R",
+   "second": -31.32,
+   "first": -31.2,
+   "agree": true
+  },
+  {
+   "centre": "R",
+   "second": -29.54,
+   "first": -29.54,
+   "agree": true
+  },
+  {
+   "centre": "R",
+   "second": -28.0,
+   "first": -28.01,
+   "agree": true
+  },
+  {
+   "centre": "R",
+   "second": -31.32,
+   "first": -31.2,
+   "agree": true
+  },
+  {
+   "centre": "R",
+   "second": -32.6,
+   "first": -32.67,
+   "agree": true
+  }
+ ],
+ "negative damping": {
+  "pitch": {
+   "on arm^2": 14.739,
+   "on length^2": 2.9317
+  },
+  "yaw": {
+   "on arm^2": 7.2563,
+   "on length^2": 1.4433
+  }
+ },
+ "labels": {
+  "P 0.7-1.2": "no cross-check",
+  "P 1.2-2.5": "no cross-check",
+  "Q 0.7-1.2": "no cross-check",
+  "Q 1.2-2.87": "scatter too large, no measurement to compare with"
+ },
+ "relative scatter": {
+  "P 0.7-1.2": 0.12482,
+  "P 1.2-2.5": 0.069785,
+  "Q 0.7-1.2": 0.18543,
+  "Q 1.2-2.87": 0.61759
+ },
+ "rows": [
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 0.699, "value": -36.16, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 4.2137, "scatter": 0.12482, "result": 0.77738, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 0.713, "value": -31.32, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 4.2137, "scatter": 0.12482, "result": 0.89751, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 0.802, "value": -28.53, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 4.0481, "scatter": 0.12482, "result": 0.98528, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 0.803, "value": -30.57, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 4.0481, "scatter": 0.12482, "result": 0.91953, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 0.804, "value": -31.32, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 4.0481, "scatter": 0.12482, "result": 0.89751, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 0.826, "value": -39.23, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 4.0481, "scatter": 0.12482, "result": 0.71654, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 0.95, "value": -35.15, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 3.9604, "scatter": 0.12482, "result": 0.79972, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 0.983, "value": -28.27, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 3.9604, "scatter": 0.12482, "result": 0.99434, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 1.01, "value": -31.32, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 3.4574, "scatter": 0.12482, "result": 0.89751, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 1.017, "value": -25.98, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 3.4574, "scatter": 0.12482, "result": 1.082, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 1.046, "value": -25.73, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 3.4574, "scatter": 0.12482, "result": 1.0925, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "F", "mach": 1.087, "value": -20.64, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 2.58, "scatter": 0.12482, "result": 1.3619, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 0.78, "value": -20.89, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.703, "scatter": 0.12482, "result": 0.84053, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 0.81, "value": -20.64, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.703, "scatter": 0.12482, "result": 0.85071, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 0.812, "value": -23.18, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.703, "scatter": 0.12482, "result": 0.7575, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 0.836, "value": -21.14, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.6495, "scatter": 0.12482, "result": 0.83059, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 0.926, "value": -22.14, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.8702, "scatter": 0.12482, "result": 0.79308, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 0.933, "value": -25.47, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.8702, "scatter": 0.12482, "result": 0.68939, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 0.944, "value": -23.93, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.8702, "scatter": 0.12482, "result": 0.73375, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 0.958, "value": -20.12, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.8702, "scatter": 0.12482, "result": 0.8727, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 0.993, "value": -17.82, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.4693, "scatter": 0.12482, "result": 0.98534, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 1.0, "value": -18.84, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.4693, "scatter": 0.12482, "result": 0.93199, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 1.016, "value": -22.41, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.4693, "scatter": 0.12482, "result": 0.78352, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "M", "mach": 1.047, "value": -23.43, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.7919, "scatter": 0.12482, "result": 0.74941, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 0.794, "value": -12.47, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.643, "scatter": 0.12482, "result": 0.76782, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 0.796, "value": -13.76, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.643, "scatter": 0.12482, "result": 0.69583, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 0.934, "value": -14.01, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.775, "scatter": 0.12482, "result": 0.68342, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 0.941, "value": -15.01, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.775, "scatter": 0.12482, "result": 0.63789, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 0.948, "value": -13.51, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.775, "scatter": 0.12482, "result": 0.70871, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 0.986, "value": -13.25, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.7476, "scatter": 0.12482, "result": 0.72262, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 0.988, "value": -11.46, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.7476, "scatter": 0.12482, "result": 0.83549, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 0.995, "value": -14.51, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.7476, "scatter": 0.12482, "result": 0.65987, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 1.012, "value": -12.47, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.7476, "scatter": 0.12482, "result": 0.76782, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 1.017, "value": -18.09, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.7476, "scatter": 0.12482, "result": 0.52928, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-MR-775", "length": 7, "centre": "R", "mach": 1.049, "value": -15.79, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -9.5747, "error": 1.9758, "scatter": 0.12482, "result": 0.60638, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.208, "value": -33.27, "reading": 0.14, "item": "damping", "segment": [0.7, 1.2], "calculated": -28.11, "error": 4.155, "scatter": 0.12482, "result": 0.84491, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "M", "mach": 1.08, "value": -21.14, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.7919, "scatter": 0.12482, "result": 0.83059, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "M", "mach": 1.23, "value": -22.67, "reading": 0.24, "item": "damping", "segment": [0.7, 1.2], "calculated": -17.559, "error": 2.8398, "scatter": 0.12482, "result": 0.77454, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "F", "mach": 2.5, "value": -17.83, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -12.5, "error": 1.1547, "scatter": 0.069785, "result": 0.70107, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "F", "mach": 2.5, "value": -15.02, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -12.5, "error": 1.1547, "scatter": 0.069785, "result": 0.83222, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "M", "mach": 2.5, "value": -13.24, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -8.0, "error": 0.8604, "scatter": 0.069785, "result": 0.60423, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "M", "mach": 2.5, "value": -12.5, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -8.0, "error": 0.8604, "scatter": 0.069785, "result": 0.64, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "M", "mach": 2.5, "value": -11.96, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -8.0, "error": 0.8604, "scatter": 0.069785, "result": 0.6689, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "M", "mach": 2.5, "value": -10.96, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -8.0, "error": 0.8604, "scatter": 0.069785, "result": 0.72993, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "R", "mach": 2.5, "value": -13.0, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -4.5, "error": 0.87779, "scatter": 0.069785, "result": 0.34615, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "R", "mach": 2.5, "value": -12.5, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -4.5, "error": 0.87779, "scatter": 0.069785, "result": 0.36, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "R", "mach": 2.5, "value": -12.22, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -4.5, "error": 0.87779, "scatter": 0.069785, "result": 0.36825, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "18", "length": 5, "centre": "R", "mach": 2.5, "value": -11.95, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -4.5, "error": 0.87779, "scatter": 0.069785, "result": 0.37657, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "F", "mach": 2.5, "value": -34.75, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.4531, "scatter": 0.069785, "result": 0.80892, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "F", "mach": 2.5, "value": -34.75, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.4531, "scatter": 0.069785, "result": 0.80892, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "M", "mach": 2.5, "value": -33.62, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 2.3301, "scatter": 0.069785, "result": 0.52227, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "M", "mach": 2.5, "value": -32.64, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 2.3301, "scatter": 0.069785, "result": 0.53795, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "M", "mach": 2.5, "value": -32.64, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 2.3301, "scatter": 0.069785, "result": 0.53795, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "R", "mach": 2.5, "value": -32.67, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 2.162, "scatter": 0.069785, "result": 0.29307, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "R", "mach": 2.5, "value": -31.2, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 2.162, "scatter": 0.069785, "result": 0.30688, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "R", "mach": 2.5, "value": -31.2, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 2.162, "scatter": 0.069785, "result": 0.30688, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "R", "mach": 2.5, "value": -29.54, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 2.162, "scatter": 0.069785, "result": 0.32413, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "19", "length": 7, "centre": "R", "mach": 2.5, "value": -28.01, "reading": 0.37, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 2.162, "scatter": 0.069785, "result": 0.34183, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "20", "length": 9, "centre": "F", "mach": 2.5, "value": -72.28, "reading": 0.72, "item": "damping", "segment": [1.2, 2.5], "calculated": -50.0, "error": 5.0952, "scatter": 0.069785, "result": 0.69175, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "20", "length": 9, "centre": "F", "mach": 2.5, "value": -72.28, "reading": 0.72, "item": "damping", "segment": [1.2, 2.5], "calculated": -50.0, "error": 5.0952, "scatter": 0.069785, "result": 0.69175, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "20", "length": 9, "centre": "M", "mach": 2.5, "value": -75.87, "reading": 0.72, "item": "damping", "segment": [1.2, 2.5], "calculated": -31.395, "error": 4.9893, "scatter": 0.069785, "result": 0.4138, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "20", "length": 9, "centre": "M", "mach": 2.5, "value": -75.87, "reading": 0.72, "item": "damping", "segment": [1.2, 2.5], "calculated": -31.395, "error": 4.9893, "scatter": 0.069785, "result": 0.4138, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "20", "length": 9, "centre": "M", "mach": 2.5, "value": -60.5, "reading": 0.72, "item": "damping", "segment": [1.2, 2.5], "calculated": -31.395, "error": 4.9893, "scatter": 0.069785, "result": 0.51892, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "20", "length": 9, "centre": "R", "mach": 2.5, "value": -56.99, "reading": 0.72, "item": "damping", "segment": [1.2, 2.5], "calculated": -19.406, "error": 4.0389, "scatter": 0.069785, "result": 0.34052, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-3169", "figure": "20", "length": 9, "centre": "R", "mach": 2.5, "value": -56.91, "reading": 0.72, "item": "damping", "segment": [1.2, 2.5], "calculated": -19.406, "error": 4.0389, "scatter": 0.069785, "result": 0.341, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.275, "value": -31.43, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.252, "scatter": 0.069785, "result": 0.89437, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.283, "value": -27.95, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.252, "scatter": 0.069785, "result": 1.0057, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.289, "value": -33.44, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.252, "scatter": 0.069785, "result": 0.84061, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.297, "value": -30.86, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.252, "scatter": 0.069785, "result": 0.91089, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.31, "value": -37.36, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.252, "scatter": 0.069785, "result": 0.75241, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.741, "value": -35.84, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.5998, "scatter": 0.069785, "result": 0.78432, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.757, "value": -34.73, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.5998, "scatter": 0.069785, "result": 0.80939, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.768, "value": -41.03, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.5998, "scatter": 0.069785, "result": 0.68511, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 1.798, "value": -39.24, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.7419, "scatter": 0.069785, "result": 0.71636, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "F", "mach": 2.357, "value": -34.59, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -28.11, "error": 2.4179, "scatter": 0.069785, "result": 0.81266, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "M", "mach": 1.273, "value": -25.72, "reading": 0.24, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 1.8458, "scatter": 0.069785, "result": 0.68269, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "M", "mach": 1.277, "value": -26.73, "reading": 0.24, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 1.8458, "scatter": 0.069785, "result": 0.65689, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "M", "mach": 1.643, "value": -30.55, "reading": 0.24, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 2.1454, "scatter": 0.069785, "result": 0.57475, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "M", "mach": 1.763, "value": -31.31, "reading": 0.24, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 2.2163, "scatter": 0.069785, "result": 0.5608, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "M", "mach": 1.77, "value": -30.3, "reading": 0.24, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 2.2163, "scatter": 0.069785, "result": 0.5795, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "M", "mach": 1.776, "value": -32.34, "reading": 0.24, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 2.2163, "scatter": 0.069785, "result": 0.54294, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "M", "mach": 1.801, "value": -32.34, "reading": 0.24, "item": "damping", "segment": [1.2, 2.5], "calculated": -17.559, "error": 2.2163, "scatter": 0.069785, "result": 0.54294, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "R", "mach": 1.268, "value": -19.09, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 1.3753, "scatter": 0.069785, "result": 0.50156, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "R", "mach": 1.308, "value": -20.12, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 1.3753, "scatter": 0.069785, "result": 0.47588, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "R", "mach": 1.425, "value": -22.15, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 1.5521, "scatter": 0.069785, "result": 0.43227, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "R", "mach": 1.809, "value": -27.5, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 1.8793, "scatter": 0.069785, "result": 0.34817, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "R", "mach": 1.816, "value": -25.96, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 1.8793, "scatter": 0.069785, "result": 0.36882, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "R", "mach": 1.823, "value": -28.0, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 1.8793, "scatter": 0.069785, "result": 0.34195, "kept": true, "beyond": false},
+  {"set": "P", "source": "ARL-TR-4929", "figure": "8 BRL-R-876", "length": 7, "centre": "R", "mach": 1.846, "value": -25.96, "reading": 0.14, "item": "damping", "segment": [1.2, 2.5], "calculated": -9.5747, "error": 1.8793, "scatter": 0.069785, "result": 0.36882, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.7, "value": 0.2031, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.031772, "scatter": 0.18543, "result": 1.7026, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.7, "value": 0.1835, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.031772, "scatter": 0.18543, "result": 1.8845, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.7, "value": 0.151, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.031772, "scatter": 0.18543, "result": 2.29, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.7, "value": 0.1106, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.031772, "scatter": 0.18543, "result": 3.1266, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.8, "value": 0.2621, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.045389, "scatter": 0.18543, "result": 1.3193, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.8, "value": 0.249, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.045389, "scatter": 0.18543, "result": 1.3887, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.8, "value": 0.204, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.045389, "scatter": 0.18543, "result": 1.6951, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.9, "value": 0.3119, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.050511, "scatter": 0.18543, "result": 1.1087, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.9, "value": 0.2968, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.050511, "scatter": 0.18543, "result": 1.1651, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.9, "value": 0.2461, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.050511, "scatter": 0.18543, "result": 1.4051, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 0.9, "value": 0.2118, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.050511, "scatter": 0.18543, "result": 1.6327, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.0, "value": 0.4178, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.060809, "scatter": 0.18543, "result": 0.82766, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.0, "value": 0.318, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.060809, "scatter": 0.18543, "result": 1.0874, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.0, "value": 0.3, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.060809, "scatter": 0.18543, "result": 1.1527, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.0, "value": 0.2569, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.060809, "scatter": 0.18543, "result": 1.346, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.1, "value": 0.3873, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.062253, "scatter": 0.18543, "result": 0.89284, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.1, "value": 0.354, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.062253, "scatter": 0.18543, "result": 0.97683, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.1, "value": 0.323, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.062253, "scatter": 0.18543, "result": 1.0706, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.1, "value": 0.26, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.062253, "scatter": 0.18543, "result": 1.33, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.2, "value": 0.3965, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.066913, "scatter": 0.18543, "result": 0.87212, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.2, "value": 0.3593, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.066913, "scatter": 0.18543, "result": 0.96242, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.2, "value": 0.3138, "reading": 0.0088, "item": "damping", "segment": [0.7, 1.2], "calculated": 0.3458, "error": 0.066913, "scatter": 0.18543, "result": 1.102, "kept": true, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.5, "value": 0.2507, "reading": 0.0088, "item": "damping", "segment": [1.2, 2.87], "calculated": 0.3458, "error": 0.1414, "scatter": 0.61759, "result": 1.3793, "kept": false, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 1.5, "value": 0.206, "reading": 0.0088, "item": "damping", "segment": [1.2, 2.87], "calculated": 0.3458, "error": 0.1414, "scatter": 0.61759, "result": 1.6786, "kept": false, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 2.2, "value": 0.2493, "reading": 0.0088, "item": "damping", "segment": [1.2, 2.87], "calculated": 0.3458, "error": 0.13371, "scatter": 0.61759, "result": 1.3871, "kept": false, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 2.2, "value": 0.1824, "reading": 0.0088, "item": "damping", "segment": [1.2, 2.87], "calculated": 0.3458, "error": 0.13371, "scatter": 0.61759, "result": 1.8958, "kept": false, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 2.5, "value": 0.1812, "reading": 0.0088, "item": "damping", "segment": [1.2, 2.87], "calculated": 0.3458, "error": 0.062514, "scatter": 0.61759, "result": 1.9084, "kept": false, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 2.5, "value": 0.0816, "reading": 0.0088, "item": "damping", "segment": [1.2, 2.87], "calculated": 0.3458, "error": 0.062514, "scatter": 0.61759, "result": 4.2377, "kept": false, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 2.5, "value": 0.0367, "reading": 0.0088, "item": "damping", "segment": [1.2, 2.87], "calculated": 0.3458, "error": 0.062514, "scatter": 0.61759, "result": 9.4223, "kept": false, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 2.87, "value": 0.2681, "reading": 0.0088, "item": "damping", "segment": [1.2, 2.87], "calculated": 0.3458, "error": 0.10341, "scatter": 0.61759, "result": 1.2898, "kept": false, "beyond": false},
+  {"set": "Q", "figure": "9a", "shape": "basic", "mach": 2.87, "value": 0.0651, "reading": 0.0088, "item": "damping", "segment": [1.2, 2.87], "calculated": 0.3458, "error": 0.10341, "scatter": 0.61759, "result": 5.3118, "kept": false, "beyond": false}
+ ]
+}

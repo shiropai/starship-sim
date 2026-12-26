@@ -9,6 +9,8 @@ use crate::check::InputError;
 /// Largest number of axes `eval` handles without allocating: 2^8 = 256
 /// corners per query. The tables in core have at most 3 axes (C16, bench).
 pub const MAX_DIMS: usize = 8;
+/// Axes whose weights `eval` multiplies once for all corners.
+const SHARED_DIMS: usize = 4;
 
 #[derive(Clone, Debug)]
 pub struct CoeffTable {
@@ -26,14 +28,6 @@ impl CoeffTable {
         Self { axes, values }
     }
 
-    fn index(&self, idx: &[usize]) -> usize {
-        let mut k = 0;
-        for (d, &i) in idx.iter().enumerate() {
-            k = k * self.axes[d].len() + i;
-        }
-        k
-    }
-
     /// Multilinear interpolation at `x` (one coordinate per axis). None
     /// outside the table, and None for a table with more than `MAX_DIMS`
     /// axes (`try_eval` tells the two apart). Allocates nothing (C93, Duet
@@ -44,8 +38,11 @@ impl CoeffTable {
         if nd > MAX_DIMS {
             return None;
         }
-        let mut lo = [0usize; MAX_DIMS];
-        let mut t = [0.0f64; MAX_DIMS];
+        // Per axis: the weights of the lower and the upper node, and the step
+        // of one node in `values`; `first` is the lowest corner of the cell.
+        let mut weight = [[0.0f64; 2]; MAX_DIMS];
+        let mut stride = [0usize; MAX_DIMS];
+        let mut first = 0;
         for d in 0..nd {
             let a = &self.axes[d];
             if x[d] < a[0] || x[d] > a[a.len() - 1] {
@@ -55,23 +52,38 @@ impl CoeffTable {
             while i + 2 < a.len() && x[d] >= a[i + 1] {
                 i += 1;
             }
-            lo[d] = i;
-            t[d] = (x[d] - a[i]) / (a[i + 1] - a[i]);
+            let t = (x[d] - a[i]) / (a[i + 1] - a[i]);
+            weight[d] = [1.0 - t, t];
+            first = first * a.len() + i;
+        }
+        let mut step = 1;
+        for d in (0..nd).rev() {
+            stride[d] = step;
+            step *= self.axes[d].len();
+        }
+        // The weight of a corner is the product over the axes in order. Corners
+        // that differ only in the later axes share the product of the first
+        // ones, so those products are formed once (C48).
+        let shared = nd.min(SHARED_DIMS);
+        let mut start = [(1.0f64, first); 1 << SHARED_DIMS];
+        for d in 0..shared {
+            for c in 0..1usize << d {
+                let (w, k) = start[c];
+                start[c] = (w * weight[d][0], k);
+                start[c + (1 << d)] = (w * weight[d][1], k + stride[d]);
+            }
         }
         let mut sum = 0.0;
-        for corner in 0..(1usize << nd) {
-            let mut w = 1.0;
-            let mut idx = lo;
-            for d in 0..nd {
-                if corner >> d & 1 == 1 {
-                    idx[d] += 1;
-                    w *= t[d];
-                } else {
-                    w *= 1.0 - t[d];
+        for later in 0..1usize << (nd - shared) {
+            for &(mut w, mut k) in &start[..1 << shared] {
+                for d in shared..nd {
+                    let upper = later >> (d - shared) & 1;
+                    w *= weight[d][upper];
+                    k += upper * stride[d];
                 }
-            }
-            if w != 0.0 {
-                sum += w * self.values[self.index(&idx[..nd])];
+                if w != 0.0 {
+                    sum += w * self.values[k];
+                }
             }
         }
         Some(sum)

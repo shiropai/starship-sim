@@ -1,6 +1,6 @@
 [package]
 name = "starship-core"
-version = "0.1.0"
+version = "0.1.0-dev"
 edition = "2021"
 description = "Physics, environment, engine and GNC core for the Starship mission simulator"
 license = "MIT"
@@ -166,6 +166,18 @@ name = "C50_entry_guidance"
 path = "../tests/checkpoints/C50_entry_guidance.rs"
 
 [[test]]
+name = "C50_barrel_turbulent"
+path = "../tests/checkpoints/C50_barrel_turbulent.rs"
+
+[[test]]
+name = "C50_feedback"
+path = "../tests/checkpoints/C50_feedback.rs"
+
+[[test]]
+name = "C50_rotation_model"
+path = "../tests/checkpoints/C50_rotation_model.rs"
+
+[[test]]
 name = "C83_config_core"
 path = "../tests/checkpoints/C83_config_core.rs"
 
@@ -214,6 +226,22 @@ name = "C76_swept_cylinder_heating"
 path = "../tests/checkpoints/C76_swept_cylinder_heating.rs"
 
 [[test]]
+name = "C50_nose_stagnation"
+path = "../tests/checkpoints/C50_nose_stagnation.rs"
+
+[[test]]
+name = "C76_axisymmetric_stagnation"
+path = "../tests/checkpoints/C76_axisymmetric_stagnation.rs"
+
+[[test]]
+name = "C76_nose_stagnation"
+path = "../tests/checkpoints/C76_nose_stagnation.rs"
+
+[[test]]
+name = "C76_turbulent_cylinder"
+path = "../tests/checkpoints/C76_turbulent_cylinder.rs"
+
+[[test]]
 name = "C76_rotating_earth"
 path = "../tests/checkpoints/C76_rotating_earth.rs"
 
@@ -248,6 +276,18 @@ path = "../tests/checkpoints/C89_thrust_chamber_area_ratio.rs"
 [[test]]
 name = "C95_tests_catch_bad_implementations"
 path = "../tests/checkpoints/C95_tests_catch_bad_implementations.rs"
+
+[[test]]
+name = "C107_panel_checks"
+path = "../tests/checkpoints/C107_panel_checks.rs"
+
+[[test]]
+name = "C107_body_table"
+path = "../tests/checkpoints/C107_body_table.rs"
+
+[[test]]
+name = "C107_compare_loads"
+path = "../tests/checkpoints/C107_compare_loads.rs"
 
 [[test]]
 name = "C107_shuttle_bridge"
@@ -290,6 +330,10 @@ name = "C105_atmosphere_transition"
 path = "../tests/checkpoints/C105_atmosphere_transition.rs"
 
 [[test]]
+name = "C108_radiation"
+path = "../tests/checkpoints/C108_radiation.rs"
+
+[[test]]
 name = "C137_ins_ekf"
 path = "../tests/checkpoints/C137_ins_ekf.rs"
 
@@ -316,6 +360,14 @@ path = "../tests/checkpoints/C108_catalytic_brackets.rs"
 [[test]]
 name = "C133_separation_tp1207"
 path = "../tests/checkpoints/C133_separation_tp1207.rs"
+
+[[test]]
+name = "C127_acoustics_eldred"
+path = "../tests/checkpoints/C127_acoustics_eldred.rs"
+
+[[test]]
+name = "C140_bias_spec"
+path = "../tests/checkpoints/C140_bias_spec.rs"
 
 [[test]]
 name = "C93_coeff_table_alloc"
@@ -350,12 +402,20 @@ name = "C105_entry_space_weather"
 path = "../tests/checkpoints/C105_entry_space_weather.rs"
 
 [[test]]
+name = "C105_entry_site_density"
+path = "../tests/checkpoints/C105_entry_site_density.rs"
+
+[[test]]
 name = "C127_plume_mach_disk"
 path = "../tests/checkpoints/C127_plume_mach_disk.rs"
 
 [[test]]
 name = "C133_separation_bell"
 path = "../tests/checkpoints/C133_separation_bell.rs"
+
+[[test]]
+name = "C127_starship_noise"
+path = "../tests/checkpoints/C127_starship_noise.rs"
 
 [[test]]
 name = "C105_flight_environment"
@@ -370,9 +430,41 @@ name = "C112_booster_flight"
 path = "../tests/checkpoints/C112_booster_flight.rs"
 
 [[test]]
+name = "C138_ship_report"
+path = "../tests/checkpoints/C138_ship_report.rs"
+
+[[test]]
+name = "C138_ship_ascent"
+path = "../tests/checkpoints/C138_ship_ascent.rs"
+
+[[test]]
 name = "C112_sim_step"
 path = "../tests/checkpoints/C112_sim_step.rs"
 
 [[test]]
 name = "C105_geopotential_height"
 path = "../tests/checkpoints/C105_geopotential_height.rs"
+
+[[test]]
+name = "C92_integrator"
+path = "../tests/checkpoints/C92_integrator.rs"
+
+[[test]]
+name = "C104_time_scales"
+path = "../tests/checkpoints/C104_time_scales.rs"
+
+[[test]]
+name = "C115_orbit_elements"
+path = "../tests/checkpoints/C115_orbit_elements.rs"
+
+[[test]]
+name = "C116_stats_intervals"
+path = "../tests/checkpoints/C116_stats_intervals.rs"
+
+[[test]]
+name = "C126_sun_spa"
+path = "../tests/checkpoints/C126_sun_spa.rs"
+
+[[test]]
+name = "C126_sun_sky"
+path = "../tests/checkpoints/C126_sun_sky.rs"

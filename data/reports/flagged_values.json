@@ -114,6 +114,18 @@
   },
   {
    "file": "data/vehicle.yaml",
+   "path": "flights.flight10.orbit.apogee_altitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
+   "path": "flights.flight10.orbit.inclination",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/vehicle.yaml",
    "path": "flights.flight11.orbit.apogee_altitude",
    "status": "unofficial",
    "via": []
@@ -151,6 +163,96 @@
   {
    "file": "data/vehicle.yaml",
    "path": "flights.flight7.orbit.apogee_altitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "vehicle.angle_of_attack.near_branch",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "vehicle.angle_of_attack.far_branch_low",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "vehicle.angle_of_attack.far_branch_high",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.inclination",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.landing_latitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.landing_longitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position.latitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position.longitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position.heading",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_north.latitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_north.longitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_north.heading",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_south.latitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_south.longitude",
+   "status": "unofficial",
+   "via": []
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "entry.position_south.heading",
    "status": "unofficial",
    "via": []
   },
@@ -213,7 +315,16 @@
    "path": "initial_state.latitude",
    "status": "simulated",
    "via": [
-    "flights.flight11.orbit.inclination"
+    "target.launch_azimuth",
+    "flights.flight10.orbit.inclination"
+   ]
+  },
+  {
+   "file": "data/ascent.yaml",
+   "path": "target.launch_azimuth",
+   "status": "simulated",
+   "via": [
+    "flights.flight10.orbit.inclination"
    ]
   },
   {

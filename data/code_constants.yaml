@@ -15,14 +15,23 @@ whole_file:
   core/src/env/us1976.rs: { kind: sourced, ref: "U.S. Standard Atmosphere 1976 (NOAA-S/T 76-1562) tables and constants; C09, C59" }
   core/src/bench.rs: { kind: numerical, ref: "Performance harness (C48): fixed workload, results are timings only" }
   core/src/determinism.rs: { kind: math, ref: "SplitMix64 and Box–Muller algorithm constants (C42)" }
+  core/src/env/sun.rs: { kind: sourced, ref: "NREL SPA, Reda & Andreas, NREL/TP-560-34302 (rev. Jan 2008): eqs. 4-47 constants and Tables A4.2, A4.3; C126_sun_spa checks Tables A4.1 and A5.1" }
+  core/src/env/sky.rs: { kind: sourced, ref: "Hansen-Travis (1974) and Bodhaine et al. (1999) Rayleigh optical depth formulas as printed in NOAA NEUBrew, Rayleigh optical depths used by Brewer (5/29/09), p. 1; C126_sun_sky checks its Table 1" }
 literals:
+  core/src/acoustics/eldred.rs:
+    "0.005": { count: 1, kind: sourced, ref: "NASA SP-8072 (1971) eq. 1, printed p. 28: factor on n F U_e; the note there assumes a conservative 1 % efficiency, and 0.005 = 0.01 x 1/2 of the mechanical power (C127, D-49)" }
+    "120.0": { count: 1, kind: sourced, ref: "NASA SP-8072 eq. 2, printed p. 28: sound power level re 1e-12 W" }
+    "11.0": { count: 1, kind: sourced, ref: "NASA SP-8072 eq. 5, printed p. 29: 10 log 4π as printed" }
+    "10.0": { count: 1, kind: unit, why: "decibels: 10 log10 of a power ratio" }
+    "6.0": { count: 1, kind: math, why: "one-third-octave band edges at f·2^(±1/6)" }
+  core/src/aero/body_table.rs:
+    "1e-12": { count: 1, kind: numerical, why: "convergence of the density ratio across a normal shock (C107)" }
+  core/src/aero/flapped_body.rs:
+    "3.0": { count: 2, kind: math, why: "area centroid of a cone ring and of a triangle (C107)" }
+    "1e-6": { count: 1, kind: numerical, why: "a shading ray starts this fraction of the panel size away from its own panel" }
   core/src/aero/newtonian.rs:
     "4.0": { count: 1, kind: math, why: "Rayleigh pitot formula for Cp,max (C14)" }
   core/src/env/constants.rs:
-    "1.08263e-3": { count: 1, kind: sourced, ref: "vehicle.yaml earth.j2 (C03 checks equality)" }
-    "3.986004418e14": { count: 1, kind: sourced, ref: "vehicle.yaml earth.mu" }
-    "6_378_137.0": { count: 1, kind: sourced, ref: "vehicle.yaml earth.equatorial_radius" }
-    "7.292115e-5": { count: 1, kind: sourced, ref: "vehicle.yaml earth.rotation_rate" }
     "9.80665": { count: 1, kind: sourced, ref: "Standard gravity, defined value (CGPM 1901; US1976 eq. constants)" }
     "5.670374419e-8": { count: 1, kind: sourced, ref: "Stefan–Boltzmann constant, CODATA 2018 exact (NIST CODATA)" }
   core/src/env/dispersion.rs:
@@ -65,7 +74,7 @@ literals:
     "0.25": { count: 1, kind: math, why: "Square of the mean horizontal speed ((v0 + v1)/2)^2 in the centrifugal term of the guidance initial guess (review 12 R12-1)" }
     "10.0": { count: 2, kind: numerical, why: "Residual scaling of the guidance solver (speed, radial speed)" }
     "100.0": { count: 1, kind: numerical, why: "Residual scaling (flight-path angle)" }
-    "1e-3": { count: 1, kind: numerical, why: "Finite-difference step (time-to-go)" }
+    "1e-3": { count: 2, kind: numerical, why: "Finite-difference step (time-to-go); tolerance of the cutoff radius [m] when the cutoff is at a height above the ellipsoid (ruling 40)" }
     "1e-6": { count: 2, kind: numerical, why: "Finite-difference step / convergence tolerance" }
     "1e-9": { count: 1, kind: numerical, why: "Newton convergence tolerance" }
     "1e3": { count: 1, kind: unit, why: "m → km residual scaling" }
@@ -74,6 +83,7 @@ literals:
     "3.0": { count: 2, kind: math, why: "Discrete white-noise process covariance (dt³/3)" }
     "6.0": { count: 1, kind: math, why: "dt³/6 term (C30)" }
   core/src/gnc/entry3d.rs:
+    "20_000.0": { count: 1, kind: numerical, why: "Longest predicted flight [s], ten times the longest entry of C50: a guard against a flight that never comes down, returned as an error" }
     "6.0": { count: 2, kind: math, why: "RK4 weights (1/6)" }
   core/src/gnc/entry.rs:
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
@@ -81,6 +91,7 @@ literals:
     "1.0e-3": { count: 1, kind: numerical, ref: "vehicle.yaml sim.physics_dt (evidence: C82 part 2 step convergence)" }
   core/src/physics/rk4.rs:
     "6.0": { count: 5, kind: math, why: "RK4 weight 1/6" }
+    "3.0": { count: 4, kind: math, why: "Cubic Hermite interpolant of the contact gap (basis coefficients −3g0 + 3g1) and its stationary points 3a s² + 2b s + c = 0 (C92 grazing detection, D-15)" }
   core/src/raptor/calibration.rs:
     "3.6": { count: 1, kind: sourced, ref: "Raptor family O/F 3.6 (S3, FAA Appendix G); vehicle.yaml raptor.family.mixture_ratio; RVac CF taken at it (C89)" }
     "1e-12": { count: 2, kind: numerical, why: "Bisection tolerance" }
@@ -117,6 +128,10 @@ literals:
     "1e-9": { count: 1, kind: numerical, why: "Mass-conservation residual limit (spec §13.5)" }
   core/src/sensors.rs:
     "1e-12": { count: 1, kind: numerical, why: "Zero-noise guard" }
+  core/src/thermo/radiation.rs:
+    "1.0e6": { count: 1, kind: unit, why: "W per MW (TM-102652 tables give Qr in MW/m^2); table values are in data/reference/c108/tm102652_tables.csv via include_str!" }
+    "1.0e3": { count: 1, kind: unit, why: "m/s per km/s (TM-102652 velocities in km/s)" }
+    "1.0e-2": { count: 1, kind: unit, why: "m per cm (TM-102652 shock standoff in cm)" }
   core/src/thermo/stagnation.rs:
     "0.1113": { count: 1, kind: sourced, ref: "vehicle.yaml aerothermo.sutton_graves_k_air (NASA TR R-376 Table II)" }
     "101_325.0": { count: 1, kind: unit, why: "Pa per atm (Sutton–Graves uses atm)" }
@@ -138,6 +153,19 @@ literals:
     "900.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage length (Re_theta/Me)(L/delta) = 900 (C108)" }
     "100.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 9: cavity correlation on damage depth (Re_theta/Me)(D/delta) = 100 (C108)" }
     "150.0": { count: 1, kind: sourced, ref: "Berry & Horvath AIAA-2007-0307 p. 3: NASP-era smooth-wall criterion Re_theta = 150 Me (range 150-300; named option only) (C108)" }
+  core/src/thermo/attachment_line.rs:
+    "0.7": { count: 1, kind: sourced, ref: "NASA TR R-104 (1961) symbol list p. 2: Prandtl number 0.7 used in all calculations (C76)" }
+    "0.0228": { count: 1, kind: sourced, ref: "NASA TR R-104 p. 7: a = 0.0228, n = 4 in the Blasius skin-friction law (C76)" }
+    "49.0": { count: 1, kind: sourced, ref: "NASA TR R-104 eq. (2) p. 7, eq. (A10) p. 19: E/delta = 49/376 (C76)" }
+    "376.0": { count: 1, kind: sourced, ref: "NASA TR R-104 eq. (2) p. 7, eq. (A10) p. 19: E/delta = 49/376 (C76)" }
+    "250.0": { count: 1, kind: sourced, ref: "NASA TM-1998-112224 (NTRS 19980037838) p. 11: transition begins at R* = 250 with a gross disturbance (C76)" }
+    "650.0": { count: 1, kind: sourced, ref: "NASA TM-1998-112224 p. 12: transition without trip wires at R* = 650-700, lower end (C76)" }
+    "0.8": { count: 1, kind: math, why: "n/(n+1) with n = 4, TR R-104 eq. (2)" }
+    "0.2": { count: 1, kind: math, why: "1/(n+1) with n = 4, TR R-104 eq. (2)" }
+    "0.6": { count: 3, kind: sourced, ref: "(n-1)/(n+1) with n = 4, TR R-104 eq. (2), twice; weight of the recovery state in the reference temperature T* of the R* criterion, NTRS 20000081770 (C76)" }
+    "0.1": { count: 1, kind: sourced, ref: "Weight of the wall state in the reference temperature T* of the R* criterion, NTRS 20000081770 (C76)" }
+    "10.0": { count: 2, kind: math, why: "Base of the decimal logarithms stored in the air table" }
+    "3.0": { count: 2, kind: math, why: "Prandtl-number exponents 1/3 and -2/3, TR R-104 eqs. (5) and (A13)" }
   core/src/thermo/catalytic.rs:
     "0.47": { count: 1, kind: sourced, ref: "Stewart, NASA TM-110383 (1996, NTRS 19960015940) p. 3 eq. 1: Goulard catalytic factor coefficient (C108)" }
     "3.0": { count: 1, kind: math, why: "Schmidt-number exponent -2/3 in Goulard's eq. 1" }
@@ -148,6 +176,9 @@ literals:
     "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
   core/src/mission/ascent.rs:
     "86_400.0": { count: 1, kind: unit, why: "seconds to days for the Earth Rotation Angle" }
+  core/src/mission/ship.rs:
+    "10_000.0": { count: 1, kind: numerical, why: "Longest coast searched for an apogee [s]: more than one turn of a low orbit (about 5,300 s at 200 km), so it never decides the result" }
+    "6.0": { count: 2, kind: math, why: "weights of the classical fourth-order Runge-Kutta step" }
   core/src/nozzle_flow/separation.rs:
     "0.4": { count: 1, kind: analog, ref: "Summerfield criterion p_i/p_a = 0.4, a guideline for pc/pa 15-20 from other engines' tests: Schmucker, NASA TM-77396 (1984, NTRS 19840011402) p. 37 eq. (7) (C133)" }
     "15.0": { count: 1, kind: sourced, ref: "Lower edge of the Summerfield range pc/pa = 15: NASA TM-77396 p. 37 (C133)" }
@@ -242,6 +273,10 @@ literals:
     "299792458.0": { count: 1, kind: sourced, ref: "earth.yaml solar.c_light (C104 checks equality)" }
     "1.3271244004193938e20": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_sun (C104 checks equality)" }
     "4.902800066e12": { count: 1, kind: sourced, ref: "earth.yaml solar.gm_moon (C104 checks equality)" }
+  core/src/time/scales.rs:
+    "32.184": { count: 1, kind: sourced, ref: "TT - TAI exactly, USNO Terrestrial Time (TT) page; data/reference/time/leap_seconds.yaml tt_minus_tai_s (C104 part 3, D-74)" }
+  core/src/orbit/elements.rs:
+    "4096.0": { count: 1, kind: numerical, why: "singular-case tolerance 4096 ulp of 1 for e = 0, i = 0 or π, e = 1 (C115, D-50; rv2coe.m uses an absolute 1e-12)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual: []

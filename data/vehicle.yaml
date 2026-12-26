@@ -20,8 +20,14 @@ meta:
   accessed: "2026-11-30"
 
 sources:
+  JSR849:
+    title: "Jonathan's Space Report No. 849 (2025-09-16), launch table row 'U03 2? x 192 x 26.5' (perigee x apogee km x inclination deg), Ship 37 / Flight 10 (independent post-flight estimate; read by the supervisor, ruling 37)"
+    url: https://planet4589.org/space/jsr/back/news.849.txt
+    kind: unofficial
+    publisher: "Jonathan McDowell (Jonathan's Space Report, planet4589.org)"
+    retrieved: 2026-12-23
   SPACEX_STARSHIP_20250530:
-    title: "SpaceX, Starship vehicle page, Wayback Machine snapshot 2025-05-30 16:13:42 (Block 2 era), Starship table: 'PROPELLANT CAPACITY 1,500 t / 3.3 Mlb' (also HEIGHT 52 m). Read in the browser 2026-12-08 (Gemini G-01, review G-01-review-2)"
+    title: "SpaceX, Starship vehicle page, Wayback Machine snapshot 2025-05-30 16:13:42 (Block 2 era), Starship table: 'PROPELLANT CAPACITY 1,500 t / 3.3 Mlb' (also HEIGHT 52 m). Read in the browser 2026-12-08 (Gemini G-01, review G-01-review-2); Super Heavy table: 'PROPELLANT CAPACITY 3,400 t / 7.5 Mlb' (HEIGHT 71 m), read in the browser 2026-12-22 (Gemini G-22)"
     url: https://web.archive.org/web/20250530161342/https://www.spacex.com/vehicles/starship/
     kind: primary
   SPACEX_STARSHIP_20240928:
@@ -185,6 +191,10 @@ sources:
     title: "NASA SP-125, Huzel & Huang, Design of Liquid Propellant Rocket Engines, 2nd ed. (1971)"
     url: https://ntrs.nasa.gov/citations/19710019929
     kind: primary
+  DLR_HERBERHOLD_2025:
+    title: "M. Herberhold, L. Bussler, M. Sippel, J. Wilken, Comparison of SpaceX's Starship with winged heavy-lift launcher options for Europe, CEAS Space Journal (2025), doi 10.1007/s12567-025-00625-8, DLR elib 214509 (CC BY 4.0): Table 3 (PDF p. 6) and Table 5 (PDF p. 15), read on the page images 2026-12-22; the PDF prints no page numbers"
+    url: https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+    kind: secondary
   WBM1998:
     title: "Wilmoth, Blanchard & Moss, Rarefied Transitional Bridging of Blunt Body Aerodynamics, 21st International Symposium on Rarefied Gas Dynamics, Marseille 1998 (NTRS 20040095951), eq. 1-4, Tables 1-2"
     url: https://ntrs.nasa.gov/citations/20040095951
@@ -249,40 +259,13 @@ sources:
     kind: standard
     publisher: "NGA (National Geospatial-Intelligence Agency)"
 
-earth:
-  mu:
-    value: 3.986004418e+14
-    unit: m^3/s^2
-    status: sourced
-    sources: [ WGS84 ]
-    kind: physical
-  equatorial_radius:
-    value: 6378137.0
-    unit: m
-    status: sourced
-    sources: [ WGS84 ]
-    kind: physical
-  j2:
-    value: 1.08263e-3
-    unit: "1"
-    status: sourced
-    sources: [ WGS84 ]
-    note: "Unnormalised second zonal harmonic, value as quoted in spec §3.3."
-    kind: physical
-  rotation_rate:
-    value: 7.292115e-5
-    unit: rad/s
-    status: sourced
-    sources: [ WGS84 ]
-    kind: physical
-
 calibration_priors:
   # Ruling 15 item 1: prior ranges of the spec 16.6 A1/A3 calibration
   # parameters. Test ranges derived from physics, not vehicle values.
   ship_dry_mass_block2_min: { value: 9780, unit: kg, status: design, kind: numerical, evidence: "Ruling 15: six engines' dry mass, 6 x raptor.raptor2.dry_mass (1,630 kg, sourced); RVac 2 is heavier, so this is a lower bound." }
   ship_dry_mass_block2_max: { value: 260200, unit: kg, status: design, kind: numerical, evidence: "Ruling 15 / ruling 13: largest Ship V2 dry mass that still reaches the Flight 11 target orbit in C49 (bisection to 88 kg, data/reports/c49_dry_mass_range.json, report only). It was 225,000 kg while C49 took the Earth-relative webcast speed as inertial (supervisor review 2026-12-22-c section 2.1)." }
   booster_dry_mass_block2_min: { value: 53790, unit: kg, status: design, kind: numerical, evidence: "Ruling 15: 33 x raptor.raptor2.dry_mass (1,630 kg, sourced)." }
-  booster_dry_mass_block2_max: { value: 1664400, unit: kg, status: design, kind: numerical, evidence: "Ruling 15, first bound (tools/calibration/booster_dry_bound.py, report only): the largest dry mass for which 33 Raptor 2 at full throttle (L1 model: 696.2 kg/s each, vacuum Isp 350.1 s as an optimistic bound) for 152 s (Flight 7 MECO, sourced) can give the Flight 7 webcast speed at MECO (1,200.8 m/s) plus the gravity loss integrated along the webcast altitude (1,260 m/s), with 3,650 t booster propellant and the lightest Ship (9.8 t + 1,500 t propellant, unofficial); drag ignored. With 3,400 t propellant it is 1,734 t. Very loose (no drag, vacuum Isp); the C28 ascent simulation with drag replaces it." }
+  booster_dry_mass_block2_max: { value: 1738300, unit: kg, status: design, kind: numerical, evidence: "Ruling 15, first bound (tools/calibration/booster_dry_bound.py, report only): the largest dry mass for which 33 Raptor 2 at full throttle (L1 model: 696.2 kg/s each, vacuum Isp 350.1 s as an optimistic bound) for 152 s (Flight 7 MECO, sourced) can give the Flight 7 webcast speed at MECO (1,200.8 m/s) plus the gravity loss integrated along the webcast altitude (1,258 m/s, WGS84 gravity at the pad), with 3,400 t booster propellant and the lightest Ship (9.8 t + 1,500 t propellant), both loads sourced; drag ignored. It was 1,664,400 kg with 3,650 t and standard gravity. Very loose (no drag, vacuum Isp); the C28 ascent simulation with drag replaces it." }
   throttle_min: { value: 0.4, unit: "1", status: design, kind: numerical, evidence: "Ruling 15: lower edge = raptor throttle_min 0.4 (unofficial)." }
   throttle_max: { value: 1.0, unit: "1", status: design, kind: numerical, evidence: "Ruling 15: full throttle." }
 
@@ -485,14 +468,13 @@ super_heavy:
     retrieved: 2026-11-30
     search_log: "V3 booster CH4 split 790 t (Wikipedia S1): S15 gives only the 3,650 t total. Checked 2026-12-04: SpaceX Starship vehicle page (S15); SpaceX flight pages S5a, S6a, S10, S13, S14; FAA Boca Chica increased-cadence EA (FAA_EA2025, Table 2 p.10: only envelopes, 50/70 m Ship, 71/80 m booster, 1,500/2,650 t and 3,700/4,100 t propellant, 6/9 and 37/35 engines); FAA LC-39A Final EIS Vol. I (FAA_KSC_EIS, §2.1.2: up to 150 m stack, 35 + 9 engines, 4,100 t + 2,650 t propellant, envelope only); NTRS API query \"SpaceX Starship\" (18 records: HLS, cryogenic transfer, entry imaging; no vehicle specifications); AIAA via Crossref (prefix 10.2514; ARC itself blocks automated access): only third-party estimates such as 10.2514/6.2022-4310. CCSFS SLC-37 DAF EIS site (spaceforcestarshipeis.com) could not be opened from this session. C97 2026-12-06: FAA, SpaceX Starship-Super Heavy at LC-39A Final EIS Volume I (January 2026, faa.gov/space/stakeholder_engagement/spacex_starship_ksc, PDF p. 89, section 2.1) gives only the envelope (up to 35 + 9 Raptor engines, Super Heavy up to 4,100 t and Starship up to 2,650 t of propellant, 103 MN lift-off thrust), not this value. C97 2026-12-11: G-01 row #6 (docs/gemini/deliverables/G-01_C97_vehicle_sources.md, accepted in G-01-review-2) re-checked the SpaceX Starship page and Updates, the FAA 2025/04 Boca Chica Tiered EA, the 2026/01 LC-39A Final EIS and the 2026/02 Additional Launch Trajectories and RTLS Final Tiered EA; none gives this value."
   propellant_mass_block2:
-    value: null
+    value: 3400000.0
     unit: kg
-    status: unverified
-    sources: [ S1 ]
-    note: "Infobox says 3,400 t but body says 3,650 t; conflict unresolved."
+    status: sourced
+    sources: [ SPACEX_STARSHIP_20250530 ]
+    note: "SpaceX vehicle page of the Block 2 era (snapshot 2025-05-30 16:13:42 UTC), SUPER HEAVY block: 'HEIGHT 71 m / 232 ft', 'PROPELLANT CAPACITY 3,400 t / 7.5 Mlb'; read in the browser 2026-12-22. The same page gives the Ship's 1,500 t (ship.propellant_mass). Found by Gemini G-22. Second source: the NMFS opinion in the appendices of the SLC-37 EIS (PDF p. 792) also has 3,400 t for Super Heavy and 1,500 t for the Ship. The 3,650 t in the body of S1 is the V3 load (S15). Capacity, not the load of a given flight."
     kind: physical
     search_log: "C87 search 2026-12-04, Block 2 booster propellant load: S15 gives 3,650 t for the current (V3) booster only; FAA_EA2025 Table 2 p.10 lists 3,700 t (2022 PEA envelope) and 4,100 t (upgraded envelope), neither tied to Block 2; FAA_KSC_EIS §2.1.2 gives 4,100 t (envelope) and 3,500 t (2019 NASA EA configuration). SpaceX flight pages S5a (F11) and S6a (F7) and the F8/F10 sources S12/S11 quote no masses; NTRS API query SpaceX Starship (18 records) has no vehicle masses; AIAA via Crossref prefix 10.2514 finds only third-party estimates (e.g. 10.2514/6.2022-4310); the CCSFS SLC-37 DAF EIS site could not be opened from this session. Wikipedia S1 contradicts itself (3,400 t infobox, 3,650 t body), so neither is used. Next (review R7-1): not a tunable and not identifiable from event times, so it is measured physically instead — booster propellant = engine mass flow (C84 model) × Δt / Δ(fill fraction) read from the LOX/CH4 fill gauges of the official Flight 7 webcast (A1 calibration flight, never Flight 11); until then C28 is report-only with flagged prior ranges."
-    pending_checkpoints: [ C28 ]
   engine_count:
     value: 33
     unit: "1"
@@ -683,6 +665,17 @@ ship:
     note: "V3 Ship dry mass: not public, and not yet simulable from V2 (the V2 value is open, C87)."
     search_log: "C85 search 2026-12-04, V3 Ship dry mass: S15, S13, S14, S10 and S3a give no Ship dry mass; FAA_EA2025 and FAA_KSC_EIS give envelopes only; NTRS and AIAA (Crossref) have no SpaceX figure. It cannot be simulated from V2 either: the V2 Ship dry mass itself is unknown (C87: owned by C34 / A3). Stays unverified until A3 calibrates the V2 value; then C85 scales it like the booster."
     pending_checkpoints: [ C34, C28 ]
+  dry_mass_dlr_v2_model:
+    value: 126000
+    unit: kg
+    status: analog
+    kind: physical
+    sources: [ DLR_HERBERHOLD_2025 ]
+    reference_system: "DLR's own bottom-up mass model of a Starship V2 (9 m diameter, 1,500 t of propellant, Raptor 3 engines), built before that vehicle flew"
+    pages: "Table 5, PDF p. 15: 2nd stage dry mass 126 t, propellant 1500 t, total 1626 t. V1 model for comparison: Table 3, PDF p. 6: 118 t, 1200 t, 1318 t (data/reference/mass_properties/dlr_2025_starship.yaml)"
+    similarity: "Same diameter and close propellant load to the V3 Ship (1,600 t), but another configuration; the paper says it does not investigate V3."
+    note: "One extra case of C138 (supervisor review 2026-12-22-g). Not an estimate of the V3 Ship, not a calibration answer for C34, not a validation reference. The paper gives no uncertainty for it, and none is assumed here."
+    replace_with: "A SpaceX, FAA or NASA figure for the Block 3 / V3 Ship dry mass (status sourced)."
   flap_count:
     value: 4
     unit: "1"
@@ -1276,6 +1269,14 @@ raptor:
         max: { value: 200, unit: "1", status: design, kind: numerical, evidence: "Table domain, not a physical bound: upper edge of the CEA RVac table." }
 
 flights:
+  flight10:
+    date: "2025-08-26"
+    configuration: "Block 2 (Ship 37)"
+    config_id: block2
+    sources: [ JSR849 ]
+    orbit:
+      apogee_altitude: { value: 1.92e+5, unit: m, status: unofficial, sources: [ JSR849 ], kind: physical, retrieved: 2026-12-23, note: "JSR No. 849 independent post-flight estimate, orbit before the in-space relight. Guidance input (A5), not validation.", search_log: "Ruling 37 section 6, 2026-12-23 (Flight 10 apogee): the SpaceX Flight 10 page gives no orbit numbers; only JSR No. 849 gives 192 km." }
+      inclination: { value: 26.5, unit: deg, status: unofficial, sources: [ JSR849 ], kind: physical, retrieved: 2026-12-23, note: "JSR No. 849 table row 'U03 2? x 192 x 26.5'; the text gives no uncertainty, ruling 37 runs 26.0-28.0 deg.", search_log: "Ruling 37 section 6, 2026-12-23 (Flight 10 inclination): the SpaceX Flight 10 page gives no orbit numbers; only JSR No. 849." }
   flight11:
     date: "2025-10-13"
     configuration: "Block 2 (B15-2 / S38)"

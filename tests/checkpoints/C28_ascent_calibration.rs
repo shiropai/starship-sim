@@ -1,21 +1,22 @@
 //! C28 — Super Heavy Block 2 ascent, spec §16.6 A1 calibration on Flight 7
-//! (supervisor rulings 15 and 17). REPORT ONLY until the C87 propellant load
-//! and the A1 validation on Flight 11 exist (§16.6 A1 boundary conditions).
+//! (supervisor rulings 15 and 17). REPORT ONLY: the masses are not identifiable
+//! and the A1 validation on Flight 11 is pending (§16.6 A1 boundary conditions).
 //!
 //! Model (along the Earth-relative velocity, steering taken from the webcast):
 //!   dv/dt = (N F(τ, p_amb) − D − F_base) / m − g sin γ,  dm/dt = −N ṁ(τ),
 //!   dh/dt = v sin γ,
 //! with N = 33 Raptor 2 from the L1/L0 model (C84), γ(t) from a fit of the
 //! Flight 7 webcast altitude and speed (vertical before the first reading at
-//! T+13), the US1976 atmosphere, forebody drag D = q A_ref C_AF(M) from the
-//! Saturn V analog curve (ruling 17; D5-15796-1 Fig. 2-8, AS-502/503) and the
+//! T+13), WGS84 normal gravity at the pad's latitude and the flight altitude
+//! (supervisor review 2026-12-22-e section 3), the US1976 atmosphere, forebody
+//! drag D = q A_ref C_AF(M) from the Saturn V analog curve (ruling 17; D5-15796-1 Fig. 2-8, AS-502/503) and the
 //! powered base force F_base = −0.798 (P_b − P_∞) A_ref from the Saturn V base
 //! pressure (Fig. 2-9), A_ref = π (4.5 m)².
 //!
 //! Calibration (A1): observables are the speed increments of 8 non-overlapping
 //! windows between T+13 and MECO (T+152, sourced); parameters are the initial
-//! stack mass M0 (booster dry mass = M0 − propellant − Ship, which needs the
-//! unpublished loads) and 3 throttle levels τ1 (to the first break), τ2 (max-q
+//! stack mass M0 (booster dry mass = M0 − propellant − Ship, whose dry mass is
+//! unpublished) and 3 throttle levels τ1 (to the first break), τ2 (max-q
 //! throttle bucket), τ3 (to MECO). Break times come from the webcast
 //! acceleration (lowest acceleration and the end of its rise). Least squares
 //! with bounds by an active set (tests/support/bounded_fit.rs; the former
@@ -28,8 +29,8 @@
 //! Cd analog".
 //! Not identifiable (supervisor ruling 2026-12-22-d: a throttle at its bound,
 //! and a residual nearly flat in the liftoff mass) → §16.6 fallback: the liftoff mass
-//! is fixed at the two ends of the priors (booster dry mass, unofficial
-//! propellant loads, Ship prior) and only the throttle law is fitted; when
+//! is fixed at the two ends of the priors (booster and Ship dry mass; both
+//! propellant loads are sourced) and only the throttle law is fitted; when
 //! the two ends disagree the checkpoint stays report only (ruling 15).
 //! Pass (report-only stage): the model and fits run and the report
 //! data/reports/c28_calibration.json is current (UPDATE_C28=1 regenerates).
@@ -38,12 +39,18 @@
 mod bounded_fit;
 use bounded_fit::{normal_matrix, root_mean_square, solve, sum_of_squares, Bounds, Fit};
 use serde_yaml::Value;
+use starship_core::env::earth::{geopotential_height, normal_gravity, wgs84_f, WGS84_A, WGS84_M};
 use starship_core::env::us1976::{at_geometric, P0};
 use starship_core::raptor::l0::L0Table;
 use starship_core::raptor::l1::{design_turbines, L1Params};
 
-const G0: f64 = 9.80665;
-const RE: f64 = 6.371e6;
+/// Normal gravity [m/s²] at height `h` [m] and geodetic latitude `lat` [rad]:
+/// TR8350.2 eq. (4-3), the integrand of `env::earth::geopotential_height`.
+fn gravity(lat: f64, h: f64) -> f64 {
+    let (f, x) = (wgs84_f(), h / WGS84_A);
+    normal_gravity(lat) * (1.0 - 2.0 * (1.0 + f + WGS84_M - 2.0 * f * lat.sin().powi(2)) * x + 3.0 * x * x)
+}
+
 /// Start of the fitted arc [s]: the first time the webcast altitude is
 /// above 1 km (integer-km readings make the flight-path angle unusable
 /// before that).
@@ -182,6 +189,8 @@ impl Webcast {
 struct Model {
     l0: L0Table,
     n: f64,
+    /// Geodetic latitude of the pad [rad].
+    lat: f64,
     a_ref: f64,
     caf: Vec<(f64, f64)>,
     base: Vec<(f64, f64)>,
@@ -220,7 +229,7 @@ impl Model {
                 (self.l0.throttle[0] + x * (1.0 - self.l0.throttle[0])).clamp(self.l0.throttle[0], 1.0)
             };
             let (f, md) = self.l0.eval(tau, atm.pressure)?;
-            let g = G0 * (RE / (RE + h)).powi(2);
+            let g = gravity(self.lat, h);
             let sg = self.wc.sin_gamma(t, v);
             let acc = (self.n * f - drag - fb) / m - g * sg;
             v += acc * dt;
@@ -264,6 +273,7 @@ fn problem(doc: &Value) -> Problem {
     let model = Model {
         l0,
         n: val(doc, "super_heavy.engine_count"),
+        lat: val(doc, "launch_site.starbase_latitude").to_radians(),
         a_ref: core::f64::consts::PI * r * r,
         caf: table("data/reference/aero/saturn_v_forebody_caf.yaml", "mach", "caf"),
         base: table("data/reference/aero/saturn_v_base_pressure.yaml", "altitude_km", "dp_n_per_cm2"),
@@ -381,13 +391,12 @@ fn identifiability(a: &[Vec<f64>]) -> (usize, f64) {
 }
 
 /// Ends of the liftoff mass (§16.6 fallback): booster dry mass at the two ends
-/// of its prior (calibration_priors), booster propellant at the two ends of
-/// the unofficial 3,400-3,650 t range and the Ship at the two ends of its
-/// prior plus 1,500 t propellant.
+/// of its prior (calibration_priors), the Ship at the two ends of its prior, and
+/// the sourced propellant loads of the same SpaceX page (3,400 t and 1,500 t).
 fn liftoff_mass_ends(doc: &Value) -> [f64; 2] {
     let prior = |k: &str| val(doc, &format!("calibration_priors.{k}"));
-    let ship_propellant = val(doc, "ship.propellant_mass");
-    [("min", 3.400e6), ("max", 3.650e6)].map(|(end, booster)| prior(&format!("booster_dry_mass_block2_{end}")) + booster + prior(&format!("ship_dry_mass_block2_{end}")) + ship_propellant)
+    let propellant = val(doc, "super_heavy.propellant_mass_block2") + val(doc, "ship.propellant_mass");
+    ["min", "max"].map(|end| prior(&format!("booster_dry_mass_block2_{end}")) + prior(&format!("ship_dry_mass_block2_{end}")) + propellant)
 }
 
 #[test]
@@ -412,7 +421,7 @@ fn c28_flight7_ascent_calibration_report_only() {
     let report = serde_json::json!({
         "identifiable": false,
         "identifiable_reason": "supervisor ruling 2026-12-22-d: throttle 1 sits at its upper bound, so the correlations hold only if that throttle is known, which it is not (3 of 4 parameters can move); the residual against a fixed liftoff mass (rms_by_fixed_liftoff_mass_t_mps) is nearly flat down to the lowest mass, so the data set no lower limit",
-        "status": "report only (supervisor rulings 15 and review 2026-12-22-c section 8.2): C87 propellant load and the Flight 11 validation are pending, whatever the identifiability below says",
+        "status": "report only (supervisor rulings 15 and review 2026-12-22-c section 8.2): the Flight 11 validation is pending, whatever the identifiability below says",
         "model": "segments: fixed throttle to the first break, fixed throttle in the max-q bucket, acceleration hold to MECO (webcast shows (F - D)/m about 18.3 m/s2 constant from T+90)",
         "method": "least squares with bounds (tests/support/bounded_fit.rs): converged means that the last undamped step is below 1e-4 of the parameter scales and the gradient holds every parameter listed in fixed_at_bound at its bound; rank and correlation are computed with those parameters fixed",
         "breaks_s": [tmin, tend], "windows_s": problem.windows, "observed_speed_mps": problem.obs, "cd_relative_uncertainty": cd_u,
@@ -429,6 +438,23 @@ fn c28_flight7_ascent_calibration_report_only() {
         assert!(f["converged"] == true && f["found_from_three_or_more_starts"] == true, "{f}");
     }
     assert_eq!(std::fs::read_to_string(&path).unwrap_or_default(), text, "data/reports/c28_calibration.json is out of date (UPDATE_C28=1)");
+}
+
+/// The gravity used here is the slope of the core's geopotential height, 9.7903
+/// m/s² on the ground at the pad (review 2026-12-22-e). The former standard
+/// value at 45 deg with a 6,371 km sphere must be caught at every height flown.
+#[test]
+fn c28_gravity_is_that_of_the_launch_site() {
+    const G0: f64 = 9.80665;
+    let lat = val(&yaml("data/vehicle.yaml"), "launch_site.starbase_latitude").to_radians();
+    assert!((gravity(lat, 0.0) - 9.7903).abs() < 5e-5);
+    for h in [1.0e3, 1.0e4, 3.0e4, 6.0e4] {
+        let slope = |lat: f64| G0 * (geopotential_height(h + 10.0, lat) - geopotential_height(h - 10.0, lat)) / 20.0;
+        let former = G0 * (6.371e6 / (6.371e6 + h)).powi(2);
+        println!("C28 gravity at {h:.0} m: {:.5}, former {former:.5}", gravity(lat, h));
+        assert!((gravity(lat, h) - slope(lat)).abs() < 1e-6);
+        assert!((former - slope(lat)).abs() > 1e-2, "the former gravity was not caught");
+    }
 }
 
 /// The method before review 2026-12-22-c section 8.2: solve without the bounds,
@@ -516,7 +542,7 @@ fn c28_integrator_follows_rocket_equation_without_drag_and_gravity() {
     let wc = Webcast { t: (25..=35).map(|t| t as f64).collect(), v: vec![500.0; 11], h_coef: vec![h0] };
     let n = val(&doc, "super_heavy.engine_count");
     let zero = vec![(0.0, 0.0), (1000.0, 0.0)];
-    let model = Model { l0, n, a_ref: 1.0, caf: zero.clone(), base: zero, wc, breaks: [1e9, 1e9], meco: T_START + 41.0 };
+    let model = Model { l0, n, lat: 0.0, a_ref: 1.0, caf: zero.clone(), base: zero, wc, breaks: [1e9, 1e9], meco: T_START + 41.0 };
     let tau = 0.9; // fixed throttle, test input
     let m0 = 4.5e6; // stack mass at T+30, test input
     let dt = 0.05; // the integrator's own step (Model::speeds)

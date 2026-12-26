@@ -19,6 +19,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+// @ts-expect-error untyped tool module
+import { record } from '../../tools/c62_archive_lookup.mjs';
 
 const root = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const archive = parse(readFileSync(root('data/reference/archive/source_archive.yaml'), 'utf8'));
@@ -152,4 +154,32 @@ describe('D-60 audits reject counterexamples', () => {
       expect(audit(a).length).toBeGreaterThan(0);
     });
   }
+});
+
+// The snapshot on record is closer to the date the source was read; a newer
+// capture may no longer show the quoted figure, so --query must not replace it.
+describe('archive lookup: --query keeps the snapshot on record', () => {
+  const src = { file: 'data/x.yaml', id: 'A', url: 'https://example.org/a' };
+  const newer = { archived_snapshots: { closest: { available: true, status: '200', timestamp: '20261221000000', url: 'http://web.archive.org/web/20261221000000/https://example.org/a' } } };
+  const previous = { ...src, status: 'archived', snapshot_url: 'http://web.archive.org/web/20261214000000/https://example.org/a', snapshot_date: '2026-12-14' };
+  const run = (prev: object | undefined) => {
+    const asked: string[] = [];
+    const r = record(src, prev, true, '2026-12-22', (url: string) => { asked.push(url); return { answer: newer }; }, 0);
+    return { r, asked };
+  };
+  it('returns the stored archived record without asking', () => {
+    const { r, asked } = run(previous);
+    expect(r).toEqual(previous);
+    expect(asked).toEqual([]);
+  });
+  it.each([
+    ['a new source', undefined],
+    ['a changed URL', { ...previous, url: 'https://example.org/old' }],
+    ['no snapshot before', { ...src, status: 'no_snapshot' }],
+    ['a failed lookup before', { ...src, status: 'unverified' }],
+  ])('asks again for %s', (_name, prev) => {
+    const { r, asked } = run(prev);
+    expect(asked).toEqual([src.url]);
+    expect(r.snapshot_date).toBe('2026-12-21');
+  });
 });

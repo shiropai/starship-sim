@@ -1,0 +1,79 @@
+--- a/SU2_CFD/include/variables/CFlowVariable.hpp
++++ b/SU2_CFD/include/variables/CFlowVariable.hpp
+@@ -28,6 +28,7 @@
+ 
+ #include <algorithm>
+ #include <cstdint>
++#include <cstdlib>
+ 
+ #include "CVariable.hpp"
+ 
+@@ -78,10 +79,14 @@
+    */
+   template <class T>
+   inline T UpdateNonPhysicalEdgeCounter(unsigned long iEdge, const T& isNonPhys) const {
++    /*--- C107 test: C107_HOLD replaces 21 (at most 127), C107_STAY keeps an edge at 1st order for good. ---*/
++    static const int8_t hold = std::getenv("C107_HOLD") ? std::atoi(std::getenv("C107_HOLD")) : 21;
++    static const bool stay = std::getenv("C107_STAY") != nullptr;
+     if (isNonPhys != 0) {
+       /*--- Force 1st order for this edge for at least 20 iterations. ---*/
+-      NonPhysicalEdgeCounter[iEdge] = 21;
++      NonPhysicalEdgeCounter[iEdge] = hold;
+     }
++    if (stay) return static_cast<T>(NonPhysicalEdgeCounter[iEdge] > 0);
+     NonPhysicalEdgeCounter[iEdge] = std::max<int8_t>(0, NonPhysicalEdgeCounter[iEdge] - 1);
+     return static_cast<T>(NonPhysicalEdgeCounter[iEdge] > 0);
+   }
+--- a/SU2_CFD/src/solvers/CEulerSolver.cpp
++++ b/SU2_CFD/src/solvers/CEulerSolver.cpp
+@@ -38,6 +38,7 @@
+ #include "../../include/limiters/CLimiterDetails.hpp"
+ #include "../../include/output/COutput.hpp"
+ #include "../../include/output/CTurboOutput.hpp"
++#include <fstream>
+ 
+ CEulerSolver::CEulerSolver(CGeometry *geometry, CConfig *config,
+                            unsigned short iMesh, const bool navier_stokes) :
+@@ -1849,7 +1850,7 @@
+   const su2double musclRamp   = config->GetMUSCLRampValue() * config->GetNewtonKrylovRelaxation();
+ 
+   /*--- Non-physical counter. ---*/
+-  unsigned long counter_local = 0;
++  unsigned long counter_local = 0, c107_fresh = 0;
+   SU2_OMP_MASTER
+   ErrorCounter = 0;
+   END_SU2_OMP_MASTER
+@@ -1978,6 +1979,7 @@
+ 
+       const bool neg_sound_speed = ((Gamma-1)*(RoeEnthalpy-0.5*sq_vel) < 0.0);
+       bool bad_recon = neg_sound_speed || neg_pres_or_rho_i || neg_pres_or_rho_j;
++      c107_fresh += bad_recon;
+       bad_recon = nodes->UpdateNonPhysicalEdgeCounter(iEdge, bad_recon);
+       counter_local += bad_recon;
+ 
+@@ -2032,6 +2034,25 @@
+   END_SU2_OMP_FOR
+   } // end color loop
+ 
++  /*--- C107 test, output only (one thread, one rank): edges found non-physical and edges at 1st order in this
++   *    iteration; every 100th iteration the middle of each edge that is at 1st order. ---*/
++  if (muscl && iMesh == MESH_0) {
++    static std::ofstream counts("edges.csv");
++    const auto iter = config->GetInnerIter();
++    counts << iter << ',' << c107_fresh << ',' << counter_local << std::endl;
++    if ((iter + 1) % 100 == 0) {
++      std::ofstream places("edges_last.csv");
++      for (auto iEdge = 0ul; iEdge < geometry->GetnEdge(); ++iEdge) {
++        if (nodes->NonPhysicalEdgeCounter[iEdge] <= 0) continue;
++        const auto a = geometry->nodes->GetCoord(geometry->edges->GetNode(iEdge, 0));
++        const auto b = geometry->nodes->GetCoord(geometry->edges->GetNode(iEdge, 1));
++        places << iEdge;
++        for (auto iDim = 0u; iDim < nDim; ++iDim) places << ',' << 0.5 * (a[iDim] + b[iDim]);
++        places << '\n';
++      }
++    }
++  }
++
+   FinalizeResidualComputation(geometry, pausePreacc, counter_local, config);
+ }
+ 
