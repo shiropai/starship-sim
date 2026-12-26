@@ -1,0 +1,152 @@
+# C119 / D-43: Starship Flight 10 event timeline (planned vs actual).
+# Rules: data/reference/flights/README.md; checked by tests/lint/flight_timeline.test.ts.
+flight: 10
+configuration: block2
+configuration_evidence:
+  derivation: '【推導】 Flight 11 page: "This was the final flight of the second-generation Starship and first generation Super Heavy booster, as well as the final launch from the current configuration of Pad 1." Flight 10 comes before it and the Flight 12 page calls Flight 12 the first V3 flight, so Flight 10 is second-generation (Block 2).'
+  source: spacex_f11
+sources:
+- id: spacex_f10
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-10
+  title: Starship's Tenth Flight Test
+  page_date: '2025-08-26'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+- id: spacex_f11
+  publisher: SpaceX
+  url: https://www.spacex.com/launches/starship-flight-11
+  title: Starship's Eleventh Flight Test
+  page_date: '2025-10-13'
+  read: '2026-12-13'
+  access: Cloud browser (the page is rendered by script; a plain HTTP fetch returns no text).
+  used_for: Configuration only (final second-generation flight).
+note: Planned times are SpaceX's pre-flight timeline ("All Times Approximate"), T+ from liftoff as printed. Actual entries are only what the official recap states, quoted; a time is given only where the text states one (then marked approximate, as written). Clock times are as written (CT), not converted.
+planned:
+  status: published
+  source: spacex_f10
+  locator: Flight Test Timeline table ("All Times Approximate")
+  events:
+  - event: liftoff
+    label: Liftoff
+    t_plus: 00:00:02
+    t_plus_s: 2
+  - event: max_q
+    label: Max Q
+    t_plus: 00:01:02
+    t_plus_s: 62
+  - event: meco
+    label: Super Heavy MECO (most engines cut off)
+    t_plus: 00:02:36
+    t_plus_s: 156
+  - event: hot_staging
+    label: Hot-staging (Starship Raptor ignition and stage separation)
+    t_plus: 00:02:38
+    t_plus_s: 158
+  - event: boostback_start
+    label: Super Heavy boostback burn start
+    t_plus: 00:02:48
+    t_plus_s: 168
+  - event: boostback_end
+    label: Super Heavy boostback burn shutdown
+    t_plus: 00:03:38
+    t_plus_s: 218
+  - event: hot_stage_jettison
+    label: Hot-stage jettison
+    t_plus: 00:03:40
+    t_plus_s: 220
+  - event: booster_landing_burn_start
+    label: Super Heavy landing burn start
+    t_plus: 00:06:20
+    t_plus_s: 380
+  - event: booster_landing_burn_end
+    label: Super Heavy landing burn shutdown
+    t_plus: 00:06:40
+    t_plus_s: 400
+  - event: seco
+    label: Starship engine cutoff
+    t_plus: 00:08:57
+    t_plus_s: 537
+  - event: payload_deploy_start
+    label: Payload deploy demo start
+    t_plus: 00:18:27
+    t_plus_s: 1107
+  - event: payload_deploy_end
+    label: Payload deploy demo complete
+    t_plus: 00:25:32
+    t_plus_s: 1532
+  - event: raptor_relight
+    label: Raptor in-space relight demo
+    t_plus: 00:37:48
+    t_plus_s: 2268
+  - event: entry
+    label: Starship entry
+    t_plus: 00:47:29
+    t_plus_s: 2849
+  - event: transonic
+    label: Starship is transonic
+    t_plus: 01:03:15
+    t_plus_s: 3795
+  - event: subsonic
+    label: Starship is subsonic
+    t_plus: 01:04:30
+    t_plus_s: 3870
+  - event: ship_flip
+    label: Landing flip
+    t_plus: 01:06:14
+    t_plus_s: 3974
+  - event: ship_landing_burn_start
+    label: Landing burn start
+    t_plus: 01:06:20
+    t_plus_s: 3980
+  - event: ship_splashdown
+    label: An exciting landing!
+    t_plus: 01:06:30
+    t_plus_s: 3990
+actual:
+  search_log: '2026-12-13: FAA General Statements page (https://www.faa.gov/newsroom/statements/general-statements, first 100000 of 120000 characters; the page text reaches back only to about 2025-03-14) read for Starship Flight 7-15 statements: they give mishap findings, hazard areas and air-traffic effects but no event times, so no actual time below comes from the FAA.'
+  events:
+  - event: liftoff
+    date: '2025-08-26'
+    clock_local: '18:30'
+    time_zone: CT (US Central, as written)
+    quoted_time: 6:30 p.m. CT
+    quote: Starship's tenth flight test lifted off on August 26, 2025, at 6:30 p.m. CT from Starbase, Texas
+    locator: Flight recap (text above the Flight Test Timeline table)
+    source: spacex_f10
+  - event: boostback
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: completed its boostback burn
+    source: spacex_f10
+    locator: Flight recap (text above the Flight Test Timeline table)
+  - event: booster_landing_burn
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: successfully initiated its landing burn, intentionally disabling one of its three center engines during the final phases of the burn and using a backup engine from the middle ring.
+    source: spacex_f10
+    locator: Flight recap (text above the Flight Test Timeline table)
+  - event: booster_splashdown
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: Super Heavy entered into a final hover above the water before shutting down its engines and splashing down into the water.
+    source: spacex_f10
+    locator: Flight recap (text above the Flight Test Timeline table)
+  - event: seco
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: completed a full-duration ascent burn and achieved its planned velocity
+    source: spacex_f10
+    locator: Flight recap (text above the Flight Test Timeline table)
+  - event: raptor_relight
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: completed the second ever in-space relight of a Raptor engine
+    source: spacex_f10
+    locator: Flight recap (text above the Flight Test Timeline table)
+  - event: ship_splashdown
+    t_plus_s: null
+    time_note: 【找不到】 the official text states the outcome but no time.
+    quote: arrived at its splashdown point in the Indian Ocean, successfully executed a landing flip, and completed the flight test with a landing burn and soft splashdown.
+    source: spacex_f10
+    locator: Flight recap (text above the Flight Test Timeline table)

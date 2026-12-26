@@ -1,0 +1,377 @@
+# D-54 / C109 — NPSH requirements and engine start/shutdown transients
+# from public NASA reports, recorded as ANALOGS for Raptor 3.
+# General rule (Duet.md, 第七批 R-資料): only data/reference/c109/ and
+# tests/lint/c109_sources.test.ts are added; data/*.yaml is not changed.
+# Raptor 3's own NPSH, start and shutdown values are not public; they are not
+# inferred here (record raptor3, status unverified).
+# Values were read from the PDFs below on 2026-12-16 (text layer for quoted
+# numbers; figures digitized with digitize_curve.py, see transients below).
+read_date: "2026-12-16"
+
+documents:
+  tn_d7451:
+    title: "An Experimental Investigation of Two-Phase Liquid Oxygen Pumping"
+    author: "Loren A. Gross"
+    publisher: "NASA Technical Note TN D-7451, George C. Marshall Space Flight Center"
+    date: "1973-11"
+    ntrs: "19730025014"
+    url: "https://ntrs.nasa.gov/citations/19730025014"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19730025014/downloads/19730025014.pdf"
+    pdf_bytes: 1514948
+    pdf_sha256: "899b824cef768c7de5278d04c593b15b7a59cb73dfb1617986484d09602bd6ba"
+  aiaa_97_2687:
+    title: "Space Shuttle Main Engine Start with Off-Nominal Propellant Inlet Pressures"
+    author: "Michael A. Bradley (Boeing, Rocketdyne Division)"
+    publisher: "AIAA 97-2687, 33rd Joint Propulsion Conference; NASA-CR-205359"
+    date: "1997-07"
+    ntrs: "19970028362"
+    url: "https://ntrs.nasa.gov/citations/19970028362"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19970028362/downloads/19970028362.pdf"
+    pdf_bytes: 568020
+    pdf_sha256: "eba89c7692ab6a62871f907b7fe91c08b7b3a096a38f53c14d3d05ed44b41b2a"
+  cr_185224:
+    title: "Framework for a Space Shuttle Main Engine Health Monitoring System"
+    author: "United Technologies Research Center"
+    publisher: "NASA Contractor Report 185224"
+    date: "1990-05"
+    ntrs: "19900012493"
+    url: "https://ntrs.nasa.gov/citations/19900012493"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19900012493/downloads/19900012493.pdf"
+    pdf_bytes: 7399518
+    pdf_sha256: "bc62587ffbf527c163bd2bb91b315fa3b372da4d5f4e2d29e4392b13fe6f88b5"
+  ssme_offnominal_2012:
+    title: "Summary of Results from Space Shuttle Main Engine Off-Nominal Testing"
+    author: "James F. Horton, Jeffrey M. Megivern (Pratt & Whitney Rocketdyne), Leslie M. McNutt (NASA MSFC)"
+    publisher: "AIAA paper (American Institute of Aeronautics and Astronautics page footer), Pratt & Whitney Rocketdyne with NASA MSFC"
+    date: "2012"
+    date_note: "No date printed on the paper; 2012 is the NTRS accession year (id 2012...). It reports testing done in 2008 and 2009."
+    ntrs: "20120001440"
+    url: "https://ntrs.nasa.gov/citations/20120001440"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20120001440/downloads/20120001440.pdf"
+    pdf_bytes: 760594
+    pdf_sha256: "2fcd634d59033232aa1d5d65f282c8343e635300280ac2a9ccbf96c837eb9901"
+
+records:
+  - id: j2_lox_pump_npsh
+    category: npsh
+    analog: true
+    analog_of: "Raptor 3 LOX pump suction performance (not public)"
+    similarity: "Same propellant (liquid oxygen) at the same kind of inlet state (near-saturated LOX, 89.5-101 K): the thermodynamic suppression of cavitation measured here is a property of LOX at that state, not of the J-2 pump alone."
+    not_similar: "J-2 is a gas-generator engine with a single-stage axial inducer and mixed-flow impeller at about 8000 rpm nominal; Raptor 3 is full-flow staged combustion with a much higher pump discharge pressure. Pump geometry, speed and flow coefficient differ, so the NPSH values are not Raptor 3 values."
+    applicability: "LOX 89.5-101 K; 4350-7650 rpm; flow coefficient Q/N 1.05e-3 to 1.21e-3 m^3/rev; 2 % head-loss criterion"
+    document: tn_d7451
+    values:
+      - name: thermodynamic_effect_on_npsh
+        flow_coefficient_m3_per_rev: 1.05e-3
+        temperature_K: 91.6
+        value: 1.77
+        unit: m
+        page_pdf: 20
+        page_printed: 15
+        quote: "TABLE 2. THERMODYNAMIC EFFECTS ... 1.05 X 10-3 | 1.77 | 3.178 | 5.98"
+      - name: b_factor
+        flow_coefficient_m3_per_rev: 1.05e-3
+        temperature_K: 91.6
+        value: 3.178
+        unit: "1"
+        page_pdf: 20
+        page_printed: 15
+        quote: "TABLE 2 ... B-Factor 91.6°K ... 3.178"
+      - name: npsh_without_thermodynamic_effects
+        flow_coefficient_m3_per_rev: 1.05e-3
+        value: 5.98
+        unit: m
+        page_pdf: 20
+        page_printed: 15
+        quote: "TABLE 2 ... NPSH Without Thermodynamic Effects (m) ... 5.98"
+      - name: thermodynamic_effect_on_npsh
+        flow_coefficient_m3_per_rev: 1.12e-3
+        temperature_K: 91.6
+        value: 1.70
+        unit: m
+        page_pdf: 20
+        page_printed: 15
+        quote: "TABLE 2 ... 1.12 x 10-3 | 1.70 | 2.912 | 7.19"
+      - name: b_factor
+        flow_coefficient_m3_per_rev: 1.12e-3
+        temperature_K: 91.6
+        value: 2.912
+        unit: "1"
+        page_pdf: 20
+        page_printed: 15
+        quote: "TABLE 2 ... 2.912"
+      - name: npsh_without_thermodynamic_effects
+        flow_coefficient_m3_per_rev: 1.12e-3
+        value: 7.19
+        unit: m
+        page_pdf: 20
+        page_printed: 15
+        quote: "TABLE 2 ... 7.19"
+      - name: test_pump_extra_npsh_vs_manufacturer_lox_calibration
+        value: 0.6
+        unit: m
+        page_pdf: 20
+        page_printed: 15
+        quote: "The test pump data in liquid oxygen, although requiring about 0.6 m more NPSH, correlate quite well with the manufacturer's NPSH calibration data."
+      - name: expected_lox_thermodynamic_effect_range_91_92K
+        value: [1.2, 1.8]
+        unit: m
+        page_pdf: 22
+        page_printed: 17
+        quote: "a thermodynamic effect of 1.2 to 1.8 m is normally expected for liquid oxygen in the 91 to 92°K temperature range."
+      - name: two_phase_vapor_fraction_with_under_10pct_head_loss
+        value: [40, 50]
+        unit: "percent vapor by volume"
+        page_pdf: 22
+        page_printed: 17
+        quote: "Two-phase operation, with performance losses of less than 10 percent, could be achieved with up to 40 to 50 percent vapor by volume at the J-2 liquid oxygen pump inlet."
+      - name: earlier_test_temperatures_same_pump
+        value: [89.5, 91.1]
+        unit: K
+        page_pdf: 18
+        page_printed: 13
+        quote: "These data were supplemented with cavitation data on the same pump taken at 89.5 and 91.1°K in a previous program to give a range of about 11°K for the experimental data."
+      - name: low_speed_test_temperature_range
+        value: [95.5, 101.1]
+        unit: K
+        page_pdf: 13
+        page_printed: 8
+        quote: "the temperature was varied from 95.5 to 101.1°K. The tests are summarized in Table 1."
+
+  - id: ssme_fuel_npsp_flight_rule
+    category: npsh
+    analog: true
+    analog_of: "minimum engine-inlet NPSP used as an operating limit (Raptor 3 limit not public)"
+    similarity: "Operational practice for a reusable staged-combustion engine: a minimum inlet NPSP is a flight rule protected during ascent, and hot-fire tests demonstrated margin below it."
+    not_similar: "SSME fuel is liquid hydrogen with a low-pressure boost pump (LPFTP) ahead of the main pump; Raptor 3 burns methane and its feed-system layout is not public. The psi value is specific to the SSME LPFTP."
+    applicability: "SSME Block II, fuel (LH2) side, 67-104.5 % RPL"
+    document: ssme_offnominal_2012
+    values:
+      - name: minimum_fuel_npsp_flight_rule_a5_155
+        value: 3.0
+        unit: psi
+        page_pdf: 9
+        page_printed: 9
+        quote: "flight rule A5-155: \"Main engines shall not be allowed to run below a minimum NPSP of 3.0\" [6]. ... to allow a flight change down to 3.5/3.0 psi"
+      - name: demonstrated_margin_below_flight_rule
+        value: 0.5
+        unit: psi
+        comparison: "more than"
+        page_pdf: 9
+        page_printed: 9
+        quote: "Testing demonstrated a more than 0.5 psi improvement upon the flight rule."
+      - name: power_levels_tested
+        value: [67, 80, 95, 104.5]
+        unit: "% RPL"
+        page_pdf: 9
+        page_printed: 9
+        quote: "achieved current flight rule conditions at 67%, 80%, 95% and 104.5% RPL with no significant LPFP/HPFP head or efficiency fall off at or below 3.0 psi."
+
+  - id: ssme_start_sequence
+    category: start_transient
+    analog: true
+    analog_of: "Raptor 3 start sequence (not public)"
+    similarity: "Staged-combustion engine with a tank-head start (no turbine spinner): turbines are driven from tank pressure and preburner ignition, and the order of preburner and main-chamber primes governs the start, as in any staged-combustion cycle."
+    not_similar: "SSME is fuel-rich staged combustion on LH2/LOX with two fuel-rich preburners; Raptor 3 is full-flow staged combustion on CH4/LOX with one fuel-rich and one oxidizer-rich preburner. Event times are SSME Phase II values."
+    applicability: "SSME Phase II, nominal inlet (LOX 103-111 psia, 170.5-178 °R; fuel 43-47 psia, 37-40 °R) unless noted"
+    document: aiaa_97_2687
+    values:
+      - name: nominal_lox_inlet_pressure
+        value: [103, 111]
+        unit: psia
+        page_pdf: 3
+        page_printed: 1
+        quote: "The nominal inlet condition range is: 103 to 111 psia and 170.5 to 178°R for the oxidizer and 43 to 47 psia and 37 to 40°R for the fuel."
+      - name: nominal_lox_inlet_temperature
+        value: [170.5, 178]
+        unit: degR
+        page_pdf: 3
+        page_printed: 1
+        quote: "103 to 111 psia and 170.5 to 178°R for the oxidizer"
+      - name: nominal_fuel_inlet_pressure
+        value: [43, 47]
+        unit: psia
+        page_pdf: 3
+        page_printed: 1
+        quote: "43 to 47 psia and 37 to 40°R for the fuel"
+      - name: demonstrated_low_inlet_start
+        value: {lox_psia: 50, lox_degR: 160, fuel_psia: 38, fuel_degR: 38}
+        unit: "psia / degR"
+        page_pdf: 3
+        page_printed: 1
+        quote: "The SSME start was successfully demonstrated with engine inlet pressures of 50 psia liquid oxygen (LOX) with subcooled LOX at 160°R and 38 psia fuel at 38°R."
+      - name: rated_chamber_pressure
+        value: 3006
+        unit: psia
+        page_pdf: 3
+        page_printed: 1
+        quote: "a main chamber pressure of 3006 psia (Figure 2)"
+      - name: throttle_range
+        value: [65, 109]
+        unit: "% RPL"
+        page_pdf: 4
+        page_printed: 2
+        quote: "Figure 2 ... Throttle range 65 to 109%"
+      - name: hpftp_speed_check
+        value: 1.24
+        unit: s
+        page_pdf: 4
+        page_printed: 2
+        quote: "The high pressure fuel turbopump (HPFTP) speed is checked at 1.24 seconds into start"
+      - name: fuel_preburner_prime
+        value: 1.3
+        unit: s
+        comparison: "around"
+        page_pdf: 4
+        page_printed: 2
+        quote: "This event occurs around 1.3 seconds into start."
+      - name: main_combustion_chamber_prime
+        value: 1.4
+        unit: s
+        page_pdf: 4
+        page_printed: 2
+        quote: "The MCC prime normally occurs at 1.4 seconds."
+      - name: oxidizer_preburner_prime
+        value: 1.6
+        unit: s
+        page_pdf: 4
+        page_printed: 2
+        quote: "to force the oxidizer to prime last at 1.6 seconds into start."
+      - name: power_level_at_2_s
+        value: 25
+        unit: "% RPL"
+        page_pdf: 6
+        page_printed: 4
+        quote: "At two seconds into start, the propellant valves are sequenced to provide 25% of rated power level (RPL)."
+      - name: mainstage
+        value: 2.4
+        unit: s
+        page_pdf: 6
+        page_printed: 4
+        quote: "a subsequent ramp to mainstage at 2.4 seconds is done using closed loop control."
+      - name: hpftp_at_start_slower_than_phase2
+        value: [200, 400]
+        unit: ms
+        page_pdf: 6
+        page_printed: 4
+        quote: "the HPFTP/AT, which starts 200 to 400 milliseconds slower than Phase II."
+
+  - id: ssme_start_pc_902_641
+    category: start_transient
+    analog: true
+    analog_of: "Raptor 3 chamber-pressure rise during start (not public)"
+    similarity: "As ssme_start_sequence."
+    not_similar: "As ssme_start_sequence; this test was at reduced inlet pressures (LOX 50 psia, fuel 38 psia), so the build-up is slower than a nominal start."
+    applicability: "SSME engine 3001 (TTB), test 902-641, LOX inlet 50 psia at 160.5 °R, fuel inlet 38 psia"
+    document: aiaa_97_2687
+    figure: "Figure 4. E3001 Transient Analysis Post Test 902-641 Fuel in PR = 38 psia LOX in PR = 50 psia"
+    page_pdf: 7
+    page_printed: 5
+    curve_note: "The single curve is labelled 902-641; the text (PDF p. 6) cites Figure 4 for this test: \"the engine was ramped into mainstage successfully (Figure 4)\". The caption also says \"Transient Analysis\", so whether the trace is measured or post-test reconstructed is not stated; treated as the test record, flagged here."
+    digitization: ssme_start_pc
+  - id: ssme_shutdown_pc_902_463
+    category: shutdown_transient
+    analog: true
+    analog_of: "Raptor 3 chamber-pressure decay after cutoff (not public)"
+    similarity: "Large staged-combustion engine shutdown from full power: the report models the chamber-pressure decay from propellant flow rates (Fig. 3.21) and propellant valve positions (Fig. 3.22), the quantities any staged-combustion shutdown is driven by."
+    not_similar: "SSME (LH2/LOX, fuel-rich staged combustion); the SSME valve sequence is not given in this report and Raptor 3 shutdown sequence is not public."
+    applicability: "SSME test 902-463, from about 108.6 % of the 3006 psia rated chamber pressure (initial value / rated value, 【推導】)"
+    document: cr_185224
+    figure: "Fig. 3.21 PREDICTED MCC PRESSURE AS A FUNCTION OF PROPELLANT FLOW RATES DURING SHUTDOWN (TEST 902-463)."
+    page_pdf: 52
+    page_printed: 42
+    curve_note: "Fig. 3.21 plots MEASURED MCC PC (solid) and PREDICTED MCC PC (dashed); at the print resolution the two lines are not separable in Fig. 3.21, so the digitized trace is the visible line and its uncertainty includes the line width. Fig. 3.22 on the same page shows the same measured trace with a visibly different prediction."
+    digitization: ssme_shutdown_pc
+
+  - id: raptor3
+    category: target
+    analog: false
+    status: unverified
+    note: "Raptor 3 NPSH requirement, start sequence times, start and shutdown chamber-pressure histories: not found in any public SpaceX, FAA or NASA document. No value is inferred (Duet.md D-54: 不得推測)."
+    search_log:
+      - "2026-12-16 web search (NTRS only): SSME HPOTP NPSH suction performance cavitation -> 10 hits; TN D-7451 (J-2 LOX pump) used"
+      - "2026-12-16 web search: liquid methane turbopump inducer cavitation NPSH test NASA -> 10 hits, all LH2, water or LOX; no methane pump cavitation data found (methane-side NPSH analog: unverified)"
+      - "2026-12-16 web search: SSME start sequence time to mainstage -> AIAA 97-2687 used"
+      - "2026-12-16 web search: SSME shutdown transient thrust decay -> CR-185224 used (Fig. 3.21)"
+      - "2026-12-16 web search: RS-68 start/shutdown transient NASA report -> no RS-68 measured time history in the hits (19910011919 is a simulation system report); RS-68 unverified"
+      - "2026-12-16 web search: J-2X start/shutdown transient A-2 -> 20150016313 (gas generator start oscillations, abstract only in hits) not read; J-2X transient histories unverified"
+  - id: methane_pump_npsh
+    category: npsh
+    analog: true
+    status: unverified
+    note: "No public methane turbopump cavitation or NPSH data found; see raptor3.search_log."
+
+digitizations:
+  ssme_start_pc:
+    record: ssme_start_pc_902_641
+    render: "pdftoppm 24.02.0 -f 7 -l 7 -r 300 -png 19970028362.pdf (page image not committed)"
+    render_png_sha256: "a20272419b796d7eac747e92b60f056b81beb688b6d819d9857396dc73754449"
+    script: digitize_curve.py
+    config: digitize_ssme_start.json
+    python: "Python 3.13, numpy 2.5.3, Pillow 13.0.0"
+    frame_px: [585.0, 341.5, 2147.5, 1372.0]
+    axes: {x: "time from start command [s], frame 0-7", y: "MCC Pc, average [psia], frame 0-2500"}
+    columns: [t_s, pc_psia, unc_psia]
+    points:
+      - [1.75, 111.8, 12.5]
+      - [1.8, 153.4, 17.0]
+      - [1.85, 426.9, 84.8]
+      - [1.9, 576.9, 31.8]
+      - [1.95, 671.0, 29.5]
+      - [2.0, 737.6, 12.4]
+      - [2.1, 788.5, 7.3]
+      - [2.2, 784.0, 8.0]
+      - [2.3, 779.6, 9.2]
+      - [2.4, 767.7, 8.8]
+      - [2.5, 808.2, 20.0]
+      - [2.6, 985.3, 29.8]
+      - [2.75, 1267.2, 23.8]
+      - [2.9, 1423.6, 18.0]
+      - [3.1, 1701.8, 30.5]
+      - [3.25, 1968.7, 25.5]
+      - [3.4, 2197.4, 22.0]
+      - [3.5, 2287.7, 9.7]
+      - [3.6, 2314.4, 7.3]
+      - [3.75, 2360.1, 10.4]
+      - [3.9, 2405.2, 8.8]
+      - [4.0, 2415.3, 8.9]
+      - [4.25, 2434.5, 8.5]
+      - [4.5, 2438.1, 7.3]
+      - [5.0, 2418.7, 7.3]
+      - [5.5, 2430.9, 7.3]
+      - [5.9, 2412.7, 8.5]
+    not_sampled: "t < 1.75 s: the trace lies within 22 px of the bottom frame (tick marks), Pc below about 50 psia."
+  ssme_shutdown_pc:
+    record: ssme_shutdown_pc_902_463
+    render: "pdftoppm 24.02.0 -f 52 -l 52 -r 300 -png 19900012493.pdf (page image not committed)"
+    render_png_sha256: "101f6d363f06c7d9873be369dde057d6230a24fb7319321a6ed17532830191bb"
+    script: digitize_curve.py
+    config: digitize_ssme_shutdown.json
+    python: "Python 3.13, numpy 2.5.3, Pillow 13.0.0"
+    frame_px: [631.0, 286.5, 2096.0, 1265.5]
+    axes: {x: "time from shutdown command [s], frame 0-12", y: "MCC pressure [psia], frame 0-3500"}
+    columns: [t_s, pc_psia, unc_psia]
+    points:
+      - [0.1, 3263.7, 16.7]
+      - [0.25, 3167.4, 30.7]
+      - [0.4, 2873.2, 57.8]
+      - [0.5, 2581.3, 78.5]
+      - [0.6, 2208.4, 86.0]
+      - [0.75, 1639.4, 66.7]
+      - [0.9, 1225.8, 34.9]
+      - [1.0, 1091.9, 22.0]
+      - [1.1, 999.4, 18.2]
+      - [1.25, 899.5, 15.1]
+      - [1.4, 815.4, 20.3]
+      - [1.5, 692.6, 33.9]
+      - [1.75, 456.0, 21.8]
+      - [2.0, 268.1, 16.1]
+      - [2.25, 212.7, 10.7]
+      - [2.5, 210.9, 8.9]
+      - [3.0, 166.8, 11.8]
+      - [3.5, 153.7, 8.9]
+      - [4.0, 103.7, 8.9]
+      - [4.5, 78.7, 8.9]
+      - [5.0, 48.5, 11.2]
+      - [5.5, 37.8, 11.2]
+    not_sampled: "t >= 6 s: the trace lies within 8 px (about 30 psia) of the bottom frame and is not separable from it."

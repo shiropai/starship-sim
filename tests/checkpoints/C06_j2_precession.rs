@@ -1,16 +1,16 @@
 //! C06 — J2 nodal precession (spec §13.3).
 //! Pass: secular RAAN rate within 1 % of the analytic
 //!   Ω̇ = −(3/2) n J2 (Rₑ/p)² cos i.
-//! Reference: J2 = 1.08263e−3, Rₑ, μ from WGS84 (data/vehicle.yaml earth.*).
+//! Reference: J2, Rₑ and μ of EGM2008 (data/earth.yaml egm2008.*).
 //!
 //! Orbit (test input): a = 7000 km, e = 0, i = 45°, propagated 10 days.
 //! Ω is sampled at every ascending-node crossing and a straight line is fitted,
 //! which removes the short-period J2 oscillation.
 
 use nalgebra::{Matrix3, Vector3};
-use starship_core::env::constants::{J2, MU_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{egm2008_j2, EGM2008_A, EGM2008_GM};
 use starship_core::env::gravity::accel;
-use starship_core::physics::{try_derivative, rk4_step, BodyState, Loads};
+use starship_core::physics::{try_derivative, try_rk4_step, BodyState, Loads};
 
 fn raan(s: &BodyState) -> f64 {
     let h = s.r.cross(&s.v);
@@ -21,7 +21,7 @@ fn raan(s: &BodyState) -> f64 {
 fn c06_j2_nodal_precession() {
     let a = 7_000_000.0;
     let inc = 45f64.to_radians();
-    let v = (MU_EARTH / a).sqrt();
+    let v = (EGM2008_GM / a).sqrt();
     let inertia = Matrix3::identity();
     let mut s = BodyState::try_new(
         Vector3::new(a, 0.0, 0.0),
@@ -38,10 +38,10 @@ fn c06_j2_nodal_precession() {
     let mut last_raan: Option<f64> = None;
     for i in 0..steps {
         let prev = s;
-        s = rk4_step(t, &s, h, |_, x| {
+        s = try_rk4_step(t, &s, h, |_, x| {
             let loads = Loads { accel_eci: accel(&x.r), ..Default::default() };
-            try_derivative(x, &inertia, &inertia, &loads).unwrap()
-        });
+            try_derivative(x, &inertia, &inertia, &loads)
+        }).unwrap();
         let t_new = (i + 1) as f64 * h;
         if prev.r.z < 0.0 && s.r.z >= 0.0 {
             // Linear interpolation to the crossing time; Ω from the new state.
@@ -65,8 +65,8 @@ fn c06_j2_nodal_precession() {
     let (num, den) = samples.iter().fold((0.0, 0.0), |(nu, de), (t, o)| (nu + (t - mt) * (o - mo), de + (t - mt).powi(2)));
     let rate_sim = num / den;
 
-    let nmean = (MU_EARTH / a.powi(3)).sqrt();
-    let rate_exact = -1.5 * nmean * J2 * (R_EARTH_EQ / a).powi(2) * inc.cos();
+    let nmean = (EGM2008_GM / a.powi(3)).sqrt();
+    let rate_exact = -1.5 * nmean * egm2008_j2() * (EGM2008_A / a).powi(2) * inc.cos();
     let rel = ((rate_sim - rate_exact) / rate_exact).abs();
     println!(
         "C06: {} node crossings, Ω̇ sim = {:.6e} rad/s ({:.4} °/day), analytic = {:.6e} rad/s ({:.4} °/day), rel err = {:.3e}",

@@ -1,0 +1,451 @@
+# D-56 / C111 — grid-fin aerodynamics (normal force, hinge moment,
+# transonic choking) and large control-surface effectiveness analogs (Space
+# Shuttle body flap and elevons, X-38): public NASA reports, each value with
+# its test conditions, page, similarity reasoning and Mach range.
+# General rule (Duet.md, 第七批 R-資料): only data/reference/c111/ and
+# tests/lint/c111_sources.test.ts are added; data/*.yaml is not changed.
+# All numbers were read on 2026-12-16 from the PDF text layer and checked on a
+# render of the page where the text layer was unclear (noted per value).
+# Quotes keep the printed words; scan artifacts are cleaned: "15 0" and
+# "15"" are written 15°, "3x106" is written 3x10^6, OCR spacing is removed,
+# and Greek letters the scan turned into Latin ones ("Cma", "Cm6e") are restored.
+# Starship V3 / Super Heavy flap and grid-fin aerodynamic data are not public:
+# record starship_v3_control_surfaces is unverified and carries no number.
+read_date: "2026-12-16"
+
+documents:
+  pruzan_2011:
+    title: "Grid Fin Stabilization of the Orion Launch Abort Vehicle"
+    author: "Daniel A. Pruzan, Michael R. Mendenhall (Nielsen Engineering & Research), William C. Rose (Rose Engineering & Research), David M. Schuster (NASA Engineering & Safety Center)"
+    publisher: "AIAA conference paper (American Institute of Aeronautics and Astronautics page footer), NASA report NF1676L-11753"
+    date: "2011-06-27"
+    ntrs: "20110013520"
+    url: "https://ntrs.nasa.gov/citations/20110013520"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20110013520/downloads/20110013520.pdf"
+    pdf_bytes: 645261
+    pdf_sha256: "fac93892eda2622c98e40294911e9c37a9bd6cc66384da9d558aff7b1f79ed07"
+    page_note: "Printed page numbers equal PDF page numbers."
+  suit_1989:
+    title: "Summary of Longitudinal Stability and Control Parameters as Determined from Space Shuttle Challenger Flight Test Data"
+    author: "William T. Suit"
+    publisher: "NASA Technical Memorandum 101605, Langley Research Center"
+    date: "1989-07"
+    ntrs: "19890018300"
+    url: "https://ntrs.nasa.gov/citations/19890018300"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19890018300/downloads/19890018300.pdf"
+    pdf_bytes: 994505
+    pdf_sha256: "eff4c18b6b50cdabd27703124cf137ec718883fd328720db6d0f888c2ff71fee"
+    page_note: "Printed page = PDF page - 1 (Table I printed 10 on PDF p. 11, Table II printed 11 on PDF p. 12)."
+  young_1985:
+    title: "The Aerodynamic Challenges of the Design and Development of the Space Shuttle Orbiter"
+    author: "James C. Young, Jimmy M. Underwood (NASA Johnson Space Center) and co-authors (JSC, Langley, Rockwell)"
+    publisher: "NASA Johnson Space Center; NTRS conference paper (scan header 85-16909), printed pages 209 onward"
+    date: "1985"
+    date_note: "NTRS gives 1985-01-01 (year only)."
+    ntrs: "19850008600"
+    url: "https://ntrs.nasa.gov/citations/19850008600"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/19850008600/downloads/19850008600.pdf"
+    pdf_bytes: 20207086
+    pdf_sha256: "77700037464e7ea85718ec89b9b2363b5c1ab35ede9fea5879dc05018d5bd8b0"
+    page_note: "Printed page = PDF page + 208 (PDF p. 1 is printed 209)."
+  campbell_1997:
+    title: "Overview of X-38 Hypersonic Wind Tunnel Data and Comparison with Numerical Results"
+    author: "Charles H. Campbell, Jose Caram (NASA Johnson Space Center), Scott Berry, Michael DiFulvio, Tom Horvath (NASA Langley Research Center)"
+    publisher: "AIAA Paper 97-0567, 35th Aerospace Sciences Meeting & Exhibit, Reno, NV, January 6-10, 1997"
+    date: "1997-01"
+    ntrs: "20040100807"
+    url: "https://ntrs.nasa.gov/citations/20040100807"
+    pdf_url: "https://ntrs.nasa.gov/api/citations/20040100807/downloads/20040100807.pdf"
+    pdf_bytes: 979827
+    pdf_sha256: "fad47021d6e17915c03a4d4c2fe5693c7ed36d6592aea3d754b3e84b4743b098"
+    page_note: "PDF p. 1 is the AIAA cover; printed page = PDF page - 1."
+
+records:
+  - id: orion_grid_fin_test
+    category: grid_fin
+    source_kind: primary
+    analog: true
+    analog_of: "Super Heavy (Starship V3 booster) grid fins during boostback, entry and landing (no public data)"
+    similarity: "Deployed lattice (grid) fins at the base of a large blunt body, tested through the transonic range where grid fins choke and with plume interaction (cold abort-motor jets), the same flow features the Super Heavy fins meet when the booster flies engines-first with engines running."
+    not_similar: "A 6 %-scale Orion launch abort vehicle (short, length-to-diameter far below Super Heavy, nose-first, radially diverging flow over the fins) at Mach 0.5-2.5 and alpha within +-15°; Super Heavy flies tail-first at larger total angles, its fins are a different lattice and size (three larger fins on V3), and the Reynolds number is not stated in the paper. Only trends and orders of magnitude transfer, not coefficients."
+    applicability: "Grid-fin normal force and stability trends for Mach 0.5-2.5, alpha -15° to 15°, sideslip 0-10°, abort motors off or at thrust coefficient about 2.0"
+    mach_range: [0.5, 2.5]
+    document: pruzan_2011
+    values:
+      - name: condition_model_scale
+        value: 6
+        unit: "%"
+        page_pdf: 3
+        quote: "Wind tunnel tests were conducted using a 6%-scale model of the Orion launch abort vehicle"
+      - name: condition_transonic_tunnel_mach
+        value: [0.5, 1.3]
+        unit: "1"
+        page_pdf: 4
+        quote: "transonic wind tunnel (www.windtunnels.arc.nasa.gov/11ft1.html) at Mach numbers from 0.5 to 1.3"
+      - name: condition_supersonic_tunnel_mach
+        value: [1.6, 2.5]
+        unit: "1"
+        page_pdf: 4
+        quote: "supersonic wind tunnel (www.windtunnels.arc.nasa.gov/9x7ft1.html) at Mach numbers from 1.6 to 2.5"
+      - name: condition_alpha_range_beta0
+        value: [15, -15, 2]
+        unit: "deg (from, to, nominal step)"
+        page_pdf: 4
+        quote: "At 0° sideslip angle, data were collected from +15° to -15° angle of attack at nominally 2° increments."
+      - name: condition_alpha_range_beta5
+        value: [5, 12.5]
+        unit: "deg (sideslip, +-alpha)"
+        page_pdf: 4
+        quote: "For 5° sideslip angle, the angle of attack range covered was approximately ±12.5°"
+      - name: condition_alpha_range_beta10
+        value: [10, 10]
+        unit: "deg (sideslip, +-alpha)"
+        page_pdf: 4
+        quote: "for 10° sideslip angle, the angle of attack range was approximately ±10°"
+      - name: condition_abort_motor_thrust_coefficient
+        value: 2.0
+        unit: "1 (total thrust / (q S_ref))"
+        page_pdf: 4
+        quote: "with the abort motors on at a thrust coefficient of approximately 2.0, where the thrust coefficient is defined to be the total abort motor thrust divided by the product of the freestream dynamic pressure and the reference area"
+      - name: condition_reference_length
+        value: 11.88
+        unit: in
+        page_pdf: 6
+        quote: "the reference length used for the coefficient data is 11.88 inches and the reference area is π*(11.88/2)2 in2"
+        quote_note: "The text layer prints the π as *; checked on a render of PDF p. 6. Model-scale (6 %) reference length."
+      - name: swept_fin_sweep_angle
+        value: 22.5
+        unit: deg
+        page_pdf: 1
+        quote: "The swept grid fins were designed with a 22.5° aft sweep angle for both the frame and the internal lattice"
+      - name: full_scale_fin_area
+        value: 3030
+        unit: in^2
+        page_pdf: 4
+        quote: "The full-scale area for each fin (defined to be 0.9*width*height) would be 3,030 in2"
+      - name: full_scale_heat_shield_area
+        value: 30800
+        unit: in^2
+        page_pdf: 4
+        quote: "which can be compared to the full-scale heat shield area of 30,800 in2"
+      - name: transonic_range_definition
+        value: [0.90, 1.60]
+        unit: "1"
+        page_pdf: 2
+        quote: "the transonic range during its ascent, defined here as Mach 0.90–1.60"
+    claims:
+      - id: low_hinge_moment
+        page_pdf: 2
+        mach: "general statement (not from this test)"
+        quote: "Grid fins have the desirable characteristics that they 1) maintain a positive lift slope at larger angles of attack than conventional fins, 2) generate very little hinge moment about their root chord, and 3) can readily be folded against the vehicle's body"
+        note: "General statement with no number and no reference to a measurement; hinge moment was not measured in this test (fin balances give forces and moments in the vehicle system). See record grid_fin_hinge_moment."
+      - id: stability_all_mach
+        page_pdf: 6
+        mach: [0.5, 2.5]
+        quote: "Similar data collected at Mach numbers up to 2.5 indicate that the addition of grid fins always provided significant stability improvement to the baseline vehicle."
+      - id: swept_better_except_top_mach
+        page_pdf: 6
+        mach: [0.5, 2.5]
+        quote: "Pitch stability was always better with the swept fins as compared to the unswept fins except for the highest Mach number investigated"
+      - id: swept_cm_independent_of_mach
+        page_pdf: 8
+        mach: [0.5, 2.5]
+        quote: "the pitching-moment coefficient (in the vehicle coordinate system about the MRC) generated by the four swept grid fins is independent of Mach number over the range of subsonic, transonic, and supersonic conditions investigated"
+        note: "So the transonic range (Mach 0.9-1.6 here) shows no loss of fin pitching moment for these fins; this is a statement about this test, not evidence that choking is absent for other lattices."
+      - id: dynamic_loading_with_plumes
+        page_pdf: 9
+        mach: [0.5, 2.5]
+        quote: "Only a limited amount of data was collected with the abort motors on due to excessive dynamic loading on the fins and balances."
+      - id: horizontal_fins_linear
+        page_pdf: 13
+        mach: 0.9
+        quote: "The two horizontal fins demonstrate a relatively linear variation in normal force with AOA. At 0° AOA, the two horizontal fins generate no normal force, as would be expected, but the upper and lower fins generate sizeable normal forces that are oriented radially outward."
+      - id: swept_radial_force_reverses
+        page_pdf: 13
+        mach: 0.9
+        quote: "For the unswept fins, the normal force is radially outwards as discussed above, but for the swept fins, the force is radially inwards as shown in Fig. 27."
+
+  - id: orion_grid_fin_normal_force
+    category: grid_fin
+    source_kind: primary
+    analog: true
+    analog_of: "Super Heavy grid-fin normal force against angle of attack (no public data)"
+    similarity: "Measured per-fin normal force of grid fins on a blunt body at Mach 0.9, inside the transonic range where grid-fin choking would show, read from the vector drawing of the paper's figures (exact plotted values, not pixels)."
+    not_similar: "Coefficients are referenced to the 6 %-scale Orion heat-shield area and taken in the vehicle axis system at the Orion moment reference centre; one Mach number (0.9), sideslip 0, abort motors off. The Super Heavy fin lattice, size, sweep and flow direction (tail-first) differ."
+    applicability: "Mach 0.9, sideslip 0°, alpha -14.8° to 14.7°, + orientation, abort motors off; run 1575 unswept (Fig. 23) and run 1613 swept (Fig. 27)"
+    mach_range: [0.9, 0.9]
+    document: pruzan_2011
+    values:
+      - name: condition_mach
+        value: 0.9
+        unit: "1"
+        page_pdf: 14
+        quote: "Run 1575, + Configuration, M=0.9, Beta=0, Unswept, AM Off"
+        quote_note: "Chart title of Fig. 23; Fig. 27 (PDF p. 16) is titled 'Run 1613, + Configuration, M=0.9, Beta=0, Swept, AM Off'."
+      - name: condition_sideslip
+        value: 0
+        unit: deg
+        page_pdf: 14
+        quote: "Run 1575, + Configuration, M=0.9, Beta=0, Unswept, AM Off"
+    digitized: "data/reference/c111/orion_fig23_fig27.yaml"
+
+  - id: grid_fin_hinge_moment
+    category: grid_fin
+    status: unverified
+    note: "【找不到】 No public NASA, FAA or journal report readable from this session gives a measured grid-fin hinge moment as a number. Pruzan et al. 2011 (p. 2) states only that grid fins 'generate very little hinge moment about their root chord' (record orion_grid_fin_test, claim low_hinge_moment) and did not measure it. The classic grid-fin papers (Washington and Miller, AIAA 93-0035; US Army AMCOM reports) are on AIAA or DTIC, which cannot be read here."
+    search_log:
+      - { date: "2026-12-16", where: "NTRS API (ntrs.nasa.gov/api/citations/search)", query: "grid fin; lattice fin; grid fins transonic", result: "Only 20110013520 (used) and 20110008384 (Aftosmis 2011 poster 'Simulation of Grid-Fin Control Surfaces', 8 pages of pictures, no numbers; read, SHA-256 4e4f87da...76e9)" }
+      - { date: "2026-12-16", where: "web search", query: "grid fin transonic choking normal force wind tunnel NASA technical report", result: "Hits on apps.dtic.mil (not opened: DTIC access was refused earlier in this work), www.osti.gov/servlets/purl/1146211 (proxy 403, host not allowed in this session), Cranfield repository (not an official source); NTRS hits were unrelated transonic tunnel papers" }
+      - { date: "2026-12-16", where: "Pruzan et al. 2011 full text", query: "hinge", result: "one mention, p. 2, qualitative only" }
+
+  - id: grid_fin_transonic_choking
+    category: grid_fin
+    status: unverified
+    note: "【找不到】 No public report readable from this session gives the transonic choking Mach range or the loss of grid-fin normal force during choking as numbers. Pruzan et al. 2011 shows no loss of swept-fin pitching moment from Mach 0.5 to 2.5 (claim swept_cm_independent_of_mach) but does not discuss choking. A Sandia OSTI report (purl 1146211) turned up in a search but its host is not allowed in this session; it needs the person's permission before it can be read. LATER (2026-12-24): two public sources with measured points were found for C107 part 2c, ICAS 2004-092 fig. 8 and, second hand, ARL-TR-3162 fig. 26; the readings are in data/reference/c107/booster/points.json and docs/findings/C107_2c_booster_method.md. This record stays unverified: both are small models flying nose first, and neither gives the choking of the Super Heavy lattice."
+    search_log:
+      - { date: "2026-12-24", where: "C107 part 2c (icas.org, govinfo.gov)", query: "measured normal force of single grid fins at transonic speed", result: "found: ICAS 2004-092 fig. 8; ARL-TR-3162 fig. 26 reprinting AIAA 93-0035 fig. 6" }
+      - { date: "2026-12-16", where: "web search", query: "grid fin transonic choking normal force wind tunnel NASA technical report", result: "OSTI 1146211 (403, not read); DTIC ADA426637 and ADA422334 (not opened); no NTRS report on choking" }
+      - { date: "2026-12-16", where: "NTRS API", query: "grid fins transonic", result: "20110013520 only, plus unrelated store-carriage reports" }
+      - { date: "2026-12-16", where: "Pruzan et al. 2011 full text", query: "choke, choking, blockage", result: "no mention" }
+
+  - id: shuttle_flight_elevon_effectiveness
+    category: control_surface
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 Ship forward and aft flaps during hypersonic entry (no public data)"
+    similarity: "Flight-extracted pitch control effectiveness of large trailing-edge surfaces (Shuttle elevons, 19.51 m² per side) on a lifting entry vehicle at Mach 18-22 and trim angle of attack 39-40°, from maximum-likelihood fits to Challenger flight data; real flight Reynolds number and real-gas effects are included."
+    not_similar: "A winged orbiter with elevons on a delta wing; Starship enters belly-first at a higher angle of attack with four body flaps and no wing, so the surface sits in a different flow (no wing leeside vortices, larger hinge-line separation). Derivatives are per unit of the Shuttle reference area and chord. The units of Table II are not printed (see unit_note)."
+    applicability: "Mach 18-22, alpha at start of manoeuvre 39-40°, longitudinal derivatives Cz0, Cz_alpha, Cz_delta_e, Cm_alpha, Cm_q, Cm_delta_e with one-sigma estimates"
+    mach_range: [18, 22]
+    document: suit_1989
+    values:
+      - name: condition_wing_reference_area
+        value: 249.91
+        unit: m^2
+        page_pdf: 11
+        page_printed: 10
+        quote: "Wing: Reference area. m2 .......... 249.91"
+      - name: condition_wing_mac
+        value: 12.06
+        unit: m
+        page_pdf: 11
+        page_printed: 10
+        quote: "Mean aerodynamic chord. m .......... 12.06"
+      - name: condition_wing_span
+        value: 23.79
+        unit: m
+        page_pdf: 11
+        page_printed: 10
+        quote: "Span. m .......... 23.79"
+      - name: elevon_area_per_side
+        value: 19.51
+        unit: m^2
+        page_pdf: 11
+        page_printed: 10
+        quote: "Elevon (per side): Reference area. m2 .......... 19.51"
+      - name: elevon_mac
+        value: 2.30
+        unit: m
+        page_pdf: 11
+        page_printed: 10
+        quote: "Elevon (per side): ... Mean aerodynamic chord. m .......... 2.30"
+      - name: body_flap_area
+        value: 12.54
+        unit: m^2
+        page_pdf: 11
+        page_printed: 10
+        quote: "Body Flap: Reference area. m2 .......... 12.54"
+      - name: body_flap_mac
+        value: 2.06
+        unit: m
+        page_pdf: 11
+        page_printed: 10
+        quote: "Body Flap: ... Mean aerodynamic chord. m .......... 2.06"
+      - name: cm_delta_e_flight_vs_preflight_mach1
+        value: 30
+        unit: "% less negative than preflight"
+        page_pdf: 8
+        page_printed: 7
+        mach: [0.8, 1.2]
+        quote: "The results obtained indicate that the values for Cmδe should be 10 percent less than the preflight predictions except in the Mach range 1.2 to .8 where they should be 30 percent less."
+      - name: cm_delta_e_flight_vs_preflight_other
+        value: 10
+        unit: "% less negative than preflight"
+        page_pdf: 8
+        page_printed: 7
+        mach: "outside 0.8-1.2"
+        quote: "The results obtained indicate that the values for Cmδe should be 10 percent less than the preflight predictions except in the Mach range 1.2 to .8 where they should be 30 percent less."
+      - name: explained_response_fraction
+        value: 90
+        unit: "%"
+        page_pdf: 2
+        quote: "The parameters Cmα, Cmδe, and Czα describe 90 percent of the response to longitudinal inputs during Space Shuttle Challenger flights with Cmδe being the dominant parameter."
+    table:
+      name: "Table II.- Extracted parameters"
+      page_pdf: 12
+      page_printed: 11
+      read_from: "render (PDF p. 12 at 120 dpi, rotated 90° then 180°); the text layer of this rotated page is unreadable"
+      unit_note: "【推導】 Table II prints no units; the symbol list (PDF p. 3) gives angles in 'rad or deg'. The values are read as per radian (Cm_q per rad of q c/2V): read per degree, Cz_alpha = -3.47 would add 3.47 to |CZ| per degree, three times the trimmed CZ0 of -1.16, which a lifting body cannot do. The test checks this."
+      fixed_note: "Cm_q is -2.2 in every column with no standard deviation ('---', once '0'): it was held fixed, not estimated."
+      columns: [alpha_T_deg, mach, Cz0, sd_Cz0, Cz_alpha, sd_Cz_alpha, Cz_delta_e, sd_Cz_delta_e, Cm_alpha, sd_Cm_alpha, Cm_q, sd_Cm_q, Cm_delta_e, sd_Cm_delta_e]
+      rows:
+        - [40, 22, -1.16, 0.0027, -3.47, 0.16, -0.377, 0.025, -0.40, 0.0027, -2.2, null, -0.23, 0.003]
+        - [40, 21, -1.17, 0.0026, -1.73, 0.14, -0.51, 0.014, -0.072, 0.015, -2.2, null, -0.31, 0.0044]
+        - [40, 19, -1.15, 0.0025, -1.35, 0.35, -0.38, 0.025, -0.13, 0.0057, -2.2, 0, -0.21, 0.0095]
+        - [40, 19, -1.1, 0.0025, -3.53, 0.20, -0.26, 0.024, -0.20, 0.017, -2.2, null, -0.25, 0.0053]
+        - [39, 18, -1.18, 0.0027, -3.9, 0.19, -0.29, 0.031, -0.21, 0.013, -2.2, null, -0.30, 0.0056]
+        - [39, 18, -1.2, 0.019, -1.7, 1.2, -0.47, 0.18, -0.27, 0.018, -2.2, null, -0.25, 0.0032]
+
+  - id: shuttle_flap_design_findings
+    category: control_surface
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 Ship flap effectiveness and trim margins in hypersonic entry (no public data)"
+    similarity: "Wind-tunnel and flight findings for the Shuttle body flap and elevons at hypersonic speed: loss of effectiveness from boundary-layer separation at low Reynolds number and from leeside back-pressure, deflection limits set by heating, and flight confirmation of predicted flap effectiveness. Starship flaps meet the same separation and heating limits."
+    not_similar: "Winged orbiter; findings are trends and design limits, not Starship coefficients. The trim-reserve numbers are Shuttle design choices, not physics."
+    applicability: "Mach 5 to above 10 (hypersonic entry), positive and negative deflections; STS-1 to STS-4 flight comparison"
+    mach_range: [5, 27]
+    mach_note: "Mach 5 (AEDC tunnel A) and the Mach <= 10 / > 10 limits are in the quotes; 27 is the top of the preflight database (Suit 1989, PDF p. 2: 'covering a Mach number range from 27 to .5'), the range in which the flight comparison was made."
+    document: young_1985
+    values:
+      - name: condition_tunnel_mach_elevon_test
+        value: 5
+        unit: "1"
+        page_pdf: 17
+        page_printed: 225
+        quote: "Figure 34 shows elevon effectiveness data obtained from the AEDC tunnel A at Mach 5 for an elevon deflection of -35°."
+      - name: condition_elevon_deflection_tested
+        value: -35
+        unit: deg
+        page_pdf: 17
+        page_printed: 225
+        quote: "Figure 34 shows elevon effectiveness data obtained from the AEDC tunnel A at Mach 5 for an elevon deflection of -35°. The measured elevon effectiveness is seen to be less than shown by shock expansion theory."
+      - name: aft_cg_elevon_limit_low_mach
+        value: [15, 10]
+        unit: "deg (elevon), Mach <= value"
+        page_pdf: 17
+        page_printed: 225
+        quote: "The aft cg limits are based on a positive elevon deflection of 15° for Mach numbers less than or equal to 10."
+      - name: aft_cg_elevon_limit_high_mach
+        value: [10, 10]
+        unit: "deg (elevon), Mach > value"
+        page_pdf: 17
+        page_printed: 225
+        quote: "A positive elevon deflection of 10° was used for Mach numbers greater than 10 due to thermal protection system design limits during maximum heating conditions."
+      - name: forward_cg_pitch_reserve
+        value: [0.015, 0.02]
+        unit: "delta Cm (Mach <= 10, Mach > 10)"
+        page_pdf: 17
+        page_printed: 225
+        quote: "Forward cg trim limits are based on an incremental pitching moment coefficient reserve of 0.015 for Mach numbers less than or equal to 10 and 0.02 for Mach numbers greater than 10."
+      - name: flight_elevon_range_sts2_sts4
+        value: [-3.5, 5.8]
+        unit: deg
+        page_pdf: 20
+        page_printed: 228
+        quote: "The elevon position varied from -3.5° on STS-2 to 5.8° on STS-4."
+    claims:
+      - id: bodyflap_loss_low_reynolds
+        page_pdf: 16
+        page_printed: 224
+        mach: "hypersonic (viscous interaction parameter V' range of the entry)"
+        quote: "However, for positive (trailing edge-down) deflections, the bodyflap control effectiveness decreases with increasing V'"
+      - id: flight_matches_predicted_flap_effectiveness
+        page_pdf: 22
+        page_printed: 230
+        mach: hypersonic
+        quote: "The hypersonic pitching moment prediction deficiency is attributed to an error in prediction of the center of pressure. This is further substantiated by the good agreement between flight and predicted bodyflap and elevon effectiveness."
+        note: "Suit 1989 (record shuttle_flight_elevon_effectiveness) later finds elevon effectiveness about 10 % below preflight; the two are not in conflict at the 'good agreement' level but the 10 % is the number to use."
+
+  - id: x38_hypersonic_elevon
+    category: control_surface
+    source_kind: primary
+    analog: true
+    analog_of: "Starship V3 Ship flaps at hypersonic entry: elevon effectiveness and real-gas (density-ratio) effect"
+    similarity: "A wingless lifting body (X-24A derived X-38) whose large lower elevons trim it at hypersonic speed and high angle of attack (20-50°), tested in air, helium (Mach 20) and CF4 (high shock density ratio, a stand-in for real-gas flight); the body-flap-on-a-body layout is closer to Starship's than the Shuttle wing elevons."
+    not_similar: "A 2.1 %-scale X-38 model in cold hypersonic tunnels (no heating); Starship is a much larger vehicle that enters belly-first at an angle of attack that no public source gives, with separate forward and aft flaps. Results are pitching-moment increments in figures (not digitized here); only conditions and trends are recorded."
+    applicability: "Mach 6 (air, CF4) and Mach 20 (helium), alpha 0-50°, elevon 0° and 15-30°"
+    mach_range: [6, 20]
+    document: campbell_1997
+    values:
+      - name: condition_model_scale
+        value: 0.021
+        unit: "1"
+        page_pdf: 3
+        page_printed: 2
+        quote: "the models were both manufactured to a scale of 0.021."
+      - name: condition_elevon_deflections
+        value: [15, 30, 5]
+        unit: "deg (from, to, step)"
+        page_pdf: 3
+        page_printed: 2
+        quote: "Elevons were manufactured for 15°-30° deflections in 5° increments."
+      - name: condition_helium_reynolds
+        value: 3
+        unit: "1e6 (Re based on reference length)"
+        page_pdf: 4
+        page_printed: 3
+        quote: "Results in the Mach 20 Helium facility were obtained at a Re∞,L of 3x10^6 for α between 20° and 50°."
+        quote_note: "Checked on a render of PDF p. 4."
+      - name: condition_helium_alpha
+        value: [20, 50]
+        unit: deg
+        page_pdf: 4
+        page_printed: 3
+        quote: "Results in the Mach 20 Helium facility were obtained at a Re∞,L of 3x10^6 for α between 20° and 50°."
+      - name: condition_mach6_air_reynolds
+        value: [0.3, 2.1]
+        unit: "1e6 (Re based on reference length)"
+        page_pdf: 4
+        page_printed: 3
+        quote: "Mach 6 air results were obtained at Re∞,L from 0.3x10^6 to 2.1x10^6 for α between 0° and 50°."
+        quote_note: "The text layer reads '0 . 3 ~ 1 to 0~ 21x106'; checked on a render of PDF p. 4."
+      - name: condition_cf4_reynolds
+        value: 0.2
+        unit: "1e6 (Re based on reference length)"
+        page_pdf: 4
+        page_printed: 3
+        quote: "Angles of attack between 0° and 45° at a Re∞,L of 0.2x10^6 were obtained in the Mach 6 CF4 tunnel."
+      - name: condition_alpha_uncertainty
+        value: 0.1
+        unit: deg
+        page_pdf: 4
+        page_printed: 3
+        quote: "angle of attack and sideslip (±0.1°)"
+      - name: hypersonic_trim_elevon
+        value: [15, 25]
+        unit: deg
+        page_pdf: 5
+        page_printed: 4
+        quote: "Hypersonic trim will occur for elevon settings between 15° and 25°"
+      - name: pitch_increment_crossover_elevon
+        value: [15, 20]
+        unit: deg
+        page_pdf: 6
+        page_printed: 5
+        quote: "Based on the complete data set at high α, this crossover from a net positive to negative pitching moment increment occurs between 15° and 20° elevon settings."
+    claims:
+      - id: cf4_higher_elevon_effectiveness
+        page_pdf: 6
+        page_printed: 5
+        mach: 6
+        quote: "The Mach 6 CF4 results demonstrate increased elevon effectiveness in comparison with the Mach 6 air data."
+      - id: helium_matches_air
+        page_pdf: 6
+        page_printed: 5
+        mach: [6, 20]
+        quote: "curves in Figure 3 illustrate elevon effectiveness for Mach 20 Helium which is quite consistent with the Mach 6 air effectiveness. However, the Mach 6 CF4 effectiveness is higher."
+      - id: elevon_separation_bubble
+        page_pdf: 5
+        page_printed: 4
+        mach: 6
+        quote: "a typical elevon separation bubble exists. This separation region has an effect on the elevon effectiveness and will be sensitive to the local flow conditions."
+
+  - id: starship_v3_control_surfaces
+    category: target
+    status: unverified
+    note: "【找不到】 No public SpaceX, FAA or FCC source gives Starship V3 flap or Super Heavy grid-fin areas, hinge lines, deflection limits, normal-force or hinge-moment coefficients. The only public grid-fin fact (three fins on V3, each 50 % larger) is already in data/vehicle.yaml super_heavy.grid_fin_count (source S3a). Nothing is inferred; the records above are labelled analogs."
+    search_log:
+      - { date: "2026-12-16", where: "data/vehicle.yaml", query: "grid_fin, flap", result: "grid_fin_count = 3 (S3a, SpaceX Updates); grid_fins_with_catch_hardpoints unverified with its own search log; no area or coefficient" }
+      - { date: "2026-12-16", where: "NTRS API", query: "grid fin; lattice fin", result: "Orion LAV (used) and one poster; nothing on Starship or Super Heavy" }
+      - { date: "2026-12-16", where: "web search", query: "grid fin transonic choking normal force wind tunnel NASA technical report", result: "no SpaceX, FAA or FCC document; only general grid-fin research" }

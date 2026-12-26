@@ -26,10 +26,27 @@
 //! ℜ is not given a value in the TM; the universal gas constant of the U.S.
 //! Standard Atmosphere 1976 (`us1976::R_STAR`, Table 2 p. 2) is used, which
 //! differs from CODATA 2018 by 2e-5 relative.
+//!
+//! Low-catalytic bracket by wall temperature (D-100, supervisor round 7
+//! follow-up 11). The two ceramic brackets are piecewise Arrhenius fits
+//! γ = a exp(b / T_w) from D. A. Stewart, NASA TM-112206 (1997), Appendix B:
+//! RCG p. 14 (PDF p. 20; oxygen RO-2 978 – 1617 K and RO-1 above 1617 K,
+//! nitrogen RN-2 905 – 1575 K and RN-1 above 1575 K) and SiC/SiC p. 15
+//! (PDF p. 21; every species 1255 – 1644 K, the arc-jet test range of p. 3).
+//! The fits are data (data/reference/c108_catalysis/brackets.yaml); the
+//! caller passes them in. Neither material is the less catalytic one at every
+//! temperature: D-90 found the oxygen fits cross near 1505 K, RCG lower below
+//! and SiC/SiC lower above. [`try_low_catalytic_gamma`] therefore returns, at
+//! each wall temperature, the smaller γ of the two fits and which one it is,
+//! and [`crossover_temperatures`] computes where the order changes from the
+//! fit coefficients (within a pair of pieces ln γ₁ − ln γ₂ = ln(a₁/a₂) +
+//! (b₁ − b₂)/T_w, zero at T = (b₂ − b₁)/ln(a₁/a₂); a change of order at a
+//! piece boundary is reported at that boundary). A wall temperature outside
+//! the range of either fit is an error: no fit is extrapolated.
 
 use crate::env::us1976::R_STAR;
-use crate::gnc::check::{positive, non_negative};
-use crate::gnc::InputError;
+use crate::check::{positive, non_negative};
+use crate::check::InputError;
 
 /// Goulard coefficient in eq. (1) (Stewart 1996, p. 3).
 pub const GOULARD_COEFF: f64 = 0.47;
@@ -77,4 +94,84 @@ pub fn try_goulard_factor(sc: f64, beta: f64, rho_e: f64, mu_e: f64, rho_w: f64,
     }
     let phi = 1.0 / (1.0 + diffusion / wall);
     if phi.is_finite() { Ok(phi) } else { Err(InputError::NonFiniteResult("goulard factor")) }
+}
+
+/// One piece γ = a exp(b / T_w) of a piecewise Arrhenius fit, valid for
+/// t_min < T_w ≤ t_max [K] (use −∞ or +∞ where the source gives one bound;
+/// at a shared boundary the upper piece's lower bound and the lower piece's
+/// upper bound coincide, and T_w equal to it takes the lower piece).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ArrheniusFit {
+    pub a: f64,
+    pub b: f64,
+    pub t_min: f64,
+    pub t_max: f64,
+}
+
+/// Which of two fits gives the smaller γ.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lower {
+    First,
+    Second,
+}
+
+fn piece_at(fits: &[ArrheniusFit], t_w: f64) -> Option<&ArrheniusFit> {
+    fits.iter().find(|p| t_w > p.t_min && t_w <= p.t_max).or_else(|| fits.iter().find(|p| t_w >= p.t_min && t_w <= p.t_max))
+}
+
+/// γ of a piecewise Arrhenius fit at `t_w` [K] (> 0); `OutOfDomain` when no
+/// piece covers `t_w` (no extrapolation).
+pub fn try_piecewise_gamma(fits: &[ArrheniusFit], t_w: f64) -> Result<f64, InputError> {
+    positive("t_w", t_w)?;
+    let p = piece_at(fits, t_w).ok_or(InputError::OutOfDomain("t_w outside the fit range"))?;
+    positive("a", p.a)?;
+    let g = p.a * crate::math::exp(p.b / t_w);
+    if g.is_finite() { Ok(g) } else { Err(InputError::NonFiniteResult("gamma")) }
+}
+
+/// Low-catalytic bracket at wall temperature `t_w` [K]: the smaller γ of the
+/// two fits (`first` on a tie) and which fit gave it. `OutOfDomain` when `t_w`
+/// is outside the range of either fit (for RCG and SiC/SiC of TM-112206 the
+/// common range is 1255 – 1644 K).
+pub fn try_low_catalytic_gamma(first: &[ArrheniusFit], second: &[ArrheniusFit], t_w: f64) -> Result<(f64, Lower), InputError> {
+    let g1 = try_piecewise_gamma(first, t_w)?;
+    let g2 = try_piecewise_gamma(second, t_w)?;
+    Ok(if g2 < g1 { (g2, Lower::Second) } else { (g1, Lower::First) })
+}
+
+/// Wall temperatures [K], ascending, where the order of the two fits'
+/// γ changes inside their common range, computed from the coefficients:
+/// within each pair of overlapping pieces the root of ln γ₁ = ln γ₂; at a
+/// piece boundary where the order flips without a root, the boundary itself.
+/// Empty when the order never changes or the fits do not overlap.
+pub fn crossover_temperatures(first: &[ArrheniusFit], second: &[ArrheniusFit]) -> Vec<f64> {
+    let mut out = Vec::new();
+    // Sub-intervals on which both fits use one piece each.
+    let mut edges: Vec<f64> = first.iter().chain(second.iter()).flat_map(|p| [p.t_min, p.t_max]).filter(|t| t.is_finite() && *t > 0.0).collect();
+    edges.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    edges.dedup();
+    let lower = |t: f64| try_low_catalytic_gamma(first, second, t).ok().map(|(_, l)| l);
+    for w in edges.windows(2) {
+        let (lo, hi) = (w[0], w[1]);
+        let mid = 0.5 * (lo + hi);
+        let (Some(p1), Some(p2)) = (piece_at(first, mid), piece_at(second, mid)) else { continue };
+        if !(p1.a > 0.0 && p2.a > 0.0) {
+            continue;
+        }
+        // Order flip at the lower edge of this sub-interval (piece change).
+        if let (Some(l0), Some(l1)) = (lower(lo), lower(f64::from_bits(lo.to_bits() + 1))) {
+            if l0 != l1 && !out.contains(&lo) {
+                out.push(lo);
+            }
+        }
+        let ln_ratio = crate::math::ln(p1.a / p2.a);
+        if ln_ratio != 0.0 {
+            let t = (p2.b - p1.b) / ln_ratio;
+            if t > lo && t < hi {
+                out.push(t);
+            }
+        }
+    }
+    out.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    out
 }

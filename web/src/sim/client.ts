@@ -1,5 +1,5 @@
 import { SnapshotReader, channelBytes } from './channel';
-import type { FromWorker, ToWorker } from './protocol';
+import type { AscentInfo, FromWorker, ToWorker } from './protocol';
 
 /** Upper bound for the shared buffer; the worker reports the real length. */
 const MAX_SNAPSHOT_LEN = 4096;
@@ -33,9 +33,10 @@ export class SimClient {
   private buffer: SharedArrayBuffer | null = null;
   private latest: Float64Array | null = null;
   private listeners: ((message: string) => void)[] = [];
+  private loadedListeners: ((shipDryKg: number) => void)[] = [];
   /** First error reported by the worker, or null. */
   error: string | null = null;
-  readonly ready: Promise<{ shared: boolean }>;
+  readonly ready: Promise<{ shared: boolean; ascent?: AscentInfo }>;
 
   constructor(makeWorker: () => WorkerLike = defaultWorker) {
     this.worker = makeWorker();
@@ -49,9 +50,11 @@ export class SimClient {
         if (m.type === 'ready') {
           this.latest = new Float64Array(m.snapshotLen);
           if (m.shared && this.buffer) this.reader = new SnapshotReader(this.buffer, m.snapshotLen);
-          resolve({ shared: m.shared });
+          resolve({ shared: m.shared, ascent: m.ascent });
         } else if (m.type === 'snapshot') {
           this.latest = m.data;
+        } else if (m.type === 'ascentLoaded') {
+          for (const fn of this.loadedListeners) fn(m.shipDryKg);
         } else if (m.type === 'error') {
           this.fail(m.message, rejectReady);
         }
@@ -76,6 +79,11 @@ export class SimClient {
   /** Call `fn` for every error the worker reports from now on. */
   onError(fn: (message: string) => void) {
     this.listeners.push(fn);
+  }
+
+  /** Call `fn` each time the core has accepted a flight. */
+  onAscentLoaded(fn: (shipDryKg: number) => void) {
+    this.loadedListeners.push(fn);
   }
 
   send(msg: ToWorker) {

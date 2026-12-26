@@ -1,73 +1,83 @@
 {
  "generator": "tools/sensitivity_inlet_temperature.py",
  "accuracy_target": 0.03,
+ "inputs_from": {
+  "T_CH4_K": "raptor.family.propellant_inlet_temperature_fuel",
+  "T_O2_K": "raptor.family.propellant_inlet_temperature_ox",
+  "chamber_pressure_Pa": "raptor.raptor3.l1.chamber_pressure_100",
+  "mixture_ratio": "raptor.family.mixture_ratio",
+  "area_ratio": "raptor.raptor3.l1.nozzle_area_ratio"
+ },
  "nominal": {
-  "T_CH4_K": 111.643,
-  "T_O2_K": 90.17,
-  "c_star": 1853.4570367467493,
-  "isp_vac": 3611.2606567659013,
-  "thrust_sl_per_At": 63581512.23809024,
-  "mdot_per_At": 18569.97295735151
+  "T_CH4_K": 92.5,
+  "T_O2_K": 66.67,
+  "chamber_pressure_Pa": 35703624.44,
+  "mixture_ratio": 3.6,
+  "area_ratio": 34.34,
+  "c_star": 1851.2094407562488,
+  "isp_vac": 3605.4302293670326,
+  "thrust_sl_per_At": 66057162.40798332,
+  "mdot_per_At": 19286.647774124624
  },
  "cases": [
   {
    "parameter": "inlet_temperature_CH4",
    "factor": 0.8,
-   "temperature_K": 90.680001,
+   "temperature_K": 90.6941,
    "clamped_to_valid_range": true,
-   "delta_h_J_per_kg_propellant": -71307.00575703848,
+   "delta_h_J_per_kg_propellant": -6092.370316240602,
    "relative_change": {
-    "c_star": -0.0005361811545146861,
-    "isp_vac": -0.0006154547660981944,
-    "thrust_sl_per_At": -8.365671792933611e-05,
-    "mdot_per_At": 0.0005364687989745224
+    "c_star": -4.603316431712429e-05,
+    "isp_vac": -5.302119947938248e-05,
+    "thrust_sl_per_At": -7.356462152431975e-06,
+    "mdot_per_At": 4.603528346696548e-05
    },
-   "worst_abs_change": 0.0006154547660981944,
+   "worst_abs_change": 5.302119947938248e-05,
    "needs_source": false
   },
   {
    "parameter": "inlet_temperature_CH4",
    "factor": 1.2,
-   "temperature_K": 133.9716,
+   "temperature_K": 111.0,
    "clamped_to_valid_range": false,
-   "delta_h_J_per_kg_propellant": 80073.58893242106,
+   "delta_h_J_per_kg_propellant": 63398.80730989446,
    "relative_change": {
-    "c_star": 0.0006015656407259558,
-    "isp_vac": 0.0006896894133456794,
-    "thrust_sl_per_At": 9.289046947002975e-05,
-    "mdot_per_At": -0.0006012039770704148
+    "c_star": 0.00047883391580394577,
+    "isp_vac": 0.0005512291067901853,
+    "thrust_sl_per_At": 7.617206756451682e-05,
+    "mdot_per_At": -0.00047860474362026995
    },
-   "worst_abs_change": 0.0006896894133456794,
+   "worst_abs_change": 0.0005512291067901853,
    "needs_source": false
   },
   {
    "parameter": "inlet_temperature_O2",
    "factor": 0.8,
-   "temperature_K": 72.13600000000001,
-   "clamped_to_valid_range": false,
-   "delta_h_J_per_kg_propellant": -30532.152747577464,
+   "temperature_K": 54.361000000000004,
+   "clamped_to_valid_range": true,
+   "delta_h_J_per_kg_propellant": -20607.153168605815,
    "relative_change": {
-    "c_star": -0.0008266814690438565,
-    "isp_vac": -0.0009491909068411412,
-    "thrust_sl_per_At": -0.0001293206781102631,
-    "mdot_per_At": 0.0008273654367183703
+    "c_star": -0.0005607675742630765,
+    "isp_vac": -0.0006462312389291135,
+    "thrust_sl_per_At": -9.001586286694142e-05,
+    "mdot_per_At": 0.0005610822109735297
    },
-   "worst_abs_change": 0.0009491909068411412,
+   "worst_abs_change": 0.0006462312389291135,
    "needs_source": false
   },
   {
    "parameter": "inlet_temperature_O2",
    "factor": 1.2,
-   "temperature_K": 108.204,
+   "temperature_K": 80.004,
    "clamped_to_valid_range": false,
-   "delta_h_J_per_kg_propellant": 31479.859468617185,
+   "delta_h_J_per_kg_propellant": 22401.330062281806,
    "relative_change": {
-    "c_star": 0.0008512258198521134,
-    "isp_vac": 0.0009756681555305082,
-    "thrust_sl_per_At": 0.0001311408164389863,
-    "mdot_per_At": -0.0008505018507169181
+    "c_star": 0.0006090253815521083,
+    "isp_vac": 0.0007010114431696661,
+    "thrust_sl_per_At": 9.677240627230397e-05,
+    "mdot_per_At": -0.000608654695393887
    },
-   "worst_abs_change": 0.0009756681555305082,
+   "worst_abs_change": 0.0007010114431696661,
    "needs_source": false
   }
  ]

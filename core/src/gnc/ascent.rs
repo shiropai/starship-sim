@@ -12,8 +12,8 @@
 //! target plane. Unknowns (a, b, c, t_go) are found by Newton iteration with a
 //! finite-difference Jacobian on an RK4 prediction of the burn.
 
-use super::check::{self, InputError};
-use crate::env::constants::MU_EARTH;
+use crate::check::{self, InputError};
+use crate::env::earth::{ecef_to_geodetic, EGM2008_GM};
 use crate::math::{acos, atan2, cos, sin};
 use nalgebra::{Matrix4, Vector3, Vector4};
 
@@ -21,6 +21,15 @@ use nalgebra::{Matrix4, Vector3, Vector4};
 /// guard, not physics): 10⁶ steps is 10⁵ s at dt = 0.1 s, far beyond any
 /// burn, and stops a huge t or a tiny dt from running without end.
 pub const MAX_PREDICT_STEPS: usize = 1_000_000;
+
+/// Change of the cutoff radius [m] at which [`try_solve_at_height`] stops:
+/// far inside the 1 m of ruling 40 section 5, so that a radius corrected at one
+/// guidance cycle and not at the next moves the end state by no more.
+pub const CUTOFF_RADIUS_TOL: f64 = 1e-3;
+
+/// Largest number of solutions of [`try_solve_at_height`] (numerical guard;
+/// the ellipsoid's radius changes by 0.3 % at most, so 2 to 3 suffice).
+pub const MAX_HEIGHT_SOLVES: usize = 10;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Vehicle {
@@ -47,8 +56,8 @@ impl Target {
     /// Speed and flight-path angle of the target orbit at r_cutoff (ascending).
     pub(crate) fn cutoff_conditions(&self) -> (f64, f64) {
         let a = 0.5 * (self.r_apogee + self.r_perigee);
-        let v = (MU_EARTH * (2.0 / self.r_cutoff - 1.0 / a)).sqrt();
-        let h = (2.0 * MU_EARTH * self.r_apogee * self.r_perigee / (self.r_apogee + self.r_perigee)).sqrt();
+        let v = (EGM2008_GM * (2.0 / self.r_cutoff - 1.0 / a)).sqrt();
+        let h = (2.0 * EGM2008_GM * self.r_apogee * self.r_perigee / (self.r_apogee + self.r_perigee)).sqrt();
         let cos_g = (h / (self.r_cutoff * v)).min(1.0);
         (v, acos(cos_g))
     }
@@ -107,7 +116,7 @@ pub(crate) fn target_plane_normal(r: &Vector3<f64>, v: &Vector3<f64>, inc: f64) 
 
 fn accel(s: &State, u: &Vector3<f64>, veh: &Vehicle) -> Vector3<f64> {
     let rn = s.r.norm();
-    -MU_EARTH / (rn * rn * rn) * s.r + veh.thrust / s.m * u
+    -EGM2008_GM / (rn * rn * rn) * s.r + veh.thrust / s.m * u
 }
 
 /// Speed in the local horizontal plane with the part along the horizontal
@@ -202,7 +211,7 @@ pub(crate) fn initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, ve
     let mut t = 0.5 * s.m / veh.mdot;
     let (mut tilt, mut side) = (0.0, 0.0);
     for _ in 0..20 {
-        let g_net = MU_EARTH / (r_mean * r_mean) - 0.25 * (vh + vh_t) * (vh + vh_t) / r_mean;
+        let g_net = EGM2008_GM / (r_mean * r_mean) - 0.25 * (vh + vh_t) * (vh + vh_t) / r_mean;
         let dvr = (vr_t - vr) + g_net * t;
         let dvh = vh_t - vh;
         let dvn = -vn;
@@ -253,9 +262,9 @@ pub(crate) fn solve_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: &Vehi
 /// Apogee and perigee radii and inclination of the osculating orbit.
 pub(crate) fn orbit(s: &State) -> (f64, f64, f64) {
     let h = s.r.cross(&s.v);
-    let e_vec = s.v.cross(&h) / MU_EARTH - s.r.normalize();
+    let e_vec = s.v.cross(&h) / EGM2008_GM - s.r.normalize();
     let e = e_vec.norm();
-    let p = h.norm_squared() / MU_EARTH;
+    let p = h.norm_squared() / EGM2008_GM;
     (p / (1.0 - e), p / (1.0 + e), acos(h.z / h.norm()))
 }
 
@@ -385,6 +394,32 @@ pub fn try_initial_guess_cutoff(s: &State, n: &Vector3<f64>, cut: &Cutoff, veh: 
 /// Checked [`solve`]: `Err` for illegal arguments, `Ok(None)` when Newton does not converge.
 pub fn try_solve(s: &State, n: &Vector3<f64>, tgt: &Target, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Result<Option<Vector4<f64>>, InputError> {
     try_solve_cutoff(s, n, &tgt.try_cutoff()?, veh, guess, dt)
+}
+
+/// As [`try_solve`], with the cutoff `height` [m] above the WGS84 ellipsoid
+/// instead of at a fixed radius (ruling 40 section 5): the height is taken at
+/// the predicted cutoff, `tgt.r_cutoff` (only a starting value) is corrected by
+/// what is missing and the burn solved again, until the radius changes by less
+/// than [`CUTOFF_RADIUS_TOL`]. Returns the solution and the target with the
+/// radius it was solved for. The target orbit itself keeps its radii. The
+/// height does not depend on the longitude, so the inertial position serves.
+pub fn try_solve_at_height(s: &State, n: &Vector3<f64>, tgt: &Target, height: f64, veh: &Vehicle, guess: Vector4<f64>, dt: f64) -> Result<Option<(Vector4<f64>, Target)>, InputError> {
+    check::finite("height", height)?;
+    let (mut tgt, mut p) = (*tgt, guess);
+    for _ in 0..MAX_HEIGHT_SOLVES {
+        let Some(next) = try_solve(s, n, &tgt, veh, p, dt)? else { return Ok(None) };
+        p = next;
+        if !(s.m - veh.mdot * p[3] > 0.0) {
+            return Ok(None);
+        }
+        let end = try_predict(s, &try_frame(s, n)?, &p, p[3], veh, dt)?;
+        let change = height - ecef_to_geodetic(&end.r)?.h;
+        if change.abs() < CUTOFF_RADIUS_TOL {
+            return Ok(Some((p, tgt)));
+        }
+        tgt.r_cutoff += change;
+    }
+    Ok(None)
 }
 
 /// Checked [`solve_cutoff`].

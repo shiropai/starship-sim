@@ -4,7 +4,6 @@ pub mod contact;
 pub mod rigid_body;
 pub mod rk4;
 
-pub use contact::{contact_signature, plane_contact, ContactLoads, ContactParams, Plane};
-pub use rigid_body::{try_derivative, BodyDeriv, BodyState, Loads};
-pub(crate) use rigid_body::derivative;
-pub use rk4::{rk4_step, rk4_substeps, rk4_substeps_events};
+pub use contact::{contact_gaps, contact_signature, plane_contact, ContactLoads, ContactParams, Plane};
+pub use rigid_body::{try_derivative, BodyDeriv, BodyState, InputError, Loads};
+pub use rk4::{hermite_dip, try_rk4_step, try_rk4_substeps, try_rk4_substeps_events};

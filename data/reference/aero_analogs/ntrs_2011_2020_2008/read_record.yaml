@@ -1,0 +1,94 @@
+# D-95 (Duet, C101): reading record of the three NTRS papers that D-12 cited
+# but did not read: BIBB2011, SHEA2020, DWW2008 (source ids in
+# data/aero_analogs.yaml). Each PDF was downloaded on 2026-12-18 from the
+# download link given on its NTRS citation page; the PDFs are not committed,
+# only their checksums. Page numbers are PDF pages (BIBB2011 prints "N of 23",
+# SHEA2020 and DWW2008 print the same numbers as the PDF).
+# Printed table values are copied as printed. Their reading error is half a
+# unit in the last printed digit (rounding), stated per value as
+# u_print. Nothing here is digitized from a plot except the DWW2008 curves
+# (dww2008_figs17_21.yaml, generated).
+
+retrieved: 2026-12-18
+pdfs:
+  BIBB2011:
+    url: https://ntrs.nasa.gov/api/citations/20110013644/downloads/20110013644.pdf
+    sha256: 7ed19f75fbd21fee836d4d1143deedd359849082cf1745c743e738f756ed1646
+    bytes: 4140057
+    pages: 23
+    venue: "29th AIAA Applied Aerodynamics Conference, 2011-06-27 (NTRS record), AIAA 2011-3506"
+    pages_read: "1-23 (whole paper); values below from pp. 1, 10-11, 15, 18, 21-22"
+  SHEA2020:
+    url: https://ntrs.nasa.gov/api/citations/20200002382/downloads/20200002382.pdf
+    sha256: 1f71c62a5ece3fe58d47a5a500e707d4433b001c5cec873967871e1eed90421a
+    bytes: 46167444
+    pages: 43
+    venue: "P. R. Shea, J. T. Pinier, H. P. Houlden, A. L. Favaregh, M. J. Hemsch, D. J. Dalle, S. E. Rogers, J. G. Meeroff, H. C. Lee; AIAA Aviation Forum 2019 (NTRS record; NTRS id 20200002382)"
+    pages_read: "1-43 (whole paper); test conditions pp. 3-5, uncertainty method pp. 27-38"
+  DWW2008:
+    url: https://ntrs.nasa.gov/api/citations/20080048218/downloads/20080048218.pdf
+    sha256: 14d1902f88bfb83d940ae71223401c78230478df707790aaa67b7f81cffba6be
+    bytes: 243178
+    pages: 17
+    venue: "2008 AIAA Guidance, Navigation and Control Conference, 2008-08-18 (NTRS record)"
+    pages_read: "1-17 (whole paper); aerodynamics pp. 2 (nomenclature), 5-6 (Sec. III), 14-15 (Figs. 17-21)"
+    digitized: data/reference/aero_analogs/ntrs_2011_2020_2008/dww2008_figs17_21.yaml
+
+BIBB2011:
+  scope: "Orion crew module hypersonic static aerodynamic database, Mach > 8, alpha 140-180 deg; more than 1000 viscous reacting-gas CFD solutions (Laura, Dplr), Mach 2-37, alpha 147-172 deg (p. 1, abstract)"
+  uncertainty_model: "Eq. (23), p. 18: u_Cx = delta_hs + MI sqrt((k sigma_grid)^2 + (k sigma_ltp)^2 + (k sigma_ks)^2), with MI = 2.0 and k = sqrt(3) for all terms; k = sqrt(3) is the standard coverage factor for a uniform distribution (p. 11). sigma_ltp is a fitted surface in FMV and alpha (Figs. 13-15), not a table, and is not transcribed."
+  margin_index: { value: 2.0, page: 18, u_print: 0.05 }
+  coverage_factor_k: { value_text: "sqrt(3)", value: 1.7320508, page: 18 }
+  # Table 2, p. 11: grid uncertainty for hypersonic aerothermal CFD solutions.
+  # p. 11: a later mesh study gave values 50-80 % smaller; the original
+  # values were kept for conservatism.
+  table2_sigma_grid:
+    page: 11
+    columns: [coefficient, sigma_grid, u_print]
+    rows:
+      - [CL, 0.0004, 0.00005]
+      - [CD, 0.002, 0.0005]
+      - [Cmapex, 0.0009, 0.00005]
+      - [Cmcg, 0.0023, 0.00005]
+      - [L/D, 0.0009, 0.00005]
+  # Table 3, p. 15: combined and separate uncertainties due to altitude and
+  # code-to-code variations. p. 15: the RSS of the separate terms is larger
+  # than the combined sigma_ks (a correlation between altitude effects and
+  # code-to-code variation); the combined sigma_ks is used in Eq. (23).
+  table3_altitude_code_to_code:
+    page: 15
+    columns: [coefficient, sigma_alt, sigma_c2c, rss_alt_c2c, sigma_ks, u_print_alt, u_print_c2c, u_print_rss, u_print_ks]
+    rows:
+      - [CD, 0.0020, 0.0027, 0.0034, 0.0022, 0.00005, 0.00005, 0.00005, 0.00005]
+      - [CL, 0.0014, 0.0020, 0.0025, 0.0018, 0.00005, 0.00005, 0.00005, 0.00005]
+      - [Cmcgx, 0.0003, 0.00042, 0.00052, 0.00045, 0.00005, 0.000005, 0.000005, 0.000005]
+  # Fig. 23, p. 18: heatshield asymmetry increment, set by eye to cover the
+  # Rev Q ISS data (p. 18 text); 0.002 in Cm is about 0.7 deg of trim alpha.
+  fig23_delta_hs:
+    page: 18
+    columns: [coefficient, delta_hs, u_print]
+    rows:
+      - [CD, 0.012, 0.0005]
+      - [CL, 0.004, 0.0005]
+      - [Cmcg, 0.002, 0.0005]
+      - [L/D, 0.002, 0.0005]
+    cm_to_trim_alpha_deg: { value: 0.7, page: 18, note: "an increment in pitching moment of 0.002 represents about a 0.7 deg change in trim angle of attack" }
+  trim:
+    abstract_trim_alpha_deg: { value: 2, page: 1, text: "variation in trim angle of attack on the order of +-2 deg" }
+    fig27_trim_alpha_deg_range: { low: 1.5, high: 2.0, page: 21, text: "trim angle from the uncertainty in pitching moment about a nominal cg varies between +-1.5 and +-2.0 deg" }
+    ld_range: { value: 0.035, page: 21, text: "the L/D range is approximately +-0.035" }
+    with_cg_uncertainty: { trim_alpha_deg: 3, ld_range: 0.05, page: 21, text: "adding a cg uncertainty equal to u_Cm doubles the full trim range to about +-3 deg, L/D about +-0.05" }
+  caveat: "p. 22 conclusions: the methodologies and comparisons are representative of those used in the CEV database, not a particular database release."
+
+SHEA2020:
+  sbu_notice: "p. 1, Notice to the Reader: 'To comply with SBU restrictions, details such as absolute values have been removed from some plots and figures in this paper.' The response surfaces (Figs. 15-25) and the uncertainty plots (Figs. 40-45) have no absolute axis values."
+  model_scale: { value: 0.013, page: 4, text: "1.3%-scale model of the full-scale SLS vehicle (SLS Block 1B Crew, SLS-28k)" }
+  tunnels:
+    - { name: "NASA Ames UPWT 11-Foot Transonic Wind Tunnel", mach_tested: [0.30, 1.30], unit_reynolds_per_ft: [5.0e+6], page: 3 }
+    - { name: "NASA Ames UPWT 9- by 7-Foot Supersonic Wind Tunnel", mach_tested: [1.60, 2.50], unit_reynolds_per_ft: [3.0e+6, 5.0e+6], page: 4 }
+  database_mach_ranges: { ranges: [[0.5, 1.3], [1.6, 2.5]], page: 27, text: "separate uncertainties for the Mach ranges of each facility: Mach = 0.5 to 1.3 and Mach = 1.6 to 2.5" }
+  uncertainty_coverage: { sigma: 3, confidence: 0.997, page: 27, text: "individual terms root-sum-squared to obtain +-3 standard deviation (99.7 % confidence) equivalent uncertainty bounds" }
+  relative_size_at_mach_1p2: { page: 38, text: "the values at Mach 1.20 are approximately 5 % of the scales used for the response surface plots (Figs. 15-25), CLM closer to 25 %. A fraction of an unpublished plot scale, so not a coefficient uncertainty (G-05 made the same remark)." }
+  ground_to_flight: { page: 38, text: "the ground to flight uncertainty is the largest contributor at Mach 0.5 to 1.6 for every coefficient except yawing moment (Fig. 43)" }
+  g2f_cfd_pairs: { value: 107, page: 35, text: "107 combinations of Mach, alpha and beta with USM3D at both wind tunnel and flight conditions on SLS-10003, Mach 0.5 to 4.0, used as a surrogate for U_G2F" }
+  not_found: "No absolute coefficient, slope or uncertainty value of SLS is printed anywhere in pp. 1-43."

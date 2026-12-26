@@ -22,6 +22,21 @@
 //      from the one data sheet (range x g0, white noise ARW/60 sqrt(f), VRW/60
 //      sqrt(f), relative 1e-5) with the same conversion checked against the values
 //      sensors.yaml already holds; the level noise a/sqrt(3) (1e-5).
+// D-23 (integration, written after D-22): a record whose parameter is no longer
+// open must have been written into sensors.yaml: there the parameter has the
+// record's verdict as status, the record's candidate value and unit, and a note
+// or method citing D-23 (rules 1 and 2); every IMU sensor holds the one data
+// sheet's candidates and every level sensor the level candidate (rule 7,
+// relative 1e-5, replacing the check of the earlier LN-200 / ISA-100C values).
+// D-83 (review D-83-1, rulings 2 and 3): the IMU is the STIM377H (TS1673 rev.6),
+// record item imu_stim377h_rev6. Rule 6 asks for exactly one IMU item in use,
+// covering every IMU sensor, and keeps the D-22 HG1700 item marked unused and
+// superseded by it. Rule 7 recomputes every IMU item's candidates from its own
+// spec and binds sensors.yaml to the item in use only, now also the bias fields:
+// turn-on = run-run (gyro) or 1-year stability (accelerometer), bias instability
+// and the 600 s Allan deviation converted to the sensor unit, and the rate random
+// walk upper bound K = sigma(600 s)/sqrt(600/3) (IEEE Std 952-1997 Annex C);
+// a K derived from the bias instability (the Allan minimum) is rejected.
 // Each rule is also run on a broken copy of the records, which it must reject.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -71,18 +86,33 @@ const c140 = (d: Obj) => (d.c140 as Obj[]) ?? [];
 const key = (r: Obj) => `${r.sensor}.${r.param}`;
 const all = (d: Obj) => [...c79(d), ...c140(d)];
 
+/** D-23: errors if the record was not written into sensors.yaml as recorded. */
+function integrationErrors(r: Obj): string[] {
+  const n = atSensor(`sensors.${key(r)}`);
+  if (!isObj(n)) return [`${key(r)}: not in sensors.yaml`];
+  const e: string[] = [];
+  if (!NUMBERED.has(r.verdict as string)) e.push(`${key(r)}: not an open parameter, and a ${r.verdict} record has no value to write`);
+  if (n.status !== r.verdict) e.push(`${key(r)}: written as ${n.status}, record says ${r.verdict}`);
+  const c = isObj(r.candidate) ? r.candidate : {};
+  if (n.value !== c.value || n.unit !== c.unit) e.push(`${key(r)}: written ${n.value} ${n.unit}, record ${c.value} ${c.unit}`);
+  if (!/D-23/.test(`${n.note ?? ''} ${n.method ?? ''}`)) e.push(`${key(r)}: written value does not cite D-23`);
+  return e;
+}
+
 function rule1(d: Obj): string[] {
   const e: string[] = [];
   const want = openParams();
   const have = c79(d).map(key);
   for (const p of want) if (have.filter((x) => x === p).length !== 1) e.push(`${p}: ${have.filter((x) => x === p).length} records`);
-  for (const p of have) if (!want.includes(p)) e.push(`${p}: not an open parameter`);
+  for (const r of c79(d)) if (!want.includes(key(r))) e.push(...integrationErrors(r));
   return e;
 }
 
 function rule2(d: Obj): string[] {
   const e: string[] = [];
+  const open = openParams();
   for (const r of c79(d)) {
+    if (!open.includes(key(r))) { e.push(...integrationErrors(r)); continue; }
     const n = atSensor(`sensors.${key(r)}`);
     if (!isObj(n)) { e.push(`${key(r)}: not in sensors.yaml`); continue; }
     if (n.status !== r.current_status) e.push(`${key(r)}: status ${r.current_status} vs ${n.status}`);
@@ -157,6 +187,7 @@ const idsOf = (cats: string[]) => sensors.filter((s) => cats.includes(s.category
 function rule6(d: Obj): string[] {
   const e: string[] = [];
   const want: [string, string[] | null][] = [
+    ['imu_stim377h_rev6', ['acceleration', 'angular_rate']],
     ['imu_single_data_sheet', ['acceleration', 'angular_rate']],
     ['thermocouples', ['temperature']],
     ['level_gauges', ['level']],
@@ -170,12 +201,19 @@ function rule6(d: Obj): string[] {
       if (JSON.stringify(got) !== JSON.stringify(idsOf(cats))) e.push(`${name}: covers ${got.join(',')} vs ${idsOf(cats).join(',')}`);
     }
   }
-  const imu = item(d, 'imu_single_data_sheet');
-  if (imu && imu.verdict === 'analog' && typeof imu.source !== 'string') e.push('imu: not one source');
+  for (const imu of imuItems(d)) if (imu.verdict === 'analog' && typeof imu.source !== 'string') e.push(`${imu.item}: not one source`);
+  // D-83: exactly one IMU item in use (the STIM377H); the HG1700 item is kept, unused.
+  const used = imuItems(d).filter((r) => r.in_use === true).map((r) => r.item);
+  if (JSON.stringify(used) !== JSON.stringify(['imu_stim377h_rev6'])) e.push(`imu items in use: ${used.join(',') || 'none'}`);
+  const old = item(d, 'imu_single_data_sheet');
+  if (old && !(old.in_use === false && old.superseded_by === 'imu_stim377h_rev6')) e.push('imu_single_data_sheet: not marked unused and superseded');
   return e;
 }
 
 const rel = (a: number, b: number) => Math.abs(a / b - 1);
+const imuItems = (d: Obj) => c140(d).filter((r) => /^imu_/.test(String(r.item)));
+/** Allan deviation sigma(tau) = K sqrt(tau/3) at tau = 600 s (IEEE Std 952-1997 Annex C). */
+const RRW_DIV = Math.sqrt(600 / 3);
 function rule7(d: Obj): string[] {
   const e: string[] = [];
   const rec = (s: string, p: string) => c79(d).find((r) => r.sensor === s && r.param === p);
@@ -192,8 +230,7 @@ function rule7(d: Obj): string[] {
   const q0 = rec('ss_dynamic_pressure', 'range_min');
   if (q0 && q0.verdict === 'derived' && cand(q0) !== 0) e.push('q range_min is not 0');
 
-  const imu = item(d, 'imu_single_data_sheet');
-  if (imu && imu.verdict === 'analog') {
+  for (const imu of imuItems(d).filter((r) => r.verdict === 'analog')) {
     const sp = imu.spec as Record<string, Obj>;
     const c = imu.candidates as Record<string, Obj>;
     const f = sp.rate.value as number;
@@ -206,21 +243,50 @@ function rule7(d: Obj): string[] {
       accel_range_max: (sp.accel_range_g.value as number) * G0,
       accel_noise_sigma: ((sp.vrw.value as number) / 60) * Math.sqrt(f),
     };
+    // D-83: bias terms where the item's data sheet gives them (deg/h -> deg/s, mg -> m/s^2).
+    if (sp.gyro_bias_run_run) {
+      want.gyro_bias_turn_on = (sp.gyro_bias_run_run.value as number) / 3600;
+      want.gyro_bias_instability = (sp.gyro_bias_instability.value as number) / 3600;
+      want.gyro_bias_allan_600s = (sp.gyro_allan_600s.value as number) / 3600;
+      want.gyro_bias_random_walk = want.gyro_bias_allan_600s / RRW_DIV;
+      want.accel_bias_turn_on = (sp.accel_bias_1yr.value as number) * 1e-3 * G0;
+      want.accel_bias_instability = (sp.accel_bias_instability.value as number) * 1e-3 * G0;
+      want.accel_bias_allan_600s = (sp.accel_allan_600s.value as number) * 1e-3 * G0;
+      want.accel_bias_random_walk = want.accel_bias_allan_600s / RRW_DIV;
+    }
     for (const [k, v] of Object.entries(want)) {
       const got = c[k]?.value as number;
-      if (!(typeof got === 'number' && rel(got, v) < 1e-5)) e.push(`imu ${k}: ${got} vs ${v}`);
+      if (!(typeof got === 'number' && rel(got, v) < 1e-5)) e.push(`${imu.item} ${k}: ${got} vs ${v}`);
     }
   }
-  // The same conversion reproduces the values sensors.yaml already holds (LN-200 ARW, ISA-100C VRW).
-  const gyroNow = valueAt('sensors.sh_imu_rate_pitch.noise_sigma') as number;
-  if (rel(gyroNow, (0.07 / 60) * Math.sqrt(200)) > 1e-5) e.push(`conversion check: sensors.yaml gyro noise ${gyroNow}`);
-  const accNow = valueAt('sensors.sh_imu_accel_axial.noise_sigma') as number;
-  if (rel(accNow, (0.018 / 60) * Math.sqrt(200)) > 2e-3) e.push(`conversion check: sensors.yaml accel noise ${accNow}`);
+  // D-23 / D-83: sensors.yaml holds the in-use data sheet's candidates for every IMU sensor.
+  for (const imu of imuItems(d).filter((r) => r.verdict === 'analog' && r.in_use === true)) {
+    const c = imu.candidates as Record<string, Obj>;
+    for (const id of (imu.sensors as string[]) ?? []) {
+      const pre = byId.get(id)?.category === 'angular_rate' ? 'gyro' : 'accel';
+      const pairs: [string, string][] = [['sample_rate', 'sample_rate'], ['range_min', `${pre}_range_min`], ['range_max', `${pre}_range_max`], ['noise_sigma', `${pre}_noise_sigma`]];
+      for (const b of ['turn_on', 'instability', 'allan_600s', 'random_walk']) if (c[`${pre}_bias_${b}`]) pairs.push([`bias_${b}`, `${pre}_bias_${b}`]);
+      for (const [p, k] of pairs) {
+        const now = valueAt(`sensors.${id}.${p}`) as number;
+        const want = c[k]?.value as number;
+        if (!(typeof now === 'number' && typeof want === 'number' && rel(now, want) < 1e-5)) e.push(`imu integration ${id}.${p}: sensors.yaml ${now} vs candidate ${want}`);
+      }
+      // The bound comes from the sensor's own 600 s Allan value.
+      const rw = atSensor(`sensors.${id}.bias_random_walk`) as Obj | undefined;
+      const idx = sensors.findIndex((s) => s.id === id);
+      if (c[`${pre}_bias_random_walk`] && !(rw && rw.upper_bound_from === `sensors[${idx}].bias_allan_600s`)) e.push(`imu integration ${id}.bias_random_walk: not bounded from its bias_allan_600s`);
+    }
+  }
 
   const lv = item(d, 'level_gauges');
   if (lv && lv.verdict === 'analog') {
     const got = ((lv.candidates as Record<string, Obj>).noise_sigma?.value) as number;
     if (!(typeof got === 'number' && rel(got, 1 / Math.sqrt(3)) < 1e-5)) e.push(`level noise ${got} vs 1/sqrt(3)`);
+    // D-23: every level sensor holds the candidate.
+    for (const id of (lv.sensors as string[]) ?? []) {
+      const now = valueAt(`sensors.${id}.noise_sigma`) as number;
+      if (!(typeof now === 'number' && rel(now, got) < 1e-5)) e.push(`level integration ${id}: sensors.yaml ${now} vs candidate ${got}`);
+    }
   }
   return e;
 }
@@ -254,6 +320,9 @@ describe('C79 / C140 sensor records (D-22)', () => {
       [rule1, (d) => { c79(d).push({ ...clone(r79(d, 'sh_lox_level', 'sample_rate')), param: 'noise_sigma' }); }],
       [rule2, (d) => { r79(d, 'sh_gridfin_angle', 'sample_rate').current_value = 25; }],
       [rule2, (d) => { r79(d, 'ss_dynamic_pressure', 'range_max').placeholder = 50000; }],
+      // D-23 integration: the written value must be the record's.
+      [rule1, (d) => { (r79(d, 'ss_dynamic_pressure', 'range_min').candidate as Obj).value = 1; }],
+      [rule2, (d) => { r79(d, 'ss_dynamic_pressure', 'range_min').verdict = 'analog'; }],
       [rule3, (d) => { r79(d, 'sh_gridfin_angle', 'sample_rate').candidate = { value: 25, unit: 'Hz' }; }],
       [rule3, (d) => { r79(d, 'sh_lox_level', 'sample_rate').search_log = 'none found'; }],
       [rule3, (d) => { delete item(d, 'level_gauges')!.pages; }],
@@ -267,6 +336,15 @@ describe('C79 / C140 sensor records (D-22)', () => {
       [rule7, (d) => { ((item(d, 'imu_single_data_sheet')!.candidates as Obj).gyro_noise_sigma as Obj).value = 0.0165; }],
       [rule7, (d) => { ((item(d, 'imu_single_data_sheet')!.candidates as Obj).accel_range_max as Obj).value = 392.266; }],
       [rule7, (d) => { ((item(d, 'level_gauges')!.candidates as Obj).noise_sigma as Obj).value = 0.0577; }],
+      // D-83: two IMU items in use; the old item not marked superseded.
+      [rule6, (d) => { item(d, 'imu_single_data_sheet')!.in_use = true; }],
+      [rule6, (d) => { delete item(d, 'imu_single_data_sheet')!.superseded_by; }],
+      // D-83: a rate random walk derived from the bias instability (Allan minimum), not the 600 s value.
+      [rule7, (d) => { ((item(d, 'imu_stim377h_rev6')!.candidates as Obj).gyro_bias_random_walk as Obj).value = 0.3 / 3600 / Math.sqrt(200); }],
+      // D-83: the rev.4 accelerometer bias (1.5 mg) in place of rev.6 (1.9 mg).
+      [rule7, (d) => { ((item(d, 'imu_stim377h_rev6')!.candidates as Obj).accel_bias_turn_on as Obj).value = 1.5e-3 * G0; }],
+      // D-83: the HG1700 rate (100 Hz) in the STIM377H item.
+      [rule7, (d) => { ((item(d, 'imu_stim377h_rev6')!.candidates as Obj).sample_rate as Obj).value = 100; }],
     ];
     for (const [f, br] of breaks) {
       const d = clone(base);

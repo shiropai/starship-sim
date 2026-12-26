@@ -1,0 +1,205 @@
+{
+ "note": "D-110 (C44, C105): GFZ Kp_ap_Ap_SN_F107_since_1932.txt (sunspot number not stored) against the CelesTrak SW-All rows in data/reference/space_weather, day by day. Kp compared as 10 Kp rounded, the CelesTrak coding. Written by tools/c44_gfz_compare.mjs.",
+ "gfz_source": {
+  "url": "https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_Ap_SN_F107_since_1932.txt",
+  "retrieved": "2026-12-22T03:47:50Z",
+  "sha256": "57cb12b589b7c1d2755a122e341dae583cf5731932d12c0258a5020eb834ae46",
+  "licence": "CC BY 4.0 except for the sunspot numbers, which are CC BY-NC 4.0 (format description, section License)"
+ },
+ "celestrak_files": [
+  "data/reference/space_weather/celestrak_sw_rows.csv",
+  "data/reference/space_weather/celestrak/sw_rows_d97.csv"
+ ],
+ "days": [
+  {
+   "date": "2025-01-15",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-01-16",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-01-17",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-03-05",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-03-06",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-03-07",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-05-26",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-05-27",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-05-28",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-08-26",
+   "celestrak_file": "data/reference/space_weather/celestrak_sw_rows.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-08-27",
+   "celestrak_file": "data/reference/space_weather/celestrak_sw_rows.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-10-13",
+   "celestrak_file": "data/reference/space_weather/celestrak_sw_rows.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2025-10-14",
+   "celestrak_file": "data/reference/space_weather/celestrak_sw_rows.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-05-21",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-05-22",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-05-23",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-07-23",
+   "celestrak_file": "data/reference/space_weather/celestrak_sw_rows.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-07-24",
+   "celestrak_file": "data/reference/space_weather/celestrak_sw_rows.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-09-27",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-09-28",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-09-29",
+   "celestrak_file": "data/reference/space_weather/celestrak/sw_rows_d97.csv",
+   "gfz_kp_status": "definitive",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-11-13",
+   "celestrak_file": "data/reference/space_weather/celestrak_sw_rows.csv",
+   "gfz_kp_status": "preliminary",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  },
+  {
+   "date": "2026-11-14",
+   "celestrak_file": "data/reference/space_weather/celestrak_sw_rows.csv",
+   "gfz_kp_status": "preliminary",
+   "celestrak_f107_type": "OBS",
+   "status": "identical",
+   "differences": []
+  }
+ ],
+ "summary": {
+  "days": 23,
+  "identical": 23,
+  "differs": 0,
+  "missing_in_gfz": 0
+ }
+}

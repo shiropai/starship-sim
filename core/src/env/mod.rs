@@ -2,6 +2,13 @@
 
 pub mod constants;
 pub mod dispersion;
+pub mod earth;
+pub mod flight;
 pub mod gravity;
 pub mod nrlmsise00;
 pub mod us1976;
+pub mod wind;
+pub mod sounding;
+pub mod sun;
+pub mod sky;
+#[cfg(test)] mod tests_c113;

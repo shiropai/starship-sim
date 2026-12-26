@@ -1,0 +1,335 @@
+{
+ "note": "existing records only; the coefficients of the F group were not read",
+ "F group, coarse grids": {
+  "run/m10c@30.17": {
+   "edges at first order at the end": 2770,
+   "of": 736012,
+   "share": 0.00376,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 77,
+   "its correlation": 0.08,
+   "correlation at 21 and 22": [
+    0.046,
+    -0.012
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/m10c@30.17+cfl": {
+   "edges at first order at the end": 2967,
+   "of": 736012,
+   "share": 0.00403,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 23,
+   "its correlation": 0.213,
+   "correlation at 21 and 22": [
+    0.041,
+    0.004
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/m10c@30.17+frz1200": {
+   "edges at first order at the end": 2847,
+   "of": 736012,
+   "share": 0.00387,
+   "CFL varies": true,
+   "steps of the last chunk": 1200,
+   "strongest period": 22,
+   "its correlation": 0.182,
+   "correlation at 21 and 22": [
+    -0.04,
+    0.182
+   ],
+   "21, 22 or 2 or 3 times that": true
+  },
+  "run/m10c@30.17+frz2400": {
+   "edges at first order at the end": 2745,
+   "of": 736012,
+   "share": 0.00373,
+   "CFL varies": true,
+   "steps of the last chunk": 1200,
+   "strongest period": 61,
+   "its correlation": 0.071,
+   "correlation at 21 and 22": [
+    0.022,
+    -0.04
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/m10c@50.21": {
+   "edges at first order at the end": 4477,
+   "of": 736012,
+   "share": 0.00608,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 20,
+   "its correlation": 0.294,
+   "correlation at 21 and 22": [
+    -0.016,
+    -0.013
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/m10c@50.21+cfl": {
+   "edges at first order at the end": 4537,
+   "of": 736012,
+   "share": 0.00616,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 20,
+   "its correlation": 0.258,
+   "correlation at 21 and 22": [
+    -0.092,
+    0.04
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/m10c@50.21+frz1200": {
+   "edges at first order at the end": 4504,
+   "of": 736012,
+   "share": 0.00612,
+   "CFL varies": true,
+   "steps of the last chunk": 1200,
+   "strongest period": 38,
+   "its correlation": 0.133,
+   "correlation at 21 and 22": [
+    -0.052,
+    -0.016
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/p10c@30.17": {
+   "edges at first order at the end": 4172,
+   "of": 734932,
+   "share": 0.00568,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 31,
+   "its correlation": 0.219,
+   "correlation at 21 and 22": [
+    0.004,
+    -0.08
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/p10c@30.17+cfl": {
+   "edges at first order at the end": 4162,
+   "of": 734932,
+   "share": 0.00566,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 41,
+   "its correlation": 0.24,
+   "correlation at 21 and 22": [
+    -0.089,
+    0.076
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/p10c@30.17+frz1200": {
+   "edges at first order at the end": 4148,
+   "of": 734932,
+   "share": 0.00564,
+   "CFL varies": true,
+   "steps of the last chunk": 1200,
+   "strongest period": 21,
+   "its correlation": 0.292,
+   "correlation at 21 and 22": [
+    0.292,
+    -0.018
+   ],
+   "21, 22 or 2 or 3 times that": true
+  },
+  "run/p10c@50.21": {
+   "edges at first order at the end": 3498,
+   "of": 734932,
+   "share": 0.00476,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 35,
+   "its correlation": 0.242,
+   "correlation at 21 and 22": [
+    -0.109,
+    -0.008
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/p10c@50.21+cfl": {
+   "edges at first order at the end": 3516,
+   "of": 734932,
+   "share": 0.00478,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 69,
+   "its correlation": 0.168,
+   "correlation at 21 and 22": [
+    0.014,
+    -0.025
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run/p10c@50.21+frz1200": {
+   "edges at first order at the end": 3551,
+   "of": 734932,
+   "share": 0.00483,
+   "CFL varies": true,
+   "steps of the last chunk": 1200,
+   "strongest period": 66,
+   "its correlation": 0.235,
+   "correlation at 21 and 22": [
+    0.037,
+    0.087
+   ],
+   "21, 22 or 2 or 3 times that": true
+  },
+  "run2/m10c@30.17+cfl": {
+   "edges at first order at the end": 3541,
+   "of": 734715,
+   "share": 0.00482,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 64,
+   "its correlation": 0.166,
+   "correlation at 21 and 22": [
+    -0.079,
+    0.135
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run2/m10c@50.21+cfl": {
+   "edges at first order at the end": 5851,
+   "of": 734715,
+   "share": 0.00796,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 16,
+   "its correlation": 0.142,
+   "correlation at 21 and 22": [
+    -0.098,
+    -0.084
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run2/p10c@30.17+cfl": {
+   "edges at first order at the end": 2982,
+   "of": 736568,
+   "share": 0.00405,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 20,
+   "its correlation": 0.419,
+   "correlation at 21 and 22": [
+    -0.14,
+    -0.071
+   ],
+   "21, 22 or 2 or 3 times that": false
+  },
+  "run2/p10c@50.21+cfl": {
+   "edges at first order at the end": 4660,
+   "of": 736568,
+   "share": 0.00633,
+   "CFL varies": true,
+   "steps of the last chunk": 600,
+   "strongest period": 51,
+   "its correlation": 0.147,
+   "correlation at 21 and 22": [
+    -0.056,
+    0.02
+   ],
+   "21, 22 or 2 or 3 times that": false
+  }
+ },
+ "sphere-cylinder": {
+  "C0w": {
+   "C_A": 0.7918725327238015,
+   "C_N": 1.6099024101859998,
+   "C_m": -1.7767037110960002
+  },
+  "D2": {
+   "C_A": 0.79187258220001,
+   "C_N": 1.6099020399999864,
+   "C_m": -1.7767028660000184
+  },
+  "D2 / C0w - 1": {
+   "C_A": 6.248001582775942e-08,
+   "C_N": -2.299431388630424e-07,
+   "C_m": -4.7565386207537586e-07
+  },
+  "within the limit": true,
+  "limit": 0.005,
+  "greatest C_p on the wall, C0w": 2.331852959802675,
+  "largest change of C_p on the wall": [
+   {
+    "x y z": [
+     2.8408,
+     0.0,
+     0.5
+    ],
+    "C0w": 0.1956338550403151,
+    "change": -1.390761923891759e-05
+   },
+   {
+    "x y z": [
+     2.5128,
+     0.164,
+     0.4723
+    ],
+    "C0w": -0.01949034579207801,
+    "change": -1.2208546283070526e-05
+   },
+   {
+    "x y z": [
+     2.4528,
+     0.164,
+     0.4723
+    ],
+    "C0w": -0.02101444867042729,
+    "change": -9.916232948988662e-06
+   },
+   {
+    "x y z": [
+     2.5449,
+     0.0,
+     0.5
+    ],
+    "C0w": -0.01703236462411192,
+    "change": 8.960376339229442e-06
+   },
+   {
+    "x y z": [
+     2.5124,
+     0.0629,
+     0.496
+    ],
+    "C0w": -0.01724864012304943,
+    "change": 8.77639875629041e-06
+   }
+  ],
+  "mean of |change of C_p| over the wall area": 1.4792387917607402e-07,
+  "points of the wall": 1974,
+  "points that change by more than 0.01": 0
+ },
+ "cone and wedge, edges at first order at the end": {
+  "cone": 0,
+  "cone2": 0,
+  "j1": 0,
+  "k1": 0,
+  "k2": 0,
+  "v1": 0,
+  "v2": 0,
+  "v3": 0,
+  "v4": 0,
+  "v5": 0,
+  "v6": 0,
+  "wm": 0,
+  "wm5": 0,
+  "wp": 0,
+  "wp5": 1,
+  "x2": 0,
+  "x3": 0,
+  "x4": 0,
+  "xm": 0,
+  "xp": 0
+ }
+}

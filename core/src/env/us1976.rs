@@ -65,6 +65,12 @@ pub struct Atmos {
     pub speed_of_sound: f64,
 }
 
+/// Speed of sound [m/s] at (virtual) temperature `t` [K]: γ = 1.40 (Table 2),
+/// sea-level molar mass M₀.
+pub fn speed_of_sound(t: f64) -> f64 {
+    (1.40 * R_STAR * t / m0()).sqrt()
+}
+
 /// Geopotential altitude H [m′] from geometric altitude Z [m].
 pub fn geopotential(z: f64) -> f64 {
     R0 * z / (R0 + z)
@@ -92,7 +98,7 @@ pub fn at_geometric(z: f64) -> Option<Atmos> {
     let (hb, l) = LAYERS[idx];
     let (t, p) = layer(tb, pb, l, h - hb, k);
     let rho = p * m0 / (R_STAR * t);
-    Some(Atmos { temperature: t, pressure: p, density: rho, speed_of_sound: (1.40 * R_STAR * t / m0).sqrt() })
+    Some(Atmos { temperature: t, pressure: p, density: rho, speed_of_sound: speed_of_sound(t) })
 }
 
 /// Temperature and pressure `dh` above a layer base (equations 23a/33a–b of the report).
@@ -107,10 +113,10 @@ fn layer(tb: f64, pb: f64, l: f64, dh: f64, k: f64) -> (f64, f64) {
 
 // ---- C113 part 2 (Duet D-08): checked entry points --------------------------
 // Same `try_*` pattern as D-06 (accepted in docs/duet-review/D-06-review-1.md).
-// The error type is the crate's existing `InputError` (crate::gnc::check);
+// The error type is the crate's existing `InputError` (crate::check);
 // D-06 review asks for one crate-level type later (with D-10), so this module
 // adds no new one.
-use crate::gnc::check::{finite, InputError};
+use crate::check::{finite, InputError};
 
 /// Checked `geopotential`: `z` must be finite and above −r₀, where the
 /// formula H = r₀ Z / (r₀ + Z) has its pole (report equation for H, the
@@ -175,15 +181,15 @@ pub fn mean_free_path(t_m: f64, p: f64) -> f64 {
 
 /// Checked `viscosity`: T must be finite and > 0 (absolute temperature).
 pub fn try_viscosity(t: f64) -> Result<f64, InputError> {
-    crate::gnc::check::positive("t", t)?;
+    crate::check::positive("t", t)?;
     let mu = viscosity(t);
     if mu.is_finite() { Ok(mu) } else { Err(InputError::NonFiniteResult("viscosity")) }
 }
 
 /// Checked `mean_free_path`: T_M and P must be finite and > 0.
 pub fn try_mean_free_path(t_m: f64, p: f64) -> Result<f64, InputError> {
-    crate::gnc::check::positive("t_m", t_m)?;
-    crate::gnc::check::positive("p", p)?;
+    crate::check::positive("t_m", t_m)?;
+    crate::check::positive("p", p)?;
     let l = mean_free_path(t_m, p);
     if l.is_finite() { Ok(l) } else { Err(InputError::NonFiniteResult("mean_free_path")) }
 }

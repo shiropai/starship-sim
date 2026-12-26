@@ -1,0 +1,17 @@
+# Dry masses of DLR's own Starship and Super Heavy models. Report only: not
+# measurements, not estimates of V3, no calibration or validation reference
+# (supervisor review 2026-12-22-g section 2).
+source:
+  title: "M. Herberhold, L. Bussler, M. Sippel, J. Wilken, Comparison of SpaceX's Starship with winged heavy-lift launcher options for Europe, CEAS Space Journal (2025), doi 10.1007/s12567-025-00625-8"
+  url: https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf
+  license: "CC BY 4.0"
+  sha256: 3f34ef208756289e497dfcfeea47950aca0752d34a2854f84adef9915a97fa43
+  read: "2026-12-22, page images of the PDF (no page numbers are printed)"
+status: analog
+method: "Tanks and feed system with DLR's tool PMP, other structures with STSM (statistical engineering methods), some fixed public component masses (section 2.1.2). The V2 model is the V1 model with larger tanks and longer lines; all other masses are kept (section 2.4.2). The trajectories were calibrated on flight tests 2 to 4; the dry masses were not fitted to telemetry."
+uncertainty: "Not given in the paper; none is assumed here."
+not_covered: "The paper states that Starship V3 is not investigated (section 2.4.2)."
+unit: t
+models:
+  v1: { page: "Table 3, PDF p. 6", ship: { propellant: 1200, dry: 118, total: 1318 }, super_heavy: { propellant: 3300, dry: 311, total: 3611 } }
+  v2: { page: "Table 5, PDF p. 15", ship: { propellant: 1500, dry: 126, total: 1626 }, super_heavy: { propellant: 3650, dry: 319, total: 3969 } }

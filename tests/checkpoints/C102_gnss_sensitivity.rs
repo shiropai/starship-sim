@@ -1,4 +1,7 @@
 //! C102 — GNSS noise sensitivity, report only (Duet D-05; G-06-review-1 item 1).
+//! Pass (report only, nothing ticked on it): the file's sigma is a / sqrt 3, the
+//! C79 budget terms reproduce from it, and the report for the three readings of
+//! the bound matches the committed data/reports file.
 //!
 //! The TruTrak-M HDA spec sheet L31349 p. 1 gives Position < 20 m and
 //! Velocity < 0.9 m/s without saying which statistic (G-06-review-1).
@@ -29,7 +32,7 @@
 use nalgebra::{Matrix6, Vector3};
 use serde_json::json;
 use starship_core::determinism::SplitMix64;
-use starship_core::env::constants::{MU_EARTH, R_EARTH_EQ};
+use starship_core::env::earth::{EGM2008_GM, WGS84_A};
 use starship_core::gnc::ekf::{try_psd_from_sample_sigma, Ekf, State};
 
 /// L31349 p. 1 (G-06-review-1, read word for word by the supervisor).
@@ -59,16 +62,16 @@ fn kepler(x: &State, dt: f64) -> State {
     let v = Vector3::new(x[3], x[4], x[5]);
     let h = r.cross(&v);
     let rn = r.norm();
-    let e_vec = v.cross(&h) / MU_EARTH - r / rn;
+    let e_vec = v.cross(&h) / EGM2008_GM - r / rn;
     let e = e_vec.norm();
-    let a = 1.0 / (2.0 / rn - v.norm_squared() / MU_EARTH);
+    let a = 1.0 / (2.0 / rn - v.norm_squared() / EGM2008_GM);
     let p_hat = if e > 1e-12 { e_vec / e } else { r / rn };
     let q_hat = h.normalize().cross(&p_hat);
     let cos_nu = r.dot(&p_hat) / rn;
     let sin_nu = r.dot(&q_hat) / rn;
     let e_anom = (f64::sqrt(1.0 - e * e) * sin_nu).atan2(e + cos_nu);
     let m0 = e_anom - e * e_anom.sin();
-    let n = (MU_EARTH / (a * a * a)).sqrt();
+    let n = (EGM2008_GM / (a * a * a)).sqrt();
     let m = m0 + n * dt;
     let mut ea = m;
     for _ in 0..50 {
@@ -88,8 +91,8 @@ const CHECKS: [usize; 5] = [600, 1800, 3000, 4200, 6000];
 /// ANEES at the check epochs: truth GNSS noise `sigma_true`, filter assumes `sigma_filter`.
 fn anees(sigma_true: f64, sigma_filter: f64) -> Vec<f64> {
     let (sigma_a, dt) = (0.01, 1.0 / PVT_HZ);
-    let r0 = R_EARTH_EQ + 400e3;
-    let x_nom = State::new(r0, 0.0, 0.0, 0.0, (MU_EARTH / r0).sqrt(), 0.0);
+    let r0 = WGS84_A + 400e3;
+    let x_nom = State::new(r0, 0.0, 0.0, 0.0, (EGM2008_GM / r0).sqrt(), 0.0);
     let p0 = Matrix6::from_diagonal(&State::new(100.0, 100.0, 100.0, 0.01, 0.01, 0.01));
     let mut sums = vec![0.0f64; CHECKS.len()];
     for run in 0..RUNS {

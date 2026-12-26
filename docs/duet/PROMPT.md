@@ -36,6 +36,10 @@
 - 改動 `core/Cargo.toml` 的既有內容（只能在檔尾新增 `[[test]]` 區塊）。
 - 打勾 checkpoint、改 checkpoint 狀態、跳過或停用測試、放寬既有門檻。
 - 在 repo 放第三方照片或有授權疑慮的檔案。
+- 在 `data/*.yaml` 新增或改動來源，卻沒有在同一個 PR 用 `node tools/c62_archive_lookup.mjs --query` 重產 `data/reference/archive/source_archive.yaml`（不得手填；連不到 archive.org 就在 PR 寫明）。
+- 在測試裡從 note 之類給人看的文字解析數值或日期（要讀結構化欄位）。
+- 在 job PR 裡改規格 rev 號、checkpoint 統計數字，或任何 `<!-- generated:start -->` 到 `<!-- generated:end -->` 的產生區塊（由規格端與製作端用產生器更新；規格 rev 381 §16.9 流程改善）。
+- 新增 `data/reference/` 子目錄或引進新的外部來源，卻沒有在同一個 PR 更新 `data/reference/licenses.yaml`（每個新條目寫 `rights.status`；條款還沒讀過就寫「待查證」並附理由）。這個檔案對每筆派工都可以改，但只限該 PR 帶進來的條目。
 
 ## Git 規則
 

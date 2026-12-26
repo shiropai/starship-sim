@@ -8,14 +8,20 @@ sources:
     title: "NASA TN D-5916 (1970), Friction and Wear of Steels in Air and Vacuum, NTRS 19700031870"
     url: https://ntrs.nasa.gov/citations/19700031870
     kind: primary
+  S3A_V3_UPDATE:
+    title: "SpaceX Updates, Introducing Starship V3 (vehicle.yaml S3a), paragraph on the launch tower: shorter arms for faster motion, main actuators changed from hydraulic to electromechanical; no speed or time given. Read in the browser 2026-12-22; SHA-256 of that paragraph's text a49dba23125189785cd9e2695ad24c7ddbffb8ec990568d6f89a467efa16f05b"
+    url: https://www.spacex.com/updates#starship-v3
+    kind: primary
+    date: "2026-05-12 【非正規】 (as recorded for vehicle.yaml S3a; the page record has no date)"
   F7_WEBCAST:
     title: "SpaceX, Starship's Seventh Flight Test official webcast replay (X post 1879288668101497144), booster catch section broadcast 2767-2857 s (1080p); booster SPEED overlay (km/h) read at 30 frames/s with tools/webcast_telemetry-style crop (x 360-470, y 910-950, brightness threshold 215); readings in data/reference/webcast/f7_catch_speed_overlay.json; mission clock from the overlay (T = t_video + 360.6 s, +/-0.1 s)"
     url: https://x.com/SpaceX/status/1879288668101497144
     kind: primary
+    date: "2025-01-16 (vehicle.yaml flights.flight7.date)"
 arms:
   open_angle: { value: null, unit: deg, status: unverified, note: "Each arm's yaw from closed, fully open. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 60 }
   max_yaw_rate: { value: null, unit: deg/s, status: unverified, kind: physical, placeholder: 15, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
-  actuator_lag: { value: null, unit: s, status: unverified, note: "First-order hydraulic response time constant. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 0.2 }
+  actuator_lag: { value: null, unit: s, status: unverified, note: "Time constant of the arms' first-order response, command to angle, for the whole mechanism (drive, gearing and the arm's inertia), not for a valve or a motor alone. Pad 2, the pad of V3: electromechanical actuators, changed from hydraulic (S3A_V3_UPDATE); no response time published. Pad 1: hydraulic (the valve data of G-23 belong there). Ruling 30: an analog needs at least two electric mechanisms and gives a range; the 5-10 s a crane takes to reach speed is a torque limit, not this lag. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 0.2 }
   damper_nominal: { value: null, unit: "1", status: unverified, note: "Damping relative to nominal; the pre-arrival check measures it. C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1).", kind: physical, placeholder: 1 }
   closed_tolerance: { value: null, unit: deg, status: unverified, kind: physical, placeholder: 1, note: "C90: arm angle below which the arms count as closed; was the literal 1.0 in supervisor.rs (external audit 2.3 item 3). No public value.", search_log: "C90 2026-12-05 (arm closed tolerance): SpaceX publishes no chopstick control parameters; the Flight 5 and Flight 7 videos do not resolve the final arm angle (docs/findings/C77_tower_catch.md)." }
   damper_min_healthy: { value: null, unit: "1", status: unverified, kind: physical, placeholder: 0.6, note: "C73: was a design value; a physical quantity needs a source or a derivation (spec §16.1)." }
