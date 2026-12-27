@@ -791,12 +791,13 @@ reference:
     kind: directory
     items:
       - id: spacex_webcast_readings
-        title: "Speed, altitude and mission-clock readings taken once per second from official SpaceX broadcasts on X (Flights 7, 10, 11, 13, 15)"
+        title: "Speed, altitude and mission-clock readings taken from official SpaceX broadcasts on X (Flights 7, 10, 11, 13, 15)"
         url: "https://www.spacex.com/vehicles/starship"
-        used_in: [data/reference/webcast/f7_ascent_overlay.json, data/reference/webcast/f7_catch_speed_overlay.json, data/reference/webcast/f10_entry_overlay.json, data/reference/webcast/f10_ascent_end_overlay.json, data/reference/webcast/f11_entry_overlay.json, data/reference/webcast/f13_entry_overlay.json, data/reference/webcast/f15_entry_overlay.json]
+        other_urls: ["https://x.com/SpaceX/status/1879288668101497144"]
+        used_in: [data/reference/webcast/f7_ascent_overlay.json, data/reference/webcast/f7_catch_speed_overlay.json, data/reference/webcast/f7_return_overlay.json, data/reference/webcast/f10_entry_overlay.json, data/reference/webcast/f10_ascent_end_overlay.json, data/reference/webcast/f11_entry_overlay.json, data/reference/webcast/f13_entry_overlay.json, data/reference/webcast/f15_entry_overlay.json]
         rights: { status: 待查證, reason: "Numbers read by OCR from SpaceX broadcasts (tools/webcast_overlay.py); the videos are not in the repository. SpaceX and X terms for the broadcasts were not read." }
         attribution: "SpaceX official webcast of Starship Flight N on X, mission time read by starship-sim tools/webcast_overlay.py."
-        note: "The url is the SpaceX vehicle page; the repository does not store per-flight broadcast links."
+        note: "The url is the SpaceX vehicle page; the link of the Flight 7 broadcast is stored with the readings of its return (f7_return_overlay.json); the other files name no link."
 
 downloads:
   - id: igra_usm00072250
