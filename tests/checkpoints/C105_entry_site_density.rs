@@ -148,7 +148,7 @@ fn report() -> Value {
             "f107": sw.f107,
             "f107a": sw.f107a,
             "ap": sw.ap[0],
-            "source": "data/entry.yaml space_weather.flight10 (CelesTrak SW-All observed values, D-39)",
+            "source": "data/entry.yaml space_weather.flight10 (GFZ Potsdam observed values, D-111)",
         },
         "starbase": { "lat": sb.glat_deg, "lon": sb.glong_deg, "source": "data/vehicle.yaml launch_site" },
         "grid": {
