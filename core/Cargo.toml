@@ -476,3 +476,7 @@ path = "../tests/checkpoints/C106_variable_mass.rs"
 [[test]]
 name = "C106_structure"
 path = "../tests/checkpoints/C106_structure.rs"
+
+[[test]]
+name = "C109_npsh"
+path = "../tests/checkpoints/C109_npsh.rs"
