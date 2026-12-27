@@ -14,8 +14,13 @@
 //!     ends at rest; with 10⁴ °/s² the flight ends within a tenth of χ_f of the
 //!     one that turns in no time: this last part, as written, is NOT PASSED (two
 //!     of four flights: 98 m of 355 m, 45 m of 204 m). A turn of 140° still lasts
-//!     0.24 s there. What is asserted instead, until the supervisor has ruled:
-//!     with 10⁸ °/s² it holds, and the distance goes as 1 ÷ √a;
+//!     0.24 s there. What is asserted instead (ruling 119, written after a ratio
+//!     of about 10 had been seen): with 10⁸ °/s² it holds, and every 100 times
+//!     the acceleration the distance shrinks 8 to 12 times, where both are at
+//!     least 1 m;
+//!  3.1 (method, section 3.1) without a reversal to come the prediction and the
+//!     flight are those of before, bit for bit; the planned times leave on the
+//!     other side what the rule allows, and are the earliest that do;
 //!  9. the moment is the derivative of the angular momentum within 1e-6; pure
 //!     roll and pure pitch need I·a; at 0 deg turning about the velocity needs
 //!     roll only; with a fixed attitude error e the real angle is the order + e
@@ -49,10 +54,10 @@ mod entry_given_flight;
 mod entry_given_moment;
 
 use entry_c50::{ENV, GUIDANCE_PERIOD};
-use entry_closed_cases::{Case, ClosedWorld, Errors, FILTER, JUDGED, LIMITS};
-use entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Seen, Sensors, Watch};
+use entry_closed_cases::{Case, ClosedWorld, Errors, FILTER, JUDGED, LIMITS, PLANNING};
+use entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch};
 use entry_closed_moment::{rates, turning_moment};
-use entry_given_flight::{Lateral, Version, STEPS};
+use entry_given_flight::{Lateral, Version, MOST_RATIO, STEPS};
 use nalgebra::{Matrix3, Rotation3, Vector3};
 use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
@@ -60,7 +65,8 @@ use starship_core::gnc::entry3d::{ellipsoid_height, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Programme, Reading as Table};
 use starship_core::gnc::entry_estimate::{Correction, Filter, Reader, Reading};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Instant, Limited, Motion};
-use starship_core::gnc::entry_range::{Corridor, Course, EntryAir};
+use starship_core::gnc::entry_plan::{turns as plan_turns, From, Planner};
+use starship_core::gnc::entry_range::{Corridor, Course, EntryAir, Reversals};
 use starship_core::gnc::entry_turn::{Swing, Turn};
 use std::sync::OnceLock;
 
@@ -84,9 +90,10 @@ fn try_instant_seen(mass: f64, a: &entry_given::Angles, place: Place, side: f64,
     };
     let corridor = Corridor::try_new(&e.start.r, &e.landing)?;
     let onboard = |k: Correction| motion(k, &e.nominal as &dyn EntryAir);
+    let goal = goal(&corridor);
     Mission {
         onboard, model: body, model_air: &e.nominal, truth: motion(Correction::NONE, air), truth_body: body, truth_air: air, h_flip: e.h_flip, start: e.start,
-        goal: goal(&corridor), corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps, fixed_drift: None,
+        goal, corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps, fixed_drift: None, planning: if matches!(goal, Goal::Track(_)) { Planning::Apart } else { PLANNING },
     }
     .try_fly(watch)
 }
@@ -215,7 +222,7 @@ fn follow<M: Motion>(m: &M, start: State3, orders: &[(f64, f64)], h_flip: f64, s
         assert_eq!(t, *at);
         pose = m.try_order(pose, t, *sigma).unwrap();
         let Some((until, _)) = orders.get(i + 1) else { return m.try_predict(&s, pose, t).unwrap() };
-        pose = m.try_plan_angle(&s, pose, t, GUIDANCE_PERIOD).unwrap();
+        pose = m.try_plan_angle(&s, pose, t, GUIDANCE_PERIOD, &[]).unwrap();
         // the replay may come down before the last orders are given
         let end = m.try_predict(&s, pose, t).unwrap();
         if end.time <= until - t {
@@ -251,9 +258,106 @@ fn check_3_very_fast_turns_are_turns_in_no_time() {
         let gaps = [1e4, 1e6, 1e8].map(|limit| apart(&follow(&Limited { body, course, angles, belly_below, limit }, e.start, &orders, e.h_flip, 0.1).state, &none.state));
         println!("{}: same orders, 1e4, 1e6, 1e8 deg/s2: {gaps:.3?} m apart, allowed {:.1} m; 1e4 with its own guidance {:.2} m, {} and {} reversals", c.number, fast.allowed, apart(&fast.state, &loops.state), fast.reversals.len(), loops.reversals.len());
         assert!(gaps[2] < 0.1 * fast.allowed);
-        // a turn lasts as 1 ÷ √a, and so goes the distance: a tenth for 100 times a
-        assert!(gaps.windows(2).all(|g| (g[0] / g[1] - 10.0).abs() < 1.0));
+        // a turn lasts as 1 ÷ √a, and so goes the distance: a tenth for 100 times a.
+        // Distances under 1 m are not judged by their ratio (ruling 119).
+        assert!(gaps.windows(2).filter(|g| g[1] >= 1.0).all(|g| (8.0..=12.0).contains(&(g[0] / g[1]))), "{gaps:?}");
     });
+}
+
+/// Method, section 3.1, point 7: nothing planned, nothing changed.
+#[test]
+fn without_a_reversal_to_come_nothing_changes() {
+    let (w, e) = (world(), &world().entries);
+    across(&ten()[..4], |c| {
+        let c = known(c);
+        let body = w.body(&c, c.truth, Correction::NONE, true);
+        let course = Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip };
+        let (angles, belly_below) = ([c.angles.first, c.angles.belly], c.angles.belly_below);
+        fn same<M: Motion>(m: &M, s: &State3, bank: f64) {
+            let pose = m.try_start(s, bank).unwrap();
+            let (old, new) = (m.try_predict(s, pose, 0.0).unwrap(), m.try_predict_turns(s, pose, 0.0, &[]).unwrap().flip);
+            assert!(old.state.r == new.state.r && old.state.v == new.state.v && old.range == new.range && old.time == new.time);
+        }
+        for bank in [0.0, 0.7, -1.4] {
+            same(&Limited { body, course, angles, belly_below, limit: JUDGED }, &e.start, bank);
+            same(&Instant { programme: Programme { body, angles, belly_below }, course }, &e.start, bank);
+        }
+        let fly = |planning| w.try_fly(&Case { lateral: Lateral::NeverReverse, planning, ..c.clone() }, &mut ()).unwrap();
+        let (old, new) = (fly(Planning::Apart), fly(PLANNING));
+        assert!(old.state.r == new.state.r && old.state.v == new.state.v && old.t == new.t && new.reversals.is_empty(), "{}", c.number);
+    });
+}
+
+/// Method, section 3.1, point 2, on the first plan of four programmes.
+#[test]
+fn the_planned_times_do_what_the_rule_says() {
+    let (w, e) = (world(), &world().entries);
+    let corridor = Corridor::try_new(&e.start.r, &e.landing).unwrap();
+    across(&ten()[..4], |c| {
+        let c = known(c);
+        let m = Limited { body: w.body(&c, c.truth, Correction::NONE, true), course: Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: JUDGED };
+        let (sigma, allowed) = (c.side * 0.9, 300.0);
+        let pose = m.try_start(&e.start, sigma).unwrap();
+        let plan = Reversals { allowed, left: 0 };
+        let planner = Planner { motion: &m, corridor: &corridor, most: MOST_RATIO };
+        let found = planner.try_times(From { state: &e.start, pose, t: 0.0, sigma, free: 0.0 }, plan, &[]).unwrap();
+        let cross = |times: &[f64]| corridor.crossrange(&m.try_predict_turns(&e.start, pose, 0.0, &plan_turns(times, sigma)).unwrap().flip.state.r);
+        let (mut chi, mut left) = (cross(&[]), found.plan.unwrap().left);
+        // fewer when the last ones have no time left or are no longer needed
+        assert!(!found.times.is_empty() && found.times.len() <= left as usize);
+        for i in 1..=found.times.len() {
+            left = if chi.abs() < allowed { 1 } else { left };
+            let limit = if left == 1 { 0.0 } else { chi.abs() / Reversals { allowed, left }.ratio(chi).unwrap() };
+            let mut times = found.times[..i].to_vec();
+            let on_the_other_side = |times: &[f64]| -cross(times) * chi.signum();
+            let after = on_the_other_side(&times);
+            // the search ends at 0.1 m or 1 ms, and a prediction that starts at
+            // another step of its own differs by less than a metre
+            assert!((after - limit).abs() < 1.0, "{} {i}: {after} m, allowed {limit} m", c.number);
+            times[i - 1] -= 1.0;
+            assert!(on_the_other_side(&times) > limit, "{} {i}: not the earliest", c.number);
+            times[i - 1] += 1.0;
+            chi = cross(&times);
+            left -= 1;
+        }
+        // the search from an old plan finds the same
+        let again = planner.try_times(From { state: &e.start, pose, t: 0.0, sigma, free: 0.0 }, plan, &found.times.iter().map(|t| t + 3.0).collect::<Vec<_>>()).unwrap();
+        assert!(again.times.iter().zip(&found.times).all(|(a, b)| (a - b).abs() < 0.05), "{:?} {:?}", again.times, found.times);
+    });
+}
+
+/// Ruling 119: the ten flights at 3 deg/s² and with turns in no time, and with
+/// two rounds in every cycle instead of one. C136_OUT must be a new file.
+#[test]
+#[ignore = "writes a file for the review"]
+fn the_ten_with_reversals_in_the_prediction() {
+    let out = std::env::var("C136_OUT").expect("C136_OUT");
+    assert!(!std::path::Path::new(&out).exists(), "{out} exists: not overwritten");
+    let (w, e) = (world(), &world().entries);
+    let rows = std::sync::Mutex::new(Vec::new());
+    across(&ten(), |c| {
+        let c = known(c);
+        let timed = |fly: &dyn Fn() -> serde_json::Value| {
+            let begun = std::time::Instant::now();
+            let mut row = fly();
+            row["seconds"] = begun.elapsed().as_secs_f64().into();
+            row
+        };
+        let limited = |planning| timed(&|| w.row(&Case { planning, ..c.clone() }));
+        let instant = timed(&|| match try_instant(c.mass, &c.angles, c.truth, c.side, |k| Goal::Point(k.along(&e.landing)), &e.truth) {
+            Ok(a) => serde_json::json!({ "result": w.arrival(&a) }),
+            Err(x) => serde_json::json!({ "error": format!("{x:?}") }),
+        });
+        let row = serde_json::json!({ "number": c.number, "limited_3_deg_s2": limited(PLANNING), "limited_two_rounds": limited(Planning::Together(2)), "limited_as_before": limited(Planning::Apart), "instant": instant });
+        for k in ["limited_3_deg_s2", "limited_two_rounds", "limited_as_before", "instant"] {
+            let r = &row[k]["result"];
+            println!("{} {k}: along {:.0} across {:.0} distance {:.0} allowed {:.0} reach {} (old {}) reversals {} rounds {} settled {} clamped {} s in {} cycles, {:.1} s {}", c.number, r["along_m"].as_f64().unwrap_or(f64::NAN), r["across_m"].as_f64().unwrap_or(f64::NAN), r["distance_m"].as_f64().unwrap_or(f64::NAN), r["allowed_m"].as_f64().unwrap_or(f64::NAN), r["within_reach"], r["within_reach_without_reversals"], r["reversal_times_s"], r["rounds_of_the_first_plan"], r["first_plan_settled"], r["plan_reads_first_angle_s"], r["cycles_in_which_the_change_comes_too_late"], row[k]["seconds"].as_f64().unwrap(), row[k]["error"]);
+        }
+        rows.lock().unwrap().push(row);
+    });
+    let mut rows = rows.into_inner().unwrap();
+    rows.sort_by_key(|r| r["number"].as_u64());
+    std::fs::write(out, serde_json::to_string_pretty(&rows).unwrap()).unwrap();
 }
 
 /// The turn of the bank that starts with every order: [from, to, seconds].

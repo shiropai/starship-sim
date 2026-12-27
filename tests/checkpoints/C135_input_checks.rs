@@ -65,6 +65,7 @@ fn c135_11_return_refuses_illegal_numbers() {
             Ok(f) => f,
             Err(NoWay::CannotStop { short_by }) => return Ok(vec![short_by]),
             Err(NoWay::NoIgnition { above, short_by }) => return Ok(vec![above, short_by]),
+            Err(NoWay::TrialHitsGround { t, height, .. }) => return Ok(vec![t, height]),
             Err(why) => panic!("one flight searches nothing: {why:?}"),
         };
         Ok([&f.burn_end, &f.ignition, &f.end].iter().flat_map(|p| [p.t, p.s.m, p.s.r.norm(), p.s.v.norm()]).chain([f.miss.x, f.miss.y, f.above]).collect())

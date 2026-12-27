@@ -489,7 +489,25 @@ fn c135_a_trial_may_hit_the_ground() {
     println!("C135 case {GROUND_CASE}: cheapest at {:.2} deg, {ground} angles of the scan hit the ground", best.flown.aim.pitch.to_degrees());
     assert!(ground > 0 && used(&best.flown) <= used(&level) && best.flown.miss.norm() < MISS);
 }
+
+/// Case 1270 at -30 deg: 27 m are left when the last three engines take over, so
+/// the first step of that part already leaves the data.
+#[test]
+fn c135_the_ground_may_come_in_the_first_step_of_a_part() {
+    let (e, air, starts) = (earth(), return_air(), stagings());
+    let c = &choices(starts.len())[LAST_PART_CASE];
+    let k = case(&e, &air, &starts[c.start], c, STEP);
+    let mut from = try_level(&k, &starts[c.start]).unwrap().unwrap();
+    let mut last = None;
+    for deg in [-5.0f64, -10.0, -15.0, -20.0, -25.0, -30.0] {
+        let found = k.try_solve(&Aim { pitch: deg.to_radians(), ..from.aim }).unwrap();
+        last = found.as_ref().err().copied();
+        from = found.unwrap_or(from);
+    }
+    assert!(matches!(last, Some(NoWay::TrialHitsGround { .. })), "{last:?}");
+}
 const GROUND_CASE: usize = 983;
+const LAST_PART_CASE: usize = 1270;
 
 /// Every how many of the cases without an error one is flown again (ruling 118).
 const CONTROL_EVERY: usize = 29;

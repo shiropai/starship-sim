@@ -15,6 +15,7 @@ ENOUGH = 100                    # reachable cases below which check 5 says nothi
 MOVED, SPEED = 0.1, 1e-3        # check 4: share of chi_f, relative
 MANY_DEGREES = 5.0              # past 90 deg
 PASSED, FAILED, TOO_FEW = '過', '沒過', '樣本不夠，不能判斷'
+WRONG_REACH = '停：判法說到不了，固定傾角卻飛到了'
 RADIUS = 6378137.0
 
 
@@ -37,6 +38,17 @@ def arrives(rows):
     missed = over(rows, reach)
     verdict = FAILED if wrong or missed else (PASSED if len(reach) >= ENOUGH else TOO_FEW)
     return {'verdict': verdict, 'reachable': len(reach), 'missed': missed, 'errors': wrong, 'reach': dict(Counter(r['result']['within_reach'] for r in rows.values() if 'error' not in r))}
+
+
+def both_ways(rows):
+    """Reachable and missed with the reversals in the prediction (new) and without (old), and the cases that only the old way can reach."""
+    flown = {n: r for n, r in rows.items() if 'error' not in r}
+    old = sorted(n for n, r in flown.items() if r['result']['within_reach_without_reversals'] == 'yes')
+    new = reachable(rows)
+    lost = {n: flown[n]['result']['steady_flights'] for n in old if n not in new}
+    unproven = [n for n, s in lost.items() if s.get('one_arrives') is not False]
+    return {'verdict': WRONG_REACH if unproven else PASSED, 'new': {'reachable': len(new), 'missed': len(over(rows, new))}, 'old': {'reachable': len(old), 'missed': len(over(rows, old))},
+            'only_the_old_way': {n: {'distance_m': flown[n]['result']['distance_m'], 'allowed_m': flown[n]['result']['allowed_m'], **s} for n, s in lost.items()}, 'not_proven': unproven}
 
 
 def worse(main, broken):
@@ -70,6 +82,7 @@ def verdicts(sets):
         have = {name.split(': ', 1)[1]: rows for name, rows in sets.items() if name.startswith(kind + ': ')}
         found = {}
         if 'main' in have:
+            found['reach, both ways'] = both_ways(have['main'])
             found['5 arrives'] = arrives(have['main'])
             for name, label in (('estimator off', '6 estimator off'), ('correction backwards', '6 correction backwards'), ('never reverse', '7 never reverse'), ('wrong way', '7 wrong way')):
                 if name in have:
@@ -98,8 +111,8 @@ def read(path):
     return lines[0], sets
 
 
-def made_up(distance, reach='yes', speed=100.0, east=0.0):
-    return {'result': {'distance_m': distance, 'allowed_m': 200.0, 'within_reach': reach, 'flip': {'speed_m_s': speed}, 'end_position_m': [RADIUS, east, 0.0]}, 'along': {'largest_angle_past_the_tables_deg': 0.0}}
+def made_up(distance, reach='yes', speed=100.0, east=0.0, old='yes'):
+    return {'result': {'within_reach_without_reversals': old, 'steady_flights': {'one_arrives': False}, 'distance_m': distance, 'allowed_m': 200.0, 'within_reach': reach, 'flip': {'speed_m_s': speed}, 'end_position_m': [RADIUS, east, 0.0]}, 'along': {'largest_angle_past_the_tables_deg': 0.0}}
 
 
 def check():
@@ -113,6 +126,12 @@ def check():
     assert worse(unreachable, {**unreachable, 7: made_up(9e5, 'no')})['verdict'] == FAILED
     for row, verdict in ((made_up(50.0, east=19.0), PASSED), (made_up(50.0, east=21.0), FAILED), (made_up(50.0, speed=100.2), FAILED), ({'error': 'x'}, FAILED)):
         assert same_end(good, {5: row})['verdict'] == verdict
+    b = both_ways(unreachable)
+    assert (b['verdict'], b['new'], b['old'], list(b['only_the_old_way'])) == (PASSED, {'reachable': 118, 'missed': 0}, {'reachable': 120, 'missed': 2}, [7, 8])
+    for proof in ({'one_arrives': True}, {'error': 'x'}):
+        row = made_up(9e4, 'no')
+        row['result']['steady_flights'] = proof
+        assert both_ways({**good, 7: row})['verdict'] == WRONG_REACH
     print('made-up rows: ok')
 
 

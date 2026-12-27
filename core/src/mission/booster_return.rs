@@ -333,7 +333,8 @@ impl Booster<'_> {
         }
         let steps = (duration / self.step).ceil() as usize;
         let (mut p, dt) = (start, duration / steps.max(1) as f64);
-        let (mut h, mut falling) = (height(p.t, &p.s)?, false);
+        // a part may begin just above the ground: the first step has no earlier one
+        let (mut h, mut falling) = (height(p.t, &p.s)?, p.s.v.dot(&p.s.r) < 0.0);
         for i in 0..steps {
             let until = start.t + (i + 1) as f64 * dt;
             let next = match self.try_until(p, until, phase, see) {

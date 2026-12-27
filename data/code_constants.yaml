@@ -97,6 +97,10 @@ literals:
     "90.0": { count: 1, kind: numerical, why: "Last angle of attack [deg] of the stored tables of the Ship's body; beyond it (attitude error only) the coefficients of 90 deg are held [assumption] (C136 closed loop)" }
   core/src/gnc/entry_free.rs:
     "1e-6": { count: 1, kind: numerical, why: "Mach tolerance within which the change of the angle of attack has to end at its Mach number (C136 closed loop); a numerical limit of the search, not a physical value" }
+  core/src/gnc/entry_plan.rs:
+    "20.0": { count: 1, kind: numerical, why: "Seconds between the trial times of a reversal when there is no earlier plan (C136 closed loop, method section 3.1); a step of the search, not a physical value" }
+    "1e-3": { count: 1, kind: numerical, why: "A reversal time is found to this [s] (C136 closed loop, method section 3.1); a numerical limit of the search" }
+    "0.1": { count: 1, kind: numerical, why: "Crossrange [m] at which the search for a reversal time ends (C136 closed loop, method section 3.1); a numerical limit, 1/1000 of the least allowed distance or less" }
   core/src/gnc/entry_body.rs:
     "5.0": { count: 1, kind: numerical, why: "Mach number at which the two stored tables of the Ship's body meet (C136 part 1, method section 3)" }
   core/src/gnc/entry3d.rs:

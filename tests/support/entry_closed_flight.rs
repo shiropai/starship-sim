@@ -11,11 +11,26 @@ use starship_core::determinism::SplitMix64;
 use starship_core::gnc::entry3d::{ellipsoid_height, track_length, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::AnyAngle;
 use starship_core::gnc::entry_estimate::{Correction, Filter, Reader};
-use starship_core::gnc::entry_free::{Angles, AttitudeError, Motion};
+use starship_core::gnc::entry_free::{Angles, AttitudeError, Motion, Prediction};
+use starship_core::gnc::entry_plan::{turns, From, Planner, Times};
 use starship_core::gnc::entry_range::{try_search_bank, BankCommand, Corridor, EntryAir, Reversals};
 
 /// Longest flight [guidance periods].
 const LONGEST: u32 = 5_000;
+
+/// The first plan is searched for until no time moves by more than `SETTLED` [s],
+/// at most so many rounds.
+const FIRST_ROUNDS: u32 = 20;
+const SETTLED: f64 = 0.05;
+
+/// How range and crossrange are planned (method, section 3.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Planning {
+    /// Range without the reversals to come (part 1).
+    Apart,
+    /// Both in one prediction with the reversals; rounds in every cycle.
+    Together(u32),
+}
 
 /// What the flight is steered to.
 #[derive(Clone, Copy)]
@@ -140,6 +155,7 @@ pub struct Mission<'a, T: Motion, G: Fn(Correction) -> T> {
     pub steps: u32,
     /// Attitude error that stays as it is instead of the gyros' (check 9) [deg].
     pub fixed_drift: Option<Drift>,
+    pub planning: Planning,
 }
 
 /// What is told after every step and, before it, of every cycle.
@@ -185,6 +201,13 @@ pub struct Arrival {
     /// [m]: guidance and truth.
     pub reach: [f64; 2],
     pub reach_truth: [f64; 2],
+    /// The same without the reversals (method, section 3): guidance and truth.
+    pub reach_without_reversals: [[f64; 2]; 2],
+    /// Rounds of the first plan, and whether it settled.
+    pub first_rounds: (u32, bool),
+    /// Most seconds in which a plan read the table under Mach 5 at its first
+    /// angle, and the cycles with such a plan.
+    pub clamped: (f64, u32),
     pub planned: u32,
     pub reversals: Vec<f64>,
     pub without_lift: u32,
@@ -193,8 +216,12 @@ pub struct Arrival {
     pub draws: Draws,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct Memory {
+    /// Reversals still to come, and the time before which there is none [s].
+    times: Vec<f64>,
+    free: f64,
+    clamped: (f64, u32),
     side: f64,
     plan: Reversals,
     bank: Option<f64>,
@@ -231,7 +258,7 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
         let bank = kept_bank.unwrap_or(command.sigma.abs());
         let memory = Memory { bank: Some(bank), without_lift: memory.without_lift + u32::from(flat), held: memory.held + u32::from(kept_bank.is_some()), ..memory };
         let sigma = memory.side * bank;
-        let pose = m.try_plan_angle(s, m.try_order(pose, t, sigma)?, t, GUIDANCE_PERIOD)?;
+        let pose = m.try_plan_angle(s, m.try_order(pose, t, sigma)?, t, GUIDANCE_PERIOD, &[])?;
         let (turn, memory) = self.try_lateral(m, s, pose, t, sigma, memory)?;
         Ok((Order { before: sigma, turn }, pose, memory))
     }
@@ -257,6 +284,90 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
             return Ok((None, memory));
         }
         Ok((turn, Memory { side: -memory.side, plan: Reversals { left: plan.left - 1, ..plan }, ..memory }))
+    }
+
+    /// Bank and reversals of one cycle from one prediction. `to_bank` is the pose
+    /// on the way to a bank; ends early when the times stay where they are.
+    #[allow(clippy::type_complexity)]
+    fn try_together(&self, m: &T, s: &State3, to_bank: &dyn Fn(f64) -> Result<T::Pose, InputError>, t: f64, flown: f64, memory: &Memory, rounds: u32) -> Result<(f64, bool, Times<T::Pose>, u32, bool), InputError> {
+        let mut times = memory.times.clone();
+        let mut done = 0;
+        loop {
+            let carries = |sigma: f64| m.try_predict_turns(s, to_bank(sigma)?, t, &turns(&times, sigma)).map(|p| self.carried(&p.flip));
+            let command = try_search_bank(memory.side, self.wanted(flown), &carries)?;
+            let flat = command.reach[1] - command.reach[0] < memory.plan.allowed;
+            let bank = memory.bank.filter(|_| flat).unwrap_or(command.sigma.abs());
+            let found = self.try_reversals(m, s, to_bank(memory.side * bank)?, t, memory.side * bank, memory, &times)?;
+            let settled = found.times.len() == times.len() && found.times.iter().zip(&times).all(|(a, b)| (a - b).abs() < SETTLED);
+            done += 1;
+            if settled || done >= rounds {
+                return Ok((bank, flat, found, done, settled));
+            }
+            times = found.times;
+        }
+    }
+
+    fn try_reversals(&self, m: &T, s: &State3, pose: T::Pose, t: f64, sigma: f64, memory: &Memory, old: &[f64]) -> Result<Times<T::Pose>, InputError> {
+        let planner = Planner { motion: m, corridor: &self.corridor, most: MOST_RATIO };
+        if self.lateral == Lateral::Smith {
+            return planner.try_times(From { state: s, pose, t, sigma, free: memory.free }, memory.plan, old);
+        }
+        let end = |flown: &Prediction<T::Pose>| self.corridor.crossrange(&flown.flip.state.r);
+        let flown = m.try_predict_turns(s, pose, t, &[])?;
+        let nothing = Times { times: Vec::new(), plan: None, flown };
+        if self.lateral == Lateral::NeverReverse {
+            return Ok(nothing);
+        }
+        // wrong way: the two crossranges change places, the plan does not see it coming
+        let kept = end(&nothing.flown);
+        let Some(plan) = memory.plan.try_plan_for(kept, MOST_RATIO)? else { return Ok(nothing) };
+        let mirrored = end(&m.try_predict_turns(s, m.try_order(pose, t, -sigma)?, t, &[])?);
+        let now = t >= memory.free && plan.ratio(kept).is_some_and(|k| mirrored.abs() >= k * kept.abs());
+        Ok(if now { Times { times: vec![t], plan: Some(plan), ..nothing } } else { nothing })
+    }
+
+    fn try_command_together(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory, rounds: u32) -> Result<(Order, T::Pose, Memory), InputError> {
+        let to_bank = |sigma: f64| m.try_order(pose, t, sigma);
+        let (bank, flat, found, _, _) = self.try_together(m, s, &to_bank, t, flown, &memory, rounds)?;
+        let sigma = memory.side * bank;
+        let pose = m.try_plan_angle(s, to_bank(sigma)?, t, GUIDANCE_PERIOD, &turns(&found.times, sigma))?;
+        let clamped = found.flown.clamped;
+        let mut next = Memory {
+            bank: Some(bank), without_lift: memory.without_lift + u32::from(flat), held: memory.held + u32::from(flat && memory.bank.is_some()),
+            clamped: (memory.clamped.0.max(clamped), memory.clamped.1 + u32::from(clamped > 0.0)), times: found.times, ..memory
+        };
+        if let Some(plan) = found.plan {
+            next = Memory { plan, replanned: next.replanned + u32::from(memory.plan.left == 0), ..next };
+        }
+        let turn = next.times.first().copied().filter(|x| *x < t + GUIDANCE_PERIOD);
+        if let Some(at) = turn {
+            next = Memory {
+                side: -next.side, free: at + m.try_turn_time(2.0 * bank)?, times: next.times[1..].to_vec(),
+                plan: Reversals { left: next.plan.left.saturating_sub(1), ..next.plan }, ..next
+            };
+        }
+        Ok((Order { before: sigma, turn: turn.map(|x| x - t) }, pose, next))
+    }
+
+    /// How far a bank of 0 and of 90 deg carries from the start with the reversals
+    /// each of them needs, nearer first [m].
+    fn try_reach(&self, m: &T, allowed: f64) -> Result<[f64; 2], InputError> {
+        let far = |sigma: f64| self.try_steady(m, sigma, allowed).map(|p| self.carried(&p));
+        let (upright, sideways) = (far(0.0)?, far(self.side * core::f64::consts::FRAC_PI_2)?);
+        Ok([upright.min(sideways), upright.max(sideways)])
+    }
+
+    /// The flight at one size of the bank with its reversals.
+    fn try_steady(&self, m: &T, sigma: f64, allowed: f64) -> Result<FlipPoint, InputError> {
+        let planner = Planner { motion: m, corridor: &self.corridor, most: MOST_RATIO };
+        let from = From { state: &self.start, pose: m.try_start(&self.start, sigma)?, t: 0.0, sigma, free: 0.0 };
+        planner.try_times(from, Reversals { allowed, left: 0 }, &[]).map(|x| x.flown.flip)
+    }
+
+    /// Ends of flights with the true coefficients at every 5 deg of bank from 0 to
+    /// 90, reversals included: proof that a point cannot be reached.
+    pub fn try_steady_ends(&self, allowed: f64) -> Result<Vec<(f64, State3)>, InputError> {
+        (0..=18).map(|i| 5.0 * f64::from(i)).map(|deg| self.try_steady(&self.truth, self.side * deg.to_radians(), allowed).map(|p| (deg, p.state))).collect()
     }
 
     /// Before the first cycle the Ship may take any bank: it had time to.
@@ -297,12 +408,22 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
 
     pub fn try_fly_with(&self, watch: &mut dyn Watch, draws: &mut Draws, x: &Sensors) -> Result<Arrival, InputError> {
         let first_motion = (self.onboard)(Correction::NONE);
-        let (first, flip) = self.try_first(&first_motion)?;
-        let reach_truth = self.try_reach_of_truth()?;
+        let (mut first, flip) = self.try_first(&first_motion)?;
+        let mut reach_truth = self.try_reach_of_truth()?;
+        let reach_without_reversals = [first.reach, reach_truth];
         let allowed = flip.state.v.norm() * GUIDANCE_PERIOD;
         let plan = Reversals::try_new(self.corridor.crossrange(&flip.state.r), allowed, MOST_RATIO)?;
         let plan = if self.lateral == Lateral::NeverReverse { Reversals { left: 0, ..plan } } else { plan };
-        let mut memory = Memory { side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0 };
+        let mut memory = Memory { times: Vec::new(), free: 0.0, clamped: (0.0, 0), side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0 };
+        let mut first_rounds = (0, true);
+        if let Planning::Together(_) = self.planning {
+            let to_bank = |sigma: f64| first_motion.try_start(&self.start, sigma);
+            let (bank, _, found, rounds, settled) = self.try_together(&first_motion, &self.start, &to_bank, 0.0, 0.0, &memory, FIRST_ROUNDS)?;
+            first_rounds = (rounds, settled);
+            memory.times = found.times;
+            first = BankCommand { sigma: self.side * bank, reach: self.try_reach(&first_motion, allowed)? };
+            reach_truth = self.try_reach(&self.truth, allowed)?;
+        }
         let (mut s, mut pose, mut h) = (self.start, self.truth.try_start(&self.start, first.sigma)?, ellipsoid_height(&self.start.r));
         let (mut range, mut reversals, mut correction) = (0.0, Vec::new(), Correction::NONE);
         let mut drift = self.fixed_drift.unwrap_or_default();
@@ -320,7 +441,10 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
             correction = measured.correction;
             watch.measured(&Measured { t: t0, sideslip, ..measured });
             let motion = onboard(correction);
-            let (order, ordered, next) = self.try_command(&motion, &seen, seen_pose, t0, range, memory)?;
+            let (order, ordered, next) = match self.planning {
+                Planning::Apart => self.try_command(&motion, &seen, seen_pose, t0, range, memory)?,
+                Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds)?,
+            };
             memory = next;
             // the orders go to the real Ship; on which side of Mach 5 it is, is its own
             pose = self.truth.take(pose, ordered);
@@ -343,7 +467,7 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
                     let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
                     let t = piece.end - (1.0 - f) * piece.length;
                     watch.seen(&Seen { t, state, angles: self.truth.angles(pose, t), error });
-                    return Ok(Arrival { state, t, range: range + f * part, allowed, reach: first.reach, reach_truth, planned: plan.left, reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, draws: draws.clone() });
+                    return Ok(Arrival { state, t, range: range + f * part, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, clamped: memory.clamped, planned: plan.left, reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, draws: draws.clone() });
                 }
                 watch.seen(&Seen { t: piece.end, state: n, angles: self.truth.angles(then, piece.end), error });
                 (s, pose, h) = (n, then, h_next);

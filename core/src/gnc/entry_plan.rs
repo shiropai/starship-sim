@@ -1,0 +1,172 @@
+//! One plan for the range and the crossrange of an entry: a bank and the times
+//! of the reversals still to come, all flown in the same prediction (C136
+//! closed loop; docs/findings/C136_closed_loop_method.md, section 3.1; ruling
+//! 119). When to reverse follows Smith (NTRS 20160001182), predicting with the
+//! reversals follows Powell (AIAA 98-4574); putting both together is this
+//! project's own.
+
+use super::entry3d::State3;
+use super::entry_free::{Motion, Prediction, Reversal};
+use super::entry_range::{Corridor, Reversals};
+use crate::check::{self, InputError};
+
+/// Between the times looked at when no earlier plan is known [s].
+const COARSE: f64 = 20.0;
+/// First distance from the time of the last plan [s]; doubled until the sign changes.
+const NEAR: f64 = 1.0;
+/// A time is found to this [s], or when the crossrange is this close [m].
+const MOMENT: f64 = 1e-3;
+const CLOSE: f64 = 0.1;
+const TRIES: usize = 30;
+
+/// What does not change from one search to the next.
+pub struct Planner<'a, M: Motion> {
+    pub motion: &'a M,
+    pub corridor: &'a Corridor,
+    /// Largest ratio K of the reversals.
+    pub most: f64,
+}
+
+/// Where the search starts: `pose` already goes to the bank `sigma` [rad].
+#[derive(Clone, Copy)]
+pub struct From<'a, P> {
+    pub state: &'a State3,
+    pub pose: P,
+    pub t: f64,
+    pub sigma: f64,
+    /// No reversal before this time: the last one is still turning [s].
+    pub free: f64,
+}
+
+/// Reversal times and what was planned for the first of them.
+#[derive(Clone, Debug)]
+pub struct Times<P> {
+    pub times: Vec<f64>,
+    /// None when nothing is left to be done.
+    pub plan: Option<Reversals>,
+    /// The flight with all of them.
+    pub flown: Prediction<P>,
+}
+
+/// The reversals at `times`, the first of them away from the bank `sigma`.
+pub fn turns(times: &[f64], sigma: f64) -> Vec<Reversal> {
+    times.iter().enumerate().map(|(i, t)| Reversal { t: *t, sigma: if i % 2 == 0 { -sigma } else { sigma } }).collect()
+}
+
+/// A trial of one reversal at `t`: how far on the other side of the corridor
+/// the flight ends, less the distance allowed.
+struct Trial<P> {
+    t: f64,
+    left: f64,
+    flown: Prediction<P>,
+}
+
+/// What is looked for: one reversal away from `bank` on the flight `kept`,
+/// which ends at the crossrange `chi`.
+struct Search<'a, P> {
+    kept: &'a Prediction<P>,
+    chi: f64,
+    bank: f64,
+    limit: f64,
+    free: f64,
+    latest: f64,
+}
+
+impl<M: Motion> Planner<'_, M> {
+    fn cross(&self, p: &Prediction<M::Pose>) -> f64 {
+        self.corridor.crossrange(&p.flip.state.r)
+    }
+
+    /// One time after the other: each with the earlier ones flown. `old` are the
+    /// times of the last plan, as a first guess.
+    pub fn try_times(&self, from: From<M::Pose>, plan: Reversals, old: &[f64]) -> Result<Times<M::Pose>, InputError> {
+        check::finite("bank", from.sigma)?;
+        let mut kept = self.motion.try_predict_turns(from.state, from.pose, from.t, &[])?;
+        let mut chi = self.cross(&kept);
+        let first = plan.try_plan_for(chi, self.most)?;
+        let (mut times, mut left, mut bank) = (Vec::new(), first.map_or(0, |p| p.left), from.sigma);
+        let turn = self.motion.try_turn_time(2.0 * from.sigma.abs())?;
+        let mut free = from.free.max(from.t);
+        while left > 0 && chi != 0.0 {
+            if chi.abs() < plan.allowed {
+                left = 1;
+            }
+            let k = Reversals { left, ..plan }.ratio(chi).ok_or(InputError::OutOfDomain("reversals"))?;
+            let limit = if left == 1 { 0.0 } else { chi.abs() / k };
+            // the turn has to be over before the flip
+            let search = Search { kept: &kept, chi, bank, limit, free, latest: from.t + kept.flip.time - turn };
+            let Some(found) = self.try_moment(&search, old.get(times.len()).copied())? else { break };
+            times.push(found.t);
+            (kept, free, bank, left) = (found.flown, found.t + turn, -bank, left - 1);
+            chi = self.cross(&kept);
+        }
+        Ok(Times { times, plan: first, flown: kept })
+    }
+
+    fn try_trial(&self, x: &Search<M::Pose>, t: f64) -> Result<Trial<M::Pose>, InputError> {
+        let i = x.kept.track.partition_point(|p| p.0 <= t).max(1) - 1;
+        let (begun, state, pose) = &x.kept.track[i];
+        let mut flown = self.motion.try_predict_turns(state, *pose, *begun, &[Reversal { t, sigma: -x.bank }])?;
+        // counted from the same start as `kept`
+        flown.flip.time += begun - x.kept.track[0].0;
+        flown.track.splice(0..0, x.kept.track[..i].iter().copied());
+        let other = self.cross(&flown) * if x.chi > 0.0 { -1.0 } else { 1.0 };
+        check::finite("mirrored crossrange", other)?;
+        Ok(Trial { t, left: other - x.limit, flown })
+    }
+
+    /// The earliest time between `free` and `latest` at which a reversal leaves
+    /// at most `limit` on the other side; None without one.
+    fn try_moment(&self, x: &Search<M::Pose>, old: Option<f64>) -> Result<Option<Trial<M::Pose>>, InputError> {
+        if x.free > x.latest {
+            return Ok(None);
+        }
+        // it holds from the beginning: at once, unless the other side is worse
+        let at_once = |y: Trial<M::Pose>| (y.left + x.limit > -x.chi.abs()).then_some(y);
+        let old = old.filter(|t| *t > x.free && *t < x.latest);
+        let mut stride = if old.is_some() { NEAR } else { COARSE };
+        let mut early = self.try_trial(x, old.unwrap_or(x.free))?;
+        let mut late = None;
+        while early.left <= 0.0 {
+            if early.t <= x.free {
+                return Ok(at_once(early));
+            }
+            let before = self.try_trial(x, (early.t - stride).max(x.free))?;
+            (late, early) = (Some(early), before);
+            stride *= 2.0;
+        }
+        let mut late = match late {
+            Some(late) => late,
+            None => loop {
+                if early.t >= x.latest {
+                    return Ok(None);
+                }
+                let after = self.try_trial(x, (early.t + stride).min(x.latest))?;
+                if after.left <= 0.0 {
+                    break after;
+                }
+                early = after;
+                stride *= if old.is_some() { 2.0 } else { 1.0 };
+            },
+        };
+        // Illinois: the end that stays counts half
+        let (mut high, mut low) = (early.left, late.left);
+        for _ in 0..TRIES {
+            if late.t - early.t <= MOMENT || late.left >= -CLOSE {
+                break;
+            }
+            if early.left <= CLOSE {
+                return Ok(Some(early));
+            }
+            let y = self.try_trial(x, (early.t + (late.t - early.t) * high / (high - low)).clamp(early.t, late.t))?;
+            if y.left > 0.0 {
+                (high, low) = (y.left, 0.5 * low);
+                early = y;
+            } else {
+                (low, high) = (y.left, 0.5 * high);
+                late = y;
+            }
+        }
+        Ok(Some(late))
+    }
+}

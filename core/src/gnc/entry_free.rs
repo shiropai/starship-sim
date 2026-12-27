@@ -37,6 +37,24 @@ pub struct Angles {
     pub bank: Swing,
 }
 
+/// A reversal to come: at `t` [s] towards the bank `sigma` [rad].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Reversal {
+    pub t: f64,
+    pub sigma: f64,
+}
+
+/// A prediction to the flip, reversals included.
+#[derive(Clone, Debug)]
+pub struct Prediction<P> {
+    pub flip: FlipPoint,
+    /// Time, state and pose about every second, from the start on.
+    pub track: Vec<(f64, State3, P)>,
+    /// Seconds in which the table under Mach 5 was read at its first angle
+    /// because the turn was not that far: the change comes too late.
+    pub clamped: f64,
+}
+
 /// A way of flying from orders of bank. `Pose` is what a flight carries besides
 /// its state; `t` is the time since the entry began [s].
 pub trait Motion {
@@ -48,10 +66,16 @@ pub trait Motion {
     fn try_step(&self, s: &State3, pose: Self::Pose, t: f64, dt: f64, error: AttitudeError) -> Result<(State3, Self::Pose), InputError>;
     /// To the flip with the orders as they are.
     fn try_predict(&self, s: &State3, pose: Self::Pose, t: f64) -> Result<FlipPoint, InputError>;
+    /// To the flip with reversals still to come, in the order of their times.
+    /// Without any it is `try_predict`.
+    fn try_predict_turns(&self, s: &State3, pose: Self::Pose, t: f64, turns: &[Reversal]) -> Result<Prediction<Self::Pose>, InputError>;
+    /// Seconds for a turn of the bank by `angle` [rad] from rest to rest.
+    fn try_turn_time(&self, angle: f64) -> Result<f64, InputError>;
     /// The state after `time` [s] with the orders as they are.
     fn try_after(&self, s: &State3, pose: Self::Pose, t: f64, time: f64) -> Result<(State3, Self::Pose), InputError>;
-    /// Orders the change of the angle of attack if it has to begin within `period`.
-    fn try_plan_angle(&self, s: &State3, pose: Self::Pose, t: f64, period: f64) -> Result<Self::Pose, InputError>;
+    /// Orders the change of the angle of attack if it has to begin within `period`,
+    /// on a flight with the reversals `turns`.
+    fn try_plan_angle(&self, s: &State3, pose: Self::Pose, t: f64, period: f64, turns: &[Reversal]) -> Result<Self::Pose, InputError>;
     /// The pose of the guidance for a flight whose state it sees as `s`: above or
     /// below Mach 5 is judged from that state, the orders are the same.
     fn try_seen(&self, s: &State3, pose: Self::Pose) -> Result<Self::Pose, InputError>;
@@ -99,12 +123,46 @@ impl Motion for Instant<'_> {
         self.course().try_predict(s, leg, sigma, PREDICTOR_STEP)
     }
 
+    fn try_predict_turns(&self, s: &State3, pose: Self::Pose, t: f64, turns: &[Reversal]) -> Result<Prediction<Self::Pose>, InputError> {
+        check_turns(turns, t)?;
+        let course = self.course();
+        let (mut s, (mut leg, mut sigma), mut h) = (*s, pose, ellipsoid_height(&s.r));
+        let (mut range, mut track, mut next) = (0.0, vec![(t, s, pose)], turns.iter().peekable());
+        // `grid` counts the steps of the prediction since `t`
+        let (mut now, mut grid) = (0.0, 0.0);
+        while now < MAX_FLIGHT_TIME {
+            while let Some(turn) = next.next_if(|x| x.t - t <= now) {
+                sigma = turn.sigma;
+            }
+            if now >= grid {
+                grid += PREDICTOR_STEP;
+            }
+            let until = next.peek().map_or(grid, |x| (x.t - t).min(grid));
+            let dt = until - now;
+            let (n, then) = course.try_step(&s, leg, sigma, dt)?;
+            let (h_next, part) = (ellipsoid_height(&n.r), track_length(&s.r, &n.r));
+            if h_next <= course.h_flip {
+                let f = ((h - course.h_flip) / (h - h_next)).clamp(0.0, 1.0);
+                let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
+                return Ok(Prediction { flip: FlipPoint { range: range + f * part, state, time: now + f * dt }, track, clamped: 0.0 });
+            }
+            (s, leg, h, now) = (n, then, h_next, until);
+            range += part;
+            track.push((t + now, s, (leg, sigma)));
+        }
+        Err(InputError::NonFiniteResult("entry: flip altitude not reached"))
+    }
+
+    fn try_turn_time(&self, angle: f64) -> Result<f64, InputError> {
+        check::non_negative("angle", angle).map(|_| 0.0)
+    }
+
     fn try_after(&self, s: &State3, (leg, sigma): Self::Pose, _: f64, time: f64) -> Result<(State3, Self::Pose), InputError> {
         let (n, then) = self.course().try_after(s, leg, sigma, time)?;
         Ok((n, (then, sigma)))
     }
 
-    fn try_plan_angle(&self, _: &State3, pose: Self::Pose, _: f64, _: f64) -> Result<Self::Pose, InputError> {
+    fn try_plan_angle(&self, _: &State3, pose: Self::Pose, _: f64, _: f64, _: &[Reversal]) -> Result<Self::Pose, InputError> {
         Ok(pose)
     }
 
@@ -120,6 +178,14 @@ impl Motion for Instant<'_> {
         let rest = |angle: f64| Swing { angle, rate: 0.0, acceleration: 0.0 };
         Angles { above: leg.above, alpha: rest(self.programme.angles[usize::from(leg.belly)]), bank: rest(sigma) }
     }
+}
+
+fn check_turns(turns: &[Reversal], t: f64) -> Result<(), InputError> {
+    for x in turns {
+        check::finite_all("reversal", [&x.t, &x.sigma])?;
+    }
+    let order = turns.first().is_none_or(|x| x.t >= t) && turns.windows(2).all(|x| x[0].t <= x[1].t);
+    if order { Ok(()) } else { Err(InputError::OutOfDomain("order of the reversals")) }
 }
 
 /// Every turn takes the shortest time at the acceleration `limit`.
@@ -151,12 +217,10 @@ impl Pose {
     }
 }
 
-/// A prediction to the flip.
+/// A prediction to the flip, and the pose there.
 struct Along {
-    flip: FlipPoint,
+    flown: Prediction<Pose>,
     pose: Pose,
-    /// The turn was still at an angle the table under Mach 5 does not have.
-    too_late: bool,
 }
 
 impl Limited<'_> {
@@ -165,7 +229,7 @@ impl Limited<'_> {
     /// angle, and the real flight ends with an error if it comes to that.
     pub fn try_too_late(&self, s: &State3, pose: Pose, t: f64) -> Result<bool, InputError> {
         self.check_start(s, t)?;
-        self.try_along(s, pose, t).map(|a| a.too_late)
+        self.try_along(s, pose, t, &[]).map(|a| a.flown.clamped > 0.0)
     }
 
     fn check(&self) -> Result<(), InputError> {
@@ -259,19 +323,34 @@ impl Limited<'_> {
         Ok((s, pose))
     }
 
+    /// Trial steps over `dt` with the reversals that begin in it; `looking` for the
+    /// time of the change of the angle of attack, or with it known.
+    fn try_trial(&self, s: &State3, mut pose: Pose, t: f64, dt: f64, turns: &[Reversal], looking: bool) -> Result<(State3, Pose), InputError> {
+        let one = |s: &State3, pose: Pose, t: f64, dt: f64| if looking { self.try_looking(s, pose, t, dt) } else { self.try_fly(s, pose, t, dt, AttitudeError::default(), Reading::Trial) };
+        let (mut s, mut now, end) = (*s, t, t + dt);
+        for turn in turns.iter().filter(|x| x.t >= t && x.t < end) {
+            if turn.t > now {
+                (s, pose) = one(&s, pose, now, turn.t - now)?;
+                now = turn.t;
+            }
+            pose = self.try_order(pose, now, turn.sigma)?;
+        }
+        if now == t { one(&s, pose, t, dt) } else { one(&s, pose, now, end - now) }
+    }
+
     /// How far above its Mach number a change that begins at `begin` ends, flown
     /// from the state `s` at `t`; also the state when it begins. One that is too
     /// late stops where that Mach number is passed: then less by what the rest of
     /// the turn would still lose at the last deceleration.
-    fn try_margin(&self, s: &State3, pose: &Pose, t: f64, begin: f64) -> Result<(f64, State3, Pose), InputError> {
-        let (mut s, mut pose) = self.try_looking(s, Pose { alpha: None, ..*pose }, t, begin - t)?;
+    fn try_margin(&self, s: &State3, pose: &Pose, t: f64, begin: f64, turns: &[Reversal]) -> Result<(f64, State3, Pose), InputError> {
+        let (mut s, mut pose) = self.try_trial(s, Pose { alpha: None, ..*pose }, t, begin - t, turns, true)?;
         let change = self.try_change_at(begin)?;
         pose.alpha = Some(change);
         let start = (s, pose);
         let (mut now, mut mach) = (begin, self.course.try_mach(&s)?);
         loop {
             let until = change.end().min(now + PREDICTOR_STEP);
-            (s, pose) = self.try_looking(&s, pose, now, until - now)?;
+            (s, pose) = self.try_trial(&s, pose, now, until - now, turns, true)?;
             let after = self.course.try_mach(&s)?;
             let per_second = ((mach - after) / (until - now)).max(0.0);
             (now, mach) = (until, after);
@@ -284,11 +363,11 @@ impl Limited<'_> {
     /// When the change has to begin so that it ends at its Mach number, between
     /// the first and the last state of `path` (1 s apart, no change on it), and
     /// the state then. At once when it is too late.
-    fn try_begin(&self, path: &[(f64, State3, Pose)]) -> Result<(f64, State3, Pose), InputError> {
+    fn try_begin(&self, path: &[(f64, State3, Pose)], turns: &[Reversal]) -> Result<(f64, State3, Pose), InputError> {
         let last = path.len() - 1;
         let mach = |begin: f64| {
             let i = path.partition_point(|p| p.0 <= begin).max(1) - 1;
-            self.try_margin(&path[i].1, &path[i].2, path[i].0, begin)
+            self.try_margin(&path[i].1, &path[i].2, path[i].0, begin, turns)
         };
         let length = self.try_change_at(0.0)?.end();
         // bracket: `late` ends below the Mach number, `early` above it
@@ -322,23 +401,32 @@ impl Limited<'_> {
 
     /// Flies in steps of the prediction to the flip; the change of the angle of
     /// attack comes where it has to.
-    fn try_along(&self, s0: &State3, pose: Pose, t0: f64) -> Result<Along, InputError> {
+    fn try_along(&self, s0: &State3, pose: Pose, t0: f64, turns: &[Reversal]) -> Result<Along, InputError> {
         let (mut s, mut pose, mut t, mut h) = (*s0, pose, t0, ellipsoid_height(&s0.r));
-        let (mut range, mut too_late) = (0.0, false);
+        let (mut range, mut clamped) = (0.0, 0.0);
         let mut path = vec![(t, s, pose)];
         let mut ranges = vec![0.0];
         while t - t0 < MAX_FLIGHT_TIME {
             let dt = PREDICTOR_STEP;
             let waiting = pose.alpha.is_none();
-            let (n, then) = if waiting { self.try_looking(&s, pose, t, dt)? } else { self.try_fly(&s, pose, t, dt, AttitudeError::default(), Reading::Trial)? };
-            too_late |= !then.above && !waiting && self.alpha(&then, t + dt).angle < self.body.tables.belly.first_angle();
+            let (n, then) = self.try_trial(&s, pose, t, dt, turns, waiting)?;
+            if !then.above && !waiting && self.alpha(&then, t + dt).angle < self.body.tables.belly.first_angle() {
+                clamped += dt;
+            }
             if pose.alpha.is_none() && self.course.try_mach(&n)? < self.belly_below {
                 path.push((t + dt, n, then));
-                let (begin, state, with_change) = self.try_begin(&path)?;
+                let (begin, state, with_change) = self.try_begin(&path, turns)?;
                 let i = path.partition_point(|p| p.0 <= begin).max(1) - 1;
                 range = ranges[i] + track_length(&path[i].1.r, &state.r);
                 (s, pose, t, h) = (state, with_change, begin, ellipsoid_height(&state.r));
-                path.clear();
+                path.truncate(i + 1);
+                ranges.truncate(i + 1);
+                if path[i].0 == begin {
+                    path[i] = (t, s, pose);
+                } else {
+                    path.push((t, s, pose));
+                    ranges.push(range);
+                }
                 continue;
             }
             let (h_next, part) = (ellipsoid_height(&n.r), track_length(&s.r, &n.r));
@@ -346,15 +434,13 @@ impl Limited<'_> {
                 // linear in height inside the last step, as in entry_range
                 let f = ((h - self.course.h_flip) / (h - h_next)).clamp(0.0, 1.0);
                 let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
-                return Ok(Along { flip: FlipPoint { range: range + f * part, state, time: t - t0 + f * dt }, pose: then, too_late });
+                return Ok(Along { flown: Prediction { flip: FlipPoint { range: range + f * part, state, time: t - t0 + f * dt }, track: path, clamped }, pose: then });
             }
             (s, pose, h) = (n, then, h_next);
             range += part;
             t += dt;
-            if pose.alpha.is_none() {
-                path.push((t, s, pose));
-                ranges.push(range);
-            }
+            path.push((t, s, pose));
+            ranges.push(range);
         }
         Err(InputError::NonFiniteResult("entry: flip altitude not reached"))
     }
@@ -388,7 +474,19 @@ impl Motion for Limited<'_> {
 
     fn try_predict(&self, s: &State3, pose: Pose, t: f64) -> Result<FlipPoint, InputError> {
         self.check_start(s, t)?;
-        self.try_along(s, pose, t).map(|a| a.flip)
+        self.try_along(s, pose, t, &[]).map(|a| a.flown.flip)
+    }
+
+    fn try_predict_turns(&self, s: &State3, pose: Pose, t: f64, turns: &[Reversal]) -> Result<Prediction<Pose>, InputError> {
+        self.check_start(s, t)?;
+        check_turns(turns, t)?;
+        self.try_along(s, pose, t, turns).map(|a| a.flown)
+    }
+
+    fn try_turn_time(&self, angle: f64) -> Result<f64, InputError> {
+        self.check()?;
+        check::non_negative("angle", angle)?;
+        Ok(2.0 * (angle / self.limit.to_radians()).sqrt())
     }
 
     /// Without a new change of the angle of attack: one that has to begin within
@@ -408,13 +506,14 @@ impl Motion for Limited<'_> {
         Ok((s, pose))
     }
 
-    fn try_plan_angle(&self, s: &State3, pose: Pose, t: f64, period: f64) -> Result<Pose, InputError> {
+    fn try_plan_angle(&self, s: &State3, pose: Pose, t: f64, period: f64, turns: &[Reversal]) -> Result<Pose, InputError> {
         self.check_start(s, t)?;
         check::positive("guidance period", period)?;
+        check_turns(turns, t)?;
         if pose.alpha.is_some() {
             return Ok(pose);
         }
-        let ordered = self.try_along(s, pose, t)?.pose.alpha;
+        let ordered = self.try_along(s, pose, t, turns)?.pose.alpha;
         Ok(Pose { alpha: ordered.filter(|a| a.begin() < t + period), ..pose })
     }
 

@@ -4,7 +4,7 @@
 
 use super::entry_aero::height_rate;
 use super::entry_c50::{yaml, ENV};
-use super::entry_closed_flight::{Arrival, Drift, Goal, Learning, Measured, Mission, Seen, Sensors, Watch};
+use super::entry_closed_flight::{Arrival, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_given::{json as file, Angles, BASE_PRESSURE};
 use super::entry_given_cases::{Entries, Reach};
@@ -67,7 +67,11 @@ pub struct Case {
     pub base_pressure: bool,
     pub steps: u32,
     pub fixed_drift: Option<Drift>,
+    pub planning: Planning,
 }
+
+/// One round in every cycle (method, section 3.1).
+pub const PLANNING: Planning = Planning::Together(1);
 
 pub struct ClosedWorld {
     pub entries: Entries,
@@ -90,7 +94,7 @@ fn check_cases() -> Vec<(Case, Vec<Arrangement>)> {
             number: v["number"].as_u64().unwrap() as usize, development: false, mass: n("entry_mass"),
             angles: Angles { first: n("alpha_first"), belly: n("alpha_belly"), belly_below: n("belly_below_mach") },
             truth: Place { above: pair("place_above"), below: pair("place_below") }, onboard: MIDDLE, side: n("side"), limit: JUDGED,
-            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None,
+            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING,
         };
         (case, v["arrangements"].as_array().unwrap().iter().map(Arrangement::read).collect())
     };
@@ -146,7 +150,7 @@ impl ClosedWorld {
             for mass in self.masses() {
                 for angles in &self.entries.programmes {
                     for side in [1.0, -1.0] {
-                        out.push(Case { number: out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None });
+                        out.push(Case { number: out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING });
                     }
                 }
             }
@@ -186,7 +190,7 @@ impl ClosedWorld {
             onboard: &onboard, model: self.body(c, c.onboard, Correction::NONE, false), model_air: &e.nominal,
             truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,
             goal: Goal::Point(corridor.along(&e.landing)), corridor, side: c.side, lateral: c.lateral, learning: c.learning, filter: FILTER,
-            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift,
+            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning,
         }))
     }
 
@@ -198,8 +202,27 @@ impl ClosedWorld {
         let label = self.label(c);
         let mut seen = Record::new(self, c);
         match self.try_fly(c, &mut seen) {
-            Ok(a) => json!({ "case": label, "result": self.arrival(&a), "along": seen.json() }),
+            Ok(a) => {
+                let mut result = self.arrival(&a);
+                if result["within_reach_without_reversals"] == "yes" && result["within_reach"] != "yes" {
+                    result["steady_flights"] = self.steady(c, a.allowed);
+                }
+                json!({ "case": label, "result": result, "along": seen.json() })
+            }
             Err(e) => json!({ "case": label, "error": format!("{e:?}") }),
+        }
+    }
+
+    /// Method, section 3: a case that only the old way of judging can reach. The
+    /// nearest end of the steady flights has to lie outside the allowed distance.
+    fn steady(&self, c: &Case, allowed: f64) -> Value {
+        match self.with_mission(c, |m| m.try_steady_ends(allowed)).and_then(|x| x) {
+            Ok(ends) => {
+                let far = |s: &starship_core::gnc::entry3d::State3| s.r.normalize().cross(&self.entries.landing.normalize()).norm().asin() * WGS84_A;
+                let all: Vec<_> = ends.iter().map(|(deg, s)| (*deg, far(s))).collect();
+                json!({ "bank_deg_and_distance_m": all, "one_arrives": all.iter().any(|x| x.1 < allowed) })
+            }
+            Err(e) => json!({ "error": format!("{e:?}") }),
         }
     }
 
@@ -207,7 +230,7 @@ impl ClosedWorld {
         let place = |p: Place| json!({ "above_mach_5_C_N_C_A": p.above, "below_C_N_C_A": p.below });
         json!({ "number": c.number, "development": c.development, "entry_mass_kg": c.mass, "alpha_first_deg": c.angles.first, "alpha_belly_deg": c.angles.belly, "belly_below_mach": c.angles.belly_below,
             "place_between_the_ends": place(c.truth), "guidance_starts_from": place(c.onboard), "first_side": c.side, "angular_acceleration_deg_s2": c.limit,
-            "sensor_errors": format!("{:?}", c.errors), "learning": format!("{:?}", c.learning), "lateral": format!("{:?}", c.lateral), "base_pressure": c.base_pressure, "steps_per_2_s": c.steps })
+            "sensor_errors": format!("{:?}", c.errors), "learning": format!("{:?}", c.learning), "lateral": format!("{:?}", c.lateral), "base_pressure": c.base_pressure, "steps_per_2_s": c.steps, "planning": format!("{:?}", c.planning) })
     }
 
     pub fn arrival(&self, a: &Arrival) -> Value {
@@ -216,13 +239,17 @@ impl ClosedWorld {
         let air = e.truth.try_air(h).unwrap();
         let corridor = Corridor::try_new(&e.start.r, &e.landing).unwrap();
         let target = corridor.along(&e.landing);
-        let gaps = [a.reach, a.reach_truth].map(|r| (r[0] - target).max(target - r[1]).max(0.0));
+        let gaps_of = |reach: [[f64; 2]; 2]| reach.map(|r| (r[0] - target).max(target - r[1]).max(0.0));
+        let (gaps, old) = (gaps_of([a.reach, a.reach_truth]), gaps_of(a.reach_without_reversals));
         json!({
             "flip": { "speed_m_s": speed, "path_angle_deg": (height_rate(&a.state) / speed).clamp(-1.0, 1.0).asin().to_degrees(), "dynamic_pressure_Pa": 0.5 * air.density * speed * speed, "mach": speed / air.speed_of_sound, "time_s": a.t },
             "end_position_m": [a.state.r.x, a.state.r.y, a.state.r.z],
             "distance_m": a.state.r.normalize().cross(&e.landing.normalize()).norm().asin() * WGS84_A,
             "along_m": corridor.along(&a.state.r) - target, "across_m": corridor.crossrange(&a.state.r), "allowed_m": a.allowed,
             "reach_m": { "guidance": a.reach, "truth": a.reach_truth }, "gap_m": { "guidance": gaps[0], "truth": gaps[1] }, "within_reach": Reach::of(gaps).name(),
+            "reach_without_reversals_m": { "guidance": a.reach_without_reversals[0], "truth": a.reach_without_reversals[1] }, "within_reach_without_reversals": Reach::of(old).name(),
+            "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1,
+            "plan_reads_first_angle_s": a.clamped.0, "cycles_in_which_the_change_comes_too_late": a.clamped.1,
             "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held,
         })
     }
