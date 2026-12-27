@@ -53,12 +53,30 @@ pub fn turns(times: &[f64], sigma: f64) -> Vec<Reversal> {
     times.iter().enumerate().map(|(i, t)| Reversal { t: *t, sigma: if i % 2 == 0 { -sigma } else { sigma } }).collect()
 }
 
+/// What a cycle that ends at `end` [s] does with its plan: the reversal it flies,
+/// if any, and the times left. Others before its end are dropped, to be planned
+/// again: they would be over when the next cycle begins.
+pub fn cycle(times: &[f64], end: f64) -> (Option<f64>, Vec<f64>) {
+    let now = times.first().copied().filter(|t| *t < end);
+    (now, times.iter().copied().filter(|t| *t >= end).collect())
+}
+
 /// A trial of one reversal at `t`: how far on the other side of the corridor
 /// the flight ends, less the distance allowed.
 struct Trial<P> {
     t: f64,
     left: f64,
     flown: Prediction<P>,
+}
+
+/// One reversal that has been planned, and the search that found it.
+struct Step<P> {
+    kept: Prediction<P>,
+    chi: f64,
+    bank: f64,
+    free: f64,
+    latest: f64,
+    t: f64,
 }
 
 /// What is looked for: one reversal away from `bank` on the flight `kept`,
@@ -78,13 +96,16 @@ impl<M: Motion> Planner<'_, M> {
     }
 
     /// One time after the other: each with the earlier ones flown. `old` are the
-    /// times of the last plan, as a first guess.
+    /// times of the last plan, as a first guess. When the next one finds no time,
+    /// the one before it is planned again as the last (ruling 120).
     pub fn try_times(&self, from: From<M::Pose>, plan: Reversals, old: &[f64]) -> Result<Times<M::Pose>, InputError> {
         check::finite("bank", from.sigma)?;
         let mut kept = self.motion.try_predict_turns(from.state, from.pose, from.t, &[])?;
         let mut chi = self.cross(&kept);
         let first = plan.try_plan_for(chi, self.most)?;
-        let (mut times, mut left, mut bank) = (Vec::new(), first.map_or(0, |p| p.left), from.sigma);
+        let (mut steps, mut bank) = (Vec::<Step<M::Pose>>::new(), from.sigma);
+        // without a bank a reversal changes nothing
+        let mut left = if from.sigma == 0.0 { 0 } else { first.map_or(0, |p| p.left) };
         let turn = self.motion.try_turn_time(2.0 * from.sigma.abs())?;
         let mut free = from.free.max(from.t);
         while left > 0 && chi != 0.0 {
@@ -94,13 +115,30 @@ impl<M: Motion> Planner<'_, M> {
             let k = Reversals { left, ..plan }.ratio(chi).ok_or(InputError::OutOfDomain("reversals"))?;
             let limit = if left == 1 { 0.0 } else { chi.abs() / k };
             // the turn has to be over before the flip
-            let search = Search { kept: &kept, chi, bank, limit, free, latest: from.t + kept.flip.time - turn };
-            let Some(found) = self.try_moment(&search, old.get(times.len()).copied())? else { break };
-            times.push(found.t);
+            let latest = from.t + kept.flip.time - turn;
+            let Some(found) = self.try_moment(&Search { kept: &kept, chi, bank, limit, free, latest }, old.get(steps.len()).copied())? else {
+                kept = self.try_last(&mut steps, kept)?;
+                break;
+            };
+            steps.push(Step { kept, chi, bank, free, latest, t: found.t });
             (kept, free, bank, left) = (found.flown, found.t + turn, -bank, left - 1);
             chi = self.cross(&kept);
         }
-        Ok(Times { times, plan: first, flown: kept })
+        Ok(Times { times: steps.iter().map(|s| s.t).collect(), plan: first, flown: kept })
+    }
+
+    /// Plans the last of `steps` again with nothing to be left on the other side;
+    /// without a time for that it is dropped and the one before becomes the last.
+    fn try_last(&self, steps: &mut Vec<Step<M::Pose>>, mut kept: Prediction<M::Pose>) -> Result<Prediction<M::Pose>, InputError> {
+        while let Some(s) = steps.pop() {
+            let search = Search { kept: &s.kept, chi: s.chi, bank: s.bank, limit: 0.0, free: s.free, latest: s.latest };
+            if let Some(found) = self.try_moment(&search, Some(s.t))? {
+                steps.push(Step { t: found.t, ..s });
+                return Ok(found.flown);
+            }
+            kept = s.kept;
+        }
+        Ok(kept)
     }
 
     fn try_trial(&self, x: &Search<M::Pose>, t: f64) -> Result<Trial<M::Pose>, InputError> {

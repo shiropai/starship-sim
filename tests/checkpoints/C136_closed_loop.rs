@@ -65,7 +65,7 @@ use starship_core::gnc::entry3d::{ellipsoid_height, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Programme, Reading as Table};
 use starship_core::gnc::entry_estimate::{Correction, Filter, Reader, Reading};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Instant, Limited, Motion};
-use starship_core::gnc::entry_plan::{turns as plan_turns, From, Planner};
+use starship_core::gnc::entry_plan::{cycle, turns as plan_turns, From, Planner};
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir, Reversals};
 use starship_core::gnc::entry_turn::{Swing, Turn};
 use std::sync::OnceLock;
@@ -282,9 +282,21 @@ fn without_a_reversal_to_come_nothing_changes() {
             same(&Limited { body, course, angles, belly_below, limit: JUDGED }, &e.start, bank);
             same(&Instant { programme: Programme { body, angles, belly_below }, course }, &e.start, bank);
         }
-        let fly = |planning| w.try_fly(&Case { lateral: Lateral::NeverReverse, planning, ..c.clone() }, &mut ()).unwrap();
+        // the whole flight: the same orders until neither end reaches the target any
+        // more; from there on ruling 120 chooses otherwise. The old way then orders
+        // 0 or 90 deg.
+        let fly = |planning| {
+            let mut kept = Kept::default();
+            let a = w.try_fly(&Case { lateral: Lateral::NeverReverse, planning, ..c.clone() }, &mut kept).unwrap();
+            assert!(a.reversals.is_empty());
+            kept.orders
+        };
         let (old, new) = (fly(Planning::Apart), fly(PLANNING));
-        assert!(old.state.r == new.state.r && old.state.v == new.state.v && old.t == new.t && new.reversals.is_empty(), "{}", c.number);
+        let at_an_end = |bank: f64| bank == 0.0 || bank.abs() == core::f64::consts::FRAC_PI_2;
+        let same_until = old.iter().position(|o| at_an_end(o.1)).unwrap_or(old.len());
+        println!("{}: {same_until} of {} orders before the first at an end", c.number, old.len());
+        assert!(old[..same_until] == new[..same_until], "{}", c.number);
+        assert!(same_until > 500 || !matches!(c.number, 182 | 364 | 546));
     });
 }
 
@@ -305,8 +317,10 @@ fn the_planned_times_do_what_the_rule_says() {
         let (mut chi, mut left) = (cross(&[]), found.plan.unwrap().left);
         // fewer when the last ones have no time left or are no longer needed
         assert!(!found.times.is_empty() && found.times.len() <= left as usize);
+        // ruling 120: when fewer were found, the last of them leaves nothing
+        let cut_short = found.times.len() < left as usize;
         for i in 1..=found.times.len() {
-            left = if chi.abs() < allowed { 1 } else { left };
+            left = if chi.abs() < allowed || cut_short && i == found.times.len() { 1 } else { left };
             let limit = if left == 1 { 0.0 } else { chi.abs() / Reversals { allowed, left }.ratio(chi).unwrap() };
             let mut times = found.times[..i].to_vec();
             let on_the_other_side = |times: &[f64]| -cross(times) * chi.signum();
@@ -326,38 +340,71 @@ fn the_planned_times_do_what_the_rule_says() {
     });
 }
 
-/// Ruling 119: the ten flights at 3 deg/s² and with turns in no time, and with
-/// two rounds in every cycle instead of one. C136_OUT must be a new file.
+/// Ruling 120: a cycle flies one reversal; a second one before its end is planned
+/// again, because the prediction refuses times that are over.
 #[test]
-#[ignore = "writes a file for the review"]
-fn the_ten_with_reversals_in_the_prediction() {
-    let out = std::env::var("C136_OUT").expect("C136_OUT");
-    assert!(!std::path::Path::new(&out).exists(), "{out} exists: not overwritten");
+fn two_reversals_in_one_cycle_do_not_end_the_flight() {
     let (w, e) = (world(), &world().entries);
+    let corridor = Corridor::try_new(&e.start.r, &e.landing).unwrap();
+    let c = known(&w.development()[560]);
+    let m = Limited { body: w.body(&c, c.truth, Correction::NONE, true), course: Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: JUDGED };
+    let planner = Planner { motion: &m, corridor: &corridor, most: MOST_RATIO };
+    let plan = |sigma: f64, times: &[f64]| planner.try_times(From { state: &e.start, pose: m.try_start(&e.start, sigma).unwrap(), t: 0.0, sigma, free: 0.0 }, Reversals { allowed: 1.0, left: 0 }, times).unwrap();
+    assert!(plan(0.0, &[]).times.is_empty(), "no reversal without a bank");
+    // 1 deg to the other side takes 1.6 s: two of them fit into a cycle
+    let sigma = 1f64.to_radians();
+    assert!(m.try_turn_time(2.0 * sigma).unwrap() < GUIDANCE_PERIOD);
+    let both = [0.1, 1.8, 30.0];
+    let (now, later) = cycle(&both, GUIDANCE_PERIOD);
+    assert_eq!((now, later.as_slice()), (Some(0.1), &both[2..]));
+    let (s, pose) = m.try_step(&e.start, m.try_start(&e.start, sigma).unwrap(), 0.0, GUIDANCE_PERIOD, AttitudeError::default()).unwrap();
+    assert!(m.try_predict_turns(&s, pose, GUIDANCE_PERIOD, &plan_turns(&both[1..], -sigma)).is_err());
+    assert!(m.try_predict_turns(&s, pose, GUIDANCE_PERIOD, &plan_turns(&later, -sigma)).is_ok());
+    assert_eq!(cycle(&both[2..], GUIDANCE_PERIOD), (None, vec![30.0]));
+    let a = w.try_fly(&c, &mut ()).unwrap();
+    assert!(a.reversals.windows(2).all(|x| x[1] > x[0]), "{:?}", a.reversals);
+}
+
+/// Ruling 120: 59 development cases that were seen while the rules were made, and
+/// 49 that are flown once, after the rules are committed. Everything known.
+fn seen() -> Vec<usize> {
+    let mut all: Vec<usize> = (0..1800).step_by(182).chain((5..1800).step_by(37)).collect();
+    all.sort_unstable();
+    all
+}
+
+fn once() -> Vec<usize> {
+    (23..1800).step_by(37).collect()
+}
+
+#[test]
+fn the_cases_flown_once_are_not_among_those_seen() {
+    let (a, b) = (seen(), once());
+    assert_eq!((a.len(), b.len()), (59, 49));
+    assert!(a.windows(2).all(|x| x[0] < x[1]) && b.iter().all(|n| !a.contains(n)));
+}
+
+/// C136_LIST is `seen` or `once`; C136_OUT must be a new file.
+#[test]
+#[ignore = "writes a file for the review; `once` only after the commit of the rules"]
+fn flights_with_everything_known() {
+    let (out, list) = (from_environment("C136_OUT"), from_environment("C136_LIST"));
+    assert!(!std::path::Path::new(&out).exists(), "{out} exists: not overwritten");
+    let numbers = match list.as_str() { "seen" => seen(), "once" => once(), _ => panic!("C136_LIST: {list}") };
+    let (w, all) = (world(), world().development());
+    let cases: Vec<Case> = numbers.iter().map(|n| known(&all[*n])).collect();
     let rows = std::sync::Mutex::new(Vec::new());
-    across(&ten(), |c| {
-        let c = known(c);
-        let timed = |fly: &dyn Fn() -> serde_json::Value| {
-            let begun = std::time::Instant::now();
-            let mut row = fly();
-            row["seconds"] = begun.elapsed().as_secs_f64().into();
-            row
-        };
-        let limited = |planning| timed(&|| w.row(&Case { planning, ..c.clone() }));
-        let instant = timed(&|| match try_instant(c.mass, &c.angles, c.truth, c.side, |k| Goal::Point(k.along(&e.landing)), &e.truth) {
-            Ok(a) => serde_json::json!({ "result": w.arrival(&a) }),
-            Err(x) => serde_json::json!({ "error": format!("{x:?}") }),
-        });
-        let row = serde_json::json!({ "number": c.number, "limited_3_deg_s2": limited(PLANNING), "limited_two_rounds": limited(Planning::Together(2)), "limited_as_before": limited(Planning::Apart), "instant": instant });
-        for k in ["limited_3_deg_s2", "limited_two_rounds", "limited_as_before", "instant"] {
-            let r = &row[k]["result"];
-            println!("{} {k}: along {:.0} across {:.0} distance {:.0} allowed {:.0} reach {} (old {}) reversals {} rounds {} settled {} clamped {} s in {} cycles, {:.1} s {}", c.number, r["along_m"].as_f64().unwrap_or(f64::NAN), r["across_m"].as_f64().unwrap_or(f64::NAN), r["distance_m"].as_f64().unwrap_or(f64::NAN), r["allowed_m"].as_f64().unwrap_or(f64::NAN), r["within_reach"], r["within_reach_without_reversals"], r["reversal_times_s"], r["rounds_of_the_first_plan"], r["first_plan_settled"], r["plan_reads_first_angle_s"], r["cycles_in_which_the_change_comes_too_late"], row[k]["seconds"].as_f64().unwrap(), row[k]["error"]);
-        }
+    across(&cases, |c| {
+        let begun = std::time::Instant::now();
+        let mut row = w.row(c);
+        row["seconds"] = begun.elapsed().as_secs_f64().into();
+        row["number"] = c.number.into();
         rows.lock().unwrap().push(row);
     });
     let mut rows = rows.into_inner().unwrap();
     rows.sort_by_key(|r| r["number"].as_u64());
-    std::fs::write(out, serde_json::to_string_pretty(&rows).unwrap()).unwrap();
+    let file = serde_json::json!({ "label": "simulated, not validated; everything known to the guidance", "commit": from_environment("C136_COMMIT"), "list": list, "rows": rows });
+    std::fs::write(out, serde_json::to_string(&file).unwrap()).unwrap();
 }
 
 /// The turn of the bank that starts with every order: [from, to, seconds].

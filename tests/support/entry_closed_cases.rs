@@ -4,7 +4,7 @@
 
 use super::entry_aero::height_rate;
 use super::entry_c50::{yaml, ENV};
-use super::entry_closed_flight::{Arrival, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch};
+use super::entry_closed_flight::{Arrival, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_given::{json as file, Angles, BASE_PRESSURE};
 use super::entry_given_cases::{Entries, Reach};
@@ -70,8 +70,8 @@ pub struct Case {
     pub planning: Planning,
 }
 
-/// One round in every cycle (method, section 3.1).
-pub const PLANNING: Planning = Planning::Together(1);
+/// Every cycle until the plan settles (method, section 3.1; ruling 120).
+pub const PLANNING: Planning = Planning::Together(MOST_ROUNDS);
 
 pub struct ClosedWorld {
     pub entries: Entries,
@@ -248,7 +248,7 @@ impl ClosedWorld {
             "along_m": corridor.along(&a.state.r) - target, "across_m": corridor.crossrange(&a.state.r), "allowed_m": a.allowed,
             "reach_m": { "guidance": a.reach, "truth": a.reach_truth }, "gap_m": { "guidance": gaps[0], "truth": gaps[1] }, "within_reach": Reach::of(gaps).name(),
             "reach_without_reversals_m": { "guidance": a.reach_without_reversals[0], "truth": a.reach_without_reversals[1] }, "within_reach_without_reversals": Reach::of(old).name(),
-            "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1,
+            "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1, "cycles_whose_plan_did_not_settle": a.unsettled,
             "plan_reads_first_angle_s": a.clamped.0, "cycles_in_which_the_change_comes_too_late": a.clamped.1,
             "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held,
         })
