@@ -1,0 +1,182 @@
+# D-114 / C134 part 1 — ancillary (auxiliary) equations for the vapor
+# pressure and the saturated liquid and vapor densities of methane and oxygen,
+# as published with the NIST reference equations of state, plus one set of
+# measured vapor pressures of methane for an independent comparison.
+#
+# Only facts are stored: coefficients, constants, stated uncertainties and
+# short quotes, each with its page. No file of the sources is kept (ruling 21
+# §5). The JPCRD papers are copyright AIP for NIST; see
+# data/reference/licenses.yaml (status 待查證, facts only).
+#
+# CoolProp 8.1.0 (data/fluid_properties.yaml) evaluates the same NIST
+# reference equations of state, so agreement with it is an implementation
+# check (實作核對), not an independent validation. The measured data of
+# Armstrong et al. (1955) are the independent comparison.
+#
+# Equations (θ = 1 − T/T_c for methane, τ = (T_c − T)/T_c for oxygen: the same
+# quantity):
+#   vapor pressure:  ln(p_s/p_c) = (T_c/T) Σ n_i θ^e_i
+#   liquid density:  methane ln(ρ'/ρ_c) = Σ n_i θ^e_i;  oxygen ρ'/ρ_c = 1 + Σ n_i τ^e_i
+#   vapor density:   ln(ρ''/ρ_c) = Σ n_i θ^e_i
+# Exponents written as fractions in the papers are stored as [numerator,
+# denominator].
+read_date: "2026-12-26"
+documents:
+  setzmann_wagner_1991:
+    title: "A New Equation of State and Tables of Thermodynamic Properties for Methane Covering the Range from the Melting Line to 625 K at Pressures up to 100 MPa"
+    author: "U. Setzmann, W. Wagner"
+    publisher: "Journal of Physical and Chemical Reference Data 20, 1061 (1991), doi 10.1063/1.555898"
+    date: "1991"
+    url: "https://srd.nist.gov/jpcrdreprint/1.555898.pdf"
+    pdf_bytes: 7361968
+    pdf_sha256: "47f742aee50eb226c6b7e3776c589cf3eaade752be40daeafc4401972b76c1a4"
+    page_note: "96-page reprint; page numbers here are PDF pages; journal page = PDF page + 1059 on pp. 10-27 (PDF 23 = p. 1082, PDF 27 = p. 1086)."
+  stewart_jacobsen_wagner_1991:
+    title: "Thermodynamic Properties of Oxygen from the Triple Point to 300 K with Pressures to 80 MPa"
+    author: "Richard B. Stewart, Richard T Jacobsen, W. Wagner"
+    publisher: "Journal of Physical and Chemical Reference Data 20, 917 (1991), doi 10.1063/1.555897"
+    date: "1991"
+    url: "https://srd.nist.gov/jpcrdreprint/1.555897.pdf"
+    pdf_bytes: 8866651
+    pdf_sha256: "3d67c42c4a4cb9696c2d1ec9747f8cccd97a7b0edc78c269ffa6399426599292"
+    page_note: "Page numbers here are PDF pages; PDF 9 = journal p. 924, PDF 10 = p. 925, PDF 11 = p. 926, PDF 12 = p. 927."
+  armstrong_1955:
+    title: "Vapor Pressures of the Methanes"
+    author: "George T. Armstrong, F. G. Brickwedde, R. B. Scott"
+    publisher: "Journal of Research of the National Bureau of Standards 55 (1), 39-52, July 1955, Research Paper 2603"
+    date: "1955-07"
+    url: "https://nvlpubs.nist.gov/nistpubs/jres/55/jresv55n1p39_A1b.pdf"
+    pdf_bytes: 18054086
+    pdf_sha256: "48e4569110831037caf5fdfa5f3d76bfe82e4782fd89546973d4d5553c1f0e0c"
+    page_note: "14-page scan; PDF page n = journal p. 38 + n (PDF 3 = p. 41, PDF 8 = p. 46)."
+
+fluids:
+  methane:
+    document: setzmann_wagner_1991
+    molar_mass_g_mol: { value: 16.0428, page_pdf: 4, quote: "Molar mass M = (16.0428 ± 0.0013) g/mol" }
+    triple_point:
+      temperature_k: 90.6941
+      pressure_pa: 11696
+      page_pdf: 8
+      quote: "Tt = (90.6941 ± 0.0025) K PI = (116.96 ± 0.02) X 10^2 Pa. (2.1)"
+      quote_note: "Eq. (2.1); the text layer prints p_t as 'PI'."
+    vapor_pressure:
+      tc_k: 190.564
+      pc_pa: 4.5992e6
+      n: [-6.036219, 1.409353, -0.4945199, -1.443048]
+      e: [1, 1.5, 2, 4.5]
+      page_pdf: 27
+      quote: "Vapor pressure equation (3.2) Tc = 190.564 K pc = 4.5992 MPa n1 = -6.036219 n2 = 1.409353 n3 = -0.4945199 n4 = -1.443048"
+      equation_page_pdf: 23
+      equation_quote: "ln(ps/pc) = (Tc/T) [n1 θ + n2 θ^1.5 + n3 θ^2 + n4 θ^4.5] (3.2)"
+      quote_note: "Table 26 and eq. (3.2) read on page renders."
+    liquid_density:
+      form: log
+      tc_k: 190.564
+      rhoc_kg_m3: 162.66
+      n: [1.9906389, -0.78756197, 0.036976723]
+      e: [0.354, [1, 2], [5, 2]]
+      page_pdf: 27
+      quote: "Saturated liquid density equation (3.4) Tc = 190.564 K ρc = 162.66 kg/m3 n1 = 1.9906389 n2 = -0.78756197 n3 = 0.036976723"
+      equation_page_pdf: 23
+      equation_quote: "ln(ρ'/ρc) = n1 θ^0.354 + n2 θ^1/2 + n3 θ^5/2 (3.4)"
+    vapor_density:
+      form: log
+      tc_k: 190.564
+      rhoc_kg_m3: 162.66
+      n: [-1.8802840, -2.8526531, -3.0006480, -5.2511690, -13.191859, -37.553961]
+      e: [0.354, [5, 6], [3, 2], [5, 2], [25, 6], [47, 6]]
+      page_pdf: 27
+      quote: "Saturated vapor density equation (3.5) Tc = 190.564 K ρc = 162.66 kg/m3 n1 = -1.8802840 n2 = -2.8526531 n3 = -3.0006480 n4 = -5.2511690 n5 = -13.191859 n6 = -37.553961"
+      equation_page_pdf: 23
+      equation_quote: "ln(ρ''/ρc) = n1 θ^0.354 + n2 θ^5/6 + n3 θ^3/2 + n4 θ^5/2 + n5 θ^25/6 + n6 θ^47/6 (3.5)"
+    uncertainty:
+      normal_boiling_point:
+        value_k: 111.668
+        plus_minus_k: 0.0025
+        page_pdf: 8
+        quote: "Tb = (111.668 ± 0.0025) K, (2.2)"
+        note: "Eq. (3.2) is constrained to pass through the triple point and the normal boiling point defined by Eqs. (2.1) and (2.2) (PDF p. 23)."
+      vapor_density_vs_eos:
+        relative: 5.0e-5
+        page_pdf: 27
+        quote: "At temperatures below 120 K, the saturated vapor densities calculated from the new equation of state, Eq. (5.3), are represented within 0.005% by Eq. (3.5)."
+      vapor_pressure_group2:
+        relative: 3.0e-3
+        page_pdf: 10
+        quote: "Group 2 data contain experimental results which do not differ by more than ± 0.3% in pressure from the values of Group 1."
+        note: "Table 7 (PDF p. 10) puts Armstrong et al. 1955 in Group 2."
+      liquid_density_band:
+        relative: 1.0e-3
+        page_pdf: 11
+        tag: "【讀圖】"
+        note: "Fig. 2 (PDF p. 11): the uncertainty band of Kleinrahm and Wagner's saturated liquid densities around Eq. (3.4) lies within ±0.1 % (axis 100·Δρ', read on a page render)."
+  oxygen:
+    document: stewart_jacobsen_wagner_1991
+    molar_mass_g_mol: { value: 31.9988, page_pdf: 4, quote: "Molar mass of oxygen (31.9988 g/mol)" }
+    triple_point:
+      temperature_k: 54.361
+      pressure_pa: 146.33
+      page_pdf: 9
+      quote: "The selected temperature and pressure for the triple point used in this work are 54.361 K and 146.33 Pa"
+    vapor_pressure:
+      tc_k: 154.581
+      pc_pa: 5.0430e6
+      n: [-6.043938, 1.175627, -0.994086, -3.456781, 3.361499]
+      e: [1, 1.5, 3, 7, 9]
+      page_pdf: 10
+      quote: "Pc = 5.0430 MPa, Tc = 154.581 K, and the coefficients are given below. n1 = -6.043938 n4 = -3.456781 n2 = 1.175627 n5 = 3.361499 n3 = -0.994086"
+      equation_page_pdf: 9
+      equation_quote: "ln π = (Tc/T)(n1τ + n2τ^3/2 + n3τ^3 + n4τ^7 + n5τ^9) (7)"
+    liquid_density:
+      form: one_plus
+      tc_k: 154.581
+      rhoc_mol_dm3: 13.63
+      n: [1.507678, 0.85810805, 0.19035504]
+      e: [[1, 3], [2, 3], 3]
+      page_pdf: 11
+      quote: "ρ'/ρc = 1 + n1τ^1/3 + n2τ^2/3 + n3τ^3, (10) ... ρc = 13.63 mol/dm3 ... n1 = 1.507678 n2 = 0.85810805 n3 = 0.19035504"
+    vapor_density:
+      form: log
+      tc_k: 154.581
+      rhoc_mol_dm3: 13.63
+      n: [-1.498431, -2.116826, -0.905713, -5.659990, -18.90964, -53.780774]
+      e: [[1, 3], [2, 3], 1, [5, 3], 4, 9]
+      page_pdf: 10
+      quote: "ln(ρ''/ρc) = n1τ^1/3 + n2τ^2/3 + n3τ + n4τ^5/3 + n5τ^4 + n6τ^9, (8) ... n1 = -1.498431 n4 = -5.659990 n2 = -2.116826 n5 = -18.90964 n3 = -0.905713 n6 = -53.780774"
+    uncertainty:
+      vapor_density_band:
+        relative: 2.0e-3
+        page_pdf: 11
+        tag: "【讀圖】"
+        note: "Fig. 4 (PDF p. 11): deviations of Eq. (8) from the virial-equation values lie between about −0.15 % and +0.1 % up to 145 K (read on a page render)."
+      liquid_density_band:
+        relative: 2.0e-3
+        page_pdf: 12
+        tag: "【讀圖】"
+        note: "Fig. 5 (PDF p. 12): experimental saturated liquid densities lie within about ±0.15 % of Eq. (10) (read on a page render)."
+      vapor_pressure:
+        tag: "【找不到】"
+        note: "The paper takes Eq. (7) from Wagner et al. (its ref. 65) and prints no deviation plot or stated uncertainty for it; the implementation check uses the methane NBP-based tolerance and says so."
+
+# Independent comparison: measured by Armstrong, Brickwedde and Scott (NBS);
+# temperatures on the scale of their time (not converted to ITS-90).
+measured:
+  methane:
+    document: armstrong_1955
+    points:
+      - id: triple_point
+        temperature_k: 90.660
+        temperature_uncertainty_k: 0.005
+        pressure_mmhg: 87.60
+        pressure_uncertainty_mmhg: 0.10
+        page_pdf: 1
+        quote: "The value 90.660 ± 0.005° K and 87.60 ± 0.10 mm. were found by Brickwedde and Scott with a carefully purified sample."
+        quote_note: "PDF p. 1, right column; the text layer prints 0.10 as 'O.I O'. The paper's selected best values (90.66 ± 0.01 K, 87.50 ± 0.10 mm) are a review, not a measurement, and are not used."
+      - id: normal_boiling_point
+        temperature_k: 111.669
+        temperature_uncertainty_k: 0.010
+        pressure_atm: 1
+        page_pdf: 3
+        quote: "Brickwedde and Scott (section 2) 1937 111.669±0.010"
+        quote_note: "Table 2 (Normal boiling point of methane), read on a page render."

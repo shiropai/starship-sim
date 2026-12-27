@@ -9,9 +9,9 @@
 // 0.05 sfu of its one printed decimal, every one of the 81 days observed (the
 // NRLMSISE-00 input definitions, official Fortran header). The indices depend
 // on the launch time, sourced from the SpaceX mission page for Flights 10, 11,
-// 13 and unofficial (GCAT) for Flight 15 (C130, Gemini G-02). Flights 10 and
-// 11 also carry their liftoff-day inputs (flight10_liftoff, flight11_liftoff;
-// supervisor test-review-2026-12-22-b section 16), on the UTC day of liftoff.
+// 13 and unofficial (GCAT) for Flight 15 (C130, Gemini G-02). Flights 10,
+// 11 and 15 also carry their liftoff-day inputs (flight<N>_liftoff; supervisor
+// test-review-2026-12-22-b section 16, ruling 109), on the UTC day of liftoff.
 // Counterexamples: inputs of the day after the entry day, and the 1 AU
 // adjusted flux, are rejected by the same check.
 import { readFileSync } from 'node:fs';
@@ -62,7 +62,7 @@ describe('C76 space weather at entry (GFZ)', () => {
     });
   }
 
-  for (const k of ['flight10', 'flight11'] as const) {
+  for (const k of ['flight10', 'flight11', 'flight15'] as const) {
     it(`${k}_liftoff: indices of the liftoff day`, () => {
       const sw = doc.space_weather[`${k}_liftoff`];
       const ms = Date.parse(`${launchDate[k]}T00:00:00Z`) + doc.space_weather[k].launch_utc_seconds_of_day.value * 1000;
