@@ -19,7 +19,7 @@
 //! Also left out: the angular momentum of the flow itself, the turning of the
 //! exits with the engines, swinging engines, slosh (C110).
 
-use crate::check::{finite, non_negative, InputError};
+use crate::check::{finite, finite_all, non_negative, InputError};
 use crate::mission::attitude_flight::MassProperties;
 use crate::physics::rigid_body::{try_derivative_variable, JetExit, VaryingInertia};
 use crate::physics::{BodyState, Loads};
@@ -57,6 +57,8 @@ impl Outflow {
     /// `direction`: that in which the centre of mass lies off the axis. The
     /// place of the exit is measured from the centre of mass of this moment.
     pub fn try_leaving(&self, s: &BodyState, mass: &MassProperties, direction: &Vector2<f64>, propellant: f64, mdot: f64, after_meco: bool, torque: &Vector3<f64>) -> Result<Leaving, InputError> {
+        self.check()?;
+        non_negative("propellant", propellant)?;
         let (centre, along, across) = (mass.try_centre(propellant, direction)?, MassProperties::at(&mass.along, propellant)?, MassProperties::at(&mass.across, propellant)?);
         let (wide, narrow) = (MassProperties::slope(&mass.across, propellant) * mdot, MassProperties::slope(&mass.along, propellant) * mdot);
         let moving = Vector3::new(MassProperties::slope(&mass.centre, propellant), 0.0, 0.0) + off_axis(direction, MassProperties::slope(&mass.offset, propellant));
@@ -66,7 +68,9 @@ impl Outflow {
         let jet = JetExit { centre: exit, normal: -Vector3::x(), radius: (2.0 * spread).sqrt() };
         let varying = VaryingInertia::try_new(Matrix3::from_diagonal(&Vector3::new(along, across, across)), Matrix3::from_diagonal(&Vector3::new(narrow, wide, wide)))?;
         let turn = try_derivative_variable(s, &varying, &Loads { torque_body: *torque, mdot, ..Loads::default() }, Some(&jet))?;
-        Ok(Leaving { force: (s.w.cross(&exit) - moving * mdot) * (2.0 * mdot), dw: turn.dw })
+        let force = (s.w.cross(&exit) - moving * mdot) * (2.0 * mdot);
+        finite_all("force of the outflow", force.iter())?;
+        Ok(Leaving { force, dw: turn.dw })
     }
 }
 

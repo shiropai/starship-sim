@@ -112,20 +112,21 @@ fn second_version_is_locked_to_the_development_cases() {
     assert!(SECOND_IS_FINAL || w.try_fly(&other, &mut |_| {}).is_err());
 }
 
-/// The first version after the change of the program: every 97th row is the one
-/// stored in the first round (C136_ROUND1), to the last digit.
-#[test]
-#[ignore = "needs the result file of the first round"]
-fn first_version_is_unchanged() {
-    let text = std::fs::read_to_string(std::env::var("C136_ROUND1").expect("C136_ROUND1")).unwrap();
-    let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
-    let w = Entries::load();
-    let cases = w.main_cases();
+/// Every 97th row of `cases` is the stored one, to the last digit.
+fn assert_unchanged(w: &Entries, cases: &[Case], stored: &serde_json::Value) {
     for i in (0..10).map(|i| i * 97) {
-        // through text, as the stored one
-        let row: serde_json::Value = serde_json::from_str(&w.row(&cases[i]).to_string()).unwrap();
-        assert!(row == stored["sets"]["plain"][i], "case {i}");
+        assert!(through_text(&w.row(&cases[i])) == stored["sets"]["plain"][i], "case {i}");
     }
+}
+
+/// Both versions after a change of the program, against the result files of the
+/// first round (C136_ROUND1) and of the second version (C136_STORED).
+#[test]
+#[ignore = "needs the result files"]
+fn stored_flights_are_unchanged() {
+    let w = Entries::load();
+    assert_unchanged(&w, &w.main_cases(), &read_file("C136_ROUND1"));
+    assert_unchanged(&w, &second_version(&w), &read_file("C136_STORED"));
 }
 
 /// Cores and longest time [s] of the full run (rulings 104 and 107).

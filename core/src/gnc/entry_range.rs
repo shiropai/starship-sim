@@ -7,7 +7,7 @@
 //! same way in the prediction and in the flight. Nothing turns here: angle and
 //! bank change in no time 【假設】, so nothing says that the Ship can do it.
 
-use super::entry3d::{check_env, check_state, deriv, ellipsoid_height, finite_state, runge_kutta, track_length, Aero3, Env3, FlipPoint, State3, BISECTIONS, MAX_FLIGHT_TIME, PREDICTOR_STEP};
+use super::entry3d::{check_aero, check_env, check_state, deriv, ellipsoid_height, finite_state, runge_kutta, track_length, Aero3, Env3, FlipPoint, State3, BISECTIONS, MAX_FLIGHT_TIME, PREDICTOR_STEP};
 use crate::check::{self, InputError};
 use crate::env::earth::WGS84_A;
 use crate::math::{acos, asin, ln, pow};
@@ -76,15 +76,29 @@ impl Course<'_> {
         check::finite("h_flip", self.h_flip)
     }
 
+    fn check_flight(&self, s: &State3, sigma: f64, dt: f64) -> Result<(), InputError> {
+        self.check()?;
+        check_state(s)?;
+        check::finite("sigma", sigma)?;
+        check::positive("dt", dt)
+    }
+
     pub fn try_mach(&self, s: &State3) -> Result<f64, InputError> {
-        Ok(s.v.norm() / self.air.try_air(ellipsoid_height(&s.r))?.speed_of_sound)
+        check_state(s)?;
+        let mach = s.v.norm() / self.air.try_air(ellipsoid_height(&s.r))?.speed_of_sound;
+        check::finite("mach", mach)?;
+        Ok(mach)
     }
 
     fn try_within(&self, s: &State3, leg: Leg, sigma: f64, dt: f64) -> Result<State3, InputError> {
         let error = core::cell::Cell::new(None);
         let n = runge_kutta(s, dt, |s| {
             let h = ellipsoid_height(&s.r);
-            let both = self.air.try_air(h).and_then(|at| Ok((self.body.try_aero(leg, h, s.v.norm(), &at, self.air)?, at.density)));
+            let both = self.air.try_air(h).and_then(|at| {
+                let aero = self.body.try_aero(leg, h, s.v.norm(), &at, self.air)?;
+                check_aero(&aero)?;
+                Ok((aero, at.density))
+            });
             match both {
                 Ok((aero, density)) => deriv(s, &aero, sigma, self.env, &|_: &Vector3<f64>| density),
                 Err(e) => {
@@ -103,6 +117,7 @@ impl Course<'_> {
     /// A step of `dt` [s] or, when the leg changes inside it, the part up to the
     /// change. Also the length of what was flown [s].
     pub fn try_to_change(&self, s: &State3, leg: Leg, sigma: f64, dt: f64) -> Result<(State3, Leg, f64), InputError> {
+        self.check_flight(s, sigma, dt)?;
         let part = |dt: f64| -> Result<(State3, Leg), InputError> {
             let n = self.try_within(s, leg, sigma, dt)?;
             Ok((n, self.body.leg_after(leg, self.try_mach(&n)?)))
@@ -121,6 +136,7 @@ impl Course<'_> {
 
     /// One step of `dt` [s], cut where the leg changes.
     pub fn try_step(&self, s: &State3, leg: Leg, sigma: f64, dt: f64) -> Result<(State3, Leg), InputError> {
+        self.check_flight(s, sigma, dt)?;
         let (mut s, mut leg, mut left) = (*s, leg, dt);
         while left > 0.0 {
             let (n, then, flown) = self.try_to_change(&s, leg, sigma, left)?;
@@ -133,7 +149,11 @@ impl Course<'_> {
     /// The state after `time` [s] with constant bank, in steps of the prediction
     /// (1 s, the last one shorter).
     pub fn try_after(&self, s: &State3, leg: Leg, sigma: f64, time: f64) -> Result<(State3, Leg), InputError> {
+        self.check_flight(s, sigma, PREDICTOR_STEP)?;
         check::non_negative("time", time)?;
+        if time > MAX_FLIGHT_TIME {
+            return Err(InputError::OutOfDomain("time"));
+        }
         let (mut s, mut leg, mut left) = (*s, leg, time);
         while left > 0.0 {
             let dt = left.min(PREDICTOR_STEP);
@@ -145,10 +165,7 @@ impl Course<'_> {
 
     /// Flies with constant bank `sigma` [rad] to the flip.
     pub fn try_predict(&self, s0: &State3, leg: Leg, sigma: f64, dt: f64) -> Result<FlipPoint, InputError> {
-        check_state(s0)?;
-        self.check()?;
-        check::finite("sigma", sigma)?;
-        check::positive("dt", dt)?;
+        self.check_flight(s0, sigma, dt)?;
         let (mut s, mut leg, mut h) = (*s0, leg, ellipsoid_height(&s0.r));
         let (mut range, mut time) = (0.0, 0.0);
         while time < MAX_FLIGHT_TIME {
@@ -264,6 +281,8 @@ impl Reversals {
     /// the reversals left, if any, stays to bring it to 0, None without one.
     /// Outside, the plan is made anew by eq. 4 when no reversal is left.
     pub fn try_plan_for(&self, kept: f64, most: f64) -> Result<Option<Self>, InputError> {
+        check::finite("crossrange", kept)?;
+        check::positive("allowed crossrange", self.allowed)?;
         if kept.abs() < self.allowed {
             return Ok((self.left > 0).then_some(Self { left: 1, ..*self }));
         }
@@ -278,6 +297,10 @@ impl Reversals {
     /// [s], None for not yet. `mirrored(τ)` is the crossrange [m] after flying on
     /// for τ and reversing then.
     pub fn try_moment(&self, kept: f64, period: f64, mirrored: &dyn Fn(f64) -> Result<f64, InputError>) -> Result<Option<f64>, InputError> {
+        check::finite("crossrange", kept)?;
+        check::positive("allowed crossrange", self.allowed)?;
+        check::positive("guidance period", period)?;
+        let mirrored = |t: f64| mirrored(t).and_then(|x| check::finite("mirrored crossrange", x).map(|_| x));
         let Some(k) = self.ratio(kept) else { return Ok(None) };
         let ends = [mirrored(0.0)?, mirrored(period)?];
         if ends[0] == 0.0 {

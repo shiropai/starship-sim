@@ -330,7 +330,7 @@ impl JetExit {
         if !(self.radius >= 0.0) {
             return Err(InputError::OutOfDomain("exit.radius"));
         }
-        if !(n.norm_squared() > 0.0) {
+        if !(n.norm_squared() > 0.0 && n.norm_squared().is_finite()) {
             return Err(InputError::OutOfDomain("exit.normal"));
         }
         Ok(())
