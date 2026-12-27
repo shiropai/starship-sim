@@ -1,7 +1,7 @@
 //! C109 part 1 — NPSH and cavitation check (spec §16.9; Duet D-113).
 //! This part alone does not make C109 pass.
 //!
-//! Checks:
+//! Pass (this part only; it does not tick C109):
 //! - NASA SP-125 (Huzel & Huang 1971, NTRS 19710019929) Sample Calculation
 //!   6-3, printed pp. 193-194: available NPSH of the A-1 stage pumps, worked
 //!   by hand in the book (LOX 60 psia tank, 3.5 ft, 5 psi loss, 14.7 psia

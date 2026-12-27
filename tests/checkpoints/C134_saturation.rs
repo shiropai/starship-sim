@@ -1,6 +1,7 @@
 //! C134 part 1 — saturation properties of methane and oxygen (spec §16.9;
 //! Duet D-114). This part alone does not make C134 pass.
 //!
+//! Pass (this part only; it does not tick C134):
 //! - 實作核對 (implementation check, not an independent validation): the
 //!   ancillary equations at CoolProp 8.1.0's normal boiling point
 //!   (data/fluid_properties.yaml). CoolProp evaluates the same NIST reference

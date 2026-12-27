@@ -1,7 +1,7 @@
 //! C139 part 1 — sensor faults: stuck, outlier, drift, dropout (spec §16.9;
 //! Duet D-118). This part alone does not make C139 pass.
 //!
-//! Checks (dispatch pass conditions):
+//! Pass (this part only; it does not tick C139; dispatch pass conditions):
 //! - the fault layer draws from its own stream: injecting faults on one
 //!   sensor leaves every sensor's own readings (noise, bias) bit-identical;
 //! - same seed, same inputs: bit-identical outputs;

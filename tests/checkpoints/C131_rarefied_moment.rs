@@ -1,7 +1,8 @@
 //! C131 part 1 — pitching moment through the rarefied regime (spec §16.9;
 //! Duet D-119). This part alone does not make C131 pass.
 //!
-//! Acceptance, fixed before the first run (dispatch D-119):
+//! Pass (this part only; it does not tick C131), fixed before the first run
+//! (dispatch D-119):
 //! 1. Stardust shape (data/reference/c131/stardust/stardust.yaml, Wilmoth et
 //!    al. 1997 PDF p. 2) about its centre of gravity: statically unstable at
 //!    Kn = 12.8 (dCm/dα > 0 at α = 0) and stable at Kn = 0.001 (dCm/dα < 0),

@@ -1,7 +1,7 @@
 //! C134 part 2 — fitting losses and water hammer (spec §16.9; Duet D-115).
 //! This part alone does not make C134 pass.
 //!
-//! Independent checks:
+//! Pass (this part only; it does not tick C134), independent checks:
 //! - NASA SP-125 (Huzel & Huang 1971, NTRS 19710019929) Sample Calculation
 //!   7-2, printed pp. 286-287: pressure drop of the A-1 stage LOX flexible
 //!   duct (equivalent length 6d, f = 0.0112 read off the Moody chart, 4.34
