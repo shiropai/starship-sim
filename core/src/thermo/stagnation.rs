@@ -40,11 +40,20 @@ pub const TP2914_N_36B: f64 = 0.67;
 /// perfect gas with μ ∝ T^ω, ρμ ∝ p T^(ω−1) and the ratio is
 /// (T_w/T_e)^(1−ω) = (h_w/h_e)^(1−ω) (cp cancels)【推導】. `h_e` is the
 /// stagnation-line edge static enthalpy, `h_w` the wall enthalpy [J/kg].
-pub fn tp2914_rho_mu_ratio(h_e: f64, h_w: f64) -> f64 {
+pub(crate) fn tp2914_rho_mu_ratio(h_e: f64, h_w: f64) -> f64 {
     if h_w <= 0.0 {
         return 0.0;
     }
     crate::math::pow(h_w / h_e, 1.0 - TP2914_VISCOSITY_EXPONENT)
+}
+
+/// Checked [`tp2914_rho_mu_ratio`] (C113): `h_e` > 0, `h_w` finite.
+pub fn try_tp2914_rho_mu_ratio(h_e: f64, h_w: f64) -> Result<f64, InputError> {
+    ck::positive("h_e", h_e)?;
+    ck::finite("h_w", h_w)?;
+    let x = tp2914_rho_mu_ratio(h_e, h_w);
+    ck::finite_result("rho mu ratio", [&x])?;
+    Ok(x)
 }
 
 /// Stagnation-line edge static enthalpy [J/kg] of a swept infinite cylinder:

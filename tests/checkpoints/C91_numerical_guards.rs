@@ -14,10 +14,12 @@
 //! extrapolating to the flip altitude; (7) the tank step refuses a full tank
 //! or a negative mass and stays finite with an empty liquid or gas node.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::cp_max;
 #[path = "../support/entry_atm.rs"]
 mod entry_atm;
 use entry_atm::entry_atm;
-use starship_core::aero::newtonian::cp_max;
 use starship_core::fluid::slosh::SloshPendulum;
 use starship_core::gnc::entry::{try_predict, EntryModel, EntryState};
 use starship_core::thermo::stagnation::tauber_swept_cylinder;

@@ -22,6 +22,8 @@
 //! OTHER_DAY_SPACE_WEATHER_FLAG and be listed; the test checks that none does
 //! (D-86 review 1 R2).
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use starship_core::env::dispersion::{try_faired, AtmosphereConfig, CvRow, NominalAtmosphere, TrueAtmosphere};
 use starship_core::env::nrlmsise00::SpaceWeather;
 use starship_core::env::sounding::{
@@ -259,7 +261,7 @@ fn lat() -> f64 {
 /// Height of geopotential height `h` with the gravity of the site (D-112;
 /// checked in C105_geopotential_height.rs).
 fn geometric(h: f64) -> f64 {
-    starship_core::env::earth::geometric_height(h, lat())
+    unwrapped::geometric_height(h, lat())
 }
 
 #[test]

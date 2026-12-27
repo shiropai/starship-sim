@@ -26,6 +26,9 @@
 //!  5. Counterexample: with the US1976 conversion the profile no longer returns
 //!     the level pressure at the level's height.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{geometric_height, geopotential_height, normal_gravity};
 #[path = "../support/flight_env.rs"]
 mod flight_env;
 use flight_env::parts;

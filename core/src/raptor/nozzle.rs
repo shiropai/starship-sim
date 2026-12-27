@@ -4,8 +4,62 @@
 //! specific heats γ (see e.g. Sutton & Biblarz, *Rocket Propulsion Elements*,
 //! ch. 3). γ itself comes from the combustion table (C23), not from here.
 
+use crate::check::{finite, finite_result, non_negative, positive, InputError};
+
+fn check_gamma(gamma: f64) -> Result<(), InputError> {
+    finite("gamma", gamma)?;
+    if gamma > 1.0 { Ok(()) } else { Err(InputError::OutOfDomain("gamma")) }
+}
+
+fn check_area_ratio(eps: f64) -> Result<(), InputError> {
+    finite("eps", eps)?;
+    if eps >= 1.0 { Ok(()) } else { Err(InputError::OutOfDomain("eps")) }
+}
+
+fn finite_value(name: &'static str, x: f64) -> Result<f64, InputError> {
+    finite_result(name, [&x])?;
+    Ok(x)
+}
+
+/// Checked [`area_ratio`]: `m` > 0, γ > 1.
+pub fn try_area_ratio(m: f64, gamma: f64) -> Result<f64, InputError> {
+    positive("m", m)?;
+    check_gamma(gamma)?;
+    finite_value("area ratio", area_ratio(m, gamma))
+}
+
+/// Checked [`mach_from_area_ratio`]: `eps` ≥ 1, γ > 1.
+pub fn try_mach_from_area_ratio(eps: f64, gamma: f64, supersonic: bool) -> Result<f64, InputError> {
+    check_area_ratio(eps)?;
+    check_gamma(gamma)?;
+    finite_value("Mach number", mach_from_area_ratio(eps, gamma, supersonic))
+}
+
+/// Checked [`pressure_ratio`]: `m` ≥ 0, γ > 1.
+pub fn try_pressure_ratio(m: f64, gamma: f64) -> Result<f64, InputError> {
+    non_negative("m", m)?;
+    check_gamma(gamma)?;
+    finite_value("pressure ratio", pressure_ratio(m, gamma))
+}
+
+/// Checked [`temperature_ratio`]: `m` ≥ 0, γ > 1.
+pub fn try_temperature_ratio(m: f64, gamma: f64) -> Result<f64, InputError> {
+    non_negative("m", m)?;
+    check_gamma(gamma)?;
+    finite_value("temperature ratio", temperature_ratio(m, gamma))
+}
+
+/// Checked [`thrust_coefficient`]: `eps` ≥ 1, γ > 1, `pc` > 0, `pa` ≥ 0.
+pub fn try_thrust_coefficient(eps: f64, gamma: f64, pc: f64, pa: f64) -> Result<f64, InputError> {
+    check_area_ratio(eps)?;
+    check_gamma(gamma)?;
+    positive("pc", pc)?;
+    non_negative("pa", pa)?;
+    finite_value("thrust coefficient", thrust_coefficient(eps, gamma, pc, pa))
+}
+
 /// Area ratio A/A* for Mach number `m`.
-pub fn area_ratio(m: f64, gamma: f64) -> f64 {
+fn area_ratio(m: f64, gamma: f64) -> f64 {
     let gp1 = gamma + 1.0;
     let gm1 = gamma - 1.0;
     let base = (2.0 / gp1) * (1.0 + 0.5 * gm1 * m * m);
@@ -22,8 +76,7 @@ fn d_area_ratio(m: f64, gamma: f64) -> f64 {
 
 /// Mach number for area ratio `eps` ≥ 1 on the supersonic (`supersonic = true`)
 /// or subsonic branch. Bracketed Newton iteration to machine precision.
-pub fn mach_from_area_ratio(eps: f64, gamma: f64, supersonic: bool) -> f64 {
-    assert!(eps >= 1.0, "area ratio must be ≥ 1");
+fn mach_from_area_ratio(eps: f64, gamma: f64, supersonic: bool) -> f64 {
     if eps == 1.0 {
         return 1.0;
     }
@@ -54,18 +107,18 @@ pub fn mach_from_area_ratio(eps: f64, gamma: f64, supersonic: bool) -> f64 {
 }
 
 /// Static-to-stagnation pressure ratio p/p₀ at Mach `m`.
-pub fn pressure_ratio(m: f64, gamma: f64) -> f64 {
+fn pressure_ratio(m: f64, gamma: f64) -> f64 {
     crate::math::pow(1.0 + 0.5 * (gamma - 1.0) * m * m, -gamma / (gamma - 1.0))
 }
 
 /// Static-to-stagnation temperature ratio T/T₀ at Mach `m`.
-pub fn temperature_ratio(m: f64, gamma: f64) -> f64 {
+fn temperature_ratio(m: f64, gamma: f64) -> f64 {
     1.0 / (1.0 + 0.5 * (gamma - 1.0) * m * m)
 }
 
 /// Ideal thrust coefficient C_F for area ratio `eps`, chamber pressure `pc`
 /// and ambient pressure `pa` (same units as `pc`).
-pub fn thrust_coefficient(eps: f64, gamma: f64, pc: f64, pa: f64) -> f64 {
+fn thrust_coefficient(eps: f64, gamma: f64, pc: f64, pa: f64) -> f64 {
     let me = mach_from_area_ratio(eps, gamma, true);
     let pe_pc = pressure_ratio(me, gamma);
     let gp1 = gamma + 1.0;
@@ -81,7 +134,7 @@ pub fn thrust_coefficient(eps: f64, gamma: f64, pc: f64, pa: f64) -> f64 {
 pub fn chamber_gamma(of: f64, pc_bar: f64) -> Option<f64> {
     use super::chamber_gamma::{GAMMA_S, OF, PC_BAR};
     let idx = |grid: &[f64], x: f64| -> Option<(usize, f64)> {
-        if x < grid[0] || x > grid[grid.len() - 1] {
+        if !(x >= grid[0] && x <= grid[grid.len() - 1]) {
             return None;
         }
         let mut i = 0;

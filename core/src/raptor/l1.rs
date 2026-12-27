@@ -102,6 +102,8 @@ pub struct L1Solution {
 
 #[derive(Debug, PartialEq)]
 pub enum L1Error {
+    /// The named argument is not finite, or outside what the model means (C113).
+    BadInput(&'static str),
     /// A table lookup fell outside the generated grid.
     OutOfTable(&'static str, f64, f64),
     /// The turbine cannot supply the pump power at any pressure ratio.
@@ -110,6 +112,41 @@ pub enum L1Error {
     /// with the engine mixture ratio).
     NegativeFlow,
     NotConverged,
+}
+
+pub(super) fn need(name: &'static str, ok: bool) -> Result<(), L1Error> {
+    if ok { Ok(()) } else { Err(L1Error::BadInput(name)) }
+}
+
+/// C113: every parameter finite and with its meaning (areas, pressures, mixture
+/// ratios and efficiencies > 0, pressure-drop fractions and inlets ≥ 0).
+pub(super) fn check_params(p: &L1Params, p_amb: f64) -> Result<(), L1Error> {
+    let positive = [
+        ("throat_area", p.throat_area),
+        ("chamber_pressure", p.chamber_pressure),
+        ("mixture_ratio", p.mixture_ratio),
+        ("cstar_efficiency", p.cstar_efficiency),
+        ("cf_efficiency", p.cf_efficiency),
+        ("opb_mixture_ratio", p.opb_mixture_ratio),
+        ("fpb_mixture_ratio", p.fpb_mixture_ratio),
+        ("eta_pump_ox", p.eta_pump_ox),
+        ("eta_pump_fuel", p.eta_pump_fuel),
+        ("eta_turbine_ox", p.eta_turbine_ox),
+        ("eta_turbine_fuel", p.eta_turbine_fuel),
+    ];
+    let non_negative = [
+        ("film_fraction", p.film_fraction),
+        ("k_main_injector", p.k_main_injector),
+        ("k_preburner_injector", p.k_preburner_injector),
+        ("k_cooling_jacket", p.k_cooling_jacket),
+        ("pump_inlet_ox", p.pump_inlet_ox),
+        ("pump_inlet_fuel", p.pump_inlet_fuel),
+        ("p_amb", p_amb),
+    ];
+    positive.iter().try_for_each(|&(name, x)| need(name, x.is_finite() && x > 0.0))?;
+    non_negative.iter().try_for_each(|&(name, x)| need(name, x.is_finite() && x >= 0.0))?;
+    need("area_ratio", p.area_ratio.is_finite() && p.area_ratio >= 1.0)?;
+    need("film_fraction", p.film_fraction < 1.0)
 }
 
 fn bracket(axis: &[f64], x: f64) -> Option<(usize, f64)> {
@@ -329,13 +366,16 @@ pub fn balance_equations(p: &L1Params, p_amb: f64, p_opb: f64, p_fpb: f64) -> Re
     let (f0, f1) = pressure_map(p, &fl, p_opb, p_fpb)?;
     let to = preburner_gas(true, p.opb_mixture_ratio, p_opb)?.0;
     let tf = preburner_gas(false, p.fpb_mixture_ratio, p_fpb)?.0;
-    Ok(Balance { g: [f0 - p_opb, f1 - p_fpb], cap: [fl.m_opb * to.sqrt() / p_opb, fl.m_fpb * tf.sqrt() / p_fpb], t: [to, tf], loop_gain: spectral_radius(p, &fl, p_opb, p_fpb)? })
+    let b = Balance { g: [f0 - p_opb, f1 - p_fpb], cap: [fl.m_opb * to.sqrt() / p_opb, fl.m_fpb * tf.sqrt() / p_fpb], t: [to, tf], loop_gain: spectral_radius(p, &fl, p_opb, p_fpb)? };
+    need("result", b.g.iter().chain(&b.cap).all(|x| x.is_finite()) && b.loop_gain.is_finite())?;
+    Ok(b)
 }
 
 /// Full solution at preburner pressures that satisfy the pressure balance
 /// (found by continuation, possibly on the high-pressure branch with loop
 /// gain > 1, which the fixed-point iteration of [`solve`] cannot reach).
 pub fn solution_at(p: &L1Params, p_amb: f64, p_opb: f64, p_fpb: f64) -> Result<L1Solution, L1Error> {
+    need("preburner pressure", p_opb.is_finite() && p_opb > 0.0 && p_fpb.is_finite() && p_fpb > 0.0)?;
     let fl = flows(p, p_amb)?;
     let p_inj = (1.0 + p.k_preburner_injector) * p_opb.max(p_fpb);
     let p_f_out = p_inj + p.k_cooling_jacket * p.chamber_pressure;
@@ -344,7 +384,7 @@ pub fn solution_at(p: &L1Params, p_amb: f64, p_opb: f64, p_fpb: f64) -> Result<L
     let (to, cpo, go) = preburner_gas(true, p.opb_mixture_ratio, p_opb)?;
     let (tf, cpf, gf) = preburner_gas(false, p.fpb_mixture_ratio, p_fpb)?;
     let (pr_turbine_ox, pr_turbine_fuel) = (p_opb / fl.p_te, p_fpb / fl.p_te);
-    Ok(L1Solution {
+    let s = L1Solution {
         mdot_total: fl.mdot,
         mdot_ox: fl.mdot_ox,
         mdot_fuel: fl.mdot_fuel,
@@ -373,7 +413,9 @@ pub fn solution_at(p: &L1Params, p_amb: f64, p_opb: f64, p_fpb: f64) -> Result<L
         thrust: fl.thrust,
         iterations: 0,
         loop_gain: spectral_radius(p, &fl, p_opb, p_fpb)?,
-    })
+    };
+    need("result", [s.power_pump_ox, s.power_pump_fuel, s.power_turbine_ox, s.power_turbine_fuel, s.loop_gain].iter().all(|x| x.is_finite()))?;
+    Ok(s)
 }
 
 /// Solve the steady network at ambient pressure `p_amb`.
@@ -560,6 +602,7 @@ pub fn cf_vac_ideal(of: f64, pc_bar: f64, eps: f64) -> Result<f64, L1Error> {
 /// F_vac, F at `p_amb`). In steady state thrust is fixed by Pc, the throat
 /// and the nozzle; the network decides whether that Pc can be sustained.
 pub fn thrust_chamber(p: &L1Params, p_amb: f64) -> Result<(f64, f64, f64, f64, f64), L1Error> {
+    check_params(p, p_amb)?;
     let pc_bar = p.chamber_pressure / 1e5;
     let of = p.mixture_ratio;
     let cstar_ideal = lerp2("MAIN_CSTAR", &t::MAIN_OF, &t::MAIN_PC_BAR, &t::MAIN_CSTAR, of, pc_bar)?;
@@ -578,6 +621,8 @@ pub fn thrust_chamber(p: &L1Params, p_amb: f64) -> Result<(f64, f64, f64, f64, f
 /// This is the spec §13.5 calibration of the one parameter C25 needs; call
 /// [`solve`] at the result to check the turbomachinery can sustain it.
 pub fn calibrate_chamber_pressure(base: &L1Params, target_thrust: f64, p_amb: f64) -> Result<f64, L1Error> {
+    check_params(base, p_amb)?;
+    need("target_thrust", target_thrust.is_finite() && target_thrust > 0.0)?;
     let thrust_at = |pc: f64| -> Result<f64, L1Error> {
         let mut q = base.clone();
         q.chamber_pressure = pc;
@@ -666,6 +711,8 @@ fn capacities(s: &L1Solution) -> (f64, f64) {
 /// Design point: preburner O/F that put the turbine inlets at `t_opb`,
 /// `t_fpb`, and the resulting turbine flow capacities.
 pub fn design_turbines(p: &L1Params, p_amb: f64, t_opb: f64, t_fpb: f64) -> Result<TurbineDesign, L1Error> {
+    need("t_opb", t_opb.is_finite() && t_opb > 0.0)?;
+    need("t_fpb", t_fpb.is_finite() && t_fpb > 0.0)?;
     let (mut ro, mut rf) = (p.opb_mixture_ratio, p.fpb_mixture_ratio);
     for _ in 0..200 {
         let s = solve(&with_of(p, ro, rf), p_amb)?;
@@ -699,6 +746,9 @@ pub fn design_turbines(p: &L1Params, p_amb: f64, t_opb: f64, t_fpb: f64) -> Resu
 /// (a fold in s) before the target: then no balance point exists there.
 /// Returns the balanced solution and the preburner mixture ratios.
 pub fn solve_off_design(p: &L1Params, p_amb: f64, d: &TurbineDesign) -> Result<(L1Solution, f64, f64), L1Error> {
+    check_params(p, p_amb)?;
+    let design = [d.opb_mixture_ratio, d.fpb_mixture_ratio, d.cap_ox, d.cap_fuel, d.design_mixture_ratio, d.design_chamber_pressure];
+    need("turbine design", design.iter().all(|x| x.is_finite() && *x > 0.0))?;
     let at = |sp: f64| {
         let mut q = p.clone();
         q.mixture_ratio = d.design_mixture_ratio + sp * (p.mixture_ratio - d.design_mixture_ratio);

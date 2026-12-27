@@ -32,6 +32,8 @@
 //! Flight 15 is a held-out flight without a public liftoff time, so it has no
 //! ERA5 profile and is not built here.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 #[path = "../support/flight_env.rs"]
 mod flight_env;
 use flight_env::{environment, parts, starbase, undulation, Parts, FLIGHTS};
@@ -91,7 +93,7 @@ fn lat() -> f64 {
 /// Height of geopotential height `h` with the gravity of the site (D-112;
 /// checked in C105_geopotential_height.rs).
 fn geometric(h: f64) -> f64 {
-    starship_core::env::earth::geometric_height(h, lat())
+    unwrapped::geometric_height(h, lat())
 }
 
 #[test]

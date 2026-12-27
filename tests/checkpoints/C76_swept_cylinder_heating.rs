@@ -28,7 +28,7 @@ use starship_core::env::us1976::at_geometric;
 #[path = "../support/gates.rs"]
 mod gates;
 use starship_core::thermo::stagnation::{
-    radiative_equilibrium_flux, swept_edge_enthalpy, tauber_swept_cylinder, tp2914_rho_mu_ratio, TAUBER_SWEEP_FACTOR,
+    radiative_equilibrium_flux, swept_edge_enthalpy, tauber_swept_cylinder, try_tp2914_rho_mu_ratio, TAUBER_SWEEP_FACTOR,
     TAUBER_SWEPT_CYL_C, TP2914_N_36A, TP2914_N_36B, TP2914_VISCOSITY_EXPONENT,
 };
 
@@ -108,22 +108,22 @@ fn c76_eq36_discriminant_switches_with_wall_and_sweep() {
         let he = h_inf + 0.5 * v * v * lam.cos().powi(2);
         assert!((swept_edge_enthalpy(v, lam, h_inf) / he - 1.0).abs() < 1e-14);
         let want = if h_w > 0.0 { (h_w / he).powf(0.29) } else { 0.0 };
-        assert!((tp2914_rho_mu_ratio(he, h_w) - want).abs() < 1e-14);
+        assert!((try_tp2914_rho_mu_ratio(he, h_w).unwrap() - want).abs() < 1e-14);
     }
     // A cold wall never reaches 1 (eq. (36a) throughout, as in NACA 1379's
     // t_w = 0 tables); a hot wall at large sweep does (eq. (36b)).
-    assert_eq!(tp2914_rho_mu_ratio(swept_edge_enthalpy(v, 1.3, h_inf), 0.0), 0.0);
+    assert_eq!(try_tp2914_rho_mu_ratio(swept_edge_enthalpy(v, 1.3, h_inf), 0.0).unwrap(), 0.0);
     let hot = 6.0e6;
     let lam = 66.91f64.to_radians();
-    assert!(tp2914_rho_mu_ratio(swept_edge_enthalpy(v, lam, h_inf), hot) >= 1.0);
-    assert!(tp2914_rho_mu_ratio(swept_edge_enthalpy(v, 0.0, h_inf), hot) < 1.0);
+    assert!(try_tp2914_rho_mu_ratio(swept_edge_enthalpy(v, lam, h_inf), hot).unwrap() >= 1.0);
+    assert!(try_tp2914_rho_mu_ratio(swept_edge_enthalpy(v, 0.0, h_inf), hot).unwrap() < 1.0);
     // The two branches meet at the switch: just below and above R = 1 the
     // flux is continuous (the factor R^n is 1 for either n there).
     let he_at = |lam: f64| swept_edge_enthalpy(v, lam, h_inf);
     let (mut a, mut b) = (0.0f64, 1.5f64);
     for _ in 0..80 {
         let m = 0.5 * (a + b);
-        if tp2914_rho_mu_ratio(he_at(m), hot) < 1.0 { a = m } else { b = m }
+        if try_tp2914_rho_mu_ratio(he_at(m), hot).unwrap() < 1.0 { a = m } else { b = m }
     }
     let (q_lo, q_hi) = (tauber_swept_cylinder(1e-4, v, 4.5, a, h_inf, hot), tauber_swept_cylinder(1e-4, v, 4.5, b, h_inf, hot));
     println!("C76: eq. (36) switch for h_w = {hot:.1e} J/kg at Λ = {:.3}°: q {q_lo:.6e} / {q_hi:.6e}", a.to_degrees());

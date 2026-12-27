@@ -195,6 +195,7 @@ literals:
     "2.4": { count: 1, kind: sourced, ref: "Lower Ms edge of TP-1207 eq. (10): 'between Ms = 2.4 and Ms = 4.5', NASA TP-1207 p. 9 (C133, D-103)" }
     "4.5": { count: 1, kind: sourced, ref: "Upper Ms edge of TP-1207 eq. (10), NASA TP-1207 p. 9 (C133, D-103)" }
   core/src/env/earth.rs:
+    "120e3": { count: 1, kind: numerical, why: "Range of the checked height functions (C113): the series for the geopotential height is stated to 120 km, where the first term left out is 1 m" }
     "9.7803253359": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gamma_e (C105_geopotential_height checks equality)" }
     "0.00193185265241": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gravity_k (C105_geopotential_height checks equality)" }
     "0.00344978650684": { count: 1, kind: sourced, ref: "earth.yaml wgs84.gravity_m (C105_geopotential_height checks equality)" }

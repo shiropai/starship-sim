@@ -376,7 +376,7 @@ pub enum FlightRegime {
 
 /// Regime for a flight path at `from_vertical` [rad] from the local vertical
 /// (0 straight up, π straight down), with the §2.3.15 limit `limit` [rad].
-pub fn flight_regime(from_vertical: f64, limit: f64) -> FlightRegime {
+pub(crate) fn flight_regime(from_vertical: f64, limit: f64) -> FlightRegime {
     let from_horizontal = (FRAC_PI_2 - from_vertical).abs();
     if from_vertical <= limit || PI - from_vertical <= limit {
         FlightRegime::Vertical
@@ -431,7 +431,7 @@ pub fn classical_amplitude(g: &ClassicalGust, hb: f64) -> f64 {
 
 /// Eq. 2.73: gust speed [m/s] at height `h` for a gust of amplitude `a`,
 /// base `hb` and thickness `lambda` [m]; zero outside [hb, hb + λ].
-pub fn classical_gust(g: &ClassicalGust, a: f64, hb: f64, lambda: f64, h: f64) -> f64 {
+pub(crate) fn classical_gust(g: &ClassicalGust, a: f64, hb: f64, lambda: f64, h: f64) -> f64 {
     let e = g.edge_m;
     if h < hb || h > hb + lambda {
         0.0

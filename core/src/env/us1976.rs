@@ -175,7 +175,7 @@ pub fn viscosity(t: f64) -> f64 {
 /// Mean free path L = √2 R* T_M / (2π N_A σ² P) [m], eq. (47), p. 17, from
 /// the molecular-scale temperature T_M [K] (what `at_geometric` returns) and
 /// pressure P [Pa].
-pub fn mean_free_path(t_m: f64, p: f64) -> f64 {
+pub(crate) fn mean_free_path(t_m: f64, p: f64) -> f64 {
     core::f64::consts::SQRT_2 * R_STAR * t_m / (core::f64::consts::TAU * AVOGADRO * COLLISION_DIAMETER * COLLISION_DIAMETER * p)
 }
 

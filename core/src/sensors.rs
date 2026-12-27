@@ -313,7 +313,7 @@ impl BiasedSensor {
     /// [`BiasedSensor`] from catalog bias terms: bias0 = `turn_on_sigma` · n,
     /// n one standard normal draw from the bias generator (seeded by `seed`),
     /// and σ_rw = `random_walk`. `instability` is not used.
-    pub fn from_bias_spec(sensor: Sensor, bias: BiasSpec, seed: u64) -> Self {
+    pub(crate) fn from_bias_spec(sensor: Sensor, bias: BiasSpec, seed: u64) -> Self {
         let mut rng = SplitMix64(seed);
         let mut spare = None;
         let bias0 = bias.turn_on_sigma * box_muller(&mut rng, &mut spare);

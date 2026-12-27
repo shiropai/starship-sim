@@ -24,7 +24,7 @@
 //! inertia value enters.
 
 use super::arclength::{jacobian, lin_solve};
-use super::l1::{preburner_gas, thrust_chamber, turbine_work, L1Error, L1Params, L1Solution};
+use super::l1::{check_params, preburner_gas, thrust_chamber, turbine_work, L1Error, L1Params, L1Solution};
 use super::l1_tables as t;
 
 /// Result for one balance point.
@@ -170,6 +170,7 @@ fn classify(m: &Model, w: [f64; 2], pw: [f64; 2], equilibrium_residual: f64) -> 
 /// mixture ratios, Pc and O/F of that point) at ambient pressure `p_amb`.
 /// The orifice coefficients are those of this balance point.
 pub fn shaft_stability(p: &L1Params, p_amb: f64, s: &L1Solution) -> Result<ShaftStability, L1Error> {
+    check_params(p, p_amb)?;
     let m = build(p, p_amb, s);
     let (r0, g0) = m.eval([1.0, 1.0], &[1.0; 4])?;
     let equilibrium_residual = r0.iter().fold(0.0f64, |a, v| a.max(v.abs())).max((g0[0] / s.power_pump_ox).abs()).max((g0[1] / s.power_pump_fuel).abs());

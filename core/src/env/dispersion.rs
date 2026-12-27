@@ -133,7 +133,7 @@ pub struct Faired {
 
 /// US1976 below z1, NRLMSISE-00 above z2, eq. (30)/(32) in between.
 /// `None` below −5 km (the bottom of US1976).
-pub fn faired(cfg: &AtmosphereConfig, z: f64) -> Option<Faired> {
+pub(crate) fn faired(cfg: &AtmosphereConfig, z: f64) -> Option<Faired> {
     let f = fairing_weight(z);
     let lower = if f > 0.0 { Some(us1976::at_geometric(z)?) } else { None };
     let upper = if f < 1.0 {

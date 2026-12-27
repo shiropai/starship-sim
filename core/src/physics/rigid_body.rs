@@ -276,6 +276,12 @@ impl From<InputError> for crate::check::InputError {
 // Translation is not changed: the thrust and any other force stay in
 // `Loads::force_eci`, as for `try_derivative`.
 
+/// Symmetric up to round-off of its own size (sums of parts round differently
+/// in the two halves).
+fn symmetric(m: &Matrix3<f64>) -> bool {
+    (m - m.transpose()).abs().max() <= f64::EPSILON.sqrt() * m.abs().max()
+}
+
 /// Central inertia of a variable-mass body at one instant and its rate (C106).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VaryingInertia {
@@ -288,10 +294,17 @@ pub struct VaryingInertia {
 }
 
 impl VaryingInertia {
-    /// Checked constructor: finite, invertible inertia; the inverse is computed here.
+    /// Checked constructor: finite, symmetric (within round-off) and positive
+    /// definite inertia, symmetric rate; the inverse is computed here.
     pub fn try_new(inertia: Matrix3<f64>, inertia_dot: Matrix3<f64>) -> Result<Self, InputError> {
         finite_all("inertia", inertia.as_slice())?;
         finite_all("inertia_dot", inertia_dot.as_slice())?;
+        if !symmetric(&inertia) || inertia.cholesky().is_none() {
+            return Err(InputError::OutOfDomain("inertia: not symmetric and positive definite"));
+        }
+        if !symmetric(&inertia_dot) {
+            return Err(InputError::OutOfDomain("inertia_dot: not symmetric"));
+        }
         let inertia_inv = inertia.try_inverse().ok_or(InputError::OutOfDomain("inertia: singular"))?;
         finite_result("inertia_inv", inertia_inv.as_slice())?;
         Ok(Self { inertia, inertia_inv, inertia_dot })
@@ -317,7 +330,7 @@ impl JetExit {
         if !(self.radius >= 0.0) {
             return Err(InputError::OutOfDomain("exit.radius"));
         }
-        if !(n.norm_squared() > 0.0) {
+        if !(n.norm_squared() > 0.0 && n.norm_squared().is_finite()) {
             return Err(InputError::OutOfDomain("exit.normal"));
         }
         Ok(())
@@ -325,10 +338,14 @@ impl JetExit {
 
     /// Jet damping matrix D with jet damping moment = −D ω for a mass outflow
     /// rate `mdot_out` [kg/s] (> 0 while mass leaves; uniform v_r·n over the
-    /// exit). See the section comment for the formula and its source.
+    /// exit). See the section comment for the formula and its source. Mass
+    /// coming in would turn the damping into driving: an error.
     pub fn try_damping_matrix(&self, mdot_out: f64) -> Result<Matrix3<f64>, InputError> {
         self.check()?;
         finite_all("mdot_out", [mdot_out].iter())?;
+        if mdot_out < 0.0 {
+            return Err(InputError::OutOfDomain("mdot_out < 0: mass coming in"));
+        }
         let c = self.centre;
         let n = self.normal / self.normal.norm();
         let quarter_r2 = 0.5 * 0.5 * self.radius * self.radius;

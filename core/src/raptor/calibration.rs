@@ -6,7 +6,7 @@
 //! one whose sensitivity column is proportional to an already-fitted one,
 //! cannot be calibrated from these targets and stays a design value.
 
-use super::l1::{thrust_chamber, L1Error, L1Params};
+use super::l1::{need, thrust_chamber, L1Error, L1Params};
 use super::rvac_tables as rt;
 use crate::math::ln;
 
@@ -33,7 +33,9 @@ pub fn thrust_log_sensitivity(p: &L1Params, k: Knob, p_amb: f64) -> Result<f64, 
     let h = 1e-4;
     let fp = thrust_chamber(&with(p, k, 1.0 + h), p_amb)?.4;
     let fm = thrust_chamber(&with(p, k, 1.0 - h), p_amb)?.4;
-    Ok((ln(fp) - ln(fm)) / (ln(1.0 + h) - ln(1.0 - h)))
+    let x = (ln(fp) - ln(fm)) / (ln(1.0 + h) - ln(1.0 - h));
+    need("thrust ≤ 0", x.is_finite())?;
+    Ok(x)
 }
 
 /// Ideal vacuum CF of the RVac nozzle at chamber pressure `pc` [Pa] and area
@@ -46,7 +48,11 @@ pub fn rvac_cf_vac(pc: f64, eps: f64) -> Option<f64> {
 
 /// RVac vacuum thrust [N] at chamber pressure `pc` [Pa], throat area and area ratio.
 pub fn rvac_thrust_vac(pc: f64, throat_area: f64, cf_efficiency: f64, eps: f64) -> Option<f64> {
-    Some(cf_efficiency * rvac_cf_vac(pc, eps)? * pc * throat_area)
+    let usable = |x: f64| x.is_finite() && x > 0.0;
+    if !(usable(throat_area) && usable(cf_efficiency)) {
+        return None;
+    }
+    Some(cf_efficiency * rvac_cf_vac(pc, eps)? * pc * throat_area).filter(|x| x.is_finite())
 }
 
 /// Chamber pressure [Pa] at which a vacuum engine of throat area
@@ -58,7 +64,7 @@ pub fn rvac_thrust_vac(pc: f64, throat_area: f64, cf_efficiency: f64, eps: f64) 
 pub fn fit_rvac_chamber_pressure(throat_area: f64, cf_efficiency: f64, eps: f64, target: f64) -> Option<f64> {
     let f = |pc: f64| rvac_thrust_vac(pc, throat_area, cf_efficiency, eps).map(|x| x - target);
     let (mut lo, mut hi) = (rt::PC_BAR[0] * 1e5, rt::PC_BAR[rt::PC_BAR.len() - 1] * 1e5);
-    if f(lo)? > 0.0 || f(hi)? < 0.0 {
+    if !(f(lo)? <= 0.0 && f(hi)? >= 0.0) {
         return None;
     }
     for _ in 0..200 {
@@ -76,7 +82,7 @@ pub fn fit_rvac_chamber_pressure(throat_area: f64, cf_efficiency: f64, eps: f64,
 pub fn fit_rvac_area_ratio(pc: f64, throat_area: f64, cf_efficiency: f64, target: f64) -> Option<f64> {
     let f = |e: f64| rvac_thrust_vac(pc, throat_area, cf_efficiency, e).map(|x| x - target);
     let (mut lo, mut hi) = (rt::EPS[0], rt::EPS[rt::EPS.len() - 1]);
-    if f(lo)? > 0.0 || f(hi)? < 0.0 {
+    if !(f(lo)? <= 0.0 && f(hi)? >= 0.0) {
         return None;
     }
     for _ in 0..200 {

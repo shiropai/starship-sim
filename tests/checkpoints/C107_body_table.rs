@@ -15,6 +15,9 @@
 //!
 //! UPDATE_C107_BODY=1 rewrites the table.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::cp_max;
 #[path = "../support/c50_report.rs"]
 mod c50_report;
 #[path = "../support/nose_shape.rs"]
@@ -26,7 +29,6 @@ use nose_shape::{fit, Profile, Shape, Shift, FAMILIES};
 use serde_json::{json, Value};
 use starship_core::aero::body_table::{try_real_gas_cp_max, BodyTable, Coefficients};
 use starship_core::aero::flapped_body::{loads, Revolution};
-use starship_core::aero::newtonian::cp_max;
 use starship_core::check::InputError;
 use starship_core::env::us1976::try_at_geometric;
 use starship_core::thermo::attachment_line::AirProperties;

@@ -1,8 +1,10 @@
 // Panel aerodynamics, tabulated density and start state shared by the C50 tests.
 #![allow(dead_code)]
 
+#[path = "unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{cylinder, newton_force_over_q as force_over_q};
 use nalgebra::Vector3;
-use starship_core::aero::newtonian::{cylinder, force_over_q};
 use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry::DensityModel;
