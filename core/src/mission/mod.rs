@@ -3,6 +3,10 @@
 pub mod ascent;
 pub mod attitude_flight;
 pub mod booster;
+pub mod booster_air;
+pub mod booster_return;
+pub mod return_solve;
+pub mod return_world;
 pub mod engine_swing;
 pub mod gravity_turn;
 pub mod mass_flow;

@@ -188,6 +188,25 @@ literals:
     "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
   core/src/mission/ascent.rs:
     "86_400.0": { count: 1, kind: unit, why: "seconds to days for the Earth Rotation Angle" }
+  core/src/mission/booster_air.rs:
+    "0.4": { count: 1, kind: sourced, ref: "NASA TR R-474 (NTRS 19770026166): figure 2 holds up to crossflow Mach 0.4 (C107 part 2d)" }
+    "1.2": { count: 1, kind: numerical, why: "Mach number from which linear theory gives the largest force on a frame (tools/c107_booster.py SUPERSONIC, supervisor rulings 58, 60)" }
+    "10.0": { count: 1, kind: sourced, ref: "NASA TR R-474 figure 6: curve for fineness ratio 10" }
+    "12.0": { count: 1, kind: sourced, ref: "NASA TR R-474 figure 6: curve for fineness ratio 12" }
+  core/src/mission/booster_return.rs:
+    "0.1": { count: 2, kind: numerical, why: "Margin of the false position inside its bracket, as a part of the time tolerance" }
+    "1e-10": { count: 1, kind: numerical, why: "Time tolerance [s] of the search for the end of a phase or a jump of the coefficients" }
+    "3_000.0": { count: 1, kind: numerical, why: "Guard [s]: a phase that takes longer is an error" }
+    "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
+  core/src/mission/return_solve.rs:
+    "0.05": { count: 2, kind: numerical, why: "Miss [m] at which the solution ends (limit of check 5: 1 m); probe of the burn length [s] for the differences" }
+    "0.1": { count: 3, kind: numerical, why: "Mass left [kg] at which the solution ends; width [deg] at which the golden section ends; first bracket of the landing burn as a part of its stride" }
+    "0.2": { count: 2, kind: numerical, why: "Largest change of the azimuth [rad] in one step; stride near a known start of the landing burn as a part of the full one" }
+    "1000.0": { count: 1, kind: numerical, why: "Probe of the mass [kg] for the differences" }
+    "1e-3": { count: 2, kind: numerical, why: "Height [m] at which the search for the landing burn ends (limit of check 5: 0.1 m); probe of the azimuth [rad]" }
+    "5.0": { count: 1, kind: numerical, why: "Stride [s] of the first guesses of the burn length" }
+    "8.0": { count: 1, kind: numerical, why: "Largest change of the burn length [s] in one step" }
+    "80_000.0": { count: 1, kind: numerical, why: "Largest change of the mass [kg] in one step" }
   core/src/mission/gravity_turn.rs:
     "1.5": { count: 1, kind: numerical, why: "Half a step of slack, so that rounding leaves no sliver of a step before the tip time" }
     "1_000.0": { count: 1, kind: numerical, why: "Longest reference flight [s]: a guard against a flight that never reaches the cutoff speed, returned as None" }

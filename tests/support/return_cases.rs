@@ -1,0 +1,220 @@
+// The cases of group A of C135 part 1 and what is written down of a flight
+// (docs/findings/C135_booster_return_method.md, sections 4 to 8).
+#![allow(dead_code)]
+
+use super::booster_return::{dry_mass, highest_catch, order, Staging, THROTTLES};
+use serde_json::{json, Value};
+use starship_core::check::InputError;
+use starship_core::mission::booster_air::{End, Ends, ReturnAir};
+use starship_core::mission::booster_return::{Booster, Engines, Lean, Phase, Point};
+use starship_core::mission::return_solve::{used, Aim, Case, Flown};
+use starship_core::mission::return_world::Earth;
+
+/// Longest step of the flights [s]; check 6 halves it.
+pub const STEP: f64 = 0.2;
+/// First guess of the propellant the return needs [kg]; the answer does not
+/// depend on it.
+const FIRST_GUESS: f64 = 250_000.0;
+/// Limits of check 5: miss [m], height [m], speed [m/s].
+pub const MISS: f64 = 1.0;
+pub const HEIGHT: f64 = 0.1;
+pub const SPEED: f64 = 0.01;
+/// Mach numbers between which the report keeps its ranges apart.
+const BANDS: [f64; 7] = [0.0, 0.6, 1.2, 1.9, 3.48, 4.96, f64::INFINITY];
+/// The steps stay above this far below the catch height [m].
+const FLOOR_BELOW: f64 = 50.0;
+/// Change of the dry mass for the derivative of the need [kg].
+const DRY_STEP: f64 = 1000.0;
+
+/// What differs from the main way of flying.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Variant {
+    Main,
+    TurnedAtStaging,
+    PropellantLeft,
+    InnerFins,
+    NoDragAboveTable,
+}
+pub const VARIANTS: [Variant; 5] = [Variant::Main, Variant::TurnedAtStaging, Variant::PropellantLeft, Variant::InnerFins, Variant::NoDragAboveTable];
+
+#[derive(Clone, Copy, Debug)]
+pub struct Choice {
+    pub start: usize,
+    pub burn_throttle: f64,
+    pub landing_throttle: f64,
+    pub drag: End,
+    pub jets: bool,
+    pub high_catch: bool,
+    pub variant: Variant,
+}
+
+pub fn choices(starts: usize) -> Vec<Choice> {
+    let mut out = Vec::new();
+    for variant in VARIANTS {
+        for start in 0..starts {
+            for burn_throttle in THROTTLES {
+                for landing_throttle in THROTTLES {
+                    for drag in [End::Least, End::Most] {
+                        for jets in [false, true] {
+                            for high_catch in [false, true] {
+                                // The least end has no drag above the table already.
+                                if variant != Variant::NoDragAboveTable || drag == End::Most {
+                                    out.push(Choice { start, burn_throttle, landing_throttle, drag, jets, high_catch, variant });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+pub fn ends(drag: End, inner: bool, above_table: f64) -> Ends {
+    Ends { body_axial: drag, fins_axial: drag, fins_inner: inner, engine_end: false, crossflow: End::Least, fins_normal: End::Least, above_table }
+}
+
+pub fn case<'a>(earth: &'a Earth, air: &'a ReturnAir, s: &Staging, c: &Choice, step: f64) -> Case<'a> {
+    let above = if c.drag == End::Most && c.variant != Variant::NoDragAboveTable { 2.0 } else { 0.0 };
+    let mut o = order(s, c.burn_throttle, c.landing_throttle, if c.high_catch { highest_catch() } else { 0.0 }, c.variant == Variant::TurnedAtStaging);
+    if c.jets {
+        (o.burn_jets, o.landing_jets) = ([0.0; 2], [0.0; 2]);
+    }
+    Case {
+        booster: Booster { world: earth, engine: &earth.ascent.stage.engine, air, ends: ends(c.drag, c.variant == Variant::InnerFins, above), step, floor: o.catch_height - FLOOR_BELOW },
+        site: earth,
+        order: o,
+        t: s.t,
+        r: s.r,
+        v: s.v,
+        dry: dry_mass(),
+        empty_at_end: c.variant != Variant::PropellantLeft,
+    }
+}
+
+/// The solution with the thrust horizontal.
+pub fn try_level(case: &Case, s: &Staging) -> Result<Option<Flown>, InputError> {
+    let mass = if case.empty_at_end { case.dry + FIRST_GUESS } else { s.mass };
+    match case.try_guess(s.azimuth, 0.0, mass)? {
+        Some(aim) => case.try_solve(&aim),
+        None => Ok(None),
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Band {
+    speed: [f64; 2],
+    q: [f64; 2],
+    impulse: f64,
+}
+
+/// Flies a solution again and writes down what section 8 asks for.
+pub fn try_row(case: &Case, f: &Flown) -> Result<Value, InputError> {
+    let empty = Band { speed: [f64::INFINITY, 0.0], q: [f64::INFINITY, 0.0], impulse: 0.0 };
+    let mut bands = [empty; BANDS.len() - 1];
+    let (mut felt, mut top, mut air_share) = ([0.0f64; 2], f64::NEG_INFINITY, 0.0f64);
+    let mut needed = [f64::INFINITY, 0.0f64];
+    let mut last: Option<(f64, f64)> = None;
+    let mut error = None;
+    let mut landing = false;
+    let mut see = |p: &Point, phase: &Phase| {
+        let m = match case.booster.try_motion(p.t, &p.s, p.leg, phase) {
+            Ok(m) => m,
+            Err(e) => return error = Some(e),
+        };
+        landing |= matches!(phase.engines, Engines::Brake { .. });
+        felt[usize::from(landing)] = felt[usize::from(landing)].max(m.felt);
+        top = top.max(m.around.height);
+        if let Engines::Fixed { .. } = phase.engines {
+            air_share = air_share.max(m.dynamic_pressure * case.booster.air.area / m.thrust);
+        }
+        if let Engines::Hold { .. } = phase.engines {
+            needed = [needed[0].min(m.needed), needed[1].max(m.needed)];
+        }
+        let mach = m.around.air_velocity.norm() / m.around.speed_of_sound;
+        let b = &mut bands[BANDS.partition_point(|x| *x <= mach) - 1];
+        let speed = m.around.air_velocity.norm();
+        b.speed = [b.speed[0].min(speed), b.speed[1].max(speed)];
+        b.q = [b.q[0].min(m.dynamic_pressure), b.q[1].max(m.dynamic_pressure)];
+        if let Some((t, q)) = last {
+            b.impulse += 0.5 * (q + m.dynamic_pressure) * (p.t - t);
+        }
+        last = Some((p.t, m.dynamic_pressure));
+    };
+    let straight = Lean { angle: 0, lift: Default::default() };
+    case.try_burn(&f.aim, &mut see)?;
+    let off = Phase { engines: Engines::Off, lean: straight, jets: [1.0; 2] };
+    f.fall.iter().filter(|p| p.t <= f.ignition.t).for_each(|p| see(p, &off));
+    case.try_landing(f.ignition, straight, &mut see)?;
+    if let Some(e) = error {
+        return Err(e);
+    }
+    let at = |p: &Point| -> Result<Value, InputError> {
+        let m = case.booster.try_motion(p.t, &p.s, p.leg, &off)?;
+        Ok(json!({ "t_plus_s": p.t, "height_m": m.around.height - case.order.catch_height, "ground_speed_mps": m.around.ground_velocity.norm(), "mach": m.mach, "q_pa": m.dynamic_pressure, "mass_kg": p.s.m }))
+    };
+    let engine = case.booster.engine;
+    let least = engine.thrust_vac[0] / engine.thrust_vac[engine.thrust_vac.len() - 1];
+    let speed = case.booster.world.try_around(f.end.t, &f.end.s.r, &f.end.s.v)?.ground_velocity.norm();
+    let mut reasons = Vec::new();
+    if needed[1] > 1.0 {
+        reasons.push("too heavy: more than full thrust needed");
+    }
+    if needed[0] < least {
+        reasons.push("less than the least throttle needed");
+    }
+    if f.end.s.m < case.dry - 1.0 {
+        reasons.push("propellant runs out");
+    }
+    if f.miss.norm() >= MISS || f.above.abs() >= HEIGHT || (speed - case.order.end_speed).abs() > SPEED {
+        reasons.push("not converged");
+    }
+    let whole: f64 = bands.iter().map(|b| b.impulse).sum();
+    let bands: Vec<Value> = bands.iter().zip(BANDS.windows(2)).filter(|(b, _)| b.speed[1] > 0.0).map(|(b, m)| json!({ "mach_from": m[0], "speed_mps": b.speed, "q_pa": b.q, "share_of_q_dt": b.impulse / whole })).collect();
+    Ok(json!({
+        "possible": reasons.is_empty(), "reasons": reasons,
+        "pitch_deg": f.aim.pitch.to_degrees(), "azimuth_deg": f.aim.azimuth.to_degrees(), "burn_first_s": f.aim.burn,
+        "staging_mass_kg": f.aim.mass, "used_kg": used(f), "used_boostback_kg": f.aim.mass - f.burn_end.s.m, "used_landing_kg": f.ignition.s.m - f.end.s.m, "left_at_end_kg": f.end.s.m - case.dry,
+        "top_height_m": top, "burn_end": at(&f.burn_end)?, "ignition": at(&f.ignition)?, "switch": at(&f.switch)?, "end": { "t_plus_s": f.end.t, "speed_mps": speed, "miss_m": [f.miss.x, f.miss.y], "above_m": f.above },
+        "needed_thrust_share": needed, "max_axial_mps2": { "boostback and fall": felt[0], "landing": felt[1] },
+        "max_q_area_over_thrust_boostback": air_share, "bands": bands,
+    }))
+}
+
+/// Miss when the burn was aimed with one end of the drag and the other is true.
+fn try_misjudged(true_air: &Case, f: &Flown) -> Result<Value, InputError> {
+    Ok(match true_air.try_fly(&f.aim, None)? {
+        Some(g) => json!([g.miss.x, g.miss.y]),
+        None => Value::Null,
+    })
+}
+
+/// Everything about one choice: thrust horizontal, and the cheapest direction.
+pub fn try_rows(earth: &Earth, air: &ReturnAir, starts: &[Staging], c: &Choice) -> Result<Value, InputError> {
+    let s = &starts[c.start];
+    let case_ = case(earth, air, s, c, STEP);
+    case_.check()?;
+    let label = json!({ "start": s.name, "ship_dry_mass_kg": s.ship_dry, "propellant_left_kg": s.mass - case_.dry, "burn_throttle": c.burn_throttle, "landing_throttle": c.landing_throttle,
+        "drag": format!("{:?}", c.drag), "jets_remove_air_force": c.jets, "catch_above_pad_m": case_.order.catch_height - earth.target.h, "variant": format!("{:?}", c.variant) });
+    let Some(level) = try_level(&case_, s)? else {
+        return Ok(json!({ "case": label, "level": null, "cheapest": null }));
+    };
+    let mut row = try_row(&case_, &level)?;
+    if c.variant == Variant::Main {
+        let other = Choice { drag: if c.drag == End::Least { End::Most } else { End::Least }, ..*c };
+        row["miss_if_the_other_drag_is_true_m"] = try_misjudged(&case(earth, air, s, &other, STEP), &level)?;
+        let heavier = Case { dry: case_.dry + DRY_STEP, ..case(earth, air, s, c, STEP) };
+        row["used_per_dry_mass"] = heavier.try_solve(&Aim { mass: level.aim.mass + DRY_STEP, ..level.aim })?.map_or(Value::Null, |f| json!((used(&f) - used(&level)) / DRY_STEP));
+    }
+    let cheapest = match case_.try_cheapest(&level)? {
+        Some(b) => {
+            let mut r = try_row(&case_, &b.flown)?;
+            r["valleys_deg"] = json!(b.valleys.iter().map(|v| v.to_degrees()).collect::<Vec<_>>());
+            r["scan_deg_kg"] = json!(b.scan.iter().map(|(p, u)| json!([p.to_degrees().round(), u.map(f64::round)])).collect::<Vec<_>>());
+            r
+        }
+        None => Value::Null,
+    };
+    Ok(json!({ "case": label, "level": row, "cheapest": cheapest }))
+}

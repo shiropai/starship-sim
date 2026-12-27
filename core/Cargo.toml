@@ -540,3 +540,11 @@ path = "../tests/checkpoints/C106_variable_mass.rs"
 [[test]]
 name = "C106_structure"
 path = "../tests/checkpoints/C106_structure.rs"
+
+[[test]]
+name = "C135_booster_return"
+path = "../tests/checkpoints/C135_booster_return.rs"
+
+[[test]]
+name = "C135_input_checks"
+path = "../tests/checkpoints/C135_input_checks.rs"

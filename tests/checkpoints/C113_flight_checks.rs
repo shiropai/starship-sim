@@ -15,11 +15,14 @@
 //! are checked where the files are read.
 //! All numbers are test inputs; the stack and the body are made up.
 
+#[path = "../support/bad_inputs.rs"]
+mod bad_inputs;
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
 #[path = "../support/made_up_stack.rs"]
 mod made_up_stack;
 
+use bad_inputs::{scan, Dom::{Any, NonNeg, Pos}, Number};
 use made_up_stack::{constant, setup, FULL, SLOPE, TURN};
 use nalgebra::{Vector2, Vector3};
 use starship_core::aero::belly_range::{BellyRange, Row};
@@ -31,44 +34,6 @@ use starship_core::mission::engine_swing::EngineSwing;
 use starship_core::mission::mass_flow::Outflow;
 use starship_core::mission::programme::ThrottleLaw;
 use starship_core::physics::BodyState;
-use std::panic::{catch_unwind, AssertUnwindSafe};
-
-#[derive(Clone, Copy, PartialEq)]
-enum Dom {
-    Any,
-    NonNeg,
-    Pos,
-}
-use Dom::{Any, NonNeg, Pos};
-
-const HUGE: f64 = 1e300;
-
-/// Bad values and whether each must be an error.
-fn classes(dom: Dom) -> [(f64, bool); 7] {
-    [(f64::NAN, true), (f64::INFINITY, true), (f64::NEG_INFINITY, true), (0.0, dom == Pos), (-1.0, dom != Any), (-HUGE, dom != Any), (HUGE, false)]
-}
-
-/// A number of `T`: name, what is legal, and the place where it is kept.
-type Number<T> = (&'static str, Dom, fn(&mut T) -> &mut f64);
-
-fn scan<T: Clone>(legal: &T, numbers: &[Number<T>], run: impl Fn(&T) -> Result<Vec<f64>, InputError>) -> Vec<String> {
-    let good = run(legal).expect("the legal case");
-    assert!(!good.is_empty() && good.iter().all(|x| x.is_finite()), "the legal case: {good:?}");
-    let mut failures = Vec::new();
-    for (name, dom, place) in numbers {
-        for (bad, must_err) in classes(*dom) {
-            let mut x = legal.clone();
-            *place(&mut x) = bad;
-            match catch_unwind(AssertUnwindSafe(|| run(&x))) {
-                Err(_) => failures.push(format!("{name} = {bad:e}: panicked")),
-                Ok(Ok(out)) if must_err => failures.push(format!("{name} = {bad:e}: accepted, {} numbers", out.len())),
-                Ok(Ok(out)) if !out.iter().all(|v| v.is_finite()) => failures.push(format!("{name} = {bad:e}: not finite")),
-                Ok(_) => {}
-            }
-        }
-    }
-    failures
-}
 
 /// Everything given to a flight, and the moment at which it is looked at.
 #[derive(Clone)]
