@@ -173,19 +173,30 @@ export function compareD104(gfz) {
   return { file: CELESTRAK_D104, days: out, summary: { days: out.length, identical: n('identical'), differs: n('differs'), celestrak_predicted: n('celestrak_predicted'), missing_in_gfz: n('missing_in_gfz') } };
 }
 
+/** CelesTrak's CENTER81 of `day`: from the D-111 download, else from the older
+ * D-104 one, whose last days are predictions: how many of them fall in the
+ * window of `day` is stated. Null if neither holds the day. */
+function celestrakCenter81(day, gfzMean, d111, d104) {
+  const file = [[CELESTRAK_D111, d111], [CELESTRAK_D104, d104]].find(([, rows]) => rows.has(day));
+  if (!file) return null;
+  const [path, rows] = file;
+  const value = Number(rows.get(day)['F10.7_OBS_CENTER81']);
+  const predicted = path === CELESTRAK_D104 ? { predicted_days_in_window: windowDays(day).filter((d) => rows.get(d)?.['F10.7_DATA_TYPE'] === 'PRD').length } : {};
+  return { value, file: path, minus_gfz: Math.round((value - gfzMean) * 1000) / 1000, ...predicted };
+}
+
 /** Each flight's inputs recomputed from GFZ, against entry.yaml and CelesTrak's CENTER81 of the same day. */
 export function flights(gfz = gfzRowsD111(), entry = ENTRY) {
   const doc = parse(readFileSync(entry, 'utf8')).space_weather;
-  const ct = celestrakFile(CELESTRAK_D111);
+  const [d111, d104] = [celestrakFile(CELESTRAK_D111), celestrakFile(CELESTRAK_D104)];
   return Object.entries(flightDays(entry)).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })).map(([k, day]) => {
     const g = msisInputs(day, gfz);
-    const c = ct.get(day);
     return {
       flight: k,
       ...g,
       f107a: Math.round(g.f107a * 1000) / 1000,
       entry_yaml: { f107: doc[k].f107.value, f107a: doc[k].f107a.value, ap: doc[k].ap.value },
-      celestrak_center81: c ? { value: Number(c['F10.7_OBS_CENTER81']), file: CELESTRAK_D111, minus_gfz: Math.round((Number(c['F10.7_OBS_CENTER81']) - g.f107a) * 1000) / 1000 } : null,
+      celestrak_center81: celestrakCenter81(day, g.f107a, d111, d104),
     };
   });
 }

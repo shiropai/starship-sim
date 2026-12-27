@@ -470,5 +470,33 @@ name = "C126_sun_sky"
 path = "../tests/checkpoints/C126_sun_sky.rs"
 
 [[test]]
+name = "C106_variable_mass"
+path = "../tests/checkpoints/C106_variable_mass.rs"
+
+[[test]]
+name = "C106_structure"
+path = "../tests/checkpoints/C106_structure.rs"
+
+[[test]]
+name = "C109_npsh"
+path = "../tests/checkpoints/C109_npsh.rs"
+
+[[test]]
+name = "C134_saturation"
+path = "../tests/checkpoints/C134_saturation.rs"
+
+[[test]]
+name = "C134_waterhammer"
+path = "../tests/checkpoints/C134_waterhammer.rs"
+
+[[test]]
+name = "C139_sensor_faults"
+path = "../tests/checkpoints/C139_sensor_faults.rs"
+
+[[test]]
+name = "C131_rarefied_moment"
+path = "../tests/checkpoints/C131_rarefied_moment.rs"
+
+[[test]]
 name = "C111_margins"
 path = "../tests/checkpoints/C111_margins.rs"

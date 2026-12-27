@@ -117,7 +117,7 @@ describe('D-111 entry.yaml space weather from GFZ', () => {
     const g = gfzRows(root(GFZ_ROWS_D111));
     const doc = sw();
     const days = flightDays(root('data/entry.yaml'));
-    expect(Object.keys(days).sort()).toEqual(['flight10', 'flight10_liftoff', 'flight11', 'flight11_liftoff', 'flight12', 'flight13', 'flight14', 'flight15', 'flight7', 'flight8', 'flight9']);
+    expect(Object.keys(days).sort()).toEqual(['flight10', 'flight10_liftoff', 'flight11', 'flight11_liftoff', 'flight12', 'flight13', 'flight14', 'flight15', 'flight15_liftoff', 'flight7', 'flight8', 'flight9']);
     for (const [k, day] of Object.entries(days)) {
       const r = msisInputs(day, g);
       expect(doc[k].f107.value, k).toBe(r.f107);
