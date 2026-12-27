@@ -1,6 +1,8 @@
-"""Summary of group A of the booster's return (C135 part 1, section 8 of docs/findings/C135_booster_return_method.md). Written before the results were looked at.
+"""Summary of group A of the booster's return (C135 part 1, section 8 of docs/findings/C135_booster_return_method.md). Written before the results were looked at; ruling 118 added the rerun, the neighbours of the cheapest pitch and the side force in two parts.
 
-    python3 tools/c135_group_a_summary.py RAW.jsonl            writes data/reports/c135_return.json and prints the tables
+    python3 tools/c135_group_a_summary.py RAW.jsonl [AGAIN.jsonl SIDE.json SIDE_AGAIN.json]    prints the tables; with all four files writes data/reports/c135_return.json
+
+AGAIN holds the cases that ended with an error, flown again, and a control that has to be the same as before (checked by the program that flew it).
 
 NOT VALIDATED. Ends of the cases that were flown, not a probability. Cases in which the solver failed are counted apart: neither possible nor impossible.
 """
@@ -13,7 +15,8 @@ from pathlib import Path
 TARGET = Path(__file__).resolve().parents[1] / 'data/reports/c135_return.json'
 CASES = 2016
 LABEL = '模擬值，未驗證；姿態是給定的；引擎程序是 Flight 7 的類比'
-SOLVER = ('the solver found no start of the landing burn', 'the solver did not converge', 'not converged')
+SOLVER = ('the solver found no start of the landing burn', 'the solver did not converge', 'not converged', 'not found: a trial hits the ground during the return burn', 'the solver failed between the angles of the scan')
+STEP_DEG = 5.0
 SIDE_SHARE = 0.03
 FLIGHT_7 = 'Flight 7, 13 engines, T+391.5 to 397 s: mean deceleration about 48 m/s2; comparison only'
 WAYS = {'level': '推力水平', 'cheapest': '最省的俯仰'}
@@ -75,21 +78,51 @@ def split(cases, way, key):
     return {k: group(v) for k, v in sorted(out.items())}
 
 
-def summary(path):
+def read(path):
     raw = path.read_bytes()
     lines = [json.loads(x) for x in raw.decode().splitlines()]
-    head, rows = lines[0], {int(x['job']): x['rows'] for x in lines[1:]}
+    rows = {int(x['job']): x['rows'] for x in lines[1:]}
     assert len(rows) == len(lines) - 1, 'a case twice'
+    return {**lines[0], 'raw_sha256': hashlib.sha256(raw).hexdigest()}, rows
+
+
+def beside(row):
+    """What is wrong with the lowest point of the scan of the pitch: at the edge, or an angle beside it without an answer (ruling 118)."""
+    scan = {round(d): kg for d, kg in row['scan_deg_kg']}
+    best = min((kg, d) for d, kg in scan.items() if kg is not None)[1]
+    if best in (min(scan), max(scan)):
+        return 'at the edge of the scan'
+    return None if all(scan.get(round(best + d)) is not None for d in (-STEP_DEG, STEP_DEG)) else 'an angle beside it has no answer'
+
+
+def summary(path, again=None, sides=()):
+    head, rows = read(path)
+    if again:
+        second, new = read(again)
+        assert second['old_file_sha256'] == head['raw_sha256'], 'a rerun of another file'
+        failed = {j for j, c in rows.items() if any(verdict(c[w])[0] == 'error' for w in WAYS)}
+        assert failed == set(second['again']) and set(new) == failed | set(second['control'])
+        rows = {**rows, **{j: new[j] for j in failed}}
+        head = {**head, 'again': second}
+    shares = {}
+    for i, side in enumerate(sides):
+        found = {int(j): v for j, v in json.loads(side.read_text()).items()}
+        shares |= found if i == 0 else {j: v for j, v in found.items() if j in failed}
     cases = sorted(rows.items())
     keys = {'variant': lambda c: c['variant'], 'variant, throttle of the return burn': lambda c: f"{c['variant']}, {c['burn_throttle']}", 'variant, throttle of the landing burn': lambda c: f"{c['variant']}, {c['landing_throttle']}",
             'variant, drag': lambda c: f"{c['variant']}, {c['drag']}", 'variant, start': lambda c: f"{c['variant']}, {c['start']}, Ship {c['ship_dry_mass_kg']:.0f} kg"}
     solver = {w: [[job, verdict(c[w])[1]] for job, c in cases if verdict(c[w])[0] in ('solver', 'error')] for w in WAYS}
     side = {w: [job for job, c in cases if c[w] and c[w].get('max_side_force_over_thrust_boostback', 0) > SIDE_SHARE] for w in WAYS}
+    parts = {w: {name: [max(x) if x else None, sum(v > SIDE_SHARE for v, _ in x)] for i, name in enumerate(('waiting', 'burning')) for x in [[(s[w][i], j) for j, s in shares.items() if s[w]]]} for w in WAYS} if shares else None
+    lowest = {}
+    for job, c in cases:
+        if c['cheapest'] and 'used_kg' in c['cheapest'] and (why := beside(c['cheapest'])):
+            lowest.setdefault(why, []).append(job)
     # the scan of the pitch: what could not be judged there
     scans = Counter(x['none'] for _, c in cases if c['cheapest'] and 'scan_without_answer' in c['cheapest'] for _, x in c['cheapest']['scan_without_answer'])
-    return {'label': LABEL, 'source': {**head, 'raw_sha256': hashlib.sha256(raw).hexdigest()}, 'all_flown': len(rows) == CASES, 'complete': len(rows) == CASES and not any(verdict(c[w])[0] == 'error' for _, c in cases for w in WAYS), 'cases': len(rows),
+    return {'label': LABEL, 'source': head, 'all_flown': len(rows) == CASES, 'complete': len(rows) == CASES and not any(verdict(c[w])[0] == 'error' for _, c in cases for w in WAYS), 'cases': len(rows),
             'meaning': 'classes: possible, impossible, solver (the solver failed: neither); ends of the flown cases only, with the number of the case', 'beside': FLIGHT_7,
-            'solver_or_error': solver, 'side_force_above_3_percent': side, 'pitch_scan_without_answer': dict(scans),
+            'solver_or_error': solver, 'side_force_above_3_percent': side, 'side_force_most_and_count_above_3_percent': parts, 'cheapest_pitch_not_sure': lowest, 'pitch_scan_without_answer': dict(scans),
             'ways': {w: {name: split(cases, w, key) for name, key in keys.items()} for w in WAYS}}
 
 
@@ -103,11 +136,17 @@ def show(s):
         for v, g in s['ways'][w]['variant'].items():
             print(f"- {v}：{g['reasons'] or '沒有做不到的原因'}")
     print('\n求解器的問題或出錯：', {w: len(x) for w, x in s['solver_or_error'].items()}, '側向力超過 3 %：', {w: len(x) for w, x in s['side_force_above_3_percent'].items()})
+    print('側向力 ÷ 推力，[最大值, 編號] 與超過 3 % 的條數：', s['side_force_most_and_count_above_3_percent'])
+    print('最省的俯仰不確定是不是最低點：', {k: (len(v), v[:12]) for k, v in s['cheapest_pitch_not_sure'].items()}, '\n掃描裡沒有答案的角度：', s['pitch_scan_without_answer'])
+    print('\n求解器的問題（最省的俯仰），編號與原因：', dict(Counter(why for _, reasons in s['solver_or_error']['cheapest'] for why in reasons)))
 
 
 if __name__ == '__main__':
-    found = summary(Path(sys.argv[1]))
-    if found['complete']:
+    files = [Path(x) for x in sys.argv[1:]]
+    assert len(files) in (1, 4), __doc__
+    found = summary(files[0], *files[1:2], sides=files[2:])
+    store = found['complete'] and len(files) == 4
+    if store:
         TARGET.write_text(json.dumps(found, indent=1, ensure_ascii=False) + '\n')
     show(found)
-    print('stored' if found['complete'] else 'NOT complete: nothing stored')
+    print('stored' if store else 'nothing stored')
