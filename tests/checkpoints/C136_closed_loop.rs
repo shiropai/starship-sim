@@ -283,8 +283,8 @@ fn without_a_reversal_to_come_nothing_changes() {
             same(&Instant { programme: Programme { body, angles, belly_below }, course }, &e.start, bank);
         }
         // the whole flight: the same orders until neither end reaches the target any
-        // more; from there on ruling 120 chooses otherwise. The old way then orders
-        // 0 or 90 deg.
+        // more (ruling 120; the old way then orders 0 or 90 deg), or until a cycle
+        // keeps the bank of the one before (ruling 121).
         let fly = |planning| {
             let mut kept = Kept::default();
             let a = w.try_fly(&Case { lateral: Lateral::NeverReverse, planning, ..c.clone() }, &mut kept).unwrap();
@@ -293,10 +293,12 @@ fn without_a_reversal_to_come_nothing_changes() {
         };
         let (old, new) = (fly(Planning::Apart), fly(PLANNING));
         let at_an_end = |bank: f64| bank == 0.0 || bank.abs() == core::f64::consts::FRAC_PI_2;
-        let same_until = old.iter().position(|o| at_an_end(o.1)).unwrap_or(old.len());
-        println!("{}: {same_until} of {} orders before the first at an end", c.number, old.len());
+        let ends = old.iter().position(|o| at_an_end(o.1)).unwrap_or(old.len());
+        let stays = new.windows(2).position(|o| o[0].1 == o[1].1).map_or(new.len(), |i| i + 1);
+        let same_until = ends.min(stays);
+        println!("{}: {same_until} of {} orders the same; first at an end {ends}, first kept bank {stays}", c.number, old.len());
         assert!(old[..same_until] == new[..same_until], "{}", c.number);
-        assert!(same_until > 500 || !matches!(c.number, 182 | 364 | 546));
+        assert!(ends > 500 || c.number == 0);
     });
 }
 
@@ -365,8 +367,9 @@ fn two_reversals_in_one_cycle_do_not_end_the_flight() {
     assert!(a.reversals.windows(2).all(|x| x[1] > x[0]), "{:?}", a.reversals);
 }
 
-/// Ruling 120: 59 development cases that were seen while the rules were made, and
-/// 49 that are flown once, after the rules are committed. Everything known.
+/// Rulings 120 and 121: 59 development cases that were seen while the rules were
+/// made, 49 flown once with the rules of ruling 120 (3 missed; seen since then), and
+/// 49 more flown once after those of ruling 121 are committed. Everything known.
 fn seen() -> Vec<usize> {
     let mut all: Vec<usize> = (0..1800).step_by(182).chain((5..1800).step_by(37)).collect();
     all.sort_unstable();
@@ -377,20 +380,37 @@ fn once() -> Vec<usize> {
     (23..1800).step_by(37).collect()
 }
 
-#[test]
-fn the_cases_flown_once_are_not_among_those_seen() {
-    let (a, b) = (seen(), once());
-    assert_eq!((a.len(), b.len()), (59, 49));
-    assert!(a.windows(2).all(|x| x[0] < x[1]) && b.iter().all(|n| !a.contains(n)));
+fn once_more() -> Vec<usize> {
+    (11..1800).step_by(37).collect()
 }
 
-/// C136_LIST is `seen` or `once`; C136_OUT must be a new file.
 #[test]
-#[ignore = "writes a file for the review; `once` only after the commit of the rules"]
+fn the_cases_flown_once_are_not_among_those_seen() {
+    let (a, b, c) = (seen(), once(), once_more());
+    assert_eq!((a.len(), b.len(), c.len()), (59, 49, 49));
+    assert!(a.windows(2).all(|x| x[0] < x[1]) && b.iter().all(|n| !a.contains(n)));
+    assert!(c.iter().all(|n| !a.contains(n) && !b.contains(n)));
+}
+
+/// Missed before ruling 121: the bank jumped to another one that carries as far
+/// (430, 615, 1337), or a last reversal could only help and not end it (578).
+#[test]
+fn the_four_missed_before_ruling_121_arrive() {
+    let (w, all) = (world(), world().development());
+    across(&[430, 578, 615, 1337].map(|n| known(&all[n])), |c| {
+        let r = w.row(c);
+        let [far, allowed] = ["distance_m", "allowed_m"].map(|k| r["result"][k].as_f64().unwrap());
+        assert!(far < allowed, "{}: {far} m, allowed {allowed} m", c.number);
+    });
+}
+
+/// C136_LIST is `seen`, `once` or `once_more`; C136_OUT must be a new file.
+#[test]
+#[ignore = "writes a file for the review; `once_more` only after the commit of the rules"]
 fn flights_with_everything_known() {
     let (out, list) = (from_environment("C136_OUT"), from_environment("C136_LIST"));
     assert!(!std::path::Path::new(&out).exists(), "{out} exists: not overwritten");
-    let numbers = match list.as_str() { "seen" => seen(), "once" => once(), _ => panic!("C136_LIST: {list}") };
+    let numbers = match list.as_str() { "seen" => seen(), "once" => once(), "once_more" => once_more(), _ => panic!("C136_LIST: {list}") };
     let (w, all) = (world(), world().development());
     let cases: Vec<Case> = numbers.iter().map(|n| known(&all[*n])).collect();
     let rows = std::sync::Mutex::new(Vec::new());

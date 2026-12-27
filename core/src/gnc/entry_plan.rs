@@ -124,6 +124,7 @@ impl<M: Motion> Planner<'_, M> {
             (kept, free, bank, left) = (found.flown, found.t + turn, -bank, left - 1);
             chi = self.cross(&kept);
         }
+        let kept = self.try_fewer(&mut steps, kept)?;
         Ok(Times { times: steps.iter().map(|s| s.t).collect(), plan: first, flown: kept })
     }
 
@@ -137,6 +138,25 @@ impl<M: Motion> Planner<'_, M> {
                 return Ok(found.flown);
             }
             kept = s.kept;
+        }
+        Ok(kept)
+    }
+
+    /// Ruling 121: while crossrange is left, tries without the last of `steps`, the
+    /// one before planned again to leave nothing; taken when less is left.
+    fn try_fewer(&self, steps: &mut Vec<Step<M::Pose>>, mut kept: Prediction<M::Pose>) -> Result<Prediction<M::Pose>, InputError> {
+        while let [.., s, _] = steps.as_slice() {
+            let left = self.cross(&kept).abs();
+            if left <= CLOSE {
+                break;
+            }
+            let search = Search { kept: &s.kept, chi: s.chi, bank: s.bank, limit: 0.0, free: s.free, latest: s.latest };
+            let Some(found) = self.try_moment(&search, Some(s.t))?.filter(|f| self.cross(&f.flown).abs() < left) else { break };
+            steps.pop();
+            if let Some(last) = steps.last_mut() {
+                last.t = found.t;
+            }
+            kept = found.flown;
         }
         Ok(kept)
     }

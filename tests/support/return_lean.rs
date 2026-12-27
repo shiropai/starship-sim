@@ -28,6 +28,10 @@ pub const JETS: [Jets; 3] = [NO_JETS, [0.0, 0.0], [-1.0, 0.0]];
 /// lighter than dry says so (`left_kg`). 【本專案自訂】
 pub const LEAST_MASS: f64 = 0.5;
 
+/// A flight whose first landing engines never see it come down this fast [m/s]
+/// almost flies level: counted by itself, never left out. 【本專案自訂】
+pub const LEVEL: f64 = 30.0;
+
 /// The same flights again with something else; the first is the one that counts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Again {
@@ -165,6 +169,8 @@ struct Band {
     lever: [[f64; 2]; 2],
     body: [f64; 2],
     yaw: f64,
+    /// Of the thrust, which points against the way over the ground [N m].
+    thrust: [f64; 2],
 }
 
 const NONE: [f64; 2] = [f64::INFINITY, f64::NEG_INFINITY];
@@ -177,6 +183,10 @@ pub struct Seen<'a> {
     last: Option<(f64, f64)>,
     pub felt: f64,
     pub needed: [f64; 2],
+    /// Most dynamic pressure [Pa], and least rate of descent [m/s] with the first
+    /// landing engines.
+    pub most_q: f64,
+    pub least_descent: f64,
     error: Option<InputError>,
 }
 
@@ -186,8 +196,8 @@ fn widen(to: &mut [f64; 2], range: [f64; 2], by: f64) {
 
 impl<'a> Seen<'a> {
     pub fn new(case: &'a Case<'a>, stations: &'a Stations) -> Self {
-        let empty = Band { q: 0.0, impulse: 0.0, pitch: [NONE; 2], lever: [NONE; 2], body: NONE, yaw: 0.0 };
-        Seen { case, stations, bands: [empty; BANDS.len() - 1], last: None, felt: 0.0, needed: NONE, error: None }
+        let empty = Band { q: 0.0, impulse: 0.0, pitch: [NONE; 2], lever: [NONE; 2], body: NONE, yaw: 0.0, thrust: NONE };
+        Seen { case, stations, bands: [empty; BANDS.len() - 1], last: None, felt: 0.0, needed: NONE, most_q: 0.0, least_descent: f64::INFINITY, error: None }
     }
 
     pub fn see(&mut self, p: &Point, phase: &Phase) {
@@ -203,6 +213,11 @@ impl<'a> Seen<'a> {
         if let Engines::Hold { .. } = phase.engines {
             widen(&mut self.needed, [m.needed; 2], 1.0);
         }
+        self.most_q = self.most_q.max(m.dynamic_pressure);
+        if let Engines::Brake { .. } = phase.engines {
+            let up = self.case.site.try_axes(p.t, &p.s.r)?.column(2).into_owned();
+            self.least_descent = self.least_descent.min(-m.around.ground_velocity.dot(&up));
+        }
         let speed = m.around.air_velocity.norm();
         let mach = speed / m.around.speed_of_sound;
         let i = BANDS.partition_point(|x| *x <= mach) - 1;
@@ -213,6 +228,10 @@ impl<'a> Seen<'a> {
         }
         self.last = Some((p.t, m.dynamic_pressure));
         self.bands[i].q = self.bands[i].q.max(m.dynamic_pressure);
+        let across = m.thrust * b.air.angles[phase.lean.angle].to_radians().sin();
+        for alone in &self.stations.boosters {
+            widen(&mut self.bands[i].thrust, [-alone.try_centre(p.s.m)?; 2], across);
+        }
         if reynolds == 0.0 {
             return Ok(());
         }
@@ -228,7 +247,8 @@ impl<'a> Seen<'a> {
     }
 
     /// Mach from, most q [Pa], share of q dt; moments in MN m: both rolls, body
-    /// alone, to the side; levers M / (q S) in m of both rolls.
+    /// alone, to the side; levers M / (q S) in m of both rolls; of the thrust, from
+    /// the four centres of mass, positive as the others: it makes the angle smaller.
     pub fn try_rows(&self) -> Result<Vec<Value>, InputError> {
         if let Some(e) = &self.error {
             return Err(e.clone());
@@ -236,7 +256,7 @@ impl<'a> Seen<'a> {
         let whole: f64 = self.bands.iter().map(|b| b.impulse).sum();
         let mega = |r: [f64; 2]| r.map(|x| x / 1e6);
         let seen = self.bands.iter().zip(BANDS).filter(|(b, _)| b.body[0].is_finite());
-        Ok(seen.map(|(b, from)| json!([from, b.q, b.impulse / whole, b.pitch.map(mega), mega(b.body), b.yaw / 1e6, b.lever])).collect())
+        Ok(seen.map(|(b, from)| json!([from, b.q, b.impulse / whole, b.pitch.map(mega), mega(b.body), b.yaw / 1e6, b.lever, mega(b.thrust)])).collect())
     }
 }
 
@@ -324,7 +344,7 @@ pub fn try_landing_row(c: &Case, stations: &Stations, flown: &Flown, f: &Fall, s
     };
     let mut seen = Seen::new(c, stations);
     try_down(c, flown.burn_end, lean, height_of(c, &start)?, &mut |p, phase| seen.see(p, phase))?;
-    let (falling, fall_rows) = (seen.felt, seen.try_rows()?);
+    let (falling, fall_q, fall_rows) = (seen.felt, seen.most_q, seen.try_rows()?);
     let mut seen = Seen::new(c, stations);
     c.try_landing(start, lean, &mut |p, phase| seen.see(p, phase))?;
     let end = points[2];
@@ -337,7 +357,9 @@ pub fn try_landing_row(c: &Case, stations: &Stations, flown: &Flown, f: &Fall, s
     if seen.needed[0] < least {
         reasons.push("less than the least throttle needed");
     }
-    if above.abs() >= HEIGHT || (around.ground_velocity.norm() - c.order.end_speed).abs() > SPEED {
+    // where it really ends, not what the search was told
+    let height = height_of(c, &end)?;
+    if above.abs() >= HEIGHT || height.abs() >= HEIGHT || (around.ground_velocity.norm() - c.order.end_speed).abs() > SPEED {
         reasons.push("not converged");
     }
     let left = end.s.m - c.dry;
@@ -349,11 +371,34 @@ pub fn try_landing_row(c: &Case, stations: &Stations, flown: &Flown, f: &Fall, s
         Err(why) => why.clone(),
     };
     let miss = c.site.try_miss(end.t, &end.s.r)?;
+    let beyond = c.booster.air.angles[f.angle] > gimbal()[1];
     Ok(json!({
-        "possible": reasons.is_empty(), "reasons": reasons, "left_kg": left, "used_landing_kg": start.s.m - end.s.m,
+        // nothing may be called possible beyond the analog gimbal: only compared
+        "possible": (!beyond).then_some(reasons.is_empty()), "solved": reasons.is_empty(), "reasons": reasons, "end_height_m": height,
+        "landing_s": end.t - start.t, "most_q_pa": [fall_q, seen.most_q], "least_descent_mps": seen.least_descent, "nearly_level": seen.least_descent < LEVEL, "left_kg": left, "used_landing_kg": start.s.m - end.s.m,
         "ignition_height_m": height_of(c, &start)?, "miss_out_right_m": turned(out, [miss.x, miss.y]), "moved_m": straight,
         "needed_thrust_share": seen.needed, "felt_mps2": [falling, seen.felt], "bands": fall_rows, "bands_landing": seen.try_rows()?,
     }))
+}
+
+/// The analog gimbal range and its upper sensitivity end [deg].
+pub fn gimbal() -> [f64; 2] {
+    static GIMBAL: std::sync::OnceLock<[f64; 2]> = std::sync::OnceLock::new();
+    *GIMBAL.get_or_init(|| {
+        let text = std::fs::read_to_string(format!("{}/../data/vehicle.yaml", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        let vehicle: serde_yaml::Value = serde_yaml::from_str(&text).unwrap();
+        ["gimbal_limit", "gimbal_limit_sensitivity_high"].map(|k| vehicle["tvc"][k]["value"].as_f64().unwrap())
+    })
+}
+
+/// What the angle between thrust and axis means (ruling 121).
+pub fn gimbal_note(angle: f64) -> String {
+    let [analog, most] = gimbal();
+    if angle > most {
+        format!("only compared: the thrust is {angle} deg off the axis, beyond the analog gimbal range ({analog}, at most {most} deg)")
+    } else {
+        format!("uses {:.0} % of the analog gimbal range ({analog} deg): nothing left for control", 100.0 * angle / analog)
+    }
 }
 
 pub fn fault(e: &InputError) -> Value {

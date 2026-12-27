@@ -207,6 +207,8 @@ pub struct Arrival {
     pub first_rounds: (u32, bool),
     /// Cycles whose plan did not settle within the most rounds.
     pub unsettled: u32,
+    /// Cycles that kept the bank of the one before instead of a new one.
+    pub stayed: u32,
     /// Most seconds in which a plan read the table under Mach 5 at its first
     /// angle, and the cycles with such a plan.
     pub clamped: (f64, u32),
@@ -224,6 +226,7 @@ struct Memory {
     times: Vec<f64>,
     free: f64,
     unsettled: u32,
+    stayed: u32,
     clamped: (f64, u32),
     side: f64,
     plan: Reversals,
@@ -309,10 +312,25 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
             let settled = found.times.len() == times.len() && found.times.iter().zip(&times).all(|(a, b)| (a - b).abs() < SETTLED);
             done += 1;
             if settled || done >= rounds {
+                let (bank, found) = self.try_stay(memory, flown, (bank, found), &|last| self.try_reversals(m, s, to_bank(memory.side * last)?, t, memory.side * last, memory, &memory.times))?;
                 return Ok((bank, flat, found, done, settled));
             }
             times = found.times;
         }
+    }
+
+    /// How far a plan ends from the target [m].
+    fn away(&self, end: &FlipPoint, flown: f64) -> f64 {
+        (self.carried(end) - self.wanted(flown)).hypot(self.corridor.crossrange(&end.state.r))
+    }
+
+    /// Ruling 121: the bank for a range is not the only one, and the search may jump
+    /// from one to another. The last bank, with its own reversals, stays unless its
+    /// flight ends farther from the target than that of the `new` one.
+    fn try_stay(&self, memory: &Memory, flown: f64, new: (f64, Times<T::Pose>), plan: &dyn Fn(f64) -> Result<Times<T::Pose>, InputError>) -> Result<(f64, Times<T::Pose>), InputError> {
+        let Some(last) = memory.bank.filter(|b| *b != new.0) else { return Ok(new) };
+        let old = plan(last)?;
+        Ok(if self.away(&old.flown.flip, flown) <= self.away(&new.1.flown.flip, flown) { (last, old) } else { new })
     }
 
     /// Ruling 120: neither end carries to the target. Of the last bank, 0 and 90 deg
@@ -322,8 +340,7 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
         let mut best: Option<(f64, f64, Times<T::Pose>)> = None;
         for bank in last.into_iter().chain([0.0, core::f64::consts::FRAC_PI_2]) {
             let found = plan(bank)?;
-            let end = &found.flown.flip;
-            let away = (self.carried(end) - self.wanted(flown)).hypot(self.corridor.crossrange(&end.state.r));
+            let away = self.away(&found.flown.flip, flown);
             if best.as_ref().is_none_or(|b| away < b.0) {
                 best = Some((away, bank, found));
             }
@@ -358,7 +375,7 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
         let clamped = found.flown.clamped;
         let mut next = Memory {
             bank: Some(bank), without_lift: memory.without_lift + u32::from(flat), held: memory.held + u32::from(flat && memory.bank.is_some()),
-            unsettled: memory.unsettled + u32::from(!settled), clamped: (memory.clamped.0.max(clamped), memory.clamped.1 + u32::from(clamped > 0.0)), times: found.times, ..memory
+            unsettled: memory.unsettled + u32::from(!settled), stayed: memory.stayed + u32::from(!flat && memory.bank == Some(bank)), clamped: (memory.clamped.0.max(clamped), memory.clamped.1 + u32::from(clamped > 0.0)), times: found.times, ..memory
         };
         if let Some(plan) = found.plan {
             next = Memory { plan, replanned: next.replanned + u32::from(memory.plan.left == 0), ..next };
@@ -438,7 +455,7 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
         let allowed = flip.state.v.norm() * GUIDANCE_PERIOD;
         let plan = Reversals::try_new(self.corridor.crossrange(&flip.state.r), allowed, MOST_RATIO)?;
         let plan = if self.lateral == Lateral::NeverReverse { Reversals { left: 0, ..plan } } else { plan };
-        let mut memory = Memory { times: Vec::new(), free: 0.0, unsettled: 0, clamped: (0.0, 0), side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0 };
+        let mut memory = Memory { times: Vec::new(), free: 0.0, unsettled: 0, stayed: 0, clamped: (0.0, 0), side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0 };
         let mut first_rounds = (0, true);
         if let Planning::Together(_) = self.planning {
             let to_bank = |sigma: f64| first_motion.try_start(&self.start, sigma);
@@ -491,7 +508,7 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
                     let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
                     let t = piece.end - (1.0 - f) * piece.length;
                     watch.seen(&Seen { t, state, angles: self.truth.angles(pose, t), error });
-                    return Ok(Arrival { state, t, range: range + f * part, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, clamped: memory.clamped, planned: plan.left, reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, draws: draws.clone() });
+                    return Ok(Arrival { state, t, range: range + f * part, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, draws: draws.clone() });
                 }
                 watch.seen(&Seen { t: piece.end, state: n, angles: self.truth.angles(then, piece.end), error });
                 (s, pose, h) = (n, then, h_next);

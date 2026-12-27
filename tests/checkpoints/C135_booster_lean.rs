@@ -15,7 +15,10 @@
 //!   6. half the step: moved by less than 1 m or 0.1 % more, landing burn lit
 //!      within 1 m;
 //!   7. illegal numbers are refused;
-//!   8. a trial of the landing burn that uses up everything is no error.
+//!   8. a trial of the landing burn that uses up everything is no error;
+//!   9. three trials that ended high up at half the dry mass are no answer
+//!      (ruling 121), and an answer ends at the catch height;
+//!  10. the moment of the thrust is that of r x F; 19 deg is never "possible".
 //!
 //! `c135_groups_b_and_c` (ignored): C135_GROUP is B or C, C135_RUN a new file,
 //! C135_COMMIT the program, C135_A the file of group A its burns are compared
@@ -34,11 +37,11 @@ use booster_return::{earth, return_air, stagings};
 use booster_stage::report;
 use nalgebra::Vector3;
 use return_cases::{choices, STEP};
-use return_lean::{case_of, falls, faults, rows, sources, stations, try_down, try_fall_row, try_landing_row, try_lean, try_source, try_straight, Again, Fall, Source, JETS, WAYS};
+use return_lean::{case_of, falls, faults, gimbal_note, rows, sources, stations, try_down, try_fall_row, try_landing_row, try_lean, try_source, try_straight, Again, Fall, Seen, Source, JETS, WAYS};
 use serde_json::{json, Value};
 use starship_core::mission::booster_air::{Body, End, Ends};
 use starship_core::mission::booster_moment::{Alone, Roll, Stations};
-use starship_core::mission::booster_return::{Lean, NO_JETS};
+use starship_core::mission::booster_return::{Engines, Lean, Phase, NO_JETS};
 use std::io::Write;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -244,6 +247,58 @@ fn c135_b8_a_trial_may_use_up_everything() {
     }
 }
 
+/// Found by the supervisor: here the search took a trial that had become too light
+/// 115, 7,363 and 2,588 m above the catch height for the end of a landing.
+#[test]
+fn c135_b9_too_light_high_up_is_no_landing() {
+    let (e, air, starts, places) = (earth(), return_air(), stagings(), stations());
+    let (all, down) = (sources(&starts, true), falls(true));
+    for (job, falls_of) in [(6, &[66][..]), (15, &[93, 123][..])] {
+        let s = all[job];
+        let flown = try_source(&e, &air, &starts, &s).unwrap().unwrap();
+        for i in falls_of {
+            let mut c = case_of(&e, &air, &starts[s.choice.start], &s, &down[*i]);
+            c.order.landing_jets = JETS[2];
+            let r = try_landing_row(&c, &places, &flown, &down[*i], &Err(json!("not asked"))).unwrap();
+            println!("C135 check b9: {job} {i}: {} {} {}", r["none"], r["end_height_m"], r["reasons"]);
+            // no answer, or one that really ends at the catch height
+            assert!(!r["none"].is_null() || r["end_height_m"].as_f64().unwrap().abs() < return_cases::HEIGHT, "{r}");
+        }
+    }
+}
+
+#[test]
+fn c135_b10_the_thrust_turns_too() {
+    let (e, air, starts, places) = (earth(), return_air(), stagings(), stations());
+    let s = source(true);
+    let flown = try_source(&e, &air, &starts, &s).unwrap().unwrap();
+    for angle in [1, 2] {
+        let f = Fall { angle, ..FALL };
+        let c = case_of(&e, &air, &starts[s.choice.start], &s, &f);
+        let r = try_landing_row(&c, &places, &flown, &f, &Err(json!("not asked"))).unwrap();
+        assert!(r["end_height_m"].as_f64().unwrap().abs() < return_cases::HEIGHT, "{r}");
+        assert_eq!(r["possible"].is_null(), angle == 2);
+        assert!(gimbal_note(air.angles[angle]).starts_with(if angle == 2 { "only compared" } else { "uses 95 %" }));
+        // one step by hand: against the way over the ground, at the engine end
+        let mut seen = Seen::new(&c, &places);
+        let lean = try_lean(&e, &flown.burn_end, angle, f.way).unwrap();
+        let phase = Phase { engines: Engines::Brake { count: c.order.landing_engines[0], throttle: c.order.landing_throttle }, lean, jets: NO_JETS };
+        seen.see(&flown.ignition, &phase);
+        let force = c.booster.try_motion(flown.ignition.t, &flown.ignition.s, flown.ignition.leg, &phase).unwrap().thrust;
+        let (sin, cos) = air.angles[angle].to_radians().sin_cos();
+        // x to the nose, y the way the stream crosses the body: the thrust points with
+        // the stream, and the turn that makes the angle smaller is that of a force
+        // across at the nose
+        let by_hand = places.boosters.iter().map(|b| Vector3::new(-b.try_centre(flown.ignition.s.m).unwrap(), 0.0, 0.0).cross(&Vector3::new(force * cos, force * sin, 0.0)).z / 1e6);
+        let (least, most) = by_hand.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), m| (a.min(m), b.max(m)));
+        let rows = seen.try_rows().unwrap();
+        println!("C135 check b10: {} deg, {:.1} MN: {least:.0} to {most:.0} MN m", air.angles[angle], force / 1e6);
+        close(rows[0][7][0].as_f64().unwrap(), least);
+        close(rows[0][7][1].as_f64().unwrap(), most);
+        assert!(most < 0.0);
+    }
+}
+
 /// The burn of a source as group A stored it: pitch, burn and mass.
 fn stored(lines: &[Value], choices: &[return_cases::Choice], s: &Source) -> Option<[f64; 3]> {
     let job = choices.iter().position(|c| c == &s.choice).expect("a case of group A");
@@ -268,7 +323,7 @@ fn c135_groups_b_and_c() {
     let jobs: Vec<usize> = (0..all.len()).step_by(every).collect();
     let keep = std::fs::OpenOptions::new().write(true).create_new(true).open(&file).expect("C135_RUN: a new file");
     let (next, keep) = (AtomicUsize::new(0), Mutex::new((keep, 0usize)));
-    writeln!(keep.lock().unwrap().0, "{}", json!({ "label": "simulated, not validated; attitude given", "group": group, "commit": commit, "every": every })).unwrap();
+    writeln!(keep.lock().unwrap().0, "{}", json!({ "label": "simulated, not validated; attitude given", "group": group, "commit": commit, "every": every, "angles": air.angles[1..3].iter().map(|a| gimbal_note(*a)).collect::<Vec<_>>() })).unwrap();
     let begun = Instant::now();
     let work = || {
         let e = earth();

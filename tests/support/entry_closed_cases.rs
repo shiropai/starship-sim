@@ -248,7 +248,7 @@ impl ClosedWorld {
             "along_m": corridor.along(&a.state.r) - target, "across_m": corridor.crossrange(&a.state.r), "allowed_m": a.allowed,
             "reach_m": { "guidance": a.reach, "truth": a.reach_truth }, "gap_m": { "guidance": gaps[0], "truth": gaps[1] }, "within_reach": Reach::of(gaps).name(),
             "reach_without_reversals_m": { "guidance": a.reach_without_reversals[0], "truth": a.reach_without_reversals[1] }, "within_reach_without_reversals": Reach::of(old).name(),
-            "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1, "cycles_whose_plan_did_not_settle": a.unsettled,
+            "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1, "cycles_whose_plan_did_not_settle": a.unsettled, "cycles_that_kept_the_last_bank": a.stayed,
             "plan_reads_first_angle_s": a.clamped.0, "cycles_in_which_the_change_comes_too_late": a.clamped.1,
             "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held,
         })

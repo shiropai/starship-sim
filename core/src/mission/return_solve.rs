@@ -243,7 +243,9 @@ impl Case<'_> {
             let used_up = o.landing_least_mass > 0.0 && p.s.m <= o.landing_least_mass + NEAR_MASS;
             if left > NEAR_HEIGHT * NEAR_HEIGHT && (used_up || height <= NEAR_HEIGHT * NEAR_HEIGHT) {
                 let v = left + speed;
-                return Ok((at, -(v * v - o.end_speed * o.end_speed) / (2.0 * o.decelerations[1])));
+                let missing = (v * v - o.end_speed * o.end_speed) / (2.0 * o.decelerations[1]);
+                // too light while still high up: slow enough there is no landing
+                return Ok((at, if used_up { -missing - height.max(0.0) } else { -missing }));
             }
         }
         Ok((at, self.try_height(p.t, &p.s)?))
