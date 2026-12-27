@@ -10,8 +10,9 @@
 //!   - everything else returns Err, says that the flight left the tables, or
 //!     gives finite numbers only; never a panic, never an endless run.
 //! The flight is looked at in the static picture and for two control periods in
-//! the climb, at a Mach number where the damping of the air acts.
-//! NOT covered: the time after main engine cutoff; the values inside the tables of coefficients and masses, which
+//! the climb, at a Mach number where the damping of the air acts; and again from
+//! main engine cutoff to hot staging (added 2026-12-28 with the same rules).
+//! NOT covered: the values inside the tables of coefficients and masses, which
 //! are checked where the files are read.
 //! All numbers are test inputs; the stack and the body are made up.
 
@@ -29,7 +30,7 @@ use starship_core::aero::belly_range::{BellyRange, Row};
 use starship_core::check::InputError;
 use starship_core::gnc::entry_body::{Attitude, RangedBody};
 use starship_core::gnc::entry_range::{AirState, EntryAir, EntryBody, Leg};
-use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Damping, GustShape, Reference, Setup};
+use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Damping, Ending, GustShape, Reference, Setup};
 use starship_core::mission::engine_swing::EngineSwing;
 use starship_core::mission::mass_flow::Outflow;
 use starship_core::mission::programme::ThrottleLaw;
@@ -50,6 +51,30 @@ fn climb() -> Case {
     let s = setup(SLOPE, TURN);
     let mut flight = AttitudeFlight::try_new(s.clone(), FULL).unwrap();
     while flight.try_cycle_step().unwrap().unwrap().mach < 0.8 {}
+    disturbed(s, flight.time(), &flight.state)
+}
+
+/// Control periods between cutoff and hot staging in `cutoff`.
+const AFTER: usize = 3;
+
+/// The first moment of the climb at which the cutoff speed is reached.
+fn cutoff() -> Case {
+    let s = setup(SLOPE, TURN);
+    let mut flight = AttitudeFlight::try_new(s.clone(), FULL).unwrap();
+    let mut seen = vec![(flight.time(), flight.state)];
+    while flight.try_cycle_step().unwrap().is_some() {
+        seen.push((flight.time(), flight.state));
+    }
+    assert_eq!(flight.ending(), Some(Ending::HotStaging));
+    let coast = s.programme.meco_to_staging;
+    let (t, state) = seen.into_iter().find(|(t, _)| flight.time() - t <= coast + 0.5 * s.law.period).unwrap();
+    let mut case = disturbed(s, t, &state);
+    case.setup.programme.meco_to_staging = (AFTER as f64 - 0.5) * case.setup.law.period;
+    case
+}
+
+/// Every kind of error switched on, at `state` of `flight`.
+fn disturbed(s: Setup, t: f64, state: &BodyState) -> Case {
     let truth = starship_core::mission::attitude_flight::Truth {
         aero_offset: Vector2::new(0.01, 0.01),
         offset_direction: Vector2::new(0.6, 0.8),
@@ -60,8 +85,8 @@ fn climb() -> Case {
         ..s.truth
     };
     let gusts = vec![GustShape { speed: constant(3.0), direction: Vector3::new(0.6, 0.8, 0.0) }];
-    let q = nalgebra::UnitQuaternion::from_quaternion(flight.state.q);
-    Case { t: flight.time(), state: BodyState { w: Vector3::new(0.001, 0.002, 0.003), ..flight.state }, axis: q * Vector3::x(), setup: Setup { truth, gusts, ..s }, propellant: FULL, command: Vector3::new(0.01, -0.01, 0.001) }
+    let q = nalgebra::UnitQuaternion::from_quaternion(state.q);
+    Case { t, state: BodyState { w: Vector3::new(0.001, 0.002, 0.003), ..*state }, axis: q * Vector3::x(), setup: Setup { truth, gusts, ..s }, propellant: FULL, command: Vector3::new(0.01, -0.01, 0.001) }
 }
 
 fn flat(c: &Cycle) -> Vec<f64> {
@@ -80,6 +105,23 @@ fn fly(c: &Case) -> Result<Vec<f64>, InputError> {
     Ok(cycles.iter().flatten().flat_map(flat).chain(end).chain(looked).collect())
 }
 
+/// From cutoff to hot staging, and one period more than the case needs.
+fn fly_on(c: &Case) -> Result<(Vec<f64>, Option<Ending>, usize), InputError> {
+    let mut flight = AttitudeFlight::try_new(c.setup.clone(), c.propellant)?;
+    flight.try_static(c.t, &c.state, &c.axis, c.setup.gusts.clone())?;
+    flight.state.w = c.state.w;
+    let mut out: Vec<f64> = flight.try_commanded_step(&c.command)?.iter().flat_map(flat).collect();
+    let mut flown = 0;
+    for _ in 0..=AFTER {
+        let Some(cycle) = flight.try_cycle_step()? else { break };
+        out.extend(flat(&cycle));
+        flown += 1;
+    }
+    let s = &flight.state;
+    out.extend(s.r.iter().chain(s.v.iter()).chain(s.w.iter()).chain([&s.m]));
+    Ok((out, flight.ending(), flown))
+}
+
 fn turn(c: &mut Case) -> (&mut f64, &mut f64) {
     let Reference::GravityTurn { time, angle } = &mut c.setup.reference else { panic!("reference") };
     (time, angle)
@@ -89,9 +131,8 @@ fn flow(c: &mut Case) -> &mut Outflow {
     c.setup.truth.outflow.as_mut().unwrap()
 }
 
-#[test]
-fn ascent_refuses_illegal_numbers() {
-    let numbers: &[Number<Case>] = &[
+fn numbers() -> Vec<Number<Case>> {
+    vec![
         ("booster propellant", Pos, |c| &mut c.propellant),
         ("empty stack", Pos, |c| &mut c.setup.empty_stack),
         ("law.omega", Pos, |c| &mut c.setup.law.omega),
@@ -154,8 +195,32 @@ fn ascent_refuses_illegal_numbers() {
         ("axis.z", Any, |c| &mut c.axis.z),
         ("command.x", Any, |c| &mut c.command.x),
         ("command.z", Any, |c| &mut c.command.z),
-    ];
-    let failures = scan(&climb(), numbers, fly);
+    ]
+}
+
+#[test]
+fn from_cutoff_to_hot_staging_illegal_numbers_are_refused() {
+    let case = cutoff();
+    // the legal case is after cutoff from its first period, and ends as it should
+    let (_, ending, flown) = fly_on(&case).unwrap();
+    assert_eq!((ending, flown), (Some(Ending::HotStaging), AFTER));
+    // and it is flown on the engines that burn after cutoff
+    let with = |change: fn(&mut Case)| {
+        let mut c = case.clone();
+        change(&mut c);
+        fly_on(&c).unwrap().0
+    };
+    let as_it_is = with(|_| {});
+    assert_eq!(as_it_is, with(|c| c.setup.truth.gimbal.roll_arm *= 2.0));
+    assert_ne!(as_it_is, with(|c| c.setup.truth.gimbal.roll_arm_after_meco *= 2.0));
+    let failures = scan(&case, &numbers(), |c| fly_on(c).map(|x| x.0));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn ascent_refuses_illegal_numbers() {
+    let numbers = numbers();
+    let failures = scan(&climb(), &numbers, fly);
     println!("{} numbers, {} failures", numbers.len(), failures.len());
     // limits the wrong way round would switch the damping off without a word
     let mut turned = climb();
