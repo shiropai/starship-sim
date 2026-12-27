@@ -165,6 +165,14 @@ const CLEAR_OF_PANEL: f64 = 1e-6;
 /// Loads of `panels` for flow direction `v_hat` (unit), with moments about
 /// `reference`. A panel with a blocker upstream of its centroid carries none.
 pub fn loads(panels: &[Panel], blockers: &[Blocker], v_hat: &V3, reference: &V3) -> Loads {
+    loads_turning(panels, blockers, v_hat, &V3::zeros(), reference)
+}
+
+/// The same for a body that turns about `centre` with angular velocity
+/// `turn` = ω / V [1/m]; moments are about `centre`. Each panel meets the flow
+/// v − ω × (r − centre). Impact theory answers at once, so there is no α̇ term
+/// (NACA TN 3788). Shading is that of the body at rest.
+pub fn loads_turning(panels: &[Panel], blockers: &[Blocker], v_hat: &V3, turn: &V3, centre: &V3) -> Loads {
     let up = -v_hat;
     let shaded = |p: &Panel| {
         let t_min = CLEAR_OF_PANEL * p.area.sqrt();
@@ -173,11 +181,12 @@ pub fn loads(panels: &[Panel], blockers: &[Blocker], v_hat: &V3, reference: &V3)
             Blocker::Plate(f) => f.hit(&p.centroid, &up, t_min),
         })
     };
-    panels.iter().map(|p| (p, panel_cp(p, v_hat, 1.0))).filter(|(p, cp)| *cp > 0.0 && !shaded(p)).fold(
+    let met = |p: &Panel| v_hat - turn.cross(&(p.centroid - centre));
+    panels.iter().map(|p| (p, panel_cp(p, &met(p), 1.0))).filter(|(p, cp)| *cp > 0.0 && !shaded(p)).fold(
         Loads { force: V3::zeros(), moment: V3::zeros() },
         |sum, (p, cp)| {
             let f = -cp * p.area * p.normal;
-            Loads { force: sum.force + f, moment: sum.moment + (p.centroid - reference).cross(&f) }
+            Loads { force: sum.force + f, moment: sum.moment + (p.centroid - centre).cross(&f) }
         },
     )
 }

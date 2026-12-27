@@ -282,6 +282,10 @@ name = "C107_panel_checks"
 path = "../tests/checkpoints/C107_panel_checks.rs"
 
 [[test]]
+name = "C107_turning_body"
+path = "../tests/checkpoints/C107_turning_body.rs"
+
+[[test]]
 name = "C107_body_table"
 path = "../tests/checkpoints/C107_body_table.rs"
 
