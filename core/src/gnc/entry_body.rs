@@ -1,6 +1,6 @@
 //! The Ship's body for `entry_range`: one end of the ranges of C_N and C_A all
-//! the way (C136 part 1, method section 3). Body only, no flaps: the fall before
-//! the flip is on the fast side.
+//! the way (C136 part 1, method section 3). Body only, no flaps: with flaps
+//! the fall may be slower, and faster cannot be excluded (ruling 125).
 
 use super::entry3d::Aero3;
 use super::entry_range::{AirState, EntryAir, EntryBody, Leg};
