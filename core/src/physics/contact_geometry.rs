@@ -24,16 +24,29 @@
 //! (critical slope tan θ = μ, checked in C128). z lives in the tangent plane
 //! of each contact point; the caller carries it between calls and
 //! [`try_rk4_stick_substeps`] integrates it together with the body.
+//! The bristles are attached to the plane, so in ECI z also turns with it:
+//! dz/dt = (the rate above) + ω × z, ω the plane's angular velocity (review
+//! D-26-1 item 2: without it a stuck body on a turning arm slides at |ω||z|).
 //!
 //! Energy: the bristle stores σ₀|z|²/2. When a point leaves contact, or the
 //! normal force drops so that σ₀|z| > μF_n, z is cut back at the step
-//! boundary. That only removes stored energy, so separation never gives
-//! energy back (C128 checks the total energy never rises).
+//! boundary. That only removes stored energy. Separation does not give
+//! energy back for points that entered from the front side (below); C128
+//! checks the total energy never rises when bodies bounce and slide on a
+//! finite plane, and that points coming from behind or from the side get no
+//! force.
 //!
 //! Normal checks: the plane normal must be finite and non-zero (it is
-//! normalised); a point counts only from the front side of a finite plane,
-//! inside its rectangle and no deeper than `max_depth`, so a point that has
-//! gone through a thin arm is not pulled back through it.
+//! normalised). A point pushes only when it is inside the rectangle, no
+//! deeper than `max_depth`, and entered from the front side (review D-26-1
+//! item 1): each point carries a flag `front`, set when the point is on the
+//! front side (gap ≥ 0) and cleared when it is behind the plane level but
+//! not in contact (outside the rectangle or deeper than `max_depth`). A
+//! point that comes up from behind a thin arm, or slides in from the side
+//! below its surface, therefore gets no force and is not pushed out with
+//! energy it never put in. The integrator puts a step boundary at every
+//! change of "behind the plane level" and of "in contact", so the flag is
+//! updated where those happen.
 //!
 //! Stiffness, damping, bristle stiffness and damping are design parameters
 //! passed by the caller. Not wired into `Sim::step` (C138).
@@ -213,13 +226,15 @@ fn view(s: &BodyState, rot: &UnitQuaternion<f64>, n: &Vector3<f64>, plane: &Movi
 }
 
 /// Contact with static friction (see the module comment). `z` holds one
-/// bristle state per point (ECI); its normal component is ignored.
-pub fn try_stick_contact(s: &BodyState, points: &[Vector3<f64>], plane: &MovingPlane, p: &StickParams, z: &[Vector3<f64>]) -> Result<StickLoads, InputError> {
+/// bristle state per point (ECI); its normal component is ignored. `front`
+/// holds one flag per point: true when the point entered from the front side
+/// (see [`try_front_flags`]); a point without it gets no force.
+pub fn try_stick_contact(s: &BodyState, points: &[Vector3<f64>], plane: &MovingPlane, p: &StickParams, z: &[Vector3<f64>], front: &[bool]) -> Result<StickLoads, InputError> {
     s.check()?;
     plane.check()?;
     p.check()?;
-    if points.len() > 64 || z.len() != points.len() {
-        return Err(InputError::OutOfDomain("points: at most 64, one bristle state each"));
+    if points.len() > 64 || z.len() != points.len() || front.len() != points.len() {
+        return Err(InputError::OutOfDomain("points: at most 64, one bristle state and one front flag each"));
     }
     if !all_finite(points.iter().chain(z.iter()).flat_map(|v| v.iter())) {
         return Err(InputError::NotFinite("points or bristle states"));
@@ -231,7 +246,7 @@ pub fn try_stick_contact(s: &BodyState, points: &[Vector3<f64>], plane: &MovingP
     let mut torque_eci = Vector3::zeros();
     for (i, (b, zi)) in points.iter().zip(z).enumerate() {
         let pv = view(s, &rot, &n, plane, b);
-        if !pv.touching {
+        if !pv.touching || !front[i] {
             continue;
         }
         let vn = n.dot(&pv.v_rel);
@@ -257,9 +272,11 @@ pub fn try_stick_contact(s: &BodyState, points: &[Vector3<f64>], plane: &MovingP
             zt *= zmax / zn;
         }
         out.stored_energy += 0.5 * p.sigma0 * zt.norm_squared();
-        let zdot = if fc > 0.0 { vt - zt * (vt.norm() * p.sigma0 / fc) } else { Vector3::zeros() };
-        let ff = -(zt * p.sigma0 + zdot * p.sigma1);
-        out.zdot[i] = zdot;
+        // Bristle rate relative to the plane (eqs. 4-5); the damping acts on
+        // it. In ECI the bristle also turns with the plane: + ω × z.
+        let zrel = if fc > 0.0 { vt - zt * (vt.norm() * p.sigma0 / fc) } else { Vector3::zeros() };
+        let ff = -(zt * p.sigma0 + zrel * p.sigma1);
+        out.zdot[i] = zrel + plane.w.cross(&zt);
         let f = n * fn_mag + ff;
         force += f;
         torque_eci += pv.arm_eci.cross(&f);
@@ -289,6 +306,53 @@ pub fn moving_plane_gaps(s: &BodyState, points: &[Vector3<f64>], plane: &MovingP
         .collect()
 }
 
+/// Initial front flags: true for a point on the front side (gap ≥ 0) and for
+/// a point already in contact, which is taken as having entered from the
+/// front (a caller that knows otherwise sets it to false).
+pub fn try_front_flags(s: &BodyState, points: &[Vector3<f64>], plane: &MovingPlane) -> Result<Vec<bool>, InputError> {
+    s.check()?;
+    plane.check()?;
+    let rot = s.attitude();
+    let n = plane.n.normalize();
+    Ok(points.iter().map(|b| {
+        let pv = view(s, &rot, &n, plane, b);
+        pv.delta <= 0.0 || pv.touching
+    }).collect())
+}
+
+/// Update the front flags at a step boundary: set on the front side, cleared
+/// behind the plane level when not in contact, kept while in contact.
+fn update_front(front: &mut [bool], s: &BodyState, points: &[Vector3<f64>], plane: &MovingPlane) {
+    let rot = s.attitude();
+    let n = plane.n.normalize();
+    for (f, b) in front.iter_mut().zip(points) {
+        let pv = view(s, &rot, &n, plane, b);
+        if pv.delta <= 0.0 {
+            *f = true;
+        } else if !pv.touching {
+            *f = false;
+        }
+    }
+}
+
+/// Bits per point: behind the plane level (gap < 0), in contact
+/// geometrically. A change of either is a step boundary.
+fn geometry_bits(s: &BodyState, points: &[Vector3<f64>], plane: &MovingPlane) -> (u64, u64) {
+    let rot = s.attitude();
+    let n = plane.n.normalize();
+    let (mut behind, mut touching) = (0u64, 0u64);
+    for (i, b) in points.iter().enumerate() {
+        let pv = view(s, &rot, &n, plane, b);
+        if pv.delta > 0.0 {
+            behind |= 1 << i;
+        }
+        if pv.touching {
+            touching |= 1 << i;
+        }
+    }
+    (behind, touching)
+}
+
 /// Cut bristle states back at a step boundary: z = 0 for points not pushing,
 /// and |σ₀ z| ≤ μ F_n for the rest (normal component removed). Only removes
 /// stored energy.
@@ -307,11 +371,21 @@ fn settle(z: &mut [Vector3<f64>], loads: &StickLoads, n: &Vector3<f64>, p: &Stic
     }
 }
 
-/// Body state plus bristle states.
+/// Body state plus bristle states and front flags.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StickState {
     pub body: BodyState,
     pub z: Vec<Vector3<f64>>,
+    /// One flag per point (see [`try_front_flags`]).
+    pub front: Vec<bool>,
+}
+
+impl StickState {
+    /// Zero bristles and the initial front flags of [`try_front_flags`].
+    pub fn try_new(body: BodyState, points: &[Vector3<f64>], plane: &MovingPlane) -> Result<Self, InputError> {
+        let front = try_front_flags(&body, points, plane)?;
+        Ok(Self { body, z: vec![Vector3::zeros(); points.len()], front })
+    }
 }
 
 /// Derivative supplied by the caller: the body derivative for the given
@@ -319,7 +393,7 @@ pub struct StickState {
 pub type BodyRhs<'a> = dyn FnMut(f64, &BodyState, &StickLoads) -> Result<BodyDeriv, InputError> + 'a;
 
 fn deriv(t: f64, x: &StickState, points: &[Vector3<f64>], plane: &dyn Fn(f64) -> MovingPlane, p: &StickParams, rhs: &mut BodyRhs) -> Result<(BodyDeriv, Vec<Vector3<f64>>, u64), InputError> {
-    let l = try_stick_contact(&x.body, points, &plane(t), p, &x.z)?;
+    let l = try_stick_contact(&x.body, points, &plane(t), p, &x.z, &x.front)?;
     let d = rhs(t, &x.body, &l)?;
     Ok((d, l.zdot.clone(), l.signature))
 }
@@ -332,7 +406,7 @@ fn add(x: &StickState, d: &(BodyDeriv, Vec<Vector3<f64>>, u64), h: f64) -> Stick
         w: x.body.w + d.0.dw * h,
         m: x.body.m + d.0.dm * h,
     };
-    StickState { body, z: x.z.iter().zip(&d.1).map(|(z, zd)| z + zd * h).collect() }
+    StickState { body, z: x.z.iter().zip(&d.1).map(|(z, zd)| z + zd * h).collect(), front: x.front.clone() }
 }
 
 /// One classical RK4 step of body and bristles together; the quaternion is
@@ -351,20 +425,28 @@ fn rk4(t: f64, x: &StickState, h: f64, points: &[Vector3<f64>], plane: &dyn Fn(f
         m: x.body.m + (k1.0.dm + (k2.0.dm + k3.0.dm) * 2.0 + k4.0.dm) * w,
     };
     let z = (0..x.z.len()).map(|i| x.z[i] + (k1.1[i] + (k2.1[i] + k3.1[i]) * 2.0 + k4.1[i]) * w).collect();
-    let mut out = StickState { body, z };
+    let mut out = StickState { body, z, front: x.front.clone() };
     out.body.try_normalize()?;
     Ok(out)
 }
 
 fn signature_of(x: &StickState, points: &[Vector3<f64>], plane: &MovingPlane, p: &StickParams) -> Result<StickLoads, InputError> {
-    try_stick_contact(&x.body, points, plane, p, &x.z)
+    try_stick_contact(&x.body, points, plane, p, &x.z, &x.front)
+}
+
+/// Pushing set, behind-the-level set and contact set: a change of any of
+/// them is a step boundary.
+fn mask_of(x: &StickState, points: &[Vector3<f64>], plane: &MovingPlane, p: &StickParams) -> Result<(u64, u64, u64), InputError> {
+    let (behind, touching) = geometry_bits(&x.body, points, plane);
+    Ok((signature_of(x, points, plane, p)?.signature, behind, touching))
 }
 
 /// `n` RK4 sub-steps of length h/n for body and bristles, with a step
-/// boundary at every change of the pushing set (found by bisection, as in
+/// boundary at every change of the pushing set, of the points behind the
+/// plane level and of the points in contact (found by bisection, as in
 /// `try_rk4_substeps_events`) and the D-15 grazing check (`hermite_dip` on
 /// the gaps of [`moving_plane_gaps`]). After every step the bristles are
-/// settled (see `settle`). `plane(t)` gives the plane at time t. Returns the
+/// settled (see `settle`) and the front flags updated. `plane(t)` gives the plane at time t. Returns the
 /// state and the number of events.
 pub fn try_rk4_stick_substeps(t: f64, x0: &StickState, h: f64, n: u32, points: &[Vector3<f64>], plane: &dyn Fn(f64) -> MovingPlane, p: &StickParams, rhs: &mut BodyRhs) -> Result<(StickState, u32), InputError> {
     const BISECTIONS: u32 = 60;
@@ -381,11 +463,11 @@ pub fn try_rk4_stick_substeps(t: f64, x0: &StickState, h: f64, n: u32, points: &
         let mut guard = 0;
         while t_end - tc > 0.0 {
             let span = t_end - tc;
-            let sig0 = signature_of(&x, points, &plane(tc), p)?.signature;
+            let sig0 = mask_of(&x, points, &plane(tc), p)?;
             let ga = moving_plane_gaps(&x.body, points, &plane(tc));
             let mut step = span;
             let mut next = rk4(tc, &x, span, points, plane, p, rhs)?;
-            let mut sig = signature_of(&next, points, &plane(tc + span), p)?.signature;
+            let mut sig = mask_of(&next, points, &plane(tc + span), p)?;
             if sig == sig0 && guard < MAX_EVENTS_PER_SUBSTEP {
                 let gb = moving_plane_gaps(&next.body, points, &plane(tc + span));
                 let mut after = 0.0f64;
@@ -393,7 +475,7 @@ pub fn try_rk4_stick_substeps(t: f64, x0: &StickState, h: f64, n: u32, points: &
                     let dip = ga.iter().zip(&gb).filter_map(|(a, b)| hermite_dip(a.0, a.1, b.0, b.1, span)).filter(|td| *td > after).reduce(f64::min);
                     let Some(td) = dip else { break };
                     let at = rk4(tc, &x, td, points, plane, p, rhs)?;
-                    let s_at = signature_of(&at, points, &plane(tc + td), p)?.signature;
+                    let s_at = mask_of(&at, points, &plane(tc + td), p)?;
                     if s_at != sig0 {
                         step = td;
                         next = at;
@@ -411,7 +493,7 @@ pub fn try_rk4_stick_substeps(t: f64, x0: &StickState, h: f64, n: u32, points: &
                         break;
                     }
                     let at = rk4(tc, &x, mid, points, plane, p, rhs)?;
-                    if signature_of(&at, points, &plane(tc + mid), p)?.signature == sig0 {
+                    if mask_of(&at, points, &plane(tc + mid), p)? == sig0 {
                         lo = mid;
                     } else {
                         hi = mid;
@@ -425,6 +507,7 @@ pub fn try_rk4_stick_substeps(t: f64, x0: &StickState, h: f64, n: u32, points: &
             let pl = plane(tc + step);
             let loads = signature_of(&next, points, &pl, p)?;
             settle(&mut next.z, &loads, &pl.n.normalize(), p);
+            update_front(&mut next.front, &next.body, points, &pl);
             x = next;
             tc += step;
             if step == span {

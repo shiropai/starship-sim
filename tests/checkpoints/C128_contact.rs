@@ -2,9 +2,14 @@
 //! Pass: a body resting on the rotating ground has zero velocity relative to
 //! it; static friction holds on a slope up to tan θ = μ (closed form) and
 //! slides beyond it at g(sin θ − μ cos θ); a graze inside one sub-step is
-//! detected; separation never raises the energy; after a C32 abort, "no
-//! arm–vehicle contact" is decided geometrically with a vehicle deviation
-//! model; the existing contact functions are unchanged (C11, C42).
+//! detected; separation never raises the energy, and points coming from
+//! behind or from the side get no force; a body stuck on a turning plate
+//! stops relative to it; after a C32 abort the arm–vehicle clearance is
+//! computed geometrically with a vehicle deviation model, for the test
+//! dimensions here only (all unverified; review D-26-1 §3.1: the report says
+//! "with these test dimensions", never "no contact after a C32 abort", and
+//! C77 must be rerun with measured or inferred ranges); the existing contact
+//! functions are unchanged (C11, C42).
 //!
 //! Friction: vector Dahl bristle model of C. W. Russell, J. S. Orr et al.,
 //! "Gimbal Bearing Friction in the SLS Core Stage Thrust Vector Control
@@ -23,7 +28,7 @@ use nalgebra::{Matrix3, Quaternion, Vector3};
 use starship_core::env::constants::G0;
 use starship_core::env::earth::{point_mass, Geodetic, WGS84_OMEGA};
 use starship_core::physics::contact_geometry::{
-    try_hull_arm_distance, try_min_clearance, try_rk4_stick_substeps, try_stick_contact, ArmFace, BodyRhs, Divert, MovingPlane, Rect, StickLoads, StickParams, StickState, VehicleHull,
+    try_front_flags, try_hull_arm_distance, try_min_clearance, try_rk4_stick_substeps, try_stick_contact, ArmFace, BodyRhs, Divert, MovingPlane, Rect, StickLoads, StickParams, StickState, VehicleHull,
 };
 use starship_core::physics::{contact_signature, plane_contact, try_derivative, BodyDeriv, BodyState, ContactParams, InputError, Loads, Plane};
 use starship_core::tower::supervisor::{closing_time, run, Fault, Injection, Phase};
@@ -72,7 +77,7 @@ fn slope(theta: f64, mu: f64, seconds: f64) -> (f64, f64, f64) {
     let p = StickParams { k: 1.0e7, c: 2.0e4, mu, sigma0: 1.0e6, sigma1: 2.0e3 };
     let delta0 = m * G0 * theta.cos() / p.k;
     let plane = move |_t: f64| MovingPlane { origin: Vector3::zeros(), n, v: Vector3::zeros(), w: Vector3::zeros(), rect: None, max_depth: 1.0 };
-    let mut x = StickState { body: body(m, -n * delta0, Vector3::zeros()), z: vec![Vector3::zeros()] };
+    let mut x = StickState::try_new(body(m, -n * delta0, Vector3::zeros()), &[Vector3::zeros()], &plane(0.0)).unwrap();
     let mut rhs = rhs_with(Matrix3::identity(), |_| Vector3::new(0.0, 0.0, -G0));
     let dt = 1.0e-3;
     let steps = (seconds / dt) as usize;
@@ -161,11 +166,11 @@ fn c128_rest_on_rotating_ground() {
     s0.q = *q.quaternion();
     s0.w = q.inverse() * pl0.w;
     let inertia = Matrix3::identity() * (m * (2.0 * a) * (2.0 * a) / 6.0);
-    let mut x = StickState { body: s0, z: vec![Vector3::zeros(); 4] };
+    let mut x = StickState::try_new(s0, &corners, &pl0).unwrap();
     let mut rhs = rhs_with(inertia, |b: &BodyState| point_mass(&b.r).unwrap());
     let dt = 1.0e-3;
     let rel = |x: &StickState, t: f64| {
-        let l = try_stick_contact(&x.body, &corners, &plane(t), &p, &x.z).unwrap();
+        let l = try_stick_contact(&x.body, &corners, &plane(t), &p, &x.z, &x.front).unwrap();
         (x.body.v - plane(t).surface_velocity(&x.body.r)).norm().max(l.slip_velocity.iter().map(|v| v.norm()).fold(0.0, f64::max))
     };
     let start_offset = x.body.r - plane(0.0).origin;
@@ -188,7 +193,7 @@ fn c128_rest_on_rotating_ground() {
     // Counterexample: the same body against a plane fixed in ECI sees the
     // ground speed (≈ 417 m/s at 26° N) as slip.
     let fixed = MovingPlane { v: Vector3::zeros(), w: Vector3::zeros(), ..pl0 };
-    let l = try_stick_contact(&s0, &corners, &fixed, &p, &[Vector3::zeros(); 4]).unwrap();
+    let l = try_stick_contact(&s0, &corners, &fixed, &p, &[Vector3::zeros(); 4], &[true; 4]).unwrap();
     assert!(l.slip_velocity[0].norm() > 400.0);
 }
 
@@ -202,7 +207,7 @@ fn c128_graze_inside_one_substep_is_detected() {
     // at 33 µs and is +6e-7 m at the end of a single 100 µs step.
     let p = StickParams { k: 1.0e5, c: 10.0, mu: 0.5, sigma0: 1.0e6, sigma1: 0.0 };
     let plane = |t: f64| MovingPlane { origin: Vector3::new(0.0, 0.0, 0.01 * t), n: Vector3::z(), v: Vector3::new(0.0, 0.0, 0.01), w: Vector3::zeros(), rect: None, max_depth: 1.0 };
-    let x0 = StickState { body: body(1.0, Vector3::new(0.0, 0.0, 1e-7), Vector3::zeros()), z: vec![Vector3::zeros()] };
+    let x0 = StickState::try_new(body(1.0, Vector3::new(0.0, 0.0, 1e-7), Vector3::zeros()), &[Vector3::zeros()], &plane(0.0)).unwrap();
     let mut rhs = rhs_with(Matrix3::identity(), |_| Vector3::new(0.0, 0.0, 300.0));
     let (x, events) = try_rk4_stick_substeps(0.0, &x0, 1.0e-4, 1, &[Vector3::zeros()], &plane, &p, rhs.as_mut()).unwrap();
     let free_v = 300.0 * 1.0e-4;
@@ -233,10 +238,10 @@ fn c128_separation_never_adds_energy() {
         let mut s0 = body(m, Vector3::new(0.0, 0.0, 1.2), Vector3::new(1.5, -0.4, -1.0));
         s0.w = Vector3::new(0.8, -1.1, 2.0);
         s0.q = Quaternion::new(0.95, 0.1, -0.2, 0.15).normalize();
-        let mut x = StickState { body: s0, z: vec![Vector3::zeros(); 4] };
+        let mut x = StickState::try_new(s0, &corners, &plane(0.0)).unwrap();
         let mut rhs = rhs_with(inertia, |_| Vector3::new(0.0, 0.0, -G0));
         let energy = |x: &StickState| {
-            let l = try_stick_contact(&x.body, &corners, &plane(0.0), &p, &x.z).unwrap();
+            let l = try_stick_contact(&x.body, &corners, &plane(0.0), &p, &x.z, &x.front).unwrap();
             0.5 * m * x.body.v.norm_squared() + 0.5 * x.body.w.dot(&(inertia * x.body.w)) + m * G0 * x.body.r.z + l.stored_energy
         };
         let mut e_prev = energy(&x);
@@ -249,7 +254,7 @@ fn c128_separation_never_adds_energy() {
             let e = energy(&x);
             rise = rise.max(e - e_prev);
             e_prev = e;
-            let sig = try_stick_contact(&x.body, &corners, &plane(0.0), &p, &x.z).unwrap().signature;
+            let sig = try_stick_contact(&x.body, &corners, &plane(0.0), &p, &x.z, &x.front).unwrap().signature;
             releases += (sig_prev & !sig).count_ones();
             sig_prev = sig;
         }
@@ -267,7 +272,7 @@ fn c128_normal_checks() {
     let p = StickParams { k: 1.0e6, c: 0.0, mu: 0.5, sigma0: 1.0e5, sigma1: 0.0 };
     let base = MovingPlane { origin: Vector3::zeros(), n: Vector3::z(), v: Vector3::zeros(), w: Vector3::zeros(), rect: Some(Rect { axis_u: Vector3::x(), half_u: 1.0, half_v: 1.0 }), max_depth: 0.1 };
     let s = |x: f64, z: f64| body(1.0, Vector3::new(x, 0.0, z), Vector3::zeros());
-    let f = |s: &BodyState, pl: &MovingPlane| try_stick_contact(s, &[Vector3::zeros()], pl, &p, &[Vector3::zeros()]).unwrap().force_eci;
+    let f = |s: &BodyState, pl: &MovingPlane| try_stick_contact(s, &[Vector3::zeros()], pl, &p, &[Vector3::zeros()], &[true]).unwrap().force_eci;
     assert!(f(&s(0.0, -0.01), &base).z > 0.0, "inside: pushes");
     assert_eq!(f(&s(1.5, -0.01), &base), Vector3::zeros(), "outside the rectangle: no force");
     assert_eq!(f(&s(0.0, -0.2), &base), Vector3::zeros(), "behind the plate: no force");
@@ -275,13 +280,14 @@ fn c128_normal_checks() {
     let scaled = MovingPlane { n: Vector3::new(0.0, 0.0, 5.0), ..base };
     assert!((f(&s(0.0, -0.01), &scaled) - f(&s(0.0, -0.01), &base)).norm() < 1e-9);
     // Zero or non-finite normal, bad rectangle and parameters are errors.
-    let bad = |pl: MovingPlane| try_stick_contact(&s(0.0, 0.0), &[Vector3::zeros()], &pl, &p, &[Vector3::zeros()]);
+    let bad = |pl: MovingPlane| try_stick_contact(&s(0.0, 0.0), &[Vector3::zeros()], &pl, &p, &[Vector3::zeros()], &[true]);
     assert!(matches!(bad(MovingPlane { n: Vector3::zeros(), ..base }), Err(InputError::OutOfDomain(_))));
     assert!(matches!(bad(MovingPlane { n: Vector3::new(f64::NAN, 0.0, 1.0), ..base }), Err(InputError::NotFinite(_))));
     assert!(matches!(bad(MovingPlane { rect: Some(Rect { axis_u: Vector3::z(), half_u: 1.0, half_v: 1.0 }), ..base }), Err(InputError::OutOfDomain(_))));
     assert!(matches!(bad(MovingPlane { max_depth: 0.0, ..base }), Err(InputError::OutOfDomain(_))));
-    assert!(matches!(try_stick_contact(&s(0.0, 0.0), &[Vector3::zeros()], &base, &StickParams { sigma0: 0.0, ..p }, &[Vector3::zeros()]), Err(InputError::OutOfDomain(_))));
-    assert!(matches!(try_stick_contact(&s(0.0, 0.0), &[Vector3::zeros()], &base, &p, &[]), Err(InputError::OutOfDomain(_))));
+    assert!(matches!(try_stick_contact(&s(0.0, 0.0), &[Vector3::zeros()], &base, &StickParams { sigma0: 0.0, ..p }, &[Vector3::zeros()], &[true]), Err(InputError::OutOfDomain(_))));
+    assert!(matches!(try_stick_contact(&s(0.0, 0.0), &[Vector3::zeros()], &base, &p, &[], &[true]), Err(InputError::OutOfDomain(_))));
+    assert!(matches!(try_stick_contact(&s(0.0, 0.0), &[Vector3::zeros()], &base, &p, &[Vector3::zeros()], &[]), Err(InputError::OutOfDomain(_))));
 }
 
 #[test]
@@ -305,7 +311,8 @@ fn c128_existing_contact_unchanged() {
 const EXPECTED_BITS: [u64; 7] = [0xc0bd6fc468c2a7a6, 0xc0b6a347d5506002, 0x40cf0e0000000006, 0xc0a05e8faaa0bffc, 0x40bfc7c468c2a7a6, 0x40946c07b29ceeae, 0x405e00000000000f];
 
 // ---------------------------------------------------------------------------
-// C32 abort: no arm–vehicle contact, decided geometrically.
+// C32 abort: arm–vehicle clearance, computed geometrically for the test
+// dimensions (unverified; reported only).
 
 /// Both arm angles (deg open) during one C32 approach and after its abort,
 /// with the plant rules of tower/supervisor.rs `run` (first-order lag with a
@@ -390,7 +397,7 @@ fn c128_no_contact_after_abort_is_geometric() {
                 let (dmin, _) = try_min_clearance(&hull, &arm, &divert, &angle, remaining + 3.0, 0.01).unwrap();
                 worst = worst.min(dmin);
             }
-            line += &format!(" divert {acc} m/s²: {worst:+.3} m ({});", if worst > 0.0 { "no contact" } else { "CONTACT" });
+            line += &format!(" divert {acc} m/s²: {worst:+.3} m ({} with these test dimensions);", if worst > 0.0 { "no contact" } else { "CONTACT" });
             if acc > 0.0 {
                 worst_div = worst;
             }
@@ -398,10 +405,13 @@ fn c128_no_contact_after_abort_is_geometric() {
         println!("C128: {name:<34}: abort at {t_abort:.2} s, arms {:.2}°/{:.2}° open then;{line}", hist[0][k0], hist[1][k0]);
         if f == Fault::CommLoss {
             // The arms cannot be commanded open (frozen commands) and keep
-            // closing to 0°: the clearance is then set by the closed faces
-            // (0.5 m off the hull in this test geometry) less the 0.4 m
-            // offset, so the verdict rests on dimensions that are not public
-            // (reported in the PR).
+            // closing to 0°: the clearance is then the closed-face gap less
+            // the offset. The 0.10 m checked here is only 0.5 − 0.4 worked
+            // once with this test geometry's inputs; it is not a physical
+            // result. Ruling in review D-26-1 §3.2: this case stays "cannot
+            // be decided" (both numbers have no source), C90 and the
+            // supervisor rules are not changed, and it moves to C36 until
+            // C77 has arm dimensions.
             assert!((worst_div - 0.1).abs() < 2e-3, "{name}: closed-arm clearance {worst_div}");
             continue;
         }
@@ -426,4 +436,111 @@ fn c128_no_contact_after_abort_is_geometric() {
     let c = try_min_clearance(&hull, &arm, &divert, &opening, remaining + 3.0, 0.005).unwrap().0;
     println!("C128: clearance at dt 0.02/0.01/0.005 s: {a:.6} {b:.6} {c:.6} m");
     assert!((b - c).abs() < 1e-3);
+}
+
+// ---------------------------------------------------------------------------
+// Review D-26-1 (2026-12-27).
+
+/// A point mass with one contact point, no gravity, no damping: kinetic
+/// energy before and after it passes a 10 m × 10 m plate (normal +z, at z = 0,
+/// k = 1e6 N/m, max_depth 0.1 m), and the largest normal force seen.
+fn pass_plate(r0: Vector3<f64>, v0: Vector3<f64>, seconds: f64) -> (f64, f64, f64) {
+    let m = 1000.0;
+    let p = StickParams { k: 1.0e6, c: 0.0, mu: 0.5, sigma0: 1.0e6, sigma1: 0.0 };
+    let plane = |_t: f64| MovingPlane { origin: Vector3::zeros(), n: Vector3::z(), v: Vector3::zeros(), w: Vector3::zeros(), rect: Some(Rect { axis_u: Vector3::x(), half_u: 5.0, half_v: 5.0 }), max_depth: 0.1 };
+    let pts = [Vector3::zeros()];
+    let mut x = StickState::try_new(body(m, r0, v0), &pts, &plane(0.0)).unwrap();
+    let mut rhs = rhs_with(Matrix3::identity(), |_| Vector3::zeros());
+    let e0 = 0.5 * m * x.body.v.norm_squared();
+    let dt = 1.0e-3;
+    let mut fmax = 0.0f64;
+    for k in 0..(seconds / dt) as usize {
+        x = try_rk4_stick_substeps(k as f64 * dt, &x, dt, 10, &pts, &plane, &p, rhs.as_mut()).unwrap().0;
+        let l = try_stick_contact(&x.body, &pts, &plane(0.0), &p, &x.z, &x.front).unwrap();
+        fmax = fmax.max(l.normal_force[0]);
+    }
+    (e0, 0.5 * m * x.body.v.norm_squared(), fmax)
+}
+
+#[test]
+fn c128_review1_no_energy_from_behind_or_the_side() {
+    // From 0.2 m below the plate moving up at 1 m/s (500 J): the first
+    // version pushed it out with 5,500 J. It must pass with no force.
+    let (e0, e1, f) = pass_plate(Vector3::new(0.0, 0.0, -0.2), Vector3::new(0.0, 0.0, 1.0), 0.5);
+    println!("C128 review 1: from behind: {e0:.3} J → {e1:.3} J, largest normal force {f:.3} N");
+    assert!(e1 <= e0 * (1.0 + 1e-12) && f == 0.0);
+    // From the side at 0.05 m depth, sliding in at 1 m/s (first version:
+    // 1,394 J).
+    let (e0, e1, f) = pass_plate(Vector3::new(-6.0, 0.0, -0.05), Vector3::new(1.0, 0.0, 0.0), 3.0);
+    println!("C128 review 1: from the side: {e0:.3} J → {e1:.3} J, largest normal force {f:.3} N");
+    assert!(e1 <= e0 * (1.0 + 1e-12) && f == 0.0);
+    // Counterexample: from the front (0.05 m above, coming down at 1 m/s) the
+    // plate does push, and with c = 0 the bounce returns the same energy.
+    let (e0, e1, f) = pass_plate(Vector3::new(0.0, 0.0, 0.05), Vector3::new(0.0, 0.0, -1.0), 0.5);
+    println!("C128 review 1: from the front: {e0:.3} J → {e1:.6} J, largest normal force {f:.1} N");
+    assert!(f > 0.0 && (e1 / e0 - 1.0).abs() < 1e-6);
+    // The flags themselves: behind and beside are not front, above is.
+    let plane = MovingPlane { origin: Vector3::zeros(), n: Vector3::z(), v: Vector3::zeros(), w: Vector3::zeros(), rect: Some(Rect { axis_u: Vector3::x(), half_u: 5.0, half_v: 5.0 }), max_depth: 0.1 };
+    let flags = |z: f64, x: f64| try_front_flags(&body(1.0, Vector3::new(x, 0.0, z), Vector3::zeros()), &[Vector3::zeros()], &plane).unwrap()[0];
+    assert!(flags(0.1, 0.0) && !flags(-0.2, 0.0) && !flags(-0.05, -6.0) && flags(-0.05, 0.0));
+}
+
+#[test]
+fn c128_review1_stuck_on_a_turning_plate() {
+    // A 1 t point on a horizontal plate turning at 0.05 rad/s about the
+    // vertical through the point; gravity −z and a tangential load of 0.3 mg
+    // that turns with the plate (below μ mg with μ = 0.5). Stuck, the speed
+    // relative to the plate must go to 0 (the first version slid 0.74 mm
+    // every 5 s relative to the plate, without stopping).
+    let (m, wz) = (1000.0, 0.05);
+    let p = StickParams { k: 1.0e7, c: 2.0e5, mu: 0.5, sigma0: 1.0e7, sigma1: 1.0e4 };
+    let plane = move |_t: f64| MovingPlane { origin: Vector3::zeros(), n: Vector3::z(), v: Vector3::zeros(), w: Vector3::new(0.0, 0.0, wz), rect: None, max_depth: 0.1 };
+    let pts = [Vector3::zeros()];
+    let delta0 = m * G0 / p.k;
+    let mut x = StickState::try_new(body(m, Vector3::new(0.0, 0.0, -delta0), Vector3::zeros()), &pts, &plane(0.0)).unwrap();
+    let dt = 1.0e-3;
+    let steps = 20_000;
+    let mut t_now = 0.0;
+    let (mut rel_late, mut pos_15) = (0.0f64, Vector3::zeros());
+    for k in 0..steps {
+        let t = k as f64 * dt;
+        t_now = t;
+        let mut rhs = rhs_with(Matrix3::identity(), move |_b: &BodyState| {
+            // The load turns with the plate; the RK4 stages see the step's
+            // start angle (the load moves 5e-5 rad per step).
+            let th = wz * t;
+            Vector3::new(0.3 * G0 * th.cos(), 0.3 * G0 * th.sin(), -G0)
+        });
+        x = try_rk4_stick_substeps(t, &x, dt, 10, &pts, &plane, &p, rhs.as_mut()).unwrap().0;
+        let rel = x.body.v - plane(t + dt).surface_velocity(&x.body.r);
+        if k == steps - 5000 {
+            // Position in the plate frame at 15 s.
+            pos_15 = nalgebra::Rotation3::from_axis_angle(&Vector3::z_axis(), -wz * (t + dt)) * x.body.r;
+        }
+        if k >= steps - 5000 {
+            rel_late = rel_late.max(rel.norm());
+        }
+    }
+    let t_end = t_now + dt;
+    let pos_end = nalgebra::Rotation3::from_axis_angle(&Vector3::z_axis(), -wz * t_end) * x.body.r;
+    let drift = (pos_end - pos_15).xy().norm();
+    println!("C128 review 1: turning plate: largest speed relative to the plate over the last 5 s {rel_late:.3e} m/s; motion relative to the plate over the last 5 s {drift:.3e} m");
+    assert!(drift < 1e-5, "creeps {drift} m in 5 s");
+    assert!(rel_late < 1e-5);
+}
+
+#[test]
+fn c128_review1_arm_history_matches_closing_time() {
+    // arm_history copies the plant rules of tower/supervisor.rs; with no
+    // fault and no abort, the arms must reach the closed tolerance after
+    // `closing_time` from the commit time (to one 10 ms step).
+    let s = tower_settings::settings();
+    let commit = s.approach_time - closing_time(&s);
+    let inj = Injection { fault: Fault::None, time: 0.0 };
+    let hist = arm_history(&s, inj, f64::INFINITY, commit, s.approach_time + 1.0);
+    let k_commit = (0..hist[0].len()).find(|&k| k as f64 * 0.01 >= commit).unwrap();
+    let k_closed = (0..hist[0].len()).find(|&k| hist[0][k] < s.closed_tolerance && hist[1][k] < s.closed_tolerance).unwrap();
+    let t = (k_closed - k_commit + 1) as f64 * 0.01;
+    println!("C128 review 1: arm_history closes in {t:.2} s; supervisor closing_time {:.2} s", closing_time(&s));
+    assert!((t - closing_time(&s)).abs() <= 0.01 + 1e-9);
 }
