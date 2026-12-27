@@ -484,3 +484,7 @@ path = "../tests/checkpoints/C109_npsh.rs"
 [[test]]
 name = "C134_saturation"
 path = "../tests/checkpoints/C134_saturation.rs"
+
+[[test]]
+name = "C134_waterhammer"
+path = "../tests/checkpoints/C134_waterhammer.rs"

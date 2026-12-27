@@ -8,3 +8,5 @@ pub use crate::check::InputError;
 #[cfg(test)]
 mod tests_c113;
 pub mod npsh;
+pub mod losses;
+pub mod waterhammer;
