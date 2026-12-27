@@ -1,0 +1,114 @@
+// The lists of flights of the closed loop and the run that keeps them
+// (C136_closed_loop_method.md, section 8). Verdicts: tools/c136_closed_verdicts.py.
+#![allow(dead_code)]
+
+use super::entry_closed_cases::{truths, Case, ClosedWorld, Errors, JUDGED, LIMITS, MIDDLE};
+use super::entry_closed_flight::Learning;
+use super::entry_given_flight::{Lateral, STEPS};
+use serde_json::{json, Value};
+use std::collections::BTreeSet;
+use std::io::Write;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
+use std::time::Instant;
+
+/// Every this many of the 1,800 also with half the step (check 4).
+const HALF_STEP_EVERY: usize = 11;
+
+pub type Listed = (String, Case);
+
+fn list(name: &str, from: &[Case], change: impl Fn(&Case) -> Case) -> Vec<Listed> {
+    from.iter().map(|c| (name.to_string(), change(c))).collect()
+}
+
+fn known(c: &Case) -> Case {
+    Case { onboard: c.truth, errors: Errors::None, ..c.clone() }
+}
+
+/// 7,564 flights.
+pub fn development(w: &ClosedWorld) -> Vec<Listed> {
+    let all = w.development();
+    // both coefficients wrong: the first four of the nine
+    let both = &all[..4 * all.len() / truths().len()];
+    let every: Vec<Case> = all.iter().step_by(HALF_STEP_EVERY).cloned().collect();
+    [
+        list("development: main", &all, Case::clone),
+        LIMITS.iter().filter(|a| **a != JUDGED).flat_map(|a| list(&format!("development: {a} deg/s2"), both, |c| Case { limit: *a, ..c.clone() })).collect(),
+        list("development: no attitude error", both, |c| Case { errors: Errors::NoAttitude, ..c.clone() }),
+        list("development: everything known", both, known),
+        list("development: half step", &every, |c| Case { steps: 2 * STEPS, ..c.clone() }),
+    ]
+    .concat()
+}
+
+/// 4,800 flights and 400 with base pressure, report only.
+pub fn check(w: &ClosedWorld) -> Vec<Listed> {
+    let all: Vec<Case> = w.check.iter().map(|c| c.0.clone()).collect();
+    [
+        list("check: main", &all, Case::clone),
+        list("check: estimator off", &all, |c| Case { learning: Learning::Off, ..c.clone() }),
+        list("check: correction backwards", &all, |c| Case { learning: Learning::Backwards, ..c.clone() }),
+        list("check: never reverse", &all, |c| Case { lateral: Lateral::NeverReverse, ..c.clone() }),
+        list("check: wrong way", &all, |c| Case { lateral: Lateral::WrongWay, ..c.clone() }),
+        list("check: everything known", &all, known),
+        LIMITS.iter().filter(|a| **a != JUDGED).flat_map(|a| list(&format!("check: {a} deg/s2"), &all, |c| Case { limit: *a, ..c.clone() })).collect(),
+        list("check: no attitude error", &all, |c| Case { errors: Errors::NoAttitude, ..c.clone() }),
+        list("check: base pressure", &all, |c| Case { base_pressure: true, ..c.clone() }),
+    ]
+    .concat()
+}
+
+/// First line of a file: which program and which tables made it.
+pub fn header(commit: &str) -> Value {
+    assert!(commit.len() == 40 && commit.bytes().all(|b| b.is_ascii_hexdigit()), "C136_COMMIT: the whole hash");
+    let sum = |path: &str| {
+        let out = std::process::Command::new("shasum").args(["-a", "256", &format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))]).output().expect("shasum");
+        assert!(out.status.success(), "{path}");
+        String::from_utf8(out.stdout).unwrap()[..64].to_string()
+    };
+    json!({ "commit": commit, "inertia_sha256": sum("data/reference/c136/inertia.json"), "check_cases_sha256": sum("data/reference/c136/check_cases.json") })
+}
+
+/// (set, number) of what the file already holds; refuses a file of another program.
+pub fn kept(whole: &str, header: &Value) -> Result<BTreeSet<(String, usize)>, String> {
+    let mut lines = whole.lines().map(|l| serde_json::from_str::<Value>(l).map_err(|e| e.to_string()));
+    match lines.next() {
+        None => return Ok(BTreeSet::new()),
+        Some(first) if first.as_ref() == Ok(header) => {}
+        Some(first) => return Err(format!("made by another program or table: {first:?}")),
+    }
+    lines.map(|l| l.map(|v| (v["set"].as_str().unwrap().to_string(), v["number"].as_u64().unwrap() as usize))).collect()
+}
+
+/// Flies what is not in the file yet and appends every flight as it ends; stops
+/// taking new ones after `longest` seconds. Returns how many are missing.
+pub fn run(w: &ClosedWorld, file: &str, header: &Value, flights: &[Listed], threads: usize, longest: u64) -> usize {
+    let old = std::fs::read_to_string(file).unwrap_or_default();
+    // a line that was cut off is flown again
+    let whole = &old[..old.rfind('\n').map_or(0, |i| i + 1)];
+    let done = kept(whole, header).unwrap_or_else(|e| panic!("{file}: {e}"));
+    let open: Vec<&Listed> = flights.iter().filter(|(set, c)| !done.contains(&(set.clone(), c.number))).collect();
+    std::fs::write(file, if whole.is_empty() { format!("{header}\n") } else { whole.into() }).unwrap();
+    let keep = Mutex::new(std::fs::OpenOptions::new().append(true).open(file).unwrap());
+    let (next, flown, begun) = (AtomicUsize::new(0), AtomicUsize::new(0), Instant::now());
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| {
+                while begun.elapsed().as_secs() < longest {
+                    let Some((set, c)) = open.get(next.fetch_add(1, Ordering::Relaxed)) else { return };
+                    let one = Instant::now();
+                    let rows = w.row(c);
+                    let line = json!({ "set": set, "number": c.number, "seconds": one.elapsed().as_secs_f64(), "rows": rows });
+                    writeln!(keep.lock().unwrap(), "{line}").unwrap();
+                    flown.fetch_add(1, Ordering::Relaxed);
+                }
+            });
+        }
+    });
+    open.len() - flown.into_inner()
+}
+
+/// The place in the middle stays the start of the guidance unless it knows all.
+pub fn starts_right(flights: &[Listed]) -> bool {
+    flights.iter().all(|(set, c)| if set.ends_with("everything known") { c.onboard == c.truth && c.errors == Errors::None } else { c.onboard == MIDDLE && c.errors != Errors::None })
+}

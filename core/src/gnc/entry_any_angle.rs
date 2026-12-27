@@ -16,6 +16,21 @@ use crate::math::{cos, sin};
 /// an attitude error goes past it: the coefficients on the body's axes stay those
 /// of 90 deg 【assumption】, the direction of the force is that of the real angle.
 pub const LAST_ANGLE: f64 = 90.0;
+/// How far past it that is allowed [deg] (ruling 117); farther has no coefficients.
+pub const PAST_LAST_ANGLE: f64 = 10.0;
+
+/// Which table is read, and how.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reading {
+    /// The table of that side of Mach 5; an error where it has no angle.
+    Strict,
+    /// A prediction: as `Strict`, but below its first angle the table under Mach 5
+    /// is read at that angle, so that a trial does not end the flight.
+    Trial,
+    /// Only to find when a change of angle has to begin: the table above Mach 5
+    /// also for the rest of the step that crosses it, with C_p,max of Mach 5.
+    Held,
+}
 
 /// Calculated ÷ measured of part 2a from one angle to another [deg]: smallest and
 /// largest for C_N and C_A.
@@ -57,6 +72,9 @@ impl ShipTables {
         check::non_negative("density", at.density)?;
         check::positive("speed of sound", at.speed_of_sound)?;
         check::positive("viscosity", at.viscosity)?;
+        if alpha > LAST_ANGLE + PAST_LAST_ANGLE {
+            return Err(InputError::OutOfDomain("angle of attack"));
+        }
         let alpha = alpha.min(LAST_ANGLE);
         if above { self.try_fast(alpha, air.try_cp_max(h, speed)?) } else { self.try_slow(alpha, speed, at) }
     }
@@ -114,6 +132,17 @@ impl AnyAngle<'_> {
         Ok(c)
     }
 
+    /// The aerodynamics as a prediction reads them.
+    #[allow(clippy::too_many_arguments)]
+    pub fn try_read(&self, reading: Reading, above: bool, alpha: f64, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<Aero3, InputError> {
+        match reading {
+            Reading::Trial if !above => self.try_turned(above, alpha.max(self.tables.belly.first_angle()), alpha, h, speed, at, air),
+            // the speed counts for C_p,max only
+            Reading::Held if above => self.try_turned(above, alpha, alpha, h, speed.max(TABLES_MEET * at.speed_of_sound), at, air),
+            _ => self.try_aero(above, alpha, h, speed, at, air),
+        }
+    }
+
     pub fn area(&self, above: bool) -> f64 {
         self.tables.areas[usize::from(!above)]
     }
@@ -121,8 +150,14 @@ impl AnyAngle<'_> {
     /// `alpha`: the angle [deg] at which the coefficients are read and along which
     /// the force acts.
     pub fn try_aero(&self, above: bool, alpha: f64, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<Aero3, InputError> {
+        self.try_turned(above, alpha, alpha, h, speed, at, air)
+    }
+
+    /// Coefficients read at the angle `read`, force along `alpha` [deg].
+    #[allow(clippy::too_many_arguments)]
+    fn try_turned(&self, above: bool, read: f64, alpha: f64, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<Aero3, InputError> {
         check::positive("mass", self.mass)?;
-        let [cn, ca] = self.try_coefficients(above, alpha, h, speed, at, air)?;
+        let [cn, ca] = self.try_coefficients(above, read, h, speed, at, air)?;
         let a = alpha.to_radians();
         let (s, c) = (sin(a), cos(a));
         Ok(Aero3 { mass: self.mass, sref: self.area(above), cl: cn * c - ca * s, cd: cn * s + ca * c })

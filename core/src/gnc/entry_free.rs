@@ -4,7 +4,7 @@
 //! `entry_range`, in which angles change in no time, behind the same interface.
 
 use super::entry3d::{check_aero, check_state, deriv, ellipsoid_height, finite_state, runge_kutta_in_time, track_length, FlipPoint, State3, MAX_FLIGHT_TIME, PREDICTOR_STEP};
-use super::entry_any_angle::{AnyAngle, Programme};
+use super::entry_any_angle::{AnyAngle, Programme, Reading};
 use super::entry_body::TABLES_MEET;
 use super::entry_range::{Course, EntryBody, Leg};
 use super::entry_turn::{Swing, Turn};
@@ -151,7 +151,23 @@ impl Pose {
     }
 }
 
+/// A prediction to the flip.
+struct Along {
+    flip: FlipPoint,
+    pose: Pose,
+    /// The turn was still at an angle the table under Mach 5 does not have.
+    too_late: bool,
+}
+
 impl Limited<'_> {
+    /// Whether the change of the angle of attack comes too late for the table
+    /// under Mach 5 on the predicted flight: the prediction then read its first
+    /// angle, and the real flight ends with an error if it comes to that.
+    pub fn try_too_late(&self, s: &State3, pose: Pose, t: f64) -> Result<bool, InputError> {
+        self.check_start(s, t)?;
+        self.try_along(s, pose, t).map(|a| a.too_late)
+    }
+
     fn check(&self) -> Result<(), InputError> {
         self.course.check()?;
         check::finite_all("angles", &self.angles)?;
@@ -168,12 +184,12 @@ impl Limited<'_> {
     }
 
     /// One Runge–Kutta step without any jump inside.
-    fn try_smooth(&self, s: &State3, pose: &Pose, t: f64, dt: f64, off: AttitudeError) -> Result<State3, InputError> {
+    fn try_smooth(&self, s: &State3, pose: &Pose, t: f64, dt: f64, off: AttitudeError, reading: Reading) -> Result<State3, InputError> {
         let error = core::cell::Cell::new(None);
         let n = runge_kutta_in_time(s, dt, |s, x| {
             let h = ellipsoid_height(&s.r);
             let both = self.course.air.try_air(h).and_then(|at| {
-                let aero = self.body.try_aero(pose.above, self.alpha(pose, t + x).angle + off.alpha, h, s.v.norm(), &at, self.course.air)?;
+                let aero = self.body.try_read(reading, pose.above, self.alpha(pose, t + x).angle + off.alpha, h, s.v.norm(), &at, self.course.air)?;
                 check_aero(&aero)?;
                 Ok((aero, at.density))
             });
@@ -193,54 +209,76 @@ impl Limited<'_> {
     }
 
     /// Up to the crossing of Mach 5, if it falls inside `dt`; also the time flown.
-    fn try_to_crossing(&self, s: &State3, pose: &Pose, t: f64, dt: f64, off: AttitudeError) -> Result<(State3, bool, f64), InputError> {
+    /// A long step can go so far past it that the table above has no value: that
+    /// counts as past the crossing, which is then found; without one it is an error.
+    fn try_to_crossing(&self, s: &State3, pose: &Pose, t: f64, dt: f64, off: AttitudeError, reading: Reading) -> Result<(State3, bool, f64), InputError> {
         let part = |dt: f64| -> Result<(State3, bool), InputError> {
-            let n = self.try_smooth(s, pose, t, dt, off)?;
+            let n = self.try_smooth(s, pose, t, dt, off, reading)?;
             Ok((n, self.course.try_mach(&n)? >= TABLES_MEET))
         };
-        let (mut end, mut before, mut after) = (part(dt)?, 0.0, dt);
-        if end.1 == pose.above {
-            return Ok((end.0, end.1, dt));
+        let (mut end, mut before, mut after) = (part(dt), 0.0, dt);
+        match &end {
+            Ok(e) if e.1 == pose.above => return Ok((e.0, e.1, dt)),
+            Err(_) if !pose.above => return end.map(|e| (e.0, e.1, dt)),
+            _ => {}
         }
         for _ in 0..CROSSING_HALVINGS {
             let middle = 0.5 * (before + after);
-            let m = part(middle)?;
-            if m.1 == pose.above { before = middle } else { (after, end) = (middle, m) }
+            let m = part(middle);
+            if m.as_ref().is_ok_and(|m| m.1 == pose.above) { before = middle } else { (after, end) = (middle, m) }
         }
-        Ok((end.0, end.1, after))
+        end.map(|e| (e.0, e.1, after))
     }
 
-    fn try_fly(&self, s: &State3, mut pose: Pose, t: f64, dt: f64, off: AttitudeError) -> Result<(State3, Pose), InputError> {
+    fn try_fly(&self, s: &State3, mut pose: Pose, t: f64, dt: f64, off: AttitudeError, reading: Reading) -> Result<(State3, Pose), InputError> {
         let (mut s, mut now, end) = (*s, t, t + dt);
         while now < end {
             let until = pose.next_jump(now).min(end);
-            let (n, above, flown) = self.try_to_crossing(&s, &pose, now, until - now, off)?;
+            let (n, above, flown) = self.try_to_crossing(&s, &pose, now, until - now, off, reading)?;
             now = if flown == until - now { until } else { now + flown };
             (s, pose.above) = (n, above);
         }
         Ok((s, pose))
     }
 
-    /// Mach number at the end of a change that begins at `begin`, flown from the
-    /// state `s` at `t`.
-    fn try_mach_after_change(&self, s: &State3, pose: &Pose, t: f64, begin: f64) -> Result<(f64, State3, Pose), InputError> {
-        let (mut s, mut pose) = self.try_after(s, Pose { alpha: None, ..*pose }, t, begin - t)?;
-        let start = (s, Pose { alpha: Some(self.try_change_at(begin)?), ..pose });
-        pose = start.1;
-        let length = self.try_change_at(begin)?.end() - begin;
-        if self.belly_below < TABLES_MEET {
-            s = self.try_after(&s, pose, begin, length)?.0;
-            return Ok((self.course.try_mach(&s)?, start.0, start.1));
+    /// One step of a flight that only looks for the time at which a change of the
+    /// angle has to begin. A change that ends at Mach 5 keeps the table above it to
+    /// the end of the step: on which side it ends is what is asked, and the other
+    /// table has no small angles.
+    fn try_looking(&self, s: &State3, mut pose: Pose, t: f64, dt: f64) -> Result<(State3, Pose), InputError> {
+        if !pose.above || self.belly_below < TABLES_MEET {
+            return self.try_fly(s, pose, t, dt, AttitudeError::default(), Reading::Trial);
         }
-        // A change that ends at Mach 5 keeps the table above it: on which side of
-        // Mach 5 it ends is what is asked, and the other table has no small angles.
-        let (end, mut now) = (begin + length, begin);
+        let (mut s, mut now, end) = (*s, t, t + dt);
         while now < end {
-            let until = pose.next_jump(now).min(end).min(now + PREDICTOR_STEP);
-            s = self.try_smooth(&s, &pose, now, until - now, AttitudeError::default())?;
+            let until = pose.next_jump(now).min(end);
+            s = self.try_smooth(&s, &pose, now, until - now, AttitudeError::default(), Reading::Held)?;
             now = until;
         }
-        Ok((self.course.try_mach(&s)?, start.0, start.1))
+        pose.above = true;
+        Ok((s, pose))
+    }
+
+    /// How far above its Mach number a change that begins at `begin` ends, flown
+    /// from the state `s` at `t`; also the state when it begins. One that is too
+    /// late stops where that Mach number is passed: then less by what the rest of
+    /// the turn would still lose at the last deceleration.
+    fn try_margin(&self, s: &State3, pose: &Pose, t: f64, begin: f64) -> Result<(f64, State3, Pose), InputError> {
+        let (mut s, mut pose) = self.try_looking(s, Pose { alpha: None, ..*pose }, t, begin - t)?;
+        let change = self.try_change_at(begin)?;
+        pose.alpha = Some(change);
+        let start = (s, pose);
+        let (mut now, mut mach) = (begin, self.course.try_mach(&s)?);
+        loop {
+            let until = change.end().min(now + PREDICTOR_STEP);
+            (s, pose) = self.try_looking(&s, pose, now, until - now)?;
+            let after = self.course.try_mach(&s)?;
+            let per_second = ((mach - after) / (until - now)).max(0.0);
+            (now, mach) = (until, after);
+            if now >= change.end() || mach < self.belly_below {
+                return Ok((mach - self.belly_below - (change.end() - now) * per_second, start.0, start.1));
+            }
+        }
     }
 
     /// When the change has to begin so that it ends at its Mach number, between
@@ -250,7 +288,7 @@ impl Limited<'_> {
         let last = path.len() - 1;
         let mach = |begin: f64| {
             let i = path.partition_point(|p| p.0 <= begin).max(1) - 1;
-            self.try_mach_after_change(&path[i].1, &path[i].2, path[i].0, begin).map(|(m, s, p)| (m - self.belly_below, s, p))
+            self.try_margin(&path[i].1, &path[i].2, path[i].0, begin)
         };
         let length = self.try_change_at(0.0)?.end();
         // bracket: `late` ends below the Mach number, `early` above it
@@ -283,15 +321,17 @@ impl Limited<'_> {
     }
 
     /// Flies in steps of the prediction to the flip; the change of the angle of
-    /// attack comes where it has to. Also the pose at the flip.
-    fn try_along(&self, s0: &State3, pose: Pose, t0: f64) -> Result<(FlipPoint, Pose), InputError> {
+    /// attack comes where it has to.
+    fn try_along(&self, s0: &State3, pose: Pose, t0: f64) -> Result<Along, InputError> {
         let (mut s, mut pose, mut t, mut h) = (*s0, pose, t0, ellipsoid_height(&s0.r));
-        let mut range = 0.0;
+        let (mut range, mut too_late) = (0.0, false);
         let mut path = vec![(t, s, pose)];
         let mut ranges = vec![0.0];
         while t - t0 < MAX_FLIGHT_TIME {
             let dt = PREDICTOR_STEP;
-            let (n, then) = self.try_fly(&s, pose, t, dt, AttitudeError::default())?;
+            let waiting = pose.alpha.is_none();
+            let (n, then) = if waiting { self.try_looking(&s, pose, t, dt)? } else { self.try_fly(&s, pose, t, dt, AttitudeError::default(), Reading::Trial)? };
+            too_late |= !then.above && !waiting && self.alpha(&then, t + dt).angle < self.body.tables.belly.first_angle();
             if pose.alpha.is_none() && self.course.try_mach(&n)? < self.belly_below {
                 path.push((t + dt, n, then));
                 let (begin, state, with_change) = self.try_begin(&path)?;
@@ -306,7 +346,7 @@ impl Limited<'_> {
                 // linear in height inside the last step, as in entry_range
                 let f = ((h - self.course.h_flip) / (h - h_next)).clamp(0.0, 1.0);
                 let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
-                return Ok((FlipPoint { range: range + f * part, state, time: t - t0 + f * dt }, then));
+                return Ok(Along { flip: FlipPoint { range: range + f * part, state, time: t - t0 + f * dt }, pose: then, too_late });
             }
             (s, pose, h) = (n, then, h_next);
             range += part;
@@ -343,12 +383,12 @@ impl Motion for Limited<'_> {
         self.check_start(s, t)?;
         check::positive("dt", dt)?;
         check::finite_all("attitude error", [&error.alpha, &error.bank])?;
-        self.try_fly(s, pose, t, dt, error)
+        self.try_fly(s, pose, t, dt, error, Reading::Strict)
     }
 
     fn try_predict(&self, s: &State3, pose: Pose, t: f64) -> Result<FlipPoint, InputError> {
         self.check_start(s, t)?;
-        self.try_along(s, pose, t).map(|a| a.0)
+        self.try_along(s, pose, t).map(|a| a.flip)
     }
 
     /// Without a new change of the angle of attack: one that has to begin within
@@ -362,7 +402,7 @@ impl Motion for Limited<'_> {
         let (mut s, mut pose, mut flown) = (*s, pose, 0.0);
         while flown < time {
             let dt = (time - flown).min(PREDICTOR_STEP);
-            (s, pose) = self.try_fly(&s, pose, t + flown, dt, AttitudeError::default())?;
+            (s, pose) = self.try_fly(&s, pose, t + flown, dt, AttitudeError::default(), Reading::Trial)?;
             flown += dt;
         }
         Ok((s, pose))
@@ -374,7 +414,7 @@ impl Motion for Limited<'_> {
         if pose.alpha.is_some() {
             return Ok(pose);
         }
-        let ordered = self.try_along(s, pose, t)?.1.alpha;
+        let ordered = self.try_along(s, pose, t)?.pose.alpha;
         Ok(Pose { alpha: ordered.filter(|a| a.begin() < t + period), ..pose })
     }
 

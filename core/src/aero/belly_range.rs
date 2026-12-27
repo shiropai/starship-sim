@@ -74,6 +74,11 @@ impl BellyRange {
         Ok(Self { machs, alphas, tables })
     }
 
+    /// The smallest angle of attack [deg] it has.
+    pub fn first_angle(&self) -> f64 {
+        self.alphas[0]
+    }
+
     /// The table at the angle of attack `alpha` [deg].
     pub fn try_slice(&self, alpha: f64) -> Result<BellySlice, InputError> {
         let (j, f) = cell(&self.alphas, alpha, "angle of attack")?;

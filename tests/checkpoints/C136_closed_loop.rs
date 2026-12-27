@@ -31,6 +31,8 @@ mod entry_aero;
 mod entry_atm;
 #[path = "../support/entry_c50.rs"]
 mod entry_c50;
+#[path = "../support/entry_closed_batch.rs"]
+mod entry_closed_batch;
 #[path = "../support/entry_closed_cases.rs"]
 mod entry_closed_cases;
 #[path = "../support/entry_closed_flight.rs"]
@@ -55,7 +57,7 @@ use nalgebra::{Matrix3, Rotation3, Vector3};
 use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{ellipsoid_height, FlipPoint, State3};
-use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Programme};
+use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Programme, Reading as Table};
 use starship_core::gnc::entry_estimate::{Correction, Filter, Reader, Reading};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Instant, Limited, Motion};
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir};
@@ -69,6 +71,11 @@ fn world() -> &'static ClosedWorld {
 
 /// The closed loop with turns in no time and everything known.
 fn try_instant(mass: f64, a: &entry_given::Angles, place: Place, side: f64, goal: impl Fn(&Corridor) -> Goal, air: &dyn EntryAir) -> Result<Arrival, InputError> {
+    try_instant_seen(mass, a, place, side, goal, air, STEPS, &mut ())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn try_instant_seen(mass: f64, a: &entry_given::Angles, place: Place, side: f64, goal: impl Fn(&Corridor) -> Goal, air: &dyn EntryAir, steps: u32, watch: &mut dyn Watch) -> Result<Arrival, InputError> {
     let (w, e) = (world(), &world().entries);
     let body = AnyAngle { tables: &w.tables, mass, place, base_pressure: 0.0, correction: Correction::NONE };
     let motion = |k: Correction, air| {
@@ -79,9 +86,9 @@ fn try_instant(mass: f64, a: &entry_given::Angles, place: Place, side: f64, goal
     let onboard = |k: Correction| motion(k, &e.nominal as &dyn EntryAir);
     Mission {
         onboard, model: body, model_air: &e.nominal, truth: motion(Correction::NONE, air), truth_body: body, truth_air: air, h_flip: e.h_flip, start: e.start,
-        goal: goal(&corridor), corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps: STEPS, fixed_drift: None,
+        goal: goal(&corridor), corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps, fixed_drift: None,
     }
-    .try_fly(&mut ())
+    .try_fly(watch)
 }
 
 /// `Instant` never asks it.
@@ -202,19 +209,26 @@ fn across(cases: &[Case], check: impl Fn(&Case) + Sync) {
 }
 
 /// Flies the same orders of bank with either motion, everything known.
-fn follow<M: Motion>(m: &M, start: State3, orders: &[(f64, f64)], h_flip: f64) -> FlipPoint {
+fn follow<M: Motion>(m: &M, start: State3, orders: &[(f64, f64)], h_flip: f64, step: f64) -> FlipPoint {
     let (mut s, mut pose, mut t) = (start, m.try_start(&start, orders[0].1).unwrap(), 0.0);
     for (i, (at, sigma)) in orders.iter().enumerate() {
         assert_eq!(t, *at);
         pose = m.try_order(pose, t, *sigma).unwrap();
         let Some((until, _)) = orders.get(i + 1) else { return m.try_predict(&s, pose, t).unwrap() };
         pose = m.try_plan_angle(&s, pose, t, GUIDANCE_PERIOD).unwrap();
+        // the replay may come down before the last orders are given
+        let end = m.try_predict(&s, pose, t).unwrap();
+        if end.time <= until - t {
+            return end;
+        }
         while t < *until {
-            let dt = (until - t).min(0.1);
+            let dt = (until - t).min(step);
             (s, pose) = m.try_step(&s, pose, t, dt, AttitudeError::default()).unwrap();
             t = if dt == until - t { *until } else { t + dt };
         }
-        assert!(ellipsoid_height(&s.r) > h_flip);
+        if ellipsoid_height(&s.r) <= h_flip {
+            return end;
+        }
     }
     unreachable!()
 }
@@ -222,7 +236,7 @@ fn follow<M: Motion>(m: &M, start: State3, orders: &[(f64, f64)], h_flip: f64) -
 #[test]
 fn check_3_very_fast_turns_are_turns_in_no_time() {
     let (w, e) = (world(), &world().entries);
-    across(&ten()[..4], |c| {
+    across(&ten(), |c| {
         let mut kept = Kept::default();
         let c = Case { limit: 1e4, ..known(c) };
         let fast = w.try_fly(&c, &mut kept).unwrap();
@@ -232,14 +246,186 @@ fn check_3_very_fast_turns_are_turns_in_no_time() {
         let (angles, belly_below) = ([c.angles.first, c.angles.belly], c.angles.belly_below);
         let mut orders = kept.orders.clone();
         orders.dedup_by_key(|o| o.0);
-        let none = follow(&Instant { programme: Programme { body, angles, belly_below }, course }, e.start, &orders, e.h_flip);
+        let none = follow(&Instant { programme: Programme { body, angles, belly_below }, course }, e.start, &orders, e.h_flip, 0.1);
         let apart = |a: &State3, b: &State3| (a.r.normalize() - b.r.normalize()).norm() * WGS84_A;
-        let gaps = [1e4, 1e6, 1e8].map(|limit| apart(&follow(&Limited { body, course, angles, belly_below, limit }, e.start, &orders, e.h_flip).state, &none.state));
+        let gaps = [1e4, 1e6, 1e8].map(|limit| apart(&follow(&Limited { body, course, angles, belly_below, limit }, e.start, &orders, e.h_flip, 0.1).state, &none.state));
         println!("{}: same orders, 1e4, 1e6, 1e8 deg/s2: {gaps:.3?} m apart, allowed {:.1} m; 1e4 with its own guidance {:.2} m, {} and {} reversals", c.number, fast.allowed, apart(&fast.state, &loops.state), fast.reversals.len(), loops.reversals.len());
         assert!(gaps[2] < 0.1 * fast.allowed);
         // a turn lasts as 1 ÷ √a, and so goes the distance: a tenth for 100 times a
         assert!(gaps.windows(2).all(|g| (g[0] / g[1] - 10.0).abs() < 1.0));
     });
+}
+
+/// The turn of the bank that starts with every order: [from, to, seconds].
+fn turns(orders: &[(f64, f64)], limit: f64) -> Vec<[f64; 3]> {
+    let mut now = Turn::try_still(orders[0].1).unwrap();
+    orders.iter().map(|(t, sigma)| {
+        let from = now.at(*t);
+        now = Turn::try_new(from, *sigma, *t, limit.to_radians()).unwrap();
+        [from.angle, *sigma, now.end() - t]
+    }).collect()
+}
+
+/// For the supervisor (12/28-a): the ten flights of check 3 in detail, with the
+/// step halved. C136_OUT must be a new file.
+#[test]
+#[ignore = "writes a file for the review"]
+fn check_3_in_detail() {
+    const FAST: f64 = 1e4;
+    let out = std::env::var("C136_OUT").expect("C136_OUT");
+    assert!(!std::path::Path::new(&out).exists(), "{out} exists: not overwritten");
+    let (w, e) = (world(), &world().entries);
+    let rows = std::sync::Mutex::new(Vec::new());
+    across(&ten(), |c| {
+        let fly = |fast: bool, steps: u32| {
+            let mut kept = Kept::default();
+            let c = Case { limit: FAST, steps, ..known(c) };
+            let a = if fast { w.try_fly(&c, &mut kept) } else { try_instant_seen(c.mass, &c.angles, c.truth, c.side, |k| Goal::Point(k.along(&e.landing)), &e.truth, steps, &mut kept) }.unwrap();
+            (a, kept.orders)
+        };
+        let body = w.body(c, c.truth, Correction::NONE, true);
+        let course = Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip };
+        let (angles, belly_below) = ([c.angles.first, c.angles.belly], c.angles.belly_below);
+        let apart = |a: &State3, b: &State3| (a.r.normalize() - b.r.normalize()).norm() * WGS84_A;
+        let flown = [(true, STEPS), (true, 2 * STEPS), (false, STEPS), (false, 2 * STEPS)].map(|(f, n)| fly(f, n));
+        let mut same = flown[0].1.clone();
+        same.dedup_by_key(|o| o.0);
+        let again = |fast: bool, step: f64| if fast { follow(&Limited { body, course, angles, belly_below, limit: FAST }, e.start, &same, e.h_flip, step) } else { follow(&Instant { programme: Programme { body, angles, belly_below }, course }, e.start, &same, e.h_flip, step) }.state;
+        let replay = [again(true, 0.1), again(true, 0.05), again(false, 0.1), again(false, 0.05)];
+        let ends = [&flown[0].0.state, &flown[1].0.state, &flown[2].0.state, &flown[3].0.state];
+        let pairs = |s: [&State3; 4]| serde_json::json!({ "fast_minus_instant": apart(s[0], s[2]), "fast_minus_instant_half_step": apart(s[1], s[3]), "fast_step_halved": apart(s[0], s[1]), "instant_step_halved": apart(s[2], s[3]) });
+        let row = serde_json::json!({
+            "number": c.number, "angles": format!("{:?}", c.angles), "mass_kg": c.mass, "ends": flown.iter().map(|f| w.arrival(&f.0)).collect::<Vec<_>>(), "allowed_m": flown[0].0.allowed, "order_of_flights": ["fast", "fast, half step", "instant", "instant, half step"],
+            "own_guidance_m": pairs(ends), "same_orders_m": pairs([&replay[0], &replay[1], &replay[2], &replay[3]]),
+            "orders_t_s_bank_rad": flown.iter().map(|f| &f.1).collect::<Vec<_>>(), "reversals_s": flown.iter().map(|f| &f.0.reversals).collect::<Vec<_>>(),
+            "fast_turns_from_to_rad_seconds": turns(&same, FAST),
+        });
+        rows.lock().unwrap().push(row);
+    });
+    std::fs::write(out, serde_json::to_string(&*rows.lock().unwrap()).unwrap()).unwrap();
+}
+
+/// Ruling 117: a trial never ends the flight, and only trials read a table where
+/// it does not hold.
+#[test]
+fn the_first_prediction_has_a_result_for_every_programme() {
+    let (w, e) = (world(), &world().entries);
+    let cells: Vec<(Case, f64, f64)> = w.development()[..20].iter().step_by(2)
+        .flat_map(|c| LIMITS.into_iter().flat_map(move |limit| [0.0, 45.0, 90.0].map(|bank| (c.clone(), limit, bank)))).collect();
+    let late = std::sync::Mutex::new(Vec::new());
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| while let Some((c, limit, bank)) = cells.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                let body = w.body(c, c.truth, Correction::NONE, true);
+                let m = Limited { body, course: Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: *limit };
+                let pose = m.try_start(&e.start, bank.to_radians()).unwrap();
+                let flip = m.try_predict(&e.start, pose, 0.0).unwrap_or_else(|x| panic!("{:?} {limit} {bank}: {x:?}", c.angles));
+                assert!((ellipsoid_height(&flip.state.r) - e.h_flip).abs() < 1.0);
+                if m.try_too_late(&e.start, pose, 0.0).unwrap() {
+                    late.lock().unwrap().push(format!("{:?}, {limit} deg/s2, bank {bank}", c.angles));
+                }
+            });
+        }
+    });
+    let late = late.into_inner().unwrap();
+    println!("{} cells, too late to turn before Mach 5: {late:?}", cells.len());
+    assert!(cells.len() == 180 && late.is_empty(), "{late:?}");
+}
+
+#[test]
+fn only_trials_read_a_table_where_it_does_not_hold() {
+    let (w, e) = (world(), &world().entries);
+    let c = &w.development()[0];
+    let body = w.body(c, c.truth, Correction::NONE, true);
+    let air: &dyn EntryAir = &e.truth;
+    let (h, at) = (40e3, air.try_air(40e3).unwrap());
+    let read = |r, above, alpha, mach: f64| body.try_read(r, above, alpha, h, mach * at.speed_of_sound, &at, air);
+    // below Mach 5 at 28 deg: an error in flight, the first angle in a trial
+    assert!(read(Table::Strict, false, 28.0, 4.9).is_err() && read(Table::Trial, false, 28.0, 4.9).is_ok());
+    for alpha in [30.0, 45.0, 90.0] {
+        let (a, b) = (read(Table::Strict, false, alpha, 3.0).unwrap(), read(Table::Trial, false, alpha, 3.0).unwrap());
+        assert!(a.cl == b.cl && a.cd == b.cd);
+    }
+    // the table above Mach 5: held only while looking for the time, never otherwise
+    assert!(read(Table::Held, true, 64.0, 3.0).is_ok() && read(Table::Strict, true, 64.0, 3.0).is_err() && read(Table::Trial, true, 64.0, 3.0).is_err());
+    let (a, b) = (read(Table::Strict, true, 64.0, 7.0).unwrap(), read(Table::Held, true, 64.0, 7.0).unwrap());
+    assert!(a.cl == b.cl && a.cd == b.cd);
+    // past 90 deg: held for 10 deg, then nothing
+    assert!(read(Table::Strict, true, 100.0, 7.0).is_ok() && read(Table::Strict, true, 100.1, 7.0).is_err() && read(Table::Trial, false, 100.1, 3.0).is_err());
+    // a real step across Mach 5 that is still at 28 deg is an error
+    let slow = State3 { v: e.start.v.normalize() * (5.001 * at.speed_of_sound), r: e.start.r.normalize() * (e.start.r.norm() - ellipsoid_height(&e.start.r) + h) };
+    let m = Limited { body, course: Course { body: &UNUSED, air, env: ENV, h_flip: e.h_flip }, angles: [28.0, 90.0], belly_below: 5.0, limit: 0.01 };
+    let pose = m.try_start(&slow, 0.0).unwrap();
+    assert!(pose.above && m.try_step(&slow, pose, 0.0, 1.0, AttitudeError::default()).is_err() && m.try_predict(&slow, pose, 0.0).is_ok() && m.try_too_late(&slow, pose, 0.0).unwrap());
+}
+
+#[test]
+fn the_lists_of_flights_are_those_of_the_method() {
+    let w = world();
+    let (development, check) = (entry_closed_batch::development(w), entry_closed_batch::check(w));
+    let count = |all: &[entry_closed_batch::Listed], set: &str| all.iter().filter(|x| x.0 == set).count();
+    assert_eq!((development.len(), check.len()), (7_564, 5_200));
+    assert_eq!([("main", 1_800), ("0.01 deg/s2", 800), ("no attitude error", 800), ("everything known", 800), ("half step", 164)].map(|x| count(&development, &format!("development: {}", x.0)) - x.1), [0; 5]);
+    let sets: std::collections::BTreeSet<_> = check.iter().map(|x| x.0.clone()).collect();
+    assert!(sets.len() == 13 && sets.iter().all(|s| count(&check, s) == 400));
+    assert!(entry_closed_batch::starts_right(&development) && entry_closed_batch::starts_right(&check));
+    // no two of the same name; the seeds of the check are its own
+    for all in [&development, &check] {
+        assert_eq!(all.iter().map(|x| (x.0.clone(), x.1.number)).collect::<std::collections::BTreeSet<_>>().len(), all.len());
+    }
+    assert!(development.iter().all(|x| x.1.development && x.1.number < 1_800) && check.iter().all(|x| !x.1.development && (2_000..2_400).contains(&x.1.number)));
+    // inside the ranges, and from 28 deg only a change at Mach 5
+    for (c, parts) in &w.check {
+        let a = c.angles;
+        assert!([64.0, 28.0, 38.0].contains(&a.first) && (62.5..=90.0).contains(&a.belly) && (a.belly_below == 5.0 || (a.belly_below == 1.2 && a.first != 28.0)));
+        assert!([c.truth.above, c.truth.below].concat().iter().all(|p| (0.0..1.0).contains(p)) && c.side.abs() == 1.0 && parts.len() == 5);
+    }
+}
+
+#[test]
+fn a_file_of_another_program_is_refused() {
+    let (mine, other) = (entry_closed_batch::header(&"a".repeat(40)), entry_closed_batch::header(&"b".repeat(40)));
+    let row = serde_json::json!({ "set": "development: main", "number": 3, "seconds": 1.0, "rows": {} });
+    assert!(entry_closed_batch::kept("", &mine).unwrap().is_empty());
+    assert_eq!(entry_closed_batch::kept(&format!("{mine}\n{row}\n"), &mine).unwrap().len(), 1);
+    assert!(entry_closed_batch::kept(&format!("{other}\n{row}\n"), &mine).is_err());
+}
+
+fn from_environment(name: &str) -> String {
+    std::env::var(name).unwrap_or_else(|_| panic!("{name}"))
+}
+
+const THREADS: usize = 8;
+/// 12 h: a longer run has to be shown to the supervisor first (ruling 117).
+const LONGEST: u64 = 12 * 3600;
+
+fn fly_list(flights: &[entry_closed_batch::Listed]) {
+    let begun = std::time::Instant::now();
+    let missing = entry_closed_batch::run(world(), &from_environment("C136_RUN"), &entry_closed_batch::header(&from_environment("C136_COMMIT")), flights, THREADS, LONGEST);
+    println!("{} flights asked for, {missing} missing, {:?}", flights.len(), begun.elapsed());
+    assert_eq!(missing, 0, "the list is not finished");
+}
+
+/// 20 flights for the time only: every 91st of the first line.
+#[test]
+#[ignore = "timing: after the review of the program, or when allowed"]
+fn twenty_flights_for_the_time() {
+    fly_list(&entry_closed_batch::development(world())[..1_800].iter().step_by(91).cloned().collect::<Vec<_>>());
+}
+
+#[test]
+#[ignore = "development flights: only after the review of the program"]
+fn all_development_flights() {
+    fly_list(&entry_closed_batch::development(world()));
+}
+
+/// Once, when the rules are final.
+#[test]
+#[ignore = "formal run: only once the rules are final"]
+fn all_check_flights() {
+    assert!(entry_closed_cases::RULES_ARE_FINAL, "the rules are not final");
+    fly_list(&entry_closed_batch::check(world()));
 }
 
 fn swinging(t: f64) -> Angles {
@@ -248,31 +434,40 @@ fn swinging(t: f64) -> Angles {
     Angles { above: true, alpha: swing(60.0, 25.0, 0.7, 0.3), bank: swing(0.2, 1.1, 0.5, 1.0) }
 }
 
-#[test]
-fn check_9_the_moment_changes_the_angular_momentum() {
+/// The moment against the numerical derivative of the angular momentum, with the
+/// velocity turning at a fixed rate in space [rad/s].
+fn moment_is_the_derivative(turning: Vector3<f64>) {
     let inertia = Matrix3::new(2.4e6, 0.0, 6.5e5, 0.0, 6.5e7, 0.0, 6.5e5, 0.0, 6.4e7);
-    // Body axes in space: the velocity stays along X, the bank turns about it,
+    // Body axes in space: the velocity begins along X, the bank turns about it,
     // the angle of attack about the body's own y.
     let body = |t: f64| {
         let a = swinging(t);
-        Rotation3::from_axis_angle(&Vector3::x_axis(), a.bank.angle) * Rotation3::from_axis_angle(&Vector3::y_axis(), a.alpha.angle.to_radians())
+        Rotation3::new(turning * t) * Rotation3::from_axis_angle(&Vector3::x_axis(), a.bank.angle) * Rotation3::from_axis_angle(&Vector3::y_axis(), a.alpha.angle.to_radians())
     };
-    let momentum = |t: f64| body(t) * (inertia * rates(&swinging(t)).0);
+    let carried = |t: f64| body(t).inverse() * turning;
+    let momentum = |t: f64| body(t) * (inertia * rates(&swinging(t), &carried(t)).0);
     for i in 0..40 {
         let (t, d) = (0.37 * f64::from(i), 1e-4);
         // the velocity in the body
-        let v = body(t).inverse() * Vector3::x();
+        let v = body(t).inverse() * (Rotation3::new(turning * t) * Vector3::x());
         let alpha = swinging(t).alpha.angle.to_radians();
         assert!((v - Vector3::new(alpha.cos(), 0.0, alpha.sin())).norm() < 1e-12);
         let slope = (momentum(t - 2.0 * d) - momentum(t + 2.0 * d) + (momentum(t + d) - momentum(t - d)) * 8.0) / (12.0 * d);
-        let moment = turning_moment(&inertia, &swinging(t));
+        let moment = turning_moment(&inertia, &swinging(t), &carried(t));
         assert!((body(t).inverse() * slope - moment).norm() / moment.norm() < 1e-6, "{t}");
     }
+}
+
+#[test]
+fn check_9_the_moment_changes_the_angular_momentum() {
+    moment_is_the_derivative(Vector3::zeros());
+    moment_is_the_derivative(Vector3::new(0.02, -0.05, 0.03));
+    let none = Vector3::zeros();
     let still = |alpha: f64| Angles { above: true, alpha: rest(alpha), bank: rest(0.4) };
     let diagonal = Matrix3::from_diagonal(&Vector3::new(2.0, 60.0, 61.0));
-    let pitch = turning_moment(&diagonal, &Angles { alpha: Swing { acceleration: 3.0, ..rest(50.0) }, ..still(50.0) });
+    let pitch = turning_moment(&diagonal, &Angles { alpha: Swing { acceleration: 3.0, ..rest(50.0) }, ..still(50.0) }, &none);
     assert!((pitch - Vector3::new(0.0, 60.0 * 3f64.to_radians(), 0.0)).norm() < 1e-12);
-    let roll = turning_moment(&diagonal, &Angles { bank: Swing { angle: 0.4, rate: 0.5, acceleration: 0.1 }, ..still(0.0) });
+    let roll = turning_moment(&diagonal, &Angles { bank: Swing { angle: 0.4, rate: 0.5, acceleration: 0.1 }, ..still(0.0) }, &none);
     assert!((roll - Vector3::new(0.2, 0.0, 0.0)).norm() < 1e-12);
 }
 
@@ -341,7 +536,7 @@ fn the_cases_are_those_of_the_method() {
     let all = w.development();
     assert_eq!((all.len(), w.masses().len(), all.iter().step_by(11).count(), all.iter().step_by(91).count()), (1_800, 10, 164, 20));
     assert!(all.iter().enumerate().all(|(i, c)| c.number == i && c.limit == JUDGED));
-    assert!(w.arrangements.len() == 12 && w.arrangements.iter().all(|a| a.1.len() == 4));
+    assert!(w.arrangements.len() == 12 && w.arrangements.iter().all(|a| a.1.len() == 5));
     // every programme and both sides are among the flights chosen by every 11th and every 91st
     for step in [11, 91] {
         for (side, programme) in [1.0, -1.0].into_iter().flat_map(|s| (0..10).map(move |p| (s, p))) {
@@ -349,7 +544,7 @@ fn the_cases_are_those_of_the_method() {
         }
     }
     let row = w.row(&known(&all[0]));
-    assert!(row["error"].is_null() && row["result"]["distance_m"].is_f64() && row["along"]["bands"].as_array().unwrap().len() >= 3 && row["along"]["arrangements"] == 4, "{row:#}");
+    assert!(row["error"].is_null() && row["result"]["distance_m"].is_f64() && row["along"]["bands"].as_array().unwrap().len() >= 3 && row["along"]["arrangements"] == 5, "{row:#}");
     // cases for the check may not fly yet
     assert!(w.try_fly(&Case { development: false, ..all[0].clone() }, &mut ()).is_err());
 }
