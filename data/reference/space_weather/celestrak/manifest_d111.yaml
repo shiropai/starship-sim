@@ -1,0 +1,18 @@
+# D-111 (C44, C105): CelesTrak space-weather rows of every data/entry.yaml space_weather
+# msis_day, downloaded the same day as the GFZ file of ../gfz/manifest_d111.yaml, to compare
+# CelesTrak's F10.7_OBS_CENTER81 with the 81-day mean recomputed from GFZ
+# (data/reports/c44_gfz_compare.json, d111.flights). The whole file is not in git; the rows
+# are copied verbatim to sw_rows_d111.csv. entry.yaml takes its values from GFZ, not from here.
+file:
+  url: https://celestrak.org/SpaceData/SW-All.csv
+  publisher: "CelesTrak (T.S. Kelso); Kp/Ap from GFZ Potsdam, F10.7 from NRC Canada (Penticton)"
+  downloaded_utc: "2026-12-25T02:16:00Z"
+  http_last_modified: "Fri, 25 Dec 2026 01:31:28 GMT"
+  http_etag: '"71caa5a9f94dd1:0"'
+  bytes: 2898639
+  sha256: aa5fe34832103cc926ec0523addb332b8c507595155c3320d65ba5fea951a2b3
+  columns_used: "DATE, AP_AVG, F10.7_OBS, F10.7_DATA_TYPE (OBS observed, INT interpolated, PRD predicted), F10.7_OBS_CENTER81"
+rows_file: sw_rows_d111.csv
+rows_sha256: a48bdddc3a9d13285120f18eaad0c6bbd56d6239f9ee5252fa0515168f47270a
+days: [2025-01-16, 2025-03-06, 2025-05-27, 2025-08-26, 2025-08-27, 2025-10-13, 2025-10-14, 2026-05-22, 2026-07-24, 2026-09-28, 2026-11-14]
+gap_days_in_this_download: "F10.7_DATA_TYPE INT (interpolated by CelesTrak) on 2025-02-12, 2025-02-17 and 2026-05-09, the days the GFZ file gives -1; they fall in the windows of Flights 7, 8 (first two) and 12 (third), so CelesTrak's CENTER81 of those flight days includes interpolated values."

@@ -12,12 +12,12 @@
 //!    settings leaves the guidance answer's bits alone; changing the nominal
 //!    day changes the guidance bank angle (counterexample).
 //! 3. Each flight day's F10.7, 81-day F10.7 and Ap in data/entry.yaml are
-//!    sourced and equal the CelesTrak SW-All rows copied to
-//!    data/reference/space_weather/celestrak_sw_rows.csv (MSIS wants the
-//!    previous day's F10.7_OBS, the 81-day F10.7_OBS_CENTER81 and the daily
-//!    AP_AVG of the entry day; NRLMSISE-00 Fortran header, as cited in
-//!    entry.yaml). Flight 15's 81-day mean uses the observed days only
-//!    (sw_rows_d104.csv, D-104 review 1).
+//!    sourced from GFZ and equal the GFZ rows copied to
+//!    data/reference/space_weather/gfz/kp_ap_f107_rows_d111.csv (D-111): MSIS
+//!    wants the previous day's observed F10.7, the 81-day mean observed F10.7
+//!    centred on the entry day (here every one of the 81 days is observed;
+//!    compared to the value's one printed decimal) and the daily Ap of the
+//!    entry day (NRLMSISE-00 Fortran header, as cited in entry.yaml).
 //! 4. Bad settings or altitudes are errors, not numbers.
 //!
 //! The vehicle numbers below are test inputs 【推導】 (only the comparisons
@@ -109,55 +109,60 @@ fn c105_entry_guidance_and_truth_are_separate() {
     assert_ne!(bank_other, bank);
 }
 
-/// Mean F10.7_OBS over the observed (OBS) days of Flight 15's 81-day window
-/// (data/reference/space_weather/celestrak/sw_rows_d104.csv, D-104).
-fn observed_mean_f15() -> f64 {
-    let csv = std::fs::read_to_string(format!("{}/../data/reference/space_weather/celestrak/sw_rows_d104.csv", env!("CARGO_MANIFEST_DIR"))).unwrap();
-    let mut rows = csv.lines().map(|l| l.split(',').collect::<Vec<_>>());
-    let head = rows.next().unwrap();
+/// GFZ rows (D-111) by date: (observed F10.7, daily Ap).
+fn gfz_rows() -> std::collections::BTreeMap<String, (f64, f64)> {
+    let csv = std::fs::read_to_string(format!("{}/../data/reference/space_weather/gfz/kp_ap_f107_rows_d111.csv", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let mut lines = csv.lines().filter(|l| !l.is_empty() && !l.starts_with('#'));
+    let head: Vec<&str> = lines.next().unwrap().split(',').collect();
     let col = |name: &str| head.iter().position(|h| *h == name).unwrap();
-    let observed: Vec<f64> = rows.filter(|r| r[col("F10.7_DATA_TYPE")] == "OBS").map(|r| r[col("F10.7_OBS")].parse().unwrap()).collect();
-    observed.iter().sum::<f64>() / observed.len() as f64
+    lines
+        .map(|l| {
+            let r: Vec<&str> = l.split(',').collect();
+            (r[col("date")].to_string(), (r[col("F107obs")].parse().unwrap(), r[col("Ap")].parse().unwrap()))
+        })
+        .collect()
+}
+
+/// Calendar date `n` days after `(y, m, d)` (proleptic Gregorian; Hinnant's
+/// civil_from_days), as "YYYY-MM-DD".
+fn shift(y: i32, m: u32, d: u32, n: i64) -> String {
+    let (yy, mm) = (if m <= 2 { i64::from(y) - 1 } else { i64::from(y) }, i64::from(m));
+    let era = yy.div_euclid(400);
+    let yoe = yy - era * 400;
+    let doy = (153 * (if mm > 2 { mm - 3 } else { mm + 9 }) + 2) / 5 + i64::from(d) - 1;
+    let z = era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468 + n + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let dd = doy - (153 * mp + 2) / 5 + 1;
+    let mm = if mp < 10 { mp + 3 } else { mp - 9 };
+    let yy = yoe + era * 400 + i64::from(mm <= 2);
+    format!("{yy:04}-{mm:02}-{dd:02}")
 }
 
 #[test]
 fn c105_entry_indices_are_sourced() {
     let e = yaml("data/entry.yaml");
-    let csv = std::fs::read_to_string(format!("{}/../data/reference/space_weather/celestrak_sw_rows.csv", env!("CARGO_MANIFEST_DIR"))).unwrap();
-    let mut lines = csv.lines();
-    let head: Vec<&str> = lines.next().unwrap().split(',').collect();
-    let col = |name: &str| head.iter().position(|h| *h == name).unwrap();
-    let rows: Vec<Vec<String>> = lines.map(|l| l.split(',').map(String::from).collect()).collect();
-    let row = |date: &str| rows.iter().find(|r| r[0] == date).unwrap_or_else(|| panic!("no CSV row for {date}")).clone();
+    let g = gfz_rows();
+    let row = |date: &str| *g.get(date).unwrap_or_else(|| panic!("no GFZ row for {date}"));
     for f in FLIGHTS {
         let sw = &e["space_weather"][f];
         for k in ["f107", "f107a", "ap"] {
             assert_eq!(sw[k]["status"].as_str(), Some("sourced"), "{f}.{k}");
             let src: Vec<&str> = sw[k]["sources"].as_sequence().unwrap().iter().map(|s| s.as_str().unwrap()).collect();
-            assert!(src.contains(&"CELESTRAK_SW"), "{f}.{k} sources {src:?}");
+            assert!(src.contains(&"GFZ_KP_AP_F107"), "{f}.{k} sources {src:?}");
         }
         let (date, (y, m, d)) = msis_day(f);
-        // Day before the entry day.
-        let (py, pm, pd) = if d > 1 {
-            (y, m, d - 1)
-        } else if m > 1 {
-            let dim = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-            let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
-            (y, m - 1, dim[(m - 2) as usize] + u32::from(leap && m - 1 == 2))
-        } else {
-            (y - 1, 12, 31)
-        };
-        let prev = format!("{py:04}-{pm:02}-{pd:02}");
+        let prev = shift(y, m, d, -1);
         let v = |k: &str| sw[k]["value"].as_f64().unwrap();
-        let num = |r: &Vec<String>, c: &str| r[col(c)].parse::<f64>().unwrap();
-        assert_eq!(v("f107"), num(&row(&prev), "F10.7_OBS"), "{f}: F10.7 of {prev}");
-        if f == "flight15" {
-            // D-104 review 1: mean over the observed days of the window, to its one printed decimal.
-            assert_eq!(v("f107a"), (observed_mean_f15() * 10.0).round() / 10.0, "{f}: observed 81-day F10.7");
-        } else {
-            assert_eq!(v("f107a"), num(&row(&date), "F10.7_OBS_CENTER81"), "{f}: 81-day F10.7 of {date}");
-        }
-        assert_eq!(v("ap"), num(&row(&date), "AP_AVG"), "{f}: Ap of {date}");
+        assert_eq!(v("f107"), row(&prev).0, "{f}: F10.7 of {prev}");
+        let window: Vec<f64> = (-40..=40).map(|n| row(&shift(y, m, d, n)).0).collect();
+        assert!(window.iter().all(|x| *x > 0.0), "{f}: a day of the window has no observed F10.7");
+        let mean = window.iter().sum::<f64>() / 81.0;
+        assert_eq!(v("f107a"), (mean * 10.0).round() / 10.0, "{f}: 81-day observed F10.7 centred on {date}");
+        assert_eq!(v("ap"), row(&date).1, "{f}: Ap of {date}");
     }
 }
 
