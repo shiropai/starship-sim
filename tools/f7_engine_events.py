@@ -40,6 +40,15 @@ def frames(video, x, y, w, h, ss=None, t=None):
     return a.reshape(-1, h, w)
 
 
+def clock_ticks(video):
+    """The frames of the clock text and the video times of its ticks (see clock_fit)."""
+    m = frames(video, 860, 955, 200, 40) > 200
+    d = np.r_[0, (m[1:] != m[:-1]).sum((1, 2))]
+    w = int(0.35 * FPS)
+    ticks = np.array([k for k in range(len(d)) if d[k] >= 100 and d[k] == d[max(0, k - w):k + w + 1].max()]) / FPS
+    return m, ticks
+
+
 def clock_fit(video, r0):
     """Mission-time map T = alpha + beta * t_video from the clock ticks.
 
@@ -51,10 +60,7 @@ def clock_fit(video, r0):
     assuming a truncating clock, and T is fitted by least squares over the
     whole section (the video time base runs 1000/1001 slower than the clock,
     so a single phase would drift 0.2 s over 220 s)."""
-    m = frames(video, 860, 955, 200, 40) > 200
-    d = np.r_[0, (m[1:] != m[:-1]).sum((1, 2))]
-    w = int(0.35 * FPS)
-    ticks = np.array([k for k in range(len(d)) if d[k] >= 100 and d[k] == d[max(0, k - w):k + w + 1].max()]) / FPS
+    m, ticks = clock_ticks(video)
     gaps = np.diff(ticks)
     n = np.r_[0, np.cumsum(np.rint(gaps))]
     # Review 17 R17-2: drop second jumps whose residual exceeds 3 sigma

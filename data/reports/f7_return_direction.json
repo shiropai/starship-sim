@@ -1,124 +1,125 @@
 {
  "label": "read from the webcast overlay; one vertical plane assumed; not validated",
  "answer": "read",
- "pitch_deg": 2.5156880297875213,
- "sigma_deg": 0.3014287934231858,
+ "pitch_deg": 2.2659279471881835,
+ "sigma_deg": 0.3258927939804258,
  "parts": {
   "whole": {
    "from_s": 166.48,
    "to_s": 207.13000000000002,
-   "pitch_deg": 2.5156880297875213,
-   "sigma_deg": 0.3014287934231858,
+   "pitch_deg": 2.2659279471881835,
+   "sigma_deg": 0.3258927939804258,
    "used": true,
    "crossings": 19,
-   "thrust_over_mass_mps2": 37.42018708795175,
+   "thrust_over_mass_mps2": 37.20307100854882,
    "climb_and_flat_speed_mps": [
-    635.2715301035196,
-    1064.2278536508784
+    640.5776823976876,
+    1064.9471006487345
    ],
-   "left_height_m": 56.18915797356215,
-   "left_speed_mps": 11.546643499677598
+   "left_height_m": 59.00164922253209,
+   "left_speed_mps": 12.230066665423243
   },
   "first half": {
    "from_s": 166.48,
    "to_s": 186.805,
-   "pitch_deg": 11.9392694290775,
-   "sigma_deg": 0.8406101214105924,
+   "pitch_deg": 11.983661403303335,
+   "sigma_deg": 0.855676712906014,
    "used": true,
    "crossings": 11,
-   "thrust_over_mass_mps2": 23.354205184648308,
+   "thrust_over_mass_mps2": 22.12291731630238,
    "climb_and_flat_speed_mps": [
-    570.5697985338351,
-    1063.7781921449402
+    573.1499817924355,
+    1063.6990472801472
    ],
-   "left_height_m": 140.7017179800881,
-   "left_speed_mps": 7.276960904176688
+   "left_height_m": 143.17788339317158,
+   "left_speed_mps": 7.57133102868588
   },
   "second half": {
    "from_s": 186.805,
    "to_s": 207.13000000000002,
-   "pitch_deg": -1.7373515731894942,
-   "sigma_deg": 2.2704447265595165,
+   "pitch_deg": -2.126461602930591,
+   "sigma_deg": 2.079342845066874,
    "used": true,
    "crossings": 8,
-   "thrust_over_mass_mps2": 26.742922581468775,
+   "thrust_over_mass_mps2": 26.797040608771187,
    "climb_and_flat_speed_mps": [
-    495.1690278562878,
-    284.8000664554065
+    497.7903168875601,
+    284.895846436977
    ],
-   "left_height_m": 48.90859297359945,
-   "left_speed_mps": 0.207744360735595
+   "left_height_m": 44.228555843339784,
+   "left_speed_mps": 0.22406207246794257
   }
  },
  "halves_apart_deg": [
-  -13.676621002266995,
-  2.4210627072795634
+  -14.110123006233927,
+  2.2485215819156465
  ],
  "one_direction": "no: the direction changes",
  "engines": {
   "video": "f7_return_1080.mp4",
   "clock": {
-   "alpha": 148.31068049819635,
-   "beta": 1.0035262531947755,
    "ticks": 252,
-   "expected_ticks": 252.2,
-   "missing_or_extra": 0,
-   "gap_min_s": 0.367,
-   "gap_max_s": 2.369,
-   "rejected_3sigma": 0,
-   "resid_rms_s": 0.289,
-   "resid_max_s": 0.609
+   "rms_s": 0.08287803103165056,
+   "most_s": 0.5962000000000103,
+   "jumps_at_s": [
+    359.0
+   ]
   },
   "dots": 33,
   "changes": [
    {
     "from": 33,
     "to": 3,
-    "t_plus_s": 154.89,
+    "t_plus_s": 155.12,
     "fade_s": 1.4
    },
    {
     "from": 3,
     "to": 12,
-    "t_plus_s": 165.07,
+    "t_plus_s": 165.26,
     "fade_s": 1.2
    },
    {
     "from": 12,
     "to": 3,
-    "t_plus_s": 208.26,
+    "t_plus_s": 208.3,
     "fade_s": 0.23
    },
    {
     "from": 3,
     "to": 0,
-    "t_plus_s": 218.54,
+    "t_plus_s": 218.55,
     "fade_s": 0.2
    },
    {
     "from": 0,
     "to": 13,
-    "t_plus_s": 391.72,
+    "t_plus_s": 392.12,
     "fade_s": 1.2
    },
    {
     "from": 13,
     "to": 3,
-    "t_plus_s": 397.95,
+    "t_plus_s": 398.32,
     "fade_s": 0.23
    }
   ],
   "any lit for a second or more": [
    {
-    "from_s": 148.31068049819635,
-    "to_s": 218.52731208160947,
+    "from_s": 148.5618333333333,
+    "to_s": 218.5317333333333,
     "most_lit": 33
    },
    {
-    "from_s": 391.54082442853155,
-    "to_s": 402.3227773946064,
+    "from_s": 391.9327666666667,
+    "to_s": 402.6768333333333,
     "most_lit": 13
    }
   ]
+ },
+ "before_the_clock_was_corrected": {
+  "whole": 2.5156880297875213,
+  "first half": 11.9392694290775,
+  "second half": -1.7373515731894942
  }
 }

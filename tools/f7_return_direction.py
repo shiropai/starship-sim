@@ -21,6 +21,7 @@ import numpy as np
 FPS = 30000 / 1001
 BURN = (165.28, 208.33)         # s: 3 -> 12 and 12 -> 3 engines (data/reports/f7_engine_events.json)
 ALL_LIT = 152.0                 # s: a moment with all 33 engines lit, for the places of the icons
+NEAR, JUMP = 10, 0.5            # ticks on either side, and s, that show a jump of the broadcast
 MARGIN = 1.2                    # s: the icons fade that long; left out at both ends
 PARTS = {'whole': (0.0, 1.0), 'first half': (0.0, 0.5), 'second half': (0.5, 1.0)}
 SPEED_EVERY = 0.5               # s: the shown speeds are averaged over that long
@@ -40,12 +41,30 @@ def digits(path):
     return int(out) if out.isdigit() else None
 
 
+def clock(events, video, clock0, frames):
+    """(mission time of every frame, how far the ticks lie from it, places where the broadcast jumps). Correction made after the first reading: this
+    section leaves out a second near T+355 s, so one straight line (f7_engine_events.clock_fit) is wrong. The video itself runs evenly: between two
+    jumps mission time - video time is constant, the median of the ticks there."""
+    _, ticks = events.clock_ticks(video)
+    shown = clock0 + 1 + np.r_[0, np.cumsum(np.rint(np.diff(ticks)))]
+    ahead, after = shown - ticks, []
+    for i in range(NEAR, len(ticks) - NEAR):
+        if abs(np.median(ahead[i:i + NEAR]) - np.median(ahead[i - NEAR:i])) > JUMP and (not after or i - after[-1] > NEAR):
+            after.append(i)
+    # the jump lies where the step between neighbouring ticks is largest
+    cuts = [max(range(max(1, i - NEAR), min(len(ticks), i + NEAR)), key=lambda j: abs(ahead[j] - ahead[j - 1])) for i in after]
+    seconds, left, times = np.arange(frames) / FPS, [], np.zeros(frames)
+    for a, b in zip([0, *cuts], [*cuts, len(ticks)]):
+        offset = float(np.median(ahead[a:b]))
+        left += list(ahead[a:b] - offset)
+        times[seconds >= (ticks[a] if a else 0.0)] = offset
+    return times + seconds, {'ticks': len(ticks), 'rms_s': float(np.std(left)), 'most_s': float(np.max(np.abs(left))), 'jumps_at_s': [float(shown[c]) for c in cuts]}
+
+
 def read(video, clock0):
-    """Speed [km/h] and height [km] of every frame, on the mission clock of f7_engine_events.clock_fit."""
+    """Speed [km/h] and height [km] of every frame, on the mission clock."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import f7_engine_events as events
-    fit = events.clock_fit(video, clock0)
-    alpha, beta = fit['alpha'], fit['beta']
     with tempfile.TemporaryDirectory() as tmp:
         for name, (w, h, x, y) in CROPS.items():
             (Path(tmp) / name).mkdir()
@@ -53,20 +72,19 @@ def read(video, clock0):
         frames = sorted((Path(tmp) / 'speed').glob('*.png'))
         with ThreadPoolExecutor(8) as pool:
             found = {name: list(pool.map(digits, [Path(tmp) / name / f.name for f in frames])) for name in CROPS}
-    times = [alpha + beta * i / FPS for i in range(len(frames))]
-    return {'video': Path(video).name, 'clock': fit, 'columns': 'T s, speed km/h, height km', 'rows': [[round(t, 4), v, h] for t, v, h in zip(times, found['speed'], found['altitude'])]}
+    times, fit = clock(events, video, clock0, len(frames))
+    return {'video': Path(video).name, 'clock': fit, 'columns': 'T s, speed km/h, height km', 'rows': [[round(float(t), 4), v, h] for t, v, h in zip(times, found['speed'], found['altitude'])]}
 
 
 def engines(video, clock0):
     """Lit booster icons from the video: the changes f7_engine_events finds, and every stretch of a second or more with any icon lit."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import f7_engine_events as events
-    clock = events.clock_fit(video, clock0)
     stack = events.frames(video, 20, 900, 180, 170)
+    times, fit = clock(events, video, clock0, len(stack))
     # all 33 burn until T+155.14 s
-    dots = events.centres(stack[round((ALL_LIT - clock['alpha']) / clock['beta'] * FPS)])
+    dots = events.centres(stack[int(np.searchsorted(times, ALL_LIT))])
     counts = events.lit_counts(stack, dots)
-    times = clock['alpha'] + clock['beta'] * np.arange(len(counts)) / FPS
     burning, i = [], 0
     while i < len(counts):
         j = i
@@ -75,7 +93,7 @@ def engines(video, clock0):
         if (j - i) / FPS >= 1.0:
             burning.append({'from_s': times[i], 'to_s': times[j - 1], 'most_lit': int(counts[i:j].max())})
         i = max(j, i + 1)
-    return {'video': Path(video).name, 'clock': clock, 'dots': len(dots), 'changes': events.transitions(counts, lambda t: clock['alpha'] + clock['beta'] * t), 'any lit for a second or more': burning}
+    return {'video': Path(video).name, 'clock': fit, 'dots': len(dots), 'changes': events.transitions(counts, lambda t: float(np.interp(t * FPS, np.arange(len(times)), times))), 'any lit for a second or more': burning}
 
 
 def speeds(rows):
