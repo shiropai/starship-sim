@@ -2,23 +2,31 @@
 //! calculation (docs/findings/C111_ascent_control_method.md, sections 5.2 and
 //! 5.3; rulings 103, 109, 110). Made-up stack only.
 //!
-//! Pass (fixed before the first run):
+//! Pass (fixed before the first run; 3 to 5 and 8 to 10 after ruling 111):
 //!  1. the winds of stage 2 are four days, none of them held out, and four sides;
 //!     each side blows where its name says; every label is read back;
 //!  2. a run that was stopped and completed gives the same rows as one run in one
 //!     go; a file of another run, a job twice or a missing job is refused, a last
 //!     line cut off is flown again;
-//!  3. draws are different, never a chosen gust, the same for the same seed, and
-//!     reach every group; `just_missed` takes the first gust left out of the
-//!     base cases that pass with least room;
+//!  3. draws are different, never a gust that was flown, the same for the same
+//!     seed, half thick ones of groups without all heights, half thin ones; the
+//!     near misses are the thin gust at the worst height and the first height left
+//!     out, of the base cases that pass with least room;
 //!  4. hand-written rows: a gust that fails where the chosen ones pass voids the
 //!     choice, one that fails where a chosen one fails does not;
-//!  5. hand-written rows: one end is allowed only when every score, every margin
-//!     and all that fail lie at it, a tie at the last place counts, and without
-//!     margins never;
+//!  5. hand-written rows: one end is named only when every score, every margin
+//!     and all that fail lie at it, a tie at the last place counts, without margins
+//!     never, and a formal run may not use it; a flight that failed takes no place
+//!     in any ranking; the other end is held against its twin;
 //!  6. a worst flight flown again is the same; the made-up mass table, a straight
 //!     line, changes nothing when made finer (1e-9), and another table is seen;
-//!  7. the made-up plan runs through: rows, draws, reported winds.
+//!  7. the made-up plan runs through: rows, draws, reported winds;
+//!  8. all other heights are flown exactly when the chosen four pass and a share
+//!     reaches 0.4;
+//!  9. the case the rule of ruling 103 missed is not missed;
+//! 10. a result file of another plan, commit or number, a stage missing or twice,
+//!     and a file that lacks a row or has one too many are refused.
+//! `every_gust_flown` (ignored) flies all 44 gusts for the table in section 5.3.
 //! NOT covered: Starship (no gains yet), linear margins (D-116).
 
 #[path = "../support/ascent_cases.rs"]
@@ -49,7 +57,8 @@ mod stack_aero;
 use ascent_checks::*;
 use ascent_formal_plan::{base_cases, Formal};
 use ascent_made_up_plan::MadeUp;
-use ascent_rows::{gust_cases, share_of, try_rows, Plan};
+use ascent_rows::{extends, gust_cases, passed, score, share_of, thick_gusts, tightness, try_rows, try_severities, Plan, EXTEND_FROM};
+use ascent_screen::{choose, try_path};
 use ascent_wind::{blows_towards, stage_two_winds, Wind};
 use ascent_work::{run, try_all, try_kept, Done, MOST_HOURS, MOST_THREADS};
 use serde_json::{json, Value};
@@ -108,38 +117,67 @@ fn a_stopped_run_can_be_completed() {
 
 fn flight(base: usize, wind: Wind, gust: usize, verdict: &str, scores: [f64; 3]) -> Value {
     let (mut r, g) = (wind.label(), gust_cases()[gust]);
-    (r["base"], r["gust_base_m"], r["thickness_m"]) = (json!(base), json!(g.base), json!(g.thickness));
+    (r["base"], r["gust_base_m"], r["thickness_m"], r["tail"]) = (json!(base), json!(g.base), json!(g.thickness), json!(false));
     r["result"] = json!({ "verdict": verdict });
     SCORES.iter().zip(scores).for_each(|(s, v)| r["result"][s] = json!(v));
     r
 }
 
-/// Rows of one group with gusts 0 to 3 chosen and 4 the next.
+/// Rows of one group with four thick gusts chosen and a fifth the next.
 fn group(base: usize, wind: Wind, verdict: &str, worst: f64) -> Vec<Value> {
-    let gust = |i: usize| json!({ "gust_base_m": gust_cases()[i].base, "thickness_m": gust_cases()[i].thickness });
+    let (list, thick) = (gust_cases(), thick_gusts());
+    let gust = |k: usize| json!({ "gust_base_m": list[thick[k]].base, "thickness_m": list[thick[k]].thickness, "trim_share": 0.1 });
     let mut choice = wind.label();
-    (choice["base"], choice["chosen"], choice["next"]) = (json!(base), json!([gust(0), gust(1), gust(2), gust(3)]), gust(4));
-    let flown = (0..4).map(|i| flight(base, wind, i, if i == 2 { verdict } else { "Passed" }, [if i == 2 { worst } else { 0.1 }; 3]));
+    (choice["base"], choice["chosen"], choice["next"], choice["extended"]) = (json!(base), json!([gust(0), gust(1), gust(2), gust(3)]), gust(4), json!(false));
+    let flown = (0..4).map(|k| flight(base, wind, thick[k], if k == 2 { verdict } else { "Passed" }, [if k == 2 { worst } else { 0.1 }; 3]));
     std::iter::once(choice).chain(flown).collect()
 }
 
+/// The same with all heights flown.
+fn whole_group(base: usize, wind: Wind, worst: f64) -> Vec<Value> {
+    let mut rows = group(base, wind, "Passed", worst);
+    rows[0]["extended"] = json!(true);
+    rows.extend(thick_gusts()[4..].iter().map(|i| flight(base, wind, *i, "Passed", [0.1; 3])));
+    rows
+}
+
 #[test]
-fn draws_leave_out_what_was_chosen() {
-    let rows: Vec<Value> = (0..30).flat_map(|b| [(Wind::Day(9), 0.0), (Wind::Side(1), 0.005)].map(|(w, more)| group(b, w, if b == 7 { "NoOrbit" } else { "Passed" }, 0.2 + 0.01 * b as f64 + more)).concat()).collect();
+fn draws_leave_out_what_was_flown() {
+    let (list, thick) = (gust_cases(), thick_gusts());
+    assert!(thick.len() == 22 && thick.iter().all(|i| list[*i].thickness == 300.0));
+    let rows: Vec<Value> = (0..30).flat_map(|b| [(Wind::Day(9), 0.0), (Wind::Side(1), 0.005)].map(|(w, more)| group(b, w, if b == 7 { "NoOrbit" } else { "Passed" }, 0.2 + 0.01 * b as f64 + more)).concat()).chain(whole_group(30, Wind::Day(9), 0.7)).collect();
     let g = groups(&rows);
-    assert_eq!((g.len(), g[0].chosen.as_slice(), g[0].next), (60, [0, 1, 2, 3].as_slice(), Some(4)));
+    assert_eq!((g.len(), g[0].chosen.as_slice(), g[0].next, g[60].extended, g[60].flown.len()), (61, &thick[..4], Some(thick[4]), true, 22));
     let drawn = not_chosen(&g, 1, 600);
     assert_eq!(drawn.iter().map(|d| format!("{d:?}")).collect::<BTreeSet<_>>().len(), 600);
-    assert!(drawn.iter().all(|d| d.2 > 3) && drawn == not_chosen(&g, 1, 600) && drawn != not_chosen(&g, 2, 600));
-    assert!(g.iter().all(|g| drawn.iter().any(|d| (d.0, d.1) == (g.base, g.wind))));
-    assert_eq!(not_chosen(&g, 1, 10_000).len(), 60 * (gust_cases().len() - 4));
-    assert_eq!(just_missed(&g, 2), [(29, Wind::Side(1), 4), (28, Wind::Side(1), 4)]);
+    assert_eq!(drawn.iter().filter(|d| thick.contains(&d.2)).count(), 300);
+    assert!(drawn.iter().all(|d| !g.iter().any(|g| (g.base, g.wind) == (d.0, d.1) && g.flown.contains(&d.2))));
+    assert!(drawn == not_chosen(&g, 1, 600) && drawn != not_chosen(&g, 2, 600));
+    // everything there is: 18 heights left of 60 groups, 22 thin ones of 61
+    assert_eq!(not_chosen(&g, 1, 100_000).len(), 60 * 18 + 61 * 22);
+    let thin = thick[2] - 1;
+    assert_eq!((list[thin].base, list[thin].thickness), (list[thick[2]].base, 60.0));
+    let s = Wind::Side(1);
+    assert_eq!(just_missed(&g, 2), [(30, Wind::Day(9), thin), (29, s, thin), (29, s, thick[4]), (28, s, thick[4])]);
     // base case 7 fails already
-    assert!(just_missed(&g, 500).len() == 29 && just_missed(&g, 500).iter().all(|d| d.0 != 7));
+    let near = just_missed(&g, 500);
+    assert!(near.len() == 30 + 29 && near.iter().all(|d| d.0 != 7));
     assert_eq!(tightest_sides(&g, 2), [(29, 1), (28, 1)]);
     let other = unflown(&[3, 5], &[Wind::Day(9), Wind::Side(0)], 1, 1000);
-    assert_eq!(other.len(), 4 * gust_cases().len());
+    assert_eq!(other.len(), 4 * list.len());
     assert!(other.iter().all(|d| [3, 5].contains(&d.0)));
+}
+
+#[test]
+fn other_heights_are_flown_when_the_room_is_small() {
+    let f = |verdict: &str, scores: [f64; 3]| flight(0, Wind::Day(9), 1, verdict, scores);
+    let calm = f("Passed", [0.39, 0.39, 9.0]);
+    assert!(!extends(0.39, &[calm.clone(), calm.clone()]));
+    for (trim, row) in [(EXTEND_FROM, calm.clone()), (0.1, f("Passed", [EXTEND_FROM, 0.1, 0.0])), (0.1, f("Passed", [0.1, EXTEND_FROM, 0.0]))] {
+        assert!(extends(trim, &[calm.clone(), row.clone()]));
+        assert!(!extends(trim, &[row, f("NoOrbit", [0.9; 3])]));
+    }
+    assert_eq!(EXTEND_FROM, 0.4);
 }
 
 #[test]
@@ -151,9 +189,29 @@ fn a_failure_among_passes_voids_the_choice() {
     assert_eq!(same, Judged { void: vec![], worse_by: [0.0; 3] });
     let bad = judge(&g, &[flight(1, w, 9, "TrimExhausted", [0.75, 0.4, 0.5]), flight(1, w, 10, "NoOrbit", [0.1; 3])]);
     assert_eq!(bad, Judged { void: vec![(1, w)], worse_by: [0.25, 0.0, 0.0] });
-    let flown = group(1, w, "Passed", 0.5);
-    assert!(worse_than_flown(&flown, &[flight(3, w, 9, "Passed", [0.5; 3])]).is_empty());
-    assert_eq!(worse_than_flown(&flown, &[flight(3, w, 9, "HitGround", [0.4, 0.6, 0.5])]), ["deflection_share", "ending"]);
+}
+
+#[test]
+fn the_other_end_is_held_against_its_twin() {
+    let w = Wind::Side(1);
+    // even base cases flown; 0 passes, 2 tumbles with scores nothing can beat
+    let flown = [group(0, w, "Passed", 0.5), group(2, w, "TrimExhausted", 30.0)].concat();
+    let seen = |r: Value| against_the_flown_end(&flown, &[r], |b| b - 1);
+    assert!(seen(flight(1, w, 9, "Passed", [0.5; 3])).is_empty());
+    // worse than all that passed, although a flight that failed has more
+    assert_eq!(seen(flight(1, w, 9, "Passed", [0.4, 0.6, 0.5])), ["deflection_share"]);
+    // its twin passed, although another base case failed
+    assert_eq!(seen(flight(1, w, 9, "HitGround", [0.4; 3])), ["ending"]);
+    assert!(seen(flight(3, w, 9, "HitGround", [0.4; 3])).is_empty());
+}
+
+#[test]
+fn a_failed_flight_takes_no_place_in_a_ranking() {
+    let w = Wind::Side(1);
+    let rows = [group(1, w, "Passed", 0.5), group(2, w, "TrimExhausted", 30.0), group(3, w, "TrimExhausted", 1.2)].concat();
+    let worst = worst_flights(&rows);
+    // the worst that passed, and the failed one that asked for least
+    assert_eq!(worst.iter().map(|r| (base_of(r), score(r, SCORES[0]))).collect::<Vec<_>>(), [(1, 0.5), (3, 1.2)]);
 }
 
 #[test]
@@ -167,6 +225,11 @@ fn one_end_only_when_everything_agrees() {
     let agree = margin(|b| if b % 2 == 1 { -7.0 } else { -9.0 });
     assert_eq!(one_end(&rows(&[]), &agree, 5, end), Ok(1));
     assert_eq!(one_end(&rows(&[3]), &agree, 5, end), Ok(1));
+    // an even base case that tumbled does not hide that the odd ones are worst
+    let tumbled = |b: usize| flight(b, w, 0, "TrimExhausted", [30.0; 3]);
+    let all_odd: Vec<Value> = rows(&[]).into_iter().filter(|r| base_of(r) != 3).chain([tumbled(3)]).collect();
+    assert_eq!(one_end(&all_odd, &agree, 5, end), Ok(1));
+    assert_eq!(may_fly_one_end(&rows(&[]), &agree, end), Err("the end left out would not be checked".into()));
     let refused = |r: Result<usize, String>| r.err().unwrap();
     assert_eq!(refused(one_end(&rows(&[]), &[], 5, end)), "no linear margins yet (D-116)");
     assert_eq!(refused(one_end(&rows(&[4]), &agree, 5, end)), "ending: the other end");
@@ -202,6 +265,7 @@ fn made_up_plan_runs_through() {
     assert_eq!((reported.iter().filter(|r| !twice(r)).count(), rough.len()), (1 + 5 + 2, 2));
     assert!(reported.iter().filter(twice).all(|r| r["wind"] == "W4" && r["result"]["largest_alpha_deg"].as_f64().unwrap() > 91.0));
     assert!(score(rough[0], SCORES[1]) != score(rough[1], SCORES[1]));
+    assert!(groups(&reported).is_empty());
     for row in worst_flights(&rows).into_iter().chain([rough[1]]) {
         let (steps, mass) = (try_finer(&plan, row, Finer::Steps).unwrap(), try_finer(&plan, row, Finer::Mass).unwrap());
         println!("steps {} mass {}", steps["changes"], mass["changes"]);
@@ -214,6 +278,118 @@ fn made_up_plan_runs_through() {
         let seen = try_finer(&plan, &other, Finer::Mass).unwrap();
         assert!(seen["same_as_the_row"] == false && seen["send_first"] == true);
     }
+}
+
+/// All 44 gusts of one group: (static picture, passes) in the order of the list.
+fn all_gusts(plan: &MadeUp, base: usize, wind: Wind) -> (Vec<ascent_screen::Severity>, Vec<Vec<Value>>) {
+    let along = plan.airs().towards(Wind::None, 0.0);
+    let path = try_path(&plan.setup(base, Wind::None, along, Vec::new(), false), plan.propellant(base), 0.1).unwrap();
+    let places: Vec<usize> = (0..gust_cases().len()).collect();
+    (try_severities(plan, base, wind, &path, &places).unwrap(), places.iter().map(|i| try_draw(plan, (base, wind, *i)).unwrap()).collect())
+}
+
+/// Gusts flown by the rule of ruling 103, by both thicknesses at the heights it
+/// takes from the thick ones, and by ruling 111.
+fn three_rules(severity: &[ascent_screen::Severity], flights: &[Vec<Value>]) -> [Vec<usize>; 3] {
+    let thick = thick_gusts();
+    let heights: Vec<usize> = choose(&thick.iter().map(|i| severity[*i]).collect::<Vec<_>>()).0.into_iter().map(|k| thick[k]).collect();
+    let flown = heights.iter().flat_map(|i| flights[*i].clone()).collect::<Vec<_>>();
+    let all = extends(heights.iter().map(|i| severity[*i].trim).fold(0.0, f64::max), &flown);
+    [choose(severity).0, heights.iter().flat_map(|i| [*i - 1, *i]).collect(), if all { thick } else { heights }]
+}
+
+fn misses(flown: &[usize], flights: &[Vec<Value>]) -> bool {
+    let passes = |i: usize| flights[i].iter().all(passed);
+    flown.iter().all(|i| passes(*i)) && !(0..flights.len()).all(passes)
+}
+
+#[test]
+fn the_case_missed_before_is_not_missed() {
+    let plan = MadeUp::load();
+    let (severity, flights) = all_gusts(&plan, 6, Wind::Day(10));
+    let rules = three_rules(&severity, &flights);
+    assert_eq!([0, 2].map(|k| misses(&rules[k], &flights)), [true, false], "{rules:?}");
+    // and the rows that are written hold the flights the rule asks for
+    let g = groups(&try_rows(&plan, 6, &[Wind::Day(10)]).unwrap());
+    let flown = |g: &Group| g.flown.iter().copied().collect::<BTreeSet<_>>();
+    assert_eq!((g.len(), flown(&g[0])), (1, rules[2].iter().copied().collect()));
+    // one that passes everywhere close to the limit flies every height
+    let near = (4..8).flat_map(|b| groups(&try_rows(&plan, b, &stage_two_winds()).unwrap())).find(|g| g.passed && g.tightest >= EXTEND_FROM).expect("no made-up group close to the limit");
+    assert_eq!((near.extended, flown(&near)), (true, thick_gusts().into_iter().collect()));
+}
+
+/// Every made-up base case in nine winds with three control frequencies, all 44
+/// gusts flown (ruling 111, section 7). C111_OUT: a table.
+#[test]
+#[ignore]
+fn every_gust_flown() {
+    let winds: Vec<Wind> = std::iter::once(Wind::Day(7)).chain(stage_two_winds()).collect();
+    let mut lines = vec!["| ω (rad/s) | 組數 | 有沒通過的 | 裁定 103：漏掉（平均次數） | 甲 | 裁定 111 | 44 個都通過的組裡，沒選到的比選到的最多差 |\n|---|---|---|---|---|---|---|".to_string()];
+    for omega in [0.4, 0.8, 1.1] {
+        let jobs: Vec<usize> = (0..MadeUp::load().count() * winds.len()).collect();
+        let done = std::sync::Mutex::new(Vec::new());
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        std::thread::scope(|scope| {
+            for _ in 0..MOST_THREADS {
+                scope.spawn(|| {
+                    let plan = MadeUp::load().with_omega(omega);
+                    while let Some(job) = jobs.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                        let (severity, flights) = all_gusts(&plan, job / winds.len(), winds[job % winds.len()]);
+                        let rules = three_rules(&severity, &flights);
+                        let most = |i: &mut dyn Iterator<Item = usize>| i.flat_map(|i| flights[i].iter().filter(|r| passed(r)).map(tightness)).fold(0.0, f64::max);
+                        let fails = !flights.iter().flatten().all(passed);
+                        let worse = if fails { 0.0 } else { most(&mut (0..flights.len())) - most(&mut rules[2].iter().copied()) };
+                        done.lock().unwrap().push((rules.clone().map(|r| (misses(&r, &flights), r.len())), fails, worse));
+                    }
+                });
+            }
+        });
+        let done = done.into_inner().unwrap();
+        let of = |k: usize| (done.iter().filter(|d| d.0[k].0).count(), done.iter().map(|d| d.0[k].1).sum::<usize>() as f64 / done.len() as f64);
+        let shown = |k: usize| format!("{}（{:.1}）", of(k).0, of(k).1);
+        lines.push(format!("| {omega} | {} | {} | {} | {} | {} | {:.3} |", done.len(), done.iter().filter(|d| d.1).count(), shown(0), shown(1), shown(2), done.iter().map(|d| d.2).fold(0.0, f64::max)));
+        println!("{}", lines.last().unwrap());
+    }
+    std::fs::write(text("C111_OUT"), lines.join("\n") + "\n").unwrap();
+}
+
+/// A joined file of made-up rows.
+fn joined(stage: u64, commit: &str, rows: &[Value]) -> String {
+    let head = json!({ "plan": "made-up", "commit": commit, "stage": stage, "count": 2 });
+    std::iter::once(&head).chain(rows).map(|r| format!("{r}\n")).collect()
+}
+
+#[test]
+fn only_whole_results_of_this_run_are_read() {
+    let calm = |b: usize| {
+        flight(b, Wind::None, 0, "Passed", [0.1; 3])
+    };
+    let stages = [(1, vec![Wind::Day(7)]), (2, vec![Wind::Day(9), Wind::Side(0)])];
+    let rows = |winds: &[Wind]| -> Vec<Value> { (0..2).flat_map(|b| std::iter::once(calm(b)).chain(winds.iter().flat_map(move |w| if b == 1 { whole_group(b, *w, 0.5) } else { group(b, *w, "Passed", 0.2) }))).collect() };
+    let (one, two) = (rows(&stages[0].1), rows(&stages[1].1));
+    let read = |files: &[String]| try_results(&files.iter().map(|t| File { name: "f", text: t }).collect::<Vec<_>>(), "made-up", "abc", 2, &stages);
+    let (first, second) = (joined(1, "abc", &one), joined(2, "abc", &two));
+    assert_eq!(read(&[first.clone(), second.clone()]).unwrap().len(), one.len() + two.len());
+    assert_eq!(read(&[second.clone(), first.clone()]).unwrap().len(), one.len() + two.len());
+    let refused = |files: &[String], why: &str| {
+        let e = read(files).err().unwrap_or_else(|| panic!("not refused: {why}"));
+        assert!(e.contains(why), "{e}");
+    };
+    refused(&[first.clone()], "1 files for 2 stages");
+    refused(&[first.clone(), first.clone()], "stage 1 is there twice");
+    refused(&[first.clone(), joined(3, "abc", &two)], "not a stage");
+    refused(&[first.clone(), joined(2, "abd", &two)], "another plan, commit");
+    refused(&[first.clone(), second.replacen("made-up", "formal", 1)], "another plan, commit");
+    refused(&[first.clone(), second.replacen("\"count\":2", "\"count\":3", 1)], "another plan, commit");
+    // a flight, a whole wind and a calm row missing; a flight twice
+    let without = |i: usize| two.iter().enumerate().filter(|(k, _)| *k != i).map(|(_, r)| r.clone()).collect::<Vec<_>>();
+    refused(&[first.clone(), joined(2, "abc", &without(two.len() - 1))], "missing or too many");
+    refused(&[first.clone(), joined(2, "abc", &two[..6])], "without wind");
+    refused(&[first.clone(), joined(2, "abc", &without(0))], "without wind");
+    let short: Vec<Value> = two[..6].iter().chain(&two[11..]).cloned().collect();
+    refused(&[first.clone(), joined(2, "abc", &short)], "in every wind");
+    let double: Vec<Value> = two.iter().chain(two.last()).cloned().collect();
+    refused(&[first, joined(2, "abc", &double)], "missing or too many");
 }
 
 #[test]
@@ -269,12 +445,19 @@ fn write_a_session() {
 /// Seeds of the draws and their numbers (ruling 103), fixed before any result.
 const SEED_DAYS: u64 = 1031;
 const SEED_SIDES: u64 = 1032;
+const SEED_STAGE_ONE: u64 = 1033;
 const DRAWS: usize = 3000;
 const JUST_MISSED: usize = 500;
 
-/// The checks after the main calculation. C111_PLAN, C111_COMMIT, C111_ROWS
-/// (joined files of both stages, separated by commas), C111_OUT (a report), and
-/// those of `session`. Formal plan: C111_FINE_MASS.
+fn sha256(path: &str) -> String {
+    let out = std::process::Command::new("shasum").args(["-a", "256", path]).output().unwrap();
+    assert!(out.status.success(), "shasum {path}");
+    String::from_utf8(out.stdout).unwrap().split_whitespace().next().unwrap().into()
+}
+
+/// The checks after stage 1 (one file: the day of Flight 7 only) or after both
+/// stages. C111_PLAN, C111_COMMIT, C111_ROWS (joined files, separated by commas),
+/// C111_OUT (a report), and those of `session`. Formal plan: C111_FINE_MASS.
 #[test]
 #[ignore]
 fn write_the_checks() {
@@ -284,16 +467,22 @@ fn write_the_checks() {
         Finer(Value, Finer),
     }
     let (name, files) = (text("C111_PLAN"), text("C111_ROWS"));
-    let rows: Vec<Value> = files
-        .split(',')
-        .flat_map(|p| std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{p}: {e}")).lines().skip(1).map(|l| serde_json::from_str(l).unwrap()).collect::<Vec<Value>>())
-        .collect();
+    let texts: Vec<(&str, String)> = files.split(',').map(|p| (p, std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{p}: {e}")))).collect();
+    let after_stage_one = texts.len() == 1;
+    let stages: Vec<(u64, Vec<Wind>)> = [(1, vec![Wind::Day(ascent_formal_plan::DAY)]), (2, stage_two_winds())].into_iter().take(if after_stage_one { 1 } else { 2 }).collect();
+    let given: Vec<File> = texts.iter().map(|(name, text)| File { name, text }).collect();
+    let rows = try_results(&given, &name, &text("C111_COMMIT"), load_named(&name).count(), &stages).unwrap();
     let g = groups(&rows);
     let (days, sides): (Vec<Group>, Vec<Group>) = g.iter().cloned().partition(|g| matches!(g.wind, Wind::Day(_)));
-    let draws = not_chosen(&days, SEED_DAYS, DRAWS).into_iter().chain(not_chosen(&sides, SEED_SIDES, DRAWS)).chain(just_missed(&g, JUST_MISSED));
+    let (left_out, reported) = if after_stage_one {
+        (not_chosen(&days, SEED_STAGE_ONE, DRAWS), Vec::new())
+    } else {
+        (not_chosen(&days, SEED_DAYS, DRAWS).into_iter().chain(not_chosen(&sides, SEED_SIDES, DRAWS)).collect(), tightest_sides(&g, WORST))
+    };
+    let draws = left_out.into_iter().chain(just_missed(&g, JUST_MISSED));
     let finer = worst_flights(&rows).into_iter().flat_map(|r| [Finer::Steps, Finer::Mass].map(|how| Job::Finer(r.clone(), how)));
-    let jobs: Vec<Job> = draws.map(Job::Draw).chain(tightest_sides(&g, WORST).into_iter().map(|(b, s)| Job::Reported(b, s))).chain(finer).collect();
-    let head = json!({ "commit": text("C111_COMMIT"), "checks": name, "rows": files, "jobs": jobs.len() });
+    let jobs: Vec<Job> = draws.map(Job::Draw).chain(reported.into_iter().map(|(b, s)| Job::Reported(b, s))).chain(finer).collect();
+    let head = json!({ "commit": text("C111_COMMIT"), "checks": name, "rows": texts.iter().map(|(p, _)| json!([p, sha256(p)])).collect::<Vec<_>>(), "jobs": jobs.len() });
     let work = |plan: &dyn Plan, i: usize| match &jobs[i] {
         Job::Draw(d) => try_draw(plan, *d),
         Job::Reported(base, side) => try_rows(plan, *base, &reported_winds(*side)),
@@ -305,6 +494,8 @@ fn write_the_checks() {
     let judged = judge(&g, &of(|w| matches!(w, Wind::Day(_) | Wind::Side(_))));
     let report = json!({
         "flag": "未審查、未驗證 (not reviewed, not validated)", "head": head,
+        "power": "1,500 draws of a kind without a miss: misses are rarer than about 0.2 % (95 % confidence), not absent",
+        "groups_with_all_heights": [g.iter().filter(|g| g.extended).count(), g.len()],
         "void": judged.void.iter().map(|(b, w)| json!({ "base": b, "wind": w.label() })).collect::<Vec<_>>(),
         "worse_by": SCORES.iter().zip(judged.worse_by).map(|(s, v)| json!([s, v])).collect::<Vec<_>>(),
         "finer": made.iter().filter_map(|r| r.get("finer")).collect::<Vec<_>>(),

@@ -11,7 +11,7 @@ use nalgebra::Vector2;
 use serde_json::{json, Value};
 use starship_core::aero::table::CoeffTable;
 use starship_core::mission::ascent::Ascent;
-use starship_core::mission::attitude_flight::{GustShape, MassProperties, Setup};
+use starship_core::mission::attitude_flight::{GustShape, Law, MassProperties, Setup};
 
 /// The slow parts are read once.
 pub struct MadeUp {
@@ -25,6 +25,11 @@ const SCALES: [f64; 5] = [0.0, 1.0, 5.0, 20.0, 40.0];
 impl MadeUp {
     pub fn load() -> Self {
         Self { airs: Airs::load(7, &[7, 9, 10, 12, 14], azimuth(&pad2())), plain: setup(SLOPE, TURN) }
+    }
+    /// The same with another control frequency [rad/s].
+    pub fn with_omega(self, omega: f64) -> Self {
+        let law = Law { omega, ..self.plain.law };
+        Self { plain: Setup { law, ..self.plain }, ..self }
     }
     fn parts(base: usize) -> (f64, f64) {
         (SCALES[base / 2], if base % 2 == 0 { 1.0 } else { -1.0 })

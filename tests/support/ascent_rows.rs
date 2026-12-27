@@ -118,31 +118,76 @@ pub fn try_rows(plan: &dyn Plan, base: usize, winds: &[Wind]) -> Result<Vec<Valu
 /// The choice of gusts in one wind and the flights in them; in turbulence one
 /// flight without a gust.
 fn try_wind(plan: &dyn Plan, base: usize, wind: Wind, path: &[Point], calm: Option<f64>) -> Result<Vec<Value>, InputError> {
-    let ground = ground_height();
     if let Wind::Rough(_, seed) = wind {
         let label = with(&wind.label(), json!({ "base": base }));
-        return try_both(plan, base, wind, plan.airs().towards(wind, 0.0), &turbulence(seed, ground), &label, calm);
+        return try_both(plan, base, wind, plan.airs().towards(wind, 0.0), &turbulence(seed, ground_height()), &label, calm);
     }
+    let thick = thick_gusts();
+    let severity = try_severities(plan, base, wind, path, &thick)?;
+    let (picked, next) = choose(&severity);
     let cases = gust_cases();
-    let severity: Vec<Severity> = cases
+    let shown = |i: &usize| severity_json(&cases[thick[*i]], &severity[*i]);
+    let fly = |places: &[usize]| {
+        places.iter().try_fold(Vec::new(), |mut out, i| {
+            out.extend(try_gust(plan, base, wind, &cases[*i], calm)?);
+            Ok::<_, InputError>(out)
+        })
+    };
+    let first: Vec<usize> = picked.iter().map(|i| thick[*i]).collect();
+    let mut flights = fly(&first)?;
+    let extended = extends(picked.iter().map(|i| severity[*i].trim).fold(0.0, f64::max), &flights);
+    if extended {
+        let others: Vec<usize> = thick.iter().copied().filter(|i| !first.contains(i)).collect();
+        flights.extend(fly(&others)?);
+    }
+    let choice = json!({ "base": base, "chosen": picked.iter().map(shown).collect::<Vec<_>>(), "next": next.as_ref().map(shown), "extended": extended });
+    Ok(std::iter::once(with(&wind.label(), choice)).chain(flights).collect())
+}
+
+/// Places of the thick gusts in the list; the choice is made among them only
+/// (ruling 111): flown, the thick gust of a height is the worse one.
+pub fn thick_gusts() -> Vec<usize> {
+    let thickest = THICKNESSES.into_iter().fold(0.0, f64::max);
+    gust_cases().iter().enumerate().filter(|(_, c)| c.thickness == thickest).map(|(i, _)| i).collect()
+}
+
+/// The static picture of the gusts at `places` of the list.
+pub fn try_severities(plan: &dyn Plan, base: usize, wind: Wind, path: &[Point], places: &[usize]) -> Result<Vec<Severity>, InputError> {
+    let (ground, cases) = (ground_height(), gust_cases());
+    places
         .iter()
-        .map(|c| {
+        .map(|i| {
             // the offsets lie in the plane of the wind at the height of the gust
-            let towards = plan.airs().towards(wind, c.base);
+            let (c, towards) = (&cases[*i], plan.airs().towards(wind, cases[*i].base));
             let setup = plan.setup(base, wind, towards, Vec::new(), false);
             let (limit, aero) = (plan.limits(&setup).deflection, setup.truth.aero.clone());
             try_severity(&mut AttitudeFlight::try_new(setup, plan.propellant(base))?, path, limit, |m| aero.widest(m), &gust(c.base, c.thickness, ground, towards))
         })
-        .collect::<Result<_, _>>()?;
-    let (chosen, next) = choose(&severity);
-    let choice = json!({
-        "base": base, "chosen": chosen.iter().map(|i| severity_json(&cases[*i], &severity[*i])).collect::<Vec<_>>(),
-        "next": next.map(|i| severity_json(&cases[i], &severity[i])),
-    });
-    chosen.iter().try_fold(vec![with(&wind.label(), choice)], |mut out, i| {
-        out.extend(try_gust(plan, base, wind, &cases[*i], calm)?);
-        Ok(out)
-    })
+        .collect()
+}
+
+/// Share of the limit from which all heights are flown 【project's own, ruling
+/// 111】; not to be raised once a result of stage 1 has been seen.
+pub const EXTEND_FROM: f64 = 0.4;
+
+/// Are the other heights flown too? Only when all the chosen ones pass and one of
+/// them is not far from the limit, flown or in the static picture.
+pub fn extends(static_trim: f64, flights: &[Value]) -> bool {
+    flights.iter().all(passed) && flights.iter().map(tightness).fold(static_trim, f64::max) >= EXTEND_FROM
+}
+
+pub fn passed(row: &Value) -> bool {
+    row["result"]["verdict"] == "Passed"
+}
+
+pub fn score(row: &Value, name: &str) -> f64 {
+    row["result"][name].as_f64().unwrap_or_else(|| panic!("{name} is missing"))
+}
+
+/// The larger share of the limit: deflection asked for by the steady moments, or
+/// deflection flown.
+pub fn tightness(row: &Value) -> f64 {
+    score(row, "trim_share").max(score(row, "deflection_share"))
 }
 
 /// Base cases of one share out of `shares`.

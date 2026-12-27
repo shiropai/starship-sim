@@ -1,6 +1,6 @@
 // Choice of the gusts a combination is flown in (C111 method, section 5.2,
-// ruling 103): at the heights of every gust the static picture on the path
-// without wind; the three gusts that ask for most deflection and the one that
+// rulings 103 and 111): at the heights of every gust the static picture on the
+// path without wind; the three gusts that ask for most deflection and the one that
 // comes closest to the edge of the tables.
 #![allow(dead_code)]
 
