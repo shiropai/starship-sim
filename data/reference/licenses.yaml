@@ -30,7 +30,8 @@ read_date: "2026-12-16"
 # (the two dispersions records already listed elsewhere were not read again).
 # 2026-12-23 (C107): c107 added; its ten NTRS records were read on 2026-12-23.
 # 2026-12-23 (C76 part 7): four sources added to c76; the three NTRS records were read on 2026-12-23.
-updated: "2026-12-23"
+# 2026-12-26 (C134 part 1, D-114): three sources added to c134 for data/reference/c134/saturation/ancillary.yaml (facts only).
+updated: "2026-12-26"
 
 project:
   license: MIT
@@ -376,6 +377,9 @@ reference:
       - { id: c134_ntrs_19740019160, title: "Dewitt, R. L., Mcintire, T. O., Pressurant requirements for discharge of liquid methane from a 1.52-meter-(5-ft-) diameter spherical tank under both static and slosh conditions (1974)", ntrs: "19740019160", url: "https://ntrs.nasa.gov/citations/19740019160", used_in: [data/reference/c134/sources.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19740019160" }, attribution: ntrs }
       - { id: c134_ntrs_19910011011, title: "Hasan, M. M., Lin, C. S., Vandresar, N. T., Self-pressurization of a flightweight liquid hydrogen storage tank subjected to low heat flux (1991)", ntrs: "19910011011", url: "https://ntrs.nasa.gov/citations/19910011011", used_in: [data/reference/c134/sources.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19910011011" }, attribution: ntrs }
       - { id: c134_ntrs_20100026018, title: "deQuay, Laurence, Hodge, B. Keith, A History of Collapse Factor Modeling and Empirical Data for Cryogenic Propellant Tanks (2010)", ntrs: "20100026018", url: "https://ntrs.nasa.gov/citations/20100026018", used_in: [data/reference/c134/sources.yaml], rights: { status: ntrs_public_use, determination: PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20100026018" }, attribution: ntrs }
+      - { id: c134_jpcrd_setzmann_wagner_1991, title: "Setzmann, U., Wagner, W., A New Equation of State and Tables of Thermodynamic Properties for Methane Covering the Range from the Melting Line to 625 K at Pressures up to 100 MPa, J. Phys. Chem. Ref. Data 20, 1061 (1991)", url: "https://srd.nist.gov/jpcrdreprint/1.555898.pdf", used_in: [data/reference/c134/saturation/ancillary.yaml], rights: { status: 待查證, reason: "Reprint page states copyright 1991 by the U.S. Secretary of Commerce, assigned to the American Institute of Physics; only facts are stored (coefficients, constants, stated uncertainties) with short quotes and page numbers, no file of the paper." }, attribution: web }
+      - { id: c134_jpcrd_stewart_jacobsen_wagner_1991, title: "Stewart, R. B., Jacobsen, R. T, Wagner, W., Thermodynamic Properties of Oxygen from the Triple Point to 300 K with Pressures to 80 MPa, J. Phys. Chem. Ref. Data 20, 917 (1991)", url: "https://srd.nist.gov/jpcrdreprint/1.555897.pdf", used_in: [data/reference/c134/saturation/ancillary.yaml], rights: { status: 待查證, reason: "Reprint page states copyright 1991 by the U.S. Secretary of Commerce, assigned to the American Institute of Physics; only facts are stored (coefficients, constants, stated uncertainties) with short quotes and page numbers, no file of the paper." }, attribution: web }
+      - { id: c134_jres_armstrong_1955, title: "Armstrong, G. T., Brickwedde, F. G., Scott, R. B., Vapor Pressures of the Methanes, J. Res. Natl. Bur. Stand. 55, 39 (1955), RP2603", url: "https://nvlpubs.nist.gov/nistpubs/jres/55/jresv55n1p39_A1b.pdf", used_in: [data/reference/c134/saturation/ancillary.yaml], rights: { status: 待查證, reason: "NBS journal paper by NBS staff; no rights statement read on the scan or on nvlpubs. Only two measured values with short quotes and page numbers are stored, no file of the paper." }, attribution: web }
 
   - path: data/reference/c76
     kind: directory
