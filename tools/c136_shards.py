@@ -2,6 +2,7 @@
 
     python3 tools/c136_shards.py seal RAW.jsonl SEALED.jsonl COMMIT     one share, with its number of lines and SHA-256 at the end
     python3 tools/c136_shards.py join DIRECTORY OUT.jsonl COMMIT        every share of a batch, or nothing
+    python3 tools/c136_shards.py both BATCH1.jsonl BATCH2.jsonl OUT.jsonl    the two joined batches that are judged, for c136_closed_verdicts.py
     python3 tools/c136_shards.py same A.jsonl B.jsonl                   raw files or joined ones: the same flights bit for bit, but for the seconds
     python3 tools/c136_shards.py --check                                made-up shares
 
@@ -15,6 +16,7 @@ from pathlib import Path
 
 LABEL = 'not reviewed, not validated'
 BATCHES = {1: 328, 2: 2436, 3: 4800}
+JUDGED = (1, 2)
 ORDER = ('development: main', 'development: half step', 'development: everything known')
 OWN = ('share', 'flights')      # of the header, different in every share
 
@@ -64,12 +66,29 @@ def join(directory, target, commit, sizes=BATCHES):
     need(all(c == common[0] for c in common), 'shares of different programs, tables or batches')
     head = common[0]
     need(head['commit'] == commit and head['label'] == LABEL and head['every'] == 1, f'not the whole batch of {commit}')
+    need(head.get('rustc'), 'no compiler on record')
     need(sorted(h['share'] for h, _ in shares) == list(range(head['shares'])), f'not all {head["shares"]} shares')
     flights = [x for _, lines in shares for x in lines]
     need(len(flights) == len({key(x) for x in flights}) == head['flights_of_all_shares'] == sizes[head['batch']], f'{len(flights)} flights')
+    write(target, head, flights)
+
+
+def write(target, head, flights):
     place = lambda x: (ORDER.index(x[0]) if x[0] in ORDER else len(ORDER), x)
     with open(target, 'x') as f:
         f.write(json.dumps(head) + '\n' + ''.join(x + '\n' for x in sorted(flights, key=lambda x: place(key(x)))))
+
+
+def both(first, second, target, sizes=BATCHES):
+    """Batches 1 and 2 as one file: the same program, tables and compiler, every flight once."""
+    found = [Path(p).read_text().splitlines() for p in (first, second)]
+    heads = [json.loads(lines[0]) for lines in found]
+    need([h.get('batch') for h in heads] == list(JUDGED), 'not batch 1 and batch 2')
+    common = [{k: v for k, v in h.items() if k not in ('batch', 'shares', 'flights_of_all_shares')} for h in heads]
+    need(common[0] == common[1] and common[0].get('rustc') and common[0]['every'] == 1, 'batches of different programs, tables or compilers')
+    flights = [x for lines in found for x in lines[1:]]
+    need([len(lines) - 1 for lines in found] == [sizes[b] for b in JUDGED] and len({key(x) for x in flights}) == len(flights), 'a flight is missing or there twice')
+    write(target, {**common[0], 'batches': JUDGED, 'flights': len(flights)}, flights)
 
 
 def same(a, b):
@@ -101,7 +120,7 @@ def check():
             (tmp / name).mkdir()
             for i in range(shares):
                 rows = [{'set': ORDER[0], 'number': n, 'seconds': i, 'rows': {'x': n / 3}} for n in range(i, total, shares)]
-                head = {'commit': commit, 'label': LABEL, 'batch': 1, 'share': i, 'shares': shares, 'every': 1, 'flights_of_all_shares': total, 'flights': len(rows), 'inertia_sha256': 'x'}
+                head = {'commit': commit, 'label': LABEL, 'batch': 1, 'share': i, 'shares': shares, 'every': 1, 'flights_of_all_shares': total, 'flights': len(rows), 'inertia_sha256': 'x', 'rustc': 'rustc 1'}
                 change(head, rows)
                 raw = tmp / f'{name}{i}.raw'
                 raw.write_text(''.join(json.dumps(x) + '\n' for x in [head, *rows]))
@@ -120,7 +139,7 @@ def check():
         refuses(seal, tmp / 'cut.raw', tmp / 'x', commit)
         (tmp / 'short.raw').write_text('\n'.join((tmp / 'good0.raw').read_text().splitlines()[:-1]) + '\n')
         refuses(seal, tmp / 'short.raw', tmp / 'x', commit)
-        for name, change in {'table': lambda h, r: h.update(inertia_sha256=str(h['share'])), 'twice': lambda h, r: h.update(share=0), 'some': lambda h, r: h.update(every=2)}.items():
+        for name, change in {'table': lambda h, r: h.update(inertia_sha256=str(h['share'])), 'twice': lambda h, r: h.update(share=0), 'some': lambda h, r: h.update(every=2), 'compiler': lambda h, r: h.update(rustc=f"rustc {h['share']}"), 'no compiler': lambda h, r: h.pop('rustc')}.items():
             refuses(join, make(name, change=change), tmp / 'x', commit, size)
         lost, bent, other = make('lost'), make('bent'), make('other', change=lambda h, r: r[0].update(rows={'x': 1 / 7}))
         (lost / '1.jsonl').unlink()
@@ -129,6 +148,22 @@ def check():
         refuses(join, bent, tmp / 'x', commit, size)
         join(other, f'{other}.joined', commit, size)
         refuses(same, f'{whole}.joined', f'{other}.joined')
+        # batches 1 and 2 as one
+        sizes = {1: 7, 2: 7}
+
+        def second(name, **more):
+            def change(head, rows):
+                head.update(batch=2, **more)
+                for r in rows:
+                    r['number'] += 100 if name != 'overlap' else 0
+            join(make(name, change=change), tmp / f'{name}.joined', commit, sizes)
+            return tmp / f'{name}.joined'
+        one, two = f'{whole}.joined', second('two')
+        both(one, two, tmp / 'both', sizes)
+        assert len((tmp / 'both').read_text().splitlines()) == 15
+        for a, b in ((one, one), (two, one), (one, second('overlap')), (one, second('other table', inertia_sha256='y')), (one, second('other compiler', rustc='rustc 2'))):
+            refuses(both, a, b, tmp / 'x', sizes)
+        refuses(both, one, two, tmp / 'x', {1: 7, 2: 8})
         assert not (tmp / 'x').exists()
     print('ok')
 
@@ -138,7 +173,7 @@ def main():
     if what == '--check':
         return check()
     try:
-        found = {'seal': seal, 'join': join, 'same': same}[what](*rest)
+        found = {'seal': seal, 'join': join, 'both': both, 'same': same}[what](*rest)
     except Refused as why:
         raise SystemExit(f'refused: {why}')
     if found:

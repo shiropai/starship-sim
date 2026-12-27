@@ -25,7 +25,7 @@ env:
 jobs:
   # A few flights in one share and in four, on the same machine.
   split:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       C136_EVERY: 41
@@ -35,6 +35,9 @@ jobs:
           ref: ${{ env.C136_COMMIT }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
       - name: One share and four are the same bit for bit
         run: |
           python3 tools/c136_shards.py --check
@@ -46,7 +49,7 @@ jobs:
 
   fly:
     name: share ${{ matrix.share }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 355
     strategy:
       fail-fast: false
@@ -61,6 +64,9 @@ jobs:
           ref: ${{ env.C136_COMMIT }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
       - run: C136_RUN="$RUNNER_TEMP/raw.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch
       - run: mkdir "$RUNNER_TEMP/sealed" && python3 tools/c136_shards.py seal "$RUNNER_TEMP/raw.jsonl" "$RUNNER_TEMP/sealed/share-$C136_SHARE.jsonl" "$C136_COMMIT"
       - uses: actions/upload-artifact@v4
@@ -69,11 +75,19 @@ jobs:
           path: ${{ runner.temp }}/sealed/
           if-no-files-found: error
           retention-days: 7
+      # What a share that failed had flown: under a name that is never joined.
+      - if: ${{ !success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: c136-incomplete-${{ matrix.share }}
+          path: ${{ runner.temp }}/raw.jsonl
+          if-no-files-found: warn
+          retention-days: 30
 
   # Runs only when every share worked, and one share and four agree.
   join:
     needs: [split, fly]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:

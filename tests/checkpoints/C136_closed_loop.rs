@@ -609,6 +609,7 @@ fn a_share_of_a_batch() {
         header[name] = value.into();
     }
     header["label"] = "not reviewed, not validated".into();
+    header["rustc"] = from_environment("C136_RUSTC").into();
     let missing = entry_closed_batch::run(world(), &from_environment("C136_RUN"), &header, &mine, SHARE_THREADS, SHARE_LONGEST);
     assert_eq!(missing, 0, "the share is not finished");
 }

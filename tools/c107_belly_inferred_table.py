@@ -95,7 +95,7 @@ def build():
     for (which, mach, alpha, angle, root, *_), cell in zip(work, cells):
         for name, values in cell.items():
             out.setdefault(name, {}).setdefault(which, {}).setdefault(root, {}).setdefault(f'{angle:g}', {}).setdefault(f'{mach:g}', {})[f'{alpha:g}'] = values
-    return {'note': 'One flap. ' + __doc__.split('\n\n')[-1].replace('\n', ' ').strip(), 'status': 'simulated', 'inferred': True, 'validated': False, 'supervisor_confirmed_range': None,
+    return {'note': 'One flap. ' + __doc__.split('\n\n')[-1].replace('\n', ' ').strip(), 'status': 'simulated', 'inferred': True, 'validated': False, 'supervisor_confirmed_range': 'ruling-2026-12-28-125-c107-low-speed-ranges-c136-use.md',
             'flags': FLAGS, 'search': record, 'stations_m': table.STATIONS, 'widened_by': by, 'flaps': out.pop('used'), 'listed_only': out}
 
 
