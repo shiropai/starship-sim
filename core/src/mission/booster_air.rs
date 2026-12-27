@@ -172,12 +172,27 @@ pub struct ReturnAir {
     pub plates_up_to: f64,
     pub crossflow: Crossflow,
     pub legs: Vec<AirLeg>,
+    /// C8: Mach number, and by angle after the first C_N and station [m].
+    pub measured: Vec<(f64, Vec<[f64; 2]>)>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum End {
     Least,
     Most,
+}
+
+/// What is taken for the force across the body. All but `Rule` are comparisons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Body {
+    /// The reviewed rule, no force to the side.
+    Rule,
+    /// The rule, and below `slow_below` the force of a one-sided wake to the
+    /// side `ahead x lift` or against it, as large as the most crossflow force.
+    WakeAlong,
+    WakeAgainst,
+    /// The measurements of C8 between its Mach numbers, elsewhere the rule.
+    Measured,
 }
 
 /// Which end of every range one flight takes.
@@ -193,6 +208,7 @@ pub struct Ends {
     pub fins_normal: End,
     /// C_A above the last Mach number of the table.
     pub above_table: f64,
+    pub body: Body,
 }
 
 impl End {
@@ -204,11 +220,28 @@ impl End {
     }
 }
 
-/// Coefficients on `area`: along the axis towards the nose, and across it.
+/// Coefficients on `area`: along the axis towards the nose, across it, and to
+/// the side `ahead x lift`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Coefficients {
     pub axial: f64,
     pub normal: f64,
+    pub aside: f64,
+}
+
+/// The parts of the forces, for the moments.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Parts {
+    pub body_axial: f64,
+    /// Crossflow, whose centre is the middle of the body, and the engine end.
+    pub crossflow: f64,
+    pub engine_end: f64,
+    /// Instead of both: C_N and station from the engine end [m] as measured.
+    pub measured: Option<[f64; 2]>,
+    /// Least and most of all three fins together.
+    pub fins_axial: [f64; 2],
+    pub fins_normal: [f64; 2],
+    pub aside: f64,
 }
 
 impl ReturnAir {
@@ -225,6 +258,15 @@ impl ReturnAir {
             if curve.is_empty() || curve.windows(2).any(|w| w[1][0] < w[0][0]) {
                 return Err(InputError::OutOfDomain("crossflow curve"));
             }
+        }
+        for (mach, by_angle) in &self.measured {
+            finite_all("measured", by_angle.iter().flatten().chain([mach]))?;
+            if by_angle.len() + 1 != self.angles.len() {
+                return Err(InputError::OutOfDomain("measured"));
+            }
+        }
+        if self.measured.windows(2).any(|w| w[1].0 <= w[0].0) {
+            return Err(InputError::OutOfDomain("measured"));
         }
         let joined = self.legs.windows(2).all(|w| w[0].mach[1] == w[1].mach[0]) && self.legs.iter().all(|l| l.mach[1] > l.mach[0]);
         let whole = |l: &AirLeg| l.body.len() == self.angles.len() && l.fins.len() + 1 == self.angles.len() && !l.plates.is_empty() && l.fins.iter().all(|f| !f.is_empty());
@@ -285,31 +327,62 @@ impl ReturnAir {
         ([low * factor * leg.ratios[0], high * factor * leg.ratios[1]], sin(2.0 * a) * crate::math::cos(0.5 * a) * leg.ratios[1])
     }
 
-    /// Coefficients at `mach` in `leg` (its border included), the Reynolds
-    /// number on the diameter and the angle number `angle`.
-    pub fn try_at(&self, leg: usize, mach: f64, reynolds: f64, angle: usize, ends: &Ends) -> Result<Coefficients, InputError> {
+    /// The measured C_N and station at `mach`, straight between the Mach numbers.
+    fn measured_at(&self, mach: f64, angle: usize) -> Option<[f64; 2]> {
+        let i = self.measured.partition_point(|m| m.0 <= mach);
+        let last = self.measured.last().filter(|m| m.0 == mach);
+        if let Some(m) = last {
+            return Some(m.1[angle - 1]);
+        }
+        if i == 0 || i == self.measured.len() {
+            return None;
+        }
+        let ((low, a), (high, b)) = (&self.measured[i - 1], &self.measured[i]);
+        let part = (mach - low) / (high - low);
+        Some(core::array::from_fn(|k| a[angle - 1][k] + part * (b[angle - 1][k] - a[angle - 1][k])))
+    }
+
+    /// The forces part by part at `mach` in `leg` (its border included), the
+    /// Reynolds number on the diameter and the angle number `angle`.
+    pub fn try_parts(&self, leg: usize, mach: f64, reynolds: f64, angle: usize, ends: &Ends) -> Result<Parts, InputError> {
         non_negative("mach", mach)?;
         positive("reynolds", reynolds)?;
         finite("above_table", ends.above_table)?;
         let alpha = *self.angles.get(angle).ok_or(InputError::OutOfDomain("angle"))?;
-        let Some(found) = self.legs.get(leg) else {
-            return Ok(Coefficients { axial: ends.above_table, normal: 0.0 });
-        };
+        let none = Parts { body_axial: ends.above_table, crossflow: 0.0, engine_end: 0.0, measured: None, fins_axial: [0.0; 2], fins_normal: [0.0; 2], aside: 0.0 };
+        let Some(found) = self.legs.get(leg) else { return Ok(none) };
         let mach = mach.clamp(found.mach[0], found.mach[1]);
-        let fins = if ends.fins_inner { found.inner } else { None }.unwrap_or_else(|| self.fins_outer(found, mach));
-        let axial = ends.body_axial.of(found.body[angle]) + ends.fins_axial.of(fins);
+        let fins_axial = if ends.fins_inner { found.inner } else { None }.unwrap_or_else(|| self.fins_outer(found, mach));
+        let straight = Parts { body_axial: ends.body_axial.of(found.body[angle]), fins_axial, ..none };
         if angle == 0 {
-            finite_result("axial", [&axial])?;
-            return Ok(Coefficients { axial, normal: 0.0 });
+            return Ok(straight);
         }
         let (side, face) = self.body_normal(found, mach, reynolds, alpha);
         let all = found.fins[angle - 1].iter().map(|f| f.three(mach));
-        let fins = match ends.fins_normal {
-            End::Least => all.map(|f| f[0].min(f[1])).fold(f64::INFINITY, f64::min),
-            End::Most => all.map(|f| f[0].max(f[1])).fold(f64::NEG_INFINITY, f64::max),
-        };
-        let normal = ends.crossflow.of(side) + if ends.engine_end { face } else { 0.0 } + fins;
-        finite_result("coefficients", [&axial, &normal])?;
-        Ok(Coefficients { axial, normal })
+        let least = all.clone().map(|f| f[0].min(f[1])).fold(f64::INFINITY, f64::min);
+        let most = all.map(|f| f[0].max(f[1])).fold(f64::NEG_INFINITY, f64::max);
+        let wake = if mach < self.slow_below { side[1] } else { 0.0 };
+        Ok(Parts {
+            crossflow: ends.crossflow.of(side),
+            engine_end: if ends.engine_end { face } else { 0.0 },
+            measured: if ends.body == Body::Measured { self.measured_at(mach, angle) } else { None },
+            fins_normal: [least, most],
+            aside: match ends.body {
+                Body::WakeAlong => wake,
+                Body::WakeAgainst => -wake,
+                Body::Rule | Body::Measured => 0.0,
+            },
+            ..straight
+        })
+    }
+
+    /// Coefficients of the whole vehicle: `try_parts` added up.
+    pub fn try_at(&self, leg: usize, mach: f64, reynolds: f64, angle: usize, ends: &Ends) -> Result<Coefficients, InputError> {
+        let p = self.try_parts(leg, mach, reynolds, angle, ends)?;
+        let axial = if leg < self.legs.len() { p.body_axial + ends.fins_axial.of(p.fins_axial) } else { p.body_axial };
+        let body = p.measured.map_or(p.crossflow + p.engine_end, |m| m[0]);
+        let normal = if angle == 0 { 0.0 } else { body + ends.fins_normal.of(p.fins_normal) };
+        finite_result("coefficients", [&axial, &normal, &p.aside])?;
+        Ok(Coefficients { axial, normal, aside: p.aside })
     }
 }

@@ -546,6 +546,10 @@ name = "C135_booster_return"
 path = "../tests/checkpoints/C135_booster_return.rs"
 
 [[test]]
+name = "C135_booster_lean"
+path = "../tests/checkpoints/C135_booster_lean.rs"
+
+[[test]]
 name = "C135_input_checks"
 path = "../tests/checkpoints/C135_input_checks.rs"
 

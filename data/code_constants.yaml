@@ -202,6 +202,8 @@ literals:
     "1.2": { count: 1, kind: numerical, why: "Mach number from which linear theory gives the largest force on a frame (tools/c107_booster.py SUPERSONIC, supervisor rulings 58, 60)" }
     "10.0": { count: 1, kind: sourced, ref: "NASA TR R-474 figure 6: curve for fineness ratio 10" }
     "12.0": { count: 1, kind: sourced, ref: "NASA TR R-474 figure 6: curve for fineness ratio 12" }
+  core/src/mission/booster_moment.rs:
+    "3.0": { count: 1, kind: math, why: "Three grid fins share the axial force that booster_air.rs gives for all of them (Super Heavy V3 has three, docs/findings/C107_2c_booster_method.md)" }
   core/src/mission/booster_return.rs:
     "0.1": { count: 2, kind: numerical, why: "Margin of the false position inside its bracket, as a part of the time tolerance" }
     "1e-10": { count: 1, kind: numerical, why: "Time tolerance [s] of the search for the end of a phase or a jump of the coefficients" }
@@ -209,6 +211,7 @@ literals:
     "2000.0": { count: 1, kind: numerical, why: "Height [m] below which, falling, a step that leaves the data counts as the ground (ruling 118, section 1, condition 2); not a physical value" }
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
   core/src/mission/return_solve.rs:
+    "0.001": { count: 1, kind: numerical, why: "Scale [1/kg] that puts the mass left beside speeds and heights when a trial of the landing burn is ended; the zero does not move with it" }
     "0.05": { count: 2, kind: numerical, why: "Miss [m] at which the solution ends (limit of check 5: 1 m); probe of the burn length [s] for the differences" }
     "0.1": { count: 3, kind: numerical, why: "Mass left [kg] at which the solution ends; width [deg] at which the golden section ends; first bracket of the landing burn as a part of its stride" }
     "0.2": { count: 2, kind: numerical, why: "Largest change of the azimuth [rad] in one step; stride near a known start of the landing burn as a part of the full one" }

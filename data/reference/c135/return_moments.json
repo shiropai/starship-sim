@@ -1,0 +1,234 @@
+{
+ "note": "Centre of mass of the booster alone and centres of force, for the moments of the return. NOT VALIDATED. Stations in m from the engine end. Made by tools/c135_moment_tables.py.",
+ "flags": [
+  "range, not an estimate: tanks and structure without a source at both ends",
+  "domes, slosh, engines swinging and the propellant in the lines are left out",
+  "propellant settled at the bottom of its tank",
+  "fins: station and arm are photo estimates; where the three fins stand is not official",
+  "C8: comparison only; Reynolds number far too low, no engines, jets or fins"
+ ],
+ "booster alone": [
+  {
+   "tanks": "low",
+   "structure": "low",
+   "dry_kg": 274651.0,
+   "dry_x_m": 20.108541589504217,
+   "liquids": [
+    {
+     "full_kg": 2860000.0,
+     "bottom_m": 0.0,
+     "length_m": 39.39497115579522
+    },
+    {
+     "full_kg": 790000.0,
+     "bottom_m": 39.39497115579522,
+     "length_m": 29.401494726889663
+    }
+   ]
+  },
+  {
+   "tanks": "low",
+   "structure": "high",
+   "dry_kg": 274651.0,
+   "dry_x_m": 41.261567392296165,
+   "liquids": [
+    {
+     "full_kg": 2860000.0,
+     "bottom_m": 0.0,
+     "length_m": 39.39497115579522
+    },
+    {
+     "full_kg": 790000.0,
+     "bottom_m": 39.39497115579522,
+     "length_m": 29.401494726889663
+    }
+   ]
+  },
+  {
+   "tanks": "high",
+   "structure": "low",
+   "dry_kg": 274651.0,
+   "dry_x_m": 21.049714365111036,
+   "liquids": [
+    {
+     "full_kg": 2860000.0,
+     "bottom_m": 3.203534117315119,
+     "length_m": 39.39497115579522
+    },
+    {
+     "full_kg": 790000.0,
+     "bottom_m": 42.598505273110334,
+     "length_m": 29.401494726889663
+    }
+   ]
+  },
+  {
+   "tanks": "high",
+   "structure": "high",
+   "dry_kg": 274651.0,
+   "dry_x_m": 42.20274016790299,
+   "liquids": [
+    {
+     "full_kg": 2860000.0,
+     "bottom_m": 3.203534117315119,
+     "length_m": 39.39497115579522
+    },
+    {
+     "full_kg": 790000.0,
+     "bottom_m": 42.598505273110334,
+     "length_m": 29.401494726889663
+    }
+   ]
+  }
+ ],
+ "booster alone, oxygen on top (reported only)": [
+  {
+   "tanks": "low",
+   "structure": "low",
+   "dry_kg": 274651.0,
+   "dry_x_m": 17.17253791227877,
+   "liquids": [
+    {
+     "full_kg": 2860000.0,
+     "bottom_m": 29.401494726889663,
+     "length_m": 39.39497115579522
+    },
+    {
+     "full_kg": 790000.0,
+     "bottom_m": 0.0,
+     "length_m": 29.401494726889663
+    }
+   ]
+  },
+  {
+   "tanks": "low",
+   "structure": "high",
+   "dry_kg": 274651.0,
+   "dry_x_m": 38.32556371507072,
+   "liquids": [
+    {
+     "full_kg": 2860000.0,
+     "bottom_m": 29.401494726889663,
+     "length_m": 39.39497115579522
+    },
+    {
+     "full_kg": 790000.0,
+     "bottom_m": 0.0,
+     "length_m": 29.401494726889663
+    }
+   ]
+  },
+  {
+   "tanks": "high",
+   "structure": "low",
+   "dry_kg": 274651.0,
+   "dry_x_m": 18.11371068788559,
+   "liquids": [
+    {
+     "full_kg": 2860000.0,
+     "bottom_m": 32.60502884420478,
+     "length_m": 39.39497115579522
+    },
+    {
+     "full_kg": 790000.0,
+     "bottom_m": 3.203534117315119,
+     "length_m": 29.401494726889663
+    }
+   ]
+  },
+  {
+   "tanks": "high",
+   "structure": "high",
+   "dry_kg": 274651.0,
+   "dry_x_m": 39.26673649067754,
+   "liquids": [
+    {
+     "full_kg": 2860000.0,
+     "bottom_m": 32.60502884420478,
+     "length_m": 39.39497115579522
+    },
+    {
+     "full_kg": 790000.0,
+     "bottom_m": 3.203534117315119,
+     "length_m": 29.401494726889663
+    }
+   ]
+  }
+ ],
+ "length_m": 72.0,
+ "body_middle_m": 36.0,
+ "shift_m below mach": [
+  [
+   0.6,
+   0.6120000000000001
+  ],
+  [
+   0.8,
+   0.0
+  ],
+  [
+   1.2,
+   0.6120000000000001
+  ],
+  [
+   5.0,
+   3.1248
+  ]
+ ],
+ "fin_station_m": 67.12,
+ "fin_arm_m": 6.475,
+ "C8": [
+  [
+   1.5,
+   [
+    [
+     0.6539861660079053,
+     13.910940809931198
+    ],
+    [
+     2.7835292929292925,
+     28.535278517861563
+    ]
+   ]
+  ],
+  [
+   1.9,
+   [
+    [
+     0.6574362549800796,
+     18.914987592149874
+    ],
+    [
+     2.4002222222222223,
+     29.40512578801626
+    ]
+   ]
+  ],
+  [
+   2.36,
+   [
+    [
+     0.8428643410852713,
+     26.962693657195146
+    ],
+    [
+     2.4152417794970984,
+     32.132792228593395
+    ]
+   ]
+  ],
+  [
+   2.86,
+   [
+    [
+     0.6053408624229979,
+     28.406394822269938
+    ],
+    [
+     2.061825301204819,
+     33.952973298311534
+    ]
+   ]
+  ]
+ ]
+}

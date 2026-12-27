@@ -89,6 +89,7 @@ fn c135_11_return_refuses_illegal_numbers() {
         ("wait", NonNeg, |a| &mut a.order.wait),
         ("wait_along", Any, |a| &mut along(a).x),
         ("last", NonNeg, |a| &mut a.order.last),
+        ("landing_least_mass", NonNeg, |a| &mut a.order.landing_least_mass),
         ("burn_throttle", Pos, |a| &mut a.order.burn_throttle),
         ("landing_throttle", Pos, |a| &mut a.order.landing_throttle),
         ("switch_speed", Pos, |a| &mut a.order.switch_speed),

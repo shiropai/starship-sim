@@ -193,7 +193,10 @@ impl Booster<'_> {
         // the way the stream crosses it.
         let nose = -ahead * cos - lift * sin;
         let push = -ahead * sin + lift * cos;
-        Ok(((nose * axial + push * normal) * scale, mach, q))
+        let force = nose * axial + push * normal;
+        // nothing is added where there is no side force: the paths stay the same
+        let force = if c.aside == 0.0 { force } else { force + ahead.cross(&lift) * (c.aside * phase.jets[0]) };
+        Ok((force * scale, mach, q))
     }
 
     pub fn try_motion(&self, t: f64, s: &State, leg: usize, phase: &Phase) -> Result<Motion, InputError> {

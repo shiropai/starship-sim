@@ -71,6 +71,7 @@ pub fn return_air() -> ReturnAir {
         plates_up_to: num(&t["plates_up_to_mach"]),
         crossflow: Crossflow { down: c("down"), symbols: c("symbols"), flight: c("flight"), eta: c("eta"), eta_10: c("eta10"), eta_12: c("eta12"), still: c("fig4"), critical_log_re: num(&t["critical_log_reynolds"]), least: num(&t["crossflow at any Reynolds number, least"]) },
         legs: t["legs"].as_array().unwrap().iter().map(leg).collect(),
+        measured: report("data/reference/c135/return_moments.json")["C8"].as_array().unwrap().iter().map(|m| (num(&m[0]), lists(&m[1]))).collect(),
     }
 }
 
@@ -160,6 +161,7 @@ pub fn order(start: &Staging, burn_throttle: f64, landing_throttle: f64, catch: 
         burn_throttle,
         landing_engines: [13, 3],
         landing_throttle,
+        landing_least_mass: 0.0,
         switch_speed: switch_speed(),
         decelerations: [of("flight7_decel_3_engine"), of("flight7_decel_final")],
         slow_speed: 16.0 * KMH,

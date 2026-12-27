@@ -46,6 +46,9 @@ pub struct Order {
     pub catch_height: f64,
     pub burn_jets: Jets,
     pub landing_jets: Jets,
+    /// A trial of the landing burn that has become this light [kg] ends there,
+    /// like one that comes down too fast; 0: none does.
+    pub landing_least_mass: f64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -136,6 +139,7 @@ const LOOK_BACK: f64 = 2.0;
 const BURN_STRIDE: f64 = 5.0;
 /// Scale that makes a height comparable to a speed in the end of a burn.
 const PER_SECOND: f64 = 1.0;
+const PER_TONNE: f64 = 0.001;
 
 fn tail_first() -> Lean {
     Lean { angle: 0, lift: Vector3::zeros() }
@@ -150,6 +154,7 @@ impl Order {
         }
         non_negative("wait", self.wait)?;
         non_negative("last", self.last)?;
+        non_negative("landing_least_mass", self.landing_least_mass)?;
         finite("catch_height", self.catch_height)?;
         finite_all("jets", self.burn_jets.iter().chain(&self.landing_jets))?;
         finite_all("speeds", [&self.switch_speed, &self.slow_speed])?;
@@ -218,7 +223,7 @@ impl Case<'_> {
 
     /// The landing burn from `start`: where the engines change, where it slows
     /// down more gently, where it ends, and how far above the catch height; a
-    /// burn that comes to that height too fast stops there, and the answer is
+    /// burn that comes to that height too fast, or is too light, stops there, and the answer is
     /// then minus the way it would still need.
     pub fn try_landing(&self, start: Point, lean: Lean, see: See) -> Result<([Point; 3], f64), InputError> {
         let o = &self.order;
@@ -232,10 +237,11 @@ impl Case<'_> {
         for (i, (engines, speed)) in parts.into_iter().enumerate() {
             see(&p, &Phase { engines, lean, jets: o.landing_jets });
             let over = |t: f64, s: &State| self.booster.world.try_around(t, &s.r, &s.v).map(|a| (a.ground_velocity.norm() - speed, a.height - o.catch_height));
-            p = self.booster.try_to(p, &Phase { engines, lean, jets: o.landing_jets }, &|t, s| over(t, s).map(|(v, h)| v.min(h * PER_SECOND)), see)?;
+            p = self.booster.try_to(p, &Phase { engines, lean, jets: o.landing_jets }, &|t, s| over(t, s).map(|(v, h)| if o.landing_least_mass > 0.0 { v.min(h * PER_SECOND).min((s.m - o.landing_least_mass) * PER_TONNE) } else { v.min(h * PER_SECOND) }), see)?;
             at[i] = p;
             let (left, height) = over(p.t, &p.s)?;
-            if left > NEAR_HEIGHT * NEAR_HEIGHT && height <= NEAR_HEIGHT * NEAR_HEIGHT {
+            let used_up = o.landing_least_mass > 0.0 && p.s.m <= o.landing_least_mass + NEAR_MASS;
+            if left > NEAR_HEIGHT * NEAR_HEIGHT && (used_up || height <= NEAR_HEIGHT * NEAR_HEIGHT) {
                 let v = left + speed;
                 return Ok((at, -(v * v - o.end_speed * o.end_speed) / (2.0 * o.decelerations[1])));
             }

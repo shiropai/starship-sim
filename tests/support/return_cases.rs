@@ -5,7 +5,7 @@
 use super::booster_return::{booster_length, dry_mass, highest_catch, order, Staging, THROTTLES};
 use serde_json::{json, Value};
 use starship_core::check::InputError;
-use starship_core::mission::booster_air::{End, Ends, ReturnAir};
+use starship_core::mission::booster_air::{Body, End, Ends, ReturnAir};
 use starship_core::mission::booster_return::{Booster, Engines, Lean, Phase, Point};
 use starship_core::mission::return_solve::{used, Aim, Case, Flown, Found, NoWay};
 use starship_core::mission::return_world::Earth;
@@ -24,7 +24,7 @@ pub const MISS: f64 = 1.0;
 pub const HEIGHT: f64 = 0.1;
 pub const SPEED: f64 = 0.01;
 /// Mach numbers between which the report keeps its ranges apart.
-const BANDS: [f64; 7] = [0.0, 0.6, 1.2, 1.9, 3.48, 4.96, f64::INFINITY];
+pub const BANDS: [f64; 7] = [0.0, 0.6, 1.2, 1.9, 3.48, 4.96, f64::INFINITY];
 /// The steps stay above this far below the catch height [m].
 const FLOOR_BELOW: f64 = 50.0;
 /// Change of the dry mass for the derivative of the need [kg].
@@ -41,7 +41,7 @@ pub enum Variant {
 }
 pub const VARIANTS: [Variant; 5] = [Variant::Main, Variant::TurnedAtStaging, Variant::PropellantLeft, Variant::InnerFins, Variant::NoDragAboveTable];
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Choice {
     pub start: usize,
     pub burn_throttle: f64,
@@ -76,7 +76,7 @@ pub fn choices(starts: usize) -> Vec<Choice> {
 }
 
 pub fn ends(drag: End, inner: bool, above_table: f64) -> Ends {
-    Ends { body_axial: drag, fins_axial: drag, fins_inner: inner, engine_end: false, crossflow: End::Least, fins_normal: End::Least, above_table }
+    Ends { body_axial: drag, fins_axial: drag, fins_inner: inner, engine_end: false, crossflow: End::Least, fins_normal: End::Least, above_table, body: Body::Rule }
 }
 
 pub fn case<'a>(earth: &'a Earth, air: &'a ReturnAir, s: &Staging, c: &Choice, step: f64) -> Case<'a> {

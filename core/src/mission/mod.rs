@@ -4,6 +4,7 @@ pub mod ascent;
 pub mod attitude_flight;
 pub mod booster;
 pub mod booster_air;
+pub mod booster_moment;
 pub mod booster_return;
 pub mod return_solve;
 pub mod return_world;
