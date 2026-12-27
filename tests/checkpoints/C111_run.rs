@@ -35,6 +35,10 @@ mod stack_aero;
 use ascent_formal_plan::Formal;
 use ascent_made_up_plan::MadeUp;
 use ascent_rows::{share_of, try_rows, Plan};
+use ascent_wind::Wind;
+
+/// Stage 1: no wind, and the day of Flight 7.
+const WINDS: [Wind; 1] = [Wind::Day(ascent_formal_plan::DAY)];
 
 #[test]
 fn shares_hold_every_case_once() {
@@ -48,10 +52,10 @@ fn shares_hold_every_case_once() {
 #[test]
 fn rows_are_complete_and_repeatable() {
     let plan = MadeUp::load();
-    let rows = try_rows(&plan, 3).unwrap();
+    let rows = try_rows(&plan, 3, &WINDS).unwrap();
     assert_eq!(rows.len(), 6);
     // base case 9 tumbles: past 90 deg every flight has a second one
-    let tumbling = try_rows(&plan, 9).unwrap();
+    let tumbling = try_rows(&plan, 9, &WINDS).unwrap();
     let past = |tail: bool| tumbling.iter().filter(|r| r["tail"] == tail && (tail || r["result"]["largest_alpha_deg"].as_f64().unwrap() > 90.0)).count();
     assert!(past(true) > 0 && past(true) == past(false));
     assert_eq!((&rows[0]["wind"], rows[1]["chosen"].as_array().unwrap().len()), (&"W0".into(), 4));
@@ -64,7 +68,7 @@ fn rows_are_complete_and_repeatable() {
     assert!(rows[0]["result"]["less_than_without_wind_kg"].is_null());
     assert_eq!(kg(&rows[2], "less_than_without_wind_kg"), kg(&rows[0], "ship_mass_kg") - kg(&rows[2], "ship_mass_kg"));
     let text = |rows: &[serde_json::Value]| rows.iter().map(ToString::to_string).collect::<Vec<_>>();
-    assert_eq!(text(&rows), text(&try_rows(&plan, 3).unwrap()));
+    assert_eq!(text(&rows), text(&try_rows(&plan, 3, &WINDS).unwrap()));
 }
 
 #[test]
@@ -83,7 +87,7 @@ fn fly_share(load: &(dyn Fn() -> Box<dyn Plan> + Sync), share: usize, shares: us
     let work = || {
         let plan = load();
         while let Some(base) = bases.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
-            let rows = try_rows(plan.as_ref(), *base).unwrap_or_else(|e| panic!("base case {base}: {e:?}"));
+            let rows = try_rows(plan.as_ref(), *base, &WINDS).unwrap_or_else(|e| panic!("base case {base}: {e:?}"));
             let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
             done.lock().unwrap().push((*base, text));
         }
@@ -120,6 +124,6 @@ fn write_a_share() {
     };
     let rows: String = fly_share(&load, share, shares).into_iter().map(|d| d.1).collect();
     let plan = load();
-    let head = serde_json::json!({ "plan": plan.name(), "count": plan.count(), "share": share, "shares": shares });
+    let head = serde_json::json!({ "plan": plan.name(), "stage": 1, "count": plan.count(), "share": share, "shares": shares });
     std::fs::write(text("C111_OUT"), format!("{head}\n{rows}")).unwrap();
 }

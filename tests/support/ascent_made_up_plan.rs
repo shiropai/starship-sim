@@ -3,20 +3,19 @@
 #![allow(dead_code)]
 
 use super::ascent_outcome::Limits;
-use super::ascent_rows::{Plan, Wind};
-use super::ascent_wind::{blows_towards, still_environment};
-use super::booster_stage::{azimuth, environment, ground_height, pad2, LIFTOFF_JD};
+use super::ascent_rows::Plan;
+use super::ascent_wind::{Airs, Wind};
+use super::booster_stage::{azimuth, ground_height, pad2, LIFTOFF_JD};
 use super::made_up_stack::{aero, constant, setup, FULL, SLOPE, STATION, TURN};
 use nalgebra::Vector2;
 use serde_json::{json, Value};
-use starship_core::env::flight::FlightEnvironment;
+use starship_core::aero::table::CoeffTable;
 use starship_core::mission::ascent::Ascent;
-use starship_core::mission::attitude_flight::{GustShape, Setup};
+use starship_core::mission::attitude_flight::{GustShape, MassProperties, Setup};
 
 /// The slow parts are read once.
 pub struct MadeUp {
-    still: FlightEnvironment,
-    day: FlightEnvironment,
+    airs: Airs,
     plain: Setup,
 }
 
@@ -25,7 +24,7 @@ const SCALES: [f64; 5] = [0.0, 1.0, 5.0, 20.0, 40.0];
 
 impl MadeUp {
     pub fn load() -> Self {
-        Self { still: still_environment(7), day: environment(7), plain: setup(SLOPE, TURN) }
+        Self { airs: Airs::load(7, &[7, 9, 10, 12, 14], azimuth(&pad2())), plain: setup(SLOPE, TURN) }
     }
     fn parts(base: usize) -> (f64, f64) {
         (SCALES[base / 2], if base % 2 == 0 { 1.0 } else { -1.0 })
@@ -52,15 +51,20 @@ impl Plan for MadeUp {
         let turn = towards - azimuth(&pad2());
         s.truth.misalignment = Vector2::new(turn.cos(), -turn.sin()) * (sign * 0.002);
         s.gusts = gusts;
-        let env = if wind == Wind::Day { &self.day } else { &self.still };
-        s.ascent = Ascent::new(env.clone(), s.ascent.stage.clone(), LIFTOFF_JD);
+        s.ascent = Ascent::new(self.airs.of(wind).clone(), s.ascent.stage.clone(), LIFTOFF_JD);
         s
     }
-    fn towards(&self, height: f64) -> f64 {
-        blows_towards(&self.day, height)
+    fn airs(&self) -> &Airs {
+        &self.airs
     }
-    fn pitch_plane(&self) -> f64 {
-        azimuth(&pad2())
+    /// The made-up table is a straight line: a point more changes nothing.
+    fn fine_mass(&self, _: usize) -> MassProperties {
+        let halved = |t: &CoeffTable| {
+            let axis: Vec<f64> = t.axes[0].windows(2).flat_map(|w| [w[0], 0.5 * (w[0] + w[1])]).chain(t.axes[0].last().copied()).collect();
+            CoeffTable::new(vec![axis.clone()], axis.iter().map(|x| t.eval(&[*x]).unwrap()).collect())
+        };
+        let m = &self.plain.truth.mass;
+        MassProperties { centre: halved(&m.centre), across: halved(&m.across), along: halved(&m.along), offset: halved(&m.offset) }
     }
     fn propellant(&self, _: usize) -> f64 {
         FULL

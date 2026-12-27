@@ -30,6 +30,8 @@ pub struct Outcome {
     /// Mach number at which `trim` first reached the limit. What the flight does
     /// after that has no meaning.
     pub exhausted_mach: Option<f64>,
+    /// Largest deflection flown over its limit.
+    pub deflection_share: f64,
     /// Time with the deflection at its limit [s].
     pub at_limit: f64,
     /// Largest dynamic pressure × angle of attack [Pa deg].
@@ -66,7 +68,7 @@ pub struct Limits {
 }
 
 pub fn blank() -> Outcome {
-    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, at_limit: 0.0, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None }
+    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, deflection_share: 0.0, at_limit: 0.0, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None }
 }
 
 pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
@@ -76,6 +78,7 @@ pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
         trim_share: o.trim_share.max(share),
         trim_mach: if share > o.trim_share { c.mach } else { o.trim_mach },
         exhausted_mach: o.exhausted_mach.or((share >= 1.0).then_some(c.mach)),
+        deflection_share: o.deflection_share.max(c.deflection.norm() / l.deflection),
         at_limit: o.at_limit + when(c.deflection.norm() >= AT_LIMIT * l.deflection, l.period),
         largest_q_alpha: o.largest_q_alpha.max(c.dynamic_pressure * alpha),
         largest_alpha: o.largest_alpha.max(alpha),

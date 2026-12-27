@@ -170,6 +170,10 @@ if __name__ == '__main__':
     outcome = [(n, bool(ok)) for n, ok in checks(given)]
     print('\n'.join(f"{'ok ' if ok else 'NOT'} {n}" for n, ok in outcome))
     record = rounded(result(given))
+    if '--levels' in sys.argv:  # a finer table for the check of ruling 109, never stored in the repository
+        levels, target = sys.argv[sys.argv.index('--levels') + 1:][:2]
+        json.dump(rounded(result({**given, 'levels': int(levels)})), open(target, 'x'))
+        raise SystemExit(not all(ok for _, ok in outcome))
     if '--check' in sys.argv:
         assert json.loads(TARGET.read_text()) == json.loads(json.dumps(record)), 'the stored result differs'
     else:

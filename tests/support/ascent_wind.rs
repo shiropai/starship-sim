@@ -135,3 +135,96 @@ pub fn blows_towards(env: &FlightEnvironment, height: f64) -> f64 {
     let wind = env.try_at(height + super::booster_stage::ground_height()).unwrap().wind;
     wind.u.atan2(wind.v)
 }
+
+/// The winds of section 5.1. Sides: 0 along the launch azimuth, 1 against it, 2
+/// to its left, 3 to its right.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Wind {
+    /// W0.
+    None,
+    /// W1: the day of a flight.
+    Day(u32),
+    /// W2: 95 % envelope towards a side.
+    Side(usize),
+    /// W3: 99 % envelope, reported only.
+    Strong(usize),
+    /// W4: severe turbulence (seed) on the wind of W2 in place of the gust,
+    /// reported only.
+    Rough(usize, u64),
+}
+
+pub const SIDES: [&str; 4] = ["along", "against", "left", "right"];
+
+/// W1 and W2 of stage 2; the day of Flight 7 belongs to stage 1. None of the
+/// days is a held-out flight.
+pub fn stage_two_winds() -> Vec<Wind> {
+    [9, 10, 12, 14].map(Wind::Day).into_iter().chain((0..SIDES.len()).map(Wind::Side)).collect()
+}
+
+impl Wind {
+    pub fn label(self) -> serde_json::Value {
+        use serde_json::json;
+        match self {
+            Wind::None => json!({ "wind": "W0" }),
+            Wind::Day(flight) => json!({ "wind": "W1", "day": flight }),
+            Wind::Side(s) => json!({ "wind": "W2", "side": SIDES[s] }),
+            Wind::Strong(s) => json!({ "wind": "W3", "side": SIDES[s] }),
+            Wind::Rough(s, seed) => json!({ "wind": "W4", "side": SIDES[s], "seed": seed }),
+        }
+    }
+
+    /// The wind of a row written with [`Wind::label`].
+    pub fn read(row: &serde_json::Value) -> Option<Self> {
+        let side = || SIDES.iter().position(|s| row["side"] == *s);
+        match row["wind"].as_str()? {
+            "W0" => Some(Wind::None),
+            "W1" => Some(Wind::Day(u32::try_from(row["day"].as_u64()?).ok()?)),
+            "W2" => Some(Wind::Side(side()?)),
+            "W3" => Some(Wind::Strong(side()?)),
+            "W4" => Some(Wind::Rough(side()?, row["seed"].as_u64()?)),
+            _ => None,
+        }
+    }
+}
+
+/// The air of every wind, on the atmosphere of one flight where the wind is not
+/// that of a day.
+pub struct Airs {
+    along: f64,
+    still: FlightEnvironment,
+    days: Vec<(u32, FlightEnvironment)>,
+    /// 95 % and 99 % envelope towards every side.
+    sides: [Vec<FlightEnvironment>; 2],
+}
+
+impl Airs {
+    /// `along`: launch azimuth [rad from north, east positive].
+    pub fn load(flight: u32, days: &[u32], along: f64) -> Self {
+        let towards = |percentile: &str| (0..SIDES.len()).map(|s| envelope_environment(flight, percentile, along + Self::turned(s))).collect();
+        Self { along, still: still_environment(flight), days: days.iter().map(|d| (*d, super::booster_stage::environment(*d))).collect(), sides: [towards("p95"), towards("p99")] }
+    }
+
+    fn turned(side: usize) -> f64 {
+        use core::f64::consts::{FRAC_PI_2, PI};
+        [0.0, PI, -FRAC_PI_2, FRAC_PI_2][side]
+    }
+
+    pub fn of(&self, wind: Wind) -> &FlightEnvironment {
+        match wind {
+            Wind::None => &self.still,
+            Wind::Day(flight) => &self.days.iter().find(|d| d.0 == flight).unwrap_or_else(|| panic!("the day of flight {flight} is not loaded")).1,
+            Wind::Side(s) | Wind::Rough(s, _) => &self.sides[0][s],
+            Wind::Strong(s) => &self.sides[1][s],
+        }
+    }
+
+    /// Direction the wind blows to at `height` above the ground [m]; without
+    /// wind the launch azimuth.
+    pub fn towards(&self, wind: Wind, height: f64) -> f64 {
+        match wind {
+            Wind::None => self.along,
+            Wind::Day(_) => blows_towards(self.of(wind), height),
+            Wind::Side(s) | Wind::Strong(s) | Wind::Rough(s, _) => self.along + Self::turned(s),
+        }
+    }
+}

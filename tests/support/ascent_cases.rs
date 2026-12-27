@@ -72,6 +72,11 @@ impl Inputs {
         }
     }
 
+    /// The same with the mass table of another file.
+    pub fn with_mass(self, path: &str) -> Self {
+        Self { mass: serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"))).unwrap(), ..self }
+    }
+
     fn control(&self, key: &str) -> &Value {
         &node(&self.control, &format!("inputs.{key}"))["value"]
     }

@@ -17,6 +17,10 @@
 //!     acceleration of ruling 110 delays the reaction by 2ζω dt²/12 = 0.6 ms
 //!     【推導】. The limit was kept; the flight is now integrated at 5 ms (control
 //!     still 50 Hz), and at 20 ms it must agree with the model that has this delay;
+//!     Added on review (2026-12-27-b), limit set after seeing the numbers, so it
+//!     only guards against later damage and validates nothing: with the three
+//!     known effects of holding and of the step put in, both runs agree within
+//!     0.5 %;
 //!  3. a model with a delay of one period, without the reaction, or with its
 //!     sign turned round misses that by more than twice the limit at some
 //!     frequency;
@@ -48,6 +52,7 @@ const BEFORE: usize = 3000;
 const SETTLE: usize = 50;
 const READ: usize = 100;
 const LIMIT: f64 = 0.03;
+const GUARD: f64 = 0.005;
 
 fn actuator() -> Actuator {
     setup(0.0, VERTICAL).truth.gimbal.actuator
@@ -164,6 +169,17 @@ fn plane_in_the_middle() -> AscentPlane {
     }
 }
 
+/// The answer with what the model leaves out, for steps of `dt` [s] 【推導】:
+/// holding the command makes it smaller, sin(x)/x with x = Ω T/2; the deflection
+/// goes in straight lines, δ + dt²/12 δ''; the mean of δ'' over a step makes the
+/// reaction (1 − ω² dt²/12) times as large and 2ζω dt²/12 later.
+fn with_the_step(still: C, model: C, s: C, dt: f64, a: &Actuator) -> C {
+    let (part, x) = (dt * dt / 12.0, 0.5 * s.im * PERIOD);
+    let thrust = still * (s * s * part + 1.0);
+    let reaction = (model - still) * (1.0 - a.frequency.powi(2) * part) * (-s * (2.0 * a.damping * a.frequency * part)).exp();
+    (thrust + reaction) * (x.sin() / x)
+}
+
 #[test]
 fn flight_answers_a_sine_as_the_model_says() {
     let (p, a) = (plane_in_the_middle(), actuator());
@@ -184,6 +200,11 @@ fn flight_answers_a_sine_as_the_model_says() {
         let (coarse, late) = (flown(1, TURN * hz), 2.0 * a.damping * a.frequency * PERIOD * PERIOD / 12.0);
         let expected = (m - answer(&still, s)) * (C::new(0.0, -TURN * hz * late)).exp() + answer(&still, s);
         println!("   at 20 ms: misses {:.4}, {:.4} with the delay of {:.2} ms", (coarse - m).norm() / scale, (coarse - expected).norm() / scale, 1e3 * late);
+        for (flight, dt) in [(got, 0.25 * PERIOD), (coarse, PERIOD)] {
+            let miss = (flight - with_the_step(answer(&still, s), answer(&model, s), s, dt, &a)).norm() / scale;
+            println!("   all three effects, {:.0} ms: misses {miss:.4}", 1e3 * dt);
+            assert!(miss < GUARD);
+        }
         coarse_worst = coarse_worst.max((coarse - expected).norm() / scale);
         worst = std::array::from_fn(|k| worst[k].max(misses[k]));
     }
