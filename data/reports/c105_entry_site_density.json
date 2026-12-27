@@ -7,7 +7,7 @@
     "flight": "flight10",
     "iyd": 25239,
     "msis_day": "2025-08-27",
-    "source": "data/entry.yaml space_weather.flight10 (CelesTrak SW-All observed values, D-39)",
+    "source": "data/entry.yaml space_weather.flight10 (GFZ Potsdam observed values, D-111)",
     "ut_seconds": 692.8000000000029
   },
   "grid": {
