@@ -1,0 +1,49 @@
+# C122, first part: exterior of Raptor 3 and RVac 3 (list: docs/findings/
+# C64_exterior_detail_list.md, items R1, R2, R4, R7, V1, V2, V4). Exterior
+# only: nothing here is an input of the physics.
+#
+# Frame of every model: origin at the attachment point (gimbal pivot of the
+# sea-level engine, mount of the RVac), +Z along the axis towards the vehicle
+# (+Y in the glTF file), metres. Node `nozzle` has its origin at the centre of
+# the exit plane.
+#
+# basis: sourced / photo_estimate / convention / schematic. A schematic size
+# (示意，非真實幾何) is a drawing choice, NOT a measurement: replaced once the
+# photos are resected, and never quoted.
+contour:
+  basis: convention
+  label: 慣例
+  source: "NASA SP-8120 (1976), NTRS 19770009165: p. 12 length as a percent of a 15 deg cone; section 2.1.1.2 downstream throat radius 0.4 r_t; p. 15 figure 5: single canted parabola, wall angles for 80 % length"
+  note: "The contour of the Raptor nozzle is not published. Only the throat, the exit and the overall height are anchored; everything between is this convention."
+  downstream_radius_over_throat: 0.4
+  # Read from figure 5(b), 80 % curves, 300 dpi scan: 15.34 px per degree,
+  # 375.7 px per decade; +/-0.3 deg. The curves are dashed (extrapolated by the
+  # source) above area ratio 50 and end near 103; 107.7 is read 10 px beyond.
+  initial_angle_deg: { raptor3: 30.0, rvac3: 33.2 }
+  exit_angle_deg: { raptor3: 7.95, rvac3: 6.6 }
+engines:
+  raptor3:
+    height: raptor3.height
+    area_ratio: raptor3.area_ratio
+    # data/reference/raptor_exterior/sources.yaml
+    pivot_below_top_m: { value: 0.114, basis: photo_estimate, uncertainty: 0.114, entry: raptor3_gimbal_pivot_below_top }
+    block_height_m: { value: 0.227, basis: photo_estimate, entry: raptor3_gimbal_pivot_below_top, how: "41 px of 523 px = 2.9 m" }
+    block_diameter_m: { value: 0.26, basis: photo_estimate, entry: raptor3_gimbal_pivot_below_top, how: "widest row 47 px" }
+  rvac3:
+    height: rvac3.height
+    area_ratio: rvac3.area_ratio
+    pivot_below_top_m: { value: 0.117, basis: photo_estimate, uncertainty: 0.117, entry: rvac3_mount_below_top }
+    block_height_m: { value: 0.234, basis: photo_estimate, entry: rvac3_mount_below_top, how: "36 px of 676 px = 4.4 m" }
+    block_diameter_m: { value: 0.273, basis: photo_estimate, entry: rvac3_mount_below_top, how: "widest row 42 px" }
+schematic:
+  label: 示意，非真實幾何
+  chamber_radius_over_throat: 1.8
+  chamber_share_of_upper_length: 0.4
+  powerhead_radius_over_throat: 3.0
+  wall_over_throat: 0.01
+nodes:
+  nozzle: { items: { raptor3: [R1, R2, R7], rvac3: [V1, V2] }, basis: "ends sourced or analog, contour convention" }
+  chamber: { items: { raptor3: [R4], rvac3: [] }, basis: schematic }
+  powerhead: { items: { raptor3: [], rvac3: [] }, basis: schematic, note: "stands in for R5; no detail drawn" }
+  mount_block: { items: { raptor3: [], rvac3: [V4] }, basis: photo_estimate }
+not_drawn: [R3, R5, R6, V3]

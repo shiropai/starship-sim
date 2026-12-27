@@ -27,14 +27,14 @@
    "exact": true
   }
  },
- "total": 651,
+ "total": 652,
  "by_kind": {
   "none": 1,
   "numerical": 50,
-  "physical": 600
+  "physical": 601
  },
  "by_class": {
-  "si": 485,
+  "si": 486,
   "accepted": 118,
   "converted": 22,
   "nonconforming": 26,
@@ -482,7 +482,7 @@
    "sources": [
     "SP811_CH4"
    ],
-   "count": 52
+   "count": 53
   },
   "m/s": {
    "class": "si",
