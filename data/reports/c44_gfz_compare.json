@@ -437,6 +437,27 @@
      "file": "data/reference/space_weather/celestrak/sw_rows_d111.csv",
      "minus_gfz": 0.004
     }
+   },
+   {
+    "flight": "flight15_liftoff",
+    "msis_day": "2026-11-13",
+    "f107": 115.5,
+    "ap": 3,
+    "f107a": 108.894,
+    "f107a_sum": 8820.4,
+    "observed_days": 81,
+    "missing_days": [],
+    "entry_yaml": {
+     "f107": 115.5,
+     "f107a": 108.9,
+     "ap": 3
+    },
+    "celestrak_center81": {
+     "value": 108.9,
+     "file": "data/reference/space_weather/celestrak/sw_rows_d104.csv",
+     "minus_gfz": 0.006,
+     "predicted_days_in_window": 4
+    }
    }
   ],
   "d104_window": {

@@ -287,6 +287,30 @@
    ]
   },
   {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight15_liftoff.f107",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight15.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight15_liftoff.f107a",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight15.launch_utc_seconds_of_day"
+   ]
+  },
+  {
+   "file": "data/entry.yaml",
+   "path": "space_weather.flight15_liftoff.ap",
+   "status": "sourced (inherits)",
+   "via": [
+    "space_weather.flight15.launch_utc_seconds_of_day"
+   ]
+  },
+  {
    "file": "data/ascent.yaml",
    "path": "vehicle.thrust",
    "status": "simulated",

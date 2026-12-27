@@ -5,3 +5,4 @@ pub mod flapped_body;
 pub mod newtonian;
 pub mod rarefied;
 pub mod table;
+pub mod rarefied_moment;
