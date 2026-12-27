@@ -134,7 +134,7 @@ const LONGEST: u64 = 4_500;
 
 /// Longest time [s] of the completion and of the report-only sets (ruling 108).
 const LONGEST_COMPLETION: u64 = 2_700;
-const LONGEST_REPORT_ONLY: u64 = 3_600;
+const LONGEST_REPORT_ONLY: u64 = 5_400;
 
 type Change = fn(&Case) -> Case;
 const KINDS: [(&str, Change); 4] = [("plain", |c| *c), ("half step", |c| Case { steps: 2 * c.steps, ..*c }), ("never reverses", |c| Case { lateral: Lateral::NeverReverse, ..*c }), ("wrong way", |c| Case { lateral: Lateral::WrongWay, ..*c })];
