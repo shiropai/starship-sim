@@ -43,7 +43,7 @@ def digits(path):
 
 def clock(events, video, clock0, frames):
     """(mission time of every frame, how far the ticks lie from it, places where the broadcast jumps). Correction made after the first reading: this
-    section leaves out a second near T+355 s, so one straight line (f7_engine_events.clock_fit) is wrong. The video itself runs evenly: between two
+    section leaves out a second near T+358 s, so one straight line (f7_engine_events.clock_fit) is wrong. The video itself runs evenly: between two
     jumps mission time - video time is constant, the median of the ticks there."""
     _, ticks = events.clock_ticks(video)
     shown = clock0 + 1 + np.r_[0, np.cumsum(np.rint(np.diff(ticks)))]
