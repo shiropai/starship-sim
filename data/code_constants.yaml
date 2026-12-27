@@ -80,7 +80,6 @@ literals:
     "1e3": { count: 1, kind: unit, why: "m → km residual scaling" }
     "6.0": { count: 3, kind: math, why: "RK4 weight 1/6" }
   core/src/gnc/attitude.rs:
-    "3.0": { count: 2, kind: math, why: "Cubic through two values and their slopes (Hermite), and its derivative" }
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
   core/src/gnc/ekf.rs:
     "3.0": { count: 2, kind: math, why: "Discrete white-noise process covariance (dt³/3)" }

@@ -335,7 +335,7 @@ fn body_axes(axis: &Vector3<f64>, local: &Local) -> Matrix3<f64> {
 }
 
 /// Engines at one evaluation (pitch, yaw, roll): deflection [rad] and its
-/// second derivative [rad/s²].
+/// second derivative [rad/s²], the mean over the step.
 struct Swing {
     angle: Vector3<f64>,
     acceleration: Vector3<f64>,
@@ -580,13 +580,11 @@ impl AttitudeFlight {
         }
         let angles = |a: &[ActuatorState; 3]| Vector3::new(a[0].angle, a[1].angle, a[2].angle);
         let (from, to) = (angles(&self.actuators), angles(&after));
+        let acceleration = Vector3::from_fn(|k, _| self.actuators[k].mean_acceleration(&after[k], dt));
         let mut inside = true;
         let still = BodyDeriv { dr: Vector3::zeros(), dv: Vector3::zeros(), dq: Quaternion::from_parts(0.0, Vector3::zeros()), dw: Vector3::zeros(), dm: 0.0 };
         let next = try_rk4_step(t, &self.state, dt, |at, s| -> Result<BodyDeriv, InputError> {
-            let share = (at - t) / dt;
-            let acceleration = |k: usize| actuator.acceleration(&self.actuators[k], &after[k], share, command[k], dt);
-            let swing = Swing { angle: from + (to - from) * share, acceleration: Vector3::new(acceleration(0), acceleration(1), acceleration(2)) };
-            let rate = self.try_rate(at, s, &swing)?;
+            let rate = self.try_rate(at, s, &Swing { angle: from + (to - from) * ((at - t) / dt), acceleration })?;
             inside &= rate.is_some();
             Ok(rate.unwrap_or(still))
         })?;
