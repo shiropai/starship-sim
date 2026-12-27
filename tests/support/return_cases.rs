@@ -106,12 +106,15 @@ pub fn try_level(case: &Case, s: &Staging) -> Result<Found<Flown>, InputError> {
             Ok(aim) => case.try_solve(&aim)?,
             Err(why) => Err(why),
         };
-        if !matches!(answer, Err(NoWay::OutOfPropellant { .. })) {
+        if !matches!(answer, Err(NoWay::OutOfPropellant { .. } | NoWay::TrialHitsGround { .. })) {
             break;
         }
     }
     Ok(answer)
 }
+
+/// Ruling 118: not "this angle has no solution".
+pub const GROUND: &str = "not found: a trial hits the ground during the return burn";
 
 /// Why there is no solution, in words, with what is missing.
 pub fn no_way(why: &NoWay) -> Value {
@@ -120,6 +123,7 @@ pub fn no_way(why: &NoWay) -> Value {
         NoWay::CannotStop { short_by } => json!({ "none": "cannot be stopped at the catch height", "way_missing_m": short_by }),
         NoWay::NoIgnition { above, short_by } => json!({ "none": "the solver found no start of the landing burn", "above_m": above, "way_missing_m": short_by }),
         NoWay::NotConverged { miss, mass, short_by } => json!({ "none": "the solver did not converge", "miss_m": miss, "mass_kg": mass, "last_trial_cannot_stop_way_missing_m": short_by }),
+        NoWay::TrialHitsGround { t, height, pitch, miss } => json!({ "none": GROUND, "t_plus_s": t, "height_m": height, "pitch_deg": pitch.to_degrees(), "miss_before_m": miss }),
     }
 }
 
@@ -181,7 +185,9 @@ pub fn try_row(case: &Case, f: &Flown) -> Result<Value, InputError> {
         last = Some((p.t, m.dynamic_pressure));
     };
     let straight = Lean { angle: 0, lift: Default::default() };
-    case.try_burn(&f.aim, &mut see)?;
+    if case.try_burn(&f.aim, &mut see)?.is_err() {
+        return Err(InputError::OutOfDomain("a solution that hits the ground"));
+    }
     let off = Phase { engines: Engines::Off, lean: straight, jets: [1.0; 2] };
     f.fall.iter().filter(|p| p.t <= f.ignition.t).for_each(|p| see(p, &off));
     case.try_landing(f.ignition, straight, &mut see)?;
@@ -220,6 +226,30 @@ pub fn try_row(case: &Case, f: &Flown) -> Result<Value, InputError> {
     }))
 }
 
+/// Largest side force ÷ thrust of a flight, while it waits after hot staging
+/// and while the return burn is on (ruling 118: two columns).
+pub fn try_side_shares(case: &Case, aim: &Aim) -> Result<[f64; 2], InputError> {
+    let (mut share, mut error, burn_from) = ([0.0f64; 2], None, case.t + case.order.wait);
+    let side = case.booster.air.diameter * booster_length();
+    let flown = case.try_burn(aim, &mut |p, phase| {
+        let Engines::Fixed { count, along, .. } = phase.engines else { return };
+        match case.booster.try_motion(p.t, &p.s, p.leg, phase) {
+            Ok(m) => {
+                let speed = m.around.air_velocity.norm();
+                let ahead = if speed > 0.0 { along.normalize().dot(&m.around.air_velocity) / speed } else { 1.0 };
+                let waits = p.t < burn_from + 1e-6 && count == case.order.wait_engines;
+                let i = usize::from(!waits);
+                share[i] = share[i].max(SIDE_DRAG * m.dynamic_pressure * side * (1.0 - ahead * ahead) / m.thrust);
+            }
+            Err(e) => error = Some(e),
+        }
+    })?;
+    if let Some(e) = error {
+        return Err(e);
+    }
+    flown.map(|_| share).map_err(|_| InputError::OutOfDomain("a solution that hits the ground"))
+}
+
 /// Miss when the burn was aimed with one end of the drag and the other is true.
 fn try_misjudged(true_air: &Case, f: &Flown) -> Result<Value, InputError> {
     Ok(match true_air.try_fly(&f.aim, None)? {
@@ -231,7 +261,7 @@ fn try_misjudged(true_air: &Case, f: &Flown) -> Result<Value, InputError> {
 fn try_cheapest(case: &Case, level: &Flown) -> Result<Value, InputError> {
     let b = match case.try_cheapest(level)? {
         Ok(b) => b,
-        Err(why) => return Ok(no_way(&why)),
+        Err(i) => return Ok(json!({ "none": "the solver failed between the angles of the scan", "pitch_deg": i.pitch.to_degrees(), "why": no_way(&i.why) })),
     };
     let mut r = try_row(case, &b.flown)?;
     r["valleys_deg"] = json!(b.valleys.iter().map(|v| v.to_degrees()).collect::<Vec<_>>());

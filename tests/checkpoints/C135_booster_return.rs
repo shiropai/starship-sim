@@ -173,7 +173,7 @@ fn c135_5_6_9_10_solutions() {
         println!("C135 check 6: {} {drag:?}: {:.0} kg, half the step {:+.3} kg; start of the landing burn {:.0} m, {:+.4} m", s.name, used(&f), used(&g) - used(&f), height(&f), height(&g) - height(&f));
         assert!((used(&g) / used(&f) - 1.0).abs() < 1e-3 && (height(&g) - height(&f)).abs() < 1.0);
         // 9a, 9b.
-        let round = coarse.try_burn(&Aim { azimuth: f.aim.azimuth + std::f64::consts::PI, pitch: -f.aim.pitch, ..f.aim }, &mut |_, _| {}).unwrap().1;
+        let round = coarse.try_burn(&Aim { azimuth: f.aim.azimuth + std::f64::consts::PI, pitch: -f.aim.pitch, ..f.aim }, &mut |_, _| {}).unwrap().unwrap().1;
         let fall = coarse.try_fall(round, STRAIGHT).unwrap();
         let there = fall[fall.len() - 1];
         assert!(starship_core::mission::return_solve::Site::try_miss(&e, there.t, &there.s.r).unwrap().norm() > 1e4);
@@ -220,7 +220,7 @@ fn c135_7_mass_lost_is_the_flow() {
         parts.last_mut().unwrap().1.push(*p);
         last = *p;
     };
-    c.try_burn(&from.aim, &mut see).unwrap();
+    c.try_burn(&from.aim, &mut see).unwrap().unwrap();
     let fall = c.try_fall(last_of(&c, &from), STRAIGHT).unwrap();
     let ignition = c.try_on(&fall, from.ignition.t, STRAIGHT).unwrap();
     see(&ignition, &phase(Engines::Off));
@@ -242,7 +242,7 @@ fn c135_7_mass_lost_is_the_flow() {
 }
 
 fn last_of(c: &Case, f: &Flown) -> Point {
-    c.try_burn(&f.aim, &mut |_, _| {}).unwrap().1
+    c.try_burn(&f.aim, &mut |_, _| {}).unwrap().unwrap().1
 }
 
 #[test]
@@ -324,7 +324,7 @@ fn c135_no_answer_has_a_reason() {
     let why = try_level(&c, &poor).unwrap().unwrap_err();
     println!("C135 too little propellant: {}", no_way(&why));
     let NoWay::OutOfPropellant { nearest, burn } = why else { panic!("{why:?}") };
-    let end = c.try_burn(&Aim { azimuth: poor.azimuth, pitch: 0.0, burn, mass: poor.mass }, &mut |_, _| {}).unwrap().1;
+    let end = c.try_burn(&Aim { azimuth: poor.azimuth, pitch: 0.0, burn, mass: poor.mass }, &mut |_, _| {}).unwrap().unwrap().1;
     assert!(nearest > 0.0 && (end.s.m - c.dry).abs() < 1.0, "tried until it is empty");
     // One engine cannot stop the vehicle.
     let mut weak = case(&e, &air, &starts[0], &choice(0, End::Least), STEP);
@@ -336,7 +336,7 @@ fn c135_no_answer_has_a_reason() {
     let jump = weak.try_fly(&heavy, None).unwrap().unwrap_err();
     println!("C135 one engine, heavy: {}", no_way(&jump));
     assert!(matches!(jump, NoWay::NoIgnition { above, short_by } if above > 0.0 && short_by > 0.0));
-    let start = weak.try_burn(&heavy, &mut |_, _| {}).unwrap().1;
+    let start = weak.try_burn(&heavy, &mut |_, _| {}).unwrap().unwrap().1;
     let fall = weak.try_fall(start, STRAIGHT).unwrap();
     let low = fall.partition_point(|p| speed(&e, p) > 0.0 && p.t < fall[fall.len() - 1].t - 3.0);
     assert!(matches!(weak.try_ignition(&fall[low..], None, STRAIGHT).unwrap(), Err(NoWay::CannotStop { short_by }) if short_by > 0.0));
@@ -373,7 +373,7 @@ fn c135_the_begin_of_a_part_is_seen() {
     }).unwrap();
     assert_eq!(first, Some(f.switch.t), "three engines are seen from where they take over");
     let mut burn = Vec::new();
-    c.try_burn(&f.aim, &mut |p, _| burn.push(p.t)).unwrap();
+    c.try_burn(&f.aim, &mut |p, _| burn.push(p.t)).unwrap().unwrap();
     assert!(burn[0] == starts[0].t && burn.contains(&f.burn_start.t));
 }
 
@@ -384,6 +384,8 @@ fn sha256(path: &str) -> String {
     assert!(out.status.success());
     String::from_utf8(out.stdout).unwrap()[..64].to_string()
 }
+
+const THREADS: usize = 8;
 
 /// First line of the file: which program and which table made it (point 4).
 fn header() -> Value {
@@ -415,13 +417,11 @@ fn c135_a_file_of_another_program_is_refused() {
 }
 
 /// Flies `choices` on `threads` threads and keeps every line in `file`.
-fn run(file: &str, choices: &[Choice], threads: usize, starts: &[Staging], air: &ReturnAir) -> BTreeMap<usize, Value> {
+fn run(file: &str, header: &Value, jobs: &[usize], choices: &[Choice], threads: usize, starts: &[Staging], air: &ReturnAir) -> BTreeMap<usize, Value> {
     let old = std::fs::read_to_string(file).unwrap_or_default();
     let whole = &old[..old.rfind('\n').map_or(0, |i| i + 1)];
-    let header = header();
-    let before = kept(whole, &header).unwrap_or_else(|e| panic!("{file}: {e}"));
-    let every: usize = std::env::var("C135_EVERY").map_or(1, |v| v.parse().unwrap());
-    let open: Vec<usize> = (0..choices.len()).step_by(every).filter(|j| !before.contains_key(j)).collect();
+    let before = kept(whole, header).unwrap_or_else(|e| panic!("{file}: {e}"));
+    let open: Vec<usize> = jobs.iter().copied().filter(|j| !before.contains_key(j)).collect();
     std::fs::write(file, if whole.is_empty() { format!("{header}\n") } else { whole.into() }).unwrap();
     let keep = std::fs::OpenOptions::new().append(true).open(file).unwrap();
     let (next, state) = (AtomicUsize::new(0), Mutex::new((before, keep)));
@@ -442,13 +442,142 @@ fn run(file: &str, choices: &[Choice], threads: usize, starts: &[Staging], air: 
 #[test]
 #[ignore = "group A: run once, after the checks and the commit"]
 fn c135_group_a() {
-    const THREADS: usize = 8;
     let file = std::env::var("C135_RUN").expect("C135_RUN: where the cases are kept");
     let (starts, air) = (stagings(), return_air());
     let all = choices(starts.len());
     let begun = Instant::now();
-    let done = run(&file, &all, THREADS, &starts, &air);
+    let every: usize = std::env::var("C135_EVERY").map_or(1, |v| v.parse().unwrap());
+    let jobs: Vec<usize> = (0..all.len()).step_by(every).collect();
+    let done = run(&file, &header(), &jobs, &all, THREADS, &starts, &air);
     let wrong = done.values().filter(|r| errors(r) > 0).count();
     println!("C135 group A: {} of {} cases in {:?}, {wrong} with an error", done.len(), all.len(), begun.elapsed());
     assert_eq!(wrong, 0, "group A is not finished: send it as it is");
+}
+
+/// Ruling 118: a trial that hits the ground in the return burn is no error. The
+/// kind of case that failed in group A: nearly the lightest propellant left at
+/// 40 % throttle.
+#[test]
+fn c135_a_trial_may_hit_the_ground() {
+    let (e, air, starts) = (earth(), return_air(), stagings());
+    let c = &choices(starts.len())[GROUND_CASE];
+    let k = case(&e, &air, &starts[c.start], c, STEP);
+    let level = try_level(&k, &starts[c.start]).unwrap().unwrap();
+    // down to -30 deg as the scan goes: each angle begins at the last solution
+    let (mut from, mut last) = (level.clone(), None);
+    for deg in [-5.0f64, -10.0, -15.0, -20.0, -25.0, -30.0] {
+        let found = k.try_solve(&Aim { pitch: deg.to_radians(), ..from.aim }).unwrap();
+        println!("C135 case {GROUND_CASE}, {deg} deg: {:?}", found.as_ref().map(used));
+        last = found.as_ref().err().copied();
+        from = found.unwrap_or(from);
+    }
+    assert!(matches!(last, Some(NoWay::TrialHitsGround { .. })), "{last:?}");
+    let aim = Aim { pitch: (-30f64).to_radians(), ..from.aim };
+    let Err(NoWay::TrialHitsGround { t, height, pitch, .. }) = k.try_burn(&aim, &mut |_, _| {}).unwrap() else { panic!("does not hit the ground") };
+    println!("C135 trial at -30 deg: ground at T+{t:.1} s, {height:.1} m above the catch height");
+    assert!(height <= 0.0 && height > -500.0 && pitch == aim.pitch && t < from.burn_end.t);
+    // the same burn without looking at the ground leaves the data
+    let start = k.try_burn(&Aim { burn: 0.0, ..aim }, &mut |_, _| {}).unwrap().unwrap().0;
+    let along = k.site.try_axes(start.t, &start.s.r).unwrap() * Vector3::new(aim.pitch.cos() * aim.azimuth.sin(), aim.pitch.cos() * aim.azimuth.cos(), aim.pitch.sin());
+    let phase = Phase { engines: Engines::Fixed { count: k.order.burn_engines[0], throttle: k.order.burn_throttle, along }, lean: STRAIGHT, jets: k.order.burn_jets };
+    assert_eq!(k.booster.try_for(start, aim.burn, &phase, &mut |_, _| {}).unwrap_err(), InputError::OutOfDomain("z"));
+    // high up an error stays an error
+    let refuse = |t: f64, _: &State| if t > start.t + 5.0 { Err(InputError::OutOfDomain("test")) } else { Ok(1e5) };
+    assert!(k.booster.try_for_above(start, aim.burn, &phase, &refuse, &mut |_, _| {}).is_err());
+    let best = k.try_cheapest(&level).unwrap().unwrap();
+    let ground = best.scan.iter().filter(|(_, u)| matches!(u, Err(NoWay::TrialHitsGround { .. }))).count();
+    println!("C135 case {GROUND_CASE}: cheapest at {:.2} deg, {ground} angles of the scan hit the ground", best.flown.aim.pitch.to_degrees());
+    assert!(ground > 0 && used(&best.flown) <= used(&level) && best.flown.miss.norm() < MISS);
+}
+const GROUND_CASE: usize = 983;
+
+/// Every how many of the cases without an error one is flown again (ruling 118).
+const CONTROL_EVERY: usize = 29;
+
+/// What may differ in a control case: in the list of the scan "cannot be
+/// stopped" and "did not converge" may have become "hits the ground".
+fn same_but_for_the_ground(old: &Value, new: &Value) -> bool {
+    let list = |v: &Value| v["cheapest"]["scan_without_answer"].as_array().cloned().unwrap_or_default();
+    let rest = |v: &Value| {
+        let mut v = v.clone();
+        if let Some(c) = v["cheapest"].as_object_mut() {
+            c.remove("scan_without_answer");
+        }
+        v
+    };
+    let (a, b) = (list(old), list(new));
+    let allowed = |x: &Value| ["cannot be stopped at the catch height", "the solver did not converge"].contains(&x["none"].as_str().unwrap());
+    rest(old) == rest(new) && a.len() == b.len() && a.iter().zip(&b).all(|(x, y)| x == y || (x[0] == y[0] && y[1]["none"] == return_cases::GROUND && allowed(&x[1])))
+}
+
+#[test]
+fn c135_the_control_sees_a_difference() {
+    let row = |used: f64, none: &str| serde_json::json!({ "level": { "used_kg": 1.0 }, "cheapest": { "used_kg": used, "scan_without_answer": [[-30.0, { "none": none }]] } });
+    let old = row(2.0, "the solver did not converge");
+    assert!(same_but_for_the_ground(&old, &old) && same_but_for_the_ground(&old, &row(2.0, return_cases::GROUND)));
+    assert!(!same_but_for_the_ground(&old, &row(2.0 + 1e-15, "the solver did not converge")));
+    assert!(!same_but_for_the_ground(&row(2.0, "the solver found no start of the landing burn"), &row(2.0, return_cases::GROUND)));
+    assert!(!same_but_for_the_ground(&old, &row(2.0, "cannot be stopped at the catch height")));
+}
+
+/// Ruling 118: the cases of group A with an error once more, and a control.
+/// C135_OLD is the old file, which stays as it is; C135_RUN the new one.
+#[test]
+#[ignore = "once, after ruling 118"]
+fn c135_group_a_again() {
+    let path = std::env::var("C135_OLD").expect("C135_OLD: the file of group A");
+    let whole = std::fs::read_to_string(&path).unwrap();
+    let first: Value = serde_json::from_str(whole.lines().next().unwrap()).unwrap();
+    let old = kept(&whole, &first).unwrap();
+    let (starts, air) = (stagings(), return_air());
+    let all = choices(starts.len());
+    assert_eq!(old.len(), all.len(), "the old file is not whole");
+    let (wrong, right): (Vec<usize>, Vec<usize>) = (0..all.len()).partition(|j| errors(&old[j]) > 0);
+    let control: Vec<usize> = right.into_iter().step_by(CONTROL_EVERY).collect();
+    let sum = std::process::Command::new("shasum").args(["-a", "256", &path]).output().unwrap();
+    let mut header = header();
+    assert_eq!(header["return_air_sha256"], first["return_air_sha256"], "another table");
+    header["old_commit"] = first["commit"].clone();
+    header["old_file_sha256"] = String::from_utf8(sum.stdout).unwrap()[..64].into();
+    (header["again"], header["control"]) = (serde_json::json!(wrong), serde_json::json!(control));
+    let begun = Instant::now();
+    let done = run(&std::env::var("C135_RUN").expect("C135_RUN: the new file"), &header, &[wrong.clone(), control.clone()].concat(), &all, THREADS, &starts, &air);
+    // through the text, as the old ones came
+    let read = |v: &Value| serde_json::from_str::<Value>(&v.to_string()).unwrap();
+    let differ: Vec<usize> = control.iter().copied().filter(|j| !same_but_for_the_ground(&old[j], &read(&done[j]))).collect();
+    let still: Vec<usize> = wrong.iter().copied().filter(|j| errors(&done[j]) > 0).collect();
+    println!("C135 again: {} with an error before, {} still; control {}, differ {differ:?}; {:?}", wrong.len(), still.len(), control.len(), begun.elapsed());
+    assert!(differ.is_empty(), "the control differs: all of group A has to be flown again");
+    assert!(still.is_empty(), "still with an error: {still:?}");
+}
+
+/// The side force of every solution of a file in two columns; flown again from
+/// the stored aim, no solving. C135_RUN: the file, C135_SIDE: where to.
+#[test]
+#[ignore = "report only, after the runs"]
+fn c135_side_force() {
+    let whole = std::fs::read_to_string(std::env::var("C135_RUN").unwrap()).unwrap();
+    let first: Value = serde_json::from_str(whole.lines().next().unwrap()).unwrap();
+    let (rows, starts, air) = (kept(&whole, &first).unwrap(), stagings(), return_air());
+    let (all, next, out) = (choices(starts.len()), AtomicUsize::new(0), Mutex::new(BTreeMap::new()));
+    let jobs: Vec<_> = rows.iter().collect();
+    let work = || {
+        let e = earth();
+        while let Some((job, row)) = jobs.get(next.fetch_add(1, Ordering::Relaxed)) {
+            let c = &all[**job];
+            let k = case(&e, &air, &starts[c.start], c, STEP);
+            let of = |way: &str| {
+                let n = |key: &str| row[way][key].as_f64();
+                let aim = Aim { azimuth: n("azimuth_deg")?.to_radians(), pitch: n("pitch_deg")?.to_radians(), burn: n("burn_first_s")?, mass: n("staging_mass_kg")? };
+                let share = return_cases::try_side_shares(&k, &aim).unwrap();
+                let before = n("max_side_force_over_thrust_boostback").unwrap();
+                assert!((share[0].max(share[1]) - before).abs() < 1e-9, "{job} {way}: {share:?} is not {before}");
+                Some(share)
+            };
+            let found = serde_json::json!({ "level": of("level"), "cheapest": of("cheapest") });
+            out.lock().unwrap().insert(**job, found);
+        }
+    };
+    std::thread::scope(|s| (0..THREADS).for_each(|_| drop(s.spawn(work))));
+    std::fs::write(std::env::var("C135_SIDE").unwrap(), serde_json::json!(out.into_inner().unwrap()).to_string()).unwrap();
 }

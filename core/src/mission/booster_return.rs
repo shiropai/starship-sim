@@ -117,6 +117,9 @@ const MOMENT: f64 = 1e-10;
 /// More changes of the leg than this within one step are an error.
 const MOST_CUTS: usize = 200;
 /// Longest phase [s]; a flight that takes longer is an error.
+/// Below this height [m], falling, a step that leaves the data ends at the ground
+/// (ruling 118).
+const LOW: f64 = 2000.0;
 const LONGEST: f64 = 3_000.0;
 
 impl Engines {
@@ -317,6 +320,39 @@ impl Booster<'_> {
             p = self.try_until(p, until, phase, see)?;
         }
         Ok(p)
+    }
+
+    /// `try_for`, step for step, but it ends where `height` [m] is used up: Err
+    /// is that point. A step that leaves the data is cut short at the ground if
+    /// it began lower than `LOW` and falling; every other error stays an error.
+    pub fn try_for_above(&self, start: Point, duration: f64, phase: &Phase, height: &dyn Fn(f64, &State) -> Result<f64, InputError>, see: See) -> Result<Result<Point, Point>, InputError> {
+        phase.check()?;
+        non_negative("duration", duration)?;
+        if duration > LONGEST {
+            return Err(InputError::OutOfDomain("duration"));
+        }
+        let steps = (duration / self.step).ceil() as usize;
+        let (mut p, dt) = (start, duration / steps.max(1) as f64);
+        let (mut h, mut falling) = (height(p.t, &p.s)?, false);
+        for i in 0..steps {
+            let until = start.t + (i + 1) as f64 * dt;
+            let next = match self.try_until(p, until, phase, see) {
+                Ok(n) => n,
+                Err(e) if falling && h < LOW => {
+                    // the steps of `try_to` never go below the floor
+                    let ground = self.try_to(p, phase, height, &mut |_, _| {}).map_err(|_| e)?;
+                    return if ground.t <= until { Ok(Err(ground)) } else { Err(e) };
+                }
+                Err(e) => return Err(e),
+            };
+            let now = height(next.t, &next.s)?;
+            if now <= 0.0 {
+                return Ok(Err(next));
+            }
+            falling = now < h;
+            (p, h) = (next, now);
+        }
+        Ok(Ok(p))
     }
 
     fn try_until(&self, start: Point, until: f64, phase: &Phase, see: See) -> Result<Point, InputError> {

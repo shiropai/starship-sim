@@ -202,6 +202,7 @@ literals:
     "0.1": { count: 2, kind: numerical, why: "Margin of the false position inside its bracket, as a part of the time tolerance" }
     "1e-10": { count: 1, kind: numerical, why: "Time tolerance [s] of the search for the end of a phase or a jump of the coefficients" }
     "3_000.0": { count: 1, kind: numerical, why: "Guard [s]: a phase that takes longer is an error" }
+    "2000.0": { count: 1, kind: numerical, why: "Height [m] below which, falling, a step that leaves the data counts as the ground (ruling 118, section 1, condition 2); not a physical value" }
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
   core/src/mission/return_solve.rs:
     "0.05": { count: 2, kind: numerical, why: "Miss [m] at which the solution ends (limit of check 5: 1 m); probe of the burn length [s] for the differences" }
