@@ -141,7 +141,7 @@ def main():
     records = (None, {}, {'searched': GOOD_RECORD['searched']}, *({**GOOD_RECORD, 'supervisor_confirmed': v} for v in ('yes', True, '', 'ruling-that-does-not-exist.md', '../reviews/' + ANY_RULING)), {**GOOD_RECORD, 'searched': {'製作端': 'a', '規格端': 'b', 'Duet': 'c'}},
                {**GOOD_RECORD, 'searched': {'製作端': 'a', 'Gemini': 'c'}}, {**GOOD_RECORD, 'searched': {'製作端': 'a', '規格端': '', 'Gemini': 'c'}})
     expect('no Starship numbers without a complete search record', all(refused(inferred.starship, 'aft', 0.6, 75.0, 90.0, 'filled', by, r) for r in records))
-    expect('there is no record now', inferred.search_record() is None)
+    inferred.confirmed(inferred.search_record())            # on record since ruling 123
     inferred.confirmed(GOOD_RECORD)
     expect('outside the scope is refused with a good record too', all(refused(inferred.starship, *q, 'filled', by, GOOD_RECORD) for q in (
         ('aft', 1.46, 75.0, 90.0), ('forward', 1.96, 75.0, 90.0), ('aft', 0.6, 59.0, 90.0), ('aft', 0.6, 91.0, 90.0), ('aft', 0.6, 75.0, 30.0), ('aft', 0.0, 75.0, 90.0), ('wing', 0.6, 75.0, 90.0))))
