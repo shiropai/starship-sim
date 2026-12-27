@@ -138,7 +138,7 @@ impl Entries {
         ((c.mass * self.programmes.len() + c.angles) * 4 + ends) * 2 + usize::from(c.side < 0.0)
     }
 
-    fn body(&self, c: &Case, upper: [bool; 2]) -> RangedBody {
+    pub fn body(&self, c: &Case, upper: [bool; 2]) -> RangedBody {
         self.stores.body(self.masses[c.mass].entry, &self.programmes[c.angles], upper, if c.base_pressure { BASE_PRESSURE } else { 0.0 })
     }
 

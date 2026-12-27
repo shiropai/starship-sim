@@ -1,0 +1,392 @@
+//! Entry in which the bank and the angle of attack turn with a limited angular
+//! acceleration (C136 closed loop; docs/findings/C136_closed_loop_method.md,
+//! section 4; ruling 116). `Limited` is that motion; `Instant` is the one of
+//! `entry_range`, in which angles change in no time, behind the same interface.
+
+use super::entry3d::{check_aero, check_state, deriv, ellipsoid_height, finite_state, runge_kutta_in_time, track_length, FlipPoint, State3, MAX_FLIGHT_TIME, PREDICTOR_STEP};
+use super::entry_any_angle::{AnyAngle, Programme};
+use super::entry_body::TABLES_MEET;
+use super::entry_range::{Course, EntryBody, Leg};
+use super::entry_turn::{Swing, Turn};
+use crate::check::{self, InputError};
+use nalgebra::Vector3;
+
+/// Halvings of a step to find where Mach 5 is crossed, as in `entry_range`.
+const CROSSING_HALVINGS: usize = 40;
+/// The change of the angle of attack is to end this close to its Mach number.
+const MACH_TOLERANCE: f64 = 1e-6;
+/// Most tries for it; what is left is then a fraction of a step.
+const MACH_TRIES: usize = 60;
+
+/// How far the real attitude lies from the ordered one.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct AttitudeError {
+    /// [deg]
+    pub alpha: f64,
+    /// [rad]
+    pub bank: f64,
+}
+
+/// What an attitude is at one time: ordered, without the error.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Angles {
+    pub above: bool,
+    /// [deg]
+    pub alpha: Swing,
+    /// [rad]
+    pub bank: Swing,
+}
+
+/// A way of flying from orders of bank. `Pose` is what a flight carries besides
+/// its state; `t` is the time since the entry began [s].
+pub trait Motion {
+    type Pose: Copy;
+    /// At the start of the entry, already at the bank `sigma` [rad].
+    fn try_start(&self, s: &State3, sigma: f64) -> Result<Self::Pose, InputError>;
+    /// From now on towards the bank `sigma`.
+    fn try_order(&self, pose: Self::Pose, t: f64, sigma: f64) -> Result<Self::Pose, InputError>;
+    fn try_step(&self, s: &State3, pose: Self::Pose, t: f64, dt: f64, error: AttitudeError) -> Result<(State3, Self::Pose), InputError>;
+    /// To the flip with the orders as they are.
+    fn try_predict(&self, s: &State3, pose: Self::Pose, t: f64) -> Result<FlipPoint, InputError>;
+    /// The state after `time` [s] with the orders as they are.
+    fn try_after(&self, s: &State3, pose: Self::Pose, t: f64, time: f64) -> Result<(State3, Self::Pose), InputError>;
+    /// Orders the change of the angle of attack if it has to begin within `period`.
+    fn try_plan_angle(&self, s: &State3, pose: Self::Pose, t: f64, period: f64) -> Result<Self::Pose, InputError>;
+    /// The pose of the guidance for a flight whose state it sees as `s`: above or
+    /// below Mach 5 is judged from that state, the orders are the same.
+    fn try_seen(&self, s: &State3, pose: Self::Pose) -> Result<Self::Pose, InputError>;
+    /// The pose of the real Ship when it takes the `orders` of the guidance: only
+    /// on which side of Mach 5 it is stays its own.
+    fn take(&self, own: Self::Pose, orders: Self::Pose) -> Self::Pose;
+    fn angles(&self, pose: Self::Pose, t: f64) -> Angles;
+}
+
+/// Angles change in no time (part 1).
+#[derive(Clone, Copy)]
+pub struct Instant<'a> {
+    pub programme: Programme<'a>,
+    /// The body of this course is not used: `programme` takes its place.
+    pub course: Course<'a>,
+}
+
+impl Instant<'_> {
+    fn course(&self) -> Course<'_> {
+        Course { body: &self.programme, ..self.course }
+    }
+}
+
+impl Motion for Instant<'_> {
+    type Pose = (Leg, f64);
+
+    fn try_start(&self, s: &State3, sigma: f64) -> Result<Self::Pose, InputError> {
+        let mach = self.course().try_mach(s)?;
+        Ok((self.programme.leg_after(Leg { above: true, belly: false }, mach), sigma))
+    }
+
+    fn try_order(&self, pose: Self::Pose, _: f64, sigma: f64) -> Result<Self::Pose, InputError> {
+        Ok((pose.0, sigma))
+    }
+
+    fn try_step(&self, s: &State3, (leg, sigma): Self::Pose, _: f64, dt: f64, error: AttitudeError) -> Result<(State3, Self::Pose), InputError> {
+        if error != AttitudeError::default() {
+            return Err(InputError::OutOfDomain("attitude error"));
+        }
+        let (n, then) = self.course().try_step(s, leg, sigma, dt)?;
+        Ok((n, (then, sigma)))
+    }
+
+    fn try_predict(&self, s: &State3, (leg, sigma): Self::Pose, _: f64) -> Result<FlipPoint, InputError> {
+        self.course().try_predict(s, leg, sigma, PREDICTOR_STEP)
+    }
+
+    fn try_after(&self, s: &State3, (leg, sigma): Self::Pose, _: f64, time: f64) -> Result<(State3, Self::Pose), InputError> {
+        let (n, then) = self.course().try_after(s, leg, sigma, time)?;
+        Ok((n, (then, sigma)))
+    }
+
+    fn try_plan_angle(&self, _: &State3, pose: Self::Pose, _: f64, _: f64) -> Result<Self::Pose, InputError> {
+        Ok(pose)
+    }
+
+    fn try_seen(&self, _: &State3, pose: Self::Pose) -> Result<Self::Pose, InputError> {
+        Ok(pose)
+    }
+
+    fn take(&self, own: Self::Pose, orders: Self::Pose) -> Self::Pose {
+        (own.0, orders.1)
+    }
+
+    fn angles(&self, (leg, sigma): Self::Pose, _: f64) -> Angles {
+        let rest = |angle: f64| Swing { angle, rate: 0.0, acceleration: 0.0 };
+        Angles { above: leg.above, alpha: rest(self.programme.angles[usize::from(leg.belly)]), bank: rest(sigma) }
+    }
+}
+
+/// Every turn takes the shortest time at the acceleration `limit`.
+#[derive(Clone, Copy)]
+pub struct Limited<'a> {
+    pub body: AnyAngle<'a>,
+    /// Air, Earth and height of the flip; its body is not used.
+    pub course: Course<'a>,
+    /// Angle of attack before and after the change [deg], and the Mach number at
+    /// which the change is to be finished.
+    pub angles: [f64; 2],
+    pub belly_below: f64,
+    /// [deg/s²]
+    pub limit: f64,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Pose {
+    pub above: bool,
+    pub bank: Turn,
+    /// None before the change of the angle of attack is ordered.
+    pub alpha: Option<Turn>,
+}
+
+impl Pose {
+    /// The next jump of an angular acceleration; infinite without one.
+    fn next_jump(&self, t: f64) -> f64 {
+        [self.bank.next_jump(t), self.alpha.and_then(|a| a.next_jump(t))].into_iter().flatten().fold(f64::INFINITY, f64::min)
+    }
+}
+
+impl Limited<'_> {
+    fn check(&self) -> Result<(), InputError> {
+        self.course.check()?;
+        check::finite_all("angles", &self.angles)?;
+        check::positive("Mach number of the change", self.belly_below)?;
+        check::positive("angular acceleration", self.limit)
+    }
+
+    fn alpha(&self, pose: &Pose, t: f64) -> Swing {
+        pose.alpha.map_or(Swing { angle: self.angles[0], rate: 0.0, acceleration: 0.0 }, |a| a.at(t))
+    }
+
+    fn try_change_at(&self, begin: f64) -> Result<Turn, InputError> {
+        Turn::try_new(Swing { angle: self.angles[0], rate: 0.0, acceleration: 0.0 }, self.angles[1], begin, self.limit)
+    }
+
+    /// One Runge–Kutta step without any jump inside.
+    fn try_smooth(&self, s: &State3, pose: &Pose, t: f64, dt: f64, off: AttitudeError) -> Result<State3, InputError> {
+        let error = core::cell::Cell::new(None);
+        let n = runge_kutta_in_time(s, dt, |s, x| {
+            let h = ellipsoid_height(&s.r);
+            let both = self.course.air.try_air(h).and_then(|at| {
+                let aero = self.body.try_aero(pose.above, self.alpha(pose, t + x).angle + off.alpha, h, s.v.norm(), &at, self.course.air)?;
+                check_aero(&aero)?;
+                Ok((aero, at.density))
+            });
+            match both {
+                Ok((aero, density)) => deriv(s, &aero, pose.bank.at(t + x).angle + off.bank, self.course.env, &|_: &Vector3<f64>| density),
+                Err(e) => {
+                    error.set(Some(e));
+                    State3 { r: Vector3::zeros(), v: Vector3::zeros() }
+                }
+            }
+        });
+        if let Some(e) = error.take() {
+            return Err(e);
+        }
+        finite_state("entry step", &n)?;
+        Ok(n)
+    }
+
+    /// Up to the crossing of Mach 5, if it falls inside `dt`; also the time flown.
+    fn try_to_crossing(&self, s: &State3, pose: &Pose, t: f64, dt: f64, off: AttitudeError) -> Result<(State3, bool, f64), InputError> {
+        let part = |dt: f64| -> Result<(State3, bool), InputError> {
+            let n = self.try_smooth(s, pose, t, dt, off)?;
+            Ok((n, self.course.try_mach(&n)? >= TABLES_MEET))
+        };
+        let (mut end, mut before, mut after) = (part(dt)?, 0.0, dt);
+        if end.1 == pose.above {
+            return Ok((end.0, end.1, dt));
+        }
+        for _ in 0..CROSSING_HALVINGS {
+            let middle = 0.5 * (before + after);
+            let m = part(middle)?;
+            if m.1 == pose.above { before = middle } else { (after, end) = (middle, m) }
+        }
+        Ok((end.0, end.1, after))
+    }
+
+    fn try_fly(&self, s: &State3, mut pose: Pose, t: f64, dt: f64, off: AttitudeError) -> Result<(State3, Pose), InputError> {
+        let (mut s, mut now, end) = (*s, t, t + dt);
+        while now < end {
+            let until = pose.next_jump(now).min(end);
+            let (n, above, flown) = self.try_to_crossing(&s, &pose, now, until - now, off)?;
+            now = if flown == until - now { until } else { now + flown };
+            (s, pose.above) = (n, above);
+        }
+        Ok((s, pose))
+    }
+
+    /// Mach number at the end of a change that begins at `begin`, flown from the
+    /// state `s` at `t`.
+    fn try_mach_after_change(&self, s: &State3, pose: &Pose, t: f64, begin: f64) -> Result<(f64, State3, Pose), InputError> {
+        let (mut s, mut pose) = self.try_after(s, Pose { alpha: None, ..*pose }, t, begin - t)?;
+        let start = (s, Pose { alpha: Some(self.try_change_at(begin)?), ..pose });
+        pose = start.1;
+        let length = self.try_change_at(begin)?.end() - begin;
+        if self.belly_below < TABLES_MEET {
+            s = self.try_after(&s, pose, begin, length)?.0;
+            return Ok((self.course.try_mach(&s)?, start.0, start.1));
+        }
+        // A change that ends at Mach 5 keeps the table above it: on which side of
+        // Mach 5 it ends is what is asked, and the other table has no small angles.
+        let (end, mut now) = (begin + length, begin);
+        while now < end {
+            let until = pose.next_jump(now).min(end).min(now + PREDICTOR_STEP);
+            s = self.try_smooth(&s, &pose, now, until - now, AttitudeError::default())?;
+            now = until;
+        }
+        Ok((self.course.try_mach(&s)?, start.0, start.1))
+    }
+
+    /// When the change has to begin so that it ends at its Mach number, between
+    /// the first and the last state of `path` (1 s apart, no change on it), and
+    /// the state then. At once when it is too late.
+    fn try_begin(&self, path: &[(f64, State3, Pose)]) -> Result<(f64, State3, Pose), InputError> {
+        let last = path.len() - 1;
+        let mach = |begin: f64| {
+            let i = path.partition_point(|p| p.0 <= begin).max(1) - 1;
+            self.try_mach_after_change(&path[i].1, &path[i].2, path[i].0, begin).map(|(m, s, p)| (m - self.belly_below, s, p))
+        };
+        let length = self.try_change_at(0.0)?.end();
+        // bracket: `late` ends below the Mach number, `early` above it
+        let (mut late, mut early) = (path[last].0, (path[last].0 - length).max(path[0].0));
+        let mut at_early = mach(early)?;
+        while at_early.0 < 0.0 {
+            if early == path[0].0 {
+                return Ok((early, at_early.1, at_early.2));
+            }
+            (late, early) = (early, (early - length).max(path[0].0));
+            at_early = mach(early)?;
+        }
+        let (mut low, mut high) = (mach(late)?.0, at_early.0);
+        for _ in 0..MACH_TRIES {
+            if at_early.0 <= MACH_TOLERANCE {
+                break;
+            }
+            // Illinois: the end that stays counts half
+            let guess = (early + (late - early) * high / (high - low)).clamp(early, late);
+            let got = mach(guess)?;
+            if got.0 >= 0.0 {
+                (early, high, at_early) = (guess, got.0, got);
+                low *= 0.5;
+            } else {
+                (late, low) = (guess, got.0);
+                high *= 0.5;
+            }
+        }
+        Ok((early, at_early.1, at_early.2))
+    }
+
+    /// Flies in steps of the prediction to the flip; the change of the angle of
+    /// attack comes where it has to. Also the pose at the flip.
+    fn try_along(&self, s0: &State3, pose: Pose, t0: f64) -> Result<(FlipPoint, Pose), InputError> {
+        let (mut s, mut pose, mut t, mut h) = (*s0, pose, t0, ellipsoid_height(&s0.r));
+        let mut range = 0.0;
+        let mut path = vec![(t, s, pose)];
+        let mut ranges = vec![0.0];
+        while t - t0 < MAX_FLIGHT_TIME {
+            let dt = PREDICTOR_STEP;
+            let (n, then) = self.try_fly(&s, pose, t, dt, AttitudeError::default())?;
+            if pose.alpha.is_none() && self.course.try_mach(&n)? < self.belly_below {
+                path.push((t + dt, n, then));
+                let (begin, state, with_change) = self.try_begin(&path)?;
+                let i = path.partition_point(|p| p.0 <= begin).max(1) - 1;
+                range = ranges[i] + track_length(&path[i].1.r, &state.r);
+                (s, pose, t, h) = (state, with_change, begin, ellipsoid_height(&state.r));
+                path.clear();
+                continue;
+            }
+            let (h_next, part) = (ellipsoid_height(&n.r), track_length(&s.r, &n.r));
+            if h_next <= self.course.h_flip {
+                // linear in height inside the last step, as in entry_range
+                let f = ((h - self.course.h_flip) / (h - h_next)).clamp(0.0, 1.0);
+                let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
+                return Ok((FlipPoint { range: range + f * part, state, time: t - t0 + f * dt }, then));
+            }
+            (s, pose, h) = (n, then, h_next);
+            range += part;
+            t += dt;
+            if pose.alpha.is_none() {
+                path.push((t, s, pose));
+                ranges.push(range);
+            }
+        }
+        Err(InputError::NonFiniteResult("entry: flip altitude not reached"))
+    }
+
+    fn check_start(&self, s: &State3, t: f64) -> Result<(), InputError> {
+        self.check()?;
+        check_state(s)?;
+        check::finite("t", t)
+    }
+}
+
+impl Motion for Limited<'_> {
+    type Pose = Pose;
+
+    fn try_start(&self, s: &State3, sigma: f64) -> Result<Pose, InputError> {
+        self.check_start(s, 0.0)?;
+        Ok(Pose { above: self.course.try_mach(s)? >= TABLES_MEET, bank: Turn::try_still(sigma)?, alpha: None })
+    }
+
+    fn try_order(&self, pose: Pose, t: f64, sigma: f64) -> Result<Pose, InputError> {
+        self.check()?;
+        Ok(Pose { bank: Turn::try_new(pose.bank.at(t), sigma, t, self.limit.to_radians())?, ..pose })
+    }
+
+    fn try_step(&self, s: &State3, pose: Pose, t: f64, dt: f64, error: AttitudeError) -> Result<(State3, Pose), InputError> {
+        self.check_start(s, t)?;
+        check::positive("dt", dt)?;
+        check::finite_all("attitude error", [&error.alpha, &error.bank])?;
+        self.try_fly(s, pose, t, dt, error)
+    }
+
+    fn try_predict(&self, s: &State3, pose: Pose, t: f64) -> Result<FlipPoint, InputError> {
+        self.check_start(s, t)?;
+        self.try_along(s, pose, t).map(|a| a.0)
+    }
+
+    /// Without a new change of the angle of attack: one that has to begin within
+    /// the time asked for is ordered beforehand (`try_plan_angle`).
+    fn try_after(&self, s: &State3, pose: Pose, t: f64, time: f64) -> Result<(State3, Pose), InputError> {
+        self.check_start(s, t)?;
+        check::non_negative("time", time)?;
+        if time > MAX_FLIGHT_TIME {
+            return Err(InputError::OutOfDomain("time"));
+        }
+        let (mut s, mut pose, mut flown) = (*s, pose, 0.0);
+        while flown < time {
+            let dt = (time - flown).min(PREDICTOR_STEP);
+            (s, pose) = self.try_fly(&s, pose, t + flown, dt, AttitudeError::default())?;
+            flown += dt;
+        }
+        Ok((s, pose))
+    }
+
+    fn try_plan_angle(&self, s: &State3, pose: Pose, t: f64, period: f64) -> Result<Pose, InputError> {
+        self.check_start(s, t)?;
+        check::positive("guidance period", period)?;
+        if pose.alpha.is_some() {
+            return Ok(pose);
+        }
+        let ordered = self.try_along(s, pose, t)?.1.alpha;
+        Ok(Pose { alpha: ordered.filter(|a| a.begin() < t + period), ..pose })
+    }
+
+    fn try_seen(&self, s: &State3, pose: Pose) -> Result<Pose, InputError> {
+        Ok(Pose { above: self.course.try_mach(s)? >= TABLES_MEET, ..pose })
+    }
+
+    fn take(&self, own: Pose, orders: Pose) -> Pose {
+        Pose { above: own.above, ..orders }
+    }
+
+    fn angles(&self, pose: Pose, t: f64) -> Angles {
+        Angles { above: pose.above, alpha: self.alpha(&pose, t), bank: pose.bank.at(t) }
+    }
+}

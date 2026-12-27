@@ -1,0 +1,345 @@
+// The cases of the closed loop and what is written of each
+// (C136_closed_loop_method.md, sections 1, 3, 5 and 8).
+#![allow(dead_code)]
+
+use super::entry_aero::height_rate;
+use super::entry_c50::{yaml, ENV};
+use super::entry_closed_flight::{Arrival, Drift, Goal, Learning, Measured, Mission, Seen, Sensors, Watch};
+use super::entry_closed_moment::{arrangements, turning_moment, Arrangement};
+use super::entry_given::{Angles, BASE_PRESSURE};
+use super::entry_given_cases::{Entries, Reach};
+use super::entry_given_flight::{Lateral, STEPS};
+use super::entry_given_moment::moment;
+use serde_json::{json, Value};
+use starship_core::check::InputError;
+use starship_core::env::earth::WGS84_A;
+use starship_core::gnc::entry3d::ellipsoid_height;
+use starship_core::gnc::entry_any_angle::{AnyAngle, Place, ShipTables, LAST_ANGLE};
+use starship_core::gnc::entry_estimate::{Correction, Filter, Reader};
+use starship_core::gnc::entry_free::Limited;
+use starship_core::gnc::entry_range::{Corridor, Course, EntryAir};
+
+/// The rules are not final: only development cases may fly (method, section 5).
+pub const RULES_ARE_FINAL: bool = false;
+const SEED: u64 = 1034;
+/// Seeds of one block of cases.
+const SEEDS: u64 = 10_000;
+/// 0.1 g and 5 s of NTRS 20250010732, Table 3.
+pub const FILTER: Filter = Filter { time_constant: 5.0, threshold: 0.980665 };
+/// Angular accelerations [deg/s²]; the checks are judged at the last.
+pub const LIMITS: [f64; 6] = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0];
+pub const JUDGED: f64 = 3.0;
+pub const MIDDLE: Place = Place { above: [0.5; 2], below: [0.5; 2] };
+/// κ outside this is listed.
+const UNUSUAL: [f64; 2] = [0.3, 3.0];
+const BANDS: [f64; 3] = [5.0, 1.2, 0.4];
+const NAMES: [&str; 4] = ["Mach 5 and above", "Mach 1.2 to 5", "Mach 0.4 to 1.2", "below Mach 0.4"];
+const AXES: [&str; 3] = ["roll", "pitch", "yaw"];
+
+/// Both of C_N and C_A wrong, only one, none: ends (0 or 1) or the middle.
+pub fn truths() -> [Place; 9] {
+    let both = |c: [f64; 2]| Place { above: c, below: c };
+    [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [0.0, 0.5], [1.0, 0.5], [0.5, 0.0], [0.5, 1.0], [0.5, 0.5]].map(both)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Errors {
+    All,
+    NoAttitude,
+    None,
+}
+
+#[derive(Clone, Debug)]
+pub struct Case {
+    pub number: usize,
+    pub development: bool,
+    pub mass: f64,
+    pub angles: Angles,
+    pub truth: Place,
+    /// The coefficients the guidance starts from.
+    pub onboard: Place,
+    pub side: f64,
+    pub limit: f64,
+    pub errors: Errors,
+    pub learning: Learning,
+    pub lateral: Lateral,
+    pub base_pressure: bool,
+    pub steps: u32,
+    pub fixed_drift: Option<Drift>,
+}
+
+pub struct ClosedWorld {
+    pub entries: Entries,
+    pub tables: ShipTables,
+    pub sensors: Sensors,
+    pub arrangements: Vec<(f64, Vec<Arrangement>)>,
+}
+
+fn sensors() -> Sensors {
+    let file = yaml("sensors.yaml");
+    let all = file["sensors"].as_sequence().unwrap();
+    let read = |id: &str, field: &str| all.iter().find(|s| s["id"].as_str() == Some(id)).unwrap()[field]["value"].as_f64().unwrap_or_else(|| panic!("{id}.{field}"));
+    let (load, gyro) = ("ss_imu_accel_axial", "ss_imu_rate_roll");
+    Sensors {
+        position: read("ss_nav_altitude", "noise_sigma"),
+        speed: read("ss_nav_speed", "noise_sigma"),
+        load_bias: read(load, "bias_turn_on"),
+        load_noise: read(load, "noise_sigma"),
+        reader: Reader { quantum: read(load, "quantum"), full_scale: read(load, "range_max") },
+        gyro_bias: read(gyro, "bias_turn_on"),
+        // deg/√h to deg/√s
+        gyro_walk: read(gyro, "arw") / 3600f64.sqrt(),
+    }
+}
+
+impl ClosedWorld {
+    pub fn load() -> Self {
+        let entries = Entries::load();
+        let tables = entries.stores.ship_tables();
+        Self { entries, tables, sensors: sensors(), arrangements: arrangements() }
+    }
+
+    /// The ten different entry masses [kg] in the order of part 1.
+    pub fn masses(&self) -> Vec<f64> {
+        self.entries.masses.iter().fold(Vec::new(), |mut out, m| {
+            if !out.contains(&m.entry) {
+                out.push(m.entry);
+            }
+            out
+        })
+    }
+
+    /// First row of the table of development flights: 9 truths, 10 masses, 10
+    /// programmes, 2 sides, the first outermost.
+    pub fn development(&self) -> Vec<Case> {
+        let mut out = Vec::new();
+        for truth in truths() {
+            for mass in self.masses() {
+                for angles in &self.entries.programmes {
+                    for side in [1.0, -1.0] {
+                        out.push(Case { number: out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None });
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    pub fn body(&self, c: &Case, place: Place, correction: Correction, real: bool) -> AnyAngle<'_> {
+        AnyAngle { tables: &self.tables, mass: c.mass, place, base_pressure: if c.base_pressure && real { BASE_PRESSURE } else { 0.0 }, correction }
+    }
+
+    fn motion<'a>(&'a self, c: &Case, body: AnyAngle<'a>, air: &'a dyn EntryAir) -> Limited<'a> {
+        Limited { body, course: Course { body: &NOTHING, air, env: ENV, h_flip: self.entries.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: c.limit }
+    }
+
+    pub fn sensors_of(&self, c: &Case) -> Sensors {
+        match c.errors {
+            Errors::All => self.sensors,
+            Errors::NoAttitude => Sensors { gyro_bias: 0.0, gyro_walk: 0.0, ..self.sensors },
+            Errors::None => Sensors::PERFECT,
+        }
+    }
+
+    pub fn seed(c: &Case) -> u64 {
+        SEED * SEEDS + c.number as u64
+    }
+
+    pub fn with_mission<'a, R>(&'a self, c: &Case, run: impl for<'f> FnOnce(&Mission<'a, Limited<'a>, &'f dyn Fn(Correction) -> Limited<'a>>) -> R) -> Result<R, InputError> {
+        if !c.development && !RULES_ARE_FINAL {
+            return Err(InputError::OutOfDomain("the rules are not final: only the development cases may fly"));
+        }
+        let e = &self.entries;
+        let truth = self.body(c, c.truth, Correction::NONE, true);
+        let corridor = Corridor::try_new(&e.start.r, &e.landing)?;
+        let onboard = |k: Correction| self.motion(c, self.body(c, c.onboard, k, false), &e.nominal);
+        Ok(run(&Mission {
+            onboard: &onboard, model: self.body(c, c.onboard, Correction::NONE, false), model_air: &e.nominal,
+            truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,
+            goal: Goal::Point(corridor.along(&e.landing)), corridor, side: c.side, lateral: c.lateral, learning: c.learning, filter: FILTER,
+            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift,
+        }))
+    }
+
+    pub fn try_fly(&self, c: &Case, watch: &mut dyn Watch) -> Result<Arrival, InputError> {
+        self.with_mission(c, |m| m.try_fly(watch))?
+    }
+
+    pub fn row(&self, c: &Case) -> Value {
+        let label = self.label(c);
+        let mut seen = Record::new(self, c);
+        match self.try_fly(c, &mut seen) {
+            Ok(a) => json!({ "case": label, "result": self.arrival(&a), "along": seen.json() }),
+            Err(e) => json!({ "case": label, "error": format!("{e:?}") }),
+        }
+    }
+
+    fn label(&self, c: &Case) -> Value {
+        let place = |p: Place| json!({ "above_mach_5_C_N_C_A": p.above, "below_C_N_C_A": p.below });
+        json!({ "number": c.number, "development": c.development, "entry_mass_kg": c.mass, "alpha_first_deg": c.angles.first, "alpha_belly_deg": c.angles.belly, "belly_below_mach": c.angles.belly_below,
+            "place_between_the_ends": place(c.truth), "guidance_starts_from": place(c.onboard), "first_side": c.side, "angular_acceleration_deg_s2": c.limit,
+            "sensor_errors": format!("{:?}", c.errors), "learning": format!("{:?}", c.learning), "lateral": format!("{:?}", c.lateral), "base_pressure": c.base_pressure, "steps_per_2_s": c.steps })
+    }
+
+    fn arrival(&self, a: &Arrival) -> Value {
+        let e = &self.entries;
+        let (h, speed) = (ellipsoid_height(&a.state.r), a.state.v.norm());
+        let air = e.truth.try_air(h).unwrap();
+        let corridor = Corridor::try_new(&e.start.r, &e.landing).unwrap();
+        let target = corridor.along(&e.landing);
+        let gaps = [a.reach, a.reach_truth].map(|r| (r[0] - target).max(target - r[1]).max(0.0));
+        json!({
+            "flip": { "speed_m_s": speed, "path_angle_deg": (height_rate(&a.state) / speed).clamp(-1.0, 1.0).asin().to_degrees(), "dynamic_pressure_Pa": 0.5 * air.density * speed * speed, "mach": speed / air.speed_of_sound, "time_s": a.t },
+            "distance_m": a.state.r.normalize().cross(&e.landing.normalize()).norm().asin() * WGS84_A,
+            "along_m": corridor.along(&a.state.r) - target, "across_m": corridor.crossrange(&a.state.r), "allowed_m": a.allowed,
+            "reach_m": { "guidance": a.reach, "truth": a.reach_truth }, "gap_m": { "guidance": gaps[0], "truth": gaps[1] }, "within_reach": Reach::of(gaps).name(),
+            "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held,
+        })
+    }
+}
+
+/// `Limited` never asks the body of its course.
+struct Nothing;
+static NOTHING: Nothing = Nothing;
+impl starship_core::gnc::entry_range::EntryBody for Nothing {
+    fn try_aero(&self, _: starship_core::gnc::entry_range::Leg, _: f64, _: f64, _: &starship_core::gnc::entry_range::AirState, _: &dyn EntryAir) -> Result<starship_core::gnc::entry3d::Aero3, InputError> {
+        Err(InputError::OutOfDomain("body"))
+    }
+    fn leg_after(&self, leg: starship_core::gnc::entry_range::Leg, _: f64) -> starship_core::gnc::entry_range::Leg {
+        leg
+    }
+}
+
+/// Least and most with the dynamic pressure [Pa] at which each came.
+#[derive(Clone, Copy, Debug)]
+struct Extremes([(f64, f64); 2]);
+
+impl Extremes {
+    const EMPTY: Self = Self([(f64::INFINITY, 0.0), (f64::NEG_INFINITY, 0.0)]);
+    fn add(&mut self, x: f64, q: f64) {
+        if x < self.0[0].0 {
+            self.0[0] = (x, q);
+        }
+        if x > self.0[1].0 {
+            self.0[1] = (x, q);
+        }
+    }
+    fn json(&self) -> Value {
+        json!({ "least": self.0[0].0, "at_Pa": self.0[0].1, "most": self.0[1].0, "at_Pa_most": self.0[1].1 })
+    }
+}
+
+/// Moments of one band of the Mach number ÷ (q S) [m] and in N m.
+#[derive(Clone, Copy, Debug)]
+struct Band {
+    /// To turn: roll, pitch, yaw.
+    turning: [Extremes; 3],
+    turning_newton: [Extremes; 3],
+    /// Of the body alone, and turning less body in the same instant with the same
+    /// arrangement: what something else has to give in pitch.
+    body: Extremes,
+    needed: Extremes,
+}
+
+const EMPTY: Band = Band { turning: [Extremes::EMPTY; 3], turning_newton: [Extremes::EMPTY; 3], body: Extremes::EMPTY, needed: Extremes::EMPTY };
+
+/// What happens along one flight.
+struct Record<'a> {
+    world: &'a ClosedWorld,
+    body: AnyAngle<'a>,
+    air: &'a dyn EntryAir,
+    parts: Vec<&'a Arrangement>,
+    centres: [[f64; 2]; 2],
+    angles: Angles,
+    bands: [Option<Band>; 4],
+    normal: [f64; 2],
+    axial: [f64; 2],
+    unlearned_cycles: u32,
+    full_cycles: u32,
+    cycles: u32,
+    errors: [f64; 3],
+    fastest: [f64; 2],
+    past_last_angle: f64,
+    peak_pressure: f64,
+    peak_load: f64,
+}
+
+impl<'a> Record<'a> {
+    fn new(world: &'a ClosedWorld, c: &Case) -> Self {
+        let body = world.body(c, c.truth, Correction::NONE, true);
+        // cases of the same mass fly the same path; every arrangement counts
+        let parts = world.arrangements.iter().filter(|(m, _)| (m - c.mass).abs() < 1.0).flat_map(|(_, a)| a).collect();
+        let centres = [c.angles.first, c.angles.belly].map(|a| world.entries.stores.fast_centre(a));
+        Self { world, body, air: &world.entries.truth, parts, centres, angles: c.angles, bands: [None; 4], normal: [1.0; 2], axial: [0.0; 2], unlearned_cycles: 0, full_cycles: 0, cycles: 0, errors: [0.0; 3], fastest: [0.0; 2], past_last_angle: 0.0, peak_pressure: 0.0, peak_load: 0.0 }
+    }
+
+    /// Ends of the centre of pressure [m]. Above Mach 5 while the angle changes:
+    /// the wider of the two attitudes.
+    fn centre(&self, above: bool, alpha: f64, speed: f64, h: f64) -> [f64; 2] {
+        if above {
+            let [a, b] = self.centres;
+            return if alpha == self.angles.first { a } else if alpha == self.angles.belly { b } else { [a[0].min(b[0]), a[1].max(b[1])] };
+        }
+        let at = self.air.try_air(h).unwrap();
+        let across = at.density * speed * alpha.to_radians().sin() * self.world.tables.diameter / at.viscosity;
+        let row = self.world.tables.belly.try_at(alpha, (speed / at.speed_of_sound).min(BANDS[0]), across).unwrap();
+        [row[2], row[3]]
+    }
+
+    fn json(&self) -> Value {
+        let named = |v: &[Extremes; 3]| AXES.iter().zip(v).map(|(n, e)| (n.to_string(), e.json())).collect::<serde_json::Map<_, _>>();
+        let bands: Vec<Value> = self.bands.iter().zip(NAMES).filter_map(|(b, name)| b.map(|b| json!({
+            "band": name, "turning_over_q_S_m": named(&b.turning), "turning_N_m": named(&b.turning_newton), "body_over_q_S_m": b.body.json(), "needed_pitch_over_q_S_m": b.needed.json() }))).collect();
+        json!({ "bands": bands, "arrangements": self.parts.len(), "normal_factor": self.normal, "axial_difference": self.axial, "normal_factor_unusual": self.normal[0] < UNUSUAL[0] || self.normal[1] > UNUSUAL[1],
+            "time_without_learning_s": 2 * self.unlearned_cycles, "time_at_full_scale_s": 2 * self.full_cycles, "cycles": self.cycles,
+            "largest_attitude_error_deg": { "alpha": self.errors[0], "bank": self.errors[1], "sideslip_not_simulated": self.errors[2] }, "largest_angle_past_the_tables_deg": self.past_last_angle,
+            "fastest_deg_s": { "alpha": self.fastest[0], "bank": self.fastest[1] }, "peak_dynamic_pressure_Pa": self.peak_pressure, "peak_aerodynamic_acceleration_m_s2": self.peak_load })
+    }
+}
+
+fn grow(into: &mut f64, x: f64) {
+    *into = into.max(x.abs());
+}
+
+impl Watch for Record<'_> {
+    fn measured(&mut self, m: &Measured) {
+        self.cycles += 1;
+        self.unlearned_cycles += u32::from(!m.learned);
+        self.full_cycles += u32::from(m.full);
+        self.normal = [self.normal[0].min(m.correction.normal), self.normal[1].max(m.correction.normal)];
+        self.axial = [self.axial[0].min(m.correction.axial), self.axial[1].max(m.correction.axial)];
+        grow(&mut self.errors[0], m.alpha_error);
+        grow(&mut self.errors[1], m.bank_error.to_degrees());
+        grow(&mut self.errors[2], m.sideslip);
+    }
+
+    fn seen(&mut self, s: &Seen) {
+        let (h, speed) = (ellipsoid_height(&s.state.r), s.state.v.norm());
+        let at = self.air.try_air(h).unwrap();
+        let (mach, q) = (speed / at.speed_of_sound, 0.5 * at.density * speed * speed);
+        let above = s.angles.above;
+        let alpha = s.angles.alpha.angle + s.error.alpha;
+        self.past_last_angle = self.past_last_angle.max(alpha - LAST_ANGLE);
+        grow(&mut self.fastest[0], s.angles.alpha.rate);
+        grow(&mut self.fastest[1], s.angles.bank.rate.to_degrees());
+        let [cn, ca] = self.body.try_coefficients(above, alpha, h, speed, &at, self.air).unwrap();
+        let scale = q * self.body.area(above);
+        self.peak_pressure = self.peak_pressure.max(q);
+        self.peak_load = self.peak_load.max(scale * cn.hypot(ca) / self.body.mass);
+        let centre = self.centre(above, if above { s.angles.alpha.angle } else { alpha.min(LAST_ANGLE) }, speed, h);
+        let band = &mut self.bands[if above { 0 } else { 1 + BANDS[1..].iter().filter(|b| mach < **b).count() }];
+        let b = band.get_or_insert(EMPTY);
+        for part in &self.parts {
+            let turning = turning_moment(&part.inertia, &s.angles);
+            for i in 0..3 {
+                b.turning[i].add(turning[i] / scale, q);
+                b.turning_newton[i].add(turning[i], q);
+            }
+            for c in centre {
+                let own = moment(cn, ca, c, part.x, part.z);
+                b.body.add(own, q);
+                b.needed.add(turning[1] / scale - own, q);
+            }
+        }
+    }
+}

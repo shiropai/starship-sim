@@ -92,6 +92,10 @@ literals:
     "60.0": { count: 1, kind: numerical, why: "Border [deg] of the flag report_only (supervisor ruling 94); it marks a value and changes none" }
     "1.2": { count: 1, kind: numerical, why: "Border [Mach] of the flag report_only (supervisor ruling 94); it marks a value and changes none" }
     "0.4": { count: 1, kind: numerical, why: "Border [Mach] of the flag no_measurement (supervisor ruling 94); it marks a value and changes none" }
+  core/src/gnc/entry_any_angle.rs:
+    "90.0": { count: 1, kind: numerical, why: "Last angle of attack [deg] of the stored tables of the Ship's body; beyond it (attitude error only) the coefficients of 90 deg are held [assumption] (C136 closed loop)" }
+  core/src/gnc/entry_free.rs:
+    "1e-6": { count: 1, kind: numerical, why: "Mach tolerance within which the change of the angle of attack has to end at its Mach number (C136 closed loop); a numerical limit of the search, not a physical value" }
   core/src/gnc/entry_body.rs:
     "5.0": { count: 1, kind: numerical, why: "Mach number at which the two stored tables of the Ship's body meet (C136 part 1, method section 3)" }
   core/src/gnc/entry3d.rs:

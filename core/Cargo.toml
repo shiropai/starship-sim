@@ -548,3 +548,7 @@ path = "../tests/checkpoints/C135_booster_return.rs"
 [[test]]
 name = "C135_input_checks"
 path = "../tests/checkpoints/C135_input_checks.rs"
+
+[[test]]
+name = "C136_closed_loop"
+path = "../tests/checkpoints/C136_closed_loop.rs"

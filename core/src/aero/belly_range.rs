@@ -59,6 +59,11 @@ fn cell(nodes: &[f64], x: f64, name: &'static str) -> Result<(usize, f64), Input
     Ok((i, (x - nodes[i]) / (nodes[i + 1] - nodes[i])))
 }
 
+/// Which of the three tables holds at this Reynolds number across the body.
+fn regime(across: f64) -> usize {
+    REGIME_BORDERS.iter().filter(|b| across >= **b).count()
+}
+
 impl BellyRange {
     pub fn try_new(machs: Vec<f64>, alphas: Vec<f64>, tables: [Vec<Row>; 3]) -> Result<Self, InputError> {
         let rising = |x: &[f64]| x.len() > 1 && x.windows(2).all(|w| w[1] > w[0]);
@@ -76,6 +81,16 @@ impl BellyRange {
         let cut = |t: &Vec<Row>| (0..self.machs.len()).map(|i| between(&t[i * wide + j], &t[i * wide + j + 1], f)).collect();
         Ok(BellySlice { alpha, machs: self.machs.clone(), rows: self.tables.each_ref().map(cut) })
     }
+
+    /// One point, the same number as from the slice, without making one.
+    pub fn try_at(&self, alpha: f64, mach: f64, across: f64) -> Result<Row, InputError> {
+        non_negative("mach", mach)?;
+        positive("crossflow Reynolds number", across)?;
+        let ((j, g), (i, f)) = (cell(&self.alphas, alpha, "angle of attack")?, cell(&self.machs, mach, "mach")?);
+        let rows = &self.tables[regime(across)];
+        let at = |i: usize| between(&rows[i * self.alphas.len() + j], &rows[i * self.alphas.len() + j + 1], g);
+        Ok(between(&at(i), &at(i + 1), f))
+    }
 }
 
 impl BellySlice {
@@ -85,7 +100,7 @@ impl BellySlice {
         non_negative("mach", mach)?;
         positive("crossflow Reynolds number", across)?;
         let (i, f) = cell(&self.machs, mach, "mach")?;
-        let rows = &self.rows[REGIME_BORDERS.iter().filter(|b| across >= **b).count()];
+        let rows = &self.rows[regime(across)];
         Ok(between(&rows[i], &rows[i + 1], f))
     }
 }

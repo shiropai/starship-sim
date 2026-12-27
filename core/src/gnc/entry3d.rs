@@ -87,11 +87,16 @@ pub(crate) fn step<F: Fn(&Vector3<f64>) -> f64>(s: &State3, a: &Aero3, sigma: f6
 
 /// One RK4 step with any derivative.
 pub(crate) fn runge_kutta(s: &State3, dt: f64, rate: impl Fn(&State3) -> State3) -> State3 {
+    runge_kutta_in_time(s, dt, |s, _| rate(s))
+}
+
+/// The same when the derivative also depends on the time since the step began.
+pub(crate) fn runge_kutta_in_time(s: &State3, dt: f64, rate: impl Fn(&State3, f64) -> State3) -> State3 {
     let add = |s: &State3, k: &State3, h: f64| State3 { r: s.r + k.r * h, v: s.v + k.v * h };
-    let k1 = rate(s);
-    let k2 = rate(&add(s, &k1, 0.5 * dt));
-    let k3 = rate(&add(s, &k2, 0.5 * dt));
-    let k4 = rate(&add(s, &k3, dt));
+    let k1 = rate(s, 0.0);
+    let k2 = rate(&add(s, &k1, 0.5 * dt), 0.5 * dt);
+    let k3 = rate(&add(s, &k2, 0.5 * dt), 0.5 * dt);
+    let k4 = rate(&add(s, &k3, dt), dt);
     State3 {
         r: s.r + (k1.r + (k2.r + k3.r) * 2.0 + k4.r) * (dt / 6.0),
         v: s.v + (k1.v + (k2.v + k3.v) * 2.0 + k4.v) * (dt / 6.0),

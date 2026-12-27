@@ -10,6 +10,7 @@ use starship_core::aero::table::CoeffTable;
 use starship_core::check::InputError;
 use starship_core::env::dispersion::Faired;
 use starship_core::env::us1976;
+use starship_core::gnc::entry_any_angle::{Band, ShipTables};
 use starship_core::gnc::entry_body::{Attitude, RangedBody};
 use starship_core::gnc::entry_range::{AirState, EntryAir};
 use starship_core::aero::body_table::try_real_gas_cp_max;
@@ -185,6 +186,24 @@ impl Stores {
         }
         assert!(out[0] < out[1], "{alpha} deg: no error of the centre");
         out
+    }
+
+    /// The same tables for any angle and any place between the ends.
+    pub fn ship_tables(&self) -> ShipTables {
+        let angles: Vec<f64> = self.fast["angle_deg"].as_array().unwrap().iter().map(|a| a.as_f64().unwrap()).collect();
+        let table = |k: &str| CoeffTable::new(vec![angles.clone()], self.fast[k]["value"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect());
+        let bands = self.fast["model_error"]["rows"].as_array().unwrap().iter().map(|r| {
+            let n = |k: &str| r[k].as_f64().unwrap();
+            Band { from: n("from_deg"), to: n("to_deg"), ratio: ["CN", "CA"].map(|k| [0, 1].map(|i| r[k][i].as_f64().unwrap())) }
+        });
+        ShipTables {
+            fast: [table("CN"), table("CA")],
+            bands: bands.collect(),
+            belly: self.belly.clone(),
+            axial_at_zero: self.axial.clone(),
+            areas: [self.fast["reference_area_m2"].as_f64().unwrap(), self.belly_area],
+            diameter: self.diameter,
+        }
     }
 
     pub fn body(&self, mass: f64, a: &Angles, upper: [bool; 2], base_pressure: f64) -> RangedBody {

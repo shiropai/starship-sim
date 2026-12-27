@@ -10,7 +10,7 @@
 use super::entry3d::{check_aero, check_env, check_state, deriv, ellipsoid_height, finite_state, runge_kutta, track_length, Aero3, Env3, FlipPoint, State3, BISECTIONS, MAX_FLIGHT_TIME, PREDICTOR_STEP};
 use crate::check::{self, InputError};
 use crate::env::earth::WGS84_A;
-use crate::math::{acos, asin, ln, pow};
+use crate::math::{acos, asin, atan2, ln, pow};
 use nalgebra::Vector3;
 
 /// The air at one height.
@@ -190,29 +190,34 @@ impl Course<'_> {
     /// it is the end closer to the target. With lift up this is `try_guidance`
     /// of entry3d, number for number.
     pub fn try_bank(&self, s: &State3, leg: Leg, side: f64, target: f64) -> Result<BankCommand, InputError> {
-        check::finite("target", target)?;
-        if side != 1.0 && side != -1.0 {
-            return Err(InputError::OutOfDomain("side"));
-        }
-        let bank = |c: f64| side * acos(c);
-        let range_at = |c: f64| self.try_predict(s, leg, bank(c), PREDICTOR_STEP).map(|p| p.range);
-        let (upright, sideways) = (range_at(1.0)?, range_at(0.0)?);
-        let (near, far) = if upright >= sideways { (0.0, 1.0) } else { (1.0, 0.0) };
-        let reach = [upright.min(sideways), upright.max(sideways)];
-        let found = |c: f64| Ok(BankCommand { sigma: bank(c), reach });
-        if reach[1] < target {
-            return found(far);
-        }
-        if reach[0] > target {
-            return found(near);
-        }
-        let (mut short, mut long) = (near, far);
-        for _ in 0..BISECTIONS {
-            let middle = 0.5 * (short + long);
-            if range_at(middle)? < target { short = middle } else { long = middle }
-        }
-        found(0.5 * (short + long))
+        try_search_bank(side, target, &|sigma| self.try_predict(s, leg, sigma, PREDICTOR_STEP).map(|p| p.range))
     }
+}
+
+/// The search of `Course::try_bank` for any measure of how far a bank carries.
+pub fn try_search_bank(side: f64, target: f64, carries: &dyn Fn(f64) -> Result<f64, InputError>) -> Result<BankCommand, InputError> {
+    check::finite("target", target)?;
+    if side != 1.0 && side != -1.0 {
+        return Err(InputError::OutOfDomain("side"));
+    }
+    let bank = |c: f64| side * acos(c);
+    let range_at = |c: f64| carries(bank(c));
+    let (upright, sideways) = (range_at(1.0)?, range_at(0.0)?);
+    let (near, far) = if upright >= sideways { (0.0, 1.0) } else { (1.0, 0.0) };
+    let reach = [upright.min(sideways), upright.max(sideways)];
+    let found = |c: f64| Ok(BankCommand { sigma: bank(c), reach });
+    if reach[1] < target {
+        return found(far);
+    }
+    if reach[0] > target {
+        return found(near);
+    }
+    let (mut short, mut long) = (near, far);
+    for _ in 0..BISECTIONS {
+        let middle = 0.5 * (short + long);
+        if range_at(middle)? < target { short = middle } else { long = middle }
+    }
+    found(0.5 * (short + long))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -226,19 +231,25 @@ pub struct BankCommand {
 #[derive(Clone, Copy, Debug)]
 pub struct Corridor {
     normal: Vector3<f64>,
+    from: Vector3<f64>,
 }
 
 impl Corridor {
     pub fn try_new(from: &Vector3<f64>, to: &Vector3<f64>) -> Result<Self, InputError> {
         let normal = to.cross(from);
         check::nonzero("corridor", &normal)?;
-        Ok(Self { normal: normal.normalize() })
+        Ok(Self { normal: normal.normalize(), from: from.normalize() })
     }
 
     /// Distance on the ground from the circle [m], positive to the right of the
     /// way from the first point to the second.
     pub fn crossrange(&self, r: &Vector3<f64>) -> f64 {
         WGS84_A * asin((r.normalize().dot(&self.normal)).clamp(-1.0, 1.0))
+    }
+
+    /// Distance along the circle from the first point [m], negative behind it.
+    pub fn along(&self, r: &Vector3<f64>) -> f64 {
+        WGS84_A * atan2(r.dot(&self.from.cross(&self.normal)), r.dot(&self.from))
     }
 }
 
