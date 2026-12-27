@@ -13,7 +13,7 @@
 //! engine table's lowest throttle.
 
 use crate::aero::table::CoeffTable;
-use crate::check::InputError;
+use crate::check::{finite, non_negative, positive, InputError};
 use core::f64::consts::FRAC_PI_2;
 
 /// Between tower clearance and the first speed of the table.
@@ -50,6 +50,16 @@ pub struct Programme {
 }
 
 impl Programme {
+    pub(crate) fn check(&self) -> Result<(), InputError> {
+        finite("azimuth", self.azimuth)?;
+        if let ThrottleLaw::HoldAcceleration(a) = self.throttle {
+            positive("held acceleration", a)?;
+        }
+        non_negative("tower_clear_height", self.tower_clear_height)?;
+        positive("meco_speed", self.meco_speed)?;
+        non_negative("meco_to_staging", self.meco_to_staging)
+    }
+
     /// Commanded angle above the horizontal [rad] at Earth-relative `speed`
     /// [m/s]. `clear_speed` is the speed at tower clearance, None before it.
     pub fn try_pitch(&self, speed: f64, clear_speed: Option<f64>) -> Result<f64, InputError> {

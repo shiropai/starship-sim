@@ -314,6 +314,10 @@ name = "C113_input_checks"
 path = "../tests/checkpoints/C113_input_checks.rs"
 
 [[test]]
+name = "C113_flight_checks"
+path = "../tests/checkpoints/C113_flight_checks.rs"
+
+[[test]]
 name = "C113_env_tower_checks"
 path = "../tests/checkpoints/C113_env_tower_checks.rs"
 

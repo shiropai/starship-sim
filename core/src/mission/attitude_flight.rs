@@ -70,6 +70,14 @@ pub struct Damping {
     pub mach: [f64; 2],
 }
 
+impl Damping {
+    fn check(&self) -> Result<(), InputError> {
+        finite_all("damping", self.by_arm.iter().chain(self.by_length.iter()))?;
+        non_negative("damping length", self.length)?;
+        self.mach.into_iter().try_for_each(|m| non_negative("damping mach", m))
+    }
+}
+
 /// The vehicle as it is flown.
 #[derive(Clone, Debug)]
 pub struct Truth {
@@ -255,7 +263,18 @@ impl Setup {
         if let Some(outflow) = &self.truth.outflow {
             outflow.check()?;
         }
+        if let Reference::GravityTurn { time, angle } = self.reference {
+            finite_all("gravity turn", [&time, &angle])?;
+        }
+        self.truth.damping.check()?;
+        finite_all("aerodynamic offset", self.truth.aero_offset.iter())?;
+        finite_all("gusts", self.gusts.iter().flat_map(|g| g.direction.iter()))?;
+        self.programme.check()?;
         let g = &self.truth.gimbal;
+        finite_all("pivots", [&g.pivot, &self.nominal.pivot])?;
+        positive("roll arm", g.roll_arm)?;
+        positive("roll arm after cutoff", g.roll_arm_after_meco)?;
+        g.actuator.check()?;
         g.engine.check()?;
         if self.law.substeps == 0 {
             return Err(InputError::OutOfDomain("substeps"));
@@ -381,6 +400,10 @@ impl AttitudeFlight {
     /// tables. This moves the flight there: keep one for this purpose only.
     pub fn try_static(&mut self, t: f64, state: &BodyState, axis: &Vector3<f64>, gusts: Vec<GustShape>) -> Result<Option<Cycle>, InputError> {
         non_negative("t", t)?;
+        state.check()?;
+        if !((axis.norm() - 1.0).abs() <= f64::EPSILON.sqrt()) {
+            return Err(InputError::OutOfDomain("axis: not a unit vector"));
+        }
         self.setup.gusts = gusts;
         let local = self.setup.try_local(t, state, &self.setup.try_air(t, state)?)?;
         let q = UnitQuaternion::from_rotation_matrix(&Rotation3::from_matrix_unchecked(body_axes(axis, &local))).into_inner();
@@ -521,7 +544,9 @@ impl AttitudeFlight {
     fn try_drift(&self, position: &Geodetic) -> Result<f64, InputError> {
         let pad = &self.setup.pad;
         let apart = enu_to_ecef(pad).transpose() * (geodetic_to_ecef(position)? - geodetic_to_ecef(pad)?);
-        Ok(apart.xy().norm())
+        let drift = apart.xy().norm();
+        finite("drift", drift)?;
+        Ok(drift)
     }
 
     /// Gains of both planes from the nominal vehicle (method, section 3).

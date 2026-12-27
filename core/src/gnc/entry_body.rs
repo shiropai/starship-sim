@@ -43,6 +43,20 @@ pub struct RangedBody {
 }
 
 impl RangedBody {
+    fn check(&self) -> Result<(), InputError> {
+        check::positive("mass", self.mass)?;
+        check::positive("diameter", self.diameter)?;
+        self.areas.into_iter().try_for_each(|a| check::positive("reference area", a))?;
+        check::finite("base pressure", self.base_pressure)
+    }
+
+    fn check_air(speed: f64, at: &AirState) -> Result<(), InputError> {
+        check::positive("speed", speed)?;
+        check::non_negative("density", at.density)?;
+        check::positive("speed of sound", at.speed_of_sound)?;
+        check::positive("viscosity", at.viscosity)
+    }
+
     pub fn leg_at_start(&self, mach: f64) -> Leg {
         self.leg_after(Leg { above: true, belly: false }, mach)
     }
@@ -54,6 +68,7 @@ impl RangedBody {
     /// The row of the belly table in this state. Inside a step the Mach number
     /// may lie a hair above 5: the table is held there.
     pub fn try_belly_row(&self, leg: Leg, speed: f64, at: &AirState) -> Result<Row, InputError> {
+        Self::check_air(speed, at)?;
         let a = self.attitude(leg);
         let slice = a.slow.as_ref().ok_or(InputError::OutOfDomain("angle of attack"))?;
         let across = at.density * speed * sin(a.alpha.to_radians()) * self.diameter / at.viscosity;
@@ -62,6 +77,9 @@ impl RangedBody {
 
     /// C_N and C_A on the area of the table of this leg.
     pub fn try_coefficients(&self, leg: Leg, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<[f64; 2], InputError> {
+        self.check()?;
+        Self::check_air(speed, at)?;
+        check::finite("h", h)?;
         let a = self.attitude(leg);
         if leg.above {
             let cp = air.try_cp_max(h, speed)?;

@@ -93,7 +93,7 @@ impl ActuatorState {
 }
 
 impl Actuator {
-    fn check(&self) -> Result<(), InputError> {
+    pub(crate) fn check(&self) -> Result<(), InputError> {
         positive("actuator frequency", self.frequency)?;
         positive("actuator damping", self.damping)?;
         positive("actuator rate limit", self.rate_limit)?;
