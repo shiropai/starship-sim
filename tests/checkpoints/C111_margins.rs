@@ -4,7 +4,8 @@
 //!
 //! Each case is checked against something the tool does not compute:
 //! - closed forms worked out here (【推導】 from the definitions: |L(jω)| = 1,
-//!   ∠L(jω) = −180°, PM = 180° + ∠L, delay margin PM/ω);
+//!   ∠L(jω) = −180°, PM = 180° + ∠L, delay margin = the lag still allowed
+//!   over ω);
 //! - closed-loop poles: roots of den(s) + g·K·num(s) from a companion matrix
 //!   built in this file; at each reported phase crossover the loop scaled by
 //!   its gain factor must have a pole pair on the axis at that frequency;
@@ -179,9 +180,9 @@ fn c111_pure_delay_exact() {
     assert_eq!(m.gain_crossovers.len(), 1);
     let g = m.gain_crossovers[0];
     let pm = 90.0 - (k * t).to_degrees();
-    println!("C111: delay: ω_gc = {:.12}, PM = {:.10}° (closed form {pm:.10}°), delay margin {:.12} s", g.omega, g.phase_margin_deg, g.delay_margin.unwrap());
+    println!("C111: delay: ω_gc = {:.12}, PM = {:.10}° (closed form {pm:.10}°), delay margin {:.12} s", g.omega, g.phase_margin_deg, g.delay_margin);
     assert!((g.omega - k).abs() < 1e-12 && (g.phase_margin_deg - pm).abs() < 1e-9);
-    assert!((g.delay_margin.unwrap() - (std::f64::consts::FRAC_PI_2 - k * t) / k).abs() < 1e-12);
+    assert!((g.delay_margin - (std::f64::consts::FRAC_PI_2 - k * t) / k).abs() < 1e-12);
     // Many phase crossovers in the range; each at (π/2 + 2πk)/T.
     assert!(m.phase_crossovers.len() > 100, "{}", m.phase_crossovers.len());
     for (i, p) in m.phase_crossovers.iter().enumerate() {
@@ -198,8 +199,8 @@ fn c111_pure_delay_exact() {
     // Not used anywhere, listed only: first-order Padé in place of e^(−sT).
     let pade = LoopTf::try_new(-k, vec![re(2.0 / t)], vec![re(0.0), re(-2.0 / t)], 0.0).unwrap();
     let mp = pade.try_margins(&GridOptions::default()).unwrap();
-    let (pm_p, gm_p) = (value(mp.phase_margin()), value(mp.upper_gain_margin()));
-    let (pm_e, gm_e) = (value(m.phase_margin()), value(m.upper_gain_margin()));
+    let (pm_p, gm_p) = (value(mp.phase_lag_margin()), value(mp.upper_gain_margin()));
+    let (pm_e, gm_e) = (value(m.phase_lag_margin()), value(m.upper_gain_margin()));
     println!("C111: delay: exact PM {pm_e:.4}°, upper gain factor {gm_e:.4}; first-order Padé PM {pm_p:.4}° ({:+.4}°), factor {gm_p:.4} ({:+.2} %)", pm_p - pm_e, 100.0 * (gm_p / gm_e - 1.0));
     assert!((gm_p / gm_e - 1.0).abs() > 0.1, "the approximation should visibly differ here");
 }
@@ -290,7 +291,9 @@ fn c111_no_crossing_is_not_infinite() {
     let l = LoopTf::try_new(0.1, vec![], vec![re(-1.0)], 0.0).unwrap();
     let m = l.try_margins(&GridOptions::default()).unwrap();
     assert!(m.gain_crossovers.is_empty() && m.phase_crossovers.is_empty());
-    assert_eq!(m.phase_margin(), Margin::NoCrossing);
+    assert_eq!(m.phase_lag_margin(), Margin::NoCrossing);
+    assert_eq!(m.phase_lead_margin(), Margin::NoCrossing);
+    assert_eq!(m.delay_margin(), Margin::NoCrossing);
     assert_eq!(m.upper_gain_margin(), Margin::NoCrossing);
     assert_eq!(m.lower_gain_margin(), Margin::NoCrossing);
 }
@@ -311,4 +314,231 @@ fn c111_illegal_inputs() {
     // −1 on the contour (closed-loop pole on the axis) is refused, not counted.
     let marginal = LoopTf::try_new(6.0, vec![], vec![re(0.0), re(-1.0), re(-2.0)], 0.0).unwrap();
     assert!(marginal.try_nyquist().is_err());
+}
+
+// ---- Review D-116-1 (2026-12-27): cases the first version got wrong. ----
+
+/// Z from closed-loop poles computed in this file (rational L only).
+fn z_from_poles(l: &LoopTf) -> usize {
+    rhp(&closed_loop(l, 1.0))
+}
+
+#[test]
+fn c111_review1_double_pole_at_origin() {
+    // 2(s + 0.5)/s²: closed loop (s + 1)², Z = 0 (the first version gave −1).
+    let a = LoopTf::try_new(2.0, vec![re(-0.5)], vec![re(0.0), re(0.0)], 0.0).unwrap();
+    // 1/(s²(s + 1)): closed loop s³ + s² + 1, Z = 2 (the first version gave 1).
+    let b = LoopTf::try_new(1.0, vec![], vec![re(0.0), re(0.0), re(-1.0)], 0.0).unwrap();
+    for (name, l, z) in [("2(s+0.5)/s²", &a, 0), ("1/(s²(s+1))", &b, 2)] {
+        let ny = l.try_nyquist().unwrap();
+        println!("C111 review 1: {name}: Z = {} (closed-loop poles in this file: {})", ny.closed_loop_rhp_poles, z_from_poles(l));
+        assert_eq!(ny.closed_loop_rhp_poles, z);
+        assert_eq!(z_from_poles(l), z as usize);
+    }
+    // Rigid attitude loop with an actuator lag and a delay:
+    // L = K (s + a) / (s² (τ s + 1)) e^(−sT). With no delay it is stable
+    // (closed-loop poles here); the gain crossover ω_c and the lag still
+    // allowed there are found in this file by bisection on |L(jω)| = 1, and
+    // the closed loop stays stable for T below lag/ω_c and has one pole pair
+    // in the right half plane just past it (the pair crosses at ±jω_c).
+    let (k, a0, tau) = (1.0, 0.3, 0.05);
+    let l0 = LoopTf::try_new(k / tau, vec![re(-a0)], vec![re(0.0), re(0.0), re(-1.0 / tau)], 0.0).unwrap();
+    assert_eq!(z_from_poles(&l0), 0);
+    let mag = |w: f64| k * (w * w + a0 * a0).sqrt() / (w * w * (tau * tau * w * w + 1.0).sqrt());
+    let (mut lo, mut hi) = (1e-3, 1e3);
+    for _ in 0..200 {
+        let m = 0.5 * (lo + hi);
+        if mag(m) > 1.0 { lo = m } else { hi = m }
+    }
+    let wc = 0.5 * (lo + hi);
+    let lag = (wc / a0).atan() - (tau * wc).atan(); // 180° + ∠L at ω_c [rad]
+    let dm = lag / wc;
+    let m = l0.try_margins(&GridOptions::default()).unwrap();
+    assert_eq!(m.gain_crossovers.len(), 1);
+    println!("C111 review 1: actuator + delay: ω_c {wc:.12} (tool {:.12}), delay margin {dm:.12} s (tool {:.12})", m.gain_crossovers[0].omega, m.gain_crossovers[0].delay_margin);
+    assert!((m.gain_crossovers[0].omega - wc).abs() < 1e-10 * wc && (m.gain_crossovers[0].delay_margin - dm).abs() < 1e-10);
+    for (t, z) in [(0.5 * dm, 0), (0.99 * dm, 0), (1.01 * dm, 2), (dm + 0.25 * 2.0 * std::f64::consts::PI / wc, 2)] {
+        let ny = LoopTf { delay: t, ..l0.clone() }.try_nyquist().unwrap();
+        println!("C111 review 1: actuator + delay T = {t:.6} s: Z = {}", ny.closed_loop_rhp_poles);
+        assert_eq!(ny.closed_loop_rhp_poles, z, "T = {t}");
+    }
+}
+
+#[test]
+fn c111_review1_repeated_axis_poles_and_long_delay() {
+    // (s + 0.5)/(s² + 4)²: Z = 2 (the first version gave 0).
+    let l = LoopTf::try_new(1.0, vec![re(-0.5)], vec![C::new(0.0, -2.0), C::new(0.0, 2.0), C::new(0.0, -2.0), C::new(0.0, 2.0)], 0.0).unwrap();
+    let ny = l.try_nyquist().unwrap();
+    println!("C111 review 1: (s+0.5)/(s²+4)²: Z = {} (closed-loop poles here: {})", ny.closed_loop_rhp_poles, z_from_poles(&l));
+    assert_eq!(ny.closed_loop_rhp_poles, 2);
+    assert_eq!(z_from_poles(&l), 2);
+    // K e^(−sT)/s: the roots of s + K e^(−sT) cross into the right half
+    // plane in pairs at KT = π/2 + 2πn, so Z = 2⌈(KT − π/2)/2π⌉.
+    for (k, t) in [(2000.0, 1.0), (40.0, 1.0), (7.0, 0.5)] {
+        let l = LoopTf::try_new(k, vec![], vec![re(0.0)], t).unwrap();
+        let expect = 2 * ((k * t - std::f64::consts::FRAC_PI_2) / (2.0 * std::f64::consts::PI)).ceil() as i64;
+        let ny = l.try_nyquist().unwrap();
+        println!("C111 review 1: {k} e^(−{t}s)/s: Z = {} (2⌈(KT − π/2)/2π⌉ = {expect})", ny.closed_loop_rhp_poles);
+        assert_eq!(ny.closed_loop_rhp_poles, expect);
+    }
+}
+
+/// SplitMix64 (Steele, Lea & Flood 2014), for a fixed set of test systems.
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> f64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+    }
+    fn range(&mut self, a: f64, b: f64) -> f64 {
+        a + (b - a) * self.next()
+    }
+    fn pick(&mut self, n: usize) -> usize {
+        ((self.next() * n as f64) as usize).min(n - 1)
+    }
+}
+
+/// A random real root or conjugate pair: magnitude 0.1 to 10, damping
+/// ratio from 0.003, either half plane.
+fn random_roots(rng: &mut Rng, out: &mut Vec<C>) {
+    let m = 10f64.powf(rng.range(-1.0, 1.0));
+    let sign = if rng.next() < 0.25 { 1.0 } else { -1.0 };
+    if rng.next() < 0.5 {
+        out.push(re(sign * m));
+    } else {
+        let zeta = 10f64.powf(rng.range(-2.5, 0.0)).max(0.003);
+        let (a, b) = (sign * zeta * m, m * (1.0 - zeta * zeta).sqrt());
+        out.push(C::new(a, -b));
+        out.push(C::new(a, b));
+    }
+}
+
+#[test]
+fn c111_review1_random_systems_against_closed_loop_poles() {
+    let mut rng = Rng(0x00C1_1101);
+    let mut by_origin = [0usize; 4];
+    let (mut compared, mut skipped) = (0usize, 0usize);
+    while compared < 1000 {
+        let origin = rng.pick(4);
+        let mut poles = vec![re(0.0); origin];
+        for _ in 0..1 + rng.pick(3) {
+            random_roots(&mut rng, &mut poles);
+        }
+        let mut zeros = vec![];
+        for _ in 0..rng.pick(3) {
+            let mut z = vec![];
+            random_roots(&mut rng, &mut z);
+            if zeros.len() + z.len() < poles.len() {
+                zeros.extend(z);
+            }
+        }
+        let gain = (if rng.next() < 0.2 { -1.0 } else { 1.0 }) * 10f64.powf(rng.range(-2.0, 2.0));
+        let l = LoopTf::try_new(gain, zeros, poles, 0.0).unwrap();
+        // Leave out systems with a closed-loop pole within 1e-6 (1 + |p|) of
+        // the axis: the count is not decided there.
+        let cl = closed_loop(&l, 1.0);
+        if cl.iter().any(|p| p.re.abs() < 1e-6 * (1.0 + p.norm())) {
+            skipped += 1;
+            continue;
+        }
+        let truth = cl.iter().filter(|p| p.re > 0.0).count() as i64;
+        let ny = l.try_nyquist().unwrap_or_else(|e| panic!("system {compared}: {e:?} for {l:?}"));
+        assert_eq!(ny.closed_loop_rhp_poles, truth, "system {compared}: {l:?}");
+        by_origin[origin] += 1;
+        compared += 1;
+    }
+    println!("C111 review 1: {compared} random systems, Z equal to the closed-loop pole count in every one; by poles at the origin 0..3: {by_origin:?}; {skipped} left out as marginal");
+    assert!(by_origin.iter().all(|&n| n >= 150), "{by_origin:?}");
+}
+
+#[test]
+fn c111_review1_crossover_next_to_axis_pole() {
+    // L = 0.009/(s (s² + 9)): |L(jω)| = 0.009/(ω |9 − ω²|) = 1 at ω ≈ 0.001
+    // and on both sides of 3, at about 2.9995 and 3.0005 (bisection here).
+    let l = LoopTf::try_new(0.009, vec![], vec![re(0.0), C::new(0.0, -3.0), C::new(0.0, 3.0)], 0.0).unwrap();
+    let f = |w: f64| (w * (9.0 - w * w).abs()).ln() - 0.009f64.ln();
+    let solve = |mut a: f64, mut b: f64| {
+        let fa = f(a);
+        for _ in 0..200 {
+            let m = 0.5 * (a + b);
+            if (f(m) > 0.0) == (fa > 0.0) { a = m } else { b = m }
+        }
+        0.5 * (a + b)
+    };
+    let expect = [solve(1e-5, 0.1), solve(2.9, 3.0 - 1e-9), solve(3.0 + 1e-9, 3.1)];
+    let m = l.try_margins(&GridOptions::default()).unwrap();
+    let got: Vec<f64> = m.gain_crossovers.iter().map(|g| g.omega).collect();
+    println!("C111 review 1: 0.009/(s(s²+9)): gain crossovers {got:?}, here {expect:?}");
+    assert_eq!(got.len(), 3);
+    for (g, e) in got.iter().zip(expect) {
+        assert!((g - e).abs() < 1e-11 * e);
+    }
+}
+
+#[test]
+fn c111_review1_polynomial_zero_roots() {
+    // den s³ + 10 s² (two exact roots at 0), num s + 1: closed loop
+    // s³ + 10 s² + s + 1 is stable (Routh: 10·1 − 1 > 0). ∠L = −180° +
+    // atan ω − atan(ω/10) > −180° for ω > 0, so there is no phase crossover
+    // and no gain margin either side (the first version listed a lower
+    // factor of 2.9e-19 and counted P = 2).
+    let l = LoopTf::try_from_polynomials(&[1.0, 1.0], &[1.0, 10.0, 0.0, 0.0], 0.0).unwrap();
+    let at_origin = l.poles.iter().filter(|p| p.re == 0.0 && p.im == 0.0).count();
+    println!("C111 review 1: poles {:?}", l.poles);
+    assert_eq!(at_origin, 2);
+    assert_eq!(l.rhp_poles(), 0);
+    let m = l.try_margins(&GridOptions::default()).unwrap();
+    assert!(m.phase_crossovers.is_empty());
+    assert_eq!(m.lower_gain_margin(), Margin::NoCrossing);
+    assert_eq!(m.upper_gain_margin(), Margin::NoCrossing);
+    assert_eq!(l.try_nyquist().unwrap().closed_loop_rhp_poles, 0);
+    assert_eq!(z_from_poles(&l), 0);
+}
+
+#[test]
+fn c111_review1_two_sided_phase_and_delay_margins() {
+    // Stable loop with a lightly damped pole pair below a zero pair:
+    // L = 1.9 (s² + 2·0.013·70 s + 70²) / ((s² + 2·0.005·25 s + 25²) s (s + 0.7)).
+    // Three gain crossovers; the one past the resonance has a signed PM near
+    // −148°, but the loop is stable (closed-loop poles here), so the signed
+    // minimum is not a margin. The two sides are.
+    let (wz, zz, wp, zp) = (70.0, 0.013, 25.0, 0.005);
+    let pair = |w: f64, z: f64| [C::new(-z * w, -w * (1.0 - z * z).sqrt()), C::new(-z * w, w * (1.0 - z * z).sqrt())];
+    let mut poles = pair(wp, zp).to_vec();
+    poles.extend([re(0.0), re(-0.7)]);
+    let l = LoopTf::try_new(1.9, pair(wz, zz).to_vec(), poles, 0.0).unwrap();
+    assert_eq!(z_from_poles(&l), 0);
+    assert_eq!(l.try_nyquist().unwrap().closed_loop_rhp_poles, 0);
+    let m = grid_converged("two-sided margins", &l);
+    assert_eq!(m.gain_crossovers.len(), 3);
+    let signed_min = m.gain_crossovers.iter().map(|g| g.phase_margin_deg).fold(f64::INFINITY, f64::min);
+    let (lag, lead) = (value(m.phase_lag_margin()), value(m.phase_lead_margin()));
+    println!("C111 review 1: signed PM per crossover {:?}; lag margin {lag:.4}°, lead margin {lead:.4}°", m.gain_crossovers.iter().map(|g| g.phase_margin_deg).collect::<Vec<_>>());
+    assert!(signed_min < -140.0 && lag > 0.0 && lead > 0.0);
+    for g in &m.gain_crossovers {
+        assert!((g.phase_lag_margin_deg + g.phase_lead_margin_deg - 360.0).abs() < 1e-9);
+        // The delay margin turns this crossover to exactly −180°, also when
+        // the signed PM is negative (the first version gave None there).
+        let v = l.eval(g.omega) * C::new((g.omega * g.delay_margin).cos(), -(g.omega * g.delay_margin).sin());
+        println!("C111 review 1: ω {:.6}: PM {:+.4}°, delay margin {:.6} s, |L e^(−jωΔT) + 1| = {:.2e}", g.omega, g.phase_margin_deg, g.delay_margin, (v + re(1.0)).norm());
+        assert!((v + re(1.0)).norm() < 1e-9);
+    }
+    // The smallest delay margin: stable just below it, not just above.
+    let dm = value(m.delay_margin());
+    assert_eq!(LoopTf { delay: 0.999 * dm, ..l.clone() }.try_nyquist().unwrap().closed_loop_rhp_poles, 0);
+    assert!(LoopTf { delay: 1.001 * dm, ..l.clone() }.try_nyquist().unwrap().closed_loop_rhp_poles > 0);
+}
+
+#[test]
+fn c111_review1_crossing_on_a_grid_point_listed_once() {
+    // |L| = ω rises through 1 at the grid point ω = 1 (grid 0.5, 1, 2).
+    let l = LoopTf::try_new(1.0, vec![re(0.0)], vec![], 0.0).unwrap();
+    let opt = GridOptions { omega_min: Some(0.5), omega_max: Some(2.0), points_per_decade: Some(2), refine_resonances: false };
+    let m = l.try_margins(&opt).unwrap();
+    assert_eq!(m.grid_points, 3);
+    assert_eq!(m.gain_crossovers.len(), 1, "{:?}", m.gain_crossovers);
+    assert_eq!(m.gain_crossovers[0].omega, 1.0);
 }

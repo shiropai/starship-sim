@@ -9,12 +9,19 @@
 //! margin requirement (Duet.md D-116; supervisor review 2026-12-24-a item 4):
 //! C111 does not pass because of this module.
 //!
-//! Definitions (textbook frequency-response definitions; the delay margin is
-//! 【推導】 from them): phase margin PM = 180° + ∠L(jω_gc) wrapped to
-//! (−180°, 180°]; delay margin = PM / ω_gc (the extra delay that turns the
-//! phase by PM at ω_gc); at a phase crossover the loop gain can be scaled by
-//! g = 1/|L(jω_pc)| before a closed-loop pole reaches the imaginary axis at
-//! jω_pc (g > 1: increase, g < 1: decrease). Nyquist: N = clockwise
+//! Definitions (textbook frequency-response definitions; the lag, lead and
+//! delay margins are 【推導】 from them): phase margin PM = 180° + ∠L(jω_gc)
+//! wrapped to (−180°, 180°]. Each gain crossover has two sides (review
+//! D-116-1 item 4): the phase lag that can still be added before ∠L reaches
+//! −180° (mod 360°), PM if PM ≥ 0 and 360° + PM otherwise, and the phase lead
+//! that can still be added, 360° minus that (0 when PM = 0). The delay
+//! margin is that lag over ω_gc, (360° + PM)/ω_gc when PM < 0: an extra
+//! delay ΔT adds the lag ω_gc ΔT. It is a margin only when the loop is
+//! stable as it is (Z = 0); otherwise it is only the delay at which this
+//! crossover reaches −180°. At a phase crossover the loop gain can be scaled
+//! by g = 1/|L(jω_pc)| before a closed-loop pole reaches the imaginary axis
+//! at jω_pc (g > 1: increase, g < 1: decrease); a factor of exactly 1 (−1 on
+//! the plot) is listed in neither the upper nor the lower gain margin. Nyquist: N = clockwise
 //! encirclements of −1 by L along the D contour (up the imaginary axis,
 //! indented to the right around imaginary-axis poles, closed through the
 //! right half plane), Z = N + P with P the open-loop right-half-plane poles.
@@ -55,10 +62,14 @@ pub enum Margin {
 pub struct GainCrossover {
     /// Frequency [rad/s].
     pub omega: f64,
-    /// Phase margin [deg] in (−180, 180].
+    /// Phase margin [deg] in (−180, 180] (signed; see the two sides below).
     pub phase_margin_deg: f64,
-    /// Delay margin PM/ω [s]; `None` when PM ≤ 0 (no extra delay is tolerated).
-    pub delay_margin: Option<f64>,
+    /// Phase lag that can still be added before −180° [deg], in [0, 360).
+    pub phase_lag_margin_deg: f64,
+    /// Phase lead that can still be added before −180° [deg], in [0, 360).
+    pub phase_lead_margin_deg: f64,
+    /// Extra delay [s] that brings this crossover to −180°: lag / ω.
+    pub delay_margin: f64,
 }
 
 /// A phase crossover: ∠L(jω) = −180° (mod 360°).
@@ -94,11 +105,28 @@ impl Margins {
         if g.is_nan() { Margin::NoCrossing } else { Margin::Value(g) }
     }
 
-    /// Smallest phase margin over the gain crossovers [deg], or `NoCrossing`.
-    pub fn phase_margin(&self) -> Margin {
-        let p = self.gain_crossovers.iter().map(|c| c.phase_margin_deg).fold(f64::NAN, f64::min);
-        if p.is_nan() { Margin::NoCrossing } else { Margin::Value(p) }
+    /// Smallest phase lag that can still be added, over the gain crossovers
+    /// [deg], or `NoCrossing`.
+    pub fn phase_lag_margin(&self) -> Margin {
+        min_or_none(self.gain_crossovers.iter().map(|c| c.phase_lag_margin_deg))
     }
+
+    /// Smallest phase lead that can still be added, over the gain crossovers
+    /// [deg], or `NoCrossing`.
+    pub fn phase_lead_margin(&self) -> Margin {
+        min_or_none(self.gain_crossovers.iter().map(|c| c.phase_lead_margin_deg))
+    }
+
+    /// Smallest delay margin over the gain crossovers [s], or `NoCrossing`.
+    /// A margin only when the loop as it is has Z = 0 (`try_nyquist`).
+    pub fn delay_margin(&self) -> Margin {
+        min_or_none(self.gain_crossovers.iter().map(|c| c.delay_margin))
+    }
+}
+
+fn min_or_none(xs: impl Iterator<Item = f64>) -> Margin {
+    let v = xs.fold(f64::NAN, f64::min);
+    if v.is_nan() { Margin::NoCrossing } else { Margin::Value(v) }
 }
 
 /// Grid options. `None` fields take the defaults described on each.
@@ -184,6 +212,12 @@ impl LoopTf {
         if n.is_empty() || d.is_empty() {
             return Err(InputError::OutOfDomain("zero polynomial"));
         }
+        // Trailing zero coefficients are exact roots at s = 0 (review D-116-1
+        // item 3): take them out before the eigen solver, which would return
+        // them as small non-zero values.
+        let at_zero = |p: &[f64]| p.iter().rev().take_while(|&&c| c == 0.0).count();
+        let (kn, kd) = (at_zero(&n), at_zero(&d));
+        let (n, d) = (n[..n.len() - kn].to_vec(), d[..d.len() - kd].to_vec());
         let roots = |p: &[f64]| -> Result<Vec<C>, InputError> {
             let k = p.len() - 1;
             if k == 0 {
@@ -202,7 +236,11 @@ impl LoopTf {
             }
             Ok(pair_conjugates(ev))
         };
-        Self::try_new(n[0] / d[0], roots(&n)?, roots(&d)?, delay)
+        let mut zs = roots(&n)?;
+        let mut ps = roots(&d)?;
+        zs.extend(core::iter::repeat(C::new(0.0, 0.0)).take(kn));
+        ps.extend(core::iter::repeat(C::new(0.0, 0.0)).take(kd));
+        Self::try_new(n[0] / d[0], zs, ps, delay)
     }
 
     /// L(jω).
@@ -288,6 +326,54 @@ impl LoopTf {
         Ok(w)
     }
 
+    /// Grid points plus, next to each imaginary-axis root inside the range,
+    /// points that halve the distance to it from each side until the next
+    /// one would be the root itself (review D-116-1 item 2: a crossing next
+    /// to an axis pole is searched for, not skipped).
+    fn samples(&self, opt: &GridOptions) -> Result<(Vec<f64>, (f64, f64)), InputError> {
+        let w = self.grid(opt)?;
+        let (lo, hi) = (w[0], w[w.len() - 1]);
+        let mut axis = self.roots_on_axis();
+        axis.retain(|&x| x > lo && x < hi);
+        axis.sort_by(f64::total_cmp);
+        axis.dedup();
+        let mut pts = w.clone();
+        for (k, &wr) in axis.iter().enumerate() {
+            // Nearest grid point or midpoint to the next axis root, each side.
+            let mut left = w.iter().copied().filter(|&x| x < wr).fold(lo, f64::max);
+            let mut right = w.iter().copied().filter(|&x| x > wr).fold(hi, f64::min);
+            if k > 0 {
+                left = left.max(0.5 * (axis[k - 1] + wr));
+            }
+            if k + 1 < axis.len() {
+                right = right.min(0.5 * (wr + axis[k + 1]));
+            }
+            pts.push(left);
+            pts.push(right);
+            let (mut dl, mut dr) = (wr - left, right - wr);
+            loop {
+                dl *= 0.5;
+                let x = wr - dl;
+                if !(x < wr) {
+                    break;
+                }
+                pts.push(x);
+            }
+            loop {
+                dr *= 0.5;
+                let x = wr + dr;
+                if !(x > wr) {
+                    break;
+                }
+                pts.push(x);
+            }
+        }
+        pts.retain(|x| !axis.contains(x));
+        pts.sort_by(f64::total_cmp);
+        pts.dedup();
+        Ok((pts, (lo, hi)))
+    }
+
     /// True when an imaginary-axis root lies strictly between a and b (the
     /// phase jumps there, so no crossing is bracketed across it).
     fn axis_root_between(&self, a: f64, b: f64) -> bool {
@@ -295,8 +381,9 @@ impl LoopTf {
     }
 
     /// All gain and phase crossovers on the grid (refined by bisection).
+    /// A crossing that falls exactly on a grid point is listed once.
     pub fn try_margins(&self, opt: &GridOptions) -> Result<Margins, InputError> {
-        let w = self.grid(opt)?;
+        let (w, range) = self.samples(opt)?;
         let mut gains = vec![];
         let mut phases = vec![];
         let pi = core::f64::consts::PI;
@@ -310,18 +397,34 @@ impl LoopTf {
                 phases.push(PhaseCrossover { omega: 0.0, gain_factor: 1.0 / l0.re.abs() });
             }
         }
+        let mut push_gain = |wc: f64| {
+            let pm = wrap_deg(180.0 + self.phase(wc).to_degrees());
+            let lag = if pm >= 0.0 { pm } else { pm + 360.0 };
+            let lead = if lag == 0.0 { 0.0 } else { 360.0 - lag };
+            gains.push(GainCrossover { omega: wc, phase_margin_deg: pm, phase_lag_margin_deg: lag, phase_lead_margin_deg: lead, delay_margin: lag.to_radians() / wc });
+        };
+        if self.ln_mag(w[0]) == 0.0 {
+            push_gain(w[0]);
+        }
         for pair in w.windows(2) {
             let (a, b) = (pair[0], pair[1]);
             if self.axis_root_between(a, b) {
+                // Only the last gap next to an axis root, below one ulp of it:
+                // the side samples must already show the limit there.
+                let pole = self.poles.iter().any(|p| p.re == 0.0 && p.im > a && p.im < b);
+                let zero = self.zeros.iter().any(|z| z.re == 0.0 && z.im > a && z.im < b);
+                for x in [a, b] {
+                    let lm = self.ln_mag(x);
+                    if (pole && !zero && !(lm > 0.0)) || (zero && !pole && !(lm < 0.0)) {
+                        return Err(InputError::NonFiniteResult("gain crossover closer to an imaginary-axis root than one ulp"));
+                    }
+                }
                 continue;
             }
             let (ga, gb) = (self.ln_mag(a), self.ln_mag(b));
-            if (ga > 0.0) != (gb > 0.0) || gb == 0.0 {
+            if gb == 0.0 || (ga != 0.0 && (ga > 0.0) != (gb > 0.0)) {
                 let wc = bisect(a, b, |x| self.ln_mag(x));
-                let ph = self.phase(wc);
-                let pm = wrap_deg(180.0 + ph.to_degrees());
-                let delay_margin = if pm > 0.0 { Some(pm.to_radians() / wc) } else { None };
-                gains.push(GainCrossover { omega: wc, phase_margin_deg: pm, delay_margin });
+                push_gain(wc);
             }
             let (pa, pb) = (self.phase(a), self.phase(b));
             let (ka, kb) = (band(pa), band(pb));
@@ -340,12 +443,12 @@ impl LoopTf {
         gains.sort_by(|x, y| x.omega.total_cmp(&y.omega));
         phases.sort_by(|x, y| x.omega.total_cmp(&y.omega));
         for g in &gains {
-            finite("gain crossover", &[g.omega, g.phase_margin_deg]).map_err(|_| InputError::NonFiniteResult("gain crossover"))?;
+            finite("gain crossover", &[g.omega, g.phase_margin_deg, g.delay_margin]).map_err(|_| InputError::NonFiniteResult("gain crossover"))?;
         }
         for p in &phases {
             finite("phase crossover", &[p.omega, p.gain_factor]).map_err(|_| InputError::NonFiniteResult("phase crossover"))?;
         }
-        Ok(Margins { gain_crossovers: gains, phase_crossovers: phases, range: (w[0], w[w.len() - 1]), grid_points: w.len() })
+        Ok(Margins { gain_crossovers: gains, phase_crossovers: phases, range, grid_points: w.len() })
     }
 
     /// Open-loop right-half-plane poles P.
@@ -355,13 +458,33 @@ impl LoopTf {
 
     /// Nyquist count along the D contour (see the module comment). Needs a
     /// strictly proper rational part (more poles than zeros) so that |L| → 0
-    /// on the large arc. Errors when −1 lies on the contour (a closed-loop
-    /// pole on the imaginary axis), so marginal cases are not counted.
+    /// on the large arc. Errors when −1 lies on or too close to the contour (a
+    /// closed-loop pole on the imaginary axis), so marginal cases are not
+    /// counted, and when the count comes out negative.
+    ///
+    /// How the angle is counted (review D-116-1 item 1): the contour is cut
+    /// into pieces (axis segments and the half circles around axis poles),
+    /// and a piece is accepted only when bounds that hold on the whole piece,
+    /// not only at its ends, show that L stays in a set that cannot wind
+    /// around −1. Factor by factor, |s − r| is bounded from below and above
+    /// and the angle of (s − r) is bounded by the angle the piece subtends
+    /// from r (exactly θ₁ − θ₀ for a pole at the centre of a half circle, so a
+    /// double pole there counts twice); the delay adds T·Δω on the axis and
+    /// at most T·ε·Δθ on a half circle. Then L lies in an annular sector A
+    /// around arg L(start) of half-width Δ (the sum of those angles). The
+    /// piece is accepted when |L| < 1 on all of it, or when Δ < π/4 and −1 is
+    /// outside the convex hull of A; in both cases 1 + L stays in a convex set
+    /// without 0, so its angle change is the principal difference of the
+    /// ends. Otherwise the piece is halved.
+    ///
+    /// Until C111's reviewer accepts this version, C111 must not use the
+    /// result or pick gains with it (review D-116-1).
     pub fn try_nyquist(&self) -> Result<Nyquist, InputError> {
         if self.poles.len() <= self.zeros.len() {
             return Err(InputError::OutOfDomain("Nyquist: rational part must be strictly proper"));
         }
-        // Far frequency: |L| ≤ |K| Π(ω + |z|) / Π(ω − |p|) < FAR_BOUND for all larger ω.
+        // Far frequency: |L| ≤ |K| Π(|s| + |z|) / Π(|s| − |p|) < FAR_BOUND for
+        // every s with |s| = wf (the delay has |e^(−sT)| ≤ 1 for Re s ≥ 0).
         let rmax = self.zeros.iter().chain(self.poles.iter()).map(cabs_ref).fold(0.0, f64::max);
         let bound = |w: f64| {
             let mut v = self.gain.abs();
@@ -380,54 +503,53 @@ impl LoopTf {
                 return Err(InputError::NonFiniteResult("Nyquist: far frequency"));
             }
         }
-        // The axis path, from −j·wf up to +j·wf: the margin grid mirrored to
-        // negative frequencies (it already holds points around lightly damped
-        // roots), with right indentations around imaginary-axis poles; each
-        // piece is then subdivided adaptively.
         let mut axis_poles: Vec<f64> = self.poles.iter().filter(|p| p.re == 0.0).map(|p| p.im).collect();
         axis_poles.sort_by(f64::total_cmp);
         axis_poles.dedup();
-        let f = |s: C| -> C {
-            let mut v = C::new(self.gain, 0.0);
-            for z in &self.zeros {
-                v *= s - z;
+        // Pieces from −j·wf up to +j·wf, indented to the right of each axis
+        // pole by ε: 1e-6 (1 + |ω|), and at most half the distance to any
+        // other root (so only the roots at the centre are inside the circle).
+        let mut pieces = vec![];
+        let mut from = -wf;
+        for &wp in &axis_poles {
+            let centre = C::new(0.0, wp);
+            let near = self.zeros.iter().chain(self.poles.iter()).filter(|r| **r != centre).map(|r| cabs(*r - centre)).fold(f64::INFINITY, f64::min);
+            let eps = (INDENT * (1.0 + wp.abs())).min(0.5 * near);
+            if !(eps > 0.0) || !(wp - eps > from) {
+                return Err(InputError::NonFiniteResult("Nyquist: imaginary-axis roots too close together"));
             }
-            for p in &self.poles {
-                v /= s - p;
-            }
-            // e^(−sT) written out with crate::math (libm): e^(−T·Re s)(cos − j sin)(T·Im s).
-            let (m, th) = (math::exp(-self.delay * s.re), self.delay * s.im);
-            C::new(1.0, 0.0) + v * C::new(m * math::cos(th), -m * math::sin(th))
-        };
-        let grid = self.grid(&GridOptions { omega_max: Some(wf.max(2.0)), ..GridOptions::default() })?;
-        let mut w: Vec<f64> = grid.iter().filter(|&&x| x < wf).flat_map(|&x| [x, -x]).collect();
-        w.push(wf);
-        w.push(-wf);
-        w.push(0.0);
-        w.retain(|x| !axis_poles.contains(x));
-        w.sort_by(f64::total_cmp);
-        w.dedup();
-        let mut total = 0.0;
-        for pair in w.windows(2) {
-            let (a, b) = (pair[0], pair[1]);
-            let inside: Vec<f64> = axis_poles.iter().copied().filter(|&p| p > a && p < b).collect();
-            let mut from = a;
-            for wp in inside {
-                let eps = (INDENT * (1.0 + wp.abs())).min(0.5 * (wp - from)).min(0.5 * (b - wp));
-                let (x0, x1) = (from, wp - eps);
-                total += arg_change(&f, &|u: f64| C::new(0.0, x0 + (x1 - x0) * u))?;
-                total += arg_change(&f, &|u: f64| {
-                    let th = -core::f64::consts::FRAC_PI_2 + core::f64::consts::PI * u;
-                    C::new(eps * math::cos(th), wp + eps * math::sin(th))
-                })?;
-                from = wp + eps;
-            }
-            let x0 = from;
-            total += arg_change(&f, &|u: f64| C::new(0.0, x0 + (b - x0) * u))?;
+            pieces.push(Piece::Axis(from, wp - eps));
+            pieces.push(Piece::Arc { c: wp, eps, t0: -core::f64::consts::FRAC_PI_2, t1: core::f64::consts::FRAC_PI_2 });
+            from = wp + eps;
         }
-        // Large arc: |L| < FAR_BOUND there, so 1 + L stays in the disc
-        // |w − 1| < 1/2 and the angle change is the principal difference.
-        let (a, b) = (f(C::new(0.0, wf)), f(C::new(0.0, -wf)));
+        pieces.push(Piece::Axis(from, wf));
+        let mut total = 0.0;
+        let mut steps = 0usize;
+        for piece in pieces {
+            let mut stack = vec![piece];
+            while let Some(q) = stack.pop() {
+                steps += 1;
+                if steps > MAX_STEPS {
+                    return Err(InputError::NonFiniteResult("Nyquist: −1 on or too close to the contour"));
+                }
+                let (s0, s1) = (q.point(0.0), q.point(1.0));
+                let (l0, l1) = (self.at(s0), self.at(s1));
+                if !(l0.re.is_finite() && l0.im.is_finite() && l1.re.is_finite() && l1.im.is_finite()) {
+                    return Err(InputError::NonFiniteResult("Nyquist: L not finite on the contour"));
+                }
+                if self.piece_is_safe(&q, l0)? {
+                    let (w0, w1) = (C::new(1.0, 0.0) + l0, C::new(1.0, 0.0) + l1);
+                    total += carg(w1 / w0);
+                } else {
+                    let (h0, h1) = q.halves().ok_or(InputError::NonFiniteResult("Nyquist: −1 on or too close to the contour"))?;
+                    stack.push(h1);
+                    stack.push(h0);
+                }
+            }
+        }
+        // Large arc from +j·wf to −j·wf through the right half plane: |L| <
+        // FAR_BOUND there, so 1 + L stays in the disc |w − 1| < 1/2.
+        let (a, b) = (C::new(1.0, 0.0) + self.at(C::new(0.0, wf)), C::new(1.0, 0.0) + self.at(C::new(0.0, -wf)));
         total += carg(b / a);
         let n = -total / (2.0 * core::f64::consts::PI);
         let nr = math_round(n);
@@ -436,7 +558,132 @@ impl LoopTf {
         }
         let cw = nr as i64;
         let p = self.rhp_poles() as i64;
+        if cw + p < 0 {
+            return Err(InputError::NonFiniteResult("Nyquist: negative count of closed-loop right-half-plane poles"));
+        }
         Ok(Nyquist { open_loop_rhp_poles: p, clockwise_encirclements: cw, closed_loop_rhp_poles: cw + p })
+    }
+
+    /// L(s) for any s (the delay as e^(−T·Re s)(cos − j sin)(T·Im s), libm).
+    fn at(&self, s: C) -> C {
+        let mut v = C::new(self.gain, 0.0);
+        for z in &self.zeros {
+            v *= s - z;
+        }
+        for p in &self.poles {
+            v /= s - p;
+        }
+        let (m, th) = (math::exp(-self.delay * s.re), self.delay * s.im);
+        v * C::new(m * math::cos(th), -m * math::sin(th))
+    }
+
+    /// True when the bounds on the whole piece show L cannot wind around −1
+    /// there (see `try_nyquist`).
+    fn piece_is_safe(&self, q: &Piece, l0: C) -> Result<bool, InputError> {
+        let (mut ln_lo, mut ln_hi) = (math::ln(self.gain.abs()), math::ln(self.gain.abs()));
+        let mut half = 0.0;
+        for (r, is_zero) in self.zeros.iter().map(|r| (r, true)).chain(self.poles.iter().map(|r| (r, false))) {
+            let (dmin, dmax, ang) = q.factor_bounds(r)?;
+            let (lo, hi) = (math::ln(dmin), math::ln(dmax));
+            if is_zero {
+                ln_lo += lo;
+                ln_hi += hi;
+            } else {
+                ln_lo -= hi;
+                ln_hi -= lo;
+            }
+            half += ang;
+        }
+        let (dl, da) = q.delay_bounds(self.delay);
+        ln_lo -= dl;
+        half += da;
+        if ln_hi.is_nan() || ln_lo.is_nan() {
+            return Err(InputError::NonFiniteResult("Nyquist: bounds not finite"));
+        }
+        let r_out = math::exp(ln_hi);
+        if r_out < 1.0 {
+            return Ok(true);
+        }
+        if !(half < core::f64::consts::FRAC_PI_4) {
+            return Ok(false);
+        }
+        // −1 inside the hull of the annular sector: in the wedge, within the
+        // outer radius, and beyond the chord of the inner arc.
+        let dev = wrap_pi(core::f64::consts::PI - carg(l0)).abs();
+        let r_in = math::exp(ln_lo);
+        let inside = dev <= half && 1.0 <= r_out && r_in * math::cos(half) <= math::cos(dev);
+        Ok(!inside)
+    }
+}
+
+/// A piece of the D contour: up the imaginary axis from jω₀ to jω₁, or a half
+/// circle jc + ε e^(jθ) from θ₀ to θ₁.
+#[derive(Clone, Copy, Debug)]
+enum Piece {
+    Axis(f64, f64),
+    Arc { c: f64, eps: f64, t0: f64, t1: f64 },
+}
+
+impl Piece {
+    fn point(&self, u: f64) -> C {
+        match *self {
+            Piece::Axis(w0, w1) => C::new(0.0, w0 + (w1 - w0) * u),
+            Piece::Arc { c, eps, t0, t1 } => {
+                let th = t0 + (t1 - t0) * u;
+                C::new(eps * math::cos(th), c + eps * math::sin(th))
+            }
+        }
+    }
+
+    /// The two halves, or `None` when the piece cannot be halved any more.
+    fn halves(&self) -> Option<(Piece, Piece)> {
+        match *self {
+            Piece::Axis(w0, w1) => {
+                let m = 0.5 * (w0 + w1);
+                if m > w0 && m < w1 { Some((Piece::Axis(w0, m), Piece::Axis(m, w1))) } else { None }
+            }
+            Piece::Arc { c, eps, t0, t1 } => {
+                let m = 0.5 * (t0 + t1);
+                if m > t0 && m < t1 { Some((Piece::Arc { c, eps, t0, t1: m }, Piece::Arc { c, eps, t0: m, t1 })) } else { None }
+            }
+        }
+    }
+
+    /// Smallest and largest |s − r| on the piece, and the largest change of
+    /// the angle of (s − r) along it.
+    fn factor_bounds(&self, r: &C) -> Result<(f64, f64, f64), InputError> {
+        match *self {
+            Piece::Axis(w0, w1) => {
+                let (e0, e1) = (C::new(0.0, w0) - r, C::new(0.0, w1) - r);
+                let dmax = cabs(e0).max(cabs(e1));
+                let dmin = if r.im >= w0 && r.im <= w1 { r.re.abs() } else { cabs(e0).min(cabs(e1)) };
+                // The segment seen from r: |arg(e1/e0)| < π unless r is on it;
+                // a root on the segment (an axis zero) gives the jump π.
+                let ang = if dmin > 0.0 { carg(e1 / e0).abs() } else { core::f64::consts::PI };
+                Ok((dmin, dmax, ang))
+            }
+            Piece::Arc { c, eps, t0, t1 } => {
+                let centre = C::new(0.0, c);
+                if *r == centre {
+                    return Ok((eps, eps, (t1 - t0).abs()));
+                }
+                let d = cabs(*r - centre);
+                if !(d > eps) {
+                    return Err(InputError::NonFiniteResult("Nyquist: a root inside an indentation"));
+                }
+                // The whole circle subtends 2 asin(ε/d) from r.
+                Ok((d - eps, d + eps, 2.0 * math::asin(eps / d)))
+            }
+        }
+    }
+
+    /// Bounds of the delay factor e^(−sT): how far ln|·| can fall below 0,
+    /// and the largest change of its angle −T·Im s.
+    fn delay_bounds(&self, t: f64) -> (f64, f64) {
+        match *self {
+            Piece::Axis(w0, w1) => (0.0, t * (w1 - w0).abs()),
+            Piece::Arc { eps, t0, t1, .. } => (t * eps, t * eps * (t1 - t0).abs()),
+        }
     }
 }
 
@@ -448,40 +695,18 @@ pub struct Nyquist {
     pub closed_loop_rhp_poles: i64,
 }
 
-/// Change of arg f(s(u)) for u from 0 to 1, by adaptive subdivision: a step
-/// is accepted only when the chord |Δf| is under half the smaller |f| of its
-/// ends, so the angle cannot wrap between samples (|Δarg| < π/6 per step).
-fn arg_change(f: &dyn Fn(C) -> C, s: &dyn Fn(f64) -> C) -> Result<f64, InputError> {
-    let mut total = 0.0;
-    let mut stack = vec![(0.0_f64, 1.0_f64, f(s(0.0)), f(s(1.0)))];
-    let mut steps = 0usize;
-    while let Some((u0, u1, f0, f1)) = stack.pop() {
-        steps += 1;
-        if steps > MAX_STEPS {
-            return Err(InputError::NonFiniteResult("Nyquist: −1 on or too close to the contour"));
-        }
-        let m = cabs(f0).min(cabs(f1));
-        if !(m > 0.0) || !f0.re.is_finite() || !f1.re.is_finite() {
-            return Err(InputError::NonFiniteResult("Nyquist: −1 on the contour"));
-        }
-        if cabs(f1 - f0) < 0.5 * m {
-            total += carg(f1 / f0);
-        } else {
-            let um = 0.5 * (u0 + u1);
-            if !(um > u0 && um < u1) {
-                return Err(InputError::NonFiniteResult("Nyquist: −1 on the contour"));
-            }
-            let fm = f(s(um));
-            // Push the second half first so the first half is taken next.
-            stack.push((um, u1, fm, f1));
-            stack.push((u0, um, f0, fm));
-        }
-    }
-    Ok(total)
-}
-
-/// Subdivisions allowed per contour piece before giving up.
+/// Contour pieces allowed before giving up.
 const MAX_STEPS: usize = 50_000_000;
+
+/// x wrapped to (−π, π].
+fn wrap_pi(x: f64) -> f64 {
+    let two_pi = 2.0 * core::f64::consts::PI;
+    let mut y = x - two_pi * math_floor((x + core::f64::consts::PI) / two_pi);
+    if y <= -core::f64::consts::PI {
+        y += two_pi;
+    }
+    y
+}
 
 /// Continuous angle of (jω − r) for ω > 0 (left-half-plane roots: atan2 on a
 /// positive real part; right-half-plane roots: π − atan2(ω − b, a), which
