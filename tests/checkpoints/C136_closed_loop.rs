@@ -571,6 +571,10 @@ const THREADS: usize = 8;
 /// 12 h: a longer run has to be shown to the supervisor first (ruling 117).
 const LONGEST: u64 = 12 * 3600;
 
+/// Of one machine of GitHub: its processors, and 5.5 h of its 6.
+const SHARE_THREADS: usize = 4;
+const SHARE_LONGEST: u64 = 5 * 3600 + 1800;
+
 fn fly_list(flights: &[entry_closed_batch::Listed]) {
     let begun = std::time::Instant::now();
     let missing = entry_closed_batch::run(world(), &from_environment("C136_RUN"), &entry_closed_batch::header(&from_environment("C136_COMMIT")), flights, THREADS, LONGEST);
@@ -589,6 +593,46 @@ fn twenty_flights_for_the_time() {
 #[ignore = "development flights: only after the review of the program"]
 fn all_development_flights() {
     fly_list(&entry_closed_batch::development(world()));
+}
+
+/// Ruling 122: one share of a batch, for GitHub Actions. C136_EVERY takes only every
+/// n-th flight and is written down: tools/c136_shards.py then joins no result of it.
+#[test]
+#[ignore = "development flights in shares: ruling 122"]
+fn a_share_of_a_batch() {
+    let number = |name: &str| from_environment(name).parse::<usize>().unwrap_or_else(|e| panic!("{name}: {e}"));
+    let (batch, share, shares, every) = (number("C136_BATCH"), number("C136_SHARE"), number("C136_SHARES"), number("C136_EVERY"));
+    let some: Vec<_> = entry_closed_batch::batches(world())[batch - 1].iter().step_by(every).cloned().collect();
+    let mine = entry_closed_batch::part(&some, share, shares);
+    let mut header = entry_closed_batch::header(&from_environment("C136_COMMIT"));
+    for (name, value) in [("batch", batch), ("share", share), ("shares", shares), ("every", every), ("flights_of_all_shares", some.len()), ("flights", mine.len())] {
+        header[name] = value.into();
+    }
+    header["label"] = "not reviewed, not validated".into();
+    let missing = entry_closed_batch::run(world(), &from_environment("C136_RUN"), &header, &mine, SHARE_THREADS, SHARE_LONGEST);
+    assert_eq!(missing, 0, "the share is not finished");
+}
+
+#[test]
+fn the_batches_are_those_of_ruling_122() {
+    let (w, all) = (world(), entry_closed_batch::development(world()));
+    let batches = entry_closed_batch::batches(w);
+    assert_eq!(batches.each_ref().map(Vec::len), [328, 2_436, 4_800]);
+    let key = |x: &entry_closed_batch::Listed| (x.0.clone(), x.1.number);
+    let sorted = |x: Vec<(String, usize)>| { let mut x = x; x.sort(); x };
+    assert_eq!(sorted(batches.concat().iter().map(key).collect()), sorted(all.iter().map(key).collect()));
+    // the same 164 with both steps, and every kind among them
+    let numbers = |set: &str| batches[0].iter().filter(|x| x.0 == set).map(|x| x.1.number).collect::<Vec<_>>();
+    assert_eq!(numbers("development: main"), numbers("development: half step"));
+    let kinds = |f: &dyn Fn(&Case) -> String| [&batches[0], &all].map(|b| b.iter().map(|x| f(&x.1)).collect::<std::collections::BTreeSet<_>>());
+    for [some, every] in [kinds(&|c| format!("{:?}", c.truth)), kinds(&|c| format!("{}", c.mass)), kinds(&|c| format!("{:?}", c.angles)), kinds(&|c| format!("{}", c.side))] {
+        assert_eq!(some, every);
+    }
+    // twelve shares hold every flight once
+    for b in &batches {
+        let parts: Vec<_> = (0..12).flat_map(|i| entry_closed_batch::part(b, i, 12)).collect();
+        assert_eq!(sorted(parts.iter().map(key).collect()), sorted(b.iter().map(key).collect()));
+    }
 }
 
 /// Once, when the rules are final.

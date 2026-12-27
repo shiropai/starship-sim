@@ -1,0 +1,149 @@
+"""Shares of a batch of C136 flights that GitHub Actions flew (ruling 122, section 4): sealing, joining, comparing.
+
+    python3 tools/c136_shards.py seal RAW.jsonl SEALED.jsonl COMMIT     one share, with its number of lines and SHA-256 at the end
+    python3 tools/c136_shards.py join DIRECTORY OUT.jsonl COMMIT        every share of a batch, or nothing
+    python3 tools/c136_shards.py same A.jsonl B.jsonl                   raw files or joined ones: the same flights bit for bit, but for the seconds
+    python3 tools/c136_shards.py --check                                made-up shares
+
+NOT REVIEWED, NOT VALIDATED. A share that is missing, cut off or made by another program or table stops the join.
+"""
+import hashlib
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+LABEL = 'not reviewed, not validated'
+BATCHES = {1: 328, 2: 2436, 3: 4800}
+ORDER = ('development: main', 'development: half step', 'development: everything known')
+OWN = ('share', 'flights')      # of the header, different in every share
+
+
+class Refused(Exception):
+    pass
+
+
+def need(good, why):
+    if not good:
+        raise Refused(why)
+
+
+def key(line):
+    row = json.loads(line)
+    return row['set'], row['number']
+
+
+def seal(raw, target, commit):
+    text = Path(raw).read_text()
+    need(text.endswith('\n'), 'the last line is cut off')
+    lines = text.splitlines()
+    head = json.loads(lines[0])
+    need(head['commit'] == commit, f'made by {head["commit"]}')
+    need(len(lines) - 1 == head['flights'] == len({key(x) for x in lines[1:]}), f'{len(lines) - 1} flights, not {head["flights"]}')
+    end = json.dumps({'end': len(lines) - 1, 'sha256': hashlib.sha256(text.encode()).hexdigest()})
+    with open(target, 'x') as f:
+        f.write(text + end + '\n')
+
+
+def opened(path):
+    """Header and flights of a sealed share."""
+    text = Path(path).read_text()
+    need(text.endswith('\n') and '\n' in text[:-1], f'{path}: cut off')
+    body, end = text[:-1].rsplit('\n', 1)
+    end = json.loads(end)
+    need(end.get('sha256') == hashlib.sha256((body + '\n').encode()).hexdigest(), f'{path}: not the file that was sealed')
+    lines = body.splitlines()
+    need(len(lines) - 1 == end['end'], f'{path}: {len(lines) - 1} flights, sealed {end["end"]}')
+    return json.loads(lines[0]), lines[1:]
+
+
+def join(directory, target, commit, sizes=BATCHES):
+    shares = [opened(p) for p in sorted(Path(directory).glob('*.jsonl'))]
+    need(shares, 'no share')
+    common = [{k: v for k, v in head.items() if k not in OWN} for head, _ in shares]
+    need(all(c == common[0] for c in common), 'shares of different programs, tables or batches')
+    head = common[0]
+    need(head['commit'] == commit and head['label'] == LABEL and head['every'] == 1, f'not the whole batch of {commit}')
+    need(sorted(h['share'] for h, _ in shares) == list(range(head['shares'])), f'not all {head["shares"]} shares')
+    flights = [x for _, lines in shares for x in lines]
+    need(len(flights) == len({key(x) for x in flights}) == head['flights_of_all_shares'] == sizes[head['batch']], f'{len(flights)} flights')
+    place = lambda x: (ORDER.index(x[0]) if x[0] in ORDER else len(ORDER), x)
+    with open(target, 'x') as f:
+        f.write(json.dumps(head) + '\n' + ''.join(x + '\n' for x in sorted(flights, key=lambda x: place(key(x)))))
+
+
+def same(a, b):
+    """Numbers of flights in both; refuses when one of them differs."""
+    def read(path):
+        rows = [json.loads(x) for x in Path(path).read_text().splitlines()]
+        return {(r['set'], r['number']): json.dumps(r['rows'], sort_keys=True) for r in rows if 'set' in r}
+    a, b = read(a), read(b)
+    both = a.keys() & b.keys()
+    other = sorted(k for k in both if a[k] != b[k])
+    need(both and not other, f'{len(other)} of {len(both)} differ: {other[:5]}')
+    return len(both)
+
+
+def refuses(what, *args, **more):
+    try:
+        what(*args, **more)
+    except Refused:
+        return
+    raise AssertionError(f'{what.__name__}{args}: not refused')
+
+
+def check():
+    commit = 'a' * 40
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+
+        def make(name, shares=3, total=7, change=lambda head, rows: None):
+            (tmp / name).mkdir()
+            for i in range(shares):
+                rows = [{'set': ORDER[0], 'number': n, 'seconds': i, 'rows': {'x': n / 3}} for n in range(i, total, shares)]
+                head = {'commit': commit, 'label': LABEL, 'batch': 1, 'share': i, 'shares': shares, 'every': 1, 'flights_of_all_shares': total, 'flights': len(rows), 'inertia_sha256': 'x'}
+                change(head, rows)
+                raw = tmp / f'{name}{i}.raw'
+                raw.write_text(''.join(json.dumps(x) + '\n' for x in [head, *rows]))
+                seal(raw, tmp / name / f'{i}.jsonl', commit)
+            return tmp / name
+        size = {1: 7}
+        whole, alone = make('good'), make('alone', shares=1)
+        for d in (whole, alone):
+            join(d, f'{d}.joined', commit, size)
+        assert same(f'{whole}.joined', f'{alone}.joined') == 7
+        assert [json.loads(x)['number'] for x in Path(f'{whole}.joined').read_text().splitlines()[1:]] == list(range(7))
+        refuses(join, whole, tmp / 'x', 'b' * 40, size)
+        refuses(join, whole, tmp / 'x', commit, {1: 8})
+        refuses(seal, tmp / 'good0.raw', tmp / 'x', 'b' * 40)
+        (tmp / 'cut.raw').write_text((tmp / 'good0.raw').read_text()[:-5])
+        refuses(seal, tmp / 'cut.raw', tmp / 'x', commit)
+        (tmp / 'short.raw').write_text('\n'.join((tmp / 'good0.raw').read_text().splitlines()[:-1]) + '\n')
+        refuses(seal, tmp / 'short.raw', tmp / 'x', commit)
+        for name, change in {'table': lambda h, r: h.update(inertia_sha256=str(h['share'])), 'twice': lambda h, r: h.update(share=0), 'some': lambda h, r: h.update(every=2)}.items():
+            refuses(join, make(name, change=change), tmp / 'x', commit, size)
+        lost, bent, other = make('lost'), make('bent'), make('other', change=lambda h, r: r[0].update(rows={'x': 1 / 7}))
+        (lost / '1.jsonl').unlink()
+        refuses(join, lost, tmp / 'x', commit, size)
+        (bent / '1.jsonl').write_text((bent / '1.jsonl').read_text().replace('0.33', '0.34'))
+        refuses(join, bent, tmp / 'x', commit, size)
+        join(other, f'{other}.joined', commit, size)
+        refuses(same, f'{whole}.joined', f'{other}.joined')
+        assert not (tmp / 'x').exists()
+    print('ok')
+
+
+def main():
+    what, *rest = sys.argv[1:]
+    if what == '--check':
+        return check()
+    try:
+        found = {'seal': seal, 'join': join, 'same': same}[what](*rest)
+    except Refused as why:
+        raise SystemExit(f'refused: {why}')
+    if found:
+        print(f'{found} flights the same')
+
+
+if __name__ == '__main__':
+    main()

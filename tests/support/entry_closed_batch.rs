@@ -41,6 +41,29 @@ pub fn development(w: &ClosedWorld) -> Vec<Listed> {
     .concat()
 }
 
+/// The development flights in the order of ruling 122, fixed before any distance
+/// was seen: 328 that show every truth, mass and programme, both steps; 2,436, the
+/// rest of what is judged; 4,800 that are only reported.
+pub fn batches(w: &ClosedWorld) -> [Vec<Listed>; 3] {
+    let mut out = [vec![], vec![], vec![]];
+    for (set, c) in development(w) {
+        let i = match set.as_str() {
+            "development: half step" => 0,
+            "development: main" => usize::from(c.number % HALF_STEP_EVERY != 0),
+            "development: everything known" => 1,
+            _ => 2,
+        };
+        out[i].push((set, c));
+    }
+    out
+}
+
+/// The `share`-th of `shares` parts: every one of them has some of everything.
+pub fn part(all: &[Listed], share: usize, shares: usize) -> Vec<Listed> {
+    assert!(share < shares, "share {share} of {shares}");
+    all.iter().skip(share).step_by(shares).cloned().collect()
+}
+
 /// 4,800 flights and 400 with base pressure, report only.
 pub fn check(w: &ClosedWorld) -> Vec<Listed> {
     let all: Vec<Case> = w.check.iter().map(|c| c.0.clone()).collect();
