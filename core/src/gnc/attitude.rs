@@ -9,7 +9,7 @@
 //! Law: δ = −(k_p θ + k_d θ'). No integral term: a steady disturbance leaves a
 //! steady error, which is reported and not hidden.
 //!
-//! Left out: engine inertia (D-27), bending, slosh, hinge moment of the engines
+//! Left out: engine inertia (`mission::engine_swing`), bending, slosh, hinge moment of the engines
 //! under load, any other delay than the one the caller adds.
 
 use crate::check::{finite, finite_all, finite_result, positive, InputError};
@@ -113,10 +113,31 @@ impl Actuator {
         Ok(ActuatorState { angle, rate: next.rate.clamp(-self.rate_limit, self.rate_limit) })
     }
 
+    /// Angular acceleration [rad/s²] at the part `share` (0 to 1) of the step
+    /// that took `dt` [s] from `from` to `to`: the equation of `try_step`, held
+    /// where the rate would pass its limit within the step. A step that ends at
+    /// the stop loses its rate evenly over it. Over a step this adds up to the
+    /// change of the rate, so the engines keep their momentum.
+    pub fn acceleration(&self, from: &ActuatorState, to: &ActuatorState, share: f64, command: f64, dt: f64) -> f64 {
+        if to.angle.abs() >= self.angle_limit {
+            return -from.rate / dt;
+        }
+        let target = command.clamp(-self.angle_limit, self.angle_limit);
+        // the cubic through both ends with their rates
+        let (moved, x) = (to.angle - from.angle, share);
+        let bend = [3.0 * moved - (2.0 * from.rate + to.rate) * dt, (from.rate + to.rate) * dt - 2.0 * moved];
+        let now = ActuatorState { angle: from.angle + x * (from.rate * dt + x * (bend[0] + x * bend[1])), rate: from.rate + x * (2.0 * bend[0] + 3.0 * x * bend[1]) / dt };
+        self.pull(&now, target).clamp((-self.rate_limit - from.rate) / dt, (self.rate_limit - from.rate) / dt)
+    }
+
+    fn pull(&self, a: &ActuatorState, target: f64) -> f64 {
+        self.frequency * (self.frequency * (target - a.angle) - 2.0 * self.damping * a.rate)
+    }
+
     fn unlimited(&self, s: &ActuatorState, target: f64, dt: f64) -> ActuatorState {
         let change = |a: ActuatorState| ActuatorState {
             angle: a.rate,
-            rate: self.frequency * (self.frequency * (target - a.angle) - 2.0 * self.damping * a.rate),
+            rate: self.pull(&a, target),
         };
         let moved = |k: ActuatorState, h: f64| ActuatorState { angle: s.angle + h * k.angle, rate: s.rate + h * k.rate };
         let k1 = change(*s);

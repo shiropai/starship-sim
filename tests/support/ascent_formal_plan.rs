@@ -1,4 +1,5 @@
-// The formal plan of C111, stage 1: 9,216 base cases (method, section 5.2). It
+// The formal plan of C111, stage 1: 18,432 base cases (method, section 5.2:
+// the 9,216 of ruling 103, each with both ends of the engines' inertia). It
 // cannot start before the gains are chosen by the rule of section 3 with the
 // margins of D-116 and the whole program is reviewed.
 #![allow(dead_code)]
@@ -31,13 +32,14 @@ pub fn base_cases() -> Vec<Case> {
     let mut out = Vec::new();
     for ends in Ends::all() {
         for mass in MassCase::ALL {
-            for bits in 0..32u32 {
+            for bits in 0..64u32 {
                 let bit = |k: u32| (bits >> k) & 1 == 1;
                 out.push(Case {
                     ends,
                     mass,
                     driven: bit(0),
                     fast_actuator: bit(1),
+                    heavy_swing: bit(5),
                     throttle: if bit(2) { ThrottleLaw::Full } else { hold() },
                     ship_dry: ship_dry_range()[usize::from(bit(3))],
                     offset_sign: if bit(4) { -1.0 } else { 1.0 },
@@ -90,6 +92,7 @@ impl Plan for Formal {
         json!({
             "force": format!("{:?}", e.force), "station": format!("{:?}", e.station), "crossflow": format!("{:?}", e.crossflow), "flaps": format!("{:?}", e.flaps),
             "flap_angle": e.flap_angle, "downwash": e.downwash, "tail": e.tail, "driven": c.driven, "fast_actuator": c.fast_actuator,
+            "heavy_swing": c.heavy_swing, "geometrically_impossible": c.heavy_swing && c.mass == MassCase::HighLeast,
             "full_thrust": matches!(c.throttle, ThrottleLaw::Full), "mass": format!("{:?}", c.mass), "ship_dry_kg": c.ship_dry, "offset_sign": c.offset_sign,
         })
     }

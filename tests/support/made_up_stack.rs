@@ -9,6 +9,7 @@ use starship_core::aero::table::CoeffTable;
 use starship_core::gnc::attitude::Actuator;
 use starship_core::mission::ascent::Ascent;
 use starship_core::mission::attitude_flight::{Damping, Gimbal, Law, MassProperties, Nominal, Reference, Setup, Truth};
+use starship_core::mission::engine_swing::EngineSwing;
 use starship_core::mission::programme::{LowSpeed, ThrottleLaw};
 
 pub const FULL: f64 = 3.65e6;
@@ -54,7 +55,7 @@ pub fn setup(slope: f64, reference: Reference) -> Setup {
             offset_direction: Vector2::zeros(),
             misalignment: Vector2::zeros(),
             damping: Damping { by_arm: Vector2::zeros(), by_length: Vector2::zeros(), length: LENGTH, mach: [0.3, 1.3] },
-            gimbal: Gimbal { engines: 13, engines_after_meco: 3, roll_arm: 2.0, roll_arm_after_meco: 0.86, pivot: 1.5, actuator },
+            gimbal: Gimbal { engines: 13, engines_after_meco: 3, roll_arm: 2.0, roll_arm_after_meco: 0.86, pivot: 1.5, actuator, engine: EngineSwing { mass: 0.0, distance: 0.0, inertia: 0.0 } },
             outflow: None,
         },
         nominal: Nominal { slope: slopes(slope), slope_moment: slopes(slope * STATION), mass: mass(0.0), pivot: 1.5 },

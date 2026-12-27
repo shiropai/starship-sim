@@ -486,6 +486,10 @@ name = "C111_ascent_flight"
 path = "../tests/checkpoints/C111_ascent_flight.rs"
 
 [[test]]
+name = "C111_engine_swing"
+path = "../tests/checkpoints/C111_engine_swing.rs"
+
+[[test]]
 name = "C111_mass_flow"
 path = "../tests/checkpoints/C111_mass_flow.rs"
 

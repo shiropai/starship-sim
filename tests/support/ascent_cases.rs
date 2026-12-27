@@ -13,6 +13,7 @@ use starship_core::env::flight::FlightEnvironment;
 use starship_core::gnc::attitude::Actuator;
 use starship_core::mission::ascent::Ascent;
 use starship_core::mission::attitude_flight::{Damping, Gimbal, GustShape, Law, MassProperties, Nominal, Reference, Setup, Truth};
+use starship_core::mission::engine_swing::EngineSwing;
 use starship_core::mission::mass_flow::Outflow;
 use starship_core::mission::programme::{LowSpeed, ThrottleLaw};
 
@@ -36,6 +37,9 @@ pub struct Case {
     pub ends: Ends,
     pub driven: bool,
     pub fast_actuator: bool,
+    /// Engines swing with all their mass at their lower end; otherwise without
+    /// any reaction (ruling 109).
+    pub heavy_swing: bool,
     pub throttle: ThrottleLaw,
     pub mass: MassCase,
     pub ship_dry: f64,
@@ -198,6 +202,7 @@ impl Inputs {
                     roll_arm_after_meco: self.number("inner_engine_arm"),
                     pivot: pivot(case.mass != MassCase::HighLeast),
                     actuator: self.actuator(case.fast_actuator),
+                    engine: EngineSwing { mass: self.number("swinging_engine_mass"), distance: self.pair("swinging_engine_distance")[usize::from(case.heavy_swing)], inertia: 0.0 },
                 },
                 outflow: Some(Outflow { exit: 0.0, spread: self.number("exhaust_spread"), spread_after_meco: self.number("inner_exhaust_spread") }),
             },

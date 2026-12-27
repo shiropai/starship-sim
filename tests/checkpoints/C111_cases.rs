@@ -15,7 +15,8 @@
 //!     compass lie across both planes, whose flaps differ);
 //!  3. the nominal slopes lie between the least and the most of the stored
 //!     ranges at every Mach number and flap angle;
-//!  4. every one of the 96 combinations of the air, both actuators, the three
+//!  4. every one of the 96 combinations of the air, both actuators, both ends of
+//!     the inertia of the engines (ruling 109), the three
 //!     mass cases, both throttle laws and both signs of the offsets makes a
 //!     flight that starts;
 //!  5. against the nominal vehicle the engines turn the third mass case 1.55,
@@ -51,7 +52,7 @@ const VERTICAL: Reference = Reference::GravityTurn { time: 1e9, angle: 0.0 };
 const LAW: Law = Law { omega: 0.8, zeta: 0.9, load_relief: 0.0, gain_factor: nalgebra::Vector2::new(1.0, 1.0), period: 0.02, substeps: 1 };
 
 fn case() -> Case {
-    Case { ends: first_ends(), driven: false, fast_actuator: false, throttle: hold(), mass: MassCase::LowLeast, ship_dry: DRY, offset_sign: 1.0 }
+    Case { ends: first_ends(), driven: false, fast_actuator: false, heavy_swing: false, throttle: hold(), mass: MassCase::LowLeast, ship_dry: DRY, offset_sign: 1.0 }
 }
 
 fn propellant() -> f64 {
@@ -148,14 +149,15 @@ fn every_combination_starts() {
     for ends in Ends::all() {
         start(&Case { ends, ..case() });
     }
-    for i in 0..48u32 {
+    for i in 0..96u32 {
         let bit = |k: u32| (i >> k) & 1 == 1;
         start(&Case {
             driven: bit(0),
             fast_actuator: bit(1),
             throttle: if bit(2) { ThrottleLaw::Full } else { hold() },
             offset_sign: if bit(3) { -1.0 } else { 1.0 },
-            mass: MassCase::ALL[(i >> 4) as usize],
+            mass: MassCase::ALL[((i >> 4) % 3) as usize],
+            heavy_swing: i >= 48,
             ..case()
         });
     }

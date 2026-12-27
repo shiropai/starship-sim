@@ -10,8 +10,9 @@
 //! towards ŷ (ẑ); a positive engine deflection turns the nose that way.
 //!
 //! The change of the mass properties while propellant leaves is in
-//! `mission::mass_flow` (C106, D-27), used when `Truth::outflow` is given.
-//! Left out: the inertia of the swinging engines, bending (C106), slosh (C110), rolling moment of the air (no data), engine failure (C133, C139),
+//! `mission::mass_flow` (C106, D-27), used when `Truth::outflow` is given; the
+//! inertia of the swinging engines in `mission::engine_swing`.
+//! Left out: bending (C106), slosh (C110), rolling moment of the air (no data), engine failure (C133, C139),
 //! start and shutdown (C109), force of the grid fins, actuators stalled by the load.
 
 use crate::aero::stack::{NormalForce, Region, StackAero};
@@ -21,6 +22,7 @@ use crate::env::earth::{ecef_to_eci, enu_to_ecef, geodetic_to_ecef, Geodetic, WG
 use crate::env::flight::AirRelative;
 use crate::gnc::attitude::{try_allocate, try_gains, Actuator, ActuatorState, Gains, Plant};
 use crate::mission::ascent::{Ascent, Command};
+use crate::mission::engine_swing::EngineSwing;
 use crate::mission::mass_flow::Outflow;
 use crate::mission::booster::{Phase, ShipStart};
 use crate::mission::programme::{Programme, ThrottleLaw};
@@ -51,6 +53,8 @@ pub struct Gimbal {
     /// Height of the pivots above the base [m].
     pub pivot: f64,
     pub actuator: Actuator,
+    /// One of them, for the reaction of its own inertia.
+    pub engine: EngineSwing,
 }
 
 /// Damping moment of the air: +ρ V S max(κ_ℓ ℓ², κ_L L²) ω per plane, only
@@ -252,6 +256,7 @@ impl Setup {
             outflow.check()?;
         }
         let g = &self.truth.gimbal;
+        g.engine.check()?;
         if self.law.substeps == 0 {
             return Err(InputError::OutOfDomain("substeps"));
         }
@@ -327,6 +332,13 @@ fn angle_of_attack(v: &Vector3<f64>) -> Vector2<f64> {
 fn body_axes(axis: &Vector3<f64>, local: &Local) -> Matrix3<f64> {
     let y = local.up.cross(&local.along).cross(axis).normalize();
     Matrix3::from_columns(&[*axis, y, axis.cross(&y)])
+}
+
+/// Engines at one evaluation (pitch, yaw, roll): deflection [rad] and its
+/// second derivative [rad/s²].
+struct Swing {
+    angle: Vector3<f64>,
+    acceleration: Vector3<f64>,
 }
 
 /// Force [N] across the axis (pitch, yaw) and moments [N m]: roll, and the ones
@@ -428,13 +440,15 @@ impl AttitudeFlight {
         Ok((moment, engines.swinging * engines.each * arm))
     }
 
-    fn try_across(&self, s: &BodyState, air: &AirRelative, engines: &Engines, aero: &NormalForce, d: &Vector3<f64>) -> Result<Across, InputError> {
-        let truth = &self.setup.truth;
+    fn try_across(&self, s: &BodyState, air: &AirRelative, engines: &Engines, aero: &NormalForce, d: &Swing) -> Result<Across, InputError> {
+        let (truth, Swing { angle: d, acceleration }) = (&self.setup.truth, d);
+        let arm = MassProperties::at(&truth.mass.centre, s.m - self.setup.empty_stack)? - truth.gimbal.pivot;
+        let (push, turn) = (engines.swinging * truth.gimbal.engine.push(), engines.swinging * truth.gimbal.engine.turn(arm));
         let (steady, per_radian) = self.try_steady(s, air, engines, aero)?;
         let (turned, swung) = (Vector2::new(crate::math::sin(d.x), crate::math::sin(d.y)), engines.swinging * engines.each);
         let thrust = f64::from(engines.running) * engines.each;
-        let force = aero.force * (air.dynamic_pressure() * self.setup.ascent.stage.reference_area) - turned * swung - truth.misalignment.map(crate::math::sin) * thrust;
-        Ok(Across { force, axial_loss: swung * (1.0 - crate::math::cos(d.norm())), roll: swung * engines.roll_arm * crate::math::sin(d.z), moment: steady + turned * per_radian + self.try_damping(s, air)? })
+        let force = aero.force * (air.dynamic_pressure() * self.setup.ascent.stage.reference_area) - turned * swung - truth.misalignment.map(crate::math::sin) * thrust - acceleration.xy() * push;
+        Ok(Across { force, axial_loss: swung * (1.0 - crate::math::cos(d.norm())), roll: swung * engines.roll_arm * crate::math::sin(d.z) + push * engines.roll_arm * acceleration.z, moment: steady + turned * per_radian + self.try_damping(s, air)? + acceleration.xy() * turn })
     }
 
     fn try_damping(&self, s: &BodyState, air: &AirRelative) -> Result<Vector2<f64>, InputError> {
@@ -449,9 +463,9 @@ impl AttitudeFlight {
         Ok(Vector2::new(size(0) * s.w.z, -size(1) * s.w.y) * scale)
     }
 
-    /// Rate of change with the engines at `d` (pitch, yaw, roll) [rad]; None
+    /// Rate of change with the engines at `d`; None
     /// outside the aerodynamic tables.
-    fn try_rate(&self, t: f64, s: &BodyState, d: &Vector3<f64>) -> Result<Option<BodyDeriv>, InputError> {
+    fn try_rate(&self, t: f64, s: &BodyState, d: &Swing) -> Result<Option<BodyDeriv>, InputError> {
         let air = self.setup.try_air(t, s)?;
         let axes = Self::rotation(s);
         let centre = MassProperties::at(&self.setup.truth.mass.centre, s.m - self.setup.empty_stack)?;
@@ -569,7 +583,10 @@ impl AttitudeFlight {
         let mut inside = true;
         let still = BodyDeriv { dr: Vector3::zeros(), dv: Vector3::zeros(), dq: Quaternion::from_parts(0.0, Vector3::zeros()), dw: Vector3::zeros(), dm: 0.0 };
         let next = try_rk4_step(t, &self.state, dt, |at, s| -> Result<BodyDeriv, InputError> {
-            let rate = self.try_rate(at, s, &(from + (to - from) * ((at - t) / dt)))?;
+            let share = (at - t) / dt;
+            let acceleration = |k: usize| actuator.acceleration(&self.actuators[k], &after[k], share, command[k], dt);
+            let swing = Swing { angle: from + (to - from) * share, acceleration: Vector3::new(acceleration(0), acceleration(1), acceleration(2)) };
+            let rate = self.try_rate(at, s, &swing)?;
             inside &= rate.is_some();
             Ok(rate.unwrap_or(still))
         })?;
