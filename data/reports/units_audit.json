@@ -27,16 +27,16 @@
    "exact": true
   }
  },
- "total": 652,
+ "total": 661,
  "by_kind": {
   "none": 1,
   "numerical": 50,
-  "physical": 601
+  "physical": 610
  },
  "by_class": {
-  "si": 486,
+  "si": 489,
   "accepted": 118,
-  "converted": 22,
+  "converted": 28,
   "nonconforming": 26,
   "missing": 0
  },
@@ -50,7 +50,7 @@
    "sources": [
     "SP811_CH7"
    ],
-   "count": 142
+   "count": 145
   },
   "%": {
    "class": "accepted",
@@ -612,7 +612,7 @@
     "SWPC_F107"
    ],
    "to_si": 1e-22,
-   "count": 18
+   "count": 24
   }
  },
  "listed": [

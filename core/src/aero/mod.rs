@@ -7,3 +7,4 @@ pub mod newtonian;
 pub mod rarefied;
 pub mod stack;
 pub mod table;
+pub mod rarefied_moment;

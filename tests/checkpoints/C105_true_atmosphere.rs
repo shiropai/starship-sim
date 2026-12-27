@@ -100,6 +100,20 @@ fn liftoff_utc(flight: u32) -> String {
     row.split(',').nth(1).unwrap().to_string()
 }
 
+/// UTC day and second of liftoff: from the ERA5 flight-day file; Flight 15 is
+/// not in it, so the day of its first launch-day sounding and the launch
+/// second of data/entry.yaml (unofficial).
+fn liftoff(flight: u32, entry: &serde_yaml::Value) -> (String, f64) {
+    if ERA5_FLIGHTS.contains(&flight) {
+        let t = liftoff_utc(flight);
+        return (t[0..10].to_string(), 3600.0 * t[11..13].parse::<f64>().unwrap() + 60.0 * t[14..16].parse::<f64>().unwrap());
+    }
+    let s = soundings();
+    let first = s["soundings"].as_array().unwrap().iter().find(|x| x["flight"] == flight).unwrap();
+    let second = entry["space_weather"][format!("flight{flight}").as_str()]["launch_utc_seconds_of_day"]["value"].as_f64().unwrap();
+    (first["nominal_utc"].as_str().unwrap()[0..10].to_string(), second)
+}
+
 fn day_of_year(y: i32, m: u32, d: u32) -> i32 {
     let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
     let cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
@@ -122,24 +136,17 @@ fn space_weather_source_in(e: &serde_yaml::Value, flight: u32) -> (u32, Option<&
     }
 }
 
-/// NRLMSISE-00 day inputs of a flight from data/entry.yaml (see module notes).
-/// The day is msis_day (entry day for Flights 10, 11, 13 and 15, liftoff day
-/// for the others). The second is the launch second where entry.yaml has one,
-/// otherwise the liftoff time of the ERA5 flight-day file, whose date must be
-/// msis_day.
+/// NRLMSISE-00 day inputs of a flight at liftoff, from data/entry.yaml (see
+/// module notes): flight<N>_liftoff where the entry falls on the next UTC day,
+/// otherwise flight<N>. The day must be that of the liftoff for every flight.
 fn space_weather(flight: u32) -> SpaceWeather {
-    let key = format!("flight{}", space_weather_source(flight).0);
+    let source = space_weather_source(flight).0;
     let e = yaml("data/entry.yaml");
-    let sw = &e["space_weather"][key.as_str()];
+    let own = &e["space_weather"][format!("flight{source}_liftoff").as_str()];
+    let sw = if own.is_mapping() { own } else { &e["space_weather"][format!("flight{source}").as_str()] };
     let v = |k: &str| sw[k]["value"].as_f64().unwrap();
-    let date = sw["msis_day"].as_str().unwrap();
-    let sec = if sw["launch_utc_seconds_of_day"].is_mapping() {
-        v("launch_utc_seconds_of_day")
-    } else {
-        let t = liftoff_utc(flight);
-        assert_eq!(date, &t[0..10], "flight {flight}: inputs are not for the liftoff day");
-        3600.0 * t[11..13].parse::<f64>().unwrap() + 60.0 * t[14..16].parse::<f64>().unwrap()
-    };
+    let (date, (day, sec)) = (sw["msis_day"].as_str().unwrap(), liftoff(source, &e));
+    assert_eq!(date, day, "flight {source}: inputs are not for the liftoff day");
     let (y, m, d) = (date[0..4].parse().unwrap(), date[5..7].parse().unwrap(), date[8..10].parse().unwrap());
     SpaceWeather { iyd: (y % 100) * 1000 + day_of_year(y, m, d), sec, f107a: v("f107a"), f107: v("f107"), ap: [v("ap"); 7] }
 }

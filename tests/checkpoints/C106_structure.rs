@@ -24,6 +24,15 @@
 //! - Saturn V AS-503 first lateral mode, data/reference/c106/
 //!   saturn_v_as503_modes.yaml (analog: Starship values are not public).
 //! Engine masses, inertias, arms and thrust are test inputs (not Raptor 3).
+//!
+//! Pass (this part only; it does not tick C106): the reaction torque of a
+//! swinging engine equals (I_R + M_R ℓ_R ℓ_c) δ̈ to 1e-12 and agrees with the
+//! angular-momentum rate to 1e-3 with the error falling at each refinement;
+//! the lateral force changes sign at the tail-wags-dog frequency; the
+//! bending mode's free decay follows the exact solution at 4th order
+//! (> 3.8), its forced response within 0.1 %, and the damping margins match
+//! SP-8055 as printed; sensor and modal gain match the hand values; invalid
+//! inputs are rejected; pogo is report-only (no number).
 
 use nalgebra::{Matrix3, Rotation3, Vector3};
 use starship_core::check::InputError;

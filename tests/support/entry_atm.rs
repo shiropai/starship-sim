@@ -2,7 +2,7 @@
 // minor fix 1: one copy instead of a copy per test file).
 //
 // The day inputs are data/entry.yaml space_weather.<flight> (observed F10.7,
-// F10.7A and Ap, CelesTrak SW-All, D-39), the day is that flight's structured
+// F10.7A and Ap, GFZ Potsdam, D-111), the day is that flight's structured
 // `msis_day` (added by D-97; the f107 note is for people only), the time of day
 // is liftoff + the interface t_plus, and the site is Starbase
 // (data/vehicle.yaml launch_site). Starbase stands in for the entry site:

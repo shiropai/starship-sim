@@ -1,0 +1,18 @@
+# D-111 (C44, C105): second download of the GFZ Potsdam combined Kp, ap, Ap and F10.7 file,
+# after the 2026-12-24 values were published. Only the rows for every day of the 81-day
+# window centred on each data/entry.yaml space_weather msis_day, and every CelesTrak day,
+# are stored (kp_ap_f107_rows_d111.csv, written by tools/c44_gfz_compare.mjs --extract-d111);
+# the sunspot number column is not stored (CC BY-NC 4.0, not the file's CC BY 4.0).
+# The D-110 download (manifest.yaml, kp_ap_f107_rows.csv) is kept; data/reports/c44_gfz_compare.json
+# lists where the two downloads differ.
+url: "https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_Ap_SN_F107_since_1932.txt"
+listed_on: "https://kp.gfz.de/en/data"
+format_description: "https://kp.gfz.de/app/format/Kp_ap_Ap_SN_F107_format.txt"
+retrieved: "2026-12-25T02:14:00Z"
+bytes: 5519620
+sha256: "06ff8654ca5805321d166bb94b9116756ec9809470d404d6719808fff2819884"
+last_row_in_file: "2026-12-24 (F10.7obs 92.0, D = 0)"
+licence: "CC BY 4.0 except for the sunspot numbers, which are CC BY-NC 4.0 (format description, section License)"
+licence_read: "2026-12-22 (D-110), format description above"
+citation: "Matzka, J., Stolle, C., Yamazaki, Y., Bronkalla, O. and Morschhauser, A., 2021. The geomagnetic Kp index and derived indices of geomagnetic activity. Space Weather, doi:10.1029/2020SW002641"
+missing_f107: "GFZ gives -1 where it has no F10.7 value (format description). In the stored windows: 2025-02-12, 2025-02-17, 2026-05-09."
