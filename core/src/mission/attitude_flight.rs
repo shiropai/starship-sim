@@ -9,9 +9,9 @@
 //! and ẑ. A positive attitude error is the nose displaced from the reference
 //! towards ŷ (ẑ); a positive engine deflection turns the nose that way.
 //!
-//! Left out: change of the inertia and of the centre of mass within a step
-//! (−İω, jet damping, swinging engines: C106, D-27), bending (C106), slosh
-//! (C110), rolling moment of the air (no data), engine failure (C133, C139),
+//! The change of the mass properties while propellant leaves is in
+//! `mission::mass_flow` (C106, D-27), used when `Truth::outflow` is given.
+//! Left out: the inertia of the swinging engines, bending (C106), slosh (C110), rolling moment of the air (no data), engine failure (C133, C139),
 //! start and shutdown (C109), force of the grid fins, actuators stalled by the load.
 
 use crate::aero::stack::{NormalForce, Region, StackAero};
@@ -21,6 +21,7 @@ use crate::env::earth::{ecef_to_eci, enu_to_ecef, geodetic_to_ecef, Geodetic, WG
 use crate::env::flight::AirRelative;
 use crate::gnc::attitude::{try_allocate, try_gains, Actuator, ActuatorState, Gains, Plant};
 use crate::mission::ascent::{Ascent, Command};
+use crate::mission::mass_flow::Outflow;
 use crate::mission::booster::{Phase, ShipStart};
 use crate::mission::programme::{Programme, ThrottleLaw};
 use crate::physics::{try_rk4_step, BodyDeriv, BodyState};
@@ -80,6 +81,8 @@ pub struct Truth {
     pub misalignment: Vector2<f64>,
     pub damping: Damping,
     pub gimbal: Gimbal,
+    /// None: the vehicle turns like a rigid body of the mass it has now.
+    pub outflow: Option<Outflow>,
 }
 
 /// The vehicle as the flight computer believes it to be.
@@ -215,9 +218,20 @@ pub(crate) struct Engines {
 }
 
 impl MassProperties {
-    fn at(table: &CoeffTable, propellant: f64) -> Result<f64, InputError> {
+    pub(crate) fn at(table: &CoeffTable, propellant: f64) -> Result<f64, InputError> {
         let axis = &table.axes[0];
         table.try_eval(&[propellant.clamp(axis[0], axis[axis.len() - 1])])?.ok_or(InputError::OutOfDomain("propellant"))
+    }
+
+    /// Change per kg of propellant: that of the stretch of the table `at` reads,
+    /// so that both describe the same body; 0 where `at` holds the end value.
+    pub(crate) fn slope(table: &CoeffTable, propellant: f64) -> f64 {
+        let (axis, last) = (&table.axes[0], table.axes[0].len() - 1);
+        if propellant < axis[0] || propellant > axis[last] {
+            return 0.0;
+        }
+        let i = axis.partition_point(|x| *x <= propellant).clamp(1, last);
+        (table.values[i] - table.values[i - 1]) / (axis[i] - axis[i - 1])
     }
 }
 
@@ -234,6 +248,9 @@ impl Setup {
         finite_all("gain factor", self.law.gain_factor.iter())?;
         finite_all("misalignment", self.truth.misalignment.iter())?;
         finite_all("offset direction", self.truth.offset_direction.iter())?;
+        if let Some(outflow) = &self.truth.outflow {
+            outflow.check()?;
+        }
         let g = &self.truth.gimbal;
         if self.law.substeps == 0 {
             return Err(InputError::OutOfDomain("substeps"));
@@ -442,15 +459,20 @@ impl AttitudeFlight {
         let engines = self.setup.try_engines(s, &air, self.phase)?;
         let across = self.try_across(s, &air, &engines, &aero, d)?;
         let along = self.setup.ascent.try_rate(t, s, &air, &Command { axis: axes.column(0).into(), throttle: engines.throttle, engines: engines.running })?;
-        let extra = axes * Vector3::new(-across.axial_loss, across.force.x, across.force.y);
+        let force = Vector3::new(-across.axial_loss, across.force.x, across.force.y);
         let propellant = s.m - self.setup.empty_stack;
         let mass = &self.setup.truth.mass;
+        let torque = Vector3::new(across.roll, -across.moment.y, across.moment.x);
+        let dq = s.q * Quaternion::from_parts(0.0, s.w) * 0.5;
+        if let Some(outflow) = &self.setup.truth.outflow {
+            let after = matches!(self.phase, Phase::AfterCutoff { .. });
+            let leaving = outflow.try_leaving(s, mass, &self.setup.truth.offset_direction, propellant, along.dm, after, &torque)?;
+            return Ok(Some(BodyDeriv { dv: along.dv + axes * (force + leaving.force) / s.m, dq, dw: leaving.dw, ..along }));
+        }
         let wide = MassProperties::at(&mass.across, propellant)?;
         let inertia = Vector3::new(MassProperties::at(&mass.along, propellant)?, wide, wide);
-        let torque = Vector3::new(across.roll, -across.moment.y, across.moment.x);
         let dw = (torque - s.w.cross(&inertia.component_mul(&s.w))).component_div(&inertia);
-        let dq = s.q * Quaternion::from_parts(0.0, s.w) * 0.5;
-        Ok(Some(BodyDeriv { dv: along.dv + extra / s.m, dq, dw, ..along }))
+        Ok(Some(BodyDeriv { dv: along.dv + axes * force / s.m, dq, dw, ..along }))
     }
 
     /// The flight computer: the command for the next cycle and what it saw.

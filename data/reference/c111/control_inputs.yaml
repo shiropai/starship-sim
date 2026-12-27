@@ -3,6 +3,8 @@
 inputs:
   gimballed_engine_arm: { value: 2.0216, unit: m, status: derived, from: "(3 × 0.86 m + 10 × 2.37 m) / 13: radii of the inner and middle ring read from a photo (Block 2)" }
   inner_engine_arm: { value: 0.86, unit: m, status: unofficial, from: "radius of the inner ring of three engines, read from a photo (Block 2)" }
+  exhaust_spread: { value: 10.9639, unit: m^2, status: derived, from: "mean squared distance of the exhaust from the axis in the exit plane: (3 × 0.86² + 10 × 2.37² + 20 × 3.85²) / 33 + 0.65² / 2; ring radii of data/models/dimensions.yaml read from a photo (Block 2), engine diameter 1.3 m. Exit plane = base of the vehicle, height 0" }
+  inner_exhaust_spread: { value: 0.9508, unit: m^2, status: derived, from: "the same for the inner three engines: 0.86² + 0.65² / 2" }
   pivot_height: { value: [0.0, 3.1], unit: m, status: derived, from: "0 to the length of the engine (unofficial)" }
   actuators:
     slow: { frequency: 3.0, damping: 0.5, rate: 5.0, status: analog, from: "data/reference/actuators/sources.yaml: msfc_ema_tvc_actuator (design requirement) and saturn_v_engine_tvc (F-1)" }

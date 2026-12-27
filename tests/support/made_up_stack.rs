@@ -55,6 +55,7 @@ pub fn setup(slope: f64, reference: Reference) -> Setup {
             misalignment: Vector2::zeros(),
             damping: Damping { by_arm: Vector2::zeros(), by_length: Vector2::zeros(), length: LENGTH, mach: [0.3, 1.3] },
             gimbal: Gimbal { engines: 13, engines_after_meco: 3, roll_arm: 2.0, roll_arm_after_meco: 0.86, pivot: 1.5, actuator },
+            outflow: None,
         },
         nominal: Nominal { slope: slopes(slope), slope_moment: slopes(slope * STATION), mass: mass(0.0), pivot: 1.5 },
         law: Law { omega: 0.8, zeta: 0.9, load_relief: 0.0, gain_factor: Vector2::new(1.0, 1.0), period: 0.02, substeps: 1 },

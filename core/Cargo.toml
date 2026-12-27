@@ -486,6 +486,10 @@ name = "C111_ascent_flight"
 path = "../tests/checkpoints/C111_ascent_flight.rs"
 
 [[test]]
+name = "C111_mass_flow"
+path = "../tests/checkpoints/C111_mass_flow.rs"
+
+[[test]]
 name = "C111_wind_and_turn"
 path = "../tests/checkpoints/C111_wind_and_turn.rs"
 
@@ -512,3 +516,11 @@ path = "../tests/checkpoints/C136_entry_given_angle.rs"
 [[test]]
 name = "C136_entry_moments"
 path = "../tests/checkpoints/C136_entry_moments.rs"
+
+[[test]]
+name = "C106_variable_mass"
+path = "../tests/checkpoints/C106_variable_mass.rs"
+
+[[test]]
+name = "C106_structure"
+path = "../tests/checkpoints/C106_structure.rs"

@@ -4,6 +4,7 @@ pub mod ascent;
 pub mod attitude_flight;
 pub mod booster;
 pub mod gravity_turn;
+pub mod mass_flow;
 pub mod programme;
 pub mod sample;
 pub mod ship;

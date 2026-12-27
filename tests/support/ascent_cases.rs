@@ -13,6 +13,7 @@ use starship_core::env::flight::FlightEnvironment;
 use starship_core::gnc::attitude::Actuator;
 use starship_core::mission::ascent::Ascent;
 use starship_core::mission::attitude_flight::{Damping, Gimbal, GustShape, Law, MassProperties, Nominal, Reference, Setup, Truth};
+use starship_core::mission::mass_flow::Outflow;
 use starship_core::mission::programme::{LowSpeed, ThrottleLaw};
 
 /// The three mass cases of ruling 103, each with its own end of the pivot
@@ -198,6 +199,7 @@ impl Inputs {
                     pivot: pivot(case.mass != MassCase::HighLeast),
                     actuator: self.actuator(case.fast_actuator),
                 },
+                outflow: Some(Outflow { exit: 0.0, spread: self.number("exhaust_spread"), spread_after_meco: self.number("inner_exhaust_spread") }),
             },
             nominal: Nominal { slope, slope_moment, mass: self.nominal_mass(), pivot: 0.5 * (pivot(false) + pivot(true)) },
             law,
