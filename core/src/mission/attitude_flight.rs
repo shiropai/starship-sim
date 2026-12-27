@@ -556,6 +556,24 @@ impl AttitudeFlight {
             self.ending = Some(Ending::OutsideTables);
             return Ok(None);
         };
+        self.try_advance(next, seen)
+    }
+
+    /// The same with `command` [rad] (pitch, yaw, roll) in place of the flight
+    /// computer's: for the response of the vehicle alone.
+    pub fn try_commanded_step(&mut self, command: &Vector3<f64>) -> Result<Option<Cycle>, InputError> {
+        finite_all("command", command.iter())?;
+        if self.ending.is_some() {
+            return Ok(None);
+        }
+        let Some((_, seen)) = self.try_cycle()? else {
+            self.ending = Some(Ending::OutsideTables);
+            return Ok(None);
+        };
+        self.try_advance(*command, seen)
+    }
+
+    fn try_advance(&mut self, next: Vector3<f64>, seen: Cycle) -> Result<Option<Cycle>, InputError> {
         let command = self.waiting;
         let dt = self.setup.law.period / f64::from(self.setup.law.substeps);
         for i in 0..self.setup.law.substeps {

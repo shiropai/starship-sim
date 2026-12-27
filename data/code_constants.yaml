@@ -70,6 +70,8 @@ literals:
     "3.8": { count: 1, kind: analog, ref: "Small-tank correlation, NASA TN D-3789 eq. (1) coefficient" }
   core/src/fluid/slosh.rs:
     "6.0": { count: 2, kind: math, why: "RK4 weight 1/6" }
+  core/src/gnc/ascent_linear.rs:
+    "1.5": { count: 1, kind: math, why: "delay in control periods: one until the command acts, half of one for holding it (C111, ruling 110)" }
   core/src/gnc/ascent.rs:
     "0.25": { count: 1, kind: math, why: "Square of the mean horizontal speed ((v0 + v1)/2)^2 in the centrifugal term of the guidance initial guess (review 12 R12-1)" }
     "10.0": { count: 2, kind: numerical, why: "Residual scaling of the guidance solver (speed, radial speed)" }
