@@ -29,7 +29,7 @@ mod entry_given_moment;
 
 use entry_given::Stores;
 use entry_c50::in_parallel_on;
-use entry_given_cases::{Case, Entries, Reach, DEVELOPMENT, SECOND_IS_FINAL};
+use entry_given_cases::{Case, Entries, Reach, DEVELOPMENT, LENGTH, SECOND_IS_FINAL};
 use entry_given_checks::{verdicts, Flown};
 use entry_given_flight::{Lateral, Version};
 use entry_given_moment::{moment, range};
@@ -136,6 +136,8 @@ const LONGEST: u64 = 4_500;
 /// Longest time [s] of the completion and of the report-only sets (ruling 108).
 const LONGEST_COMPLETION: u64 = 2_700;
 const LONGEST_REPORT_ONLY: u64 = 5_400;
+/// Longest time [s] of the run for moment ÷ (q S): below one hour.
+const LONGEST_LENGTHS: u64 = 3_300;
 
 type Change = fn(&Case) -> Case;
 const KINDS: [(&str, Change); 4] = [("plain", |c| *c), ("half step", |c| Case { steps: 2 * c.steps, ..*c }), ("never reverses", |c| Case { lateral: Lateral::NeverReverse, ..*c }), ("wrong way", |c| Case { lateral: Lateral::WrongWay, ..*c })];
@@ -144,9 +146,13 @@ fn read_file(variable: &str) -> serde_json::Value {
     serde_json::from_str(&std::fs::read_to_string(std::env::var(variable).expect(variable)).unwrap()).unwrap()
 }
 
-/// The row as it reads back from a file.
+/// The row as it reads back from a file written before moment ÷ (q S) was kept.
 fn through_text(row: &serde_json::Value) -> serde_json::Value {
-    serde_json::from_str(&row.to_string()).unwrap()
+    let mut read: serde_json::Value = serde_json::from_str(&row.to_string()).unwrap();
+    for band in read["along"]["bands"].as_array_mut().into_iter().flatten() {
+        band.as_object_mut().unwrap().remove(LENGTH);
+    }
+    read
 }
 
 /// Flies `cases` four times (as they are, half step, two broken logics), judges
@@ -284,6 +290,36 @@ fn base_pressure_and_crossed_ends() {
         println!("{name}: {} s, complete: {complete}", clock.elapsed().as_secs());
     }
     assert!(complete, "the time is over: stored as it is");
+}
+
+/// Moment ÷ (q S) of all three sets (ruling 112, section 3). The flights are the
+/// stored ones (C136_STORED, C136_REPORT_ONLY): each must agree to the last digit,
+/// so nothing but the new column can differ. C136_OUT must be a new file.
+#[test]
+#[ignore = "formal run: one more column for the stored flights (ruling 112)"]
+fn moment_lengths_of_the_stored_flights() {
+    let out = std::env::var("C136_OUT").expect("C136_OUT");
+    assert!(!std::path::Path::new(&out).exists(), "{out} exists: not overwritten");
+    let (stored, report) = (read_file("C136_STORED"), read_file("C136_REPORT_ONLY"));
+    let clock = std::time::Instant::now();
+    let w = Entries::load();
+    let [base, crossed] = report_only_sets(&w);
+    let all = [("plain", second_version(&w), &stored), (base.0, base.1, &report), (crossed.0, crossed.1, &report)];
+    let mut sets = serde_json::Map::new();
+    for (name, cases, known) in all {
+        let numbered: Vec<(usize, &Case)> = cases.iter().enumerate().collect();
+        let rows = in_parallel_on(CORES, &numbered, |(i, c)| {
+            if clock.elapsed().as_secs() >= LONGEST_LENGTHS { return None }
+            let row = w.row(c);
+            assert!(through_text(&row) == known["sets"][name][*i], "{name} {i}: not the stored flight");
+            Some(row["along"]["bands"].as_array().unwrap().iter().map(|b| serde_json::json!({ "band": b["band"], LENGTH: b[LENGTH] })).collect::<Vec<_>>())
+        });
+        println!("{name}: {} s", clock.elapsed().as_secs());
+        assert!(rows.iter().all(Option::is_some), "the time is over: nothing stored");
+        sets.insert(name.into(), serde_json::json!(rows));
+    }
+    let note = "NOT REVIEWED, NOT VALIDATED, simulated: bounds, not probabilities; body only, no flaps; same flights as stored, no new result";
+    std::fs::write(&out, serde_json::json!({ "note": note, "complete": true, "sets": sets }).to_string()).unwrap();
 }
 
 /// All 960 main cases with checks 2, 3 and 4, first version.

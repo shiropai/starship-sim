@@ -194,6 +194,9 @@ impl Entries {
     }
 }
 
+/// Key of the moment ÷ (q S); results stored before 2026-12-28 lack it.
+pub const LENGTH: &str = "moment_over_q_S_m";
+
 /// What the body does along the flight, per band of the Mach number.
 struct Record<'a> {
     world: &'a Entries,
@@ -201,6 +204,8 @@ struct Record<'a> {
     body: RangedBody,
     fast: [([f64; 2], [f64; 2], [f64; 2]); 2],
     moment: [Option<[f64; 2]>; 4],
+    /// Moment ÷ (q S) [m], S the area of the table of that band (ruling 112).
+    length: [Option<[f64; 2]>; 4],
     doubled: [Option<[f64; 2]>; 4],
     report_only: [bool; 4],
     no_measurement: [bool; 4],
@@ -223,7 +228,7 @@ impl<'a> Record<'a> {
             let (low, high) = (world.stores.fast(alpha, [false, false]), world.stores.fast(alpha, [true, true]));
             ([low[0], high[0]], [low[1], high[1]], world.stores.fast_centre(alpha))
         });
-        Self { world, case: *case, body: world.body(case, case.upper), fast, moment: [None; 4], doubled: [None; 4], report_only: [false; 4], no_measurement: [false; 4], states: [None, None, None], last: None, peak_pressure: 0.0, peak_load: 0.0, rarefied_loss: 0.0, loss: 0.0 }
+        Self { world, case: *case, body: world.body(case, case.upper), fast, moment: [None; 4], length: [None; 4], doubled: [None; 4], report_only: [false; 4], no_measurement: [false; 4], states: [None, None, None], last: None, peak_pressure: 0.0, peak_load: 0.0, rarefied_loss: 0.0, loss: 0.0 }
     }
 
     /// Both ends of C_N, C_A and centre [m] in this state, whatever end is flown.
@@ -249,7 +254,9 @@ impl<'a> Record<'a> {
         let (cn, ca, centre) = self.ends(s.leg, h, speed);
         let scale = q * self.body.area(s.leg);
         let half = 0.5 * (centre[1] - centre[0]);
-        widen(&mut self.moment[band], range(cn, ca, centre, m.x, m.z).map(|x| x * scale));
+        let length = range(cn, ca, centre, m.x, m.z);
+        widen(&mut self.length[band], length);
+        widen(&mut self.moment[band], length.map(|x| x * scale));
         widen(&mut self.doubled[band], range(cn, ca, [centre[0] - half, centre[1] + half], m.x, m.z).map(|x| x * scale));
         if !s.leg.above {
             let f = flags(mach, self.body.attitude(s.leg).alpha);
@@ -274,7 +281,7 @@ impl<'a> Record<'a> {
 
     fn json(&self) -> Value {
         let bands: Vec<Value> = (0..4).filter_map(|i| self.moment[i].map(|m| json!({
-            "band": NAMES[i], "body_moment_N_m": m, "sign_known": m[0] * m[1] > 0.0, "with_doubled_shift_N_m": self.doubled[i],
+            "band": NAMES[i], "body_moment_N_m": m, LENGTH: self.length[i], "sign_known": m[0] * m[1] > 0.0, "with_doubled_shift_N_m": self.doubled[i],
             "report_only": self.report_only[i], "no_measurement": self.no_measurement[i] }))).collect();
         json!({ "bands": bands, "states": self.states, "peak_dynamic_pressure_Pa": self.peak_pressure, "peak_aerodynamic_acceleration_m_s2": self.peak_load,
             "share_of_speed_lost_above_Knudsen_0.01": self.rarefied_loss / self.loss })
