@@ -107,6 +107,30 @@ pub fn not_chosen(groups: &[Group], seed: u64, count: usize) -> Vec<Draw> {
     kinds.into_iter().flat_map(|all| different(&mut random, count / 2, all.len()).into_iter().map(|i| all[i]).collect::<Vec<_>>()).collect()
 }
 
+/// Heights chosen in a group before the rest are flown (method, section 5.2).
+const CHOSEN_HEIGHTS: usize = 4;
+
+/// What the draws of `not_chosen` can tell, by kind of wind and thickness: the
+/// number really drawn n and, if none is a miss, the share of missed flights
+/// they leave possible (95 % confidence, 3 / n). The missed flights could all
+/// lie in different groups, so that share of groups is larger by the number
+/// of gusts of the kind in a group.
+pub fn power(draws: &[Draw]) -> Value {
+    let list = gust_cases();
+    let of = |thick: bool, day: bool| draws.iter().filter(|(_, w, i)| thick_gusts().contains(i) == thick && matches!(w, Wind::Day(_)) == day).count();
+    let heights = thick_gusts().len();
+    let kinds = [(true, heights - CHOSEN_HEIGHTS), (false, heights)];
+    let rows = kinds.into_iter().flat_map(|(thick, in_a_group)| {
+        let thickness = list.iter().enumerate().find(|(i, _)| thick_gusts().contains(i) == thick).unwrap().1.thickness;
+        [("days", true), ("sides", false)].map(|(winds, day)| {
+            let n = of(thick, day);
+            let flights = (n > 0).then(|| (3.0 / n as f64).min(1.0));
+            json!({ "winds": winds, "thickness_m": thickness, "drawn": n, "missed_flights_below": flights, "affected_groups_below": flights.map(|f| (f * in_a_group as f64).min(1.0)) })
+        })
+    });
+    json!({ "note": "if none is a miss, 95 % confidence: rarer than this, not absent", "kinds": rows.collect::<Vec<_>>() })
+}
+
 /// Two kinds of near misses, `count` of each: the thin gust at the worst height
 /// of the base cases that passed with the least room; and the first height left
 /// out, where not all were flown, of those that came closest to flying them.

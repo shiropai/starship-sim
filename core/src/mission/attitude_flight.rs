@@ -74,7 +74,11 @@ impl Damping {
     fn check(&self) -> Result<(), InputError> {
         finite_all("damping", self.by_arm.iter().chain(self.by_length.iter()))?;
         non_negative("damping length", self.length)?;
-        self.mach.into_iter().try_for_each(|m| non_negative("damping mach", m))
+        self.mach.into_iter().try_for_each(|m| non_negative("damping mach", m))?;
+        if self.mach[0] > self.mach[1] {
+            return Err(InputError::OutOfDomain("damping mach: lower limit above the upper"));
+        }
+        Ok(())
     }
 }
 

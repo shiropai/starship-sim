@@ -192,6 +192,10 @@ fn ascent_refuses_illegal_numbers() {
     ];
     let failures = scan(&climb(), numbers, fly);
     println!("{} numbers, {} failures", numbers.len(), failures.len());
+    // limits the wrong way round would switch the damping off without a word
+    let mut turned = climb();
+    turned.setup.truth.damping.mach.reverse();
+    assert!(fly(&turned).is_err());
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 

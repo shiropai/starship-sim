@@ -155,6 +155,14 @@ fn draws_leave_out_what_was_flown() {
     assert!(drawn == not_chosen(&g, 1, 600) && drawn != not_chosen(&g, 2, 600));
     // everything there is: 18 heights left of 60 groups, 22 thin ones of 61
     assert_eq!(not_chosen(&g, 1, 100_000).len(), 60 * 18 + 61 * 22);
+    // the report counts what was really drawn, not what was asked for
+    let told = power(&not_chosen(&g, 1, 100_000));
+    let kinds = told["kinds"].as_array().unwrap();
+    let drawn_of = |thickness: f64| kinds.iter().filter(|k| k["thickness_m"] == thickness).map(|k| k["drawn"].as_u64().unwrap()).sum::<u64>();
+    assert_eq!((drawn_of(300.0), drawn_of(60.0)), (60 * 18, 61 * 22));
+    let full: Vec<Draw> = vec![(0, Wind::Day(7), thick_gusts()[0]); 1500];
+    let first = &power(&full)["kinds"][0];
+    assert_eq!((first["missed_flights_below"].as_f64().unwrap(), first["affected_groups_below"].as_f64().unwrap()), (0.002, 0.002 * 18.0));
     let thin = thick[2] - 1;
     assert_eq!((list[thin].base, list[thin].thickness), (list[thick[2]].base, 60.0));
     let s = Wind::Side(1);
@@ -479,6 +487,7 @@ fn write_the_checks() {
     } else {
         (not_chosen(&days, SEED_DAYS, DRAWS).into_iter().chain(not_chosen(&sides, SEED_SIDES, DRAWS)).collect(), tightest_sides(&g, WORST))
     };
+    let told = power(&left_out);
     let draws = left_out.into_iter().chain(just_missed(&g, JUST_MISSED));
     let finer = worst_flights(&rows).into_iter().flat_map(|r| [Finer::Steps, Finer::Mass].map(|how| Job::Finer(r.clone(), how)));
     let jobs: Vec<Job> = draws.map(Job::Draw).chain(reported.into_iter().map(|(b, s)| Job::Reported(b, s))).chain(finer).collect();
@@ -494,7 +503,7 @@ fn write_the_checks() {
     let judged = judge(&g, &of(|w| matches!(w, Wind::Day(_) | Wind::Side(_))));
     let report = json!({
         "flag": "未審查、未驗證 (not reviewed, not validated)", "head": head,
-        "power": "1,500 draws of a kind without a miss: misses are rarer than about 0.2 % (95 % confidence), not absent",
+        "power": told,
         "groups_with_all_heights": [g.iter().filter(|g| g.extended).count(), g.len()],
         "void": judged.void.iter().map(|(b, w)| json!({ "base": b, "wind": w.label() })).collect::<Vec<_>>(),
         "worse_by": SCORES.iter().zip(judged.worse_by).map(|(s, v)| json!([s, v])).collect::<Vec<_>>(),
