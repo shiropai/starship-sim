@@ -8,7 +8,7 @@ what it is without it. Not reviewed, not validated.
 import json
 import sys
 
-LABEL = '橫向導引檢查沒過（800 條不同軌跡裡 1 條，超出 1.23 倍）；只有機身；沒有飛到指定點；模擬值，未驗證'
+LABEL = '橫向導引檢查沒過（800 條不同軌跡裡 1 條，超出 1.23 倍）；只有機身；沒有飛到指定點；模擬值，未驗證。力矩（MN·m）只在導引知道真正係數時成立，不是上限'
 PAIR = (88, 568)
 FLIP = (('速度 (m/s)', 'speed_m_s', 1), ('航跡角 (°)', 'path_angle_deg', 1), ('動壓 (kPa)', 'dynamic_pressure_Pa', 1e-3), ('馬赫', 'mach', 1))
 GROUPS = (('到得了', 'yes'), ('邊界', 'border'), ('到不了', 'no'))

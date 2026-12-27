@@ -78,6 +78,29 @@ pub struct Flown {
     pub fall: Vec<Point>,
 }
 
+/// Why there is no solution, and how much is missing.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum NoWay {
+    /// The burn was lengthened until the propellant was used up and the flight
+    /// never came back over the target: the least distance still left along the
+    /// way out [m], and that longest burn [s].
+    OutOfPropellant { nearest: f64, burn: f64 },
+    /// No start of the landing burn is early enough: the way that is missing
+    /// even for the best one tried [m].
+    CannotStop { short_by: f64 },
+    /// One start of the landing burn ends above the catch height and one just
+    /// after it cannot be stopped, with nothing between: how far above, and the
+    /// way that is missing [m]. The solver found no start, the vehicle may have one.
+    NoIgnition { above: f64, short_by: f64 },
+    /// The search ended without an answer, which says nothing about the vehicle:
+    /// the last miss [m] and propellant at the end above the wanted one [kg];
+    /// `short_by` [m] when it ended at a trial that cannot be stopped.
+    NotConverged { miss: f64, mass: f64, short_by: Option<f64> },
+}
+
+/// An answer, or why there is none.
+pub type Found<T> = Result<T, NoWay>;
+
 /// Start of the return and what is asked for.
 pub struct Case<'a> {
     pub booster: Booster<'a>,
@@ -104,8 +127,7 @@ const PROBE: [f64; 3] = [1e-3, 0.05, 1000.0];
 const LEAP: [f64; 3] = [0.2, 8.0, 80_000.0];
 /// Search for the start of the landing burn [s].
 const LOOK_BACK: f64 = 2.0;
-/// Guesses of the length of the burn [s].
-const FIRST_BURNS: usize = 24;
+/// Between the guesses of the length of the burn [s].
 const BURN_STRIDE: f64 = 5.0;
 /// Scale that makes a height comparable to a speed in the end of a burn.
 const PER_SECOND: f64 = 1.0;
@@ -161,10 +183,15 @@ impl Case<'_> {
         let staging = self.booster.try_start(self.t, State { r: self.r, v: self.v, m: aim.mass })?;
         let turned = o.wait_along.is_none().then(|| self.try_direction(&staging, aim)).transpose()?;
         let waiting = turned.or(o.wait_along).ok_or(InputError::OutOfDomain("wait_along"))?;
-        let start = self.booster.try_for(staging, o.wait, &phase(o.wait_engines, waiting), see)?;
+        // `see` also gets the point where a part begins.
+        let mut part = |from: Point, duration: f64, p: Phase| {
+            see(&from, &p);
+            self.booster.try_for(from, duration, &p, see)
+        };
+        let start = part(staging, o.wait, phase(o.wait_engines, waiting))?;
         let along = turned.map_or_else(|| self.try_direction(&start, aim), Ok)?;
-        let middle = self.booster.try_for(start, aim.burn, &phase(o.burn_engines[0], along), see)?;
-        let end = self.booster.try_for(middle, o.last, &phase(o.burn_engines[1], along), see)?;
+        let middle = part(start, aim.burn, phase(o.burn_engines[0], along))?;
+        let end = part(middle, o.last, phase(o.burn_engines[1], along))?;
         Ok((start, end))
     }
 
@@ -189,6 +216,7 @@ impl Case<'_> {
         ];
         let (mut at, mut p) = ([start; 3], start);
         for (i, (engines, speed)) in parts.into_iter().enumerate() {
+            see(&p, &Phase { engines, lean, jets: o.landing_jets });
             let over = |t: f64, s: &State| self.booster.world.try_around(t, &s.r, &s.v).map(|a| (a.ground_velocity.norm() - speed, a.height - o.catch_height));
             p = self.booster.try_to(p, &Phase { engines, lean, jets: o.landing_jets }, &|t, s| over(t, s).map(|(v, h)| v.min(h * PER_SECOND)), see)?;
             at[i] = p;
@@ -208,8 +236,8 @@ impl Case<'_> {
     }
 
     /// Start of the landing burn that ends at the catch height, and that burn.
-    /// `guess` [s] before the end of the fall. None: no start is early enough.
-    pub fn try_ignition(&self, fall: &[Point], guess: Option<f64>, lean: Lean) -> Result<Option<(Point, [Point; 3], f64)>, InputError> {
+    /// `guess` [s] before the end of the fall.
+    pub fn try_ignition(&self, fall: &[Point], guess: Option<f64>, lean: Lean) -> Result<Found<(Point, [Point; 3], f64)>, InputError> {
         let (first, last) = (fall[0].t, fall[fall.len() - 1].t);
         let at = |t: f64| -> Result<(Point, [Point; 3], f64), InputError> {
             let start = self.try_on(fall, t, lean)?;
@@ -224,13 +252,13 @@ impl Case<'_> {
             under = at(late)?;
         }
         if under.2.abs() <= NEAR_HEIGHT {
-            return Ok(Some(under));
+            return Ok(Ok(under));
         }
         let mut early = late;
         let mut over = under;
         while over.2 <= 0.0 {
             if early <= first {
-                return Ok(None);
+                return Ok(Err(NoWay::CannotStop { short_by: -over.2.max(under.2) }));
             }
             (late, under) = (early, over);
             early = (early - stride).max(first);
@@ -241,30 +269,33 @@ impl Case<'_> {
             let guess = if i % 5 == 4 { 0.5 * (early + late) } else { (early * f_late - late * f_early) / (f_late - f_early) };
             let found = at(guess)?;
             if found.2.abs() <= NEAR_HEIGHT {
-                return Ok(Some(found));
+                return Ok(Ok(found));
             }
             if found.2 > 0.0 {
                 (early, f_early) = (guess, found.2);
+                over = found;
                 f_late *= if kept == 1 { 0.5 } else { 1.0 };
                 kept = 1;
             } else {
                 (late, f_late) = (guess, found.2);
+                under = found;
                 f_early *= if kept == -1 { 0.5 } else { 1.0 };
                 kept = -1;
             }
         }
-        Err(InputError::OutOfDomain("start of the landing burn"))
+        Ok(Err(NoWay::NoIgnition { above: over.2, short_by: -under.2 }))
     }
 
-    /// The whole flight for one aim. None: it cannot be stopped in time.
-    pub fn try_fly(&self, aim: &Aim, guess: Option<f64>) -> Result<Option<Flown>, InputError> {
+    /// The whole flight for one aim.
+    pub fn try_fly(&self, aim: &Aim, guess: Option<f64>) -> Result<Found<Flown>, InputError> {
         let (burn_start, burn_end) = self.try_burn(aim, &mut ignore)?;
         let fall = self.try_fall(burn_end, tail_first())?;
-        let Some((ignition, [switch, slow, end], above)) = self.try_ignition(&fall, guess, tail_first())? else {
-            return Ok(None);
+        let (ignition, [switch, slow, end], above) = match self.try_ignition(&fall, guess, tail_first())? {
+            Ok(x) => x,
+            Err(why) => return Ok(Err(why)),
         };
         let miss = self.site.try_miss(end.t, &end.s.r)?;
-        Ok(Some(Flown { aim: *aim, burn_start, burn_end, ignition, switch, slow, end, miss, above, fall }))
+        Ok(Ok(Flown { aim: *aim, burn_start, burn_end, ignition, switch, slow, end, miss, above, fall }))
     }
 
     fn left_over(&self, f: &Flown) -> Vector3<f64> {
@@ -272,32 +303,47 @@ impl Case<'_> {
     }
 
     /// Solves for azimuth, length of the burn and, if asked for, the mass.
-    /// None: not found from `from`.
-    pub fn try_solve(&self, from: &Aim) -> Result<Option<Flown>, InputError> {
+    pub fn try_solve(&self, from: &Aim) -> Result<Found<Flown>, InputError> {
         let before = |f: &Flown| f.fall[f.fall.len() - 1].t - f.ignition.t;
         let moved = |a: &Aim, d: Vector3<f64>| Aim { azimuth: a.azimuth + d.x, burn: (a.burn + d.y).max(0.0), mass: (a.mass + d.z).max(self.dry), pitch: a.pitch };
-        let Some(mut here) = self.try_fly(from, None)? else { return Ok(None) };
+        let mut here = match self.try_fly(from, None)? {
+            Ok(f) => f,
+            Err(why) => return Ok(Err(why)),
+        };
+        let lost = |f: &Flown, trial: Option<NoWay>| {
+            let short_by = trial.and_then(|w| match w {
+                NoWay::CannotStop { short_by } | NoWay::NoIgnition { short_by, .. } => Some(short_by),
+                _ => None,
+            });
+            Ok(Err(NoWay::NotConverged { miss: f.miss.norm(), mass: self.left_over(f).z, short_by }))
+        };
         let mut inverse = Matrix3::zeros();
         for i in 0..ITERATIONS {
             let rest = self.left_over(&here);
             if rest.x.abs() < NEAR && rest.y.abs() < NEAR && rest.z.abs() < NEAR_MASS {
-                return Ok(Some(here));
+                return Ok(Ok(here));
             }
             if i % RENEW == 0 {
                 let mut slopes = Matrix3::identity();
                 for (k, probe) in PROBE.iter().enumerate().take(if self.empty_at_end { 3 } else { 2 }) {
                     let d = Vector3::from_fn(|j, _| if j == k { *probe } else { 0.0 });
-                    let Some(there) = self.try_fly(&moved(&here.aim, d), Some(before(&here)))? else { return Ok(None) };
+                    let there = match self.try_fly(&moved(&here.aim, d), Some(before(&here)))? {
+                        Ok(f) => f,
+                        Err(why) => return lost(&here, Some(why)),
+                    };
                     slopes.set_column(k, &((self.left_over(&there) - rest) / *probe));
                 }
-                let Some(found) = slopes.try_inverse() else { return Ok(None) };
+                let Some(found) = slopes.try_inverse() else { return lost(&here, None) };
                 inverse = found;
             }
             let wanted = -(inverse * rest);
             let shrink = wanted.iter().zip(LEAP).map(|(w, l)| (l / w.abs()).min(1.0)).fold(1.0, f64::min);
             let aim = moved(&here.aim, wanted * shrink);
             let step = Vector3::new(aim.azimuth - here.aim.azimuth, aim.burn - here.aim.burn, aim.mass - here.aim.mass);
-            let Some(there) = self.try_fly(&aim, Some(before(&here)))? else { return Ok(None) };
+            let there = match self.try_fly(&aim, Some(before(&here)))? {
+                Ok(f) => f,
+                Err(why) => return lost(&here, Some(why)),
+            };
             // Broyden's update of the inverse.
             let change = self.left_over(&there) - rest;
             let through = inverse * change;
@@ -307,33 +353,48 @@ impl Case<'_> {
             }
             here = there;
         }
-        Ok(None)
+        lost(&here, None)
     }
 
     /// A first aim: opposite to `azimuth`, with the burn after which the miss
-    /// along it changes its sign.
-    pub fn try_guess(&self, azimuth: f64, pitch: f64, mass: f64) -> Result<Option<Aim>, InputError> {
+    /// along it changes its sign. The burn grows until the propellant is used up.
+    pub fn try_guess(&self, azimuth: f64, pitch: f64, mass: f64) -> Result<Found<Aim>, InputError> {
         let out = Vector2::new(sin(azimuth), cos(azimuth));
         let aim = |burn: f64| Aim { azimuth: azimuth + core::f64::consts::PI, pitch, burn, mass };
+        let left = |burn: f64| self.try_burn(&aim(burn), &mut ignore).map(|(_, end)| end.s.m - self.dry);
+        // The flow is that of a fixed throttle, so the propellant falls evenly.
+        let (none, one) = (left(0.0)?, left(BURN_STRIDE)?);
+        let longest = (BURN_STRIDE * none / (none - one)).max(0.0);
         let mut last: Option<(f64, f64)> = None;
-        for i in 0..FIRST_BURNS {
-            let burn = i as f64 * BURN_STRIDE;
+        let mut nearest = f64::INFINITY;
+        let (mut why, mut fault) = (None, None);
+        for i in 0..=(longest / BURN_STRIDE).ceil() as usize {
+            let burn = (i as f64 * BURN_STRIDE).min(longest);
             let along = match self.try_fly(&aim(burn), None) {
-                Ok(Some(f)) => Some(f.miss.dot(&out)),
-                Ok(None) => None,
-                Err(e) => match last {
-                    Some(_) => return Err(e),
-                    None => None,
-                },
+                Ok(Ok(f)) => Some(f.miss.dot(&out)),
+                Ok(Err(w)) => {
+                    why = Some(w);
+                    None
+                }
+                Err(e) if last.is_some() => return Err(e),
+                Err(e) => {
+                    fault = Some(e);
+                    None
+                }
             };
             if let (Some((b, before)), Some(now)) = (last, along) {
                 if before > 0.0 && now <= 0.0 {
-                    return Ok(Some(aim(b + BURN_STRIDE * before / (before - now))));
+                    return Ok(Ok(aim(b + (burn - b) * before / (before - now))));
                 }
             }
+            nearest = along.map_or(nearest, |a| if a.abs() < nearest.abs() { a } else { nearest });
             last = along.map(|a| (burn, a)).or(last);
         }
-        Ok(None)
+        match (last, why, fault) {
+            (None, Some(w), _) => Ok(Err(w)),
+            (None, None, Some(e)) => Err(e),
+            _ => Ok(Err(NoWay::OutOfPropellant { nearest, burn: longest })),
+        }
     }
 }
 
@@ -341,8 +402,8 @@ impl Case<'_> {
 #[derive(Clone, Debug)]
 pub struct Cheapest {
     pub flown: Flown,
-    /// Pitch [rad] and propellant [kg] of the scan; None where nothing was found.
-    pub scan: Vec<(f64, Option<f64>)>,
+    /// Pitch [rad] and propellant [kg] of the scan, or why there is none.
+    pub scan: Vec<(f64, Found<f64>)>,
     /// Pitches of the scan that need less than both neighbours.
     pub valleys: Vec<f64>,
 }
@@ -359,10 +420,10 @@ pub fn used(f: &Flown) -> f64 {
 
 impl Case<'_> {
     /// `level` is the solution with the thrust horizontal.
-    pub fn try_cheapest(&self, level: &Flown) -> Result<Option<Cheapest>, InputError> {
+    pub fn try_cheapest(&self, level: &Flown) -> Result<Found<Cheapest>, InputError> {
         let solve = |deg: f64, from: &Flown| self.try_solve(&Aim { pitch: deg.to_radians(), ..from.aim });
-        let mut found: std::collections::BTreeMap<i32, Option<Flown>> = Default::default();
-        found.insert(0, Some(level.clone()));
+        let mut found: std::collections::BTreeMap<i32, Found<Flown>> = Default::default();
+        found.insert(0, Ok(level.clone()));
         let (mut low, mut high) = (SCAN.0, SCAN.1);
         loop {
             for way in [-SCAN.2, SCAN.2] {
@@ -376,25 +437,28 @@ impl Case<'_> {
                     deg += way;
                 }
             }
-            let Some(best) = least(&found) else { return Ok(None) };
+            let best = least(&found).ok_or(InputError::OutOfDomain("scan"))?;
             let wider = (if best == low { low - SCAN.2 } else { low }, if best == high { high + SCAN.2 } else { high });
             if wider == (low, high) || wider.0 < WIDEST.0 || wider.1 > WIDEST.1 {
                 break;
             }
             (low, high) = wider;
         }
-        let Some(best) = least(&found) else { return Ok(None) };
-        let cost = |f: &Option<Flown>| f.as_ref().map(used);
+        let best = least(&found).ok_or(InputError::OutOfDomain("scan"))?;
+        let cost = |f: &Found<Flown>| f.as_ref().map(used).map_err(|w| *w);
         let scan: Vec<_> = found.iter().map(|(d, f)| (f64::from(*d).to_radians(), cost(f))).collect();
-        let valleys = scan.windows(3).filter(|w| matches!((w[0].1, w[1].1, w[2].1), (Some(a), Some(b), Some(c)) if b < a && b < c)).map(|w| w[1].0).collect();
-        let middle = found[&best].clone().ok_or(InputError::OutOfDomain("scan"))?;
+        let valleys = scan.windows(3).filter(|w| matches!((w[0].1, w[1].1, w[2].1), (Ok(a), Ok(b), Ok(c)) if b < a && b < c)).map(|w| w[1].0).collect();
+        let middle = found[&best].clone().map_err(|_| InputError::OutOfDomain("scan"))?;
         let (mut a, mut b) = (f64::from(best - SCAN.2), f64::from(best + SCAN.2));
         let mut flown = middle.clone();
         let mut inner = [b - GOLDEN * (b - a), a + GOLDEN * (b - a)].map(|d| (d, None::<f64>));
         while b - a > PITCH_WITHIN {
             for i in &mut inner {
                 if i.1.is_none() {
-                    let Some(f) = solve(i.0, &flown)? else { return Ok(None) };
+                    let f = match solve(i.0, &flown)? {
+                        Ok(f) => f,
+                        Err(why) => return Ok(Err(why)),
+                    };
                     i.1 = Some(used(&f));
                     if used(&f) < used(&flown) {
                         flown = f;
@@ -409,11 +473,11 @@ impl Case<'_> {
                 inner = [inner[1], (a + GOLDEN * (b - a), None)];
             }
         }
-        Ok(Some(Cheapest { flown, scan, valleys }))
+        Ok(Ok(Cheapest { flown, scan, valleys }))
     }
 }
 
-fn least(found: &std::collections::BTreeMap<i32, Option<Flown>>) -> Option<i32> {
-    let with = found.iter().filter_map(|(d, f)| f.as_ref().map(|f| (*d, used(f))));
+fn least(found: &std::collections::BTreeMap<i32, Found<Flown>>) -> Option<i32> {
+    let with = found.iter().filter_map(|(d, f)| f.as_ref().ok().map(|f| (*d, used(f))));
     with.min_by(|a, b| a.1.total_cmp(&b.1)).map(|(d, _)| d)
 }

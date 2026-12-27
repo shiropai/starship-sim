@@ -26,7 +26,7 @@ use return_cases::{ends, STEP};
 use starship_core::check::InputError;
 use starship_core::mission::booster_air::{End, Ends, ReturnAir};
 use starship_core::mission::booster_return::Booster;
-use starship_core::mission::return_solve::{Aim, Case, Order};
+use starship_core::mission::return_solve::{Aim, Case, NoWay, Order};
 use starship_core::raptor::l0::L0Table;
 
 #[derive(Clone)]
@@ -61,7 +61,12 @@ fn c135_11_return_refuses_illegal_numbers() {
     let fly = |a: &All| -> Result<Vec<f64>, InputError> {
         let booster = Booster { world: &world, engine: &a.engine, air: &a.air, ends: a.ends, step: a.step, floor: a.floor };
         let c = Case { booster, site: &world, order: a.order, t: a.start.t, r: a.start.r, v: a.start.v, dry: a.dry, empty_at_end: true };
-        let Some(f) = c.try_fly(&a.aim, None)? else { return Ok(Vec::new()) };
+        let f = match c.try_fly(&a.aim, None)? {
+            Ok(f) => f,
+            Err(NoWay::CannotStop { short_by }) => return Ok(vec![short_by]),
+            Err(NoWay::NoIgnition { above, short_by }) => return Ok(vec![above, short_by]),
+            Err(why) => panic!("one flight searches nothing: {why:?}"),
+        };
         Ok([&f.burn_end, &f.ignition, &f.end].iter().flat_map(|p| [p.t, p.s.m, p.s.r.norm(), p.s.v.norm()]).chain([f.miss.x, f.miss.y, f.above]).collect())
     };
     fn along(a: &mut All) -> &mut Vector3<f64> {

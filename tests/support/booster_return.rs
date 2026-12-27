@@ -112,6 +112,11 @@ pub fn stagings() -> Vec<Staging> {
     [false, true].iter().flat_map(|upper| booster_cases().into_iter().map(|(name, p)| one(&name, &p, if *upper { largest_ship_dry_mass(&name) } else { six_engines_dry() })).collect::<Vec<_>>()).collect()
 }
 
+/// Super Heavy, V3 [m].
+pub fn booster_length() -> f64 {
+    val(&vehicle(), "super_heavy.height_block3")
+}
+
 pub fn dry_mass() -> f64 {
     masses(None).booster_dry
 }

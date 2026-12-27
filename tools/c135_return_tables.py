@@ -151,12 +151,23 @@ def points(data):
     return out
 
 
+def same(a, b):
+    """Equal, numbers to 1e-12 of their size: the last digits differ between machines."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if type(a) is float and type(b) is float:
+        return math.isclose(a, b, rel_tol=1e-12, abs_tol=0.0)
+    return type(a) is type(b) and a == b
+
+
 def main():
     data = load()
     texts = {'return_air.json': json.dumps(table(data), indent=1) + '\n', 'return_air_points.json': '[\n' + ',\n'.join(json.dumps(p) for p in points(data)) + '\n]\n'}
     for name, text in texts.items():
         if sys.argv[1:] == ['--check']:
-            assert (TARGET / name).read_text() == text, f'{name} is not what the rules give'
+            assert same(json.loads((TARGET / name).read_text()), json.loads(text)), f'{name} is not what the rules give'
         else:
             TARGET.mkdir(exist_ok=True)
             (TARGET / name).write_text(text)
