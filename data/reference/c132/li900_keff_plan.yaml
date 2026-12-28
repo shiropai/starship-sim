@@ -6,7 +6,7 @@
 # test gas (PDF p. 11). No point of Fig. 11 had been rendered or read.
 source:
   id: c132_ntrs_20110002877
-  cite: "Daryabeigi, K., Cunnington, G. R., Knutson, J. R., Heat Transfer Measurement and Modeling in Rigid High-Temperature Reusable Surface Insulation Tiles, AIAA 2011 (NTRS 20110002877)"
+  cite: "Daryabeigi, K., Knutson, J. R., Cunnington, G. R., Heat Transfer Measurement and Modeling in Rigid High-Temperature Reusable Surface Insulation Tiles, AIAA 2011 (NTRS 20110002877)"
   url: https://ntrs.nasa.gov/citations/20110002877
   pdf_sha256: 7efb486810e83d68ad24bbd196d743c1da3ec4c18bc3689b30a5ac68910f0b06
   pdf_bytes: 1119053
