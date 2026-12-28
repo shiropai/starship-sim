@@ -9,9 +9,9 @@ external_tool:
   package: "https://pypi.org/project/rocketpy/1.14.0/ (MIT licence, copyright Giovani Hidalgo Ceotto 2018, from the wheel's LICENSE)"
   reference: "the validation article that the PyPI page links, Journal of Aerospace Engineering, doi:10.1061/(ASCE)AS.1943-5525.0001331 (DOI read from https://pypi.org/project/rocketpy on 2026-12-28; the article itself was not read, so its authors, title and year are not given here)"
 case:
-  file: data/reference/c119/case.yaml
+  file: data/reference/c119/case.json
   kind: "synthetic short, low-altitude sounding rocket (test inputs, not a vehicle; no Starship flight data is used)"
-  same_inputs: "both sides read case.yaml only; the RocketPy script builds its Environment, GenericMotor, Rocket, LinearGenericSurface and Flight from it, and the Rust test builds the same rocket from it"
+  same_inputs: "both sides read case.json only; the RocketPy script builds its Environment, GenericMotor, Rocket, LinearGenericSurface and Flight from it, and the Rust test builds the same rocket from it"
 quantities:
   - { name: burnout_speed, definition: "speed relative to the ground (Earth-fixed frame) at the motor's burn-out time, m/s" }
   - { name: apogee_altitude, definition: "largest height above the launch point reached, m (RocketPy: z of the flight; core: geodetic height above the launch point's height)" }
