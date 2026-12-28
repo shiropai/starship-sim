@@ -496,3 +496,7 @@ path = "../tests/checkpoints/C139_sensor_faults.rs"
 [[test]]
 name = "C131_rarefied_moment"
 path = "../tests/checkpoints/C131_rarefied_moment.rs"
+
+[[test]]
+name = "C119_rocketpy"
+path = "../tests/checkpoints/C119_rocketpy.rs"
