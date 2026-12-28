@@ -32,22 +32,19 @@ fn liftoff_weight(row: &[String]) -> f64 {
     row[1][14..16].parse::<f64>().unwrap() / 60.0
 }
 
-/// Flights whose F10.7 and Ap in data/entry.yaml are those of the entry day,
-/// the UTC day after liftoff (entry falls after midnight). Their liftoff-day
-/// indices are not in data/ 【找不到】, so the entry-day ones are used for the
-/// whole flight. The NRLMSISE-00 source calls these effects small below 80 km
-/// (env::dispersion), i.e. for the whole ascent up to hot staging.
-pub const ENTRY_DAY_INDICES: [u32; 2] = [10, 11];
+/// Flights that enter on the UTC day after liftoff: data/entry.yaml holds their
+/// liftoff-day indices apart, as flight<N>_liftoff (D-111).
+const ENTER_THE_NEXT_DAY: [u32; 2] = [10, 11];
 
 /// NRLMSISE-00 day inputs of the flight (data/entry.yaml) at the liftoff date
 /// and time of the ERA5 files.
 pub fn space_weather(flight: u32) -> SpaceWeather {
-    let name = format!("flight{flight}");
+    let name = format!("flight{flight}{}", if ENTER_THE_NEXT_DAY.contains(&flight) { "_liftoff" } else { "" });
     let e: serde_yaml::Value = serde_yaml::from_str(&read("data/entry.yaml")).unwrap();
     let v = |k: &str| e["space_weather"][name.as_str()][k]["value"].as_f64().unwrap();
     let (day, _) = msis_day(&name);
     let liftoff = rows("flight_day_profiles.csv", flight)[0][1].clone();
-    assert_eq!(liftoff[..10] != day, ENTRY_DAY_INDICES.contains(&flight), "Flight {flight}: liftoff {liftoff}, indices for {day}");
+    assert_eq!(liftoff[..10], day, "Flight {flight}: indices are not for the liftoff day");
     let (y, m, d) = (liftoff[..4].parse::<i32>().unwrap(), liftoff[5..7].parse().unwrap(), liftoff[8..10].parse().unwrap());
     let n = |a: usize| liftoff[a..a + 2].parse::<f64>().unwrap();
     SpaceWeather { iyd: (y % 100) * 1000 + day_of_year(y, m, d), sec: n(11) * 3_600.0 + n(14) * 60.0, f107a: v("f107a"), f107: v("f107"), ap: [v("ap"); 7] }

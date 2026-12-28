@@ -213,3 +213,4 @@ pub mod acoustics;
 pub mod time;
 pub mod orbit;
 pub mod stats;
+pub mod faults;

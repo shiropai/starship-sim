@@ -124,8 +124,8 @@ describe('C94 auditor gaps', () => {
     // unofficial (GCAT), so its indices are flagged with a via; Flights 10, 11
     // and 13 got primary launch times in C130 and are no longer flagged.
     const sw = flagged.filter((f) => f.path.startsWith('space_weather.') && !f.path.endsWith('launch_utc_seconds_of_day'));
-    expect(sw.length).toBe(3); // f107, f107a, ap of the one flight with an unofficial launch time
-    for (const f of sw) expect(f.via, f.path).toEqual([f.path.replace(/[^.]+$/, 'launch_utc_seconds_of_day')]);
+    expect(sw.length).toBe(6); // f107, f107a, ap of the entry and the liftoff day of the one flight with an unofficial launch time
+    for (const f of sw) expect(f.via, f.path).toEqual([f.path.replace(/(_liftoff)?\.[^.]+$/, '.launch_utc_seconds_of_day')]);
     for (const fl of [10, 11, 13]) expect(flagged.some((f) => f.path.startsWith(`space_weather.flight${fl}.`)), `flight${fl}`).toBe(false);
     expect(flagged.filter((f) => f.via.length > 0).length).toBeGreaterThan(0);
     console.log(`C94: secondary-only ${sec.length}, flagged ${flagged.length} (${flagged.filter((f) => f.via.length > 0).length} with via)`);
