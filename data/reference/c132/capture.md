@@ -53,7 +53,7 @@ not public; the Shuttle materials are the nearest documented class. The
 structure analog is a 300-series austenitic stainless steel, the family
 SpaceX names for Starship; the exact Starship alloy is not public.
 
-## Public test temperature histories (searched; none used yet)
+## Public test temperature histories (searched; two used after review 2)
 
 The dispatch asks for at least one comparison with a public arc-jet or flight
 temperature history. What was found:
@@ -69,14 +69,29 @@ temperature history. What was found:
 | Tran, NASA TM-108798, NTRS 19940028611, SHA-256 `6da913cc...02bc12d1` | Arc-jet results for lightweight ceramic ablators | Ablators, not a non-ablating tile. |
 | NTRS 19840030720, 19780052071 | (download links) | Returned 404 on 2026-12-13. |
 
-The draft PR asks the supervisor which of these is acceptable, or whether
-digitizing the overlapping STS-1 curves is acceptable (see the PR's
-「問題：」). Nothing in this module or its tests depends on that answer.
+The draft PR asked the supervisor which of these is acceptable. Review 2
+(docs/duet-review/D-25-review-2.md, 2026-12-28) ruled: STS-1 BP 1801 as a
+report-only comparison, 1100-1250 s only, plus a check of the LI-900
+conductivity against Daryabeigi et al. 2011. Both are done:
 
-STS-1 Fig. 13c axis calibration, recorded in case digitizing is approved
-(300 dpi render of PDF p. 19, 2446 × 3167 px; tile panel): x 530.5 px ↔
-t = 0 s, x 1268.5 px ↔ t = 2500 s; y 1308.5 px ↔ 200 K, y 710.5 px ↔
-1400 K (about 2 K and 3.4 s per pixel).
+- LI-900 conductivity: plan `li900_keff_plan.yaml` (committed before reading),
+  data `li900_keff_daryabeigi2011.yaml` (from `digitize_daryabeigi2011_fig11.py`),
+  test `tests/checkpoints/C132_li900_keff.rs`. RP-1289 over measured runs
+  from 0.867 to 0.993; 8 of 19 points fall outside their own uncertainty.
+  The table is not changed (review 2, 3.3); both are carried as the two ends
+  of a range for C138.
+- STS-1 BP 1801: data `sts1_fig13c_bp1801.yaml` (from `digitize_sts1_fig13c.py`,
+  1100-1250 s), plan `sts1_fig13c_plan.yaml` (committed before any model run),
+  test `tests/checkpoints/C132_sts1_bp1801.rs`, report only. At 0.1 atm the
+  model at 0.635 cm is 2 K below the flight reading on average; at 0.0001 atm
+  it is 21 K above; k x2 and x0.5 move it by about 10 K either way, which is
+  about the reading uncertainty, so this cannot tell a factor of two in k
+  (as review 2 found).
+
+The STS-1 axis calibration recorded here earlier (frame lines, x 530.5 px ↔
+0 s, 1268.5 px ↔ 2500 s; y 1308.5 px ↔ 200 K, 710.5 px ↔ 1400 K) is replaced
+by the tick marks in the data file, which are not evenly spaced in the scan
+(97.5 to 101.5 px per 200 K; up to 4.4 K from one straight line).
 
 ## A numerical finding recorded with the tests
 
