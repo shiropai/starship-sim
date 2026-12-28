@@ -8,3 +8,4 @@ pub use contact::{contact_gaps, contact_signature, plane_contact, ContactLoads, 
 pub use rigid_body::{try_derivative, BodyDeriv, BodyState, InputError, Loads};
 pub use rk4::{hermite_dip, try_rk4_step, try_rk4_substeps, try_rk4_substeps_events};
 pub mod structure;
+pub mod slosh_coupling;
