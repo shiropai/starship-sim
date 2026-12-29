@@ -5,7 +5,8 @@
 //! NASA SP-106 p. 209 (core/src/fluid/slosh.rs, which says why Table 6.1 of
 //! the same book is not used).
 //!
-//! What is compared with what:
+//! What is compared with what. Pass: every bound named below holds; the bounds
+//! were fixed before running.
 //! 1. The pendulum model against SP-106 and against the liquid itself: g/L₁
 //!    against eq. 2.58c (book p. 49, ε₁ = 1.841 from
 //!    data/reference/slosh/sp106_cylinder_theory.yaml) and m₁ against Table
@@ -46,6 +47,8 @@
 //!    halvings wherever the coarser residual is above 1e-12).
 //! 4. With no pendulums the coupled derivative is `try_derivative_variable`;
 //!    a vanishing pendulum mass converges to it.
+//! 5. Every number of the state, the pendulum and the inertia that is not
+//!    finite is refused by the balance quantities (C113).
 //! Masses, sizes, forces and rates are test inputs, not vehicle values.
 
 use nalgebra::{Matrix3, Vector3};
