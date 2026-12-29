@@ -281,6 +281,8 @@ literals:
     "4.0": { count: 1, kind: math, why: "quadratic formula for the valve boundary, s²/b + B s ∓ c = 0 (C134, D-115)" }
   core/src/aero/rarefied_moment.rs:
     "1.0e-9": { count: 1, kind: numerical, why: "tolerance on |v_hat| = 1 for the flow direction input (C131, D-119)" }
+  core/src/physics/contact_geometry.rs:
+    "6.0": { count: 1, kind: math, why: "classical RK4 weights h/6 (C128, D-26: body and friction states stepped together)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual: []
