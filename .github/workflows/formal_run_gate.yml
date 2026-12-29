@@ -1,0 +1,38 @@
+# First job of every workflow that makes a formal calculation
+# (docs/decisions/0010-automatic-checks.md): stops unless the four CI jobs passed on
+# exactly the commit to be run, and leaves formal_run.json (commit, run id) for
+# the result file. The caller grants `actions: read`.
+name: Formal run gate
+
+on:
+  workflow_call:
+    inputs:
+      commit:
+        description: Full commit id (40 characters) that the run uses
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  tested:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ inputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/guard/tested.mjs "$COMMIT" "$RUNNER_TEMP/formal_run.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formal-run-provenance
+          path: ${{ runner.temp }}/formal_run.json
+          if-no-files-found: error
+          retention-days: 90

@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Run branches have no pull request; a formal run needs these jobs green on
+    # its own commit first (docs/decisions/0010-automatic-checks.md).
+    branches: [main, '*-wip', '*-fly', 'run/**']
   pull_request:
 
 jobs:
