@@ -498,6 +498,10 @@ name = "C131_rarefied_moment"
 path = "../tests/checkpoints/C131_rarefied_moment.rs"
 
 [[test]]
+name = "C110_slosh_coupling"
+path = "../tests/checkpoints/C110_slosh_coupling.rs"
+
+[[test]]
 name = "C128_contact"
 path = "../tests/checkpoints/C128_contact.rs"
 
