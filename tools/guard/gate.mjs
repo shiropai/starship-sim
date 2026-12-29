@@ -1,8 +1,8 @@
 // May this pull request be merged? node tools/guard/gate.mjs <PR> [--merge]
-// Run it from an up-to-date checkout of main. Prints every reason against;
+// Run it from an up-to-date checkout of main (it refuses anywhere else). Prints every reason against;
 // with --merge it merges (merge commit) only when there is none.
 // Rules: docs/decisions/0010-automatic-checks.md.
-import { CI_CHECKS, GUARD_CHECK, REPO, approvals, checkProblems, countProblems, gh, git, guard, testCounts } from './lib.mjs';
+import { CI_CHECKS, GUARD_CHECK, REPO, approvals, checkProblems, countProblems, gh, git, guard, jobLog, ownCopyProblems, testCounts } from './lib.mjs';
 
 const pr = process.argv[2];
 if (!/^\d+$/.test(pr ?? '')) throw new Error('usage: gate.mjs <PR number> [--merge]');
@@ -11,14 +11,14 @@ const api = (path) => JSON.parse(gh(`repos/${REPO}/${path}`));
 const checks = (sha) => api(`commits/${sha}/check-runs?per_page=100`).check_runs.filter((r) => r.app.slug === 'github-actions');
 const mainSha = () => api('git/ref/heads/main').object.sha;
 const counts = (runs) => {
-  const log = (name) => gh(`repos/${REPO}/actions/jobs/${runs.filter((r) => r.name === name).sort((a, b) => b.id - a.id)[0].id}/logs`);
+  const log = (name) => jobLog(runs.filter((r) => r.name === name).sort((a, b) => b.id - a.id)[0].id);
   return testCounts(log(CI_CHECKS[0]), log(CI_CHECKS[1]));
 };
 
 const info = api(`pulls/${pr}`);
 const head = info.head.sha;
 const main = mainSha();
-const no = [];
+const no = ownCopyProblems(cwd, main);
 if (info.state !== 'open') no.push(`pull request is ${info.state}`);
 if (info.draft) no.push('pull request is a draft');
 if (info.base.ref !== 'main') no.push(`base is ${info.base.ref}, not main`);
@@ -31,7 +31,7 @@ if (behind !== '0') no.push(`main is not contained: ${behind} commit(s) missing`
 const headRuns = checks(head);
 const mainRuns = checks(main);
 const headProblems = checkProblems(headRuns, [...CI_CHECKS, GUARD_CHECK]);
-const mainProblems = checkProblems(mainRuns, CI_CHECKS);
+const mainProblems = checkProblems(mainRuns, [...CI_CHECKS, GUARD_CHECK]);
 no.push(...headProblems, ...mainProblems.map((p) => `main: ${p}`));
 if (!checkProblems(headRuns, CI_CHECKS).length && !mainProblems.length) {
   const [m, h] = [counts(mainRuns), counts(headRuns)];

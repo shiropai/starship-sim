@@ -7,6 +7,8 @@ import { CI_CHECKS, REPO, checkProblems, gh } from './lib.mjs';
 
 const [commit, out] = process.argv.slice(2);
 if (!/^[0-9a-f]{40}$/.test(commit ?? '')) throw new Error('usage: tested.mjs <full commit id> [provenance.json]');
+// The jobs after the gate check out the commit of the run itself.
+if (process.env.GITHUB_ACTIONS && commit !== process.env.GITHUB_SHA) throw new Error(`${commit} is not the commit of this run (${process.env.GITHUB_SHA})`);
 const api = (path) => JSON.parse(gh(`repos/${REPO}/${path}`));
 const runs = api(`actions/workflows/ci.yml/runs?head_sha=${commit}&event=push&per_page=100`).workflow_runs
   .filter((r) => r.head_sha === commit).sort((a, b) => b.id - a.id);

@@ -34,19 +34,23 @@ export function registerRows(doc) {
  * the order of the ids. The archive holds only jobs that are 已整合, and a job
  * is in one of the two: anything else could hide an open job, so it throws.
  */
-export function dispatchTable(duet, archive) {
+export function dispatchTable(live, archive, { letter = 'D', status = 5, name = 'Duet.md', folder = 'duet' } = {}) {
   const rows = (text) => {
     const at = text.indexOf('\n## 派工表');
     if (at < 0) throw new Error('no 派工表 found');
-    return text.slice(at).split('\n').filter((l) => /^\| D-\d+ \|/.test(l));
+    return text.slice(at).split('\n').filter((l) => new RegExp(`^\\| ${letter}-\\d+ \\|`).test(l));
   };
+  const file = `docs/${folder}/ARCHIVE.md`;
   const old = rows(archive);
-  for (const r of old) if (cells(r)[5] !== '已整合') throw new Error(`docs/duet/ARCHIVE.md: ${cells(r)[0]} is not 已整合`);
+  for (const r of old) if (cells(r)[status] !== '已整合') throw new Error(`${file}: ${cells(r)[0]} is not 已整合`);
   const n = (r) => Number(/\d+/.exec(r)[0]);
-  const all = [...rows(duet), ...old].sort((a, b) => n(a) - n(b));
-  all.forEach((r, i) => { if (i && n(r) === n(all[i - 1])) throw new Error(`${cells(r)[0]} is listed twice in Duet.md and docs/duet/ARCHIVE.md`); });
+  const all = [...rows(live), ...old].sort((a, b) => n(a) - n(b));
+  all.forEach((r, i) => { if (i && n(r) === n(all[i - 1])) throw new Error(`${cells(r)[0]} is listed twice in ${name} and ${file}`); });
   return `\n## 派工表\n\n${all.join('\n')}\n`;
 }
+
+/** The same for Gemini.md, whose table has one column less before the status. */
+export const geminiTable = (live, archive) => dispatchTable(live, archive, { letter: 'G', status: 4, name: 'Gemini.md', folder: 'gemini' });
 
 /** Dispatch table (## 派工表) as { id, ch, status }. */
 export function dispatchJobs(duet) {
