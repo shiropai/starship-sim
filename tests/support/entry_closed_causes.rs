@@ -5,6 +5,7 @@
 
 use super::entry_closed_batch::Listed;
 use super::entry_closed_cases::{Case, ClosedWorld, Errors};
+use super::entry_closed_flight::Rules;
 use super::entry_given::json as file;
 use serde_json::{json, Value};
 
@@ -26,7 +27,7 @@ pub fn reached() -> Vec<usize> {
 
 /// 119 × 3, one repeated and two with their own orders: 360.
 pub fn flights(w: &ClosedWorld) -> Vec<Listed> {
-    let all = w.development();
+    let all: Vec<Case> = w.development().into_iter().map(|c| Case { rules: Rules::Batch1, ..c }).collect();
     let of = |set: &str, numbers: &[usize], change: &dyn Fn(&Case) -> Case| -> Vec<Listed> { numbers.iter().map(|n| (set.to_string(), change(&all[*n]))).collect() };
     let reached = reached();
     [

@@ -10,7 +10,7 @@ use starship_core::check::InputError;
 use starship_core::determinism::SplitMix64;
 use starship_core::gnc::entry3d::{ellipsoid_height, track_length, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::AnyAngle;
-use starship_core::gnc::entry_estimate::{Correction, Filter, Reader};
+use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Motion, Prediction};
 use starship_core::gnc::entry_plan::{cycle, turns, From, Planner, Times};
 use starship_core::gnc::entry_range::{try_search_bank, BankCommand, Corridor, EntryAir, Reversals};
@@ -67,7 +67,11 @@ pub enum Learning {
 }
 
 impl Learning {
-    fn used(self, c: Correction) -> Correction {
+    fn used(self, x: Learned) -> Learned {
+        Learned { above: self.used_of(x.above), below: self.used_of(x.below) }
+    }
+
+    fn used_of(self, c: Correction) -> Correction {
         match self {
             Self::On => c,
             Self::Off => Correction::NONE,
@@ -132,7 +136,18 @@ impl Drift {
     }
 }
 
-pub struct Mission<'a, T: Motion, G: Fn(Correction) -> T> {
+/// Which rules of the guidance fly.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Rules {
+    /// Those of batch 1 (`5fcb2e00`): one correction for both tables, and of the
+    /// last plan only the bank may stay (ruling 121). For comparing only.
+    Batch1,
+    /// Ruling 127, section 4: one correction for each table, and the whole last
+    /// plan, bank and reversal times, stays unless the new one ends nearer.
+    Ruling127,
+}
+
+pub struct Mission<'a, T: Motion, G: Fn(Learned) -> T> {
     /// The motion the guidance predicts with, for the correction it holds.
     pub onboard: G,
     /// Its coefficients without a correction, and its air: the model that the
@@ -156,6 +171,7 @@ pub struct Mission<'a, T: Motion, G: Fn(Correction) -> T> {
     /// Attitude error that stays as it is instead of the gyros' (check 9) [deg].
     pub fixed_drift: Option<Drift>,
     pub planning: Planning,
+    pub rules: Rules,
 }
 
 /// What is told after every step and, before it, of every cycle.
@@ -265,7 +281,7 @@ struct Memory {
     held: u32,
 }
 
-impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
+impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     fn carried(&self, p: &FlipPoint) -> f64 {
         match self.goal {
             Goal::Track(_) => p.range,
@@ -341,7 +357,16 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
             let settled = found.times.len() == times.len() && found.times.iter().zip(&times).all(|(a, b)| (a - b).abs() < SETTLED);
             done += 1;
             if settled || done >= rounds {
-                let (bank, found) = self.try_stay(memory, flown, (bank, found), &|last| self.try_reversals(m, s, to_bank(memory.side * last)?, t, memory.side * last, memory, &memory.times))?;
+                // the lateral rules that are broken on purpose keep what breaks them
+                let whole = self.rules == Rules::Ruling127 && self.lateral == Lateral::Smith;
+                let (bank, found) = self.try_stay(memory, flown, (bank, found), whole, &|last| {
+                    let (sigma, pose) = (memory.side * last, to_bank(memory.side * last)?);
+                    if !whole {
+                        return self.try_reversals(m, s, pose, t, sigma, memory, &memory.times);
+                    }
+                    let flown = m.try_predict_turns(s, pose, t, &turns(&memory.times, sigma))?;
+                    Ok(Times { times: memory.times.clone(), plan: None, flown })
+                })?;
                 return Ok((bank, flat, found, done, settled));
             }
             times = found.times;
@@ -355,9 +380,10 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
 
     /// Ruling 121: the bank for a range is not the only one, and the search may jump
     /// from one to another. The last bank, with its own reversals, stays unless its
-    /// flight ends farther from the target than that of the `new` one.
-    fn try_stay(&self, memory: &Memory, flown: f64, new: (f64, Times<T::Pose>), plan: &dyn Fn(f64) -> Result<Times<T::Pose>, InputError>) -> Result<(f64, Times<T::Pose>), InputError> {
-        let Some(last) = memory.bank.filter(|b| *b != new.0) else { return Ok(new) };
+    /// flight ends farther from the target than that of the `new` one. `whole`
+    /// (ruling 127): the last bank with the last reversal times, not planned anew.
+    fn try_stay(&self, memory: &Memory, flown: f64, new: (f64, Times<T::Pose>), whole: bool, plan: &dyn Fn(f64) -> Result<Times<T::Pose>, InputError>) -> Result<(f64, Times<T::Pose>), InputError> {
+        let Some(last) = memory.bank.filter(|b| whole || *b != new.0) else { return Ok(new) };
         let old = plan(last)?;
         Ok(if self.away(&old.flown.flip, flown) <= self.away(&new.1.flown.flip, flown) { (last, old) } else { new })
     }
@@ -482,7 +508,7 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
 
     /// The same flight; `given` gets what the Ship was given in every cycle.
     pub fn try_fly_given(&self, watch: &mut dyn Watch, draws: &mut Draws, x: &Sensors, given: &mut Vec<Given<T::Pose>>) -> Result<Arrival, InputError> {
-        let first_motion = (self.onboard)(Correction::NONE);
+        let first_motion = (self.onboard)(Learned::NONE);
         let (mut first, flip) = self.try_first(&first_motion)?;
         let mut reach_truth = self.try_reach_of_truth()?;
         let reach_without_reversals = [first.reach, reach_truth];
@@ -500,7 +526,7 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
             reach_truth = self.try_reach(&self.truth, allowed)?;
         }
         let mut ship = self.try_ship(first.sigma)?;
-        let mut correction = Correction::NONE;
+        let mut learned = Learned::NONE;
         let mut drift = self.fixed_drift.unwrap_or_default();
         for cycle in 0..LONGEST {
             let t0 = f64::from(cycle) * GUIDANCE_PERIOD;
@@ -511,15 +537,20 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
             }
             let seen = State3 { r: s.r + n.position * x.position, v: s.v + n.speed * x.speed };
             let angles = self.truth.angles(pose, t0);
-            let onboard = |c: Correction| (self.onboard)(self.learning.used(c));
-            let seen_pose = onboard(correction).try_seen(&seen, pose)?;
+            let onboard = |c: Learned| (self.onboard)(self.learning.used(c));
+            let seen_pose = onboard(learned).try_seen(&seen, pose)?;
             let [alpha, bank, sideslip] = drift.parts(angles.alpha.angle);
             let error = AttitudeError { alpha, bank: bank.to_radians() };
             let load = std::array::from_fn(|i| draws.load_bias[i] * x.load_bias + n.load[i] * x.load_noise);
-            let measured = self.try_measure(&s, &seen, &angles, onboard(correction).angles(seen_pose, t0).above, error, load, correction)?;
-            correction = measured.correction;
+            // the guidance knows only on which side of Mach 5 it believes to be
+            let above = onboard(learned).angles(seen_pose, t0).above;
+            let measured = self.try_measure(&s, &seen, &angles, above, error, load, learned.of(above))?;
+            learned = match self.rules {
+                Rules::Batch1 => Learned { above: measured.correction, below: measured.correction },
+                Rules::Ruling127 => learned.with(above, measured.correction),
+            };
             watch.measured(&Measured { t: t0, sideslip, ..measured });
-            let motion = onboard(correction);
+            let motion = onboard(learned);
             let (order, ordered, next) = match self.planning {
                 Planning::Apart => self.try_command(&motion, &seen, seen_pose, t0, range, memory)?,
                 Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds)?,

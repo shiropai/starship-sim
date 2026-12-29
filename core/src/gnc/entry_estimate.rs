@@ -28,6 +28,27 @@ impl Correction {
     }
 }
 
+/// What is learned with the table above Mach 5 and with the one below: the errors
+/// of the two tables have no reason to be the same (ruling 127, section 4).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Learned {
+    pub above: Correction,
+    pub below: Correction,
+}
+
+impl Learned {
+    pub const NONE: Self = Self { above: Correction::NONE, below: Correction::NONE };
+
+    pub fn of(&self, above: bool) -> Correction {
+        if above { self.above } else { self.below }
+    }
+
+    /// The same with another correction for one of the tables.
+    pub fn with(self, above: bool, c: Correction) -> Self {
+        if above { Self { above: c, ..self } } else { Self { below: c, ..self } }
+    }
+}
+
 /// How the accelerometers read.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Reader {

@@ -5,7 +5,7 @@
 
 use super::entry3d::Aero3;
 use super::entry_body::TABLES_MEET;
-use super::entry_estimate::Correction;
+use super::entry_estimate::Learned;
 use super::entry_range::{AirState, EntryAir, EntryBody, Leg};
 use crate::aero::belly_range::BellyRange;
 use crate::aero::table::CoeffTable;
@@ -116,7 +116,7 @@ pub struct AnyAngle<'a> {
     pub place: Place,
     /// Added to C_A below Mach 5; 0 in the main cases.
     pub base_pressure: f64,
-    pub correction: Correction,
+    pub learned: Learned,
 }
 
 impl AnyAngle<'_> {
@@ -127,7 +127,7 @@ impl AnyAngle<'_> {
         let place = if above { self.place.above } else { self.place.below };
         let base = if above { 0.0 } else { self.base_pressure };
         let between = |k: usize| (1.0 - place[k]) * ends[k][0] + place[k] * ends[k][1];
-        let c = self.correction.apply([between(0), between(1) + base]);
+        let c = self.learned.of(above).apply([between(0), between(1) + base]);
         check::finite_all("entry coefficients", c.iter())?;
         Ok(c)
     }

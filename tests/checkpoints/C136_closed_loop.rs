@@ -57,7 +57,7 @@ mod entry_given_moment;
 
 use entry_c50::{ENV, GUIDANCE_PERIOD};
 use entry_closed_cases::{Case, ClosedWorld, Errors, FILTER, JUDGED, LIMITS, PLANNING};
-use entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch};
+use entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch};
 use entry_closed_moment::{rates, turning_moment};
 use entry_given_flight::{Lateral, Version, MOST_RATIO, STEPS};
 use nalgebra::{Matrix3, Rotation3, Vector3};
@@ -65,7 +65,7 @@ use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{ellipsoid_height, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Programme, Reading as Table};
-use starship_core::gnc::entry_estimate::{Correction, Filter, Reader, Reading};
+use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Reading};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Instant, Limited, Motion};
 use starship_core::gnc::entry_plan::{cycle, turns as plan_turns, From, Planner};
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir, Reversals};
@@ -85,17 +85,17 @@ fn try_instant(mass: f64, a: &entry_given::Angles, place: Place, side: f64, goal
 #[allow(clippy::too_many_arguments)]
 fn try_instant_seen(mass: f64, a: &entry_given::Angles, place: Place, side: f64, goal: impl Fn(&Corridor) -> Goal, air: &dyn EntryAir, steps: u32, watch: &mut dyn Watch) -> Result<Arrival, InputError> {
     let (w, e) = (world(), &world().entries);
-    let body = AnyAngle { tables: &w.tables, mass, place, base_pressure: 0.0, correction: Correction::NONE };
-    let motion = |k: Correction, air| {
-        let programme = Programme { body: AnyAngle { correction: k, ..body }, angles: [a.first, a.belly], belly_below: a.belly_below };
+    let body = AnyAngle { tables: &w.tables, mass, place, base_pressure: 0.0, learned: Learned::NONE };
+    let motion = |k: Learned, air| {
+        let programme = Programme { body: AnyAngle { learned: k, ..body }, angles: [a.first, a.belly], belly_below: a.belly_below };
         Instant { programme, course: Course { body: &UNUSED, air, env: ENV, h_flip: e.h_flip } }
     };
     let corridor = Corridor::try_new(&e.start.r, &e.landing)?;
-    let onboard = |k: Correction| motion(k, &e.nominal as &dyn EntryAir);
+    let onboard = |k: Learned| motion(k, &e.nominal as &dyn EntryAir);
     let goal = goal(&corridor);
     Mission {
-        onboard, model: body, model_air: &e.nominal, truth: motion(Correction::NONE, air), truth_body: body, truth_air: air, h_flip: e.h_flip, start: e.start,
-        goal, corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps, fixed_drift: None, planning: if matches!(goal, Goal::Track(_)) { Planning::Apart } else { PLANNING },
+        onboard, model: body, model_air: &e.nominal, truth: motion(Learned::NONE, air), truth_body: body, truth_air: air, h_flip: e.h_flip, start: e.start,
+        goal, corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps, fixed_drift: None, rules: Rules::Ruling127, planning: if matches!(goal, Goal::Track(_)) { Planning::Apart } else { PLANNING },
     }
     .try_fly(watch)
 }
@@ -256,7 +256,7 @@ fn check_3_very_fast_turns_are_turns_in_no_time() {
         let c = Case { limit: 1e4, ..known(c) };
         let fast = w.try_fly(&c, &mut kept).unwrap();
         let loops = try_instant(c.mass, &c.angles, c.truth, c.side, |k| Goal::Point(k.along(&e.landing)), &e.truth).unwrap();
-        let body = w.body(&c, c.truth, Correction::NONE, true);
+        let body = w.body(&c, c.truth, Learned::NONE, true);
         let course = Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip };
         let (angles, belly_below) = ([c.angles.first, c.angles.belly], c.angles.belly_below);
         let mut orders = kept.orders.clone();
@@ -278,7 +278,7 @@ fn without_a_reversal_to_come_nothing_changes() {
     let (w, e) = (world(), &world().entries);
     across(&ten()[..4], |c| {
         let c = known(c);
-        let body = w.body(&c, c.truth, Correction::NONE, true);
+        let body = w.body(&c, c.truth, Learned::NONE, true);
         let course = Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip };
         let (angles, belly_below) = ([c.angles.first, c.angles.belly], c.angles.belly_below);
         fn same<M: Motion>(m: &M, s: &State3, bank: f64) {
@@ -317,7 +317,7 @@ fn the_planned_times_do_what_the_rule_says() {
     let corridor = Corridor::try_new(&e.start.r, &e.landing).unwrap();
     across(&ten()[..4], |c| {
         let c = known(c);
-        let m = Limited { body: w.body(&c, c.truth, Correction::NONE, true), course: Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: JUDGED };
+        let m = Limited { body: w.body(&c, c.truth, Learned::NONE, true), course: Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: JUDGED };
         let (sigma, allowed) = (c.side * 0.9, 300.0);
         let pose = m.try_start(&e.start, sigma).unwrap();
         let plan = Reversals { allowed, left: 0 };
@@ -357,7 +357,7 @@ fn two_reversals_in_one_cycle_do_not_end_the_flight() {
     let (w, e) = (world(), &world().entries);
     let corridor = Corridor::try_new(&e.start.r, &e.landing).unwrap();
     let c = known(&w.development()[560]);
-    let m = Limited { body: w.body(&c, c.truth, Correction::NONE, true), course: Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: JUDGED };
+    let m = Limited { body: w.body(&c, c.truth, Learned::NONE, true), course: Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: JUDGED };
     let planner = Planner { motion: &m, corridor: &corridor, most: MOST_RATIO };
     let plan = |sigma: f64, times: &[f64]| planner.try_times(From { state: &e.start, pose: m.try_start(&e.start, sigma).unwrap(), t: 0.0, sigma, free: 0.0 }, Reversals { allowed: 1.0, left: 0 }, times).unwrap();
     assert!(plan(0.0, &[]).times.is_empty(), "no reversal without a bank");
@@ -412,6 +412,58 @@ fn the_four_missed_before_ruling_121_arrive() {
     });
 }
 
+/// Ruling 127, section 4 item 1: with everything known, 55 and 1254 had a good plan
+/// and gave it away when the reversal times were worked out anew.
+#[test]
+fn the_two_that_gave_a_good_plan_away_arrive() {
+    let all = world().development();
+    across(&[55, 1254].map(|n| known(&all[n])), |c| {
+        let far = |rules: Rules| {
+            let r = world().row(&Case { rules, ..c.clone() });
+            r["result"]["distance_m"].as_f64().unwrap() / r["result"]["allowed_m"].as_f64().unwrap()
+        };
+        let (before, now) = (far(Rules::Batch1), far(Rules::Ruling127));
+        println!("{}: {before} then, {now} now (distance / allowed)", c.number);
+        assert!(before > 1.0 && now < 1.0);
+    });
+}
+
+/// Ruling 127, section 4 item 2: the coefficients are right above Mach 5 and at one
+/// end below it. What is learned above stays there; below starts at 1 and 0.
+#[test]
+fn each_table_learns_its_own_correction() {
+    let c = Case { errors: Errors::None, truth: Place { below: [1.0, 0.0], ..entry_closed_cases::MIDDLE }, ..world().development()[0].clone() };
+    struct All(Vec<Correction>);
+    impl Watch for All {
+        fn measured(&mut self, m: &Measured) {
+            self.0.push(m.correction);
+        }
+    }
+    let learned = |rules: Rules| {
+        let mut all = All(Vec::new());
+        world().try_fly(&Case { rules, ..c.clone() }, &mut all).unwrap();
+        all.0
+    };
+    let (then, now) = (learned(Rules::Batch1), learned(Rules::Ruling127));
+    let first_below = now.iter().position(|k| (k.normal - 1.0).abs() > 0.02).unwrap();
+    println!("above {:?}, first below {:?}, last {:?}, then {:?}", now[first_below - 1], now[first_below], now.last(), then.last());
+    // the air of the truth is another one, so above it is not exactly 1
+    assert!(now[..first_below].iter().all(|k| (k.normal - 1.0).abs() < 0.02));
+    assert!((now.last().unwrap().normal - 1.0).abs() > 0.05);
+
+    // the body reads each with its own table
+    let ends = |l: Learned| {
+        let body = world().body(&c, c.onboard, l, false);
+        let air = &world().entries.nominal;
+        let at = air.try_air(60_000.0).unwrap();
+        [true, false].map(|above| body.try_coefficients(above, 70.0, 60_000.0, 5.0 * at.speed_of_sound, &at, air).unwrap())
+    };
+    let half = Correction { normal: 0.5, axial: 0.0 };
+    let (none, above, below) = (ends(Learned::NONE), ends(Learned::NONE.with(true, half)), ends(Learned::NONE.with(false, half)));
+    assert!(above[0][0] == 0.5 * none[0][0] && above[1] == none[1]);
+    assert!(below[1][0] == 0.5 * none[1][0] && below[0] == none[0]);
+}
+
 /// C136_LIST is `seen`, `once` or `once_more`; C136_OUT must be a new file.
 #[test]
 #[ignore = "writes a file for the review; `once_more` only after the commit of the rules"]
@@ -462,7 +514,7 @@ fn check_3_in_detail() {
             let a = if fast { w.try_fly(&c, &mut kept) } else { try_instant_seen(c.mass, &c.angles, c.truth, c.side, |k| Goal::Point(k.along(&e.landing)), &e.truth, steps, &mut kept) }.unwrap();
             (a, kept.orders)
         };
-        let body = w.body(c, c.truth, Correction::NONE, true);
+        let body = w.body(c, c.truth, Learned::NONE, true);
         let course = Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip };
         let (angles, belly_below) = ([c.angles.first, c.angles.belly], c.angles.belly_below);
         let apart = |a: &State3, b: &State3| (a.r.normalize() - b.r.normalize()).norm() * WGS84_A;
@@ -496,7 +548,7 @@ fn the_first_prediction_has_a_result_for_every_programme() {
     std::thread::scope(|scope| {
         for _ in 0..4 {
             scope.spawn(|| while let Some((c, limit, bank)) = cells.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
-                let body = w.body(c, c.truth, Correction::NONE, true);
+                let body = w.body(c, c.truth, Learned::NONE, true);
                 let m = Limited { body, course: Course { body: &UNUSED, air: &e.truth, env: ENV, h_flip: e.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: *limit };
                 let pose = m.try_start(&e.start, bank.to_radians()).unwrap();
                 let flip = m.try_predict(&e.start, pose, 0.0).unwrap_or_else(|x| panic!("{:?} {limit} {bank}: {x:?}", c.angles));
@@ -516,7 +568,7 @@ fn the_first_prediction_has_a_result_for_every_programme() {
 fn only_trials_read_a_table_where_it_does_not_hold() {
     let (w, e) = (world(), &world().entries);
     let c = &w.development()[0];
-    let body = w.body(c, c.truth, Correction::NONE, true);
+    let body = w.body(c, c.truth, Learned::NONE, true);
     let air: &dyn EntryAir = &e.truth;
     let (h, at) = (40e3, air.try_air(40e3).unwrap());
     let read = |r, above, alpha, mach: f64| body.try_read(r, above, alpha, h, mach * at.speed_of_sound, &at, air);
@@ -687,7 +739,7 @@ fn the_flights_for_the_causes_are_those_of_ruling_127() {
         assert_eq!(some.iter().map(|c| c.number).collect::<Vec<_>>(), reached);
         assert!(some.iter().all(|c| c.errors == errors && (c.onboard == c.truth) == (set == entry_closed_causes::KNOWN || c.truth == entry_closed_cases::MIDDLE)));
     }
-    assert!(all.iter().all(|x| x.1.development && x.1.steps == STEPS && x.1.limit == JUDGED));
+    assert!(all.iter().all(|x| x.1.development && x.1.rules == Rules::Batch1 && x.1.steps == STEPS && x.1.limit == JUDGED));
     assert!(entry_closed_causes::row(world(), "another", &all[0].1)["error"].is_string());
 }
 
@@ -708,7 +760,7 @@ fn the_same_orders_are_the_same_flight() {
 /// start the target is within it: 704 was within reach.
 #[test]
 fn watching_the_range_changes_nothing() {
-    let c = &world().development()[704];
+    let c = &Case { rules: Rules::Batch1, ..world().development()[704].clone() };
     let (plain, seen) = (world().row(c), world().row_with_range(c));
     assert_eq!(plain["result"], seen["result"]);
     assert_eq!(plain["along"], seen["along"]);
@@ -798,7 +850,7 @@ fn check_9_a_fixed_attitude_error_is_flown_and_measured() {
     let c = Case { errors: Errors::None, fixed_drift: Some(Drift([0.0, 1.5, 0.0])), ..ten()[2].clone() };
     let mut kept = Kept::default();
     w.try_fly(&c, &mut kept).unwrap();
-    let body = w.body(&c, c.truth, Correction::NONE, true);
+    let body = w.body(&c, c.truth, Learned::NONE, true);
     let mut compared = 0;
     for m in &kept.measured {
         assert!((m.alpha_error - 1.5).abs() < 1e-12 && m.bank_error.abs() < 1e-12 && m.sideslip.abs() < 1e-12);

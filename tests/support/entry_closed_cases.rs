@@ -4,7 +4,7 @@
 
 use super::entry_aero::height_rate;
 use super::entry_c50::{yaml, ENV};
-use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS};
+use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS, Rules};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_given::{json as file, Angles, BASE_PRESSURE};
 use super::entry_given_cases::{Entries, Reach};
@@ -16,7 +16,7 @@ use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{deriv, ellipsoid_height};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, ShipTables, LAST_ANGLE};
-use starship_core::gnc::entry_estimate::{Correction, Filter, Reader};
+use starship_core::gnc::entry_estimate::{Filter, Learned, Reader};
 use starship_core::gnc::entry_free::Limited;
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir};
 
@@ -68,6 +68,7 @@ pub struct Case {
     pub steps: u32,
     pub fixed_drift: Option<Drift>,
     pub planning: Planning,
+    pub rules: Rules,
 }
 
 /// Every cycle until the plan settles (method, section 3.1; ruling 120).
@@ -94,7 +95,7 @@ fn check_cases() -> Vec<(Case, Vec<Arrangement>)> {
             number: v["number"].as_u64().unwrap() as usize, development: false, mass: n("entry_mass"),
             angles: Angles { first: n("alpha_first"), belly: n("alpha_belly"), belly_below: n("belly_below_mach") },
             truth: Place { above: pair("place_above"), below: pair("place_below") }, onboard: MIDDLE, side: n("side"), limit: JUDGED,
-            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING,
+            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127,
         };
         (case, v["arrangements"].as_array().unwrap().iter().map(Arrangement::read).collect())
     };
@@ -150,7 +151,7 @@ impl ClosedWorld {
             for mass in self.masses() {
                 for angles in &self.entries.programmes {
                     for side in [1.0, -1.0] {
-                        out.push(Case { number: out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING });
+                        out.push(Case { number: out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127 });
                     }
                 }
             }
@@ -158,8 +159,8 @@ impl ClosedWorld {
         out
     }
 
-    pub fn body(&self, c: &Case, place: Place, correction: Correction, real: bool) -> AnyAngle<'_> {
-        AnyAngle { tables: &self.tables, mass: c.mass, place, base_pressure: if c.base_pressure && real { BASE_PRESSURE } else { 0.0 }, correction }
+    pub fn body(&self, c: &Case, place: Place, learned: Learned, real: bool) -> AnyAngle<'_> {
+        AnyAngle { tables: &self.tables, mass: c.mass, place, base_pressure: if c.base_pressure && real { BASE_PRESSURE } else { 0.0 }, learned }
     }
 
     fn motion<'a>(&'a self, c: &Case, body: AnyAngle<'a>, air: &'a dyn EntryAir) -> Limited<'a> {
@@ -178,19 +179,19 @@ impl ClosedWorld {
         SEED * SEEDS + c.number as u64
     }
 
-    pub fn with_mission<'a, R>(&'a self, c: &Case, run: impl for<'f> FnOnce(&Mission<'a, Limited<'a>, &'f dyn Fn(Correction) -> Limited<'a>>) -> R) -> Result<R, InputError> {
+    pub fn with_mission<'a, R>(&'a self, c: &Case, run: impl for<'f> FnOnce(&Mission<'a, Limited<'a>, &'f dyn Fn(Learned) -> Limited<'a>>) -> R) -> Result<R, InputError> {
         if !c.development && !RULES_ARE_FINAL {
             return Err(InputError::OutOfDomain("the rules are not final: only the development cases may fly"));
         }
         let e = &self.entries;
-        let truth = self.body(c, c.truth, Correction::NONE, true);
+        let truth = self.body(c, c.truth, Learned::NONE, true);
         let corridor = Corridor::try_new(&e.start.r, &e.landing)?;
-        let onboard = |k: Correction| self.motion(c, self.body(c, c.onboard, k, false), &e.nominal);
+        let onboard = |k: Learned| self.motion(c, self.body(c, c.onboard, k, false), &e.nominal);
         Ok(run(&Mission {
-            onboard: &onboard, model: self.body(c, c.onboard, Correction::NONE, false), model_air: &e.nominal,
+            onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
             truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,
             goal: Goal::Point(corridor.along(&e.landing)), corridor, side: c.side, lateral: c.lateral, learning: c.learning, filter: FILTER,
-            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning,
+            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning, rules: c.rules,
         }))
     }
 
@@ -262,7 +263,7 @@ impl ClosedWorld {
         let place = |p: Place| json!({ "above_mach_5_C_N_C_A": p.above, "below_C_N_C_A": p.below });
         json!({ "number": c.number, "development": c.development, "entry_mass_kg": c.mass, "alpha_first_deg": c.angles.first, "alpha_belly_deg": c.angles.belly, "belly_below_mach": c.angles.belly_below,
             "place_between_the_ends": place(c.truth), "guidance_starts_from": place(c.onboard), "first_side": c.side, "angular_acceleration_deg_s2": c.limit,
-            "sensor_errors": format!("{:?}", c.errors), "learning": format!("{:?}", c.learning), "lateral": format!("{:?}", c.lateral), "base_pressure": c.base_pressure, "steps_per_2_s": c.steps, "planning": format!("{:?}", c.planning) })
+            "sensor_errors": format!("{:?}", c.errors), "learning": format!("{:?}", c.learning), "lateral": format!("{:?}", c.lateral), "base_pressure": c.base_pressure, "steps_per_2_s": c.steps, "rules": format!("{:?}", c.rules), "planning": format!("{:?}", c.planning) })
     }
 
     pub fn arrival(&self, a: &Arrival) -> Value {
@@ -362,7 +363,7 @@ struct Record<'a> {
 
 impl<'a> Record<'a> {
     fn new(world: &'a ClosedWorld, c: &Case) -> Self {
-        let body = world.body(c, c.truth, Correction::NONE, true);
+        let body = world.body(c, c.truth, Learned::NONE, true);
         // cases of the same mass fly the same path; every arrangement counts
         let parts: Vec<&Arrangement> = if c.development {
             world.arrangements.iter().filter(|(m, _)| (m - c.mass).abs() < 1.0).flat_map(|(_, a)| a).collect()
