@@ -16,6 +16,12 @@
 //! is run beside it only to list how much it would change the answer.
 //! Grid evidence: every case is rerun with 25 to 400 points per decade and
 //! with a range 100 times wider each way; the crossings must not change.
+//!
+//! Pass (of the tool, not of C111): closed-form crossover frequencies and gain
+//! factors to 1e-12 relative and phase margins to 1e-9 deg; every phase
+//! crossover has a closed-loop pole on the axis within 1e-6 (1 + ω); the
+//! Nyquist count equals the independent closed-loop root count in every case,
+//! random systems included; illegal inputs return an error.
 
 use nalgebra::{Complex, DMatrix};
 use starship_core::check::InputError;
