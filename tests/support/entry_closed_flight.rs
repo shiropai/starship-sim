@@ -533,7 +533,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok((command, flip))
     }
 
-    fn try_reach_of_truth(&self) -> Result<[f64; 2], InputError> {
+    pub fn try_reach_of_truth(&self) -> Result<[f64; 2], InputError> {
         let far = |sigma: f64| self.truth.try_predict(&self.start, self.truth.try_start(&self.start, sigma)?, 0.0).map(|p| self.carried(&p));
         let (upright, sideways) = (far(0.0)?, far(self.side * core::f64::consts::FRAC_PI_2)?);
         Ok([upright.min(sideways), upright.max(sideways)])

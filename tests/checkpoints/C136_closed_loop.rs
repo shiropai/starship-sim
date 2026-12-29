@@ -831,6 +831,28 @@ fn seen_cases_with_the_new_rules() {
     });
 }
 
+/// For the method of trimming (C136_reserve_and_trim_method.md): how far the end
+/// moves when the angle below the change is 3 deg less or more, the real
+/// coefficients at one end of the tables or in the middle, at both ends of the bank.
+#[test]
+#[ignore = "numbers for a method"]
+fn three_degrees_move_the_end() {
+    let all = world().development();
+    for programme in 0..10 {
+        for (name, place) in [("low", Place { above: [0.5; 2], below: [0.0, 0.5] }), ("middle", entry_closed_cases::MIDDLE), ("high", Place { above: [0.5; 2], below: [1.0, 0.5] })] {
+            let c = Case { truth: place, ..known(&all[2 * programme]) };
+            let ends = |by: f64| {
+                let c = Case { angles: entry_given::Angles { belly: c.angles.belly + by, ..c.angles }, ..c.clone() };
+                world().with_mission(&c, |m| m.try_reach_of_truth()).unwrap().unwrap().map(|x| x / 1e3)
+            };
+            let [none, less] = [ends(0.0), ends(-3.0)];
+            // the tables end at 90 deg
+            let more = (c.angles.belly + 3.0 <= 90.0).then(|| ends(3.0)).map(|e| [e[0] - none[0], e[1] - none[1]]);
+            println!("{} / {} below {} C_N {name}: 3 deg less {:.1} {:.1} km, more {more:.1?}", c.angles.first, c.angles.belly, c.angles.belly_below, less[0] - none[0], less[1] - none[1]);
+        }
+    }
+}
+
 /// One flight of batch 4 by its set and number, printed: `C136_ONE="causes: everything known/935"`.
 #[test]
 #[ignore = "one flight for a closer look"]
