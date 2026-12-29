@@ -354,7 +354,10 @@ literals:
     "6.0": { count: 1, kind: sourced, ref: "NASA NESC Technical Bulletin 22-05: rigid-body gain margin [dB], undispersed (C111 method, section 5 condition 1)" }
     "30.0": { count: 1, kind: sourced, ref: "NASA NESC Technical Bulletin 22-05: rigid-body phase margin [deg], undispersed (C111 method, section 5 condition 1)" }
     "3.0": { count: 1, kind: sourced, ref: "NASA NESC Technical Bulletin 22-05: rigid-body gain margin [dB], dispersed (C111 method, section 5 condition 2)" }
-    "20.0": { count: 2, kind: sourced, ref: "NASA NESC Technical Bulletin 22-05: rigid-body phase margin [deg], dispersed (C111 method, section 5 condition 2); and the definition of the decibel, 20 log10" }
+    "20.0": { count: 3, kind: sourced, ref: "NASA NESC Technical Bulletin 22-05: rigid-body phase margin [deg], dispersed (C111 method, section 5 condition 2); and the definition of the decibel, 20 log10 and 10^(dB/20)" }
+    "10.0": { count: 1, kind: math, why: "definition of the decibel, 10^(dB/20)" }
+    "0.0126": { count: 1, kind: analog, ref: "ln 2 / 55 s, time to double of the slowest path motion of aircraft, MIL-F-8785C Level 3, as DTIC ADA119421 page 47 gives it (supervisor ruling 128, section 2)" }
+    "0.0182": { count: 1, kind: analog, ref: "highest frequency [rad/s] of a gain crossover that belongs to a drift root not above 0.0126 1/s, derived from that root and the margins asked for (supervisor ruling 131, section 3; C111 method, section 5.0)" }
   core/src/mission/attitude_flight/linear.rs:
     "0.01": { count: 1, kind: numerical, why: "half-width of the slope of the air [deg]; both ways of taking the coefficients use it, C111_rigid_margins compares them" }
     "1e-4": { count: 2, kind: numerical, why: "half-width of the differences in deflection [rad] and angular velocity [rad/s] (linear terms; C111_rigid_margins)" }
