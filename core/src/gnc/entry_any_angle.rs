@@ -65,7 +65,7 @@ pub type Ends = [[f64; 2]; 2];
 
 impl ShipTables {
     /// Ends in this state; `above` Mach 5 or below.
-    pub fn try_ends(&self, above: bool, alpha: f64, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<Ends, InputError> {
+    pub(crate) fn try_ends(&self, above: bool, alpha: f64, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<Ends, InputError> {
         check::positive("speed", speed)?;
         check::finite("h", h)?;
         check::finite("angle of attack", alpha)?;
@@ -135,6 +135,9 @@ impl AnyAngle<'_> {
     /// The aerodynamics as a prediction reads them.
     #[allow(clippy::too_many_arguments)]
     pub fn try_read(&self, reading: Reading, above: bool, alpha: f64, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<Aero3, InputError> {
+        // `max` below would replace a number that is none by the limit
+        check::finite("angle of attack", alpha)?;
+        check::finite("speed", speed)?;
         match reading {
             Reading::Trial if !above => self.try_turned(above, alpha.max(self.tables.belly.first_angle()), alpha, h, speed, at, air),
             // the speed counts for C_p,max only

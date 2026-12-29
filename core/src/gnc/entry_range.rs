@@ -201,7 +201,11 @@ pub fn try_search_bank(side: f64, target: f64, carries: &dyn Fn(f64) -> Result<f
         return Err(InputError::OutOfDomain("side"));
     }
     let bank = |c: f64| side * acos(c);
-    let range_at = |c: f64| carries(bank(c));
+    let range_at = |c: f64| -> Result<f64, InputError> {
+        let range = carries(bank(c))?;
+        check::finite("predicted range", range)?;
+        Ok(range)
+    };
     let (upright, sideways) = (range_at(1.0)?, range_at(0.0)?);
     let (near, far) = if upright >= sideways { (0.0, 1.0) } else { (1.0, 0.0) };
     let reach = [upright.min(sideways), upright.max(sideways)];

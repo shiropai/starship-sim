@@ -161,6 +161,12 @@ fn check_2_the_estimator_follows_the_closed_form() {
     assert!(reader.try_read([97.9, 0.0], [0.2, 0.0]).unwrap().full && !reader.try_read([98.1, 0.0], [-0.2, 0.0]).unwrap().full);
     assert_eq!(Reader { quantum: 0.5, ..reader }.try_read([1.2, 0.0], [0.0; 2]).unwrap().load[0], 1.0);
     assert!(FILTER.try_learn(Correction::NONE, 2.0, &Reading { load: [5.0, 0.0], full: false }, [0.0, 1.0]).is_err());
+    // numbers that are none (C113)
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(reader.try_read([bad, 0.0], [0.0; 2]).is_err() && reader.try_read([1.0, 0.0], [0.0, bad]).is_err());
+    }
+    let turn = Turn::try_new(rest(0.0), 1.0, 0.0, 0.1).unwrap();
+    assert!(turn.at(f64::NAN).angle.is_nan(), "shown, not hidden");
 }
 
 fn rest(angle: f64) -> Swing {
@@ -517,6 +523,18 @@ fn only_trials_read_a_table_where_it_does_not_hold() {
     for alpha in [30.0, 45.0, 90.0] {
         let (a, b) = (read(Table::Strict, false, alpha, 3.0).unwrap(), read(Table::Trial, false, alpha, 3.0).unwrap());
         assert!(a.cl == b.cl && a.cd == b.cd);
+    }
+    // numbers that are none (C113)
+    let speed = 3.0 * at.speed_of_sound;
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        for reading in [Table::Strict, Table::Trial, Table::Held] {
+            for above in [false, true] {
+                assert!(body.try_read(reading, above, bad, h, speed, &at, air).is_err() && body.try_read(reading, above, 45.0, h, bad, &at, air).is_err());
+            }
+        }
+        for (alpha, height, v) in [(bad, h, speed), (45.0, bad, speed), (45.0, h, bad)] {
+            assert!(body.try_coefficients(false, alpha, height, v, &at, air).is_err());
+        }
     }
     // the table above Mach 5: held only while looking for the time, never otherwise
     assert!(read(Table::Held, true, 64.0, 3.0).is_ok() && read(Table::Strict, true, 64.0, 3.0).is_err() && read(Table::Trial, true, 64.0, 3.0).is_err());

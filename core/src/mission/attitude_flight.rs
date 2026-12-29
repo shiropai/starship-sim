@@ -235,6 +235,7 @@ pub(crate) struct Engines {
 
 impl MassProperties {
     pub(crate) fn at(table: &CoeffTable, propellant: f64) -> Result<f64, InputError> {
+        finite("propellant", propellant)?;
         let axis = &table.axes[0];
         table.try_eval(&[propellant.clamp(axis[0], axis[axis.len() - 1])])?.ok_or(InputError::OutOfDomain("propellant"))
     }

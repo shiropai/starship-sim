@@ -1,5 +1,7 @@
 # The cloud part of the C111 calculation (docs/findings/
-# C111_ascent_control_method.md, section 5.2; ruling 103). Started by hand only.
+# C111_ascent_control_method.md, section 5.2; ruling 103). Started by hand only,
+# on a branch whose newest commit passed CI: the gate
+# (docs/decisions/0010-automatic-checks.md) stops everything else otherwise.
 # The result is an artifact that anyone can download: not reviewed, not
 # validated. Nothing is written back to the repository.
 name: C111 stage 1
@@ -8,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       commit:
-        description: Full commit id (40 characters) to run
+        description: Full commit id (40 characters) of the branch you start this on
         required: true
         type: string
       plan:
@@ -20,12 +22,19 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   C111_SHARES: 8
 
 jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
   fly:
+    needs: gate
     name: share ${{ matrix.share }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -38,11 +47,11 @@ jobs:
       C111_PLAN: ${{ inputs.plan }}
       C111_SHARE: ${{ matrix.share }}
     steps:
-      - name: Only a full commit id
-        run: '[[ "$C111_COMMIT" =~ ^[0-9a-f]{40}$ ]]'
+      - name: The branch has not moved since the commit was chosen
+        run: '[[ "$C111_COMMIT" == "$GITHUB_SHA" ]]'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.commit }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
@@ -64,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.commit }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -75,6 +84,10 @@ jobs:
           path: ${{ runner.temp }}/shares
           merge-multiple: true
       - run: node tools/c111_shards.mjs join "$RUNNER_TEMP/shares" "$RUNNER_TEMP/joined"
+      - uses: actions/download-artifact@v4
+        with:
+          name: formal-run-provenance
+          path: ${{ runner.temp }}/joined
       - uses: actions/upload-artifact@v4
         with:
           name: c111-not-reviewed-not-validated

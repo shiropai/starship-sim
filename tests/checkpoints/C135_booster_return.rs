@@ -359,6 +359,24 @@ fn c135_an_error_stays_in_its_case() {
     assert!(errors(&r) == 1 && r["level"]["error"].is_string() && r["case"]["start"].is_string(), "{r}");
 }
 
+/// C113: a number that is none is an error, not an answer.
+#[test]
+fn c135_refuses_bad_numbers() {
+    let (e, air, starts) = (earth(), return_air(), stagings());
+    let c = c_main(&e, &air, &starts);
+    let s = State { r: c.r, v: c.v, m: dry_mass() + 100e3 };
+    let aim = Aim { azimuth: 4.81, pitch: 0.1, burn: 12.5, mass: s.m };
+    assert!(air.try_at(0, 0.3, 1e7, 3, &least()).is_err() && air.try_at(0, 0.3, 1e7, 0, &least()).is_ok() && c.booster.try_mach(c.t, &s).is_ok());
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(air.try_at(0, bad, 1e7, 0, &least()).is_err() && air.try_at(0, 0.3, bad, 0, &least()).is_err());
+        assert!(c.booster.try_mach(bad, &s).is_err() && c.booster.try_mach(c.t, &State { r: s.r * bad, ..s }).is_err(), "try_mach {bad}");
+        assert!(c.try_guess(bad, 0.1, s.m).is_err() && c.try_guess(4.81, bad, s.m).is_err() && c.try_guess(4.81, 0.1, bad).is_err(), "try_guess {bad}");
+        for from in [Aim { azimuth: bad, ..aim }, Aim { pitch: bad, ..aim }, Aim { burn: bad, ..aim }, Aim { mass: bad, ..aim }] {
+            assert!(c.try_solve(&from).is_err(), "try_solve {from:?}");
+        }
+    }
+}
+
 /// Point 5: the state in which a part begins counts for the largest values.
 #[test]
 fn c135_the_begin_of_a_part_is_seen() {

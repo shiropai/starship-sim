@@ -63,12 +63,15 @@ describe('C111 shares', () => {
     const text = readFileSync('.github/workflows/c111.yml', 'utf8');
     const flow = parse(text);
     expect(Object.keys(flow.on)).toEqual(['workflow_dispatch']);
-    expect(flow.permissions).toEqual({ contents: 'read' });
+    expect(flow.permissions).toEqual({ contents: 'read', actions: 'read' });
     expect(text).not.toMatch(/secrets\.|github\.token|GITHUB_TOKEN/);
-    for (const job of Object.values<any>(flow.jobs)) {
+    const { gate, ...rest } = flow.jobs;
+    expect(gate).toEqual({ uses: './.github/workflows/formal_run_gate.yml', with: { commit: '${{ github.sha }}' } });
+    expect(rest.fly.needs).toEqual('gate');
+    for (const job of Object.values<any>(rest)) {
       expect(job.permissions).toBeUndefined();
       const checkout = job.steps.find((s: any) => s.uses?.startsWith('actions/checkout'));
-      expect(checkout.with).toMatchObject({ ref: '${{ inputs.commit }}', 'persist-credentials': false });
+      expect(checkout.with).toMatchObject({ ref: '${{ github.sha }}', 'persist-credentials': false });
       // inputs reach the shell as variables, never inside the script
       for (const step of job.steps) expect(step.run ?? '').not.toContain('${{');
     }

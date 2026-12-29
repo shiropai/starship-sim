@@ -47,6 +47,9 @@ operable_of_range.json rvac3_sensitivity.json secondary_only.json sensitivity_bo
 sensitivity_cooling_jacket.json sensitivity_injector_dp.json sensitivity_inlet_temperature.json
 sensitivity_turbomachinery.json source_fields.json stagnation_heating.json subcooling_cstar.json
 units_audit.json v3_replacements.json`.split(/\s+/);
+// Also from before 2026-12-29, committed on c111-wip on 2026-12-28 (51c20d4, bdc8503, 2f70cc0, 1532225, a9c19d2, c4eb057).
+const EARLIER_ON_C111_WIP = `c135_groups_bc.json c135_return.json c136_check3_detail.json c136_once_49.json
+c136_once_more_49.json c136_seen_59.json c136_ten_with_reversals.json f7_return_direction.json`.split(/\s+/);
 
 function provenanceProblem(p: { kind?: string; commit?: string; run_id?: number; generator?: string } | undefined): string | null {
   const commit = /^[0-9a-f]{40}$/.test(p?.commit ?? '');
@@ -96,7 +99,7 @@ describe('formal runs', () => {
   });
 
   it('new reports say what they come from', () => {
-    for (const f of readdirSync(`${root}data/reports`).filter((x) => x.endsWith('.json') && !EARLIER.includes(x))) {
+    for (const f of readdirSync(`${root}data/reports`).filter((x) => x.endsWith('.json') && ![...EARLIER, ...EARLIER_ON_C111_WIP].includes(x))) {
       expect(provenanceProblem(JSON.parse(readFileSync(`${root}data/reports/${f}`, 'utf8')).provenance), f).toBeNull();
     }
   });

@@ -29,9 +29,10 @@ use nalgebra::{Vector2, Vector3};
 use starship_core::aero::belly_range::{BellyRange, Row};
 use starship_core::check::InputError;
 use starship_core::gnc::entry_body::{Attitude, RangedBody};
-use starship_core::gnc::entry_range::{AirState, EntryAir, EntryBody, Leg};
+use starship_core::gnc::entry_range::{try_search_bank, AirState, EntryAir, EntryBody, Leg};
 use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Damping, Ending, GustShape, Reference, Setup};
 use starship_core::mission::engine_swing::EngineSwing;
+use starship_core::mission::gravity_turn::try_follow;
 use starship_core::mission::mass_flow::Outflow;
 use starship_core::mission::programme::ThrottleLaw;
 use starship_core::physics::BodyState;
@@ -293,4 +294,37 @@ fn body_of_the_entry_refuses_illegal_numbers() {
     let mut b = belly(false);
     b.body.attitudes[0].slow = None;
     assert!(coefficients(&b).is_err());
+}
+
+#[test]
+fn previews_and_searches_refuse_illegal_numbers() {
+    let s = setup(SLOPE, TURN);
+    let follow = |propellant: f64, dt: f64| try_follow(&s, propellant, dt, |_, _, _| {});
+    assert!(follow(FULL, 0.5).unwrap().is_some());
+    let flight = AttitudeFlight::try_new(s.clone(), FULL).unwrap();
+    let gust = GustShape { speed: constant(3.0), direction: Vector3::x() };
+    // 1000 m · cos(bank)
+    let search = |side: f64, target: f64| try_search_bank(side, target, &|b| Ok(1000.0 * b.cos()));
+    assert!((search(-1.0, 500.0).unwrap().sigma + 60.0f64.to_radians()).abs() < 1e-9);
+    let rows = |x: f64| vec![Row::from(std::array::from_fn(|_| x)); 4];
+    let table = |x: f64, mach: f64, alpha: f64| BellyRange::try_new(vec![mach, 5.0], vec![alpha, 90.0], [rows(x), rows(0.5), rows(0.5)]);
+    let belly = table(0.5, 0.1, 60.0).unwrap();
+    let slice = belly.try_slice(70.0).unwrap();
+    assert!(belly.try_at(70.0, 1.0, 1e6).is_ok() && slice.try_at(1.0, 1e6).is_ok());
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(follow(bad, 0.5).is_err() && follow(FULL, bad).is_err(), "try_follow {bad}");
+        assert!(flight.try_height(bad, &flight.state).is_err() && gust.try_at(bad).is_err(), "height {bad}");
+        assert!(search(1.0, bad).is_err() && search(bad, 500.0).is_err(), "try_search_bank {bad}");
+        assert!(try_search_bank(1.0, 500.0, &|b| Ok(if b == 0.0 { bad } else { 0.0 })).is_err(), "a predicted range of {bad}");
+        assert!(table(bad, 0.1, 60.0).is_err() && table(0.5, bad, 60.0).is_err() && table(0.5, 0.1, bad).is_err());
+        assert!(belly.try_at(bad, 1.0, 1e6).is_err() && belly.try_at(70.0, bad, 1e6).is_err() && belly.try_at(70.0, 1.0, bad).is_err());
+        assert!(slice.try_at(bad, 1e6).is_err() && slice.try_at(1.0, bad).is_err());
+    }
+    let masses = &s.truth.mass;
+    assert!(masses.try_centre(FULL, &Vector2::x()).is_ok());
+    for bad in [f64::NAN, f64::INFINITY] {
+        assert!(masses.try_centre(bad, &Vector2::x()).is_err(), "try_centre {bad}");
+    }
+    // Outside the tables: None, for no number too.
+    assert_eq!(s.truth.aero.widest(f64::NAN), None);
 }

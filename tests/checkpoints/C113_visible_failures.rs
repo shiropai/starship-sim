@@ -61,6 +61,7 @@ fn c113_flap_loads_refuse_bad_numbers() {
     refuses("try_loads", &legal, call);
     let panel = [Panel { centroid: V3::zeros(), normal: -up, area: 1.0 }];
     refuses("try_loads, flow", &[0.0, 0.0, -1.0], |a| flapped_body::try_loads(&panel, &[], &v3(a, 0), &V3::zeros()).is_ok());
+    refuses("try_loads_turning", &[0.0, 1e-3, 0.0, 0.1, 0.2, 0.3], |a| flapped_body::try_loads_turning(&panel, &[], &up, &v3(a, 0), &v3(a, 3)).is_ok());
 }
 
 #[test]

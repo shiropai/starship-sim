@@ -78,7 +78,7 @@ impl Turn {
     }
 
     /// The first time after `t` at which the acceleration jumps.
-    pub fn next_jump(&self, t: f64) -> Option<f64> {
+    pub(crate) fn next_jump(&self, t: f64) -> Option<f64> {
         let first = self.begin + self.parts[0];
         [self.begin, first, first + self.parts[1]].into_iter().find(|j| *j > t && self.end() > self.begin)
     }
