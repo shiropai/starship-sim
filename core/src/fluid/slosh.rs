@@ -19,7 +19,8 @@
 use crate::check::{self, InputError};
 use crate::math::{cos, sin, tanh};
 
-/// J₀ and J₁ by power series (accurate to double precision for |x| < 8).
+/// J₀ and J₁ by power series (accurate to double precision for |x| < 8, to
+/// 1e-9 for |x| < 19).
 fn bessel_j01(x: f64) -> (f64, f64) {
     let h = 0.5 * x;
     let h2 = h * h;
@@ -51,7 +52,11 @@ pub fn xi11() -> f64 {
 
 /// Bisection for the first positive root of J₁′ on [1.5, 2.2].
 fn xi11_bisection() -> f64 {
-    let (mut lo, mut hi) = (1.5f64, 2.2f64);
+    bisect_j1_prime(1.5, 2.2)
+}
+
+/// Bisection for the root of J₁′ between `lo` and `hi`.
+fn bisect_j1_prime(mut lo: f64, mut hi: f64) -> f64 {
     let flo = bessel_j1_prime(lo);
     for _ in 0..200 {
         let mid = 0.5 * (lo + hi);
@@ -168,4 +173,109 @@ impl SloshPendulum {
         *self = n;
         Ok(())
     }
+}
+
+// ---------------------------------------------------------------------------
+// C110 (D-34): pendulum analogy for a flat-bottomed upright circular cylinder
+// (first mode), for coupling into the 6DOF body (physics::slosh_coupling).
+//
+// Source: F. T. Dodge, ch. 6 of NASA SP-106 (H. N. Abramson, ed., 1966, NTRS
+// 19670006555), eqs. (6.27), (6.28), (6.32) and (6.33), printed pp. 209-211, with
+// n = 1. Depths are measured downward from the undisturbed free surface;
+// d = diameter, h = liquid depth, m_T = ¼πρd²h, ξ₁ = first root of J₁′:
+//   m₁ = m_T d tanh(2ξ₁h/d) / (ξ₁(ξ₁² − 1)h),  m₀ = m_T − m₁
+//   L₁ = (d/2ξ₁) coth(2ξ₁h/d)
+//   D₁ = (d/ξ₁) tanh(ξ₁h/d)      depth of the bob,  l₁ = D₁ − L₁ the hinge
+//   l₀ = (m_T h/2 − m₁D₁)/m₀     centre of gravity kept at h/2 【推導】
+//   I₀ = I_F − m₀(l₀ − h/2)² − m₁(D₁ − h/2)²
+// I_F is the moment of inertia of the liquid under a lid, about a transverse
+// axis through its centre. It is summed here from the potential flow in a
+// closed cylinder that turns about that axis 【推導】
+// (docs/findings/C110_lid_inertia_derivation.md):
+//   I_F = m_T d²[h²/12d² + 1/16 − ¼ + (2d/h) Σ tanh(ξₙh/d) / (ξₙ³(ξₙ² − 1))].
+//
+// Table 6.1 of the same book (p. 204) is NOT used: its l₁, l₀ and I₀ disagree
+// with eq. (6.28), Table 6.4 and Fig. 6.13 (p. 211). It puts the hinge at the
+// free surface; the wall and bottom pressures of the first mode put it at
+// l₁ = (d/2ξ₁)(coth x − 2 csch x), x = 2ξ₁h/d 【推導】, which is D₁ − L₁ and
+// Table 6.4. For d = h = 9 m the table's hinge is 2.2 m and its centre of
+// gravity 1.1 m too high (docs/duet-review/D-34-review-1.md, section 2).
+
+/// Roots of J₁′ kept in the series of I_F. The rest would change I_F/(m_T d²)
+/// by less than 1e-5 for h/d ≥ 0.2 and less than 3e-5 at any depth.
+const LID_MODES: usize = 6;
+
+/// The first [`LID_MODES`] positive roots of J₁′ (they lie about π apart).
+fn lateral_roots() -> &'static [f64; LID_MODES] {
+    static ROOTS: std::sync::OnceLock<[f64; LID_MODES]> = std::sync::OnceLock::new();
+    ROOTS.get_or_init(|| {
+        let mut lo = 1.0;
+        std::array::from_fn(|_| {
+            while (bessel_j1_prime(lo) > 0.0) == (bessel_j1_prime(lo + 0.5) > 0.0) {
+                lo += 0.5;
+            }
+            let root = bisect_j1_prime(lo, lo + 0.5);
+            lo += 0.5;
+            root
+        })
+    })
+}
+
+/// I_F/(m_T d²) of the liquid under a lid, for `hd` = h/d (module notes above).
+fn lid_inertia(hd: f64) -> f64 {
+    let series: f64 = lateral_roots().iter().map(|xi| tanh(xi * hd) / (xi * xi * xi * (xi * xi - 1.0))).sum();
+    hd * hd / RIGID_TWELVE + 1.0 / RIGID_SIXTEEN - 0.5 * 0.5 + 2.0 / hd * series
+}
+
+/// 12 and 16 of the solid cylinder, I = m d²[(1/12)(h/d)² + 1/16].
+const RIGID_TWELVE: f64 = 12.0;
+const RIGID_SIXTEEN: f64 = 16.0;
+
+/// One-pendulum equivalent of a flat-bottomed cylinder (SP-106 pp. 209-211).
+/// Depths are measured downward from the undisturbed free surface [m].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CylinderPendulumModel {
+    /// Liquid mass m_T [kg].
+    pub m_total: f64,
+    /// Pendulum (sloshing) mass m₁ [kg].
+    pub m1: f64,
+    /// Fixed mass m₀ [kg].
+    pub m0: f64,
+    /// Pendulum length L₁ [m].
+    pub length: f64,
+    /// Hinge depth l₁ [m] (negative: above the free surface).
+    pub hinge_depth: f64,
+    /// Depth of the fixed mass l₀ [m].
+    pub m0_depth: f64,
+    /// Centroidal moment of inertia of the fixed mass about a transverse axis, I₀ [kg·m²].
+    pub i0: f64,
+}
+
+/// Pendulum analogy (notes above) for liquid density `rho` [kg/m³], tank
+/// diameter `diameter` [m] and liquid depth `depth` [m]. Refused (C113) when an
+/// input is not finite and > 0, or a result is not a physical body.
+pub fn try_cylinder_pendulum_model(rho: f64, diameter: f64, depth: f64) -> Result<CylinderPendulumModel, InputError> {
+    check::positive("rho", rho)?;
+    check::positive("diameter", diameter)?;
+    check::positive("depth", depth)?;
+    let (d, h, xi) = (diameter, depth, xi11());
+    let m_total = std::f64::consts::FRAC_PI_4 * rho * d * d * h;
+    let t = tanh(2.0 * xi * h / d);
+    let m1 = m_total * d * t / (xi * (xi * xi - 1.0) * h);
+    let m0 = m_total - m1;
+    let length = d / (2.0 * xi * t);
+    let bob = d / xi * tanh(xi * h / d);
+    let hinge_depth = bob - length;
+    let centre = 0.5 * h;
+    let m0_depth = (m_total * centre - m1 * bob) / m0;
+    let (a0, a1) = (m0_depth - centre, bob - centre);
+    let i0 = m_total * d * d * lid_inertia(h / d) - m0 * a0 * a0 - m1 * a1 * a1;
+    check::finite_result("cylinder_pendulum_model", [length, m1, m0, hinge_depth, m0_depth, i0].iter())?;
+    if !(m0 > 0.0) {
+        return Err(InputError::OutOfDomain("cylinder_pendulum_model: m0 <= 0"));
+    }
+    if !(i0 > 0.0) {
+        return Err(InputError::OutOfDomain("cylinder_pendulum_model: I0 <= 0"));
+    }
+    Ok(CylinderPendulumModel { m_total, m1, m0, length, hinge_depth, m0_depth, i0 })
 }

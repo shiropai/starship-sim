@@ -10,7 +10,7 @@
 //! A body that the air turns back drifts sideways with one slow real root while its
 //! attitude is held, or just does not (AAS 22-111, NTRS 20220000587, PDF pages 3 and
 //! 4: "drift root"). `try_look` tells that apart from a loop that does not hold the
-//! attitude (supervisor rulings 128, section 2, and 130, section 7).
+//! attitude (supervisor rulings 128, section 2, 130, section 7, and 131).
 
 use crate::check::{finite, finite_all, InputError};
 use crate::gnc::ascent_linear::{AscentPlane, CommandToAttitude};
@@ -78,15 +78,19 @@ pub fn try_rigid_margins(model: &CommandToAttitude, gains: &Gains) -> Result<Rig
     Ok(rigid(&open.try_margins(&GridOptions::default())?, open.try_nyquist()?.closed_loop_rhp_poles))
 }
 
-fn rigid(m: &Margins, unstable_poles: i64) -> RigidMargins {
-    let phase_deg = match (m.phase_lag_margin(), m.phase_lead_margin()) {
+/// Phase that can be added or taken away, the smaller one [deg].
+fn phase(m: &Margins) -> Margin {
+    match (m.phase_lag_margin(), m.phase_lead_margin()) {
         (Margin::Value(lag), Margin::Value(lead)) => Margin::Value(lag.min(lead)),
         (one, Margin::NoCrossing) | (Margin::NoCrossing, one) => one,
-    };
+    }
+}
+
+fn rigid(m: &Margins, unstable_poles: i64) -> RigidMargins {
     RigidMargins {
         low_frequency_db: decibels(m.lower_gain_margin()),
         high_frequency_db: decibels(m.upper_gain_margin()),
-        phase_deg,
+        phase_deg: phase(m),
         unstable_poles,
     }
 }
@@ -98,6 +102,22 @@ fn rigid(m: &Margins, unstable_poles: i64) -> RigidMargins {
 pub const FASTEST_DRIFT: f64 = 0.0126;
 const HALVINGS: usize = 60;
 
+/// Gain crossovers below this [rad/s] belong to the drift where the air turns the body
+/// back, and are listed apart. From `FASTEST_DRIFT` 【推導】: with L = −l (1 + s/z) /
+/// (1 − s/p) and a drift that stays below it with the gain 3 dB lower, no crossover
+/// with less than 20 deg lies above 0.0181 rad/s (6 dB and 30 deg: 0.0171). Ruling
+/// 131, section 3, before any margin of Starship was known; not to be changed.
+pub const SLOW_CROSSOVER: f64 = 0.0182;
+
+/// The gain crossovers below `SLOW_CROSSOVER`: how many, the smallest phase there and
+/// the highest of their frequencies [rad/s], 0 without any.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SlowCrossovers {
+    pub count: usize,
+    pub phase_deg: Margin,
+    pub highest: f64,
+}
+
 /// What the path of a body that the air turns back does (M_α < 0).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Path {
@@ -106,6 +126,8 @@ pub struct Path {
     /// How far the gain can change until a drift begins or ends [dB]: the crossing
     /// at frequency 0, which belongs to the path alone.
     pub to_drift_db: Margin,
+    /// The phase says there how near the drift root is to 0, not how much lag is left.
+    pub slow: SlowCrossovers,
     /// Margins of the attitude with the path held.
     pub attitude: RigidMargins,
 }
@@ -114,13 +136,16 @@ pub struct Path {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Judged {
     /// Of the whole plane; where the air turns the body back without the crossing at
-    /// frequency 0.
+    /// frequency 0 and the gain crossovers below `SLOW_CROSSOVER`.
     pub whole: RigidMargins,
     /// Only where the air turns the body back and nothing but a slow drift grows.
     pub path: Option<Path>,
     /// Smallest margin over its requirement, 1 just passes; 0 when the attitude is
-    /// not held or the drift is too fast.
+    /// not held, the drift is too fast or `no_crossover`.
     pub score: f64,
+    /// The attitude with the path held has no gain crossover, so there is no delay to
+    /// try (ruling 131, section 1): it does not pass, and this says why.
+    pub no_crossover: bool,
 }
 
 fn share(m: &RigidMargins, r: &Requirement) -> f64 {
@@ -155,27 +180,38 @@ fn try_slow_root(model: &CommandToAttitude, gains: &Gains) -> Result<Result<Opti
 /// Condition 1 or 2 (method, section 5) for one plane. Where the air turns the body
 /// away (M_α ≥ 0): no unstable root, and the margins of `r` at every crossing. Where
 /// it turns it back (M_α < 0): the items of ruling 128, section 2, as ruling 130,
-/// section 7 extends them to no unstable root at all.
+/// section 7 extends them to no unstable root at all, with the slow gain crossovers
+/// listed apart and a longer delay tried instead (ruling 131).
 pub fn try_look(plane: &AscentPlane, actuator: &Actuator, period: f64, gains: &Gains, r: &Requirement) -> Result<Judged, InputError> {
     let model = plane.try_command_to_attitude(actuator, period)?;
     let open = try_open_loop(&model, gains)?;
     let (m, unstable) = (open.try_margins(&GridOptions::default())?, open.try_nyquist()?.closed_loop_rhp_poles);
     if !(plane.aero_moment < 0.0) {
         let whole = rigid(&m, unstable);
-        return Ok(Judged { whole, path: None, score: if unstable == 0 { share(&whole, r) } else { 0.0 } });
+        return Ok(Judged { whole, path: None, score: if unstable == 0 { share(&whole, r) } else { 0.0 }, no_crossover: false });
     }
     let (at_zero, phase_crossovers): (Vec<_>, Vec<_>) = m.phase_crossovers.iter().cloned().partition(|p| p.omega == 0.0);
-    let whole = rigid(&Margins { phase_crossovers, ..m }, unstable);
-    let failed = Judged { whole, path: None, score: 0.0 };
+    let (slow, gain_crossovers): (Vec<_>, Vec<_>) = m.gain_crossovers.iter().cloned().partition(|c| c.omega < SLOW_CROSSOVER);
+    let whole = rigid(&Margins { phase_crossovers, gain_crossovers, ..m.clone() }, unstable);
+    let failed = Judged { whole, path: None, score: 0.0, no_crossover: false };
+
+    let alone = try_open_loop(&plane.try_command_to_attitude_on_a_fixed_path(actuator, period)?, gains)?;
+    let held = alone.try_margins(&GridOptions::default())?;
+    let Some(highest) = held.gain_crossovers.iter().map(|c| c.omega).reduce(f64::max) else {
+        return Ok(Judged { no_crossover: true, ..failed });
+    };
     let Ok(root) = try_slow_root(&model, gains)? else { return Ok(failed) };
     let factor = math::pow(10.0, r.gain_db / 20.0);
-    for f in [factor, 1.0 / factor] {
-        if try_slow_root(&model, &Gains { proportional: gains.proportional * f, derivative: gains.derivative * f })?.is_err() {
+    let times = |f: f64| Gains { proportional: gains.proportional * f, derivative: gains.derivative * f };
+    let later = CommandToAttitude { delay: model.delay + r.phase_deg.to_radians() / highest, ..model.clone() };
+    for (model, gains) in [(&model, times(factor)), (&model, times(1.0 / factor)), (&later, *gains)] {
+        if try_slow_root(model, &gains)?.is_err() {
             return Ok(failed);
         }
     }
-    let attitude = try_rigid_margins(&plane.try_command_to_attitude_on_a_fixed_path(actuator, period)?, gains)?;
+    let attitude = rigid(&held, alone.try_nyquist()?.closed_loop_rhp_poles);
     let to_drift_db = decibels(at_zero.first().map_or(Margin::NoCrossing, |p| Margin::Value(p.gain_factor)));
+    let slow = SlowCrossovers { count: slow.len(), highest: slow.iter().map(|c| c.omega).fold(0.0, f64::max), phase_deg: phase(&Margins { gain_crossovers: slow, ..m }) };
     let score = if attitude.unstable_poles == 0 { share(&whole, r).min(share(&attitude, r)) } else { 0.0 };
-    Ok(Judged { whole, path: Some(Path { root, to_drift_db, attitude }), score })
+    Ok(Judged { whole, path: Some(Path { root, to_drift_db, slow, attitude }), score, no_crossover: false })
 }

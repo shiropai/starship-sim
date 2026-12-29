@@ -1,5 +1,5 @@
 # The choice of the gains of C111 on GitHub (docs/findings/
-# C111_ascent_control_method.md, section 3; rulings 128 and 130). A push to the
+# C111_ascent_control_method.md, section 3; rulings 128, 130 and 131). A push to the
 # branch c111-gains starts it, on exactly the pushed commit. The gate
 # (docs/decisions/0010-automatic-checks.md) stops everything until the CI of that
 # commit is green: a first push is stopped, the run is started again (Re-run) when

@@ -114,17 +114,20 @@ pub fn checked_json(c: &Checked) -> Value {
         "margins_nominal_dispersed_by_all_and_coarse": c.margins.map(|m| m.map(|t| t.map(|l| least(&l)))),
         "slow_drifts": { "combinations": c.drifting.0, "looks": c.drifting.1 },
         "drift_just_held": { "combinations": c.just_held.0, "looks": c.just_held.1 }, "least_db_to_a_drift": least(&c.to_drift), "minus_fastest_drift": least(&c.fastest), "minus_growth_exponent": least(&c.growth),
+        "slow_gain_crossovers": { "combinations": c.slow.0, "count": c.slow.1, "least_phase_deg": least(&c.slow_phase), "minus_highest_rad_s": least(&c.slow_highest) }, "attitude_without_a_crossover": [c.no_crossover.0, c.no_crossover.1],
     })
 }
 
 pub fn checked_of(v: &Value) -> Result<Checked, String> {
     let n = |v: &Value| v.as_u64().map(|x| x as usize).ok_or(format!("not a count: {v}"));
     let two = |k: &str| Ok::<_, String>((n(&v[k][0])?, n(&v[k][1])?));
+    let slow = &v["slow_gain_crossovers"];
     let mut margins = Checked::NOTHING.margins;
     for (i, j, k) in (0..2).flat_map(|i| (0..2).flat_map(move |j| (0..3).map(move |k| (i, j, k)))) {
         margins[i][j][k] = least_of(&v["margins_nominal_dispersed_by_all_and_coarse"][i][j][k])?;
     }
-    Ok(Checked { looks: n(&v["looks"])?, failed: two("failed")?, not_held: two("sampled_not_held")?, margins, drifting: (n(&v["slow_drifts"]["combinations"])?, n(&v["slow_drifts"]["looks"])?), just_held: (n(&v["drift_just_held"]["combinations"])?, n(&v["drift_just_held"]["looks"])?), to_drift: least_of(&v["least_db_to_a_drift"])?, fastest: least_of(&v["minus_fastest_drift"])?, growth: least_of(&v["minus_growth_exponent"])? })
+    Ok(Checked { looks: n(&v["looks"])?, failed: two("failed")?, not_held: two("sampled_not_held")?, margins, drifting: (n(&v["slow_drifts"]["combinations"])?, n(&v["slow_drifts"]["looks"])?), just_held: (n(&v["drift_just_held"]["combinations"])?, n(&v["drift_just_held"]["looks"])?), to_drift: least_of(&v["least_db_to_a_drift"])?, fastest: least_of(&v["minus_fastest_drift"])?, growth: least_of(&v["minus_growth_exponent"])?,
+        slow: (n(&slow["combinations"])?, n(&slow["count"])?), slow_phase: least_of(&slow["least_phase_deg"])?, slow_highest: least_of(&slow["minus_highest_rad_s"])?, no_crossover: two("attitude_without_a_crossover")? })
 }
 
 /// The last word on the chosen gains.

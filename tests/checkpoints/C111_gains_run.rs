@@ -185,6 +185,9 @@ fn check_of_the_chosen_cell() {
     assert!(all.drifting == (8 * 2, 8 * 2 * 6 * LOOKS) && all.growth.0 < 0.0);
     let p = Place::of(all.growth.1);
     let root = |moment: usize| try_look_at(&source, Place { moment, ..p }.number()).unwrap().try_judge(&best.cell).unwrap().path.and_then(|p| p.root).unwrap_or(0.0);
+    // the crossovers that belong to the drift, where the largest is
+    let slow = try_look_at(&source, all.slow_highest.1).unwrap().try_judge(&best.cell).unwrap().path.unwrap().slow;
+    assert!(all.slow.0 == 8 * 2 && all.slow.1 >= all.drifting.1 && slow.highest == -all.slow_highest.0 && all.no_crossover.0 == 0);
     let by_hand: f64 = (0..=p.moment).map(|m| 10.0 * 0.5 * (root(m) + if m == 0 { 0.0 } else { root(m - 1) })).sum();
     assert!((by_hand + all.growth.0).abs() < 1e-12);
     println!("{}", verdict_json(&all));

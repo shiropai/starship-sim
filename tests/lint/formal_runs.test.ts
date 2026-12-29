@@ -16,6 +16,9 @@ interface Step { uses?: string; run?: string; with?: Record<string, unknown> }
 interface Job { uses?: string; needs?: string | string[]; if?: unknown; 'continue-on-error'?: unknown; with?: Record<string, unknown>; steps?: Step[] }
 /** A step that can bring in another commit than the one of the run. */
 const otherCode = (s: Step): boolean => (/^actions\/checkout@/.test(s.uses ?? '') && ((s.with?.ref !== undefined && s.with.ref !== SHA) || s.with?.repository !== undefined))
+  // results of another run can come from another commit
+  || (/download-artifact/.test(s.uses ?? '') && (!/^actions\/download-artifact@/.test(s.uses ?? '') || ['run-id', 'repository', 'github-token'].some((k) => s.with?.[k] !== undefined)))
+  || /\bgh\s+run\s+download\b|\bactions\/(artifacts|runs)\b/.test(s.run ?? '')
   || /^\.{1,2}\//.test(s.uses ?? '') // a local action can check out what it likes
   || /\bgit\b[^\n]*\b(checkout|switch|fetch|pull|reset|clone|worktree|restore|apply|merge|cherry-pick|archive)\b|\bgh\s+(pr\s+checkout|repo\s+clone)\b/.test(s.run ?? '');
 /** Jobs that can start although the gate did not pass, or that can run another commit than it checked. */
@@ -87,6 +90,12 @@ describe('formal runs', () => {
     expect(after({ uses: 'actions/checkout@v4', with: { ref: '${{ inputs.commit }}' } })).toEqual(['fly']);
     expect(after({ uses: 'actions/checkout@v4', with: { repository: 'a/b' } })).toEqual(['fly']);
     expect(after({ uses: './.github/actions/x' })).toEqual(['fly']);
+    expect(after({ uses: 'actions/download-artifact@v4', with: { pattern: 'share-*', path: 'x', 'merge-multiple': true } })).toEqual([]);
+    expect(after({ uses: 'actions/download-artifact@v4', with: { name: 'x', 'run-id': 123, 'github-token': '${{ github.token }}' } })).toEqual(['fly']);
+    expect(after({ uses: 'actions/download-artifact@v4', with: { repository: 'a/b' } })).toEqual(['fly']);
+    expect(after({ uses: 'other/action-download-artifact@v6' })).toEqual(['fly']);
+    expect(after({ run: 'gh run download 123 -n x' })).toEqual(['fly']);
+    expect(after({ run: 'gh api repos/a/b/actions/artifacts/9/zip > x.zip' })).toEqual(['fly']);
     expect(after({ run: 'git fetch origin main && git checkout FETCH_HEAD' })).toEqual(['fly']);
     expect(ungated({ gate, fly: { needs: 'gate', uses: './.github/workflows/other.yml' } })).toEqual(['fly']);
   });

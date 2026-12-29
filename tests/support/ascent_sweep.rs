@@ -181,13 +181,21 @@ pub struct Checked {
     pub just_held: (usize, usize),
     pub to_drift: Least,
     pub fastest: Least,
+    /// Gain crossovers that belong to the drift (ruling 131): combinations with one,
+    /// how many there are, the smallest phase [deg] and the highest frequency [rad/s],
+    /// negative.
+    pub slow: (usize, usize),
+    pub slow_phase: Least,
+    pub slow_highest: Least,
+    /// Attitude without a gain crossover: no delay to try, counted in `failed` too.
+    pub no_crossover: (usize, usize),
     /// Largest sum of the growth over one ascent at the first angle: its negative
     /// logarithm, growing motion only.
     pub growth: Least,
 }
 
 impl Checked {
-    pub const NOTHING: Self = Self { looks: 0, failed: (0, usize::MAX), not_held: (0, usize::MAX), margins: [[[NOTHING; 3]; 2]; 2], drifting: (0, 0), just_held: (0, 0), to_drift: NOTHING, fastest: NOTHING, growth: NOTHING };
+    pub const NOTHING: Self = Self { looks: 0, failed: (0, usize::MAX), not_held: (0, usize::MAX), margins: [[[NOTHING; 3]; 2]; 2], drifting: (0, 0), just_held: (0, 0), to_drift: NOTHING, fastest: NOTHING, slow: (0, 0), slow_phase: NOTHING, slow_highest: NOTHING, no_crossover: (0, usize::MAX), growth: NOTHING };
 
     pub fn and(&self, o: &Self) -> Self {
         let count = |a: (usize, usize), b: (usize, usize)| (a.0 + b.0, a.1.min(b.1));
@@ -200,6 +208,10 @@ impl Checked {
             just_held: (self.just_held.0 + o.just_held.0, self.just_held.1 + o.just_held.1),
             to_drift: lower(self.to_drift, o.to_drift),
             fastest: lower(self.fastest, o.fastest),
+            slow: (self.slow.0 + o.slow.0, self.slow.1 + o.slow.1),
+            slow_phase: lower(self.slow_phase, o.slow_phase),
+            slow_highest: lower(self.slow_highest, o.slow_highest),
+            no_crossover: count(self.no_crossover, o.no_crossover),
             growth: lower(self.growth, o.growth),
         }
     }
@@ -226,7 +238,7 @@ pub fn try_check(source: &dyn Source, cell: &Cell, members: &[usize], threads: u
         let mut out = Checked::NOTHING;
         // sum of the growth, and the last moment, for each look at the first angle
         let mut grown = [(0.0f64, 0.0f64); LOOKS];
-        let mut drifts = [[false; LOOKS / 2]; 2];
+        let mut drifts = [[false; LOOKS / 2]; 3];
         for (moment, angle) in places(source, member) {
             for (look, l) in try_four(&mut open, moment, angle)?.iter().enumerate() {
                 let n = Place { member, moment, angle, look }.number();
@@ -244,6 +256,8 @@ pub fn try_check(source: &dyn Source, cell: &Cell, members: &[usize], threads: u
                 let just_held = to_drift < l.required.gain_db;
                 drifts[0][look % 2] |= drift.is_some();
                 drifts[1][look % 2] |= just_held;
+                let slow = j.path.map(|p| p.slow).filter(|s| s.count > 0);
+                drifts[2][look % 2] |= slow.is_some();
                 let mut growth = NOTHING;
                 if angle == 0 {
                     let (sum, last) = grown[look];
@@ -252,10 +266,11 @@ pub fn try_check(source: &dyn Source, cell: &Cell, members: &[usize], threads: u
                     growth = (-grown[look].0, n);
                 }
                 let one = |bad: bool| if bad { (1, n) } else { (0, usize::MAX) };
-                out = out.and(&Checked { looks: 1, failed: one(!(j.score >= PASSES)), not_held: one(!held), margins, drifting: (0, usize::from(drift.is_some())), just_held: (0, usize::from(just_held)), to_drift: if just_held { (to_drift, n) } else { NOTHING }, fastest: if drift.is_some() { (-root, n) } else { NOTHING }, growth });
+                out = out.and(&Checked { looks: 1, failed: one(!(j.score >= PASSES)), not_held: one(!held), margins, drifting: (0, usize::from(drift.is_some())), just_held: (0, usize::from(just_held)), to_drift: if just_held { (to_drift, n) } else { NOTHING }, fastest: if drift.is_some() { (-root, n) } else { NOTHING },
+                    slow: (0, slow.map_or(0, |s| s.count)), slow_phase: slow.map_or(NOTHING, |s| (number(s.phase_deg), n)), slow_highest: slow.map_or(NOTHING, |s| (-s.highest, n)), no_crossover: one(j.no_crossover), growth });
             }
         }
-        (out.drifting.0, out.just_held.0) = (drifts[0].iter().filter(|d| **d).count(), drifts[1].iter().filter(|d| **d).count());
+        [out.drifting.0, out.just_held.0, out.slow.0] = drifts.map(|d| d.iter().filter(|d| **d).count());
         Ok(out)
     };
     Ok(try_across(members, threads, each)?.iter().fold(Checked::NOTHING, |a, b| a.and(b)))
