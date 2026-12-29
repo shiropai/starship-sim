@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 931 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 931**，匯出時間 2026-12-29 08:03 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 932 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 932**，匯出時間 2026-12-29 16:40 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 2026年11月30日 · @Nicholas
 
@@ -1521,6 +1521,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督審查 12/29-a（PR #183） | 退回的兩點與 C23、C57 的內容通過；併入新的 main 後清單測試會紅，三項補完再看 | [test-review-2026-12-29-a-pr183.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-29-a-pr183.md) | — |
 | 監督審查 12/29-b（PR #187） | 通過；自動檢查有六個漏洞，影響正式計算的那一點補好前不得開始正式計算；Gemini 25 件逐件核對；圖 2.22 的上界只套用到 h ≥ a | [test-review-2026-12-29-b-pr187.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-29-b-pr187.md) | — |
 | 監督審查 12/29-c（PR #183 第二次送審） | 通過；C23、C57 標 ✅（含類比數據），C113 標 ✅；C76、C93 不因此打勾 | [test-review-2026-12-29-c-pr183.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-29-c-pr183.md) | §16.9 C23、C57、C113 已改 |
+| 監督審查 12/29-d（PR #188） | 通過；六個漏洞都補了，12/29-b 對正式計算的禁令解除，但 C111、C136 的分支要先併入 main 並改成從閘門開始，C111 要整個程式審查通過，C136 要先經監督裁定；另有三個小漏洞下一個 PR 補 | [test-review-2026-12-29-d-pr188.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2026-12-29-d-pr188.md) | §16.9 C127 已改 |
 
 ### 16.5 審核流程（第 2 版，Nicholas 12/2 核准）
 
@@ -1809,7 +1810,7 @@ M0 是 C63，列在階段 0。
 | C124 | M7 | P1 | 捕捉臂與滑車（含原 C69）：樞軸與行程由 tower.yaml 參數驅動，不依賴 C102；量測更新 tower.yaml 後自動對齊 | C64 |
 | C72 | R1 | P1 | 渲染器與場景對齊（併入 C51）：Three.js（WebGPU 加 WebGL2 回退）、解碼器、COOP／COEP；載入全部資產（引擎實例化）；模型原點、質心、推力點、樞軸與物理座標差 ≤ 1 cm | C120、C121、C123、C124 |
 | C126 | R2 | P1 | 環境與相機：Starbase 地形與海面、Rayleigh 加 Mie 大氣散射、太陽位置、五種相機。地球外觀用開源資料（Nicholas 12/8），每項附網址、版本、下載日期與授權條款，授權未確認前標「待查證」，不得提交：(1) 參考模型：NASA「Earth 3D Model」GLB（Earth\_1\_12756.glb，12.32 MB）與「Earth with Clouds」GLB（EarthClouds\_1\_12756.glb，18.05 MB，credit NASA VTAD），授權依 Gemini G-13（監督第 6 輪通過）已確認適用 NASA 影像使用規範（署名 NASA／NASA Earth Observatory，不得暗示背書），只當外觀比對參考；它不是完美球體，G-13 量得頂點包絡 Y ±498.32、X/Z ±500，扁率約 0.00335（接近 WGS84），但幾何仍一律改用 C104 的 WGS84 橢球；(2) 地表貼圖：NASA Blue Marble Next Generation（含地形與海底陰影，逐月合成，全解析度 500 m，21600×21600 分塊 GeoTIFF），依任務月份選月份，授權依 G-13 已確認適用 NASA 影像使用規範；(3) 發射場近景地形：Copernicus DEM GLO-30（30 m，DSM，Copernicus 授權免費，需依其引用格式標示）；(4) 候選：海底地形 GEBCO\_2026 網格（G-13：公有領域）、夜間燈光 NASA Black Marble、雲層、Natural Earth、ETOPO 2022（條款見 G-13 交付檔）；EGM2008 係數的授權仍待查證（D-20）。高度場與貼圖都以 WGS84 經緯度對齊。監督對 rev 365 的補充：(a) GLO-30 高度以 EGM2008 大地水準面為基準，對齊 C104 前由製作端用 EGM2008 起伏轉成 WGS84 橢球高；(b) GLO-30 是 DSM，來自 2011–2015 年的 TanDEM-X 資料，早於軌道發射台建成，發射台與塔的幾何只來自 C120–C123 的模型，DSM 中的結構物要遮罩並壓平；(c) 對齊門檻為 1 角秒（在 26°N 約南北 30.9 m、東西 27.8 m），測試從交付的 raster 讀 geotransform（依檔案宣告的像素慣例，不手打數值），比對渲染出的發射台位置與 C96 的 OE／AAA 座標；(d) Blue Marble NG 磁磚達數 GB，原始資產不進 git，改用以網址、版本與 SHA-256 釘住的下載腳本（同 Blender 的做法），衍生的執行期貼圖遵守 C63 的執行期預算；(e) 所有 C126 地球資產（含雲層與夜間燈光）只供外觀，不得作為物理輸入（地形不給軌跡用、反照率不給熱分析用），飛行日的雲圖必須引用產品名稱與日期 | C72 |
-| C127 | R3 | P1 | 特效與音效：代表物理量的部分（噴流膨脹與馬赫盤、電漿亮度、結霜高度）由模擬輸出驅動並附公式來源；純美術參數標「美術設定」，不回饋物理。音量必須帶旗標「遠場噪音對 Starship 實測未達成」（D-109 審查 1：主效率高 3.4 到 7.9 dB，頻譜峰偏高）；SP-8072 效率維持 1% | C126 |
+| C127 | R3 | P1 | 特效與音效：代表物理量的部分（噴流膨脹與馬赫盤、電漿亮度、結霜高度）由模擬輸出驅動並附公式來源；純美術參數標「美術設定」，不回饋物理。音量必須帶旗標「遠場噪音對 Starship 實測未達成」（D-109 審查 1：主效率高 3.4 到 7.9 dB，頻譜峰偏高）；SP-8072 效率維持 1%；G-30 的火焰發光與結霜線依據還沒用，做這兩項時要用（監督審查 12/29-d） | C126 |
 | C39 | R4 | P1 | 效能（照原定義）。中階筆電＝內顯筆電，參考裝置 Apple M1（8 核 GPU）與 Intel Iris Xe（96 EU），取兩者較慢者；Nicholas 沒有參考筆電（12/11），依裁定 25 修正與 12/3 例外改用標【類比】的換算：在 M4 Pro 實測中檔畫質完整場景，以 timestamp-query、3×300 幀量整幀時間，p95 ≤ 16.7 ms ÷ R 才通過。R 在看場景結果前寫定：取至少兩套獨立、公開、跨平台的圖形基準（三種 GPU 都有結果，每筆附來源、測試名、版本與日期），每套算 M4 Pro 分數 ÷ 參考裝置分數，取所有基準與兩台參考裝置中最大的 R；不得用 TFLOPS 或核心數推算。「相差超過 1.5 倍」逐台參考裝置比較各基準的 R（裁定 25 補充）：M1 為 3.35 與 3.03（1.11 倍）、Iris Xe 為 4.37 與 5.41（1.24 倍），都可靠；C39 由較慢的 Iris Xe 決定，R\_max = 5.41、R\_min = 4.37。M4 Pro 完整場景 p95 ≤ 3.09 ms（16.7 ÷ R\_max）通過；3.09–3.82 ms（16.7 ÷ R\_min）只報告不打勾；> 3.82 ms 不通過，須在 16.7 ms 總額內重分配後重測。報告寫明 M4 Pro 的 Wild Life Extreme 只有 1 筆，並附用 Iris Xe 最低值換算的 R（只報告）；Notebookcheck 屬 secondary。通過標「✅（含類比數據）」，報告寫明 R、來源、不確定度與「未在參考裝置實測」。之後有人在參考裝置跑 tools/gpubench 與完整場景，就以實測取代並重新判定。幾何預算換算成三角形與 draw call 數時用最大 R，相關 LOD 與資產決策一律傳遞【類比】旗標，換算結果只供規劃，不得用來打勾其他 checkpoint。16.7 ms 規劃分配：幾何含陰影 5.0、體積噴流與粒子 6.0、大氣與後處理 2.4、保留 3.3 ms；超支只能在同總額內經新裁定重分配（監督裁定 25） | C127 |
 | C40 | R4 | P1 | 美術與無標誌審查（照原定義） | C127 |
 | C38 | — | P1 | 1/4 剖面顏色對應（照原定義） | C125 |
