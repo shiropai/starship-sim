@@ -2,7 +2,7 @@
 // Pass: docs/CHECKPOINTS.md agrees with the spec and with what CI runs:
 //  * every checkpoint C01–C72 is listed exactly once (passed table or remaining table);
 //  * every ✅ row names test files that exist (a 進行中 row may name none only
-//    while Duet.md's dispatch table has a job for it that is not 已整合), start with its id, state a "Pass"
+//    while the dispatch table (Duet.md with its archive) has a job for it that is not 已整合), start with its id, state a "Pass"
 //    criterion, and are actually executed by CI (Cargo [[test]], vitest include,
 //    Playwright testMatch, and the CI workflow commands);
 //  * no test file exists for a checkpoint that is not marked ✅ or 待補依據 (spec §16.2);
@@ -11,6 +11,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error -- plain .mjs tool without type declarations
+import { dispatchTable } from '../../tools/checkpoint_overview.mjs';
 // @ts-expect-error -- plain .mjs tool without type declarations
 import { checkSchedule, checkStatus, scheduleRows } from '../../tools/spec_lint.mjs';
 
@@ -49,9 +51,9 @@ const planned = rows.filter((r) => /^(P\d|—)/.test(r.cells[1] ?? '') && (r.cel
 // Merged ids (spec rev 347 rule 2): kept as a row whose status starts with 併入, never ticked.
 const mergedMain = rows.filter((r) => !/^(P\d|—)/.test(r.cells[1] ?? '') && r.cells[2]?.startsWith('併入'));
 
-// Duet.md dispatch table (## 派工表): | id | CH | content | files | pass | status | ….
+// Dispatch table (## 派工表) of Duet.md and its archive docs/duet/ARCHIVE.md: | id | CH | content | files | pass | status | ….
 interface Job { id: string; ch: string[]; status: string }
-const duet = read('Duet.md');
+const duet: string = dispatchTable(read('Duet.md'), read('docs/duet/ARCHIVE.md'));
 const jobs: Job[] = duet
   .slice(duet.indexOf('\n## 派工表'))
   .split('\n')
