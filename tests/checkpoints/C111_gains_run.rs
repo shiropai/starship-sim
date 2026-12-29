@@ -261,6 +261,54 @@ fn everything_of_starship_is_listed() {
     assert_eq!(corners.len(), 8);
 }
 
+/// `try_harden` with every place opened once: to open one of Starship takes a quarter
+/// of a second, and there may be 208 places for 208 cells (ruling 132).
+fn harden_once(source: &dyn Source, bounds: &[Bound]) -> Vec<Bound> {
+    let opened = std::cell::RefCell::new(std::collections::BTreeMap::<usize, Look>::new());
+    let look = |n: usize| -> Result<Look, InputError> {
+        if let Some(l) = opened.borrow().get(&n) {
+            return Ok(*l);
+        }
+        let l = try_look_at(source, n)?;
+        opened.borrow_mut().insert(n, l);
+        Ok(l)
+    };
+    try_harden(bounds, |n, c| Ok(look(n)?.try_judge(c)?.score)).unwrap()
+}
+
+/// Counts how often a member is opened.
+struct Counted(MadeUp, std::sync::atomic::AtomicUsize);
+
+impl Source for Counted {
+    fn total(&self) -> usize {
+        self.0.total()
+    }
+    fn is_nominal(&self, member: usize) -> bool {
+        self.0.is_nominal(member)
+    }
+    fn times(&self, member: usize) -> Vec<(f64, bool)> {
+        self.0.times(member)
+    }
+    fn angles(&self, member: usize) -> usize {
+        self.0.angles(member)
+    }
+    fn try_open(&self, member: usize) -> Result<Open<'_>, InputError> {
+        self.1.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        self.0.try_open(member)
+    }
+}
+
+#[test]
+fn a_join_opens_every_place_once() {
+    let (plain, cells) = (MadeUp { worst: 1.2 }, some_cells());
+    let few = try_few(&plain, &cells, &share_of(41, 0, 1), SEED, 3).unwrap();
+    let hard: std::collections::BTreeSet<usize> = few.iter().map(|b| b.look).collect();
+    let counted = Counted(MadeUp { worst: 1.2 }, Default::default());
+    let once = harden_once(&counted, &few);
+    assert_eq!(once, try_harden(&few, |n, c| Ok(try_look_at(&plain, n)?.try_judge(c)?.score)).unwrap());
+    assert!(hard.len() > 1 && counted.1.into_inner() == hard.len());
+}
+
 /// What one step of the run is told; see `a_step_of_the_search`.
 struct Order<'a> {
     step: &'a str,
@@ -310,8 +358,7 @@ impl Order<'_> {
                 let after = if next_cells(&before).is_empty() {
                     before
                 } else {
-                    let all = load(self.every);
-                    try_harden(&before, |n, c| Ok(try_look_at(all.as_ref(), n)?.try_judge(c)?.score)).unwrap()
+                    harden_once(load(self.every).as_ref(), &before)
                 };
                 text(&self.head("state", 0), &after)
             }
