@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 LABEL = 'not reviewed, not validated'
-BATCHES = {1: 328, 2: 2436, 3: 4800, 4: 360}     # 4: the causes of what batch 1 missed (ruling 127)
+BATCHES = {1: 328, 2: 2436, 3: 4800, 4: 360, 5: 474, 6: 948}     # 4: the causes of what batch 1 missed; 5 and 6: the new ones (ruling 127)
 JUDGED = (1, 2)
 ORDER = ('development: main', 'development: half step', 'development: everything known')
 OWN = ('share', 'flights')      # of the header, different in every share

@@ -4,13 +4,14 @@
 #![allow(dead_code)]
 
 use super::entry_c50::GUIDANCE_PERIOD;
+use super::entry_closed_nav::{Knot, Navigation, Navigator, Off};
 use super::entry_given_flight::{pieces, Lateral, Order, Turn as Place, MOST_RATIO};
 use nalgebra::Vector3;
 use starship_core::check::InputError;
 use starship_core::determinism::SplitMix64;
 use starship_core::gnc::entry3d::{ellipsoid_height, track_length, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::AnyAngle;
-use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader};
+use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Reading};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Motion, Prediction};
 use starship_core::gnc::entry_plan::{cycle, turns, From, Planner, Times};
 use starship_core::gnc::entry_range::{try_search_bank, BankCommand, Corridor, EntryAir, Reversals};
@@ -172,6 +173,8 @@ pub struct Mission<'a, T: Motion, G: Fn(Learned) -> T> {
     pub fixed_drift: Option<Drift>,
     pub planning: Planning,
     pub rules: Rules,
+    /// The filter of C137 in place of `sensors` (ruling 127, section 3).
+    pub navigation: Option<Navigation>,
 }
 
 /// What is told after every step and, before it, of every cycle.
@@ -196,6 +199,10 @@ pub struct Measured {
     pub sideslip: f64,
     pub alpha_error: f64,
     pub bank_error: f64,
+    /// How far the state that the guidance sees lies from the real one [m].
+    pub position_error: f64,
+    /// About whatever axis [deg]: the bank says nothing when the flight is vertical.
+    pub attitude_error: f64,
 }
 
 /// What the real Ship was given in one cycle: enough to fly the same orders again.
@@ -216,6 +223,21 @@ struct Ship<P> {
     h: f64,
     range: f64,
     reversals: Vec<f64>,
+}
+
+/// What the guidance gets in one cycle and how wrong it is: loads [m/s²] by the
+/// `load` of the sensors, of which `bias` is taken off again.
+struct Sensed {
+    seen: State3,
+    off: Off,
+    /// [deg]
+    attitude_error: f64,
+    load: [f64; 2],
+    bias: [f64; 2],
+}
+
+fn knot(t: f64, state: State3, angles: &Angles) -> Knot {
+    Knot { t, state, alpha: angles.alpha.angle, bank: angles.bank.angle }
 }
 
 pub trait Watch {
@@ -467,6 +489,43 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     /// Before the first cycle the Ship may take any bank: it had time to.
+    /// The real coefficients at one `bank` [rad], flown with the attitude `errors` of
+    /// a flight, one for each cycle, the last one from then on; reversals after the
+    /// rule of the guidance, planned with everything known (ruling 127, section 2).
+    pub fn try_steady_flown(&self, bank: f64, errors: &[AttitudeError], allowed: f64) -> Result<State3, InputError> {
+        let last = *errors.last().ok_or(InputError::OutOfDomain("no errors"))?;
+        let m = &self.truth;
+        let planner = Planner { motion: m, corridor: &self.corridor, most: MOST_RATIO };
+        let mut ship = self.try_ship(self.side * bank)?;
+        let (mut side, mut free, mut times, mut plan) = (self.side, 0.0, Vec::new(), Reversals { allowed, left: 0 });
+        for cycle_number in 0..LONGEST {
+            let t = f64::from(cycle_number) * GUIDANCE_PERIOD;
+            let sigma = side * bank;
+            let pose = m.try_order(ship.pose, t, sigma)?;
+            let found = planner.try_times(From { state: &ship.s, pose, t, sigma, free }, plan, &times)?;
+            plan = found.plan.unwrap_or(plan);
+            let ordered = m.try_plan_angle(&ship.s, pose, t, GUIDANCE_PERIOD, &turns(&found.times, sigma))?;
+            let (turn, later) = cycle(&found.times, t + GUIDANCE_PERIOD);
+            times = later;
+            if let Some(at) = turn {
+                (side, free) = (-side, at + m.try_turn_time(2.0 * bank)?);
+                plan = Reversals { left: plan.left.saturating_sub(1), ..plan };
+            }
+            let given = Given { order: Order { before: sigma, turn: turn.map(|x| x - t) }, ordered, error: errors.get(cycle_number as usize).copied().unwrap_or(last) };
+            if let Some((state, _)) = self.try_cycle(&mut ship, t, &given, self.steps, &mut Vec::new(), &mut ())? {
+                return Ok(state);
+            }
+        }
+        Err(InputError::NonFiniteResult("the entry does not end"))
+    }
+
+    /// Nearest and farthest along the corridor [m] of `try_steady_flown`.
+    pub fn try_reach_flown(&self, errors: &[AttitudeError], allowed: f64) -> Result<[f64; 2], InputError> {
+        let far = |bank: f64| self.try_steady_flown(bank, errors, allowed).map(|s| self.corridor.along(&s.r));
+        let (upright, sideways) = (far(0.0)?, far(core::f64::consts::FRAC_PI_2)?);
+        Ok([upright.min(sideways), upright.max(sideways)])
+    }
+
     fn try_first(&self, m: &T) -> Result<(BankCommand, FlipPoint), InputError> {
         let carries = |sigma: f64| m.try_predict(&self.start, m.try_start(&self.start, sigma)?, 0.0).map(|p| self.carried(&p));
         let command = try_search_bank(self.side, self.wanted(0.0), &carries)?;
@@ -488,12 +547,13 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok(body.try_coefficients(above, alpha, h, speed, &at, air)?.map(|c| c * scale))
     }
 
-    fn try_measure(&self, s: &State3, seen: &State3, angles: &Angles, seen_above: bool, error: AttitudeError, load: [f64; 2], old: Correction) -> Result<Measured, InputError> {
+    fn try_measure(&self, s: &State3, seen: &State3, angles: &Angles, seen_above: bool, error: AttitudeError, load: [f64; 2], bias: [f64; 2], old: Correction) -> Result<Measured, InputError> {
         let real = Self::try_load(&self.truth_body, self.truth_air, s, angles.above, angles.alpha.angle + error.alpha)?;
         let model = Self::try_load(&self.model, self.model_air, seen, seen_above, angles.alpha.angle)?;
-        let reading = self.sensors.reader.try_read(real, load)?;
+        let read = self.sensors.reader.try_read(real, load)?;
+        let reading = Reading { load: std::array::from_fn(|i| read.load[i] - bias[i]), ..read };
         let learned = self.filter.try_learn(old, GUIDANCE_PERIOD, &reading, model)?;
-        Ok(Measured { t: 0.0, real, reading: reading.load, model, full: reading.full, learned: learned.is_some(), correction: learned.unwrap_or(old), sideslip: 0.0, alpha_error: error.alpha, bank_error: error.bank })
+        Ok(Measured { t: 0.0, real, reading: reading.load, model, full: reading.full, learned: learned.is_some(), correction: learned.unwrap_or(old), sideslip: 0.0, position_error: 0.0, attitude_error: 0.0, alpha_error: error.alpha, bank_error: error.bank })
     }
 
     pub fn try_fly(&self, watch: &mut dyn Watch) -> Result<Arrival, InputError> {
@@ -526,6 +586,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             reach_truth = self.try_reach(&self.truth, allowed)?;
         }
         let mut ship = self.try_ship(first.sigma)?;
+        let begin = knot(0.0, self.start, &self.truth.angles(ship.pose, 0.0));
+        let mut navigator = self.navigation.as_ref().map(|n| Navigator::try_new(n, &begin, self.seed)).transpose()?;
         let mut learned = Learned::NONE;
         let mut drift = self.fixed_drift.unwrap_or_default();
         for cycle in 0..LONGEST {
@@ -535,21 +597,34 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             if watch.asks_range() {
                 watch.range_left(t0, self.try_range_left(&s, pose, t0, range, memory.side)?);
             }
-            let seen = State3 { r: s.r + n.position * x.position, v: s.v + n.speed * x.speed };
             let angles = self.truth.angles(pose, t0);
+            let here = knot(t0, s, &angles);
+            let sensed = match &navigator {
+                Some(nav) => {
+                    let (load, bias) = nav.load_errors();
+                    Sensed { seen: nav.seen(t0), off: nav.off(&here), attitude_error: nav.attitude_error(), load, bias }
+                }
+                None => {
+                    let [alpha, bank, sideslip] = drift.parts(angles.alpha.angle);
+                    Sensed {
+                        seen: State3 { r: s.r + n.position * x.position, v: s.v + n.speed * x.speed },
+                        off: Off { error: AttitudeError { alpha, bank: bank.to_radians() }, sideslip: sideslip.to_radians() },
+                        attitude_error: Vector3::from(drift.0).norm(),
+                        load: std::array::from_fn(|i| draws.load_bias[i] * x.load_bias + n.load[i] * x.load_noise), bias: [0.0; 2],
+                    }
+                }
+            };
+            let (seen, error) = (sensed.seen, sensed.off.error);
             let onboard = |c: Learned| (self.onboard)(self.learning.used(c));
             let seen_pose = onboard(learned).try_seen(&seen, pose)?;
-            let [alpha, bank, sideslip] = drift.parts(angles.alpha.angle);
-            let error = AttitudeError { alpha, bank: bank.to_radians() };
-            let load = std::array::from_fn(|i| draws.load_bias[i] * x.load_bias + n.load[i] * x.load_noise);
             // the guidance knows only on which side of Mach 5 it believes to be
             let above = onboard(learned).angles(seen_pose, t0).above;
-            let measured = self.try_measure(&s, &seen, &angles, above, error, load, learned.of(above))?;
+            let measured = self.try_measure(&s, &seen, &angles, above, error, sensed.load, sensed.bias, learned.of(above))?;
             learned = match self.rules {
                 Rules::Batch1 => Learned { above: measured.correction, below: measured.correction },
                 Rules::Ruling127 => learned.with(above, measured.correction),
             };
-            watch.measured(&Measured { t: t0, sideslip, ..measured });
+            watch.measured(&Measured { t: t0, sideslip: sensed.off.sideslip.to_degrees(), position_error: (seen.r - s.r).norm(), attitude_error: sensed.attitude_error, ..measured });
             let motion = onboard(learned);
             let (order, ordered, next) = match self.planning {
                 Planning::Apart => self.try_command(&motion, &seen, seen_pose, t0, range, memory)?,
@@ -557,8 +632,12 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             };
             memory = next;
             given.push(Given { order, ordered, error });
-            if let Some((state, t)) = self.try_cycle(&mut ship, t0, &Given { order, ordered, error }, self.steps, watch)? {
+            let mut knots = vec![here];
+            if let Some((state, t)) = self.try_cycle(&mut ship, t0, &Given { order, ordered, error }, self.steps, &mut knots, watch)? {
                 return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, draws: draws.clone() });
+            }
+            if let Some(nav) = &mut navigator {
+                nav.try_advance(&knots, &sensed.off)?;
             }
             if self.fixed_drift.is_none() {
                 drift = Drift(std::array::from_fn(|i| drift.0[i] + draws.gyro_bias[i] * x.gyro_bias * GUIDANCE_PERIOD + n.walk[i] * x.gyro_walk * GUIDANCE_PERIOD.sqrt()));
@@ -579,7 +658,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
 
     /// One cycle of the real Ship from `t0`. At the height of the flip it stops:
     /// the state and the time there.
-    fn try_cycle(&self, ship: &mut Ship<T::Pose>, t0: f64, given: &Given<T::Pose>, steps: u32, watch: &mut dyn Watch) -> Result<Option<(State3, f64)>, InputError> {
+    /// The end of every step goes to `knots`.
+    fn try_cycle(&self, ship: &mut Ship<T::Pose>, t0: f64, given: &Given<T::Pose>, steps: u32, knots: &mut Vec<Knot>, watch: &mut dyn Watch) -> Result<Option<(State3, f64)>, InputError> {
         let Given { order, ordered, error } = *given;
         // the orders go to the real Ship; on which side of Mach 5 it is, is its own
         ship.pose = self.truth.take(ship.pose, ordered);
@@ -605,7 +685,9 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 ship.range += f * part;
                 return Ok(Some((state, t)));
             }
-            watch.seen(&Seen { t: piece.end, state: n, angles: self.truth.angles(then, piece.end), error });
+            let angles = self.truth.angles(then, piece.end);
+            knots.push(knot(piece.end, n, &angles));
+            watch.seen(&Seen { t: piece.end, state: n, angles, error });
             (ship.s, ship.pose, ship.h) = (n, then, h_next);
             ship.range += part;
             if piece.turn == Place::AtEnd {
@@ -625,7 +707,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let mut ship = self.try_ship(first_sigma)?;
         for cycle in 0..LONGEST {
             let one = given.get(cycle as usize).unwrap_or(last);
-            if let Some(end) = self.try_cycle(&mut ship, f64::from(cycle) * GUIDANCE_PERIOD, one, steps, &mut ())? {
+            if let Some(end) = self.try_cycle(&mut ship, f64::from(cycle) * GUIDANCE_PERIOD, one, steps, &mut Vec::new(), &mut ())? {
                 return Ok(end);
             }
         }

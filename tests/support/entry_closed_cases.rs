@@ -6,6 +6,7 @@ use super::entry_aero::height_rate;
 use super::entry_c50::{yaml, ENV};
 use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS, Rules};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
+use super::entry_closed_nav::{fastest, Navigation, Outage, Unit, ATTITUDE, ATTITUDE_REPORT_ONLY};
 use super::entry_given::{json as file, Angles, BASE_PRESSURE};
 use super::entry_given_cases::{Entries, Reach};
 use super::entry_given_flight::{Lateral, STEPS};
@@ -14,10 +15,10 @@ use nalgebra::Vector3;
 use serde_json::{json, Value};
 use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
-use starship_core::gnc::entry3d::{deriv, ellipsoid_height};
+use starship_core::gnc::entry3d::{deriv, ellipsoid_height, State3};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, ShipTables, LAST_ANGLE};
 use starship_core::gnc::entry_estimate::{Filter, Learned, Reader};
-use starship_core::gnc::entry_free::Limited;
+use starship_core::gnc::entry_free::{AttitudeError, Limited};
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir};
 
 /// The rules are not final: only development cases may fly (method, section 5).
@@ -37,6 +38,12 @@ const BANDS: [f64; 3] = [5.0, 1.2, 0.4];
 const NAMES: [&str; 4] = ["Mach 5 and above", "Mach 1.2 to 5", "Mach 0.4 to 1.2", "below Mach 0.4"];
 const AXES: [&str; 3] = ["roll", "pitch", "yaw"];
 
+/// Opposite ends of the tables above and below Mach 5, C_N and C_A high or low each:
+/// what is learned above is then wrong below (ruling 127, section 5 item 3).
+pub fn opposite_truths() -> [Place; 4] {
+    [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]].map(|above: [f64; 2]| Place { above, below: above.map(|x| 1.0 - x) })
+}
+
 /// Both of C_N and C_A wrong, only one, none: ends (0 or 1) or the middle.
 pub fn truths() -> [Place; 9] {
     let both = |c: [f64; 2]| Place { above: c, below: c };
@@ -45,10 +52,16 @@ pub fn truths() -> [Place; 9] {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Errors {
+    /// Of batch 1: the attitude drifts from the entry to the end, never corrected.
     All,
     NoAttitude,
     None,
+    /// The filter of C137 (ruling 127); `loose`: the larger error at the entry.
+    Filtered { loose: bool, outage: Outage },
 }
+
+/// What is judged since ruling 127, always "with GNSS below 81 km".
+pub const FILTERED: Errors = Errors::Filtered { loose: false, outage: Outage::Eft1 };
 
 #[derive(Clone, Debug)]
 pub struct Case {
@@ -78,6 +91,7 @@ pub struct ClosedWorld {
     pub entries: Entries,
     pub tables: ShipTables,
     pub sensors: Sensors,
+    pub unit: Unit,
     pub arrangements: Vec<(f64, Vec<Arrangement>)>,
     /// Centre of pressure above Mach 5 at 0, 1, … 90 deg; None where there is none.
     centres: Vec<Option<[f64; 2]>>,
@@ -125,7 +139,7 @@ impl ClosedWorld {
         let tables = entries.stores.ship_tables();
         let from = tables.bands.iter().map(|b| b.from).fold(f64::INFINITY, f64::min);
         let centres = (0..=LAST_ANGLE as usize).map(|a| (a as f64 >= from).then(|| entries.stores.fast_centre(a as f64))).collect();
-        Self { entries, tables, sensors: sensors(), arrangements: arrangements(), centres, check: check_cases() }
+        Self { entries, tables, sensors: sensors(), unit: Unit::load(), arrangements: arrangements(), centres, check: check_cases() }
     }
 
     fn fast_centre(&self, alpha: f64) -> [f64; 2] {
@@ -146,12 +160,21 @@ impl ClosedWorld {
     /// First row of the table of development flights: 9 truths, 10 masses, 10
     /// programmes, 2 sides, the first outermost.
     pub fn development(&self) -> Vec<Case> {
+        self.cases_of(&truths(), 0)
+    }
+
+    /// 1,800 to 2,599: the same table for the four opposite truths.
+    pub fn opposite(&self) -> Vec<Case> {
+        self.cases_of(&opposite_truths(), 1_800)
+    }
+
+    fn cases_of(&self, truths: &[Place], first: usize) -> Vec<Case> {
         let mut out = Vec::new();
-        for truth in truths() {
+        for truth in truths.iter().copied() {
             for mass in self.masses() {
                 for angles in &self.entries.programmes {
                     for side in [1.0, -1.0] {
-                        out.push(Case { number: out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127 });
+                        out.push(Case { number: first + out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127 });
                     }
                 }
             }
@@ -172,6 +195,15 @@ impl ClosedWorld {
             Errors::All => self.sensors,
             Errors::NoAttitude => Sensors { gyro_bias: 0.0, gyro_walk: 0.0, ..self.sensors },
             Errors::None => Sensors::PERFECT,
+            // of these only how the accelerometers read is used
+            Errors::Filtered { .. } => Sensors { reader: self.sensors.reader, ..Sensors::PERFECT },
+        }
+    }
+
+    fn navigation_of(&self, c: &Case) -> Option<Navigation> {
+        match c.errors {
+            Errors::Filtered { loose, outage } => Some(Navigation { unit: self.unit, attitude: if loose { ATTITUDE_REPORT_ONLY } else { ATTITUDE }, outage, fastest: fastest(c.limit) }),
+            _ => None,
         }
     }
 
@@ -191,7 +223,7 @@ impl ClosedWorld {
             onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
             truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,
             goal: Goal::Point(corridor.along(&e.landing)), corridor, side: c.side, lateral: c.lateral, learning: c.learning, filter: FILTER,
-            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning, rules: c.rules,
+            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning, rules: c.rules, navigation: self.navigation_of(c),
         }))
     }
 
@@ -224,6 +256,38 @@ impl ClosedWorld {
         }
     }
 
+    /// `row` with the way of judging of ruling 127, section 2: what the real
+    /// coefficients reach with the attitude errors that this very flight had.
+    pub fn row_judged(&self, c: &Case) -> Value {
+        let (mut seen, mut given) = (Record::new(self, c), Vec::new());
+        let flown = self.with_mission(c, |m| {
+            let a = m.try_fly_given(&mut seen, &mut Draws::new(m.seed, false), &m.sensors, &mut given)?;
+            let errors: Vec<AttitudeError> = given.iter().map(|g| g.error).collect();
+            let reach = m.try_reach_flown(&errors, a.allowed)?;
+            let mut result = self.arrival(&a);
+            let target = m.corridor.along(&self.entries.landing);
+            let gap = (reach[0] - target).max(target - reach[1]).max(0.0);
+            let now = Reach::of([result["gap_m"]["guidance"].as_f64().unwrap(), gap]).name();
+            result["reach_flown_m"] = json!(reach);
+            result["gap_flown_m"] = json!(gap);
+            result["within_reach_flown"] = json!(now);
+            if result["within_reach"] == "yes" && now != "yes" {
+                let far = (0..=18).map(|i| 5.0 * f64::from(i)).map(|deg| m.try_steady_flown(deg.to_radians(), &errors, a.allowed).map(|s| (deg, self.away(&s)))).collect::<Result<Vec<_>, _>>()?;
+                result["steady_flights_flown"] = json!({ "one_arrives": far.iter().any(|x| x.1 < a.allowed), "bank_deg_and_distance_m": far });
+            }
+            Ok::<_, InputError>(result)
+        });
+        match flown.and_then(|x| x) {
+            Ok(result) => json!({ "case": self.label(c), "result": result, "along": seen.json() }),
+            Err(e) => json!({ "case": self.label(c), "error": format!("{e:?}") }),
+        }
+    }
+
+    /// From the landing place on the ground [m].
+    fn away(&self, s: &State3) -> f64 {
+        s.r.normalize().cross(&self.entries.landing.normalize()).norm().asin() * WGS84_A
+    }
+
     /// Ruling 127, section 5 item 2: the orders of the flight with the usual step
     /// given to one with half of it, and to one with the same step, which has to
     /// be the flight itself.
@@ -251,8 +315,7 @@ impl ClosedWorld {
     fn steady(&self, c: &Case, allowed: f64) -> Value {
         match self.with_mission(c, |m| m.try_steady_ends(allowed)).and_then(|x| x) {
             Ok(ends) => {
-                let far = |s: &starship_core::gnc::entry3d::State3| s.r.normalize().cross(&self.entries.landing.normalize()).norm().asin() * WGS84_A;
-                let all: Vec<_> = ends.iter().map(|(deg, s)| (*deg, far(s))).collect();
+                let all: Vec<_> = ends.iter().map(|(deg, s)| (*deg, self.away(s))).collect();
                 json!({ "bank_deg_and_distance_m": all, "one_arrives": all.iter().any(|x| x.1 < allowed) })
             }
             Err(e) => json!({ "error": format!("{e:?}") }),
@@ -354,6 +417,10 @@ struct Record<'a> {
     full_cycles: u32,
     cycles: u32,
     errors: [f64; 3],
+    /// Largest of the angle of attack, the bank and the whole attitude [deg] where the air is dense
+    /// enough to learn, and of the position [m].
+    dense_errors: [f64; 3],
+    position_error: f64,
     fastest: [f64; 2],
     past_last_angle: f64,
     carried: f64,
@@ -370,7 +437,7 @@ impl<'a> Record<'a> {
         } else {
             world.check.iter().filter(|(k, _)| k.number == c.number).flat_map(|(_, a)| a).collect()
         };
-        Self { world, body, air: &world.entries.truth, parts, angles: c.angles, bands: [None; 4], normal: [1.0; 2], axial: [0.0; 2], unlearned_cycles: 0, full_cycles: 0, cycles: 0, errors: [0.0; 3], fastest: [0.0; 2], past_last_angle: 0.0, carried: 0.0, peak_pressure: 0.0, peak_load: 0.0 }
+        Self { world, body, air: &world.entries.truth, parts, angles: c.angles, bands: [None; 4], normal: [1.0; 2], axial: [0.0; 2], unlearned_cycles: 0, full_cycles: 0, cycles: 0, errors: [0.0; 3], dense_errors: [0.0; 3], position_error: 0.0, fastest: [0.0; 2], past_last_angle: 0.0, carried: 0.0, peak_pressure: 0.0, peak_load: 0.0 }
     }
 
     /// Ends of the centre of pressure [m] at every angle between the ordered and
@@ -399,7 +466,7 @@ impl<'a> Record<'a> {
             "band": name, "turning_over_q_S_m": named(&b.turning), "turning_N_m": named(&b.turning_newton), "body_over_q_S_m": b.body.json(), "needed_pitch_over_q_S_m": b.needed.json() }))).collect();
         json!({ "bands": bands, "arrangements": self.parts.len(), "normal_factor": self.normal, "axial_difference": self.axial, "normal_factor_unusual": self.normal[0] < UNUSUAL[0] || self.normal[1] > UNUSUAL[1],
             "time_without_learning_s": 2 * self.unlearned_cycles, "time_at_full_scale_s": 2 * self.full_cycles, "cycles": self.cycles,
-            "largest_attitude_error_deg": { "alpha": self.errors[0], "bank": self.errors[1], "sideslip_not_simulated": self.errors[2] }, "largest_angle_past_the_tables_deg": self.past_last_angle,
+            "largest_attitude_error_deg": { "alpha": self.errors[0], "bank": self.errors[1], "sideslip_not_simulated": self.errors[2] }, "largest_attitude_error_while_learning_deg": { "alpha": self.dense_errors[0], "bank": self.dense_errors[1], "whole": self.dense_errors[2] }, "largest_position_error_m": self.position_error, "largest_angle_past_the_tables_deg": self.past_last_angle,
             "fastest_deg_s": { "alpha": self.fastest[0], "bank": self.fastest[1], "velocity_in_space": self.carried }, "peak_dynamic_pressure_Pa": self.peak_pressure, "peak_aerodynamic_acceleration_m_s2": self.peak_load })
     }
 }
@@ -418,6 +485,12 @@ impl Watch for Record<'_> {
         grow(&mut self.errors[0], m.alpha_error);
         grow(&mut self.errors[1], m.bank_error.to_degrees());
         grow(&mut self.errors[2], m.sideslip);
+        grow(&mut self.position_error, m.position_error);
+        if m.learned {
+            grow(&mut self.dense_errors[0], m.alpha_error);
+            grow(&mut self.dense_errors[1], m.bank_error.to_degrees());
+            grow(&mut self.dense_errors[2], m.attitude_error);
+        }
     }
 
     fn seen(&mut self, s: &Seen) {
