@@ -151,7 +151,7 @@ fn at_vacuum_thrust(engine: &L0Table, vacuum: f64, pressure: f64) -> Result<f64,
             return Ok(engine.mdot[end] / engine.thrust_vac[end] * vacuum);
         }
     }
-    let throttle = engine.throttle_for(vacuum - pressure * engine.exit_area, pressure);
+    let throttle = engine.try_throttle_for(vacuum - pressure * engine.exit_area, pressure)?;
     engine.eval(throttle, pressure).map(|f| f.1).ok_or(InputError::OutOfDomain("throttle"))
 }
 

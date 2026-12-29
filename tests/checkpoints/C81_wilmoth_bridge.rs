@@ -15,7 +15,10 @@
 //! absolute (set before running); a bridge with log10 in place of ln, or
 //! without the √π, fed to the same check must fail it.
 
-use starship_core::aero::rarefied::{bridge, Bridge};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::bridge;
+use starship_core::aero::rarefied::Bridge;
 #[path = "../support/gates.rs"]
 mod gates;
 

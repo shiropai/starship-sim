@@ -1,0 +1,38 @@
+# Protected files and tests change only with a review
+# (docs/decisions/0010-automatic-checks.md). Runs the rules of the base branch, so a
+# pull request cannot loosen the check that judges it. A push to main is judged by
+# the rules of the commit before it.
+name: Guard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: guard (protected files)
+    runs-on: ubuntu-latest
+    env:
+      BASE: ${{ github.event_name == 'push' && github.event.before || format('origin/{0}', github.base_ref) }}
+      HEAD: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.head.sha }}
+      HOW: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          mkdir "$RUNNER_TEMP/rules"
+          from="$BASE"
+          # Only the pull request that adds the guard finds none on the base.
+          git cat-file -e "$BASE:tools/guard/guard.mjs" 2>/dev/null || from="$HEAD"
+          git archive "$from" tools/guard | tar -x -C "$RUNNER_TEMP/rules"
+          node "$RUNNER_TEMP/rules/tools/guard/guard.mjs" "$BASE" "$HEAD" "$HOW"

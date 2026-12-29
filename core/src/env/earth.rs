@@ -278,7 +278,7 @@ pub const WGS84_M: f64 = 0.00344978650684;
 
 /// Normal gravity γ [m/s²] on the ellipsoid at geodetic latitude `lat` [rad]:
 /// Somigliana's closed formula, TR8350.2 eq. (4-1), p. 4-1.
-pub fn normal_gravity(lat: f64) -> f64 {
+pub(crate) fn normal_gravity(lat: f64) -> f64 {
     let s2 = math::sin(lat) * math::sin(lat);
     WGS84_GAMMA_E * (1.0 + WGS84_K * s2) / (1.0 - wgs84_e2() * s2).sqrt()
 }
@@ -293,7 +293,7 @@ pub fn normal_gravity(lat: f64) -> f64 {
 /// The series is taken from sea level; the undulation (tens of metres) changes
 /// γ by 1e-5. The first term left out is of order z⁴/a³: 0.02 m at 46 km, 1 m
 /// at 120 km.
-pub fn geopotential_height(z: f64, lat: f64) -> f64 {
+pub(crate) fn geopotential_height(z: f64, lat: f64) -> f64 {
     let s2 = math::sin(lat) * math::sin(lat);
     let f = 1.0 / WGS84_INV_F;
     let x = z / WGS84_A;
@@ -303,9 +303,42 @@ pub fn geopotential_height(z: f64, lat: f64) -> f64 {
 /// Height above mean sea level [m] of geopotential height `h` [m'] at `lat`:
 /// `geopotential_height` inverted by Newton's method (the slope is γ/g₀ within
 /// 4 % up to 120 km, so the error shrinks by 25 or more per iteration).
-pub fn geometric_height(h: f64, lat: f64) -> f64 {
+pub(crate) fn geometric_height(h: f64, lat: f64) -> f64 {
     let slope = normal_gravity(lat) / G0;
     (0..INVERSE_ITERATIONS).fold(h / slope, |z, _| z + (h - geopotential_height(z, lat)) / slope)
+}
+
+fn check_latitude(lat: f64) -> Result<(), InputError> {
+    finite("lat", lat)?;
+    if lat.abs() <= core::f64::consts::FRAC_PI_2 { Ok(()) } else { Err(InputError::OutOfDomain("lat")) }
+}
+
+/// Range the series of [`geopotential_height`] and its inverse are stated for [m].
+const HEIGHT_SERIES_LIMIT: f64 = 120e3;
+
+fn check_height(name: &'static str, x: f64) -> Result<(), InputError> {
+    finite(name, x)?;
+    if x.abs() <= HEIGHT_SERIES_LIMIT { Ok(()) } else { Err(InputError::OutOfDomain(name)) }
+}
+
+/// Checked [`normal_gravity`]: |lat| ≤ π/2.
+pub fn try_normal_gravity(lat: f64) -> Result<f64, InputError> {
+    check_latitude(lat)?;
+    Ok(normal_gravity(lat))
+}
+
+/// Checked [`geopotential_height`].
+pub fn try_geopotential_height(z: f64, lat: f64) -> Result<f64, InputError> {
+    check_height("z", z)?;
+    check_latitude(lat)?;
+    Ok(geopotential_height(z, lat))
+}
+
+/// Checked [`geometric_height`].
+pub fn try_geometric_height(h: f64, lat: f64) -> Result<f64, InputError> {
+    check_height("h", h)?;
+    check_latitude(lat)?;
+    Ok(geometric_height(h, lat))
 }
 
 /// 120 km × 0.04^14 is far below the rounding of a height in metres.

@@ -310,6 +310,18 @@ name = "C93_conduction_alloc"
 path = "../tests/checkpoints/C93_conduction_alloc.rs"
 
 [[test]]
+name = "C113_engine_checks"
+path = "../tests/checkpoints/C113_engine_checks.rs"
+
+[[test]]
+name = "C113_visible_failures"
+path = "../tests/checkpoints/C113_visible_failures.rs"
+
+[[test]]
+name = "C113_inventory"
+path = "../tests/checkpoints/C113_inventory.rs"
+
+[[test]]
 name = "C113_input_checks"
 path = "../tests/checkpoints/C113_input_checks.rs"
 
@@ -318,16 +330,8 @@ name = "C113_flight_checks"
 path = "../tests/checkpoints/C113_flight_checks.rs"
 
 [[test]]
-name = "C113_env_tower_checks"
-path = "../tests/checkpoints/C113_env_tower_checks.rs"
-
-[[test]]
 name = "C102_gnss_sensitivity"
 path = "../tests/checkpoints/C102_gnss_sensitivity.rs"
-
-[[test]]
-name = "C113_thermo_sensor_vehicle_checks"
-path = "../tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs"
 
 [[test]]
 name = "C108_transition_catalytic"
@@ -348,10 +352,6 @@ path = "../tests/checkpoints/C137_ins_ekf.rs"
 [[test]]
 name = "C105_wind_turbulence"
 path = "../tests/checkpoints/C105_wind_turbulence.rs"
-
-[[test]]
-name = "C113_stagnation_checks"
-path = "../tests/checkpoints/C113_stagnation_checks.rs"
 
 [[test]]
 name = "C76_allen_eggers_reference"
@@ -576,3 +576,27 @@ path = "../tests/checkpoints/C139_sensor_faults.rs"
 [[test]]
 name = "C131_rarefied_moment"
 path = "../tests/checkpoints/C131_rarefied_moment.rs"
+
+[[test]]
+name = "C128_contact"
+path = "../tests/checkpoints/C128_contact.rs"
+
+[[test]]
+name = "C111_margins"
+path = "../tests/checkpoints/C111_margins.rs"
+
+[[test]]
+name = "C132_tps"
+path = "../tests/checkpoints/C132_tps.rs"
+
+[[test]]
+name = "C132_li900_keff"
+path = "../tests/checkpoints/C132_li900_keff.rs"
+
+[[test]]
+name = "C132_sts1_bp1801"
+path = "../tests/checkpoints/C132_sts1_bp1801.rs"
+
+[[test]]
+name = "C119_rocketpy"
+path = "../tests/checkpoints/C119_rocketpy.rs"

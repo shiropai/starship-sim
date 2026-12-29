@@ -39,7 +39,7 @@ use ascent_wind::{classical, envelope, envelope_environment, gust, gust_bases, s
 use booster_stage::LIFTOFF_JD;
 use made_up_stack::{setup, FULL, RAD, TURN};
 use starship_core::check::InputError;
-use starship_core::env::wind::{classical_amplitude, classical_gust, turbulence_at};
+use starship_core::env::wind::{classical_amplitude, try_classical_gust, try_turbulence_at};
 use starship_core::mission::ascent::Ascent;
 use starship_core::mission::attitude_flight::{Reference, Setup};
 use starship_core::mission::gravity_turn::{try_solve_tip, try_to_cutoff};
@@ -93,7 +93,7 @@ fn gust_is_the_one_of_the_report() {
             for h in 0..=(thickness as i32 + 20) {
                 let h = base - 10.0 + f64::from(h);
                 let got = shape.try_at(h + 2.0).unwrap();
-                let wanted = classical_gust(&g, amplitude, base, thickness, h);
+                let wanted = try_classical_gust(&g, amplitude, base, thickness, h).unwrap();
                 assert!((got.norm() - wanted).abs() < 0.01 * amplitude, "base {base}, {thickness} m, {h}: {} {wanted}", got.norm());
                 assert!(wanted == 0.0 || (got.x.atan2(got.y) - 0.5).abs() < 1e-9);
             }
@@ -142,7 +142,7 @@ fn turbulence_has_the_strength_of_the_table() {
         let field = turbulence(seed, 0.0);
         for i in 0..80 {
             let h = 2_000.0 + 100.0 * f64::from(i);
-            let sigma = turbulence_at(&rows, h).unwrap().sigma;
+            let sigma = try_turbulence_at(&rows, h).unwrap().sigma;
             for k in 0..3 {
                 let x = field[k].try_at(h).unwrap()[k] / sigma[k];
                 sums[k] += x;

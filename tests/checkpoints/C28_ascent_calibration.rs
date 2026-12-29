@@ -35,17 +35,20 @@
 //! Pass (report-only stage): the model and fits run and the report
 //! data/reports/c28_calibration.json is current (UPDATE_C28=1 regenerates).
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{geopotential_height, normal_gravity};
 #[path = "../support/bounded_fit.rs"]
 mod bounded_fit;
 use bounded_fit::{normal_matrix, root_mean_square, solve, sum_of_squares, Bounds, Fit};
 use serde_yaml::Value;
-use starship_core::env::earth::{geopotential_height, normal_gravity, wgs84_f, WGS84_A, WGS84_M};
+use starship_core::env::earth::{wgs84_f, WGS84_A, WGS84_M};
 use starship_core::env::us1976::{at_geometric, P0};
 use starship_core::raptor::l0::L0Table;
 use starship_core::raptor::l1::{design_turbines, L1Params};
 
 /// Normal gravity [m/s²] at height `h` [m] and geodetic latitude `lat` [rad]:
-/// TR8350.2 eq. (4-3), the integrand of `env::earth::geopotential_height`.
+/// TR8350.2 eq. (4-3), the integrand of `unwrapped::geopotential_height`.
 fn gravity(lat: f64, h: f64) -> f64 {
     let (f, x) = (wgs84_f(), h / WGS84_A);
     normal_gravity(lat) * (1.0 - 2.0 * (1.0 + f + WGS84_M - 2.0 * f * lat.sin().powi(2)) * x + 3.0 * x * x)

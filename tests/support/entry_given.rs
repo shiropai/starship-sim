@@ -49,7 +49,7 @@ impl Air {
         let rows = (0..=TABLE_TOP_M)
             .map(|h| {
                 let a = at(h as f64);
-                [a.density.ln(), us1976::speed_of_sound(a.temperature), us1976::viscosity(a.temperature)]
+                [a.density.ln(), us1976::speed_of_sound(a.temperature), us1976::try_viscosity(a.temperature).unwrap()]
             })
             .collect();
         let mut out = Self { rows, cp: Vec::new(), gas: equilibrium_air(), at: Box::new(at) };
@@ -60,7 +60,7 @@ impl Air {
     /// Mean free path [m].
     pub fn free_path(&self, h: f64) -> f64 {
         let a = (self.at)(h);
-        us1976::mean_free_path(a.temperature, a.density * us1976::R_STAR * a.temperature / us1976::m0())
+        us1976::try_mean_free_path(a.temperature, a.density * us1976::R_STAR * a.temperature / us1976::m0()).unwrap()
     }
 
     pub fn cp_directly(&self, h: f64, speed: f64) -> Result<f64, InputError> {

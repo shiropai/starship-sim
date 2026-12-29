@@ -16,10 +16,12 @@
 //! (mean free path) and Table III (dynamic viscosity), geometric-altitude
 //! pages. Page numbers are printed report pages, PDF pages in brackets.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use starship_core::env::dispersion::{
     fairing_weight, try_faired, AtmosphereConfig, CvRow, NominalAtmosphere, TrueAtmosphere, FAIR_LOWER_M, FAIR_UPPER_M,
 };
-use starship_core::env::nrlmsise00::{gtd7, Input, SpaceWeather, Switches};
+use unwrapped::nrlmsise00::{gtd7, Input, SpaceWeather, Switches};
 use starship_core::env::us1976::{self, try_at_geometric, try_mean_free_path, try_viscosity};
 
 fn yaml(path: &str) -> serde_yaml::Value {

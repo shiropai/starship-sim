@@ -88,7 +88,7 @@ fn without_air_force_and_control_it_is_the_flight_of_c112() {
         plain = same
             .try_step(t, &plain, 0.02, |_, s, air| {
                 let thrust = held * s.m + same.stage.try_axial_force(air)?;
-                let throttle = same.stage.engine.throttle_for(thrust / f64::from(engine_count()), air.at.pressure);
+                let throttle = same.stage.engine.try_throttle_for(thrust / f64::from(engine_count()), air.at.pressure)?;
                 Ok(Command { axis, throttle, engines: engine_count() })
             })
             .unwrap();

@@ -4,7 +4,9 @@
 //! (raptor.family.nozzle_area_ratio_booster, source S3). The γ values are a
 //! test sweep; the engine's real γ comes from the combustion table (C23).
 
-use starship_core::raptor::nozzle::{area_ratio, mach_from_area_ratio, pressure_ratio, temperature_ratio, thrust_coefficient};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{area_ratio, mach_from_area_ratio, pressure_ratio, temperature_ratio, thrust_coefficient};
 #[path = "../support/gates.rs"]
 mod gates;
 

@@ -11,11 +11,19 @@
 //! at least threefold when the panel size is halved; no rotation bit for bit.
 
 use nalgebra::Vector3;
-use starship_core::aero::flapped_body::{loads, loads_turning, Blocker, Loads, Revolution};
+use starship_core::aero::flapped_body::{try_loads, try_loads_turning, Blocker, Loads, Revolution};
 use starship_core::aero::newtonian::Panel;
 use std::f64::consts::PI;
 
 type V3 = Vector3<f64>;
+
+fn loads(panels: &[Panel], blockers: &[Blocker], v: &V3, centre: &V3) -> Loads {
+    try_loads(panels, blockers, v, centre).unwrap()
+}
+
+fn loads_turning(panels: &[Panel], blockers: &[Blocker], v: &V3, turn: &V3, centre: &V3) -> Loads {
+    try_loads_turning(panels, blockers, v, turn, centre).unwrap()
+}
 type Program = dyn Fn(&[Panel], &V3, &V3, &V3) -> Loads;
 
 const TOL: f64 = 2e-3; // relative, the tolerance of C107_panel_checks

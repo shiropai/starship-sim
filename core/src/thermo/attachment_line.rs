@@ -18,7 +18,7 @@
 //! 【推導】, the enthalpy form of the usual T*. Onset values: NASA
 //! TM-1998-112224 section 1.3.2, pp. 11–12.
 
-use crate::check::{finite_result, non_negative, positive, InputError};
+use crate::check::{finite_all, finite_result, non_negative, positive, InputError};
 use crate::math::{cos, log10, pow, sin};
 use crate::thermo::stagnation::{try_radiative_equilibrium_flux, try_tauber_swept_cylinder};
 
@@ -275,12 +275,17 @@ impl WindwardLine {
     /// Heat flux [W/m²] when the line is turbulent from R̄* ≥ `onset` on. The
     /// formula gives 0 without sweep, which TR R-104 p. 7 calls "not
     /// physically realistic", so the laminar value is the lower limit.
-    pub fn flux(&self, onset: f64, reference: Reference) -> f64 {
+    /// `onset` ≥ 0; infinity is a line that never turns turbulent.
+    pub fn try_flux(&self, onset: f64, reference: Reference) -> Result<f64, InputError> {
+        if !(onset >= 0.0) {
+            return Err(InputError::OutOfDomain("onset"));
+        }
         let turbulent = match reference {
             Reference::Wall => self.turbulent_wall.flux,
             Reference::Edge => self.turbulent_edge.flux,
         };
-        if self.r_star >= onset { self.laminar.flux.max(turbulent) } else { self.laminar.flux }
+        finite_all("windward line", [&self.r_star, &self.laminar.flux, &turbulent])?;
+        Ok(if self.r_star >= onset { self.laminar.flux.max(turbulent) } else { self.laminar.flux })
     }
 }
 

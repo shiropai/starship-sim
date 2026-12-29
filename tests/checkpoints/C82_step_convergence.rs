@@ -14,9 +14,11 @@
 //! error is below the round-off floor at every step tried and is reported as
 //! such. data/reports/convergence_steps.json is current.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::accel;
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::earth::{geodetic_to_ecef, Geodetic, EGM2008_GM, WGS84_A};
-use starship_core::env::gravity::accel;
 use starship_core::gnc::ascent::{try_frame, try_initial_guess, try_predict, try_solve_at_height, try_target_plane_normal, State, Target, Vehicle};
 use starship_core::physics::{try_derivative, try_rk4_step, BodyState, Loads};
 

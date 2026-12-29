@@ -69,7 +69,7 @@ pub fn correct<E>(f: &impl Fn(&[f64]) -> Result<Vec<f64>, E>, y_ref: &[f64], c: 
         rhs.push(-(0..y.len()).map(|k| c[k] * (y[k] - y_ref[k])).sum::<f64>());
         let dx = lin_solve(a, rhs)?;
         y.iter_mut().zip(&dx).for_each(|(a, b)| *a += b);
-        if dx.iter().fold(0.0f64, |m, x| m.max(x.abs())) < 1e-11 {
+        if dx.iter().all(|x| x.abs() < 1e-11) {
             return Some(y);
         }
     }
@@ -106,7 +106,7 @@ pub fn follow<E>(
                 break;
             }
             ds *= 0.5;
-            if ds < 1e-9 {
+            if !(ds >= 1e-9) {
                 return false;
             }
         }

@@ -318,7 +318,7 @@ impl Setup {
         let running = if after { self.programme.engines_after_meco } else { self.engine_count };
         let throttle = match self.programme.throttle {
             ThrottleLaw::Full => stage.engine.throttle[stage.engine.throttle.len() - 1],
-            ThrottleLaw::HoldAcceleration(a) => stage.engine.throttle_for((a * s.m + stage.try_axial_force(air)?) / f64::from(running), air.at.pressure),
+            ThrottleLaw::HoldAcceleration(a) => stage.engine.try_throttle_for((a * s.m + stage.try_axial_force(air)?) / f64::from(running), air.at.pressure)?,
         };
         let (each, _) = stage.engine.eval(throttle, air.at.pressure).ok_or(InputError::OutOfDomain("throttle"))?;
         let (swinging, roll_arm) = if after { (g.engines_after_meco, g.roll_arm_after_meco) } else { (g.engines, g.roll_arm) };

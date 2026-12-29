@@ -10,7 +10,9 @@
 //! 0.05 %. Counterexample: the earlier conversion of the Table 3-14 extremes,
 //! max(|max|, |min|)/3, differs from Table 3-15 and is rejected.
 
-use starship_core::env::dispersion::{sigma_rel, CvRow};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::dispersion::{sigma_rel, CvRow};
 
 fn yaml(p: &str) -> serde_yaml::Value {
     serde_yaml::from_str(&std::fs::read_to_string(format!("{}/../{p}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap()

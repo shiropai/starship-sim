@@ -63,6 +63,8 @@ impl Programme {
     /// Commanded angle above the horizontal [rad] at Earth-relative `speed`
     /// [m/s]. `clear_speed` is the speed at tower clearance, None before it.
     pub fn try_pitch(&self, speed: f64, clear_speed: Option<f64>) -> Result<f64, InputError> {
+        finite("speed", speed)?;
+        finite("clear_speed", clear_speed.unwrap_or(0.0))?;
         let speeds = &self.pitch.axes[0];
         let (first, last) = (speeds[0], speeds[speeds.len() - 1]);
         let Some(clear) = clear_speed else { return Ok(FRAC_PI_2) };

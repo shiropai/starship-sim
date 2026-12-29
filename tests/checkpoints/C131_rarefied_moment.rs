@@ -19,8 +19,11 @@
 //! Free molecular uses `rarefied::fm_panel` with no panel shading (the body
 //! is convex); a Starship result would carry "未計遮蔽，只報告".
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::bridge;
 use nalgebra::Vector3;
-use starship_core::aero::rarefied::{bridge, Bridge};
+use starship_core::aero::rarefied::Bridge;
 use starship_core::aero::rarefied_moment::{try_bridged, try_limit_loads, try_sine_squared_weight, SphereCone};
 use starship_core::check::InputError;
 use std::f64::consts::PI;
@@ -195,7 +198,7 @@ fn c131_free_molecular_limit_checks() {
     // Axisymmetric at α = 0: no side force, no pitching moment.
     assert!(l.force_fm.y.abs() < 1e-10 && l.force_fm.z.abs() < 1e-10 && l.moment_fm.y.abs() < 1e-10);
     assert!(l.force_fm.x > 0.0 && l.force_cont.x > 0.0);
-    let sphere = starship_core::aero::newtonian::sphere(1.0, 200, 200);
+    let sphere = unwrapped::sphere(1.0, 200, 200);
     let ls = try_limit_loads(&sphere, &v, &V3::zeros(), 30.0, 1.0, 30.0, 1.4).unwrap();
     let cd = ls.force_fm.x / PI;
     let limit = 2.0 + 2.0 * PI.sqrt() / 3.0 / 30.0;

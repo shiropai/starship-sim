@@ -57,9 +57,11 @@
 
 #[path = "../support/nose_shape.rs"]
 mod nose_shape;
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use nose_shape::*;
 use serde_json::{json, Value};
-use starship_core::env::us1976::viscosity;
+use unwrapped::us1976::viscosity;
 use starship_core::thermo::attachment_line::{AirProperties, AirRow, EquilibriumAir};
 use starship_core::thermo::nose_stagnation::*;
 use starship_core::thermo::stagnation::{SUTTON_GRAVES_K_AIR, TAUBER_SWEPT_CYL_C};

@@ -23,10 +23,13 @@
 //! (review S2-1); that derivation is checked in C47. The gate (ṁ) does not
 //! depend on CF, so C26 stays an independent hold-out.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::mach_from_area_ratio;
 use serde_yaml::Value;
 use starship_core::env::us1976::P0;
 use starship_core::raptor::l1::{thrust_chamber, L1Params};
-use starship_core::raptor::nozzle::{chamber_gamma, mach_from_area_ratio};
+use starship_core::raptor::nozzle::chamber_gamma;
 
 fn vehicle() -> Value {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/vehicle.yaml")).unwrap();

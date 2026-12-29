@@ -12,7 +12,9 @@
 //! REAL*4 number, 1.17549435e-38. This is the reference's number format, not a
 //! looser tolerance: no REAL*4 computation can print anything but 0 there.
 
-use starship_core::env::nrlmsise00::{gtd7, Input, Output, Switches};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::nrlmsise00::{gtd7, Input, Output, Switches};
 
 const OUT: &str = include_str!("../../data/reference/nrlmsise00/nrlmsise00_output.txt");
 
@@ -133,7 +135,7 @@ fn c10_cases_16_17_ap_history_mode() {
         .collect();
     let mut sv = [1.0; 25];
     sv[8] = -1.0; // DATA SW/8*1.,-1.,16*1./
-    let sw = Switches::from_sv(&sv);
+    let sw = Switches::try_from_sv(&sv).unwrap();
     let c = &driver_cases()[0];
     let aph = [100.0; 7];
     for (k, alt) in [(15usize, 400.0), (16, 100.0)] {

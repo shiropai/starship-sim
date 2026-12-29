@@ -56,7 +56,7 @@ pub fn heating(air: &EquilibriumAir, ship: &Ship, eps: f64, height: f64, rho: f6
     for (i, onset) in ONSETS.into_iter().enumerate() {
         for (j, reference) in REFERENCES.into_iter().enumerate() {
             let cold = try_turbulent_flux(air, &line.edge, COLD_WALL, reference).unwrap();
-            heat[1 + 2 * i + j] = line.flux(onset, reference);
+            heat[1 + 2 * i + j] = line.try_flux(onset, reference).unwrap();
             heat[8 + 2 * i + j] = if line.r_star >= onset { cold_laminar.max(cold) } else { cold_laminar };
         }
     }

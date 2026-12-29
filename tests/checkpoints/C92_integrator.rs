@@ -18,10 +18,13 @@
 //! Oscillator, top, grazing-contact and contact parameters are test inputs.
 
 use nalgebra::{Matrix3, Quaternion, Vector3};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::contact_signature;
 use starship_core::determinism::{determinism_hash, try_determinism_hash};
 use starship_core::bench::CoastStep;
 use starship_core::physics::{
-    contact_gaps, contact_signature, hermite_dip, plane_contact, try_derivative, try_rk4_step, try_rk4_substeps, try_rk4_substeps_events, BodyDeriv, BodyState, ContactParams, InputError, Loads, Plane,
+    contact_gaps, hermite_dip, plane_contact, try_derivative, try_rk4_step, try_rk4_substeps, try_rk4_substeps_events, BodyDeriv, BodyState, ContactParams, InputError, Loads, Plane,
 };
 use starship_core::PHYSICS_DT;
 

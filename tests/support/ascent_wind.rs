@@ -9,7 +9,7 @@ use super::booster_stage::{parts, read};
 use nalgebra::Vector3;
 use starship_core::aero::table::CoeffTable;
 use starship_core::env::flight::FlightEnvironment;
-use starship_core::env::wind::{classical_amplitude, classical_gust, try_turbulence_at, ClassicalGust, DrydenGenerator, Era5Level, TurbulenceRow};
+use starship_core::env::wind::{classical_amplitude, try_classical_gust, try_turbulence_at, ClassicalGust, DrydenGenerator, Era5Level, TurbulenceRow};
 use starship_core::mission::attitude_flight::GustShape;
 
 pub const ENVELOPE_FLAG: &str = "monthly maximum of the wind-speed percentile, USM00072250; unexplained systematic difference to NCEI";
@@ -97,7 +97,7 @@ pub fn gust(base: f64, thickness: f64, ground: f64, towards: f64) -> GustShape {
     let edge = |from: f64| (0..=EDGE_POINTS).map(move |i| from + g.edge_m * i as f64 / EDGE_POINTS as f64);
     let mut heights: Vec<f64> = edge(base).chain(edge(base + thickness - g.edge_m)).collect();
     heights.dedup();
-    let speeds = heights.iter().map(|h| classical_gust(&g, amplitude, base, thickness, *h)).collect();
+    let speeds = heights.iter().map(|h| try_classical_gust(&g, amplitude, base, thickness, *h).unwrap()).collect();
     GustShape { speed: CoeffTable::new(vec![heights.iter().map(|h| h + ground).collect()], speeds), direction: Vector3::new(towards.sin(), towards.cos(), 0.0) }
 }
 

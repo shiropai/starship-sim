@@ -29,7 +29,7 @@
 use super::flapped_body::Revolution;
 use super::newtonian::{cp_max, panel_cp, Panel};
 use super::rarefied::fm_panel;
-use crate::check::{finite, positive, InputError};
+use crate::check::{finite, finite_result, non_negative, positive, InputError};
 use crate::math::{cos, log10, sin};
 use nalgebra::Vector3;
 
@@ -130,6 +130,7 @@ pub fn try_limit_loads(panels: &[Panel], v_hat: &V3, about: &V3, s: f64, tau: f6
     if !((v_hat.norm() - 1.0).abs() < 1.0e-9) || panels.is_empty() {
         return Err(InputError::OutOfDomain("v_hat must be a unit vector and panels non-empty"));
     }
+    panels.iter().try_for_each(|p| non_negative("panel area", p.area))?;
     let cpm = cp_max(mach, gamma);
     let mut l = LimitLoads { force_fm: V3::zeros(), moment_fm: V3::zeros(), force_cont: V3::zeros(), moment_cont: V3::zeros() };
     for p in panels {
@@ -186,5 +187,7 @@ pub fn try_bridged(c_cont: f64, c_fm: f64, w: f64) -> Result<f64, InputError> {
     if !(0.0..=1.0).contains(&w) {
         return Err(InputError::OutOfDomain("bridging weight outside [0, 1]"));
     }
-    Ok(c_cont + (c_fm - c_cont) * w)
+    let c = c_cont + (c_fm - c_cont) * w;
+    finite_result("bridged coefficient", [&c])?;
+    Ok(c)
 }

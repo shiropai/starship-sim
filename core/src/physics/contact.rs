@@ -155,7 +155,7 @@ fn plane_contact_unchecked(s: &BodyState, points: &[Vector3<f64>], plane: &Plane
 
 /// Bit i is set when contact point i is pushing (penetrating with F_n > 0).
 /// Supports up to 64 points per call.
-pub fn contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> u64 {
+pub(crate) fn contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> u64 {
     let view = BodyFramePlane::new(s, plane);
     let mut sig = 0u64;
     for (i, b) in points.iter().enumerate().take(64) {
@@ -169,6 +169,13 @@ pub fn contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, 
         }
     }
     sig
+}
+
+/// Checked [`contact_signature`]: the same inputs as [`plane_contact`]. A state
+/// that is not a number would look like no contact.
+pub fn try_contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> Result<u64, InputError> {
+    check_contact(s, points, plane, p)?;
+    Ok(contact_signature(s, points, plane, p))
 }
 
 /// Per contact point, the separation from the plane g = n·p − d0 (> 0 apart)

@@ -16,8 +16,10 @@
 //! interpolator (weights of the two cell ends swapped) fed to the same check
 //! must fail it.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{newton_force_over_q as force_over_q, sphere};
 use nalgebra::Vector3;
-use starship_core::aero::newtonian::{force_over_q, sphere};
 use starship_core::aero::table::CoeffTable;
 #[path = "../support/gates.rs"]
 mod gates;

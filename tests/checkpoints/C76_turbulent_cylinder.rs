@@ -43,8 +43,10 @@
 //! viscosity, because the edge temperature of TR R-104 at 60° (165 K) is below
 //! the 200 K where the CEA table starts.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use serde_json::{json, Value};
-use starship_core::env::us1976::viscosity;
+use unwrapped::us1976::viscosity;
 use starship_core::gnc::InputError;
 use starship_core::thermo::attachment_line::*;
 
@@ -321,10 +323,10 @@ fn c76_equilibrium_wall_radiates_what_it_receives() {
     }
     let line = try_windward_line(&air, &STREAM, 1e-4, EMISSIVITY, WALLS).unwrap();
     for reference in REFERENCES {
-        let q = [f64::INFINITY, ONSET_SMOOTH, ONSET_DISTURBED, 0.0].map(|onset| line.flux(onset, reference));
+        let q = [f64::INFINITY, ONSET_SMOOTH, ONSET_DISTURBED, 0.0].map(|onset| line.try_flux(onset, reference).unwrap());
         assert_eq!(q[0], line.laminar.flux);
         assert!(q.windows(2).all(|w| w[0] <= w[1]));
-        assert_eq!(line.flux(line.r_star, reference), q[3], "onset is included");
+        assert_eq!(line.try_flux(line.r_star, reference).unwrap(), q[3], "onset is included");
     }
 }
 

@@ -24,7 +24,7 @@ pub struct Part {
 }
 
 /// Inertia of the assembled stack about its CoM (parallel-axis theorem).
-pub fn stack_inertia(parts: &[Part]) -> Matrix3<f64> {
+pub(crate) fn stack_inertia(parts: &[Part]) -> Matrix3<f64> {
     let mut i = Matrix3::zeros();
     for p in parts {
         let d = p.com;
@@ -34,7 +34,7 @@ pub fn stack_inertia(parts: &[Part]) -> Matrix3<f64> {
 }
 
 /// Split `stack` (state of the assembled body) into one state per part.
-pub fn separate(stack: &BodyState, parts: &[Part]) -> Vec<BodyState> {
+pub(crate) fn separate(stack: &BodyState, parts: &[Part]) -> Vec<BodyState> {
     let rot = stack.attitude();
     let w_eci = rot * stack.w;
     parts

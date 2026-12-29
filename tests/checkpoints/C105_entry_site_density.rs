@@ -31,10 +31,12 @@
 
 #[path = "../support/entry_atm.rs"]
 mod entry_atm;
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use entry_atm::{msis_day, site, space_weather};
 use serde_json::{json, Value};
 use starship_core::env::dispersion::{fairing_weight, try_faired, AtmosphereConfig};
-use starship_core::env::nrlmsise00::{gtd7, Input, Switches};
+use unwrapped::nrlmsise00::{gtd7, Input, Switches};
 
 const HEIGHTS_KM: [f64; 3] = [80.0, 100.0, 120.0];
 

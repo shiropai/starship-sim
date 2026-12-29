@@ -11,9 +11,11 @@
 //! s, T_w/T∞, Mach and γ are test inputs; the bridge constants are the
 //! vehicle.yaml values (aerothermo.bridge_*).
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{bridge, bridged_force_over_q as force_over_q, newton_force_over_q as newton, sphere};
 use nalgebra::Vector3;
-use starship_core::aero::newtonian::{force_over_q as newton, sphere};
-use starship_core::aero::rarefied::{bridge, force_over_q, Bridge};
+use starship_core::aero::rarefied::Bridge;
 #[path = "../support/gates.rs"]
 mod gates;
 

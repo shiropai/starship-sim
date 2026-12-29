@@ -400,7 +400,9 @@ pub struct GnssBlackout {
 
 impl GnssBlackout {
     /// Whether a fix taken `t` seconds after entry interface may be used.
-    pub fn available(&self, t: f64) -> bool {
-        !(t >= self.start && t < self.resume)
+    /// NaN would count as "may be used", so all three times must be finite.
+    pub fn try_available(&self, t: f64) -> Result<bool, InputError> {
+        check::finite_all("blackout", [&t, &self.start, &self.resume])?;
+        Ok(!(t >= self.start && t < self.resume))
     }
 }

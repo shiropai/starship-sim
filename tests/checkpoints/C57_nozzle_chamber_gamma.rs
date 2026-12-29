@@ -10,11 +10,14 @@
 //! C24_nozzle_area_mach.rs, [推導]) to ≤ 1e−9 relative in ε, set before
 //! running; an exit Mach found with a broken γ (γ − 1 halved) must fail it.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{area_ratio, mach_from_area_ratio};
 #[path = "C24_nozzle_area_mach.rs"]
 #[allow(dead_code)]
 mod c24;
 use starship_core::raptor::chamber_gamma::{GAMMA_SOURCE, GAMMA_S, OF, PC_BAR};
-use starship_core::raptor::nozzle::{area_ratio, chamber_gamma, mach_from_area_ratio};
+use starship_core::raptor::nozzle::chamber_gamma;
 #[path = "../support/gates.rs"]
 mod gates;
 

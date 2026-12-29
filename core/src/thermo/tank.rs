@@ -54,22 +54,22 @@ pub struct TankState {
 }
 
 impl TankState {
-    pub fn energy(&self, p: &TankProps) -> f64 {
+    pub(crate) fn energy(&self, p: &TankProps) -> f64 {
         self.m_l * p.c_l * (self.t_l - p.t_ref) + self.m_g * (p.c_v * (self.t_g - p.t_ref) + p.latent)
     }
-    pub fn mass(&self) -> f64 {
+    pub(crate) fn mass(&self) -> f64 {
         self.m_l + self.m_g
     }
     /// Ullage volume [m³].
-    pub fn ullage_volume(&self, p: &TankProps) -> f64 {
+    pub(crate) fn ullage_volume(&self, p: &TankProps) -> f64 {
         p.v_tank - self.m_l / p.rho_l
     }
     /// Ullage pressure [Pa] (ideal gas).
-    pub fn pressure(&self, p: &TankProps) -> f64 {
+    pub(crate) fn pressure(&self, p: &TankProps) -> f64 {
         self.m_g * p.r_gas * self.t_g / self.ullage_volume(p)
     }
     /// Specific enthalpy of the liquid leaving through the outlet [J/kg].
-    pub fn outflow_enthalpy(&self, p: &TankProps) -> f64 {
+    pub(crate) fn outflow_enthalpy(&self, p: &TankProps) -> f64 {
         p.c_l * (self.t_l - p.t_ref) + self.pressure(p) / p.rho_l
     }
 }
@@ -117,7 +117,7 @@ fn deriv(s: &TankState, p: &TankProps, q_l: f64, q_g: f64, f: &Flows) -> [f64; 4
 }
 
 /// RK4 step of `dt` with heat inputs to liquid and gas [W], closed tank.
-pub fn step(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64) -> TankState {
+pub(crate) fn step(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64) -> TankState {
     step_open(s, p, dt, q_l, q_g, &Flows::default())
 }
 
@@ -138,7 +138,7 @@ pub fn try_step_open(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64, 
 }
 
 /// RK4 step of `dt` with heat inputs and boundary flows (C80).
-pub fn step_open(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64, f: &Flows) -> TankState {
+pub(crate) fn step_open(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64, f: &Flows) -> TankState {
     let add = |s: &TankState, k: &[f64; 4], h: f64| TankState { m_l: s.m_l + h * k[0], t_l: s.t_l + h * k[1], m_g: s.m_g + h * k[2], t_g: s.t_g + h * k[3] };
     let k1 = deriv(s, p, q_l, q_g, f);
     let k2 = deriv(&add(s, &k1, 0.5 * dt), p, q_l, q_g, f);

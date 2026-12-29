@@ -522,6 +522,26 @@ fn apis() -> Vec<Api> {
             Ok([one(false)?, one(true)?].concat())
         },
     ));
+    // body 0..14, torque 14..17, outflow 17, I 18..21, dI/dt 21..24, exit 24..31
+    let varying_args = vec![("I.xx", 1.0e6, Dom::Pos), ("I.yy", 2.0e7, Dom::Pos), ("I.zz", 2.1e7, Dom::Pos), ("dI.xx", -1.0e3, Dom::Any), ("dI.yy", -2.0e4, Dom::Any), ("dI.zz", -2.0e4, Dom::Any)];
+    let exit_args = vec![("centre.x", -30.0, Dom::Any), ("centre.y", 0.1, Dom::Any), ("centre.z", 0.0, Dom::Any), ("normal.x", -1.0, Dom::Any), ("normal.y", 0.1, Dom::Any), ("normal.z", 0.0, Dom::Any), ("radius", 1.3, Dom::NonNeg)];
+    let diagonal = |a: &[f64], i: usize| Matrix3::from_diagonal(&v3(a, i));
+    let exit = |a: &[f64], i: usize| JetExit { centre: v3(a, i), normal: v3(a, i + 3), radius: a[i + 6] };
+    v.push(api("rigid_body::VaryingInertia::try_new", &varying_args, move |a| VaryingInertia::try_new(diagonal(a, 0), diagonal(a, 3)).map(|x| x.inertia_inv.iter().copied().collect()).map_err(e)));
+    v.push(api(
+        "rigid_body::JetExit::try_damping_matrix",
+        &cat(&[exit_args.clone(), vec![("outflow", 650.0, Dom::NonNeg)]]),
+        move |a| exit(a, 0).try_damping_matrix(a[7]).map(|d| d.iter().copied().collect()).map_err(e),
+    ));
+    v.push(api(
+        "rigid_body::try_derivative_variable",
+        &cat(&[body_args(), vec![("torque.x", 0.0, Dom::Any), ("torque.y", 5.0e4, Dom::Any), ("torque.z", -1.0e4, Dom::Any), ("outflow", 650.0, Dom::NonNeg)], varying_args, exit_args]),
+        move |a| {
+            let varying = VaryingInertia::try_new(diagonal(a, 18), diagonal(a, 21)).map_err(e)?;
+            let loads = Loads { torque_body: v3(a, 14), mdot: -a[17], ..Loads::default() };
+            try_derivative_variable(&body(a), &varying, &loads, Some(&exit(a, 24))).map(|d| flat_deriv(&d)).map_err(e)
+        },
+    ));
     // ---- physics::rigid_body -----------------------------------------------
     v.push(api(
         "rigid_body::BodyState::try_new",
