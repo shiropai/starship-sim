@@ -105,7 +105,7 @@ pub fn kept(whole: &str, header: &Value) -> Result<BTreeSet<(String, usize)>, St
 
 /// Flies what is not in the file yet and appends every flight as it ends; stops
 /// taking new ones after `longest` seconds. Returns how many are missing.
-pub fn run(w: &ClosedWorld, file: &str, header: &Value, flights: &[Listed], threads: usize, longest: u64) -> usize {
+pub fn run(file: &str, header: &Value, flights: &[Listed], threads: usize, longest: u64, row: &(dyn Fn(&str, &Case) -> Value + Sync)) -> usize {
     let old = std::fs::read_to_string(file).unwrap_or_default();
     // a line that was cut off is flown again
     let whole = &old[..old.rfind('\n').map_or(0, |i| i + 1)];
@@ -120,7 +120,7 @@ pub fn run(w: &ClosedWorld, file: &str, header: &Value, flights: &[Listed], thre
                 while begun.elapsed().as_secs() < longest {
                     let Some((set, c)) = open.get(next.fetch_add(1, Ordering::Relaxed)) else { return };
                     let one = Instant::now();
-                    let rows = w.row(c);
+                    let rows = row(set, c);
                     let line = json!({ "set": set, "number": c.number, "seconds": one.elapsed().as_secs_f64(), "rows": rows });
                     writeln!(keep.lock().unwrap(), "{line}").unwrap();
                     flown.fetch_add(1, Ordering::Relaxed);

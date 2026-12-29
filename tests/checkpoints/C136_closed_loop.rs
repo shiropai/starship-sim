@@ -40,6 +40,8 @@ mod entry_c50;
 mod entry_closed_batch;
 #[path = "../support/entry_closed_cases.rs"]
 mod entry_closed_cases;
+#[path = "../support/entry_closed_causes.rs"]
+mod entry_closed_causes;
 #[path = "../support/entry_closed_flight.rs"]
 mod entry_closed_flight;
 #[path = "../support/entry_closed_moment.rs"]
@@ -595,7 +597,7 @@ const SHARE_LONGEST: u64 = 5 * 3600 + 1800;
 
 fn fly_list(flights: &[entry_closed_batch::Listed]) {
     let begun = std::time::Instant::now();
-    let missing = entry_closed_batch::run(world(), &from_environment("C136_RUN"), &entry_closed_batch::header(&from_environment("C136_COMMIT")), flights, THREADS, LONGEST);
+    let missing = entry_closed_batch::run(&from_environment("C136_RUN"), &entry_closed_batch::header(&from_environment("C136_COMMIT")), flights, THREADS, LONGEST, &|_, c| world().row(c));
     println!("{} flights asked for, {missing} missing, {:?}", flights.len(), begun.elapsed());
     assert_eq!(missing, 0, "the list is not finished");
 }
@@ -615,12 +617,30 @@ fn all_development_flights() {
 
 /// Ruling 122: one share of a batch, for GitHub Actions. C136_EVERY takes only every
 /// n-th flight and is written down: tools/c136_shards.py then joins no result of it.
+/// Batch 4 is that of ruling 127, section 5: the causes of what batch 1 missed.
+/// One flight of batch 4 by its set and number, printed: `C136_ONE="causes: everything known/935"`.
+#[test]
+#[ignore = "one flight for a closer look"]
+fn one_flight_for_the_causes() {
+    let wanted = from_environment("C136_ONE");
+    let begun = std::time::Instant::now();
+    let all = entry_closed_causes::flights(world());
+    let (set, c) = all.iter().find(|(set, c)| format!("{set}/{}", c.number) == wanted).unwrap_or_else(|| panic!("{wanted}"));
+    let mut row = entry_closed_causes::row(world(), set, c);
+    if let Some(r) = row.as_object_mut() {
+        r.remove("along");
+    }
+    println!("{row}\n{:?}", begun.elapsed());
+}
+
 #[test]
 #[ignore = "development flights in shares: ruling 122"]
 fn a_share_of_a_batch() {
     let number = |name: &str| from_environment(name).parse::<usize>().unwrap_or_else(|e| panic!("{name}: {e}"));
     let (batch, share, shares, every) = (number("C136_BATCH"), number("C136_SHARE"), number("C136_SHARES"), number("C136_EVERY"));
-    let some: Vec<_> = entry_closed_batch::batches(world())[batch - 1].iter().step_by(every).cloned().collect();
+    let causes = batch == 4;
+    let whole = if causes { entry_closed_causes::flights(world()) } else { entry_closed_batch::batches(world())[batch - 1].clone() };
+    let some: Vec<_> = whole.iter().step_by(every).cloned().collect();
     let mine = entry_closed_batch::part(&some, share, shares);
     let mut header = entry_closed_batch::header(&from_environment("C136_COMMIT"));
     for (name, value) in [("batch", batch), ("share", share), ("shares", shares), ("every", every), ("flights_of_all_shares", some.len()), ("flights", mine.len())] {
@@ -628,7 +648,7 @@ fn a_share_of_a_batch() {
     }
     header["label"] = "not reviewed, not validated".into();
     header["rustc"] = from_environment("C136_RUSTC").into();
-    let missing = entry_closed_batch::run(world(), &from_environment("C136_RUN"), &header, &mine, SHARE_THREADS, SHARE_LONGEST);
+    let missing = entry_closed_batch::run(&from_environment("C136_RUN"), &header, &mine, SHARE_THREADS, SHARE_LONGEST, &|set, c| if causes { entry_closed_causes::row(world(), set, c) } else { world().row(c) });
     assert_eq!(missing, 0, "the share is not finished");
 }
 
@@ -652,6 +672,55 @@ fn the_batches_are_those_of_ruling_122() {
         let parts: Vec<_> = (0..12).flat_map(|i| entry_closed_batch::part(b, i, 12)).collect();
         assert_eq!(sorted(parts.iter().map(key).collect()), sorted(b.iter().map(key).collect()));
     }
+}
+
+#[test]
+fn the_flights_for_the_causes_are_those_of_ruling_127() {
+    let (all, reached) = (entry_closed_causes::flights(world()), entry_closed_causes::reached());
+    assert!(reached.len() == 119 && reached.windows(2).all(|n| n[0] < n[1]) && reached.iter().all(|n| n % 11 == 0));
+    // those that ruling 127 names are among them
+    assert!([11, 55, 704, 935, 1254, 1441, 1771, 187, 1782].iter().all(|n| reached.contains(n)));
+    assert_eq!(all.len(), 3 * 119 + 3);
+    let of = |set: &str| all.iter().filter(|x| x.0 == set).map(|x| &x.1).collect::<Vec<_>>();
+    for (set, errors) in [(entry_closed_causes::NO_ATTITUDE, Errors::NoAttitude), (entry_closed_causes::NO_SENSORS, Errors::None), (entry_closed_causes::KNOWN, Errors::None)] {
+        let some = of(set);
+        assert_eq!(some.iter().map(|c| c.number).collect::<Vec<_>>(), reached);
+        assert!(some.iter().all(|c| c.errors == errors && (c.onboard == c.truth) == (set == entry_closed_causes::KNOWN || c.truth == entry_closed_cases::MIDDLE)));
+    }
+    assert!(all.iter().all(|x| x.1.development && x.1.steps == STEPS && x.1.limit == JUDGED));
+    assert!(entry_closed_causes::row(world(), "another", &all[0].1)["error"].is_string());
+}
+
+/// Ruling 127, section 5 item 2: the orders of a flight given again with the same
+/// step are that flight bit for bit; with half the step the end moves a little.
+#[test]
+fn the_same_orders_are_the_same_flight() {
+    let mut c = world().development()[704].clone();
+    c.errors = Errors::All;
+    let again = world().orders_again(&c);
+    println!("{again}");
+    assert_eq!(again["same_step_is_the_flight"], true);
+    let moved = again["end_moves_over_allowed"].as_f64().unwrap();
+    assert!(moved > 0.0 && moved < 0.1);
+}
+
+/// Watching how far the true coefficients still carry changes nothing, and at the
+/// start the target is within it: 704 was within reach.
+#[test]
+fn watching_the_range_changes_nothing() {
+    let c = &world().development()[704];
+    let (plain, seen) = (world().row(c), world().row_with_range(c));
+    assert_eq!(plain["result"], seen["result"]);
+    assert_eq!(plain["along"], seen["along"]);
+    let stored = entry_given::json("reports/c136_batch1_reached.json")["cases"].as_array().unwrap().iter().find(|x| x["number"] == 704).unwrap()["distance_m"].as_f64().unwrap();
+    println!("{} m, stored {stored} m, {}", plain["result"]["distance_m"], seen["range_left"]);
+    // lost for good some time before the end
+    let (leaves, end) = (seen["range_left"]["leaves_s"].as_f64().unwrap(), seen["range_left"]["last_cycle_s"].as_f64().unwrap());
+    assert!(leaves > 0.0 && leaves < end);
+    let first = &seen["range_left"]["t_s_nearer_and_farther_past_the_target_m"][0];
+    assert!(first[1].as_f64().unwrap() < 0.0 && first[2].as_f64().unwrap() > 0.0);
+    // the way of flying is still that of batch 1, on another machine too
+    assert_eq!(plain["result"]["distance_m"].as_f64().unwrap(), stored);
 }
 
 /// Once, when the rules are final.

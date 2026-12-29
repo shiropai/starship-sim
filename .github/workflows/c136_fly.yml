@@ -1,8 +1,9 @@
-# Development flights of C136 on GitHub (ruling 122, section 4). NOT a workflow
-# where it lies: it is copied to .github/workflows/ on the branch c136-fly only,
-# once Nicholas has agreed, with the commit filled in. A push to that branch
-# starts it. Read-only, no secrets, nothing is written back. The result is an
-# artifact that anyone can download: not reviewed, not validated.
+# Development flights of C136 on GitHub (ruling 122, section 4; ruling 127). A push
+# to the branch c136-fly starts it, on exactly the pushed commit. The gate
+# (docs/decisions/0010-automatic-checks.md) stops everything until the CI of
+# that commit is green: a first push is stopped, the run is started again (Re-run)
+# when CI has passed. Read-only, no secrets, nothing is written back. The result is
+# an artifact that anyone can download: not reviewed, not validated.
 name: C136 development flights
 
 on:
@@ -11,20 +12,27 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: c136-fly
   cancel-in-progress: false
 
 env:
-  C136_COMMIT: "0000000000000000000000000000000000000000"
-  C136_BATCH: 1
+  C136_COMMIT: ${{ github.sha }}
+  C136_BATCH: 4
   C136_SHARES: 12
   C136_EVERY: 1
 
 jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
   # A few flights in one share and in four, on the same machine.
   split:
+    needs: gate
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -32,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.C136_COMMIT }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -41,6 +49,7 @@ jobs:
       - name: One share and four are the same bit for bit
         run: |
           python3 tools/c136_shards.py --check
+          python3 tools/c136_causes.py --check
           fly() { C136_SHARES=$1 C136_SHARE=$2 C136_RUN="$RUNNER_TEMP/$1-$2.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch; }
           fly 1 0
           for i in 0 1 2 3; do fly 4 $i; done
@@ -48,6 +57,7 @@ jobs:
           python3 tools/c136_shards.py same "$RUNNER_TEMP/1-0.jsonl" "$RUNNER_TEMP/four.jsonl"
 
   fly:
+    needs: gate
     name: share ${{ matrix.share }}
     runs-on: ubuntu-24.04
     timeout-minutes: 355
@@ -61,7 +71,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.C136_COMMIT }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -91,7 +101,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.C136_COMMIT }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -99,6 +109,12 @@ jobs:
           path: ${{ runner.temp }}/shares
           merge-multiple: true
       - run: mkdir "$RUNNER_TEMP/joined" && python3 tools/c136_shards.py join "$RUNNER_TEMP/shares" "$RUNNER_TEMP/joined/c136-batch-$C136_BATCH.jsonl" "$C136_COMMIT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: formal-run-provenance
+          path: ${{ runner.temp }}/joined
+      - if: ${{ env.C136_BATCH == '4' }}
+        run: python3 tools/c136_causes.py "$RUNNER_TEMP/joined/c136-batch-4.jsonl" "$RUNNER_TEMP/joined/formal_run.json" "$RUNNER_TEMP/joined/c136_causes.json"
       - uses: actions/upload-artifact@v4
         with:
           name: c136-not-reviewed-not-validated

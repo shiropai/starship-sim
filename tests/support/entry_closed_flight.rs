@@ -182,7 +182,34 @@ pub struct Measured {
     pub bank_error: f64,
 }
 
+/// What the real Ship was given in one cycle: enough to fly the same orders again.
+#[derive(Clone, Copy)]
+pub struct Given<P> {
+    pub order: Order,
+    /// The attitude and the plan of the angle of attack that the guidance asks for.
+    pub ordered: P,
+    pub error: AttitudeError,
+}
+
+/// The real Ship between two cycles: state, attitude, height [m], track flown [m]
+/// and the times of its reversals [s].
+#[derive(Clone)]
+struct Ship<P> {
+    s: State3,
+    pose: P,
+    h: f64,
+    range: f64,
+    reversals: Vec<f64>,
+}
+
 pub trait Watch {
+    /// How far the true coefficients carry from the real state at the start of a
+    /// cycle at bank 0 and 90 deg without a reversal, nearer first [m past the
+    /// target]. Worked out only when `asks_range` says so.
+    fn range_left(&mut self, _t: f64, _past: [f64; 2]) {}
+    fn asks_range(&self) -> bool {
+        false
+    }
     fn seen(&mut self, _: &Seen) {}
     fn measured(&mut self, _: &Measured) {}
     /// Every order of bank [rad] given to the real Ship at the time t [s].
@@ -196,6 +223,8 @@ pub struct Arrival {
     pub t: f64,
     /// Flown track [m].
     pub range: f64,
+    /// Bank the Ship has at the start [rad].
+    pub first_sigma: f64,
     pub allowed: f64,
     /// How far the first prediction carries at bank 0 and 90 deg, nearer first
     /// [m]: guidance and truth.
@@ -448,6 +477,11 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
     }
 
     pub fn try_fly_with(&self, watch: &mut dyn Watch, draws: &mut Draws, x: &Sensors) -> Result<Arrival, InputError> {
+        self.try_fly_given(watch, draws, x, &mut Vec::new())
+    }
+
+    /// The same flight; `given` gets what the Ship was given in every cycle.
+    pub fn try_fly_given(&self, watch: &mut dyn Watch, draws: &mut Draws, x: &Sensors, given: &mut Vec<Given<T::Pose>>) -> Result<Arrival, InputError> {
         let first_motion = (self.onboard)(Correction::NONE);
         let (mut first, flip) = self.try_first(&first_motion)?;
         let mut reach_truth = self.try_reach_of_truth()?;
@@ -465,12 +499,16 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
             first = BankCommand { sigma: self.side * bank, reach: self.try_reach(&first_motion, allowed)? };
             reach_truth = self.try_reach(&self.truth, allowed)?;
         }
-        let (mut s, mut pose, mut h) = (self.start, self.truth.try_start(&self.start, first.sigma)?, ellipsoid_height(&self.start.r));
-        let (mut range, mut reversals, mut correction) = (0.0, Vec::new(), Correction::NONE);
+        let mut ship = self.try_ship(first.sigma)?;
+        let mut correction = Correction::NONE;
         let mut drift = self.fixed_drift.unwrap_or_default();
         for cycle in 0..LONGEST {
             let t0 = f64::from(cycle) * GUIDANCE_PERIOD;
             let n = draws.cycle();
+            let (s, pose, range) = (ship.s, ship.pose, ship.range);
+            if watch.asks_range() {
+                watch.range_left(t0, self.try_range_left(&s, pose, t0, range, memory.side)?);
+            }
             let seen = State3 { r: s.r + n.position * x.position, v: s.v + n.speed * x.speed };
             let angles = self.truth.angles(pose, t0);
             let onboard = |c: Correction| (self.onboard)(self.learning.used(c));
@@ -487,40 +525,77 @@ impl<T: Motion, G: Fn(Correction) -> T> Mission<'_, T, G> {
                 Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds)?,
             };
             memory = next;
-            // the orders go to the real Ship; on which side of Mach 5 it is, is its own
-            pose = self.truth.take(pose, ordered);
-            watch.ordered(t0, order.before);
-            let mut flying = order.before;
-            for piece in pieces(self.steps, t0, order) {
-                let from = piece.end - piece.length;
-                if piece.sigma != flying || (piece.turn == Place::AtStart && order.before == 0.0) {
-                    pose = self.truth.try_order(pose, from, piece.sigma)?;
-                    watch.ordered(from, piece.sigma);
-                    flying = piece.sigma;
-                }
-                if piece.turn == Place::AtStart {
-                    reversals.push(t0 + order.turn.unwrap_or(0.0));
-                }
-                let (n, then) = self.truth.try_step(&s, pose, from, piece.length, error)?;
-                let (h_next, part) = (ellipsoid_height(&n.r), track_length(&s.r, &n.r));
-                if h_next <= self.h_flip {
-                    let f = ((h - self.h_flip) / (h - h_next)).clamp(0.0, 1.0);
-                    let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
-                    let t = piece.end - (1.0 - f) * piece.length;
-                    watch.seen(&Seen { t, state, angles: self.truth.angles(pose, t), error });
-                    return Ok(Arrival { state, t, range: range + f * part, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, draws: draws.clone() });
-                }
-                watch.seen(&Seen { t: piece.end, state: n, angles: self.truth.angles(then, piece.end), error });
-                (s, pose, h) = (n, then, h_next);
-                range += part;
-                if piece.turn == Place::AtEnd {
-                    pose = self.truth.try_order(pose, piece.end, -order.before)?;
-                    watch.ordered(piece.end, -order.before);
-                    reversals.push(piece.end);
-                }
+            given.push(Given { order, ordered, error });
+            if let Some((state, t)) = self.try_cycle(&mut ship, t0, &Given { order, ordered, error }, self.steps, watch)? {
+                return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, draws: draws.clone() });
             }
             if self.fixed_drift.is_none() {
                 drift = Drift(std::array::from_fn(|i| drift.0[i] + draws.gyro_bias[i] * x.gyro_bias * GUIDANCE_PERIOD + n.walk[i] * x.gyro_walk * GUIDANCE_PERIOD.sqrt()));
+            }
+        }
+        Err(InputError::NonFiniteResult("the entry does not end"))
+    }
+
+    fn try_ship(&self, sigma: f64) -> Result<Ship<T::Pose>, InputError> {
+        Ok(Ship { s: self.start, pose: self.truth.try_start(&self.start, sigma)?, h: ellipsoid_height(&self.start.r), range: 0.0, reversals: Vec::new() })
+    }
+
+    fn try_range_left(&self, s: &State3, pose: T::Pose, t: f64, flown: f64, side: f64) -> Result<[f64; 2], InputError> {
+        let far = |sigma: f64| self.truth.try_predict(s, self.truth.try_order(pose, t, sigma)?, t).map(|p| self.carried(&p) - self.wanted(flown));
+        let (upright, sideways) = (far(0.0)?, far(side * core::f64::consts::FRAC_PI_2)?);
+        Ok([upright.min(sideways), upright.max(sideways)])
+    }
+
+    /// One cycle of the real Ship from `t0`. At the height of the flip it stops:
+    /// the state and the time there.
+    fn try_cycle(&self, ship: &mut Ship<T::Pose>, t0: f64, given: &Given<T::Pose>, steps: u32, watch: &mut dyn Watch) -> Result<Option<(State3, f64)>, InputError> {
+        let Given { order, ordered, error } = *given;
+        // the orders go to the real Ship; on which side of Mach 5 it is, is its own
+        ship.pose = self.truth.take(ship.pose, ordered);
+        watch.ordered(t0, order.before);
+        let mut flying = order.before;
+        for piece in pieces(steps, t0, order) {
+            let (s, h, from) = (ship.s, ship.h, piece.end - piece.length);
+            if piece.sigma != flying || (piece.turn == Place::AtStart && order.before == 0.0) {
+                ship.pose = self.truth.try_order(ship.pose, from, piece.sigma)?;
+                watch.ordered(from, piece.sigma);
+                flying = piece.sigma;
+            }
+            if piece.turn == Place::AtStart {
+                ship.reversals.push(t0 + order.turn.unwrap_or(0.0));
+            }
+            let (n, then) = self.truth.try_step(&s, ship.pose, from, piece.length, error)?;
+            let (h_next, part) = (ellipsoid_height(&n.r), track_length(&s.r, &n.r));
+            if h_next <= self.h_flip {
+                let f = ((h - self.h_flip) / (h - h_next)).clamp(0.0, 1.0);
+                let state = State3 { r: s.r + (n.r - s.r) * f, v: s.v + (n.v - s.v) * f };
+                let t = piece.end - (1.0 - f) * piece.length;
+                watch.seen(&Seen { t, state, angles: self.truth.angles(ship.pose, t), error });
+                ship.range += f * part;
+                return Ok(Some((state, t)));
+            }
+            watch.seen(&Seen { t: piece.end, state: n, angles: self.truth.angles(then, piece.end), error });
+            (ship.s, ship.pose, ship.h) = (n, then, h_next);
+            ship.range += part;
+            if piece.turn == Place::AtEnd {
+                ship.pose = self.truth.try_order(ship.pose, piece.end, -order.before)?;
+                watch.ordered(piece.end, -order.before);
+                ship.reversals.push(piece.end);
+            }
+        }
+        Ok(None)
+    }
+
+    /// The orders of another flight once more, with `steps` steps per cycle and no
+    /// guidance: what is different comes from the step alone (ruling 127, section 5
+    /// item 2). Flying past the last cycle repeats its orders.
+    pub fn try_again(&self, given: &[Given<T::Pose>], first_sigma: f64, steps: u32) -> Result<(State3, f64), InputError> {
+        let last = given.last().ok_or(InputError::OutOfDomain("no orders"))?;
+        let mut ship = self.try_ship(first_sigma)?;
+        for cycle in 0..LONGEST {
+            let one = given.get(cycle as usize).unwrap_or(last);
+            if let Some(end) = self.try_cycle(&mut ship, f64::from(cycle) * GUIDANCE_PERIOD, one, steps, &mut ())? {
+                return Ok(end);
             }
         }
         Err(InputError::NonFiniteResult("the entry does not end"))

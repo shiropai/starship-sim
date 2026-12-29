@@ -4,7 +4,7 @@
 
 use super::entry_aero::height_rate;
 use super::entry_c50::{yaml, ENV};
-use super::entry_closed_flight::{Arrival, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS};
+use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_given::{json as file, Angles, BASE_PRESSURE};
 use super::entry_given_cases::{Entries, Reach};
@@ -210,6 +210,38 @@ impl ClosedWorld {
                 json!({ "case": label, "result": result, "along": seen.json() })
             }
             Err(e) => json!({ "case": label, "error": format!("{e:?}") }),
+        }
+    }
+
+    /// `row` with when the target leaves what the true coefficients can still
+    /// reach (ruling 127, section 1): only for telling causes apart.
+    pub fn row_with_range(&self, c: &Case) -> Value {
+        let mut seen = WithRange { record: Record::new(self, c), all: Vec::new() };
+        match self.try_fly(c, &mut seen) {
+            Ok(a) => json!({ "case": self.label(c), "result": self.arrival(&a), "along": seen.record.json(), "range_left": left(&seen.all, a.allowed) }),
+            Err(e) => json!({ "case": self.label(c), "error": format!("{e:?}") }),
+        }
+    }
+
+    /// Ruling 127, section 5 item 2: the orders of the flight with the usual step
+    /// given to one with half of it, and to one with the same step, which has to
+    /// be the flight itself.
+    pub fn orders_again(&self, c: &Case) -> Value {
+        let mut given = Vec::new();
+        let flown = self.with_mission(c, |m| {
+            let a = m.try_fly_given(&mut (), &mut Draws::new(m.seed, false), &m.sensors, &mut given)?;
+            let again = |steps: u32| m.try_again(&given, a.first_sigma, steps);
+            Ok::<_, InputError>((a.state, a.allowed, again(c.steps)?, again(2 * c.steps)?))
+        });
+        let far = |r: &Vector3<f64>, to: &Vector3<f64>| r.normalize().cross(&to.normalize()).norm().asin() * WGS84_A;
+        match flown.and_then(|x| x) {
+            Ok((end, allowed, same, half)) => json!({
+                "case": self.label(c), "allowed_m": allowed, "same_step_is_the_flight": same.0.r == end.r && same.0.v == end.v,
+                "distance_m": far(&end.r, &self.entries.landing), "distance_half_step_m": far(&half.0.r, &self.entries.landing),
+                "end_moves_m": far(&half.0.r, &end.r), "end_moves_over_allowed": far(&half.0.r, &end.r) / allowed,
+                "speed_changes_by": (half.0.v.norm() / end.v.norm() - 1.0).abs(),
+            }),
+            Err(e) => json!({ "case": self.label(c), "error": format!("{e:?}") }),
         }
     }
 
@@ -421,4 +453,38 @@ impl Watch for Record<'_> {
             }
         }
     }
+}
+
+/// A record and, every cycle, how far past the target both ends of the bank carry.
+struct WithRange<'a> {
+    record: Record<'a>,
+    all: Vec<(f64, [f64; 2])>,
+}
+
+impl Watch for WithRange<'_> {
+    fn measured(&mut self, m: &Measured) {
+        self.record.measured(m);
+    }
+    fn seen(&mut self, s: &Seen) {
+        self.record.seen(s);
+    }
+    fn asks_range(&self) -> bool {
+        true
+    }
+    fn range_left(&mut self, t: f64, past: [f64; 2]) {
+        self.all.push((t, past));
+    }
+}
+
+/// Every this many cycles one row is kept.
+const RANGE_ROW_EVERY: usize = 10;
+
+/// `leaves_s`: the first cycle from which on the target stays more than the
+/// allowed distance outside; none when it never does.
+fn left(all: &[(f64, [f64; 2])], allowed: f64) -> Value {
+    let inside = |p: &[f64; 2]| p[0] <= allowed && -allowed <= p[1];
+    let last = all.iter().rposition(|x| inside(&x.1));
+    let leaves = all.get(last.map_or(0, |i| i + 1)).map(|x| x.0);
+    let rows: Vec<Value> = all.iter().step_by(RANGE_ROW_EVERY).map(|(t, p)| json!([t, p[0], p[1]])).collect();
+    json!({ "leaves_s": leaves, "last_cycle_s": all.last().map(|x| x.0), "t_s_nearer_and_farther_past_the_target_m": rows })
 }
