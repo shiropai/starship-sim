@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { oldTestsTouched, testModules } from './parse.mjs';
+import { oldTestsTouched, switchedOff, testModules } from './parse.mjs';
 
 /** The four jobs of .github/workflows/ci.yml (tests/lint/guard.test.ts compares the names). */
 export const CI_CHECKS = [
@@ -121,6 +121,10 @@ export function protectedChanges(cwd, base, head) {
       if (touched.length) why.push(`old tests touched (${touched.slice(0, 3).join('; ')})`);
     }
     if ((whole ? was !== null : /\.rs$/.test(path)) && p.added.some((l) => REWIRES.test(l))) why.push('adds a line that changes what tests mean');
+    if (!whole && /\.rs$/.test(path) && now !== null) {
+      const off = switchedOff(was ?? '', now);
+      if (off.length) why.push(`can switch tests off (${off.slice(0, 3).join('; ')})`);
+    }
     if (whole) {
       if (p.removed.length) why.push(`test file loses or changes ${p.removed.length} line(s)`);
       if (p.raw && !/^:000000 /.test(p.raw)) why.push('binary or mode change in tests/');
