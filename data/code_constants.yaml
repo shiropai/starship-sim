@@ -69,7 +69,11 @@ literals:
     "4.7": { count: 1, kind: analog, ref: "Small-tank correlation, NASA TN D-3789 eq. (2) exponent divisor" }
     "3.8": { count: 1, kind: analog, ref: "Small-tank correlation, NASA TN D-3789 eq. (1) coefficient" }
   core/src/fluid/slosh.rs:
+    "1.5": { count: 1, kind: numerical, why: "bracket [1.5, 2.2] of the first root of J1' (it was written 1.5f64 before)" }
+    "2.2": { count: 1, kind: numerical, why: "bracket [1.5, 2.2] of the first root of J1' (it was written 2.2f64 before)" }
     "6.0": { count: 2, kind: math, why: "RK4 weight 1/6" }
+    "12.0": { count: 1, kind: math, why: "solid cylinder about a transverse axis through its centre, I = m d^2 [(1/12)(h/d)^2 + 1/16] (C110, D-34)" }
+    "16.0": { count: 1, kind: math, why: "solid cylinder about a transverse axis through its centre, I = m d^2 [(1/12)(h/d)^2 + 1/16] (C110, D-34)" }
   core/src/gnc/ascent_linear.rs:
     "1.5": { count: 1, kind: math, why: "delay in control periods: one until the command acts, half of one for holding it (C111, ruling 110)" }
   core/src/gnc/ascent.rs:
@@ -110,6 +114,9 @@ literals:
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
   core/src/lib.rs:
     "1.0e-3": { count: 1, kind: numerical, ref: "vehicle.yaml sim.physics_dt (evidence: C82 part 2 step convergence)" }
+  core/src/physics/slosh_coupling.rs:
+    "6.0": { count: 2, kind: math, why: "RK4 weights 1/6 (C110)" }
+    "3.0": { count: 2, kind: math, why: "RK4 weights 1/3 (C110)" }
   core/src/physics/rk4.rs:
     "6.0": { count: 5, kind: math, why: "RK4 weight 1/6" }
     "3.0": { count: 4, kind: math, why: "Cubic Hermite interpolant of the contact gap (basis coefficients −3g0 + 3g1) and its stationary points 3a s² + 2b s + c = 0 (C92 grazing detection, D-15)" }
