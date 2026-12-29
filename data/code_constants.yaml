@@ -171,6 +171,8 @@ literals:
     "3.0": { count: 1, kind: math, why: "Schmidt-number exponent -2/3 in Goulard's eq. 1" }
   core/src/thermo/tank.rs:
     "6.0": { count: 1, kind: math, why: "RK4 weight 1/6" }
+  core/src/thermo/tps.rs:
+    "4.0": { count: 1, kind: math, why: "Radiation derivative d(εσT⁴)/dT = 4εσT³ in the Newton Jacobian (C132)" }
   core/src/tower/supervisor.rs:
     "0.01": { count: 1, kind: numerical, why: "Supervisor cycle 10 ms (spec §6.5)" }
     "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
@@ -282,6 +284,17 @@ literals:
     "4.0": { count: 1, kind: math, why: "quadratic formula for the valve boundary, s²/b + B s ∓ c = 0 (C134, D-115)" }
   core/src/aero/rarefied_moment.rs:
     "1.0e-9": { count: 1, kind: numerical, why: "tolerance on |v_hat| = 1 for the flow direction input (C131, D-119)" }
+  core/src/physics/contact_geometry.rs:
+    "6.0": { count: 1, kind: math, why: "classical RK4 weights h/6 (C128, D-26: body and friction states stepped together)" }
+  core/src/gnc/margins.rs:
+    "1.0e3": { count: 1, kind: numerical, why: "default frequency range: 1e3 below the smallest and above the largest root magnitude (C111 part 1, D-116); C111_margins shows the crossings do not change with a range 100x wider" }
+    "0.1": { count: 1, kind: numerical, why: "a root with |Re r| < 0.1 |r| (damping ratio below about 0.1) gets extra grid points around its frequency" }
+    "20.0": { count: 1, kind: numerical, why: "half-width of that extra band, 20 |Re r| (the resonance peak half-power width is 2 |Re r|)" }
+    "0.25": { count: 2, kind: numerical, why: "spacing in that band, |Re r|/4; and the Nyquist winding must be within 0.25 of an integer" }
+    "1.0e-6": { count: 1, kind: numerical, why: "indentation radius around imaginary-axis poles, 1e-6 (1 + |omega|), capped at half the distance to the nearest other root; the Nyquist count does not depend on it (whole-piece bounds, review D-116-1)" }
+    "1.0e-12": { count: 1, kind: numerical, why: "an eigenvalue with |Im| <= 1e-12 |r| is taken as real (companion-matrix roots)" }
+    "180.0": { count: 3, kind: math, why: "phase margin PM = 180 deg + phase, wrapped to (-180, 180]" }
+    "360.0": { count: 5, kind: math, why: "wrapping a phase in degrees by whole turns; the lag still allowed is 360 + PM for PM < 0 and the lead is 360 minus the lag (review D-116-1 item 4)" }
 # Integer physics inputs the float scan cannot see (review 5 minor a). C73
 # checks each pattern still occurs in its file.
 manual: []
