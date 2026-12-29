@@ -500,3 +500,7 @@ path = "../tests/checkpoints/C131_rarefied_moment.rs"
 [[test]]
 name = "C128_contact"
 path = "../tests/checkpoints/C128_contact.rs"
+
+[[test]]
+name = "C111_margins"
+path = "../tests/checkpoints/C111_margins.rs"
