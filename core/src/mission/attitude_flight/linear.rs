@@ -7,7 +7,8 @@
 //! compared, relative differences only (supervisor ruling 110, section 5 item 3).
 //!
 //! Left out: what `gnc::ascent_linear` leaves out. The slope of the air is that
-//! at the angle of attack of this moment; the constant offsets have none.
+//! at the angle of attack of this moment, that of the constant offset of the
+//! body coefficient with it: its force is fixed, where it acts is not.
 
 use super::{AttitudeFlight, MassProperties, Phase, Swing};
 use crate::check::{non_negative, InputError};
@@ -62,7 +63,7 @@ impl AttitudeFlight {
         let mut out = Vec::with_capacity(2);
         for k in 0..2 {
             let at = |side: f64| -> Result<Option<Pair>, InputError> {
-                let read = truth.aero.try_eval(mach, &(alpha + unit(k) * (side * ALPHA_STEP)), &Vector2::zeros())?;
+                let read = self.try_aero_at(mach, &(alpha + unit(k) * (side * ALPHA_STEP)), centre)?;
                 Ok(read.map(|f| [f.force[k] * scale, f.about(centre)[k] * scale]))
             };
             let (Some(up), Some(down)) = (at(1.0)?, at(-1.0)?) else { return Ok(None) };

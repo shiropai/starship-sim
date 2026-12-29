@@ -446,15 +446,19 @@ impl AttitudeFlight {
         let body = axes.transpose() * air.velocity_eci;
         let alpha = angle_of_attack(&body);
         let mach = air.velocity_eci.norm() / air.at.speed_of_sound;
+        Ok(self.try_aero_at(mach, &alpha, centre)?.map(|f| (f, alpha)))
+    }
+
+    fn try_aero_at(&self, mach: f64, alpha: &Vector2<f64>, centre: f64) -> Result<Option<NormalForce>, InputError> {
         let truth = &self.setup.truth;
-        let Some(plain) = truth.aero.try_eval(mach, &alpha, &Vector2::zeros())? else { return Ok(None) };
+        let Some(plain) = truth.aero.try_eval(mach, alpha, &Vector2::zeros())? else { return Ok(None) };
         if truth.aero_offset == Vector2::zeros() {
-            return Ok(Some((plain, alpha)));
+            return Ok(Some(plain));
         }
-        let Some(with) = truth.aero.try_eval(mach, &alpha, &truth.aero_offset)? else { return Ok(None) };
+        let Some(with) = truth.aero.try_eval(mach, alpha, &truth.aero_offset)? else { return Ok(None) };
         let extra = NormalForce { force: with.force - plain.force, moment: with.moment - plain.moment, ..plain };
         let side = if extra.about(centre).dot(&truth.aero_offset) < 0.0 { -1.0 } else { 1.0 };
-        Ok(Some((NormalForce { force: plain.force + extra.force * side, moment: plain.moment + extra.moment * side, ..plain }, alpha)))
+        Ok(Some(NormalForce { force: plain.force + extra.force * side, moment: plain.moment + extra.moment * side, ..plain }))
     }
 
     /// Moments that act without any deflection, and the moment per radian of it.

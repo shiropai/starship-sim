@@ -266,6 +266,28 @@ fn c111_conditionally_stable() {
     assert_eq!(LoopTf { gain: k * lo * 0.9, ..l.clone() }.try_nyquist().unwrap().closed_loop_rhp_poles, 2);
 }
 
+/// Ruling 128, section 4 (a): at frequency 0 the loop is a real number, and
+/// rounding in the product of complex roots must not hide the crossing.
+#[test]
+fn c111_crossing_at_zero_with_complex_roots() {
+    let (mut systems, mut rounded) = (0, 0);
+    for unstable in [0.01, 0.1, 0.3, 0.7, 1.3, 2.0] {
+        for natural in [3.0, 7.0, 11.0, 18.0, 31.0, 47.0] {
+            for damping in [0.1, 0.3, 0.5] {
+                let pair = C::new(-damping * natural, natural * f64::sqrt(1.0 - damping * damping));
+                // L(0) = -2 by hand: gain / (-unstable · |pair|²)
+                let l = LoopTf::try_new(2.0 * unstable * pair.norm_sqr(), vec![], vec![re(unstable), pair, pair.conj()], 0.03).unwrap();
+                rounded += usize::from(l.eval(0.0).im != 0.0);
+                systems += 1;
+                let at_zero = l.try_margins(&GridOptions::default()).unwrap().phase_crossovers.iter().find(|p| p.omega == 0.0).map(|p| p.gain_factor);
+                assert!(at_zero.is_some_and(|f| (f - 0.5).abs() < 1e-12), "{unstable} {natural} {damping}: {at_zero:?}");
+            }
+        }
+    }
+    println!("C111: {systems} systems, {rounded} with an imaginary part from rounding");
+    assert!(systems >= 50 && rounded > 0);
+}
+
 #[test]
 fn c111_open_loop_unstable() {
     // L = K (s + 1) / (s (s − 1)): P = 1; closed loop s² + (K − 1)s + K is

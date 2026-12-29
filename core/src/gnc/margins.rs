@@ -478,10 +478,11 @@ impl LoopTf {
         let two_pi = 2.0 * pi;
         // Index of the −180° − 360°k band a phase value is in.
         let band = |ph: f64| math_floor((ph + pi) / two_pi);
-        // DC: negative real finite gain is a phase crossover at ω = 0.
+        // DC: negative finite gain is a phase crossover at ω = 0. The roots come in
+        // conjugate pairs (`check`), so it is real: an imaginary part is rounding.
         if !self.poles.iter().any(|p| p.re == 0.0 && p.im == 0.0) {
             let l0 = self.eval(0.0);
-            if l0.re < 0.0 && l0.im == 0.0 {
+            if l0.re < 0.0 {
                 phases.push(PhaseCrossover { omega: 0.0, gain_factor: 1.0 / l0.re.abs() });
             }
         }

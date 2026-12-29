@@ -67,6 +67,8 @@ use starship_core::mission::mass_flow::Outflow;
 
 const PERIOD: f64 = 0.02;
 const LIMIT: f64 = 1e-3;
+/// Of the whole stack [m] (ruling 128).
+const LENGTH: f64 = 124.0;
 const EDGE: f64 = 0.02;
 /// The same where the edge lies at 68 rad/s and the control works at 50 Hz (see 3).
 const SAMPLED: f64 = 0.1;
@@ -83,6 +85,12 @@ fn flown(s: Setup, cycles: usize) -> AttitudeFlight {
     let mut f = AttitudeFlight::try_new(s, FULL).unwrap();
     (0..cycles).for_each(|_| assert!(f.try_cycle_step().unwrap().is_some()));
     f
+}
+
+/// When one plane is turned by ε the angle of attack in the other changes by
+/// ε α / tan α = ε (1 - α²/3), which the linear model leaves out 【推導】 (ruling 128).
+fn allowed(alpha: f64) -> f64 {
+    LIMIT + alpha * alpha / 3.0
 }
 
 /// Largest relative difference of the coefficients of both ways.
@@ -118,10 +126,9 @@ fn coefficients_are_the_small_differences_of_the_flight() {
     for (s, cycles) in [1000, 3000, 5000].into_iter().flat_map(|n| [(made_up(), n), (in_still_air(1.0), n)]) {
         let mut f = flown(s, cycles);
         let (worst, planes) = (compare(&f), f.try_planes().unwrap().unwrap());
-        // the linear model leaves out the square of the angle of attack
         let alpha = f.try_cycle_step().unwrap().unwrap().alpha.norm().to_radians();
         println!("{:.0} s: {worst:.1e} at {:.2} deg", f.time(), alpha.to_degrees());
-        assert!(worst < LIMIT + alpha * alpha, "{planes:?}");
+        assert!(worst < allowed(alpha), "{planes:?}");
         // both planes have their own damping
         assert!(planes[0].rate_moment != planes[1].rate_moment && planes[0].swing_moment > 0.0 && planes[0].rate_force > 0.0);
     }
@@ -147,6 +154,38 @@ fn coefficients_of_the_stored_tables_agree_too() {
         }
     }
     assert!(worst < LIMIT, "{worst}");
+}
+
+/// Ruling 128, section 4 (b): the body coefficient without an angle is a constant
+/// force, but where it acts moves with the angle of attack.
+#[test]
+fn the_zero_offset_has_a_slope_away_from_zero() {
+    let (inputs, full) = (Inputs::load(), masses(Some(126_000.0)).booster_propellant);
+    let mut worst = 0.0f64;
+    for offset_sign in [1.0, -1.0] {
+        let case = Case { ends: first_ends(), driven: true, fast_actuator: false, heavy_swing: true, throttle: hold(), mass: MassCase::ALL[0], ship_dry: 126_000.0, offset_sign };
+        // the offset in both planes
+        let s = inputs.setup(&case, ascent_wind::still_environment(7), azimuth(&pad2()) + 0.7, Vec::new(), TURN, setup(0.0, VERTICAL).law);
+        assert!(s.truth.aero_offset.x != 0.0 && s.truth.aero_offset.y != 0.0);
+        let path = ascent_screen::try_path(&s, full, 0.1).unwrap();
+        let mut probe = AttitudeFlight::try_new(s, full).unwrap();
+        for (t, angle, turned) in [30.0, 65.0, 110.0].into_iter().flat_map(|t| [4.9, 5.1, 9.9, 10.1].into_iter().flat_map(move |a| [false, true].map(|x| (t, a, x)))) {
+            let p = path.iter().find(|p| p.t >= t).unwrap();
+            // away from the vertical, or a quarter turn from there: one plane each
+            let up = (p.state.r - p.axis * p.axis.dot(&p.state.r)).normalize();
+            let away = if turned { p.axis.cross(&up) } else { up };
+            let angle_rad = f64::to_radians(angle);
+            let alpha = probe.try_static(p.t, &p.state, &(p.axis * angle_rad.cos() + away * angle_rad.sin()), Vec::new()).unwrap().unwrap().alpha.norm().to_radians();
+            assert!((alpha.to_degrees() - angle).abs() < 0.09, "the nodes are at 5 and 10 deg: {}", alpha.to_degrees());
+            let (a, b) = (probe.try_planes().unwrap().unwrap(), probe.try_planes_by_difference().unwrap().unwrap());
+            for k in 0..2 {
+                let here = (a[k].aero_moment - b[k].aero_moment).abs() / (b[k].normal_force.abs() * LENGTH);
+                worst = worst.max(here / allowed(alpha));
+                println!("{t} s, {angle} deg, turned {turned}, plane {k}: {here:.1e} of {:.1e}", allowed(alpha));
+            }
+        }
+    }
+    assert!(worst < 1.0, "{worst} of what is allowed");
 }
 
 #[test]
