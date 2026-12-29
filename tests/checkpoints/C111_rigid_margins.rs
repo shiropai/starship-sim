@@ -35,6 +35,12 @@
 //!     about it is a question for the supervisor);
 //!  6. bad gains are refused or fail: turned round, half of what the air needs,
 //!     not a number, no rate gain.
+//!  7. ruling 128, section 2: a slow drift passes only by all six items; its root is
+//!     the growth of the sampled plane within 1 %, and each item that fails alone
+//!     gives the score 0 or one below 1;
+//!  8. ruling 128, section 4 (b): with the real tables on both sides of 5 and 10 deg,
+//!     both planes, the moment slope is that of the flight within 1e-3 + α²/3 of
+//!     N_α x 124 m.
 //! NOT covered: Starship's margins, choice of gains, bending, slosh, the lower
 //! margin in the flight program (its divergence is slower than the vehicle
 //! changes; the frozen plane covers it).
@@ -58,7 +64,7 @@ use made_up_stack::{setup, FULL, SLOPE, TURN, VERTICAL};
 use nalgebra::{DMatrix, DVector, UnitQuaternion, Vector2, Vector3};
 use starship_core::check::InputError;
 use starship_core::gnc::ascent_linear::AscentPlane;
-use starship_core::gnc::ascent_margins::{try_rigid_margins, Requirement, RigidMargins, DISPERSED, UNDISPERSED};
+use starship_core::gnc::ascent_margins::{try_look, try_rigid_margins, Judged, Requirement, RigidMargins, DISPERSED, FASTEST_DRIFT, UNDISPERSED};
 use starship_core::gnc::attitude::{try_gains, Actuator, ActuatorState, Gains, Plant};
 use starship_core::gnc::margins::Margin;
 use starship_core::mission::attitude_flight::{AttitudeFlight, Damping, Setup};
@@ -395,4 +401,58 @@ fn slow_drift_of_a_stable_body_is_counted_as_unstable() {
     let (m, rate) = (margins(&p, &a, &g), growth(PROGRAM, &p, &a, &g).ln() / PERIOD);
     println!("last coefficient {last:.2e}, growth {rate:.5} 1/s, {m:?}");
     assert!(last < 0.0 && m.unstable_poles == 1 && rate > 0.0 && rate < 0.01);
+}
+
+fn look(p: &AscentPlane, a: &Actuator, g: &Gains, r: &Requirement) -> Judged {
+    try_look(p, a, PERIOD, g, r).unwrap()
+}
+
+#[test]
+fn slow_drift_passes_only_by_every_item() {
+    let a = free(setup(0.0, VERTICAL).truth.gimbal.actuator);
+    let p = AscentPlane { aero_moment: -4.0e8, ..plane() };
+    let g = gains_for(&p);
+    let j = look(&p, &a, &g, &DISPERSED);
+    let (root, held) = j.drift.unwrap();
+    let flown = growth(PROGRAM, &p, &a, &g).ln() / PERIOD;
+    println!("root {root:.6}, sampled {flown:.6}; {j:?}");
+    assert!((root / flown - 1.0).abs() < 0.01 && root < FASTEST_DRIFT);
+    // the attitude alone, by hand: no speed across the path
+    let alone = AscentPlane { mass: 1e30, ..p };
+    let same = margins(&alone, &a, &g);
+    assert!(held.unstable_poles == 0 && (factor(held.high_frequency_db) / factor(same.high_frequency_db) - 1.0).abs() < 1e-6);
+    // the crossing at frequency 0, by hand, is left out; the next one is the limit
+    let at_zero = p.aero_moment * p.axial / (g.proportional * (p.control_moment * p.normal_force + p.aero_moment * p.control_force));
+    let plain = factor(margins(&p, &a, &g).high_frequency_db);
+    assert!((plain / at_zero.abs() - 1.0).abs() < 1e-9 && factor(j.whole.high_frequency_db) > plain);
+
+    // item 1: a root as slow, but the air turns the vehicle away
+    let away = AscentPlane { aero_moment: 4.0e8, axial: -1.8e8, ..p };
+    let (ours, little) = (gains_for(&away), Requirement { gain_db: 0.1, phase_deg: 1.0 });
+    let rate = growth(PROGRAM, &away, &a, &ours).ln() / PERIOD;
+    assert!(margins(&away, &a, &ours).unstable_poles == 1 && rate > 0.0 && rate < FASTEST_DRIFT, "{rate}");
+    assert_eq!(look(&away, &a, &ours, &little).score, 0.0);
+    // item 2: more than one unstable root
+    let much = times(&g, 1.1 * factor(j.whole.high_frequency_db));
+    assert!(margins(&p, &a, &much).unstable_poles > 1 && look(&p, &a, &much, &DISPERSED).score == 0.0);
+    // item 3: the same vehicle pushed harder drifts too fast
+    let pushed = AscentPlane { axial: 3.0 * p.axial, ..p };
+    assert!(margins(&pushed, &a, &g).unstable_poles == 1 && growth(PROGRAM, &pushed, &a, &g).ln() / PERIOD > FASTEST_DRIFT);
+    assert_eq!(look(&pushed, &a, &g, &DISPERSED).score, 0.0);
+    // items 4 and 5: held, slow, but with less margin than is asked
+    let near = times(&g, factor(j.whole.high_frequency_db) / 1.5);
+    let n = look(&p, &a, &near, &Requirement { gain_db: 0.5, phase_deg: 1.0 });
+    let asked = look(&p, &a, &near, &DISPERSED);
+    println!("near the edge: {n:?}\n{asked:?}");
+    assert!(n.score > 1.0 && asked.score < 1.0);
+}
+
+#[test]
+fn without_a_drift_the_judgement_is_that_of_the_margins() {
+    let (p, a) = (plane(), free(setup(0.0, VERTICAL).truth.gimbal.actuator));
+    let g = gains_for(&p);
+    for (f, r) in [1.0, 0.8, 1.3, 2.0, 4.0].into_iter().flat_map(|f| [(f, DISPERSED), (f, UNDISPERSED)]) {
+        let (j, m) = (look(&p, &a, &times(&g, f), &r), margins(&p, &a, &times(&g, f)));
+        assert!(j.whole == m && j.drift.is_none() && (j.score >= 1.0) == m.meets(&r), "{f}: {j:?}");
+    }
 }

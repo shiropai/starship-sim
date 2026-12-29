@@ -83,18 +83,30 @@ impl AscentPlane {
     /// attitude.
     pub fn try_command_to_attitude(&self, actuator: &Actuator, period: f64) -> Result<CommandToAttitude, InputError> {
         self.check()?;
-        positive("control period", period)?;
-        positive("actuator frequency", actuator.frequency)?;
-        positive("actuator damping", actuator.damping)?;
         let path = [self.mass * self.airspeed, self.normal_force];
         let turned = product(&[self.swing_moment, 0.0, self.control_moment], &path);
         let pushed = [self.aero_moment * self.swing_force, 0.0, self.aero_moment * self.control_force];
         let body = product(&[self.inertia, -self.rate_moment, -self.aero_moment], &path);
         let drift = [self.aero_moment * self.rate_force, self.aero_moment * (self.axial + self.normal_force)];
-        let square = actuator.frequency * actuator.frequency;
-        let numerator: Vec<f64> = sum(&turned, &pushed).iter().map(|c| c * square).skip_while(|c| *c == 0.0).collect();
-        let denominator = product(&sum(&body, &drift), &[1.0, 2.0 * actuator.damping * actuator.frequency, square]);
-        finite_all("transfer function", numerator.iter().chain(&denominator))?;
-        Ok(CommandToAttitude { numerator, denominator, delay: 1.5 * period })
+        try_with_actuator(&sum(&turned, &pushed), &sum(&body, &drift), actuator, period)
     }
+
+    /// The same with the speed across the path held (α = θ): the attitude alone,
+    /// θ/δ = (J s² + M_δ) / (I s² − C s − M_α) (ruling 128, section 2 item 4).
+    pub fn try_command_to_attitude_on_a_fixed_path(&self, actuator: &Actuator, period: f64) -> Result<CommandToAttitude, InputError> {
+        self.check()?;
+        try_with_actuator(&[self.swing_moment, 0.0, self.control_moment], &[self.inertia, -self.rate_moment, -self.aero_moment], actuator, period)
+    }
+}
+
+/// The actuator and the delay behind the engines' answer `numerator` / `denominator`.
+fn try_with_actuator(numerator: &[f64], denominator: &[f64], actuator: &Actuator, period: f64) -> Result<CommandToAttitude, InputError> {
+    positive("control period", period)?;
+    positive("actuator frequency", actuator.frequency)?;
+    positive("actuator damping", actuator.damping)?;
+    let square = actuator.frequency * actuator.frequency;
+    let numerator: Vec<f64> = numerator.iter().map(|c| c * square).skip_while(|c| *c == 0.0).collect();
+    let denominator = product(denominator, &[1.0, 2.0 * actuator.damping * actuator.frequency, square]);
+    finite_all("transfer function", numerator.iter().chain(&denominator))?;
+    Ok(CommandToAttitude { numerator, denominator, delay: 1.5 * period })
 }
