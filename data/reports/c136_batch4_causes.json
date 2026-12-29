@@ -1,0 +1,1120 @@
+{
+ "provenance": {
+  "kind": "formal_run",
+  "commit": "94e66f708444656c44d4522c9756af110621a618",
+  "ci_run_id": 52584158740,
+  "run_id": 52584159055,
+  "run_attempt": 2
+ },
+ "label": "not reviewed, not validated; tells causes apart, no evidence for any rule",
+ "every_miss_has_a_cause": true,
+ "counts": {
+  "reached": 119,
+  "missed_in_batch_1": 53,
+  "no_attitude_misses": 35,
+  "no_sensors_misses": 33,
+  "known_misses": 3,
+  "cause": {
+   "A": 22,
+   "B": 4,
+   "C": 29,
+   "D": 2,
+   "open": 0
+  }
+ },
+ "flown_again": [
+  {
+   "number": 704,
+   "is_the_stored_flight": true
+  }
+ ],
+ "half_step_with_the_same_orders": [
+  {
+   "number": 231,
+   "moved_over_allowed": 0.010142696469262576,
+   "speed_changes_by": 9.166425796180988e-08,
+   "same_step_is_the_flight": true,
+   "cause": "D"
+  },
+  {
+   "number": 330,
+   "moved_over_allowed": 0.01820308340899922,
+   "speed_changes_by": 4.410224252460182e-07,
+   "same_step_is_the_flight": true,
+   "cause": "D"
+  }
+ ],
+ "ratios_of_distance_to_allowed": [
+  {
+   "number": 11,
+   "batch_1": 2.0754032300855636,
+   "no_attitude": 15.172423468254845,
+   "no_sensors": 15.679920424362475,
+   "known": 0.00387347497318434,
+   "leaves_s": 1134.0,
+   "cause": "C"
+  },
+  {
+   "number": 33,
+   "batch_1": 0.42770374018314267,
+   "no_attitude": 0.10841780034565734,
+   "no_sensors": 0.2057878014797048,
+   "known": 0.0020975460231942604,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 44,
+   "batch_1": 0.5313422854635573,
+   "no_attitude": 0.31321423202385923,
+   "no_sensors": 0.23531266522344177,
+   "known": 0.000660637999441706,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 55,
+   "batch_1": 4.072498960002579,
+   "no_attitude": 4.701015605462581,
+   "no_sensors": 4.520955551889923,
+   "known": 1.3244686411386726,
+   "leaves_s": 1134.0,
+   "cause": "D"
+  },
+  {
+   "number": 77,
+   "batch_1": 0.023144836606038402,
+   "no_attitude": 0.17955743114505415,
+   "no_sensors": 0.059144995389798366,
+   "known": 0.0010643152138635188,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 99,
+   "batch_1": 7.750426775422224,
+   "no_attitude": 1.1514026326515694,
+   "no_sensors": 1.208798363497908,
+   "known": 0.005236213688554991,
+   "leaves_s": 1302.0,
+   "cause": "C"
+  },
+  {
+   "number": 132,
+   "batch_1": 0.08938581538171225,
+   "no_attitude": 0.10136313146836966,
+   "no_sensors": 0.016164491257985865,
+   "known": 0.0034622439200540384,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 143,
+   "batch_1": 10.321670155740843,
+   "no_attitude": 6.118408812774752,
+   "no_sensors": 9.603589709819712,
+   "known": 0.00039761337444370353,
+   "leaves_s": 1148.0,
+   "cause": "C"
+  },
+  {
+   "number": 154,
+   "batch_1": 1.2825773614496296,
+   "no_attitude": 4.182041000773138,
+   "no_sensors": 6.117496558018524,
+   "known": 0.4509034444200318,
+   "leaves_s": 1140.0,
+   "cause": "C"
+  },
+  {
+   "number": 176,
+   "batch_1": 0.32039961730347366,
+   "no_attitude": 0.19195129163869903,
+   "no_sensors": 0.11679376356516338,
+   "known": 0.00125208527710941,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 187,
+   "batch_1": 11.21488528071916,
+   "no_attitude": 0.5294678604585852,
+   "no_sensors": 0.5053221280885322,
+   "known": 0.0010399723153171378,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 198,
+   "batch_1": 0.13962066409893234,
+   "no_attitude": 4.5018610096582625,
+   "no_sensors": 2.4518558200008997,
+   "known": 0.0006002726436262212,
+   "leaves_s": 1192.0,
+   "cause": "C"
+  },
+  {
+   "number": 242,
+   "batch_1": 2.943835214214484,
+   "no_attitude": 0.36191715096767013,
+   "no_sensors": 0.47441552212671584,
+   "known": 0.00041535236755230117,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 253,
+   "batch_1": 0.8744575615739709,
+   "no_attitude": 0.6399126765043183,
+   "no_sensors": 0.6634597215718684,
+   "known": 0.0007529623668617261,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 275,
+   "batch_1": 0.5574583939075902,
+   "no_attitude": 0.9248657523251909,
+   "no_sensors": 0.36505831501436525,
+   "known": 0.00040641280430189834,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 286,
+   "batch_1": 0.18958335467043125,
+   "no_attitude": 0.5406866626743967,
+   "no_sensors": 0.5753416087386103,
+   "known": 0.00026207170304029683,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 297,
+   "batch_1": 0.09801545789698886,
+   "no_attitude": 0.27935311393400813,
+   "no_sensors": 0.049563500990782626,
+   "known": 0.0014131500750389422,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 319,
+   "batch_1": 0.8574278244670968,
+   "no_attitude": 0.7872660206070615,
+   "no_sensors": 0.7867087443357563,
+   "known": 0.0040159881520133054,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 341,
+   "batch_1": 33.22733826690575,
+   "no_attitude": 0.33202512491085306,
+   "no_sensors": 0.4106547416287431,
+   "known": 0.0001285176991165467,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 352,
+   "batch_1": 0.3526821449726752,
+   "no_attitude": 0.9166114541880668,
+   "no_sensors": 0.8588914133424478,
+   "known": 2.3695781003758305,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 374,
+   "batch_1": 0.36720113707650814,
+   "no_attitude": 0.459283108299797,
+   "no_sensors": 0.3242277932035852,
+   "known": 0.00309650207668015,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 385,
+   "batch_1": 0.10191626260757032,
+   "no_attitude": 0.42196411031309783,
+   "no_sensors": 0.3852028492398152,
+   "known": 0.0005393916716765756,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 396,
+   "batch_1": 0.36911630957966396,
+   "no_attitude": 0.2708821159476023,
+   "no_sensors": 0.3321593458738553,
+   "known": 0.001586924799183821,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 418,
+   "batch_1": 3.4698741419467085,
+   "no_attitude": 0.9355244372253413,
+   "no_sensors": 0.5687643543961054,
+   "known": 0.017421014858996282,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 429,
+   "batch_1": 4.987879384747861,
+   "no_attitude": 0.2723763868982213,
+   "no_sensors": 0.18048830779547442,
+   "known": 0.00036944491363294607,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 440,
+   "batch_1": 384.6668379991808,
+   "no_attitude": 8.385997611332566,
+   "no_sensors": 8.602781509980376,
+   "known": 0.0001733365843651679,
+   "leaves_s": 760.0,
+   "cause": "C"
+  },
+  {
+   "number": 451,
+   "batch_1": 15.479837196789207,
+   "no_attitude": 13.848952751253787,
+   "no_sensors": 15.010342564716776,
+   "known": 0.0019033331816580548,
+   "leaves_s": 1154.0,
+   "cause": "C"
+  },
+  {
+   "number": 473,
+   "batch_1": 0.27363974257391366,
+   "no_attitude": 0.6276205304267456,
+   "no_sensors": 0.5774260651137193,
+   "known": 0.0003586259319948988,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 495,
+   "batch_1": 1.0986454744633396,
+   "no_attitude": 0.4886042541012505,
+   "no_sensors": 0.12559394036486085,
+   "known": 0.003200019276357713,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 506,
+   "batch_1": 0.755536058406074,
+   "no_attitude": 0.40882086326312084,
+   "no_sensors": 0.22429165036171939,
+   "known": 0.0032896564903798628,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 517,
+   "batch_1": 0.26487679105710016,
+   "no_attitude": 0.2233138544488363,
+   "no_sensors": 0.21000044122406894,
+   "known": 0.00010269273198086412,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 528,
+   "batch_1": 0.6707744066339093,
+   "no_attitude": 0.8362077140791053,
+   "no_sensors": 0.7961215406668909,
+   "known": 0.003139969562587563,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 539,
+   "batch_1": 0.904877905392692,
+   "no_attitude": 1.1879600847990843,
+   "no_sensors": 0.3654718653566901,
+   "known": 0.032597160417924466,
+   "leaves_s": null,
+   "cause": "B"
+  },
+  {
+   "number": 550,
+   "batch_1": 15.944228192975833,
+   "no_attitude": 15.095570083920164,
+   "no_sensors": 14.57655282906686,
+   "known": 0.002805900264676531,
+   "leaves_s": 1158.0,
+   "cause": "C"
+  },
+  {
+   "number": 572,
+   "batch_1": 0.11385832650308392,
+   "no_attitude": 0.4910202823418555,
+   "no_sensors": 0.5566599777634113,
+   "known": 0.0002431063214652801,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 583,
+   "batch_1": 5.525814780219624,
+   "no_attitude": 2.826081980957977,
+   "no_sensors": 2.811285635745087,
+   "known": 0.0017709754296199268,
+   "leaves_s": 1144.0,
+   "cause": "C"
+  },
+  {
+   "number": 594,
+   "batch_1": 0.6516879294942742,
+   "no_attitude": 0.6691626265760362,
+   "no_sensors": 0.31733663016157326,
+   "known": 0.004788403339744777,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 616,
+   "batch_1": 0.8173248195135733,
+   "no_attitude": 2.204372740562684,
+   "no_sensors": 0.49772137498177266,
+   "known": 0.00195201298920727,
+   "leaves_s": null,
+   "cause": "B"
+  },
+  {
+   "number": 638,
+   "batch_1": 0.3037124178790321,
+   "no_attitude": 0.8518004131562925,
+   "no_sensors": 1.027543553164832,
+   "known": 0.010027524099719583,
+   "leaves_s": 1340.0,
+   "cause": null
+  },
+  {
+   "number": 649,
+   "batch_1": 0.7291031062858733,
+   "no_attitude": 0.18390593798174343,
+   "no_sensors": 0.15168423468408493,
+   "known": 0.0012577272227106107,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 671,
+   "batch_1": 15.833133766266755,
+   "no_attitude": 16.77840547370602,
+   "no_sensors": 15.20617371939438,
+   "known": 0.004485180684311912,
+   "leaves_s": 1160.0,
+   "cause": "C"
+  },
+  {
+   "number": 693,
+   "batch_1": 0.3478811372450084,
+   "no_attitude": 0.10659000115521078,
+   "no_sensors": 0.05488173902702412,
+   "known": 0.0014088563887503529,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 704,
+   "batch_1": 686.8761788955962,
+   "no_attitude": 7.51347961775582,
+   "no_sensors": 6.52746579297871,
+   "known": 0.00044628011506423767,
+   "leaves_s": 1124.0,
+   "cause": "C"
+  },
+  {
+   "number": 715,
+   "batch_1": 2.939022680312796,
+   "no_attitude": 1.937670998918645,
+   "no_sensors": 2.3699866389038147,
+   "known": 0.0008632030065624975,
+   "leaves_s": 1152.0,
+   "cause": "C"
+  },
+  {
+   "number": 737,
+   "batch_1": 0.4642192533984124,
+   "no_attitude": 0.15620013879697117,
+   "no_sensors": 0.003112858803348751,
+   "known": 0.0019274199148813255,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 748,
+   "batch_1": 1.0792383184638108,
+   "no_attitude": 0.15090120618673586,
+   "no_sensors": 0.14921033871412107,
+   "known": 0.0009394591642320208,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 759,
+   "batch_1": 0.4270606743401561,
+   "no_attitude": 0.6661706342521373,
+   "no_sensors": 0.5940216916629142,
+   "known": 0.0051421434520579935,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 770,
+   "batch_1": 10.43202168489562,
+   "no_attitude": 16.232128838023275,
+   "no_sensors": 13.678890550582475,
+   "known": 0.0032077962524207264,
+   "leaves_s": 1136.0,
+   "cause": "C"
+  },
+  {
+   "number": 781,
+   "batch_1": 158.70561564674563,
+   "no_attitude": 6.309291617527205,
+   "no_sensors": 5.470690913800786,
+   "known": 0.0002529876201481214,
+   "leaves_s": 1136.0,
+   "cause": "C"
+  },
+  {
+   "number": 792,
+   "batch_1": 0.4748456648977547,
+   "no_attitude": 0.2993658421152327,
+   "no_sensors": 0.29559861708471147,
+   "known": 0.0010319237396144978,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 814,
+   "batch_1": 12.288679495745837,
+   "no_attitude": 3.565259520329319,
+   "no_sensors": 4.399790857343123,
+   "known": 0.020575473625284488,
+   "leaves_s": 1198.0,
+   "cause": "C"
+  },
+  {
+   "number": 836,
+   "batch_1": 0.17811477767970157,
+   "no_attitude": 0.09929595365117613,
+   "no_sensors": 0.22706510316214956,
+   "known": 0.0009245409353574786,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 847,
+   "batch_1": 1.406069991166424,
+   "no_attitude": 0.325160807178833,
+   "no_sensors": 0.5340444562229222,
+   "known": 0.001198059235235259,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 858,
+   "batch_1": 3.2334680677341145,
+   "no_attitude": 0.5379126167354915,
+   "no_sensors": 0.5311459303688265,
+   "known": 0.004380192377737065,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 869,
+   "batch_1": 0.47244358350501364,
+   "no_attitude": 0.8057669693619702,
+   "no_sensors": 0.9873912555954774,
+   "known": 0.00014625467741429945,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 880,
+   "batch_1": 425.332456017719,
+   "no_attitude": 0.05582839359857792,
+   "no_sensors": 0.09508241995200709,
+   "known": 8.536067681627233e-05,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 891,
+   "batch_1": 1.1889535651561765,
+   "no_attitude": 6.538744308457523,
+   "no_sensors": 4.166040286092613,
+   "known": 0.018136980997244898,
+   "leaves_s": 1114.0,
+   "cause": "C"
+  },
+  {
+   "number": 902,
+   "batch_1": 11.999814189559677,
+   "no_attitude": 6.579091700984325,
+   "no_sensors": 6.705567389362465,
+   "known": 0.0013474912579888618,
+   "leaves_s": 1140.0,
+   "cause": "C"
+  },
+  {
+   "number": 913,
+   "batch_1": 1.4970134166480158,
+   "no_attitude": 0.20620770868169105,
+   "no_sensors": 0.2435697865258647,
+   "known": 0.0008377802932074876,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 935,
+   "batch_1": 1.0860716627500577,
+   "no_attitude": 2.6078637639308906,
+   "no_sensors": 5.734861515141676,
+   "known": 0.0039030908413221284,
+   "leaves_s": 1194.0,
+   "cause": "C"
+  },
+  {
+   "number": 946,
+   "batch_1": 20.008604435074155,
+   "no_attitude": 0.6015067139723445,
+   "no_sensors": 0.5333204064647723,
+   "known": 0.000974080551978593,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 957,
+   "batch_1": 0.09016228417269205,
+   "no_attitude": 0.04429764632148178,
+   "no_sensors": 0.051845249291075486,
+   "known": 0.0013196555084173823,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 968,
+   "batch_1": 0.6634284834450743,
+   "no_attitude": 0.6430171436251308,
+   "no_sensors": 0.6881313720435952,
+   "known": 0.0004497707070323708,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 979,
+   "batch_1": 0.939833255042953,
+   "no_attitude": 0.49264754640700525,
+   "no_sensors": 0.4055272264558855,
+   "known": 0.010391906835218118,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 990,
+   "batch_1": 2.083476866416644,
+   "no_attitude": 6.77229343873555,
+   "no_sensors": 4.350068033939319,
+   "known": 0.007701325193677281,
+   "leaves_s": 1096.0,
+   "cause": "C"
+  },
+  {
+   "number": 1012,
+   "batch_1": 0.29629746854449085,
+   "no_attitude": 0.4224577252480108,
+   "no_sensors": 0.10408784223296078,
+   "known": 0.00040173437121832474,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1034,
+   "batch_1": 2.9842996544256373,
+   "no_attitude": 5.403493819692649,
+   "no_sensors": 2.4532905040145043,
+   "known": 0.0050160427804006496,
+   "leaves_s": 1170.0,
+   "cause": "C"
+  },
+  {
+   "number": 1045,
+   "batch_1": 407.78276214075134,
+   "no_attitude": 0.117354540149374,
+   "no_sensors": 0.14428741063891642,
+   "known": 0.0005981080459609979,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 1056,
+   "batch_1": 0.5076621488474915,
+   "no_attitude": 0.24172082278623297,
+   "no_sensors": 0.1984966919736588,
+   "known": 0.0017458774978906695,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1078,
+   "batch_1": 0.8528294322700222,
+   "no_attitude": 0.3453350637819076,
+   "no_sensors": 0.30694714867489176,
+   "known": 0.0007981411970943033,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1089,
+   "batch_1": 0.049901987958117726,
+   "no_attitude": 0.03487291573320505,
+   "no_sensors": 0.054224989978264436,
+   "known": 0.0008950631174111881,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1100,
+   "batch_1": 0.6393812624502712,
+   "no_attitude": 0.1360468657574519,
+   "no_sensors": 0.10963285673221365,
+   "known": 0.0008568284182400436,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1111,
+   "batch_1": 2.57683948848594,
+   "no_attitude": 0.6313396117539987,
+   "no_sensors": 20.522335610189632,
+   "known": 0.06754777659107154,
+   "leaves_s": 1124.0,
+   "cause": "A"
+  },
+  {
+   "number": 1133,
+   "batch_1": 0.16754720268155124,
+   "no_attitude": 0.03050912260274013,
+   "no_sensors": 0.1004922939976247,
+   "known": 0.002850018237056842,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1144,
+   "batch_1": 220.08756148782786,
+   "no_attitude": 0.12470351974772798,
+   "no_sensors": 0.14893691891353023,
+   "known": 0.0003964907668083946,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 1155,
+   "batch_1": 3.335416910805521,
+   "no_attitude": 2.683218829281623,
+   "no_sensors": 2.955139114825374,
+   "known": 0.002150055924092152,
+   "leaves_s": 1146.0,
+   "cause": "C"
+  },
+  {
+   "number": 1177,
+   "batch_1": 0.2195135545457681,
+   "no_attitude": 0.050942492320843503,
+   "no_sensors": 0.13225104552157144,
+   "known": 0.002590429051148729,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1188,
+   "batch_1": 0.1738290153963331,
+   "no_attitude": 0.3650249813859566,
+   "no_sensors": 0.13536414084205262,
+   "known": 0.0015466635922340725,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1199,
+   "batch_1": 0.8723746238057106,
+   "no_attitude": 0.30839843373986464,
+   "no_sensors": 0.26936881527353757,
+   "known": 0.0040975639130379484,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1232,
+   "batch_1": 0.1617823704319514,
+   "no_attitude": 0.09269572358069461,
+   "no_sensors": 0.13547418519287022,
+   "known": 0.0033219959819938147,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1243,
+   "batch_1": 3.6147545303032733,
+   "no_attitude": 2.860418841312082,
+   "no_sensors": 2.2452818757728816,
+   "known": 0.00021373819050752126,
+   "leaves_s": 1156.0,
+   "cause": "C"
+  },
+  {
+   "number": 1254,
+   "batch_1": 0.8511648373709775,
+   "no_attitude": 1.7491199556417685,
+   "no_sensors": 0.24247908867840723,
+   "known": 7.166292393880583,
+   "leaves_s": null,
+   "cause": "D"
+  },
+  {
+   "number": 1276,
+   "batch_1": 0.22267206928136407,
+   "no_attitude": 0.12810049684419433,
+   "no_sensors": 0.023732421086193854,
+   "known": 0.0026083096323715046,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1287,
+   "batch_1": 0.18939887559683694,
+   "no_attitude": 0.14319420081040993,
+   "no_sensors": 0.1701443354854691,
+   "known": 0.0001399614253602458,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1298,
+   "batch_1": 0.12056700608791543,
+   "no_attitude": 0.06612134899752051,
+   "no_sensors": 0.0780521553606265,
+   "known": 4.793092385719388e-05,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1342,
+   "batch_1": 3.7994328185186905,
+   "no_attitude": 1.582646798519987,
+   "no_sensors": 1.8342031826894805,
+   "known": 0.0006918168736283293,
+   "leaves_s": 1228.0,
+   "cause": "C"
+  },
+  {
+   "number": 1353,
+   "batch_1": 0.10045169290130115,
+   "no_attitude": 0.1893691470350023,
+   "no_sensors": 0.1382934215696002,
+   "known": 0.002427128558432127,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1375,
+   "batch_1": 0.07112549163527207,
+   "no_attitude": 0.09705794933945777,
+   "no_sensors": 0.3517509956225243,
+   "known": 0.0010382028204340783,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1386,
+   "batch_1": 0.7594604540741914,
+   "no_attitude": 0.10047011068608024,
+   "no_sensors": 0.16117864587305458,
+   "known": 0.00024248259706407526,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1397,
+   "batch_1": 0.11753129590768718,
+   "no_attitude": 0.13485088034738346,
+   "no_sensors": 0.15173712538127504,
+   "known": 0.0021918222938218496,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1408,
+   "batch_1": 0.10599436745304612,
+   "no_attitude": 0.03961312778254766,
+   "no_sensors": 0.03789225879916651,
+   "known": 0.0007320251274825382,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1419,
+   "batch_1": 2.3453172299425016,
+   "no_attitude": 0.9344305921342593,
+   "no_sensors": 0.14194199784893505,
+   "known": 0.004594562199343617,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 1430,
+   "batch_1": 22.95276769410868,
+   "no_attitude": 13.594176293439366,
+   "no_sensors": 15.321319534179848,
+   "known": 0.004040436165031925,
+   "leaves_s": 1166.0,
+   "cause": "C"
+  },
+  {
+   "number": 1441,
+   "batch_1": 64.96047630214184,
+   "no_attitude": 132.04817615447038,
+   "no_sensors": 10.391014160639436,
+   "known": 0.0002497733199054156,
+   "leaves_s": 1028.0,
+   "cause": "C"
+  },
+  {
+   "number": 1452,
+   "batch_1": 0.5139495412951587,
+   "no_attitude": 0.43778708853853093,
+   "no_sensors": 0.45962818667348015,
+   "known": 0.00012837799906937264,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1474,
+   "batch_1": 1.1466004149718534,
+   "no_attitude": 0.9268667008837443,
+   "no_sensors": 0.7576862341628031,
+   "known": 0.0031814757308569076,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 1496,
+   "batch_1": 0.6635534860683474,
+   "no_attitude": 0.6296840459047878,
+   "no_sensors": 0.14317745367905169,
+   "known": 0.0005500488794154057,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1507,
+   "batch_1": 81.91925964964595,
+   "no_attitude": 1.6534981038661118,
+   "no_sensors": 1.8435031711262684,
+   "known": 0.0035729192801843214,
+   "leaves_s": 1136.0,
+   "cause": "C"
+  },
+  {
+   "number": 1518,
+   "batch_1": 0.03553934867749512,
+   "no_attitude": 0.8970876481368262,
+   "no_sensors": 0.90326208802136,
+   "known": 0.01850719953678666,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1529,
+   "batch_1": 3.6841242217677324,
+   "no_attitude": 0.18331386498915253,
+   "no_sensors": 0.06767243610381303,
+   "known": 0.00046394846759266917,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 1540,
+   "batch_1": 7.877590213412962,
+   "no_attitude": 8.061900574550936,
+   "no_sensors": 8.300594993752314,
+   "known": 0.00023609807593271431,
+   "leaves_s": 1062.0,
+   "cause": "C"
+  },
+  {
+   "number": 1551,
+   "batch_1": 20.406947543038967,
+   "no_attitude": 10.346000838906884,
+   "no_sensors": 11.97999591190947,
+   "known": 0.07200942752796984,
+   "leaves_s": 1146.0,
+   "cause": "C"
+  },
+  {
+   "number": 1573,
+   "batch_1": 0.27921540673401973,
+   "no_attitude": 0.0862469705749034,
+   "no_sensors": 1.0883389372079573,
+   "known": 0.0005693730304903611,
+   "leaves_s": 1346.0,
+   "cause": null
+  },
+  {
+   "number": 1584,
+   "batch_1": 1.7476171108101504,
+   "no_attitude": 3.7207946630089372,
+   "no_sensors": 3.918597625030141,
+   "known": 0.00021451997942323073,
+   "leaves_s": 1138.0,
+   "cause": "C"
+  },
+  {
+   "number": 1595,
+   "batch_1": 1.002767450841398,
+   "no_attitude": 1.083331558047731,
+   "no_sensors": 0.6645281384708737,
+   "known": 0.00139579558782969,
+   "leaves_s": null,
+   "cause": "B"
+  },
+  {
+   "number": 1617,
+   "batch_1": 0.0506830255719509,
+   "no_attitude": 0.14203953203283853,
+   "no_sensors": 0.002040797079368392,
+   "known": 0.002040797079368392,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1628,
+   "batch_1": 0.03516846000590418,
+   "no_attitude": 0.01163558178087071,
+   "no_sensors": 0.000426661543849248,
+   "known": 0.000426661543849248,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1639,
+   "batch_1": 2.6493017178854803,
+   "no_attitude": 0.052620280100249904,
+   "no_sensors": 0.0022841929814355773,
+   "known": 0.0022841929814355773,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 1650,
+   "batch_1": 2.4893112888789517,
+   "no_attitude": 0.03796254705060525,
+   "no_sensors": 0.00045635068394759366,
+   "known": 0.00045635068394759366,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 1672,
+   "batch_1": 0.20999513607600295,
+   "no_attitude": 0.08888809755525141,
+   "no_sensors": 0.0009206082986589902,
+   "known": 0.0009206082986589902,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1683,
+   "batch_1": 1.1112068516869174,
+   "no_attitude": 0.03371951552839146,
+   "no_sensors": 0.004397038871201024,
+   "known": 0.004397038871201024,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 1694,
+   "batch_1": 0.29952672314913487,
+   "no_attitude": 0.10221367923851617,
+   "no_sensors": 0.001682088114481331,
+   "known": 0.001682088114481331,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1705,
+   "batch_1": 0.26233460471491354,
+   "no_attitude": 0.0398199140035458,
+   "no_sensors": 0.0006015039073551836,
+   "known": 0.0006015039073551836,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1716,
+   "batch_1": 0.02463159849794257,
+   "no_attitude": 0.05465003850080328,
+   "no_sensors": 0.001732790205154353,
+   "known": 0.001732790205154353,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1738,
+   "batch_1": 0.9230686670933601,
+   "no_attitude": 0.24662520017687703,
+   "no_sensors": 0.011765004952280658,
+   "known": 0.011765004952280658,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1749,
+   "batch_1": 0.514879309173731,
+   "no_attitude": 0.06448777137021318,
+   "no_sensors": 0.0015388108379606178,
+   "known": 0.0015388108379606178,
+   "leaves_s": null,
+   "cause": null
+  },
+  {
+   "number": 1771,
+   "batch_1": 1.2805196810454824,
+   "no_attitude": 1.1009807096183555,
+   "no_sensors": 0.010336303987359059,
+   "known": 0.010336303987359059,
+   "leaves_s": null,
+   "cause": "B"
+  },
+  {
+   "number": 1782,
+   "batch_1": 32.10230176126982,
+   "no_attitude": 0.07814974506191417,
+   "no_sensors": 0.000541176806529663,
+   "known": 0.000541176806529663,
+   "leaves_s": null,
+   "cause": "A"
+  },
+  {
+   "number": 1793,
+   "batch_1": 0.1551777520858777,
+   "no_attitude": 0.03343467756587819,
+   "no_sensors": 0.001568889695790575,
+   "known": 0.001568889695790575,
+   "leaves_s": null,
+   "cause": null
+  }
+ ]
+}

@@ -416,11 +416,12 @@ fn the_four_missed_before_ruling_121_arrive() {
 }
 
 /// Ruling 127, section 4 item 1: with everything known, 55 and 1254 had a good plan
-/// and gave it away when the reversal times were worked out anew.
+/// and gave it away when the reversal times were worked out anew. So did 352, which
+/// batch 4 showed; it had arrived in batch 1.
 #[test]
-fn the_two_that_gave_a_good_plan_away_arrive() {
+fn those_that_gave_a_good_plan_away_arrive() {
     let all = world().development();
-    across(&[55, 1254].map(|n| known(&all[n])), |c| {
+    across(&[55, 352, 1254].map(|n| known(&all[n])), |c| {
         let far = |rules: Rules| {
             let r = world().row(&Case { rules, ..c.clone() });
             r["result"]["distance_m"].as_f64().unwrap() / r["result"]["allowed_m"].as_f64().unwrap()
