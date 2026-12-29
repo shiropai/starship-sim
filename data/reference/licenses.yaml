@@ -32,7 +32,8 @@ read_date: "2026-12-16"
 # 2026-12-23 (C76 part 7): four sources added to c76; the three NTRS records were read on 2026-12-23.
 # 2026-12-26 (C134 part 1, D-114): three sources added to c134 for data/reference/c134/saturation/ancillary.yaml (facts only).
 # 2026-12-27 (C132 part 1, D-25): c132 added; its nine NTRS records were read on 2026-12-27.
-updated: "2026-12-27"
+# 2026-12-28 (C119 part 1, D-117): c119 added; RocketPy 1.14.0 licence read from the installed wheel on 2026-12-28.
+updated: "2026-12-28"
 
 project:
   license: MIT
@@ -279,6 +280,24 @@ reference:
       - { id: c111_ntrs_19890018300, title: "Suit, William T., Summary of longitudinal stability and control parameters as determined from Space Shuttle Challenger flight test data (1989)", ntrs: "19890018300", url: "https://ntrs.nasa.gov/citations/19890018300", used_in: [data/reference/c111/sources.yaml], rights: { status: ntrs_gov_public_use, determination: GOV_PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/19890018300" }, attribution: ntrs }
       - { id: c111_ntrs_20040100807, title: "Campbell, Charles H., Caram, Jose, Berry, Scott, DiFulvio, Michael et al., Overview of X-38 Hypersonic Wind Tunnel Data and Comparison with Numerical Results (1997)", ntrs: "20040100807", url: "https://ntrs.nasa.gov/citations/20040100807", used_in: [data/reference/c111/sources.yaml], rights: { status: ntrs_public_use, determination: PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20040100807" }, attribution: ntrs }
       - { id: c111_ntrs_20110013520, title: "Pruzan, Daniel A., Mendenhall, Michael R., Rose, William C., Schuster, David M., Grid Fin Stabilization of the Orion Launch Abort Vehicle (2011)", ntrs: "20110013520", url: "https://ntrs.nasa.gov/citations/20110013520", used_in: [data/reference/c111/orion_fig23_fig27.yaml, data/reference/c111/sources.yaml, data/reference/c111/tools/orion_fig23_vector.py], rights: { status: ntrs_public_use, determination: PUBLIC_USE_PERMITTED, evidence_url: "https://ntrs.nasa.gov/api/citations/20110013520" }, attribution: ntrs }
+
+  - path: data/reference/c119
+    kind: directory
+    items:
+      - id: c119_rocketpy_1_14_0
+        title: "RocketPy 1.14.0, rocket trajectory simulator (Python package, used as an external tool)"
+        url: "https://pypi.org/project/rocketpy/1.14.0"
+        other_urls: ["https://pypi.org/project/rocketpy"]
+        used_in: [data/reference/c119/plan.yaml, data/reference/c119/rocketpy_results.json]
+        rights: { status: spdx, license: MIT, evidence_url: "https://pypi.org/project/rocketpy/1.14.0" }
+        attribution: "RocketPy 1.14.0 (MIT licence, Copyright (c) 2018 Giovani Hidalgo Ceotto)"
+        note: "Licence read on 2026-12-28 from the wheel's own LICENSE file and its classifier 'License :: OSI Approved :: MIT License' (rocketpy-1.14.0.dist-info). Only RocketPy's printed results are stored; no RocketPy code is in the repository. tools/c119_rocketpy/run_case.py calls it from a venv outside git."
+      - id: c119_case_and_results
+        title: "C119 synthetic test rocket, comparison plan and RocketPy results (made by this project)"
+        used_in: [data/reference/c119/case.json, data/reference/c119/plan.yaml, data/reference/c119/rocketpy_results.json]
+        rights: { status: project }
+        attribution: "starship-sim (MIT)"
+        note: "The rocket is invented for the test (no flight data); the results file is RocketPy's output for it."
 
   - path: data/reference/c126
     kind: directory
