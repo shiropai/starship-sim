@@ -64,16 +64,26 @@ pub fn batches(w: &ClosedWorld) -> [Vec<Listed>; 3] {
 /// (rulings 119 to 121), none with an error of the sensors.
 const NEW_FROM: usize = 5;
 
-/// Batch 5, judged: 237 cases with both steps. Batch 6, only reported: the same with
-/// other errors of the navigation.
+/// The opposite truths are judged on their own (ruling 129, section 4): every third
+/// from 1,802 on. Every fifth would meet only 4 of the 20 pairs of programme and side.
+const OPPOSITE_FROM: usize = 2;
+const OPPOSITE_EVERY: usize = 3;
+/// Of these, one in so many again with half the step.
+const OPPOSITE_HALF_STEP: usize = 3;
+
+/// Batch 5, judged: 164 of the table with both steps, 266 opposite truths and 89 of
+/// them with half the step. Batch 6, only reported: 164 + 89 with other errors of the
+/// navigation. (Its fifth set, reserve without trim, comes with that program.)
 pub fn after_ruling_127(w: &ClosedWorld) -> [Vec<Listed>; 2] {
-    let every = |all: Vec<Case>| all.into_iter().skip(NEW_FROM).step_by(HALF_STEP_EVERY).map(|c| Case { errors: FILTERED, ..c }).collect::<Vec<_>>();
-    let (table, opposite) = (every(w.development()), every(w.opposite()));
+    let some = |all: Vec<Case>, from: usize, every: usize| all.into_iter().skip(from).step_by(every).map(|c| Case { errors: FILTERED, ..c }).collect::<Vec<_>>();
+    let table = some(w.development(), NEW_FROM, HALF_STEP_EVERY);
+    let opposite = some(w.opposite(), OPPOSITE_FROM, OPPOSITE_EVERY);
+    let few = some(opposite.clone(), 0, OPPOSITE_HALF_STEP);
     let half = |c: &Case| Case { steps: 2 * STEPS, ..c.clone() };
-    let both = [table.clone(), opposite.clone()].concat();
+    let both = [table.clone(), few.clone()].concat();
     let with = |name: &str, errors: Errors| list(name, &both, |c| Case { errors, ..c.clone() });
     [
-        [list("new: table", &table, Case::clone), list("new: table, half step", &table, half), list("new: opposite", &opposite, Case::clone), list("new: opposite, half step", &opposite, half)].concat(),
+        [list("new: table", &table, Case::clone), list("new: table, half step", &table, half), list("new: opposite", &opposite, Case::clone), list("new: opposite, half step", &few, half)].concat(),
         [
             with("new: drift never corrected", Errors::All),
             with("new: 0.4 deg at the entry", Errors::Filtered { loose: true, outage: Outage::Eft1 }),

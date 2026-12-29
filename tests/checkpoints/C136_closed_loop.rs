@@ -479,14 +479,14 @@ impl Knots {
         all
     }
     /// (time, errors [deg] and [m], NEES) at the end of every cycle.
-    fn run(&self, n: &Navigation, seed: u64) -> Vec<(f64, [f64; 4], f64)> {
+    fn run(&self, n: &Navigation, seed: u64) -> Vec<(f64, [f64; 5], f64)> {
         let mut nav = Navigator::try_new(n, &self.0[0][0], seed).unwrap();
         self.0.iter().map(|knots| {
             let off = nav.off(&knots[0]);
             nav.try_advance(knots, &off).unwrap();
             let last = knots.last().unwrap();
             let then = nav.off(last);
-            (last.t, [then.error.alpha, then.error.bank.to_degrees(), then.sideslip.to_degrees(), (nav.seen(last.t).r - last.state.r).norm()], nav.nees(last).unwrap_or(0.0))
+            (last.t, [then.error.alpha, then.error.bank.to_degrees(), then.sideslip.to_degrees(), (nav.seen(last.t).r - last.state.r).norm(), nav.position_sigma()], nav.nees(last).unwrap_or(0.0))
         }).collect()
     }
 }
@@ -559,6 +559,13 @@ fn the_filter_follows_the_flight() {
             let sigma = |i: usize| (all.iter().map(|x| x[k].1[i].powi(2)).sum::<f64>() / RUNS as f64).sqrt();
             println!("{name} {t} s: NEES {mean:.2}, rms {:.3} {:.3} {:.3} deg, {:.1} m", sigma(0), sigma(1), sigma(2), sigma(3));
             assert!((12.86..17.32).contains(&mean) || name == "RAM C", "{name} {t} s: {mean}");
+            // Ruling 129, section 3: NOT a pass of the filter, only against breaking it;
+            // the range was set after 0.9 had been seen.
+            if name == "RAM C" && t == 1_200.0 {
+                let own = sigma(4);
+                println!("{name} {t} s: the filter says {own:.0} m, ratio {:.3}", sigma(3) / own);
+                assert!((0.7..1.4).contains(&(sigma(3) / own)), "{name}: {} m where the filter says {own}", sigma(3));
+            }
         }
     }
 }
@@ -589,15 +596,19 @@ fn the_new_batches_are_those_of_ruling_127() {
     assert!(opposite.len() == 800 && opposite.iter().enumerate().all(|(i, c)| c.number == 1_800 + i));
     assert!(opposite.iter().all(|c| (0..2).all(|k| c.truth.above[k] + c.truth.below[k] == 1.0 && c.truth.above[k].fract() == 0.0)));
     let [judged, reported] = entry_closed_batch::after_ruling_127(w);
-    assert_eq!([judged.len(), reported.len()], [474, 948]);
+    assert_eq!([judged.len(), reported.len()], [328 + 266 + 89, 4 * (164 + 89)]);
     let keys: std::collections::BTreeSet<_> = judged.iter().chain(&reported).map(|(set, c)| (set.clone(), c.number)).collect();
-    assert_eq!(keys.len(), 474 + 948);
+    assert_eq!(keys.len(), judged.len() + reported.len());
     assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == Rules::Ruling127 && x.1.limit == JUDGED));
     // none of batch 1; fifteen were flown before with everything known
     let seen: Vec<usize> = entry_closed_batch::batches(w)[0].iter().map(|x| x.1.number).chain(seen()).chain(once()).chain(once_more()).collect();
     let again: std::collections::BTreeSet<_> = judged.iter().map(|x| x.1.number).filter(|n| seen.contains(n)).collect();
     assert_eq!(again.into_iter().collect::<Vec<_>>(), [5, 60, 159, 412, 467, 566, 819, 874, 973, 1226, 1281, 1380, 1633, 1688, 1787]);
-    assert!(judged.iter().all(|x| (x.1.number % 1_800) % 11 == 5));
+    let numbers = |set: &str| judged.iter().filter(|x| x.0 == set).map(|x| x.1.number).collect::<Vec<_>>();
+    assert_eq!(numbers("new: table"), (5..1_800).step_by(11).collect::<Vec<_>>());
+    assert_eq!(numbers("new: table, half step"), numbers("new: table"));
+    assert_eq!(numbers("new: opposite"), (1_802..2_600).step_by(3).collect::<Vec<_>>());
+    assert_eq!(numbers("new: opposite, half step"), (1_802..2_600).step_by(9).collect::<Vec<_>>());
     // all kinds are among them
     for set in ["new: table", "new: opposite"] {
         let some: Vec<&Case> = judged.iter().filter(|x| x.0 == set).map(|x| &x.1).collect();
@@ -851,6 +862,47 @@ fn three_degrees_move_the_end() {
             println!("{} / {} below {} C_N {name}: 3 deg less {:.1} {:.1} km, more {more:.1?}", c.angles.first, c.angles.belly, c.angles.belly_below, less[0] - none[0], less[1] - none[1]);
         }
     }
+}
+
+/// Ruling 129, section 6: from Mach 5 on, how wide is what all four corners of the
+/// lower table can reach together, without and with 3 deg of trim? One line of
+/// JSON for each programme, mass and way of getting to Mach 5.
+#[test]
+#[ignore = "table for the supervisor"]
+fn common_range_of_the_four_corners() {
+    let all = world().development();
+    let banks: Vec<f64> = (0..=6).map(|i| 15f64.to_radians() * f64::from(i)).collect();
+    let uppers = [(0.5, 0.0), (0.5, 45.0), (0.5, 90.0), (0.0, 45.0), (1.0, 45.0)];
+    let cases: Vec<Case> = (0..100).map(|i| all[2 * i].clone()).collect();
+    across(&cases, |plain| {
+        for (upper, bank) in uppers {
+            let mut states: Vec<(f64, State3)> = Vec::new();
+            // [without, with trim][corner] = [near, far] in km
+            let mut spans = [[[f64::INFINITY, f64::NEG_INFINITY]; 4]; 2];
+            for (corner, below) in [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]].into_iter().enumerate() {
+                for by in [0.0, -3.0, 3.0] {
+                    let belly = plain.angles.belly + by;
+                    // the tables end at 90 deg
+                    if belly > 90.0 {
+                        continue;
+                    }
+                    let c = Case { truth: Place { above: [upper; 2], below }, angles: entry_given::Angles { belly, ..plain.angles }, ..known(plain) };
+                    let (s, ends) = world().with_mission(&c, |m| m.try_ends_from_the_change(f64::to_radians(bank), &banks)).unwrap().unwrap();
+                    states.push((by, s));
+                    for trimmed in [false, true] {
+                        if trimmed || by == 0.0 {
+                            let span = &mut spans[usize::from(trimmed)][corner];
+                            *span = ends.iter().fold(*span, |[a, b], x| [a.min(x / 1e3), b.max(x / 1e3)]);
+                        }
+                    }
+                }
+            }
+            // the turn to the belly may begin above Mach 5, and earlier for a larger one
+            let parted = |only: bool| states.iter().filter(|(by, _)| !only || *by == 0.0).map(|(_, s)| (s.r - states[0].1.r).norm()).fold(0.0, f64::max);
+            let common = spans.map(|s| s.iter().map(|x| x[1]).fold(f64::INFINITY, f64::min) - s.iter().map(|x| x[0]).fold(f64::NEG_INFINITY, f64::max));
+            println!("{}", serde_json::json!({ "programme": [plain.angles.first, plain.angles.belly, plain.angles.belly_below], "number": plain.number, "upper": [upper, bank], "parted_m": [parted(true), parted(false)], "common_km": common, "near_far_km": spans }));
+        }
+    });
 }
 
 /// One flight of batch 4 by its set and number, printed: `C136_ONE="causes: everything known/935"`.

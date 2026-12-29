@@ -12,6 +12,8 @@ from c136_closed_verdicts import ENOUGH, FAILED, PASSED, TOO_FEW, WRONG_REACH, e
 
 PREMISE = '收得到 GNSS 的前提下（高度 81 公里以下）'
 JUDGED = ('new: table', 'new: opposite')
+# of the table, flown before with everything known (rulings 119 to 121): the counts without them stand beside the verdict (ruling 129, section 4)
+SEEN = {5, 60, 159, 412, 467, 566, 819, 874, 973, 1226, 1281, 1380, 1633, 1688, 1787}
 
 
 def within(rows, field):
@@ -34,6 +36,9 @@ def verdicts(sets, reported):
     out = {}
     for name in JUDGED:
         out[name] = {'arrives': arrives(sets[name]), '4 half step': same_end(sets[name], sets[f'{name}, half step'])}
+    unseen = arrives({n: r for n, r in sets['new: table'].items() if n not in SEEN})
+    out['new: table']['without the 15 flown before'] = {k: unseen[k] for k in ('new', 'old', 'missed', 'errors')}
+    out['both'] = PASSED if all(part['verdict'] == PASSED for name in JUDGED for part in (out[name]['arrives'], out[name]['4 half step'])) else 'not passed'
     out['report only'] = {name: {k: v for k, v in arrives(rows).items() if k not in ('verdict', 'premise')} for name, rows in reported.items()}
     return out
 
@@ -54,7 +59,10 @@ def check():
     assert arrives({**many, 200: flight(far, flown='no', steady_flights_flown={'one_arrives': False})})['verdict'] == PASSED
     for steady in ({'one_arrives': True}, {}):
         assert arrives({**many, 200: flight(far, flown='no', steady_flights_flown=steady)})['verdict'] == WRONG_REACH
+    few = {**many, 200: {'error': 'x'}}
     out = verdicts({k: many for name in JUDGED for k in (name, f'{name}, half step')}, {'new: no outage': many})
+    assert out['both'] == PASSED and out['new: table']['without the 15 flown before']['new']['reachable'] == ENOUGH - sum(n < ENOUGH for n in SEEN)
+    assert verdicts({k: few if k == 'new: opposite' else many for name in JUDGED for k in (name, f'{name}, half step')}, {})['both'] != PASSED
     assert out['new: table']['4 half step']['verdict'] == PASSED and out['report only']['new: no outage']['new'] == {'reachable': ENOUGH, 'missed': 0}
     print('ok')
 

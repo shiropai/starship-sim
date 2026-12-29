@@ -302,6 +302,11 @@ impl Navigator {
         Ok(())
     }
 
+    /// What the filter says of its own position, three axes together, 1σ [m].
+    pub fn position_sigma(&self) -> f64 {
+        (0..3).map(|i| self.filter.p[(i, i)]).sum::<f64>().sqrt()
+    }
+
     /// Errors ÷ their covariance (NEES) of the 15 states; chi-square with 15.
     pub fn nees(&self, real: &Knot) -> Option<f64> {
         let truth = inertial(&real.state, real.t);

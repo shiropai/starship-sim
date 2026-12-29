@@ -539,6 +539,16 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok([upright.min(sideways), upright.max(sideways)])
     }
 
+    /// With the true coefficients and one `bank` [rad] down to Mach 5: the state there,
+    /// and how far along the way the flights with each of `banks` end from there [m].
+    pub fn try_ends_from_the_change(&self, bank: f64, banks: &[f64]) -> Result<(State3, Vec<f64>), InputError> {
+        let m = &self.truth;
+        let above = m.try_predict_turns(&self.start, m.try_start(&self.start, self.side * bank)?, 0.0, &[])?;
+        let (t, s, pose) = above.track.iter().find(|(t, _, pose)| !m.angles(*pose, *t).above).ok_or(InputError::OutOfDomain("never below Mach 5"))?;
+        let ends = banks.iter().map(|b| m.try_predict(s, m.try_order(*pose, *t, self.side * b)?, *t).map(|p| self.carried(&p))).collect::<Result<_, _>>()?;
+        Ok((*s, ends))
+    }
+
     /// Normal and axial acceleration of `body` at `s` [m/s²].
     fn try_load(body: &AnyAngle, air: &dyn EntryAir, s: &State3, above: bool, alpha: f64) -> Result<[f64; 2], InputError> {
         let (h, speed) = (ellipsoid_height(&s.r), s.v.norm());
