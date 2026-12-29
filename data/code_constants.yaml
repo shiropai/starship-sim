@@ -291,7 +291,8 @@ literals:
     "0.1": { count: 1, kind: numerical, why: "a root with |Re r| < 0.1 |r| (damping ratio below about 0.1) gets extra grid points around its frequency" }
     "20.0": { count: 1, kind: numerical, why: "half-width of that extra band, 20 |Re r| (the resonance peak half-power width is 2 |Re r|)" }
     "0.25": { count: 2, kind: numerical, why: "spacing in that band, |Re r|/4; and the Nyquist winding must be within 0.25 of an integer" }
-    "1.0e-6": { count: 1, kind: numerical, why: "indentation radius around imaginary-axis poles, 1e-6 (1 + |omega|), capped at half the distance to the nearest other root; the Nyquist count does not depend on it (whole-piece bounds, review D-116-1)" }
+    "1.0e-6": { count: 1, kind: numerical, why: "largest indentation radius around imaginary-axis poles, 1e-6 (1 + |omega|), capped at half the distance to the nearest other root and halved until |L| > 1 on and inside the half circle; then no closed-loop pole lies in it and the Nyquist count does not depend on the radius (review D-116-2 section 3 item 3)" }
+    "10.0": { count: 1, kind: numerical, why: "the frequency range is widened by decades until |L| cannot be 1 outside it (review D-116-2 section 3 item 1)" }
     "1.0e-12": { count: 1, kind: numerical, why: "an eigenvalue with |Im| <= 1e-12 |r| is taken as real (companion-matrix roots)" }
     "180.0": { count: 3, kind: math, why: "phase margin PM = 180 deg + phase, wrapped to (-180, 180]" }
     "360.0": { count: 5, kind: math, why: "wrapping a phase in degrees by whole turns; the lag still allowed is 360 + PM for PM < 0 and the lead is 360 minus the lag (review D-116-1 item 4)" }
