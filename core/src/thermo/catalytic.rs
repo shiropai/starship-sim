@@ -38,14 +38,14 @@
 //! temperature: D-90 found the oxygen fits cross near 1505 K, RCG lower below
 //! and SiC/SiC lower above. [`try_low_catalytic_gamma`] therefore returns, at
 //! each wall temperature, the smaller γ of the two fits and which one it is,
-//! and [`crossover_temperatures`] computes where the order changes from the
+//! and [`try_crossover_temperatures`] computes where the order changes from the
 //! fit coefficients (within a pair of pieces ln γ₁ − ln γ₂ = ln(a₁/a₂) +
 //! (b₁ − b₂)/T_w, zero at T = (b₂ − b₁)/ln(a₁/a₂); a change of order at a
 //! piece boundary is reported at that boundary). A wall temperature outside
 //! the range of either fit is an error: no fit is extrapolated.
 
 use crate::env::us1976::R_STAR;
-use crate::check::{positive, non_negative};
+use crate::check::{finite, positive, non_negative};
 use crate::check::InputError;
 
 /// Goulard coefficient in eq. (1) (Stewart 1996, p. 3).
@@ -143,8 +143,16 @@ pub fn try_low_catalytic_gamma(first: &[ArrheniusFit], second: &[ArrheniusFit], 
 /// γ changes inside their common range, computed from the coefficients:
 /// within each pair of overlapping pieces the root of ln γ₁ = ln γ₂; at a
 /// piece boundary where the order flips without a root, the boundary itself.
-/// Empty when the order never changes or the fits do not overlap.
-pub fn crossover_temperatures(first: &[ArrheniusFit], second: &[ArrheniusFit]) -> Vec<f64> {
+/// Empty when the order never changes or the fits do not overlap. Every piece
+/// needs a > 0, a finite b and t_min < t_max.
+pub fn try_crossover_temperatures(first: &[ArrheniusFit], second: &[ArrheniusFit]) -> Result<Vec<f64>, InputError> {
+    for p in first.iter().chain(second) {
+        positive("a", p.a)?;
+        finite("b", p.b)?;
+        if !(p.t_min < p.t_max) {
+            return Err(InputError::OutOfDomain("fit range"));
+        }
+    }
     let mut out = Vec::new();
     // Sub-intervals on which both fits use one piece each.
     let mut edges: Vec<f64> = first.iter().chain(second.iter()).flat_map(|p| [p.t_min, p.t_max]).filter(|t| t.is_finite() && *t > 0.0).collect();
@@ -155,9 +163,6 @@ pub fn crossover_temperatures(first: &[ArrheniusFit], second: &[ArrheniusFit]) -
         let (lo, hi) = (w[0], w[1]);
         let mid = 0.5 * (lo + hi);
         let (Some(p1), Some(p2)) = (piece_at(first, mid), piece_at(second, mid)) else { continue };
-        if !(p1.a > 0.0 && p2.a > 0.0) {
-            continue;
-        }
         // Order flip at the lower edge of this sub-interval (piece change).
         if let (Some(l0), Some(l1)) = (lower(lo), lower(f64::from_bits(lo.to_bits() + 1))) {
             if l0 != l1 && !out.contains(&lo) {
@@ -173,5 +178,5 @@ pub fn crossover_temperatures(first: &[ArrheniusFit], second: &[ArrheniusFit]) -
         }
     }
     out.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    out
+    Ok(out)
 }

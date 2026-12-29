@@ -310,6 +310,10 @@ name = "C113_engine_checks"
 path = "../tests/checkpoints/C113_engine_checks.rs"
 
 [[test]]
+name = "C113_visible_failures"
+path = "../tests/checkpoints/C113_visible_failures.rs"
+
+[[test]]
 name = "C113_inventory"
 path = "../tests/checkpoints/C113_inventory.rs"
 

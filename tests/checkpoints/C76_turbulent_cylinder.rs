@@ -323,10 +323,10 @@ fn c76_equilibrium_wall_radiates_what_it_receives() {
     }
     let line = try_windward_line(&air, &STREAM, 1e-4, EMISSIVITY, WALLS).unwrap();
     for reference in REFERENCES {
-        let q = [f64::INFINITY, ONSET_SMOOTH, ONSET_DISTURBED, 0.0].map(|onset| line.flux(onset, reference));
+        let q = [f64::INFINITY, ONSET_SMOOTH, ONSET_DISTURBED, 0.0].map(|onset| line.try_flux(onset, reference).unwrap());
         assert_eq!(q[0], line.laminar.flux);
         assert!(q.windows(2).all(|w| w[0] <= w[1]));
-        assert_eq!(line.flux(line.r_star, reference), q[3], "onset is included");
+        assert_eq!(line.try_flux(line.r_star, reference).unwrap(), q[3], "onset is included");
     }
 }
 

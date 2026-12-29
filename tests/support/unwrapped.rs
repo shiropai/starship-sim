@@ -3,9 +3,12 @@
 #![allow(dead_code)]
 
 use nalgebra::Vector3;
+use starship_core::aero::flapped_body::{self, Blocker};
 use starship_core::aero::{newtonian, rarefied};
 use starship_core::env::{earth, gravity};
+use starship_core::physics::{self, BodyState, ContactParams, Plane};
 use starship_core::raptor::nozzle;
+use starship_core::thermo::catalytic::{try_crossover_temperatures, ArrheniusFit};
 
 pub use newtonian::Panel;
 pub use rarefied::Bridge;
@@ -243,4 +246,35 @@ pub mod sensors {
             self.try_update_step(step, steps_per_second, truth).unwrap()
         }
     }
+}
+
+pub mod tps {
+    pub use starship_core::thermo::tps::*;
+
+    pub trait Curve {
+        fn eval(&self, v: f64) -> f64;
+    }
+    impl Curve for Table1 {
+        fn eval(&self, v: f64) -> f64 {
+            self.try_eval(v).unwrap()
+        }
+    }
+    pub trait Conductivity {
+        fn eval(&self, temp: f64, p: f64) -> f64;
+    }
+    impl Conductivity for ConductivityTable {
+        fn eval(&self, temp: f64, p: f64) -> f64 {
+            self.try_eval(temp, p).unwrap()
+        }
+    }
+}
+
+pub fn loads(panels: &[Panel], blockers: &[Blocker], v_hat: &Vector3<f64>, reference: &Vector3<f64>) -> flapped_body::Loads {
+    flapped_body::try_loads(panels, blockers, v_hat, reference).unwrap()
+}
+pub fn contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> u64 {
+    physics::try_contact_signature(s, points, plane, p).unwrap()
+}
+pub fn crossover_temperatures(first: &[ArrheniusFit], second: &[ArrheniusFit]) -> Vec<f64> {
+    try_crossover_temperatures(first, second).unwrap()
 }

@@ -180,17 +180,26 @@ impl LoopTf {
     /// Checked zero-pole-gain form. Complex roots must come in conjugate pairs
     /// (real coefficients); gain ≠ 0; delay ≥ 0.
     pub fn try_new(gain: f64, zeros: Vec<C>, poles: Vec<C>, delay: f64) -> Result<Self, InputError> {
-        finite("gain, delay", &[gain, delay])?;
+        let l = Self { gain, zeros, poles, delay };
+        l.check()?;
+        Ok(l)
+    }
+
+    /// The rules of [`Self::try_new`]; the fields are public, so what uses them
+    /// checks again (a root that is not a number would look like no crossing).
+    fn check(&self) -> Result<(), InputError> {
+        let Self { gain, zeros, poles, delay } = self;
+        finite("gain, delay", &[*gain, *delay])?;
         for r in zeros.iter().chain(poles.iter()) {
             finite("root", &[r.re, r.im])?;
         }
-        if gain == 0.0 {
+        if *gain == 0.0 {
             return Err(InputError::OutOfDomain("gain = 0"));
         }
-        if !(delay >= 0.0) {
+        if !(*delay >= 0.0) {
             return Err(InputError::OutOfDomain("delay < 0"));
         }
-        for set in [&zeros, &poles] {
+        for set in [zeros, poles] {
             let mut im: Vec<f64> = set.iter().map(|r| r.im).collect();
             let mut neg: Vec<f64> = set.iter().map(|r| -r.im).collect();
             im.sort_by(f64::total_cmp);
@@ -199,7 +208,7 @@ impl LoopTf {
                 return Err(InputError::OutOfDomain("roots not in conjugate pairs"));
             }
         }
-        Ok(Self { gain, zeros, poles, delay })
+        Ok(())
     }
 
     /// From polynomial coefficients in descending powers; roots from the
@@ -270,7 +279,7 @@ impl LoopTf {
     }
 
     /// Unwrapped phase [rad] for ω > 0: continuous factor angles plus −ωT.
-    pub fn phase(&self, omega: f64) -> f64 {
+    fn phase(&self, omega: f64) -> f64 {
         let mut v = if self.gain < 0.0 { core::f64::consts::PI } else { 0.0 };
         for z in &self.zeros {
             v += factor_angle(omega, z);
@@ -383,6 +392,7 @@ impl LoopTf {
     /// All gain and phase crossovers on the grid (refined by bisection).
     /// A crossing that falls exactly on a grid point is listed once.
     pub fn try_margins(&self, opt: &GridOptions) -> Result<Margins, InputError> {
+        self.check()?;
         let (w, range) = self.samples(opt)?;
         let mut gains = vec![];
         let mut phases = vec![];
@@ -480,6 +490,7 @@ impl LoopTf {
     /// Until C111's reviewer accepts this version, C111 must not use the
     /// result or pick gains with it (review D-116-1).
     pub fn try_nyquist(&self) -> Result<Nyquist, InputError> {
+        self.check()?;
         if self.poles.len() <= self.zeros.len() {
             return Err(InputError::OutOfDomain("Nyquist: rational part must be strictly proper"));
         }

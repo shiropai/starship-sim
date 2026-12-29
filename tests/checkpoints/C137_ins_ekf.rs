@@ -427,7 +427,7 @@ fn run(cat: &Catalog, case: &Case, seed: u64, trace: bool) -> RunOut {
         let (wm, fm) = imu.sample(&rate(k as f64 * dt), &fb, dt);
         f.try_predict(&wm, &fm, dt).unwrap();
         let t = k as f64 * dt;
-        let avail = case.blackout.map_or(true, |b| b.available(t));
+        let avail = case.blackout.map_or(true, |b| b.try_available(t).unwrap());
         if k % gnss_every == 0 && avail {
             let z = r + gauss(&mut rng) * case.gnss_truth_sigma;
             f.try_update_gnss(&z).unwrap();

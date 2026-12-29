@@ -25,13 +25,16 @@
 //! arm dimension and divert value are test inputs (no public value).
 
 use nalgebra::{Matrix3, Quaternion, Vector3};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::contact_signature;
+use unwrapped::supervisor::{closing_time, run, Fault, Injection, Phase};
 use starship_core::env::constants::G0;
 use starship_core::env::earth::{point_mass, Geodetic, WGS84_OMEGA};
 use starship_core::physics::contact_geometry::{
     try_front_flags, try_hull_arm_distance, try_min_clearance, try_rk4_stick_substeps, try_stick_contact, ArmFace, BodyRhs, Divert, MovingPlane, Rect, StickLoads, StickParams, StickState, VehicleHull,
 };
-use starship_core::physics::{contact_signature, plane_contact, try_derivative, BodyDeriv, BodyState, ContactParams, InputError, Loads, Plane};
-use starship_core::tower::supervisor::{closing_time, run, Fault, Injection, Phase};
+use starship_core::physics::{plane_contact, try_derivative, BodyDeriv, BodyState, ContactParams, InputError, Loads, Plane};
 
 #[path = "../support/tower_settings.rs"]
 mod tower_settings;

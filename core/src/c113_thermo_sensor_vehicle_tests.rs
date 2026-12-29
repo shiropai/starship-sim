@@ -561,3 +561,21 @@ fn c113_unchecked_functions_misbehave_on_the_same_inputs() {
     .is_err());
     assert!(catch_unwind(|| hot_staging_running(13, 14)).is_err());
 }
+
+/// The checked step of the C132 stack gives the bits of the unchecked one.
+#[test]
+fn c113_tps_checked_step_changes_nothing() {
+    use crate::thermo::tps::{BackBc, ConductivityTable, Layer, Material, Solver, Stack, SurfaceBc, Table1};
+    let cp = Table1::new(vec![100.0, 600.0, 2000.0], vec![600.0, 900.0, 1200.0]);
+    let k = ConductivityTable { t: vec![100.0, 2000.0], p: vec![10.0, 1e5], k: vec![vec![0.02, 0.05], vec![0.1, 0.3]] };
+    let wall = Stack::new(vec![Material { rho: 144.0, cp, k }], &[Layer::uniform(0, 0.02, 10)], 300.0);
+    let surface = SurfaceBc::Radiative { q_absorbed: 1e4, emissivity: Table1::new(vec![100.0, 2000.0], vec![0.8, 0.7]), t_env: 250.0 };
+    let solver = Solver { theta: 0.5, tol_k: 1e-8, max_iter: 50 };
+    let (mut checked, mut unchecked) = (wall.clone(), wall);
+    for _ in 0..20 {
+        let a = checked.try_step(1.0, 2e3, &surface, BackBc::Film { h: 50.0, t_fluid: 90.0 }, solver).unwrap();
+        let b = unchecked.step(1.0, 2e3, &surface, BackBc::Film { h: 50.0, t_fluid: 90.0 }, solver).unwrap();
+        assert_eq!(a, b);
+        assert_eq!(checked, unchecked);
+    }
+}

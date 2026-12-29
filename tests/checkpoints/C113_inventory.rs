@@ -68,8 +68,10 @@ const SAME_NAME: &[(&str, &str, &str, &str)] = &[
     ("aero/body_table.rs", "BodyTable::try_at", "C107_body_table.rs", "t.try_at(f64::NAN)"),
     ("aero/body_table.rs", "BodyTable::try_loads", "C107_body_table.rs", "t.try_loads(&V3::new(f64::INFINITY"),
     ("aero/flapped_body.rs", "Revolution::try_new", "C107_panel_checks.rs", "Revolution::try_new("),
+    ("aero/flapped_body.rs", "try_loads", "C113_visible_failures.rs", "flapped_body::try_loads(&panel, &[], &v3(a, 0)"),
     ("aero/newtonian.rs", "try_force_over_q", "C113_engine_checks.rs", "newtonian::try_force_over_q("),
     ("aero/rarefied.rs", "try_force_over_q", "C113_engine_checks.rs", "rarefied::try_force_over_q("),
+    ("aero/table.rs", "CoeffTable::try_eval", "C113_visible_failures.rs", "coefficients.try_eval(&[a[0], a[1]])"),
     ("aero/table.rs", "CoeffTable::new", "C113_inventory.rs", "CoeffTable::new(vec![vec![0.0, NAN]]"),
     ("bench.rs", "PoweredStep::new", "C113_inventory.rs", "PoweredStep::new(&a)"),
     ("env/dispersion.rs", "NominalAtmosphere::try_at", "C113_inventory.rs", "nominal.try_at(bad)"),
@@ -95,15 +97,19 @@ const SAME_NAME: &[(&str, &str, &str, &str)] = &[
     ("gnc/entry3d.rs", "try_step", "C113_input_checks.rs", "entry3d::try_step(&s3(a)"),
     ("gnc/entry3d.rs", "try_predict", "C113_input_checks.rs", "entry3d::try_predict(&s3(a)"),
     ("gnc/entry3d.rs", "try_guidance", "C113_input_checks.rs", "entry3d::try_guidance(&s3(a)"),
+    ("gnc/margins.rs", "LoopTf::try_new", "C113_visible_failures.rs", "LoopTf::try_new(a[0], raw(a).zeros"),
+    ("gnc/margins.rs", "LoopTf::eval", "C113_visible_failures.rs", "loop_tf.eval(bad)"),
     ("mission/ascent.rs", "Ascent::new", "C112_ascent_step.rs", "Ascent::new(a.air.clone(), a.stage.clone(), f64::NAN)"),
     ("mission/ascent.rs", "Ascent::try_step", "C112_ascent_step.rs", "a.try_step(f64::NAN"),
     ("mission/booster.rs", "BoosterFlight::try_new", "C112_booster_flight.rs", "BoosterFlight::try_new("),
     ("mission/ship.rs", "ShipFlight::try_new", "C138_ship_ascent.rs", "ShipFlight::try_new(a, s, dry, p, t, dt)"),
     ("nozzle_flow/separation.rs", "try_area_ratio", "C113_inventory.rs", "separation::try_area_ratio(bad, 1.2)"),
+    ("physics/contact_geometry.rs", "StickState::try_new", "C113_visible_failures.rs", "StickState::try_new(body(a)"),
     ("physics/rigid_body.rs", "BodyState::try_new", "C113_input_checks.rs", "BodyState::try_new(v3(a, 0), v3(a, 3), a[6])"),
     ("physics/rigid_body.rs", "VaryingInertia::try_new", "C113_input_checks.rs", "VaryingInertia::try_new(diagonal(a, 0), diagonal(a, 3))"),
     ("physics/structure.rs", "BendingMode::try_new", "C106_structure.rs", "BendingMode::try_new(6.0, 0.01, f64::NAN)"),
     ("physics/structure.rs", "BendingMode::try_accel", "C113_inventory.rs", "mode.try_accel(bad, 0.1, 1.0)"),
+    ("raptor/l0.rs", "L0Table::eval", "C113_engine_checks.rs", "l0().eval(NAN, 0.0)"),
     ("raptor/nozzle.rs", "try_area_ratio", "C113_engine_checks.rs", "nozzle::try_area_ratio(a[0], a[1])"),
     ("sensors.rs", "Sensor::try_new", "c113_thermo_sensor_vehicle_tests.rs", "Sensor::try_new(spec(a), SEED)"),
     ("sensors.rs", "Sensor::try_measure", "c113_thermo_sensor_vehicle_tests.rs", "sensor_with(a).try_measure(a[6])"),
@@ -118,6 +124,11 @@ const SAME_NAME: &[(&str, &str, &str, &str)] = &[
     ("thermo/tank.rs", "TankState::try_energy", "c113_thermo_sensor_vehicle_tests.rs", "state(a).try_energy(&props("),
     ("thermo/tank.rs", "TankState::try_pressure", "c113_thermo_sensor_vehicle_tests.rs", "state(a).try_pressure(&props("),
     ("thermo/tank.rs", "try_step", "c113_thermo_sensor_vehicle_tests.rs", "tank::try_step(&state(a)"),
+    ("thermo/tps.rs", "Table1::new", "C113_visible_failures.rs", "Table1::new(vec![a[0], a[1]]"),
+    ("thermo/tps.rs", "Table1::try_eval", "C113_visible_failures.rs", "table(a).try_eval(a[4])"),
+    ("thermo/tps.rs", "ConductivityTable::try_eval", "C113_visible_failures.rs", "conductivity(a).try_eval(a[8], a[9])"),
+    ("thermo/tps.rs", "Stack::new", "C113_visible_failures.rs", "Stack::new(vec![material(a)]"),
+    ("thermo/tps.rs", "Stack::try_step", "C132_tps.rs", "s.try_step(f64::NAN, ATM"),
     ("tower/supervisor.rs", "try_run", "c113_env_tower_tests.rs", "try_run(&settings(a), none)"),
 ];
 
@@ -280,9 +291,42 @@ impl Function {
     }
 }
 
+/// The source of a file without its tests, and the tests. An item under
+/// `#[cfg(test)]` ends with a `;` on its line, or with the closing brace as far
+/// in as it began; what follows it is source again.
+fn split_tests(code: &str) -> (String, String) {
+    let (mut source, mut tests) = (String::new(), String::new());
+    let mut lines = code.split_inclusive('\n');
+    while let Some(line) = lines.next() {
+        let Some(rest) = line.trim_start().strip_prefix("#[cfg(test)]") else {
+            source.push_str(line);
+            continue;
+        };
+        let indent = line.len() - line.trim_start().len();
+        let blank = |x: &str| x.trim().is_empty() || x.trim_start().starts_with("#[") || x.trim_start().starts_with("//");
+        let mut item = rest;
+        while blank(item) {
+            tests.push_str(item);
+            let Some(next) = lines.next() else { return (source, tests) };
+            item = next;
+        }
+        tests.push_str(item);
+        if item.trim_end().ends_with([';', '}']) {
+            continue;
+        }
+        for inner in lines.by_ref() {
+            tests.push_str(inner);
+            if inner.trim_start().starts_with('}') && inner.len() - inner.trim_start().len() == indent {
+                break;
+            }
+        }
+    }
+    (source, tests)
+}
+
 /// Every public function in the source of one file (its tests left out).
 fn public_functions(code: &str) -> Vec<Function> {
-    let code = code.split("#[cfg(test)]").next().unwrap();
+    let code = split_tests(code).0;
     // The type of the `impl` block a line is in, and the indentation of that block.
     let (mut owner, mut depth) = (String::new(), 0);
     let mut found: Vec<(String, String, bool)> = Vec::new();
@@ -383,7 +427,7 @@ fn tests_with_nan(source: &Files) -> Files {
     let checkpoints = rust_files(&root().join("tests/checkpoints")).into_iter().map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), read(&p)));
     let modules = source.iter().map(|(name, text)| {
         let whole = name.rsplit('/').next().unwrap().contains("c113");
-        (name.clone(), if whole { text.clone() } else { text.split_once("#[cfg(test)]").map(|x| x.1.to_string()).unwrap_or_default() })
+        (name.clone(), if whole { text.clone() } else { split_tests(text).1 })
     });
     checkpoints.chain(modules).filter(|t| t.1.contains("NAN")).collect()
 }
@@ -400,6 +444,21 @@ fn c113_every_public_function_that_takes_numbers_is_scanned_or_excused() {
     }).collect();
     let bad = problems(&source, &tests, EXCEPTIONS, SAME_NAME);
     assert!(bad.is_empty(), "{} problems:\n{}", bad.len(), bad.join("\n"));
+}
+
+#[test]
+fn c113_the_inventory_reads_on_after_a_test_module() {
+    let names = |code: &str| public_functions(code).iter().map(|f| f.name.clone()).collect::<Vec<_>>();
+    // Before review 12-29-a the search stopped at the first of these.
+    for tests in ["#[cfg(test)] mod t;\n", "#[cfg(test)]\nmod t;\n", "#[cfg(test)]\nmod t {\n    pub fn inner(x: f64) {\n    }\n}\n", "#[cfg(test)]\n#[allow(dead_code)]\nmod t {\n    pub fn inner(x: f64) {\n    }\n}\n"] {
+        let code = format!("pub fn before(x: f64) {{\n}}\n{tests}pub fn after(x: f64) {{\n}}\n");
+        assert_eq!(names(&code), ["before", "after"], "{tests}");
+        let file = |name: &str, text: &str| vec![(name.to_string(), text.to_string())];
+        assert_eq!(problems(&file("a.rs", &code), &file("t.rs", "before(NAN)"), &[], &[]), ["unchecked and not excused: a.rs after"]);
+    }
+    let method = "impl W {\n    #[cfg(test)]\n    pub fn probe(&self, x: f64) {\n    }\n    pub fn step(&self, x: f64) {\n    }\n}\n";
+    assert_eq!(names(method), ["W::step"]);
+    assert!(split_tests(method).1.contains("probe"));
 }
 
 #[test]

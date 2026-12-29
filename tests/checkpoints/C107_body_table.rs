@@ -17,7 +17,7 @@
 
 #[path = "../support/unwrapped.rs"]
 mod unwrapped;
-use unwrapped::cp_max;
+use unwrapped::{cp_max, loads};
 #[path = "../support/c50_report.rs"]
 mod c50_report;
 #[path = "../support/nose_shape.rs"]
@@ -28,7 +28,7 @@ use nalgebra::Vector3;
 use nose_shape::{fit, Profile, Shape, Shift, FAMILIES};
 use serde_json::{json, Value};
 use starship_core::aero::body_table::{try_real_gas_cp_max, BodyTable, Coefficients};
-use starship_core::aero::flapped_body::{loads, Revolution};
+use starship_core::aero::flapped_body::Revolution;
 use starship_core::check::InputError;
 use starship_core::env::us1976::try_at_geometric;
 use starship_core::thermo::attachment_line::AirProperties;

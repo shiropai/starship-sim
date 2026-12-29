@@ -152,7 +152,7 @@ fn simulate(d: &Data, run: Run, cells: usize, dt: f64) -> Vec<f64> {
         while t < tp {
             let h = dt.min(tp - t);
             let tc = t + 0.5 * h;
-            s.step(h, p, &SurfaceBc::Temperature(d.surface.at(tc)), BackBc::Temperature(d.back.at(tc)), solver).unwrap();
+            s.try_step(h, p, &SurfaceBc::Temperature(d.surface.at(tc)), BackBc::Temperature(d.back.at(tc)), solver).unwrap();
             t += h;
             prev = (t, mid(&s));
         }

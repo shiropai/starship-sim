@@ -15,7 +15,10 @@
 //! Starship (data/reference/c108_catalysis/brackets.yaml).
 
 use starship_core::thermo::catalytic::{try_goulard_factor, try_rate_constant};
-use starship_core::thermo::catalytic::{crossover_temperatures, try_low_catalytic_gamma, try_piecewise_gamma, ArrheniusFit, Lower};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::crossover_temperatures;
+use starship_core::thermo::catalytic::{try_low_catalytic_gamma, try_piecewise_gamma, ArrheniusFit, Lower};
 
 fn yaml() -> serde_yaml::Value {
     let p = format!("{}/../data/reference/c108_catalysis/brackets.yaml", env!("CARGO_MANIFEST_DIR"));
