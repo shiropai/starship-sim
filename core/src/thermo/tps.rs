@@ -60,8 +60,16 @@ impl Table1 {
         i
     }
 
-    /// y(v), linear between points, end values held outside.
-    pub fn eval(&self, v: f64) -> f64 {
+    /// y(v) of a valid table at a finite `v`, linear between points, end values
+    /// held outside.
+    pub fn try_eval(&self, v: f64) -> Result<f64, InputError> {
+        self.check("table")?;
+        check::finite("table argument", v)?;
+        Ok(self.eval(v))
+    }
+
+    /// Unchecked [`Self::try_eval`]: an infinite `v` would give an end value.
+    pub(crate) fn eval(&self, v: f64) -> f64 {
         let n = self.x.len();
         if n == 1 || v <= self.x[0] {
             return self.y[0];
@@ -147,8 +155,17 @@ impl ConductivityTable {
         self.k[i][j] + f * (self.k[i + 1][j] - self.k[i][j])
     }
 
-    /// k at temperature `temp` [K] and gas pressure `p` [Pa].
-    pub fn eval(&self, temp: f64, p: f64) -> f64 {
+    /// k of a valid table at a finite temperature `temp` [K] and gas pressure
+    /// `p` > 0 [Pa], end values held outside.
+    pub fn try_eval(&self, temp: f64, p: f64) -> Result<f64, InputError> {
+        self.check()?;
+        check::finite("k table temperature", temp)?;
+        check::positive("k table pressure", p)?;
+        Ok(self.eval(temp, p))
+    }
+
+    /// Unchecked [`Self::try_eval`].
+    pub(crate) fn eval(&self, temp: f64, p: f64) -> f64 {
         let m = self.p.len();
         if m == 1 || p <= self.p[0] {
             return self.column_at(0, temp);
@@ -403,7 +420,7 @@ impl Stack {
 
     /// Advance by `dt` [s] at gas pressure `p` [Pa]. On failure to converge
     /// the stack is left unchanged.
-    pub fn step(&mut self, dt: f64, p: f64, surface: &SurfaceBc, back: BackBc, solver: Solver) -> Result<StepFluxes, InputError> {
+    pub(crate) fn step(&mut self, dt: f64, p: f64, surface: &SurfaceBc, back: BackBc, solver: Solver) -> Result<StepFluxes, InputError> {
         let n = self.t.len();
         let th = solver.theta;
         let old = self.t.clone();

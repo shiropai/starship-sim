@@ -14,6 +14,8 @@
 //! `omega_normal` = Ω reproduces the 3-DOF model flying east along the equator
 //! to the tolerances of (3), and leaving the rotation out does not.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 #[path = "../support/entry_atm.rs"]
 mod entry_atm;
 use entry_atm::entry_atm;
@@ -53,7 +55,7 @@ fn c76_matches_inertial_integration() {
     // Inertial frame coincides with ECEF at t = 0.
     let w = try_omega(1.0).unwrap();
     let (mut r, mut v) = (s0.r, s0.v + w.cross(&s0.r));
-    let f = |r: &Vector3<f64>| starship_core::env::gravity::accel(r);
+    let f = |r: &Vector3<f64>| unwrapped::accel(r);
     for _ in 0..n {
         let (k1r, k1v) = (v, f(&r));
         let (k2r, k2v) = (v + k1v * (0.5 * dt), f(&(r + k1r * (0.5 * dt))));

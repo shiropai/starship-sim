@@ -27,7 +27,7 @@
 //!
 //! All numbers below are test inputs, not physical claims.
 
-use starship_core::thermo::stagnation::{
+use crate::thermo::stagnation::{
     radiative_equilibrium_flux, sutton_graves, tauber_swept_cylinder, try_radiative_equilibrium_flux, try_sutton_graves,
     try_tauber_swept_cylinder, SUTTON_GRAVES_K_AIR,
 };

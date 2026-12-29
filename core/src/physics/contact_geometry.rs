@@ -293,7 +293,7 @@ pub fn try_stick_contact(s: &BodyState, points: &[Vector3<f64>], plane: &MovingP
 /// Per point, the gap g = n·(p − origin) (> 0 apart) and its rate relative to
 /// the moving plane, for the grazing check (D-15 `hermite_dip`). Points
 /// outside a finite plane's rectangle report a positive gap.
-pub fn moving_plane_gaps(s: &BodyState, points: &[Vector3<f64>], plane: &MovingPlane) -> Vec<(f64, f64)> {
+fn moving_plane_gaps(s: &BodyState, points: &[Vector3<f64>], plane: &MovingPlane) -> Vec<(f64, f64)> {
     let rot = s.attitude();
     let n = plane.n.normalize();
     points
@@ -312,6 +312,9 @@ pub fn moving_plane_gaps(s: &BodyState, points: &[Vector3<f64>], plane: &MovingP
 pub fn try_front_flags(s: &BodyState, points: &[Vector3<f64>], plane: &MovingPlane) -> Result<Vec<bool>, InputError> {
     s.check()?;
     plane.check()?;
+    if !all_finite(points.iter().flat_map(|b| b.iter())) {
+        return Err(InputError::NotFinite("points"));
+    }
     let rot = s.attitude();
     let n = plane.n.normalize();
     Ok(points.iter().map(|b| {

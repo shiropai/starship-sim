@@ -75,7 +75,8 @@ out = {
     "generator": "tools/combustion_table.py",
     "versions": {"cantera": ct.__version__, "cea": cea.lib_version() if callable(getattr(cea, "lib_version", None)) else str(getattr(cea, "lib_version", "")), "mechanism": "gri30.yaml"},
     "reactants": {"fuel": "CH4(L)", "oxidizer": "O2(L)", "status": "design",
-                  "note": "CEA liquid species at normal boiling point; Raptor sub-cooled temperatures are not public."},
+                  "inlet_temperature_K": dict(zip(("fuel", "oxidizer"), propellant_state.inlet_temperatures())),
+                  "note": "Liquid propellants at the inlet temperatures of data/vehicle.yaml (sub-cooled analogs of C99, ruling 19 §3.2; Raptor's own are not public); CEA liquid enthalpy at the normal boiling point shifted by the NIST-EOS liquid enthalpy change (tools/propellant_state.py)."},
     "of_source": "S3 (family O/F 3.6) on grid",
     "rows": rows,
 }

@@ -208,7 +208,7 @@ pub fn moist_profile_at(m: &MoistProfile, z: f64, lat: f64) -> Option<(f64, f64,
 
 /// Checked moist profile: the profile checks of `check_profile`, one
 /// mixing ratio per level, each finite and in [0, 1).
-pub fn check_moist_profile(m: &MoistProfile) -> Result<(), InputError> {
+pub(crate) fn check_moist_profile(m: &MoistProfile) -> Result<(), InputError> {
     check_profile(&m.profile)?;
     if m.mixing_ratio.len() != m.profile.levels.len() {
         return Err(InputError::OutOfDomain("mixing_ratio"));

@@ -49,8 +49,10 @@
 //! data/reference/c132/rp1289_materials.yaml and capture.md. The film
 //! coefficient in test 6 and 7 is a test input 【推導】, not vehicle data.
 
-use starship_core::thermo::conduction::Wall;
-use starship_core::thermo::tps::{BackBc, ConductivityTable, Layer, Material, Solver, Stack, SurfaceBc, Table1};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::conduction::{Conduction, Wall};
+use unwrapped::tps::{Conductivity, Curve, BackBc, ConductivityTable, Layer, Material, Solver, Stack, SurfaceBc, Table1};
 
 const SIGMA: f64 = 5.670374419e-8; // CODATA 2018, exact in the SI
 const R_TO_K: f64 = 5.0 / 9.0;
@@ -149,9 +151,10 @@ fn constant(rho: f64, cp: f64, k: f64) -> Material {
 }
 
 fn no_radiation(q: f64) -> SurfaceBc {
-    // ε = 0 turns the radiative surface into a pure flux boundary (the
-    // unchecked step accepts it; the checked one requires ε in (0, 1]).
-    SurfaceBc::Radiative { q_absorbed: q, emissivity: Table1::new(vec![1.0], vec![0.0]), t_env: 0.0 }
+    // The smallest ε the checked step takes turns the radiative surface into a
+    // pure flux boundary: what it radiates (< 1e-290 W/m²) is lost in the
+    // rounding of q, so the numbers are those of ε = 0.
+    SurfaceBc::Radiative { q_absorbed: q, emissivity: Table1::new(vec![1.0], vec![f64::MIN_POSITIVE]), t_env: 0.0 }
 }
 
 const CN: Solver = Solver { theta: 0.5, tol_k: 1e-10, max_iter: 50 };
@@ -181,7 +184,7 @@ fn steady(stack: &mut Stack, p: f64, s: &SurfaceBc, b: BackBc, dt: f64) -> (f64,
     let mut last = (0.0, 0.0);
     for _ in 0..4000 {
         let before = stack.t.clone();
-        let fl = stack.step(dt, p, s, b, BE).unwrap();
+        let fl = stack.try_step(dt, p, s, b, BE).unwrap();
         last = (fl.surface_in, fl.back_out);
         let change = stack.t.iter().zip(before.iter()).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
         if change < 1e-11 {
@@ -206,7 +209,7 @@ fn c132_semi_infinite_flux_converges() {
         let mut s = Stack::new(vec![constant(rho, cp, k)], &[Layer::uniform(0, depth, cells)], t0);
         let steps = (t_end / dt).round() as usize;
         for _ in 0..steps {
-            s.step(dt, ATM, &no_radiation(q), BackBc::Adiabatic, CN).unwrap();
+            s.try_step(dt, ATM, &no_radiation(q), BackBc::Adiabatic, CN).unwrap();
         }
         let surf = exact(0.0);
         let mut worst = 0.0f64;
@@ -314,7 +317,7 @@ fn c132_matches_c18_solver_for_constant_properties() {
     let mut s = Stack::new(vec![constant(rho, cp, k)], &[layer], t0);
     for _ in 0..2000 {
         w.step(1e-2, q);
-        s.step(1e-2, ATM, &no_radiation(q), BackBc::Adiabatic, CN).unwrap();
+        s.try_step(1e-2, ATM, &no_radiation(q), BackBc::Adiabatic, CN).unwrap();
     }
     let worst = w.t.iter().zip(s.t.iter()).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
     println!("max |T_wall − T_tps| = {worst:.3e} K (surface {:.3} K)", s.t[0]);
@@ -447,11 +450,7 @@ fn c132_checked_step_refuses_bad_input() {
         assert!(case(&mut s), "{name}: accepted");
         assert_eq!(s, fresh(), "{name}: stack changed");
     }
-    // A legal step is accepted and gives the unchecked step's bits.
-    let mut a = fresh();
-    let mut b = fresh();
-    let fa = a.try_step(1.0, ATM, &rad(1e4), BackBc::Adiabatic, ok).unwrap();
-    let fb = b.step(1.0, ATM, &rad(1e4), BackBc::Adiabatic, ok).unwrap();
-    assert_eq!(fa, fb);
-    assert_eq!(a, b);
+    // A legal step is accepted; that it gives the unchecked step's bits is
+    // checked inside the crate (core/src/c113_thermo_sensor_vehicle_tests.rs).
+    assert!(fresh().try_step(1.0, ATM, &rad(1e4), BackBc::Adiabatic, ok).is_ok());
 }

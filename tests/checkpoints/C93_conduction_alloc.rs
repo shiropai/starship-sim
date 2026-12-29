@@ -9,7 +9,9 @@
 //! Pass: 0 allocations over 1000 steps after warm-up, and every temperature
 //! bit-identical to the previous implementation after every step.
 
-use starship_core::thermo::conduction::Wall;
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::conduction::{Conduction, Wall};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 

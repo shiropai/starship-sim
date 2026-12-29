@@ -40,8 +40,10 @@
 
 use nalgebra::{Matrix3, Rotation3, UnitQuaternion, Vector3};
 use serde_json::Value;
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::accel;
 use starship_core::env::earth::{ecef_to_geodetic, geodetic_to_ecef, Geodetic, WGS84_OMEGA};
-use starship_core::env::gravity::accel;
 use starship_core::env::us1976::try_at_geometric;
 use starship_core::physics::rigid_body::{try_derivative_variable, JetExit, VaryingInertia};
 use starship_core::physics::{try_rk4_step, BodyState, InputError, Loads};

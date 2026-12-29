@@ -19,7 +19,7 @@ pub struct CvRow {
 
 /// Relative one-sigma density dispersion at altitude `h_km`, or None outside
 /// the table. Rows must be sorted by altitude.
-pub fn sigma_rel(rows: &[CvRow], h_km: f64) -> Option<f64> {
+pub(crate) fn sigma_rel(rows: &[CvRow], h_km: f64) -> Option<f64> {
     let s = |r: &CvRow| r.cv_percent / 100.0;
     let first = rows.first()?;
     let last = rows.last()?;
@@ -133,7 +133,7 @@ pub struct Faired {
 
 /// US1976 below z1, NRLMSISE-00 above z2, eq. (30)/(32) in between.
 /// `None` below −5 km (the bottom of US1976).
-pub fn faired(cfg: &AtmosphereConfig, z: f64) -> Option<Faired> {
+pub(crate) fn faired(cfg: &AtmosphereConfig, z: f64) -> Option<Faired> {
     let f = fairing_weight(z);
     let lower = if f > 0.0 { Some(us1976::at_geometric(z)?) } else { None };
     let upper = if f < 1.0 {
@@ -235,7 +235,7 @@ pub struct WindDispersion {
 
 /// Dispersed mean wind (u east, v north) at geometric altitude `z`, or None
 /// outside the IGRA levels.
-pub fn dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64, lat: f64) -> Option<MeanWind> {
+pub(crate) fn dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64, lat: f64) -> Option<MeanWind> {
     let m = wind::mean_wind(levels, z, lat)?;
     Some(MeanWind { u: m.u + d.k_u * m.u_sd, v: m.v + d.k_v * m.v_sd, ..m })
 }

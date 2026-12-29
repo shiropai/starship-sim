@@ -16,7 +16,9 @@
 //! tolerance is a setting, not a literal 1.0. Supervisor settings here are
 //! test inputs (C90 may not read stand-in numbers of unverified values).
 
-use starship_core::tower::supervisor::{closing_time, run, Fault, Injection, Phase, Settings};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::supervisor::{closing_time, run, Fault, Injection, Phase, Settings};
 
 /// Test inputs for the supervisor logic (C90 is in progress and may not read
 /// unverified stand-in numbers, spec §16.2); the vehicle descent uses the

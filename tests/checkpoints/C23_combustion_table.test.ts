@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
+import { parse } from 'yaml';
 import { gate } from '../support/gates';
 
 interface Row {
@@ -16,6 +17,14 @@ interface Row {
 }
 const table = JSON.parse(readFileSync(fileURLToPath(new URL('../../data/combustion/ch4_lox_chamber.json', import.meta.url)), 'utf8'));
 const rows: Row[] = table.rows;
+
+it('C23 table starts from the sub-cooled propellants of C99', () => {
+  const family = parse(readFileSync(fileURLToPath(new URL('../../data/vehicle.yaml', import.meta.url)), 'utf8')).raptor.family;
+  expect(table.reactants.inlet_temperature_K).toEqual({
+    fuel: family.propellant_inlet_temperature_fuel.value,
+    oxidizer: family.propellant_inlet_temperature_ox.value,
+  });
+});
 
 it('C23 grid covers O/F 3.6 and both codes agree within 1 %', () => {
   expect(rows.some((r) => r.of === 3.6)).toBe(true);

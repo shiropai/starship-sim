@@ -44,7 +44,7 @@ pub struct Sensor {
 }
 
 impl Sensor {
-    pub fn new(spec: SensorSpec, seed: u64) -> Self {
+    pub(crate) fn new(spec: SensorSpec, seed: u64) -> Self {
         assert!(spec.sample_rate > 0.0 && spec.noise_sigma >= 0.0 && spec.range_min < spec.range_max);
         Self { spec, rng: SplitMix64(seed), spare: None, delay: VecDeque::new(), next_k: 0, last: None }
     }
@@ -66,7 +66,7 @@ impl Sensor {
     ///
     /// Panics on a negative or non-finite latency (C93 S-2): it used to be
     /// rounded to 0 samples and accepted silently.
-    pub fn measure(&mut self, truth: f64) -> f64 {
+    pub(crate) fn measure(&mut self, truth: f64) -> f64 {
         assert!(
             self.spec.latency >= 0.0 && self.spec.latency.is_finite(),
             "sensor latency must be finite and ≥ 0 s, got {}",
@@ -88,7 +88,7 @@ impl Sensor {
     /// Feed the simulator truth at time `t`; returns the held reading (None
     /// before the first sample). The tolerance absorbs the rounding of a `t`
     /// built as steps × dt.
-    pub fn update(&mut self, t: f64, truth: f64) -> Option<f64> {
+    pub(crate) fn update(&mut self, t: f64, truth: f64) -> Option<f64> {
         let k_due = self.due_index(t);
         if k_due >= 0.0 {
             self.take_due(k_due as u64, truth);
@@ -106,7 +106,7 @@ impl Sensor {
     /// at the first step n with n ≥ k · steps_per_second / sample_rate. Exact
     /// (no tolerance) while step · sample_rate is an integer below 2^53, which
     /// holds for every rate in data/sensors.yaml (whole hertz).
-    pub fn update_step(&mut self, step: u64, steps_per_second: u64, truth: f64) -> Option<f64> {
+    pub(crate) fn update_step(&mut self, step: u64, steps_per_second: u64, truth: f64) -> Option<f64> {
         assert!(steps_per_second > 0);
         let k_due = (step as f64 * self.spec.sample_rate / steps_per_second as f64).floor() as u64;
         self.take_due(k_due, truth);
@@ -133,7 +133,7 @@ impl Sensor {
 }
 
 // ---------------------------------------------------------------------------
-// C113 (Duet D-11): checked entry points. The unchecked functions above keep
+// C113 (Duet D-11): checked entry points. The unchecked functions above are open to the crate only; they keep
 // their signatures and results (their asserts stay); the `try_*` versions
 // return an error instead of a panic or an overflowing sample counter, and
 // give the bits of the unchecked functions for legal inputs. A refused call
@@ -258,7 +258,7 @@ pub struct BiasedSensor {
 }
 
 impl BiasedSensor {
-    pub fn new(sensor: Sensor, bias0: f64, bias_rw: f64, seed: u64) -> Self {
+    pub(crate) fn new(sensor: Sensor, bias0: f64, bias_rw: f64, seed: u64) -> Self {
         Self { sensor, bias: bias0, bias_rw, rng: SplitMix64(seed), spare: None }
     }
 
@@ -313,7 +313,7 @@ impl BiasedSensor {
     /// [`BiasedSensor`] from catalog bias terms: bias0 = `turn_on_sigma` · n,
     /// n one standard normal draw from the bias generator (seeded by `seed`),
     /// and σ_rw = `random_walk`. `instability` is not used.
-    pub fn from_bias_spec(sensor: Sensor, bias: BiasSpec, seed: u64) -> Self {
+    pub(crate) fn from_bias_spec(sensor: Sensor, bias: BiasSpec, seed: u64) -> Self {
         let mut rng = SplitMix64(seed);
         let mut spare = None;
         let bias0 = bias.turn_on_sigma * box_muller(&mut rng, &mut spare);

@@ -108,7 +108,7 @@ pub struct MeanWind {
 /// Interpolate the IGRA levels at geometric altitude `z` [m]. The levels
 /// must be sorted by geopotential height. None outside the levels (above the
 /// top level there is no HWM14 here: 【找不到】).
-pub fn mean_wind(levels: &[WindLevel], z: f64, lat: f64) -> Option<MeanWind> {
+pub(crate) fn mean_wind(levels: &[WindLevel], z: f64, lat: f64) -> Option<MeanWind> {
     let h = geopotential_height(z, lat);
     let first = levels.first()?;
     let last = levels.last()?;
@@ -171,7 +171,7 @@ pub struct TurbulenceRow {
 /// σ and L at height `z` [m], or None outside the rows. Rows must be sorted
 /// by height; two rows at the same height are a step and the second applies
 /// at that height and above.
-pub fn turbulence_at(rows: &[TurbulenceRow], z: f64) -> Option<TurbulenceRow> {
+pub(crate) fn turbulence_at(rows: &[TurbulenceRow], z: f64) -> Option<TurbulenceRow> {
     let first = rows.first()?;
     let last = rows.last()?;
     if !(z >= first.height_m && z <= last.height_m) {
@@ -295,7 +295,7 @@ impl DrydenGenerator {
 
     /// Advance by `dt` [s] at airspeed `airspeed` [m/s] with scale lengths
     /// from `p`, then return the gust at the new time.
-    pub fn step(&mut self, p: &TurbulenceRow, airspeed: f64, dt: f64) -> [f64; 3] {
+    pub(crate) fn step(&mut self, p: &TurbulenceRow, airspeed: f64, dt: f64) -> [f64; 3] {
         let h_u = airspeed / p.scale[0] * dt;
         let e = crate::math::exp(-h_u);
         let s = (1.0 - e * e).max(0.0).sqrt();
@@ -376,7 +376,7 @@ pub enum FlightRegime {
 
 /// Regime for a flight path at `from_vertical` [rad] from the local vertical
 /// (0 straight up, π straight down), with the §2.3.15 limit `limit` [rad].
-pub fn flight_regime(from_vertical: f64, limit: f64) -> FlightRegime {
+pub(crate) fn flight_regime(from_vertical: f64, limit: f64) -> FlightRegime {
     let from_horizontal = (FRAC_PI_2 - from_vertical).abs();
     if from_vertical <= limit || PI - from_vertical <= limit {
         FlightRegime::Vertical
@@ -431,7 +431,7 @@ pub fn classical_amplitude(g: &ClassicalGust, hb: f64) -> f64 {
 
 /// Eq. 2.73: gust speed [m/s] at height `h` for a gust of amplitude `a`,
 /// base `hb` and thickness `lambda` [m]; zero outside [hb, hb + λ].
-pub fn classical_gust(g: &ClassicalGust, a: f64, hb: f64, lambda: f64, h: f64) -> f64 {
+pub(crate) fn classical_gust(g: &ClassicalGust, a: f64, hb: f64, lambda: f64, h: f64) -> f64 {
     let e = g.edge_m;
     if h < hb || h > hb + lambda {
         0.0
@@ -467,7 +467,7 @@ pub fn try_classical_gust(g: &ClassicalGust, a: f64, hb: f64, lambda: f64, h: f6
 /// the original authors' NASA/CR-1998-208859 §6.2 p. 86 also prints 2.8;
 /// Table 2-63 matches k ≈ 2.7, a presumed tabulation slip (no erratum found).
 pub const NASA1997_K_FLAG: &str = "主值 k = 2.8；Table 2-63 的 2.7 為推定製表誤代（未見官方勘誤）; k = 2.8 is printed in TM-2008-215633 eq. 2.82 assumption (1) and in NASA/CR-1998-208859 §6.2 p. 86 assumption 1";
-pub fn nasa1997_magnitude(k: f64, sigma: f64, scale: f64, dm: f64) -> f64 {
+pub(crate) fn nasa1997_magnitude(k: f64, sigma: f64, scale: f64, dm: f64) -> f64 {
     // tan⁻¹(1 / (π dm / L)) = atan2(L, π dm) for L, dm > 0.
     k * sigma * (1.0 - 2.0 / PI * crate::math::atan2(scale, PI * dm)).max(0.0).sqrt()
 }
@@ -558,7 +558,7 @@ pub const BELOW_ERA5_FLAG: &str = "【推導】 below the lowest ERA5 point: tha
 /// spread given【找不到】); below the lowest level that level's wind with
 /// `BELOW_ERA5_FLAG`; above the top level zero with `NO_DATA_FLAG`. None for
 /// an empty profile.
-pub fn flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64, lat: f64) -> Option<MeanWind> {
+pub(crate) fn flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64, lat: f64) -> Option<MeanWind> {
     let (first, last) = (era5.first()?, era5.last()?);
     let h = geopotential_height(z, lat);
     let at = |u: f64, v: f64, flag: &'static str| MeanWind { u, v, u_sd: 0.0, v_sd: 0.0, flag };

@@ -13,7 +13,10 @@
 //! The shapes here are test shapes, not the Ship.
 
 use nalgebra::Vector3;
-use starship_core::aero::flapped_body::{loads, Blocker, Flap, Loads, Revolution};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::loads;
+use starship_core::aero::flapped_body::{Blocker, Flap, Loads, Revolution};
 use starship_core::aero::newtonian::Panel;
 use std::f64::consts::PI;
 

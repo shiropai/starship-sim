@@ -19,7 +19,9 @@
 //! matrix, the reading uncertainty is small against each point's own
 //! uncertainty, and the integration is right.
 
-use starship_core::thermo::tps::ConductivityTable;
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::tps::{Conductivity, ConductivityTable};
 
 type Y = serde_yaml::Value;
 

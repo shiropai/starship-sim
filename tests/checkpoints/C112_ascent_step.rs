@@ -23,14 +23,16 @@
 //! The masses and commands below are test inputs, not vehicle data. Nothing
 //! here is compared with a flight.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::geometric_height;
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
 use booster_stage::{ascent, engine_count, pad2, parts, starbase, undulation};
 use nalgebra::Vector3;
 use starship_core::aero::table::CoeffTable;
-use starship_core::env::earth::{eci_to_ecef, geodetic_to_ecef, geometric_height};
+use starship_core::env::earth::{eci_to_ecef, geodetic_to_ecef};
 use starship_core::env::flight::AirRelative;
-use starship_core::env::gravity;
 use starship_core::mission::ascent::{Ascent, Command, Stage};
 use starship_core::physics::{try_rk4_step, BodyState};
 
@@ -72,7 +74,7 @@ fn c112_rate_is_thrust_axial_force_and_gravity() {
         let c = Command { axis: 2.0 * up, throttle: 1.0, engines: engine_count() };
         let rate = a.try_rate(0.0, &state, &air, &c).unwrap();
         let free = none.try_rate(0.0, &state, &air, &Command { engines: 0, ..c }).unwrap();
-        assert!((free.dv - gravity::accel(&state.r)).norm() < 2e-4, "{}", (free.dv - gravity::accel(&state.r)).norm());
+        assert!((free.dv - unwrapped::accel(&state.r)).norm() < 2e-4, "{}", (free.dv - unwrapped::accel(&state.r)).norm());
         assert!(free.dm == 0.0 && rate.dr == state.v);
         let (f, md) = a.stage.engine.eval(1.0, air.at.pressure).unwrap();
         let v = air.velocity_eci.norm();
@@ -174,6 +176,7 @@ fn c112_step_rejects_bad_input() {
         assert!(a.try_step(0.0, &s, dt, ok).is_err());
     }
     assert!(a.try_step(f64::NAN, &s, 0.001, ok).is_err());
+    assert!(Ascent::new(a.air.clone(), a.stage.clone(), f64::NAN).try_step(0.0, &s, 0.001, ok).is_err(), "liftoff date");
     for m in [0.0, -1.0, f64::NAN] {
         assert!(a.try_step(0.0, &BodyState { m, ..s }, 0.001, ok).is_err());
         assert!(a.try_held(&pad2(), m, 0.0).is_err());

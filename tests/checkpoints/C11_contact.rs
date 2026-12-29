@@ -4,8 +4,11 @@
 //! All masses, stiffnesses and damping values are test inputs (design).
 
 use nalgebra::{Matrix3, Vector3};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::contact_signature;
 use starship_core::env::constants::G0;
-use starship_core::physics::{contact_gaps, contact_signature, try_derivative, plane_contact, try_rk4_substeps_events, BodyState, ContactParams, Loads, Plane};
+use starship_core::physics::{contact_gaps, try_derivative, plane_contact, try_rk4_substeps_events, BodyState, ContactParams, Loads, Plane};
 use starship_core::PHYSICS_DT;
 
 const SUBSTEPS: u32 = 10; // 0.1 ms

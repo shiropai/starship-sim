@@ -37,7 +37,7 @@ use starship_core::fluid::settling::reorientation::{try_burn_settling, try_leadi
 use starship_core::fluid::settling::{try_bond_number, Settling, SettlingMonitor};
 use starship_core::fluid::slosh::{try_first_mode_omega, SloshPendulum};
 use starship_core::gnc::{ascent, ekf, entry, entry3d};
-use starship_core::physics::rigid_body::{try_derivative, BodyDeriv, BodyState, Loads};
+use starship_core::physics::rigid_body::{try_derivative, try_derivative_variable, BodyDeriv, BodyState, JetExit, Loads, VaryingInertia};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -151,6 +151,11 @@ fn aero3(a: &[f64]) -> entry3d::Aero3 {
 
 fn aero3_args() -> Vec<(&'static str, f64, Dom)> {
     vec![("mass", 1.0e5, Dom::Pos), ("sref", 400.0, Dom::NonNeg), ("cl", 0.4, Dom::Any), ("cd", 1.2, Dom::NonNeg)]
+}
+
+/// spin, j2, h_flip of a course.
+fn course_args() -> Vec<(&'static str, f64, Dom)> {
+    vec![("spin", 1.0, Dom::Any), ("j2", 1.0, Dom::Any), ("h_flip", 70e3, Dom::Any)]
 }
 
 fn body(a: &[f64]) -> BodyState {
@@ -386,6 +391,58 @@ fn apis() -> Vec<Api> {
         &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", WGS84_A + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
         move |a| entry3d::try_from_spherical(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat3).map_err(e),
     ));
+    // state 0..6, aero 6..10, sigma 10, spin 11, j2 12, rho0 13, dt 14
+    let rho_fn = |rho0: f64| move |r: &Vector3<f64>| rho0 * (-(r.norm() - WGS84_A) / 7000.0).exp();
+    v.push(api(
+        "entry3d::try_step",
+        &cat(&[s3_args(), aero3_args(), vec![("sigma", 0.3, Dom::Any), ("spin", 1.0, Dom::Any), ("j2", 1.0, Dom::Any), ("rho0 (callback)", 1.2, Dom::NonNeg), ("dt", 0.5, Dom::Pos)]]),
+        move |a| entry3d::try_step(&s3(a), &aero3(&a[6..10]), a[10], entry3d::Env3 { spin: a[11], j2: a[12] }, &rho_fn(a[13]), a[14]).map(flat3).map_err(e),
+    ));
+    v.push(api(
+        "entry3d::try_jacobi_point_mass",
+        &cat(&[s3_args(), vec![("spin", 1.0, Dom::Any)]]),
+        |a| entry3d::try_jacobi_point_mass(&s3(a), a[6]).map(|x| vec![x]).map_err(e),
+    ));
+    v.push(api(
+        "entry3d::try_from_spherical",
+        &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", WGS84_A + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
+        move |a| entry3d::try_from_spherical(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat3).map_err(e),
+    ));
+    // state 0..6, aero 6..10, sigma 10, spin 11, j2 12, h_flip 13, dt 14
+    let flat_flip = move |p: entry3d::FlipPoint| -> Vec<f64> { flat3(p.state).into_iter().chain([p.range, p.time]).collect() };
+    v.push(api(
+        "entry3d::try_predict",
+        &cat(&[s3_args(), aero3_args(), vec![("sigma", 0.3, Dom::Any)], course_args(), vec![("dt", 1.0, Dom::Pos)]]),
+        move |a| entry3d::try_predict(&s3(a), &aero3(&a[6..10]), a[10], entry3d::Env3 { spin: a[11], j2: a[12] }, a[13], a[14], &atm).map(flat_flip).map_err(e),
+    ));
+    // state 0..6, aero 6..10, course 10..13, side 13, target 14
+    // side is 1 or -1, so -1 is legal; other values in the second test
+    let aim = vec![("side", 1.0, Dom::Any), ("target", 300e3, Dom::Any)];
+    v.push(api(
+        "entry3d::try_guidance",
+        &cat(&[s3_args(), aero3_args(), course_args(), aim]),
+        move |a| entry3d::try_guidance(&s3(a), &aero3(&a[6..10]), a[13], entry3d::Env3 { spin: a[10], j2: a[11] }, a[14], a[12], &atm).map(|b| vec![b]).map_err(e),
+    ));
+    // body 0..14, torque 14..17, outflow 17, I 18..21, dI/dt 21..24, exit 24..31
+    let varying_args = vec![("I.xx", 1.0e6, Dom::Pos), ("I.yy", 2.0e7, Dom::Pos), ("I.zz", 2.1e7, Dom::Pos), ("dI.xx", -1.0e3, Dom::Any), ("dI.yy", -2.0e4, Dom::Any), ("dI.zz", -2.0e4, Dom::Any)];
+    let exit_args = vec![("centre.x", -30.0, Dom::Any), ("centre.y", 0.1, Dom::Any), ("centre.z", 0.0, Dom::Any), ("normal.x", -1.0, Dom::Any), ("normal.y", 0.1, Dom::Any), ("normal.z", 0.0, Dom::Any), ("radius", 1.3, Dom::NonNeg)];
+    let diagonal = |a: &[f64], i: usize| Matrix3::from_diagonal(&v3(a, i));
+    let exit = |a: &[f64], i: usize| JetExit { centre: v3(a, i), normal: v3(a, i + 3), radius: a[i + 6] };
+    v.push(api("rigid_body::VaryingInertia::try_new", &varying_args, move |a| VaryingInertia::try_new(diagonal(a, 0), diagonal(a, 3)).map(|x| x.inertia_inv.iter().copied().collect()).map_err(e)));
+    v.push(api(
+        "rigid_body::JetExit::try_damping_matrix",
+        &cat(&[exit_args.clone(), vec![("outflow", 650.0, Dom::NonNeg)]]),
+        move |a| exit(a, 0).try_damping_matrix(a[7]).map(|d| d.iter().copied().collect()).map_err(e),
+    ));
+    v.push(api(
+        "rigid_body::try_derivative_variable",
+        &cat(&[body_args(), vec![("torque.x", 0.0, Dom::Any), ("torque.y", 5.0e4, Dom::Any), ("torque.z", -1.0e4, Dom::Any), ("outflow", 650.0, Dom::NonNeg)], varying_args, exit_args]),
+        move |a| {
+            let varying = VaryingInertia::try_new(diagonal(a, 18), diagonal(a, 21)).map_err(e)?;
+            let loads = Loads { torque_body: v3(a, 14), mdot: -a[17], ..Loads::default() };
+            try_derivative_variable(&body(a), &varying, &loads, Some(&exit(a, 24))).map(|d| flat_deriv(&d)).map_err(e)
+        },
+    ));
     // ---- physics::rigid_body -----------------------------------------------
     v.push(api(
         "rigid_body::BodyState::try_new",
@@ -597,6 +654,10 @@ fn c113_cases_a_single_number_cannot_express() {
     assert!(entry3d::try_step(&s3, &a3, 0.0, env, &|_: &Vector3<f64>| f64::NAN, 1.0).is_err());
     assert!(entry3d::try_step(&s3, &a3, 0.0, env, &|_: &Vector3<f64>| -1.0e-3, 1.0).is_err());
     assert!(entry3d::try_aero_accel(&entry3d::State3 { r: Vector3::zeros(), ..s3 }, &a3, 1.0e-3, 0.0).is_err());
+    // A side of the target that is not ±1.
+    assert!(entry3d::try_guidance(&s3, &a3, 0.5, env, 3e5, 70e3, &entry_atm()).is_err());
+    // A nozzle normal too long to be normalised would silently drop its part.
+    assert!(JetExit { centre: Vector3::x(), normal: Vector3::x() * HUGE, radius: 1.0 }.try_damping_matrix(1.0).is_err());
     // Rigid body: zero quaternion; a step that drives the mass to ≤ 0.
     let mut b = body(&body_args().iter().map(|x| x.1).collect::<Vec<_>>());
     let zero_q = BodyState { q: Quaternion::new(0.0, 0.0, 0.0, 0.0), ..b };
