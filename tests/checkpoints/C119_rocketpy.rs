@@ -36,6 +36,7 @@
 //! Asserted, as the plan says: both sides converged (each quantity changes by
 //! less than 0.1 % between the last two settings), the same mass properties
 //! on both sides, and every compared quantity within 1 % (spec §16.9 C119).
+//! Pass (of this comparison, not of C119): all three conditions hold.
 
 use nalgebra::{Matrix3, Rotation3, UnitQuaternion, Vector3};
 use serde_json::Value;

@@ -15,9 +15,9 @@ Flight 16 已在台灣時間 2026-12-22 早上升空，監督端把它留作盲�
 
 ## ⚠ 動手前先看：分支規則（2026-12-25 更新）
 
-先前排隊的分支（D-15、D-28、D-49、D-83、D-96、D-108、D-109、D-110）已在 2026-12-24 前全部合併，**不要再往這些分支推**。D-37、D-50、D-57、D-74、D-88（PR #159、#154、#155、#153、#158）已在 2026-12-25 經整合分支（PR #164）合併，**也不要再推**。還要改的 Duet 分支有 D-116（PR #168，退回）與 D-25（PR #33，還沒做完）；D-107（PR #123）與 D-26（PR #169）已通過，等合併，不要再推。
+先前排隊的分支（D-15、D-28、D-49、D-83、D-96、D-108、D-109、D-110）已在 2026-12-24 前全部合併，**不要再往這些分支推**。D-37、D-50、D-57、D-74、D-88（PR #159、#154、#155、#153、#158）已在 2026-12-25 經整合分支（PR #164）合併，**也不要再推**。D-26（PR #169）、D-116（PR #168）、D-25（PR #33）已在 2026-12-29 經整合分支（PR #186）合併，**也不要再推**。D-117（PR #185）也已在同一天合併。D-34（PR #184）已退回，由製作端接手；D-107（PR #123）已通過，等合併。這幾個分支 Duet 都不要再推。
 
-改這兩個分支時：
+退回後要改分支時：
 
 1. 先 `git fetch origin`，以 `origin/duet/D-xx` 的最新提交為準，再開始改。本機舊的分支不要直接往上推。
 2. 不可強制推送（`--force`、`--force-with-lease` 都不行），否則會蓋掉製作端的提交。
@@ -62,8 +62,8 @@ Duet 一律不得：直接推 main、合併自己的 PR、修改 `Duet.md`、`Ge
 1. **D-01（C104 第 1 部分，PR #9）**：已合併。
 2. **D-39、D-105、D-106（C105）**：已合併。
 3. **D-96（C137）**：已合併。
-4. **D-116（C111 第 1 部分，PR #168，退回）**：現在最先修，四項，見 docs/duet-review/D-116-review-1.md。在原分支上改，改檔範圍不擴大。D-26（C128，PR #169）審查 2 已通過、等合併，不要再改內容。D-27（C106）已合併（PR #175，2026-12-27），所以 **D-34（C110）與 D-117（C119）可以開始**，排在 D-116 之後。D-74 已合併。
-5. **D-107（PR #123）**：審查 3 已通過，等合併，不要再改內容；排在最後合併，合併前由製作端重產一次報告，見 docs/duet-review/D-107-review-3.md。**D-25（C132，PR #33，草稿）**：排在 D-116 之後續做，照 docs/duet-review/D-25-review-2.md：STS-1 比對只報告；另外加做 LI-900 實測導熱係數的比對。
+4. **D-116（C111 第 1 部分）**：已合併，剩下的四點由製作端修，Duet 不用再做。D-26（C128）、D-27（C106）、D-74 已合併。D-34（C110，PR #184）審查 1 退回，由製作端修；D-117（C119，PR #185）已合併。兩件 Duet 都不要再改。
+5. **D-107（PR #123）**：審查 3 已通過，等合併，不要再改內容；排在最後合併，合併前由製作端重產一次報告，見 docs/duet-review/D-107-review-3.md。**D-25（C132）**：已合併，Duet 不用再做。
 6. **D-111（改用 GFZ，含 Flight 15 的 81 日平均重算）**：已合併（PR #166，2026-12-27），Duet 不用再做。
 7. **D-112（C105，ERA5 高度換算）**：製作端已完成並合併（PR #138），Duet 不用做。
 8. **D-15（C92，積分器）**：已合併（PR #142，2026-12-24），Duet 不用再做。
@@ -73,7 +73,10 @@ Duet 一律不得：直接推 main、合併自己的 PR、修改 `Duet.md`、`Ge
 
 | 誰 | 工作 |
 | --- | --- |
-| 製作端 | 合併已通過審查的 PR：每個都要 Nicholas 本人同意，每合併一個等 CI 全綠再合併下一個 |
+| 製作端 | 合併已通過審查的 PR：不必再問 Nicholas（2026-12-29 起），條件見規格 §16.5；每合併一個等 main 的 CI 全綠再合併下一個 |
+| 製作端 | C111 正式計算之前，修好線性穩定裕度工具的四點，各加一個舊程式會失敗的測試，照 docs/duet-review/D-116-review-2.md 第 3 節 |
+| 製作端 | D-34（C110）：改 `try_cylinder_pendulum_model` 並補三項測試，照 docs/duet-review/D-34-review-1.md 第 2 節 |
+| 製作端 | C138 接線前估算 2ṁ ω × r 項在 Starship 上的大小，不能忽略就加進 C106 的平移方程式（docs/duet-review/D-117-review-1.md 第 3 節） |
 | 製作端 | C98 的 ERA5 接線與 10 m 風 |
 | 製作端 | C112 的助推段（PR #137）已合併。C28 擬合修正（PR #139）也已合併，C112 已打勾；C28 下次重算時改用 `env::earth` 的當地重力（最晚在 A1 用 Flight 11 驗證之前），求解方法要讓至少三個起點到同一個最小值，並一起改 `tools/calibration/booster_dry_bound.py`（test-review-2026-12-22-e 第 3 節） |
 | 製作端 | C138 接上 Ship 再入與翻轉段時，導航濾波器補償 IMU 延遲（D-96 審查；C137 之後做，不擋 C112） |
@@ -98,10 +101,6 @@ Duet 一律不得：直接推 main、合併自己的 PR、修改 `Duet.md`、`Ge
 
 | 派工編號 | CH | 派工內容 | 可修改的檔案 | 通過條件 | 狀態 | Duet 回報 | 監督意見 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-25 | C132 第 1 部分 | **12/12 放行（前置 PR 已合併）。** TPS 傳導獨立模組（不接進再入模擬）：溫變物性（Shuttle LI-900 瓦與 RCG 塗層等公開 NASA 數據，標 analog「同級材料」；Starship 瓦材未公開）；表面輻射冷卻耦合（q = εσT⁴，ε 附來源）；多層結構（瓦、應變隔離墊、結構鋼）；熱滲入低溫貯箱壁的邊界條件。與公開電弧風洞或飛試的溫度歷程比對 | 新增 `core/src/thermo/tps.rs`；`core/src/thermo/mod.rs`（只加一行 `pub mod`）；`core/src/thermo/conduction.rs`（只加溫變物性所需介面，既有結果逐位元不變）；新增 `tests/checkpoints/C132_*.rs`、`data/reference/c132/`；`core/Cargo.toml`（檔尾新增 `[[test]]`）；`data/code_constants.yaml`（只新增本模組常數） | 能量守恆（門檻由數值誤差推導並寫明）；STS-1 溫度歷程比對（只報告）與 LI-900 實測導熱係數比對都做完並全部列出（審查 2 改，原為至少一組溫度歷程在容差內）；既有 C80、C76 測試不變；PR 說明寫明 C132 打勾還要等 C108 與 C76 接線；CI 全綠 | 進行中（草稿） | [PR #33](https://github.com/shiropai/starship-sim/pull/33)（草稿）：還沒做完，缺審查 1 要的 STS-1 溫度比對，不進這次的整合分支 | 審查 2：STS-1 只報告，加做導熱係數比對。見 docs/duet-review/D-25-review-2.md |
-| D-26 | C128 | **12/25 放行：D-15 與 D-15 加快（PR #142、#163）都已合併。**接觸模型（裁定 22 的 C90b）：移動有限平面或 ECEF 地表、靜摩擦、法向量檢查、分離時不累計能量；含載具偏離模型，C32 中止後「無臂與載具接觸」可用幾何判定（審查 16 R16-2）。摩擦係數用 C77 已入庫的鋼對鋼乾摩擦上下限 0.5、0.97（NASA TN D-5916，analog），兩端都跑，不自選單一值（12/25 補充：掠擦偵測 D-15 已做，這件只要不弄壞；既有 `plane_contact` 等函式的簽名與逐位元結果不變，新功能用新函式） | `core/src/physics/contact.rs`；新增 `core/src/physics/contact_geometry.rs`；`core/src/physics/mod.rs`（只加一行）；新增 `tests/checkpoints/C128_*.rs`；`core/Cargo.toml`（檔尾新增 `[[test]]`）；`data/code_constants.yaml`（只新增本次引入的常數） | 地表靜置物體相對速度為 0；靜摩擦停在斜坡（臨界角 tan θ = μ 解析解比對）；掠擦被偵測；分離不增加能量；C32 中止後無接觸可由幾何判定；既有 C11 測試仍通過；既有呼叫端與 C42 雜湊不變；C48 門檻 40 µs 不變；CI 全綠 | 通過（待合併） | [草稿 PR #169](https://github.com/shiropai/starship-sim/pull/169) | 審查 2 通過（74ae7de2）；接觸點只算正面進來的，刷毛隨平面轉。塔臂尺寸沒有來源，只能寫「在這組測試尺寸下」；通訊中斷那一案「不能確定」，留給 C36。見 docs/duet-review/D-26-review-2.md |
 | D-33 | C55 | **先不派（監督 advice-2026-12-22-next-batch-rev444）：`Sim` 還沒有感測器輸出；等感測器接進 `Sim`，且 D-83 合併後才開始。** 感測器檢視介面：任選感測器看即時數值與曲線，標示「模擬感測器」；數值來自模擬核心的感測器輸出（含 D-17 的偏差、雜訊、延遲），unverified 的參數不顯示數字而顯示 `--` | `web/src/` 下新增感測器檢視的元件檔（檔名在 PR 列出）與掛載點的最小改動；新增 `tests/checkpoints/C55_*.e2e.ts` | Playwright 逐一選取全部感測器，皆顯示數值或 `--`；數值與模擬核心同一時刻的輸出一致（反例：換掉輸出時測試失敗）；標示「模擬感測器」；CI 全綠 | 待前置合併 | | |
-| D-34 | C110 | **12/27 放行：D-27 已合併（PR #175）。** 晃動回耦合 6DOF：2D 或多模態晃動（NASA SP-106 的等效擺或彈簧–質量模型，參數附頁碼），晃動力與力矩回饋到剛體；6DOF、變質量與晃動的耦合測試（12/25 補充：用 D-27 的時變慣量；參考資料用 `data/reference/slosh/`） | `core/src/fluid/slosh.rs`；新增 `core/src/physics/slosh_coupling.rs`；`core/src/physics/mod.rs`（只加一行）；新增 `tests/checkpoints/C110_*.rs`；`core/Cargo.toml`（檔尾新增 `[[test]]`） | 晃動頻率與 NASA SP-106 比對（容差依原文數據散布）；耦合下動量與能量守恆（門檻由數值誤差推導）；既有 C20、C22 測試仍通過；C42 雜湊不變；CI 全綠 | 已派發 |  |  |
+| D-34 | C110 | **12/27 放行：D-27 已合併（PR #175）。** 晃動回耦合 6DOF：2D 或多模態晃動（NASA SP-106 的等效擺或彈簧–質量模型，參數附頁碼），晃動力與力矩回饋到剛體；6DOF、變質量與晃動的耦合測試（12/25 補充：用 D-27 的時變慣量；參考資料用 `data/reference/slosh/`） | `core/src/fluid/slosh.rs`；新增 `core/src/physics/slosh_coupling.rs`；`core/src/physics/mod.rs`（只加一行）；新增 `tests/checkpoints/C110_*.rs`；`core/Cargo.toml`（檔尾新增 `[[test]]`） | 晃動頻率與 NASA SP-106 比對（容差依原文數據散布）；耦合下動量與能量守恆（門檻由數值誤差推導）；既有 C20、C22 測試仍通過；C42 雜湊不變；CI 全綠 | 退回 | [PR #184](https://github.com/shiropai/starship-sim/pull/184)（737a9a06，四項全綠） | 審查 1：退回，只改 `try_cylinder_pendulum_model`（擺鉸點與液體重心），耦合動力學通過。**由製作端修，Duet 不要再推這個分支。**「表 6.4 印錯」的建議方向相反，不採用。見 docs/duet-review/D-34-review-1.md |
 | D-107 | C44 第 2 部分（授權「只存事實」掃描） | 監督 test-review-2026-12-19-c 第 3 節。優先序依 §16.9：C44 屬最後一組，排在本批其他派工之後，不得插到現行 P0／P1 前面。寫 `tools/licence_facts_scan` 與測試，輸出 `data/reports/licence_facts_scan.json`。對 `data/reference/licenses.yaml` 每筆「待查證」條目列出：(1) used_in 每個檔案的類型，標出二進位或媒體檔（影像、影片、柵格、模型、壓縮檔）；(2) 檔內每段引號引文，超過一句或超過 200 字元者全部列出，交監督人工判讀（這只是篩選門檻，不是通過標準）；(3) 是否引用影像、影片路徑或嵌入連結。分類：有二進位或媒體、或檔案本身是下載來的，判 A 類；其餘判 B 類候選。只掃描與分類，不改 licenses.yaml 的狀態 | 新增 `tools/licence_facts_scan.*`、`data/reports/licence_facts_scan.json`（由工具產生）、`tests/lint/licence_facts_scan.test.ts` 或 `tests/checkpoints/C44_facts_scan.test.ts` | 每筆「待查證」條目都出現在報告並有 A／B 分類；反例：假影像檔與一段長引文都必須被標出；報告可由工具重產且 CI 核對一致；CI 全綠 | 通過 | [PR #123](https://github.com/shiropai/starship-sim/pull/123)（12/20 開，正式） | 審查 3：通過，照更正入庫。排最後合併，合併前重跑 `tools/licence_facts_scan.mjs` 重產報告。見 docs/duet-review/D-107-review-3.md |
-| D-116 | C111 第 1 部分 | 依程式模組類通用規則（第七批 R-模組）。只完成該 CH 的一部分，不能單獨讓 CH 打勾。線性穩定裕度工具：由轉移函數求增益與相位裕度。C82 的控制增益裕度之後可用。不設計控制器，也不挑增益；裕度門檻沒有來源就不寫 | 新增 `core/src/gnc/margins.rs`、`core/src/gnc/mod.rs`（追加一行）、`tests/checkpoints/C111_margins.rs`；`core/Cargo.toml`（檔尾新增 `[[test]]`）；`data/code_constants.yaml`（只新增本模組常數） | 對有解析解的二階、三階系統；含純時間延遲、多個穿越頻率、條件穩定、開迴路不穩定四種案例，並用閉迴路極點或 Nyquist 圈數核對；純時間延遲用精確的 e^(−sT)，不可只用有理式近似，用近似時列出差異；頻率掃描的範圍與間距附收斂證據，找不到穿越頻率時回傳「沒有穿越」，不可回傳無限大；C111 不因這件打勾，也不得寫「控制足夠」；既有測試與 C42 雜湊不變；CI 全綠 | 退回 | [PR #168](https://github.com/shiropai/starship-sim/pull/168) | 審查 1：退回，四項要修。見 docs/duet-review/D-116-review-1.md |
-| D-117 | C119 第 1 部分 | 依程式模組類通用規則（第七批 R-模組）。只完成該 CH 的一部分，不能單獨讓 CH 打勾。RocketPy 單節無控制 6DOF 比對，**12/27 放行：D-27 已合併（PR #175）。**（規格 §16.8 要求 6DOF，變質量剛體在 D-27）。兩邊用同一組輸入；用短程低空案例，寫明兩邊的地球模型差異 | 新增 `tools/c119_rocketpy/`、`data/reference/c119/`、`tests/checkpoints/C119_rocketpy.rs`；`core/Cargo.toml`（檔尾新增 `[[test]]`）；`data/code_constants.yaml`（只新增本模組常數）；`data/reference/licenses.yaml`（登記來源） | 先提交要比的量（燃盡速度、頂點高度、頂點時間、射程）再跑；規格既定的差 ≤ 1%；兩邊各自做步長收斂，誤差遠小於 1%；RocketPy 只當外部工具，版本固定，CI 讀入庫輸出、不安裝它；不使用 Starship 飛行資料。留出驗證（A6）不在本件；既有測試與 C42 雜湊不變；CI 全綠 | 已派發 |  |  |

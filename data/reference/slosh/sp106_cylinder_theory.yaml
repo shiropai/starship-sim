@@ -28,11 +28,15 @@ roots:
   printed: ["1.841", "5.331", "8.536", "11.706"]
 derived:
   # [推導] tanh < 1, so lambda_1 < sqrt(eps_1) at every depth of a flat-
-  # bottomed cylinder. The same bound holds for any bottom shape: the first
+  # bottomed cylinder. The same bound holds for a rounded bottom only while the
+  # free surface is the full circle of radius a; for the hemispherical bottom
+  # of Fig. 2.22 that means h >= a (h from the lowest point). For h < a the
+  # surface is smaller than that circle and this argument gives no bound in
+  # terms of a (docs/duet-review/D-34-review-1.md, section 3). Reason: the first
   # sloshing eigenvalue omega^2/g is the minimum of int_V |grad phi|^2 /
   # int_S phi^2 over phi with int_S phi = 0 (S the free surface); restricting
   # a trial phi of the infinitely deep cylinder to a smaller liquid volume with
   # the same free surface lowers the numerator and keeps the denominator, so
   # the smaller volume has the smaller eigenvalue.
-  lambda1_deep_limit: { value: 1.3568, note: "sqrt(1.841) rounded to 4 places [推導]" }
+  lambda1_deep_limit: { value: 1.3568, note: "sqrt(1.841) rounded to 4 places [推導]; as a bound for the hemispherical bottom only for h >= a" }
   equivalent_depth_hemisphere: "[推導] a hemispherical bottom of radius a holds (2/3) pi a^3, a flat cylinder of the same volume and the same h has depth h - a/3 (for h >= a); used for a report-only comparison only, SP-106 states the volume rule for conical bottoms (p. 47, ref. 2.12)"
