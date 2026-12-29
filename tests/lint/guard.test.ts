@@ -126,6 +126,7 @@ describe('guard on protected files', () => {
     git('checkout', '-q', 'main');
     put('core/src/m.rs', src);
     put('core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\npub mod m;\n');
+    put('core/src/two.rs', '#[path = "a.rs"]\nmod m;\n');
     commit();
     const at = src.indexOf('#[cfg(test)]');
     const wrapped = (head: string): string => `${src.slice(0, at)}${head} {\n${src.slice(at)}}\n`;
@@ -137,6 +138,12 @@ describe('guard on protected files', () => {
       ['core/src/m.rs', `#![cfg_attr(all(), cfg(any()))]\n${src}`, 'cfg_attr'],
       ['core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\n#[cfg(any())]\npub mod m;\n', 'the declaration'],
       ['core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\n// pub mod m;\n', 'no declaration'],
+      ['core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\n#[path = "n.rs"]\npub mod m;\n', 'another file'],
+      ['core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\n#[allow(dead_code)] /* why */ #[path = r"n.rs"] mod m;\n', 'another file, raw string'],
+      ['core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\npub mod m { #[path = "../n.rs"] mod m; }\n', 'inside an inline module'],
+      ['core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\nswallow!(pub mod m;);\n', 'inside a macro'],
+      ['core/src/two.rs', '#[path = "b.rs"]\nmod m;\n', 'another #[path]'],
+      ['core/src/two.rs', 'mod m;\n', 'no #[path] any more'],
     ];
     for (const [path, text, name] of cases) {
       git('checkout', '-qB', 'work', 'main');
@@ -146,6 +153,7 @@ describe('guard on protected files', () => {
     }
     git('checkout', '-qB', 'work', 'main');
     put('core/src/m.rs', src.replace('f() {}', 'f() { h() }\nmod new { pub fn h() {} }')); // no test touched
+    put('core/src/two.rs', '#[path = "a.rs"]\n#[allow(dead_code)]\npub(crate) mod m;\n#[path = "new.rs"]\nmod new;\n');
     put('core/src/lib.rs', 'pub mod m;\npub mod z;\n#[cfg(feature = "x")]\npub mod y;\n');
     put('core/src/z.rs', 'pub fn z() {}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn t() {}\n}\n');
     commit();
@@ -154,13 +162,13 @@ describe('guard on protected files', () => {
 
   it('stops a test file whose name does not say so', () => {
     git('checkout', '-q', 'main');
-    put('core/src/gnc/mod.rs', '#[cfg(test)]\n#[allow(dead_code)]\nmod c113_unchecked;\n#[cfg(test)] #[path = "../far.rs"] mod f;\n#[cfg(not(test))]\nmod real;\n');
-    for (const f of ['gnc/c113_unchecked', 'far', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.03);\n}\n');
+    put('core/src/gnc/mod.rs', '#[cfg(test)]\n#[allow(dead_code)]\nmod c113_unchecked;\n#[cfg(test)] #[path = "../far.rs"] mod f;\n#[path = "../near.rs"] // here\n#[cfg(test)]\nmod n;\n#[cfg(not(test))]\nmod real;\n');
+    for (const f of ['gnc/c113_unchecked', 'far', 'near', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.03);\n}\n');
     commit();
     git('checkout', '-qB', 'work');
-    for (const f of ['gnc/c113_unchecked', 'far', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.3);\n}\n');
+    for (const f of ['gnc/c113_unchecked', 'far', 'near', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.3);\n}\n');
     commit();
-    expect(open()).toEqual(['core/src/far.rs', 'core/src/gnc/c113_unchecked.rs', 'core/src/gnc/c113_unchecked/part.rs']);
+    expect(open()).toEqual(['core/src/far.rs', 'core/src/gnc/c113_unchecked.rs', 'core/src/gnc/c113_unchecked/part.rs', 'core/src/near.rs']);
   });
 
   it('protects every script that CI judges with, and the lock files', () => {

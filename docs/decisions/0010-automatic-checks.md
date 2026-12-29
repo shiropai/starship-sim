@@ -1,6 +1,6 @@
 # 0010 三個自動檢查：保護檔案、合併條件、正式計算
 
-背景：2026-12-29 Nicholas 同意減少審查、合併不必再問他，但自動化不要太鬆。監督端每項只在完成時審一次，下面三個檢查補上中間的缺口。規則寫在 `tools/guard/`；2026-12-29 依監督審查 12/29-b 第 2 節補了六個漏洞，再依 12/29-d 第 6 節補了三個。測試在 `tests/lint/guard.test.ts` 與 `tests/lint/formal_runs.test.ts`。
+背景：2026-12-29 Nicholas 同意減少審查、合併不必再問他，但自動化不要太鬆。監督端每項只在完成時審一次，下面三個檢查補上中間的缺口。規則寫在 `tools/guard/`；2026-12-29 依監督審查 12/29-b 第 2 節補了六個漏洞，再依 12/29-d 第 6 節補了三個、12/29-e 第 3 節補了一個。測試在 `tests/lint/guard.test.ts` 與 `tests/lint/formal_runs.test.ts`。
 
 ## 1. 保護檔案（`.github/workflows/guard.yml`）
 
@@ -8,7 +8,7 @@
 
 - 測試少了行或改了行（含原始檔裡的 `#[cfg(test)]`）；加上 skip、ignore，或在既有測試檔加上提早 return
 - 在既有的測試函式或輔助函式裡插入任何一行，或用註解包住它。只有在最外層（或 `mod`、`describe` 的第一層）新增整個測試、函式、常數或 import 才放過，而且名稱不能是舊內容已經用到的。`tools/guard/parse.mjs` 逐項比對新舊檔案；讀不懂的檔案一律算改動
-- 原始檔新增 `#[cfg(test)]` 以外的 `cfg` 或 `cfg_attr`、把既有測試移進別的 `mod`，或拿掉 `mod x;`：這些都可能讓既有測試不再編譯
+- 原始檔新增 `#[cfg(test)]` 以外的 `cfg` 或 `cfg_attr`、把既有測試移進別的 `mod`，拿掉 `mod x;`，或用 `#[path = "別的檔.rs"]`、內層模組、巨集讓原有的 `mod x;` 改讀別的檔：這些都可能讓既有測試不再編譯
 - 由 `#[cfg(test)] mod x;` 宣告的檔案一律算測試，不看檔名
 - `data/`（參數、門檻、報告都在裡面）、`tests/pictures/`、`.github/`、`determinism_hash`
 - CI 會跑的檢查工具與測試設定、`package-lock.json`、`Cargo.lock`、`Cargo.toml` 刪改的行

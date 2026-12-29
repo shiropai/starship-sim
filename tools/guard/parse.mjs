@@ -185,11 +185,46 @@ export function switchedOff(was, now) {
     do { if (code[e] === '[') depth++; else if (code[e] === ']') depth--; e++; } while (e < code.length && (depth || code[e - 1] !== ']'));
     return text.slice(m.index, e).replace(/\s+/g, '');
   }).filter((c) => c !== '#[cfg(test)]');
-  const mods = (code) => [...code.matchAll(/\bmod\s+(\w+)\s*;/g)].map((m) => m[1]);
+  const [mods, after] = [fileModules(was, a), fileModules(now, b)];
   const left = cfgs(was, a);
   const added = cfgs(now, b).filter((c) => { const i = left.indexOf(c); if (i < 0) return true; left.splice(i, 1); return false; });
-  const kept = new Set(mods(b));
-  return [...added.map((c) => `adds ${c}`), ...mods(a).filter((m) => !kept.has(m)).map((m) => `no longer compiles module ${m}`)];
+  const gone = mods.filter(({ name, from }) => {
+    const i = after.findIndex((m) => m.name === name && m.from === from);
+    if (i >= 0) after.splice(i, 1);
+    return i < 0;
+  });
+  return [...added.map((c) => `adds ${c}`), ...gone.map(({ name }) => (after.some((m) => m.name === name)
+    ? `takes module ${name} from another file (#[path], or another place in the file)` : `no longer compiles module ${name}`))];
+}
+
+/**
+ * Every `mod x;` of a Rust file, with what decides which file it loads: its own
+ * #[path] and all that is written around it (an inline module, a macro).
+ */
+function fileModules(text, code) {
+  const head = (from, to) => {
+    const paths = [...code.slice(from, to).matchAll(/#!?\[\s*path\s*=[^\]]*\]/g)].map((m) => text.slice(from + m.index, from + m.index + m[0].length));
+    const rest = code.slice(from, to).replace(/#!?\[[^\]]*\]/g, ' ').replace(/\bpub\b(\s*\([^)]*\))?/g, ' ');
+    return [...paths, rest].join(' ').replace(/\s+/g, ' ').trim();
+  };
+  const out = [];
+  const open = [];
+  let from = 0;
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i];
+    if ('([{'.includes(c)) {
+      open.push({ from, head: head(from, i) + c });
+      from = i + 1;
+    } else if (')]}'.includes(c)) {
+      const o = open.pop();
+      from = c === '}' || !o ? i + 1 : o.from; // `#[…]` and `pub(…)` belong to what follows
+    } else if (c === ';') {
+      const m = /\bmod\s+(?:r#)?(\w+)\s*$/.exec(code.slice(from, i));
+      if (m) out.push({ name: m[1], from: [...open.map((o) => o.head), head(from, i).replace('r#', '')].join(' ') });
+      from = i + 1;
+    }
+  }
+  return out;
 }
 
 /**
@@ -211,10 +246,11 @@ export function testModules(path, text) {
   const code = mask(text, 'rs') ?? text;
   const dir = path.slice(0, path.lastIndexOf('/') + 1);
   const out = [];
-  for (const m of text.matchAll(/#\[\s*cfg\(([^\]]*)\)\s*\]\s*((?:#\[[^\]]*\]\s*)*)(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;/g)) {
-    if (code[m.index] !== '#' || !/\btest\b/.test(m[1]) || /\bnot\s*\(\s*test/.test(m[1])) continue;
-    const at = /path\s*=\s*"([^"]+)"/.exec(m[2]);
-    out.push(at ? { file: new URL(at[1], `file:///${dir}`).pathname.slice(1) } : { dir, name: m[3] });
+  for (const m of code.matchAll(/((?:#\[[^\]]*\]\s*)+)(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;/g)) {
+    const cfg = [...m[1].matchAll(/#\[\s*cfg\(([^\]]*)\)\s*\]/g)].map((c) => c[1]);
+    if (!cfg.some((c) => /\btest\b/.test(c) && !/\bnot\s*\(\s*test/.test(c))) continue;
+    const at = /path\s*=\s*"([^"]+)"/.exec(text.slice(m.index, m.index + m[1].length));
+    out.push(at ? { file: new URL(at[1], `file:///${dir}`).pathname.slice(1) } : { dir, name: m[2] });
   }
   return out;
 }
