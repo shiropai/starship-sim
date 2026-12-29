@@ -26,13 +26,16 @@
 //!  5. Counterexample: with the US1976 conversion the profile no longer returns
 //!     the level pressure at the level's height.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{geometric_height, geopotential_height, normal_gravity};
 #[path = "../support/flight_env.rs"]
 mod flight_env;
 use flight_env::parts;
 use starship_core::env::constants::G0;
 use starship_core::env::earth::*;
 use starship_core::env::sounding::moist_profile_at;
-use starship_core::env::us1976;
+use unwrapped::us1976;
 
 /// Limits of condition 2 [m], fixed before the first run.
 const LIMIT_50_KM: f64 = 0.1;

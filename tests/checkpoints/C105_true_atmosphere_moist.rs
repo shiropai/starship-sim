@@ -32,6 +32,8 @@
 //!   below 1e-4 of the density on every profile.
 //! - Report only (printed): the largest relative density change per flight.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use starship_core::env::dispersion::{try_faired, AtmosphereConfig, NominalAtmosphere, TrueAtmosphere};
 use starship_core::env::nrlmsise00::SpaceWeather;
 use starship_core::env::sounding::{
@@ -147,7 +149,7 @@ fn lat() -> f64 {
 /// Height of geopotential height `h` with the gravity of the site (D-112;
 /// checked in C105_geopotential_height.rs).
 fn geometric(h: f64) -> f64 {
-    starship_core::env::earth::geometric_height(h, lat())
+    unwrapped::geometric_height(h, lat())
 }
 
 #[test]

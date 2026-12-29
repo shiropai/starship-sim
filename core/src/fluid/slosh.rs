@@ -190,7 +190,8 @@ impl SloshPendulum {
 //   I₀ = I_F − m₀(l₀ − h/2)² − m₁(D₁ − h/2)²
 // I_F is the moment of inertia of the liquid under a lid, about a transverse
 // axis through its centre. It is summed here from the potential flow in a
-// closed cylinder that turns about that axis 【推導】:
+// closed cylinder that turns about that axis 【推導】
+// (docs/findings/C110_lid_inertia_derivation.md):
 //   I_F = m_T d²[h²/12d² + 1/16 − ¼ + (2d/h) Σ tanh(ξₙh/d) / (ξₙ³(ξₙ² − 1))].
 //
 // Table 6.1 of the same book (p. 204) is NOT used: its l₁, l₀ and I₀ disagree

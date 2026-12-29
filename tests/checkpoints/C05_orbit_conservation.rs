@@ -7,9 +7,11 @@
 //! seconds; RK4 truncation error shrinks as h⁴, so passing at 1 s is the
 //! stricter test of the scheme.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::point_mass;
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::earth::EGM2008_GM;
-use starship_core::env::gravity::point_mass;
 use starship_core::physics::{try_derivative, try_rk4_step, BodyState, Loads};
 #[path = "../support/gates.rs"]
 mod gates;

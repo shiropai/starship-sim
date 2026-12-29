@@ -7,7 +7,10 @@
 
 use nalgebra::Vector3;
 use serde_json::{json, Value};
-use starship_core::aero::flapped_body::{loads, Blocker, Flap, Loads, Revolution};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::loads;
+use starship_core::aero::flapped_body::{Blocker, Flap, Loads, Revolution};
 use std::f64::consts::PI;
 
 type V3 = Vector3<f64>;

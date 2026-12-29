@@ -7,9 +7,11 @@
 //! Ω is sampled at every ascending-node crossing and a straight line is fitted,
 //! which removes the short-period J2 oscillation.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::accel;
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::earth::{egm2008_j2, EGM2008_A, EGM2008_GM};
-use starship_core::env::gravity::accel;
 use starship_core::physics::{try_derivative, try_rk4_step, BodyState, Loads};
 
 fn raan(s: &BodyState) -> f64 {

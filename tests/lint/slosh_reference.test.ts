@@ -21,9 +21,12 @@
 //      gamma for triangles), never below the calibration residual, and lies
 //      on the plotted axes;
 //  (5) Fig. 2.22 against theory: lambda_1 <= sqrt(eps_1) + u at every point
-//      (eps_1 = 1.841, SP-106 p. 56; the deep flat-bottomed cylinder bounds
-//      any bottom with the same free surface, see sp106_cylinder_theory.yaml),
-//      and lambda_1 does not fall with depth beyond the two uncertainties;
+//      with h/a >= 1 (eps_1 = 1.841, SP-106 p. 56; the deep flat-bottomed
+//      cylinder bounds any bottom with the same free surface, see
+//      sp106_cylinder_theory.yaml; below h = a the free surface is a smaller
+//      circle and the bound does not hold, review 2026-12-29-b section 4),
+//      and at all points lambda_1 does not fall with depth beyond the two
+//      uncertainties;
 //  (6) Fig. 4.2 against Table 4.1 (p. 108, the same data printed): within
 //      u + half a unit of the printed last digit on both axes; the traced
 //      Miles curves against c sqrt(z/R) with the printed label c: within
@@ -196,10 +199,11 @@ const fig42Curves = (d: Obj): (Pt & { curve: string; coef: number })[] =>
 
 // ---- (5) Fig. 2.22 against theory --------------------------------------------
 function fig222TheoryProblems(d: Obj, eps1: number): string[] {
+  // p.x = h/a: the bound needs h >= a, the order holds at every depth.
   const bad: string[] = [];
   const pts = fig222Points(d).sort((p, q) => p.x - q.x);
   const lim = Math.sqrt(eps1);
-  for (const p of pts) if (p.y > lim + p.uy) bad.push(`${p.id}: lambda_1 ${p.y} above the deep-cylinder limit ${lim.toFixed(4)} + u`);
+  for (const p of pts) if (p.x >= 1 && p.y > lim + p.uy) bad.push(`${p.id}: lambda_1 ${p.y} above the deep-cylinder limit ${lim.toFixed(4)} + u`);
   for (let i = 1; i < pts.length; i++) if (pts[i].y < pts[i - 1].y - pts[i].uy - pts[i - 1].uy) bad.push(`${pts[i].id}: lambda_1 falls with depth`);
   return bad;
 }
@@ -318,6 +322,11 @@ describe('C110 slosh reference data (SP-106)', () => {
     const got = fig222TheoryProblems(b, eps1);
     expect(got).toContain('D12: lambda_1 1.37 above the deep-cylinder limit 1.3568 + u');
     expect(got).toContain('D06: lambda_1 falls with depth');
+    // a point with h < a above the bound: the order with depth catches it
+    const low = clone(d222);
+    low.rows[3][cols.indexOf('lambda1')] = 1.4;
+    expect(low.rows[3][cols.indexOf('h_over_a')]).toBeLessThan(1);
+    expect(fig222TheoryProblems(low, eps1)).toEqual(['D05: lambda_1 falls with depth']);
   });
 
   it('(6) Fig. 4.2 against Table 4.1 and the printed curve labels: the recorded exceptions are exact', () => {

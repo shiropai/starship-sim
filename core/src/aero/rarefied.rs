@@ -15,14 +15,15 @@
 //!   P_b = ½ (1 + erf{ √π/ΔKn · ln(Kn∞/Knm) }).
 //! Constants from the paper (Table 2): ΔKn = ln 500 = 6.2146; Knm per vehicle.
 
-use super::newtonian::{cp_max, force_over_q as continuum_force, panel_cp, Panel};
+use super::newtonian::{check_flow, check_panels, cp_max, force_over_q as continuum_force, panel_cp, Panel};
+use crate::check::{finite, finite_result, positive, InputError};
 use crate::math::{erf, exp, ln};
 use nalgebra::Vector3;
 
 const SQRT_PI: f64 = 1.772_453_850_905_516;
 
 /// (Cp, Cτ) of a panel in free-molecular flow.
-pub fn fm_panel(sin_t: f64, cos_t: f64, s: f64, tau: f64) -> (f64, f64) {
+pub(crate) fn fm_panel(sin_t: f64, cos_t: f64, s: f64, tau: f64) -> (f64, f64) {
     let x = s * sin_t;
     let e = exp(-x * x);
     let er = 1.0 + erf(x);
@@ -43,7 +44,7 @@ pub struct Bridge {
 /// Bridging weight P_b(Kn) (0 = continuum, 1 = free molecular):
 /// P_b = ½ (1 + erf{ √π / ΔKn · ln(Kn / Knm) })  (Wilmoth et al. 1998, eq. 4;
 /// "log" is natural: their universal ΔKn = log 500 = 6.2146).
-pub fn bridge(kn: f64, b: &Bridge) -> f64 {
+pub(crate) fn bridge(kn: f64, b: &Bridge) -> f64 {
     0.5 * (1.0 + erf(SQRT_PI / b.delta_kn * ln(kn / b.kn_m)))
 }
 
@@ -53,20 +54,20 @@ pub fn bridge(kn: f64, b: &Bridge) -> f64 {
 /// (C107): C = C_cont + (C_fm − C_cont) C̄. Returns None for a non-finite or
 /// non-positive Knudsen number.
 pub fn blanchard_bridge(kn: f64, a: f64, b: f64, c: f64) -> Option<f64> {
-    if !(kn > 0.0) || !kn.is_finite() {
+    if !(kn > 0.0) || !(kn.is_finite() && a.is_finite() && b.is_finite() && c.is_finite()) {
         return None;
     }
     let x = crate::math::log10(kn);
     if x >= b {
         return Some(1.0);
     }
-    Some(crate::math::exp(-a * crate::math::pow(b - x, c)))
+    Some(crate::math::exp(-a * crate::math::pow(b - x, c))).filter(|w| w.is_finite())
 }
 
 /// Force / dynamic pressure [m²] on `panels` for flow direction `v_hat`,
 /// Mach `mach` (continuum γ), speed ratio `s`, wall-temperature ratio `tau`,
 /// Knudsen number `kn`, bridging parameters `b`.
-pub fn force_over_q(panels: &[Panel], v_hat: &Vector3<f64>, mach: f64, gamma: f64, s: f64, tau: f64, kn: f64, b: &Bridge) -> Vector3<f64> {
+pub(crate) fn force_over_q(panels: &[Panel], v_hat: &Vector3<f64>, mach: f64, gamma: f64, s: f64, tau: f64, kn: f64, b: &Bridge) -> Vector3<f64> {
     let w = bridge(kn, b);
     // Pure regimes use their own formulas exactly (no blend rounding).
     if w == 0.0 {
@@ -86,4 +87,43 @@ pub fn force_over_q(panels: &[Panel], v_hat: &Vector3<f64>, mach: f64, gamma: f6
         f += p.area * (-cp * p.normal + ct * t_hat);
     }
     f
+}
+
+// ---- Checked entry points (C113) --------------------------------------------
+
+/// Checked [`fm_panel`]: sine and cosine of one angle, `s` > 0, `tau` > 0.
+pub fn try_fm_panel(sin_t: f64, cos_t: f64, s: f64, tau: f64) -> Result<(f64, f64), InputError> {
+    finite("sin_t", sin_t)?;
+    finite("cos_t", cos_t)?;
+    if (sin_t * sin_t + cos_t * cos_t - 1.0).abs() > f64::EPSILON.sqrt() {
+        return Err(InputError::OutOfDomain("sin_t, cos_t"));
+    }
+    positive("s", s)?;
+    positive("tau", tau)?;
+    let (cp, ct) = fm_panel(sin_t, cos_t, s, tau);
+    finite_result("fm_panel", [&cp, &ct])?;
+    Ok((cp, ct))
+}
+
+/// Checked [`bridge`]: Knudsen number, width and centre > 0.
+pub fn try_bridge(kn: f64, b: &Bridge) -> Result<f64, InputError> {
+    positive("kn", kn)?;
+    positive("delta_kn", b.delta_kn)?;
+    positive("kn_m", b.kn_m)?;
+    let w = bridge(kn, b);
+    finite_result("bridge", [&w])?;
+    Ok(w)
+}
+
+/// Checked [`force_over_q`].
+#[allow(clippy::too_many_arguments)]
+pub fn try_force_over_q(panels: &[Panel], v_hat: &Vector3<f64>, mach: f64, gamma: f64, s: f64, tau: f64, kn: f64, b: &Bridge) -> Result<Vector3<f64>, InputError> {
+    check_flow(mach, gamma)?;
+    check_panels(panels, v_hat)?;
+    positive("s", s)?;
+    positive("tau", tau)?;
+    try_bridge(kn, b)?;
+    let f = force_over_q(panels, v_hat, mach, gamma, s, tau, kn, b);
+    finite_result("force", f.iter())?;
+    Ok(f)
 }

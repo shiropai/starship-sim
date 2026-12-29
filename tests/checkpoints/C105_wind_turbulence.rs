@@ -18,8 +18,10 @@
 //!
 //! Every threshold is fixed below with its reason, before the run.
 
-use starship_core::env::dispersion::{dispersed_wind, try_dispersed_wind, WindDispersion};
-use starship_core::env::wind::*;
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::dispersion::{dispersed_wind, try_dispersed_wind, WindDispersion};
+use unwrapped::wind::*;
 use std::f64::consts::PI;
 
 // ---- Table transcriptions ----------------------------------------------------
@@ -519,7 +521,7 @@ fn lat() -> f64 {
 /// Height of geopotential height `h` with the gravity of the site (D-112;
 /// checked in C105_geopotential_height.rs).
 fn geometric(h: f64) -> f64 {
-    starship_core::env::earth::geometric_height(h, lat())
+    unwrapped::geometric_height(h, lat())
 }
 
 #[test]

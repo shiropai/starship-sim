@@ -2,8 +2,8 @@
 // for every checkpoint in progress, its Duet jobs) and the generated status line
 // of README.md (only how many are done, so that a new spec rev or status does not
 // change README; spec §16.9 流程改善, 建議 5). Both come from the files
-// that hold them (the rows of CHECKPOINTS.md, the dispatch table of Duet.md,
-// the spec-rev mark of SPEC.md), so run it after any of these changes, in the
+// that hold them (the rows of CHECKPOINTS.md, the dispatch tables of Duet.md
+// and its archive docs/duet/ARCHIVE.md, the spec-rev mark of SPEC.md), so run it after any of these changes, in the
 // same commit (and after merging Duet or Gemini pull requests):
 //   node tools/checkpoint_overview.mjs
 // The overview's table rows do not start with "| Cnn |": that form is reserved
@@ -29,7 +29,30 @@ export function registerRows(doc) {
   return [...out.values()].sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
 }
 
-/** Duet.md dispatch table (## 派工表) as { id, ch, status }. */
+/**
+ * The dispatch table (## 派工表) of Duet.md and of its archive as one table, in
+ * the order of the ids. The archive holds only jobs that are 已整合, and a job
+ * is in one of the two: anything else could hide an open job, so it throws.
+ */
+export function dispatchTable(live, archive, { letter = 'D', status = 5, name = 'Duet.md', folder = 'duet' } = {}) {
+  const rows = (text) => {
+    const at = text.indexOf('\n## 派工表');
+    if (at < 0) throw new Error('no 派工表 found');
+    return text.slice(at).split('\n').filter((l) => new RegExp(`^\\| ${letter}-\\d+ \\|`).test(l));
+  };
+  const file = `docs/${folder}/ARCHIVE.md`;
+  const old = rows(archive);
+  for (const r of old) if (cells(r)[status] !== '已整合') throw new Error(`${file}: ${cells(r)[0]} is not 已整合`);
+  const n = (r) => Number(/\d+/.exec(r)[0]);
+  const all = [...rows(live), ...old].sort((a, b) => n(a) - n(b));
+  all.forEach((r, i) => { if (i && n(r) === n(all[i - 1])) throw new Error(`${cells(r)[0]} is listed twice in ${name} and ${file}`); });
+  return `\n## 派工表\n\n${all.join('\n')}\n`;
+}
+
+/** The same for Gemini.md, whose table has one column less before the status. */
+export const geminiTable = (live, archive) => dispatchTable(live, archive, { letter: 'G', status: 4, name: 'Gemini.md', folder: 'gemini' });
+
+/** Dispatch table (## 派工表) as { id, ch, status }. */
 export function dispatchJobs(duet) {
   return duet.slice(duet.indexOf('\n## 派工表')).split('\n').filter((l) => /^\| D-\d+ \|/.test(l)).map(cells)
     .map((c) => ({ id: c[0], ch: c[1].match(/C\d{2,3}/g) ?? [], status: c[5] }));
@@ -93,6 +116,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const doc = read('docs/CHECKPOINTS.md');
   const date = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
   const spec = read('docs/SPEC.md');
-  writeFileSync(`${root}docs/CHECKPOINTS.md`, withOverview(doc, overview(doc, read('Duet.md'), spec, date)));
+  writeFileSync(`${root}docs/CHECKPOINTS.md`, withOverview(doc, overview(doc, dispatchTable(read('Duet.md'), read('docs/duet/ARCHIVE.md')), spec, date)));
   writeFileSync(`${root}README.md`, withReadmeBlock(read('README.md'), readmeBlock(doc)));
 }

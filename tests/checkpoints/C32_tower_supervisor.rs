@@ -13,7 +13,9 @@
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
 
-use starship_core::tower::supervisor::{closing_time, run, Fault, Injection, Phase};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::supervisor::{closing_time, run, Fault, Injection, Phase};
 
 #[path = "../support/tower_settings.rs"]
 mod tower_settings;

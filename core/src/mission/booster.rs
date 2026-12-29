@@ -244,7 +244,7 @@ impl BoosterFlight {
             ThrottleLaw::Full => self.full_throttle(),
             ThrottleLaw::HoldAcceleration(a) => {
                 let thrust = a * s.m + self.ascent.stage.try_axial_force(air)?;
-                self.ascent.stage.engine.throttle_for(thrust / f64::from(engines), air.at.pressure)
+                self.ascent.stage.engine.try_throttle_for(thrust / f64::from(engines), air.at.pressure)?
             }
         };
         let axis = crate::math::cos(pitch) * local.along + crate::math::sin(pitch) * local.up;

@@ -1,0 +1,64 @@
+{
+  "notes": [
+    "C119 part 1 (Duet D-117): the one case flown by both RocketPy and the core.",
+    "Every number here is a test input chosen for a short, low, stable flight; none is a vehicle value and none comes from a SpaceX flight.",
+    "Both sides read only this file (tools/c119_rocketpy/run_case.py and tests/checkpoints/C119_rocketpy.rs). JSON, so the RocketPy script needs no YAML library.",
+    "Body axes (both sides): z along the rocket axis toward the nose, x and y across it (RocketPy's tail_to_nose rocket frame). Positions along the axis are measured from the tail [m].",
+    "Mass layout: the rocket's own centre of mass, the motor's dry centre of mass and the propellant chamber are all at the same point (axial_cm_m), so the centre of mass does not move during the burn and RocketPy's centre of dry mass is also the centre of mass at every instant.",
+    "motor: RocketPy GenericMotor; the motor frame's origin (nozzle exit) is at the tail.",
+    "aero: RocketPy LinearGenericSurface at axial position cp_position_m, reference area pi r^2, reference length 2 r; coefficients per radian; the rate derivatives multiply (rate x reference_length / (2 V)); cQ_beta = -cL_alpha gives the same restoring force in both lateral planes in RocketPy's aerodynamic-frame convention."
+  ],
+  "site": {
+    "latitude_deg": 25.0,
+    "longitude_deg": 121.0,
+    "elevation_m": 0.0,
+    "atmosphere": "standard (RocketPy standard_atmosphere; core US 1976)",
+    "wind": "none"
+  },
+  "rail": {
+    "length_m": 5.0,
+    "inclination_deg": 85.0,
+    "heading_deg": 90.0,
+    "buttons": "none"
+  },
+  "rocket": {
+    "radius_m": 0.0635,
+    "mass_without_motor_kg": 14.0,
+    "inertia_without_motor_kg_m2": {
+      "i11": 6.5,
+      "i22": 6.5,
+      "i33": 0.034
+    },
+    "axial_cm_m": 0.6,
+    "drag_coefficient": {
+      "power_on": 0.5,
+      "power_off": 0.5
+    }
+  },
+  "motor": {
+    "position_m": 0.0,
+    "thrust_n": 1200.0,
+    "burn_time_s": 4.0,
+    "propellant_initial_mass_kg": 3.2,
+    "chamber_radius_m": 0.05,
+    "chamber_height_m": 0.7,
+    "chamber_position_m": 0.6,
+    "dry_mass_kg": 1.8,
+    "dry_inertia_kg_m2": {
+      "i11": 0.12,
+      "i22": 0.12,
+      "i33": 0.003
+    },
+    "center_of_dry_mass_position_m": 0.6,
+    "nozzle_radius_m": 0.033,
+    "nozzle_position_m": 0.0
+  },
+  "aero": {
+    "cp_position_m": 0.2,
+    "cL_alpha": 12.0,
+    "cQ_beta": -12.0,
+    "cm_q": -60.0,
+    "cn_r": -60.0
+  },
+  "termination": "impact (height back to the launch point's)"
+}

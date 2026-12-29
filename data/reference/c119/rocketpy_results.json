@@ -1,0 +1,104 @@
+{
+  "generated_by": "tools/c119_rocketpy/run_case.py (do not edit by hand)",
+  "rocketpy_version": "1.14.0",
+  "numpy_version": "2.5.5",
+  "scipy_version": "1.18.1",
+  "case_sha256": "e850f7cda9abd263da96d18dd02dd8239feee792fba85465701e9602d762fe10",
+  "environment": {
+    "gravity_at_launch_m_s2": 9.78955417622811,
+    "earth_rotation_vector_rad_s": [
+      0.0,
+      6.608900657340034e-05,
+      3.081780988503262e-05
+    ],
+    "density_at_launch_kg_m3": 1.225000018124288,
+    "speed_of_sound_at_launch_m_s": 340.293988026089
+  },
+  "nozzle_to_cdm_m": 0.6,
+  "mass_properties": [
+    {
+      "t_s": 0.0,
+      "total_mass_kg": 19.0,
+      "center_of_mass_m": 0.6,
+      "i11_cdm_kg_m2": 6.752666666666666,
+      "i33_cdm_kg_m2": 0.04100000000000001,
+      "mass_flow_kg_s": -0.8
+    },
+    {
+      "t_s": 1.0,
+      "total_mass_kg": 18.200000000000003,
+      "center_of_mass_m": 0.5999999999999999,
+      "i11_cdm_kg_m2": 6.7195,
+      "i33_cdm_kg_m2": 0.04000000000000001,
+      "mass_flow_kg_s": -0.8
+    },
+    {
+      "t_s": 2.0,
+      "total_mass_kg": 17.400000000000002,
+      "center_of_mass_m": 0.6,
+      "i11_cdm_kg_m2": 6.686333333333334,
+      "i33_cdm_kg_m2": 0.039,
+      "mass_flow_kg_s": -0.8
+    },
+    {
+      "t_s": 3.0,
+      "total_mass_kg": 16.599999999999998,
+      "center_of_mass_m": 0.6000000000000001,
+      "i11_cdm_kg_m2": 6.6531666666666665,
+      "i33_cdm_kg_m2": 0.038000000000000006,
+      "mass_flow_kg_s": -0.8
+    },
+    {
+      "t_s": 4.0,
+      "total_mass_kg": 15.800000000000002,
+      "center_of_mass_m": 0.6000000000000001,
+      "i11_cdm_kg_m2": 6.62,
+      "i33_cdm_kg_m2": 0.037000000000000005,
+      "mass_flow_kg_s": -0.8
+    },
+    {
+      "t_s": 5.0,
+      "total_mass_kg": 15.800000000000002,
+      "center_of_mass_m": 0.6000000000000001,
+      "i11_cdm_kg_m2": 6.62,
+      "i33_cdm_kg_m2": 0.037000000000000005,
+      "mass_flow_kg_s": 0.0
+    }
+  ],
+  "runs": [
+    {
+      "setting": "rtol_1e-6",
+      "rtol": 1e-06,
+      "atol": 1e-09,
+      "max_time_step_s": 0.01,
+      "burnout_time_s": 4.0,
+      "burnout_speed_m_s": 222.66711901370692,
+      "apogee_altitude_m": 2114.278997995204,
+      "apogee_time_s": 21.4225637895269,
+      "range_m": 754.7514601760861,
+      "x_impact_m": 754.7509085308999,
+      "y_impact_m": -0.9125292955516884,
+      "out_of_rail_time_s": 0.4312392690576926,
+      "out_of_rail_speed_m_s": 23.264872003307513,
+      "impact_time_s": 43.90437836747801,
+      "max_angle_of_attack_deg_after_rail": 12.065504733950794
+    },
+    {
+      "setting": "rtol_1e-9",
+      "rtol": 1e-09,
+      "atol": 1e-12,
+      "max_time_step_s": 0.01,
+      "burnout_time_s": 4.0,
+      "burnout_speed_m_s": 222.66716695691602,
+      "apogee_altitude_m": 2114.2792578978665,
+      "apogee_time_s": 21.422564992955483,
+      "range_m": 754.7515516331173,
+      "x_impact_m": 754.7509999878033,
+      "y_impact_m": -0.9125294565390176,
+      "out_of_rail_time_s": 0.43123926905590293,
+      "out_of_rail_speed_m_s": 23.26487200318273,
+      "impact_time_s": 43.90438112771838,
+      "max_angle_of_attack_deg_after_rail": 12.065567460573437
+    }
+  ]
+}

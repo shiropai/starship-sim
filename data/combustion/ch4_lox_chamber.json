@@ -10,7 +10,11 @@
   "fuel": "CH4(L)",
   "oxidizer": "O2(L)",
   "status": "design",
-  "note": "CEA liquid species at normal boiling point; Raptor sub-cooled temperatures are not public."
+  "inlet_temperature_K": {
+   "fuel": 92.5,
+   "oxidizer": 66.67
+  },
+  "note": "Liquid propellants at the inlet temperatures of data/vehicle.yaml (sub-cooled analogs of C99, ruling 19 \u00a73.2; Raptor's own are not public); CEA liquid enthalpy at the normal boiling point shifted by the NIST-EOS liquid enthalpy change (tools/propellant_state.py)."
  },
  "of_source": "S3 (family O/F 3.6) on grid",
  "rows": [

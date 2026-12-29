@@ -1,0 +1,37 @@
+# C132 part 1 (Duet D-25), review 2 section 2: STS-1 BP 1801 comparison
+# plan, report only. Written and committed after the flight curves were read
+# (sts1_fig13c_bp1801.yaml) and BEFORE any model temperature was computed.
+# Review 2 rules this comparison report only: it can catch a large error,
+# it cannot check the model. Nothing here is a pass threshold.
+source:
+  id: c132_ntrs_19820015618
+  cite: "Ried, R. C., Goodrich, W. D., Li, C. P., Scott, C. D., Derry, S. M., Maraia, R. J. (NASA Lyndon B. Johnson Space Center), Space Shuttle Orbiter Entry Heating and TPS Response: STS-1 Predictions and Flight Data, NASA CP-2283, pp. 331- (NTRS 19820015618; authors from the paper's first page, PDF p. 1)"
+  url: https://ntrs.nasa.gov/citations/19820015618
+  pdf_sha256: 5b723841e36cdbf9a1ddc7340daffbe2adfd7ffeeb30cba0fda059e67516491d
+  figure: { id: "Fig. 13(c) At BP 1801, HRSI tile comparison", page_pdf: 19, page_printed: 345 }
+  text:
+    - { page_printed: 331, quote: "Its thermal diffusion properties are temperature and pressure dependent, but this diffusion is predominately one-dimensional." }
+    - { page_printed: 333, quote: "At each Development Flight Instrumentation (DFI) plug location, thermocouples were located in the tile coating, several locations within the tile, at the tile-SIP interface, and on the aluminum skin. Most of the flight data were available only for the time after 1100 seconds of entry, due to a data recorder malfunction." }
+data: "data/reference/c132/sts1_fig13c_bp1801.yaml (digitize_sts1_fig13c.py), 1100-1250 s only (review 2, 2.1)"
+model:
+  equation: "1-D transient conduction rho c_p(T) dT/dt = d/dx (k(T, p) dT/dx), solved by the module's Stack (tps.rs, finite volume, theta method, enthalpy form)"
+  material: "LI-900 of NASA RP-1289 (data/reference/c132/rp1289_materials.yaml: rho 9.0 lbm/ft3, c_p(T) p. 15-4, k(T, p) through the thickness p. 15-3), no other layer"
+  domain: "x = 0 (surface thermocouple) to x = 1.27 cm (1.270 cm thermocouple); the 0.635 cm thermocouple is at mid-depth (review 1 option a: the two outer readings are the boundaries, so neither the tile thickness nor the heating is needed)"
+  boundaries: "fixed temperature at both faces: SurfaceBc::Temperature(surface reading), BackBc::Temperature(1.27 cm reading), each linear in time between readings, gaps between dashes and between the marker and the first reading filled linearly 【推導】; before its first reading a history holds that reading (under 1 s)"
+  coating: "the RCG coating is not modelled; the surface reading is applied at x = 0. CP-2283 gives neither the coating thickness nor whether the depths are measured from the coating surface or the tile surface 【找不到】; both depths are taken from the same surface, so only their 1.27 cm spacing enters 【推導】"
+  start: "t0 = mean of the three 1100 s marker times in the data file; initial profile piecewise linear in x through the three marker temperatures (surface, 0.635 cm, 1.27 cm) 【推導】 (review 2, 2.2)"
+  thermocouple_value: "T(0.635 cm) = mean of the two cell-centre temperatures beside the mid-depth face (equal cells, even count)"
+runs:
+  pressures_atm: [0.0001, 0.1]
+  pressure_note: "no paged trajectory source for the local static pressure at BP 1801 was found, so the table ends 0.0001 and 0.1 atm are used, held constant over the window, as review 2, 2.3 orders; the pressure was not derived from the trajectory"
+  middle_start_offsets_k: [-50, 0, 50]
+  conductivity_factors: [0.5, 1.0, 2.0]
+  matrix: "at each pressure: (offset 0, factor 1), (offset -50, factor 1), (offset +50, factor 1), (offset 0, factor 2), (offset 0, factor 0.5); 10 runs"
+comparison:
+  points: "every 0.635 cm reading in the data file with t >= 1170 s (review 2, 2.2) and t <= the last 1.27 cm reading (no boundary is extrapolated); none left out"
+  listed: "per point: reading and its bound, model at 0.0001 and 0.1 atm, the +/-50 K start runs, and the conductivity x2 and x0.5 runs beside them (review 2, 2.4)"
+  verdict: "none; the words passed or validated are not used (review 2, 2.5)"
+numerics:
+  scheme: "Crank-Nicolson (theta 0.5), Newton tolerance 1e-9 K"
+  convergence: "base 32 cells, dt 0.25 s; rerun with 64 cells and dt 0.125 s; the largest change at any comparison point must stay below 0.5 K, well under the smallest reading bound in the data (about 4 K)"
+  sanity: "every model value at 0.635 cm lies within the range of the boundary and initial temperatures over the window (maximum principle for this equation)"

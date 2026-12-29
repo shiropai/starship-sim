@@ -1,0 +1,38 @@
+# C132 part 1 (Duet D-25), review 2 section 3: comparison plan, written and
+# committed BEFORE any value was read from the figure (review 2, 3.1).
+# What was read before writing this: the paper's text on the sample, the
+# test set-up, the test matrix and the stated uncertainty (PDF pp. 3-5, 9),
+# and RP-1289's headings for LI-900 (PDF p. 183) and its statement on the
+# test gas (PDF p. 11). No point of Fig. 11 had been rendered or read.
+source:
+  id: c132_ntrs_20110002877
+  cite: "Daryabeigi, K., Knutson, J. R., Cunnington, G. R., Heat Transfer Measurement and Modeling in Rigid High-Temperature Reusable Surface Insulation Tiles, AIAA 2011 (NTRS 20110002877)"
+  url: https://ntrs.nasa.gov/citations/20110002877
+  pdf_sha256: 7efb486810e83d68ad24bbd196d743c1da3ec4c18bc3689b30a5ac68910f0b06
+  pdf_bytes: 1119053
+  figure: { id: "Fig. 11", page_pdf: 9, quantity: "effective thermal conductivity k_e vs hot-side temperature T_H, LI-900, 0.001, 1, 10 and 100 torr" }
+points:
+  which: "every symbol plotted in Fig. 11, at every pressure shown; none left out"
+  pressures_torr: [0.001, 1, 10, 100]
+  pressures_quote: "Measured LI-900 effective thermal conductivity data using the present technique at pressures of 0.001, 1, and 10, and 100 torr as a function of TH is shown in Fig. 11."
+  hot_side_nominal_k: { all_pressures: [533, 811, 1089, 1366], only_0_001_torr: [672, 950, 1228], page_pdf: 5, quote: "For nominal TH of 533, 811, 1089, and 1366 K, data were generated at nominal pressures of 0.001, 0.1, 1, 10, 100, and 750 torr. For nominal TH of 672, 950, and 1228 K, data were generated at a nominal pressure of 0.001 torr only." }
+  cold_side:
+    value_k: 333.6
+    spread_k: 8.5
+    page_pdf: 9
+    quote: "Average TB for these measurements at all test temperatures and pressures was 333.6 ± 8.5 K."
+    use: "T_B is not given per point: every point uses 333.6 K, and the comparison is rerun with 325.1 K and 342.1 K"
+uncertainty:
+  per_point: "the error bar of each point, read from Fig. 11 with the same reading rules as the symbols"
+  stated_average: { relative: 0.091, page_pdf: 9, quote: "The average uncertainty for the effective thermal conductivity test data on the LI-900 tile for all test temperatures and pressures was ±9.1%." }
+materials:
+  measured: { density_kg_m3: 141, page_pdf: 3, quote: "The LI-900 tile used is composed of silica fibers at a density of 141 kg/m3.", direction: "through the 25.4 mm thickness (one-dimensional steady state between plates, PDF p. 4)", gas: "nitrogen (PDF p. 5: \"static pressures between 0.001 and 750 torr in nitrogen gas\")" }
+  rp1289: { density_lbm_ft3: 9.0, density_kg_m3: 144.2, page_pdf: 183, direction: "k perpendicular (through the thickness)", gas: "air (PDF p. 11: \"the conductivity data presented for the porous reusable materials are representative properties measured in air\")" }
+  same_direction: true
+  differences: "density 141 vs 144.2 kg/m3 (2.2 % lower in the test) and gas nitrogen vs air; neither is corrected for (no sourced scaling), both are listed with the result 【類比】"
+comparison:
+  model: "kbar_RP = (1/(T_H - T_B)) * integral from T_B to T_H of k_RP(T, p) dT, k_RP from data/reference/c132/rp1289_materials.yaml through the tps.rs ConductivityTable (linear in T, linear in ln p); this is eq. (2) of the paper, which relates k_e to k for an optically thick insulation"
+  pressure: "torr to atm by /760; 0.001 torr (1.3e-6 atm) is below the table's 0.0001 atm column and takes that column, as the module does (RP-1289 prints a 0 atm column equal to it)"
+  ratio: "r = kbar_RP / k_e (measured), listed for every point"
+  verdict: "none: a ratio outside 1 +/- (point uncertainty combined with the reading uncertainty) is reported as such; the property table is not changed because of the result (review 2, 3.3); if the two differ by more than the measurement uncertainty, both are carried as the two ends of a range for C138"
+reading_rules: "as D-12 and D-45: axis calibration from tick marks, two centre estimators per symbol, an upper bound on the reading uncertainty, the script and the PDF SHA-256 recorded, the rendered figure not stored in the repository"

@@ -1,16 +1,18 @@
 // The overview at the top of docs/CHECKPOINTS.md equals what
-// tools/checkpoint_overview.mjs generates from the register rows, Duet.md and
-// the spec-rev mark. The date of the last run is not compared. If this fails:
+// tools/checkpoint_overview.mjs generates from the register rows, Duet.md with
+// its archive docs/duet/ARCHIVE.md, and the spec-rev mark. The date of the last run is not compared. If this fails:
 //   node tools/checkpoint_overview.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain .mjs tool without type declarations
-import { overview, readmeBlock, withOverview, withReadmeBlock } from '../../tools/checkpoint_overview.mjs';
+import { dispatchTable, overview, readmeBlock, withOverview, withReadmeBlock } from '../../tools/checkpoint_overview.mjs';
 
 const read = (p: string) => readFileSync(fileURLToPath(new URL(`../../${p}`, import.meta.url)), 'utf8');
 const doc = read('docs/CHECKPOINTS.md');
-const duet = read('Duet.md');
+const live = read('Duet.md');
+const archive = read('docs/duet/ARCHIVE.md');
+const duet = dispatchTable(live, archive);
 const spec = read('docs/SPEC.md');
 const readme = read('README.md');
 
@@ -35,6 +37,17 @@ describe('CHECKPOINTS.md overview', () => {
     expect(regenerated(row, duet, spec)).not.toBe(row);
 
     expect(regenerated(doc, duet, spec.replace(/<!-- spec-rev: \d+ -->/, '<!-- spec-rev: 1 -->'))).not.toBe(doc);
+  });
+
+  it('reads the archive too, and refuses an open or doubled job there', () => {
+    const ids = [...duet.matchAll(/^\| D-(\d+) \|/gm)].map((m) => Number(m[1]));
+    expect(ids).toEqual(Array.from({ length: ids.length }, (_, i) => i + 1)); // D-01, D-02, … none lost
+    expect(ids.length).toBeGreaterThanOrEqual(119);
+    const row = (id: string, status: string): string => `\n## 派工表\n\n| ${id} | C44 | a | b | c | ${status} | d | e |\n`;
+    expect(dispatchTable(row('D-02', '退回'), row('D-01', '已整合'))).toContain('| D-01 | C44 | a | b | c | 已整合 | d | e |\n| D-02 |');
+    expect(() => dispatchTable(row('D-02', '退回'), row('D-01', '退回'))).toThrow('D-01 is not 已整合');
+    expect(() => dispatchTable(row('D-01', '退回'), row('D-01', '已整合'))).toThrow('D-01 is listed twice');
+    expect(() => dispatchTable(live, '')).toThrow('no 派工表');
   });
 
   it('README status line is the generated block (else run: node tools/checkpoint_overview.mjs)', () => {

@@ -545,3 +545,43 @@ fn c110_refuses_bad_input() {
     let c = try_dashpot_for_ratio(0.05, 2000.0, 1.2, 9.8).unwrap();
     assert!((c - 2.0 * 0.05 * 2000.0 * (9.8f64 / 1.2).sqrt()).abs() < 1e-9);
 }
+
+/// Every number of a coupled state (1 body, 1 pendulum) and of its pendulum.
+fn from_numbers(a: &[f64]) -> (CoupledState, [SloshMass; 1]) {
+    let v = |i: usize| Vector3::new(a[i], a[i + 1], a[i + 2]);
+    let mut b = body(10.0);
+    (b.r, b.v, b.w, b.m) = (v(0), v(3), v(6), a[9]);
+    let slosh = vec![SloshState { x: a[10], y: a[11], x_dot: a[12], y_dot: a[13] }];
+    (CoupledState { body: b, slosh }, [SloshMass { hinge: v(14), rest: v(17), length: a[20], mass: a[21], damping: a[22] }])
+}
+
+#[test]
+fn c110_balance_quantities_refuse_bad_numbers() {
+    let legal = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 0.1, 0.2, 0.3, 1e3, 0.1, -0.05, 0.02, 0.03, -5.0, 0.3, 0.1, -1.0, 0.1, 0.2, 1.2, 200.0, 3.0];
+    let i0 = inertia0();
+    let ok = |a: &[f64], inertia: &Matrix3<f64>| {
+        let (s, m) = from_numbers(a);
+        [
+            s.try_bob_positions(&m).is_ok(),
+            s.try_bob_velocities(&m).is_ok(),
+            s.try_linear_momentum(&m).is_ok(),
+            s.try_angular_momentum(inertia, &m).is_ok(),
+            s.try_kinetic_energy(inertia, &m).is_ok(),
+            s.try_dissipation(&m).is_ok(),
+        ]
+    };
+    assert_eq!(ok(&legal, &i0), [true; 6]);
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        for i in 0..legal.len() {
+            let mut a = legal;
+            a[i] = bad;
+            assert_eq!(ok(&a, &i0), [false; 6], "number {i} = {bad}");
+        }
+        let mut inertia = i0;
+        inertia[(1, 2)] = bad;
+        assert_eq!(ok(&legal, &inertia), [true, true, true, false, false, true], "inertia {bad}");
+    }
+    // One state per pendulum: a missing one was dropped without a word.
+    let (s, m) = from_numbers(&legal);
+    assert!(s.try_bob_velocities(&[m[0], m[0]]).is_err() && s.try_dissipation(&[]).is_err());
+}

@@ -7,9 +7,11 @@
 //!     (J2 gravity, both exact invariants of an axisymmetric field)
 //! stays ≤ 1e−6. The test orbit (400 km, 51.6° inclination) is a test input.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{accel, point_mass};
 use nalgebra::{Matrix3, Vector3};
 use starship_core::env::earth::{egm2008_j2, EGM2008_A, EGM2008_GM, WGS84_A};
-use starship_core::env::gravity::{accel, point_mass};
 use starship_core::physics::{try_derivative, try_rk4_step, BodyState, Loads};
 #[path = "../support/gates.rs"]
 mod gates;

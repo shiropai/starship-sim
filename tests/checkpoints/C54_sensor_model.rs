@@ -9,8 +9,10 @@
 //! read from their `placeholder` only so the mechanics regression keeps running;
 //! the result is not a physical validation until the inputs get a basis.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use starship_core::determinism::SplitMix64;
-use starship_core::sensors::{Sensor, SensorSpec};
+use unwrapped::sensors::{Readings, Sensor, SensorSpec};
 
 fn spec(sigma: f64, latency: f64, quantum: f64) -> SensorSpec {
     SensorSpec { sample_rate: 100.0, noise_sigma: sigma, latency, quantum, range_min: -1e9, range_max: 1e9 }

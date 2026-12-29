@@ -10,7 +10,9 @@
 //! flux are test inputs of the same order as a silica tile, not tile data —
 //! the tile properties used in flight come with C76.
 
-use starship_core::thermo::conduction::Wall;
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::conduction::{Conduction, Wall};
 #[path = "../support/gates.rs"]
 mod gates;
 

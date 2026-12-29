@@ -8,9 +8,11 @@
 //! Masses, CoM offsets and inertias are deliberately synthetic (1, 2, 3 …):
 //! Block 3 masses and inertias are not public (supervisor review 1, P2-4).
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use nalgebra::{Matrix3, Quaternion, Vector3};
 use starship_core::physics::BodyState;
-use starship_core::vehicle::staging::{hot_staging_running, separate, stack_inertia, Part};
+use unwrapped::staging::{hot_staging_running, separate, stack_inertia, Part};
 #[path = "../support/gates.rs"]
 mod gates;
 

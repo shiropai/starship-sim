@@ -53,7 +53,7 @@ pub struct Push {
 }
 
 /// The local vertical at `moment` (geodetic, ECI).
-pub fn try_up(ascent: &Ascent, moment: &Moment) -> Result<Vector3<f64>, InputError> {
+pub(crate) fn try_up(ascent: &Ascent, moment: &Moment) -> Result<Vector3<f64>, InputError> {
     let era = ascent.try_era(moment.t)?;
     let air = ascent.air.try_relative(moment.r, moment.v, era, &Vector3::zeros())?;
     ecef_to_eci(&(enu_to_ecef(&air.position) * Vector3::z()), era)

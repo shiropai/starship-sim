@@ -176,7 +176,7 @@ fn skew(v: &Vector3<f64>) -> Matrix3<f64> {
     Matrix3::new(0.0, -v.z, v.y, v.z, 0.0, -v.x, -v.y, v.x, 0.0)
 }
 
-fn check_inputs(s: &CoupledState, vi: &VaryingInertia, loads: &Loads, masses: &[SloshMass]) -> Result<(), InputError> {
+fn check_state(s: &CoupledState, masses: &[SloshMass]) -> Result<(), InputError> {
     s.body.check()?;
     if s.slosh.len() != masses.len() {
         return Err(InputError::OutOfDomain("slosh: one state per mass"));
@@ -185,6 +185,11 @@ fn check_inputs(s: &CoupledState, vi: &VaryingInertia, loads: &Loads, masses: &[
         p.check()?;
         finite_all("slosh state", &[q.x, q.y, q.x_dot, q.y_dot])?;
     }
+    Ok(())
+}
+
+fn check_inputs(s: &CoupledState, vi: &VaryingInertia, loads: &Loads, masses: &[SloshMass]) -> Result<(), InputError> {
+    check_state(s, masses)?;
     finite_all("inertia", vi.inertia.as_slice())?;
     finite_all("inertia_inv", vi.inertia_inv.as_slice())?;
     finite_all("inertia_dot", vi.inertia_dot.as_slice())?;
@@ -282,12 +287,14 @@ impl CoupledState {
 
     /// Bob position in ECI [m] for each pendulum.
     pub fn try_bob_positions(&self, masses: &[SloshMass]) -> Result<Vec<Vector3<f64>>, InputError> {
+        check_state(self, masses)?;
         let att = self.body.try_attitude()?;
         masses.iter().zip(self.slosh.iter()).map(|(p, q)| Ok(self.body.r + att.transform_vector(&kinematics(p, q)?.s))).collect()
     }
 
     /// Bob velocity in ECI [m/s] for each pendulum.
     pub fn try_bob_velocities(&self, masses: &[SloshMass]) -> Result<Vec<Vector3<f64>>, InputError> {
+        check_state(self, masses)?;
         let att = self.body.try_attitude()?;
         let w = self.body.w;
         masses
@@ -308,6 +315,7 @@ impl CoupledState {
 
     /// Angular momentum about the ECI origin, r × M v + R I ω + Σ m p_i × v_i [kg·m²/s].
     pub fn try_angular_momentum(&self, inertia: &Matrix3<f64>, masses: &[SloshMass]) -> Result<Vector3<f64>, InputError> {
+        finite_all("inertia", inertia.as_slice())?;
         let att = self.body.try_attitude()?;
         let p = self.try_bob_positions(masses)?;
         let v = self.try_bob_velocities(masses)?;
@@ -317,6 +325,7 @@ impl CoupledState {
 
     /// Kinetic energy ½M|v|² + ½ωᵀIω + Σ ½m|v_i|² [J].
     pub fn try_kinetic_energy(&self, inertia: &Matrix3<f64>, masses: &[SloshMass]) -> Result<f64, InputError> {
+        finite_all("inertia", inertia.as_slice())?;
         let v = self.try_bob_velocities(masses)?;
         let rigid = 0.5 * self.body.m * self.body.v.norm_squared() + 0.5 * self.body.w.dot(&(inertia * self.body.w));
         Ok(masses.iter().zip(v.iter()).fold(rigid, |acc, (p, vi)| acc + 0.5 * p.mass * vi.norm_squared()))
@@ -324,6 +333,7 @@ impl CoupledState {
 
     /// Power dissipated by the dashpots, Σ c |v_rel|² [W].
     pub fn try_dissipation(&self, masses: &[SloshMass]) -> Result<f64, InputError> {
+        check_state(self, masses)?;
         masses.iter().zip(self.slosh.iter()).try_fold(0.0, |acc, (p, q)| Ok(acc + p.damping * kinematics(p, q)?.v_rel.norm_squared()))
     }
 

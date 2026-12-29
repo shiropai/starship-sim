@@ -7,8 +7,10 @@
 //! Reference: analytic solutions (Rayleigh pitot formula; Newtonian sphere).
 //! γ = 1.4 and Mach 5–25 are test inputs (spec: panel method for Mach > 5).
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::{cp_max, newton_force_over_q as force_over_q, panel_cp, sphere};
 use nalgebra::Vector3;
-use starship_core::aero::newtonian::{cp_max, force_over_q, panel_cp, sphere};
 #[path = "../support/gates.rs"]
 mod gates;
 
