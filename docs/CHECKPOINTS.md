@@ -178,7 +178,7 @@
 | C100 | entry.yaml 的 17 個佔位值（規格書 §16.9） | 進行中 | `tests/checkpoints/C100_entry_placeholders.test.ts`（D-21 已合併；整合屬 C76） | 派工進度見檔頭總覽 |
 | C105 | 大氣與風（規格書 §16.9） | 進行中 | `tests/checkpoints/C105_atmosphere_transition.rs`、`tests/checkpoints/C105_igra_compare.test.ts`、`tests/checkpoints/C105_wind_turbulence.rs`、`tests/checkpoints/C105_true_atmosphere.rs`、`tests/checkpoints/C105_flight_environment.rs`、`tests/checkpoints/C105_entry_site_density.rs`（D-16、D-18、D-39、D-72、D-85、D-86、D-108 已合併；D-108 只報告再入地點代替值造成的密度差） | 派工進度見檔頭總覽 |
 | C126 | 環境與相機（規格書 §16.9） | 進行中 | `tests/checkpoints/C126_terrain.test.ts`（D-20 已合併；D-37 的太陽位置與天空模組已合併，兩個測試檔的檔頭還沒有 Pass 條件，補上後再列出） | 用 G-31 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
-| C127 | 特效與音效（規格書 §16.9） | 進行中 | `tests/checkpoints/C127_plume_mach_disk.rs`（D-36）、`tests/checkpoints/C127_acoustics_eldred.rs`（D-49，SP-8072 方法一）、`tests/checkpoints/C127_starship_noise.rs`（D-109，和 Starship 實測噪音比對：部分未達成，照實報告） | 第 1 部分羽流物理；用 G-30 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
+| C127 | 特效與音效（規格書 §16.9） | 進行中 | `tests/checkpoints/C127_plume_mach_disk.rs`（D-36）、`tests/checkpoints/C127_acoustics_eldred.rs`（D-49，SP-8072 方法一）、`tests/checkpoints/C127_starship_noise.rs`（D-109，和 Starship 實測噪音比對：部分未達成，照實報告） | 第 1 部分羽流物理；用 G-30 的數值前先看 Gemini.md「第 9 輪的數值更正」；G-30 只用了噪音部分，火焰發光與結霜線的依據還沒用，做這兩項時要用；派工進度見檔頭總覽 |
 | C132 | TPS 傳導與熱滲入（規格書 §16.9） | 進行中 | `C132_tps.rs` | 第 1 部分 TPS 傳導獨立模組（D-25 已合併；LI-900 導熱係數與 STS-1 的比對只報告，在 C132_li900_keff.rs、C132_sts1_bp1801.rs，不能當成驗證），打勾要等 C108 與 C76 接線；用 G-28 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
 | C115 | 全任務 E2E（規格書 §16.9） | 進行中 | `tests/checkpoints/C115_orbit_elements.rs`（D-50 已合併） | 第 0 部分軌道根數工具；派工進度見檔頭總覽 |
 | C116 | 非理想環境蒙地卡羅（規格書 §16.9） | 進行中 | `tests/checkpoints/C116_stats_intervals.rs`（D-57 已合併） | 第 0 部分統計工具；派工進度見檔頭總覽 |

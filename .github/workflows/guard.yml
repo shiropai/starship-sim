@@ -1,7 +1,8 @@
 # Protected files and tests change only with a review
 # (docs/decisions/0010-automatic-checks.md). Runs the rules of the base branch, so a
-# pull request cannot loosen the check that judges it. A push to main is judged by
-# the rules of the commit before it.
+# pull request cannot loosen the check that judges it. A push to main is judged
+# from the last push that was green, by the rules of that commit, so a later push
+# cannot hide what a red one left unreviewed.
 name: Guard
 
 on:
@@ -11,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # which push was the last green one
 
 jobs:
   guard:
@@ -20,6 +22,7 @@ jobs:
       BASE: ${{ github.event_name == 'push' && github.event.before || format('origin/{0}', github.base_ref) }}
       HEAD: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.head.sha }}
       HOW: ${{ github.event_name }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +33,14 @@ jobs:
         with:
           node-version: 22
       - run: |
+          set -euo pipefail
+          if [ "$HOW" = push ]; then
+            git merge-base --is-ancestor "$BASE" "$HEAD" || { echo "$BASE is not contained in $HEAD: history was rewritten"; exit 1; }
+            BASE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/guard.yml/runs?branch=main&event=push&status=success&per_page=100" \
+              | jq -r --argjson n "$GITHUB_RUN_NUMBER" '[.workflow_runs[] | select(.event == "push" and .head_branch == "main" and .conclusion == "success" and .run_number < $n)] | max_by(.run_number).head_sha // empty')
+            [ -n "$BASE" ] || { echo "no green push to main found"; exit 1; }
+            echo "last green push to main: $BASE"
+          fi
           mkdir "$RUNNER_TEMP/rules"
           from="$BASE"
           # Only the pull request that adds the guard finds none on the base.
