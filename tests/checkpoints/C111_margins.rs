@@ -233,11 +233,14 @@ fn c111_multiple_crossovers_resonance() {
     // Nyquist agrees.
     assert_eq!(rhp(&closed_loop(&l, 1.0)), 2);
     assert_eq!(l.try_nyquist().unwrap().closed_loop_rhp_poles, 2);
-    // Counterexample: 4 points per decade without the resonance band misses
-    // the two crossings at the peak.
+    // 4 points per decade without the resonance band missed the two crossings
+    // at the peak until review D-116-2; the turning point of |L| finds them.
     let coarse = l.try_margins(&GridOptions { omega_min: Some(1.1e-3), points_per_decade: Some(4), refine_resonances: false, ..Default::default() }).unwrap();
     println!("C111: resonance on a coarse grid: {} gain crossovers", coarse.gain_crossovers.len());
-    assert!(coarse.gain_crossovers.len() < 3);
+    assert_eq!(coarse.gain_crossovers.len(), 3);
+    for (c, f) in coarse.gain_crossovers.iter().zip(&m.gain_crossovers) {
+        assert!((c.omega / f.omega - 1.0).abs() < 1e-12);
+    }
 }
 
 #[test]
@@ -547,4 +550,119 @@ fn c111_review1_crossing_on_a_grid_point_listed_once() {
     assert_eq!(m.grid_points, 3);
     assert_eq!(m.gain_crossovers.len(), 1, "{:?}", m.gain_crossovers);
     assert_eq!(m.gain_crossovers[0].omega, 1.0);
+}
+
+// ------------------------------------------------ review D-116-2, section 3
+
+/// 1. A gain crossing outside the default (or given) range is still found.
+#[test]
+fn c111_review2_crossing_outside_the_default_range() {
+    // 1e8/(s(s + 1)): |L| = 1 where ω²(ω² + 1) = 1e16.
+    let l = LoopTf::try_new(1.0e8, vec![], vec![re(0.0), re(-1.0)], 0.0).unwrap();
+    let want = ((-1.0 + (1.0f64 + 4.0e16).sqrt()) / 2.0).sqrt();
+    // 2000 e^(−s)/s: ω = 2000. 1e-9/(s + 1e-3)² has none; 1e-5/s has ω = 1e-5.
+    let delayed = LoopTf::try_new(2000.0, vec![], vec![re(0.0)], 1.0).unwrap();
+    let slow = LoopTf::try_new(1.0e-5, vec![], vec![re(0.0)], 0.0).unwrap();
+    for (name, l, want) in [("1e8/(s(s+1))", &l, want), ("2000 e^-s/s", &delayed, 2000.0), ("1e-5/s", &slow, 1.0e-5)] {
+        let given = GridOptions { omega_min: Some(0.1), omega_max: Some(1.0), ..Default::default() };
+        for opt in [GridOptions::default(), given] {
+            let m = l.try_margins(&opt).unwrap();
+            println!("C111 {name}: crossings {:?}, range {:?}", m.gain_crossovers.iter().map(|c| c.omega).collect::<Vec<_>>(), m.range);
+            assert_eq!(m.gain_crossovers.len(), 1);
+            assert!((m.gain_crossovers[0].omega / want - 1.0).abs() < 1e-12);
+        }
+    }
+    // |L| → 1 at high or low frequency: no range can show there is no crossing.
+    let biproper = LoopTf::try_new(1.0, vec![re(-1.0)], vec![re(-2.0)], 0.0).unwrap();
+    let unit_dc = LoopTf::try_new(1.0, vec![], vec![re(-1.0)], 0.0).unwrap();
+    assert!(biproper.try_margins(&GridOptions::default()).is_err() && unit_dc.try_margins(&GridOptions::default()).is_err());
+}
+
+/// 2. A resonance whose peak passes 1 by a hair gives its two crossings.
+#[test]
+fn c111_review2_peak_that_grazes_one() {
+    // K/(s² + 2ζω₀s + ω₀²): peak K/(2ζω₀²√(1 − ζ²)) at ω² = ω₀²(1 − 2ζ²).
+    let w0 = 7.3;
+    for zeta in [0.02, 0.2] {
+        for over in [2.0e-3, 1.0e-4, 1.0e-8, -1.0e-4] {
+            let peak = 2.0 * zeta * w0 * w0 * (1.0f64 - zeta * zeta).sqrt();
+            let k = peak * (1.0 + over);
+            let p = C::new(-zeta * w0, w0 * (1.0f64 - zeta * zeta).sqrt());
+            let l = LoopTf::try_new(k, vec![], vec![p, p.conj()], 0.0).unwrap();
+            // |L| = 1: x² − 2ω₀²(1 − 2ζ²)x + ω₀⁴ − K² = 0 with x = ω².
+            let b = w0 * w0 * (1.0 - 2.0 * zeta * zeta);
+            let half = (k * k - peak * peak).max(0.0).sqrt();
+            let want = if over > 0.0 { vec![(b - half).sqrt(), (b + half).sqrt()] } else { vec![] };
+            for refine in [true, false] {
+                let m = l.try_margins(&GridOptions { refine_resonances: refine, ..Default::default() }).unwrap();
+                let got: Vec<f64> = m.gain_crossovers.iter().map(|c| c.omega).collect();
+                println!("C111 peak {over:+.0e} over 1, zeta {zeta}: {got:?}, closed form {want:?}");
+                assert_eq!(got.len(), want.len());
+                assert!(got.iter().zip(&want).all(|(g, w)| (g / w - 1.0).abs() < 1e-7));
+            }
+        }
+    }
+}
+
+/// 2, the same for the phase: a dip that just passes −180°, or just not.
+#[test]
+fn c111_review2_phase_that_grazes_minus_180() {
+    // 5/(s(s + 1)) · (s² + 2ζ₁ω₀s + ω₀²)/(s² + 2ζ₂ω₀s + ω₀²): for ζ₁ < ζ₂ the
+    // phase dips near ω₀. The ζ₁ at which the dip only touches −180° is found
+    // here from the factor angles, without the module.
+    let (w0, z2): (f64, f64) = (7.3, 0.02);
+    let pair = |z: f64| [C::new(-z * w0, w0 * (1.0 - z * z).sqrt()), C::new(-z * w0, -w0 * (1.0 - z * z).sqrt())];
+    // Phase + 180°.
+    let above = |z1: f64, w: f64| {
+        let second = |z: f64| (2.0 * z * w0 * w).atan2(w0 * w0 - w * w);
+        core::f64::consts::FRAC_PI_2 - w.atan() + second(z1) - second(z2)
+    };
+    let lowest = |z1: f64| (0..=400_000).map(|i| above(z1, 7.0 + 0.6 * f64::from(i) / 4.0e5)).fold(f64::INFINITY, f64::min);
+    let (mut deep, mut shallow) = (0.005, z2);
+    assert!(lowest(deep) < 0.0 && lowest(shallow) > 0.0);
+    for _ in 0..40 {
+        let mid = 0.5 * (deep + shallow);
+        if lowest(mid) < 0.0 { deep = mid } else { shallow = mid }
+    }
+    for (rel, want) in [(-1.0e-3, 2), (-1.0e-5, 2), (-1.0e-7, 2), (1.0e-7, 0), (1.0e-3, 0)] {
+        let z1 = deep * (1.0 + rel);
+        let l = LoopTf::try_new(5.0, pair(z1).to_vec(), [vec![re(0.0), re(-1.0)], pair(z2).to_vec()].concat(), 0.0).unwrap();
+        let got = l.try_margins(&GridOptions::default()).unwrap().phase_crossovers;
+        println!("C111 phase dip, zeta1 {rel:+.0e} from touching: crossings {:?}", got.iter().map(|c| c.omega).collect::<Vec<_>>());
+        assert_eq!(got.len(), want, "zeta1 = {z1}");
+        assert!(got.iter().all(|c| above(z1, c.omega).abs() < 1e-12));
+    }
+}
+
+/// 3. Closed-loop poles very close to imaginary-axis poles are counted.
+#[test]
+fn c111_review2_closed_loop_poles_next_to_axis_poles() {
+    for (gain, want) in [(-1.0e-5, 2), (1.0e-5, 0), (-1.0e-8, 2), (1.0e-8, 0), (-1.0e-12, 2)] {
+        // K s/(s² + 100): closed loop s² + K s + 100, unstable for K < 0.
+        let l = LoopTf::try_new(gain, vec![re(0.0)], vec![C::new(0.0, 10.0), C::new(0.0, -10.0)], 0.0).unwrap();
+        assert_eq!(l.try_nyquist().unwrap().closed_loop_rhp_poles, want, "K = {gain}");
+    }
+    // Too close to tell the pole from its neighbour in f64: an error, not 0.
+    let l = LoopTf::try_new(-1.0e-17, vec![re(0.0)], vec![C::new(0.0, 10.0), C::new(0.0, -10.0)], 0.0).unwrap();
+    assert!(l.try_nyquist().is_err());
+}
+
+/// 4. Several undamped pole pairs end with the roots or with an error.
+#[test]
+fn c111_review2_polynomials_with_undamped_pairs_end() {
+    for den in [vec![1.0, 0.0, 7.0, 0.0, 10.0], vec![1.0, 0.0, 10.0, 0.0, 31.0, 0.0, 30.0]] {
+        match LoopTf::try_from_polynomials(&[1.0], &den, 0.0) {
+            Ok(l) => {
+                for p in &l.poles {
+                    let v = den.iter().fold(C::new(0.0, 0.0), |a, c| a * p + c);
+                    assert!(v.norm() < 1e-9, "{p} is no root of {den:?}");
+                }
+                println!("C111 {den:?}: {:?}", l.poles);
+            }
+            Err(e) => {
+                println!("C111 {den:?}: {e:?}");
+                assert!(matches!(e, InputError::NonFiniteResult(_)));
+            }
+        }
+    }
 }

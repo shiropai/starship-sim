@@ -35,9 +35,12 @@
 //!   to the last bit; the grid (range and spacing) is an input with defaults,
 //!   and adds points around lightly damped roots. C111_margins shows the
 //!   results do not change when the grid is made finer or wider.
+//! - The range is widened until bounds on |L| show that it cannot be 1 outside
+//!   it, and a turning point of |L| or of the phase between two grid points is
+//!   found from the slope, so a pair of crossings there is not missed.
 //! - No crossing found → `Margin::NoCrossing`, never infinity.
 
-use nalgebra::{Complex, DMatrix};
+use nalgebra::{Complex, DMatrix, Schur};
 
 use crate::check::InputError;
 use crate::math;
@@ -133,7 +136,8 @@ fn min_or_none(xs: impl Iterator<Item = f64>) -> Margin {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GridOptions {
     /// Lowest frequency [rad/s]; default 1e-3 × the smallest of the non-zero
-    /// root magnitudes, 1/T and 1.
+    /// root magnitudes, 1/T and 1. Both ends are widened when |L| could still
+    /// be 1 outside them.
     pub omega_min: Option<f64>,
     /// Highest frequency [rad/s]; default 1e3 × the largest of the root
     /// magnitudes, 1/T and 1.
@@ -159,10 +163,14 @@ const LIGHT_DAMPING: f64 = 0.1;
 const BAND_HALF_WIDTH: f64 = 20.0;
 /// Refined spacing, in |Re r|.
 const BAND_STEP: f64 = 0.25;
+/// Factor by which the range grows until |L| has left 1 for good.
+const WIDEN: f64 = 10.0;
 /// Bisection steps (2^-200 of any bracket is below one ulp).
 const BISECTIONS: usize = 200;
 /// Indentation radius around imaginary-axis poles, relative to 1 + |ω_k|.
 const INDENT: f64 = 1.0e-6;
+/// QR steps allowed for each root of a polynomial (a few are usual).
+const MAX_QR_STEPS: usize = 100;
 /// Beyond this |L| bound the large arc and the far axis cannot encircle −1.
 const FAR_BOUND: f64 = 0.5;
 
@@ -239,7 +247,9 @@ impl LoopTf {
             for i in 1..k {
                 m[(i, i - 1)] = 1.0;
             }
-            let ev: Vec<C> = m.complex_eigenvalues().iter().copied().collect();
+            // Two or more undamped pairs can make the QR iteration cycle for ever.
+            let schur = Schur::try_new(m, f64::EPSILON, MAX_QR_STEPS * k).ok_or(InputError::NonFiniteResult("polynomial roots: no convergence, give the roots"))?;
+            let ev: Vec<C> = schur.complex_eigenvalues().iter().copied().collect();
             for r in &ev {
                 finite("polynomial roots", &[r.re, r.im]).map_err(|_| InputError::NonFiniteResult("polynomial roots"))?;
             }
@@ -288,6 +298,74 @@ impl LoopTf {
             v -= factor_angle(omega, p);
         }
         v - omega * self.delay
+    }
+
+    /// d ln|L(jω)| / dω.
+    fn ln_mag_slope(&self, omega: f64) -> f64 {
+        let part = |r: &C| (omega - r.im) / (C::new(0.0, omega) - r).norm_sqr();
+        self.zeros.iter().map(part).sum::<f64>() - self.poles.iter().map(part).sum::<f64>()
+    }
+
+    /// d phase / dω [rad·s/rad]; roots on the imaginary axis add none.
+    fn phase_slope(&self, omega: f64) -> f64 {
+        let part = |r: &C| if r.re == 0.0 { 0.0 } else { -r.re / (C::new(0.0, omega) - r).norm_sqr() };
+        self.zeros.iter().map(part).sum::<f64>() - self.poles.iter().map(part).sum::<f64>() - self.delay
+    }
+
+    /// Bounds of ln|L(jω)| from |r| only: | |r| − ω | ≤ |jω − r| ≤ |r| + ω.
+    fn ln_mag_bounds(&self, omega: f64) -> (f64, f64) {
+        let near = |r: &C| math::ln((cabs_ref(r) - omega).abs());
+        let far = |r: &C| math::ln(cabs_ref(r) + omega);
+        let sum = |set: &[C], f: &dyn Fn(&C) -> f64| set.iter().map(f).sum::<f64>();
+        let k = math::ln(self.gain.abs());
+        (k + sum(&self.zeros, &near) - sum(&self.poles, &far), k + sum(&self.zeros, &far) - sum(&self.poles, &near))
+    }
+
+    /// True when |L| cannot be 1 above `hi`. For ω > every |r| the bounds of
+    /// [`Self::ln_mag_bounds`] move one way only (the upper one falls when
+    /// there are at least as many poles as zeros, the lower one rises when
+    /// there are at least as many zeros), so they need to hold at `hi` only.
+    fn settled_above(&self, hi: f64) -> bool {
+        let (n, m) = (self.poles.len(), self.zeros.len());
+        if self.zeros.iter().chain(self.poles.iter()).any(|r| !(cabs_ref(r) < hi)) {
+            return false;
+        }
+        let (low, high) = self.ln_mag_bounds(hi);
+        (n >= m && high < 0.0) || (m >= n && low > 0.0)
+    }
+
+    /// The same below `lo`, for ω < every non-zero |r|: the upper bound rises
+    /// with ω unless poles at 0 outnumber the zeros there, the lower one falls
+    /// unless the zeros at 0 do. A DC gain of exactly ±1 never settles and is
+    /// an error: the bounds cannot tell a crossing near ω = 0 from none.
+    fn settled_below(&self, lo: f64) -> bool {
+        let at_zero = |set: &[C]| set.iter().filter(|r| cabs_ref(r) == 0.0).count();
+        let (n, m) = (at_zero(&self.poles), at_zero(&self.zeros));
+        if self.zeros.iter().chain(self.poles.iter()).any(|r| cabs_ref(r) != 0.0 && !(cabs_ref(r) > lo)) {
+            return false;
+        }
+        let (low, high) = self.ln_mag_bounds(lo);
+        (n >= m && low > 0.0) || (m >= n && high < 0.0)
+    }
+
+    /// The options with a range outside which |L| is never 1 (review D-116-2
+    /// section 3 item 1): the given or default range, widened by decades.
+    fn widened(&self, opt: &GridOptions) -> Result<GridOptions, InputError> {
+        let w = self.grid(opt)?;
+        let (mut lo, mut hi) = (w[0], w[w.len() - 1]);
+        while !self.settled_above(hi) {
+            hi *= WIDEN;
+            if !(hi < 1.0 / f64::EPSILON / f64::EPSILON) {
+                return Err(InputError::NonFiniteResult("gain crossover search: |L| does not leave 1 at high frequency"));
+            }
+        }
+        while !self.settled_below(lo) {
+            lo /= WIDEN;
+            if !(lo > f64::EPSILON * f64::EPSILON) {
+                return Err(InputError::NonFiniteResult("gain crossover search: |L| does not leave 1 at low frequency"));
+            }
+        }
+        Ok(GridOptions { omega_min: Some(lo), omega_max: Some(hi), ..*opt })
     }
 
     fn roots_on_axis(&self) -> Vec<f64> {
@@ -393,7 +471,7 @@ impl LoopTf {
     /// A crossing that falls exactly on a grid point is listed once.
     pub fn try_margins(&self, opt: &GridOptions) -> Result<Margins, InputError> {
         self.check()?;
-        let (w, range) = self.samples(opt)?;
+        let (w, range) = self.samples(&self.widened(opt)?)?;
         let mut gains = vec![];
         let mut phases = vec![];
         let pi = core::f64::consts::PI;
@@ -435,11 +513,27 @@ impl LoopTf {
             if gb == 0.0 || (ga != 0.0 && (ga > 0.0) != (gb > 0.0)) {
                 let wc = bisect(a, b, |x| self.ln_mag(x));
                 push_gain(wc);
+            } else if ga != 0.0 && (self.ln_mag_slope(a) > 0.0) != (self.ln_mag_slope(b) > 0.0) {
+                // |L| turns round between a and b on one side of 1: look at the
+                // turning point itself (review D-116-2 section 3 item 2). Within
+                // rounding of 1 it counts as one crossing, a touch.
+                let top = bisect(a, b, |x| self.ln_mag_slope(x));
+                let gt = self.ln_mag(top);
+                let rounding = f64::EPSILON * (self.zeros.len() + self.poles.len() + 1) as f64;
+                if gt.abs() <= rounding {
+                    push_gain(top);
+                } else if (gt > 0.0) != (ga > 0.0) {
+                    push_gain(bisect(a, top, |x| self.ln_mag(x)));
+                    push_gain(bisect(top, b, |x| self.ln_mag(x)));
+                }
             }
-            let (pa, pb) = (self.phase(a), self.phase(b));
-            let (ka, kb) = (band(pa), band(pb));
-            if ka != kb {
-                // One or more −180° − 360°k levels between a and b.
+            // The phase can turn round between a and b too: look on each side
+            // of the turning point.
+            let turns = (self.phase_slope(a) > 0.0) != (self.phase_slope(b) > 0.0);
+            let top = if turns { bisect(a, b, |x| self.phase_slope(x)) } else { b };
+            for (a, b) in [(a, top), (top, b)] {
+                let (ka, kb) = (band(self.phase(a)), band(self.phase(b)));
+                // The −180° − 360°k levels between a and b.
                 let (k0, k1) = if ka < kb { (ka + 1.0, kb) } else { (kb + 1.0, ka) };
                 let mut k = k0;
                 while k <= k1 {
@@ -459,6 +553,21 @@ impl LoopTf {
             finite("phase crossover", &[p.omega, p.gain_factor]).map_err(|_| InputError::NonFiniteResult("phase crossover"))?;
         }
         Ok(Margins { gain_crossovers: gains, phase_crossovers: phases, range, grid_points: w.len() })
+    }
+
+    /// Lower bound of ln|L(s)| for 0 < |s − centre| ≤ `eps`, Re s ≥ 0, with
+    /// every other root farther than `eps` from the centre. It only rises when
+    /// `eps` gets smaller, as long as the poles at the centre outnumber the
+    /// zeros there; otherwise there is none (−∞).
+    fn ln_lower_bound_near(&self, centre: C, eps: f64) -> f64 {
+        let (at_p, at_z) = (self.poles.iter().filter(|r| **r == centre).count(), self.zeros.iter().filter(|r| **r == centre).count());
+        if at_p <= at_z {
+            return f64::NEG_INFINITY;
+        }
+        let k = math::ln(self.gain.abs()) - eps * self.delay - (at_p - at_z) as f64 * math::ln(eps);
+        let z: f64 = self.zeros.iter().filter(|r| **r != centre).map(|r| math::ln(cabs(*r - centre) - eps)).sum();
+        let p: f64 = self.poles.iter().filter(|r| **r != centre).map(|r| math::ln(cabs(*r - centre) + eps)).sum();
+        k + z - p
     }
 
     /// Open-loop right-half-plane poles P.
@@ -526,6 +635,15 @@ impl LoopTf {
             let centre = C::new(0.0, wp);
             let near = self.zeros.iter().chain(self.poles.iter()).filter(|r| **r != centre).map(|r| cabs(*r - centre)).fold(f64::INFINITY, f64::min);
             let eps = (INDENT * (1.0 + wp.abs())).min(0.5 * near);
+            // |L| > 1 on and inside the half circle, so that no closed-loop
+            // pole is left out in it (review D-116-2 section 3 item 3).
+            let mut eps = eps;
+            while !(self.ln_lower_bound_near(centre, eps) > 0.0) {
+                eps *= 0.5;
+                if !(wp + eps > wp && wp - eps < wp) {
+                    return Err(InputError::NonFiniteResult("Nyquist: |L| is not above 1 next to an imaginary-axis pole"));
+                }
+            }
             if !(eps > 0.0) || !(wp - eps > from) {
                 return Err(InputError::NonFiniteResult("Nyquist: imaginary-axis roots too close together"));
             }
