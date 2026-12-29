@@ -144,8 +144,9 @@ function compare(was, now, lang, known) {
   let i = 0;
   for (const n of now) {
     const o = was[i];
-    if (o && o.text === n.text) { i++; continue; }
-    const [a, b] = [o && container(o, lang), container(n, lang)];
+    const same = o && o.within === n.within; // the modules around it, with their attributes
+    if (same && o.text === n.text) { i++; continue; }
+    const [a, b] = [same && container(o, lang), container(n, lang)];
     if (a && b && a.head === b.head && a.tail === b.tail) {
       const [x, y] = [items(a.body, lang), items(b.body, lang)];
       bad.push(...(x && y ? compare(x, y, lang, known) : ['cannot be read']));
@@ -161,14 +162,34 @@ function compare(was, now, lang, known) {
 
 const TESTS = /#\[\s*(cfg\((?!\s*not\b)[^\]]*\btest\b|test\s*\])/;
 /** The items of a source file that hold tests, also inside its modules. */
-function testItems(list, lang) {
+function testItems(list, lang, within = '') {
   return list.flatMap((it) => {
     if (!TESTS.test(it.code)) return [];
     const box = container(it, lang);
-    if (!box || TESTS.test(it.code.slice(0, box.head.length))) return [it];
+    if (!box || TESTS.test(it.code.slice(0, box.head.length))) return [{ ...it, within }];
     const inner = items(box.body, lang);
-    return inner ? testItems(inner, lang) : [it];
+    return inner ? testItems(inner, lang, within + box.head) : [{ ...it, within }];
   });
+}
+
+/**
+ * What a change to a source file does to whether its code, tests included, is
+ * compiled at all: a new #[cfg(…)] other than cfg(test), or a `mod x;` that is gone.
+ */
+export function switchedOff(was, now) {
+  const [a, b] = [mask(was, 'rs'), mask(now, 'rs')];
+  if (a === null || b === null) return ['cannot be read'];
+  const cfgs = (text, code) => [...code.matchAll(/#!?\[\s*cfg(_attr)?\b/g)].map((m) => {
+    let depth = 0;
+    let e = m.index;
+    do { if (code[e] === '[') depth++; else if (code[e] === ']') depth--; e++; } while (e < code.length && (depth || code[e - 1] !== ']'));
+    return text.slice(m.index, e).replace(/\s+/g, '');
+  }).filter((c) => c !== '#[cfg(test)]');
+  const mods = (code) => [...code.matchAll(/\bmod\s+(\w+)\s*;/g)].map((m) => m[1]);
+  const left = cfgs(was, a);
+  const added = cfgs(now, b).filter((c) => { const i = left.indexOf(c); if (i < 0) return true; left.splice(i, 1); return false; });
+  const kept = new Set(mods(b));
+  return [...added.map((c) => `adds ${c}`), ...mods(a).filter((m) => !kept.has(m)).map((m) => `no longer compiles module ${m}`)];
 }
 
 /**

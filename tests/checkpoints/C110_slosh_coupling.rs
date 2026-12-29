@@ -2,7 +2,7 @@
 //!
 //! Model: core/src/physics/slosh_coupling.rs (spherical pendulums, Kane's
 //! equations, C106 variable-mass rotation) with pendulum parameters from
-//! NASA SP-106 p. 209 (core/src/fluid/slosh.rs, which says why Table 6.1 of
+//! NASA SP-106 pp. 209-211 (core/src/fluid/slosh.rs, which says why Table 6.1 of
 //! the same book is not used).
 //!
 //! What is compared with what. Pass: every bound named below holds; the bounds

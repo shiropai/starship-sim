@@ -180,7 +180,7 @@ impl SloshPendulum {
 // (first mode), for coupling into the 6DOF body (physics::slosh_coupling).
 //
 // Source: F. T. Dodge, ch. 6 of NASA SP-106 (H. N. Abramson, ed., 1966, NTRS
-// 19670006555), eqs. (6.27), (6.28), (6.32) and (6.33), printed p. 209, with
+// 19670006555), eqs. (6.27), (6.28), (6.32) and (6.33), printed pp. 209-211, with
 // n = 1. Depths are measured downward from the undisturbed free surface;
 // d = diameter, h = liquid depth, m_T = ¼πρd²h, ξ₁ = first root of J₁′:
 //   m₁ = m_T d tanh(2ξ₁h/d) / (ξ₁(ξ₁² − 1)h),  m₀ = m_T − m₁
@@ -231,7 +231,7 @@ fn lid_inertia(hd: f64) -> f64 {
 const RIGID_TWELVE: f64 = 12.0;
 const RIGID_SIXTEEN: f64 = 16.0;
 
-/// One-pendulum equivalent of a flat-bottomed cylinder (SP-106 p. 209).
+/// One-pendulum equivalent of a flat-bottomed cylinder (SP-106 pp. 209-211).
 /// Depths are measured downward from the undisturbed free surface [m].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CylinderPendulumModel {
