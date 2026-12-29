@@ -43,8 +43,10 @@
 //! viscosity, because the edge temperature of TR R-104 at 60° (165 K) is below
 //! the 200 K where the CEA table starts.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use serde_json::{json, Value};
-use starship_core::env::us1976::viscosity;
+use unwrapped::us1976::viscosity;
 use starship_core::gnc::InputError;
 use starship_core::thermo::attachment_line::*;
 

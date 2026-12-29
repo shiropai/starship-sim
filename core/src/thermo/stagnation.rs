@@ -13,7 +13,7 @@ pub const ATM: f64 = 101_325.0;
 
 /// Stagnation-point heat flux [W/m²] for stagnation pressure `p_s` [Pa],
 /// nose radius `r_n` [m], stagnation and wall enthalpies [J/kg].
-pub fn sutton_graves(k: f64, p_s: f64, r_n: f64, h_s: f64, h_w: f64) -> f64 {
+pub(crate) fn sutton_graves(k: f64, p_s: f64, r_n: f64, h_s: f64, h_w: f64) -> f64 {
     k * (p_s / ATM / r_n).sqrt() * (h_s - h_w)
 }
 
@@ -102,7 +102,7 @@ pub fn swept_edge_enthalpy(v: f64, sweep: f64, h_inf: f64) -> f64 {
 /// measurement: 0.60 to 1.45 (decision 0009; not a validation). For h∞ = 0 and the
 /// 36a branch this is eq. (41) with cos Λ replaced by
 /// cos^(1.5 + 2·0.45(ω−1)) Λ = cos^1.239 Λ.
-pub fn tauber_swept_cylinder(rho: f64, v: f64, r: f64, sweep: f64, h_inf: f64, h_w: f64) -> f64 {
+pub(crate) fn tauber_swept_cylinder(rho: f64, v: f64, r: f64, sweep: f64, h_inf: f64, h_w: f64) -> f64 {
     let s = crate::math::sin(sweep);
     let c = crate::math::cos(sweep);
     let h_aw0 = h_inf + 0.5 * v * v;
@@ -133,13 +133,13 @@ pub fn tauber_swept_cylinder(rho: f64, v: f64, r: f64, sweep: f64, h_inf: f64, h
 /// Radiative-equilibrium heat flux [W/m²] that holds a surface of total
 /// emissivity `eps` at temperature `t` [K]: q = ε σ T⁴ (conduction into the
 /// tile neglected, which makes the limit conservative).
-pub fn radiative_equilibrium_flux(eps: f64, t: f64) -> f64 {
+pub(crate) fn radiative_equilibrium_flux(eps: f64, t: f64) -> f64 {
     eps * crate::env::constants::STEFAN_BOLTZMANN * t * t * t * t
 }
 
 // ---------------------------------------------------------------------------
 // C113 part 4 (Duet D-31): checked entry points with the error type of D-06.
-// The unchecked functions above keep their signatures and results; each
+// The unchecked functions above are open to the crate only; they keep their signatures and results; each
 // `try_*` returns `InputError` for an illegal argument or a non-finite result
 // and, for legal inputs, exactly the bits of the unchecked function.
 // Domains (stated here, not physical claims beyond the definitions):

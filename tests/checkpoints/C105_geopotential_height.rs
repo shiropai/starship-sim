@@ -35,7 +35,7 @@ use flight_env::parts;
 use starship_core::env::constants::G0;
 use starship_core::env::earth::*;
 use starship_core::env::sounding::moist_profile_at;
-use starship_core::env::us1976;
+use unwrapped::us1976;
 
 /// Limits of condition 2 [m], fixed before the first run.
 const LIMIT_50_KM: f64 = 0.1;

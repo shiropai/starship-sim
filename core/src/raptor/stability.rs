@@ -190,7 +190,11 @@ pub struct SpeedEquilibrium {
 /// found by Newton iteration from every start of the grid `starts` (relative
 /// speeds), de-duplicated, each classified. Two stable equilibria would be
 /// separated by a saddle (det Ã < 0), which a start-up transient (C37) must cross.
+/// None are found for parameters the network refuses.
 pub fn equilibria_fixed_valves(p: &L1Params, p_amb: f64, s: &L1Solution, starts: &[[f64; 2]]) -> Vec<SpeedEquilibrium> {
+    if check_params(p, p_amb).is_err() {
+        return Vec::new();
+    }
     let m = build(p, p_amb, s);
     let pw = [s.power_pump_ox, s.power_pump_fuel];
     let g = |w: &[f64]| -> Result<Vec<f64>, L1Error> {

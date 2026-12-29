@@ -1,5 +1,6 @@
 //! C113 part 5 — illegal inputs to the engine, panel, gravity and height
-//! functions, and an inventory of every public function (ruling 124, §2).
+//! functions (ruling 124, §2). The inventory of every public function is in
+//! C113_inventory.rs.
 //!
 //! Pass (fixed before running):
 //!  1. Every numeric argument in turn is NaN, ±∞, 0, −1, ±10³⁰⁰. NaN and ±∞
@@ -7,12 +8,10 @@
 //!     −10³⁰⁰ where it must be ≥ 0; everything else must be refused or give
 //!     finite numbers. Never a panic.
 //!  2. The five calls of ruling 124 §2 are refused.
-//!  3. Inventory: every `pub fn` in core/src that takes a number is called in a
-//!     test file that feeds NaN, or stands in `EXCEPTIONS` with a reason. An
-//!     exception that is no longer needed fails too. The inventory proves that
-//!     the function is reached from such a file, not that each argument is.
-//!  4. Exceptions are only "bad in, visibly bad out": each is called with NaN
-//!     and must give NaN.
+//!  3. `thrust_chamber`, `calibrate_chamber_pressure` and
+//!     `thrust_log_sensitivity` do not use the pump and turbine numbers, nor
+//!     the calibration its starting chamber pressure: NaN there changes no bit
+//!     of the result. Every number they do use is scanned as in 1.
 //!
 //! All numbers below are test inputs, not physical claims.
 
@@ -22,7 +21,6 @@ use starship_core::aero::rarefied::{self, Bridge};
 use starship_core::aero::rarefied_moment::{try_bridged, try_limit_loads, try_sine_squared_weight};
 use starship_core::aero::table::CoeffTable;
 use starship_core::env::{earth, gravity, sounding};
-use starship_core::gnc::entry3d::{deriv, ellipsoid_height, track_length, Aero3, Env3, State3};
 use starship_core::mission::programme::{LowSpeed, Programme, ThrottleLaw};
 use starship_core::nozzle_flow::separation::try_check_exit_tp1207;
 use starship_core::raptor::arclength::{correct, follow, jacobian, lin_solve, tangent};
@@ -32,10 +30,8 @@ use starship_core::raptor::l1::{balance_equations, calibrate_chamber_pressure, c
 use starship_core::raptor::nozzle;
 use starship_core::raptor::selftest::{run, run_design, Case, Sweep};
 use starship_core::raptor::stability::{equilibria_fixed_valves, shaft_stability};
-use starship_core::thermo::stagnation::{swept_edge_enthalpy, try_tp2914_rho_mu_ratio};
-use std::collections::BTreeSet;
+use starship_core::thermo::stagnation::try_tp2914_rho_mu_ratio;
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::path::{Path, PathBuf};
 
 const NAN: f64 = f64::NAN;
 
@@ -131,6 +127,24 @@ fn engine(more: &[(&'static str, f64, Dom)]) -> Args {
     PARAMS.iter().chain(more).copied().collect()
 }
 
+/// How many of `PARAMS`, from the first, the thrust chamber uses.
+const CHAMBER: usize = 6;
+
+/// The thrust-chamber parameters followed by `more`.
+fn chamber(more: &[(&'static str, f64, Dom)]) -> Args {
+    PARAMS[..CHAMBER].iter().chain(more).copied().collect()
+}
+
+/// `a` holds the thrust-chamber parameters; the numbers the thrust chamber
+/// does not use are NaN.
+fn chamber_only(a: &[f64]) -> L1Params {
+    params(&[&a[..CHAMBER], &[NAN; PARAMS.len() - CHAMBER]].concat())
+}
+
+fn without_pressure(args: Args) -> Args {
+    args.into_iter().filter(|a| a.0 != "chamber_pressure").collect()
+}
+
 fn numbers(s: &L1Solution) -> Vec<f64> {
     vec![s.mdot_total, s.thrust, s.thrust_vac, s.p_opb, s.p_fpb, s.t_opb, s.t_fpb, s.power_pump_ox, s.power_pump_fuel, s.power_turbine_ox, s.power_turbine_fuel, s.loop_gain]
 }
@@ -204,21 +218,24 @@ fn engine_functions() -> Vec<Entry> {
     vec![
         entry("solve", engine(&[amb]), |a| solve(&params(a), a[18]).ok().map(|s| numbers(&s))),
         entry("solve_with_pass_limit", engine(&[amb]), |a| solve_with_pass_limit(&params(a), a[18], 5000).ok().map(|s| numbers(&s))),
-        entry("thrust_chamber", engine(&[amb]), |a| thrust_chamber(&params(a), a[18]).ok().map(|s| vec![s.0, s.1, s.2, s.3, s.4])),
+        entry("thrust_chamber", chamber(&[amb]), |a| thrust_chamber(&chamber_only(a), a[CHAMBER]).ok().map(|s| vec![s.0, s.1, s.2, s.3, s.4])),
         entry("balance_equations", engine(&[amb, ("p_opb", p_opb, Pos), ("p_fpb", p_fpb, Pos)]), |a| balance_equations(&params(a), a[18], a[19], a[20]).ok().map(|b| vec![b.g[0], b.g[1], b.cap[0], b.cap[1], b.t[0], b.t[1], b.loop_gain])),
         entry("solution_at", engine(&[amb, ("p_opb", p_opb, Pos), ("p_fpb", p_fpb, Pos)]), |a| solution_at(&params(a), a[18], a[19], a[20]).ok().map(|s| numbers(&s))),
         entry("design_turbines", engine(&[amb, ("t_opb", T_OPB, Pos), ("t_fpb", T_FPB, Pos)]), |a| design_turbines(&params(a), a[18], a[19], a[20]).ok().map(|d| vec![d.opb_mixture_ratio, d.fpb_mixture_ratio, d.cap_ox, d.cap_fuel])),
         entry("solve_off_design", [engine(&[amb]), design_args].concat(), |a| solve_off_design(&params(a), a[18], &turbines(&a[19..])).ok().map(|s| [numbers(&s.0), vec![s.1, s.2]].concat())),
-        entry("calibrate_chamber_pressure", engine(&[("target", thrust_chamber(&legal(), 0.0).unwrap().4, Pos), amb]), |a| one(calibrate_chamber_pressure(&params(a), a[18], a[19]).ok())),
+        entry("calibrate_chamber_pressure", without_pressure(chamber(&[("target", thrust_chamber(&legal(), 0.0).unwrap().4, Pos), amb])), |a| {
+            let base = L1Params { throat_area: a[0], area_ratio: a[1], chamber_pressure: NAN, mixture_ratio: a[2], cstar_efficiency: a[3], cf_efficiency: a[4], ..chamber_only(&[NAN; CHAMBER]) };
+            one(calibrate_chamber_pressure(&base, a[5], a[6]).ok())
+        }),
         entry("cf_vac_ideal", vec![("of", 3.6, Pos), ("pc_bar", 300.0, Pos), ("eps", 100.0, Pos)], |a| one(cf_vac_ideal(a[0], a[1], a[2]).ok())),
-        entry("thrust_log_sensitivity", engine(&[amb]), |a| one(thrust_log_sensitivity(&params(a), Knob::ChamberPressure, a[18]).ok())),
+        entry("thrust_log_sensitivity", chamber(&[amb]), |a| one(thrust_log_sensitivity(&chamber_only(a), Knob::ChamberPressure, a[CHAMBER]).ok())),
         entry("shaft_stability", engine(&[amb]), move |a| {
             let s = solve(&legal(), 0.0).unwrap();
             shaft_stability(&params(a), a[18], &s).ok().map(|x| vec![x.equilibrium_residual])
         }),
         entry("from_l1", engine(&[("throttle_min", 0.9, Pos)]), |a| L0Table::from_l1(&params(a), a[18], 2).ok().map(|t| [t.thrust_vac, t.mdot].concat())),
         entry("from_l1_design", vec![("throttle_min", 0.9, Pos)], move |a| L0Table::from_l1_design(&legal(), &d, a[0], 2).ok().map(|t| [t.thrust_vac, t.mdot].concat())),
-        entry("L0Table::eval", vec![("tau", 0.8, Pos), ("p_amb", 1e5, Any)], |a| l0().eval(a[0], a[1]).map(|x| vec![x.0, x.1])),
+        entry("L0Table::eval", vec![("tau", 0.8, Pos), ("p_amb", 1e5, NonNeg)], |a| l0().eval(a[0], a[1]).map(|x| vec![x.0, x.1])),
         entry("try_throttle_for", vec![("thrust", 2e6, Any), ("p_amb", 1e5, NonNeg)], |a| one(l0().try_throttle_for(a[0], a[1]).ok())),
         entry("run", case_args.clone(), move |a| run(&legal(), &case(a)).ok().map(|_| vec![0.0])),
         entry("run_design", case_args, move |a| run_design(&legal(), &d, &case(a)).ok().map(|_| vec![0.0])),
@@ -296,18 +313,40 @@ impl<const N: usize> Concat for [Vec<Entry>; N] {
 }
 
 #[test]
+fn c113_numbers_the_thrust_chamber_does_not_use_change_nothing() {
+    let (full, target) = (legal(), 2.4e6);
+    let used: Vec<f64> = PARAMS[..CHAMBER].iter().map(|p| p.1).collect();
+    let bare = chamber_only(&used);
+    for p_amb in [0.0, 1e5] {
+        let bits = |p: &L1Params| {
+            let c = thrust_chamber(p, p_amb).unwrap();
+            [c.0, c.1, c.2, c.3, c.4, thrust_log_sensitivity(p, Knob::CfEfficiency, p_amb).unwrap()].map(f64::to_bits)
+        };
+        assert_eq!(bits(&full), bits(&bare));
+        let fitted = calibrate_chamber_pressure(&full, target, p_amb).unwrap().to_bits();
+        for start in [NAN, 0.0, -1.0] {
+            assert_eq!(calibrate_chamber_pressure(&L1Params { chamber_pressure: start, ..bare.clone() }, target, p_amb).unwrap().to_bits(), fitted);
+        }
+    }
+    // The network does use them: it refuses the same parameters.
+    assert!(solve(&bare, 0.0).is_err());
+}
+
+#[test]
 fn c113_the_calls_of_ruling_124_are_refused() {
     assert!(l0().try_throttle_for(NAN, 0.0).is_err());
     assert!(nozzle::try_mach_from_area_ratio(5.0, NAN, true).is_err());
     assert!(nozzle::try_mach_from_area_ratio(5.0, 1.0, true).is_err());
     assert!(nozzle::try_mach_from_area_ratio(0.5, 1.2, true).is_err());
     assert!(l0().eval(NAN, 0.0).is_none());
+    assert!(l0().eval(0.8, 0.0).is_some() && l0().eval(0.8, -1e-9).is_none() && l0().eval(0.8, -1e5).is_none());
     assert!(nozzle::chamber_gamma(NAN, 100.0).is_none());
     // Cases a single number cannot express.
     let s = solve(&legal(), 0.0).unwrap();
     assert!(!equilibria_fixed_valves(&legal(), 0.0, &s, &[[1.0, 1.0]]).is_empty());
     assert!(equilibria_fixed_valves(&legal(), 0.0, &s, &[[NAN, 1.0]]).is_empty());
     assert!(equilibria_fixed_valves(&legal(), NAN, &s, &[[1.0, 1.0]]).is_empty());
+    assert!(equilibria_fixed_valves(&L1Params { eta_pump_ox: NAN, ..legal() }, 0.0, &s, &[[1.0, 1.0]]).is_empty());
     assert!(L0Table::from_l1(&legal(), 0.4, 1).is_err());
     assert!(L0Table::from_l1(&legal(), 1.0, 2).is_err());
     assert!(newtonian::try_sphere(1.0, 0, 4).is_err());
@@ -340,124 +379,4 @@ fn c113_the_curve_follower_gives_no_answer_from_nan() {
     assert!(lin_solve(vec![vec![NAN]], vec![1.0]).is_none());
     assert!(lin_solve(vec![vec![2.0]], vec![NAN]).unwrap()[0].is_nan());
     assert!(jacobian(&line, &[NAN, 1.0]).unwrap()[0][0].is_nan());
-}
-
-// ---- Inventory --------------------------------------------------------------
-
-/// Public functions that take numbers and are not checked: (file, name, why).
-const EXCEPTIONS: &[(&str, &str, &str)] = &[
-    ("fluid/settling.rs", "record", "takes a verdict of try_burn_settling, no number of the caller's"),
-    ("lib.rs", "load_ascent", "the page's name of try_load_ascent, which gets the same arguments"),
-    ("lib.rs", "snapshot_into", "the page's name of try_snapshot_into; fills a buffer, reads no number"),
-    ("raptor/l1.rs", "with_fpb_tables", "swaps whole gas tables for one test (C75); the solve inside it is checked"),
-];
-
-#[test]
-fn c113_exceptions_show_bad_input_as_nan() {
-    let v = Vector3::new(6.5e6, 0.0, 0.0);
-    let n = Vector3::new(NAN, 0.0, 0.0);
-    let shown = [
-        ellipsoid_height(&n),
-        track_length(&n, &v),
-        track_length(&v, &n),
-        sounding::virtual_temperature(NAN, 0.0),
-        sounding::virtual_temperature(300.0, NAN),
-        sounding::mixing_ratio_from_specific_humidity(NAN),
-        sounding::moist_density(NAN, 300.0, 0.0),
-        sounding::moist_density(1e5, NAN, 0.0),
-        sounding::moist_density(1e5, 300.0, NAN),
-        swept_edge_enthalpy(NAN, 0.1, 0.0),
-        swept_edge_enthalpy(7e3, NAN, 0.0),
-        swept_edge_enthalpy(7e3, 0.1, NAN),
-    ];
-    assert!(shown.iter().all(|x| x.is_nan()), "{shown:?}");
-    // The rate of an entry state: each number of the state, the vehicle, the
-    // bank and the surroundings, and the density.
-    for i in 0..14 {
-        let mut a = [6.5e6, 1e5, 2e6, 100.0, 7e3, 50.0, 1.2e5, 63.6, 0.3, 1.2, 0.2, 1.0, 1.0, 1e-4];
-        a[i] = NAN;
-        let state = State3 { r: wind(&a[..3]), v: wind(&a[3..6]) };
-        let rate = deriv(&state, &Aero3 { mass: a[6], sref: a[7], cl: a[8], cd: a[9] }, a[10], Env3 { spin: a[11], j2: a[12] }, &|_: &Vector3<f64>| a[13]);
-        assert!(rate.r.iter().chain(rate.v.iter()).any(|x| x.is_nan()), "argument {i}: {rate:?}");
-    }
-}
-
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
-}
-
-fn rust_files(dir: &Path) -> Vec<PathBuf> {
-    let mut found = Vec::new();
-    for item in std::fs::read_dir(dir).unwrap() {
-        let path = item.unwrap().path();
-        if path.is_dir() {
-            found.extend(rust_files(&path));
-        } else if path.extension().is_some_and(|x| x == "rs") {
-            found.push(path);
-        }
-    }
-    found.sort();
-    found
-}
-
-fn takes_numbers(arguments: &str) -> bool {
-    let own_type = arguments.split(':').skip(1).any(|t| t.trim_start_matches([' ', '&', '[']).trim_start_matches("mut ").starts_with(|c: char| c.is_ascii_uppercase()));
-    arguments.contains("f64") || own_type
-}
-
-/// (name, takes numbers) of each `pub fn` in the source of one file.
-fn public_functions(code: &str) -> Vec<(String, bool)> {
-    let mut found = Vec::new();
-    for (at, _) in code.match_indices("pub fn ") {
-        let rest = &code[at + 7..];
-        let name: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
-        let body = rest.find('{').unwrap_or(rest.len());
-        let head = &rest[name.len()..body];
-        let arguments = head.split("->").next().unwrap_or(head);
-        found.push((name, takes_numbers(arguments)));
-    }
-    found
-}
-
-fn calls(text: &str, name: &str) -> bool {
-    text.match_indices(name).any(|(at, _)| {
-        let before = text[..at].chars().next_back().unwrap_or(' ');
-        let after = &text[at + name.len()..];
-        !(before.is_alphanumeric() || before == '_') && !text[..at].ends_with("fn ") && (after.starts_with('(') || after.starts_with("::<"))
-    })
-}
-
-/// Text of every test that feeds NaN: checkpoint files and the test modules in the crate.
-fn tests_with_nan() -> String {
-    let checkpoints = rust_files(&root().join("tests/checkpoints")).into_iter().map(|p| std::fs::read_to_string(p).unwrap());
-    let modules = rust_files(&root().join("core/src")).into_iter().map(|p| {
-        let text = std::fs::read_to_string(&p).unwrap();
-        let whole = p.file_stem().is_some_and(|s| s.to_string_lossy().contains("c113"));
-        if whole { text } else { text.split_once("#[cfg(test)]").map(|x| x.1.to_string()).unwrap_or_default() }
-    });
-    checkpoints.chain(modules).filter(|t| t.contains("NAN")).collect()
-}
-
-#[test]
-fn c113_every_public_function_that_takes_numbers_is_scanned_or_excused() {
-    let tests = tests_with_nan();
-    let source = root().join("core/src");
-    let mut open = BTreeSet::new();
-    let mut seen = 0;
-    for path in rust_files(&source) {
-        let text = std::fs::read_to_string(&path).unwrap();
-        let file = path.strip_prefix(&source).unwrap().to_string_lossy().into_owned();
-        for (name, _) in public_functions(text.split("#[cfg(test)]").next().unwrap()).into_iter().filter(|f| f.1) {
-            seen += 1;
-            if !calls(&tests, &name) {
-                open.insert((file.clone(), name));
-            }
-        }
-    }
-    assert!(seen > 300, "only {seen} functions found: the search is broken");
-    let excused: BTreeSet<(String, String)> = EXCEPTIONS.iter().map(|e| (e.0.into(), e.1.into())).collect();
-    assert!(EXCEPTIONS.iter().all(|e| e.2.len() > 10), "an exception without a reason");
-    let missing: Vec<_> = open.difference(&excused).collect();
-    let stale: Vec<_> = excused.difference(&open).collect();
-    assert!(missing.is_empty() && stale.is_empty(), "neither scanned nor excused: {missing:#?}\nexcused but scanned or gone: {stale:#?}");
 }

@@ -310,20 +310,16 @@ name = "C113_engine_checks"
 path = "../tests/checkpoints/C113_engine_checks.rs"
 
 [[test]]
+name = "C113_inventory"
+path = "../tests/checkpoints/C113_inventory.rs"
+
+[[test]]
 name = "C113_input_checks"
 path = "../tests/checkpoints/C113_input_checks.rs"
 
 [[test]]
-name = "C113_env_tower_checks"
-path = "../tests/checkpoints/C113_env_tower_checks.rs"
-
-[[test]]
 name = "C102_gnss_sensitivity"
 path = "../tests/checkpoints/C102_gnss_sensitivity.rs"
-
-[[test]]
-name = "C113_thermo_sensor_vehicle_checks"
-path = "../tests/checkpoints/C113_thermo_sensor_vehicle_checks.rs"
 
 [[test]]
 name = "C108_transition_catalytic"
@@ -344,10 +340,6 @@ path = "../tests/checkpoints/C137_ins_ekf.rs"
 [[test]]
 name = "C105_wind_turbulence"
 path = "../tests/checkpoints/C105_wind_turbulence.rs"
-
-[[test]]
-name = "C113_stagnation_checks"
-path = "../tests/checkpoints/C113_stagnation_checks.rs"
 
 [[test]]
 name = "C76_allen_eggers_reference"

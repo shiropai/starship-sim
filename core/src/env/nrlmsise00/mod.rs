@@ -77,7 +77,7 @@ pub struct Switches {
 impl Switches {
     /// TSELEC(SV): 0 = off, 1 = on, 2 = main effects off but cross terms on,
     /// −1 for switch 9 selects the 3-hour Ap history array.
-    pub fn from_sv(sv: &[f64; 25]) -> Self {
+    pub(crate) fn from_sv(sv: &[f64; 25]) -> Self {
         let mut sw = [0.0; 25];
         let mut swc = [0.0; 25];
         for i in 0..25 {
@@ -210,7 +210,7 @@ struct State {
 }
 
 /// GTD7: neutral densities and temperature (MASS = 48, all species).
-pub fn gtd7(input: &Input, sw: &Switches) -> Output {
+pub(crate) fn gtd7(input: &Input, sw: &Switches) -> Output {
     let mut st = State {
         sw: *sw,
         lp: Lpoly::default(),

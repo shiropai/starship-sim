@@ -104,7 +104,7 @@ fn actuator(ang: f64, cmd: f64, s: &Settings) -> f64 {
 
 /// Time the healthy arms need to go from fully open to `closed_tolerance`,
 /// found by running the actuator model (no settling rule of thumb).
-pub fn closing_time(s: &Settings) -> f64 {
+pub(crate) fn closing_time(s: &Settings) -> f64 {
     closing_time_within_guard(s).expect("arms never close")
 }
 
@@ -165,7 +165,7 @@ impl Supervisor {
 }
 
 /// Run one approach with an injected plant fault.
-pub fn run(s: &Settings, inj: Injection) -> Outcome {
+pub(crate) fn run(s: &Settings, inj: Injection) -> Outcome {
     let commit = s.approach_time - closing_time(s);
     let damper = match inj.fault {
         Fault::DamperFailure(f) => f,

@@ -62,3 +62,185 @@ pub fn geopotential_height(z: f64, lat: f64) -> f64 {
 pub fn geometric_height(h: f64, lat: f64) -> f64 {
     earth::try_geometric_height(h, lat).unwrap()
 }
+
+/// A module of the crate with its unchecked functions replaced by the checked
+/// ones: a local name goes before the same name from the glob import.
+/// `None` still means "outside the table", as in the unchecked function.
+pub mod wind {
+    pub use starship_core::env::wind::*;
+
+    pub fn mean_wind(levels: &[WindLevel], z: f64, lat: f64) -> Option<MeanWind> {
+        try_mean_wind(levels, z, lat).ok()
+    }
+    pub fn turbulence_at(rows: &[TurbulenceRow], z: f64) -> Option<TurbulenceRow> {
+        try_turbulence_at(rows, z).ok()
+    }
+    pub fn nasa1997_magnitude(k: f64, sigma: f64, scale: f64, dm: f64) -> f64 {
+        try_nasa1997_magnitude(k, sigma, scale, dm).unwrap()
+    }
+    pub fn flight_day_mean_wind(era5: &[Era5Level], era5_flag: &'static str, z: f64, lat: f64) -> Option<MeanWind> {
+        try_flight_day_mean_wind(era5, era5_flag, z, lat).ok()
+    }
+    pub trait Gusts {
+        fn step(&mut self, p: &TurbulenceRow, airspeed: f64, dt: f64) -> [f64; 3];
+    }
+    impl Gusts for DrydenGenerator {
+        fn step(&mut self, p: &TurbulenceRow, airspeed: f64, dt: f64) -> [f64; 3] {
+            self.try_step(p, airspeed, dt).unwrap()
+        }
+    }
+}
+
+pub mod dispersion {
+    pub use starship_core::env::dispersion::*;
+    use starship_core::env::wind::{MeanWind, WindLevel};
+
+    pub fn sigma_rel(rows: &[CvRow], h_km: f64) -> Option<f64> {
+        try_sigma_rel(rows, h_km).ok()
+    }
+    pub fn dispersed_wind(levels: &[WindLevel], d: &WindDispersion, z: f64, lat: f64) -> Option<MeanWind> {
+        try_dispersed_wind(levels, d, z, lat).ok()
+    }
+}
+
+pub mod nrlmsise00 {
+    pub use starship_core::env::nrlmsise00::*;
+
+    pub fn gtd7(input: &Input, sw: &Switches) -> Output {
+        try_gtd7(input, sw).unwrap()
+    }
+}
+
+pub mod us1976 {
+    pub use starship_core::env::us1976::*;
+
+    pub fn geopotential(z: f64) -> f64 {
+        try_geopotential(z).unwrap()
+    }
+    pub fn viscosity(t: f64) -> f64 {
+        try_viscosity(t).unwrap()
+    }
+}
+
+pub mod staging {
+    use nalgebra::Matrix3;
+    use starship_core::physics::BodyState;
+    pub use starship_core::vehicle::staging::*;
+
+    pub fn stack_inertia(parts: &[Part]) -> Matrix3<f64> {
+        try_stack_inertia(parts).unwrap()
+    }
+    pub fn separate(stack: &BodyState, parts: &[Part]) -> Vec<BodyState> {
+        try_separate(stack, parts).unwrap()
+    }
+}
+
+pub mod supervisor {
+    pub use starship_core::tower::supervisor::*;
+
+    pub fn closing_time(s: &Settings) -> f64 {
+        try_closing_time(s).unwrap()
+    }
+    pub fn run(s: &Settings, inj: Injection) -> Outcome {
+        try_run(s, inj).unwrap()
+    }
+}
+
+pub mod stagnation {
+    pub use starship_core::thermo::stagnation::*;
+
+    pub fn sutton_graves(k: f64, p_s: f64, r_n: f64, h_s: f64, h_w: f64) -> f64 {
+        try_sutton_graves(k, p_s, r_n, h_s, h_w).unwrap()
+    }
+    pub fn tauber_swept_cylinder(rho: f64, v: f64, r: f64, sweep: f64, h_inf: f64, h_w: f64) -> f64 {
+        try_tauber_swept_cylinder(rho, v, r, sweep, h_inf, h_w).unwrap()
+    }
+    pub fn radiative_equilibrium_flux(eps: f64, t: f64) -> f64 {
+        try_radiative_equilibrium_flux(eps, t).unwrap()
+    }
+}
+
+pub mod conduction {
+    pub use starship_core::thermo::conduction::*;
+
+    pub trait Conduction: Sized {
+        fn uniform(thickness: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Self;
+        fn graded(dx0: f64, r: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Self;
+        fn centres(&self) -> Vec<f64>;
+        fn step(&mut self, dt: f64, q_in: f64);
+        fn energy(&self, t_ref: f64) -> f64;
+    }
+    impl Conduction for Wall {
+        fn uniform(thickness: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Self {
+            Wall::try_uniform(thickness, cells, k, rho, cp, t0).unwrap()
+        }
+        fn graded(dx0: f64, r: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Self {
+            Wall::try_graded(dx0, r, cells, k, rho, cp, t0).unwrap()
+        }
+        fn centres(&self) -> Vec<f64> {
+            self.try_centres().unwrap()
+        }
+        fn step(&mut self, dt: f64, q_in: f64) {
+            self.try_step(dt, q_in).unwrap()
+        }
+        fn energy(&self, t_ref: f64) -> f64 {
+            self.try_energy(t_ref).unwrap()
+        }
+    }
+}
+
+pub mod tank {
+    pub use starship_core::thermo::tank::*;
+
+    pub fn step(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64) -> TankState {
+        try_step(s, p, dt, q_l, q_g).unwrap()
+    }
+    pub fn step_open(s: &TankState, p: &TankProps, dt: f64, q_l: f64, q_g: f64, f: &Flows) -> TankState {
+        try_step_open(s, p, dt, q_l, q_g, f).unwrap()
+    }
+    pub trait Contents {
+        fn energy(&self, p: &TankProps) -> f64;
+        fn mass(&self) -> f64;
+        fn pressure(&self, p: &TankProps) -> f64;
+        fn outflow_enthalpy(&self, p: &TankProps) -> f64;
+    }
+    impl Contents for TankState {
+        fn energy(&self, p: &TankProps) -> f64 {
+            self.try_energy(p).unwrap()
+        }
+        fn mass(&self) -> f64 {
+            self.try_mass().unwrap()
+        }
+        fn pressure(&self, p: &TankProps) -> f64 {
+            self.try_pressure(p).unwrap()
+        }
+        fn outflow_enthalpy(&self, p: &TankProps) -> f64 {
+            self.try_outflow_enthalpy(p).unwrap()
+        }
+    }
+}
+
+pub mod sensors {
+    pub use starship_core::sensors::*;
+
+    pub trait Readings: Sized {
+        fn new(spec: SensorSpec, seed: u64) -> Self;
+        fn measure(&mut self, truth: f64) -> f64;
+        fn update(&mut self, t: f64, truth: f64) -> Option<f64>;
+        fn update_step(&mut self, step: u64, steps_per_second: u64, truth: f64) -> Option<f64>;
+    }
+    impl Readings for Sensor {
+        fn new(spec: SensorSpec, seed: u64) -> Self {
+            Sensor::try_new(spec, seed).unwrap()
+        }
+        fn measure(&mut self, truth: f64) -> f64 {
+            self.try_measure(truth).unwrap()
+        }
+        fn update(&mut self, t: f64, truth: f64) -> Option<f64> {
+            self.try_update(t, truth).unwrap()
+        }
+        fn update_step(&mut self, step: u64, steps_per_second: u64, truth: f64) -> Option<f64> {
+            self.try_update_step(step, steps_per_second, truth).unwrap()
+        }
+    }
+}

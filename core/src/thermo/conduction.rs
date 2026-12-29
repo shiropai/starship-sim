@@ -21,20 +21,20 @@ pub struct Wall {
 }
 
 impl Wall {
-    pub fn uniform(thickness: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Self {
+    pub(crate) fn uniform(thickness: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Self {
         let dx = vec![thickness / cells as f64; cells];
         Self { dx, k: vec![k; cells], rho: vec![rho; cells], cp: vec![cp; cells], t: vec![t0; cells] }
     }
 
     /// Geometrically graded cells: first cell `dx0`, growth factor `r`.
-    pub fn graded(dx0: f64, r: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Self {
+    pub(crate) fn graded(dx0: f64, r: f64, cells: usize, k: f64, rho: f64, cp: f64, t0: f64) -> Self {
         let mut d = dx0;
         let dx: Vec<f64> = (0..cells).map(|_| { let v = d; d *= r; v }).collect();
         Self { dx, k: vec![k; cells], rho: vec![rho; cells], cp: vec![cp; cells], t: vec![t0; cells] }
     }
 
     /// Cell-centre positions [m].
-    pub fn centres(&self) -> Vec<f64> {
+    pub(crate) fn centres(&self) -> Vec<f64> {
         let mut x = 0.0;
         self.dx.iter().map(|d| { let c = x + 0.5 * d; x += d; c }).collect()
     }
@@ -50,7 +50,7 @@ impl Wall {
     /// per-thread scratch vectors that are only grown, so after the first step
     /// of a given size a step allocates nothing. Every value is computed by the
     /// same expressions in the same order as before, so results are bit-identical.
-    pub fn step(&mut self, dt: f64, q_in: f64) {
+    pub(crate) fn step(&mut self, dt: f64, q_in: f64) {
         thread_local! {
             static SCRATCH: core::cell::RefCell<[Vec<f64>; 4]> =
                 const { core::cell::RefCell::new([Vec::new(), Vec::new(), Vec::new(), Vec::new()]) };
@@ -92,13 +92,13 @@ impl Wall {
     }
 
     /// Stored energy per area relative to `t_ref` [J/m²].
-    pub fn energy(&self, t_ref: f64) -> f64 {
+    pub(crate) fn energy(&self, t_ref: f64) -> f64 {
         (0..self.t.len()).map(|i| self.rho[i] * self.cp[i] * self.dx[i] * (self.t[i] - t_ref)).sum()
     }
 }
 
 // ---------------------------------------------------------------------------
-// C113 (Duet D-11): checked entry points. The unchecked functions above keep
+// C113 (Duet D-11): checked entry points. The unchecked functions above are open to the crate only; they keep
 // their signatures and results; the `try_*` versions return an error instead
 // of a panic (no cells, mismatched arrays) or a NaN/∞ temperature, and give
 // the bits of the unchecked function for legal inputs.
@@ -170,14 +170,21 @@ impl Wall {
         self.check()?;
         check::positive("dt", dt)?;
         check::finite("q_in", q_in)?;
-        let before = self.t.clone();
-        self.step(dt, q_in);
-        if self.t.iter().all(|x| x.is_finite() && *x > 0.0) {
-            Ok(())
-        } else {
-            self.t = before;
-            Err(InputError::NonFiniteResult("t"))
+        thread_local! {
+            /// Only grown, like the scratch of [`Wall::step`] (C93 S-4).
+            static BEFORE: core::cell::RefCell<Vec<f64>> = const { core::cell::RefCell::new(Vec::new()) };
         }
+        BEFORE.with(|cell| {
+            let mut before = cell.borrow_mut();
+            before.clear();
+            before.extend_from_slice(&self.t);
+            self.step(dt, q_in);
+            if self.t.iter().all(|x| x.is_finite() && *x > 0.0) {
+                return Ok(());
+            }
+            self.t.copy_from_slice(&before);
+            Err(InputError::NonFiniteResult("t"))
+        })
     }
 
     /// Checked [`Wall::energy`]: a valid wall, finite reference temperature,

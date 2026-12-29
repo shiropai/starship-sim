@@ -64,11 +64,12 @@ impl L0Table {
     }
 
     /// (thrust [N], mass flow [kg/s]) at throttle `tau` and ambient pressure
-    /// `p_amb` [Pa]; `None` outside the table (no extrapolation).
+    /// `p_amb` [Pa]; `None` outside the table (no extrapolation) and for a
+    /// negative ambient pressure, which would give more thrust than in vacuum.
     #[inline(always)]
     pub fn eval(&self, tau: f64, p_amb: f64) -> Option<(f64, f64)> {
         let n = self.throttle.len();
-        if !(tau >= self.throttle[0] && tau <= self.throttle[n - 1] && p_amb.is_finite()) {
+        if !(tau >= self.throttle[0] && tau <= self.throttle[n - 1] && p_amb.is_finite() && p_amb >= 0.0) {
             return None;
         }
         // The nodes are evenly spaced, so start at the estimated interval; the

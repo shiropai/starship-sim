@@ -13,7 +13,9 @@
 //! from 24.32 s on, a 1200 Hz sensor with a 10 ms latency shows the truth of
 //! 12 steps ago instead of 10.
 
-use starship_core::sensors::{Sensor, SensorSpec};
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
+use unwrapped::sensors::{Readings, Sensor, SensorSpec};
 use starship_core::PHYSICS_DT;
 
 const STEPS: u64 = 1_000_000;

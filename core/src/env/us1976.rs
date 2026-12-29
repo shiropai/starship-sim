@@ -72,7 +72,7 @@ pub fn speed_of_sound(t: f64) -> f64 {
 }
 
 /// Geopotential altitude H [m′] from geometric altitude Z [m].
-pub fn geopotential(z: f64) -> f64 {
+pub(crate) fn geopotential(z: f64) -> f64 {
     R0 * z / (R0 + z)
 }
 
@@ -168,7 +168,7 @@ pub const AVOGADRO: f64 = 6.022169e26;
 pub const COLLISION_DIAMETER: f64 = 3.65e-10;
 
 /// Dynamic viscosity μ = β T^{3/2} / (T + S) [N·s/m²], eq. (51), p. 19.
-pub fn viscosity(t: f64) -> f64 {
+pub(crate) fn viscosity(t: f64) -> f64 {
     SUTHERLAND_BETA * t * t.sqrt() / (t + SUTHERLAND_S)
 }
 

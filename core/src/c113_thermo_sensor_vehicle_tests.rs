@@ -30,12 +30,12 @@
 //! All numbers below are test inputs, not physical claims.
 
 use nalgebra::{Matrix3, Quaternion, Vector3};
-use starship_core::math;
-use starship_core::physics::BodyState;
-use starship_core::sensors::{Sensor, SensorSpec};
-use starship_core::thermo::conduction::Wall;
-use starship_core::thermo::tank::{self, try_step_open, Flows, TankError, TankProps, TankState};
-use starship_core::vehicle::staging::{hot_staging_running, separate, stack_inertia, try_hot_staging_running, try_separate, try_stack_inertia, Part};
+use crate::math;
+use crate::physics::BodyState;
+use crate::sensors::{Sensor, SensorSpec};
+use crate::thermo::conduction::Wall;
+use crate::thermo::tank::{self, try_step_open, Flows, TankError, TankProps, TankState};
+use crate::vehicle::staging::{hot_staging_running, separate, stack_inertia, try_hot_staging_running, try_separate, try_stack_inertia, Part};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -239,7 +239,7 @@ fn flat_bodies(v: &[BodyState]) -> Vec<f64> {
     v.iter().flat_map(|s| s.r.iter().chain(s.v.iter()).chain(s.q.coords.iter()).chain(s.w.iter()).chain(std::iter::once(&s.m)).copied().collect::<Vec<_>>()).collect()
 }
 
-fn math1(name: &'static str, x0: f64, dom: Dom, c: fn(f64) -> Result<f64, starship_core::check::InputError>, u: fn(f64) -> f64) -> Api {
+fn math1(name: &'static str, x0: f64, dom: Dom, c: fn(f64) -> Result<f64, crate::check::InputError>, u: fn(f64) -> f64) -> Api {
     api(name, &[("x", x0, dom)], move |a| c(a[0]).map(|v| vec![v]).map_err(e), move |a| vec![u(a[0])])
 }
 
@@ -500,7 +500,7 @@ fn c113_cases_a_single_number_cannot_express() {
     assert!(try_stack_inertia(&neg).is_err());
 
     // Math: real-domain edges (reported as outside the domain, not as a NaN result).
-    use starship_core::check::InputError;
+    use crate::check::InputError;
     let ood = InputError::OutOfDomain;
     for x in [0.0, -0.0, -1.0] {
         assert!(math::try_ln(x) == Err(ood("x")) && math::try_log10(x) == Err(ood("x")), "log of {x} is outside the real domain");

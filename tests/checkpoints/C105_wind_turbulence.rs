@@ -20,8 +20,8 @@
 
 #[path = "../support/unwrapped.rs"]
 mod unwrapped;
-use starship_core::env::dispersion::{dispersed_wind, try_dispersed_wind, WindDispersion};
-use starship_core::env::wind::*;
+use unwrapped::dispersion::{dispersed_wind, try_dispersed_wind, WindDispersion};
+use unwrapped::wind::*;
 use std::f64::consts::PI;
 
 // ---- Table transcriptions ----------------------------------------------------

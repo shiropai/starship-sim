@@ -310,8 +310,8 @@ impl Imu {
         let spec = |sigma: f64, range: f64, latency: f64, quantum: f64| SensorSpec { sample_rate: cat.imu_hz, noise_sigma: sigma, latency, quantum, range_min: -range, range_max: range };
         let gs = spec(cat.gyro_sigma_deg, cat.gyro_range_deg, cat.gyro_latency, cat.gyro_quantum_deg);
         let as_ = spec(cat.accel_sigma, cat.accel_range, cat.accel_latency, cat.accel_quantum);
-        let g = |i: usize| BiasedSensor::try_new(Sensor::new(gs, seed * 16 + i as u64), bg[i] / DEG, rw_scale * cat.gyro_bias_rw / DEG, seed * 16 + 8 + i as u64).unwrap();
-        let a = |i: usize| BiasedSensor::try_new(Sensor::new(as_, seed * 16 + 3 + i as u64), ba[i], rw_scale * cat.accel_bias_rw, seed * 16 + 11 + i as u64).unwrap();
+        let g = |i: usize| BiasedSensor::try_new(Sensor::try_new(gs, seed * 16 + i as u64).unwrap(), bg[i] / DEG, rw_scale * cat.gyro_bias_rw / DEG, seed * 16 + 8 + i as u64).unwrap();
+        let a = |i: usize| BiasedSensor::try_new(Sensor::try_new(as_, seed * 16 + 3 + i as u64).unwrap(), ba[i], rw_scale * cat.accel_bias_rw, seed * 16 + 11 + i as u64).unwrap();
         Self { gyro: [g(0), g(1), g(2)], accel: [a(0), a(1), a(2)] }
     }
 

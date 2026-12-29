@@ -22,7 +22,7 @@ mod entry_atm;
 use entry_atm::entry_atm;
 use starship_core::fluid::slosh::SloshPendulum;
 use starship_core::gnc::entry::{try_predict, EntryModel, EntryState};
-use starship_core::thermo::stagnation::tauber_swept_cylinder;
+use unwrapped::stagnation::tauber_swept_cylinder;
 use starship_core::thermo::tank::{try_step_open, Flows, TankError, TankProps, TankState};
 
 fn period(p: &mut SloshPendulum, g: f64, dt: f64) -> f64 {

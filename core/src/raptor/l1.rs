@@ -118,8 +118,20 @@ pub(super) fn need(name: &'static str, ok: bool) -> Result<(), L1Error> {
     if ok { Ok(()) } else { Err(L1Error::BadInput(name)) }
 }
 
+/// C113: the numbers [`thrust_chamber`] uses that no table checks. The tables
+/// refuse a chamber pressure, mixture ratio or area ratio that is not a number
+/// or outside them. The turbomachinery numbers are not used there (C26 leaves
+/// them NaN on purpose), so they are not checked here but in [`check_params`].
+fn check_chamber(p: &L1Params, p_amb: f64) -> Result<(), L1Error> {
+    for (name, x) in [("throat_area", p.throat_area), ("cstar_efficiency", p.cstar_efficiency), ("cf_efficiency", p.cf_efficiency)] {
+        need(name, x.is_finite() && x > 0.0)?;
+    }
+    need("p_amb", p_amb.is_finite() && p_amb >= 0.0)
+}
+
 /// C113: every parameter finite and with its meaning (areas, pressures, mixture
-/// ratios and efficiencies > 0, pressure-drop fractions and inlets ≥ 0).
+/// ratios and efficiencies > 0, pressure-drop fractions and inlets ≥ 0), for
+/// the functions that solve the whole network.
 pub(super) fn check_params(p: &L1Params, p_amb: f64) -> Result<(), L1Error> {
     let positive = [
         ("throat_area", p.throat_area),
@@ -294,6 +306,7 @@ struct Flows {
 }
 
 fn flows(p: &L1Params, p_amb: f64) -> Result<Flows, L1Error> {
+    check_params(p, p_amb)?;
     let of = p.mixture_ratio;
     let t_chamber = lerp2("MAIN_T", &t::MAIN_OF, &t::MAIN_PC_BAR, &t::MAIN_T, of, p.chamber_pressure / 1e5)?;
     // Throat: ṁ = Pc At / c*; thrust from CF.
@@ -602,7 +615,7 @@ pub fn cf_vac_ideal(of: f64, pc_bar: f64, eps: f64) -> Result<f64, L1Error> {
 /// F_vac, F at `p_amb`). In steady state thrust is fixed by Pc, the throat
 /// and the nozzle; the network decides whether that Pc can be sustained.
 pub fn thrust_chamber(p: &L1Params, p_amb: f64) -> Result<(f64, f64, f64, f64, f64), L1Error> {
-    check_params(p, p_amb)?;
+    check_chamber(p, p_amb)?;
     let pc_bar = p.chamber_pressure / 1e5;
     let of = p.mixture_ratio;
     let cstar_ideal = lerp2("MAIN_CSTAR", &t::MAIN_OF, &t::MAIN_PC_BAR, &t::MAIN_CSTAR, of, pc_bar)?;
@@ -618,10 +631,10 @@ pub fn thrust_chamber(p: &L1Params, p_amb: f64) -> Result<(f64, f64, f64, f64, f
 
 /// Chamber pressure at which the thrust chamber gives `target_thrust` at
 /// ambient pressure `p_amb` (bisection over the main-chamber table range).
+/// `base.chamber_pressure` is what is sought, so it is neither read nor checked.
 /// This is the spec §13.5 calibration of the one parameter C25 needs; call
 /// [`solve`] at the result to check the turbomachinery can sustain it.
 pub fn calibrate_chamber_pressure(base: &L1Params, target_thrust: f64, p_amb: f64) -> Result<f64, L1Error> {
-    check_params(base, p_amb)?;
     need("target_thrust", target_thrust.is_finite() && target_thrust > 0.0)?;
     let thrust_at = |pc: f64| -> Result<f64, L1Error> {
         let mut q = base.clone();

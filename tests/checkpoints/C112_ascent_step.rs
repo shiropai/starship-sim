@@ -176,6 +176,7 @@ fn c112_step_rejects_bad_input() {
         assert!(a.try_step(0.0, &s, dt, ok).is_err());
     }
     assert!(a.try_step(f64::NAN, &s, 0.001, ok).is_err());
+    assert!(Ascent::new(a.air.clone(), a.stage.clone(), f64::NAN).try_step(0.0, &s, 0.001, ok).is_err(), "liftoff date");
     for m in [0.0, -1.0, f64::NAN] {
         assert!(a.try_step(0.0, &BodyState { m, ..s }, 0.001, ok).is_err());
         assert!(a.try_held(&pad2(), m, 0.0).is_err());

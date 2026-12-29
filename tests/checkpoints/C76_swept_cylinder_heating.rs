@@ -23,11 +23,13 @@
 //! exact h, k, c of the 2019 SI (≤ 1e−10); (8) decision 0009 exists and
 //! states the ±25 % band of this check and the error range 0.60–1.45. Reference values: data/reference/c76/.
 
+#[path = "../support/unwrapped.rs"]
+mod unwrapped;
 use starship_core::env::constants::STEFAN_BOLTZMANN;
 use starship_core::env::us1976::at_geometric;
 #[path = "../support/gates.rs"]
 mod gates;
-use starship_core::thermo::stagnation::{
+use unwrapped::stagnation::{
     radiative_equilibrium_flux, swept_edge_enthalpy, tauber_swept_cylinder, try_tp2914_rho_mu_ratio, TAUBER_SWEEP_FACTOR,
     TAUBER_SWEPT_CYL_C, TP2914_N_36A, TP2914_N_36B, TP2914_VISCOSITY_EXPONENT,
 };
@@ -312,27 +314,8 @@ fn c76_radius_and_density_scaling_vs_naca1379_eq65() {
     assert!(worst <= 1e-12);
 }
 
-#[test]
-fn c76_zero_sweep_within_decision_band_of_fay_riddell() {
-    let json: serde_json::Value =
-        serde_json::from_str(include_str!("../../data/reports/stagnation_heating.json")).unwrap();
-    let rn = json["nose_radius_m"].as_f64().unwrap();
-    let (mut lo, mut hi) = (f64::INFINITY, 0.0f64);
-    for c in json["cases"].as_array().unwrap() {
-        let z = c["altitude_m"].as_f64().unwrap();
-        let v = c["velocity_m_s"].as_f64().unwrap();
-        let h_s = c["h_stag_J_kg"].as_f64().unwrap();
-        let h_w = c["h_wall_J_kg"].as_f64().unwrap();
-        let rho = at_geometric(z).unwrap().density;
-        let h_inf = h_s - 0.5 * v * v;
-        let q_sphere = std::f64::consts::SQRT_2 * tauber_swept_cylinder(rho, v, rn, 0.0, h_inf, h_w);
-        let ratio = q_sphere / c["q_fay_riddell_W_m2"].as_f64().unwrap();
-        lo = lo.min(ratio);
-        hi = hi.max(ratio);
-    }
-    println!("C76: eq. (41) × √2 / Fay–Riddell = {lo:.3} … {hi:.3} (decision 0009 band 0.75 … 1.25)");
-    assert!(lo >= 0.75 && hi <= 1.25);
-}
+// `c76_zero_sweep_within_decision_band_of_fay_riddell` runs in the crate
+// (core/src/c76_zero_sweep_tests.rs, C113): see there why.
 
 #[test]
 fn c76_heat_flux_limit_is_radiative_equilibrium() {
