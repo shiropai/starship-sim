@@ -496,3 +496,23 @@ path = "../tests/checkpoints/C139_sensor_faults.rs"
 [[test]]
 name = "C131_rarefied_moment"
 path = "../tests/checkpoints/C131_rarefied_moment.rs"
+
+[[test]]
+name = "C128_contact"
+path = "../tests/checkpoints/C128_contact.rs"
+
+[[test]]
+name = "C111_margins"
+path = "../tests/checkpoints/C111_margins.rs"
+
+[[test]]
+name = "C132_tps"
+path = "../tests/checkpoints/C132_tps.rs"
+
+[[test]]
+name = "C132_li900_keff"
+path = "../tests/checkpoints/C132_li900_keff.rs"
+
+[[test]]
+name = "C132_sts1_bp1801"
+path = "../tests/checkpoints/C132_sts1_bp1801.rs"
