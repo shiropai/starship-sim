@@ -2,6 +2,7 @@
 
 pub mod ascent;
 pub mod ascent_linear;
+pub mod ascent_margins;
 pub mod attitude;
 mod c113_unchecked;
 pub mod check;

@@ -502,6 +502,10 @@ name = "C111_linear_model"
 path = "../tests/checkpoints/C111_linear_model.rs"
 
 [[test]]
+name = "C111_rigid_margins"
+path = "../tests/checkpoints/C111_rigid_margins.rs"
+
+[[test]]
 name = "C111_mass_flow"
 path = "../tests/checkpoints/C111_mass_flow.rs"
 

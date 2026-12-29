@@ -15,6 +15,8 @@
 //! Left out: bending (C106), slosh (C110), rolling moment of the air (no data), engine failure (C133, C139),
 //! start and shutdown (C109), force of the grid fins, actuators stalled by the load.
 
+mod linear;
+
 use crate::aero::stack::{NormalForce, Region, StackAero};
 use crate::aero::table::CoeffTable;
 use crate::check::{finite, finite_all, non_negative, positive, InputError};
