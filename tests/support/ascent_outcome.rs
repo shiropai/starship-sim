@@ -2,6 +2,7 @@
 // C111_ascent_control_method.md, sections 4.1 and 5).
 #![allow(dead_code)]
 
+use nalgebra::Vector3;
 use starship_core::aero::stack::Region;
 use starship_core::check::InputError;
 use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Ending};
@@ -55,6 +56,17 @@ pub struct Outcome {
     /// Mass of the Ship at the target orbit [kg], None without hot staging or
     /// without a way to the target.
     pub ship_mass: Option<f64>,
+    /// Place [m] and speed over the ground [m/s] at hot staging, Earth-fixed axes.
+    pub staging: Option<[Vector3<f64>; 2]>,
+}
+
+/// What wind did to the path at hot staging: distance [m] and speed [m/s] across the
+/// direction the same case flies in without wind (ruling 128, section 2).
+pub fn aside(with: &Outcome, without: &Outcome) -> Option<[f64; 2]> {
+    let (a, b) = (with.staging?, without.staging?);
+    let along = b[1].try_normalize(0.0)?;
+    let across = |d: Vector3<f64>| (d - along * d.dot(&along)).norm();
+    Some([across(a[0] - b[0]), across(a[1] - b[1])])
 }
 
 /// Share of the limit from which the deflection counts as "at the limit".
@@ -68,7 +80,7 @@ pub struct Limits {
 }
 
 pub fn blank() -> Outcome {
-    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, deflection_share: 0.0, at_limit: 0.0, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None }
+    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, deflection_share: 0.0, at_limit: 0.0, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None, staging: None }
 }
 
 pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
@@ -102,8 +114,10 @@ pub fn try_fly(flight: &mut AttitudeFlight, l: &Limits, start: &ShipStart, ship:
             return Err(InputError::OutOfDomain("the flight does not end"));
         }
     }
-    let ship_mass = if flight.ending() == Some(Ending::HotStaging) { flight.try_ship_cutoff_mass(start, ship)? } else { None };
-    Ok(Outcome { ending: flight.ending(), ship_mass, ..o })
+    let staged = flight.ending() == Some(Ending::HotStaging);
+    let ship_mass = if staged { flight.try_ship_cutoff_mass(start, ship)? } else { None };
+    let staging = if staged { Some(flight.try_over_ground(flight.time(), &flight.state)?) } else { None };
+    Ok(Outcome { ending: flight.ending(), ship_mass, staging, ..o })
 }
 
 /// What else happened in a flight whose trim ran out: how it ended when that was

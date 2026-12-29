@@ -129,6 +129,16 @@ impl Inputs {
         MassProperties { centre: self.spread(if case == MassCase::HighLeast { 2 } else { 1 }), across: self.spread(across), along: self.outermost([5, 6], along, |x| x), offset: self.outermost([7, 8], f64::max, f64::abs) }
     }
 
+    /// One of the four corners of centre of mass and inertia (linear margins).
+    pub fn mass_corner(&self, high_centre: bool, most_inertia: bool) -> MassProperties {
+        MassProperties { centre: self.spread(if high_centre { 2 } else { 1 }), across: self.spread(if most_inertia { 5 } else { 4 }), ..self.mass(MassCase::LowLeast) }
+    }
+
+    /// Height of the gimbal pivot [m], lower or higher end.
+    pub fn pivot(&self, high: bool) -> f64 {
+        self.pair("pivot_height")[usize::from(high)]
+    }
+
     /// The middle of both ends, on the axis: only for the gains.
     pub fn nominal_mass(&self) -> MassProperties {
         let middle = |a: CoeffTable, b: CoeffTable| CoeffTable::new(a.axes.clone(), a.values.iter().zip(&b.values).map(|(x, y)| 0.5 * (x + y)).collect());

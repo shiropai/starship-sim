@@ -12,7 +12,9 @@
 //!  3. a sound made-up flight passes with a light Ship and is `NoOrbit` with a
 //!     dry mass above the mass left; with 40 times the normal force the trim runs
 //!     out; with tables up to 0.5 deg the same gust gives `OutsideTables`;
-//!  4. a flight that does not end in the given time is an error.
+//!  4. a flight that does not end in the given time is an error;
+//!  5. what wind did to the path is counted across the direction of the flight
+//!     without wind, by hand; a flight that never gets to hot staging has none.
 //! NOT covered: Starship; margins (D-116).
 
 #[path = "../support/ascent_outcome.rs"]
@@ -22,7 +24,7 @@ mod booster_stage;
 #[path = "../support/made_up_stack.rs"]
 mod made_up_stack;
 
-use ascent_outcome::{add, also, blank, try_fly, verdict, Limits, Outcome, Verdict};
+use ascent_outcome::{add, also, aside, blank, try_fly, verdict, Limits, Outcome, Verdict};
 use booster_stage::ship_start;
 use made_up_stack::{aero, setup, FULL, RAD, SLOPE, TURN};
 use nalgebra::{Vector2, Vector3};
@@ -77,6 +79,16 @@ fn gathered_numbers_are_those_worked_out_by_hand() {
     assert!(close(o.at_limit, 0.02) && close(o.wide_time, 0.02) && close(o.wide_alpha, 20.0));
     assert!(close(o.largest_alpha, 50.0) && close(o.largest_q_alpha, 120_000.0) && close(o.slow_share, 0.05) && close(o.drift_at_tower, 3.0));
     assert!(close(o.largest_error, 0.05) && close(o.last_error, 0.0) && close(o.last_rate, 0.01));
+}
+
+#[test]
+fn the_path_aside_is_across_the_one_without_wind() {
+    let staged = |place: [f64; 3], speed: [f64; 3]| Outcome { staging: Some([Vector3::from(place), Vector3::from(speed)]), ..blank() };
+    let calm = staged([10.0, 20.0, 30.0], [0.0, 1500.0, 0.0]);
+    // 700 m further on does not count, 30 and 40 m across make 50; of the speed 6 and 8 make 10
+    let blown = staged([40.0, 720.0, 70.0], [6.0, 1400.0, -8.0]);
+    assert_eq!(aside(&blown, &calm), Some([50.0, 10.0]));
+    assert_eq!((aside(&calm, &calm), aside(&blank(), &calm), aside(&blown, &blank())), (Some([0.0, 0.0]), None, None));
 }
 
 fn gusty(slope: f64) -> Setup {

@@ -102,8 +102,9 @@ fn fly(c: &Case) -> Result<Vec<f64>, InputError> {
     let cycles = [still, flight.try_commanded_step(&c.command)?, flight.try_cycle_step()?];
     let s = &flight.state;
     let end = s.r.iter().chain(s.v.iter()).chain(s.w.iter()).copied().chain([s.m]);
-    let looked = [flight.try_height(c.t, &c.state)?, flight.try_speed_of_sound(c.t, &c.state)?];
-    Ok(cycles.iter().flatten().flat_map(flat).chain(end).chain(looked).collect())
+    let looked = [flight.try_height(c.t, &c.state)?, flight.try_speed_of_sound(c.t, &c.state)?, flight.try_throttle(c.t, &c.state)?];
+    let over_ground = flight.try_over_ground(c.t, &c.state)?.into_iter().flat_map(|v| [v.x, v.y, v.z]);
+    Ok(cycles.iter().flatten().flat_map(flat).chain(end).chain(looked).chain(over_ground).collect())
 }
 
 /// From cutoff to hot staging, and one period more than the case needs.

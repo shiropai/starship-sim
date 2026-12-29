@@ -38,7 +38,10 @@
 //!  7. ruling 128, section 2: a slow drift passes only by all six items; its root is
 //!     the growth of the sampled plane within 1 %, and each item that fails alone
 //!     gives the score 0 or one below 1;
-//!  8. ruling 128, section 4 (b): with the real tables on both sides of 5 and 10 deg,
+//!  8. ruling 130, section 7: a vehicle turned back by the air and 0.11 dB from a drift
+//!     passes with that number listed; one turned away with 0.11 dB left fails; one
+//!     whose root is above 0.0126 1/s once the gains are 3 dB lower fails;
+//!  9. ruling 128, section 4 (b): with the real tables on both sides of 5 and 10 deg,
 //!     both planes, the moment slope is that of the flight within 1e-3 + α²/3 of
 //!     N_α x 124 m.
 //! NOT covered: Starship's margins, choice of gains, bending, slosh, the lower
@@ -47,6 +50,8 @@
 
 #[path = "../support/ascent_cases.rs"]
 mod ascent_cases;
+#[path = "../support/ascent_sampled.rs"]
+mod ascent_sampled;
 #[path = "../support/ascent_screen.rs"]
 mod ascent_screen;
 #[path = "../support/ascent_wind.rs"]
@@ -58,20 +63,20 @@ mod made_up_stack;
 #[path = "../support/stack_aero.rs"]
 mod stack_aero;
 
+use ascent_sampled::{growth, times, DENSE, PERIOD, PROGRAM, Sampling};
 use ascent_cases::{first_ends, Case, Inputs, MassCase};
 use booster_stage::{azimuth, hold, masses, pad2};
 use made_up_stack::{setup, FULL, SLOPE, TURN, VERTICAL};
-use nalgebra::{DMatrix, DVector, UnitQuaternion, Vector2, Vector3};
+use nalgebra::{UnitQuaternion, Vector2, Vector3};
 use starship_core::check::InputError;
 use starship_core::gnc::ascent_linear::AscentPlane;
 use starship_core::gnc::ascent_margins::{try_look, try_rigid_margins, Judged, Requirement, RigidMargins, DISPERSED, FASTEST_DRIFT, UNDISPERSED};
-use starship_core::gnc::attitude::{try_gains, Actuator, ActuatorState, Gains, Plant};
+use starship_core::gnc::attitude::{try_gains, Actuator, Gains, Plant};
 use starship_core::gnc::margins::Margin;
 use starship_core::mission::attitude_flight::{AttitudeFlight, Damping, Setup};
 use starship_core::mission::engine_swing::EngineSwing;
 use starship_core::mission::mass_flow::Outflow;
 
-const PERIOD: f64 = 0.02;
 const LIMIT: f64 = 1e-3;
 /// Of the whole stack [m] (ruling 128).
 const LENGTH: f64 = 124.0;
@@ -211,58 +216,12 @@ fn plane() -> AscentPlane {
     AscentPlane { mass: 4.0e6, inertia: 4.0e9, airspeed: 400.0, axial: 7.0e7, normal_force: 9.0e6, aero_moment: 4.0e8, rate_moment: -3.0e7, rate_force: 2.0e6, control_force: 3.0e7, control_moment: 1.5e9, swing_force: 6.5e4, swing_moment: 3.4e6 }
 }
 
+fn decibels_of(m: Margin) -> f64 {
+    if let Margin::Value(v) = m { v } else { f64::INFINITY }
+}
+
 fn free(a: Actuator) -> Actuator {
     Actuator { rate_limit: 1e9, angle_limit: 1e9, ..a }
-}
-
-fn times(g: &Gains, f: f64) -> Gains {
-    Gains { proportional: g.proportional * f, derivative: g.derivative * f }
-}
-
-/// How the commands reach the engines: computed every PERIOD / `parts`, each
-/// acting `waiting` of these later. (1, 1) is the program; (9, 13) has the same
-/// delay with the holding, 13.5 / 9 = 1.5 periods, but samples nine times as often.
-#[derive(Clone, Copy, PartialEq)]
-struct Sampling {
-    parts: usize,
-    waiting: usize,
-}
-
-const PROGRAM: Sampling = Sampling { parts: 1, waiting: 1 };
-const DENSE: Sampling = Sampling { parts: 9, waiting: 13 };
-/// Steps per PERIOD.
-const STEPS: usize = 36;
-
-/// One command of the frozen plane: attitude, its rate, speed across the path,
-/// engine angle and rate, and the commands waiting, the next one first.
-fn one_command(n: Sampling, p: &AscentPlane, a: &Actuator, g: &Gains, x: &DVector<f64>) -> DVector<f64> {
-    let (dt, steps) = (PERIOD / STEPS as f64, STEPS / n.parts);
-    let next = g.command(x[0], x[1]);
-    let (mut y, mut engine) = ([x[0], x[1], x[2]], ActuatorState { angle: x[3], rate: x[4] });
-    for _ in 0..steps {
-        let after = a.try_step(&engine, x[5], dt).unwrap();
-        let swing = engine.mean_acceleration(&after, dt);
-        let rate = |y: [f64; 3], share: f64| {
-            let (d, alpha) = (engine.angle + share * (after.angle - engine.angle), y[0] - y[2] / p.airspeed);
-            let turning = (p.aero_moment * alpha + p.rate_moment * y[1] + p.control_moment * d + p.swing_moment * swing) / p.inertia;
-            [y[1], turning, (p.axial * y[0] + p.normal_force * alpha + p.rate_force * y[1] - p.control_force * d - p.swing_force * swing) / p.mass]
-        };
-        let moved = |k: [f64; 3], h: f64| std::array::from_fn(|i| y[i] + h * k[i]);
-        let k1 = rate(y, 0.0);
-        let k2 = rate(moved(k1, 0.5 * dt), 0.5);
-        let k3 = rate(moved(k2, 0.5 * dt), 0.5);
-        let k4 = rate(moved(k3, dt), 1.0);
-        y = std::array::from_fn(|i| y[i] + dt / 6.0 * (k1[i] + 2.0 * (k2[i] + k3[i]) + k4[i]));
-        engine = after;
-    }
-    DVector::from_iterator(x.len(), y.into_iter().chain([engine.angle, engine.rate]).chain(x.iter().copied().skip(6)).chain([next]))
-}
-
-/// Growth per command of the slowest dying or fastest growing motion.
-fn growth(n: Sampling, p: &AscentPlane, a: &Actuator, g: &Gains) -> f64 {
-    let size = 5 + n.waiting;
-    let columns: Vec<DVector<f64>> = (0..size).map(|i| one_command(n, p, a, g, &DVector::from_fn(size, |j, _| if i == j { 1.0 } else { 0.0 }))).collect();
-    DMatrix::from_columns(&columns).complex_eigenvalues().iter().map(|z| z.norm()).fold(0.0, f64::max)
 }
 
 /// Gain factor between `stable` and `unstable` at which the motion neither grows nor dies.
@@ -413,7 +372,8 @@ fn slow_drift_passes_only_by_every_item() {
     let p = AscentPlane { aero_moment: -4.0e8, ..plane() };
     let g = gains_for(&p);
     let j = look(&p, &a, &g, &DISPERSED);
-    let (root, held) = j.drift.unwrap();
+    let path = j.path.unwrap();
+    let (root, held) = (path.root.unwrap(), path.attitude);
     let flown = growth(PROGRAM, &p, &a, &g).ln() / PERIOD;
     println!("root {root:.6}, sampled {flown:.6}; {j:?}");
     assert!((root / flown - 1.0).abs() < 0.01 && root < FASTEST_DRIFT);
@@ -425,6 +385,7 @@ fn slow_drift_passes_only_by_every_item() {
     let at_zero = p.aero_moment * p.axial / (g.proportional * (p.control_moment * p.normal_force + p.aero_moment * p.control_force));
     let plain = factor(margins(&p, &a, &g).high_frequency_db);
     assert!((plain / at_zero.abs() - 1.0).abs() < 1e-9 && factor(j.whole.high_frequency_db) > plain);
+    assert_eq!(path.to_drift_db, margins(&p, &a, &g).high_frequency_db);
 
     // item 1: a root as slow, but the air turns the vehicle away
     let away = AscentPlane { aero_moment: 4.0e8, axial: -1.8e8, ..p };
@@ -447,12 +408,53 @@ fn slow_drift_passes_only_by_every_item() {
     assert!(n.score > 1.0 && asked.score < 1.0);
 }
 
+/// A plane that the air turns back, with just so much thrust that L(0) = −`at_zero`.
+fn held_by(at_zero: f64) -> (AscentPlane, Actuator, Gains) {
+    let p = AscentPlane { aero_moment: -4.0e8, ..plane() };
+    let g = gains_for(&p);
+    let axial = g.proportional * (p.control_moment * p.normal_force + p.aero_moment * p.control_force) / (-p.aero_moment * at_zero);
+    (AscentPlane { axial, ..p }, free(setup(0.0, VERTICAL).truth.gimbal.actuator), g)
+}
+
+#[test]
+fn a_path_just_held_is_judged_like_a_slow_drift() {
+    // 0.11 dB from drifting, by hand: held, and passes with that number beside it
+    let at_zero = 10f64.powf(0.11 / 20.0);
+    let (p, a, g) = held_by(at_zero);
+    let (j, m) = (look(&p, &a, &g, &DISPERSED), margins(&p, &a, &g));
+    let path = j.path.unwrap();
+    assert!(m.unstable_poles == 0 && !m.meets(&DISPERSED) && j.score > 1.0);
+    assert!((factor(path.to_drift_db) / at_zero - 1.0).abs() < 1e-6 && path.root.is_none() && j.whole.low_frequency_db == Margin::NoCrossing);
+    // as it would with a slow drift, whose attitude is the same
+    let (drifting, ..) = held_by(0.5);
+    let d = look(&drifting, &a, &g, &DISPERSED);
+    assert!(d.path.unwrap().root.is_some() && d.score == j.score);
+
+    // turned away by the air, 0.11 dB above what the air needs: a true margin
+    let away = AscentPlane { aero_moment: 4.0e8, ..p };
+    let little = gains_for(&away);
+    let least = little.proportional / factor(margins(&away, &a, &little).low_frequency_db);
+    let near = times(&little, least * at_zero / little.proportional);
+    let n = look(&away, &a, &near, &DISPERSED);
+    assert!(n.whole.unstable_poles == 0 && (decibels_of(n.whole.low_frequency_db) - 0.11).abs() < 1e-6);
+    assert!(n.score < 0.04 && n.path.is_none());
+
+    // no unstable root, but with the gains 3 dB lower one that is too fast
+    let fast = AscentPlane { mass: p.mass / 200.0, ..held_by(1.1).0 };
+    let lower = times(&g, 10f64.powf(-3.0 / 20.0));
+    let rate = growth(PROGRAM, &fast, &a, &lower).ln() / PERIOD;
+    println!("3 dB lower: {rate}");
+    assert!(margins(&fast, &a, &g).unstable_poles == 0 && margins(&fast, &a, &lower).unstable_poles == 1 && rate > FASTEST_DRIFT);
+    assert_eq!(look(&fast, &a, &g, &DISPERSED).score, 0.0);
+    assert!(look(&fast, &a, &g, &Requirement { gain_db: 0.1, phase_deg: 1.0 }).score > 1.0);
+}
+
 #[test]
 fn without_a_drift_the_judgement_is_that_of_the_margins() {
     let (p, a) = (plane(), free(setup(0.0, VERTICAL).truth.gimbal.actuator));
     let g = gains_for(&p);
     for (f, r) in [1.0, 0.8, 1.3, 2.0, 4.0].into_iter().flat_map(|f| [(f, DISPERSED), (f, UNDISPERSED)]) {
         let (j, m) = (look(&p, &a, &times(&g, f), &r), margins(&p, &a, &times(&g, f)));
-        assert!(j.whole == m && j.drift.is_none() && (j.score >= 1.0) == m.meets(&r), "{f}: {j:?}");
+        assert!(j.whole == m && j.path.is_none() && (j.score >= 1.0) == m.meets(&r), "{f}: {j:?}");
     }
 }

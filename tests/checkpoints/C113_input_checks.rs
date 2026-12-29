@@ -39,7 +39,7 @@ use starship_core::fluid::settling::{try_bond_number, Settling, SettlingMonitor}
 use starship_core::fluid::slosh::{try_first_mode_omega, SloshPendulum};
 use starship_core::aero::table::CoeffTable;
 use starship_core::check::InputError;
-use starship_core::gnc::ascent_linear::AscentPlane;
+use starship_core::gnc::ascent_linear::{AscentPlane, CommandToAttitude};
 use starship_core::gnc::entry_range::{AirState, Corridor, Course, EntryAir, Leg, Reversals};
 use starship_core::gnc::{ascent, attitude, ekf, entry, entry3d};
 use starship_core::mission::attitude_flight::MassProperties;
@@ -490,21 +490,21 @@ fn apis() -> Vec<Api> {
         |a| Reversals { allowed: a[1], left: 1 }.try_moment(a[0], a[2], &|t| Ok(a[3] + a[4] * t)).map(|m| m.into_iter().collect()).map_err(e),
     ));
     // ---- gnc::ascent_linear, mission::{engine_swing, mass_flow} ------------
-    v.push(api(
-        "ascent_linear::AscentPlane::try_command_to_attitude",
-        &[
-            ("mass", 3.0e6, Dom::Pos), ("inertia", 3.0e9, Dom::Pos), ("airspeed", 400.0, Dom::Pos), ("axial", 5.0e7, Dom::Any), ("normal_force", 2.0e7, Dom::Any), ("aero_moment", 3.0e8, Dom::Any),
-            ("rate_moment", -1.0e8, Dom::Any), ("rate_force", 1.0e5, Dom::Any), ("control_force", 3.0e7, Dom::Any), ("control_moment", 1.0e9, Dom::Pos), ("swing_force", 6.0e4, Dom::NonNeg), ("swing_moment", 2.0e6, Dom::NonNeg),
-            ("frequency", 25.0, Dom::Pos), ("damping", 0.6, Dom::Pos), ("period", 0.02, Dom::Pos),
-        ],
-        |a| {
-            let plane = AscentPlane {
-                mass: a[0], inertia: a[1], airspeed: a[2], axial: a[3], normal_force: a[4], aero_moment: a[5], rate_moment: a[6], rate_force: a[7], control_force: a[8], control_moment: a[9], swing_force: a[10], swing_moment: a[11],
-            };
-            let actuator = attitude::Actuator { frequency: a[12], damping: a[13], rate_limit: 0.14, angle_limit: 0.18 };
-            plane.try_command_to_attitude(&actuator, a[14]).map(|x| x.numerator.into_iter().chain(x.denominator).chain([x.delay]).collect()).map_err(e)
-        },
-    ));
+    let plane_args = [
+        ("mass", 3.0e6, Dom::Pos), ("inertia", 3.0e9, Dom::Pos), ("airspeed", 400.0, Dom::Pos), ("axial", 5.0e7, Dom::Any), ("normal_force", 2.0e7, Dom::Any), ("aero_moment", 3.0e8, Dom::Any),
+        ("rate_moment", -1.0e8, Dom::Any), ("rate_force", 1.0e5, Dom::Any), ("control_force", 3.0e7, Dom::Any), ("control_moment", 1.0e9, Dom::Pos), ("swing_force", 6.0e4, Dom::NonNeg), ("swing_moment", 2.0e6, Dom::NonNeg),
+        ("frequency", 25.0, Dom::Pos), ("damping", 0.6, Dom::Pos), ("period", 0.02, Dom::Pos),
+    ];
+    type Answer = fn(&AscentPlane, &attitude::Actuator, f64) -> Result<CommandToAttitude, InputError>;
+    let answered = |a: &[f64], answer: Answer| {
+        let plane = AscentPlane {
+            mass: a[0], inertia: a[1], airspeed: a[2], axial: a[3], normal_force: a[4], aero_moment: a[5], rate_moment: a[6], rate_force: a[7], control_force: a[8], control_moment: a[9], swing_force: a[10], swing_moment: a[11],
+        };
+        let actuator = attitude::Actuator { frequency: a[12], damping: a[13], rate_limit: 0.14, angle_limit: 0.18 };
+        answer(&plane, &actuator, a[14]).map(|x| x.numerator.into_iter().chain(x.denominator).chain([x.delay]).collect()).map_err(e)
+    };
+    v.push(api("ascent_linear::AscentPlane::try_command_to_attitude", &plane_args, move |a| answered(a, |p, x, t| p.try_command_to_attitude(x, t))));
+    v.push(api("ascent_linear::AscentPlane::try_command_to_attitude_on_a_fixed_path", &plane_args, move |a| answered(a, |p, x, t| p.try_command_to_attitude_on_a_fixed_path(x, t))));
     v.push(api(
         "engine_swing::EngineSwing::check",
         &[("mass", 1720.0, Dom::NonNeg), ("distance", 2.9, Dom::NonNeg), ("inertia", 100.0, Dom::NonNeg)],

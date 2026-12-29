@@ -23,6 +23,8 @@ mod ascent_outcome;
 mod ascent_rows;
 #[path = "../support/ascent_screen.rs"]
 mod ascent_screen;
+#[path = "../support/ascent_turns.rs"]
+mod ascent_turns;
 #[path = "../support/ascent_wind.rs"]
 mod ascent_wind;
 #[path = "../support/booster_stage.rs"]
@@ -38,7 +40,7 @@ use ascent_rows::{share_of, try_rows, Plan};
 use ascent_wind::Wind;
 
 /// Stage 1: no wind, and the day of Flight 7.
-const WINDS: [Wind; 1] = [Wind::Day(ascent_formal_plan::DAY)];
+const WINDS: [Wind; 1] = [Wind::Day(ascent_turns::DAY)];
 
 #[test]
 fn shares_hold_every_case_once() {
@@ -67,6 +69,9 @@ fn rows_are_complete_and_repeatable() {
     assert_eq!(kg(&rows[0], "propellant_left_kg"), kg(&rows[0], "ship_mass_kg") - plan.ship()[0]);
     assert!(rows[0]["result"]["less_than_without_wind_kg"].is_null());
     assert_eq!(kg(&rows[2], "less_than_without_wind_kg"), kg(&rows[0], "ship_mass_kg") - kg(&rows[2], "ship_mass_kg"));
+    // aside of the flight without wind: from there on, across its direction
+    assert!(rows[0]["result"]["aside_of_without_wind_m"].is_null());
+    assert!(kg(&rows[2], "aside_of_without_wind_m") > 0.0 && kg(&rows[2], "aside_speed_m_s") > 0.0);
     let text = |rows: &[serde_json::Value]| rows.iter().map(ToString::to_string).collect::<Vec<_>>();
     assert_eq!(text(&rows), text(&try_rows(&plan, 3, &WINDS).unwrap()));
 }

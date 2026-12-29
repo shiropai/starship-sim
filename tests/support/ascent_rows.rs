@@ -3,7 +3,7 @@
 // same code on a made-up stack.
 #![allow(dead_code)]
 
-use super::ascent_outcome::{also, try_fly, verdict, Limits, Outcome};
+use super::ascent_outcome::{aside, also, try_fly, verdict, Limits, Outcome};
 use super::ascent_screen::{choose, try_path, try_severity, Point, Severity};
 use super::ascent_wind::{gust, gust_bases, turbulence, Airs, Wind, THICKNESSES};
 use super::booster_stage::{ground_height, ship_start};
@@ -73,20 +73,25 @@ pub fn try_flown(plan: &dyn Plan, setup: Setup, propellant: f64) -> Result<Outco
 const PAST: f64 = 90.0 + 1e-6;
 
 /// One flight and, when it passed 90 deg, the same with the term at the tail;
-/// the case passes only when both do. `calm`: mass of the Ship in orbit without
-/// wind [kg]; the propellant left and how much less it is are reported only.
-fn try_both(plan: &dyn Plan, base: usize, wind: Wind, towards: f64, gusts: &[GustShape], label: &Value, calm: Option<f64>) -> Result<Vec<Value>, InputError> {
+/// the case passes only when both do. `calm`: the flight of the same case without
+/// wind; the propellant left, how much less it is, and how far aside the path went
+/// by hot staging are reported only.
+fn try_both(plan: &dyn Plan, base: usize, wind: Wind, towards: f64, gusts: &[GustShape], label: &Value, calm: Option<&Outcome>) -> Result<(Outcome, Vec<Value>), InputError> {
     let row = |tail: bool| -> Result<(Outcome, Value), InputError> {
         let o = try_flown(plan, plan.setup(base, wind, towards, gusts.to_vec(), tail), plan.propellant(base))?;
         let mut r = label.clone();
         r["tail"] = json!(tail);
         r["result"] = outcome_json(&o, plan.ship()[0]);
         r["result"]["propellant_left_kg"] = json!(o.ship_mass.map(|m| m - plan.ship()[0]));
-        r["result"]["less_than_without_wind_kg"] = json!(calm.zip(o.ship_mass).map(|(c, m)| c - m));
+        r["result"]["less_than_without_wind_kg"] = json!(calm.and_then(|c| c.ship_mass).zip(o.ship_mass).map(|(c, m)| c - m));
+        let moved = calm.and_then(|c| aside(&o, c));
+        r["result"]["aside_of_without_wind_m"] = json!(moved.map(|a| a[0]));
+        r["result"]["aside_speed_m_s"] = json!(moved.map(|a| a[1]));
         Ok((o, r))
     };
     let (o, first) = row(false)?;
-    Ok(if o.largest_alpha > PAST { vec![first, row(true)?.1] } else { vec![first] })
+    let rows = if o.largest_alpha > PAST { vec![first, row(true)?.1] } else { vec![first] };
+    Ok((o, rows))
 }
 
 /// `label` with the fields of `more` added.
@@ -96,10 +101,10 @@ fn with(label: &Value, more: Value) -> Value {
 }
 
 /// The flights of one base case in one gust.
-pub fn try_gust(plan: &dyn Plan, base: usize, wind: Wind, c: &GustCase, calm: Option<f64>) -> Result<Vec<Value>, InputError> {
+pub fn try_gust(plan: &dyn Plan, base: usize, wind: Wind, c: &GustCase, calm: Option<&Outcome>) -> Result<Vec<Value>, InputError> {
     let towards = plan.airs().towards(wind, c.base);
     let label = with(&wind.label(), json!({ "base": base, "gust_base_m": c.base, "thickness_m": c.thickness }));
-    try_both(plan, base, wind, towards, &[gust(c.base, c.thickness, ground_height(), towards)], &label, calm)
+    Ok(try_both(plan, base, wind, towards, &[gust(c.base, c.thickness, ground_height(), towards)], &label, calm)?.1)
 }
 
 /// The rows of base case `base` without wind and in every one of `winds`.
@@ -107,20 +112,19 @@ pub fn try_rows(plan: &dyn Plan, base: usize, winds: &[Wind]) -> Result<Vec<Valu
     let along = plan.airs().towards(Wind::None, 0.0);
     let calm = plan.setup(base, Wind::None, along, Vec::new(), false);
     let path = try_path(&calm, plan.propellant(base), PATH_STEP)?;
-    let first = try_both(plan, base, Wind::None, along, &[], &with(&Wind::None.label(), json!({ "base": base, "case": plan.describe(base) })), None)?;
-    let calm_mass = first[0]["result"]["ship_mass_kg"].as_f64();
+    let (without, first) = try_both(plan, base, Wind::None, along, &[], &with(&Wind::None.label(), json!({ "base": base, "case": plan.describe(base) })), None)?;
     winds.iter().try_fold(first, |mut out, wind| {
-        out.extend(try_wind(plan, base, *wind, &path, calm_mass)?);
+        out.extend(try_wind(plan, base, *wind, &path, Some(&without))?);
         Ok(out)
     })
 }
 
 /// The choice of gusts in one wind and the flights in them; in turbulence one
 /// flight without a gust.
-fn try_wind(plan: &dyn Plan, base: usize, wind: Wind, path: &[Point], calm: Option<f64>) -> Result<Vec<Value>, InputError> {
+fn try_wind(plan: &dyn Plan, base: usize, wind: Wind, path: &[Point], calm: Option<&Outcome>) -> Result<Vec<Value>, InputError> {
     if let Wind::Rough(_, seed) = wind {
         let label = with(&wind.label(), json!({ "base": base }));
-        return try_both(plan, base, wind, plan.airs().towards(wind, 0.0), &turbulence(seed, ground_height()), &label, calm);
+        return Ok(try_both(plan, base, wind, plan.airs().towards(wind, 0.0), &turbulence(seed, ground_height()), &label, calm)?.1);
     }
     let thick = thick_gusts();
     let severity = try_severities(plan, base, wind, path, &thick)?;

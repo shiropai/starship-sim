@@ -7,28 +7,24 @@
 use super::ascent_cases::{Case, Inputs, MassCase};
 use super::ascent_outcome::Limits;
 use super::ascent_rows::Plan;
-use super::ascent_wind::{still_environment, Airs, Wind};
-use super::booster_stage::{azimuth, flight7, ground_height, hold, masses, pad2, ship_dry_range};
+use super::ascent_turns::{try_turns, DAY};
+use super::ascent_wind::{Airs, Wind};
+use super::booster_stage::{azimuth, ground_height, hold, masses, pad2, ship_dry_range};
 use super::stack_aero::Ends;
 use serde_json::{json, Value};
 use starship_core::mission::attitude_flight::{GustShape, Law, MassProperties, Reference, Setup};
-use starship_core::mission::gravity_turn::try_solve_tip;
 use starship_core::mission::programme::ThrottleLaw;
 
-/// Flight whose day is flown in stage 1 and whose air carries the envelopes, and
-/// all days; never a held-out one.
-pub const DAY: u32 = 7;
+/// The day of stage 1, whose air carries the envelopes, and the others; never a
+/// held-out one.
 const DAYS: [u32; 5] = [DAY, 9, 10, 12, 14];
 /// The mass table with 41 levels, made by tools/c111_stack_mass.py; not stored.
 const FINE_MASS: &str = "C111_FINE_MASS";
 /// Dry mass of the Ship that has to reach the orbit [kg] (method, section 5,
 /// condition 4) 【類比】.
 const SHIP_DRY: f64 = 126_000.0;
-/// The gains and the time of the tip; None until they are chosen.
-const CHOSEN: Option<(Law, f64)> = None;
-/// Largest tip looked at [rad] and step of the search [s].
-const MOST_TIP: f64 = 0.35;
-const TIP_STEP: f64 = 0.1;
+/// The gains; None until they are chosen.
+const CHOSEN: Option<Law> = None;
 
 /// Every base case, in the order of the file: even numbers without the reaction
 /// of the engines, odd ones with it, so that two shares are the two ends.
@@ -65,20 +61,9 @@ pub struct Formal {
 
 impl Formal {
     pub fn try_load() -> Result<Self, &'static str> {
-        let (law, time) = CHOSEN.ok_or("no gains are chosen yet (D-116, review of the program)")?;
+        let law = CHOSEN.ok_or("no gains are chosen yet (D-116, review of the program)")?;
         let (inputs, cases) = (Inputs::load(), base_cases());
-        let (f7, still) = (flight7(), still_environment(DAY));
-        let wanted = f7.pitch.eval(&[f7.cutoff_speed]).ok_or("no flight-path angle at the cutoff speed")?;
-        let upright = Reference::GravityTurn { time: 1e9, angle: 0.0 };
-        let mut turns = [[upright; 2]; 2];
-        for (i, full) in [false, true].into_iter().enumerate() {
-            for (j, ship_dry) in ship_dry_range().into_iter().enumerate() {
-                let case = Case { throttle: if full { ThrottleLaw::Full } else { hold() }, ship_dry, ..cases[0] };
-                let setup = inputs.setup(&case, still.clone(), azimuth(&pad2()), Vec::new(), upright, law);
-                let angle = try_solve_tip(&setup, masses(None).booster_propellant, time, wanted, MOST_TIP, TIP_STEP).map_err(|_| "the tip search failed")?.ok_or("no tip gives the wanted path")?;
-                turns[i][j] = Reference::GravityTurn { time, angle };
-            }
-        }
+        let turns = try_turns(&inputs, &cases[0])?;
         Ok(Self { inputs, cases, law, airs: Airs::load(DAY, &DAYS, azimuth(&pad2())), turns })
     }
 }

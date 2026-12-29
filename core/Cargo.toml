@@ -510,6 +510,10 @@ name = "C111_choose_gains"
 path = "../tests/checkpoints/C111_choose_gains.rs"
 
 [[test]]
+name = "C111_gains_run"
+path = "../tests/checkpoints/C111_gains_run.rs"
+
+[[test]]
 name = "C111_mass_flow"
 path = "../tests/checkpoints/C111_mass_flow.rs"
 

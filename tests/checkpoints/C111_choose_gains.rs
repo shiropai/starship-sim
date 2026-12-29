@@ -1,22 +1,23 @@
 //! C111: the rule that chooses the gains (method, section 3), as a program.
 //! The vehicles are made up; NO gain or margin of Starship is computed here.
 //!
-//! Pass (fixed before the first run):
+//! Pass (fixed before the first run; 2 and 3 rewritten for ruling 128, section 3,
+//! before anything of Starship was computed):
 //!  1. the grid has 8 dampings and, for a bandwidth of 3 Hz, the 26 frequencies
 //!     0.05 to 0.30 Hz;
-//!  2. the short search names the same cell, score and look as looking at
-//!     everything, and the same cells pass;
-//!  3. by hand: the largest worst score wins; equal scores take the lower
-//!     frequency; when nothing passes nothing is chosen; a score that is not a
-//!     number and an empty list are errors;
+//!  2. a few looks at every cell and then whole looks at the cell with the highest
+//!     bound, until that one is whole, names the same cell, score and look as looking
+//!     at everything, whatever the few were, and says so when none passes;
+//!  3. by hand: the largest worst score wins; equal scores take the lower frequency;
+//!     a bound is never taken for a true score; a score that is not a number, no
+//!     cells and parts of different cells are errors;
 //!  4. the score is margin over requirement, 0 for an unstable loop.
-//! NOT covered: which moments and angles of attack are looked at (waits for the
-//! supervisor), Starship.
+//! NOT covered: Starship.
 
 #[path = "../support/ascent_gains.rs"]
 mod ascent_gains;
 
-use ascent_gains::{choose, grid, try_worst, Cell, Look, Worst, PASSES};
+use ascent_gains::{choose, grid, join, ranked, tighter, try_harden, Bound, Cell, Choice, Look, PASSES};
 use starship_core::check::InputError;
 use starship_core::gnc::ascent_linear::AscentPlane;
 use starship_core::gnc::ascent_margins::{Requirement, DISPERSED, UNDISPERSED};
@@ -32,12 +33,21 @@ fn actuator() -> Actuator {
 /// A made-up plane; the flight computer believes in air and inertia of its own.
 fn look(air: f64, inertia: f64, required: Requirement) -> Look {
     let plane = AscentPlane { mass: 4.0e6, inertia, airspeed: 400.0, axial: 7.0e7, normal_force: 9.0e6, aero_moment: air, rate_moment: -3.0e7, rate_force: 2.0e6, control_force: 3.0e7, control_moment: 1.5e9, swing_force: 6.5e4, swing_moment: 3.4e6 };
-    Look { model: plane.try_command_to_attitude(&actuator(), PERIOD).unwrap(), believed: Plant { inertia: 4.0e9, aero_moment: 4.0e8, control_moment: 1.5e9 }, required }
+    Look { plane, actuator: actuator(), period: PERIOD, believed: Plant { inertia: 4.0e9, aero_moment: 4.0e8, control_moment: 1.5e9 }, required }
 }
 
+/// With air that turns the vehicle back among them.
 fn looks() -> Vec<Look> {
-    let spread = [1.0e8, 4.0e8, 6.0e8].into_iter().flat_map(|air| [2.5e9, 4.0e9, 6.0e9].map(|i| look(air, i, DISPERSED)));
+    let spread = [-2.0e8, 1.0e8, 4.0e8, 6.0e8].into_iter().flat_map(|air| [2.5e9, 4.0e9, 6.0e9].map(|i| look(air, i, DISPERSED)));
     std::iter::once(look(4.0e8, 4.0e9, UNDISPERSED)).chain(spread).collect()
+}
+
+fn score(l: &Look, c: &Cell) -> f64 {
+    l.try_judge(c).unwrap().score
+}
+
+fn over(c: Cell, looks: &[Look], which: impl Iterator<Item = usize>, whole: bool) -> Bound {
+    Bound { whole, ..which.fold(Bound::unknown(c), |b, i| b.try_with(i, score(&looks[i], &c)).unwrap()) }
 }
 
 #[test]
@@ -49,54 +59,79 @@ fn grid_is_that_of_the_method() {
 }
 
 #[test]
-fn short_search_finds_what_the_full_one_does() {
+fn best_first_names_what_looking_at_everything_names() {
     let (looks, cells) = (looks(), grid(3.0));
-    let score = |i: usize, c: &Cell| looks[i].try_score(c);
-    let short = try_worst(&cells, looks.len(), score).unwrap();
-    let full: Vec<Worst> = cells
-        .iter()
-        .map(|c| {
-            let all: Vec<f64> = (0..looks.len()).map(|i| score(i, c).unwrap()).collect();
-            let least = all.iter().copied().fold(f64::INFINITY, f64::min);
-            Worst { cell: *c, score: least, look: all.iter().position(|s| *s == least).unwrap(), whole: true }
-        })
-        .collect();
-    let passing = full.iter().filter(|w| w.score >= PASSES).count();
-    println!("{passing} of {} cells pass; chosen {:?}", cells.len(), choose(&full));
+    let all = 0..looks.len();
+    let full: Vec<Bound> = cells.iter().map(|c| over(*c, &looks, all.clone(), true)).collect();
+    let best = ranked(&full)[0];
+    let passing = full.iter().filter(|b| b.score >= PASSES).count();
+    println!("{passing} of {} cells pass; best {best:?}", cells.len());
     // both kinds of cell must be there, or the comparison says nothing
     assert!(passing > 0 && passing < cells.len());
-    for (s, f) in short.iter().zip(&full) {
-        assert_eq!(s.score >= PASSES, f.score >= PASSES, "{:?}", f.cell);
-        assert!(if f.score >= PASSES { s == f } else { s.score >= f.score });
+    assert_eq!(choose(&full), Ok(Choice::Settled(best)));
+    for few in [vec![0], vec![5], vec![3, 9], all.clone().collect()] {
+        let mut bounds: Vec<Bound> = cells.iter().map(|c| over(*c, &looks, few.iter().copied(), false)).collect();
+        let mut rounds = 0;
+        let settled = loop {
+            match choose(&bounds).unwrap() {
+                Choice::Next(cell) => {
+                    // in two parts, as on several machines
+                    let parts = [0, 1].map(|k| over(cell, &looks, all.clone().filter(|i| i % 2 == k), true));
+                    let i = cells.iter().position(|c| *c == cell).unwrap();
+                    bounds[i] = tighter(&bounds[i], &join(&parts).unwrap());
+                    assert!(bounds[i].whole);
+                    bounds = try_harden(&bounds, |i, c| Ok(score(&looks[i], c))).unwrap();
+                    rounds += 1;
+                }
+                done => break done,
+            }
+        };
+        println!("few {few:?}: {rounds} cells looked at whole");
+        assert_eq!(settled, Choice::Settled(best));
+        assert!(rounds <= 5);
+        assert!(bounds.iter().zip(&full).all(|(b, f)| b.score >= f.score && (!b.whole || b == f)));
     }
-    assert_eq!(choose(&short), choose(&full));
+    // a vehicle that nothing holds
+    let wild = [look(9.0e10, 4.0e9, DISPERSED)];
+    let none: Vec<Bound> = cells.iter().map(|c| over(*c, &wild, 0..1, false)).collect();
+    assert_eq!(choose(&none), Ok(Choice::NonePasses));
 }
 
 #[test]
 fn the_rule_by_hand() {
-    let cells = [Cell { hz: 0.1, zeta: 0.7 }, Cell { hz: 0.1, zeta: 0.8 }, Cell { hz: 0.2, zeta: 0.7 }, Cell { hz: 0.3, zeta: 0.7 }];
-    let of = |table: [[f64; 2]; 4]| try_worst(&cells, 2, move |i, c| Ok(table[cells.iter().position(|x| x == c).unwrap()][i]));
-    let chosen = |table| choose(&of(table).unwrap()).map(|w| (w.cell, w.score, w.look));
-    assert_eq!(chosen([[1.2, 3.0], [0.9, 9.0], [1.5, 1.4], [9.0, 1.3]]), Some((cells[2], 1.4, 1)));
-    assert_eq!(chosen([[0.5, 3.0], [2.0, 1.5], [1.5, 1.5], [1.5, 2.0]]), Some((cells[1], 1.5, 1)));
-    assert_eq!(chosen([[1.0, 1.0], [0.9, 9.0], [0.0, 0.0], [9.0, 0.99]]), Some((cells[0], 1.0, 0)));
-    assert_eq!(chosen([[0.99, 3.0], [0.9, 9.0], [0.0, 0.0], [9.0, 0.5]]), None);
-    assert_eq!(of([[f64::NAN, 1.0]; 4]), Err(InputError::NotFinite("score")));
-    assert_eq!(try_worst(&cells, 0, |_, _| Ok(1.0)), Err(InputError::OutOfDomain("no looks")));
+    let cell = |hz: f64, zeta: f64| Cell { hz, zeta };
+    let b = |c: Cell, score: f64, whole: bool| Bound { cell: c, score, look: 7, seen: 1, whole };
+    let (a, z, f) = (cell(0.1, 0.7), cell(0.1, 0.8), cell(0.2, 0.7));
+    assert_eq!(choose(&[b(a, 1.2, true), b(z, 0.9, false), b(f, 1.4, true)]), Ok(Choice::Settled(b(f, 1.4, true))));
+    assert_eq!(choose(&[b(f, 1.5, true), b(z, 1.5, true), b(a, 0.5, true)]), Ok(Choice::Settled(b(z, 1.5, true))));
+    assert_eq!(choose(&[b(z, 1.5, true), b(a, 1.5, true)]), Ok(Choice::Settled(b(a, 1.5, true))));
+    // only a bound, higher or equal and earlier: it has to be looked at
+    assert_eq!(choose(&[b(f, 1.4, true), b(z, 1.6, false)]), Ok(Choice::Next(z)));
+    assert_eq!(choose(&[b(f, 1.4, true), b(z, 1.4, false)]), Ok(Choice::Next(z)));
+    assert_eq!(choose(&[b(a, 1.4, true), b(z, 1.4, false)]), Ok(Choice::Settled(b(a, 1.4, true))));
+    assert_eq!(choose(&[b(a, 1.0, true)]), Ok(Choice::Settled(b(a, 1.0, true))));
+    assert_eq!(choose(&[b(a, 0.99, true), b(f, 0.5, false)]), Ok(Choice::NonePasses));
+    assert_eq!(choose(&[]), Err(InputError::OutOfDomain("no cells")));
+    assert_eq!(Bound::unknown(a).try_with(0, f64::NAN), Err(InputError::NotFinite("score")));
+    // parts: the lowest, whole only together, never of two cells
+    assert_eq!(join(&[b(a, 2.0, true), b(a, 1.5, false)]), Some(Bound { seen: 2, ..b(a, 1.5, false) }));
+    assert_eq!((join(&[b(a, 2.0, true), b(f, 1.5, true)]), join(&[])), (None, None));
+    // equal scores keep the lower number, whatever came first
+    assert_eq!(Bound::unknown(a).try_with(4, 1.0).unwrap().try_with(2, 1.0).unwrap().look, 2);
 }
 
 #[test]
 fn score_is_margin_over_requirement() {
     let (c, l) = (Cell { hz: 0.13, zeta: 0.9 }, look(4.0e8, 4.0e9, UNDISPERSED));
-    let m = l.try_margins(&c).unwrap();
+    let j = l.try_judge(&c).unwrap();
     let value = |m: Margin| if let Margin::Value(v) = m { v } else { f64::INFINITY };
+    let m = j.whole;
     let by_hand = (value(m.low_frequency_db) / 6.0).min(value(m.high_frequency_db) / 6.0).min(value(m.phase_deg) / 30.0);
-    let got = l.try_score(&c).unwrap();
-    assert!(got == by_hand && (got >= PASSES) == m.meets(&UNDISPERSED));
+    assert!(j.score == by_hand && (j.score >= PASSES) == m.meets(&UNDISPERSED));
     // half the requirement, twice the score of the gains; the phase is asked for less than double
-    assert!(look(4.0e8, 4.0e9, DISPERSED).try_score(&c).unwrap() > got);
+    assert!(score(&look(4.0e8, 4.0e9, DISPERSED), &c) > j.score);
     // far more air than the flight computer believes
-    assert_eq!(look(9.0e9, 4.0e9, DISPERSED).try_score(&c).unwrap(), 0.0);
+    assert_eq!(score(&look(9.0e9, 4.0e9, DISPERSED), &c), 0.0);
 }
 
 /// Prints seconds only: `cargo test --release --test C111_choose_gains -- --ignored --nocapture`.
@@ -105,6 +140,6 @@ fn score_is_margin_over_requirement() {
 fn time_of_one_score() {
     let (looks, cells) = (looks(), grid(3.0));
     let start = std::time::Instant::now();
-    cells.iter().for_each(|c| looks.iter().for_each(|l| assert!(std::hint::black_box(l.try_score(c)).is_ok())));
+    cells.iter().for_each(|c| looks.iter().for_each(|l| assert!(std::hint::black_box(l.try_judge(c)).is_ok())));
     println!("{:.1} µs", 1e6 * start.elapsed().as_secs_f64() / (cells.len() * looks.len()) as f64);
 }

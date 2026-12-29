@@ -20,7 +20,7 @@ mod linear;
 use crate::aero::stack::{NormalForce, Region, StackAero};
 use crate::aero::table::CoeffTable;
 use crate::check::{finite, finite_all, non_negative, positive, InputError};
-use crate::env::earth::{ecef_to_eci, enu_to_ecef, geodetic_to_ecef, Geodetic, WGS84_OMEGA};
+use crate::env::earth::{ecef_to_eci, eci_to_ecef, enu_to_ecef, geodetic_to_ecef, Geodetic, WGS84_OMEGA};
 use crate::env::flight::AirRelative;
 use crate::gnc::attitude::{try_allocate, try_gains, Actuator, ActuatorState, Gains, Plant};
 use crate::mission::ascent::{Ascent, Command};
@@ -399,6 +399,18 @@ impl AttitudeFlight {
     /// Speed of sound [m/s] there.
     pub fn try_speed_of_sound(&self, t: f64, state: &BodyState) -> Result<f64, InputError> {
         Ok(self.setup.try_air(t, state)?.at.speed_of_sound)
+    }
+
+    /// Throttle of the engines there, in the phase the flight is in.
+    pub fn try_throttle(&self, t: f64, state: &BodyState) -> Result<f64, InputError> {
+        Ok(self.setup.try_engines(state, &self.setup.try_air(t, state)?, self.phase)?.throttle)
+    }
+
+    /// Position [m] and speed over the ground [m/s], Earth-fixed axes.
+    pub fn try_over_ground(&self, t: f64, state: &BodyState) -> Result<[Vector3<f64>; 2], InputError> {
+        let era = self.setup.ascent.try_era(t)?;
+        let speed = state.v - Vector3::new(0.0, 0.0, WGS84_OMEGA).cross(&state.r);
+        Ok([eci_to_ecef(&state.r, era)?, eci_to_ecef(&speed, era)?])
     }
 
     /// What a cycle would see at time `t` [s] with this position, speed and mass

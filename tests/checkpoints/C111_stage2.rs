@@ -43,6 +43,8 @@ mod ascent_outcome;
 mod ascent_rows;
 #[path = "../support/ascent_screen.rs"]
 mod ascent_screen;
+#[path = "../support/ascent_turns.rs"]
+mod ascent_turns;
 #[path = "../support/ascent_wind.rs"]
 mod ascent_wind;
 #[path = "../support/ascent_work.rs"]
@@ -477,7 +479,7 @@ fn write_the_checks() {
     let (name, files) = (text("C111_PLAN"), text("C111_ROWS"));
     let texts: Vec<(&str, String)> = files.split(',').map(|p| (p, std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{p}: {e}")))).collect();
     let after_stage_one = texts.len() == 1;
-    let stages: Vec<(u64, Vec<Wind>)> = [(1, vec![Wind::Day(ascent_formal_plan::DAY)]), (2, stage_two_winds())].into_iter().take(if after_stage_one { 1 } else { 2 }).collect();
+    let stages: Vec<(u64, Vec<Wind>)> = [(1, vec![Wind::Day(ascent_turns::DAY)]), (2, stage_two_winds())].into_iter().take(if after_stage_one { 1 } else { 2 }).collect();
     let given: Vec<File> = texts.iter().map(|(name, text)| File { name, text }).collect();
     let rows = try_results(&given, &name, &text("C111_COMMIT"), load_named(&name).count(), &stages).unwrap();
     let g = groups(&rows);
