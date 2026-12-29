@@ -1,5 +1,6 @@
 // Formal calculations (docs/decisions/0010-automatic-checks.md, part 3): their
 // workflows start with the gate, and new reports say what they come from.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -9,14 +10,23 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const GATE = './.github/workflows/formal_run_gate.yml';
 const CHECKS = ['ci.yml', 'guard.yml', 'formal_run_gate.yml']; // these compute no result
 
-interface Job { uses?: string; needs?: string | string[]; if?: string; 'continue-on-error'?: unknown }
-/** Jobs that can start although the gate did not pass. */
+const SHA = '${{ github.sha }}';
+
+interface Step { uses?: string; run?: string; with?: Record<string, unknown> }
+interface Job { uses?: string; needs?: string | string[]; if?: unknown; 'continue-on-error'?: unknown; with?: Record<string, unknown>; steps?: Step[] }
+/** A step that can bring in another commit than the one of the run. */
+const otherCode = (s: Step): boolean => (/^actions\/checkout@/.test(s.uses ?? '') && ((s.with?.ref !== undefined && s.with.ref !== SHA) || s.with?.repository !== undefined))
+  || /^\.{1,2}\//.test(s.uses ?? '') // a local action can check out what it likes
+  || /\bgit\b[^\n]*\b(checkout|switch|fetch|pull|reset|clone|worktree|restore|apply|merge|cherry-pick|archive)\b|\bgh\s+(pr\s+checkout|repo\s+clone)\b/.test(s.run ?? '');
+/** Jobs that can start although the gate did not pass, or that can run another commit than it checked. */
 function ungated(jobs: Record<string, Job>): string[] {
   const reaches = (name: string, seen: string[] = []): boolean => {
     if (seen.includes(name)) return false;
     const j = jobs[name];
-    if (!j || /always\(\)|failure\(\)|cancelled\(\)/.test(j.if ?? '')) return false;
-    if (j.uses === GATE) return !j.if && !j['continue-on-error'];
+    // No condition of its own at all: any status function could replace success().
+    if (!j || j.if !== undefined) return false;
+    if (j.uses === GATE) return j.with?.commit === SHA && !j['continue-on-error'];
+    if (j.uses !== undefined || (j.steps ?? []).some(otherCode)) return false;
     return [j.needs ?? []].flat().some((n) => reaches(n, [...seen, name]));
   };
   return Object.keys(jobs).filter((n) => !reaches(n));
@@ -54,11 +64,35 @@ describe('formal runs', () => {
   });
 
   it('counterexamples: a job without the gate, or that runs in spite of it', () => {
-    const gate = { uses: GATE };
+    const gate = { uses: GATE, with: { commit: SHA } };
     expect(ungated({ gate, fly: { needs: 'gate' }, join: { needs: ['fly'] } })).toEqual([]);
     expect(ungated({ gate, fly: {} })).toEqual(['fly']);
     expect(ungated({ gate, fly: { needs: 'gate', if: '${{ always() }}' } })).toEqual(['fly']);
     expect(ungated({ gate: { ...gate, 'continue-on-error': true }, fly: { needs: 'gate' } })).toEqual(['gate', 'fly']);
+    for (const c of ['!success()', 'success() || true', 'failure()', '!cancelled()', true]) expect(ungated({ gate, fly: { needs: 'gate', if: c } }), String(c)).toEqual(['fly']);
+  });
+
+  it('counterexamples: the gate or a later job takes another commit', () => {
+    const gate = { uses: GATE, with: { commit: SHA } };
+    const after = (step: Step): string[] => ungated({ gate, fly: { needs: 'gate', steps: [step] } });
+    for (const w of [undefined, {}, { commit: '${{ inputs.commit }}' }, { commit: 'a'.repeat(40) }]) {
+      expect(ungated({ gate: { uses: GATE, with: w }, fly: { needs: 'gate' } })).toEqual(['gate', 'fly']);
+    }
+    expect(after({ uses: 'actions/checkout@v4', with: { 'persist-credentials': false } })).toEqual([]);
+    expect(after({ uses: 'actions/checkout@v4', with: { ref: SHA } })).toEqual([]);
+    expect(after({ run: 'cargo test --release' })).toEqual([]);
+    expect(after({ uses: 'actions/checkout@v4', with: { ref: '${{ inputs.commit }}' } })).toEqual(['fly']);
+    expect(after({ uses: 'actions/checkout@v4', with: { repository: 'a/b' } })).toEqual(['fly']);
+    expect(after({ uses: './.github/actions/x' })).toEqual(['fly']);
+    expect(after({ run: 'git fetch origin main && git checkout FETCH_HEAD' })).toEqual(['fly']);
+    expect(ungated({ gate, fly: { needs: 'gate', uses: './.github/workflows/other.yml' } })).toEqual(['fly']);
+  });
+
+  it('the gate itself refuses a commit that is not the one of the run', () => {
+    const [sha, other] = ['a'.repeat(40), 'b'.repeat(40)];
+    const r = spawnSync(process.execPath, ['tools/guard/tested.mjs', other], { cwd: root, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true', GITHUB_SHA: sha } });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain(`${other} is not the commit of this run (${sha})`);
   });
 
   it('new reports say what they come from', () => {

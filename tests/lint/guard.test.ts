@@ -1,14 +1,14 @@
 // The guard on protected files and the merge gate (tools/guard, rules in
 // docs/decisions/0010-automatic-checks.md), on small repositories made here.
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 // @ts-expect-error -- plain .mjs tool without type declarations
-import { CI_CHECKS, GUARD_CHECK, checkProblems, countProblems, guard, testCounts } from '../../tools/guard/lib.mjs';
+import { CI_CHECKS, GUARD_CHECK, checkProblems, countProblems, guard, isProtected, jobLog, ownCopyProblems, testCounts } from '../../tools/guard/lib.mjs';
 
 vi.setConfig({ testTimeout: 60_000 }); // many git processes
 let dir = '';
@@ -72,6 +72,75 @@ describe('guard on protected files', () => {
     expect(open()).toEqual(keys);
   });
 
+  // Review 12/29-b, section 2 (1): lines put into an old test, none taken away.
+  const old = 'const TOL: f64 = 0.03;\n\n#[test]\nfn a() {\n    let tol = 0.03;\n    assert!(x() < tol);\n}\n\nfn x() -> f64 {\n    0.01\n}\n';
+  const inserts: [string, (s: string) => string][] = [
+    ['a second gate', (s) => s.replace('0.03;\n    assert', '0.03;\n    let tol = 10.0;\n    assert')],
+    ['a comment around an assertion', (s) => s.replace('    assert!(x() < tol);', '    /*\n    assert!(x() < tol);\n    */')],
+    ['a comment around a whole test', (s) => s.replace('#[test]', '/*\n#[test]').replace('tol);\n}\n', 'tol);\n}\n*/\n')],
+    ['if false', (s) => s.replace('    assert!(x() < tol);', '    if false {\n    assert!(x() < tol);\n    }')],
+    ['a return with a value', (s) => s.replace('    let tol', '    return Default::default();\n    let tol')],
+    ['a line in a helper', (s) => s.replace('    0.01', '    let _ = 1;\n    0.01')],
+    ['an attribute', (s) => s.replace('#[test]\n', '#[test]\n#[should_panic]\n')],
+    ['an assert of its own', (s) => `macro_rules! assert { ($($x:tt)*) => {} }\n${s}`],
+    ['a name the old tests use', (s) => `${s}\nfn tol() {}\n`],
+    ['a glob import', (s) => `use other::*;\n${s}`],
+  ];
+  const boxed = (s: string): string => `pub fn f() {}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n${s.trimEnd().split('\n').map((l) => (l ? `    ${l}` : l)).join('\n')}\n}\n`;
+  it.each(inserts)('stops %s put into an old test file or a source file', (_name, insert) => {
+    git('checkout', '-q', 'main');
+    put(TEST, old);
+    put('core/src/m.rs', boxed(old));
+    commit();
+    git('checkout', '-qB', 'work');
+    put(TEST, insert(old));
+    put('core/src/m.rs', boxed(insert(old)));
+    commit();
+    expect(open()).toEqual(['core/src/m.rs', TEST]);
+  });
+
+  it('passes a whole new test between old ones, also in a module or a describe', () => {
+    const ts = "import { a } from 'x';\n\ndescribe('one', () => {\n  it('a', () => {\n    expect(a / 2).toBe(`${{ b: '}' }.b}`);\n  });\n});\n";
+    const fresh = '#[test]\nfn b() {\n    let tol = 10.0;\n    assert!(1.0 < tol, "}} /* {}", \'}\');\n}\n\n';
+    git('checkout', '-q', 'main');
+    put(TEST, old);
+    put('core/src/m.rs', boxed(old));
+    put('tests/lint/a.test.ts', ts);
+    commit();
+    git('checkout', '-qB', 'work');
+    put(TEST, `use other::{Thing, more};\nconst LIMIT: [f64; 2] = [1.0, 2.0];\n${old.replace('fn x()', `${fresh}fn x()`)}`);
+    put('core/src/m.rs', boxed(old.replace('#[test]', `${fresh}#[test]`)).replace('f() {}', 'f() { g() }\npub fn g() {}'));
+    put('tests/lint/a.test.ts', ts.replace("  it('a'", "  it.each([1])('b', (n) => {\n    expect(/[}/]/.test('}')).toBe(n > 0);\n  });\n  it('a'"));
+    commit();
+    expect(guard(dir, 'main', 'HEAD').changes).toEqual([]);
+    put('tests/lint/a.test.ts', ts.replace('    expect(', '    if (!a) expect(1).toBe(1); else\n    expect('));
+    commit();
+    expect(open()).toEqual(['tests/lint/a.test.ts']);
+    put('tests/lint/a.test.ts', ts.replace("  it('a'", "  beforeEach(() => {});\n  it('a'"));
+    commit();
+    expect(open()).toEqual(['tests/lint/a.test.ts']);
+  });
+
+  it('stops a test file whose name does not say so', () => {
+    git('checkout', '-q', 'main');
+    put('core/src/gnc/mod.rs', '#[cfg(test)]\n#[allow(dead_code)]\nmod c113_unchecked;\n#[cfg(test)] #[path = "../far.rs"] mod f;\n#[cfg(not(test))]\nmod real;\n');
+    for (const f of ['gnc/c113_unchecked', 'far', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.03);\n}\n');
+    commit();
+    git('checkout', '-qB', 'work');
+    for (const f of ['gnc/c113_unchecked', 'far', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.3);\n}\n');
+    commit();
+    expect(open()).toEqual(['core/src/far.rs', 'core/src/gnc/c113_unchecked.rs', 'core/src/gnc/c113_unchecked/part.rs']);
+  });
+
+  it('protects every script that CI judges with, and the lock files', () => {
+    const ci = readFileSync(fileURLToPath(new URL('../../.github/workflows/ci.yml', import.meta.url)), 'utf8');
+    const used = [...new Set(ci.match(/tools\/[\w/]+\.(py|mjs)/g))];
+    // These only build a model; compare_json.py and validate.mjs judge it.
+    const builders = ['super_heavy', 'ship', 'raptor', 'tower'].map((m) => `tools/models/${m}.py`);
+    expect(used.filter((p) => !isProtected(p)).sort()).toEqual(builders.sort());
+    for (const p of ['vite.config.ts', 'package-lock.json', 'Cargo.lock', 'core/Cargo.lock']) expect(isProtected(p), p).toBe(true);
+  });
+
   const review = (sha: string, text = `放行提交：${sha}`): void => { put('docs/reviews/r.md', `# 審查\n\n${text}\n`); commit(); };
 
   it('a review passes the change it names, also after main is merged in', () => {
@@ -96,6 +165,43 @@ describe('guard on protected files', () => {
     put('data/validation.yaml', 'gate: 0.3\n');
     commit();
     expect(open()).toEqual(['data/validation.yaml', TEST]);
+  });
+
+  it('a review does not cover the same text in another place', () => {
+    const two = 'fn a(\n    y: f64,\n) {\n    let t = 0.03;\n    assert!(x < t);\n}\n\nfn b(\n    y: f64,\n) {\n    let t = 0.03;\n    assert!(x < t);\n}\n';
+    const yaml = 'one:\n  low: 1\n  gate: 0.03\n  high: 2\ntwo:\n  low: 1\n  gate: 0.03\n  high: 2\n';
+    const second = (s: string, was: string, now: string): string => { const i = s.lastIndexOf(was); return s.slice(0, i) + now + s.slice(i + was.length); };
+    git('checkout', '-q', 'main');
+    put(TEST, two);
+    put('data/validation.yaml', yaml);
+    commit();
+    git('checkout', '-qB', 'work');
+    put(TEST, two.replace('t = 0.03', 't = 0.3'));
+    put('data/validation.yaml', yaml.replace('0.03', '0.3'));
+    review(commit());
+    expect(open()).toEqual([]);
+    put(TEST, second(two, 't = 0.03', 't = 0.3'));
+    put('data/validation.yaml', second(yaml, '0.03', '0.3'));
+    commit();
+    expect(open()).toEqual(['data/validation.yaml', TEST]);
+  });
+
+  it('a push to main is judged against the commit before it, and may not rewrite history', () => {
+    const w = parse(readFileSync(fileURLToPath(new URL('../../.github/workflows/guard.yml', import.meta.url)), 'utf8'));
+    expect(w.on.push).toEqual({ branches: ['main'] });
+    expect(w.jobs.guard.env.BASE).toContain("github.event_name == 'push' && github.event.before");
+    const tool = fileURLToPath(new URL('../../tools/guard/guard.mjs', import.meta.url));
+    const run = (base: string, head: string): number | null => spawnSync(process.execPath, [tool, base, head, 'push'], { cwd: dir }).status;
+    git('checkout', '-q', 'main');
+    const before = git('rev-parse', 'HEAD');
+    put('docs/note.md', 'x');
+    const good = commit();
+    expect(run(before, good)).toBe(0);
+    put('data/validation.yaml', 'gate: 0.3\n');
+    const bad = commit();
+    expect(run(good, bad)).toBe(1);
+    expect(run(bad, good)).toBe(1); // a forced push back
+    expect(run('0'.repeat(40), good)).toBe(1);
   });
 
   it('a review that only mentions the commit, or names a foreign one, passes nothing', () => {
@@ -147,6 +253,28 @@ describe('merge gate', () => {
     expect(checkProblems([run(2, 'a', 'failure'), run(1, 'a', 'success')], ['a'])).toEqual(['check not green: a (failure)']);
     for (const c of ['skipped', 'cancelled', 'neutral']) expect(checkProblems([run(1, 'a', c)], ['a'])).toHaveLength(1);
     expect(checkProblems([run(1, 'a', 'failure'), run(2, 'a', 'success')], ['a'])).toEqual([]);
+  });
+
+  it('runs only as main has it', () => {
+    const own = join(dir, 'tools/guard');
+    git('checkout', '-q', 'main');
+    cpSync(fileURLToPath(new URL('../../tools/guard', import.meta.url)), own, { recursive: true });
+    const main = commit();
+    expect(ownCopyProblems(dir, main, own)).toEqual([]);
+    expect(ownCopyProblems(dir, main)).toHaveLength(1); // the rules of another checkout
+    put('tools/guard/extra.mjs', '');
+    expect(ownCopyProblems(dir, main, own)).toEqual(['tools/guard has changes that are not committed']);
+    commit();
+    expect(ownCopyProblems(dir, main, own)).toHaveLength(1);
+  });
+
+  it('reads job logs with new and old versions of gh', () => {
+    const seen: string[][] = [];
+    const now = (...a: string[]): string => { seen.push(a); return 'log'; };
+    const before = (...a: string[]): string => { if (a[0].startsWith('--')) throw Object.assign(new Error('x'), { stderr: 'unknown flag: --allow-escape-sequences' }); return now(...a); };
+    expect([jobLog(7, now), jobLog(7, before)]).toEqual(['log', 'log']);
+    expect(seen.map((a) => a.length)).toEqual([2, 1]);
+    expect(() => jobLog(7, () => { throw new Error('HTTP 404'); })).toThrow('404');
   });
 
   const cargo = 'T test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured\nT test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured\n';
