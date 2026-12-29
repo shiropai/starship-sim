@@ -59,7 +59,7 @@ mod entry_given_moment;
 
 use entry_c50::{ENV, GUIDANCE_PERIOD};
 use entry_closed_cases::{Case, ClosedWorld, Errors, FILTER, FILTERED, JUDGED, LIMITS, PLANNING};
-use entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch};
+use entry_closed_flight::{try_onward, Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch};
 use entry_closed_nav::{angles_of, body_axes, fastest, Knot, Navigation, Navigator, Outage};
 use entry_closed_moment::{rates, turning_moment};
 use entry_given_flight::{Lateral, Version, MOST_RATIO, STEPS};
@@ -864,6 +864,23 @@ fn three_degrees_move_the_end() {
     }
 }
 
+/// Ruling 130, section 2: ends 10 km apart on the way the Ship flies are 10 km apart
+/// wherever the target is; along the way to a target 60 deg aside they were 5.
+#[test]
+fn distances_on_the_way_flown_do_not_depend_on_the_target() {
+    let r = Vector3::new(4.0e6, 4.0e6, 3.0e6);
+    let (east, up) = (Vector3::z().cross(&r).normalize(), r.normalize());
+    let turned = |deg: f64| east * f64::to_radians(deg).cos() + up.cross(&east) * f64::to_radians(deg).sin();
+    let s = State3 { r, v: turned(60.0) * 1500.0 - up * 300.0 };
+    let place = |km: f64| r + turned(60.0) * km * 1e3;
+    let apart = |c: &Corridor| (c.along(&place(60.0)) - c.along(&place(50.0))) / 1e3 * r.norm() / starship_core::env::earth::WGS84_A;
+    assert!((apart(&try_onward(&s).unwrap()) - 10.0).abs() < 1e-2);
+    for (aside, seen) in [(0.0, 5.0), (30.0, 8.66), (60.0, 10.0)] {
+        let to_target = Corridor::try_new(&r, &(r + turned(aside) * 3.0e5)).unwrap();
+        assert!((apart(&to_target) - seen).abs() < 2e-2, "{aside}: {}", apart(&to_target));
+    }
+}
+
 /// Ruling 129, section 6: from Mach 5 on, how wide is what all four corners of the
 /// lower table can reach together, without and with 3 deg of trim? One line of
 /// JSON for each programme, mass and way of getting to Mach 5.
@@ -889,10 +906,12 @@ fn common_range_of_the_four_corners() {
                     let c = Case { truth: Place { above: [upper; 2], below }, angles: entry_given::Angles { belly, ..plain.angles }, ..known(plain) };
                     let (s, ends) = world().with_mission(&c, |m| m.try_ends_from_the_change(f64::to_radians(bank), &banks)).unwrap().unwrap();
                     states.push((by, s));
+                    // one way for all of them, that of the first flight at Mach 5
+                    let onward = try_onward(&states[0].1).unwrap();
                     for trimmed in [false, true] {
                         if trimmed || by == 0.0 {
                             let span = &mut spans[usize::from(trimmed)][corner];
-                            *span = ends.iter().fold(*span, |[a, b], x| [a.min(x / 1e3), b.max(x / 1e3)]);
+                            *span = ends.iter().map(|r| onward.along(r) / 1e3).fold(*span, |[a, b], x| [a.min(x), b.max(x)]);
                         }
                     }
                 }
@@ -900,7 +919,12 @@ fn common_range_of_the_four_corners() {
             // the turn to the belly may begin above Mach 5, and earlier for a larger one
             let parted = |only: bool| states.iter().filter(|(by, _)| !only || *by == 0.0).map(|(_, s)| (s.r - states[0].1.r).norm()).fold(0.0, f64::max);
             let common = spans.map(|s| s.iter().map(|x| x[1]).fold(f64::INFINITY, f64::min) - s.iter().map(|x| x[0]).fold(f64::NEG_INFINITY, f64::max));
-            println!("{}", serde_json::json!({ "programme": [plain.angles.first, plain.angles.belly, plain.angles.belly_below], "number": plain.number, "upper": [upper, bank], "parted_m": [parted(true), parted(false)], "common_km": common, "near_far_km": spans }));
+            let s = &states[0].1;
+            let level = |x: Vector3<f64>| x - s.r * (x.dot(&s.r) / s.r.norm_squared());
+            // against the way from the entry to the target, as the old table measured
+            let e = &world().entries;
+            let aside = level(s.v).angle(&s.r.cross(&e.landing.cross(&e.start.r))).to_degrees();
+            println!("{}", serde_json::json!({ "aside_deg": aside, "programme": [plain.angles.first, plain.angles.belly, plain.angles.belly_below], "number": plain.number, "upper": [upper, bank], "parted_m": [parted(true), parted(false)], "common_km": common, "near_far_km": spans }));
         }
     });
 }

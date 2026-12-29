@@ -303,6 +303,12 @@ struct Memory {
     held: u32,
 }
 
+/// The great circle from `s` the way it flies over the ground (ruling 130, section
+/// 2): distances along it do not depend on where the target is.
+pub fn try_onward(s: &State3) -> Result<Corridor, InputError> {
+    Corridor::try_new(&s.r, &(s.r + s.v))
+}
+
 impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     fn carried(&self, p: &FlipPoint) -> f64 {
         match self.goal {
@@ -540,12 +546,12 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     /// With the true coefficients and one `bank` [rad] down to Mach 5: the state there,
-    /// and how far along the way the flights with each of `banks` end from there [m].
-    pub fn try_ends_from_the_change(&self, bank: f64, banks: &[f64]) -> Result<(State3, Vec<f64>), InputError> {
+    /// and where the flights with each of `banks` end from there (Earth-fixed, [m]).
+    pub fn try_ends_from_the_change(&self, bank: f64, banks: &[f64]) -> Result<(State3, Vec<Vector3<f64>>), InputError> {
         let m = &self.truth;
         let above = m.try_predict_turns(&self.start, m.try_start(&self.start, self.side * bank)?, 0.0, &[])?;
         let (t, s, pose) = above.track.iter().find(|(t, _, pose)| !m.angles(*pose, *t).above).ok_or(InputError::OutOfDomain("never below Mach 5"))?;
-        let ends = banks.iter().map(|b| m.try_predict(s, m.try_order(*pose, *t, self.side * b)?, *t).map(|p| self.carried(&p))).collect::<Result<_, _>>()?;
+        let ends = banks.iter().map(|b| m.try_predict(s, m.try_order(*pose, *t, self.side * b)?, *t).map(|p| p.state.r)).collect::<Result<_, _>>()?;
         Ok((*s, ends))
     }
 
