@@ -121,6 +121,37 @@ describe('guard on protected files', () => {
     expect(open()).toEqual(['tests/lint/a.test.ts']);
   });
 
+  it('stops a source change that switches its old tests off', () => {
+    const src = boxed(old);
+    git('checkout', '-q', 'main');
+    put('core/src/m.rs', src);
+    put('core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\npub mod m;\n');
+    commit();
+    const at = src.indexOf('#[cfg(test)]');
+    const wrapped = (head: string): string => `${src.slice(0, at)}${head} {\n${src.slice(at)}}\n`;
+    const cases: [string, string, string][] = [
+      ['core/src/m.rs', wrapped('#[cfg(any())]\nmod off'), 'cfg'],
+      ['core/src/m.rs', wrapped('#[cfg(\n    any()\n)]\nmod off'), 'cfg over lines'],
+      ['core/src/m.rs', wrapped('mod off'), 'another module'],
+      ['core/src/m.rs', `#![cfg(any())]\n${src}`, 'whole file'],
+      ['core/src/m.rs', `#![cfg_attr(all(), cfg(any()))]\n${src}`, 'cfg_attr'],
+      ['core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\n#[cfg(any())]\npub mod m;\n', 'the declaration'],
+      ['core/src/lib.rs', '#[cfg(feature = "x")]\npub mod y;\n// pub mod m;\n', 'no declaration'],
+    ];
+    for (const [path, text, name] of cases) {
+      git('checkout', '-qB', 'work', 'main');
+      put(path, text);
+      commit();
+      expect(open(), name).toEqual([path]);
+    }
+    git('checkout', '-qB', 'work', 'main');
+    put('core/src/m.rs', src.replace('f() {}', 'f() { h() }\nmod new { pub fn h() {} }')); // no test touched
+    put('core/src/lib.rs', 'pub mod m;\npub mod z;\n#[cfg(feature = "x")]\npub mod y;\n');
+    put('core/src/z.rs', 'pub fn z() {}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn t() {}\n}\n');
+    commit();
+    expect(guard(dir, 'main', 'HEAD').changes).toEqual([]);
+  });
+
   it('stops a test file whose name does not say so', () => {
     git('checkout', '-q', 'main');
     put('core/src/gnc/mod.rs', '#[cfg(test)]\n#[allow(dead_code)]\nmod c113_unchecked;\n#[cfg(test)] #[path = "../far.rs"] mod f;\n#[cfg(not(test))]\nmod real;\n');
@@ -202,6 +233,45 @@ describe('guard on protected files', () => {
     expect(run(good, bad)).toBe(1);
     expect(run(bad, good)).toBe(1); // a forced push back
     expect(run('0'.repeat(40), good)).toBe(1);
+  });
+
+  // Review 12/29-d, section 3: the step of guard.yml itself, with a stand-in for gh.
+  it('a clean push does not hide what a red push left open', () => {
+    const w = parse(readFileSync(fileURLToPath(new URL('../../.github/workflows/guard.yml', import.meta.url)), 'utf8'));
+    const script = w.jobs.guard.steps.at(-1).run as string;
+    git('checkout', '-q', 'main');
+    cpSync(fileURLToPath(new URL('../../tools/guard', import.meta.url)), join(dir, 'tools/guard'), { recursive: true });
+    const green = commit();
+    const bin = mkdtempSync(join(tmpdir(), 'gh-'));
+    writeFileSync(join(bin, 'gh'), '#!/bin/sh\ncat "$RUNS"\n', { mode: 0o755 });
+    const run = (n: number, sha: string, conclusion: string, more = {}): object => ({ run_number: n, head_sha: sha, conclusion, event: 'push', head_branch: 'main', ...more });
+    const push = (base: string, head: string, runs: object[]): { status: number | null; out: string } => {
+      writeFileSync(join(bin, 'runs.json'), JSON.stringify({ workflow_runs: runs }));
+      const temp = mkdtempSync(join(bin, 't-'));
+      const r = spawnSync('bash', ['-c', script], { cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, RUNS: join(bin, 'runs.json'), RUNNER_TEMP: temp, GITHUB_REPOSITORY: 'a/b', GITHUB_RUN_NUMBER: '9', HOW: 'push', BASE: base, HEAD: head } });
+      return { status: r.status, out: r.stdout + r.stderr };
+    };
+    put('data/validation.yaml', 'gate: 0.3\n');
+    const red = commit();
+    put('docs/note.md', 'x');
+    const clean = commit();
+    const before = [run(1, green, 'success')];
+    expect(push(green, red, before).out).toContain('NOT REVIEWED  data/validation.yaml');
+    const later = push(red, clean, [run(2, red, 'failure'), ...before]);
+    expect(later.status).toBe(1);
+    expect(later.out).toContain('NOT REVIEWED  data/validation.yaml');
+    // A green pull request, or this run and later ones, are no green push before it.
+    expect(push(red, clean, [run(3, red, 'success', { event: 'pull_request' }), run(9, clean, 'success'), ...before]).status).toBe(1);
+    expect(push(red, clean, [run(2, red, 'success'), ...before]).status).toBe(0); // the red one was reviewed and run again
+    expect(push(red, clean, []).out).toContain('no green push to main found');
+    expect(push(clean, red, before).out).toContain('history was rewritten');
+    // The last green push is not in this history: a forced push took it out.
+    git('checkout', '-qb', 'gone', green);
+    put('docs/gone.md', 'x');
+    const gone = commit();
+    git('checkout', '-q', 'main');
+    expect(push(red, clean, [run(4, gone, 'success'), ...before]).out).toContain('history was rewritten');
+    rmSync(bin, { recursive: true, force: true });
   });
 
   it('a review that only mentions the commit, or names a foreign one, passes nothing', () => {
