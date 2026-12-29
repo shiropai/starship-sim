@@ -69,6 +69,8 @@ literals:
     "4.7": { count: 1, kind: analog, ref: "Small-tank correlation, NASA TN D-3789 eq. (2) exponent divisor" }
     "3.8": { count: 1, kind: analog, ref: "Small-tank correlation, NASA TN D-3789 eq. (1) coefficient" }
   core/src/fluid/slosh.rs:
+    "1.5": { count: 1, kind: numerical, why: "bracket [1.5, 2.2] of the first root of J1' (it was written 1.5f64 before)" }
+    "2.2": { count: 1, kind: numerical, why: "bracket [1.5, 2.2] of the first root of J1' (it was written 2.2f64 before)" }
     "6.0": { count: 2, kind: math, why: "RK4 weight 1/6" }
     "12.0": { count: 1, kind: math, why: "solid cylinder about a transverse axis through its centre, I = m d^2 [(1/12)(h/d)^2 + 1/16] (C110, D-34)" }
     "16.0": { count: 1, kind: math, why: "solid cylinder about a transverse axis through its centre, I = m d^2 [(1/12)(h/d)^2 + 1/16] (C110, D-34)" }
