@@ -17,9 +17,10 @@
 //! length follows the liquid depth through [`SloshPendulum::set_depth`].
 
 use crate::check::{self, InputError};
-use crate::math::{cos, cosh, sin, sinh, tanh};
+use crate::math::{cos, sin, tanh};
 
-/// J₀ and J₁ by power series (accurate to double precision for |x| < 8).
+/// J₀ and J₁ by power series (accurate to double precision for |x| < 8, to
+/// 1e-9 for |x| < 19).
 fn bessel_j01(x: f64) -> (f64, f64) {
     let h = 0.5 * x;
     let h2 = h * h;
@@ -51,7 +52,11 @@ pub fn xi11() -> f64 {
 
 /// Bisection for the first positive root of J₁′ on [1.5, 2.2].
 fn xi11_bisection() -> f64 {
-    let (mut lo, mut hi) = (1.5f64, 2.2f64);
+    bisect_j1_prime(1.5, 2.2)
+}
+
+/// Bisection for the root of J₁′ between `lo` and `hi`.
+fn bisect_j1_prime(mut lo: f64, mut hi: f64) -> f64 {
     let flo = bessel_j1_prime(lo);
     for _ in 0..200 {
         let mid = 0.5 * (lo + hi);
@@ -171,40 +176,61 @@ impl SloshPendulum {
 }
 
 // ---------------------------------------------------------------------------
-// C110 (D-34): SP-106 Table 6.1, pendulum analogy for a flat-bottomed upright
-// circular cylinder (first mode), for coupling into the 6DOF body
-// (physics::slosh_coupling). New items only; nothing above changes.
+// C110 (D-34): pendulum analogy for a flat-bottomed upright circular cylinder
+// (first mode), for coupling into the 6DOF body (physics::slosh_coupling).
 //
-// Source: F. T. Dodge, ch. 6 of NASA SP-106 (H. N. Abramson, ed., 1966,
-// NTRS 19670006555), Table 6.1 "Model Parameters for Cylindrical Tank",
-// printed p. 204 (PDF p. 208), with Fig. 6.4 (same page) for the datum: the
-// depths l₁ (pendulum hinge) and l₀ (fixed mass) are measured downward from
-// the undisturbed free surface. As printed (d = diameter, h = liquid depth,
-// m_T = ¼πρd²h):
-//   L₁ = (d/3.68) coth(3.68 h/d)
-//   m₁ = m_T (d/(4.4 h)) tanh(3.68 h/d),  m₀ = m_T − m₁
-//   l₁ = −(d/7.36) csch(7.36 h/d)
-//   l₀ = (m_T/m₀)[h/2 − d²/(8h)] − (l₁ + L₁) m₁/m₀
-//   I₀ + m₀l₀² + m₁(l₁ + N L₁)² = I_rigid + m_T(h/2)² − (m_T d²/8)[1.995 − (d/h)(1.07 cosh(3.68 h/d) − 1.07)/sinh(3.68 h/d)]
-//   I_rigid = m_T d²[(1/12)(h/d)² + 1/16], N = 1 for the pendulum model.
-// The square on (l₁ + N L₁) is not printed; it is put in because every
-// other term is a moment of inertia 【推導】. The table's own caption says
-// its m₀, l₀ and I₀ keep the liquid's centre of gravity only when all modal
-// masses are present, so the one-pendulum model's centre of gravity is
-// slightly displaced (p. 203). L₁ gives g/L₁ = (2g/d)(1.84) tanh(3.68 h/d),
-// the first-mode frequency of eq. 2.58c with ε₁ = 1.841 rounded (C110 checks).
+// Source: F. T. Dodge, ch. 6 of NASA SP-106 (H. N. Abramson, ed., 1966, NTRS
+// 19670006555), eqs. (6.27), (6.28), (6.32) and (6.33), printed p. 209, with
+// n = 1. Depths are measured downward from the undisturbed free surface;
+// d = diameter, h = liquid depth, m_T = ¼πρd²h, ξ₁ = first root of J₁′:
+//   m₁ = m_T d tanh(2ξ₁h/d) / (ξ₁(ξ₁² − 1)h),  m₀ = m_T − m₁
+//   L₁ = (d/2ξ₁) coth(2ξ₁h/d)
+//   D₁ = (d/ξ₁) tanh(ξ₁h/d)      depth of the bob,  l₁ = D₁ − L₁ the hinge
+//   l₀ = (m_T h/2 − m₁D₁)/m₀     centre of gravity kept at h/2 【推導】
+//   I₀ = I_F − m₀(l₀ − h/2)² − m₁(D₁ − h/2)²
+// I_F is the moment of inertia of the liquid under a lid, about a transverse
+// axis through its centre. It is summed here from the potential flow in a
+// closed cylinder that turns about that axis 【推導】:
+//   I_F = m_T d²[h²/12d² + 1/16 − ¼ + (2d/h) Σ tanh(ξₙh/d) / (ξₙ³(ξₙ² − 1))].
+//
+// Table 6.1 of the same book (p. 204) is NOT used: its l₁, l₀ and I₀ disagree
+// with eq. (6.28), Table 6.4 and Fig. 6.13 (p. 211). It puts the hinge at the
+// free surface; the wall and bottom pressures of the first mode put it at
+// l₁ = (d/2ξ₁)(coth x − 2 csch x), x = 2ξ₁h/d 【推導】, which is D₁ − L₁ and
+// Table 6.4. For d = h = 9 m the table's hinge is 2.2 m and its centre of
+// gravity 1.1 m too high (docs/duet-review/D-34-review-1.md, section 2).
 
-/// SP-106 Table 6.1 coefficient 3.68 (≈ 2ε₁, ε₁ = 1.841 the first root of J₁′).
-const T61_K: f64 = 3.68;
-/// SP-106 Table 6.1 coefficient 4.4 in m₁ (≈ ε₁(ε₁² − 1)).
-const T61_M: f64 = 4.4;
-/// SP-106 Table 6.1 coefficient 7.36 in l₁ (= 2 × 3.68).
-const T61_L: f64 = 7.36;
-/// SP-106 Table 6.1 coefficients in the I₀ relation.
-const T61_I1: f64 = 1.995;
-const T61_I2: f64 = 1.07;
+/// Roots of J₁′ kept in the series of I_F. The rest would change I_F/(m_T d²)
+/// by less than 1e-5 for h/d ≥ 0.2 and less than 3e-5 at any depth.
+const LID_MODES: usize = 6;
 
-/// One-pendulum equivalent of a flat-bottomed cylinder (SP-106 Table 6.1).
+/// The first [`LID_MODES`] positive roots of J₁′ (they lie about π apart).
+fn lateral_roots() -> &'static [f64; LID_MODES] {
+    static ROOTS: std::sync::OnceLock<[f64; LID_MODES]> = std::sync::OnceLock::new();
+    ROOTS.get_or_init(|| {
+        let mut lo = 1.0;
+        std::array::from_fn(|_| {
+            while (bessel_j1_prime(lo) > 0.0) == (bessel_j1_prime(lo + 0.5) > 0.0) {
+                lo += 0.5;
+            }
+            let root = bisect_j1_prime(lo, lo + 0.5);
+            lo += 0.5;
+            root
+        })
+    })
+}
+
+/// I_F/(m_T d²) of the liquid under a lid, for `hd` = h/d (module notes above).
+fn lid_inertia(hd: f64) -> f64 {
+    let series: f64 = lateral_roots().iter().map(|xi| tanh(xi * hd) / (xi * xi * xi * (xi * xi - 1.0))).sum();
+    hd * hd / RIGID_TWELVE + 1.0 / RIGID_SIXTEEN - 0.5 * 0.5 + 2.0 / hd * series
+}
+
+/// 12 and 16 of the solid cylinder, I = m d²[(1/12)(h/d)² + 1/16].
+const RIGID_TWELVE: f64 = 12.0;
+const RIGID_SIXTEEN: f64 = 16.0;
+
+/// One-pendulum equivalent of a flat-bottomed cylinder (SP-106 p. 209).
 /// Depths are measured downward from the undisturbed free surface [m].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CylinderPendulumModel {
@@ -224,31 +250,25 @@ pub struct CylinderPendulumModel {
     pub i0: f64,
 }
 
-/// SP-106 Table 6.1 for liquid density `rho` [kg/m³], tank diameter
-/// `diameter` [m] and liquid depth `depth` [m]. Refused (C113) when an input
-/// is not finite and > 0, or when the table gives a fixed mass or I₀ ≤ 0
-/// (it does for shallow liquid, h/d of about 0.2: the table is then outside
-/// the range where it describes a physical body).
+/// Pendulum analogy (notes above) for liquid density `rho` [kg/m³], tank
+/// diameter `diameter` [m] and liquid depth `depth` [m]. Refused (C113) when an
+/// input is not finite and > 0, or a result is not a physical body.
 pub fn try_cylinder_pendulum_model(rho: f64, diameter: f64, depth: f64) -> Result<CylinderPendulumModel, InputError> {
     check::positive("rho", rho)?;
     check::positive("diameter", diameter)?;
     check::positive("depth", depth)?;
-    let (d, h) = (diameter, depth);
-    let x = T61_K * h / d;
+    let (d, h, xi) = (diameter, depth, xi11());
     let m_total = std::f64::consts::FRAC_PI_4 * rho * d * d * h;
-    let t = tanh(x);
-    let length = d / T61_K / t;
-    let m1 = m_total * d / (T61_M * h) * t;
+    let t = tanh(2.0 * xi * h / d);
+    let m1 = m_total * d * t / (xi * (xi * xi - 1.0) * h);
     let m0 = m_total - m1;
-    let hinge_depth = -(d / T61_L) / sinh(T61_L * h / d);
-    let quarter_h = 0.5 * 0.5 * h * h;
-    let eighth_d2_over_h = 0.5 * 0.5 * 0.5 * d * d / h;
-    let m0_depth = m_total / m0 * (0.5 * h - eighth_d2_over_h) - (hinge_depth + length) * m1 / m0;
-    let i_rigid = m_total * d * d * (h * h / (d * d) / T61_TWELVE + 1.0 / T61_SIXTEEN);
-    let bracket = T61_I1 - d / h * (T61_I2 * cosh(x) - T61_I2) / sinh(x);
-    let rhs = i_rigid + m_total * quarter_h - m_total * d * d * 0.5 * 0.5 * 0.5 * bracket;
-    let bob = hinge_depth + length;
-    let i0 = rhs - m0 * m0_depth * m0_depth - m1 * bob * bob;
+    let length = d / (2.0 * xi * t);
+    let bob = d / xi * tanh(xi * h / d);
+    let hinge_depth = bob - length;
+    let centre = 0.5 * h;
+    let m0_depth = (m_total * centre - m1 * bob) / m0;
+    let (a0, a1) = (m0_depth - centre, bob - centre);
+    let i0 = m_total * d * d * lid_inertia(h / d) - m0 * a0 * a0 - m1 * a1 * a1;
     check::finite_result("cylinder_pendulum_model", [length, m1, m0, hinge_depth, m0_depth, i0].iter())?;
     if !(m0 > 0.0) {
         return Err(InputError::OutOfDomain("cylinder_pendulum_model: m0 <= 0"));
@@ -258,7 +278,3 @@ pub fn try_cylinder_pendulum_model(rho: f64, diameter: f64, depth: f64) -> Resul
     }
     Ok(CylinderPendulumModel { m_total, m1, m0, length, hinge_depth, m0_depth, i0 })
 }
-
-/// 12 and 16 of I_rigid = m_T d²[(1/12)(h/d)² + 1/16] (SP-106 Table 6.1 caption).
-const T61_TWELVE: f64 = 12.0;
-const T61_SIXTEEN: f64 = 16.0;

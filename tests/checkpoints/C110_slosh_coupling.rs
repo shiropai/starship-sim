@@ -2,15 +2,21 @@
 //!
 //! Model: core/src/physics/slosh_coupling.rs (spherical pendulums, Kane's
 //! equations, C106 variable-mass rotation) with pendulum parameters from
-//! NASA SP-106 Table 6.1 (core/src/fluid/slosh.rs, printed p. 204).
+//! NASA SP-106 p. 209 (core/src/fluid/slosh.rs, which says why Table 6.1 of
+//! the same book is not used).
 //!
 //! What is compared with what:
-//! 1. Table 6.1 against SP-106 itself: g/L₁ against eq. 2.58c (book p. 49,
-//!    ε₁ = 1.841 from data/reference/slosh/sp106_cylinder_theory.yaml) and m₁
-//!    against Table 6.4 with n = 1 (p. 211). The two differ only by the
-//!    table's three-figure rounding (3.68 for 2ε₁ = 3.682, 4.4 for
-//!    ε₁(ε₁² − 1) = 4.398): relative 5.4e-4 and 3.7e-4 in the coefficient, at
-//!    most as much again through tanh, so the bound is 1.1e-3.
+//! 1. The pendulum model against SP-106 and against the liquid itself: g/L₁
+//!    against eq. 2.58c (book p. 49, ε₁ = 1.841 from
+//!    data/reference/slosh/sp106_cylinder_theory.yaml) and m₁ against Table
+//!    6.4 with n = 1 (p. 211). They differ by the rounding of ε₁ only (1e-4
+//!    relative): 1e-4 in ω² and 3.8e-4 in m₁, at most 1e-4 more through tanh,
+//!    so the bounds are 2e-4 and 5e-4. The hinge depth against the wall and
+//!    bottom pressures of the first mode, integrated in this file 【推導】
+//!    (1e-7 d: ξ comes from the maximum of J₁, good to 1e-8). The liquid at rest keeps its centre of
+//!    gravity at h/2 (1e-12 h). I₀ against the values of review 1 of D-34 (one
+//!    unit of their last digit, 1e-4). The bounds were set before the first
+//!    run of the corrected model.
 //! 2. Frequency of the coupled simulation: (a) vehicle 10⁶ times the bob,
 //!    against eq. 2.58c (the hinge then barely moves); (b) vehicle 3 times
 //!    the bob, hinge at the rigid mass centre, against the closed form
@@ -27,8 +33,7 @@
 //!    that of depth h 【推導】. The measured λ₁ must lie in that bracket
 //!    widened by the point's own reading bound u_λ (SP-106 gives no scatter
 //!    for this figure). Upper end: the coupled simulation at depth h; lower
-//!    end: eq. 2.58c at depth h − a (Table 6.1 has no valid body that
-//!    shallow). The points with h < a have a smaller free surface and no such
+//!    end: eq. 2.58c at depth h − a (as the coupled model could also be asked). The points with h < a have a smaller free surface and no such
 //!    bound; they are listed, not compared (that was decided before any run).
 //! 3. Momentum and energy balances of the coupled system (module notes):
 //!    free flight with and without dashpots; thrust, torque and gravity with
@@ -68,33 +73,98 @@ fn body(m: f64) -> BodyState {
     BodyState::try_new(Vector3::zeros(), Vector3::zeros(), m).unwrap()
 }
 
-// ---------------------------------------------------------------- 1. Table 6.1
+// ---------------------------------------------------------- 1. pendulum model
+
+const DEPTHS: [f64; 8] = [0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0];
 
 #[test]
-fn c110_table61_against_eq258c_and_table64() {
+fn c110_pendulum_against_eq258c_and_table64() {
     let e1 = eps1();
     let (rho, d, g) = (1000.0, 2.0, 9.81);
-    for &hd in &[0.5, 0.75, 1.0, 1.5, 2.0, 3.0] {
+    for &hd in &DEPTHS {
         let h = hd * d;
         let m = try_cylinder_pendulum_model(rho, d, h).unwrap();
         let a = 0.5 * d;
         let w2_eq = g / a * e1 * (e1 * h / a).tanh();
-        let w2_t = g / m.length;
         let m1_t64 = m.m_total * d / (e1 * h * (e1 * e1 - 1.0)) * (2.0 * e1 * h / d).tanh();
-        let (rw, rm) = (w2_t / w2_eq - 1.0, m.m1 / m1_t64 - 1.0);
-        println!("C110 Table 6.1, h/d = {hd}: g/L1 vs eq 2.58c {rw:+.2e}; m1 vs Table 6.4 {rm:+.2e}; m1/mT {:.4}, L1/d {:.4}, l1/d {:+.2e}, l0/d {:.4}, I0 {:.1}", m.m1 / m.m_total, m.length / d, m.hinge_depth / d, m.m0_depth / d, m.i0);
-        assert!(rw.abs() < 1.1e-3 && rm.abs() < 1.1e-3);
+        let (rw, rm) = (g / m.length / w2_eq - 1.0, m.m1 / m1_t64 - 1.0);
+        println!("C110 pendulum, h/d = {hd}: g/L1 vs eq 2.58c {rw:+.2e}; m1 vs Table 6.4 {rm:+.2e}; m1/mT {:.4}, L1/d {:.4}, l1/d {:+.4}, l0/d {:.4}, I0 {:.1}", m.m1 / m.m_total, m.length / d, m.hinge_depth / d, m.m0_depth / d, m.i0);
+        assert!(rw.abs() < 2e-4 && rm.abs() < 5e-4);
         assert!(m.m0 > 0.0 && m.i0 > 0.0);
     }
-    // Deep liquid: m1/mT → d/(4.4h), L1 → d/3.68, hinge at the free surface.
-    let deep = try_cylinder_pendulum_model(rho, d, 10.0 * d).unwrap();
-    assert!((deep.m1 / deep.m_total - d / (4.4 * 10.0 * d)).abs() < 1e-12);
-    assert!((deep.length - d / 3.68).abs() < 1e-12);
-    assert!(deep.hinge_depth.abs() < 1e-12 * d);
-    // Shallow liquid: the table gives I0 < 0 and is refused.
-    assert!(try_cylinder_pendulum_model(rho, d, 0.2 * d).is_err());
     assert!(try_cylinder_pendulum_model(-1.0, d, d).is_err());
     assert!(try_cylinder_pendulum_model(rho, f64::NAN, d).is_err());
+    assert!(try_cylinder_pendulum_model(rho, d, 0.0).is_err());
+}
+
+/// J₁ by its power series, independent of the one in core.
+fn j1(x: f64) -> f64 {
+    let mut term = 0.5 * x;
+    let mut sum = term;
+    for k in 1..40 {
+        term *= -0.25 * x * x / (k as f64 * (k as f64 + 1.0));
+        sum += term;
+    }
+    sum
+}
+
+fn integral(f: impl Fn(f64) -> f64, a: f64, b: f64) -> f64 {
+    let n = 2000;
+    let w = (b - a) / n as f64;
+    let inner: f64 = (1..n).map(|i| if i % 2 == 1 { 4.0 } else { 2.0 } * f(a + i as f64 * w)).sum();
+    (f(a) + inner + f(b)) * w / 3.0
+}
+
+/// Depth at which the pressures of the first mode act on the tank, over d.
+/// Pressure p = J₁(ξr/a) cosh(ξ(h − s)/a) cos φ at depth s: the wall gives the
+/// side force F and the moment ∫ s dF, the bottom takes ∫ p x dA from it.
+fn pressure_hinge(hd: f64) -> f64 {
+    let (a, h) = (0.5, hd);
+    // The free surface is highest at the wall: ξ is where J₁ has its maximum.
+    let (mut lo, mut hi) = (1.0, 3.0);
+    for _ in 0..200 {
+        let (u, v) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
+        if j1(u) < j1(v) { lo = u } else { hi = v }
+    }
+    let k = 0.5 * (lo + hi) / a;
+    let wall = |s: f64| a * j1(k * a) * (k * (h - s)).cosh();
+    let bottom = integral(|r| r * r * j1(k * r), 0.0, a);
+    (integral(|s| s * wall(s), 0.0, h) - bottom) / integral(wall, 0.0, h)
+}
+
+#[test]
+fn c110_hinge_is_where_the_mode_pressure_acts() {
+    let d = 9.0;
+    for &hd in &DEPTHS {
+        let m = try_cylinder_pendulum_model(1000.0, d, hd * d).unwrap();
+        let want = pressure_hinge(hd);
+        println!("C110 hinge, h/d = {hd}: l1/d {:+.6}, pressure integral {want:+.6}", m.hinge_depth / d);
+        // ξ from the maximum of J₁ is good to about 1e-8 (flat top).
+        assert!((m.hinge_depth / d - want).abs() < 1e-7);
+    }
+}
+
+#[test]
+fn c110_liquid_at_rest_keeps_its_centre_of_gravity() {
+    for &hd in &DEPTHS {
+        let h = hd * 9.0;
+        let m = try_cylinder_pendulum_model(1140.0, 9.0, h).unwrap();
+        let centre = (m.m0 * m.m0_depth + m.m1 * (m.hinge_depth + m.length)) / m.m_total;
+        assert!((centre - 0.5 * h).abs() < 1e-12 * h, "h/d = {hd}: centre {centre}, h/2 {}", 0.5 * h);
+        assert!((m.m0 + m.m1 - m.m_total).abs() < 1e-12 * m.m_total);
+    }
+}
+
+#[test]
+fn c110_fixed_mass_inertia_matches_the_review() {
+    // docs/duet-review/D-34-review-1.md, section 2: I₀/(m_T d²).
+    for (hd, want) in [(0.2, 0.0336), (0.3, 0.0228), (0.5, 0.0132), (1.0, 0.0238), (2.0, 0.1862)] {
+        let d = 9.0;
+        let m = try_cylinder_pendulum_model(1140.0, d, hd * d).unwrap();
+        let got = m.i0 / (m.m_total * d * d);
+        println!("C110 I0, h/d = {hd}: {got:.6} (review {want})");
+        assert!((got - want).abs() < 1e-4);
+    }
 }
 
 // ----------------------------------------------------- 2. coupled frequencies
@@ -142,10 +212,10 @@ fn c110_heavy_vehicle_frequency_matches_sp106() {
         let w = coupled_frequency(m_body, diag(1e15, 1e15, 1e15), pend, thrust);
         let lam = w * (a / g).sqrt();
         let lam_eq = (e1 * (e1 * ha).tanh()).sqrt();
-        let lam_t61 = (a / m.length).sqrt();
-        println!("C110 heavy vehicle, h/a = {ha}: lambda sim {lam:.6}, Table 6.1 {lam_t61:.6}, eq 2.58c {lam_eq:.6}");
-        assert!((lam / lam_t61 - 1.0).abs() < 1e-4);
-        assert!((lam / lam_eq - 1.0).abs() < 1e-4 + 1.1e-3);
+        let lam_model = (a / m.length).sqrt();
+        println!("C110 heavy vehicle, h/a = {ha}: lambda sim {lam:.6}, model {lam_model:.6}, eq 2.58c {lam_eq:.6}");
+        assert!((lam / lam_model - 1.0).abs() < 1e-4);
+        assert!((lam / lam_eq - 1.0).abs() < 1e-4 + 2e-4);
     }
 }
 

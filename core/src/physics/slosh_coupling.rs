@@ -5,9 +5,10 @@
 //! m on a massless rod of length L from a hinge fixed in the body, free in
 //! both lateral directions, so the slosh is two-dimensional (planar and
 //! rotary sloshing). NASA SP-106 (H. N. Abramson, ed., 1966, NTRS
-//! 19670006555) ch. 6 (F. T. Dodge): Fig. 6.4 and Table 6.1, printed p. 204,
+//! 19670006555) ch. 6 (F. T. Dodge): Fig. 6.4, printed p. 204, and p. 209,
 //! the pendulum analogy for a cylindrical tank (parameters from
-//! `fluid::slosh::try_cylinder_pendulum_model`); Fig. 6.9 and eq. (6.17),
+//! `fluid::slosh::try_cylinder_pendulum_model`, which says why Table 6.1 is
+//! not used); Fig. 6.9 and eq. (6.17),
 //! p. 207, the conical (spherical) pendulum for rotary sloshing. SP-106
 //! p. 200: damping "can be treated by adding linear dashpots"; here a dashpot
 //! of coefficient c [kg/s] acts on the bob's velocity relative to the tank.
