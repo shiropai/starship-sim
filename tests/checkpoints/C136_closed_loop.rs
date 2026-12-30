@@ -936,6 +936,7 @@ fn seen_cases_with_the_new_rules() {
         "127" => Rules::Ruling127,
         "130" => Rules::Ruling130,
         "134" => Rules::Ruling134,
+        "135" => Rules::Ruling135,
         "most" => Rules::ReserveMost,
         "trim" => Rules::Trimmed,
         "trim backwards" => Rules::TrimBackwards,
@@ -949,7 +950,7 @@ fn seen_cases_with_the_new_rules() {
         let share = r["distance_m"].as_f64().unwrap_or(f64::NAN) / r["allowed_m"].as_f64().unwrap_or(f64::NAN);
         println!("{} {share:.3} reach {} {} arrives {} errors {} {} m, {:.0} s {}", c.number, r["within_reach"], r["within_reach_flown"], r["steady_flights_flown"]["one_arrives"],
             row["along"]["largest_attitude_error_while_learning_deg"], row["along"]["largest_position_error_m"], begun.elapsed().as_secs_f64(), row["error"]);
-        println!("   {} {} {:?} along {} across {} reserve {} trim {} change {}", c.number, c.angles.belly, (c.angles.first, c.angles.belly_below), r["along_m"], r["across_m"], r["reserve"], r["trim"], r["reserve_for_the_change"]);
+        println!("   {} {} {:?} along {} across {} reserve {} trim {} change {} learning {} end {}", c.number, c.angles.belly, (c.angles.first, c.angles.belly_below), r["along_m"], r["across_m"], r["reserve"], r["trim"], r["reserve_for_the_change"], r["reserve_before_learning"], r["reserve_to_the_end"]);
     });
 }
 
@@ -1318,4 +1319,70 @@ fn the_common_range_from_the_change_is_that_of_the_ruling() {
         off.push((count, (0..2).map(|i| (found[i] - expected[i]).abs()).fold(0.0, f64::max)));
     }
     assert!(off.iter().all(|x| x.0 == 450 && x.1 <= 0.1), "{off:?}");
+}
+
+/// Ruling 135, section 2: a flight without what one of the three parts is for is the
+/// one without that part, bit for bit; with it the part changes the same flight.
+#[test]
+fn a_part_of_the_reserve_with_nothing_to_do_changes_nothing() {
+    use entry_closed_reserve::Parts;
+    let none = Parts::default();
+    let fly = |w: &ClosedWorld, c: &Case, parts: Parts| {
+        let a = w.try_fly(&Case { rules: Rules::Partly(parts), ..c.clone() }, &mut ()).unwrap();
+        (a.t.to_bits(), [a.state.r, a.state.v].map(|x| [x.x, x.y, x.z].map(f64::to_bits)))
+    };
+    let same = |w: &ClosedWorld, c: &Case, parts: Parts| fly(w, c, none) == fly(w, c, parts);
+    let c = Case { errors: Errors::None, ..world().development()[1540].clone() };
+    let (end, turn, learn) = (Parts { to_the_end: true, ..none }, Parts { reversals: true, ..none }, Parts { learning: true, ..none });
+    let flat = without_change_with_mach();
+    let never = Case { lateral: Lateral::NeverReverse, ..c.clone() };
+    let knows = Case { onboard: Place { above: c.truth.above, ..c.onboard }, ..c.clone() };
+    let found = std::thread::scope(|s| {
+        [(&flat, &c, end), (world(), &c, end), (world(), &never, turn), (world(), &c, turn), (world(), &knows, learn), (world(), &c, learn)]
+            .map(|(w, c, parts)| s.spawn(move || same(w, c, parts))).map(|x| x.join().unwrap())
+    });
+    println!("{found:?}");
+    assert_eq!(found, [true, false, true, false, true, false]);
+}
+
+/// The tables under Mach 5 with the row of Mach 1 at every Mach number and in every
+/// kind of crossflow.
+fn without_change_with_mach() -> ClosedWorld {
+    use starship_core::aero::belly_range::BellyRange;
+    let mut w = ClosedWorld::load();
+    let alphas: Vec<f64> = (0..=12).map(|i| 30.0 + 5.0 * f64::from(i)).collect();
+    let rows: Vec<_> = alphas.iter().map(|a| w.tables.belly.try_at(*a, 1.0, 1e7).unwrap()).collect();
+    let twice = [rows.clone(), rows].concat();
+    w.tables.belly = BellyRange::try_new(vec![0.01, 5.0], alphas, [twice.clone(), twice.clone(), twice]).unwrap();
+    let zero = w.tables.axial_at_zero.eval(&[1.0]).unwrap();
+    w.tables.axial_at_zero.values.iter_mut().for_each(|x| *x = zero);
+    w
+}
+
+/// Ruling 135, section 2: without sensor errors and with the truth at the ends of the
+/// table, a flight that never went on with too little left ends within the allowed
+/// distance along the way it flies. What it misses to the side is only listed.
+#[test]
+#[ignore = "flights: C136_PART of C136_PARTS"]
+fn enough_left_in_every_cycle_arrives_along() {
+    let number = |name: &str| from_environment(name).parse::<usize>().unwrap();
+    let (part, parts) = (number("C136_PART"), number("C136_PARTS"));
+    let all = world().development();
+    let ends = entry_closed_reserve::CORNERS;
+    let cases: Vec<Case> = ten().into_iter().map(|c| all[c.number].clone()).flat_map(|c| ends.iter().flat_map(|above| ends.iter().map(move |below| (*above, *below))).map(move |(above, below)| Case { truth: Place { above, below }, errors: Errors::None, rules: Rules::Ruling135, ..c.clone() }).collect::<Vec<_>>()).collect();
+    let cases: Vec<Case> = cases.into_iter().enumerate().filter(|(i, _)| i % parts == part).map(|(_, c)| c).collect();
+    let bad = std::sync::Mutex::new(Vec::new());
+    across(&cases, |c| {
+        let a = world().try_fly(c, &mut ()).unwrap();
+        let r = world().arrival(&a);
+        let short: Vec<u32> = [&a.reserve_before_learning, &a.reserve, &a.reserve_for_the_change, &a.reserve_to_the_end].map(|x| x.below_zero).to_vec();
+        let [along, across] = ["along_m", "across_m"].map(|k| r[k].as_f64().unwrap() / a.allowed);
+        let row = format!("CHECK {} {:?} {:?} {:?} reach {} too little in {short:?} along {along:.2} across {across:.2}", c.number, (c.angles.first, c.angles.belly, c.angles.belly_below), c.truth.above, c.truth.below, r["within_reach"]);
+        println!("{row}");
+        if short.iter().all(|x| *x == 0) && along.abs() > 1.0 {
+            bad.lock().unwrap().push(row);
+        }
+    });
+    let bad = bad.into_inner().unwrap();
+    assert!(bad.is_empty(), "{bad:#?}");
 }

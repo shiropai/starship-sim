@@ -5,14 +5,14 @@
 
 use super::entry_c50::GUIDANCE_PERIOD;
 use super::entry_closed_nav::{Knot, Navigation, Navigator, Off};
-use super::entry_closed_reserve::{try_bank, Left, Log, Point, Reserve, CORNERS};
+use super::entry_closed_reserve::{try_bank, Clocks, Left, Log, Parts, Point, Reserve, Start, CORNERS, WAIT};
 use super::entry_closed_trim as trim;
 use super::entry_given_flight::{pieces, Lateral, Order, Turn as Place, MOST_RATIO};
 use nalgebra::Vector3;
 use starship_core::check::InputError;
 use starship_core::determinism::SplitMix64;
 use starship_core::gnc::entry3d::{ellipsoid_height, track_length, FlipPoint, State3};
-use starship_core::gnc::entry_any_angle::AnyAngle;
+use starship_core::gnc::entry_any_angle::{AnyAngle, Place as Ends};
 use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Reading};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Motion, Prediction};
 use starship_core::gnc::entry_plan::{cycle, turns, From, Planner, Times};
@@ -153,12 +153,16 @@ pub enum Rules {
     Ruling130,
     /// The reserve counts the time that learning takes (ruling 134, section 2).
     Ruling134,
+    /// Those and what ruling 135, section 2, adds.
+    Ruling135,
+    /// Ruling 134 with only some of the three: for the checks.
+    Partly(Parts),
     /// The same, but in every cycle above Mach 5 the plan that leaves the most, also when
     /// the own one leaves enough. For comparing only, not approved.
     ReserveMost,
     /// The reserve with its sign the wrong way round: broken on purpose.
     ReserveBackwards,
-    /// Ruling 134 and, under Mach 5, a trim of the angle of attack (ruling 129).
+    /// Ruling 135 and, under Mach 5, a trim of the angle of attack (ruling 129).
     Trimmed,
     /// The trim the wrong way round: broken on purpose.
     TrimBackwards,
@@ -171,7 +175,15 @@ impl Rules {
 
     /// With the wait and the second reserve of ruling 134.
     pub fn waits(self) -> bool {
-        matches!(self, Self::Ruling134 | Self::Trimmed | Self::TrimBackwards)
+        matches!(self, Self::Ruling134 | Self::Ruling135 | Self::Partly(_) | Self::Trimmed | Self::TrimBackwards)
+    }
+
+    pub fn parts(self) -> Parts {
+        match self {
+            Self::Ruling135 | Self::Trimmed | Self::TrimBackwards => Parts { to_the_end: true, reversals: true, learning: true },
+            Self::Partly(parts) => parts,
+            _ => Parts::default(),
+        }
     }
 
     /// 1, or -1 the wrong way round; None without a trim.
@@ -324,6 +336,9 @@ pub struct Arrival {
     /// For Mach 5 and for a later change of the angle of attack.
     pub reserve: Log,
     pub reserve_for_the_change: Log,
+    /// Before the coefficients above Mach 5 are measured, and under Mach 5.
+    pub reserve_before_learning: Log,
+    pub reserve_to_the_end: Log,
     pub trim: trim::Log,
     pub draws: Draws,
 }
@@ -342,7 +357,9 @@ struct Memory {
     without_lift: u32,
     replanned: u32,
     held: u32,
-    reserve: [Log; 2],
+    /// One for every `Point`, in their order.
+    reserve: [Log; 4],
+    clocks: Clocks,
     trim: trim::Log,
 }
 
@@ -493,23 +510,94 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok(if now { Times { times: vec![t], plan: Some(plan), ..nothing } } else { nothing })
     }
 
+    /// What a reserve is kept for in this cycle; None when nothing is left to learn
+    /// or, with `own` as the plan, too little time to turn anywhere.
+    fn try_point(&self, r: &Reserve<T>, m: &T, pose: T::Pose, t: f64, clocks: Clocks, own: &Times<T::Pose>) -> Result<Option<Point>, InputError> {
+        let next = r.next(m, pose, t);
+        if next == Some(Point::Mach5) && r.parts.learning && !r.above_known && !Clocks::measured(clocks.above, t) {
+            return Ok(Some(Point::Learning));
+        }
+        if next.is_some() || !r.parts.to_the_end {
+            return Ok(next);
+        }
+        let turn = m.try_turn_time(core::f64::consts::FRAC_PI_2)?;
+        Ok((own.flown.flip.time >= WAIT + turn).then_some(Point::Now))
+    }
+
+    /// Every way the coefficients not measured yet may be (ruling 135, section 2).
+    /// Those that are measured pass through what was learned, at the angle `alpha` [deg]
+    /// and the Mach number of `s`: only how they change from there on differs.
+    #[allow(clippy::too_many_arguments)]
+    fn try_corners(&self, r: &Reserve<T>, point: Point, s: &State3, alpha: f64, t: f64, clocks: Clocks, learned: Learned) -> Result<Vec<T>, InputError> {
+        let above_only = Learned { below: Correction::NONE, ..learned };
+        match point {
+            Point::Learning => Ok(CORNERS.iter().flat_map(|above| CORNERS.iter().map(move |below| (*above, *below))).map(|(above, below)| (r.bodies)(Learned::NONE, Some(above), below)).collect()),
+            Point::Now if Clocks::measured(clocks.belly, t) => CORNERS.iter().map(|c| self.try_matched(*c, s, alpha, learned.below).map(|below| (r.bodies)(Learned { below, ..learned }, None, *c))).collect(),
+            _ => Ok(CORNERS.iter().map(|c| (r.bodies)(above_only, None, *c)).collect()),
+        }
+    }
+
+    /// The correction with which the table under Mach 5 at the places `below` gives, in
+    /// this state, what the guidance's own gives with `learned`.
+    fn try_matched(&self, below: [f64; 2], s: &State3, alpha: f64, learned: Correction) -> Result<Correction, InputError> {
+        let alpha = alpha.max(self.model.tables.belly.first_angle());
+        let load = |body: &AnyAngle| Self::try_load(body, self.model_air, s, false, alpha);
+        let own = learned.apply(load(&self.model)?);
+        let corner = load(&AnyAngle { place: Ends { below, ..self.model.place }, ..self.model })?;
+        if corner[0] == 0.0 {
+            return Err(InputError::OutOfDomain("no normal force at a corner"));
+        }
+        Ok(Correction { normal: own[0] / corner[0], axial: (own[1] - corner[1]) / corner[0].abs() })
+    }
+
+    /// What a plan leaves: its bank [rad] with the reversals `times`, as predicted from `now` on.
+    fn try_left(&self, r: &Reserve<T>, point: Point, corners: &[T], (m, now): (&T, f64), memory: &Memory, (bank, flown, times): (f64, &Prediction<T::Pose>, &[f64])) -> Result<Left, InputError> {
+        let there = |(t, s, pose): &&(f64, State3, T::Pose)| -> Result<bool, InputError> {
+            let a = m.angles(*pose, *t);
+            Ok(match point {
+                Point::Learning => memory.clocks.above.is_some() || !a.above || {
+                    let [n, x] = Self::try_load(&self.model, self.model_air, s, true, a.alpha.angle)?;
+                    n.hypot(x) > self.filter.threshold
+                },
+                _ => r.passed(point, m, *pose, *t),
+            })
+        };
+        let mut at = None;
+        for x in &flown.track {
+            if there(&x)? {
+                at = Some(x);
+                break;
+            }
+        }
+        let (t, s, pose) = at.ok_or(InputError::OutOfDomain("never at the point of the reserve"))?;
+        let wait = match (point, memory.clocks.above) {
+            (Point::Learning, Some(since)) => since + WAIT - now,
+            _ => r.wait,
+        };
+        if !r.parts.reversals {
+            return r.try_left_with(corners, &Start { t: *t, s, pose: *pose, sigma: memory.side, times: &[], wait });
+        }
+        let past = times.partition_point(|x| x < t);
+        let side = if past % 2 == 0 { memory.side } else { -memory.side };
+        // under Mach 5 a change that begins while the plan waits is not ordered yet
+        let pose = if point == Point::Now { m.try_plan_angle(s, *pose, *t, wait, &turns(&times[past..], side * bank))? } else { *pose };
+        r.try_left_with(corners, &Start { t: *t, s, pose, sigma: side * bank, times: &times[past..], wait })
+    }
+
     /// Method of the reserve, section 2.2, before a `Point` only. `own` is the plan without
     /// it, its bank the size in `from`: it flies when it leaves enough for every corner;
     /// else the whole last plan when that does; else the nearest bank that does, or the
     /// one that leaves the most, with its own reversals.
     #[allow(clippy::type_complexity)]
-    fn try_keep_reserve(&self, (r, point, corners): (&Reserve<T>, Point, &[T; 4]), m: &T, from: From<T::Pose>, memory: &Memory, own: Times<T::Pose>) -> Result<(f64, Times<T::Pose>, Log), InputError> {
+    fn try_keep_reserve(&self, (r, point, corners): (&Reserve<T>, Point, &[T]), m: &T, from: From<T::Pose>, memory: &Memory, own: Times<T::Pose>) -> Result<(f64, Times<T::Pose>, Log), InputError> {
         let From { state: s, pose, t, sigma: bank, .. } = from;
-        let log = memory.reserve[usize::from(point == Point::Change)];
-        let of = |flown: &Prediction<T::Pose>| -> Result<Left, InputError> {
-            let (t, s, pose) = flown.track.iter().find(|(t, _, pose)| r.passed(point, m, *pose, *t)).ok_or(InputError::OutOfDomain("never at the point of the reserve"))?;
-            r.try_left(corners, memory.side, (*t, s, *pose))
-        };
+        let log = memory.reserve[point as usize].clone();
+        let of = |bank: f64, flown: &Prediction<T::Pose>, times: &[f64]| self.try_left(r, point, corners, (m, t), memory, (bank, flown, times));
         let fly = |bank: f64, times: &[f64]| {
             let sigma = memory.side * bank;
             m.try_predict_turns(s, m.try_order(pose, t, sigma)?, t, &turns(times, sigma))
         };
-        let left = of(&own.flown)?;
+        let left = of(bank, &own.flown, &own.times)?;
         if left.margin >= 0.0 && !r.most {
             return Ok((bank, own, log.with(left, false, false)));
         }
@@ -517,7 +605,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let mut best = (bank, left, own);
         if let Some(last) = memory.bank {
             let flown = fly(last, &memory.times)?;
-            let left = of(&flown)?;
+            let left = of(last, &flown, &memory.times)?;
             if left.margin >= 0.0 && !r.most {
                 return Ok((last, Times { times: memory.times.clone(), plan: None, flown }, log.with(left, true, last != bank)));
             }
@@ -526,10 +614,10 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             }
         }
         // looked for with the reversals of the own plan, planned anew for what is found
-        let chosen = try_bank(bank, r.grid, r.most, &|b| of(&fly(b, &own_times)?).map(|x| x.margin))?;
+        let chosen = try_bank(bank, r.grid, r.most, &|b| of(b, &fly(b, &own_times)?, &own_times).map(|x| x.margin))?;
         let sigma = memory.side * chosen;
         let new = self.try_reversals(m, s, m.try_order(pose, t, sigma)?, t, sigma, memory, &own_times)?;
-        let left = of(&new.flown)?;
+        let left = of(chosen, &new.flown, &new.times)?;
         if left.margin > best.1.margin {
             best = (chosen, left, new);
         }
@@ -557,7 +645,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     /// the change of the angle of attack: what all four corners reach together from there without a wait [m].
     pub fn try_common_from_the_change(&self, bank: f64) -> Result<f64, InputError> {
         let r = self.reserve.as_ref().ok_or(InputError::OutOfDomain("no reserve"))?;
-        let (m, corners) = (&self.truth, CORNERS.map(|c| (r.below)(Learned::NONE, c)));
+        let (m, corners) = (&self.truth, CORNERS.map(|c| (r.bodies)(Learned::NONE, None, c)));
         let flown = m.try_predict_turns(&self.start, m.try_start(&self.start, self.side * bank)?, 0.0, &[])?;
         let (t, s, pose) = flown.track.iter().take_while(|(t, _, pose)| !r.passed(Point::Change, m, *pose, *t)).last().ok_or(InputError::OutOfDomain("never before the change"))?;
         let spans = Reserve { wait: 0.0, ..r.clone() }.try_left(&corners, self.side, (*t, s, *pose))?.spans;
@@ -568,7 +656,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     /// plan at the bank `own` [rad] without reversals: that bank and its margin [m].
     pub fn try_first_search(&self, own: f64, grid: f64) -> Result<(f64, f64), InputError> {
         let r = self.reserve.as_ref().ok_or(InputError::OutOfDomain("no reserve"))?;
-        let (m, corners) = ((self.onboard)(Learned::NONE), CORNERS.map(|c| (r.below)(Learned::NONE, c)));
+        let (m, corners) = ((self.onboard)(Learned::NONE), CORNERS.map(|c| (r.bodies)(Learned::NONE, None, c)));
         let left = |bank: f64| {
             let flown = m.try_predict_turns(&self.start, m.try_start(&self.start, self.side * bank)?, 0.0, &[])?;
             let (t, s, pose) = flown.track.iter().find(|(t, _, pose)| !m.angles(*pose, *t).above).ok_or(InputError::OutOfDomain("never below Mach 5"))?;
@@ -578,19 +666,23 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok((found, left(found)?))
     }
 
-    fn try_command_together(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory, rounds: u32, corners: Option<&[T; 4]>) -> Result<(Order, T::Pose, Memory), InputError> {
+    fn try_command_together(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory, rounds: u32, learned: Learned) -> Result<(Order, T::Pose, Memory), InputError> {
         let (pose, trim) = self.try_trimmed(m, s, pose, t, flown, &memory)?;
         let to_bank = |sigma: f64| m.try_order(pose, t, sigma);
         let (bank, flat, found, _, settled) = self.try_together(m, s, &to_bank, t, flown, &memory, rounds)?;
-        let (bank, found, reserve) = match (&self.reserve, corners) {
-            (Some(r), Some(four)) => match r.next(m, pose, t) {
-                Some(point) => {
-                    let (bank, found, log) = self.try_keep_reserve((r, point, four), m, From { state: s, pose, t, sigma: bank, free: memory.free }, &memory, found)?;
-                    (bank, found, if point == Point::Mach5 { [log, memory.reserve[1]] } else { [memory.reserve[0], log] })
-                }
-                None => (bank, found, memory.reserve),
-            },
-            _ => (bank, found, memory.reserve),
+        let mut reserve = memory.reserve.clone();
+        let point = match &self.reserve {
+            Some(r) => self.try_point(r, m, pose, t, memory.clocks, &found)?.map(|point| (r, point)),
+            None => None,
+        };
+        let (bank, found) = match point {
+            Some((r, point)) => {
+                let corners = self.try_corners(r, point, s, m.angles(pose, t).alpha.angle, t, memory.clocks, learned)?;
+                let (bank, found, log) = self.try_keep_reserve((r, point, &corners), m, From { state: s, pose, t, sigma: bank, free: memory.free }, &memory, found)?;
+                reserve[point as usize] = log;
+                (bank, found)
+            }
+            None => (bank, found),
         };
         let sigma = memory.side * bank;
         let pose = m.try_plan_angle(s, to_bank(sigma)?, t, GUIDANCE_PERIOD, &turns(&found.times, sigma))?;
@@ -732,7 +824,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let allowed = flip.state.v.norm() * GUIDANCE_PERIOD;
         let plan = Reversals::try_new(self.corridor.crossrange(&flip.state.r), allowed, MOST_RATIO)?;
         let plan = if self.lateral == Lateral::NeverReverse { Reversals { left: 0, ..plan } } else { plan };
-        let mut memory = Memory { times: Vec::new(), free: 0.0, unsettled: 0, stayed: 0, clamped: (0.0, 0), side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0, reserve: [Log::default(); 2], trim: trim::Log::default() };
+        let mut memory = Memory { times: Vec::new(), free: 0.0, unsettled: 0, stayed: 0, clamped: (0.0, 0), side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0, reserve: Default::default(), clocks: Clocks::default(), trim: trim::Log::default() };
         let mut first_rounds = (0, true);
         if let Planning::Together(_) = self.planning {
             let to_bank = |sigma: f64| first_motion.try_start(&self.start, sigma);
@@ -783,17 +875,20 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             };
             watch.measured(&Measured { t: t0, sideslip: sensed.off.sideslip.to_degrees(), position_error: (seen.r - s.r).norm(), attitude_error: sensed.attitude_error, ..measured });
             let motion = onboard(learned);
-            let above_only = Learned { below: Correction::NONE, ..self.learning.used(learned) };
-            let corners = self.reserve.as_ref().map(|r| CORNERS.map(|c| (r.below)(above_only, c)));
+            if measured.learned {
+                let at_belly = !above && self.reserve.as_ref().is_some_and(|r| angles.alpha.angle == r.belly);
+                let begun = |since: Option<f64>, now: bool| since.or(now.then_some(t0));
+                memory.clocks = Clocks { above: begun(memory.clocks.above, above), belly: begun(memory.clocks.belly, at_belly) };
+            }
             let (order, ordered, next) = match self.planning {
                 Planning::Apart => self.try_command(&motion, &seen, seen_pose, t0, range, memory)?,
-                Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, corners.as_ref())?,
+                Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, self.learning.used(learned))?,
             };
             memory = next;
             given.push(Given { order, ordered, error });
             let mut knots = vec![here];
             if let Some((state, t)) = self.try_cycle(&mut ship, t0, &Given { order, ordered, error }, self.steps, &mut knots, watch)? {
-                return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, reserve: memory.reserve[0], reserve_for_the_change: memory.reserve[1], trim: memory.trim, draws: draws.clone() });
+                return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, reserve: memory.reserve[0].clone(), reserve_for_the_change: memory.reserve[1].clone(), reserve_before_learning: memory.reserve[2].clone(), reserve_to_the_end: memory.reserve[3].clone(), trim: memory.trim, draws: draws.clone() });
             }
             if let Some(nav) = &mut navigator {
                 nav.try_advance(&knots, &sensed.off)?;

@@ -222,9 +222,9 @@ impl ClosedWorld {
         let corridor = Corridor::try_new(&e.start.r, &e.landing)?;
         let onboard = |k: Learned| self.motion(c, self.body(c, c.onboard, k, false), &e.nominal);
         let (world, case) = (self, c.clone());
-        let below = move |k: Learned, below: [f64; 2]| world.motion(&case, world.body(&case, Place { below, ..case.onboard }, k, false), &world.entries.nominal);
+        let bodies = move |k: Learned, above: Option<[f64; 2]>, below: [f64; 2]| world.motion(&case, world.body(&case, Place { above: above.unwrap_or(case.onboard.above), below }, k, false), &world.entries.nominal);
         let reserve = c.rules.reserves()
-            .then(|| Reserve { below: std::rc::Rc::new(below), target: e.landing, grid: GRID, wait: if c.rules.waits() { WAIT } else { 0.0 }, changes_from: Some(c.angles.first).filter(|_| c.rules.waits() && c.angles.belly_below < 5.0), most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
+            .then(|| Reserve { bodies: std::rc::Rc::new(bodies), parts: c.rules.parts(), above_known: c.onboard.above == c.truth.above && c.errors == Errors::None, belly: c.angles.belly, target: e.landing, grid: GRID, wait: if c.rules.waits() { WAIT } else { 0.0 }, changes_from: Some(c.angles.first).filter(|_| c.rules.waits() && c.angles.belly_below < 5.0), most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
         Ok(run(&Mission {
             onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
             truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,
@@ -356,7 +356,8 @@ impl ClosedWorld {
             "reach_without_reversals_m": { "guidance": a.reach_without_reversals[0], "truth": a.reach_without_reversals[1] }, "within_reach_without_reversals": Reach::of(old).name(),
             "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1, "cycles_whose_plan_did_not_settle": a.unsettled, "cycles_that_kept_the_last_bank": a.stayed,
             "plan_reads_first_angle_s": a.clamped.0, "cycles_in_which_the_change_comes_too_late": a.clamped.1,
-            "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held, "reserve": reserve_of(&a.reserve), "reserve_for_the_change": reserve_of(&a.reserve_for_the_change),
+            "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held, "reserve": reserve_of(&a.reserve), "reserve_for_the_change": reserve_of(&a.reserve_for_the_change), "reserve_before_learning": reserve_of(&a.reserve_before_learning), "reserve_to_the_end": reserve_of(&a.reserve_to_the_end),
+            "some_bank_is_safe_at_the_entry": a.reserve_before_learning.first.as_ref().map(|x| x.margin >= 0.0),
             "trim": { "cycles": a.trim.cycles, "cycles_at_the_limit": a.trim.at_the_limit, "least_deg": a.trim.least, "most_deg": a.trim.most, "holding_it": "not shown" },
         })
     }
@@ -364,8 +365,8 @@ impl ClosedWorld {
 
 /// What the reserve for the coefficients under Mach 5 did; null without it.
 fn reserve_of(log: &Log) -> Value {
-    let one = |x: Left| json!({ "margin_m": x.margin, "near_far_of_the_corners_m": x.spans, "way_flown_aside_of_the_target_deg": x.aside });
-    log.first.zip(log.last).map_or(Value::Null, |(first, last)| json!({ "cycles_short": log.short, "cycles_with_another_plan": log.changed, "first": one(first), "last": one(last) }))
+    let one = |x: &Left| json!({ "margin_m": x.margin, "near_far_of_the_corners_m": x.spans, "way_flown_aside_of_the_target_deg": x.aside });
+    log.first.as_ref().zip(log.last.as_ref()).map_or(Value::Null, |(first, last)| json!({ "cycles_short": log.short, "cycles_with_another_plan": log.changed, "cycles_whose_flown_plan_left_too_little": log.below_zero, "first": one(first), "last": one(last) }))
 }
 
 /// Both ends and every whole degree between them: 30 and 60 deg, where the
