@@ -224,7 +224,7 @@ impl ClosedWorld {
         let (world, case) = (self, c.clone());
         let below = move |k: Learned, below: [f64; 2]| world.motion(&case, world.body(&case, Place { below, ..case.onboard }, k, false), &world.entries.nominal);
         let reserve = c.rules.reserves()
-            .then(|| Reserve { below: std::rc::Rc::new(below), target: e.landing, grid: GRID, wait: if c.rules == Rules::Ruling134 { WAIT } else { 0.0 }, most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
+            .then(|| Reserve { below: std::rc::Rc::new(below), target: e.landing, grid: GRID, wait: if c.rules.waits() { WAIT } else { 0.0 }, changes_from: Some(c.angles.first).filter(|_| c.rules.waits() && c.angles.belly_below < 5.0), most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
         Ok(run(&Mission {
             onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
             truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,
@@ -356,7 +356,7 @@ impl ClosedWorld {
             "reach_without_reversals_m": { "guidance": a.reach_without_reversals[0], "truth": a.reach_without_reversals[1] }, "within_reach_without_reversals": Reach::of(old).name(),
             "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1, "cycles_whose_plan_did_not_settle": a.unsettled, "cycles_that_kept_the_last_bank": a.stayed,
             "plan_reads_first_angle_s": a.clamped.0, "cycles_in_which_the_change_comes_too_late": a.clamped.1,
-            "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held, "reserve": reserve_of(&a.reserve),
+            "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held, "reserve": reserve_of(&a.reserve), "reserve_for_the_change": reserve_of(&a.reserve_for_the_change),
             "trim": { "cycles": a.trim.cycles, "cycles_at_the_limit": a.trim.at_the_limit, "least_deg": a.trim.least, "most_deg": a.trim.most, "holding_it": "not shown" },
         })
     }

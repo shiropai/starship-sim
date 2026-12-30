@@ -22,7 +22,6 @@ const MOST_BANK: f64 = 90.0;
 /// ruling 134, section 2, not to be tuned.
 pub const WAIT: f64 = 15.0;
 
-#[derive(Clone)]
 pub struct Reserve<'a, T> {
     /// The motion of the guidance with one of `CORNERS` under Mach 5.
     pub below: Rc<dyn Fn(Learned, [f64; 2]) -> T + 'a>,
@@ -31,6 +30,10 @@ pub struct Reserve<'a, T> {
     pub grid: f64,
     /// [s]
     pub wait: f64,
+    /// The first angle of attack [deg] of a programme that changes it under Mach 5:
+    /// until then only the coefficients at that angle can be measured, so a second
+    /// reserve is kept for the change (ruling 134, section 3).
+    pub changes_from: Option<f64>,
     /// Always the bank that leaves the most instead of the nearest that leaves enough:
     /// a variant for the supervisor, in no batch.
     pub most: bool,
@@ -38,25 +41,25 @@ pub struct Reserve<'a, T> {
     pub backwards: bool,
 }
 
-/// What a plan leaves for the four corners, along the way flown at Mach 5.
+/// What a plan leaves for the four corners, along the way flown at the point.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Left {
     /// The least of the four, negative when the target is out of reach of one [m].
     pub margin: f64,
     /// Nearest and farthest end of each corner, seen from the target [m].
     pub spans: [[f64; 2]; 4],
-    /// Between the way flown at Mach 5 and that to the target [deg].
+    /// Between the way flown there and that to the target [deg].
     pub aside: f64,
 }
 
 /// What the reserve did in a flight.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Log {
-    /// Cycles above Mach 5 whose own plan left too little, and those of them that
+    /// Cycles before the point whose own plan left too little, and those of them that
     /// flew another plan.
     pub short: u32,
     pub changed: u32,
-    /// The plan flown in the first and in the last cycle above Mach 5.
+    /// The plan flown in the first and in the last cycle before the point.
     pub first: Option<Left>,
     pub last: Option<Left>,
 }
@@ -72,8 +75,39 @@ pub fn margin(spans: &[[f64; 2]; 4]) -> f64 {
     spans.iter().map(|[near, far]| (-near).min(*far)).fold(f64::INFINITY, f64::min)
 }
 
+/// Written out: the derived one would ask `T: Clone`.
+impl<T> Clone for Reserve<'_, T> {
+    fn clone(&self) -> Self {
+        Self { below: self.below.clone(), ..*self }
+    }
+}
+
+/// Where a reserve is measured from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Point {
+    Mach5,
+    Change,
+}
+
 impl<T: Motion> Reserve<'_, T> {
-    /// From the point `(t, s, pose)` where a plan passes Mach 5: every corner,
+    /// What is still to come at `pose`, if anything a reserve is for.
+    pub fn next(&self, m: &T, pose: T::Pose, t: f64) -> Option<Point> {
+        if m.angles(pose, t).above {
+            return Some(Point::Mach5);
+        }
+        self.changes_from.filter(|_| !self.passed(Point::Change, m, pose, t)).map(|_| Point::Change)
+    }
+
+    /// Whether a flight is past `point` at `pose`.
+    pub fn passed(&self, point: Point, m: &T, pose: T::Pose, t: f64) -> bool {
+        let a = m.angles(pose, t);
+        match point {
+            Point::Mach5 => !a.above,
+            Point::Change => !a.above && self.changes_from.is_some_and(|first| a.alpha.angle != first || a.alpha.acceleration != 0.0),
+        }
+    }
+
+    /// From the point `(t, s, pose)` where a plan passes a `Point`: every corner,
     /// first for `wait` with the orders of the plan, then at 0 and 90 deg of bank on
     /// `side`, without reversals.
     pub fn try_left(&self, corners: &[T; 4], side: f64, (t, s, pose): (f64, &State3, T::Pose)) -> Result<Left, InputError> {

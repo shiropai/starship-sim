@@ -947,7 +947,7 @@ fn seen_cases_with_the_new_rules() {
         let share = r["distance_m"].as_f64().unwrap_or(f64::NAN) / r["allowed_m"].as_f64().unwrap_or(f64::NAN);
         println!("{} {share:.3} reach {} {} arrives {} errors {} {} m, {:.0} s {}", c.number, r["within_reach"], r["within_reach_flown"], r["steady_flights_flown"]["one_arrives"],
             row["along"]["largest_attitude_error_while_learning_deg"], row["along"]["largest_position_error_m"], begun.elapsed().as_secs_f64(), row["error"]);
-        println!("   {} {} {:?} along {} across {} reserve {} trim {}", c.number, c.angles.belly, (c.angles.first, c.angles.belly_below), r["along_m"], r["across_m"], r["reserve"], r["trim"]);
+        println!("   {} {} {:?} along {} across {} reserve {} trim {} change {}", c.number, c.angles.belly, (c.angles.first, c.angles.belly_below), r["along_m"], r["across_m"], r["reserve"], r["trim"], r["reserve_for_the_change"]);
     });
 }
 
@@ -1288,4 +1288,32 @@ fn without_the_wait_the_reserve_is_that_of_before() {
     let a = world().try_fly(&Case { errors: Errors::None, rules: Rules::Ruling130, ..world().development()[1584].clone() }, &mut ()).unwrap();
     assert_eq!((a.reserve.short, a.t.to_bits()), (579, 0x4094_d26d_2e3b_035e));
     assert_eq!(a.state.r.map(f64::to_bits), Vector3::new(0xc13a_e2c9_1689_10e9, 0x4155_fec4_a90d_2642, 0xc13f_adca_31af_f692));
+}
+
+/// Ruling 134, section 3: where the four corners reach together from the change at
+/// Mach 1.2 on, as the supervisor's own program gives it [km], within 0.1.
+#[test]
+fn the_common_range_from_the_change_is_that_of_the_ruling() {
+    let all = world().development();
+    let table = [((38.0, 62.5), [1.9, 6.9]), ((64.0, 62.5), [3.6, 6.9]), ((38.0, 90.0), [-4.2, -1.5]), ((64.0, 90.0), [-2.3, -1.4])];
+    let mut off = Vec::new();
+    let truths = [[0.5, 0.5]].into_iter().chain(entry_closed_reserve::CORNERS);
+    let truths: Vec<[f64; 2]> = truths.collect();
+    for ((first, belly), expected) in table {
+        let of: Vec<Case> = (0..100).map(|i| all[2 * i].clone()).filter(|c| (c.angles.first, c.angles.belly, c.angles.belly_below) == (first, belly, 1.2)).collect();
+        assert_eq!(of.len(), 10);
+        let range = std::sync::Mutex::new((0, [f64::INFINITY, f64::NEG_INFINITY]));
+        across(&of, |c| {
+            for (upper, bank, below) in [0.0, 0.5, 1.0].into_iter().flat_map(|u| [0.0f64, 45.0, 90.0].into_iter().map(move |b| (u, b))).flat_map(|(u, b)| truths.iter().map(move |t| (u, b, *t))) {
+                let c = Case { truth: Place { above: [upper; 2], below }, rules: Rules::Ruling134, ..known(c) };
+                let km = world().with_mission(&c, |m| m.try_common_from_the_change(bank.to_radians())).unwrap().unwrap() / 1e3;
+                let mut r = range.lock().unwrap();
+                *r = (r.0 + 1, [r.1[0].min(km), r.1[1].max(km)]);
+            }
+        });
+        let (count, found) = *range.lock().unwrap();
+        println!("{first} {belly}: {count} {found:.2?} {expected:?}");
+        off.push((count, (0..2).map(|i| (found[i] - expected[i]).abs()).fold(0.0, f64::max)));
+    }
+    assert!(off.iter().all(|x| x.0 == 450 && x.1 <= 0.1), "{off:?}");
 }

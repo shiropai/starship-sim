@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rules: [most]
+        rules: ['134', trim]
         part: [0, 1, 2, 3, 4]
     env:
       C136_RULES: ${{ matrix.rules }}
