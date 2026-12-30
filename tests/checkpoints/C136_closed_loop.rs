@@ -1359,30 +1359,53 @@ fn without_change_with_mach() -> ClosedWorld {
     w
 }
 
-/// Ruling 135, section 2: without sensor errors and with the truth at the ends of the
-/// table, a flight that never went on with too little left ends within the allowed
-/// distance along the way it flies. What it misses to the side is only listed.
+/// Ruling 136, section 3 item 1: with tables that do not change with Mach number the
+/// reserve under Mach 5 changes none of eight flights, bit for bit.
+#[test]
+#[ignore = "flights"]
+fn the_reserve_under_mach_5_does_nothing_without_a_change_with_mach() {
+    let (flat, all) = (without_change_with_mach(), world().development());
+    let cases: Vec<Case> = [1540usize, 1092, 1456, 728].iter().flat_map(|n| {
+        let c = Case { errors: Errors::None, ..all[*n].clone() };
+        [c.clone(), Case { truth: c.onboard, ..c }]
+    }).collect();
+    let bad = std::sync::atomic::AtomicUsize::new(0);
+    across(&cases, |c| {
+        let [a, b] = [false, true].map(|to_the_end| flat.try_fly(&Case { rules: Rules::Partly(entry_closed_reserve::Parts { to_the_end, ..Default::default() }), ..c.clone() }, &mut ()).unwrap());
+        let (same, e) = (a.t.to_bits() == b.t.to_bits() && a.state.r == b.state.r && a.state.v == b.state.v, &b.reserve_to_the_end);
+        println!("FLAT {} guidance knows {} same {same} short {} changed {} off {} verified {}", c.number, c.truth == c.onboard, e.short, e.changed, e.off, e.verified);
+        bad.fetch_add(usize::from(!same), std::sync::atomic::Ordering::Relaxed);
+    });
+    assert_eq!(bad.into_inner(), 0);
+}
+
+/// Ruling 136, section 3 items 2 and 3: without sensor errors and with the truth at the
+/// ends of the table, what the reserve under Mach 5 calls within reach is so with the
+/// real coefficients, and no flight misses to the side because of it.
 #[test]
 #[ignore = "flights: C136_PART of C136_PARTS"]
-fn enough_left_in_every_cycle_arrives_along() {
+fn enough_left_under_mach_5_is_true() {
     let number = |name: &str| from_environment(name).parse::<usize>().unwrap();
     let (part, parts) = (number("C136_PART"), number("C136_PARTS"));
-    let all = world().development();
     let ends = entry_closed_reserve::CORNERS;
-    let cases: Vec<Case> = ten().into_iter().map(|c| all[c.number].clone()).flat_map(|c| ends.iter().flat_map(|above| ends.iter().map(move |below| (*above, *below))).map(move |(above, below)| Case { truth: Place { above, below }, errors: Errors::None, rules: Rules::Ruling135, ..c.clone() }).collect::<Vec<_>>()).collect();
-    let cases: Vec<Case> = cases.into_iter().enumerate().filter(|(i, _)| i % parts == part).map(|(_, c)| c).collect();
-    let bad = std::sync::Mutex::new(Vec::new());
+    let truths: Vec<Place> = ends.iter().flat_map(|above| ends.iter().map(move |below| Place { above: *above, below: *below })).collect();
+    let all: Vec<Case> = ten().iter().flat_map(|c| truths.iter().map(move |truth| Case { truth: *truth, errors: Errors::None, rules: Rules::Ruling135, ..c.clone() })).collect();
+    let cases: Vec<Case> = all.into_iter().enumerate().filter(|(i, _)| i % parts == part).map(|(_, c)| c).collect();
+    let (bad, verified) = (std::sync::Mutex::new(Vec::new()), std::sync::atomic::AtomicU32::new(0));
     across(&cases, |c| {
-        let a = world().try_fly(c, &mut ()).unwrap();
-        let r = world().arrival(&a);
-        let short: Vec<u32> = [&a.reserve_before_learning, &a.reserve, &a.reserve_for_the_change, &a.reserve_to_the_end].map(|x| x.below_zero).to_vec();
-        let [along, across] = ["along_m", "across_m"].map(|k| r[k].as_f64().unwrap() / a.allowed);
-        let row = format!("CHECK {} {:?} {:?} {:?} reach {} too little in {short:?} along {along:.2} across {across:.2}", c.number, (c.angles.first, c.angles.belly, c.angles.belly_below), c.truth.above, c.truth.below, r["within_reach"]);
+        let on = world().try_fly(c, &mut ()).unwrap();
+        let off = world().try_fly(&Case { rules: Rules::Partly(entry_closed_reserve::Parts { to_the_end: false, ..c.rules.parts() }), ..c.clone() }, &mut ()).unwrap();
+        let [now, before] = [&on, &off].map(|a| ["along_m", "across_m"].map(|k| world().arrival(a)[k].as_f64().unwrap() / a.allowed));
+        let e = &on.reserve_to_the_end;
+        let outside = e.worst / on.allowed;
+        let row = format!("CHECK {} {:?} {:?} {:?} verified {} worst {outside:.2} off {} short {} below zero {} along {:.2} -> {:.2} across {:.2} -> {:.2}", c.number, (c.angles.first, c.angles.belly, c.angles.belly_below), c.truth.above, c.truth.below, e.verified, e.off, e.short, e.below_zero, before[0], now[0], before[1], now[1]);
         println!("{row}");
-        if short.iter().all(|x| *x == 0) && along.abs() > 1.0 {
+        verified.fetch_add(e.verified, std::sync::atomic::Ordering::Relaxed);
+        if outside > 1.0 || (before[1].abs() <= 1.0 && now[1].abs() > 1.0) {
             bad.lock().unwrap().push(row);
         }
     });
-    let bad = bad.into_inner().unwrap();
-    assert!(bad.is_empty(), "{bad:#?}");
+    let (bad, verified) = (bad.into_inner().unwrap(), verified.into_inner());
+    println!("CHECK cycles verified {verified}, flights that fail {}", bad.len());
+    assert!(verified > 0 && bad.is_empty(), "{bad:#?}");
 }

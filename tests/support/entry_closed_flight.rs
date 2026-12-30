@@ -551,7 +551,10 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     /// What a plan leaves: its bank [rad] with the reversals `times`, as predicted from `now` on.
-    fn try_left(&self, r: &Reserve<T>, point: Point, corners: &[T], (m, now): (&T, f64), memory: &Memory, (bank, flown, times): (f64, &Prediction<T::Pose>, &[f64])) -> Result<Left, InputError> {
+    fn try_left<'m>(&self, r: &Reserve<T>, point: Point, corners: impl IntoIterator<Item = &'m T>, (m, now): (&T, f64), memory: &Memory, (bank, flown, times): (f64, &Prediction<T::Pose>, &[f64])) -> Result<Left, InputError>
+    where
+        T: 'm,
+    {
         let there = |(t, s, pose): &&(f64, State3, T::Pose)| -> Result<bool, InputError> {
             let a = m.angles(*pose, *t);
             Ok(match point {
@@ -575,13 +578,13 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             _ => r.wait,
         };
         if !r.parts.reversals {
-            return r.try_left_with(corners, &Start { t: *t, s, pose: *pose, sigma: memory.side, times: &[], wait });
+            return r.try_left_with(corners, &Start { t: *t, s, pose: *pose, sigma: memory.side, times: &[], wait, middle: point == Point::Now });
         }
         let past = times.partition_point(|x| x < t);
         let side = if past % 2 == 0 { memory.side } else { -memory.side };
         // under Mach 5 a change that begins while the plan waits is not ordered yet
         let pose = if point == Point::Now { m.try_plan_angle(s, *pose, *t, wait, &turns(&times[past..], side * bank))? } else { *pose };
-        r.try_left_with(corners, &Start { t: *t, s, pose, sigma: side * bank, times: &times[past..], wait })
+        r.try_left_with(corners, &Start { t: *t, s, pose, sigma: side * bank, times: &times[past..], wait, middle: point == Point::Now })
     }
 
     /// Method of the reserve, section 2.2, before a `Point` only. `own` is the plan without
@@ -597,9 +600,23 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             let sigma = memory.side * bank;
             m.try_predict_turns(s, m.try_order(pose, t, sigma)?, t, &turns(times, sigma))
         };
+        let verified = |log: Log, bank: f64, plan: &Times<T::Pose>| -> Result<Log, InputError> {
+            if point != Point::Now || !r.verify || log.last.as_ref().is_none_or(|x| x.margin < 0.0) {
+                return Ok(log);
+            }
+            let real = self.try_left(r, point, [&self.truth], (m, t), memory, (bank, &plan.flown, &plan.times))?;
+            Ok(Log { verified: log.verified + 1, worst: log.worst.max(-real.margin), ..log })
+        };
+        if point == Point::Now {
+            let alone = self.try_left(r, point, [m], (m, t), memory, (bank, &own.flown, &own.times))?;
+            if alone.margin < 0.0 || !alone.upright_is_farther {
+                return Ok((bank, own, Log { off: log.off + 1, ..log }));
+            }
+        }
         let left = of(bank, &own.flown, &own.times)?;
         if left.margin >= 0.0 && !r.most {
-            return Ok((bank, own, log.with(left, false, false)));
+            let log = verified(log.with(left, false, false), bank, &own)?;
+            return Ok((bank, own, log));
         }
         let (own_times, short) = (own.times.clone(), left.margin < 0.0);
         let mut best = (bank, left, own);
@@ -607,9 +624,11 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             let flown = fly(last, &memory.times)?;
             let left = of(last, &flown, &memory.times)?;
             if left.margin >= 0.0 && !r.most {
-                return Ok((last, Times { times: memory.times.clone(), plan: None, flown }, log.with(left, true, last != bank)));
+                let plan = Times { times: memory.times.clone(), plan: None, flown };
+                let log = verified(log.with(left, true, last != bank), last, &plan)?;
+                return Ok((last, plan, log));
             }
-            if left.margin >= best.1.margin {
+            if left.margin >= best.1.margin && point != Point::Now {
                 best = (last, left, Times { times: memory.times.clone(), plan: None, flown });
             }
         }
@@ -618,10 +637,12 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let sigma = memory.side * chosen;
         let new = self.try_reversals(m, s, m.try_order(pose, t, sigma)?, t, sigma, memory, &own_times)?;
         let left = of(chosen, &new.flown, &new.times)?;
-        if left.margin > best.1.margin {
+        // under Mach 5 too little time is left to win the crossrange back at 0 deg
+        if left.margin > best.1.margin && (point != Point::Now || left.margin >= 0.0) {
             best = (chosen, left, new);
         }
-        Ok((best.0, best.2, log.with(best.1, short, best.0 != bank)))
+        let log = verified(log.with(best.1, short, best.0 != bank), best.0, &best.2)?;
+        Ok((best.0, best.2, log))
     }
 
     /// The pose with the trim of this cycle (method, section 3.2): of the ends at 0 and

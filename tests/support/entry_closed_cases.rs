@@ -224,7 +224,7 @@ impl ClosedWorld {
         let (world, case) = (self, c.clone());
         let bodies = move |k: Learned, above: Option<[f64; 2]>, below: [f64; 2]| world.motion(&case, world.body(&case, Place { above: above.unwrap_or(case.onboard.above), below }, k, false), &world.entries.nominal);
         let reserve = c.rules.reserves()
-            .then(|| Reserve { bodies: std::rc::Rc::new(bodies), parts: c.rules.parts(), above_known: c.onboard.above == c.truth.above && c.errors == Errors::None, belly: c.angles.belly, target: e.landing, grid: GRID, wait: if c.rules.waits() { WAIT } else { 0.0 }, changes_from: Some(c.angles.first).filter(|_| c.rules.waits() && c.angles.belly_below < 5.0), most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
+            .then(|| Reserve { bodies: std::rc::Rc::new(bodies), parts: c.rules.parts(), verify: c.errors == Errors::None, above_known: c.onboard.above == c.truth.above && c.errors == Errors::None, belly: c.angles.belly, target: e.landing, grid: GRID, wait: if c.rules.waits() { WAIT } else { 0.0 }, changes_from: Some(c.angles.first).filter(|_| c.rules.waits() && c.angles.belly_below < 5.0), most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
         Ok(run(&Mission {
             onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
             truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,
