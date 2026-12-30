@@ -60,11 +60,13 @@ impl AttitudeFlight {
         let axial = thrust - setup.ascent.stage.try_axial_force(&air)?;
         let alpha = super::angle_of_attack(&(Self::rotation(s).transpose() * air.velocity_eci));
         let mach = speed / air.at.speed_of_sound;
+        let Some((_, extra)) = self.try_offset(mach, &alpha)? else { return Ok(None) };
+        let side = self.offset_side(&extra, centre);
         let mut out = Vec::with_capacity(2);
         for k in 0..2 {
-            let at = |side: f64| -> Result<Option<Pair>, InputError> {
-                let read = self.try_aero_at(mach, &(alpha + unit(k) * (side * ALPHA_STEP)), centre)?;
-                Ok(read.map(|f| [f.force[k] * scale, f.about(centre)[k] * scale]))
+            let at = |end: f64| -> Result<Option<Pair>, InputError> {
+                let read = self.try_offset(mach, &(alpha + unit(k) * (end * ALPHA_STEP)))?;
+                Ok(read.map(|(plain, extra)| super::on_side(plain, extra, side)).map(|f| [f.force[k] * scale, f.about(centre)[k] * scale]))
             };
             let (Some(up), Some(down)) = (at(1.0)?, at(-1.0)?) else { return Ok(None) };
             let [normal_force, aero_moment] = slope(up, down, ALPHA_STEP.to_radians());

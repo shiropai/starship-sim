@@ -18,7 +18,12 @@
 //!     Mach 0.3, at the largest dynamic pressure and on both sides of the cutoff; the
 //!     angle and the offset lie in the plane that is asked for; at every one of the
 //!     96 ends the turning is damped, or driven, and never neither, so that no pole of the attitude alone lies on
-//!     the imaginary axis, where the Nyquist count refuses.
+//!     the imaginary axis, where the Nyquist count refuses;
+//!  6. ruling 133: where the force of the body passes the centre of mass the offset
+//!     changes its side, which is our choice of the worst; on both sides of that
+//!     angle, for both signs, the slopes are those of the table with one side kept,
+//!     within 1e-6. The first formal run (52640685314) gave every cell the score 0 at
+//!     one such place.
 //! NOT covered: margins of Starship.
 
 #[path = "../support/ascent_cases.rs"]
@@ -259,6 +264,55 @@ fn everything_of_starship_is_listed() {
     // every corner of the masses and the pivot
     let corners: std::collections::BTreeSet<String> = (0..8).map(|i| all.setup(&all.at(i << 5))).map(|s| format!("{:?} {:?} {}", s.truth.mass.centre.values, s.truth.mass.across.values, s.truth.gimbal.pivot)).collect();
     assert_eq!(corners.len(), 8);
+}
+
+/// Slopes only. No margin is computed.
+#[test]
+fn a_slope_keeps_one_side_of_the_offset() {
+    let all = Combinations::try_load(2.0, &[]).unwrap();
+    let (step, mut seen) = (0.01, 0);
+    // both signs of the offset, in the yaw plane, of the place that stopped the run
+    for member in [429usize, 429 ^ 8] {
+        let c = all.at(member);
+        let (s, k) = (all.setup(&c), c.plane());
+        let mut f = all.flight(&c).unwrap();
+        for m in all.moments(&c).iter().filter(|m| (2.6..3.0).contains(&m.mach)) {
+            let table = &s.truth.aero.main;
+            ascent_looks::try_planes_at(&mut f, m, 10.1, k).unwrap().unwrap();
+            let centre = s.truth.mass.centre.try_eval(&[f.propellant()]).unwrap().unwrap();
+            let ahead = |a: f64| table.body_station.try_eval(&[m.mach, a]).unwrap().unwrap() - centre;
+            let (mut low, mut high) = (7.6, 12.4);
+            if ahead(low) * ahead(high) > 0.0 {
+                continue;
+            }
+            for _ in 0..60 {
+                let middle = 0.5 * (low + high);
+                if ahead(low) * ahead(middle) > 0.0 { low = middle } else { high = middle }
+            }
+            // not across a node of the table
+            if (low - 10.0).abs() < 0.05 {
+                continue;
+            }
+            for angle in [low - 0.5 * step, low + 0.5 * step] {
+                let plane = ascent_looks::try_planes_at(&mut f, m, angle, k).unwrap().unwrap()[k];
+                let cycle = f.try_cycle_step().unwrap().unwrap();
+                let (scale, turned) = (cycle.dynamic_pressure * s.ascent.stage.reference_area, 2.0 * f64::to_radians(step));
+                let read = |a: f64| {
+                    let mut alpha = cycle.alpha;
+                    alpha[k] += a;
+                    s.truth.aero.try_eval(cycle.mach, &alpha, &Default::default()).unwrap().unwrap()
+                };
+                let (up, down) = (read(step), read(-step));
+                let offset = s.truth.aero_offset[k] * ahead(angle).signum() * (ahead(angle + step) - ahead(angle - step));
+                let force = scale * (up.force[k] - down.force[k]) / turned;
+                let moment = scale * (up.about(centre)[k] - down.about(centre)[k] + offset) / turned;
+                assert!((plane.normal_force / force - 1.0).abs() < 1e-6, "{plane:?} {force}");
+                assert!((plane.aero_moment - moment).abs() < 1e-6 * plane.normal_force.abs() * 124.0, "{plane:?} {moment}");
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen >= 8, "{seen}");
 }
 
 /// `try_harden` with every place opened once: to open one of Starship takes a quarter

@@ -346,6 +346,10 @@ impl Setup {
     }
 }
 
+fn on_side(plain: NormalForce, extra: Option<NormalForce>, side: f64) -> NormalForce {
+    extra.map_or(plain, |x| NormalForce { force: plain.force + x.force * side, moment: plain.moment + x.moment * side, ..plain })
+}
+
 /// Angle of attack [deg] (pitch, yaw) of a stream with these body components.
 fn angle_of_attack(v: &Vector3<f64>) -> Vector2<f64> {
     let across = Vector2::new(-v.y, -v.z);
@@ -462,15 +466,26 @@ impl AttitudeFlight {
     }
 
     fn try_aero_at(&self, mach: f64, alpha: &Vector2<f64>, centre: f64) -> Result<Option<NormalForce>, InputError> {
+        Ok(self.try_offset(mach, alpha)?.map(|(plain, extra)| on_side(plain, extra, self.offset_side(&extra, centre))))
+    }
+
+    /// The side on which the offset turns the vehicle the way it points itself, 1 or -1.
+    /// It changes where the force of the body passes the centre of mass, and the force
+    /// then jumps by twice the offset. That is our choice of the worst, no property of
+    /// the air: a slope is taken with one side at both ends (ruling 133).
+    fn offset_side(&self, extra: &Option<NormalForce>, centre: f64) -> f64 {
+        if extra.is_some_and(|x| x.about(centre).dot(&self.setup.truth.aero_offset) < 0.0) { -1.0 } else { 1.0 }
+    }
+
+    /// Without the constant offset of the body, and what the offset adds, if there is one.
+    fn try_offset(&self, mach: f64, alpha: &Vector2<f64>) -> Result<Option<(NormalForce, Option<NormalForce>)>, InputError> {
         let truth = &self.setup.truth;
         let Some(plain) = truth.aero.try_eval(mach, alpha, &Vector2::zeros())? else { return Ok(None) };
         if truth.aero_offset == Vector2::zeros() {
-            return Ok(Some(plain));
+            return Ok(Some((plain, None)));
         }
         let Some(with) = truth.aero.try_eval(mach, alpha, &truth.aero_offset)? else { return Ok(None) };
-        let extra = NormalForce { force: with.force - plain.force, moment: with.moment - plain.moment, ..plain };
-        let side = if extra.about(centre).dot(&truth.aero_offset) < 0.0 { -1.0 } else { 1.0 };
-        Ok(Some(NormalForce { force: plain.force + extra.force * side, moment: plain.moment + extra.moment * side, ..plain }))
+        Ok(Some((plain, Some(NormalForce { force: with.force - plain.force, moment: with.moment - plain.moment, ..plain }))))
     }
 
     /// Moments that act without any deflection, and the moment per radian of it.
