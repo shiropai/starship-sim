@@ -601,7 +601,7 @@ fn the_new_batches_are_those_of_ruling_127() {
     assert!(opposite.len() == 800 && opposite.iter().enumerate().all(|(i, c)| c.number == 1_800 + i));
     assert!(opposite.iter().all(|c| (0..2).all(|k| c.truth.above[k] + c.truth.below[k] == 1.0 && c.truth.above[k].fract() == 0.0)));
     let [judged, reported] = entry_closed_batch::after_ruling_127(w);
-    assert_eq!([judged.len(), reported.len()], [328 + 114 + 266 + 89, 4 * (164 + 89)]);
+    assert_eq!([judged.len(), reported.len()], [328 + 81 + 132 + 266 + 89, 4 * (164 + 89)]);
     let keys: std::collections::BTreeSet<_> = judged.iter().chain(&reported).map(|(set, c)| (set.clone(), c.number)).collect();
     assert_eq!(keys.len(), judged.len() + reported.len());
     assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == Rules::Ruling134 && x.1.limit == JUDGED));
@@ -611,13 +611,15 @@ fn the_new_batches_are_those_of_ruling_127() {
     assert_eq!(again.into_iter().collect::<Vec<_>>(), [5, 60, 159, 412, 467, 566, 819, 874, 973, 1226, 1281, 1380, 1633, 1688, 1787]);
     let numbers = |set: &str| judged.iter().filter(|x| x.0 == set).map(|x| x.1.number).collect::<Vec<_>>();
     let more = numbers("new: more of the product");
-    assert!(more.len() == 114 && more.iter().all(|n| n % 11 == 8));
+    assert!(more.len() == 81 && more.iter().all(|n| n % 11 == 8));
     let again: Vec<usize> = more.iter().copied().filter(|n| seen.contains(n)).collect();
-    assert_eq!(again, [85, 338, 393, 492, 745, 800, 899, 1152, 1207, 1306, 1559, 1713]);
-    // seven programmes are the product's (ruling 130, section 10)
+    assert_eq!(again, [85, 393, 492, 745, 800, 1152, 1713]);
+    let more = numbers("new: more opposite of the product");
+    assert!(more.len() == 132 && more.iter().all(|n| (n - 1_803) % 3 == 0));
+    // five programmes are the product's (ruling 134, section 7)
     let product: Vec<bool> = (0..10).map(|p| entry_closed_batch::of_the_product(&w.development()[2 * p])).collect();
-    assert_eq!(product, [true, false, true, true, true, false, true, false, true, true]);
-    assert_eq!(["new: table", "new: more of the product", "new: opposite"].map(|s| judged.iter().filter(|x| x.0 == s && entry_closed_batch::of_the_product(&x.1)).count()), [116, 114, 185]);
+    assert_eq!(product, [true, false, true, false, true, false, true, false, true, false]);
+    assert_eq!(["new: table", "new: more of the product", "new: opposite", "new: more opposite of the product"].map(|s| judged.iter().filter(|x| x.0 == s && entry_closed_batch::of_the_product(&x.1)).count()), [82, 81, 133, 132]);
     assert_eq!(numbers("new: table"), (5..1_800).step_by(11).collect::<Vec<_>>());
     assert_eq!(numbers("new: table, half step"), numbers("new: table"));
     assert_eq!(numbers("new: opposite"), (1_802..2_600).step_by(3).collect::<Vec<_>>());
