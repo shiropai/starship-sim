@@ -7,6 +7,7 @@ use super::entry_c50::{yaml, ENV};
 use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS, Rules};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_closed_nav::{fastest, Navigation, Outage, Unit, ATTITUDE, ATTITUDE_REPORT_ONLY};
+use super::entry_closed_trim::MOST;
 use super::entry_closed_reserve::{Left, Log, Reserve, GRID};
 use super::entry_given::{json as file, Angles, BASE_PRESSURE};
 use super::entry_given_cases::{Entries, Reach};
@@ -222,7 +223,7 @@ impl ClosedWorld {
         let onboard = |k: Learned| self.motion(c, self.body(c, c.onboard, k, false), &e.nominal);
         let (world, case) = (self, c.clone());
         let below = move |k: Learned, below: [f64; 2]| world.motion(&case, world.body(&case, Place { below, ..case.onboard }, k, false), &world.entries.nominal);
-        let reserve = matches!(c.rules, Rules::Ruling130 | Rules::ReserveMost | Rules::ReserveBackwards)
+        let reserve = c.rules.reserves()
             .then(|| Reserve { below: std::rc::Rc::new(below), target: e.landing, grid: GRID, most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
         Ok(run(&Mission {
             onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
@@ -268,16 +269,20 @@ impl ClosedWorld {
         let flown = self.with_mission(c, |m| {
             let a = m.try_fly_given(&mut seen, &mut Draws::new(m.seed, false), &m.sensors, &mut given)?;
             let errors: Vec<AttitudeError> = given.iter().map(|g| g.error).collect();
-            let reach = m.try_reach_flown(&errors, a.allowed)?;
+            let plain = m.try_reach_flown(0.0, &errors, a.allowed)?;
+            // what the trim adds counts as within reach (ruling 129, method section 3.4)
+            let trims: Vec<f64> = if c.rules.trims().is_some() { vec![-MOST, MOST] } else { Vec::new() };
+            let reach = trims.iter().try_fold(plain, |r, by| m.try_reach_flown(*by, &errors, a.allowed).map(|x| [r[0].min(x[0]), r[1].max(x[1])]))?;
             let mut result = self.arrival(&a);
             let target = m.corridor.along(&self.entries.landing);
             let gap = (reach[0] - target).max(target - reach[1]).max(0.0);
             let now = Reach::of([result["gap_m"]["guidance"].as_f64().unwrap(), gap]).name();
             result["reach_flown_m"] = json!(reach);
+            result["reach_flown_without_trim_m"] = json!(plain);
             result["gap_flown_m"] = json!(gap);
             result["within_reach_flown"] = json!(now);
             if result["within_reach"] == "yes" && now != "yes" {
-                let far = (0..=18).map(|i| 5.0 * f64::from(i)).map(|deg| m.try_steady_flown(deg.to_radians(), &errors, a.allowed).map(|s| (deg, self.away(&s)))).collect::<Result<Vec<_>, _>>()?;
+                let far = (0..=18).map(|i| 5.0 * f64::from(i)).map(|deg| m.try_steady_flown(deg.to_radians(), 0.0, &errors, a.allowed).map(|s| (deg, self.away(&s)))).collect::<Result<Vec<_>, _>>()?;
                 result["steady_flights_flown"] = json!({ "one_arrives": far.iter().any(|x| x.1 < a.allowed), "bank_deg_and_distance_m": far });
             }
             Ok::<_, InputError>(result)
@@ -352,6 +357,7 @@ impl ClosedWorld {
             "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1, "cycles_whose_plan_did_not_settle": a.unsettled, "cycles_that_kept_the_last_bank": a.stayed,
             "plan_reads_first_angle_s": a.clamped.0, "cycles_in_which_the_change_comes_too_late": a.clamped.1,
             "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held, "reserve": reserve_of(&a.reserve),
+            "trim": { "cycles": a.trim.cycles, "cycles_at_the_limit": a.trim.at_the_limit, "least_deg": a.trim.least, "most_deg": a.trim.most, "holding_it": "not shown" },
         })
     }
 }

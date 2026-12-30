@@ -48,6 +48,8 @@ mod entry_closed_flight;
 mod entry_closed_moment;
 #[path = "../support/entry_closed_reserve.rs"]
 mod entry_closed_reserve;
+#[path = "../support/entry_closed_trim.rs"]
+mod entry_closed_trim;
 #[path = "../support/entry_closed_nav.rs"]
 mod entry_closed_nav;
 #[path = "../support/entry_given.rs"]
@@ -581,8 +583,8 @@ fn the_reach_with_errors_is_the_old_one_without() {
     let c = w.development()[704].clone();
     w.with_mission(&c, |m| {
         let a = m.try_fly(&mut ()).unwrap();
-        let none = m.try_reach_flown(&[AttitudeError::default()], a.allowed).unwrap();
-        let some = m.try_reach_flown(&[AttitudeError { alpha: 1.0, bank: 0.0 }], a.allowed).unwrap();
+        let none = m.try_reach_flown(0.0, &[AttitudeError::default()], a.allowed).unwrap();
+        let some = m.try_reach_flown(0.0, &[AttitudeError { alpha: 1.0, bank: 0.0 }], a.allowed).unwrap();
         println!("old {:?}, flown {none:?}, with 1 deg {some:?}, allowed {}", a.reach_truth, a.allowed);
         for i in 0..2 {
             assert!((none[i] - a.reach_truth[i]).abs() < 0.1 * a.allowed);
@@ -862,6 +864,40 @@ fn the_reserve_finds_the_nearest_bank_or_the_best() {
     }
 }
 
+/// The trim is 0 while the bank reaches the target; else it brings the nearer end
+/// there, or goes to the limit that ends nearest.
+#[test]
+fn the_trim_brings_the_nearer_end_to_the_target() {
+    // 90 deg of bank ends 10 km short of 0; a degree less carries 1 km farther
+    let find = |target: f64| entry_closed_trim::try_by(&|by, bank| Ok(100.0 - by - 10.0 * bank / core::f64::consts::FRAC_PI_2 - target)).unwrap();
+    assert_eq!([find(95.0), find(100.0), find(90.0)], [0.0; 3]);
+    for (target, by) in [(101.0, -1.0), (102.9, -2.9), (110.0, -3.0), (88.5, 1.5), (80.0, 3.0)] {
+        assert!((find(target) - by).abs() <= 0.01, "{target}: {}", find(target));
+    }
+}
+
+/// Orders stay within 3 deg and the table, and only under Mach 5 after the change.
+#[test]
+fn the_trim_stays_within_its_limits() {
+    let first = world().tables.belly.first_angle();
+    println!("the lower table begins at {first}");
+    for (number, rules) in [(99, Rules::Trimmed), (781, Rules::Trimmed)] {
+        let c = Case { errors: Errors::None, rules, ..world().development()[number].clone() };
+        let mut kept = Kept::default();
+        let a = world().try_fly(&c, &mut kept).unwrap();
+        println!("{number} {:?} {:?} errors none, {:.0} m", c.angles, a.trim, world().arrival(&a)["distance_m"].as_f64().unwrap());
+        let (low, high) = ((c.angles.belly - 3.0).max(first), (c.angles.belly + 3.0).min(90.0));
+        let mut there = false;
+        for s in &kept.seen {
+            let alpha = s.angles.alpha;
+            there |= !s.angles.above && alpha.angle == c.angles.belly;
+            assert!(alpha.acceleration.abs() <= c.limit * (1.0 + 1e-12));
+            assert!(!there || (alpha.angle >= low - 1e-9 && alpha.angle <= high + 1e-9), "{alpha:?}");
+        }
+        assert!(there);
+    }
+}
+
 /// Method of the reserve, section 4: a flight whose plans always leave enough is the
 /// same bit for bit, and half the grid finds the same edge within the 0.1 deg of the
 /// search (cases 99 and 704, both seen).
@@ -898,6 +934,8 @@ fn seen_cases_with_the_new_rules() {
         "127" => Rules::Ruling127,
         "130" => Rules::Ruling130,
         "most" => Rules::ReserveMost,
+        "trim" => Rules::Trimmed,
+        "trim backwards" => Rules::TrimBackwards,
         "backwards" => Rules::ReserveBackwards,
         other => panic!("C136_RULES: {other}"),
     };
@@ -908,7 +946,7 @@ fn seen_cases_with_the_new_rules() {
         let share = r["distance_m"].as_f64().unwrap_or(f64::NAN) / r["allowed_m"].as_f64().unwrap_or(f64::NAN);
         println!("{} {share:.3} reach {} {} arrives {} errors {} {} m, {:.0} s {}", c.number, r["within_reach"], r["within_reach_flown"], r["steady_flights_flown"]["one_arrives"],
             row["along"]["largest_attitude_error_while_learning_deg"], row["along"]["largest_position_error_m"], begun.elapsed().as_secs_f64(), row["error"]);
-        println!("   {} {} {:?} along {} across {} reserve {}", c.number, c.angles.belly, (c.angles.first, c.angles.belly_below), r["along_m"], r["across_m"], r["reserve"]);
+        println!("   {} {} {:?} along {} across {} reserve {} trim {}", c.number, c.angles.belly, (c.angles.first, c.angles.belly_below), r["along_m"], r["across_m"], r["reserve"], r["trim"]);
     });
 }
 

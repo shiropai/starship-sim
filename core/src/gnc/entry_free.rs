@@ -4,7 +4,7 @@
 //! `entry_range`, in which angles change in no time, behind the same interface.
 
 use super::entry3d::{check_aero, check_state, deriv, ellipsoid_height, finite_state, runge_kutta_in_time, track_length, FlipPoint, State3, MAX_FLIGHT_TIME, PREDICTOR_STEP};
-use super::entry_any_angle::{AnyAngle, Programme, Reading};
+use super::entry_any_angle::{AnyAngle, Programme, Reading, LAST_ANGLE};
 use super::entry_body::TABLES_MEET;
 use super::entry_range::{Course, EntryBody, Leg};
 use super::entry_turn::{Swing, Turn};
@@ -83,6 +83,11 @@ pub trait Motion {
     /// on which side of Mach 5 it is stays its own.
     fn take(&self, own: Self::Pose, orders: Self::Pose) -> Self::Pose;
     fn angles(&self, pose: Self::Pose, t: f64) -> Angles;
+    /// Orders the angle of attack under Mach 5 to `by` [deg] from that of the
+    /// programme, within the table; None unless the Ship is there and at rest at it.
+    fn try_trim(&self, _: Self::Pose, _t: f64, _by: f64) -> Result<Option<Self::Pose>, InputError> {
+        Ok(None)
+    }
 }
 
 /// Angles change in no time (part 1).
@@ -527,5 +532,16 @@ impl Motion for Limited<'_> {
 
     fn angles(&self, pose: Pose, t: f64) -> Angles {
         Angles { above: pose.above, alpha: self.alpha(&pose, t), bank: pose.bank.at(t) }
+    }
+
+    fn try_trim(&self, pose: Pose, t: f64, by: f64) -> Result<Option<Pose>, InputError> {
+        check::finite("trim", by)?;
+        let Some(done) = pose.alpha.filter(|a| !pose.above && a.end() <= t) else { return Ok(None) };
+        let (now, first) = (done.at(t), self.body.tables.belly.first_angle());
+        let to = (self.angles[1] + by).clamp(first.min(self.angles[1]), LAST_ANGLE.max(self.angles[1]));
+        if to == now.angle {
+            return Ok(Some(pose));
+        }
+        Ok(Some(Pose { alpha: Some(Turn::try_new(now, to, t, self.limit)?), ..pose }))
     }
 }
