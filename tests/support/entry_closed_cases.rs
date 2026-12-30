@@ -7,6 +7,7 @@ use super::entry_c50::{yaml, ENV};
 use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS, Rules};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_closed_nav::{fastest, Navigation, Outage, Unit, ATTITUDE, ATTITUDE_REPORT_ONLY};
+use super::entry_closed_reserve::{Left, Log, Reserve, GRID};
 use super::entry_given::{json as file, Angles, BASE_PRESSURE};
 use super::entry_given_cases::{Entries, Reach};
 use super::entry_given_flight::{Lateral, STEPS};
@@ -219,11 +220,15 @@ impl ClosedWorld {
         let truth = self.body(c, c.truth, Learned::NONE, true);
         let corridor = Corridor::try_new(&e.start.r, &e.landing)?;
         let onboard = |k: Learned| self.motion(c, self.body(c, c.onboard, k, false), &e.nominal);
+        let (world, case) = (self, c.clone());
+        let below = move |k: Learned, below: [f64; 2]| world.motion(&case, world.body(&case, Place { below, ..case.onboard }, k, false), &world.entries.nominal);
+        let reserve = matches!(c.rules, Rules::Ruling130 | Rules::ReserveBackwards)
+            .then(|| Reserve { below: std::rc::Rc::new(below), target: e.landing, grid: GRID, backwards: c.rules == Rules::ReserveBackwards });
         Ok(run(&Mission {
             onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
             truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,
             goal: Goal::Point(corridor.along(&e.landing)), corridor, side: c.side, lateral: c.lateral, learning: c.learning, filter: FILTER,
-            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning, rules: c.rules, navigation: self.navigation_of(c),
+            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning, rules: c.rules, navigation: self.navigation_of(c), reserve,
         }))
     }
 
@@ -346,9 +351,15 @@ impl ClosedWorld {
             "reach_without_reversals_m": { "guidance": a.reach_without_reversals[0], "truth": a.reach_without_reversals[1] }, "within_reach_without_reversals": Reach::of(old).name(),
             "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1, "cycles_whose_plan_did_not_settle": a.unsettled, "cycles_that_kept_the_last_bank": a.stayed,
             "plan_reads_first_angle_s": a.clamped.0, "cycles_in_which_the_change_comes_too_late": a.clamped.1,
-            "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held,
+            "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held, "reserve": reserve_of(&a.reserve),
         })
     }
+}
+
+/// What the reserve for the coefficients under Mach 5 did; null without it.
+fn reserve_of(log: &Log) -> Value {
+    let one = |x: Left| json!({ "margin_m": x.margin, "near_far_of_the_corners_m": x.spans, "way_flown_aside_of_the_target_deg": x.aside });
+    log.first.zip(log.last).map_or(Value::Null, |(first, last)| json!({ "cycles_short": log.short, "cycles_with_another_plan": log.changed, "first": one(first), "last": one(last) }))
 }
 
 /// Both ends and every whole degree between them: 30 and 60 deg, where the

@@ -5,6 +5,7 @@
 
 use super::entry_c50::GUIDANCE_PERIOD;
 use super::entry_closed_nav::{Knot, Navigation, Navigator, Off};
+use super::entry_closed_reserve::{try_bank, Left, Log, Reserve, CORNERS};
 use super::entry_given_flight::{pieces, Lateral, Order, Turn as Place, MOST_RATIO};
 use nalgebra::Vector3;
 use starship_core::check::InputError;
@@ -146,6 +147,11 @@ pub enum Rules {
     /// Ruling 127, section 4: one correction for each table, and the whole last
     /// plan, bank and reversal times, stays unless the new one ends nearer.
     Ruling127,
+    /// Those and, above Mach 5, a reserve for the coefficients under it (rulings 129
+    /// and 130, section 4).
+    Ruling130,
+    /// The reserve with its sign the wrong way round: broken on purpose.
+    ReserveBackwards,
 }
 
 pub struct Mission<'a, T: Motion, G: Fn(Learned) -> T> {
@@ -175,6 +181,7 @@ pub struct Mission<'a, T: Motion, G: Fn(Learned) -> T> {
     pub rules: Rules,
     /// The filter of C137 in place of `sensors` (ruling 127, section 3).
     pub navigation: Option<Navigation>,
+    pub reserve: Option<Reserve<'a, T>>,
 }
 
 /// What is told after every step and, before it, of every cycle.
@@ -284,6 +291,7 @@ pub struct Arrival {
     pub without_lift: u32,
     pub replanned: u32,
     pub held: u32,
+    pub reserve: Log,
     pub draws: Draws,
 }
 
@@ -301,6 +309,7 @@ struct Memory {
     without_lift: u32,
     replanned: u32,
     held: u32,
+    reserve: Log,
 }
 
 /// The great circle from `s` the way it flies over the ground (ruling 130, section
@@ -386,7 +395,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             done += 1;
             if settled || done >= rounds {
                 // the lateral rules that are broken on purpose keep what breaks them
-                let whole = self.rules == Rules::Ruling127 && self.lateral == Lateral::Smith;
+                let whole = self.rules != Rules::Batch1 && self.lateral == Lateral::Smith;
                 let (bank, found) = self.try_stay(memory, flown, (bank, found), whole, &|last| {
                     let (sigma, pose) = (memory.side * last, to_bank(memory.side * last)?);
                     if !whole {
@@ -450,15 +459,61 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok(if now { Times { times: vec![t], plan: Some(plan), ..nothing } } else { nothing })
     }
 
-    fn try_command_together(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory, rounds: u32) -> Result<(Order, T::Pose, Memory), InputError> {
+    /// Method of the reserve, section 2.2, above Mach 5 only. `own` is the plan without
+    /// it, its bank the size in `from`: it flies when it leaves enough for every corner;
+    /// else the whole last plan when that does; else the nearest bank that does, or the
+    /// one that leaves the most, with its own reversals.
+    #[allow(clippy::type_complexity)]
+    fn try_keep_reserve(&self, r: &Reserve<T>, corners: &[T; 4], m: &T, from: From<T::Pose>, memory: &Memory, own: Times<T::Pose>) -> Result<(f64, Times<T::Pose>, Log), InputError> {
+        let From { state: s, pose, t, sigma: bank, .. } = from;
+        let of = |flown: &Prediction<T::Pose>| -> Result<Left, InputError> {
+            let (t, s, pose) = flown.track.iter().find(|(t, _, pose)| !m.angles(*pose, *t).above).ok_or(InputError::OutOfDomain("never below Mach 5"))?;
+            r.try_left(corners, memory.side, (*t, s, *pose))
+        };
+        let fly = |bank: f64, times: &[f64]| {
+            let sigma = memory.side * bank;
+            m.try_predict_turns(s, m.try_order(pose, t, sigma)?, t, &turns(times, sigma))
+        };
+        let left = of(&own.flown)?;
+        if left.margin >= 0.0 {
+            return Ok((bank, own, memory.reserve.with(left, false, false)));
+        }
+        let own_times = own.times.clone();
+        let mut best = (bank, left, own);
+        if let Some(last) = memory.bank {
+            let flown = fly(last, &memory.times)?;
+            let left = of(&flown)?;
+            if left.margin >= 0.0 {
+                return Ok((last, Times { times: memory.times.clone(), plan: None, flown }, memory.reserve.with(left, true, last != bank)));
+            }
+            if left.margin >= best.1.margin {
+                best = (last, left, Times { times: memory.times.clone(), plan: None, flown });
+            }
+        }
+        // looked for with the reversals of the own plan, planned anew for what is found
+        let chosen = try_bank(bank, r.grid, &|b| of(&fly(b, &own_times)?).map(|x| x.margin))?;
+        let sigma = memory.side * chosen;
+        let new = self.try_reversals(m, s, m.try_order(pose, t, sigma)?, t, sigma, memory, &own_times)?;
+        let left = of(&new.flown)?;
+        if left.margin > best.1.margin {
+            best = (chosen, left, new);
+        }
+        Ok((best.0, best.2, memory.reserve.with(best.1, true, best.0 != bank)))
+    }
+
+    fn try_command_together(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory, rounds: u32, corners: Option<&[T; 4]>) -> Result<(Order, T::Pose, Memory), InputError> {
         let to_bank = |sigma: f64| m.try_order(pose, t, sigma);
         let (bank, flat, found, _, settled) = self.try_together(m, s, &to_bank, t, flown, &memory, rounds)?;
+        let (bank, found, reserve) = match (&self.reserve, corners) {
+            (Some(r), Some(four)) if m.angles(pose, t).above => self.try_keep_reserve(r, four, m, From { state: s, pose, t, sigma: bank, free: memory.free }, &memory, found)?,
+            _ => (bank, found, memory.reserve),
+        };
         let sigma = memory.side * bank;
         let pose = m.try_plan_angle(s, to_bank(sigma)?, t, GUIDANCE_PERIOD, &turns(&found.times, sigma))?;
         let clamped = found.flown.clamped;
         let mut next = Memory {
             bank: Some(bank), without_lift: memory.without_lift + u32::from(flat), held: memory.held + u32::from(flat && memory.bank.is_some()),
-            unsettled: memory.unsettled + u32::from(!settled), stayed: memory.stayed + u32::from(!flat && memory.bank == Some(bank)), clamped: (memory.clamped.0.max(clamped), memory.clamped.1 + u32::from(clamped > 0.0)), times: found.times, ..memory
+            unsettled: memory.unsettled + u32::from(!settled), stayed: memory.stayed + u32::from(!flat && memory.bank == Some(bank)), clamped: (memory.clamped.0.max(clamped), memory.clamped.1 + u32::from(clamped > 0.0)), times: found.times, reserve, ..memory
         };
         if let Some(plan) = found.plan {
             next = Memory { plan, replanned: next.replanned + u32::from(memory.plan.left == 0), ..next };
@@ -591,7 +646,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let allowed = flip.state.v.norm() * GUIDANCE_PERIOD;
         let plan = Reversals::try_new(self.corridor.crossrange(&flip.state.r), allowed, MOST_RATIO)?;
         let plan = if self.lateral == Lateral::NeverReverse { Reversals { left: 0, ..plan } } else { plan };
-        let mut memory = Memory { times: Vec::new(), free: 0.0, unsettled: 0, stayed: 0, clamped: (0.0, 0), side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0 };
+        let mut memory = Memory { times: Vec::new(), free: 0.0, unsettled: 0, stayed: 0, clamped: (0.0, 0), side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0, reserve: Log::default() };
         let mut first_rounds = (0, true);
         if let Planning::Together(_) = self.planning {
             let to_bank = |sigma: f64| first_motion.try_start(&self.start, sigma);
@@ -638,19 +693,21 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             let measured = self.try_measure(&s, &seen, &angles, above, error, sensed.load, sensed.bias, learned.of(above))?;
             learned = match self.rules {
                 Rules::Batch1 => Learned { above: measured.correction, below: measured.correction },
-                Rules::Ruling127 => learned.with(above, measured.correction),
+                Rules::Ruling127 | Rules::Ruling130 | Rules::ReserveBackwards => learned.with(above, measured.correction),
             };
             watch.measured(&Measured { t: t0, sideslip: sensed.off.sideslip.to_degrees(), position_error: (seen.r - s.r).norm(), attitude_error: sensed.attitude_error, ..measured });
             let motion = onboard(learned);
+            let above_only = Learned { below: Correction::NONE, ..self.learning.used(learned) };
+            let corners = self.reserve.as_ref().map(|r| CORNERS.map(|c| (r.below)(above_only, c)));
             let (order, ordered, next) = match self.planning {
                 Planning::Apart => self.try_command(&motion, &seen, seen_pose, t0, range, memory)?,
-                Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds)?,
+                Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, corners.as_ref())?,
             };
             memory = next;
             given.push(Given { order, ordered, error });
             let mut knots = vec![here];
             if let Some((state, t)) = self.try_cycle(&mut ship, t0, &Given { order, ordered, error }, self.steps, &mut knots, watch)? {
-                return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, draws: draws.clone() });
+                return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, reserve: memory.reserve, draws: draws.clone() });
             }
             if let Some(nav) = &mut navigator {
                 nav.try_advance(&knots, &sensed.off)?;

@@ -46,6 +46,8 @@ mod entry_closed_causes;
 mod entry_closed_flight;
 #[path = "../support/entry_closed_moment.rs"]
 mod entry_closed_moment;
+#[path = "../support/entry_closed_reserve.rs"]
+mod entry_closed_reserve;
 #[path = "../support/entry_closed_nav.rs"]
 mod entry_closed_nav;
 #[path = "../support/entry_given.rs"]
@@ -98,7 +100,7 @@ fn try_instant_seen(mass: f64, a: &entry_given::Angles, place: Place, side: f64,
     let goal = goal(&corridor);
     Mission {
         onboard, model: body, model_air: &e.nominal, truth: motion(Learned::NONE, air), truth_body: body, truth_air: air, h_flip: e.h_flip, start: e.start,
-        goal, corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps, fixed_drift: None, rules: Rules::Ruling127, navigation: None, planning: if matches!(goal, Goal::Track(_)) { Planning::Apart } else { PLANNING },
+        goal, corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps, fixed_drift: None, rules: Rules::Ruling127, navigation: None, reserve: None, planning: if matches!(goal, Goal::Track(_)) { Planning::Apart } else { PLANNING },
     }
     .try_fly(watch)
 }
@@ -822,6 +824,33 @@ fn all_development_flights() {
     fly_list(&entry_closed_batch::development(world()));
 }
 
+/// The reserve is what the worst corner leaves on its worse side; the bank nearest
+/// to the own one that leaves enough is found, and else the one that leaves the most.
+#[test]
+fn the_reserve_finds_the_nearest_bank_or_the_best() {
+    let spans = [[-10.0, 30.0], [-5.0, 40.0], [-20.0, 8.0], [-7.0, 9.0]];
+    assert_eq!(entry_closed_reserve::margin(&spans), 5.0);
+    assert_eq!(entry_closed_reserve::margin(&spans.map(|[a, b]| [a + 6.0, b + 6.0])), -1.0);
+    let find = |own: f64, grid: f64, left: &dyn Fn(f64) -> f64| {
+        entry_closed_reserve::try_bank(own.to_radians(), grid, &|b| Ok(left(b.to_degrees()))).unwrap().to_degrees()
+    };
+    // enough from 20.33 to 40.66 deg
+    let hill = |b: f64| (b - 20.33).min(40.66 - b);
+    for grid in [5.0, 2.5] {
+        for (own, edge) in [(3.0, 20.33), (20.0, 20.33), (41.0, 40.66), (88.0, 40.66)] {
+            let bank = find(own, grid, &hill);
+            assert!((bank - edge).abs() <= 0.1 && hill(bank) >= 0.0, "{own} {grid}: {bank}");
+        }
+        // two places: the nearer one
+        let two = |b: f64| (4.0 - (b - 12.0).abs()).max(4.0 - (b - 60.0).abs());
+        assert!((find(30.0, grid, &two) - 16.0).abs() <= 0.1 && (find(45.0, grid, &two) - 56.0).abs() <= 0.1);
+        // nowhere enough: the top, also at the ends
+        for top in [0.0, 33.3, 90.0] {
+            assert!((find(50.0, grid, &|b| -1.0 - (b - top).abs()) - top).abs() < 0.1, "{top} {grid}");
+        }
+    }
+}
+
 /// Ruling 122: one share of a batch, for GitHub Actions. C136_EVERY takes only every
 /// n-th flight and is written down: tools/c136_shards.py then joins no result of it.
 /// Batch 4 is that of ruling 127, section 5: the causes of what batch 1 missed.
@@ -833,13 +862,20 @@ fn seen_cases_with_the_new_rules() {
     let all = world().development();
     let numbers: Vec<usize> = from_environment("C136_NUMBERS").split(',').map(|n| n.trim().parse().unwrap()).collect();
     assert!(numbers.iter().all(|n| n % 11 == 0), "only cases of batch 1");
-    across(&numbers.iter().map(|n| Case { errors: FILTERED, ..all[*n].clone() }).collect::<Vec<_>>(), |c| {
+    let rules = match from_environment("C136_RULES").as_str() {
+        "127" => Rules::Ruling127,
+        "130" => Rules::Ruling130,
+        "backwards" => Rules::ReserveBackwards,
+        other => panic!("C136_RULES: {other}"),
+    };
+    across(&numbers.iter().map(|n| Case { errors: FILTERED, rules, ..all[*n].clone() }).collect::<Vec<_>>(), |c| {
         let begun = std::time::Instant::now();
         let row = world().row_judged(c);
         let r = &row["result"];
         let share = r["distance_m"].as_f64().unwrap_or(f64::NAN) / r["allowed_m"].as_f64().unwrap_or(f64::NAN);
         println!("{} {share:.3} reach {} {} arrives {} errors {} {} m, {:.0} s {}", c.number, r["within_reach"], r["within_reach_flown"], r["steady_flights_flown"]["one_arrives"],
             row["along"]["largest_attitude_error_while_learning_deg"], row["along"]["largest_position_error_m"], begun.elapsed().as_secs_f64(), row["error"]);
+        println!("   {} {} {:?} along {} across {} reserve {}", c.number, c.angles.belly, (c.angles.first, c.angles.belly_below), r["along_m"], r["across_m"], r["reserve"]);
     });
 }
 
