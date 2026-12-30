@@ -599,15 +599,20 @@ fn the_new_batches_are_those_of_ruling_127() {
     assert!(opposite.len() == 800 && opposite.iter().enumerate().all(|(i, c)| c.number == 1_800 + i));
     assert!(opposite.iter().all(|c| (0..2).all(|k| c.truth.above[k] + c.truth.below[k] == 1.0 && c.truth.above[k].fract() == 0.0)));
     let [judged, reported] = entry_closed_batch::after_ruling_127(w);
-    assert_eq!([judged.len(), reported.len()], [328 + 266 + 89, 4 * (164 + 89)]);
+    assert_eq!([judged.len(), reported.len()], [328 + 114 + 266 + 89, 4 * (164 + 89)]);
     let keys: std::collections::BTreeSet<_> = judged.iter().chain(&reported).map(|(set, c)| (set.clone(), c.number)).collect();
     assert_eq!(keys.len(), judged.len() + reported.len());
-    assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == Rules::Ruling127 && x.1.limit == JUDGED));
+    assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == Rules::Ruling130 && x.1.limit == JUDGED));
     // none of batch 1; fifteen were flown before with everything known
     let seen: Vec<usize> = entry_closed_batch::batches(w)[0].iter().map(|x| x.1.number).chain(seen()).chain(once()).chain(once_more()).collect();
-    let again: std::collections::BTreeSet<_> = judged.iter().map(|x| x.1.number).filter(|n| seen.contains(n)).collect();
+    let again: std::collections::BTreeSet<_> = judged.iter().filter(|x| x.0 != "new: more of the product").map(|x| x.1.number).filter(|n| seen.contains(n)).collect();
     assert_eq!(again.into_iter().collect::<Vec<_>>(), [5, 60, 159, 412, 467, 566, 819, 874, 973, 1226, 1281, 1380, 1633, 1688, 1787]);
     let numbers = |set: &str| judged.iter().filter(|x| x.0 == set).map(|x| x.1.number).collect::<Vec<_>>();
+    let more = numbers("new: more of the product");
+    assert!(more.len() == 114 && more.iter().all(|n| n % 11 == 8));
+    println!("{:?}", judged.iter().filter(|x| x.0 == "new: more of the product" && seen.contains(&x.1.number)).map(|x| x.1.number).collect::<Vec<_>>());
+    println!("{:?}", judged.iter().filter(|x| x.0 == "new: more of the product").map(|x| (x.1.angles.first, x.1.angles.belly, x.1.angles.belly_below)).take(16).collect::<Vec<_>>());
+    println!("{:?}", ["new: table", "new: opposite"].map(|s| judged.iter().filter(|x| x.0 == s && entry_closed_batch::of_the_product(&x.1)).count()));
     assert_eq!(numbers("new: table"), (5..1_800).step_by(11).collect::<Vec<_>>());
     assert_eq!(numbers("new: table, half step"), numbers("new: table"));
     assert_eq!(numbers("new: opposite"), (1_802..2_600).step_by(3).collect::<Vec<_>>());

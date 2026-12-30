@@ -3,7 +3,7 @@
 #![allow(dead_code)]
 
 use super::entry_closed_cases::{truths, Case, ClosedWorld, Errors, FILTERED, JUDGED, LIMITS, MIDDLE};
-use super::entry_closed_flight::Learning;
+use super::entry_closed_flight::{Learning, Rules};
 use super::entry_closed_nav::Outage;
 use super::entry_given_flight::{Lateral, STEPS};
 use serde_json::{json, Value};
@@ -71,19 +71,31 @@ const OPPOSITE_EVERY: usize = 3;
 /// Of these, one in so many again with half the step.
 const OPPOSITE_HALF_STEP: usize = 3;
 
-/// Batch 5, judged: 164 of the table with both steps, 266 opposite truths and 89 of
-/// them with half the step. Batch 6, only reported: 164 + 89 with other errors of the
+/// First of the table that only the programmes of the product fly, once (ruling 130,
+/// section 5 item 4): of the first batch they had fewer than 100 to judge.
+const MORE_FROM: usize = 8;
+
+/// Ruling 130, sections 2, 3 and 10: with the belly at 90 deg and the change at Mach
+/// 5 no landing place is common to the coefficients under it. These three programmes
+/// fly and are listed, the other seven are judged.
+pub fn of_the_product(c: &Case) -> bool {
+    c.angles.belly < 90.0 || c.angles.belly_below < 5.0
+}
+
+/// Batch 5, judged: 164 of the table with both steps, 114 more of the product's
+/// programmes, 266 opposite truths and 89 of them with half the step. Batch 6, only reported: 164 + 89 with other errors of the
 /// navigation. (Its fifth set, reserve without trim, comes with that program.)
 pub fn after_ruling_127(w: &ClosedWorld) -> [Vec<Listed>; 2] {
-    let some = |all: Vec<Case>, from: usize, every: usize| all.into_iter().skip(from).step_by(every).map(|c| Case { errors: FILTERED, ..c }).collect::<Vec<_>>();
+    let some = |all: Vec<Case>, from: usize, every: usize| all.into_iter().skip(from).step_by(every).map(|c| Case { errors: FILTERED, rules: Rules::Ruling130, ..c }).collect::<Vec<_>>();
     let table = some(w.development(), NEW_FROM, HALF_STEP_EVERY);
     let opposite = some(w.opposite(), OPPOSITE_FROM, OPPOSITE_EVERY);
+    let more: Vec<Case> = some(w.development(), MORE_FROM, HALF_STEP_EVERY).into_iter().filter(of_the_product).collect();
     let few = some(opposite.clone(), 0, OPPOSITE_HALF_STEP);
     let half = |c: &Case| Case { steps: 2 * STEPS, ..c.clone() };
     let both = [table.clone(), few.clone()].concat();
     let with = |name: &str, errors: Errors| list(name, &both, |c| Case { errors, ..c.clone() });
     [
-        [list("new: table", &table, Case::clone), list("new: table, half step", &table, half), list("new: opposite", &opposite, Case::clone), list("new: opposite, half step", &few, half)].concat(),
+        [list("new: table", &table, Case::clone), list("new: table, half step", &table, half), list("new: more of the product", &more, Case::clone), list("new: opposite", &opposite, Case::clone), list("new: opposite, half step", &few, half)].concat(),
         [
             with("new: drift never corrected", Errors::All),
             with("new: 0.4 deg at the entry", Errors::Filtered { loose: true, outage: Outage::Eft1 }),
