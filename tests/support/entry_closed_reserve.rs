@@ -17,6 +17,10 @@ pub const CORNERS: [[f64; 2]; 4] = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.
 pub const GRID: f64 = 5.0;
 const FINE: f64 = 0.1;
 const MOST_BANK: f64 = 90.0;
+/// How long the bank of the plan stays while the coefficients are learned [s]: three
+/// times the 5 s of the filter (NTRS 20250010732, table 3), 95 % of a step. Set by
+/// ruling 134, section 2, not to be tuned.
+pub const WAIT: f64 = 15.0;
 
 #[derive(Clone)]
 pub struct Reserve<'a, T> {
@@ -25,6 +29,8 @@ pub struct Reserve<'a, T> {
     /// Where to land (Earth-fixed, [m]).
     pub target: Vector3<f64>,
     pub grid: f64,
+    /// [s]
+    pub wait: f64,
     /// Always the bank that leaves the most instead of the nearest that leaves enough:
     /// a variant for the supervisor, in no batch.
     pub most: bool,
@@ -67,14 +73,16 @@ pub fn margin(spans: &[[f64; 2]; 4]) -> f64 {
 }
 
 impl<T: Motion> Reserve<'_, T> {
-    /// From the point `(t, s, pose)` where a plan passes Mach 5: every corner at
-    /// 0 and 90 deg of bank on `side`, without reversals.
+    /// From the point `(t, s, pose)` where a plan passes Mach 5: every corner,
+    /// first for `wait` with the orders of the plan, then at 0 and 90 deg of bank on
+    /// `side`, without reversals.
     pub fn try_left(&self, corners: &[T; 4], side: f64, (t, s, pose): (f64, &State3, T::Pose)) -> Result<Left, InputError> {
         let onward = try_onward(s)?;
         let target = onward.along(&self.target);
         let mut spans = [[0.0; 2]; 4];
         for (span, m) in spans.iter_mut().zip(corners) {
-            let end = |bank: f64| m.try_predict(s, m.try_order(pose, t, side * bank)?, t).map(|p| onward.along(&p.state.r) - target);
+            let (s, pose, t) = if self.wait > 0.0 { m.try_after(s, pose, t, self.wait).map(|(s, pose)| (s, pose, t + self.wait))? } else { (*s, pose, t) };
+            let end = |bank: f64| m.try_predict(&s, m.try_order(pose, t, side * bank)?, t).map(|p| onward.along(&p.state.r) - target);
             let (upright, sideways) = (end(0.0)?, end(core::f64::consts::FRAC_PI_2)?);
             *span = [upright.min(sideways), upright.max(sideways)];
         }

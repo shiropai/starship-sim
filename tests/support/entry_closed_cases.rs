@@ -8,7 +8,7 @@ use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_closed_nav::{fastest, Navigation, Outage, Unit, ATTITUDE, ATTITUDE_REPORT_ONLY};
 use super::entry_closed_trim::MOST;
-use super::entry_closed_reserve::{Left, Log, Reserve, GRID};
+use super::entry_closed_reserve::{Left, Log, Reserve, GRID, WAIT};
 use super::entry_given::{json as file, Angles, BASE_PRESSURE};
 use super::entry_given_cases::{Entries, Reach};
 use super::entry_given_flight::{Lateral, STEPS};
@@ -224,7 +224,7 @@ impl ClosedWorld {
         let (world, case) = (self, c.clone());
         let below = move |k: Learned, below: [f64; 2]| world.motion(&case, world.body(&case, Place { below, ..case.onboard }, k, false), &world.entries.nominal);
         let reserve = c.rules.reserves()
-            .then(|| Reserve { below: std::rc::Rc::new(below), target: e.landing, grid: GRID, most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
+            .then(|| Reserve { below: std::rc::Rc::new(below), target: e.landing, grid: GRID, wait: if c.rules == Rules::Ruling134 { WAIT } else { 0.0 }, most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
         Ok(run(&Mission {
             onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
             truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,

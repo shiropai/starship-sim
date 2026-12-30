@@ -149,8 +149,10 @@ pub enum Rules {
     /// plan, bank and reversal times, stays unless the new one ends nearer.
     Ruling127,
     /// Those and, above Mach 5, a reserve for the coefficients under it (rulings 129
-    /// and 130, section 4).
+    /// and 130, section 4). As flown on 2026-12-30, for comparing only.
     Ruling130,
+    /// The reserve counts the time that learning takes (ruling 134, section 2).
+    Ruling134,
     /// The same, but in every cycle above Mach 5 the plan that leaves the most, also when
     /// the own one leaves enough. For comparing only, not approved.
     ReserveMost,

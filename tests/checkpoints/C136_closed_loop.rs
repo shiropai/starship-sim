@@ -604,7 +604,7 @@ fn the_new_batches_are_those_of_ruling_127() {
     assert_eq!([judged.len(), reported.len()], [328 + 114 + 266 + 89, 4 * (164 + 89)]);
     let keys: std::collections::BTreeSet<_> = judged.iter().chain(&reported).map(|(set, c)| (set.clone(), c.number)).collect();
     assert_eq!(keys.len(), judged.len() + reported.len());
-    assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == Rules::Ruling130 && x.1.limit == JUDGED));
+    assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == Rules::Ruling134 && x.1.limit == JUDGED));
     // none of batch 1; fifteen were flown before with everything known
     let seen: Vec<usize> = entry_closed_batch::batches(w)[0].iter().map(|x| x.1.number).chain(seen()).chain(once()).chain(once_more()).collect();
     let again: std::collections::BTreeSet<_> = judged.iter().filter(|x| x.0 != "new: more of the product").map(|x| x.1.number).filter(|n| seen.contains(n)).collect();
@@ -933,6 +933,7 @@ fn seen_cases_with_the_new_rules() {
     let rules = match from_environment("C136_RULES").as_str() {
         "127" => Rules::Ruling127,
         "130" => Rules::Ruling130,
+        "134" => Rules::Ruling134,
         "most" => Rules::ReserveMost,
         "trim" => Rules::Trimmed,
         "trim backwards" => Rules::TrimBackwards,
@@ -1278,4 +1279,13 @@ fn the_cases_are_those_of_the_method() {
     assert!(row["error"].is_null() && row["result"]["distance_m"].is_f64() && row["along"]["bands"].as_array().unwrap().len() >= 3 && row["along"]["arrangements"] == 5, "{row:#}");
     // cases for the check may not fly yet
     assert!(w.try_fly(&Case { development: false, ..all[0].clone() }, &mut ()).is_err());
+}
+
+/// Ruling 134, section 3 item 4: without the wait a flight is the one of before that
+/// ruling, bit for bit (case 1584, seen, its reserve too small in most cycles).
+#[test]
+fn without_the_wait_the_reserve_is_that_of_before() {
+    let a = world().try_fly(&Case { errors: Errors::None, rules: Rules::Ruling130, ..world().development()[1584].clone() }, &mut ()).unwrap();
+    assert_eq!((a.reserve.short, a.t.to_bits()), (579, 0x4094_d26d_2e3b_035e));
+    assert_eq!(a.state.r.map(f64::to_bits), Vector3::new(0xc13a_e2c9_1689_10e9, 0x4155_fec4_a90d_2642, 0xc13f_adca_31af_f692));
 }
