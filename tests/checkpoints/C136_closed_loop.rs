@@ -601,10 +601,12 @@ fn the_new_batches_are_those_of_ruling_127() {
     assert!(opposite.len() == 800 && opposite.iter().enumerate().all(|(i, c)| c.number == 1_800 + i));
     assert!(opposite.iter().all(|c| (0..2).all(|k| c.truth.above[k] + c.truth.below[k] == 1.0 && c.truth.above[k].fract() == 0.0)));
     let [judged, reported] = entry_closed_batch::after_ruling_127(w);
-    assert_eq!([judged.len(), reported.len()], [328 + 81 + 132 + 266 + 89, 4 * (164 + 89)]);
+    assert_eq!([judged.len(), reported.len()], [328 + 81 + 132 + 266 + 89, 5 * (164 + 89)]);
     let keys: std::collections::BTreeSet<_> = judged.iter().chain(&reported).map(|(set, c)| (set.clone(), c.number)).collect();
     assert_eq!(keys.len(), judged.len() + reported.len());
-    assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == Rules::Ruling134 && x.1.limit == JUDGED));
+    assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == Rules::Trimmed && x.1.limit == JUDGED));
+    // the version that is not judged is only reported (ruling 135, section 3)
+    assert!(reported.iter().all(|x| x.1.rules == if x.0 == "new: without the trim" { Rules::Ruling135 } else { Rules::Trimmed }));
     // none of batch 1; fifteen were flown before with everything known
     let seen: Vec<usize> = entry_closed_batch::batches(w)[0].iter().map(|x| x.1.number).chain(seen()).chain(once()).chain(once_more()).collect();
     let again: std::collections::BTreeSet<_> = judged.iter().filter(|x| x.0 != "new: more of the product").map(|x| x.1.number).filter(|n| seen.contains(n)).collect();

@@ -87,9 +87,11 @@ pub fn of_the_product(c: &Case) -> bool {
 /// Batch 5, judged: 164 of the table with both steps, 266 opposite truths and 89 of
 /// them with half the step; of the product's programmes only, 81 more of the table and
 /// 132 more opposite truths. Batch 6, only reported: 164 + 89 with other errors of the
-/// navigation. (Its fifth set, reserve without trim, comes with that program.)
+/// navigation, and without the trim. Which of the two is judged follows from ruling 135,
+/// section 3, not from how many missed: without the trim some of the product's
+/// programmes still miss because the coefficients are known too late.
 pub fn after_ruling_127(w: &ClosedWorld) -> [Vec<Listed>; 2] {
-    let some = |all: Vec<Case>, from: usize, every: usize| all.into_iter().skip(from).step_by(every).map(|c| Case { errors: FILTERED, rules: Rules::Ruling134, ..c }).collect::<Vec<_>>();
+    let some = |all: Vec<Case>, from: usize, every: usize| all.into_iter().skip(from).step_by(every).map(|c| Case { errors: FILTERED, rules: Rules::Trimmed, ..c }).collect::<Vec<_>>();
     let table = some(w.development(), NEW_FROM, HALF_STEP_EVERY);
     let opposite = some(w.opposite(), OPPOSITE_FROM, OPPOSITE_EVERY);
     let more: Vec<Case> = some(w.development(), MORE_FROM, HALF_STEP_EVERY).into_iter().filter(of_the_product).collect();
@@ -105,6 +107,7 @@ pub fn after_ruling_127(w: &ClosedWorld) -> [Vec<Listed>; 2] {
             with("new: 0.4 deg at the entry", Errors::Filtered { loose: true, outage: Outage::Eft1 }),
             with("new: no outage", Errors::Filtered { loose: false, outage: Outage::Never }),
             with("new: no fix from 81.4 to 21.3 km", Errors::Filtered { loose: false, outage: Outage::RamC }),
+            list("new: without the trim", &both, |c| Case { rules: Rules::Ruling135, ..c.clone() }),
         ].concat(),
     ]
 }

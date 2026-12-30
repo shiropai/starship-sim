@@ -20,6 +20,7 @@ OTHERS = 'not judged: belly at 90 deg'
 SEEN_MORE = {85, 393, 492, 745, 800, 1152, 1713}
 NOT_GUARANTEED = ('腹飛 90° 的五種程序：以現有的下段係數範圍，**不能保證到得了**。換角時還不知道 90° 的係數，而係數在兩端時，落點範圍彼此錯開（馬赫 5 換角 4.7 到 8.1 km，馬赫 1.2 換角 1.4 到 4.2 km），沒有共同的地方。'
                   '留餘地和 ±3° 調攻角都補不回來。這是係數知道得不夠準，不是證明星艦做不到，也不是證明導引寫對了。')
+NOT_SHOWN = '配平未證明：判定用的導引會調攻角（最多 ±3°，太空梭的數字，類比），「到得了」也算進這個能力。沒有資料證明襟翼能把攻角維持在那裡（裁定 135 第 3 節）。'
 DISCLOSED = '只用腹飛 62.5° 的五種判定，是 Nicholas 在這一批起飛之前決定的（2026-12-31，裁定 134 第 7 節）。當時已經看過第一批，移出的程序裡 99、198 號沒過。'
 
 
@@ -58,7 +59,7 @@ def verdicts(sets, reported):
         out[name] = {'arrives': arrives({**product, **more}), '4 half step': same_end(sets[name], sets[f'{name}, half step']),
                      OTHERS: {**{k: v for k, v in arrives(others).items() if k not in ('verdict', 'premise')}, 'sentence': NOT_GUARANTEED}}
     unseen = arrives({n: r for n, r in split({**sets['new: table'], **sets[MORE['new: table']]})[0].items() if n not in SEEN | SEEN_MORE})
-    out['disclosed'] = DISCLOSED
+    out['disclosed'], out['not shown'] = DISCLOSED, NOT_SHOWN
     out['new: table']['without the flown before'] = {k: unseen[k] for k in ('new', 'old', 'missed', 'errors')}
     out['both'] = PASSED if all(part['verdict'] == PASSED for name in JUDGED for part in (out[name]['arrives'], out[name]['4 half step'])) else 'not passed'
     out['report only'] = {name: {k: v for k, v in arrives(rows).items() if k not in ('verdict', 'premise')} for name, rows in reported.items()}
@@ -92,6 +93,7 @@ def check():
     assert late['both'] == PASSED and late['new: table'][OTHERS]['missed'] == [200] and '不能保證到得了' in late['new: table'][OTHERS]['sentence']
     assert verdicts(sets(lambda k, rows: {**rows, 200: flight(far)}), {})['both'] != PASSED
     assert all(verdicts({**sets(), more: {1_000: flight(far)}}, {})['both'] != PASSED for more in MORE.values())
+    assert '配平未證明' in out['not shown']
     assert out['both'] == PASSED and out['new: table']['without the flown before']['new']['reachable'] == 2 * ENOUGH - sum(n < ENOUGH for n in SEEN | SEEN_MORE) - sum(0 <= n - 1_000 < ENOUGH for n in SEEN | SEEN_MORE)
     assert verdicts(sets(lambda k, rows: few if k == 'new: opposite' else rows), {})['both'] != PASSED
     assert out['new: table']['4 half step']['verdict'] == PASSED and out['report only']['new: no outage']['new'] == {'reachable': ENOUGH, 'missed': 0}
