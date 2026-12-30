@@ -19,19 +19,25 @@ pub struct Log {
     /// Largest order either way [deg].
     pub least: f64,
     pub most: f64,
+    /// The last order.
+    pub last: f64,
 }
 
 impl Log {
     pub fn with(self, by: f64) -> Self {
-        Self { cycles: self.cycles + u32::from(by != 0.0), at_the_limit: self.at_the_limit + u32::from(by.abs() >= MOST), least: self.least.min(by), most: self.most.max(by) }
+        Self { cycles: self.cycles + u32::from(by != 0.0), at_the_limit: self.at_the_limit + u32::from(by.abs() >= MOST), least: self.least.min(by), most: self.most.max(by), last: by }
     }
 }
 
-/// Trim [deg] for this cycle. `past` gives how far past the target the end is for a
+/// Trim [deg] for this cycle. The `last` one stays while the target lies between the
+/// ends of the bank with it (ruling 135, section 3). `past` gives how far past the target the end is for a
 /// trim and a bank [m]. 0 when the target lies between the ends of the bank; else the
 /// trim that brings the nearer end to it, or as near as it goes.
-pub fn try_by(past: &dyn Fn(f64, f64) -> Result<f64, InputError>) -> Result<f64, InputError> {
+pub fn try_by(last: f64, past: &dyn Fn(f64, f64) -> Result<f64, InputError>) -> Result<f64, InputError> {
     let ends = [0.0, core::f64::consts::FRAC_PI_2];
+    if last != 0.0 && past(last, ends[0])? * past(last, ends[1])? <= 0.0 {
+        return Ok(last);
+    }
     let [upright, sideways] = [past(0.0, ends[0])?, past(0.0, ends[1])?];
     if upright * sideways <= 0.0 {
         return Ok(0.0);

@@ -23,11 +23,10 @@ const MOST_BANK: f64 = 90.0;
 /// ruling 134, section 2, not to be tuned.
 pub const WAIT: f64 = 15.0;
 
-/// The three things ruling 135, section 2, adds, each on its own for the checks.
+/// Parts (2) and (3) of ruling 135, section 2, each on its own for the checks. Part
+/// (1), a reserve under Mach 5, failed its check and is not here (ruling 136).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Parts {
-    /// (1) Under Mach 5 until shortly before the flip.
-    pub to_the_end: bool,
     /// (2) The ends are flown with the reversals that the plan still has.
     pub reversals: bool,
     /// (3) Until they are measured, also the coefficients above Mach 5 are unknown.
@@ -41,9 +40,6 @@ pub type Bodies<'a, T> = Rc<dyn Fn(Learned, Option<[f64; 2]>, [f64; 2]) -> T + '
 pub struct Reserve<'a, T> {
     pub bodies: Bodies<'a, T>,
     pub parts: Parts,
-    /// Whether plans with enough left are flown again with the real coefficients: only
-    /// in a check, with sensors without errors.
-    pub verify: bool,
     /// The coefficients above Mach 5 are known from the start: only in a check, with
     /// the guidance's own the real ones and sensors without errors.
     pub above_known: bool,
@@ -56,8 +52,6 @@ pub struct Reserve<'a, T> {
     /// until then only the coefficients at that angle can be measured, so a second
     /// reserve is kept for the change (ruling 134, section 3).
     pub changes_from: Option<f64>,
-    /// The angle of attack that a programme changes to [deg].
-    pub belly: f64,
     /// Always the bank that leaves the most instead of the nearest that leaves enough:
     /// a variant for the supervisor, in no batch.
     pub most: bool,
@@ -74,8 +68,6 @@ pub struct Left {
     pub spans: Vec<[f64; 2]>,
     /// Between the way flown there and that to the target [deg].
     pub aside: f64,
-    /// For every corner 0 deg of bank carries farther than 90 deg.
-    pub upright_is_farther: bool,
 }
 
 /// What the reserve did in a flight.
@@ -87,12 +79,6 @@ pub struct Log {
     pub changed: u32,
     /// Cycles in which even the plan flown left too little.
     pub below_zero: u32,
-    /// Cycles in which the ends do not hold what the plan itself reaches (ruling 136).
-    pub off: u32,
-    /// Only in a check: cycles with enough left that were flown again with the real
-    /// coefficients, and how far outside their ends the target was at worst [m].
-    pub verified: u32,
-    pub worst: f64,
     /// The plan flown in the first and in the last cycle before the point.
     pub first: Option<Left>,
     pub last: Option<Left>,
@@ -101,7 +87,7 @@ pub struct Log {
 impl Log {
     pub fn with(self, left: Left, short: bool, changed: bool) -> Self {
         let below_zero = self.below_zero + u32::from(left.margin < 0.0);
-        Self { short: self.short + u32::from(short), changed: self.changed + u32::from(changed), below_zero, first: self.first.clone().or_else(|| Some(left.clone())), last: Some(left), ..self }
+        Self { short: self.short + u32::from(short), changed: self.changed + u32::from(changed), below_zero, first: self.first.or_else(|| Some(left.clone())), last: Some(left) }
     }
 }
 
@@ -124,15 +110,12 @@ pub enum Point {
     Change,
     /// Before the coefficients above Mach 5 are measured: where learning begins.
     Learning,
-    /// Under Mach 5 and, where the angle changes later, after that: here and now.
-    Now,
 }
 
-/// Since when the filter learns above Mach 5, and at the belly angle under it [s].
+/// Since when the filter learns above Mach 5 [s].
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Clocks {
     pub above: Option<f64>,
-    pub belly: Option<f64>,
 }
 
 impl Clocks {
@@ -150,8 +133,6 @@ pub struct Start<'s, P> {
     pub sigma: f64,
     pub times: &'s [f64],
     pub wait: f64,
-    /// The plan itself, flown on at `sigma`, is an end too (ruling 136, section 2).
-    pub middle: bool,
 }
 
 impl<T: Motion> Reserve<'_, T> {
@@ -170,7 +151,7 @@ impl<T: Motion> Reserve<'_, T> {
             Point::Mach5 => !a.above,
             Point::Change => !a.above && self.changes_from.is_some_and(|first| a.alpha.angle != first || a.alpha.acceleration != 0.0),
             // judged by the acceleration, not by the pose (`Mission::try_left`)
-            Point::Learning | Point::Now => true,
+            Point::Learning => true,
         }
     }
 
@@ -178,19 +159,16 @@ impl<T: Motion> Reserve<'_, T> {
     /// first for `wait` with the orders of the plan, then at 0 and 90 deg of bank on
     /// `side`, without reversals.
     pub fn try_left(&self, corners: &[T], side: f64, (t, s, pose): (f64, &State3, T::Pose)) -> Result<Left, InputError> {
-        self.try_left_with(corners, &Start { t, s, pose, sigma: side, times: &[], wait: self.wait, middle: false })
+        self.try_left_with(corners, &Start { t, s, pose, sigma: side, times: &[], wait: self.wait })
     }
 
     /// The same with the reversals `times` of the plan, while it waits and at 90 deg;
     /// at 0 deg there is nothing to reverse. The ends begin on the side of `sigma`.
-    pub fn try_left_with<'m>(&self, corners: impl IntoIterator<Item = &'m T>, from: &Start<T::Pose>) -> Result<Left, InputError>
-    where
-        T: 'm,
-    {
+    pub fn try_left_with(&self, corners: &[T], from: &Start<T::Pose>) -> Result<Left, InputError> {
         let s = from.s;
         let onward = try_onward(s)?;
         let target = onward.along(&self.target);
-        let (mut spans, mut upright_is_farther) = (Vec::new(), true);
+        let mut spans = Vec::with_capacity(corners.len());
         for m in corners {
             let (s, pose, t, sigma, left) = try_wait(m, from)?;
             let side = 1f64.copysign(sigma);
@@ -198,18 +176,12 @@ impl<T: Motion> Reserve<'_, T> {
             let upright = along(&m.try_predict(&s, m.try_order(pose, t, side * 0.0)?, t)?);
             let bank = side * core::f64::consts::FRAC_PI_2;
             let sideways = along(&m.try_predict_turns(&s, m.try_order(pose, t, bank)?, t, &turns(left, bank))?.flip);
-            let mut span = [upright.min(sideways), upright.max(sideways)];
-            if from.middle {
-                let on = along(&m.try_predict_turns(&s, m.try_order(pose, t, sigma)?, t, &turns(left, sigma))?.flip);
-                span = [span[0].min(on), span[1].max(on)];
-            }
-            spans.push(span);
-            upright_is_farther &= upright > sideways;
+            spans.push([upright.min(sideways), upright.max(sideways)]);
         }
         let level = |x: Vector3<f64>| x - s.r * (x.dot(&s.r) / s.r.norm_squared());
         let aside = level(s.v).angle(&level(self.target - s.r)).to_degrees();
         let sign = if self.backwards { -1.0 } else { 1.0 };
-        Ok(Left { margin: sign * margin(&spans), spans, aside, upright_is_farther })
+        Ok(Left { margin: sign * margin(&spans), spans, aside })
     }
 }
 

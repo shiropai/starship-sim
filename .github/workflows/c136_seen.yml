@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rules: ['134', trim]
+        rules: ['135', trim]
         part: [0, 1, 2, 3, 4]
     env:
       C136_RULES: ${{ matrix.rules }}
@@ -54,5 +54,37 @@ jobs:
         with:
           name: c136-seen-${{ matrix.rules }}-${{ matrix.part }}
           path: ${{ runner.temp }}/${{ matrix.rules }}-${{ matrix.part }}.txt
+          if-no-files-found: error
+          retention-days: 90
+  # the check of ruling 135, section 2: 160 flights without sensor errors
+  check:
+    needs: gate
+    name: check, part ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    env:
+      C136_PART: ${{ matrix.part }}
+      C136_PARTS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - name: Check
+        run: |
+          set -o pipefail
+          cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact enough_left_in_every_cycle_arrives_along --nocapture | tee "$RUNNER_TEMP/check-$C136_PART.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c136-check-${{ matrix.part }}
+          path: ${{ runner.temp }}/check-${{ matrix.part }}.txt
           if-no-files-found: error
           retention-days: 90
