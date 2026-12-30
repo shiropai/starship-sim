@@ -150,8 +150,8 @@ pub enum Rules {
     /// Those and, above Mach 5, a reserve for the coefficients under it (rulings 129
     /// and 130, section 4).
     Ruling130,
-    /// The same, but always as much reserve as there is when the own plan leaves too
-    /// little. For comparing only.
+    /// The same, but in every cycle above Mach 5 the plan that leaves the most, also when
+    /// the own one leaves enough. For comparing only, not approved.
     ReserveMost,
     /// The reserve with its sign the wrong way round: broken on purpose.
     ReserveBackwards,
@@ -478,10 +478,10 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             m.try_predict_turns(s, m.try_order(pose, t, sigma)?, t, &turns(times, sigma))
         };
         let left = of(&own.flown)?;
-        if left.margin >= 0.0 {
+        if left.margin >= 0.0 && !r.most {
             return Ok((bank, own, memory.reserve.with(left, false, false)));
         }
-        let own_times = own.times.clone();
+        let (own_times, short) = (own.times.clone(), left.margin < 0.0);
         let mut best = (bank, left, own);
         if let Some(last) = memory.bank {
             let flown = fly(last, &memory.times)?;
@@ -501,7 +501,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         if left.margin > best.1.margin {
             best = (chosen, left, new);
         }
-        Ok((best.0, best.2, memory.reserve.with(best.1, true, best.0 != bank)))
+        Ok((best.0, best.2, memory.reserve.with(best.1, short, best.0 != bank)))
     }
 
     /// What the search of the reserve finds from the start with the grid `grid`, the own
