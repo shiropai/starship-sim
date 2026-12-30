@@ -610,9 +610,12 @@ fn the_new_batches_are_those_of_ruling_127() {
     let numbers = |set: &str| judged.iter().filter(|x| x.0 == set).map(|x| x.1.number).collect::<Vec<_>>();
     let more = numbers("new: more of the product");
     assert!(more.len() == 114 && more.iter().all(|n| n % 11 == 8));
-    println!("{:?}", judged.iter().filter(|x| x.0 == "new: more of the product" && seen.contains(&x.1.number)).map(|x| x.1.number).collect::<Vec<_>>());
-    println!("{:?}", judged.iter().filter(|x| x.0 == "new: more of the product").map(|x| (x.1.angles.first, x.1.angles.belly, x.1.angles.belly_below)).take(16).collect::<Vec<_>>());
-    println!("{:?}", ["new: table", "new: opposite"].map(|s| judged.iter().filter(|x| x.0 == s && entry_closed_batch::of_the_product(&x.1)).count()));
+    let again: Vec<usize> = more.iter().copied().filter(|n| seen.contains(n)).collect();
+    assert_eq!(again, [85, 338, 393, 492, 745, 800, 899, 1152, 1207, 1306, 1559, 1713]);
+    // seven programmes are the product's (ruling 130, section 10)
+    let product: Vec<bool> = (0..10).map(|p| entry_closed_batch::of_the_product(&w.development()[2 * p])).collect();
+    assert_eq!(product, [true, false, true, true, true, false, true, false, true, true]);
+    assert_eq!(["new: table", "new: more of the product", "new: opposite"].map(|s| judged.iter().filter(|x| x.0 == s && entry_closed_batch::of_the_product(&x.1)).count()), [116, 114, 185]);
     assert_eq!(numbers("new: table"), (5..1_800).step_by(11).collect::<Vec<_>>());
     assert_eq!(numbers("new: table, half step"), numbers("new: table"));
     assert_eq!(numbers("new: opposite"), (1_802..2_600).step_by(3).collect::<Vec<_>>());

@@ -1,0 +1,58 @@
+# Seen flights of batch 1 of C136 with several rules of the guidance (ruling 130,
+# section 4), only for finding faults: they were seen, so this is no evidence. A
+# push to the branch c136-seen starts it, once the CI of the commit is green. Read-only, no secrets, nothing is written
+# back. The result is an artifact: not reviewed, not validated.
+name: C136 seen flights
+
+on:
+  push:
+    branches: [c136-seen]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c136-seen
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  fly:
+    needs: gate
+    name: rules ${{ matrix.rules }}, part ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        rules: ['127', '130', most, backwards]
+        part: [0, 1, 2, 3, 4]
+    env:
+      C136_RULES: ${{ matrix.rules }}
+      PART: ${{ matrix.part }}
+      # those the product's programmes could reach in batch 1: 26 missed, 57 arrived
+      SEEN: 99 187 198 341 418 429 440 539 616 704 748 781 847 858 880 913 946 1045 1144 1419 1441 1507 1529 1540 1584 1639 33 44 77 132 176 253 286 297 319 352 385 396 473 506 517 528 572 638 649 693 737 759 792 836 869 957 968 979 1012 1056 1078 1089 1100 1133 1177 1188 1199 1232 1276 1287 1298 1353 1386 1397 1408 1452 1496 1518 1573 1617 1628 1672 1705 1716 1738 1749 1793
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - name: Fly
+        run: |
+          set -o pipefail
+          export C136_NUMBERS=$(echo $SEEN | tr ' ' '\n' | awk -v p="$PART" 'NR % 5 == p' | paste -sd, -)
+          cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact seen_cases_with_the_new_rules --nocapture | tee "$RUNNER_TEMP/$C136_RULES-$PART.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-seen-${{ matrix.rules }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/${{ matrix.rules }}-${{ matrix.part }}.txt
+          if-no-files-found: error
+          retention-days: 90
