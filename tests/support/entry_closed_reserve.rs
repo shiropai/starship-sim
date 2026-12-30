@@ -25,6 +25,9 @@ pub struct Reserve<'a, T> {
     /// Where to land (Earth-fixed, [m]).
     pub target: Vector3<f64>,
     pub grid: f64,
+    /// Always the bank that leaves the most instead of the nearest that leaves enough:
+    /// a variant for the supervisor, in no batch.
+    pub most: bool,
     /// Broken on purpose: what is missing counts as reserve.
     pub backwards: bool,
 }
@@ -83,8 +86,8 @@ impl<T: Motion> Reserve<'_, T> {
 }
 
 /// Bank [rad] nearest to `own` that leaves enough, `own` itself leaving too little;
-/// where none does, the one that leaves the most. `left` gives the margin of a bank.
-pub fn try_bank(own: f64, grid: f64, left: &dyn Fn(f64) -> Result<f64, InputError>) -> Result<f64, InputError> {
+/// where none does, the one that leaves the most (`most`: always that one). `left` gives the margin of a bank.
+pub fn try_bank(own: f64, grid: f64, most: bool, left: &dyn Fn(f64) -> Result<f64, InputError>) -> Result<f64, InputError> {
     let own = own.to_degrees();
     let at = |deg: f64| left(deg.to_radians());
     let whole = (0..=(MOST_BANK / grid).round() as u32).map(|i| f64::from(i) * grid);
@@ -100,7 +103,7 @@ pub fn try_bank(own: f64, grid: f64, left: &dyn Fn(f64) -> Result<f64, InputErro
             }
             let m = at(bank)?;
             looked.push((bank, m));
-            if m >= 0.0 {
+            if m >= 0.0 && !most {
                 enough.push(try_edge(before, bank, &at)?);
                 break;
             }
@@ -111,7 +114,13 @@ pub fn try_bank(own: f64, grid: f64, left: &dyn Fn(f64) -> Result<f64, InputErro
         return Ok(bank.to_radians());
     }
     let best = looked.into_iter().max_by(|a, b| a.1.total_cmp(&b.1)).ok_or(InputError::OutOfDomain("bank"))?;
-    try_most(best, grid, &at).map(f64::to_radians)
+    let top = try_most(best, grid, &at)?;
+    if most || at(top)? < 0.0 {
+        return Ok(top.to_radians());
+    }
+    // enough only between two banks of the grid: a degree of bank is 25 km early on
+    let short = if top > own { (top - grid).max(own) } else { (top + grid).min(own) };
+    try_edge(short, top, &at).map(f64::to_radians)
 }
 
 /// Between `short`, that leaves too little, and `enough`: the edge, on the good side.

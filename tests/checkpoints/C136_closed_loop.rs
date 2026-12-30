@@ -837,7 +837,7 @@ fn the_reserve_finds_the_nearest_bank_or_the_best() {
     assert_eq!(entry_closed_reserve::margin(&spans), 5.0);
     assert_eq!(entry_closed_reserve::margin(&spans.map(|[a, b]| [a + 6.0, b + 6.0])), -1.0);
     let find = |own: f64, grid: f64, left: &dyn Fn(f64) -> f64| {
-        entry_closed_reserve::try_bank(own.to_radians(), grid, &|b| Ok(left(b.to_degrees()))).unwrap().to_degrees()
+        entry_closed_reserve::try_bank(own.to_radians(), grid, false, &|b| Ok(left(b.to_degrees()))).unwrap().to_degrees()
     };
     // enough from 20.33 to 40.66 deg
     let hill = |b: f64| (b - 20.33).min(40.66 - b);
@@ -849,10 +849,34 @@ fn the_reserve_finds_the_nearest_bank_or_the_best() {
         // two places: the nearer one
         let two = |b: f64| (4.0 - (b - 12.0).abs()).max(4.0 - (b - 60.0).abs());
         assert!((find(30.0, grid, &two) - 16.0).abs() <= 0.1 && (find(45.0, grid, &two) - 56.0).abs() <= 0.1);
+        // enough only between two banks of the grid
+        let narrow = |b: f64| 0.4 - (b - 27.7).abs();
+        assert!((find(10.0, grid, &narrow) - 27.3).abs() <= 0.1 && (find(80.0, grid, &narrow) - 28.1).abs() <= 0.1);
         // nowhere enough: the top, also at the ends
         for top in [0.0, 33.3, 90.0] {
             assert!((find(50.0, grid, &|b| -1.0 - (b - top).abs()) - top).abs() < 0.1, "{top} {grid}");
         }
+    }
+}
+
+/// Method of the reserve, section 4: a flight whose plans always leave enough is the
+/// same bit for bit, and half the grid finds the same edge within the 0.1 deg of the
+/// search (cases 99 and 704, both seen).
+#[test]
+fn enough_reserve_changes_nothing_and_the_grid_does_not_matter() {
+    let all = world().development();
+    let fly = |rules: Rules| world().try_fly(&Case { errors: FILTERED, rules, ..all[99].clone() }, &mut ()).unwrap();
+    let (without, with) = std::thread::scope(|s| {
+        let other = s.spawn(|| fly(Rules::Ruling127));
+        (fly(Rules::Ruling130), other.join().unwrap())
+    });
+    assert!(without.reserve.short == 0 && without.reserve.first.is_some() && with.reserve.first.is_none());
+    assert!(without.t.to_bits() == with.t.to_bits() && without.state.r == with.state.r && without.state.v == with.state.v);
+    for own in [10.0f64, 45.0, 80.0] {
+        let c = Case { rules: Rules::Ruling130, ..all[704].clone() };
+        let found = [5.0, 2.5].map(|grid| world().with_mission(&c, |m| m.try_first_search(own.to_radians(), grid)).unwrap().unwrap());
+        println!("{own}: {found:?} allowed {}", without.allowed);
+        assert!(found.iter().all(|x| x.1 >= 0.0) && (found[0].0 - found[1].0).abs().to_degrees() <= 0.1, "{own}: {found:?}");
     }
 }
 
@@ -870,6 +894,7 @@ fn seen_cases_with_the_new_rules() {
     let rules = match from_environment("C136_RULES").as_str() {
         "127" => Rules::Ruling127,
         "130" => Rules::Ruling130,
+        "most" => Rules::ReserveMost,
         "backwards" => Rules::ReserveBackwards,
         other => panic!("C136_RULES: {other}"),
     };

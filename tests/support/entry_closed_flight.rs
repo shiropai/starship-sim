@@ -150,6 +150,9 @@ pub enum Rules {
     /// Those and, above Mach 5, a reserve for the coefficients under it (rulings 129
     /// and 130, section 4).
     Ruling130,
+    /// The same, but always as much reserve as there is when the own plan leaves too
+    /// little. For comparing only.
+    ReserveMost,
     /// The reserve with its sign the wrong way round: broken on purpose.
     ReserveBackwards,
 }
@@ -483,7 +486,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         if let Some(last) = memory.bank {
             let flown = fly(last, &memory.times)?;
             let left = of(&flown)?;
-            if left.margin >= 0.0 {
+            if left.margin >= 0.0 && !r.most {
                 return Ok((last, Times { times: memory.times.clone(), plan: None, flown }, memory.reserve.with(left, true, last != bank)));
             }
             if left.margin >= best.1.margin {
@@ -491,7 +494,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             }
         }
         // looked for with the reversals of the own plan, planned anew for what is found
-        let chosen = try_bank(bank, r.grid, &|b| of(&fly(b, &own_times)?).map(|x| x.margin))?;
+        let chosen = try_bank(bank, r.grid, r.most, &|b| of(&fly(b, &own_times)?).map(|x| x.margin))?;
         let sigma = memory.side * chosen;
         let new = self.try_reversals(m, s, m.try_order(pose, t, sigma)?, t, sigma, memory, &own_times)?;
         let left = of(&new.flown)?;
@@ -499,6 +502,20 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             best = (chosen, left, new);
         }
         Ok((best.0, best.2, memory.reserve.with(best.1, true, best.0 != bank)))
+    }
+
+    /// What the search of the reserve finds from the start with the grid `grid`, the own
+    /// plan at the bank `own` [rad] without reversals: that bank and its margin [m].
+    pub fn try_first_search(&self, own: f64, grid: f64) -> Result<(f64, f64), InputError> {
+        let r = self.reserve.as_ref().ok_or(InputError::OutOfDomain("no reserve"))?;
+        let (m, corners) = ((self.onboard)(Learned::NONE), CORNERS.map(|c| (r.below)(Learned::NONE, c)));
+        let left = |bank: f64| {
+            let flown = m.try_predict_turns(&self.start, m.try_start(&self.start, self.side * bank)?, 0.0, &[])?;
+            let (t, s, pose) = flown.track.iter().find(|(t, _, pose)| !m.angles(*pose, *t).above).ok_or(InputError::OutOfDomain("never below Mach 5"))?;
+            r.try_left(&corners, self.side, (*t, s, *pose)).map(|x| x.margin)
+        };
+        let found = try_bank(own, grid, r.most, &left)?;
+        Ok((found, left(found)?))
     }
 
     fn try_command_together(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory, rounds: u32, corners: Option<&[T; 4]>) -> Result<(Order, T::Pose, Memory), InputError> {
@@ -693,7 +710,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             let measured = self.try_measure(&s, &seen, &angles, above, error, sensed.load, sensed.bias, learned.of(above))?;
             learned = match self.rules {
                 Rules::Batch1 => Learned { above: measured.correction, below: measured.correction },
-                Rules::Ruling127 | Rules::Ruling130 | Rules::ReserveBackwards => learned.with(above, measured.correction),
+                Rules::Ruling127 | Rules::Ruling130 | Rules::ReserveMost | Rules::ReserveBackwards => learned.with(above, measured.correction),
             };
             watch.measured(&Measured { t: t0, sideslip: sensed.off.sideslip.to_degrees(), position_error: (seen.r - s.r).norm(), attitude_error: sensed.attitude_error, ..measured });
             let motion = onboard(learned);
