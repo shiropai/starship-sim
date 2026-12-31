@@ -1,0 +1,71 @@
+# C64: the PBR materials and masks that all five assets share (specification
+# 16.9, ruling 126 K8). Appearance only: nothing here is an input of the physics
+# (emittance and conductivity of the tiles are in data/reference/c132).
+#
+# A model names a material of this list for every node and brings no colour of its
+# own. tools/blender/finish.py writes the values and the labels into the glTF file.
+#   color      linear, sRGB primaries; either `from` an entry of
+#              data/reference/materials/sources.yaml, or `rgb` as a drawing choice
+#   basis      analog (類比: published, but not of this vehicle) or schematic
+#              (示意: a drawing choice). The basis is that of the COLOUR; every
+#              roughness is a drawing choice, because none was measured.
+labels: { analog: 類比, schematic: 示意 }
+materials:
+  vehicle_steel:
+    color: { from: stainless_steel }
+    metallic: 1
+    roughness: 0.35
+    basis: analog
+    note: "The alloy of the vehicle's skin is not published in detail; a generic stainless steel."
+  engine_metal:
+    color: { rgb: [0.669, 0.639, 0.598] }
+    metallic: 1
+    roughness: 0.35
+    basis: schematic
+    note: "The alloys of the engine are not published. The number of stainless steel is used for the drawing and says nothing about the engine."
+  tile_black:
+    color: { rgb: [0.02, 0.02, 0.02] }
+    metallic: 0
+    roughness: 0.8
+    basis: schematic
+    note: "The tiles are black on the photos (S2, S3); how black was not measured."
+  arm_black:
+    color: { rgb: [0.03, 0.03, 0.03] }
+    metallic: 0
+    roughness: 0.6
+    basis: schematic
+    note: "Tubes of the arm, black on photo N1; how black was not measured."
+  structure_steel:
+    color: { rgb: [0.4, 0.4, 0.4] }
+    metallic: 0
+    roughness: 0.6
+    basis: schematic
+    note: "Tower and pad: no record of the paint."
+  concrete:
+    color: { from: concrete }
+    metallic: 0
+    roughness: 0.9
+    basis: analog
+    note: "Ground around the pad."
+# Masks: one 8-bit linear RGBA picture per asset, on the UV map of the model.
+# Weight of a layer = picture (0 to 1: where it can be) x amount (0 to 1: how much of
+# it there is now). Amounts come from the simulation or are 0; they never go back into it.
+# Layers lie on each other in the order of this list; colour, metallic and
+# roughness are mixed in linear space: new = old (1 - weight) + layer weight.
+masks:
+  - name: tiles
+    channel: r
+    layer: tile_black
+    items: [S2, S3]
+    amount: "always 1: where the tiles are does not change"
+  - name: heat_tint
+    channel: g
+    layer: { color: { rgb: [0.35, 0.3, 0.27] }, metallic: 0, roughness: 0.9, basis: schematic, note: "Tiles look lighter after a flight (S11); the colour was not measured." }
+    items: [S11]
+    amount: "from the heat load of the skin node (C121); 0 before entry"
+  - name: frost
+    channel: b
+    layer: { color: { from: snow }, metallic: 0, roughness: 0.9, basis: analog, note: "Snow; frost on the vehicle was not measured." }
+    items: [B12]
+    amount: "from the propellant level and the frost model (C127)"
+unused_channel: a

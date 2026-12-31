@@ -19,6 +19,15 @@ files:
     height_from: ship.height
   web/public/models/raptor3_sl_cad.glb:
     height_from: raptor3.height
+  # C122, first part (exterior; which sizes are real: data/models/engine_exterior.yaml)
+  web/public/models/raptor3_exterior.glb:
+    height_from: raptor3.height
+    nodes: [raptor3, nozzle, chamber, powerhead, mount_block]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 4 }
+  web/public/models/rvac3_exterior.glb:
+    height_from: rvac3.height
+    nodes: [rvac3, nozzle, chamber, powerhead, mount_block]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 4 }
   web/public/models/tower_cad.glb:
     # Ruling 23 / code review 19: the sourced 469 ft (142.9512 m, OE/AAA) excludes
     # the 10 ft (3.048 m) lightning rod on top (vehicle.yaml note); the model has it.
