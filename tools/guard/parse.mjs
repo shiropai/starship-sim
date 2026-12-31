@@ -2,6 +2,8 @@
 // from "something put into an old one" (docs/decisions/0010-automatic-checks.md).
 // Anything it cannot read counts as a change that needs a review.
 
+import { posix } from 'node:path';
+
 /** `text` with comments and the insides of strings blanked; null when unreadable. */
 export function mask(text, lang) {
   const out = text.split('');
@@ -249,8 +251,9 @@ export function testModules(path, text) {
   for (const m of code.matchAll(/((?:#\[[^\]]*\]\s*)+)(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;/g)) {
     const cfg = [...m[1].matchAll(/#\[\s*cfg\(([^\]]*)\)\s*\]/g)].map((c) => c[1]);
     if (!cfg.some((c) => /\btest\b/.test(c) && !/\bnot\s*\(\s*test/.test(c))) continue;
-    const at = /path\s*=\s*"([^"]+)"/.exec(text.slice(m.index, m.index + m[1].length));
-    out.push(at ? { file: new URL(at[1], `file:///${dir}`).pathname.slice(1) } : { dir, name: m[2] });
+    const at = [...text.slice(m.index, m.index + m[1].length).matchAll(/\bpath\s*=\s*(?:r(#*)"([^]*?)"\1|"((?:[^"\\]|\\[^])*)")/g)].find((a) => code[m.index + a.index] === 'p'); // not one in a comment
+    const file = at?.[2] ?? at?.[3].replace(/\\(?:x([0-9a-f]{2})|u\{([0-9a-f_]+)\}|([^]))/gi, (_, x, u, c) => c ?? String.fromCodePoint(parseInt((x ?? u).replace(/_/g, ''), 16)));
+    out.push(at ? { file: posix.join(dir, file) } : { dir, name: m[2] });
   }
   return out;
 }
