@@ -1,0 +1,57 @@
+# C109 part 2 — inputs of a start and shutdown model that were found, and the log of
+# the search (ruling 126, section 2, point 2). ANALOGS: nothing here is Raptor 3's.
+# No measured or simulated history of an engine is in this file, and none may be put
+# here (ruling 140). These inputs were chosen AFTER the two SSME pressure curves of
+# sources.yaml had been seen.
+read_date: "2027-01-01"
+
+documents:
+  mit_16512_lecture_30:
+    title: "16.512 Rocket Propulsion, Lecture 30: dynamics of the SSME oxidizer pressurization subsystem"
+    author: "Manuel Martinez-Sanchez"
+    publisher: "Massachusetts Institute of Technology, OpenCourseWare, Fall 2005"
+    url: "https://ocw.mit.edu/courses/16-512-rocket-propulsion-fall-2005/c84df357d2116dac26ea63d5801be39f_lecture_30.pdf"
+    pdf_sha256: "645e1ae449060797e4dbdfc6de1ee99f40361c62296c22faf4653ce15700031f"
+    note: "Coefficients of a model that lumps several lines and cavities together; the lecture calls the line it works out of them 'reasonable', not the real dimensions. Its appendices with steady states and a simulated throttling sequence are pictures and were not read."
+
+# value: the number printed; si: the same in SI (kg, m, s, Pa), worked out by the test.
+# inertance d(flow)/dt x value = pressure difference; capacity dp/dt x value = net flow;
+# resistance: pressure drop = value x flow^2.
+ssme_oxidizer_side:
+  document: mit_16512_lecture_30
+  similarity: "Staged combustion with an oxidizer turbopump of its own, preburners fed by a boost stage and a main chamber near 200 bar: the same kinds of parts, one by one, as in any staged-combustion engine."
+  not_similar: "Hydrogen, not methane; two fuel-rich preburners, not one of each kind; about 2.1 MN and another size than Raptor. Values near the steady state at rated power: nothing about low speed."
+  values:
+    - { name: oxidizer_turbopump_rotor_inertia, kind: inertia, printed: "1/0.916", unit: "lbf in s^2", si: 0.12335, page: 1, also_printed: "422 lbm in^2" }
+    - { name: preburner_supply_line, kind: inertance, printed: "1/100", unit: "psi s^2/lbm", si: 152.0, page: 6 }
+    - { name: fuel_preburner_oxidizer_dome, kind: inertance, printed: "1/2", unit: "psi s^2/lbm", si: 7600.2, page: 6 }
+    - { name: oxidizer_preburner_oxidizer_dome, kind: inertance, printed: "1", unit: "psi s^2/lbm", si: 15200.3, page: 6 }
+    - { name: main_injector_oxidizer_dome, kind: inertance, printed: "1/25", unit: "psi s^2/lbm", si: 608.0, page: 6 }
+    - { name: preburner_supply_line, kind: capacity, printed: "1/38120", unit: "lbm/psi", si: 1.7258e-9, page: 6 }
+    - { name: oxidizer_preburner_gas, kind: capacity, printed: "1/10000", unit: "lbm/psi", si: 6.5788e-9, page: 6 }
+    - { name: fuel_ducts_to_main_injector_gas, kind: capacity, printed: "1/3000", unit: "lbm/psi", si: 2.1929e-8, page: 6 }
+    - { name: main_chamber_gas, kind: capacity, printed: "1/4000", unit: "lbm/psi", si: 1.6447e-8, page: 6 }
+    - { name: preburner_supply_line, kind: resistance, printed: "0.000813", unit: "psi s^2/lbm^2", si: 27.244, page: 6 }
+    - { name: fuel_preburner_oxidizer_valve_open, kind: resistance, printed: "0.02488", unit: "psi s^2/lbm^2", si: 833.75, page: 6 }
+    - { name: fuel_preburner_oxidizer_injector, kind: resistance, printed: "0.1948", unit: "psi s^2/lbm^2", si: 6527.9, page: 6, note: "The table multiplies it by the flow to the OTHER preburner (m_OPO); by its place it belongs to m_FPO. Taken as a misprint, not settled." }
+    - { name: oxidizer_preburner_oxidizer_valve_open, kind: resistance, printed: "0.260", unit: "psi s^2/lbm^2", si: 8712.8, page: 6 }
+    - { name: oxidizer_preburner_oxidizer_injector, kind: resistance, printed: "1.463", unit: "psi s^2/lbm^2", si: 49026.6, page: 6 }
+    - { name: main_oxidizer_valve_and_injector, kind: resistance, printed: "0.001715", unit: "psi s^2/lbm^2", si: 57.471, page: 6 }
+
+# what the model needs and nobody was found to print yet
+still_missing:
+  - "fuel turbopump rotor inertia"
+  - "pump head and torque from standstill through low flow and reverse flow"
+  - "turbine maps away from the design point"
+  - "valve positions against time"
+  - "mass of metal that is chilled, and of the cooling jacket"
+
+search_log:
+  - "2027-01-01 web search: SSME turbopump rotor polar inertia, transient model volumes, line inertance -> 10 hits; MIT lecture 30 read and used; the NASA reports (19760009087, 19830016236, 19850002047, 19740025890) not read, see the last line"
+  - "2027-01-01 web search: Raptor / full-flow staged combustion methane start simulation -> a paper at IOS Press (ebooks.iospress.nl/volumearticle/73407) and IAC-24,C4,IP,117,x87231, both on a generic engine in AMESim; abstracts only, no inputs in them; not Raptor's"
+  - "2027-01-01 web search: complete pump characteristics, low and reverse flow -> NASA CR on the RL10A-3-3A model (19970010379) has a chapter on extending pump maps for start and shutdown; not read, see the last line"
+  - "2027-01-01 web search: methane-oxygen turbopump inertia, preburner volume, valve times -> no values; DLR (elib.dlr.de/224883, SLME) and EUCASS2017-370 opened, no inertia or volume in the text"
+  - "2027-01-01 web search: SSME nonlinear model equations and constants -> 19910014027, 19930011062, 19820015041 and others; not read, see the last line"
+  - "2027-01-01 web search: chilldown propellant and thermal mass -> hydrogen engines only (19700020395, 19740023234); not read, see the last line"
+  - "2027-01-01 web search: Di Matteo, thesis on ignition transients (RL-10) -> Sapienza's record of a 2011 paper, no file"
+  - "2027-01-01 ntrs.nasa.gov did not answer from this computer (06:33 to 07:20 Taipei: no connection), nor from a second network. To be read first when it is back: 19970010379, 19830016236, 19760009087, 19820015041."
