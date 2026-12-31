@@ -65,12 +65,15 @@ fn gathered_numbers_are_those_worked_out_by_hand() {
     let gains = [Gains { proportional: 1.0, derivative: 1.0 }; 2];
     let first = Cycle {
         t: 0.0, height: 100.0, drift: 3.0, mach: 0.2, dynamic_pressure: 100.0, alpha: Vector2::new(30.0, 40.0), error: Vector2::new(0.03, 0.04), rate: Vector2::zeros(),
-        deflection: Vector2::new(LIMITS.deflection, 0.0), trim: Vector2::new(0.0, 0.25 * LIMITS.deflection), region: Region::Slow, aero_share: 0.05, gains,
+        deflection: Vector2::new(LIMITS.deflection, 0.0), trim: Vector2::new(0.0, 0.25 * LIMITS.deflection), region: Region::Slow, aero_share: 0.05, offset_side: 1.0, gains,
     };
-    let second = Cycle { height: 200.0, drift: 9.0, mach: 0.35, dynamic_pressure: 6000.0, alpha: Vector2::new(0.0, 20.0), error: Vector2::zeros(), rate: Vector2::new(0.0, 0.01), deflection: Vector2::zeros(), trim: Vector2::new(0.5 * LIMITS.deflection, 0.0), region: Region::Wide, aero_share: 0.3, ..first };
-    let third = Cycle { mach: 1.0, dynamic_pressure: 30_000.0, alpha: Vector2::new(2.0, 0.0), trim: Vector2::zeros(), region: Region::Main, ..second };
+    let second = Cycle { height: 200.0, drift: 9.0, mach: 0.35, dynamic_pressure: 6000.0, alpha: Vector2::new(0.0, 20.0), error: Vector2::zeros(), rate: Vector2::new(0.0, 0.01), deflection: Vector2::zeros(), trim: Vector2::new(0.5 * LIMITS.deflection, 0.0), region: Region::Wide, aero_share: 0.3, offset_side: 0.0, ..first };
+    let third = Cycle { mach: 1.0, dynamic_pressure: 30_000.0, alpha: Vector2::new(2.0, 0.0), trim: Vector2::zeros(), region: Region::Main, offset_side: -1.0, ..second };
+    // no offset in between is no change of its own; back and forth are two
+    let sides = |s: &[f64]| s.iter().fold(blank(), |o, side| add(o, &Cycle { offset_side: *side, ..first }, &LIMITS)).side_changes;
+    assert_eq!([sides(&[1.0, 0.0, -1.0]), sides(&[-1.0, -1.0]), sides(&[1.0, -1.0, 1.0]), sides(&[0.0, 0.0])], [1, 0, 2, 0]);
     let o = [first, second, third].iter().fold(blank(), |o, c| add(o, c, &LIMITS));
-    assert_eq!(o.exhausted_mach, None);
+    assert_eq!((o.exhausted_mach, o.side_changes), (None, 1));
     let spent = |mach: f64, share: f64| Cycle { mach, trim: Vector2::new(share * LIMITS.deflection, 0.0), ..first };
     let late = [spent(0.4, 0.9), spent(0.5, 1.0), spent(0.6, 3.0)].iter().fold(blank(), |o, c| add(o, c, &LIMITS));
     assert_eq!(late.exhausted_mach, Some(0.5));

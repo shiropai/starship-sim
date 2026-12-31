@@ -51,6 +51,7 @@ pub fn setup(slope: f64, reference: Reference) -> Setup {
         truth: Truth {
             aero: aero(slope, 180.0),
             aero_offset: Vector2::zeros(),
+            offset_side: None,
             mass: mass(0.0),
             offset_direction: Vector2::zeros(),
             misalignment: Vector2::zeros(),

@@ -33,7 +33,9 @@
 //!     hot staging the question is an error;
 //!  9. the offset of C_N turns the nose the same way whether the force of the
 //!     body acts above or below the centre of mass, in the ratio of the two arms
-//!     within 1e-9 (ruling 103).
+//!     within 1e-9 (ruling 103);
+//! 10. that offset changes its side once when the centre of mass passes the force,
+//!     never when it is held (ruling 137).
 //! NOT covered: margins (D-116), changing inertia (D-27), wind envelopes, the
 //! ranges of the method, any trajectory of the real vehicle.
 
@@ -243,4 +245,25 @@ fn zero_offset_keeps_the_sign_of_its_moment() {
     let (above, below) = (trim(95.0), trim(20.0));
     assert!(above.x < 0.0 && above.y == 0.0, "{above:?}");
     assert!((above.x / below.x - (95.0 - 48.0) / (48.0 - 20.0)).abs() < 1e-9, "{above:?} {below:?}");
+}
+
+/// The centre of mass rises from 48 m past the force of the body at 60 m as the
+/// propellant burns, so the offset that always turns the same way changes its side once.
+#[test]
+fn the_offset_changes_its_side_only_when_nothing_holds_it() {
+    let sides = |held: Option<f64>| {
+        let mut s = setup(0.0, TURN);
+        (s.truth.aero_offset, s.truth.offset_side) = (Vector2::new(0.06, 0.0), held);
+        for part in [&mut s.truth.aero.main, &mut s.truth.aero.wide, &mut s.truth.aero.slow] {
+            part.body_station.values.fill(60.0);
+        }
+        let cycles = fly(s, 1e9).0;
+        let changes = cycles.windows(2).filter(|w| w[0].offset_side * w[1].offset_side < 0.0).count();
+        (changes, cycles[0].offset_side, cycles.last().unwrap().offset_side)
+    };
+    let (free, up, down) = (sides(None), sides(Some(1.0)), sides(Some(-1.0)));
+    assert_eq!((free, up, down), ((1, 1.0, -1.0), (0, 1.0, 1.0), (0, -1.0, -1.0)));
+    let mut s = setup(0.0, TURN);
+    s.truth.offset_side = Some(0.5);
+    assert!(AttitudeFlight::try_new(s, FULL).is_err());
 }

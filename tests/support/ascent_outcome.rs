@@ -49,6 +49,10 @@ pub struct Outcome {
     pub slow_share: f64,
     /// Horizontal distance from the pad when the tower is cleared [m].
     pub drift_at_tower: f64,
+    /// How often the constant offset of the body changed its side (ruling 133), and the
+    /// side it was on last.
+    pub side_changes: u32,
+    pub last_side: f64,
     /// Largest attitude error [rad]; error [rad] and rate [rad/s] at the end.
     pub largest_error: f64,
     pub last_error: f64,
@@ -80,7 +84,7 @@ pub struct Limits {
 }
 
 pub fn blank() -> Outcome {
-    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, deflection_share: 0.0, at_limit: 0.0, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None, staging: None }
+    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, deflection_share: 0.0, at_limit: 0.0, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, side_changes: 0, last_side: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None, staging: None }
 }
 
 pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
@@ -98,6 +102,8 @@ pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
         wide_alpha: o.wide_alpha.max(when(c.region == Region::Wide, alpha)),
         slow_share: o.slow_share.max(when(c.region == Region::Slow, c.aero_share)),
         drift_at_tower: if c.height < l.tower_top { c.drift } else { o.drift_at_tower },
+        side_changes: o.side_changes + u32::from(c.offset_side * o.last_side < 0.0),
+        last_side: if c.offset_side == 0.0 { o.last_side } else { c.offset_side },
         largest_error: o.largest_error.max(error),
         last_error: error,
         last_rate: c.rate.norm(),

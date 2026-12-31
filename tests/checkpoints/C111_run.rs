@@ -6,7 +6,7 @@
 //!  2. every base case gives one row without wind, one with the choice and four
 //!     with a gust, one more for each flight that passes 90 deg, and each verdict is one of the known ones;
 //!  3. flying the same base case twice gives the same bytes;
-//!  4. the formal plan refuses to start while no gains are chosen.
+//!  4. the formal plan flies with the chosen gains, 0.23 Hz and 1.0, and 18,432 cases;
 //!  5. one share and four shares give the same rows, byte for byte.
 //! Joining the files is checked by C111_shards.test.ts. `write_a_share` (ignored) is what the workflow calls.
 //! NOT covered: Starship; linear margins (D-116).
@@ -36,7 +36,7 @@ mod stack_aero;
 
 use ascent_formal_plan::Formal;
 use ascent_made_up_plan::MadeUp;
-use ascent_rows::{share_of, try_rows, Plan};
+use ascent_rows::{passed, score, share_of, try_held_side, try_rows, Plan};
 use ascent_wind::Wind;
 
 /// Stage 1: no wind, and the day of Flight 7.
@@ -72,13 +72,24 @@ fn rows_are_complete_and_repeatable() {
     // aside of the flight without wind: from there on, across its direction
     assert!(rows[0]["result"]["aside_of_without_wind_m"].is_null());
     assert!(kg(&rows[2], "aside_of_without_wind_m") > 0.0 && kg(&rows[2], "aside_speed_m_s") > 0.0);
+    // the same flight again from its row (ruling 137)
+    let again = try_held_side(&plan, &rows[2], WINDS[0], None).unwrap();
+    for k in ["aside_of_without_wind_m", "aside_speed_m_s", "largest_alpha_deg", "offset_side_changes"] {
+        assert_eq!(again["result"][k], rows[2]["result"][k], "{k}");
+    }
     let text = |rows: &[serde_json::Value]| rows.iter().map(ToString::to_string).collect::<Vec<_>>();
     assert_eq!(text(&rows), text(&try_rows(&plan, 3, &WINDS).unwrap()));
 }
 
 #[test]
-fn formal_plan_waits_for_the_gains() {
-    assert_eq!(Formal::try_load().err(), Some("no gains are chosen yet (D-116, review of the program)"));
+fn formal_plan_has_the_chosen_gains() {
+    let plan = Formal::try_load().unwrap();
+    assert_eq!(plan.count(), 18_432);
+    for base in [0, 9_215, 18_431] {
+        let law = plan.setup(base, Wind::None, 0.0, Vec::new(), false).law;
+        assert!((law.omega / std::f64::consts::TAU - 0.23).abs() < 1e-15 && law.zeta == 1.0 && law.load_relief == 0.0, "{law:?}");
+        assert!(law.gain_factor.x == 1.0 && law.gain_factor.y == 1.0 && law.period == 0.02);
+    }
 }
 
 /// (base case, its rows as text) of one share, by base case, on all cores. The
@@ -131,4 +142,25 @@ fn write_a_share() {
     let plan = load();
     let head = serde_json::json!({ "plan": plan.name(), "stage": 1, "count": plan.count(), "share": share, "shares": shares });
     std::fs::write(text("C111_OUT"), format!("{head}\n{rows}")).unwrap();
+}
+
+/// Of the rows of stage 1 in C111_ROWS, the flight that passed and went farthest aside
+/// and the one whose offset changed its side most often, each flown again as it was and
+/// with the offset held on either side (ruling 133, section 7). C111_OUT: a new file.
+#[test]
+#[ignore]
+fn write_the_held_sides() {
+    let text = |k: &str| std::env::var(k).unwrap_or_else(|_| panic!("{k} is not set"));
+    let rows: Vec<serde_json::Value> = std::fs::read_to_string(text("C111_ROWS")).unwrap().lines().skip(1).map(|l| serde_json::from_str(l).unwrap()).collect();
+    let plan = Formal::try_load().unwrap();
+    let out: Vec<serde_json::Value> = ["aside_of_without_wind_m", "offset_side_changes"].iter().flat_map(|name| {
+        let in_gusts = rows.iter().filter(|r| r.get("result").is_some() && r.get("gust_base_m").is_some() && passed(r));
+        let worst = in_gusts.max_by(|a, b| score(a, name).total_cmp(&score(b, name))).expect("no flight passed");
+        let flown = [None, Some(1.0), Some(-1.0)].map(|side| try_held_side(&plan, worst, WINDS[0], side).unwrap());
+        for k in ["aside_of_without_wind_m", "offset_side_changes", "largest_alpha_deg"] {
+            assert_eq!(flown[0]["result"][k], worst["result"][k], "{k}: not the flight of the row");
+        }
+        flown.map(|f| serde_json::json!({ "largest": name, "flight": f }))
+    }).collect();
+    std::fs::File::create_new(text("C111_OUT")).and_then(|f| serde_json::to_writer_pretty(f, &out).map_err(Into::into)).unwrap();
 }

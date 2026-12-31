@@ -92,7 +92,7 @@ fn disturbed(s: Setup, t: f64, state: &BodyState) -> Case {
 
 fn flat(c: &Cycle) -> Vec<f64> {
     let gains = c.gains.iter().flat_map(|g| [g.proportional, g.derivative]);
-    [c.t, c.height, c.drift, c.mach, c.dynamic_pressure, c.aero_share].into_iter().chain([c.alpha, c.error, c.rate, c.deflection, c.trim].iter().flat_map(|v| [v.x, v.y])).chain(gains).collect()
+    [c.t, c.height, c.drift, c.mach, c.dynamic_pressure, c.aero_share, c.offset_side].into_iter().chain([c.alpha, c.error, c.rate, c.deflection, c.trim].iter().flat_map(|v| [v.x, v.y])).chain(gains).collect()
 }
 
 fn fly(c: &Case) -> Result<Vec<f64>, InputError> {

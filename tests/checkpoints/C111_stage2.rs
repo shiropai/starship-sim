@@ -57,7 +57,7 @@ mod made_up_stack;
 mod stack_aero;
 
 use ascent_checks::*;
-use ascent_formal_plan::{base_cases, Formal};
+use ascent_formal_plan::base_cases;
 use ascent_made_up_plan::MadeUp;
 use ascent_rows::{extends, gust_cases, passed, score, share_of, thick_gusts, tightness, try_rows, try_severities, Plan, EXTEND_FROM};
 use ascent_screen::{choose, try_path};
@@ -403,8 +403,9 @@ fn only_whole_results_of_this_run_are_read() {
 }
 
 #[test]
-fn formal_plan_waits_for_the_gains() {
-    assert!(Formal::try_load().is_err());
+#[should_panic(expected = "stage 2 waits")]
+fn formal_plan_waits_for_the_review_of_stage_one() {
+    load_named("formal");
 }
 
 fn text(k: &str) -> String {
@@ -414,7 +415,7 @@ fn text(k: &str) -> String {
 fn load_named(name: &str) -> Box<dyn Plan> {
     match name {
         "made-up" => Box::new(MadeUp::load()),
-        "formal" => Box::new(Formal::try_load().unwrap()),
+        "formal" => panic!("stage 2 waits for the review of stage 1 and for Nicholas (ruling 137)"),
         other => panic!("unknown plan {other}"),
     }
 }

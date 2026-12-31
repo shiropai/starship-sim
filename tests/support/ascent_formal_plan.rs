@@ -1,7 +1,6 @@
 // The formal plan of C111: 18,432 base cases (method, section 5.2:
-// the 9,216 of ruling 103, each with both ends of the engines' inertia). It
-// cannot start before the gains are chosen by the rule of section 3 with the
-// margins of D-116 and the whole program is reviewed.
+// the 9,216 of ruling 103, each with both ends of the engines' inertia), with the
+// gains chosen by the rule of section 3 (run 52779434002, ruling 137).
 #![allow(dead_code)]
 
 use super::ascent_cases::{Case, Inputs, MassCase};
@@ -11,6 +10,7 @@ use super::ascent_turns::{try_turns, DAY};
 use super::ascent_wind::{Airs, Wind};
 use super::booster_stage::{azimuth, ground_height, hold, masses, pad2, ship_dry_range};
 use super::stack_aero::Ends;
+use nalgebra::Vector2;
 use serde_json::{json, Value};
 use starship_core::mission::attitude_flight::{GustShape, Law, MassProperties, Reference, Setup};
 use starship_core::mission::programme::ThrottleLaw;
@@ -23,8 +23,8 @@ const FINE_MASS: &str = "C111_FINE_MASS";
 /// Dry mass of the Ship that has to reach the orbit [kg] (method, section 5,
 /// condition 4) 【類比】.
 const SHIP_DRY: f64 = 126_000.0;
-/// The gains; None until they are chosen.
-const CHOSEN: Option<Law> = None;
+/// The gains: 0.23 Hz, damping 1.0. Not to be changed after a result of these flights.
+pub const CHOSEN: Law = Law { omega: 2.0 * std::f64::consts::PI * 0.23, zeta: 1.0, load_relief: 0.0, gain_factor: Vector2::new(1.0, 1.0), period: 0.02, substeps: 1 };
 
 /// Every base case, in the order of the file: even numbers without the reaction
 /// of the engines, odd ones with it, so that two shares are the two ends.
@@ -61,10 +61,9 @@ pub struct Formal {
 
 impl Formal {
     pub fn try_load() -> Result<Self, &'static str> {
-        let law = CHOSEN.ok_or("no gains are chosen yet (D-116, review of the program)")?;
         let (inputs, cases) = (Inputs::load(), base_cases());
         let turns = try_turns(&inputs, &cases[0])?;
-        Ok(Self { inputs, cases, law, airs: Airs::load(DAY, &DAYS, azimuth(&pad2())), turns })
+        Ok(Self { inputs, cases, law: CHOSEN, airs: Airs::load(DAY, &DAYS, azimuth(&pad2())), turns })
     }
 }
 

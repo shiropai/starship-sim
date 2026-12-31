@@ -201,6 +201,7 @@ impl Inputs {
             truth: Truth {
                 aero: self.tables.stack(&case.ends),
                 aero_offset: into * self.number("zero_offset"),
+                offset_side: None,
                 mass: self.mass(case.mass),
                 offset_direction: into,
                 misalignment: into * self.number("thrust_direction_error").to_radians(),

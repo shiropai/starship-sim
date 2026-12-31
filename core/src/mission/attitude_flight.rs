@@ -92,6 +92,9 @@ pub struct Truth {
     /// direction in which its MOMENT turns the nose. The force points the other
     /// way while the body's force acts below the centre of mass (ruling 103).
     pub aero_offset: Vector2<f64>,
+    /// The side the offset stays on, 1 or -1; None: at every moment the one that turns
+    /// the vehicle the way `aero_offset` points (ruling 137).
+    pub offset_side: Option<f64>,
     pub mass: MassProperties,
     /// Direction in which the centre of mass lies off the axis (unit or zero).
     pub offset_direction: Vector2<f64>,
@@ -203,6 +206,8 @@ pub struct Cycle {
     pub region: Region,
     /// Aerodynamic moment over the largest moment of the engines.
     pub aero_share: f64,
+    /// Side of the constant offset of the body, 1 or -1; 0 without one.
+    pub offset_side: f64,
     pub gains: [Gains; 2],
 }
 
@@ -275,6 +280,9 @@ impl Setup {
         }
         self.truth.damping.check()?;
         finite_all("aerodynamic offset", self.truth.aero_offset.iter())?;
+        if self.truth.offset_side.is_some_and(|side| side.abs() != 1.0) {
+            return Err(InputError::OutOfDomain("offset side: neither 1 nor -1"));
+        }
         finite_all("gusts", self.gusts.iter().flat_map(|g| g.direction.iter()))?;
         self.programme.check()?;
         let g = &self.truth.gimbal;
@@ -474,6 +482,9 @@ impl AttitudeFlight {
     /// then jumps by twice the offset. That is our choice of the worst, no property of
     /// the air: a slope is taken with one side at both ends (ruling 133).
     fn offset_side(&self, extra: &Option<NormalForce>, centre: f64) -> f64 {
+        if let Some(side) = self.setup.truth.offset_side {
+            return side;
+        }
         if extra.is_some_and(|x| x.about(centre).dot(&self.setup.truth.aero_offset) < 0.0) { -1.0 } else { 1.0 }
     }
 
@@ -574,7 +585,8 @@ impl AttitudeFlight {
         let command = try_allocate(ask(0), ask(1), roll, limit)?;
         let (steady, per_radian) = self.try_steady(s, &air, &engines, &aero)?;
         let aero_moment = aero.about(centre) * (air.dynamic_pressure() * self.setup.ascent.stage.reference_area);
-        let seen = Cycle { t, height: air.at.height, drift: self.try_drift(&air.position)?, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, region: aero.region, aero_share: aero_moment.norm() / (per_radian * crate::math::sin(limit)), gains };
+        let offset_side = self.try_offset(mach, &alpha)?.and_then(|(_, extra)| extra).map_or(0.0, |extra| self.offset_side(&Some(extra), centre));
+        let seen = Cycle { t, height: air.at.height, drift: self.try_drift(&air.position)?, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, region: aero.region, aero_share: aero_moment.norm() / (per_radian * crate::math::sin(limit)), offset_side, gains };
         Ok(Some((Vector3::new(command.pitch, command.yaw, command.roll), seen)))
     }
 
