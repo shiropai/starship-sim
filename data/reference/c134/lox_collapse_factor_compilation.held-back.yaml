@@ -1,0 +1,48 @@
+# held back: collapse factors of the same oxygen tests, from a second report (C134); ruling-2026-12-31-141; open when the limits and the inputs of C134 are committed
+id: lox_collapse_factor_compilation
+category: pressurant_collapse
+source_kind: secondary
+secondary_of: tm_x2013
+analog: true
+analog_of: "Starship V3 LOX tank pressurant collapse factor (not public)"
+similarity: "Collapse factors for four of the TM X-2013 LOX expulsion tests with helium (tests 10, 12B, 13A, 14A)."
+not_similar: "Same tank and conditions as lox_helium_centaur; the factors are de Quay and Hodge's computation, not printed in TM X-2013."
+applicability: "TM X-2013 Table II tests 10, 12B, 13A, 14A only"
+document: dequay_2010
+values:
+  - name: condition_tank_volume
+    value: 2596
+    unit: gal
+    page_pdf: 6
+    page_printed: 6
+    quote: "6 12B 2596 Oblate Spheroid LOX 57.7 363.5 47 34 He 520 2.432"
+  - name: condition_reference_6
+    value: 2013
+    unit: "NASA TM X number"
+    page_pdf: 25
+    page_printed: 25
+    quote: "6 Lacovic, R. F., \"Comparison of Experimental and Calculated Helium Requirements for Pressurization of a Centaur Liquid Oxygen Tank,\" NASA-TM-X-2013, 1970."
+  - name: test_12B
+    value: { flow_lb_s: 57.7, flow_gpm: 363.5, time_s: 47, pressure_psia: 34, inlet_R: 520, collapse_factor: 2.432 }
+    unit: "lb/s, gpm, s, psia, deg R, 1"
+    page_pdf: 6
+    page_printed: 6
+    quote: "6 12B 2596 Oblate Spheroid LOX 57.7 363.5 47 34 He 520 2.432"
+  - name: test_13A
+    value: { flow_lb_s: 57.7, flow_gpm: 363.5, time_s: 120, pressure_psia: 34, inlet_R: 527, collapse_factor: 2.605 }
+    unit: "lb/s, gpm, s, psia, deg R, 1"
+    page_pdf: 6
+    page_printed: 6
+    quote: "6 13A 2596 Oblate Spheroid LOX 57.7 363.5 120 34 He 527 2.605"
+  - name: test_10
+    value: { flow_lb_s: 57.7, flow_gpm: 363.5, time_s: 415, pressure_psia: 34, inlet_R: 255, collapse_factor: 1.304 }
+    unit: "lb/s, gpm, s, psia, deg R, 1"
+    page_pdf: 6
+    page_printed: 6
+    quote: "6 10 2596 Oblate Spheroid LOX 57.7 363.5 415 34 He 255 1.304"
+  - name: test_14A
+    value: { flow_lb_s: 57.7, flow_gpm: 363.5, time_s: 242, pressure_psia: 40, inlet_R: 525, collapse_factor: 1.961 }
+    unit: "lb/s, gpm, s, psia, deg R, 1"
+    page_pdf: 6
+    page_printed: 6
+    quote: "6 14A 2596 Oblate Spheroid LOX 57.7 363.5 242 40 He 525 1.961"

@@ -1,0 +1,65 @@
+# held back: collapse factors of the same methane tests, from a second report (C134); ruling-2026-12-31-141; open when the limits and the inputs of C134 are committed
+id: lch4_collapse_factor_compilation
+category: pressurant_collapse
+source_kind: secondary
+secondary_of: tn_d7638
+analog: true
+analog_of: "Starship V3 LCH4 main-tank pressurant collapse factor (not public)"
+similarity: "Collapse factor (actual / ideal pressurant mass) for the same TN D-7638 LCH4 runs; it is the dimensionless form a tank model uses directly."
+not_similar: "Same tank and conditions as lch4_pressurant_static; the factors were computed by de Quay and Hodge from the TN D-7638 data, not printed in TN D-7638 itself."
+applicability: "TN D-7638 runs 6, 11, 36, 40, 41, 99 only"
+document: dequay_2010
+note: "Run numbers, times and pressures were cross-checked against TN D-7638 (tests below). The collapse-factor arithmetic itself is de Quay and Hodge's and is not re-derived here."
+definition: "\"Collapse Factor\" is defined as the ratio of actual-to-ideal pressurant gas requirements for both tank pressurization and pressurized propellant expulsion from a cryogenic propellant run tank."
+definition_page_pdf: 4
+definition_page_printed: 4
+values:
+  - name: condition_tank_volume
+    value: 489.5
+    unit: gal
+    page_pdf: 6
+    page_printed: 6
+    quote: "4 36 489.5 Sphere LCH4 3.62 61.5 389.2 49.3 He 407 1.769"
+  - name: condition_reference_4
+    value: 7638
+    unit: "NASA TN D number"
+    page_pdf: 24
+    page_printed: 24
+    quote: "4 DeWitt, R. L., & McIntire, T. O., \"Pressurant Requirements for Discharge of Liquid Methane from a 1.52- Meter- (5-ft-) Diameter Spherical Tank Under Both Static and Slosh Conditions,\" NASA-TN-D-7638, 1974."
+  - name: run_36
+    value: { run: 36, flow_lb_s: 3.62, flow_gpm: 61.5, time_s: 389.2, pressure_psia: 49.3, pressurant: He, inlet_R: 407, collapse_factor: 1.769 }
+    unit: "lb/s, gpm, s, psia, deg R, 1"
+    page_pdf: 6
+    page_printed: 6
+    quote: "4 36 489.5 Sphere LCH4 3.62 61.5 389.2 49.3 He 407 1.769"
+  - name: run_41
+    value: { run: 41, flow_lb_s: 3.625, flow_gpm: 61.5, time_s: 390.3, pressure_psia: 49.5, pressurant: He, inlet_R: 407, collapse_factor: 2.431 }
+    unit: "lb/s, gpm, s, psia, deg R, 1"
+    page_pdf: 6
+    page_printed: 6
+    quote: "4 41 489.5 Sphere LCH4 3.625 61.5 390.3 49.5 He 407 2.431"
+  - name: run_40
+    value: { run: 40, flow_lb_s: 2.332, flow_gpm: 39.5, time_s: 598.5, pressure_psia: 49.5, pressurant: He, inlet_R: 596, collapse_factor: 2.423 }
+    unit: "lb/s, gpm, s, psia, deg R, 1"
+    page_pdf: 6
+    page_printed: 6
+    quote: "4 40 489.5 Sphere LCH4 2.332 39.5 598.5 49.5 He 596 2.423"
+  - name: run_6
+    value: { run: 6, flow_lb_s: 2.244, flow_gpm: 38.1, time_s: 632.8, pressure_psia: 49.5, pressurant: GCH4, inlet_R: 407, collapse_factor: 2.352 }
+    unit: "lb/s, gpm, s, psia, deg R, 1"
+    page_pdf: 6
+    page_printed: 6
+    quote: "4 6 489.5 Sphere LCH4 2.244 38.1 632.8 49.5 GCH4 407 2.352"
+  - name: run_11
+    value: { run: 11, flow_lb_s: 6.137, flow_gpm: 104.6, time_s: 233.5, pressure_psia: 49.2, pressurant: GCH4, inlet_R: 608, collapse_factor: 2.550 }
+    unit: "lb/s, gpm, s, psia, deg R, 1"
+    page_pdf: 6
+    page_printed: 6
+    quote: "4 11 489.5 Sphere LCH4 6.137 104.6 233.5 49.2 GCH4 608 2.550"
+  - name: run_99
+    value: { run: 99, flow_lb_s: 3.823, flow_gpm: 65.1, time_s: 377.7, pressure_psia: 49.5, pressurant: GN2, inlet_R: 603, collapse_factor: 5.247, dissolved_pct: 69.3 }
+    unit: "lb/s, gpm, s, psia, deg R, 1, %"
+    page_pdf: 6
+    page_printed: 6
+    quote: "4 99 489.5 Sphere LCH4 3.823 65.1 377.7 49.5 GN 603 (5) 5.247 ... (5) Data shows 69.3% of added GN pressurant gas dissolved into upper layer of LCH4 propellant"
+    note: "The paper writes GN for gaseous nitrogen."

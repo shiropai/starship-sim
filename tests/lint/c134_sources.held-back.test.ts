@@ -1,3 +1,5 @@
+// Holds readings of held-back data (rulings 140 and 141): do not open or search before
+// the limits and the inputs of C134 are committed. A failure prints no reading.
 // C134 / D-55 — audit of data/reference/c134/sources.yaml (tank
 // self-pressurization, pressurant collapse, stratification and transfer-line
 // cooldown test data). Pass: every document, record and value carries its
@@ -11,11 +13,14 @@
 // has a counterexample that it rejects.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect } from 'vitest';
 import { parse } from 'yaml';
+import { quietIt as it, whole } from './heldBack';
 
 const root = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
-const ref = parse(readFileSync(root('data/reference/c134/sources.yaml'), 'utf8'));
+const SOURCES = root('data/reference/c134/sources.yaml');
+const source = parse(readFileSync(SOURCES, 'utf8'));
+const ref = { ...source, records: source.records.map((r: Record<string, unknown>) => whole(SOURCES, r)) };
 const fluids = parse(readFileSync(root('data/fluid_properties.yaml'), 'utf8'));
 const clone = <T>(x: T): T => structuredClone(x);
 type Rec = Record<string, any>;
@@ -97,6 +102,22 @@ const val = (id: string, name: string) => rec(id).values.find((v: Rec) => v.name
 const within = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol;
 
 describe('C134 source audit (D-55)', () => {
+  it('the conditions in the source file are those of the held-back record', () => {
+    const flat = (name: string, v: unknown): [string, unknown][] =>
+      v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v).flatMap(([k, x]) => flat(`${name}.${k}`, x)) : [[name, v]];
+    const held = source.records.filter((r: Rec) => r.held_back);
+    expect(held).toHaveLength(7);
+    for (const r of held) {
+      const all = rec(r.id);
+      const stated = all.values.filter((v: Rec) => v.name.startsWith('condition_')).flatMap((v: Rec) =>
+        flat(v.name, v.value).map(([name, value]) => ({ name, value, unit: v.unit, page_pdf: v.page_pdf, page_printed: v.page_printed })));
+      expect(r.conditions).toEqual(stated);
+      for (const k of ['id', 'category', 'source_kind', 'secondary_of', 'analog', 'document']) expect(r[k]).toEqual(all[k]);
+      const readings = all.values.filter((v: Rec) => !v.name.startsWith('condition_'));
+      expect(r.held_back.points).toBe(readings.flatMap((v: Rec) => numbersIn(v.value)).length);
+    }
+  });
+
   it('documents carry title, publisher, date, NTRS id, URL and checksum', () => {
     expect(auditDocuments(ref.documents)).toEqual([]);
     const bad = clone(ref.documents);
