@@ -534,6 +534,10 @@ name = "C136_entry_given_angle"
 path = "../tests/checkpoints/C136_entry_given_angle.rs"
 
 [[test]]
+name = "C136_entry_flaps"
+path = "../tests/checkpoints/C136_entry_flaps.rs"
+
+[[test]]
 name = "C136_entry_moments"
 path = "../tests/checkpoints/C136_entry_moments.rs"
 

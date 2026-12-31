@@ -56,6 +56,8 @@ mod entry_closed_nav;
 mod entry_given;
 #[path = "../support/entry_given_cases.rs"]
 mod entry_given_cases;
+#[path = "../support/entry_given_flaps.rs"]
+mod entry_given_flaps;
 #[path = "../support/entry_given_flight.rs"]
 mod entry_given_flight;
 #[path = "../support/entry_given_moment.rs"]

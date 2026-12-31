@@ -22,6 +22,8 @@ mod entry_given;
 mod entry_given_cases;
 #[path = "../support/entry_given_checks.rs"]
 mod entry_given_checks;
+#[path = "../support/entry_given_flaps.rs"]
+mod entry_given_flaps;
 #[path = "../support/entry_given_flight.rs"]
 mod entry_given_flight;
 #[path = "../support/entry_given_moment.rs"]

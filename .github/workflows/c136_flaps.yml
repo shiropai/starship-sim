@@ -1,0 +1,82 @@
+# The prescribed-angle descent of C136 part 1 again with the largest drag of the
+# flaps (ruling 125, section 2). A push to the branch c136-flaps-run starts it, once
+# the CI of the commit is green. Read-only, no secrets, nothing is written back. The
+# result is an artifact: not reviewed, not validated.
+name: C136 flap drag
+
+on:
+  push:
+    branches: [c136-flaps-run]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c136-flaps
+  cancel-in-progress: false
+
+env:
+  C136_COMMIT: ${{ github.sha }}
+  C136_SHARES: 8
+  C136_EVERY: 1
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  fly:
+    needs: gate
+    name: share ${{ matrix.share }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      C136_SHARE: ${{ matrix.share }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - name: Fly
+        run: |
+          python3 -I tools/c136_flap_drag.py --check
+          C136_OUT="$RUNNER_TEMP/share-$C136_SHARE.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_entry_flaps -- --ignored --exact a_share_of_the_flap_flights --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-flaps-${{ matrix.share }}
+          path: ${{ runner.temp }}/share-${{ matrix.share }}.jsonl
+          if-no-files-found: error
+          retention-days: 90
+
+  tables:
+    needs: fly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c136-flaps-*
+          merge-multiple: true
+          path: shares
+      - run: |
+          sha256sum shares/*.jsonl | tee "$RUNNER_TEMP/tables.md"
+          python3 -I tools/c136_flap_drag.py shares/*.jsonl | tee -a "$RUNNER_TEMP/tables.md"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tables
+          path: ${{ runner.temp }}/tables.md
+          if-no-files-found: error
+          retention-days: 90
