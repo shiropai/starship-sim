@@ -64,6 +64,8 @@ mod entry_closed_moment;
 mod entry_closed_past;
 #[path = "../support/entry_closed_reserve.rs"]
 mod entry_closed_reserve;
+#[path = "../support/entry_closed_same.rs"]
+mod entry_closed_same;
 #[path = "../support/entry_closed_trim.rs"]
 mod entry_closed_trim;
 #[path = "../support/entry_closed_nav.rs"]
@@ -1485,11 +1487,12 @@ fn a_share_of_a_batch() {
         4 => entry_closed_causes::flights(world()),
         5 | 6 => entry_closed_batch::after_ruling_127(world())[batch - 5].clone(),
         7 => entry_closed_border::flights(world()),
+        8 => entry_closed_same::flights(world()),
         _ => panic!("no batch {batch}"),
     };
     let row = |set: &str, c: &Case| match batch {
         4 => entry_closed_causes::row(world(), set, c),
-        5 | 6 => world().row_judged(c),
+        5 | 6 | 8 => world().row_judged(c),
         7 => entry_closed_border::row(world(), c),
         _ => world().row(c),
     };
@@ -1511,6 +1514,16 @@ fn a_share_of_a_batch() {
     }
     let missing = entry_closed_batch::run(&from_environment("C136_RUN"), &header, &mine, SHARE_THREADS, SHARE_LONGEST, &row);
     assert_eq!(missing, 0, "the share is not finished");
+}
+
+/// Review 2027-01-02-h, section 1: 24 that missed, 30 near the allowed distance, 16 and one
+/// of batch 6, 31 for faults; every one only once.
+#[test]
+fn the_flights_that_must_stay_the_same() {
+    let all = entry_closed_same::flights(world());
+    assert_eq!(all.len(), 102);
+    let keys: std::collections::BTreeSet<_> = all.iter().map(|(set, c)| (set.clone(), c.number)).collect();
+    assert_eq!(keys.len(), all.len());
 }
 
 #[test]
