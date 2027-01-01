@@ -7,11 +7,17 @@
 // numbers within 1e-6), which material each part wears, and every label (`extras`) of
 // the materials, parts, meshes and scenes, such as "示意". Images are compared by name
 // and type, not by pixel.
+// Files that tools/models/shells.py writes itself (no Blender between) must also have the
+// same geometry (ruling 145): place, turn and scale of every node, the root included, positions, normals, tangents and texture
+// coordinates within 1e-5, and the same triangles.
 // Usage: node tools/cad/compare_glb.mjs NEW.glb COMMITTED.glb
 import { readFileSync } from 'node:fs';
-import { inspectGlb, parseGlb } from './glb_inspect.mjs';
+import { inspectGlb, parseGlb, primitiveData } from './glb_inspect.mjs';
 
 const NUMBER_TOLERANCE = 1e-6; // glTF numbers come from 32-bit floats
+
+const GEOMETRY_TOLERANCE = 1e-5; // m, and the same number for directions and texture coordinates
+const OWN_WRITER = /shells\.py/;
 
 /** Paths at which two JSON values differ. */
 function unequal(a, b, path) {
@@ -51,6 +57,24 @@ function look(bytes) {
   };
 }
 
+// Where a node stands if the file does not say (glTF 2.0, 5.25).
+const PLACE = { translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1], matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] };
+const placesOf = (bytes) => parseGlb(bytes).json.nodes.map((n) => [n.name, Object.fromEntries(Object.entries(PLACE).map(([k, v]) => [k, n[k] ?? v]))]);
+
+/** Where the geometry of two models of our own writer differs. */
+function moved(newBytes, committedBytes) {
+  const [a, b] = [newBytes, committedBytes].map((x) => [...placesOf(x), ...primitiveData(x)]);
+  if (a.map(([n]) => n).join() !== b.map(([n]) => n).join()) return ['parts in another order'];
+  return a.flatMap(([name, x], i) => {
+    const y = b[i][1];
+    return [...new Set([...Object.keys(x), ...Object.keys(y)])].flatMap((k) => {
+      if (x[k]?.length !== y[k]?.length) return [`${name} ${k}: ${x[k]?.length} vs ${y[k]?.length} numbers`];
+      const most = x[k].reduce((m, v, j) => Math.max(m, Math.abs(v - y[k][j])), 0);
+      return most <= (k === 'indices' ? 0 : GEOMETRY_TOLERANCE) ? [] : [`${name} ${k} differs by up to ${most}`];
+    });
+  });
+}
+
 /** What differs between two models; empty if they are the same. */
 export function differences(newBytes, committedBytes) {
   const [a, b] = [newBytes, committedBytes].map(inspectGlb);
@@ -65,6 +89,9 @@ export function differences(newBytes, committedBytes) {
     if (names[0] !== names[1]) errs.push(`names of ${kind}s ${names[0]} vs ${names[1]}`);
     else la[kind].forEach(([n, v], i) => errs.push(...unequal(v, lb[kind][i][1], `${kind} ${n}`)));
   }
+  const own = [newBytes, committedBytes].map((x) => OWN_WRITER.test(parseGlb(x).json.asset?.generator ?? ''));
+  if (own[0] !== own[1]) errs.push('written by another program');
+  if (own[0] && own[1]) errs.push(...moved(newBytes, committedBytes));
   return errs;
 }
 

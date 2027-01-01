@@ -19,6 +19,6 @@ export default defineConfig({
     outDir: '../dist',
     emptyOutDir: true,
     target: 'es2022',
-    rollupOptions: { input: { main: 'web/index.html', bench: 'web/bench.html' } },
+    rollupOptions: { input: { main: 'web/index.html', bench: 'web/bench.html', engine: 'web/engine.html' } },
   },
 });
