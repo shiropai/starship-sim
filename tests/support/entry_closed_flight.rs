@@ -78,7 +78,7 @@ impl Learning {
         match self {
             Self::On => c,
             Self::Off => Correction::NONE,
-            Self::Backwards => Correction { normal: 1.0 / c.normal, axial: -c.axial },
+            Self::Backwards => Correction { normal: 1.0 / c.normal, axial: -c.axial, place: c.place.map(|p| p.map(|x| 1.0 - x)) },
         }
     }
 }
@@ -167,7 +167,22 @@ pub enum Rules {
     Trimmed,
     /// The trim the wrong way round: broken on purpose.
     TrimBackwards,
+    /// The last round (rulings 138 and 146): as `Trimmed`, and the trim stays on its side.
+    Last(Last),
 }
+
+/// What of the last round flies; both for what is judged.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Last {
+    /// The place between the ends of the table is learned, not κ and δ.
+    pub place: bool,
+    pub trim: bool,
+    /// The reserve for the change counts the turn both ways (ruling 147).
+    pub late: bool,
+}
+
+/// What is judged since ruling 146.
+pub const LAST: Rules = Rules::Last(Last { place: true, trim: true, late: true });
 
 impl Rules {
     pub fn reserves(self) -> bool {
@@ -176,12 +191,12 @@ impl Rules {
 
     /// With the wait and the second reserve of ruling 134.
     pub fn waits(self) -> bool {
-        matches!(self, Self::Ruling134 | Self::Ruling135 | Self::Partly(_) | Self::Trimmed | Self::TrimBackwards)
+        matches!(self, Self::Ruling134 | Self::Ruling135 | Self::Partly(_) | Self::Trimmed | Self::TrimBackwards | Self::Last(_))
     }
 
     pub fn parts(self) -> Parts {
         match self {
-            Self::Ruling135 | Self::Trimmed | Self::TrimBackwards => Parts { reversals: true, learning: true },
+            Self::Ruling135 | Self::Trimmed | Self::TrimBackwards | Self::Last(_) => Parts { reversals: true, learning: true },
             Self::Partly(parts) => parts,
             _ => Parts::default(),
         }
@@ -190,12 +205,20 @@ impl Rules {
     /// 1, or -1 the wrong way round; None without a trim.
     pub fn trims(self) -> Option<f64> {
         match self {
-            Self::Trimmed => Some(1.0),
+            Self::Trimmed | Self::Last(Last { trim: true, .. }) => Some(1.0),
             Self::TrimBackwards => Some(-1.0),
             _ => None,
         }
     }
+
+    pub fn learns_the_place(self) -> bool {
+        matches!(self, Self::Last(Last { place: true, .. }))
+    }
 }
+
+/// Share of the allowed distance by which the other side of the trim has to end nearer
+/// 【本專案自訂】: what the method counts as the same when it halves the step (ruling 146).
+const SAME: f64 = 0.1;
 
 pub struct Mission<'a, T: Motion, G: Fn(Learned) -> T> {
     /// The motion the guidance predicts with, for the correction it holds.
@@ -225,6 +248,15 @@ pub struct Mission<'a, T: Motion, G: Fn(Learned) -> T> {
     /// The filter of C137 in place of `sensors` (ruling 127, section 3).
     pub navigation: Option<Navigation>,
     pub reserve: Option<Reserve<'a, T>>,
+}
+
+/// Where the ends of `Mission::try_common_not_covered` are flown from: Mach 5, the last
+/// moment before the turn to the belly, or as soon as it is over.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Begin {
+    Mach5,
+    Turn,
+    Belly,
 }
 
 /// What is told after every step and, before it, of every cycle.
@@ -523,7 +555,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     fn corners(r: &Reserve<T>, point: Point, learned: Learned) -> Vec<T> {
         if point != Point::Learning {
             let above_only = Learned { below: Correction::NONE, ..learned };
-            return CORNERS.iter().map(|c| (r.bodies)(above_only, None, *c)).collect();
+            let late = r.late.iter().filter(|_| point == Point::Change).flat_map(|late| CORNERS.iter().map(move |c| late(learned, *c)));
+            return CORNERS.iter().map(|c| (r.bodies)(above_only, None, *c)).chain(late).collect();
         }
         CORNERS.iter().flat_map(|above| CORNERS.iter().map(move |below| (*above, *below))).map(|(above, below)| (r.bodies)(Learned::NONE, Some(above), below)).collect()
     }
@@ -613,7 +646,10 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             let sigma = memory.side * bank;
             m.try_predict_turns(s, m.try_order(to(by)?, t, sigma)?, t, &turns(&memory.times, sigma)).map(|p| self.carried(&p.flip) - self.wanted(flown))
         };
-        let by = way * trim::try_by(way * memory.trim.last, &past)?;
+        let by = match self.rules {
+            Rules::Last(_) => trim::try_staying(memory.trim.last, trim::Stay { side: memory.trim.side, unless: SAME * memory.plan.allowed }, &past)?,
+            _ => way * trim::try_by(way * memory.trim.last, &past)?,
+        };
         Ok((to(by)?, memory.trim.with(by)))
     }
 
@@ -761,6 +797,52 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok((*s, ends))
     }
 
+    /// The flight without sensor errors at one bank angle [rad], up to `begin`, and the
+    /// landings at 0 and 90 deg of bank from there with the corners of the reserve.
+    /// `wait` [s] as in the reserve.
+    #[allow(clippy::type_complexity)]
+    fn try_corners_from(&self, bank: f64, begin: Begin, wait: f64) -> Result<(Vec<[f64; 2]>, (f64, State3, T::Pose)), InputError> {
+        let r = self.reserve.as_ref().ok_or(InputError::OutOfDomain("no reserve"))?;
+        let m = &self.truth;
+        let flown = m.try_predict_turns(&self.start, m.try_start(&self.start, self.side * bank)?, 0.0, &[])?;
+        let turning = |(t, _, pose): &&(f64, State3, T::Pose)| r.passed(Point::Change, m, *pose, *t);
+        let found = match begin {
+            Begin::Mach5 => flown.track.iter().find(|(t, _, pose)| r.passed(Point::Mach5, m, *pose, *t)),
+            Begin::Turn => flown.track.iter().take_while(|x| !turning(x)).last(),
+            Begin::Belly => flown.track.iter().skip_while(|x| !turning(x)).find(|(t, _, pose)| m.angles(*pose, *t).alpha.acceleration == 0.0),
+        };
+        let (t, s, pose) = found.ok_or(InputError::OutOfDomain("never at the point of the reserve"))?;
+        // what the guidance has learned there: the real place
+        let (h, speed) = (ellipsoid_height(&s.r), s.v.norm());
+        let real = self.truth_body.shape.place(self.truth_body.place.below, speed / self.truth_air.try_air(h)?.speed_of_sound, m.angles(*pose, *t).alpha.angle);
+        let learned = Learned::NONE.with(false, Correction { place: Some(real), ..Correction::NONE });
+        let point = if begin == Begin::Mach5 { Point::Mach5 } else { Point::Change };
+        let spans = Reserve { wait, ..r.clone() }.try_left(&Self::corners(r, point, learned), self.side, (*t, s, *pose))?.spans;
+        Ok((spans, (*t, s.clone(), *pose)))
+    }
+
+    /// The landings of the corners right before the turn to the belly, without the wait.
+    pub fn try_spans_before_the_turn(&self, bank: f64) -> Result<Vec<[f64; 2]>, InputError> {
+        Ok(self.try_corners_from(bank, Begin::Turn, 0.0)?.0)
+    }
+
+    /// Ruling 146, section 3 item 1: with the true coefficients at one `bank` [rad] down to
+    /// `begin`, and from there at 0 and 90 deg of bank: how far the true ends stay within
+    /// the range that the corners have in common [m]; above 0 M does not hold for them. First for the change
+    /// of the coefficients as early as it can be, as late, and both (ruling 147; the same
+    /// where there is none), then the allowed distance. `wait` [s] as in the reserve.
+    pub fn try_common_not_covered(&self, bank: f64, begin: Begin, wait: f64) -> Result<[f64; 4], InputError> {
+        let (spans, (t, s, pose)) = self.try_corners_from(bank, begin, wait)?;
+        let r = self.reserve.as_ref().ok_or(InputError::OutOfDomain("no reserve"))?;
+        let own = Reserve { wait, ..r.clone() }.try_left(std::slice::from_ref(&self.truth), self.side, (t, &s, pose))?.spans[0];
+        let lack = |spans: &[[f64; 2]]| {
+            let (near, far) = (spans.iter().map(|x| x[0]).fold(f64::NEG_INFINITY, f64::max), spans.iter().map(|x| x[1]).fold(f64::INFINITY, f64::min));
+            (far - own[1]).max(own[0] - near)
+        };
+        let (_, flip) = self.try_first(&(self.onboard)(Learned::NONE))?;
+        Ok([lack(&spans[..4]), lack(&spans[spans.len() - 4..]), lack(&spans), flip.state.v.norm() * GUIDANCE_PERIOD])
+    }
+
     /// Normal and axial acceleration of `body` at `s` [m/s²].
     fn try_load(body: &AnyAngle, air: &dyn EntryAir, s: &State3, above: bool, alpha: f64) -> Result<[f64; 2], InputError> {
         let (h, speed) = (ellipsoid_height(&s.r), s.v.norm());
@@ -769,12 +851,26 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok(body.try_coefficients(above, alpha, h, speed, &at, air)?.map(|c| c * scale))
     }
 
+    /// The same for both ends of its table: normal low and high, axial low and high.
+    fn try_ends(body: &AnyAngle, air: &dyn EntryAir, s: &State3, above: bool, alpha: f64) -> Result<[[f64; 2]; 2], InputError> {
+        let (h, speed) = (ellipsoid_height(&s.r), s.v.norm());
+        let at = air.try_air(h)?;
+        let scale = 0.5 * at.density * speed * speed * body.area(above) / body.mass;
+        Ok(body.try_ends(above, alpha, h, speed, &at, air)?.map(|x| x.map(|c| c * scale)))
+    }
+
     fn try_measure(&self, s: &State3, seen: &State3, angles: &Angles, seen_above: bool, error: AttitudeError, load: [f64; 2], bias: [f64; 2], old: Correction) -> Result<Measured, InputError> {
         let real = Self::try_load(&self.truth_body, self.truth_air, s, angles.above, angles.alpha.angle + error.alpha)?;
         let model = Self::try_load(&self.model, self.model_air, seen, seen_above, angles.alpha.angle)?;
         let read = self.sensors.reader.try_read(real, load)?;
         let reading = Reading { load: std::array::from_fn(|i| read.load[i] - bias[i]), ..read };
-        let learned = self.filter.try_learn(old, GUIDANCE_PERIOD, &reading, model)?;
+        let learned = if self.rules.learns_the_place() {
+            let ends = Self::try_ends(&self.model, self.model_air, seen, seen_above, angles.alpha.angle)?;
+            let own = if seen_above { self.model.place.above } else { self.model.place.below };
+            self.filter.try_learn_place(old, own, GUIDANCE_PERIOD, &reading, ends)?
+        } else {
+            self.filter.try_learn(old, GUIDANCE_PERIOD, &reading, model)?
+        };
         Ok(Measured { t: 0.0, real, reading: reading.load, model, full: reading.full, learned: learned.is_some(), correction: learned.unwrap_or(old), sideslip: 0.0, position_error: 0.0, attitude_error: 0.0, alpha_error: error.alpha, bank_error: error.bank })
     }
 

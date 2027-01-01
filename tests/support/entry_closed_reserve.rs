@@ -37,8 +37,15 @@ pub struct Parts {
 /// (None: the guidance's own) and under it.
 pub type Bodies<'a, T> = Rc<dyn Fn(Learned, Option<[f64; 2]>, [f64; 2]) -> T + 'a>;
 
+/// The same that hold what was learned until the turn to the belly is over, and C_N and
+/// C_A of the table at the places given from then on.
+pub type LateBodies<'a, T> = Rc<dyn Fn(Learned, [f64; 2]) -> T + 'a>;
+
 pub struct Reserve<'a, T> {
     pub bodies: Bodies<'a, T>,
+    /// Ruling 147: the change of the coefficients as late as it can be, in the reserve
+    /// for the change only; `bodies` has it as early as it can be.
+    pub late: Option<LateBodies<'a, T>>,
     pub parts: Parts,
     /// The coefficients above Mach 5 are known from the start: only in a check, with
     /// the guidance's own the real ones and sensors without errors.
@@ -99,7 +106,7 @@ pub fn margin(spans: &[[f64; 2]]) -> f64 {
 /// Written out: the derived one would ask `T: Clone`.
 impl<T> Clone for Reserve<'_, T> {
     fn clone(&self) -> Self {
-        Self { bodies: self.bodies.clone(), ..*self }
+        Self { bodies: self.bodies.clone(), late: self.late.clone(), ..*self }
     }
 }
 

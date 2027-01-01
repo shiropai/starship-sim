@@ -62,8 +62,8 @@ mod entry_given_flight;
 mod entry_given_moment;
 
 use entry_c50::{ENV, GUIDANCE_PERIOD};
-use entry_closed_cases::{Case, ClosedWorld, Errors, FILTER, FILTERED, JUDGED, LIMITS, PLANNING};
-use entry_closed_flight::{try_onward, Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch};
+use entry_closed_cases::{by_angle, by_mach, Case, ClosedWorld, Density, Errors, FILTER, FILTERED, JUDGED, LIMITS, PLANNING};
+use entry_closed_flight::{try_onward, Begin, Arrival, Draws, Drift, Goal, Last, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch, LAST};
 use entry_closed_nav::{angles_of, body_axes, fastest, Knot, Navigation, Navigator, Outage};
 use entry_closed_moment::{rates, turning_moment};
 use entry_given_flight::{Lateral, Version, MOST_RATIO, STEPS};
@@ -71,7 +71,7 @@ use nalgebra::{Matrix3, Rotation3, Vector3};
 use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{ellipsoid_height, FlipPoint, State3};
-use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Programme, Reading as Table};
+use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Programme, Reading as Table, Shape};
 use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Reading};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Instant, Limited, Motion};
 use starship_core::gnc::entry_plan::{cycle, turns as plan_turns, From, Planner};
@@ -92,7 +92,7 @@ fn try_instant(mass: f64, a: &entry_given::Angles, place: Place, side: f64, goal
 #[allow(clippy::too_many_arguments)]
 fn try_instant_seen(mass: f64, a: &entry_given::Angles, place: Place, side: f64, goal: impl Fn(&Corridor) -> Goal, air: &dyn EntryAir, steps: u32, watch: &mut dyn Watch) -> Result<Arrival, InputError> {
     let (w, e) = (world(), &world().entries);
-    let body = AnyAngle { tables: &w.tables, mass, place, base_pressure: 0.0, learned: Learned::NONE };
+    let body = AnyAngle { tables: &w.tables, mass, place, shape: Shape::Fixed, base_pressure: 0.0, learned: Learned::NONE };
     let motion = |k: Learned, air| {
         let programme = Programme { body: AnyAngle { learned: k, ..body }, angles: [a.first, a.belly], belly_below: a.belly_below };
         Instant { programme, course: Course { body: &UNUSED, air, env: ENV, h_flip: e.h_flip } }
@@ -153,7 +153,7 @@ fn check_2_the_estimator_follows_the_closed_form() {
             assert!((c.normal - (k + (1.0 - k) * left)).abs() < 1e-12 && (c.axial - d * (1.0 - left)).abs() < 1e-12, "{n}: {c:?}");
         }
         // and the corrected model is the real force
-        let [cn, ca] = Correction { normal: k, axial: d }.apply(model);
+        let [cn, ca] = Correction { normal: k, axial: d, place: None }.apply(model);
         assert!((cn - real[0]).abs() < 1e-12 && (ca - real[1]).abs() < 1e-12);
     }
     let learn = |f: &Filter, r: &Reading| f.try_learn(Correction::NONE, 2.0, r, [1.0, 0.0]).unwrap();
@@ -466,7 +466,7 @@ fn each_table_learns_its_own_correction() {
         let at = air.try_air(60_000.0).unwrap();
         [true, false].map(|above| body.try_coefficients(above, 70.0, 60_000.0, 5.0 * at.speed_of_sound, &at, air).unwrap())
     };
-    let half = Correction { normal: 0.5, axial: 0.0 };
+    let half = Correction { normal: 0.5, axial: 0.0, place: None };
     let (none, above, below) = (ends(Learned::NONE), ends(Learned::NONE.with(true, half)), ends(Learned::NONE.with(false, half)));
     assert!(above[0][0] == 0.5 * none[0][0] && above[1] == none[1]);
     assert!(below[1][0] == 0.5 * none[1][0] && below[0] == none[0]);
@@ -601,12 +601,12 @@ fn the_new_batches_are_those_of_ruling_127() {
     assert!(opposite.len() == 800 && opposite.iter().enumerate().all(|(i, c)| c.number == 1_800 + i));
     assert!(opposite.iter().all(|c| (0..2).all(|k| c.truth.above[k] + c.truth.below[k] == 1.0 && c.truth.above[k].fract() == 0.0)));
     let [judged, reported] = entry_closed_batch::after_ruling_127(w);
-    assert_eq!([judged.len(), reported.len()], [328 + 81 + 132 + 266 + 89, 5 * (164 + 89)]);
+    assert_eq!([judged.len(), reported.len()], [328 + 81 + 132 + 266 + 89 + 171 + 57 + 27 + 9, 5 * (164 + 89) + 4 * 81]);
     let keys: std::collections::BTreeSet<_> = judged.iter().chain(&reported).map(|(set, c)| (set.clone(), c.number)).collect();
     assert_eq!(keys.len(), judged.len() + reported.len());
-    assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == Rules::Trimmed && x.1.limit == JUDGED));
+    assert!(judged.iter().all(|x| x.1.errors == FILTERED && x.1.rules == LAST && x.1.limit == JUDGED && x.1.density == Density::Nominal));
     // the version that is not judged is only reported (ruling 135, section 3)
-    assert!(reported.iter().all(|x| x.1.rules == if x.0 == "new: without the trim" { Rules::Ruling135 } else { Rules::Trimmed }));
+    assert!(reported.iter().all(|x| x.1.rules == Rules::Last(Last { place: !x.0.ends_with("learned the old way"), trim: x.0 != "new: without the trim", late: true })));
     // none of batch 1; fifteen were flown before with everything known
     let seen: Vec<usize> = entry_closed_batch::batches(w)[0].iter().map(|x| x.1.number).chain(seen()).chain(once()).chain(once_more()).collect();
     let again: std::collections::BTreeSet<_> = judged.iter().filter(|x| x.0 != "new: more of the product").map(|x| x.1.number).filter(|n| seen.contains(n)).collect();
@@ -632,6 +632,241 @@ fn the_new_batches_are_those_of_ruling_127() {
         for (side, programme) in [1.0, -1.0].into_iter().flat_map(|s| (0..10).map(move |p| (s, p))) {
             assert!(some.iter().any(|c| c.side == side && c.angles == w.entries.programmes[programme]), "{set}");
         }
+    }
+}
+
+/// Ruling 146, section 2, and C136_place_method.md, sections 3, 7 and 8.
+#[test]
+fn the_places_that_change_are_those_of_ruling_146() {
+    let w = world();
+    let (mach, angle) = (w.changing_with_mach(), w.changing_with_angle());
+    assert!(mach.len() == 2_400 && mach.iter().enumerate().all(|(i, c)| c.number == 2_600 + i));
+    assert!(angle.len() == 80 && angle.iter().enumerate().all(|(i, c)| c.number == 5_000 + i));
+    assert!(angle.iter().all(|c| (c.angles.first, c.angles.belly, c.angles.belly_below) == (38.0, 62.5, 1.2)));
+    let [judged, _] = entry_closed_batch::after_ruling_127(w);
+    let numbers = |set: &str| judged.iter().filter(|x| x.0 == set).map(|x| x.1.number).collect::<Vec<_>>();
+    let product: Vec<usize> = mach.iter().filter(|c| entry_closed_batch::of_the_product(c)).map(|c| c.number).collect();
+    assert_eq!(numbers("new: changes with Mach"), product.iter().copied().skip(3).step_by(7).collect::<Vec<_>>());
+    assert_eq!(numbers("new: changes with the angle"), (5_000..5_080).step_by(3).collect::<Vec<_>>());
+    assert_eq!(["new: changes with Mach", "new: changes with Mach, half step", "new: changes with the angle", "new: changes with the angle, half step"].map(|s| numbers(s).len()), [171, 57, 27, 9]);
+    let faults = entry_closed_batch::changing_for_faults(w);
+    assert_eq!(faults.len(), 25 + 6);
+    assert!(faults.iter().all(|c| judged.iter().all(|x| x.1.number != c.number)));
+    println!("{:?}", faults.iter().map(|c| c.number).collect::<Vec<_>>());
+    // every shape, mass, programme and side is among the judged
+    let some: Vec<&Case> = judged.iter().filter(|x| x.0 == "new: changes with Mach").map(|x| &x.1).collect();
+    assert!(by_mach().iter().all(|(_, s)| some.iter().any(|c| c.shape == *s)));
+    assert!(w.masses().iter().all(|m| some.iter().any(|c| c.mass == *m)) && [1.0, -1.0].iter().all(|s| some.iter().any(|c| c.side == *s)));
+}
+
+/// Check 2: with sensors without errors the place learned is the real one.
+#[test]
+fn the_place_learned_is_the_real_one() {
+    struct Places(Vec<(f64, [f64; 2])>);
+    impl Watch for Places {
+        fn measured(&mut self, m: &Measured) {
+            if m.learned {
+                self.0.push((m.t, m.correction.place.unwrap()));
+            }
+        }
+    }
+    let all = world().development();
+    let cases: Vec<Case> = [0usize, 440, 704, 781].iter().map(|n| Case { errors: Errors::None, rules: LAST, ..all[*n].clone() }).collect();
+    across(&cases, |c| {
+        let mut seen = Places(Vec::new());
+        world().try_fly(c, &mut seen).unwrap();
+        // ten time constants of learning above Mach 5, and the last reading under it
+        for (at, real) in [(25, c.truth.above), (seen.0.len() - 1, c.truth.below)] {
+            let (t, place) = seen.0[at];
+            assert!((0..2).all(|k| (place[k] - real[k]).abs() < 1e-3), "{} at {t} s: {place:?} {real:?}", c.number);
+        }
+    });
+}
+
+/// Check 3: what lies past an end comes back at the point of the reading; the sign of
+/// the axial force counts; no width is an error.
+#[test]
+fn past_an_end_the_reading_itself_comes_back() {
+    let at_once = Filter { time_constant: 1e-3, threshold: 0.0 };
+    let ends = [[6.0, 10.0], [-0.5, 1.5]];
+    for load in [[7.0, 0.25], [12.0, 2.5], [5.0, -1.0], [12.0, -0.4], [5.0, 3.0]] {
+        let c = at_once.try_learn_place(Correction::NONE, [0.5; 2], 2.0, &Reading { load, full: false }, ends).unwrap().unwrap();
+        let place = c.place_or([0.5; 2]);
+        let model: [f64; 2] = std::array::from_fn(|k| ends[k][0] + place[k] * (ends[k][1] - ends[k][0]));
+        let back = c.apply(model);
+        assert!((0..2).all(|k| (back[k] - load[k]).abs() <= 1e-9 * load[k].abs()), "{load:?}: {back:?}");
+        assert!(place.iter().all(|p| (0.0..=1.0).contains(p)));
+    }
+    let learn = |ends, load| FILTER.try_learn_place(Correction::NONE, [0.5; 2], 2.0, &Reading { load, full: false }, ends);
+    // one reading of the filter: its share of the way from the middle
+    let keep = (-2.0f64 / 5.0).exp();
+    let place = learn(ends, [6.0, 1.5]).unwrap().unwrap().place.unwrap();
+    assert!((place[0] - 0.5 * keep).abs() < 1e-12 && (place[1] - (0.5 * keep + 1.0 - keep)).abs() < 1e-12);
+    assert!(learn([[6.0, 6.0], [0.0, 1.0]], [6.0, 0.0]).is_err() && learn([[6.0, 7.0], [1.0, 1.0]], [6.0, 0.0]).is_err());
+    assert!(learn([[f64::NAN, 7.0], [0.0, 1.0]], [6.0, 0.0]).is_err() && learn(ends, [f64::NAN, 0.0]).is_err());
+    assert_eq!(learn(ends, [0.5, 0.5]).unwrap(), None);
+}
+
+/// Check 4: every shape stays between the ends, has its nodes where it says, and goes on.
+#[test]
+fn the_places_that_change_stay_in_the_table() {
+    let angles = entry_given::Angles { first: 38.0, belly: 62.5, belly_below: 1.2 };
+    for (place, shape) in by_mach().into_iter().chain(by_angle(&angles)) {
+        let at = |mach: f64, alpha: f64| shape.place(place.below, mach, alpha);
+        for i in 0..=480 {
+            let (mach, alpha) = (0.2 + 0.01 * f64::from(i), 30.0 + 0.125 * f64::from(i));
+            assert!(at(mach, 62.5).iter().chain(&at(1.0, alpha)).all(|x| (0.0..=1.0).contains(x)), "{shape:?} {mach} {alpha}");
+        }
+        match shape {
+            Shape::ByMach(nodes) => {
+                assert_eq!([at(5.0, 62.5), at(1.2, 62.5), at(0.4, 62.5), at(0.2, 62.5)], [nodes[0], nodes[1], nodes[2], nodes[2]]);
+                let middle = at((5.0f64 * 1.2).sqrt(), 38.0);
+                assert!((0..2).all(|k| (middle[k] - 0.5 * (nodes[0][k] + nodes[1][k])).abs() < 1e-12));
+                assert_eq!(place.above, nodes[0].map(|x| 1.0 - x));
+            }
+            Shape::ByAngle([(_, first), (_, belly)]) => {
+                assert_eq!([at(3.0, 38.0), at(0.5, 62.5), at(3.0, 35.0), at(0.5, 65.5)], [first, belly, first, belly]);
+                assert!(place.above == belly && (0..2).all(|k| first[k] + belly[k] == 1.0));
+            }
+            Shape::Fixed | Shape::OnceAt(..) => panic!("not a real place that changes"),
+        }
+    }
+}
+
+/// Check 6: the trim stays on its side, also over a 0, unless the other one is clearly better.
+#[test]
+fn the_trim_stays_on_its_side() {
+    use entry_closed_trim::{try_staying, Stay, MOST};
+    // the end at 90 deg of bank lies `far` past the target; each side brings it nearer by its own share
+    let from = |last: f64, side: f64, [minus, plus]: [f64; 2], far: f64| {
+        let past = |by: f64, bank: f64| Ok(if bank == 0.0 { 900.0 } else { far - if by < 0.0 { -by / MOST * minus } else { by / MOST * plus } });
+        try_staying(last, Stay { side, unless: 30.0 }, &past).unwrap()
+    };
+    // both as good: the side of before, whichever it was, and with a 0 in between
+    for side in [-1.0, 1.0] {
+        assert_eq!([from(side * MOST, side, [20.0, 20.0], 80.0), from(0.0, side, [20.0, 20.0], 80.0)], [side * MOST; 2]);
+        assert!(from(0.0, side, [100.0, 100.0], 80.0) * side > 2.0);
+    }
+    // better by 25 m of the 30: stays; by 60 m: changes
+    assert_eq!([from(0.0, 1.0, [45.0, 20.0], 80.0), from(0.0, 1.0, [80.0, 20.0], 90.0)], [MOST, -MOST]);
+    // no side yet: the free choice; the target between the ends: none at all
+    assert_eq!([from(0.0, 0.0, [45.0, 20.0], 80.0), from(0.0, 1.0, [20.0, 20.0], -10.0)], [-MOST, 0.0]);
+    // +3, 0, -3 in the log is one change
+    let log = [3.0, 0.0, 3.0, 0.0, -3.0, 0.0].iter().fold(entry_closed_trim::Log::default(), |l, by| l.with(*by));
+    assert_eq!((log.side, log.changes, log.cycles), (-1.0, 1, 3));
+}
+
+/// Check 1: with a table that changes neither with the Mach number nor with the angle of
+/// attack the place and the two corrections say the same. With the angle left in, 297 (38
+/// to 62.5 deg) ends 0.71 of the allowed distance apart: what is learned at 38 deg is
+/// carried to the belly in another way.
+#[test]
+#[ignore = "twenty-four flights: with the seen ones on GitHub"]
+fn without_a_change_of_the_table_both_ways_to_learn_arrive_together() {
+    use starship_core::aero::belly_range::{BellyRange, Row};
+    use starship_core::aero::table::CoeffTable;
+    const MACHS: [f64; 2] = [0.2, 5.0];
+    let angles: Vec<f64> = (0..=24).map(|i| 30.0 + 2.5 * f64::from(i)).collect();
+    let axial = world().tables.axial_at_zero.eval(&[2.0]).unwrap();
+    let without = |angle_too: bool| {
+        let mut flat = ClosedWorld::load();
+        let row = |alpha: &f64| world().tables.belly.try_at(if angle_too { 62.5 } else { *alpha }, 2.0, 1e7).unwrap();
+        let rows: Vec<Row> = MACHS.iter().flat_map(|_| angles.iter().map(row)).collect();
+        flat.tables.belly = BellyRange::try_new(MACHS.to_vec(), angles.clone(), [rows.clone(), rows.clone(), rows]).unwrap();
+        flat.tables.axial_at_zero = CoeffTable::new(vec![MACHS.to_vec()], vec![axial; 2]);
+        flat
+    };
+    let (flat, flat_in_mach) = (without(true), without(false));
+    let all = world().development();
+    let cases: Vec<Case> = [253usize, 440, 704, 1540, 1441, 297].iter().map(|n| Case { errors: FILTERED, ..all[*n].clone() }).collect();
+    across(&cases, |c| {
+        let fly = |w: &ClosedWorld, place: bool| {
+            let a = w.try_fly(&Case { rules: Rules::Last(Last { place, trim: true, late: true }), ..c.clone() }, &mut ()).unwrap();
+            (a.state.r, a.allowed)
+        };
+        // only listed (ruling 147, section 4): the table still changes with the angle
+        let ((new, allowed), (old, _)) = (fly(&flat_in_mach, true), fly(&flat_in_mach, false));
+        println!("{} ({:?} deg / {}): {:.3} of the allowed distance apart, the table still changes with the angle", c.number, c.angles.first, c.angles.belly_below, (new - old).norm() / allowed);
+        let ((new, allowed), (old, _)) = (fly(&flat, true), fly(&flat, false));
+        println!("{}: {:.3} of the allowed distance apart", c.number, (new - old).norm() / allowed);
+        assert!((new - old).norm() < 0.1 * allowed, "{}", c.number);
+    });
+}
+
+/// Check 5 (rulings 146, section 3 item 1, and 147): the supervisor had worked numbers out
+/// before this way of asking was fixed, and M was put right after it had failed here.
+#[test]
+#[ignore = "thousands of places to start from: with the seen flights on GitHub"]
+fn the_places_that_change_cover_the_common_range() {
+    let w = world();
+    let plain: Vec<Case> = w.development().into_iter().take(200).filter(|c| c.side > 0.0 && entry_closed_batch::of_the_product(c)).collect();
+    assert_eq!(plain.len(), 50);
+    let most = std::sync::Mutex::new(std::collections::BTreeMap::new());
+    across(&plain, |c| {
+        let late = c.angles.belly_below < 5.0;
+        let mut shapes: Vec<(&str, Place, Shape)> = by_mach().into_iter().map(|(p, s)| ("Mach", p, s)).collect();
+        if late && c.angles.first == 38.0 {
+            shapes.extend(by_angle(&c.angles).into_iter().map(|(p, s)| ("angle", p, s)));
+        }
+        for (kind, place, shape) in shapes {
+            // above Mach 5 what the shape says, and only listed both ends
+            let above = [("its own", place.above), ("lower", [0.0; 2]), ("upper", [1.0; 2])];
+            for ((name, above), bank) in above.into_iter().flat_map(|u| [0.0f64, 45.0, 90.0].map(|b| (u, b))) {
+                let real = Case { truth: Place { above, ..place }, shape, errors: Errors::None, rules: LAST, ..c.clone() };
+                for (begin, wait) in if late { vec![(Begin::Turn, 0.0), (Begin::Turn, 15.0), (Begin::Belly, 0.0), (Begin::Mach5, 0.0)] } else { vec![(Begin::Mach5, 0.0)] } {
+                    let [early, last, both, allowed] = w.with_mission(&real, |m| m.try_common_not_covered(bank.to_radians(), begin, wait)).unwrap().unwrap();
+                    let judged = name == "its own" && wait == 0.0 && begin == if late { Begin::Turn } else { Begin::Mach5 };
+                    let key = format!("{}/{} {kind} from {begin:?} after {wait} s, above {name}", c.angles.first, c.angles.belly_below);
+                    let mut all = most.lock().unwrap();
+                    let worst = all.entry((!judged, key)).or_insert([f64::NEG_INFINITY; 3]);
+                    *worst = [early, last, both].map(|x| x / allowed).iter().zip(*worst).map(|(a, b)| a.max(b)).collect::<Vec<_>>().try_into().unwrap();
+                }
+            }
+        }
+    });
+    let most = most.into_inner().unwrap();
+    for ((listed, key), [early, last, both]) in &most {
+        println!("{} {key}: {both:.3} of the allowed distance (early {early:.3}, late {last:.3})", if *listed { "only listed" } else { "judged" });
+    }
+    assert!(most.iter().all(|((listed, _), worst)| *listed || worst[2] <= 0.1));
+}
+
+/// Ruling 147, section 4: where the belly is turned to at Mach 5 the reserve for the change
+/// is never asked, so the flight is the same bit for bit; and when what was learned is
+/// just one of the corners, that corner is the same early and late.
+#[test]
+#[ignore = "six flights and eight sets of landings: with the seen flights on GitHub"]
+fn the_late_change_only_counts_where_there_is_one() {
+    let (w, all) = (world(), world().development());
+    let early = Rules::Last(Last { place: true, trim: true, late: false });
+    let cases: Vec<Case> = [440usize, 1540, 253].iter().map(|n| Case { errors: FILTERED, rules: LAST, ..all[*n].clone() }).collect();
+    assert!(cases.iter().all(|c| c.angles.belly_below == 5.0));
+    across(&cases, |c| {
+        let [a, b] = [LAST, early].map(|rules| w.try_fly(&Case { rules, ..c.clone() }, &mut ()).unwrap());
+        assert!(a.state.r == b.state.r && a.state.v == b.state.v && a.t == b.t && a.reversals == b.reversals, "{}", c.number);
+    });
+    let ends = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]];
+    for (number, place) in [297usize, 704].into_iter().flat_map(|n| ends.map(|p| (n, p))) {
+        let c = Case { truth: Place { above: place, below: place }, errors: Errors::None, rules: LAST, ..all[number].clone() };
+        assert_eq!(c.angles.belly_below, 1.2);
+        let spans = w.with_mission(&c, |m| m.try_spans_before_the_turn(0.5)).unwrap().unwrap();
+        let i = ends.iter().position(|e| *e == place).unwrap();
+        assert!(spans.len() == 8 && spans[i] == spans[4 + i], "{number} {place:?}: {:?} {:?}", spans[i], spans[4 + i]);
+        assert!((0..4).any(|k| k != i && spans[k] != spans[4 + k]));
+    }
+}
+
+/// Another density is another air for the real Ship only.
+#[test]
+fn the_real_density_changes_by_the_registered_sigma() {
+    use starship_core::gnc::entry_range::EntryAir;
+    let usual = &world().entries.truth;
+    let [less, more] = [-1.0, 1.0].map(entry_given_cases::real_air);
+    for h in [1_000.0, 20_000.0, 60_000.0] {
+        let [l, u, m] = [&less, usual, &more].map(|a| a.try_air(h).unwrap());
+        assert!(l.density < u.density && u.density < m.density && ((l.density + m.density) / u.density - 2.0).abs() < 1e-9);
+        assert_eq!([l.speed_of_sound, m.speed_of_sound], [u.speed_of_sound; 2]);
+        println!("{h} m: {:+.2} %", 100.0 * (m.density / u.density - 1.0));
     }
 }
 
@@ -759,6 +994,7 @@ fn only_trials_read_a_table_where_it_does_not_hold() {
         }
         for (alpha, height, v) in [(bad, h, speed), (45.0, bad, speed), (45.0, h, bad)] {
             assert!(body.try_coefficients(false, alpha, height, v, &at, air).is_err());
+            assert!(body.try_ends(false, alpha, height, v, &at, air).is_err());
         }
     }
     // the table above Mach 5: held only while looking for the time, never otherwise
@@ -937,7 +1173,8 @@ fn enough_reserve_changes_nothing_and_the_grid_does_not_matter() {
 fn seen_cases_with_the_new_rules() {
     let all = world().development();
     let numbers: Vec<usize> = from_environment("C136_NUMBERS").split(',').map(|n| n.trim().parse().unwrap()).collect();
-    assert!(numbers.iter().all(|n| n % 11 == 0), "only cases of batch 1");
+    let faults = entry_closed_batch::changing_for_faults(world());
+    assert!(numbers.iter().all(|n| n % 11 == 0 && *n < all.len() || faults.iter().any(|c| c.number == *n)), "only cases of batch 1 and those for faults");
     let rules = match from_environment("C136_RULES").as_str() {
         "127" => Rules::Ruling127,
         "130" => Rules::Ruling130,
@@ -946,10 +1183,18 @@ fn seen_cases_with_the_new_rules() {
         "most" => Rules::ReserveMost,
         "trim" => Rules::Trimmed,
         "trim backwards" => Rules::TrimBackwards,
+        "place" | "place off" | "place backwards" => LAST,
+        "old place" => Rules::Last(Last { place: false, trim: true, late: true }),
         "backwards" => Rules::ReserveBackwards,
         other => panic!("C136_RULES: {other}"),
     };
-    across(&numbers.iter().map(|n| Case { errors: FILTERED, rules, ..all[*n].clone() }).collect::<Vec<_>>(), |c| {
+    // broken on purpose (check 7): the middle for ever, and the wrong way round
+    let learning = match from_environment("C136_RULES").as_str() {
+        "place off" => Learning::Off,
+        "place backwards" => Learning::Backwards,
+        _ => Learning::On,
+    };
+    across(&numbers.iter().map(|n| Case { errors: FILTERED, rules, learning, ..all.get(*n).unwrap_or_else(|| faults.iter().find(|c| c.number == *n).unwrap()).clone() }).collect::<Vec<_>>(), |c| {
         let begun = std::time::Instant::now();
         let row = world().row_judged(c);
         let r = &row["result"];

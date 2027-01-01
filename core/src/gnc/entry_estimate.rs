@@ -18,13 +18,22 @@ pub type BodyLoad = [f64; 2];
 pub struct Correction {
     pub normal: f64,
     pub axial: f64,
+    /// Where C_N and C_A lie between the ends of the table (0 and 1), as filtered;
+    /// None: where the body has them. What lies past an end is in κ and δ
+    /// (docs/findings/C136_place_method.md, section 2).
+    pub place: Option<[f64; 2]>,
 }
 
 impl Correction {
-    pub const NONE: Self = Self { normal: 1.0, axial: 0.0 };
+    pub const NONE: Self = Self { normal: 1.0, axial: 0.0, place: None };
 
     pub fn apply(&self, [cn, ca]: [f64; 2]) -> [f64; 2] {
         [cn * self.normal, ca + self.axial * cn.abs()]
+    }
+
+    /// The place to read the table at: never past an end.
+    pub fn place_or(&self, own: [f64; 2]) -> [f64; 2] {
+        self.place.map_or(own, |p| p.map(|x| x.clamp(0.0, 1.0)))
     }
 }
 
@@ -89,19 +98,48 @@ impl Filter {
     /// The correction after one more reading `period` [s] later, None when the
     /// reading is not used.
     pub fn try_learn(&self, old: Correction, period: f64, reading: &Reading, model: BodyLoad) -> Result<Option<Correction>, InputError> {
+        check::finite_all("load", &model)?;
+        let Some(keep) = self.try_keep(period, reading)? else { return Ok(None) };
+        let size = model[0].abs();
+        check::positive("normal acceleration of the model", size)?;
+        let mix = |old: f64, new: f64| keep * old + (1.0 - keep) * new;
+        let new = Correction { normal: mix(old.normal, reading.load[0].abs() / size), axial: mix(old.axial, (reading.load[1] - model[1]) / size), place: None };
+        check::finite_result("correction", [&new.normal, &new.axial])?;
+        Ok(Some(new))
+    }
+
+    /// The same filter on the place between the ends of the table. `own`: the place
+    /// without anything learned. `ends`: normal and axial acceleration [m/s²] of the
+    /// lower and the upper end at the point of the reading. Past an end, κ and δ carry
+    /// what is missing at this point, so that the filtered place is met there.
+    pub fn try_learn_place(&self, old: Correction, own: [f64; 2], period: f64, reading: &Reading, ends: [[f64; 2]; 2]) -> Result<Option<Correction>, InputError> {
+        check::finite_all("place", old.place.iter().flatten().chain(&own))?;
+        check::finite_all("load", ends.iter().flatten())?;
+        let Some(keep) = self.try_keep(period, reading)? else { return Ok(None) };
+        let wide = ends.map(|[low, high]| high - low);
+        check::positive("width of the table", wide[0])?;
+        check::positive("width of the table", wide[1])?;
+        let before = old.place.unwrap_or(own);
+        // the axial force may point either way: its sign counts
+        let read = [reading.load[0].abs(), reading.load[1]];
+        let place: [f64; 2] = core::array::from_fn(|k| keep * before[k] + (1.0 - keep) * (read[k] - ends[k][0]) / wide[k]);
+        let past = place.map(|p| p - p.clamp(0.0, 1.0));
+        let normal = ends[0][0] + place[0].clamp(0.0, 1.0) * wide[0];
+        check::positive("normal acceleration of the model", normal)?;
+        let new = Correction { normal: 1.0 + past[0] * wide[0] / normal, axial: past[1] * wide[1] / normal, place: Some(place) };
+        check::finite_result("correction", [&new.normal, &new.axial, &place[0], &place[1]])?;
+        Ok(Some(new))
+    }
+
+    /// The share of the old value that stays; None when the reading is not used.
+    fn try_keep(&self, period: f64, reading: &Reading) -> Result<Option<f64>, InputError> {
         check::positive("time constant", self.time_constant)?;
         check::non_negative("threshold", self.threshold)?;
         check::positive("period", period)?;
-        check::finite_all("load", reading.load.iter().chain(&model))?;
+        check::finite_all("load", &reading.load)?;
         if reading.full || (reading.load[0] * reading.load[0] + reading.load[1] * reading.load[1]).sqrt() <= self.threshold {
             return Ok(None);
         }
-        let size = model[0].abs();
-        check::positive("normal acceleration of the model", size)?;
-        let keep = exp(-period / self.time_constant);
-        let mix = |old: f64, new: f64| keep * old + (1.0 - keep) * new;
-        let new = Correction { normal: mix(old.normal, reading.load[0].abs() / size), axial: mix(old.axial, (reading.load[1] - model[1]) / size) };
-        check::finite_result("correction", [&new.normal, &new.axial])?;
-        Ok(Some(new))
+        Ok(Some(exp(-period / self.time_constant)))
     }
 }

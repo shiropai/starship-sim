@@ -4,21 +4,22 @@
 
 use super::entry_aero::height_rate;
 use super::entry_c50::{yaml, ENV};
-use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS, Rules};
+use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Last, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS, Rules};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_closed_nav::{fastest, Navigation, Outage, Unit, ATTITUDE, ATTITUDE_REPORT_ONLY};
 use super::entry_closed_trim::MOST;
-use super::entry_closed_reserve::{Left, Log, Reserve, GRID, WAIT};
-use super::entry_given::{json as file, Angles, BASE_PRESSURE};
-use super::entry_given_cases::{Entries, Reach};
+use super::entry_closed_reserve::{LateBodies, Left, Log, Reserve, GRID, WAIT};
+use super::entry_given::{json as file, Air, Angles, BASE_PRESSURE};
+use super::entry_given_cases::{real_air, Entries, Reach};
 use super::entry_given_flight::{Lateral, STEPS};
 use super::entry_given_moment::moment;
 use nalgebra::Vector3;
+use std::sync::OnceLock;
 use serde_json::{json, Value};
 use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{deriv, ellipsoid_height, State3};
-use starship_core::gnc::entry_any_angle::{AnyAngle, Place, ShipTables, LAST_ANGLE};
+use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Shape, ShipTables, LAST_ANGLE};
 use starship_core::gnc::entry_estimate::{Filter, Learned, Reader};
 use starship_core::gnc::entry_free::{AttitudeError, Limited};
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir};
@@ -84,6 +85,36 @@ pub struct Case {
     pub fixed_drift: Option<Drift>,
     pub planning: Planning,
     pub rules: Rules,
+    /// How the real place changes under Mach 5; `truth` is what stays or, above, holds.
+    pub shape: Shape,
+    pub density: Density,
+}
+
+/// The real air against that of the guidance: by the registered 1 σ at every height.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Density {
+    Nominal,
+    Less,
+    More,
+}
+
+/// C_N at Mach 5, 1.2 and 0.4 (C136_place_method.md, section 3).
+pub const PATTERNS: [[f64; 3]; 6] = [[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [0.0, 1.0, 0.0], [1.0, 1.0, 0.0], [1.0, 0.0, 0.0], [1.0, 0.0, 1.0]];
+
+/// The six patterns of C_N, each with C_A the same and then the opposite; above Mach 5
+/// the other end than at Mach 5.
+pub fn by_mach() -> Vec<(Place, Shape)> {
+    let with = |p: [f64; 3], same: bool| {
+        let nodes = p.map(|x| [x, if same { x } else { 1.0 - x }]);
+        (Place { above: nodes[0].map(|x| 1.0 - x), below: nodes[0] }, Shape::ByMach(nodes))
+    };
+    PATTERNS.iter().flat_map(|p| [true, false].map(|same| with(*p, same))).collect()
+}
+
+/// At the belly angle one of the four corners, at the first angle the opposite one
+/// (ruling 146, section 2).
+pub fn by_angle(a: &Angles) -> Vec<(Place, Shape)> {
+    truths()[..4].iter().map(|t| (Place { above: t.below, below: t.below }, Shape::ByAngle([(a.first, t.below.map(|x| 1.0 - x)), (a.belly, t.below)]))).collect()
 }
 
 /// Every cycle until the plan settles (method, section 3.1; ruling 120).
@@ -97,6 +128,8 @@ pub struct ClosedWorld {
     pub arrangements: Vec<(f64, Vec<Arrangement>)>,
     /// Centre of pressure above Mach 5 at 0, 1, … 90 deg; None where there is none.
     centres: Vec<Option<[f64; 2]>>,
+    /// The real air with less and with more density, made when first asked for.
+    dense: [OnceLock<Air>; 2],
     /// The 400 cases of the check, each with its own arrangements.
     pub check: Vec<(Case, Vec<Arrangement>)>,
 }
@@ -111,7 +144,7 @@ fn check_cases() -> Vec<(Case, Vec<Arrangement>)> {
             number: v["number"].as_u64().unwrap() as usize, development: false, mass: n("entry_mass"),
             angles: Angles { first: n("alpha_first"), belly: n("alpha_belly"), belly_below: n("belly_below_mach") },
             truth: Place { above: pair("place_above"), below: pair("place_below") }, onboard: MIDDLE, side: n("side"), limit: JUDGED,
-            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127,
+            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal,
         };
         (case, v["arrangements"].as_array().unwrap().iter().map(Arrangement::read).collect())
     };
@@ -141,7 +174,7 @@ impl ClosedWorld {
         let tables = entries.stores.ship_tables();
         let from = tables.bands.iter().map(|b| b.from).fold(f64::INFINITY, f64::min);
         let centres = (0..=LAST_ANGLE as usize).map(|a| (a as f64 >= from).then(|| entries.stores.fast_centre(a as f64))).collect();
-        Self { entries, tables, sensors: sensors(), unit: Unit::load(), arrangements: arrangements(), centres, check: check_cases() }
+        Self { entries, tables, sensors: sensors(), unit: Unit::load(), arrangements: arrangements(), centres, dense: Default::default(), check: check_cases() }
     }
 
     fn fast_centre(&self, alpha: f64) -> [f64; 2] {
@@ -170,13 +203,43 @@ impl ClosedWorld {
         self.cases_of(&opposite_truths(), 1_800)
     }
 
+    /// 2,600 to 4,999: 12 places that change with the Mach number, 10 masses, 10
+    /// programmes, 2 sides.
+    pub fn changing_with_mach(&self) -> Vec<Case> {
+        let plain = self.cases_of(&truths()[..1], 0);
+        let all = by_mach().into_iter().flat_map(|(truth, shape)| plain.iter().map(move |c| Case { truth, shape, ..c.clone() }));
+        all.enumerate().map(|(i, c)| Case { number: 2_600 + i, ..c }).collect()
+    }
+
+    /// 5,000 to 5,079: 4 places that change with the angle of attack, 10 masses, 2 sides,
+    /// only 38 deg that turn to the belly of the product at Mach 1.2.
+    pub fn changing_with_angle(&self) -> Vec<Case> {
+        let mut out = Vec::new();
+        for i in 0..4 {
+            for c in self.cases_of(&truths()[..1], 0).iter().filter(|c| c.angles.first == 38.0 && c.angles.belly < 90.0 && c.angles.belly_below < 5.0) {
+                let (truth, shape) = by_angle(&c.angles)[i];
+                out.push(Case { number: 5_000 + out.len(), truth, shape, ..c.clone() });
+            }
+        }
+        out
+    }
+
+    /// The air the real Ship flies in.
+    fn real_air(&self, c: &Case) -> &Air {
+        match c.density {
+            Density::Nominal => &self.entries.truth,
+            Density::Less => self.dense[0].get_or_init(|| real_air(-1.0)),
+            Density::More => self.dense[1].get_or_init(|| real_air(1.0)),
+        }
+    }
+
     fn cases_of(&self, truths: &[Place], first: usize) -> Vec<Case> {
         let mut out = Vec::new();
         for truth in truths.iter().copied() {
             for mass in self.masses() {
                 for angles in &self.entries.programmes {
                     for side in [1.0, -1.0] {
-                        out.push(Case { number: first + out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127 });
+                        out.push(Case { number: first + out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal });
                     }
                 }
             }
@@ -185,7 +248,7 @@ impl ClosedWorld {
     }
 
     pub fn body(&self, c: &Case, place: Place, learned: Learned, real: bool) -> AnyAngle<'_> {
-        AnyAngle { tables: &self.tables, mass: c.mass, place, base_pressure: if c.base_pressure && real { BASE_PRESSURE } else { 0.0 }, learned }
+        AnyAngle { tables: &self.tables, mass: c.mass, place, shape: if real { c.shape } else { Shape::Fixed }, base_pressure: if c.base_pressure && real { BASE_PRESSURE } else { 0.0 }, learned }
     }
 
     fn motion<'a>(&'a self, c: &Case, body: AnyAngle<'a>, air: &'a dyn EntryAir) -> Limited<'a> {
@@ -223,11 +286,14 @@ impl ClosedWorld {
         let onboard = |k: Learned| self.motion(c, self.body(c, c.onboard, k, false), &e.nominal);
         let (world, case) = (self, c.clone());
         let bodies = move |k: Learned, above: Option<[f64; 2]>, below: [f64; 2]| world.motion(&case, world.body(&case, Place { above: above.unwrap_or(case.onboard.above), below }, k, false), &world.entries.nominal);
+        let case = c.clone();
+        let late = move |k: Learned, below: [f64; 2]| world.motion(&case, AnyAngle { shape: Shape::OnceAt(case.angles.belly, below), ..world.body(&case, case.onboard, k, false) }, &world.entries.nominal);
+        let late = matches!(c.rules, Rules::Last(Last { late: true, .. })).then(|| std::rc::Rc::new(late) as LateBodies<'a, Limited<'a>>);
         let reserve = c.rules.reserves()
-            .then(|| Reserve { bodies: std::rc::Rc::new(bodies), parts: c.rules.parts(), above_known: c.onboard.above == c.truth.above && c.errors == Errors::None, target: e.landing, grid: GRID, wait: if c.rules.waits() { WAIT } else { 0.0 }, changes_from: Some(c.angles.first).filter(|_| c.rules.waits() && c.angles.belly_below < 5.0), most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
+            .then(|| Reserve { bodies: std::rc::Rc::new(bodies), late, parts: c.rules.parts(), above_known: c.onboard.above == c.truth.above && c.errors == Errors::None, target: e.landing, grid: GRID, wait: if c.rules.waits() { WAIT } else { 0.0 }, changes_from: Some(c.angles.first).filter(|_| c.rules.waits() && c.angles.belly_below < 5.0), most: c.rules == Rules::ReserveMost, backwards: c.rules == Rules::ReserveBackwards });
         Ok(run(&Mission {
             onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
-            truth: self.motion(c, truth, &e.truth), truth_body: truth, truth_air: &e.truth, h_flip: e.h_flip, start: e.start,
+            truth: self.motion(c, truth, self.real_air(c)), truth_body: truth, truth_air: self.real_air(c), h_flip: e.h_flip, start: e.start,
             goal: Goal::Point(corridor.along(&e.landing)), corridor, side: c.side, lateral: c.lateral, learning: c.learning, filter: FILTER,
             sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning, rules: c.rules, navigation: self.navigation_of(c), reserve,
         }))
@@ -274,6 +340,13 @@ impl ClosedWorld {
             let trims: Vec<f64> = if c.rules.trims().is_some() { vec![-MOST, MOST] } else { Vec::new() };
             let reach = trims.iter().try_fold(plain, |r, by| m.try_reach_flown(*by, &errors, a.allowed).map(|x| [r[0].min(x[0]), r[1].max(x[1])]))?;
             let mut result = self.arrival(&a);
+            if c.density != Density::Nominal {
+                // `arrival` reads the usual air; only the density is another
+                let h = ellipsoid_height(&a.state.r);
+                let density = |air: &Air| air.try_air(h).map(|x| x.density);
+                let q = result["flip"]["dynamic_pressure_Pa"].as_f64().unwrap_or(f64::NAN);
+                result["flip"]["dynamic_pressure_Pa"] = json!(q * density(self.real_air(c))? / density(&self.entries.truth)?);
+            }
             let target = m.corridor.along(&self.entries.landing);
             let gap = (reach[0] - target).max(target - reach[1]).max(0.0);
             let now = Reach::of([result["gap_m"]["guidance"].as_f64().unwrap(), gap]).name();
@@ -336,7 +409,7 @@ impl ClosedWorld {
         let place = |p: Place| json!({ "above_mach_5_C_N_C_A": p.above, "below_C_N_C_A": p.below });
         json!({ "number": c.number, "development": c.development, "entry_mass_kg": c.mass, "alpha_first_deg": c.angles.first, "alpha_belly_deg": c.angles.belly, "belly_below_mach": c.angles.belly_below,
             "place_between_the_ends": place(c.truth), "guidance_starts_from": place(c.onboard), "first_side": c.side, "angular_acceleration_deg_s2": c.limit,
-            "sensor_errors": format!("{:?}", c.errors), "learning": format!("{:?}", c.learning), "lateral": format!("{:?}", c.lateral), "base_pressure": c.base_pressure, "steps_per_2_s": c.steps, "rules": format!("{:?}", c.rules), "planning": format!("{:?}", c.planning) })
+            "sensor_errors": format!("{:?}", c.errors), "learning": format!("{:?}", c.learning), "lateral": format!("{:?}", c.lateral), "base_pressure": c.base_pressure, "steps_per_2_s": c.steps, "rules": format!("{:?}", c.rules), "place_changes": format!("{:?}", c.shape), "real_density": format!("{:?}", c.density), "planning": format!("{:?}", c.planning) })
     }
 
     pub fn arrival(&self, a: &Arrival) -> Value {
@@ -358,7 +431,7 @@ impl ClosedWorld {
             "plan_reads_first_angle_s": a.clamped.0, "cycles_in_which_the_change_comes_too_late": a.clamped.1,
             "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held, "reserve": reserve_of(&a.reserve), "reserve_for_the_change": reserve_of(&a.reserve_for_the_change), "reserve_before_learning": reserve_of(&a.reserve_before_learning),
             "some_bank_is_safe_at_the_entry": a.reserve_before_learning.first.as_ref().map(|x| x.margin >= 0.0),
-            "trim": { "cycles": a.trim.cycles, "cycles_at_the_limit": a.trim.at_the_limit, "least_deg": a.trim.least, "most_deg": a.trim.most, "holding_it": "not shown" },
+            "trim": { "cycles": a.trim.cycles, "cycles_at_the_limit": a.trim.at_the_limit, "least_deg": a.trim.least, "most_deg": a.trim.most, "changes_of_side": a.trim.changes, "holding_it": "not shown" },
         })
     }
 }

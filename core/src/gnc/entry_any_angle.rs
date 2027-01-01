@@ -5,12 +5,12 @@
 
 use super::entry3d::Aero3;
 use super::entry_body::TABLES_MEET;
-use super::entry_estimate::Learned;
+use super::entry_estimate::{Correction, Learned};
 use super::entry_range::{AirState, EntryAir, EntryBody, Leg};
 use crate::aero::belly_range::BellyRange;
 use crate::aero::table::CoeffTable;
 use crate::check::{self, InputError};
-use crate::math::{cos, sin};
+use crate::math::{cos, ln, sin};
 
 /// Largest angle of attack of both tables [deg]. A belly attitude of 90 deg with
 /// an attitude error goes past it: the coefficients on the body's axes stay those
@@ -46,6 +46,53 @@ pub struct Band {
 pub struct Place {
     pub above: [f64; 2],
     pub below: [f64; 2],
+}
+
+/// Mach numbers between which a `Shape::ByMach` goes straight in ln(Mach): the
+/// borders of the parts of a flight that are listed.
+pub const SHAPE_MACHS: [f64; 3] = [TABLES_MEET, 1.2, 0.4];
+
+/// How the place under Mach 5 changes (docs/findings/C136_place_method.md, section 3;
+/// ruling 146): extremes picked on purpose, no data says the Ship is like that.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Shape {
+    /// The `Place` everywhere.
+    Fixed,
+    /// C_N and C_A at `SHAPE_MACHS`; the last holds below.
+    ByMach([[f64; 2]; 3]),
+    /// At two angles of attack [deg], the smaller first, straight between, held outside.
+    ByAngle([(f64, [f64; 2]); 2]),
+    /// A prediction of the guidance: what it holds itself until the angle of attack is
+    /// the one given [deg], from then on this place and nothing learned (ruling 147).
+    OnceAt(f64, [f64; 2]),
+}
+
+/// How near the angle of attack has to be to count as the one of `Shape::OnceAt` [deg].
+const AT_THE_ANGLE: f64 = 1e-9;
+
+impl Shape {
+    /// Whether nothing of what was learned holds at this angle any more.
+    fn replaces(&self, alpha: f64) -> bool {
+        matches!(self, Self::OnceAt(angle, _) if (alpha - angle).abs() <= AT_THE_ANGLE)
+    }
+
+    /// Place under Mach 5; `fixed` is the one of the body.
+    pub fn place(&self, fixed: [f64; 2], mach: f64, alpha: f64) -> [f64; 2] {
+        let between = |a: [f64; 2], b: [f64; 2], f: f64| {
+            let f = f.clamp(0.0, 1.0);
+            core::array::from_fn(|k| (1.0 - f) * a[k] + f * b[k])
+        };
+        match *self {
+            Self::Fixed => fixed,
+            Self::OnceAt(_, place) => if self.replaces(alpha) { place } else { fixed },
+            Self::ByMach([a, b, c]) => {
+                let [first, middle, last] = SHAPE_MACHS;
+                let part = |from: f64, to: f64| ln(from / mach) / ln(from / to);
+                if mach >= middle { between(a, b, part(first, middle)) } else { between(b, c, part(middle, last)) }
+            }
+            Self::ByAngle([(from, a), (to, b)]) => between(a, b, (alpha - from) / (to - from)),
+        }
+    }
 }
 
 /// Tables shared by all flights.
@@ -114,20 +161,29 @@ pub struct AnyAngle<'a> {
     pub tables: &'a ShipTables,
     pub mass: f64,
     pub place: Place,
+    /// Only for the real coefficients: the guidance does not know it.
+    pub shape: Shape,
     /// Added to C_A below Mach 5; 0 in the main cases.
     pub base_pressure: f64,
     pub learned: Learned,
 }
 
 impl AnyAngle<'_> {
+    /// Both ends of C_N and C_A in the table at `alpha` [deg], nothing added.
+    pub fn try_ends(&self, above: bool, alpha: f64, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<Ends, InputError> {
+        self.tables.try_ends(above, alpha, h, speed, at, air)
+    }
+
     /// C_N and C_A at `alpha` [deg].
     pub fn try_coefficients(&self, above: bool, alpha: f64, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<[f64; 2], InputError> {
         check::finite("base pressure", self.base_pressure)?;
-        let ends = self.tables.try_ends(above, alpha, h, speed, at, air)?;
-        let place = if above { self.place.above } else { self.place.below };
+        let ends = self.try_ends(above, alpha, h, speed, at, air)?;
+        let own = if above { self.place.above } else { self.shape.place(self.place.below, speed / at.speed_of_sound, alpha) };
+        let learned = if !above && self.shape.replaces(alpha) { Correction::NONE } else { self.learned.of(above) };
+        let place = learned.place_or(own);
         let base = if above { 0.0 } else { self.base_pressure };
         let between = |k: usize| (1.0 - place[k]) * ends[k][0] + place[k] * ends[k][1];
-        let c = self.learned.of(above).apply([between(0), between(1) + base]);
+        let c = learned.apply([between(0), between(1) + base]);
         check::finite_all("entry coefficients", c.iter())?;
         Ok(c)
     }

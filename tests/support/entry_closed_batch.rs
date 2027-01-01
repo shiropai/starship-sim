@@ -2,8 +2,8 @@
 // (C136_closed_loop_method.md, section 8). Verdicts: tools/c136_closed_verdicts.py.
 #![allow(dead_code)]
 
-use super::entry_closed_cases::{truths, Case, ClosedWorld, Errors, FILTERED, JUDGED, LIMITS, MIDDLE};
-use super::entry_closed_flight::{Learning, Rules};
+use super::entry_closed_cases::{truths, Case, ClosedWorld, Density, Errors, FILTERED, JUDGED, LIMITS, MIDDLE};
+use super::entry_closed_flight::{Last, Learning, Rules, LAST};
 use super::entry_closed_nav::Outage;
 use super::entry_given_flight::{Lateral, STEPS};
 use serde_json::{json, Value};
@@ -84,14 +84,37 @@ pub fn of_the_product(c: &Case) -> bool {
     c.angles.belly < 90.0
 }
 
+/// Which of the places that change are judged: first and every how many; only the
+/// product's programmes (C136_place_method.md, sections 7 and 8; ruling 146, section 2).
+const BY_MACH: (usize, usize) = (3, 7);
+const BY_ANGLE: (usize, usize) = (0, 3);
+/// And which are flown before the rules are locked, only to find faults.
+const BY_MACH_FAULTS: (usize, usize) = (0, 49);
+const BY_ANGLE_FAULTS: (usize, usize) = (1, 15);
+const CHANGING_HALF_STEP: usize = 3;
+
+fn changing(w: &ClosedWorld, mach: (usize, usize), angle: (usize, usize)) -> [Vec<Case>; 2] {
+    let some = |all: Vec<Case>, (from, every): (usize, usize)| all.into_iter().filter(of_the_product).skip(from).step_by(every).map(|c| Case { errors: FILTERED, rules: LAST, ..c }).collect();
+    [some(w.changing_with_mach(), mach), some(w.changing_with_angle(), angle)]
+}
+
+/// 25 and 6 flights of them that may be seen; never evidence.
+pub fn changing_for_faults(w: &ClosedWorld) -> Vec<Case> {
+    changing(w, BY_MACH_FAULTS, BY_ANGLE_FAULTS).concat()
+}
+
 /// Batch 5, judged: 164 of the table with both steps, 266 opposite truths and 89 of
 /// them with half the step; of the product's programmes only, 81 more of the table and
-/// 132 more opposite truths. Batch 6, only reported: 164 + 89 with other errors of the
+/// 132 more opposite truths; since ruling 146 also 171 and 27 whose places change, 57 and
+/// 9 of them with half the step. Batch 6, only reported: the 81 with less and more density,
+/// each with the new and the old way to learn; 164 + 89 with other errors of the
 /// navigation, and without the trim. Which of the two is judged follows from ruling 135,
 /// section 3, not from how many missed: without the trim some of the product's
 /// programmes still miss because the coefficients are known too late.
 pub fn after_ruling_127(w: &ClosedWorld) -> [Vec<Listed>; 2] {
-    let some = |all: Vec<Case>, from: usize, every: usize| all.into_iter().skip(from).step_by(every).map(|c| Case { errors: FILTERED, rules: Rules::Trimmed, ..c }).collect::<Vec<_>>();
+    let some = |all: Vec<Case>, from: usize, every: usize| all.into_iter().skip(from).step_by(every).map(|c| Case { errors: FILTERED, rules: LAST, ..c }).collect::<Vec<_>>();
+    let [by_mach, by_angle] = changing(w, BY_MACH, BY_ANGLE);
+    let third = |all: &[Case]| all.iter().step_by(CHANGING_HALF_STEP).cloned().collect::<Vec<_>>();
     let table = some(w.development(), NEW_FROM, HALF_STEP_EVERY);
     let opposite = some(w.opposite(), OPPOSITE_FROM, OPPOSITE_EVERY);
     let more: Vec<Case> = some(w.development(), MORE_FROM, HALF_STEP_EVERY).into_iter().filter(of_the_product).collect();
@@ -100,14 +123,21 @@ pub fn after_ruling_127(w: &ClosedWorld) -> [Vec<Listed>; 2] {
     let half = |c: &Case| Case { steps: 2 * STEPS, ..c.clone() };
     let both = [table.clone(), few.clone()].concat();
     let with = |name: &str, errors: Errors| list(name, &both, |c| Case { errors, ..c.clone() });
+    let in_other_air = |name: &str, density: Density, place: bool| list(name, &more, |c| Case { density, rules: Rules::Last(Last { place, trim: true, late: true }), ..c.clone() });
     [
-        [list("new: table", &table, Case::clone), list("new: table, half step", &table, half), list("new: more of the product", &more, Case::clone), list("new: more opposite of the product", &more_opposite, Case::clone), list("new: opposite", &opposite, Case::clone), list("new: opposite, half step", &few, half)].concat(),
+        [list("new: table", &table, Case::clone), list("new: table, half step", &table, half), list("new: more of the product", &more, Case::clone), list("new: more opposite of the product", &more_opposite, Case::clone), list("new: opposite", &opposite, Case::clone), list("new: opposite, half step", &few, half),
+            list("new: changes with Mach", &by_mach, Case::clone), list("new: changes with Mach, half step", &third(&by_mach), half),
+            list("new: changes with the angle", &by_angle, Case::clone), list("new: changes with the angle, half step", &third(&by_angle), half)].concat(),
         [
             with("new: drift never corrected", Errors::All),
             with("new: 0.4 deg at the entry", Errors::Filtered { loose: true, outage: Outage::Eft1 }),
             with("new: no outage", Errors::Filtered { loose: false, outage: Outage::Never }),
             with("new: no fix from 81.4 to 21.3 km", Errors::Filtered { loose: false, outage: Outage::RamC }),
-            list("new: without the trim", &both, |c| Case { rules: Rules::Ruling135, ..c.clone() }),
+            list("new: without the trim", &both, |c| Case { rules: Rules::Last(Last { place: true, trim: false, late: true }), ..c.clone() }),
+            in_other_air("new: less density", Density::Less, true),
+            in_other_air("new: less density, learned the old way", Density::Less, false),
+            in_other_air("new: more density", Density::More, true),
+            in_other_air("new: more density, learned the old way", Density::More, false),
         ].concat(),
     ]
 }

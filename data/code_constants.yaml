@@ -98,6 +98,9 @@ literals:
     "0.4": { count: 1, kind: numerical, why: "Border [Mach] of the flag no_measurement (supervisor ruling 94); it marks a value and changes none" }
   core/src/gnc/entry_any_angle.rs:
     "10.0": { count: 1, kind: numerical, why: "How far past 90 deg [deg] the coefficients of 90 deg may be held; beyond it there is no coefficient (ruling 117, assumption 1) (C136 closed loop)" }
+    "1.2": { count: 1, kind: numerical, why: "Border [Mach] of the parts of a flight that are listed; a place that changes with the Mach number has a node there (C136_place_method.md section 3): an extreme picked on purpose, not a property of the Ship" }
+    "0.4": { count: 1, kind: numerical, why: "As 1.2, the last node; the place stays below it" }
+    "1e-9": { count: 1, kind: numerical, why: "How near [deg] the angle of attack is to the one of the belly to count as it (ruling 147); a numerical limit" }
     "90.0": { count: 1, kind: numerical, why: "Last angle of attack [deg] of the stored tables of the Ship's body; beyond it (attitude error only) the coefficients of 90 deg are held [assumption] (C136 closed loop)" }
   core/src/gnc/entry_free.rs:
     "1e-6": { count: 1, kind: numerical, why: "Mach tolerance within which the change of the angle of attack has to end at its Mach number (C136 closed loop); a numerical limit of the search, not a physical value" }

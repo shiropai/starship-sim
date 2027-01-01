@@ -11,6 +11,7 @@ use nalgebra::Vector3;
 use serde_json::{json, Value};
 use starship_core::aero::belly_range::flags;
 use starship_core::check::InputError;
+use starship_core::env::dispersion::TrueAtmosphere;
 use starship_core::gnc::entry3d::{ellipsoid_height, State3};
 use starship_core::gnc::entry_body::RangedBody;
 use starship_core::gnc::entry_range::{Corridor, EntryAir, Leg};
@@ -87,6 +88,16 @@ pub struct Entries {
     pub landing: Vector3<f64>,
     pub target: f64,
     pub h_flip: f64,
+}
+
+/// The real air of Flight 10's day with `sigmas` of its density (TM-2008, table 3-15).
+/// The table ends at 90 km; above it the density is the usual one 【assumption】: there
+/// the force is below what the guidance learns from.
+pub fn real_air(sigmas: f64) -> Air {
+    let usual = atmospheres("flight10").1;
+    let top = usual.rows.last().unwrap().altitude_km * 1e3;
+    let real = TrueAtmosphere { density_sigmas: sigmas, ..usual.clone() };
+    Air::new(move |h| if h <= top { real.try_at(h) } else { usual.try_at(h) }.unwrap())
 }
 
 impl Entries {
