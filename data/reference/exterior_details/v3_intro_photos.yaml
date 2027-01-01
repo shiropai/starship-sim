@@ -1,0 +1,43 @@
+# 官方文件「Introducing Starship V3」裡六張原尺寸照片的登記（裁定 114、115；清單見 docs/findings/C64_exterior_detail_list.md 第 6.1 節）。
+# 2026-12-28 只打開圖檔本身的網址，沒有重開那個頁面。照片不進 repo，只引用觀察結果與量測。
+# 拍攝日期沒有標示；檔名裡像日期的數字不當作拍攝日期。
+document: { title: Introducing Starship V3, publisher: SpaceX, date: '2026-05-12', url: 'https://www.spacex.com/updates#starship-v3' }
+read_date: '2026-12-28'
+rights: { status: 待查證, reason: SpaceX website terms of use not read; the photos are not stored, only observations and measurements }
+photos:
+  N1:
+    url: https://content.spacex.com/cms-assets/assets/B19_Lift_Pad2_2603083611_083bb17256.jpg
+    pixels: [12125, 6820]
+    sha256: 0046209e1c2f34465e36a855d0d15267c5c4c9c80922d3dbe2445732c977e11e
+    capture_date: 未標示
+    subject: Pad 2 捕捉臂吊著 Super Heavy V3（B19），上半段特寫
+  N2:
+    url: https://content.spacex.com/cms-assets/assets/B19_Transport_2603083576_1cc29f2c4f.jpg
+    pixels: [11316, 6365]
+    sha256: 93516f354aae11f752fe2080d17e939209772e90690961155905075743869ee5
+    capture_date: 未標示
+    subject: 廠房門口的 B19 上半段
+  N3:
+    url: https://content.spacex.com/cms-assets/assets/B18_V3_Transfer_Tube_a2507080525_dab86ea975.jpg
+    pixels: [5259, 2958]
+    sha256: 79e61237bad0a880912afc3dc9c56295eeee7b5f141e916b48b3d59c7db1fabb
+    capture_date: 未標示
+    subject: V3 燃料輸送管吊裝；內部構件，只當 C125、C134 的線索，不畫在外面
+  N4:
+    url: https://content.spacex.com/cms-assets/assets/20260415_BOOSTER_19_STATIC_FIRE_924_271042d789.jpg
+    pixels: [3840, 2160]
+    sha256: 49fae15853c4176979927e67f9a25ab998bf8ba638306a60a458b0485b58b8fc
+    capture_date: 未標示
+    subject: B19 在 Pad 2 靜態點火；不讀推力、時間、引擎狀態
+  N5:
+    url: https://content.spacex.com/cms-assets/assets/S39_6_Engine_Static_Fire_04142600114_d9f1acc588.jpg
+    pixels: [3607, 2029]
+    sha256: 8abd09d4a684c1c030d9d63ce4f88bb3a0fcd5f905c7aa4e75fd7ebf6218be01
+    capture_date: 未標示
+    subject: Ship V3（S39）靜態點火，迎風面；不讀推力、時間、引擎狀態
+  N6:
+    url: https://content.spacex.com/cms-assets/assets/Raptor_V3_Mc_G_20240802_1w3a8289_daa3a51ef3.jpg
+    pixels: [3840, 2561]
+    sha256: b56a68561a17a6c5f301a3e515f475a68db77475b4af9199a52e2542e3d4207a
+    capture_date: 未標示
+    subject: Raptor 3 實物（地面陳列，出口朝下），整具側面

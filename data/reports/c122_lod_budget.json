@@ -1,0 +1,102 @@
+{
+ "provenance": {
+  "kind": "generated",
+  "generator": "tests/checkpoints/C122_lod_budget.test.ts"
+ },
+ "note": "C122 K6, fixed by ruling 141 (section 6). 【類比】 planning only, from the C63 budget. Share and draw calls are project choices. The triangles needed cover the turned parts only.",
+ "scene_million_triangles_per_pass": 1.556,
+ "engines": 39,
+ "share_of_the_scene": 0.2,
+ "triangles_all_engines": 311200,
+ "triangles_per_engine": 7979,
+ "picture": {
+  "height_px": 1080,
+  "vertical_deg": 50
+ },
+ "needed_for_one_pixel": {
+  "raptor3": [
+   {
+    "distance_m": 2,
+    "pixel_mm": 1.73,
+    "triangles": 3384
+   },
+   {
+    "distance_m": 5,
+    "pixel_mm": 4.32,
+    "triangles": 1540
+   },
+   {
+    "distance_m": 10,
+    "pixel_mm": 8.64,
+    "triangles": 882
+   },
+   {
+    "distance_m": 20,
+    "pixel_mm": 17.27,
+    "triangles": 466
+   },
+   {
+    "distance_m": 50,
+    "pixel_mm": 43.18,
+    "triangles": 198
+   },
+   {
+    "distance_m": 100,
+    "pixel_mm": 86.35,
+    "triangles": 142
+   },
+   {
+    "distance_m": 200,
+    "pixel_mm": 172.71,
+    "triangles": 72
+   },
+   {
+    "distance_m": 500,
+    "pixel_mm": 431.77,
+    "triangles": 34
+   }
+  ],
+  "rvac3": [
+   {
+    "distance_m": 2,
+    "pixel_mm": 1.73,
+    "triangles": 6032
+   },
+   {
+    "distance_m": 5,
+    "pixel_mm": 4.32,
+    "triangles": 2580
+   },
+   {
+    "distance_m": 10,
+    "pixel_mm": 8.64,
+    "triangles": 1394
+   },
+   {
+    "distance_m": 20,
+    "pixel_mm": 17.27,
+    "triangles": 666
+   },
+   {
+    "distance_m": 50,
+    "pixel_mm": 43.18,
+    "triangles": 298
+   },
+   {
+    "distance_m": 100,
+    "pixel_mm": 86.35,
+    "triangles": 214
+   },
+   {
+    "distance_m": 200,
+    "pixel_mm": 172.71,
+    "triangles": 116
+   },
+   {
+    "distance_m": 500,
+    "pixel_mm": 431.77,
+    "triangles": 42
+   }
+  ]
+ }
+}
