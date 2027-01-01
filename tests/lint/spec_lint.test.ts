@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain .mjs tool without type declarations
-import { RULES, checkSchedule, lintSpec } from '../../tools/spec_lint.mjs';
+import { RULES, checkSchedule, checkTicks, lintSpec } from '../../tools/spec_lint.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const spec = readFileSync(root + 'docs/SPEC.md', 'utf8');
+const checkpoints = readFileSync(root + 'docs/CHECKPOINTS.md', 'utf8');
 
 describe('spec lint', () => {
   it('docs/SPEC.md has no stale wording', () => {
@@ -75,5 +76,26 @@ describe('§16.9 schedule graph (ruling 22; supervisor on rev 347)', () => {
     const merged = '| C01 | 併入 | a | C02 |\n| C02 | P1 | b | 無 |\n| C03 | P1 | c | C01 |';
     expect(checkSchedule(sched(merged), 3).join()).toMatch(/merged C01/);
     expect(checkSchedule(sched('| C01 | P3 | a | 無 |'), 1).join()).toMatch(/priority/);
+  });
+
+  it('whatever a ticked id depends on is ticked', () => {
+    expect(checkpoints).toMatch(/^\| C01 \|[^|]*\| ✅/m);
+    expect(checkTicks(spec, checkpoints)).toEqual([]);
+  });
+
+  it('catches a tick before the one it depends on, also in the real files', () => {
+    const marks = (...m: string[]) => m.map((s, i) => `| C0${i + 1} | x | ${s} | t | n |`).join('\n');
+    expect(checkTicks(sched(ok), marks('✅ 2026-12-05', '✅（含類比數據）', '進行中'))).toEqual([]);
+    expect(checkTicks(sched(ok), marks('✅', '進行中', '✅'))).toEqual(['C03 is ticked but depends on C02, which is 「進行中」']);
+    expect(checkTicks(sched(ok), marks('只報告', '✅')).join()).toMatch(/C02 .* C01, which is 「只報告」/);
+    expect(checkTicks(sched('| C01 | P1 | a | C02 |'), marks('✅')).join()).toMatch(/「missing」/);
+    // only the row of the dependency can let an id pass, and only the one it names
+    const lets = sched('| C01 | P1 | a，不擋 C02 | 無 |\n| C02 | P1 | b | C01 |\n| C03 | P1 | c | C01 |');
+    expect(checkTicks(lets, marks('進行中', '✅', '✅'))).toEqual(['C03 is ticked but depends on C01, which is 「進行中」']);
+    expect(checkTicks(spec.replace('不擋 C112', ''), checkpoints)).toEqual(['C112 is ticked but depends on C105, which is 「進行中」']);
+    // the tick that was taken back in review 2027-01-02-a
+    const early = checkpoints.replace(/^(\| C122 \|[^|]*\|)[^|]*/m, '$1 ✅ ');
+    expect(early).not.toBe(checkpoints);
+    expect(checkTicks(spec, early).join()).toMatch(/C122 is ticked but depends on C64/);
   });
 });

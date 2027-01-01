@@ -98,6 +98,8 @@ export function scheduleRows(text) {
       priority: cells[pi],
       deps: cells[di] === '無' ? [] : [...cells[di].matchAll(/C\d+/g)].map((x) => x[0]),
       depsRaw: cells[di],
+      // 「不擋 C112」 in the row of C105: a review let C112 be ticked before it
+      letsPass: [...l.matchAll(/不擋 (C\d{2,3})/g)].map((x) => x[1]),
     });
   }
   return rows;
@@ -148,7 +150,7 @@ export function checkSchedule(text, total = SCHEDULE_TOTAL) {
 // §16.9 完成 and 只報告 rows agree with docs/CHECKPOINTS.md (supervisor on
 // rev 350): a 完成 row must be ✅ there and a 只報告 row must be 只報告. The
 // other direction is not checked: a ✅ id can carry new P0/P1 work (C63, C64).
-export function checkStatus(specText, checkpointsText) {
+function statuses(checkpointsText) {
   const status = new Map();
   for (const l of checkpointsText.split('\n')) {
     const m = /^\| (C\d{2,3}) \|/.exec(l);
@@ -156,6 +158,11 @@ export function checkStatus(specText, checkpointsText) {
     const c = l.split('|').slice(1, -1).map((x) => x.trim());
     if (!status.has(m[1])) status.set(m[1], c[2] ?? '');
   }
+  return status;
+}
+
+export function checkStatus(specText, checkpointsText) {
+  const status = statuses(checkpointsText);
   const errs = [];
   for (const r of scheduleRows(specText)) {
     const s = status.get(r.id);
@@ -165,13 +172,30 @@ export function checkStatus(specText, checkpointsText) {
   return errs;
 }
 
+// Ticks go in the order of the dependencies (spec §13 item 5; review 2027-01-02-a,
+// section 3): everything in the 依賴 column of a ticked id is ticked too. The column of
+// a 併入 row names its owner instead. The one way past it is written in the row of the
+// dependency itself: 「不擋 Cxx」, with the review that said so.
+export function checkTicks(specText, checkpointsText) {
+  const status = statuses(checkpointsText);
+  const ticked = (id) => status.get(id)?.startsWith('✅') ?? false;
+  const rows = scheduleRows(specText);
+  const lets = new Set(rows.flatMap((r) => r.letsPass.map((id) => `${r.id} ${id}`)));
+  return rows
+    .filter((r) => r.priority !== '併入' && ticked(r.id))
+    .flatMap((r) => r.deps.filter((d) => !ticked(d) && !lets.has(`${d} ${r.id}`)).map((d) => `${r.id} is ticked but depends on ${d}, which is 「${status.get(d) ?? 'missing'}」`));
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.argv[2] ?? 'docs/SPEC.md';
   const hits = lintSpec(readFileSync(file, 'utf8'));
   for (const h of hits) console.log(`${file}:${h.line}: ${h.rule} ${h.why}: 「${h.match}」`);
   const graph = checkSchedule(readFileSync(file, 'utf8'));
   const cpFile = process.argv[3] ?? 'docs/CHECKPOINTS.md';
-  if (existsSync(cpFile)) graph.push(...checkStatus(readFileSync(file, 'utf8'), readFileSync(cpFile, 'utf8')));
+  if (existsSync(cpFile)) {
+    const both = [readFileSync(file, 'utf8'), readFileSync(cpFile, 'utf8')];
+    graph.push(...checkStatus(...both), ...checkTicks(...both));
+  }
   for (const e of graph) console.log(`${file}: schedule: ${e}`);
   console.log(`${hits.length + graph.length} hit(s)`);
   process.exit(hits.length + graph.length ? 1 : 0);
