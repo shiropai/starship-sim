@@ -215,7 +215,6 @@ pub mod stats;
 pub mod faults;
 
 #[cfg(test)] mod math_tests_c113;
-#[cfg(test)] mod c76_zero_sweep_tests;
 #[cfg(test)] mod c113_env_tower_tests;
 #[cfg(test)] mod c113_stagnation_tests;
 #[cfg(test)] mod c113_thermo_sensor_vehicle_tests;

@@ -202,3 +202,50 @@ fn c138_refuses_what_it_cannot_fly() {
     lost.try_step().unwrap();
     assert!(lost.time() == t && lost.engine_stop.is_none() && lost.try_thrust_direction().unwrap().is_none());
 }
+
+/// How large 2 ṁ ω × r_noz is, which this flight leaves out: the propellant flows
+/// through a turning vehicle to the nozzles (review D-117, section 3). The arm is at
+/// most half the length of the vehicle, its propellant and the heavier stage lie low.
+#[test]
+#[ignore = "numbers for docs/findings/C138_flow_in_a_turning_vehicle.md"]
+fn c138_size_of_the_flow_in_a_turning_vehicle() {
+    const EARTH: f64 = 6.378e6;
+    // [largest force over thrust, largest acceleration, velocity, distance at the end]
+    let add = |x: &mut [f64; 4], dt: f64, turned: f64, burnt: f64, m: f64, arm: f64, thrust: f64| {
+        let force = 2.0 * (burnt / dt) * (turned / dt) * arm;
+        *x = [x[0].max(force / thrust), x[1].max(force / m), x[2] + force / m * dt, x[3] + x[2] * dt];
+    };
+    for hold in [true, false] {
+        for dry in SHIP_DRY_MASS_RANGE {
+            let mut b = try_booster_flight(Some(dry), hold, 0.02).unwrap();
+            let (mut stack, mut total, mut old) = ([0.0; 4], 0.0, b.try_sample().unwrap());
+            while !b.finished() {
+                b.try_step().unwrap();
+                let s = b.try_sample().unwrap();
+                let (dt, burnt) = (s.t - old.t, old.mass - s.mass);
+                // the separation of the Ship is no flow through a nozzle
+                if s.height > 100.0 && burnt > 0.0 && burnt < 1e5 * dt && s.thrust > 0.0 {
+                    let turned = (s.pitch - old.pitch).abs() + s.ground_speed / EARTH * dt;
+                    total += turned;
+                    add(&mut stack, dt, turned, burnt, s.mass, 62.0, s.thrust);
+                }
+                old = s;
+            }
+            println!("FLOW stack hold {hold} dry {dry}: turned {:.0} deg, force/thrust {:.1e}, {:.4} m/s2, {:.2} m/s, {:.0} m at {:.0} s", total.to_degrees(), stack[0], stack[1], stack[2], stack[3], old.t);
+            let mut s = ship(&b, 0.1, |_| ());
+            let (mut x, mut total) = ([0.0; 4], 0.0);
+            let (mut before, mut way) = (s.try_sample().unwrap(), s.try_thrust_direction().unwrap().unwrap());
+            while !s.finished() {
+                s.try_step().unwrap();
+                let (now, Some(d)) = (s.try_sample().unwrap(), s.try_thrust_direction().unwrap()) else { break };
+                let (dt, turned) = (now.t - before.t, way.angle(&d));
+                total += turned;
+                if now.thrust > 0.0 {
+                    add(&mut x, dt, turned, before.mass - now.mass, now.mass, 26.0, now.thrust);
+                }
+                (before, way) = (now, d);
+            }
+            println!("FLOW ship hold {hold} dry {dry}: turned {:.0} deg, force/thrust {:.1e}, {:.4} m/s2, {:.2} m/s, {:.0} m at {:.0} s", total.to_degrees(), x[0], x[1], x[2], x[3], before.t);
+        }
+    }
+}
