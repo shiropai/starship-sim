@@ -954,6 +954,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, self.learning.used(learned))?,
             };
             memory = next;
+            println!("CYC {:?} {t0} h {:?} v {:?} seen {:?} believed {believed} learned {learned:?} order {order:?} bank {:?} times {:?} free {:?} trim {:?} reserve {:?}", std::thread::current().name(), ellipsoid_height(&s.r), s.v.norm(), (seen.r - s.r).norm(), memory.bank, memory.times, memory.free, memory.trim, memory.reserve);
             given.push(Given { order, ordered, error });
             let mut knots = vec![here];
             if let Some((state, t)) = self.try_cycle(&mut ship, t0, &Given { order, ordered, error }, self.steps, &mut knots, watch)? {

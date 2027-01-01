@@ -99,7 +99,7 @@ struct Memory {
 
 /// Bank of the coming 2 s: `before` until `turn` [s], if there is one, then the
 /// same to the other side.
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct Order {
     pub before: f64,
     pub turn: Option<f64>,
