@@ -72,9 +72,32 @@ describe('C136 batches 5 and 6', () => {
   });
 
   it('the tools judge and join made-up flights as they should', () => {
-    for (const tool of ['c136_new_verdicts.py', 'c136_shards.py', 'c136_repair_compare.py']) {
+    for (const tool of ['c136_new_verdicts.py', 'c136_shards.py', 'c136_repair_compare.py', 'c136_rescore.py']) {
       const r = spawnSync('python3', [`tools/${tool}`, '--check'], { cwd: root, encoding: 'utf8' });
       expect(`${r.stdout}${r.stderr}`, tool).toBe('ok\n');
     }
+  });
+
+  it('scored again, batch 5 has the numbers of ruling 155, and by the old score those it had', () => {
+    const file = 'data/reports/c136_batch_5_reach.json';
+    const r = spawnSync('python3', ['tools/c136_rescore.py', 'counts', file], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+    expect(r.stderr).toBe('');
+    const found = JSON.parse(r.stdout)[file].batch_5;
+    type Side = { old: number; new: number };
+    const line = (g: { flights: number; reachable: Side; missed: Side }) => [g.flights, g.reachable.old, g.reachable.new, g.missed.old, g.missed.new];
+    const judged = found['belly_62.5_deg'];
+    expect(line(judged.table)).toEqual([163, 120, 130, 3, 3]);
+    expect(line(judged.opposite)).toEqual([265, 190, 209, 2, 2]);
+    expect(line(judged.changing)).toEqual([198, 147, 162, 16, 19]);
+    expect(line(judged.all)).toEqual([626, 457, 501, 21, 24]);
+    expect(judged.all.missed_only_by_the_new_score.map((x: [string, number]) => x[1])).toEqual([4649, 4748, 4789]);
+    expect(judged.all.labels.within_reach_flown.old.border - judged.all.labels.within_reach_flown.new.border).toBe(44);
+    expect(judged.all.with_and_without_attitude_errors_apart).toEqual([]);
+    expect(line(found.table_without_the_flown_before)).toEqual([148, 108, 118, 3, 3]);
+    expect(line(found.belly_90_deg_not_judged)).toEqual([215, 155, 165, 103, 109]);
+    expect(Object.values(found.belly_90_deg_not_judged.errors).flat()).toHaveLength(3);
+    expect(Object.values(found.half_step_moved)).toEqual([13, 8, 7, 1]);
+    const far = found.distances_of_the_reachable_m;
+    expect([far.median, far.nine_of_ten_within, far.largest].map(Math.round)).toEqual([31, 208, 2469]);
   });
 });

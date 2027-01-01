@@ -4,6 +4,7 @@
 #![allow(dead_code)]
 
 use super::entry_c50::GUIDANCE_PERIOD;
+use super::entry_closed_ahead::{beyond, nearer_first, try_ahead, END};
 use super::entry_closed_nav::{Knot, Navigation, Navigator, Off};
 use super::entry_closed_past::{try_error, Past};
 use super::entry_closed_reserve::{try_bank, Clocks, Left, Log, Parts, Point, Reserve, Start, CORNERS, WAIT};
@@ -12,7 +13,6 @@ use super::entry_given_flight::{pieces, Lateral, Order, Turn as Place, MOST_RATI
 use nalgebra::Vector3;
 use starship_core::check::InputError;
 use starship_core::determinism::SplitMix64;
-use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{ellipsoid_height, track_length, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::AnyAngle;
 use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Reading};
@@ -358,6 +358,9 @@ pub struct Arrival {
     pub reach_without_reversals: [[f64; 2]; 2],
     /// Rounds of the first plan, and whether it settled.
     pub first_rounds: (u32, bool),
+    /// Cycles, the plan before the first one included, in which the guidance looked
+    /// at an end more than half way around the Earth (ruling 155, section 5 item 4).
+    pub beyond: u32,
     /// Cycles whose plan did not settle within the most rounds.
     pub unsettled: u32,
     /// Cycles that kept the bank of the one before instead of a new one.
@@ -405,23 +408,15 @@ pub fn try_onward(s: &State3) -> Result<Corridor, InputError> {
     Corridor::try_new(&s.r, &(s.r + s.v))
 }
 
-/// Two ends along the corridor [m], nearer first. `Corridor::along` goes from minus
-/// half to plus half of the circle; a Ship never lands behind the place where it
-/// entered, so an end there went more than half way around.
-pub fn nearer_first(ends: [f64; 2]) -> [f64; 2] {
-    let [a, b] = ends.map(|x| if x < 0.0 { x + core::f64::consts::TAU * WGS84_A } else { x });
-    [a.min(b), a.max(b)]
-}
-
 impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
-    fn carried(&self, p: &FlipPoint) -> f64 {
+    fn try_carried(&self, p: &FlipPoint) -> Result<f64, InputError> {
         match self.goal {
-            Goal::Track(_) => p.range,
-            Goal::Point(_) => self.corridor.along(&p.state.r),
+            Goal::Track(_) => Ok(p.range),
+            Goal::Point(_) => try_ahead(&self.corridor, &p.state.r, END),
         }
     }
 
-    /// What `carried` has to become after `flown` [m] of track.
+    /// What `try_carried` has to become after `flown` [m] of track.
     fn wanted(&self, flown: f64) -> f64 {
         match self.goal {
             Goal::Track(target) => target - flown,
@@ -434,7 +429,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     fn try_command(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory) -> Result<(Order, T::Pose, Memory), InputError> {
-        let carries = |sigma: f64| m.try_predict(s, m.try_order(pose, t, sigma)?, t).map(|p| self.carried(&p));
+        let carries = |sigma: f64| m.try_predict(s, m.try_order(pose, t, sigma)?, t).and_then(|p| self.try_carried(&p));
         let command = try_search_bank(memory.side, self.wanted(flown), &carries)?;
         let flat = command.reach[1] - command.reach[0] < memory.plan.allowed;
         let kept_bank = memory.bank.filter(|_| flat);
@@ -476,7 +471,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let mut times = memory.times.clone();
         let mut done = 0;
         loop {
-            let carries = |sigma: f64| m.try_predict_turns(s, to_bank(sigma)?, t, &turns(&times, sigma)).map(|p| self.carried(&p.flip));
+            let carries = |sigma: f64| m.try_predict_turns(s, to_bank(sigma)?, t, &turns(&times, sigma)).and_then(|p| self.try_carried(&p.flip));
             let command = try_search_bank(memory.side, self.wanted(flown), &carries)?;
             let flat = command.reach[1] - command.reach[0] < memory.plan.allowed;
             let plan = |bank: f64| self.try_reversals(m, s, to_bank(memory.side * bank)?, t, memory.side * bank, memory, &times);
@@ -506,8 +501,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     /// How far a plan ends from the target [m].
-    fn away(&self, end: &FlipPoint, flown: f64) -> f64 {
-        (self.carried(end) - self.wanted(flown)).hypot(self.corridor.crossrange(&end.state.r))
+    fn try_away(&self, end: &FlipPoint, flown: f64) -> Result<f64, InputError> {
+        Ok((self.try_carried(end)? - self.wanted(flown)).hypot(self.corridor.crossrange(&end.state.r)))
     }
 
     /// Ruling 121: the bank for a range is not the only one, and the search may jump
@@ -517,7 +512,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     fn try_stay(&self, memory: &Memory, flown: f64, new: (f64, Times<T::Pose>), whole: bool, plan: &dyn Fn(f64) -> Result<Times<T::Pose>, InputError>) -> Result<(f64, Times<T::Pose>), InputError> {
         let Some(last) = memory.bank.filter(|b| whole || *b != new.0) else { return Ok(new) };
         let old = plan(last)?;
-        Ok(if self.away(&old.flown.flip, flown) <= self.away(&new.1.flown.flip, flown) { (last, old) } else { new })
+        Ok(if self.try_away(&old.flown.flip, flown)? <= self.try_away(&new.1.flown.flip, flown)? { (last, old) } else { new })
     }
 
     /// Ruling 120: neither end carries to the target. Of the last bank, 0 and 90 deg
@@ -527,7 +522,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let mut best: Option<(f64, f64, Times<T::Pose>)> = None;
         for bank in last.into_iter().chain([0.0, core::f64::consts::FRAC_PI_2]) {
             let found = plan(bank)?;
-            let away = self.away(&found.flown.flip, flown);
+            let away = self.try_away(&found.flown.flip, flown)?;
             if best.as_ref().is_none_or(|b| away < b.0) {
                 best = Some((away, bank, found));
             }
@@ -656,7 +651,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let to = |by: f64| m.try_trim(pose, t, by).map(|p| p.unwrap_or(pose));
         let past = |by: f64, bank: f64| {
             let sigma = memory.side * bank;
-            m.try_predict_turns(s, m.try_order(to(by)?, t, sigma)?, t, &turns(&memory.times, sigma)).map(|p| self.carried(&p.flip) - self.wanted(flown))
+            m.try_predict_turns(s, m.try_order(to(by)?, t, sigma)?, t, &turns(&memory.times, sigma)).and_then(|p| Ok(self.try_carried(&p.flip)? - self.wanted(flown)))
         };
         let by = match self.rules {
             Rules::Last(_) => trim::try_staying(memory.trim.last, trim::Stay { side: memory.trim.side, unless: SAME * memory.plan.allowed }, &past)?,
@@ -728,7 +723,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     /// How far a bank of 0 and of 90 deg carries from the start with the reversals
     /// each of them needs, nearer first [m].
     fn try_reach(&self, m: &T, allowed: f64) -> Result<[f64; 2], InputError> {
-        let far = |sigma: f64| self.try_steady(m, sigma, allowed).map(|p| self.carried(&p));
+        let far = |sigma: f64| self.try_steady(m, sigma, allowed).and_then(|p| self.try_carried(&p));
         Ok(nearer_first([far(0.0)?, far(self.side * core::f64::consts::FRAC_PI_2)?]))
     }
 
@@ -779,19 +774,19 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
 
     /// Nearest and farthest along the corridor [m] of `try_steady_flown`.
     pub fn try_reach_flown(&self, by: f64, past: &[Past], allowed: f64) -> Result<[f64; 2], InputError> {
-        let far = |bank: f64| self.try_steady_flown(bank, by, past, allowed).map(|s| self.corridor.along(&s.r));
+        let far = |bank: f64| self.try_steady_flown(bank, by, past, allowed).and_then(|s| try_ahead(&self.corridor, &s.r, END));
         Ok(nearer_first([far(0.0)?, far(core::f64::consts::FRAC_PI_2)?]))
     }
 
     fn try_first(&self, m: &T) -> Result<(BankCommand, FlipPoint), InputError> {
-        let carries = |sigma: f64| m.try_predict(&self.start, m.try_start(&self.start, sigma)?, 0.0).map(|p| self.carried(&p));
+        let carries = |sigma: f64| m.try_predict(&self.start, m.try_start(&self.start, sigma)?, 0.0).and_then(|p| self.try_carried(&p));
         let command = try_search_bank(self.side, self.wanted(0.0), &carries)?;
         let flip = m.try_predict(&self.start, m.try_start(&self.start, command.sigma)?, 0.0)?;
         Ok((command, flip))
     }
 
     pub fn try_reach_of_truth(&self) -> Result<[f64; 2], InputError> {
-        let far = |sigma: f64| self.truth.try_predict(&self.start, self.truth.try_start(&self.start, sigma)?, 0.0).map(|p| self.carried(&p));
+        let far = |sigma: f64| self.truth.try_predict(&self.start, self.truth.try_start(&self.start, sigma)?, 0.0).and_then(|p| self.try_carried(&p));
         Ok(nearer_first([far(0.0)?, far(self.side * core::f64::consts::FRAC_PI_2)?]))
     }
 
@@ -895,9 +890,11 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     /// The same flight; `given` gets what the Ship was given in every cycle.
     pub fn try_fly_given(&self, watch: &mut dyn Watch, draws: &mut Draws, x: &Sensors, given: &mut Vec<Given<T::Pose>>) -> Result<Arrival, InputError> {
         let first_motion = (self.onboard)(Learned::NONE);
+        beyond();
         let (mut first, flip) = self.try_first(&first_motion)?;
+        let mut looked_beyond = beyond();
         let mut reach_truth = self.try_reach_of_truth()?;
-        let reach_without_reversals = [nearer_first(first.reach), reach_truth];
+        let reach_without_reversals = [first.reach, reach_truth];
         let allowed = flip.state.v.norm() * GUIDANCE_PERIOD;
         let plan = Reversals::try_new(self.corridor.crossrange(&flip.state.r), allowed, MOST_RATIO)?;
         let plan = if self.lateral == Lateral::NeverReverse { Reversals { left: 0, ..plan } } else { plan };
@@ -905,7 +902,9 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let mut first_rounds = (0, true);
         if let Planning::Together(_) = self.planning {
             let to_bank = |sigma: f64| first_motion.try_start(&self.start, sigma);
+            beyond();
             let (bank, _, found, rounds, settled) = self.try_together(&first_motion, &self.start, &to_bank, 0.0, 0.0, &memory, MOST_ROUNDS)?;
+            looked_beyond |= beyond();
             first_rounds = (rounds, settled);
             memory.times = found.times;
             first = BankCommand { sigma: self.side * bank, reach: self.try_reach(&first_motion, allowed)? };
@@ -914,7 +913,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let mut ship = self.try_ship(first.sigma)?;
         let begin = knot(0.0, self.start, &self.truth.angles(ship.pose, 0.0));
         let mut navigator = self.navigation.as_ref().map(|n| Navigator::try_new(n, &begin, self.seed)).transpose()?;
-        let mut learned = Learned::NONE;
+        let (mut learned, mut cycles_beyond) = (Learned::NONE, u32::from(looked_beyond));
         let mut drift = self.fixed_drift.unwrap_or_default();
         // on which side of Mach 5 the guidance believes to be
         let mut believed = self.truth.angles(ship.pose, 0.0).above;
@@ -953,6 +952,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 _ => learned.with(above, measured.correction),
             };
             watch.measured(&Measured { t: t0, sideslip: sensed.off.sideslip.to_degrees(), position_error: (seen.r - s.r).norm(), attitude_error: sensed.attitude_error, ..measured });
+            beyond();
             let motion = onboard(learned);
             if measured.learned && above {
                 memory.clocks.above.get_or_insert(t0);
@@ -963,10 +963,11 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             };
             memory = next;
             let one = Given { order, ordered, error, speed: s.v.norm() };
+            cycles_beyond += u32::from(beyond());
             given.push(one);
             let mut knots = vec![here];
             if let Some((state, t)) = self.try_cycle(&mut ship, t0, &one, self.steps, &mut knots, watch)? {
-                return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, reserve: memory.reserve[0].clone(), reserve_for_the_change: memory.reserve[1].clone(), reserve_before_learning: memory.reserve[2].clone(), trim: memory.trim, draws: draws.clone() });
+                return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, beyond: cycles_beyond, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, reserve: memory.reserve[0].clone(), reserve_for_the_change: memory.reserve[1].clone(), reserve_before_learning: memory.reserve[2].clone(), trim: memory.trim, draws: draws.clone() });
             }
             if let Some(nav) = &mut navigator {
                 nav.try_advance(&knots, &sensed.off)?;
@@ -983,7 +984,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     fn try_range_left(&self, s: &State3, pose: T::Pose, t: f64, flown: f64, side: f64) -> Result<[f64; 2], InputError> {
-        let far = |sigma: f64| self.truth.try_predict(s, self.truth.try_order(pose, t, sigma)?, t).map(|p| self.carried(&p) - self.wanted(flown));
+        let far = |sigma: f64| self.truth.try_predict(s, self.truth.try_order(pose, t, sigma)?, t).and_then(|p| Ok(self.try_carried(&p)? - self.wanted(flown)));
         let (upright, sideways) = (far(0.0)?, far(side * core::f64::consts::FRAC_PI_2)?);
         Ok([upright.min(sideways), upright.max(sideways)])
     }

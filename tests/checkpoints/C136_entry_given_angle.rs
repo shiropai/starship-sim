@@ -321,7 +321,8 @@ fn cp_max_goes_on_into_thin_air_only() {
     println!("{filled} grid points filled in, rho V^2 at most {most} Pa");
     assert!(filled > 0 && most < 0.2, "{filled} {most}");
     for (h, v) in [(122_022.0, 3_908.0), (130_008.0, 5_492.0), (125_110.0, 4_584.0), (149_500.0, 7_400.0)] {
-        assert!(air().try_cp_max(h, v).is_ok(), "{h} {v}");
+        let (a, cp) = (air().try_air(h).unwrap(), air().try_cp_max(h, v).unwrap());
+        println!("{h} m, {v} m/s: Mach {:.2}, rho V^2 {:.3} Pa, cp_max {cp:.4}", v / a.speed_of_sound, a.density * v * v);
     }
 }
 

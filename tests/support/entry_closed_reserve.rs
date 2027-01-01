@@ -2,6 +2,7 @@
 // (C136_reserve_and_trim_method.md, section 2; rulings 129 and 130, section 4).
 #![allow(dead_code)]
 
+use super::entry_closed_ahead::{try_ahead, ONWARD};
 use super::entry_closed_flight::try_onward;
 use nalgebra::Vector3;
 use starship_core::check::InputError;
@@ -174,15 +175,15 @@ impl<T: Motion> Reserve<'_, T> {
     pub fn try_left_with(&self, corners: &[T], from: &Start<T::Pose>) -> Result<Left, InputError> {
         let s = from.s;
         let onward = try_onward(s)?;
-        let target = onward.along(&self.target);
+        let target = try_ahead(&onward, &self.target, ONWARD)?;
         let mut spans = Vec::with_capacity(corners.len());
         for m in corners {
             let (s, pose, t, sigma, left) = try_wait(m, from)?;
             let side = 1f64.copysign(sigma);
-            let along = |p: &FlipPoint| onward.along(&p.state.r) - target;
-            let upright = along(&m.try_predict(&s, m.try_order(pose, t, side * 0.0)?, t)?);
+            let along = |p: &FlipPoint| try_ahead(&onward, &p.state.r, ONWARD).map(|x| x - target);
+            let upright = along(&m.try_predict(&s, m.try_order(pose, t, side * 0.0)?, t)?)?;
             let bank = side * core::f64::consts::FRAC_PI_2;
-            let sideways = along(&m.try_predict_turns(&s, m.try_order(pose, t, bank)?, t, &turns(left, bank))?.flip);
+            let sideways = along(&m.try_predict_turns(&s, m.try_order(pose, t, bank)?, t, &turns(left, bank))?.flip)?;
             spans.push([upright.min(sideways), upright.max(sideways)]);
         }
         let level = |x: Vector3<f64>| x - s.r * (x.dot(&s.r) / s.r.norm_squared());

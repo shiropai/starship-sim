@@ -446,7 +446,7 @@ impl ClosedWorld {
             "reach_without_reversals_m": { "guidance": a.reach_without_reversals[0], "truth": a.reach_without_reversals[1] }, "within_reach_without_reversals": Reach::of(old).name(),
             "rounds_of_the_first_plan": a.first_rounds.0, "first_plan_settled": a.first_rounds.1, "cycles_whose_plan_did_not_settle": a.unsettled, "cycles_that_kept_the_last_bank": a.stayed,
             "plan_reads_first_angle_s": a.clamped.0, "cycles_in_which_the_change_comes_too_late": a.clamped.1,
-            "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held, "reserve": reserve_of(&a.reserve), "reserve_for_the_change": reserve_of(&a.reserve_for_the_change), "reserve_before_learning": reserve_of(&a.reserve_before_learning),
+            "reversals_planned": a.planned, "reversal_times_s": a.reversals, "cycles_without_usable_lift": a.without_lift, "planned_anew": a.replanned, "cycles_with_the_last_bank": a.held, "cycles_looking_beyond_half_the_earth": a.beyond, "reserve": reserve_of(&a.reserve), "reserve_for_the_change": reserve_of(&a.reserve_for_the_change), "reserve_before_learning": reserve_of(&a.reserve_before_learning),
             "some_bank_is_safe_at_the_entry": a.reserve_before_learning.first.as_ref().map(|x| x.margin >= 0.0),
             "trim": { "cycles": a.trim.cycles, "cycles_at_the_limit": a.trim.at_the_limit, "least_deg": a.trim.least, "most_deg": a.trim.most, "changes_of_side": a.trim.changes, "holding_it": "not shown" },
         })

@@ -46,6 +46,8 @@ mod entry_aero;
 mod entry_atm;
 #[path = "../support/entry_c50.rs"]
 mod entry_c50;
+#[path = "../support/entry_closed_ahead.rs"]
+mod entry_closed_ahead;
 #[path = "../support/entry_closed_batch.rs"]
 mod entry_closed_batch;
 #[path = "../support/entry_closed_border.rs"]
@@ -77,8 +79,9 @@ mod entry_given_moment;
 
 use entry_c50::{ENV, GUIDANCE_PERIOD};
 use entry_closed_cases::{by_angle, by_mach, Case, ClosedWorld, Density, Errors, FILTER, FILTERED, JUDGED, LIMITS, PLANNING};
+use entry_closed_ahead::{beyond, nearer_first, try_ahead, AROUND, END, ONWARD};
 use entry_closed_past::{try_error, Past};
-use entry_closed_flight::{try_onward, Begin, Arrival, Draws, Drift, Goal, Last, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch, nearer_first, LAST};
+use entry_closed_flight::{try_onward, Begin, Arrival, Draws, Drift, Goal, Last, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch, LAST};
 use entry_closed_nav::{angles_of, body_axes, fastest, Knot, Navigation, Navigator, Outage};
 use entry_closed_moment::{rates, turning_moment};
 use entry_given_flight::{Lateral, Version, MOST_RATIO, STEPS};
@@ -91,7 +94,7 @@ use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Re
 use starship_core::gnc::entry_body::{Border, BACK_ABOVE, TABLES_MEET};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Instant, Limited, Motion, Pose};
 use starship_core::gnc::entry_plan::{cycle, turns as plan_turns, From, Planner};
-use starship_core::gnc::entry_range::{Corridor, Course, EntryAir, Reversals};
+use starship_core::gnc::entry_range::{try_search_bank, Corridor, Course, EntryAir, Reversals};
 use starship_core::gnc::entry_turn::{Swing, Turn};
 use std::sync::OnceLock;
 
@@ -612,48 +615,105 @@ fn the_reach_with_errors_is_the_old_one_without() {
 /// The rule of `try_error` on a flight made up by hand: faster for one cycle, slower
 /// from then on.
 #[test]
-fn an_error_never_comes_from_a_slower_part_of_the_flight() {
+fn the_last_error_of_a_flight_is_not_held_for_ever() {
     let past: Vec<Past> = [100.0, 110.0, 90.0, 50.0, 10.0].iter().zip(0..).map(|(speed, i)| Past { speed: *speed, error: AttitudeError { alpha: f64::from(i), bank: 0.0 } }).collect();
     let taken = |cycle: usize, speed: f64| try_error(&past, cycle, speed).unwrap().alpha;
-    // as fast or slower at the same time: the same cycle
-    assert_eq!([taken(0, 100.0), taken(1, 110.0), taken(2, 80.0), taken(4, 10.0)], [0.0, 1.0, 2.0, 4.0]);
-    // still faster than the flight was then: the last one that was as fast
-    assert_eq!([taken(3, 90.0), taken(4, 90.1), taken(4, 50.0), taken(99, 20.0)], [2.0, 1.0, 3.0, 3.0]);
-    // longer than the flight; and faster than all of it
-    assert_eq!([taken(99, 5.0), taken(99, 200.0), taken(0, 200.0)], [4.0, 1.0, 0.0]);
+    // as long as there is one: the same cycle, whatever the speed
+    assert_eq!([taken(0, 100.0), taken(1, 50.0), taken(3, 90.0), taken(4, 110.0)], [0.0, 1.0, 3.0, 4.0]);
+    // then the last one that was as fast; and faster than all of it
+    assert_eq!([taken(5, 110.0), taken(5, 90.1), taken(99, 20.0), taken(99, 5.0), taken(99, 200.0)], [1.0, 1.0, 3.0, 4.0, 1.0]);
     assert!(try_error(&[], 0, 1.0).is_err());
 }
 
-/// Number 2,051 of batch 5 ended without a value of cp_max on one machine and not on
-/// the other: what could be reached hung on the bank errors of the vertical end, which
-/// say nothing. Other values there may not move it by more than the allowed distance.
+/// Two flights of batch 5 that ended without a value of cp_max on one machine and not on
+/// the other, with the last bank errors that the supervisor found there (ruling 155,
+/// section 2). What could be reached may not hang on that one number. In the last cycle
+/// of the record it is still used, and moves the end by 24 and 39 km; held from then on,
+/// as before, it moved it by 8,800 and 11,300 km.
 #[test]
-fn what_can_be_reached_does_not_hang_on_the_vertical_end() {
+fn what_can_be_reached_does_not_hang_on_the_last_error() {
     let all = entry_closed_border::flights(world());
-    let (_, c) = all.iter().find(|(_, c)| c.number == 2_051).unwrap();
-    world().with_mission(c, |m| {
-        let mut given = Vec::new();
-        let a = m.try_fly_given(&mut (), &mut Draws::new(m.seed, false), &m.sensors, &mut given).unwrap();
-        let with = |turned: f64| -> Vec<Past> {
-            given.iter().map(|g| Past { speed: g.speed, error: if g.error.bank.abs() > 5f64.to_radians() { AttitudeError { bank: turned, ..g.error } } else { g.error } }).collect()
-        };
-        let ends = [0.0, 1.5, -1.5].map(|turned| m.try_reach_flown(0.0, &with(turned), a.allowed).unwrap());
-        let without = m.try_reach_flown(0.0, &[Past { speed: 0.0, error: AttitudeError::default() }], a.allowed).unwrap();
-        println!("{ends:?}, without an error {without:?}, truth {:?}, allowed {}", a.reach_truth, a.allowed);
-        assert!(given.iter().filter(|g| g.error.bank.abs() > 5f64.to_radians()).all(|g| g.speed < 300.0));
-        for end in &ends[1..] {
-            assert!((0..2).all(|i| (end[i] - ends[0][i]).abs() < a.allowed), "{ends:?}");
+    let reach = |number: usize, last: f64| {
+        let (_, c) = all.iter().find(|(_, c)| c.number == number).unwrap();
+        world().with_mission(c, |m| {
+            let mut given = Vec::new();
+            let a = m.try_fly_given(&mut (), &mut Draws::new(m.seed, false), &m.sensors, &mut given).unwrap();
+            let mut past: Vec<Past> = given.iter().map(|g| Past { speed: g.speed, error: g.error }).collect();
+            let seconds = GUIDANCE_PERIOD * past.len() as f64;
+            [last.to_radians(), 0.0].map(|bank| {
+                past.last_mut().unwrap().error.bank = bank;
+                let held = try_error(&past, past.len(), 7_200.0).unwrap().bank;
+                assert!(held.abs() < 2f64.to_radians(), "{number}: {held} at 7.2 km/s after {seconds} s");
+                m.try_reach_flown(0.0, &past, a.allowed).unwrap()
+            })
+        }).unwrap()
+    };
+    std::thread::scope(|s| {
+        for (number, last) in [(1_871, 168.0), (2_030, 120.0)] {
+            let reach = &reach;
+            s.spawn(move || {
+                let [with, without] = reach(number, last);
+                println!("{number}: {with:?}, {without:?}");
+                assert!((0..2).all(|i| (with[i] - without[i]).abs() < LAST_MOVES), "{number}: {with:?} {without:?}");
+            });
         }
-    }).unwrap();
+    });
 }
+const LAST_MOVES: f64 = 1e5;
 
-/// More than half way around the Earth is the farther end, not one behind the start.
+/// Ruling 155, section 5 item 1, on a circle cut by hand: the two cuts, the target
+/// that really is 10,200 km behind, and no number near a cut.
 #[test]
 fn an_end_beyond_the_other_side_of_the_earth_is_the_farther_one() {
-    let around = core::f64::consts::TAU * starship_core::env::earth::WGS84_A;
-    assert_eq!(nearer_first([7.0e6, 5.0e6]), [5.0e6, 7.0e6]);
-    assert_eq!(nearer_first([-16.9e6, 6.1e6]), [6.1e6, around - 16.9e6]);
-    assert_eq!(nearer_first([0.0, 20.0e6]), [0.0, 20.0e6]);
+    let at = |way: f64| nalgebra::Vector3::new((way / WGS84_A).cos(), (way / WGS84_A).sin(), 0.0);
+    let line = Corridor::try_new(&at(0.0), &at(1e6)).unwrap();
+    for way in [0.0, 5.0e6, 19.9e6, 20.1e6, 23.564e6, 36.9e6] {
+        beyond();
+        assert!((try_ahead(&line, &at(way), END).unwrap() - way).abs() < 0.01, "{way}");
+        assert_eq!(beyond(), way > 0.5 * AROUND);
+    }
+    assert!((line.along(&at(23.564e6)) + 16.511e6).abs() < 1e3, "as before the repair");
+    for way in [-10.2e6, 7.0e6, 21.0e6] {
+        assert!((try_ahead(&line, &at(way), ONWARD).unwrap() - way).abs() < 0.01, "{way}");
+    }
+    for (way, behind) in [(-1.1e6, END), (-2.9e6, END), (37.5e6, END), (24.5e6, ONWARD), (-14.5e6, ONWARD)] {
+        assert!(try_ahead(&line, &at(way), behind).is_err(), "{way}");
+    }
+    assert_eq!([nearer_first([7.0e6, 5.0e6]), nearer_first([6.1e6, 23.1e6])], [[5.0e6, 7.0e6], [6.1e6, 23.1e6]]);
+}
+
+/// Ruling 155, section 5 item 1: the bank for a target between the two ends when the
+/// farther one is beyond the other side of the Earth, as the guidance looks for it. Taken
+/// as `Corridor::along` gives it, there was none.
+#[test]
+fn the_guidance_finds_a_bank_when_an_end_is_beyond_the_other_side() {
+    let at = |way: f64| nalgebra::Vector3::new((way / WGS84_A).cos(), (way / WGS84_A).sin(), 0.0);
+    let line = Corridor::try_new(&at(0.0), &at(1e6)).unwrap();
+    // 90 deg of bank carries 6,100 km, 0 deg 23,100 km (number 2,051)
+    let way = |bank: f64| 6.1e6 + 17.0e6 * bank.cos();
+    let target = 7.4e6;
+    let before = try_search_bank(1.0, target, &|bank| Ok(line.along(&at(way(bank))))).unwrap();
+    assert!(before.reach[1] < target && (way(before.sigma) - target).abs() > 1e6, "{before:?}");
+    let now = try_search_bank(1.0, target, &|bank| try_ahead(&line, &at(way(bank)), END)).unwrap();
+    assert!((way(now.sigma) - target).abs() < 1.0 && now.reach[0] < target && target < now.reach[1], "{now:?}");
+}
+
+/// The same in flight: a flight of batch 5 whose guidance looked beyond the other side
+/// in some cycles counts them, arrives, and its target lies between the ends.
+#[test]
+fn a_flight_counts_the_cycles_that_look_beyond_the_other_side() {
+    let all = entry_closed_border::flights(world());
+    let flown = |number: usize| {
+        let (_, c) = all.iter().find(|(set, c)| c.number == number && set == "new: changes with Mach").unwrap();
+        world().arrival(&world().try_fly(c, &mut ()).unwrap())
+    };
+    let [some, none] = [3_348, 4_649].map(|n| flown(n));
+    println!("{some}\n{none}");
+    assert!(some["cycles_looking_beyond_half_the_earth"].as_u64().unwrap() > 0 && none["cycles_looking_beyond_half_the_earth"] == 0);
+    assert!(some["distance_m"].as_f64().unwrap() < some["allowed_m"].as_f64().unwrap());
+    for a in [some, none] {
+        assert!(a["within_reach"] == "yes" && a["reach_m"]["truth"][1].as_f64().unwrap() > 0.5 * AROUND);
+    }
 }
 
 /// Ruling 127, section 5 item 3 and section 6.
