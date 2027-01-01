@@ -3,9 +3,11 @@
 //! Count: a counting global allocator in this test binary, per thread, as in
 //! C93_conduction_alloc.
 //! Pass, fixed before running: exactly 0 for every one of the 800,000 steps of
-//! the whole flight, from T-60 s past engine cutoff, except the single step in which
+//! the whole flight, from T-60 s past engine cutoff, with the throttle of the page and
+//! with full thrust, except the single step in which
 //! the Ship's own flight is made at hot staging; exactly 0 for the contact steps.
 //! Counterexample: gaps in a `Vec`, as they were before, are counted.
+//! NOT covered: the copy of the snapshot from the core to the browser.
 //! Same numbers: with gaps in a `Vec` every contact step is the same to the bit.
 
 use nalgebra::{Matrix3, Vector3};
@@ -42,11 +44,17 @@ fn allocs() -> u64 {
 const WHOLE_FLIGHT: u32 = 800_000;
 /// Inside the range the page allows; the Ship's dry mass is not public.
 const SHIP_DRY: f64 = 150_000.0;
+/// The throttle of the page (`HOLD_ACCELERATION` of sim.worker.ts), then full thrust.
+const HOLD_ACCELERATION: [bool; 2] = [true, false];
 
 #[test]
 fn c93_no_step_of_the_flight_takes_memory() {
+    HOLD_ACCELERATION.into_iter().for_each(whole_flight);
+}
+
+fn whole_flight(hold_acceleration: bool) {
     let mut sim = Sim::new();
-    sim.try_load_ascent(Some(SHIP_DRY), false).unwrap();
+    sim.try_load_ascent(Some(SHIP_DRY), hold_acceleration).unwrap();
     let mut out = [0.0; starship_core::SNAPSHOT_LEN];
     let mut took = Vec::with_capacity(WHOLE_FLIGHT as usize);
     for k in 0..WHOLE_FLIGHT {
@@ -58,7 +66,7 @@ fn c93_no_step_of_the_flight_takes_memory() {
             took.push((k, n, !had_ship && sim.ship().is_some()));
         }
     }
-    println!("C93: steps that take memory (step, times, the Ship is made): {took:?}");
+    println!("C93, acceleration held {hold_acceleration}: steps that take memory (step, times, the Ship is made): {took:?}");
     assert_eq!(sim.flight().unwrap().phase, Phase::HotStaging);
     assert_eq!(sim.ship().unwrap().phase, ShipPhase::Cutoff, "the whole flight has to be counted");
     assert!(took.len() == 1 && took[0].2, "{took:?}");
