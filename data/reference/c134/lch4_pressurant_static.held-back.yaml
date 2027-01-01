@@ -1,0 +1,126 @@
+# held back: pressurant mass for expelling liquid methane, tank at rest (C134); ruling-2026-12-31-141; open when the limits and the inputs of C134 are committed
+id: lch4_pressurant_static
+category: pressurant_collapse
+source_kind: primary
+analog: true
+analog_of: "Starship V3 LCH4 main-tank pressurization (autogenous methane; not public)"
+similarity: "Same propellant (liquid methane) pressurized with its own vapor (GCH4) and with helium, at a tank pressure of the same order as flight tanks, so condensation of the pressurant on the cold wall and liquid, the effect that sets the collapse, is the same physical process."
+not_similar: "A 1.52 m sphere at 50 psia with 231-638 s expulsions and nominal 222 or 333 K inlet gas, in 1 g with no flight acceleration; Starship tanks are 9 m diameter cylinders, expel in minutes under up to several g with a different inlet temperature, wall material and surface-to-volume ratio. Masses do not scale directly."
+applicability: "LCH4, 1.52 m sphere, 50 psia, 90 % expulsion, 219-638 s, inlet gas 222 / 333 K, static tank"
+document: tn_d7638
+values:
+  - name: condition_tank_diameter
+    value: 1.52
+    unit: m
+    page_pdf: 83
+    page_printed: 79
+    quote: "expulsion of liquid methane (LCH4) from a 1.52-meter- (5-ft-) diameter spherical tank"
+  - name: condition_expelled_fraction
+    value: 90
+    unit: "%"
+    page_pdf: 83
+    page_printed: 79
+    quote: "The necessary quantities of these gases to expel 90 percent of the LCH4 propellant (an average of 651 kg or 1435 lb)"
+  - name: condition_average_expelled_mass
+    value: { kg: 651, lb: 1435 }
+    unit: "kg (lb)"
+    page_pdf: 83
+    page_printed: 79
+    quote: "(an average of 651 kg or 1435 lb)"
+  - name: condition_tank_pressure
+    value: 50
+    unit: psia
+    page_pdf: 83
+    page_printed: 79
+    quote: "at a nominal operating pressure of 34.47x10^4 newtons per square meter (50 psia)"
+    quote_note: "The scan prints the exponent as 34.47xlO4."
+  - name: condition_inlet_gas_temperature
+    value: { K: [222, 333], R: [400, 600] }
+    unit: "K (deg R)"
+    page_pdf: 83
+    page_printed: 79
+    quote: "using nominal inlet gas temperatures of 222 and 333 K (400 and 600 deg R)"
+  - name: condition_initial_fill
+    value: 2
+    unit: "% ullage"
+    page_pdf: 20
+    page_printed: 16
+    quote: "The spherical test tank was filled from the bottom to approximately a 2 percent ullage condition."
+  - name: condition_ramp_start
+    value: 1
+    unit: atm
+    page_pdf: 21
+    page_printed: 17
+    quote: "An initially vented tank containing two-phase methane was ramp pressurized from 1 atmosphere to a new pressure"
+  - name: gch4_pressurant_mass
+    value: { kg: [7.0, 10.1], lb: [15.5, 22.2] }
+    unit: "kg (lb)"
+    page_pdf: 83
+    page_printed: 79
+    quote: "The quantities of GCH4 required to expel the LCH4 propellant were between 7.0 and 10.1 kilograms (15.5 and 22.2 lb)"
+  - name: gch4_expulsion_time
+    value: [231, 638]
+    unit: s
+    page_pdf: 83
+    page_printed: 79
+    quote: "for an expulsion time range of 231 to 638 seconds"
+  - name: gch4_condensed_mass
+    value: { kg: [1.9, 3.2], lb: [4.3, 7.0] }
+    unit: "kg (lb)"
+    page_pdf: 83
+    page_printed: 79
+    quote: "The amounts of pressurant condensed were between 1.9 and 3.2 kilograms (4.3 and 7.0 lb)"
+  - name: gch4_condensed_fraction
+    value: [28, 33]
+    unit: "% of pressurant added"
+    page_pdf: 83
+    page_printed: 79
+    quote: "these quantities represent between 28 and 33 percent of the pressurant added during expulsion"
+  - name: gn2_pressurant_mass
+    value: { kg: [20.7, 32.9], lb: [45.7, 72.5] }
+    unit: "kg (lb)"
+    page_pdf: 83
+    page_printed: 79
+    quote: "The quantities of GN2 required to expel the LCH4 propellant were between 20.7 and 32.9 kilograms (45.7 and 72.5 lb)"
+  - name: gn2_expulsion_time
+    value: [232, 568]
+    unit: s
+    page_pdf: 83
+    page_printed: 79
+    quote: "for an expulsion time range of 232 to 568 seconds"
+  - name: gn2_dissolved_mass
+    value: [12.7, 23.8]
+    unit: kg
+    page_pdf: 83
+    page_printed: 79
+    quote: "The amounts of pressurant dissolved were between 12.7 and 23.8 kilograms (28 to 52.5 lb)"
+  - name: gn2_dissolved_fraction
+    value: [61, 73]
+    unit: "% of pressurant added"
+    page_pdf: 84
+    page_printed: 80
+    quote: "these quantities represent between 61 and 73 percent of the pressurant added during expulsion"
+  - name: ghe_pressurant_mass
+    value: { kg: [1.76, 1.98], lb: [3.88, 4.36] }
+    unit: "kg (lb)"
+    page_pdf: 84
+    page_printed: 80
+    quote: "The quantities of GHe required during expulsion were between 1.76 and 1.98 kilograms (3.88 and 4.36 lb)"
+  - name: ghe_expulsion_time
+    value: [223, 622]
+    unit: s
+    page_pdf: 84
+    page_printed: 80
+    quote: "for an expulsion time range of 223 to 622 seconds"
+  - name: gh2_pressurant_mass
+    value: { kg: [0.85, 1.00], lb: [1.88, 2.20] }
+    unit: "kg (lb)"
+    page_pdf: 84
+    page_printed: 80
+    quote: "The GH2 requirements were between 0.85 and 1.00 kilograms (1.88 and 2.20 lb)"
+  - name: gh2_expulsion_time
+    value: [219, 567]
+    unit: s
+    page_pdf: 84
+    page_printed: 80
+    quote: "for a time range of 219 to 567 seconds"

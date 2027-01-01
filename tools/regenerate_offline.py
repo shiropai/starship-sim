@@ -53,6 +53,8 @@ JOBS = [
     ("tools/chamber_gamma_to_rust.py", ["data/combustion/ch4_lox_chamber.json"], ["core/src/raptor/chamber_gamma.rs"]),
     ("tools/raptor_l1_tables.py", [], ["data/combustion/raptor_l1_tables.json", "core/src/raptor/l1_tables.rs"]),
     ("tools/rvac_cf_table.py", [], ["data/combustion/rvac_cf_table.json", "core/src/raptor/rvac_tables.rs"]),
+    ("tools/c109_gas_table.py", ["data/combustion/raptor_l1_tables.json"], ["data/combustion/low_pressure_gas.json"]),
+    ("tools/c45_water_tables.py", [], ["data/combustion/c45_water_tables.json"]),
     ("tools/fay_riddell_compare.py", [], ["data/reports/stagnation_heating.json"]),
     ("tools/equilibrium_air_table.py", [], ["data/reference/c76/equilibrium_air.csv"]),
     ("tools/sensitivity_inlet_temperature.py", [], ["data/reports/sensitivity_inlet_temperature.json"]),

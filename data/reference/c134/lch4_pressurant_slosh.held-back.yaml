@@ -1,0 +1,61 @@
+# held back: pressurant mass for expelling liquid methane, tank shaken (C134); ruling-2026-12-31-141; open when the limits and the inputs of C134 are committed
+id: lch4_pressurant_slosh
+category: stratification
+source_kind: primary
+analog: true
+analog_of: "Starship V3 LCH4 tank under propellant slosh (not public)"
+similarity: "Same propellant and autogenous GCH4 pressurant; slosh mixes warm ullage gas into subcooled liquid, which is the mechanism by which slosh raises pressurant demand and heats the liquid in any methane tank."
+not_similar: "Lateral slosh imposed at the tank natural frequency with fixed amplitude in a 1.52 m sphere; flight slosh in a 9 m cylinder with baffles of another design has a different frequency, amplitude and damping, so the multipliers are an order-of-magnitude guide only."
+applicability: "LCH4, 1.52 m sphere, 50 psia, GCH4 pressurant, slosh at natural frequency with 2.23 cm amplitude, with and without baffles"
+document: tn_d7638
+values:
+  - name: condition_slosh_amplitude
+    value: 2.23
+    unit: cm
+    page_pdf: 84
+    page_printed: 80
+    quote: "Slosh Expulsions at Natural Frequency and *2.23-Centimeters ... Amplitude With and Without Baffles"
+    quote_note: "The asterisk stands for the plus-minus sign; the inch value in the same heading reads 0.88 in the table of contents (PDF p. 4) and is not used."
+  - name: condition_tank_pressure
+    value: 50
+    unit: psia
+    page_pdf: 83
+    page_printed: 79
+    quote: "at a nominal operating pressure of 34.47x10^4 newtons per square meter (50 psia)"
+  - name: gch4_mass_factor_unbaffled
+    value: [2.7, 3.1]
+    unit: "x static"
+    page_pdf: 84
+    page_printed: 80
+    quote: "Using GCH4, pressurant mass requirements for unbaffled slosh expulsions are greatly increased over those required for a static tank. The increase was a factor of between 2.7 and 3.1."
+  - name: gch4_mass_factor_baffled
+    value: [3.9, 4.6]
+    unit: "x static"
+    page_pdf: 84
+    page_printed: 80
+    quote: "Using GCH4, the requirements for baffled slosh expulsions were increased by a factor of between 3.9 to 4.6 over those required for a static tank."
+  - name: gch4_condensation_factor_unbaffled
+    value: [5.7, 7.6]
+    unit: "x static"
+    page_pdf: 84
+    page_printed: 80
+    quote: "The increase was a factor of 5.7 to 7.6 in the case without baffles"
+  - name: gch4_condensation_factor_baffled
+    value: [9.9, 12.3]
+    unit: "x static"
+    page_pdf: 84
+    page_printed: 80
+    quote: "and 9.9 to 12.3 for the case with baffles"
+  - name: liquid_heated_unbaffled
+    value: { heated_pct: 50, within_5_5K_of_saturation_pct: 37 }
+    unit: "% of liquid"
+    page_pdf: 84
+    page_printed: 80
+    quote: "At least 50 percent of the liquid showed some heating for the unbaffled tank (37 percent or more was within 5.5 K (10 deg R) of being saturated)."
+    note: "The key within_5_5K_of_saturation_pct names the 5.5 K band; 5.5 is a label, not a value."
+  - name: liquid_heated_baffled
+    value: { heated_pct: 70, within_5_5K_of_saturation_pct: 59 }
+    unit: "% of liquid"
+    page_pdf: 84
+    page_printed: 80
+    quote: "At least 70 percent of the liquid showed heating for the baffled configuration (59 percent or more was within 5.5 K (10 deg R) of being saturated)."

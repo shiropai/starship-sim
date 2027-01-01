@@ -1,0 +1,89 @@
+# held back: helium for expelling liquid oxygen, measured and calculated (C134); ruling-2026-12-31-141; open when the limits and the inputs of C134 are committed
+id: lox_helium_centaur
+category: pressurant_collapse
+source_kind: primary
+analog: true
+analog_of: "Starship V3 LOX tank pressurization (autogenous oxygen; not public)"
+similarity: "Liquid oxygen at near-saturated conditions (saturated at 25 psia) pressurized during ramp and expulsion in a full-scale flight-shaped tank; helium mass measured and compared with a Lewis computer model."
+not_similar: "Helium pressurant, not autogenous GOX; a thick-walled (about 10x flight) ellipsoidal Centaur tank about 3 m across with 34-40 psia during expulsion. Starship uses hot GOX in a 9 m cylinder."
+applicability: "LOX saturated at 25 psia; ellipsoid 10 ft x 6.71 ft; helium injected into ullage; expulsion 0.81 ft3/s; 34-40 psia"
+document: tm_x2013
+values:
+  - name: condition_tank_shape
+    value: { major_diameter_ft: 10, major_diameter_m: 3.02, minor_diameter_ft: 6.71, minor_diameter_m: 2.05 }
+    unit: "ft (m)"
+    page_pdf: 7
+    page_printed: 3
+    quote: "The test facility consisted of a 10-foot (3.02-m) major diameter and 6.71-foot (2.05-m) minor diameter, ellipsoidal liquid oxygen tank"
+    quote_note: "10 ft is 3.048 m; the printed metric value 3.02 m is kept as printed."
+  - name: condition_wall_thickness_ratio
+    value: 10
+    unit: "x flight"
+    page_pdf: 7
+    page_printed: 3
+    quote: "These wall thicknesses are approximately 10 times greater than the flight-vehicle wall thicknesses."
+  - name: condition_lox_saturation
+    value: { psia: 25, N_cm2: 17.2 }
+    unit: "psia (N/cm2)"
+    page_pdf: 17
+    page_printed: 13
+    quote: "aThe liquid oxygen was saturated at 25 psia (17.2 N/cm2) for all tests."
+  - name: condition_expulsion_flow
+    value: { ft3_s: 0.81, m3_s: 0.23 }
+    unit: "ft3/s (m3/s)"
+    page_pdf: 16
+    page_printed: 12
+    quote: "The expulsion flow rate was constant at 0.81 cubic feet per second (0.23 m3/sec) for all tests."
+  - name: condition_table_ii_parameters
+    value: { test_10_time_s: 415, test_10_inlet_R: 255, test_12B_time_s: 47, test_12B_pressure_psia: 34.8, test_13A_time_s: 120, test_14A_time_s: 242, test_14A_pressure_psia: 40.0 }
+    unit: "s, deg R, psia"
+    page_pdf: 17
+    page_printed: 13
+    quote: "TABLE II(a): 7 ... 34.0 ... 415 ... b10 ... 255 142; 12B 308 8.7 ... 47 34.8 24.0 ... 520 289; 13A 11 .3 ... 120 ... 527 292; 14A 11 .3 40.0 27.6 242 25.0 17.2 45.0 31.0 525 291"
+    quote_note: "Table II(a) uses down arrows for repeated values; test 10 shares the 415 s expulsion time of test 7, checked on a 110 dpi render of PDF p. 17. Test-name keys (10, 12B, 13A, 14A) are labels."
+  - name: table_ii_b
+    value:
+      - [7, 19.52, 8.87, 19.25, 8.75, -1.4]
+      - [8, 19.20, 8.73, 19.15, 8.70, -0.4]
+      - [9, 21.28, 9.67, 21.49, 9.77, 1.0]
+      - [10, 23.05, 10.47, 22.90, 10.42, -0.7]
+      - ["11A", 11.35, 5.15, 11.12, 5.06, -2.0]
+      - ["11B", 6.55, 2.97, 6.38, 2.90, -2.6]
+      - ["12A", 16.43, 7.47, 16.50, 6.60, 0.4]
+      - ["12B", 2.52, 1.14, 2.38, 1.08, -5.6]
+      - ["13A", 6.80, 3.09, 6.83, 3.10, 0.4]
+      - ["13B", 12.00, 5.45, 11.82, 5.37, -1.5]
+      - ["14A", 11.85, 5.38, 12.31, 5.60, 3.9]
+      - ["14B", 10.75, 4.89, 10.49, 4.73, -3.3]
+    columns: [test, experimental_lb, experimental_kg, calculated_lb, calculated_kg, percent_deviation]
+    unit: "lb, kg, lb, kg, % ((Mc - Me)/Mc x 100)"
+    page_pdf: 17
+    page_printed: 13
+    quote: "TABLE II(b) Comparison of experimental and calculated helium requirements. 7 19.52 8.87 19.25 8.75 -1.4; 8 19.20 8.73 19.15 8.70 -.4; 9 21.28 9.67 21.49 9.77 +1.0; 10 23.05 10.47 22.90 10.42 -.7; 11A 11.35 5.15 11.12 5.06 -2.0; 11B 6.55 2.97 6.38 2.90 -2.6; 12A 16.43 7.47 16.50 6.60 +.4; 12B 2.52 1.14 2.38 1.08 -5.6; 13A 6.80 3.09 6.83 3.10 +.4; 13B 12.00 5.45 11.82 5.37 -1.5; 14A 11.85 5.38 12.31 5.60 +3.9; 14B 10.75 4.89 10.49 4.73 -3.3"
+    quote_note: "Read from a 110 dpi render of PDF p. 17 (the text layer drops the plus sign of 14A). The printed calculated kg for 12A (6.60) does not match 16.50 lb (7.48 kg); it is kept as printed and flagged in the test."
+    number_match: table
+  - name: ramp_tests_deviation
+    value: { max_pct: 13.4, mean_pct: 7.6, tests: 14 }
+    unit: "%"
+    page_pdf: 25
+    page_printed: 21
+    quote: "For the 14 ramp tests, the maximum percent deviation between the calculated and experimental helium requirements was 13.4 percent, and the average percent deviation 7.6 percent."
+  - name: ullage_injection_expulsion_deviation
+    value: { max_pct: 5.6, mean_pct: 1.9, tests: 12 }
+    unit: "%"
+    page_pdf: 25
+    page_printed: 21
+    quote: "For the 12 expulsion tests with the helium injected directly into the tank ullage, the maximum percent deviation between the calculated and experimental helium requirements was 5.6 percent, and the average percent deviation 1.9 percent."
+  - name: submerged_injection_expulsion_deviation
+    value: { max_pct: 13.6, mean_pct: 5.5, tests: 10 }
+    unit: "%"
+    page_pdf: 25
+    page_printed: 21
+    quote: "For the 10 expulsion tests with the helium injected directly beneath the liquid surface, the maximum percent deviation between the calculated and experimental helium requirements was 13.6 percent, and the average percent deviation 5.5 percent."
+  - name: submerged_vs_ullage_helium
+    value: { submerged_test_16_kg: 4.00, ullage_test_8_kg: 8.70, extra_gox_in_ullage_kg: 60 }
+    unit: kg
+    page_pdf: 24
+    page_printed: 20
+    quote: "it took less than half as much helium for injection beneath the liquid surface, (8.90 lb (4.00 kg) as compared with 19.15 lb (8.70 kg)) ... the gaseous oxygen in the ullage at the end of expulsion for helium injection beneath the liquid surface (test 16) was calculated to be more than 130 pounds (60 kg) greater"
+    note: "8.70 kg for test 8 equals the calculated (not experimental) value in Table II(b); the text compares those two numbers as printed."

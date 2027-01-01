@@ -1,3 +1,5 @@
+// Holds readings of held-back data (rulings 140 and 141): do not open or search before
+// the limits and the inputs of C132 are committed. A failure prints no reading.
 // C132 — Shuttle TPS flight temperature validation data (spec §16.9; Duet
 // D-47): STS-5 measured temperatures and trajectory digitized from Gong, Ko,
 // Quinn & Richards (1987, NASA TM-88278), and the arc-jet search record.
@@ -36,13 +38,14 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect } from 'vitest';
 import { parse } from 'yaml';
+import { quietIt as it, whole } from './heldBack';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 type Obj = Record<string, any>;
 const DIR = 'data/reference/tps_validation';
-const read = (n: string) => parse(readFileSync(`${root}${DIR}/${n}`, 'utf8')) as Obj;
+const read = (n: string) => whole(`${root}${DIR}/${n}`, parse(readFileSync(`${root}${DIR}/${n}`, 'utf8')) as Obj);
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const TRAJ = 'sts5_trajectory_fig2.yaml';
 const TEMPS = ['sts5_ws328_v07t9705_fig17b.yaml', 'sts5_ws328_v07t9704_fig17f.yaml', 'sts5_fs877_v09t9201_fig20a.yaml', 'sts5_ws134_v09t9205_fig22a.yaml'];
@@ -429,12 +432,8 @@ describe('C132 Shuttle TPS flight temperature validation data (STS-5, TM-88278)'
     expect(orderProblems('t', t).some((s) => s.startsWith('t:altitude rises at t'))).toBe(true);
   });
 
-  it('(6) the report\'s stated peaks: 17(b) reaches 1840 F; no marker above a stated peak', () => {
+  it('(6) the peaks the report states: one figure reaches its peak, no marker lies above one', () => {
     for (const [n, peak] of Object.entries(PEAKS)) expect(peakProblems(n, docs[n], peak, n.includes('fig17b'))).toEqual([]);
-    for (const [n, peak] of Object.entries(PEAKS)) {
-      const top = Math.max(...points(n, docs[n]).map((p) => p.y));
-      console.log(`C132 (report-only) ${n}: highest kept marker ${top} F, stated peak ${peak} F`);
-    }
     const b = clone(docs['sts5_ws328_v07t9704_fig17f.yaml']);
     b.markers[0][(b.marker_columns as string[]).indexOf('temperature_F')] = 1500;
     expect(peakProblems('b', b, 1400, false)).toEqual(['b:m0: 1500 F above the stated peak 1400 F']);

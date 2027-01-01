@@ -1,0 +1,74 @@
+# held back: pressure surges while a transfer line is cooled down (C134); ruling-2026-12-31-141; open when the limits and the inputs of C134 are committed
+id: line_cooldown_surge
+category: line_chilldown
+source_kind: primary
+analog: true
+analog_of: "Starship / Raptor 3 propellant feed-line chilldown and fill surges (not public)"
+similarity: "Cooldown of a warm, vacuum-jacketed transfer line by subcooled and saturated cryogen driven from a pressurized dewar; measured peak line pressure against driving pressure. Liquid nitrogen (76 K) is the usual stand-in for liquid oxygen (90 K) and methane (112 K) in chilldown tests."
+not_similar: "A 61 m long, 1.59 cm bore copper line from a 300 liter dewar at 2.5-11 atm driving pressure; Starship feed lines are far larger in bore and shorter, steel or aluminum, and run with LOX and LCH4. Surge magnitudes depend on line length, valve and inflow, so values are not transferable."
+applicability: "LN2 and LH2, copper line 61.0 m x 1.59 cm ID, supply saturated at about 0.82 atm (subcooled) or at driving pressure (saturated), driving 2.52-11.0 atm"
+document: nbs_9264
+values:
+  - name: condition_line_geometry
+    value: { length_m: 61.0, length_ft: 200, od_cm: 1.90, id_cm: 1.59 }
+    unit: "m (ft), cm (in)"
+    page_pdf: 6
+    page_printed: 2
+    quote: "All the tests included in this report were on a vacuum-insulated, copper transfer line 61.0 m (200 ft) long with an inner line 1.90 cm (3/4-in.) O.D. by 1.59 (5/8-in.) I.D."
+    quote_note: "The inch sizes are kept as the printed fractions in the fractions field; the test converts them to cm."
+    fractions: { od_in: "3/4", id_in: "5/8" }
+  - name: condition_supply_dewar
+    value: 300
+    unit: liter
+    page_pdf: 7
+    page_printed: 3
+    quote: "A turbine flowmeter and a vapor pressure thermometer were located inside the 300-liter supply dewar at the entrance to the transfer line."
+  - name: condition_atmospheric_saturation
+    value: { mm_hg: 620, atm: 0.82, lh2_K: 19.5, ln2_K: 76 }
+    unit: "mm Hg, atm, K"
+    page_pdf: 8
+    page_printed: 4
+    quote: "(approximately 620 mm Hg) [PDF p. 6] ... Most tests were run with liquid saturated at atmospheric pressure (=0.82 atm) ... The temperature of the liquid when saturated at atmospheric pressure was approximately 19.5 K for hydrogen and 76 K for nitrogen"
+    quote_note: "620 mm Hg is on PDF p. 6 (printed 2); the rest on PDF p. 8 (printed 4)."
+  - name: condition_cooldown_time_definition
+    value: 60.4
+    unit: "m from supply dewar"
+    page_pdf: 9
+    page_printed: 5
+    quote: "cooldown time was defined as the time associated with the low temperature knee in the temperature vs. time curve 60.4 m from the supply dewar"
+  - name: time_to_peak_pressure
+    value: { lh2_s: 0.2, ln2_s: [2, 3] }
+    unit: s
+    page_pdf: 13
+    page_printed: 9
+    quote: "Typically, peak pressures occurred in hydrogen tests in about 0.2 seconds as shown in figure 35, while for nitrogen not until about 2 or 3 seconds after valve opening."
+  - name: table_1_inlet_restrictions
+    value:
+      - ["wire_crisscross", LN2, 2.52, [6.81, 6.81]]
+      - ["wire_crisscross", LN2, 4.22, [7.83, 24.6]]
+      - ["eight_90_elbows", LN2, 2.52, [6.47, 6.47]]
+      - ["eight_90_elbows", LN2, 4.22, [9.18, 13.5]]
+      - ["eight_90_elbows", LN2, 5.92, [16.8, 16.8]]
+      - ["orifice_1.27cm", LN2, 2.52, [6.81, 6.81]]
+      - ["orifice_1.27cm", LN2, 4.22, [8.3, 8.3]]
+      - ["orifice_1.27cm", LN2, 5.92, [9.32, 24.6]]
+      - ["orifice_0.95cm", LN2, 2.52, [5.38, 5.38]]
+      - ["orifice_0.95cm", LN2, 4.22, [6.73, 6.73]]
+      - ["orifice_0.95cm", LN2, 5.92, [8.51, 9.67]]
+      - ["orifice_0.95cm", LN2, 7.62, [11.2, 11.2]]
+      - ["orifice_0.64cm", LN2, 2.52, [3.54, 3.54]]
+      - ["orifice_0.64cm", LN2, 4.22, [7.14, 8.30]]
+      - ["orifice_0.64cm", LN2, 5.92, [10.1, 10.6]]
+      - ["orifice_0.64cm", LN2, 7.62, [10.2, 10.3]]
+      - ["orifice_0.64cm", LH2, 2.52, [2.99, 2.99]]
+      - ["orifice_0.64cm", LH2, 4.22, [5.72, 5.72]]
+      - ["orifice_0.64cm", LH2, 7.62, [7.62, 8.43]]
+      - ["orifice_0.64cm", LH2, 11.0, [11.2, 11.2]]
+    columns: [restriction, fluid, driving_pressure_atm, peak_line_pressure_atm_min_max]
+    unit: atm
+    page_pdf: 15
+    page_printed: 11
+    quote: "Table 1 Results with Inlet Flow Restrictions. Restriction | Fluid | Driving Pressure atm | Peak Line Pressure atm: Wire Crisscross LN2 2.52 6.81; 4.22 7.83 to > 24.6. Eight 90 elbows LN2 2.52 6.47; 4.22 9.18 - 13.5; 5.92 16.8. 1.27 cm orifice LN2 2.52 6.81; 4.22 8.3; 5.92 9.32 to > 24.6. 0.95 cm orifice LN2 2.52 5.38; 4.22 6.73; 5.92 8.51 - 9.67; 7.62 11.2. 0.64 cm orifice LN2 2.52 3.54; 4.22 7.14 - 8.30; 5.92 10.1 - 10.6; 7.62 10.2 - 10.3. 0.64 cm orifice LH2 2.52 2.99; 4.22 5.72; 7.62 7.62 - 8.43; 11.0 11.2 - 11.2"
+    quote_note: "Checked on a 110 dpi render of PDF p. 15. '> 24.6' means the 0-24.6 atm transducer range was exceeded, so 24.6 is a lower bound for the upper end. All tests in Table 1 used subcooled liquid and the ball valve (PDF p. 14)."
+    number_match: table
+    restriction_labels_are_names: true
