@@ -4,7 +4,7 @@
 //! it is `RangedBody`, number for number. Body only, no flaps.
 
 use super::entry3d::Aero3;
-use super::entry_body::{reads_above, TABLES_MEET};
+use super::entry_body::{Border, TABLES_MEET};
 use super::entry_estimate::{Correction, Learned};
 use super::entry_range::{AirState, EntryAir, EntryBody, Leg};
 use crate::aero::belly_range::BellyRange;
@@ -147,7 +147,9 @@ impl ShipTables {
     fn try_slow(&self, alpha: f64, speed: f64, at: &AirState) -> Result<Ends, InputError> {
         let across = at.density * speed * sin(alpha.to_radians()) * self.diameter / at.viscosity;
         let mach = speed / at.speed_of_sound;
-        let row = self.belly.try_at(alpha, mach.min(TABLES_MEET), across)?;
+        // between Mach 5 and `Border::back_above` this table is held at 5, where it ends
+        let mach = mach.min(TABLES_MEET);
+        let row = self.belly.try_at(alpha, mach, across)?;
         let machs = &self.axial_at_zero.axes[0];
         let zero = self.axial_at_zero.eval(&[mach.clamp(machs[0], machs[machs.len() - 1])]).ok_or(InputError::OutOfDomain("mach"))?;
         let c = cos(alpha.to_radians());
@@ -166,6 +168,7 @@ pub struct AnyAngle<'a> {
     /// Added to C_A below Mach 5; 0 in the main cases.
     pub base_pressure: f64,
     pub learned: Learned,
+    pub border: Border<'a>,
 }
 
 impl AnyAngle<'_> {
@@ -177,6 +180,7 @@ impl AnyAngle<'_> {
     /// C_N and C_A at `alpha` [deg].
     pub fn try_coefficients(&self, above: bool, alpha: f64, h: f64, speed: f64, at: &AirState, air: &dyn EntryAir) -> Result<[f64; 2], InputError> {
         check::finite("base pressure", self.base_pressure)?;
+        self.border.check()?;
         let ends = self.try_ends(above, alpha, h, speed, at, air)?;
         let own = if above { self.place.above } else { self.shape.place(self.place.below, speed / at.speed_of_sound, alpha) };
         let learned = if !above && self.shape.replaces(alpha) { Correction::NONE } else { self.learned.of(above) };
@@ -238,6 +242,6 @@ impl EntryBody for Programme<'_> {
     }
 
     fn leg_after(&self, leg: Leg, mach: f64) -> Leg {
-        Leg { above: reads_above(leg.above, mach), belly: leg.belly || mach < self.belly_below }
+        Leg { above: self.body.border.reads_above(leg.above, mach), belly: leg.belly || mach < self.belly_below }
     }
 }

@@ -78,7 +78,7 @@ use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{ellipsoid_height, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Programme, Reading as Table, Shape};
 use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Reading};
-use starship_core::gnc::entry_body::{BACK_ABOVE, TABLES_MEET};
+use starship_core::gnc::entry_body::{Border, BACK_ABOVE, TABLES_MEET};
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Instant, Limited, Motion, Pose};
 use starship_core::gnc::entry_plan::{cycle, turns as plan_turns, From, Planner};
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir, Reversals};
@@ -98,7 +98,7 @@ fn try_instant(mass: f64, a: &entry_given::Angles, place: Place, side: f64, goal
 #[allow(clippy::too_many_arguments)]
 fn try_instant_seen(mass: f64, a: &entry_given::Angles, place: Place, side: f64, goal: impl Fn(&Corridor) -> Goal, air: &dyn EntryAir, steps: u32, watch: &mut dyn Watch) -> Result<Arrival, InputError> {
     let (w, e) = (world(), &world().entries);
-    let body = AnyAngle { tables: &w.tables, mass, place, shape: Shape::Fixed, base_pressure: 0.0, learned: Learned::NONE };
+    let body = AnyAngle { tables: &w.tables, mass, place, shape: Shape::Fixed, base_pressure: 0.0, learned: Learned::NONE, border: Border::USUAL };
     let motion = |k: Learned, air| {
         let programme = Programme { body: AnyAngle { learned: k, ..body }, angles: [a.first, a.belly], belly_below: a.belly_below };
         Instant { programme, course: Course { body: &UNUSED, air, env: ENV, h_flip: e.h_flip } }
@@ -1672,31 +1672,133 @@ fn pose_at(m: &Limited, above: bool) -> Pose {
     Pose { above, bank: Turn::try_still(0.0).unwrap(), alpha }
 }
 
+/// Borders that are compared (ruling 153, section 5).
+const OTHER_BORDERS: [f64; 2] = [5.025, 5.10];
+
+/// A minute from Mach 5 in steps of 0.1 s, or to 15 km: how often the table changes and
+/// the highest Mach number with the table below.
+fn try_minute(m: &Limited, from: &State3) -> Result<(u32, f64), InputError> {
+    let (mut s, mut pose, mut changes, mut highest) = (*from, pose_at(m, true), 0, 0.0_f64);
+    for i in 0..600 {
+        let (n, then) = m.try_step(&s, pose, 0.1 * f64::from(i), 0.1, AttitudeError::default())?;
+        changes += u32::from(then.above != pose.above);
+        (s, pose) = (n, then);
+        if !pose.above {
+            highest = highest.max(m.course.try_mach(&s)?);
+        }
+        if ellipsoid_height(&s.r) < 15_000.0 {
+            break;
+        }
+    }
+    // one long step ends as well
+    m.try_step(from, pose_at(m, true), 0.0, 2.0, AttitudeError::default())?;
+    Ok((changes, highest))
+}
+
+/// The one border of before the repair ends in the error; the program of before had no
+/// such error and went on without end.
 #[test]
 fn a_flight_gets_past_mach_5_where_the_tables_disagree() {
     let places = places_where_the_tables_disagree();
-    assert!(places.len() > 10, "only {} places: nothing is shown", places.len());
-    let (mut most_changes, mut highest) = (0, 0.0_f64);
-    for (c, at_five) in &places {
-        let m = limited(c);
-        let (mut s, mut pose, mut changes) = (*at_five, pose_at(&m, true), 0);
-        for i in 0..600 {
-            let t = 0.1 * f64::from(i);
-            let (n, then) = m.try_step(&s, pose, t, 0.1, AttitudeError::default()).unwrap();
-            changes += u32::from(then.above != pose.above);
-            (s, pose) = (n, then);
-            if !pose.above {
-                highest = highest.max(m.course.try_mach(&s).unwrap());
-            }
-            if ellipsoid_height(&s.r) < 15_000.0 {
-                break;
-            }
+    assert_eq!(places.len(), 84);
+    let old = places.iter().filter(|(c, from)| match try_minute(&limited(&Case { back_above: TABLES_MEET, ..c.clone() }), from) {
+        Ok(_) => false,
+        Err(e) => {
+            assert_eq!(e, InputError::NonFiniteResult("entry: a step does not end"));
+            true
         }
-        most_changes = most_changes.max(changes);
-        // one long step ends as well
-        m.try_step(at_five, pose_at(&m, true), 0.0, 2.0, AttitudeError::default()).unwrap();
+    });
+    let old = old.count();
+    println!("one border at Mach 5: {old} of {} do not end", places.len());
+    assert!(old > 10, "{old}");
+    for back_above in [OTHER_BORDERS[0], BACK_ABOVE, OTHER_BORDERS[1]] {
+        let flown = |(c, from): &(Case, State3)| try_minute(&limited(&Case { back_above, ..c.clone() }), from).unwrap();
+        let (all, tally) = entry_closed_cases::tallied(|| places.iter().map(flown).collect::<Vec<_>>());
+        let (changes, highest) = all.iter().fold((0, 0.0_f64), |a, x| (a.0.max(x.0), a.1.max(x.1)));
+        println!("border {back_above}: most changes of the table in a minute {changes}, highest Mach number with the table below {highest:.4}, most parts of a step {}", tally.most_parts());
+        assert!(highest <= back_above + 1e-9 && highest > TABLES_MEET, "{highest}");
+        assert!(changes <= 10 && tally.most_parts() <= 10 && tally.risen() > 0);
     }
-    println!("{} places; most changes of the table in a minute {most_changes}; highest Mach number with the table below {highest:.4}", places.len());
-    assert!(highest <= BACK_ABOVE + 1e-9, "{highest}");
-    assert!(most_changes <= 10, "{most_changes}");
+}
+
+/// Between Mach 5 and the border the table below is held at 5 (ruling 153, section 5).
+#[test]
+fn the_table_below_is_held_at_mach_5() {
+    let c = &Case { shape: Shape::ByMach([[0.2, 0.7], [0.5, 0.5], [0.9, 0.1]]), base_pressure: true, ..known(&ten()[0]) };
+    let body = world().body(c, c.truth, Learned::NONE, true);
+    let air = &world().entries.truth;
+    let at = air.try_air(40_000.0).unwrap();
+    // the speed and the density stay, so that only the Mach number changes
+    let read = |mach: f64| {
+        let at = starship_core::gnc::entry_range::AirState { speed_of_sound: 1_500.0 / mach, ..at };
+        body.try_coefficients(false, c.angles.belly, 40_000.0, 1_500.0, &at, air).unwrap()
+    };
+    for mach in [5.001, 5.025, BACK_ABOVE, 5.10] {
+        assert_eq!(read(mach), read(TABLES_MEET), "Mach {mach}");
+    }
+    assert!(read(4.9) != read(TABLES_MEET));
+}
+
+/// Every digit: two numbers print the same only if they are the same.
+fn bits(x: &impl core::fmt::Debug) -> String {
+    format!("{x:?}")
+}
+
+/// A prediction from the middle of a flight goes on with the table in use, and so does
+/// what the guidance believes: none of them picks the table anew (ruling 153, section 5).
+#[test]
+fn a_prediction_goes_on_with_the_table_in_use() {
+    let places = places_where_the_tables_disagree();
+    let mut between = 0;
+    for (c, from) in &places {
+        let m = limited(c);
+        let (mut s, mut pose, mut t) = (*from, pose_at(&m, true), 0.0);
+        for _ in 0..40 {
+            let mach = m.course.try_mach(&s).unwrap();
+            assert_eq!(m.try_seen(&s, pose, pose.above).unwrap().above, pose.above, "Mach {mach}");
+            let flown = m.try_step(&s, pose, t, 1.0, AttitudeError::default()).unwrap();
+            if !pose.above && mach >= TABLES_MEET {
+                between += 1;
+                // the other table would give another flight
+                let anew = m.try_step(&s, Pose { above: true, ..pose }, t, 1.0, AttitudeError::default()).unwrap();
+                assert!(anew.0.v != flown.0.v);
+                let (_, n, then) = m.try_predict_turns(&s, pose, t, &[]).unwrap().track[1];
+                assert_eq!(bits(&(n, then)), bits(&flown), "Mach {mach}");
+                assert_eq!(bits(&m.try_after(&s, pose, t, 1.0).unwrap()), bits(&flown));
+            }
+            (s, pose, t) = (flown.0, flown.1, t + 1.0);
+        }
+    }
+    println!("{between} predictions began between Mach 5 and the border with the table below");
+    assert!(between > 50, "{between}");
+    // the guidance: the same border as in flight, from the side it was on
+    let (c, from) = &places[0];
+    let m = limited(c);
+    let sound = from.v.norm() / m.course.try_mach(from).unwrap();
+    let sees = |above: bool, mach: f64| m.try_seen(&State3 { v: from.v * (mach * sound / from.v.norm()), ..*from }, pose_at(&m, !above), above).unwrap().above;
+    assert!(sees(true, 5.001) && !sees(true, 4.999) && !sees(false, 5.049) && sees(false, 5.051));
+}
+
+/// A flight in which nothing ever asks at Mach 5 or more with the table below, neither
+/// itself nor its predictions nor what its guidance believes, is the same with every
+/// border, bit for bit.
+#[test]
+fn without_a_rise_past_mach_5_every_border_gives_the_same_flight() {
+    let all = world().development();
+    let cases: Vec<Case> = [440usize, 1540].iter().map(|n| Case { errors: FILTERED, rules: LAST, ..all[*n].clone() }).collect();
+    let same = std::sync::atomic::AtomicU32::new(0);
+    across(&cases, |c| {
+        let fly = |back_above: f64| {
+            let (a, tally) = entry_closed_cases::tallied(|| world().try_fly(&Case { back_above, ..c.clone() }, &mut ()).unwrap());
+            (bits(&a), tally.risen(), tally.most_parts())
+        };
+        let [old, new] = [TABLES_MEET, BACK_ABOVE].map(fly);
+        println!("number {}: asked {} and {} times at Mach 5 or more with the table below; most parts {}; same {}", c.number, old.1, new.1, new.2, old.0 == new.0);
+        assert!(new.2 < 20, "{}", new.2);
+        if old.1 == 0 {
+            assert!(new.1 == 0 && old.0 == new.0, "number {}", c.number);
+            same.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
+    });
+    assert!(same.into_inner() > 0, "nothing is shown");
 }

@@ -5,7 +5,7 @@
 
 use super::entry3d::{check_aero, check_state, deriv, ellipsoid_height, finite_state, runge_kutta_in_time, track_length, FlipPoint, State3, MAX_FLIGHT_TIME, PREDICTOR_STEP};
 use super::entry_any_angle::{AnyAngle, Programme, Reading, LAST_ANGLE};
-use super::entry_body::{reads_above, TABLES_MEET};
+use super::entry_body::TABLES_MEET;
 use super::entry_range::{Course, EntryBody, Leg, MOST_PARTS};
 use super::entry_turn::{Swing, Turn};
 use crate::check::{self, InputError};
@@ -76,9 +76,11 @@ pub trait Motion {
     /// Orders the change of the angle of attack if it has to begin within `period`,
     /// on a flight with the reversals `turns`.
     fn try_plan_angle(&self, s: &State3, pose: Self::Pose, t: f64, period: f64, turns: &[Reversal]) -> Result<Self::Pose, InputError>;
-    /// The pose of the guidance for a flight whose state it sees as `s`: above or
-    /// below Mach 5 is judged from that state, the orders are the same.
-    fn try_seen(&self, s: &State3, pose: Self::Pose) -> Result<Self::Pose, InputError>;
+    /// The pose of the guidance for a flight whose state it sees as `s`, with the same
+    /// orders: on which side of Mach 5 it is follows from that state and from the side
+    /// `above` on which the guidance believed to be one cycle before, by the same border
+    /// as in flight. Its predictions go on from there with the table in use.
+    fn try_seen(&self, s: &State3, pose: Self::Pose, above: bool) -> Result<Self::Pose, InputError>;
     /// The pose of the real Ship when it takes the `orders` of the guidance: only
     /// on which side of Mach 5 it is stays its own.
     fn take(&self, own: Self::Pose, orders: Self::Pose) -> Self::Pose;
@@ -171,7 +173,7 @@ impl Motion for Instant<'_> {
         Ok(pose)
     }
 
-    fn try_seen(&self, _: &State3, pose: Self::Pose) -> Result<Self::Pose, InputError> {
+    fn try_seen(&self, _: &State3, pose: Self::Pose, _: bool) -> Result<Self::Pose, InputError> {
         Ok(pose)
     }
 
@@ -252,7 +254,7 @@ impl Limited<'_> {
         Turn::try_new(Swing { angle: self.angles[0], rate: 0.0, acceleration: 0.0 }, self.angles[1], begin, self.limit)
     }
 
-    /// One Runge–Kutta step without any jump inside.
+    /// One Runge–Kutta step without any jump inside, on the table of `pose.above`.
     fn try_smooth(&self, s: &State3, pose: &Pose, t: f64, dt: f64, off: AttitudeError, reading: Reading) -> Result<State3, InputError> {
         let error = core::cell::Cell::new(None);
         let n = runge_kutta_in_time(s, dt, |s, x| {
@@ -277,13 +279,13 @@ impl Limited<'_> {
         Ok(n)
     }
 
-    /// Up to where the table changes (`reads_above`), if that falls inside `dt`; also the time flown.
+    /// Up to where the table changes (`Border::reads_above`), if that falls inside `dt`; also the time flown.
     /// A long step can go so far past it that the table above has no value: that
     /// counts as past the crossing, which is then found; without one it is an error.
     fn try_to_crossing(&self, s: &State3, pose: &Pose, t: f64, dt: f64, off: AttitudeError, reading: Reading) -> Result<(State3, bool, f64), InputError> {
         let part = |dt: f64| -> Result<(State3, bool), InputError> {
             let n = self.try_smooth(s, pose, t, dt, off, reading)?;
-            Ok((n, reads_above(pose.above, self.course.try_mach(&n)?)))
+            Ok((n, self.body.border.reads_above(pose.above, self.course.try_mach(&n)?)))
         };
         let (mut end, mut before, mut after) = (part(dt), 0.0, dt);
         match &end {
@@ -301,10 +303,15 @@ impl Limited<'_> {
 
     fn try_fly(&self, s: &State3, mut pose: Pose, t: f64, dt: f64, off: AttitudeError, reading: Reading) -> Result<(State3, Pose), InputError> {
         let (mut s, mut now, end) = (*s, t, t + dt);
-        for _ in 0..MOST_PARTS {
+        for parts in 0..MOST_PARTS {
             if now >= end {
+                if let Some(tally) = self.body.border.tally {
+                    tally.cut_into(parts);
+                }
                 return Ok((s, pose));
             }
+            // the table of `pose.above` holds for all of this part: for the four
+            // evaluations of its step and for the search of the crossing
             let until = pose.next_jump(now).min(end);
             let (n, above, flown) = self.try_to_crossing(&s, &pose, now, until - now, off, reading)?;
             now = if flown == until - now { until } else { now + flown };
@@ -525,8 +532,8 @@ impl Motion for Limited<'_> {
         Ok(Pose { alpha: ordered.filter(|a| a.begin() < t + period), ..pose })
     }
 
-    fn try_seen(&self, s: &State3, pose: Pose) -> Result<Pose, InputError> {
-        Ok(Pose { above: self.course.try_mach(s)? >= TABLES_MEET, ..pose })
+    fn try_seen(&self, s: &State3, pose: Pose, above: bool) -> Result<Pose, InputError> {
+        Ok(Pose { above: self.body.border.reads_above(above, self.course.try_mach(s)?), ..pose })
     }
 
     fn take(&self, own: Pose, orders: Pose) -> Pose {

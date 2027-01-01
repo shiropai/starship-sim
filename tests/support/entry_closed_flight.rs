@@ -908,6 +908,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let mut navigator = self.navigation.as_ref().map(|n| Navigator::try_new(n, &begin, self.seed)).transpose()?;
         let mut learned = Learned::NONE;
         let mut drift = self.fixed_drift.unwrap_or_default();
+        // on which side of Mach 5 the guidance believes to be
+        let mut believed = self.truth.angles(ship.pose, 0.0).above;
         for cycle in 0..LONGEST {
             let t0 = f64::from(cycle) * GUIDANCE_PERIOD;
             let n = draws.cycle();
@@ -934,9 +936,9 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             };
             let (seen, error) = (sensed.seen, sensed.off.error);
             let onboard = |c: Learned| (self.onboard)(self.learning.used(c));
-            let seen_pose = onboard(learned).try_seen(&seen, pose)?;
-            // the guidance knows only on which side of Mach 5 it believes to be
+            let seen_pose = onboard(learned).try_seen(&seen, pose, believed)?;
             let above = onboard(learned).angles(seen_pose, t0).above;
+            believed = above;
             let measured = self.try_measure(&s, &seen, &angles, above, error, sensed.load, sensed.bias, learned.of(above))?;
             learned = match self.rules {
                 Rules::Batch1 => Learned { above: measured.correction, below: measured.correction },

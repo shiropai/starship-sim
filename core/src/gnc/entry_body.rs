@@ -8,6 +8,7 @@ use crate::aero::belly_range::{BellySlice, Row};
 use crate::aero::table::CoeffTable;
 use crate::check::{self, InputError};
 use crate::math::{cos, sin};
+use core::sync::atomic::{AtomicU32, Ordering};
 
 /// Mach number at which the two tables meet.
 pub const TABLES_MEET: f64 = 5.0;
@@ -18,9 +19,60 @@ pub const TABLES_MEET: f64 = 5.0;
 /// Up to here the table below is held at Mach 5, where it ends.
 pub const BACK_ABOVE: f64 = 5.05;
 
-/// Whether the table above Mach 5 is read at `mach` after the one on the side `above`.
-pub(crate) fn reads_above(above: bool, mach: f64) -> bool {
-    mach >= if above { TABLES_MEET } else { BACK_ABOVE }
+/// Where a flight goes back to the table above Mach 5. The flight, its predictions and
+/// what the guidance believes all ask here (ruling 153, section 5).
+#[derive(Clone, Copy, Debug)]
+pub struct Border<'a> {
+    /// `BACK_ABOVE`; another number only to show what it changes. With `TABLES_MEET`
+    /// there is one border for both ways, as before the repair.
+    pub back_above: f64,
+    pub tally: Option<&'a Tally>,
+}
+
+/// What the flights that share it have met.
+#[derive(Debug, Default)]
+pub struct Tally {
+    risen: AtomicU32,
+    most_parts: AtomicU32,
+}
+
+impl Tally {
+    /// How often the side was asked for with the table below and a Mach number of 5 or
+    /// more. Zero: the height of `Border::back_above` has decided nothing.
+    pub fn risen(&self) -> u32 {
+        self.risen.load(Ordering::Relaxed)
+    }
+
+    /// Most parts that one step was cut into.
+    pub fn most_parts(&self) -> u32 {
+        self.most_parts.load(Ordering::Relaxed)
+    }
+
+    pub fn clear(&self) {
+        self.risen.store(0, Ordering::Relaxed);
+        self.most_parts.store(0, Ordering::Relaxed);
+    }
+
+    pub(crate) fn cut_into(&self, parts: u32) {
+        self.most_parts.fetch_max(parts, Ordering::Relaxed);
+    }
+}
+
+impl Border<'_> {
+    pub const USUAL: Border<'static> = Border { back_above: BACK_ABOVE, tally: None };
+
+    pub(crate) fn check(&self) -> Result<(), InputError> {
+        check::finite("border of the tables", self.back_above)?;
+        if self.back_above < TABLES_MEET { Err(InputError::OutOfDomain("border of the tables")) } else { Ok(()) }
+    }
+
+    /// Whether the table above Mach 5 is read at `mach` after the one on the side `above`.
+    pub(crate) fn reads_above(&self, above: bool, mach: f64) -> bool {
+        if let Some(tally) = self.tally.filter(|_| !above && mach >= TABLES_MEET) {
+            tally.risen.fetch_add(1, Ordering::Relaxed);
+        }
+        mach >= if above { TABLES_MEET } else { self.back_above }
+    }
 }
 
 /// One angle of attack: C_N and C_A for C_p,max = 1 at the chosen ends (part 2a
@@ -98,7 +150,7 @@ impl RangedBody {
         }
         let row = self.try_belly_row(leg, speed, at)?;
         let machs = &self.axial_at_zero.axes[0];
-        let zero = self.axial_at_zero.eval(&[(speed / at.speed_of_sound).clamp(machs[0], machs[machs.len() - 1])]).ok_or(InputError::OutOfDomain("mach"))?;
+        let zero = self.axial_at_zero.eval(&[(speed / at.speed_of_sound).min(TABLES_MEET).clamp(machs[0], machs[machs.len() - 1])]).ok_or(InputError::OutOfDomain("mach"))?;
         let c = cos(a.alpha.to_radians());
         let pick = |low: usize, upper: bool| row[low + usize::from(upper)];
         Ok([pick(0, self.upper[0]), zero * c * c + pick(4, self.upper[1]) + self.base_pressure])
@@ -120,6 +172,6 @@ impl EntryBody for RangedBody {
     }
 
     fn leg_after(&self, leg: Leg, mach: f64) -> Leg {
-        Leg { above: reads_above(leg.above, mach), belly: leg.belly || mach < self.belly_below }
+        Leg { above: Border::USUAL.reads_above(leg.above, mach), belly: leg.belly || mach < self.belly_below }
     }
 }

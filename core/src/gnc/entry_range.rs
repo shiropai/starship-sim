@@ -72,7 +72,7 @@ const CROSSING_HALVINGS: usize = 40;
 /// Most parts of one step, which ends at every change of the leg or of an angular
 /// acceleration. A step of 2 s has fewer than ten; a body whose leg changes back
 /// and forth would never come to its end, and that is an error.
-pub(crate) const MOST_PARTS: usize = 100;
+pub(crate) const MOST_PARTS: u32 = 100;
 
 impl Course<'_> {
     pub fn check(&self) -> Result<(), InputError> {

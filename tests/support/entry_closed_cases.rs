@@ -20,6 +20,7 @@ use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{deriv, ellipsoid_height, State3};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Shape, ShipTables, LAST_ANGLE};
+use starship_core::gnc::entry_body::{Border, Tally, BACK_ABOVE};
 use starship_core::gnc::entry_estimate::{Filter, Learned, Reader};
 use starship_core::gnc::entry_free::{AttitudeError, Limited};
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir};
@@ -88,6 +89,21 @@ pub struct Case {
     /// How the real place changes under Mach 5; `truth` is what stays or, above, holds.
     pub shape: Shape,
     pub density: Density,
+    /// `BACK_ABOVE`, or another border to show what it changes (ruling 153, section 5).
+    pub back_above: f64,
+}
+
+thread_local! {
+    /// What the flights of this thread have met since it was cleared; a flight does not
+    /// leave its thread.
+    static TALLY: &'static Tally = Box::leak(Box::default());
+}
+
+/// Runs `fly` and counts what it met.
+pub fn tallied<R>(fly: impl FnOnce() -> R) -> (R, &'static Tally) {
+    let tally = TALLY.with(|t| *t);
+    tally.clear();
+    (fly(), tally)
 }
 
 /// The real air against that of the guidance: by the registered 1 σ at every height.
@@ -144,7 +160,7 @@ fn check_cases() -> Vec<(Case, Vec<Arrangement>)> {
             number: v["number"].as_u64().unwrap() as usize, development: false, mass: n("entry_mass"),
             angles: Angles { first: n("alpha_first"), belly: n("alpha_belly"), belly_below: n("belly_below_mach") },
             truth: Place { above: pair("place_above"), below: pair("place_below") }, onboard: MIDDLE, side: n("side"), limit: JUDGED,
-            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal,
+            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal, back_above: BACK_ABOVE,
         };
         (case, v["arrangements"].as_array().unwrap().iter().map(Arrangement::read).collect())
     };
@@ -239,7 +255,7 @@ impl ClosedWorld {
             for mass in self.masses() {
                 for angles in &self.entries.programmes {
                     for side in [1.0, -1.0] {
-                        out.push(Case { number: first + out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal });
+                        out.push(Case { number: first + out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal, back_above: BACK_ABOVE });
                     }
                 }
             }
@@ -248,7 +264,7 @@ impl ClosedWorld {
     }
 
     pub fn body(&self, c: &Case, place: Place, learned: Learned, real: bool) -> AnyAngle<'_> {
-        AnyAngle { tables: &self.tables, mass: c.mass, place, shape: if real { c.shape } else { Shape::Fixed }, base_pressure: if c.base_pressure && real { BASE_PRESSURE } else { 0.0 }, learned }
+        AnyAngle { tables: &self.tables, mass: c.mass, place, shape: if real { c.shape } else { Shape::Fixed }, base_pressure: if c.base_pressure && real { BASE_PRESSURE } else { 0.0 }, learned, border: Border { back_above: c.back_above, tally: Some(TALLY.with(|t| *t)) } }
     }
 
     fn motion<'a>(&'a self, c: &Case, body: AnyAngle<'a>, air: &'a dyn EntryAir) -> Limited<'a> {
