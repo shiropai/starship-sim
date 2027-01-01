@@ -58,8 +58,9 @@
 
 | 檔 | SHA-256 |
 |---|---|
-| `c111-stage1-53132572598.zip`（原始列、清單、來源；和 GitHub 記錄的相同） | `91a7b43806d5e96bc5f9bf6fae4359262063e670e220bbd1394dc50c7f111372` |
-| `rows.jsonl`（在壓縮檔裡） | `c741ea2599c4adc78b06f0ac8a46379fd049a8139066a01b469103f83e89ffc4` |
+| GitHub 成品 `c111-not-reviewed-not-validated`（27 MiB，放不進專案資料夾，保存 90 天；雜湊和 GitHub 記錄的相同） | `91a7b43806d5e96bc5f9bf6fae4359262063e670e220bbd1394dc50c7f111372` |
+| `c111-stage1-53132572598.tar.xz`（同樣三個檔，重新壓縮） | `1a6f59423236903878731883ac731cec58f44948f4244bfd0a4e29f1dc4cd418` |
+| `rows.jsonl`（在兩個壓縮檔裡） | `c741ea2599c4adc78b06f0ac8a46379fd049a8139066a01b469103f83e89ffc4` |
 | `c111-stage1-summary.json` | `f552b01e3814fef2713ed798acd223dd746dc9eddf921fa2724f49bdafb2bf37` |
 | `c111-gains-check.json`（192 趟） | `d49b4465794f8837060e498cb0638e04ca04358b3b72bbcb97e06a992dd57417` |
 | `c111-gain-scan.txt`（第 3 節） | `a9116a9510fbbbf808dca6fa0b85858576099671fdec19fb3830e5c3ce70660b` |
