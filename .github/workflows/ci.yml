@@ -17,6 +17,8 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+      # one look, this branch only, never merged
+      - run: cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --exact --nocapture where_the_five_flights_have_no_cp_max
       - run: cargo test --workspace --release
 
   web:

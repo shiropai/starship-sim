@@ -1837,3 +1837,18 @@ fn batch_5_is_flown_again_with_what_the_border_met() {
     let heat = ends["peak_barrel_heat_flux_W_m2"].as_f64().unwrap();
     assert!((1e4..1e6).contains(&heat), "{heat}");
 }
+
+/// For one look only, never merged: where on Linux the five flights of batch 5 that ended
+/// with `cp_max` asked for a value that is not there (ruling 153, section 5).
+#[test]
+fn where_the_five_flights_have_no_cp_max() {
+    let all = entry_closed_border::flights(world());
+    let look = &|n: usize| {
+        let (set, c) = all.iter().find(|(_, c)| c.number == n).unwrap();
+        entry_given::WITHOUT.with(|w| w.set((0.0, 0.0, 0)));
+        let row = entry_closed_border::row(world(), c);
+        println!("LOOK {n} {set}: error {:?}, last point without a value {:?}", row["error"], entry_given::WITHOUT.with(std::cell::Cell::get));
+    };
+    std::thread::scope(|s| [1871, 2030, 2051, 1811, 2171].map(|n| s.spawn(move || look(n))).map(|t| t.join().unwrap()));
+    panic!("printed above");
+}

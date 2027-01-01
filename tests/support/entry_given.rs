@@ -90,7 +90,11 @@ impl EntryAir for Air {
         let (u, v) = (x - i as f64, y - j as f64);
         let at = |a: usize, b: usize| self.cp[(i + a) * CP_SPEEDS.2 + j + b];
         let cp = (1.0 - u) * ((1.0 - v) * at(0, 0) + v * at(0, 1)) + u * ((1.0 - v) * at(1, 0) + v * at(1, 1));
-        if cp.is_finite() { Ok(cp) } else { Err(InputError::NonFiniteResult("cp_max")) }
+        if cp.is_finite() {
+            return Ok(cp);
+        }
+        WITHOUT.with(|w| w.set((h, speed, w.get().2 + 1)));
+        Err(InputError::NonFiniteResult("cp_max"))
     }
 }
 
@@ -219,4 +223,9 @@ impl Stores {
             base_pressure,
         }
     }
+}
+
+thread_local! {
+    /// Height [m] and speed [m/s] of the last point without C_p,max on this thread, and how many there were.
+    pub static WITHOUT: std::cell::Cell<(f64, f64, u64)> = const { std::cell::Cell::new((0.0, 0.0, 0)) };
 }
