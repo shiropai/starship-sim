@@ -7,6 +7,7 @@ use super::entry_c50::{yaml, ENV};
 use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Last, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS, Rules};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_closed_nav::{fastest, Navigation, Outage, Unit, ATTITUDE, ATTITUDE_REPORT_ONLY};
+use super::entry_closed_past::Past;
 use super::entry_closed_trim::MOST;
 use super::entry_closed_reserve::{LateBodies, Left, Log, Reserve, GRID, WAIT};
 use super::entry_given::{json as file, Air, Angles, BASE_PRESSURE};
@@ -22,7 +23,7 @@ use starship_core::gnc::entry3d::{deriv, ellipsoid_height, State3};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Shape, ShipTables, LAST_ANGLE};
 use starship_core::gnc::entry_body::{Border, Tally, BACK_ABOVE};
 use starship_core::gnc::entry_estimate::{Filter, Learned, Reader};
-use starship_core::gnc::entry_free::{AttitudeError, Limited};
+use starship_core::gnc::entry_free::Limited;
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir};
 
 /// The rules are not final: only development cases may fly (method, section 5).
@@ -350,11 +351,11 @@ impl ClosedWorld {
         let (mut seen, mut given) = (Record::new(self, c), Vec::new());
         let flown = self.with_mission(c, |m| {
             let a = m.try_fly_given(&mut seen, &mut Draws::new(m.seed, false), &m.sensors, &mut given)?;
-            let errors: Vec<AttitudeError> = given.iter().map(|g| g.error).collect();
-            let plain = m.try_reach_flown(0.0, &errors, a.allowed)?;
+            let past: Vec<Past> = given.iter().map(|g| Past { speed: g.speed, error: g.error }).collect();
+            let plain = m.try_reach_flown(0.0, &past, a.allowed)?;
             // what the trim adds counts as within reach (ruling 129, method section 3.4)
             let trims: Vec<f64> = if c.rules.trims().is_some() { vec![-MOST, MOST] } else { Vec::new() };
-            let reach = trims.iter().try_fold(plain, |r, by| m.try_reach_flown(*by, &errors, a.allowed).map(|x| [r[0].min(x[0]), r[1].max(x[1])]))?;
+            let reach = trims.iter().try_fold(plain, |r, by| m.try_reach_flown(*by, &past, a.allowed).map(|x| [r[0].min(x[0]), r[1].max(x[1])]))?;
             let mut result = self.arrival(&a);
             if c.density != Density::Nominal {
                 // `arrival` reads the usual air; only the density is another
@@ -371,7 +372,7 @@ impl ClosedWorld {
             result["gap_flown_m"] = json!(gap);
             result["within_reach_flown"] = json!(now);
             if result["within_reach"] == "yes" && now != "yes" {
-                let far = (0..=18).map(|i| 5.0 * f64::from(i)).map(|deg| m.try_steady_flown(deg.to_radians(), 0.0, &errors, a.allowed).map(|s| (deg, self.away(&s)))).collect::<Result<Vec<_>, _>>()?;
+                let far = (0..=18).map(|i| 5.0 * f64::from(i)).map(|deg| m.try_steady_flown(deg.to_radians(), 0.0, &past, a.allowed).map(|s| (deg, self.away(&s)))).collect::<Result<Vec<_>, _>>()?;
                 result["steady_flights_flown"] = json!({ "one_arrives": far.iter().any(|x| x.1 < a.allowed), "bank_deg_and_distance_m": far });
             }
             Ok::<_, InputError>(result)

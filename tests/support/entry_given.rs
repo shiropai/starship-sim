@@ -25,7 +25,8 @@ const CP_HEIGHTS: (f64, usize) = (1_000.0, 150);
 const CP_SPEEDS: (f64, f64, usize) = (1_300.0, 50.0, 135);
 
 /// Air every metre, linear in between (density: in its logarithm), and C_p,max
-/// on a grid. A grid point outside the air data is NaN and an error when used.
+/// on a grid. A grid point outside the air data is NaN and an error when used, but
+/// for the thin air at the top (`thin_air_filled`).
 pub struct Air {
     rows: Vec<[f64; 3]>,
     cp: Vec<f64>,
@@ -44,6 +45,20 @@ fn equilibrium_air() -> EquilibriumAir {
 /// is colder and thinner than the table of hot air reaches.
 const COLD_AIR_CP: f64 = 1_004.7;
 
+/// The air data begin at 0.1 Pa behind the shock. From 108 km up a slow Ship, and from
+/// 141 km up every Ship, has less than that: there the value of the last height that has
+/// one at the same speed is used (method of the given angle, section 9), as the force is
+/// next to nothing. Only the top of a column is filled: where the pressure is too HIGH
+/// for the data a value stays missing and is an error.
+fn thin_air_filled(cp: &[f64]) -> Vec<f64> {
+    let last = |j: usize| (0..CP_HEIGHTS.1).rev().find(|i| cp[i * CP_SPEEDS.2 + j].is_finite());
+    let tops: Vec<Option<usize>> = (0..CP_SPEEDS.2).map(last).collect();
+    cp.iter().enumerate().map(|(k, own)| match tops[k % CP_SPEEDS.2] {
+        Some(top) if k / CP_SPEEDS.2 > top => cp[top * CP_SPEEDS.2 + k % CP_SPEEDS.2],
+        _ => *own,
+    }).collect()
+}
+
 impl Air {
     pub fn new(at: impl Fn(f64) -> Faired + Sync + Send + 'static) -> Self {
         let rows = (0..=TABLE_TOP_M)
@@ -53,7 +68,8 @@ impl Air {
             })
             .collect();
         let mut out = Self { rows, cp: Vec::new(), gas: equilibrium_air(), at: Box::new(at) };
-        out.cp = (0..CP_HEIGHTS.1).flat_map(|i| (0..CP_SPEEDS.2).map(move |j| (i, j))).map(|(i, j)| out.cp_directly(i as f64 * CP_HEIGHTS.0, CP_SPEEDS.0 + j as f64 * CP_SPEEDS.1).unwrap_or(f64::NAN)).collect();
+        let direct: Vec<f64> = (0..CP_HEIGHTS.1).flat_map(|i| (0..CP_SPEEDS.2).map(move |j| (i, j))).map(|(i, j)| out.cp_directly(i as f64 * CP_HEIGHTS.0, CP_SPEEDS.0 + j as f64 * CP_SPEEDS.1).unwrap_or(f64::NAN)).collect();
+        out.cp = thin_air_filled(&direct);
         out
     }
 

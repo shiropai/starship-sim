@@ -296,6 +296,35 @@ fn cp_max_has_a_value_wherever_a_flight_goes() {
     assert!(seen > 10_000 && without.is_empty(), "{} of {seen}:\n{}", without.len(), without.join("\n"));
 }
 
+/// Thin air has a value where the formula has none, dense air outside the data stays an
+/// error. Measured: rho V^2 is under 0.2 Pa wherever a value is filled in. On the
+/// 50 m x 9 m of the lightest Ship (93 t) that is 1/10,000 of its weight, so a wrong
+/// value there could not matter. The last states are those at which flights of batch 5
+/// ended on one machine (place method, section 14).
+#[test]
+fn cp_max_goes_on_into_thin_air_only() {
+    let (mut filled, mut most) = (0, 0.0f64);
+    for h in (0..150).map(|k| f64::from(k) * 1_000.0) {
+        for v in (0..135).map(|k| 1_300.0 + 50.0 * f64::from(k)) {
+            let pressure = air().try_air(h).unwrap().density * v * v;
+            match (air().cp_directly(h, v), air().try_cp_max(h, v)) {
+                (Err(_), Ok(cp)) => {
+                    assert!((1.7..2.0).contains(&cp), "{h} {v}: {cp}");
+                    (filled, most) = (filled + 1, most.max(pressure));
+                }
+                // also where only a neighbour is outside
+                (_, Err(_)) => assert!(pressure > 1e6, "{h} {v}: thin air without a value"),
+                (Ok(own), Ok(grid)) => assert!((grid / own - 1.0).abs() < 1e-12, "{h} {v}"),
+            }
+        }
+    }
+    println!("{filled} grid points filled in, rho V^2 at most {most} Pa");
+    assert!(filled > 0 && most < 0.2, "{filled} {most}");
+    for (h, v) in [(122_022.0, 3_908.0), (130_008.0, 5_492.0), (125_110.0, 4_584.0), (149_500.0, 7_400.0)] {
+        assert!(air().try_cp_max(h, v).is_ok(), "{h} {v}");
+    }
+}
+
 #[test]
 fn reversals_follow_the_paper() {
     // 90 km for 1 km allowed: 4 to the 3.25th power, so four, K = 90^(1/4)

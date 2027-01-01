@@ -7,7 +7,9 @@ flights of before, and number 192 of batch 6 is listed, not judged.
     python3 tools/c136_repair_compare.py --check                             made-up flights
 
 A flight that never met the border and is not the same bit for bit is an error of the
-program: the comparison is refused.
+program: the comparison is refused. What could have been reached is worked out after the
+flight and was repaired as well (C136_place_method.md, section 14): it is compared apart,
+with every verdict that is another one now.
 """
 import json
 import math
@@ -21,6 +23,8 @@ ONLY_FOR = '修正後比較用：第五批的判定不變'
 BATCH, FLIGHTS = 7, 1161
 STUCK = ('new: no fix from 81.4 to 21.3 km', 192)
 USUAL = 5.05
+# worked out after the flight: what it could have reached
+REACH = {'reach_m', 'gap_m', 'within_reach', 'reach_without_reversals_m', 'within_reach_without_reversals', 'reach_flown_m', 'reach_flown_without_trim_m', 'gap_flown_m', 'within_reach_flown', 'steady_flights', 'steady_flights_flown'}
 LARGEST = 5
 
 
@@ -70,13 +74,21 @@ def borders(row):
     return out
 
 
+def reach(old, new, both):
+    """The flights whose verdict on what could be reached is another one now."""
+    of = lambda row: row['result']['within_reach_flown']
+    other = [k for k in both if of(old[k]) != of(new[k])]
+    return {'same_verdict': len(both) - len(other), 'another_verdict': [{'set': k[0], 'number': k[1], 'before': of(old[k]), 'after': of(new[k]), 'arrives_after': arrived(new[k])} for k in other]}
+
+
 def compare(old_path, new_path, flights=FLIGHTS):
     (old_head, old), (head, new) = read(old_path), read(new_path)
     need(head['batch'] == BATCH and head['only_for'] == ONLY_FOR and old_head['batch'] == 5, 'not batch 5 and the flights for the comparison')
     need(all(old_head[k] == head[k] for k in ('rustc', 'inertia_sha256', 'check_cases_sha256')), 'another compiler or other tables')
     need(len(new) == flights and set(new) == set(old) | {STUCK} and STUCK not in old, 'not the same flights')
     name = lambda k: {'set': k[0], 'number': k[1]}
-    plain = lambda row: json.dumps({k: v for k, v in row.items() if k != 'border'}, sort_keys=True)
+    flight = lambda row: {**{k: v for k, v in row.items() if k != 'border'}, 'result': {k: v for k, v in row['result'].items() if k not in REACH}}
+    plain = lambda row: json.dumps(flight(row), sort_keys=True)
     met = lambda k: new[k]['border']['below_at_mach_5_or_more']
     ok = [k for k in sorted(old) if 'error' not in old[k] and 'error' not in new[k]]
     same = [k for k in ok if plain(old[k]) == plain(new[k])]
@@ -92,6 +104,7 @@ def compare(old_path, new_path, flights=FLIGHTS):
         'before': {'commit': old_head['commit'], 'flights': len(old)}, 'after': {'commit': head['commit'], 'flights': len(new)},
         'same_bit_for_bit': len(same), 'met_no_border': sum(met(k) == 0 for k in new), 'met_the_border_and_same': sum(met(k) > 0 for k in same),
         'changed': [{**name(k), **change(old[k], new[k])} for k in other],
+        'reach': reach(old, new, ok),
         'an_error_in_one_of_them': [{**name(k), 'before': old[k].get('error'), 'after': new[k].get('error'), 'arrives_after': None if 'error' in new[k] else arrived(new[k])} for k in sorted(old) if 'error' in old[k] or 'error' in new[k]],
         'number_192': {**name(STUCK), **{k: new[STUCK].get(k) for k in ('result', 'error', 'border')}},
         'most_parts_of_a_step': {str(n): parts.count(n) for n in sorted(set(parts))},
@@ -111,8 +124,9 @@ def check():
         row = lambda x: {'result': end(x), 'along': {'peak_aerodynamic_acceleration_m_s2': 20.0 + x, 'peak_dynamic_pressure_Pa': 5e3}}
         one = lambda b, x: {'back_above': b, **end(x), 'peak_barrel_heat_flux_W_m2': 1e5 + x, 'peak_aerodynamic_acceleration_m_s2': 20.0 - x}
         border = lambda met: {'border': {'below_at_mach_5_or_more': met, 'most_parts_of_a_step': 3 if met else 1, 'other_borders': [one(5.025, 1.0), one(5.05, 3.0), one(5.1, 7.0)] if met else None}}
+        judged = lambda r, verdict: {**r, 'result': {**r['result'], 'within_reach_flown': verdict}}
         before = {('s', 0): row(1.0), ('s', 1): row(2.0), ('s', 2): {'error': 'cp_max'}, ('s', 3): row(4.0)}
-        after = {('s', 0): {**row(1.0), **border(0)}, ('s', 1): {**row(12.0), **border(5)}, ('s', 2): {**row(3.0), **border(0)}, ('s', 3): {**row(4.0), **border(2)}, STUCK: {**row(5.0), **border(9)}}
+        after = {('s', 0): {**judged(row(1.0), 'border'), **border(0)}, ('s', 1): {**row(12.0), **border(5)}, ('s', 2): {**row(3.0), **border(0)}, ('s', 3): {**row(4.0), **border(2)}, STUCK: {**row(5.0), **border(9)}}
 
         def write(name, head, rows):
             (tmp / name).write_text(''.join(json.dumps(x) + '\n' for x in [{**common, 'commit': commit, **head}, *({'set': s, 'number': n, 'seconds': 0, 'rows': r} for (s, n), r in rows.items())]))
@@ -122,6 +136,7 @@ def check():
         out = compare(old, new, 5)
         assert (out['same_bit_for_bit'], out['met_no_border'], out['met_the_border_and_same'], out['most_parts_of_a_step']) == (2, 2, 1, {'1': 2, '3': 3})
         assert [(c['number'], c['end_moves_m'], c['arrives'], c['peak_acceleration_changes_by_m_s2']) for c in out['changed']] == [(1, 10.0, [True, False], 10.0)]
+        assert out['reach'] == {'same_verdict': 2, 'another_verdict': [{'set': 's', 'number': 0, 'before': 'yes', 'after': 'border', 'arrives_after': True}]}
         assert [(e['number'], e['before'], e['after'], e['arrives_after']) for e in out['an_error_in_one_of_them']] == [(2, 'cp_max', None, True)]
         assert out['number_192']['result']['distance_m'] == 5.0
         others = out['other_borders_against_5_05']

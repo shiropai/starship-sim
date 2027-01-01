@@ -5,12 +5,14 @@
 
 use super::entry_c50::GUIDANCE_PERIOD;
 use super::entry_closed_nav::{Knot, Navigation, Navigator, Off};
+use super::entry_closed_past::{try_error, Past};
 use super::entry_closed_reserve::{try_bank, Clocks, Left, Log, Parts, Point, Reserve, Start, CORNERS, WAIT};
 use super::entry_closed_trim as trim;
 use super::entry_given_flight::{pieces, Lateral, Order, Turn as Place, MOST_RATIO};
 use nalgebra::Vector3;
 use starship_core::check::InputError;
 use starship_core::determinism::SplitMix64;
+use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{ellipsoid_height, track_length, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::AnyAngle;
 use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Reading};
@@ -294,6 +296,8 @@ pub struct Given<P> {
     /// The attitude and the plan of the angle of attack that the guidance asks for.
     pub ordered: P,
     pub error: AttitudeError,
+    /// Real speed at the beginning of the cycle [m/s].
+    pub speed: f64,
 }
 
 /// The real Ship between two cycles: state, attitude, height [m], track flown [m]
@@ -399,6 +403,14 @@ struct Memory {
 /// 2): distances along it do not depend on where the target is.
 pub fn try_onward(s: &State3) -> Result<Corridor, InputError> {
     Corridor::try_new(&s.r, &(s.r + s.v))
+}
+
+/// Two ends along the corridor [m], nearer first. `Corridor::along` goes from minus
+/// half to plus half of the circle; a Ship never lands behind the place where it
+/// entered, so an end there went more than half way around.
+pub fn nearer_first(ends: [f64; 2]) -> [f64; 2] {
+    let [a, b] = ends.map(|x| if x < 0.0 { x + core::f64::consts::TAU * WGS84_A } else { x });
+    [a.min(b), a.max(b)]
 }
 
 impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
@@ -717,8 +729,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     /// each of them needs, nearer first [m].
     fn try_reach(&self, m: &T, allowed: f64) -> Result<[f64; 2], InputError> {
         let far = |sigma: f64| self.try_steady(m, sigma, allowed).map(|p| self.carried(&p));
-        let (upright, sideways) = (far(0.0)?, far(self.side * core::f64::consts::FRAC_PI_2)?);
-        Ok([upright.min(sideways), upright.max(sideways)])
+        Ok(nearer_first([far(0.0)?, far(self.side * core::f64::consts::FRAC_PI_2)?]))
     }
 
     /// The flight at one size of the bank with its reversals.
@@ -735,12 +746,10 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     /// Before the first cycle the Ship may take any bank: it had time to.
-    /// The real coefficients at one `bank` [rad], flown with the attitude `errors` of
-    /// a flight, one for each cycle, the last one from then on; reversals after the
-    /// rule of the guidance, planned with everything known (ruling 127, section 2).
+    /// The real coefficients at one `bank` [rad], flown with the attitude errors of
+    /// a flight that is over (`past`, see `try_error`); reversals after the rule of the guidance, planned with everything known (ruling 127, section 2).
     /// `by`: trim [deg] as soon as the Ship is at the angle under Mach 5.
-    pub fn try_steady_flown(&self, bank: f64, by: f64, errors: &[AttitudeError], allowed: f64) -> Result<State3, InputError> {
-        let last = *errors.last().ok_or(InputError::OutOfDomain("no errors"))?;
+    pub fn try_steady_flown(&self, bank: f64, by: f64, past: &[Past], allowed: f64) -> Result<State3, InputError> {
         let m = &self.truth;
         let planner = Planner { motion: m, corridor: &self.corridor, most: MOST_RATIO };
         let mut ship = self.try_ship(self.side * bank)?;
@@ -759,7 +768,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 (side, free) = (-side, at + m.try_turn_time(2.0 * bank)?);
                 plan = Reversals { left: plan.left.saturating_sub(1), ..plan };
             }
-            let given = Given { order: Order { before: sigma, turn: turn.map(|x| x - t) }, ordered, error: errors.get(cycle_number as usize).copied().unwrap_or(last) };
+            let speed = ship.s.v.norm();
+            let given = Given { order: Order { before: sigma, turn: turn.map(|x| x - t) }, ordered, error: try_error(past, cycle_number as usize, speed)?, speed };
             if let Some((state, _)) = self.try_cycle(&mut ship, t, &given, self.steps, &mut Vec::new(), &mut ())? {
                 return Ok(state);
             }
@@ -768,10 +778,9 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     /// Nearest and farthest along the corridor [m] of `try_steady_flown`.
-    pub fn try_reach_flown(&self, by: f64, errors: &[AttitudeError], allowed: f64) -> Result<[f64; 2], InputError> {
-        let far = |bank: f64| self.try_steady_flown(bank, by, errors, allowed).map(|s| self.corridor.along(&s.r));
-        let (upright, sideways) = (far(0.0)?, far(core::f64::consts::FRAC_PI_2)?);
-        Ok([upright.min(sideways), upright.max(sideways)])
+    pub fn try_reach_flown(&self, by: f64, past: &[Past], allowed: f64) -> Result<[f64; 2], InputError> {
+        let far = |bank: f64| self.try_steady_flown(bank, by, past, allowed).map(|s| self.corridor.along(&s.r));
+        Ok(nearer_first([far(0.0)?, far(core::f64::consts::FRAC_PI_2)?]))
     }
 
     fn try_first(&self, m: &T) -> Result<(BankCommand, FlipPoint), InputError> {
@@ -783,8 +792,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
 
     pub fn try_reach_of_truth(&self) -> Result<[f64; 2], InputError> {
         let far = |sigma: f64| self.truth.try_predict(&self.start, self.truth.try_start(&self.start, sigma)?, 0.0).map(|p| self.carried(&p));
-        let (upright, sideways) = (far(0.0)?, far(self.side * core::f64::consts::FRAC_PI_2)?);
-        Ok([upright.min(sideways), upright.max(sideways)])
+        Ok(nearer_first([far(0.0)?, far(self.side * core::f64::consts::FRAC_PI_2)?]))
     }
 
     /// With the true coefficients and one `bank` [rad] down to Mach 5: the state there,
@@ -889,7 +897,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let first_motion = (self.onboard)(Learned::NONE);
         let (mut first, flip) = self.try_first(&first_motion)?;
         let mut reach_truth = self.try_reach_of_truth()?;
-        let reach_without_reversals = [first.reach, reach_truth];
+        let reach_without_reversals = [nearer_first(first.reach), reach_truth];
         let allowed = flip.state.v.norm() * GUIDANCE_PERIOD;
         let plan = Reversals::try_new(self.corridor.crossrange(&flip.state.r), allowed, MOST_RATIO)?;
         let plan = if self.lateral == Lateral::NeverReverse { Reversals { left: 0, ..plan } } else { plan };
@@ -954,9 +962,10 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, self.learning.used(learned))?,
             };
             memory = next;
-            given.push(Given { order, ordered, error });
+            let one = Given { order, ordered, error, speed: s.v.norm() };
+            given.push(one);
             let mut knots = vec![here];
-            if let Some((state, t)) = self.try_cycle(&mut ship, t0, &Given { order, ordered, error }, self.steps, &mut knots, watch)? {
+            if let Some((state, t)) = self.try_cycle(&mut ship, t0, &one, self.steps, &mut knots, watch)? {
                 return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, reserve: memory.reserve[0].clone(), reserve_for_the_change: memory.reserve[1].clone(), reserve_before_learning: memory.reserve[2].clone(), trim: memory.trim, draws: draws.clone() });
             }
             if let Some(nav) = &mut navigator {
@@ -983,7 +992,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     /// the state and the time there.
     /// The end of every step goes to `knots`.
     fn try_cycle(&self, ship: &mut Ship<T::Pose>, t0: f64, given: &Given<T::Pose>, steps: u32, knots: &mut Vec<Knot>, watch: &mut dyn Watch) -> Result<Option<(State3, f64)>, InputError> {
-        let Given { order, ordered, error } = *given;
+        let Given { order, ordered, error, .. } = *given;
         // the orders go to the real Ship; on which side of Mach 5 it is, is its own
         ship.pose = self.truth.take(ship.pose, ordered);
         watch.ordered(t0, order.before);

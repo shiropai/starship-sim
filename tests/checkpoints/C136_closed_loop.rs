@@ -58,6 +58,8 @@ mod entry_closed_causes;
 mod entry_closed_flight;
 #[path = "../support/entry_closed_moment.rs"]
 mod entry_closed_moment;
+#[path = "../support/entry_closed_past.rs"]
+mod entry_closed_past;
 #[path = "../support/entry_closed_reserve.rs"]
 mod entry_closed_reserve;
 #[path = "../support/entry_closed_trim.rs"]
@@ -75,7 +77,8 @@ mod entry_given_moment;
 
 use entry_c50::{ENV, GUIDANCE_PERIOD};
 use entry_closed_cases::{by_angle, by_mach, Case, ClosedWorld, Density, Errors, FILTER, FILTERED, JUDGED, LIMITS, PLANNING};
-use entry_closed_flight::{try_onward, Begin, Arrival, Draws, Drift, Goal, Last, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch, LAST};
+use entry_closed_past::{try_error, Past};
+use entry_closed_flight::{try_onward, Begin, Arrival, Draws, Drift, Goal, Last, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch, nearer_first, LAST};
 use entry_closed_nav::{angles_of, body_axes, fastest, Knot, Navigation, Navigator, Outage};
 use entry_closed_moment::{rates, turning_moment};
 use entry_given_flight::{Lateral, Version, MOST_RATIO, STEPS};
@@ -596,14 +599,61 @@ fn the_reach_with_errors_is_the_old_one_without() {
     let c = w.development()[704].clone();
     w.with_mission(&c, |m| {
         let a = m.try_fly(&mut ()).unwrap();
-        let none = m.try_reach_flown(0.0, &[AttitudeError::default()], a.allowed).unwrap();
-        let some = m.try_reach_flown(0.0, &[AttitudeError { alpha: 1.0, bank: 0.0 }], a.allowed).unwrap();
+        let none = m.try_reach_flown(0.0, &[Past { speed: 0.0, error: AttitudeError::default() }], a.allowed).unwrap();
+        let some = m.try_reach_flown(0.0, &[Past { speed: 0.0, error: AttitudeError { alpha: 1.0, bank: 0.0 } }], a.allowed).unwrap();
         println!("old {:?}, flown {none:?}, with 1 deg {some:?}, allowed {}", a.reach_truth, a.allowed);
         for i in 0..2 {
             assert!((none[i] - a.reach_truth[i]).abs() < 0.1 * a.allowed);
         }
         assert!((some[1] - none[1]).abs() > a.allowed);
     }).unwrap();
+}
+
+/// The rule of `try_error` on a flight made up by hand: faster for one cycle, slower
+/// from then on.
+#[test]
+fn an_error_never_comes_from_a_slower_part_of_the_flight() {
+    let past: Vec<Past> = [100.0, 110.0, 90.0, 50.0, 10.0].iter().zip(0..).map(|(speed, i)| Past { speed: *speed, error: AttitudeError { alpha: f64::from(i), bank: 0.0 } }).collect();
+    let taken = |cycle: usize, speed: f64| try_error(&past, cycle, speed).unwrap().alpha;
+    // as fast or slower at the same time: the same cycle
+    assert_eq!([taken(0, 100.0), taken(1, 110.0), taken(2, 80.0), taken(4, 10.0)], [0.0, 1.0, 2.0, 4.0]);
+    // still faster than the flight was then: the last one that was as fast
+    assert_eq!([taken(3, 90.0), taken(4, 90.1), taken(4, 50.0), taken(99, 20.0)], [2.0, 1.0, 3.0, 3.0]);
+    // longer than the flight; and faster than all of it
+    assert_eq!([taken(99, 5.0), taken(99, 200.0), taken(0, 200.0)], [4.0, 1.0, 0.0]);
+    assert!(try_error(&[], 0, 1.0).is_err());
+}
+
+/// Number 2,051 of batch 5 ended without a value of cp_max on one machine and not on
+/// the other: what could be reached hung on the bank errors of the vertical end, which
+/// say nothing. Other values there may not move it by more than the allowed distance.
+#[test]
+fn what_can_be_reached_does_not_hang_on_the_vertical_end() {
+    let all = entry_closed_border::flights(world());
+    let (_, c) = all.iter().find(|(_, c)| c.number == 2_051).unwrap();
+    world().with_mission(c, |m| {
+        let mut given = Vec::new();
+        let a = m.try_fly_given(&mut (), &mut Draws::new(m.seed, false), &m.sensors, &mut given).unwrap();
+        let with = |turned: f64| -> Vec<Past> {
+            given.iter().map(|g| Past { speed: g.speed, error: if g.error.bank.abs() > 5f64.to_radians() { AttitudeError { bank: turned, ..g.error } } else { g.error } }).collect()
+        };
+        let ends = [0.0, 1.5, -1.5].map(|turned| m.try_reach_flown(0.0, &with(turned), a.allowed).unwrap());
+        let without = m.try_reach_flown(0.0, &[Past { speed: 0.0, error: AttitudeError::default() }], a.allowed).unwrap();
+        println!("{ends:?}, without an error {without:?}, truth {:?}, allowed {}", a.reach_truth, a.allowed);
+        assert!(given.iter().filter(|g| g.error.bank.abs() > 5f64.to_radians()).all(|g| g.speed < 300.0));
+        for end in &ends[1..] {
+            assert!((0..2).all(|i| (end[i] - ends[0][i]).abs() < a.allowed), "{ends:?}");
+        }
+    }).unwrap();
+}
+
+/// More than half way around the Earth is the farther end, not one behind the start.
+#[test]
+fn an_end_beyond_the_other_side_of_the_earth_is_the_farther_one() {
+    let around = core::f64::consts::TAU * starship_core::env::earth::WGS84_A;
+    assert_eq!(nearer_first([7.0e6, 5.0e6]), [5.0e6, 7.0e6]);
+    assert_eq!(nearer_first([-16.9e6, 6.1e6]), [6.1e6, around - 16.9e6]);
+    assert_eq!(nearer_first([0.0, 20.0e6]), [0.0, 20.0e6]);
 }
 
 /// Ruling 127, section 5 item 3 and section 6.
