@@ -1088,6 +1088,13 @@ raptor:
       sources: [ S3a ]
       note: "275 tf for the vacuum variant (RVac 3), up from 258 tf (S3a, the SpaceX 2026-05-12 V3 update). Wikipedia S3 (no longer cited here, unofficial; D-84) lists it on the Raptor 3 row as '(vacuum)'; it is NOT the sea-level engine's vacuum thrust."
       kind: physical
+    height:
+      value: 4.4
+      unit: m
+      status: sourced
+      sources: [ S15 ]
+      kind: physical
+      note: "S15 'Raptor vacuum (RVAC)' tab: 'HEIGHT 4.4 m / 14.4 ft' (275 tf engine = RVac 3; data/reference/raptor_exterior/sources.yaml rvac3_height). Exterior model only (C122)."
     exit_diameter:
       value: 2.3
       unit: m

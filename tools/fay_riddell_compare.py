@@ -12,6 +12,10 @@ Sutton–Graves: q = K √(p_s/R_n) (h_s − h_w), K = 0.1113 kg/(s·m^1.5·atm^
 for air (NASA TR R-376, Table II, computer result). Fay–Riddell (equilibrium,
 Le = 1): q = 0.763 Pr^−0.6 (ρ_w μ_w)^0.1 (ρ_s μ_s)^0.4 √(du/dx) (h_s − h_w),
 Newtonian du/dx = (1/R_n) √(2 (p_s − p∞)/ρ_s), Pr evaluated at the wall.
+Enthalpies in the report count from 0 K, as in tools/equilibrium_air_table.py:
+CEA's zero is the elements at 298.15 K, so H(298.15) − H(0) is added (CODATA key
+values, N2 8.670, O2 8.683, Ar 6.197 kJ/mol). The heat fluxes hold differences of
+enthalpy only and do not depend on the zero.
 The comparison is informational (spec C17: differences go into a report).
 """
 import json
@@ -25,6 +29,9 @@ K_AIR = 0.1113
 ATM = 101325.0
 RN = 1.0
 TW = 1000.0
+MOLES = np.array([0.78084, 0.209476, 0.00934])
+MOLAR_MASS = np.array([28.0134, 31.9988, 39.948]) / 1e3  # kg/mol, US1976 table 3
+H298 = float(MOLES @ np.array([8670.0, 8683.0, 6197.0]) / (MOLES @ MOLAR_MASS))  # J/kg
 
 rows = {}
 for line in open("data/reference/us1976_table1.yaml"):
@@ -36,7 +43,7 @@ reac = cea.Mixture(["N2", "O2", "Ar"])
 prod = cea.Mixture(["N2", "O2", "Ar"], products_from_reactants=True)
 solver = cea.EqSolver(prod, reactants=reac, transport=True)
 sol = cea.EqSolution(solver)
-W = reac.moles_to_weights(np.array([0.78084, 0.209476, 0.00934]))
+W = reac.moles_to_weights(MOLES)
 
 
 class St:
@@ -86,9 +93,9 @@ for z in (60000, 70000, 80000):
         dudx = (2.0 * (ps - p1) / st.rho) ** 0.5 / RN
         q_fr = 0.763 * pr_w ** -0.6 * (wl.rho * wl.mu) ** 0.1 * (st.rho * st.mu) ** 0.4 * dudx ** 0.5 * (hs - wl.h)
         q_sg = K_AIR * (ps / ATM / RN) ** 0.5 * (hs - wl.h)
-        cases.append({"altitude_m": z, "velocity_m_s": u1, "p_stag_pa": ps, "T_stag_K": st.T, "h_stag_J_kg": hs, "h_wall_J_kg": wl.h,
+        cases.append({"altitude_m": z, "velocity_m_s": u1, "p_stag_pa": ps, "T_stag_K": st.T, "h_stag_J_kg": hs + H298, "h_wall_J_kg": wl.h + H298,
                       "q_sutton_graves_W_m2": q_sg, "q_fay_riddell_W_m2": q_fr, "ratio_sg_over_fr": q_sg / q_fr})
         print(z, u1, f"Ts {st.T:.0f} K  Pr_w {pr_w:.3f}  SG {q_sg/1e4:.1f} W/cm2  FR {q_fr/1e4:.1f} W/cm2  ratio {q_sg/q_fr:.3f}")
 
 json.dump({"generator": "tools/fay_riddell_compare.py", "nose_radius_m": RN, "wall_temperature_K": TW,
-           "k_air": K_AIR, "cases": cases}, open(sys.argv[1], "w"), indent=1)
+           "k_air": K_AIR, "enthalpy_zero_K": 0.0, "cases": cases}, open(sys.argv[1], "w"), indent=1)

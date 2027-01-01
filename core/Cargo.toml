@@ -522,6 +522,10 @@ name = "C132_li900_keff"
 path = "../tests/checkpoints/C132_li900_keff.rs"
 
 [[test]]
+name = "C132_li900_two_sources"
+path = "../tests/checkpoints/C132_li900_two_sources.rs"
+
+[[test]]
 name = "C132_sts1_bp1801"
 path = "../tests/checkpoints/C132_sts1_bp1801.rs"
 

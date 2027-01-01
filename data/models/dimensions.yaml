@@ -53,6 +53,7 @@ dimensions:
   rvac3.area_ratio: { value: 107.7350270, unit: "1", from: raptor.rvac3.area_ratio }
   ship.height: { value: 52.0, unit: m, from: ship.height_block3 }
   raptor3.height: { value: 2.9, unit: m, from: raptor.raptor3.height }
+  rvac3.height: { value: 4.4, unit: m, from: raptor.rvac3.height }
   tower.top_above_booster_top:
     value: 14.1
     unit: m

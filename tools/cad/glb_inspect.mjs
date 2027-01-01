@@ -77,6 +77,29 @@ function local(node) {
   ];
 }
 
+/**
+ * World positions [m] of the vertices of every named node that has a mesh:
+ * name -> [[x, y, z], …].
+ */
+export function nodePoints(bytes) {
+  const { json: g, bin } = parseGlb(bytes);
+  const out = {};
+  const visit = (ni, parent) => {
+    const node = g.nodes[ni];
+    const m = mul(parent, local(node));
+    if (node.mesh !== undefined && node.name) {
+      out[node.name] = g.meshes[node.mesh].primitives.flatMap((prim) => {
+        const p = accessor(g, bin, prim.attributes.POSITION).data;
+        return Array.from({ length: p.length / 3 }, (_, k) => [0, 1, 2].map((c) => m[c] * p[3 * k] + m[4 + c] * p[3 * k + 1] + m[8 + c] * p[3 * k + 2] + m[12 + c]));
+      });
+    }
+    for (const c of node.children ?? []) visit(c, m);
+  };
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  for (const ni of g.scenes?.[g.scene ?? 0]?.nodes ?? []) visit(ni, I);
+  return out;
+}
+
 export function inspectGlb(bytes) {
   const { json: g, bin } = parseGlb(bytes);
   const min = [Infinity, Infinity, Infinity];

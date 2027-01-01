@@ -162,20 +162,20 @@ describe('guard on protected files', () => {
 
   it('stops a test file whose name does not say so', () => {
     git('checkout', '-q', 'main');
-    put('core/src/gnc/mod.rs', '#[cfg(test)]\n#[allow(dead_code)]\nmod c113_unchecked;\n#[cfg(test)] #[path = "../far.rs"] mod f;\n#[path = "../near.rs"] // here\n#[cfg(test)]\nmod n;\n#[cfg(not(test))]\nmod real;\n');
-    for (const f of ['gnc/c113_unchecked', 'far', 'near', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.03);\n}\n');
+    put('core/src/gnc/mod.rs', '#[cfg(test)]\n#[allow(dead_code)]\nmod c113_unchecked;\n#[cfg(test)] #[path = "../far.rs"] mod f;\n#[path = "../near.rs"] // here\n#[cfg(test)]\nmod n;\n// path = "../no.rs"\n#[allow(dead_code)] /* path = "../no.rs" */\n#[path = r"../raw.rs"]\n#[cfg(test)]\nmod r;\n#[cfg(test)]\n#[path = r#"../hash.rs"#]\nmod h;\n#[cfg(test)]\n#[path = "../\\x65sc.rs"]\nmod e;\n#[cfg(not(test))]\nmod real;\n');
+    for (const f of ['gnc/c113_unchecked', 'far', 'near', 'raw', 'hash', 'esc', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.03);\n}\n');
     commit();
     git('checkout', '-qB', 'work');
-    for (const f of ['gnc/c113_unchecked', 'far', 'near', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.3);\n}\n');
+    for (const f of ['gnc/c113_unchecked', 'far', 'near', 'raw', 'hash', 'esc', 'gnc/real', 'gnc/c113_unchecked/part']) put(`core/src/${f}.rs`, 'fn a() {\n    assert!(x < 0.3);\n}\n');
     commit();
-    expect(open()).toEqual(['core/src/far.rs', 'core/src/gnc/c113_unchecked.rs', 'core/src/gnc/c113_unchecked/part.rs', 'core/src/near.rs']);
+    expect(open()).toEqual(['esc', 'far', 'gnc/c113_unchecked', 'gnc/c113_unchecked/part', 'hash', 'near', 'raw'].map((f) => `core/src/${f}.rs`));
   });
 
   it('protects every script that CI judges with, and the lock files', () => {
     const ci = readFileSync(fileURLToPath(new URL('../../.github/workflows/ci.yml', import.meta.url)), 'utf8');
     const used = [...new Set(ci.match(/tools\/[\w/]+\.(py|mjs)/g))];
-    // These only build a model; compare_json.py and validate.mjs judge it.
-    const builders = ['super_heavy', 'ship', 'raptor', 'tower'].map((m) => `tools/models/${m}.py`);
+    // These only build a model; compare_json.py, compare_glb.mjs and validate.mjs judge it.
+    const builders = [...['super_heavy', 'ship', 'raptor', 'tower', 'raptor_exterior', 'materials'].map((m) => `tools/models/${m}.py`), 'tools/blender/finish.py'];
     expect(used.filter((p) => !isProtected(p)).sort()).toEqual(builders.sort());
     for (const p of ['vite.config.ts', 'package-lock.json', 'Cargo.lock', 'core/Cargo.lock']) expect(isProtected(p), p).toBe(true);
   });
