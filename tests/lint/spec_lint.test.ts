@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain .mjs tool without type declarations
-import { RULES, checkSchedule, checkTicks, lintSpec } from '../../tools/spec_lint.mjs';
+import { RULES, checkSchedule, checkTicks, lintSpec, TICKED_BEFORE } from '../../tools/spec_lint.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const spec = readFileSync(root + 'docs/SPEC.md', 'utf8');
@@ -83,19 +83,35 @@ describe('§16.9 schedule graph (ruling 22; supervisor on rev 347)', () => {
     expect(checkTicks(spec, checkpoints)).toEqual([]);
   });
 
-  it('catches a tick before the one it depends on, also in the real files', () => {
-    const marks = (...m: string[]) => m.map((s, i) => `| C0${i + 1} | x | ${s} | t | n |`).join('\n');
-    expect(checkTicks(sched(ok), marks('✅ 2026-12-05', '✅（含類比數據）', '進行中'))).toEqual([]);
-    expect(checkTicks(sched(ok), marks('✅', '進行中', '✅'))).toEqual(['C03 is ticked but depends on C02, which is 「進行中」']);
-    expect(checkTicks(sched(ok), marks('只報告', '✅')).join()).toMatch(/C02 .* C01, which is 「只報告」/);
-    expect(checkTicks(sched('| C01 | P1 | a | C02 |'), marks('✅')).join()).toMatch(/「missing」/);
-    // only the row of the dependency can let an id pass, and only the one it names
-    const lets = sched('| C01 | P1 | a，不擋 C02 | 無 |\n| C02 | P1 | b | C01 |\n| C03 | P1 | c | C01 |');
-    expect(checkTicks(lets, marks('進行中', '✅', '✅'))).toEqual(['C03 is ticked but depends on C01, which is 「進行中」']);
-    expect(checkTicks(spec.replace('不擋 C112', ''), checkpoints)).toEqual(['C112 is ticked but depends on C105, which is 「進行中」']);
-    // the tick that was taken back in review 2027-01-02-a
+  const marks = (...m: string[]) => m.map((x, i) => `| C0${i + 1} | x | ${x} | t | n |`).join('\n');
+
+  it('catches a tick before the one it depends on', () => {
+    const check = (rows: string, m: string) => checkTicks(sched(rows), m, []);
+    expect(check(ok, marks('✅ 2026-12-05', '✅（含類比數據）', '進行中'))).toEqual([]);
+    expect(check(ok, marks('✅', '進行中', '✅'))).toEqual(['C03 is ticked but depends on C02, which is 「進行中」']);
+    expect(check(ok, marks('只報告', '✅')).join()).toMatch(/C02 .* C01, which is 「只報告」/);
+    expect(check('| C01 | P1 | a | C02 |', marks('✅')).join()).toMatch(/「missing」/);
+  });
+
+  it('catches the tick that was taken back in review 2027-01-02-a, whatever the specification says', () => {
     const early = checkpoints.replace(/^(\| C122 \|[^|]*\|)[^|]*/m, '$1 ✅ ');
-    expect(early).not.toBe(checkpoints);
-    expect(checkTicks(spec, early).join()).toMatch(/C122 is ticked but depends on C64/);
+    const open = early.replace(/^(\| C64 \|[^|]*\|)[^|]*/m, '$1 進行中 ');
+    const says = spec.replace(/^\| C64 \| M1 \| P1 \| /m, '$&不擋 C122；');
+    expect(says).not.toBe(spec);
+    for (const text of [spec, says]) expect(checkTicks(text, open).join()).toMatch(/C122 is ticked but depends on C64/);
+  });
+
+  it('an exception needs a review that names both ids, and goes when it is not needed', () => {
+    const [rows, m] = [sched('| C01 | P1 | a | 無 |\n| C02 | P1 | b | C01 |\n| C03 | P1 | c | C01 |'), marks('進行中', '✅', '進行中')];
+    const review = 'docs/reviews/x.md';
+    const check = (x: object, text: string | undefined, status = m) => checkTicks(rows, status, [{ id: 'C02', before: 'C01', review, ...x }], () => text);
+    expect(check({}, 'C01 與 C02')).toEqual([]);
+    expect(check({}, undefined).join()).toMatch(/no review/);
+    expect(check({ review: 'docs/findings/x.md' }, 'C01 C02').join()).toMatch(/no review/);
+    expect(check({}, 'C02 與 C011').join()).toMatch(/does not name C01/);
+    expect(check({}, 'C01 C02', marks('✅', '✅', '✅'))).toEqual(['exception C02 before C01 is not needed; take it out']);
+    expect(check({}, 'C01 C02', marks('進行中', '✅', '✅'))).toEqual(['C03 is ticked but depends on C01, which is 「進行中」']);
+    expect(checkTicks(spec, checkpoints, []).join()).toMatch(/C112 is ticked but depends on C105/);
+    expect(checkTicks(spec, checkpoints, [{ ...TICKED_BEFORE[0], review: 'docs/reviews/none.md' }]).join()).toMatch(/no review/);
   });
 });

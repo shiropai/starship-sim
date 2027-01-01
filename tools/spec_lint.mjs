@@ -98,8 +98,6 @@ export function scheduleRows(text) {
       priority: cells[pi],
       deps: cells[di] === '無' ? [] : [...cells[di].matchAll(/C\d+/g)].map((x) => x[0]),
       depsRaw: cells[di],
-      // 「不擋 C112」 in the row of C105: a review let C112 be ticked before it
-      letsPass: [...l.matchAll(/不擋 (C\d{2,3})/g)].map((x) => x[1]),
     });
   }
   return rows;
@@ -172,18 +170,37 @@ export function checkStatus(specText, checkpointsText) {
   return errs;
 }
 
-// Ticks go in the order of the dependencies (spec §13 item 5; review 2027-01-02-a,
-// section 3): everything in the 依賴 column of a ticked id is ticked too. The column of
-// a 併入 row names its owner instead. The one way past it is written in the row of the
-// dependency itself: 「不擋 Cxx」, with the review that said so.
-export function checkTicks(specText, checkpointsText) {
+// Ticks go in the order of the dependencies (spec §13 item 5; reviews 2027-01-02-a,
+// section 3, and -b, section 4): everything in the 依賴 column of a ticked id is ticked
+// too. The column of a 併入 row names its owner instead. The only way past it is a line
+// here, with the review that confirmed it; nothing written in the specification counts.
+// A line goes as soon as it is no longer needed.
+export const TICKED_BEFORE = [
+  { id: 'C112', before: 'C105', review: 'docs/reviews/test-review-2027-01-02-b-c63-c64.md' },
+];
+
+function readReview(path) {
+  const file = fileURLToPath(new URL(`../${path}`, import.meta.url));
+  return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
+}
+
+function exceptionErrors({ id, before, review }, text) {
+  if (!review.startsWith('docs/reviews/') || text === undefined) return [`exception ${id} before ${before}: no review ${review}`];
+  return [id, before].filter((x) => !new RegExp(`${x}(?!\\d)`).test(text)).map((x) => `exception ${id} before ${before}: ${review} does not name ${x}`);
+}
+
+export function checkTicks(specText, checkpointsText, exceptions = TICKED_BEFORE, read = readReview) {
   const status = statuses(checkpointsText);
   const ticked = (id) => status.get(id)?.startsWith('✅') ?? false;
-  const rows = scheduleRows(specText);
-  const lets = new Set(rows.flatMap((r) => r.letsPass.map((id) => `${r.id} ${id}`)));
-  return rows
+  const early = scheduleRows(specText)
     .filter((r) => r.priority !== '併入' && ticked(r.id))
-    .flatMap((r) => r.deps.filter((d) => !ticked(d) && !lets.has(`${d} ${r.id}`)).map((d) => `${r.id} is ticked but depends on ${d}, which is 「${status.get(d) ?? 'missing'}」`));
+    .flatMap((r) => r.deps.filter((d) => !ticked(d)).map((before) => ({ id: r.id, before })));
+  const same = (a) => (b) => a.id === b.id && a.before === b.before;
+  return [
+    ...early.filter((e) => !exceptions.some(same(e))).map((e) => `${e.id} is ticked but depends on ${e.before}, which is 「${status.get(e.before) ?? 'missing'}」`),
+    ...exceptions.filter((x) => !early.some(same(x))).map((x) => `exception ${x.id} before ${x.before} is not needed; take it out`),
+    ...exceptions.flatMap((x) => exceptionErrors(x, read(x.review))),
+  ];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
