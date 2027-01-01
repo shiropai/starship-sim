@@ -1,0 +1,115 @@
+# 17 flights of batch 6 whose judging after the flight has to be done again, and 6 controls
+# (ruling 155, section 4; review 2027-01-02-d, sections 3 to 5): those that stopped without
+# a value of cp_max, and those whose score with the attitude errors is not the score
+# without them. The program is cbfd8e94 with the judging of 68d09c8d: once the recorded
+# errors are used up, the error of the same speed. The flight itself is the same, and the
+# flights that had a result have to come out bit for bit. The files say the commit that
+# really flew. Every flight is a job of its own, gets 90 minutes and is flown this once.
+# A push to the branch c136-again starts it once the CI of the commit is green. Read-only,
+# nothing is written back: not reviewed, not validated.
+name: C136 flights of batch 6 judged again
+
+on:
+  push:
+    branches: [c136-again]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c136-again
+  cancel-in-progress: false
+
+env:
+  C136_COMMIT: ${{ github.sha }}
+  C136_BEFORE: cbfd8e943a2fc2af410db7edb883fd25c902a8d2
+  C136_JUDGED: 68d09c8dbcdf1018d3e0c7251a863c903992a096
+  C136_BATCH: 6
+  C136_EVERY: 1
+  # as many shares as flights: a share is one flight, by its place in the list
+  C136_SHARES: 1589
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  fly:
+    needs: gate
+    name: place ${{ matrix.place }}, number ${{ matrix.number }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { place: 0, number: 5, set: "new: drift never corrected" }
+          - { place: 7, number: 82, set: "new: drift never corrected" }
+          - { place: 20, number: 225, set: "new: drift never corrected" }
+          - { place: 98, number: 1083, set: "new: drift never corrected" }
+          - { place: 131, number: 1446, set: "new: drift never corrected" }
+          - { place: 166, number: 1820, set: "new: drift never corrected" }
+          - { place: 213, number: 2243, set: "new: drift never corrected" }
+          - { place: 220, number: 2306, set: "new: drift never corrected" }
+          - { place: 253, number: 5, set: "new: 0.4 deg at the entry" }
+          - { place: 418, number: 1811, set: "new: 0.4 deg at the entry" }
+          - { place: 466, number: 2243, set: "new: 0.4 deg at the entry" }
+          - { place: 506, number: 5, set: "new: no outage" }
+          - { place: 719, number: 2243, set: "new: no outage" }
+          - { place: 773, number: 159, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 955, number: 2090, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 972, number: 2243, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 1012, number: 5, set: "new: without the trim" }
+          - { place: 1199, number: 2009, set: "new: without the trim" }
+          - { place: 1217, number: 2171, set: "new: without the trim" }
+          - { place: 1225, number: 2243, set: "new: without the trim" }
+          - { place: 1265, number: 8, set: "new: less density" }
+          - { place: 1270, number: 129, set: "new: less density" }
+          - { place: 1310, number: 1009, set: "new: less density" }
+    env:
+      C136_SHARE: ${{ matrix.place }}
+      SET: ${{ matrix.set }}
+      NUMBER: ${{ matrix.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Only the judging and the workflows differ from the commit that flew
+        run: |
+          test "$(git diff --name-only "$C136_JUDGED" "$GITHUB_SHA")" = .github/workflows/c136_again.yml
+          test "$(git diff --name-only "$C136_BEFORE" "$GITHUB_SHA" | sort | tr '\n' ' ')" = ".github/workflows/c136_again.yml .github/workflows/c136_single.yml tests/checkpoints/C136_closed_loop.rs tests/support/entry_closed_cases.rs tests/support/entry_closed_flight.rs tests/support/entry_closed_past.rs "
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
+      - run: cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop --no-run
+      - timeout-minutes: 90
+        run: C136_RUN="$RUNNER_TEMP/raw.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch
+      - name: One flight, and the one that was asked for
+        run: |
+          python3 - <<'PYTHON'
+          import json, os
+          head, *rows = [json.loads(x) for x in open(f"{os.environ['RUNNER_TEMP']}/raw.jsonl")]
+          assert head["flights"] == 1 and head["flights_of_all_shares"] == 1589 and head["share"] == int(os.environ["C136_SHARE"])
+          assert [(r["set"], r["number"]) for r in rows] == [(os.environ["SET"], int(os.environ["NUMBER"]))]
+          PYTHON
+          mkdir "$RUNNER_TEMP/sealed"
+          python3 tools/c136_shards.py seal "$RUNNER_TEMP/raw.jsonl" "$RUNNER_TEMP/sealed/place-$C136_SHARE.jsonl" "$C136_COMMIT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-6-again-${{ matrix.place }}
+          path: ${{ runner.temp }}/sealed/
+          if-no-files-found: error
+          retention-days: 90
+      # a flight that did not end leaves the first line of its file
+      - if: ${{ !success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: c136-6-again-not-ended-${{ matrix.place }}
+          path: ${{ runner.temp }}/raw.jsonl
+          if-no-files-found: warn
+          retention-days: 90
