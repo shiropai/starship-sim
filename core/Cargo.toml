@@ -94,6 +94,10 @@ name = "C27_l0_table"
 path = "../tests/checkpoints/C27_l0_table.rs"
 
 [[test]]
+name = "C45_water_condensation"
+path = "../tests/checkpoints/C45_water_condensation.rs"
+
+[[test]]
 name = "C45_raptor_selftest"
 path = "../tests/checkpoints/C45_raptor_selftest.rs"
 

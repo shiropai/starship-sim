@@ -57,6 +57,7 @@ const EXCEPTIONS: &[(&str, &str, &str)] = &[
     ("lib.rs", "Sim::snapshot_into", "the page's name of try_snapshot_into; fills a buffer, reads no number"),
     ("lib.rs", "Sim::step", "the page's name of try_step: takes a count only, throws what try_step refuses"),
     ("math.rs", "*", "elementary functions: NaN in, NaN out"),
+    ("raptor/l1.rs", "with_opb_tables", "swaps whole gas tables for one report (C45); the solve inside it is checked"),
     ("raptor/l1.rs", "with_fpb_tables", "swaps whole gas tables for one test (C75); the solve inside it is checked"),
     ("vehicle/staging.rs", "hot_staging_running", "more engines than there are panics"),
 ];

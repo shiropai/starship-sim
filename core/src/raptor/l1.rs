@@ -98,6 +98,10 @@ pub struct L1Solution {
     /// where the balance point and the unstable one merge, i.e. at the edge
     /// of the power-feasible region.
     pub loop_gain: f64,
+    /// Below the dew point of water: inlet and outlet of the LOX turbine, inlet and
+    /// outlet of the CH4 turbine. The tables hold gas only, so a solution with one of
+    /// them is outside the model's range (`dew::WATER_CONDENSES`, ruling 141).
+    pub below_dew_point: [bool; 4],
 }
 
 #[derive(Debug, PartialEq)]
@@ -229,7 +233,15 @@ fn lerp2<const R: usize, const C: usize>(
 /// Fuel-rich preburner property tables (T, cp, γ) on the FPB_OF × PB_P_BAR grid.
 pub type FpbTables = [[[f64; 8]; 12]; 3];
 
+/// Oxygen-rich preburner property tables (T, cp, γ) on axes of their own.
+pub struct OpbTables {
+    pub of: [f64; 25],
+    pub p_bar: [f64; 12],
+    pub values: [[[f64; 12]; 25]; 3],
+}
+
 std::thread_local! {
+    static OPB_OVERRIDE: core::cell::RefCell<Option<Box<OpbTables>>> = const { core::cell::RefCell::new(None) };
     static FPB_OVERRIDE: core::cell::RefCell<Option<Box<FpbTables>>> = const { core::cell::RefCell::new(None) };
 }
 
@@ -244,15 +256,32 @@ pub fn with_fpb_tables<R>(tables: &FpbTables, f: impl FnOnce() -> R) -> R {
     r
 }
 
+/// Report only (ruling 141, section 3): run `f` with the oxygen-rich preburner
+/// tables replaced, on this thread only. The steady model keeps its own tables,
+/// which hold gas without condensed water.
+pub fn with_opb_tables<R>(tables: OpbTables, f: impl FnOnce() -> R) -> R {
+    let old = OPB_OVERRIDE.with(|c| c.replace(Some(Box::new(tables))));
+    let r = f();
+    OPB_OVERRIDE.with(|c| *c.borrow_mut() = old);
+    r
+}
+
 /// Turbine-inlet gas state of a preburner: (T, cp, γ).
 pub(crate) fn preburner_gas(opb: bool, of: f64, p: f64) -> Result<(f64, f64, f64), L1Error> {
     let pb = p / 1e5;
     if opb {
-        Ok((
-            lerp2("OPB_T", &t::OPB_OF, &t::PB_P_BAR, &t::OPB_T, of, pb)?,
-            lerp2("OPB_CP", &t::OPB_OF, &t::PB_P_BAR, &t::OPB_CP, of, pb)?,
-            lerp2("OPB_GAMMA", &t::OPB_OF, &t::PB_P_BAR, &t::OPB_GAMMA, of, pb)?,
-        ))
+        OPB_OVERRIDE.with(|c| match c.borrow().as_deref() {
+            Some(tb) => Ok((
+                lerp2("OPB_T", &tb.of, &tb.p_bar, &tb.values[0], of, pb)?,
+                lerp2("OPB_CP", &tb.of, &tb.p_bar, &tb.values[1], of, pb)?,
+                lerp2("OPB_GAMMA", &tb.of, &tb.p_bar, &tb.values[2], of, pb)?,
+            )),
+            None => Ok((
+                lerp2("OPB_T", &t::OPB_OF, &t::PB_P_BAR, &t::OPB_T, of, pb)?,
+                lerp2("OPB_CP", &t::OPB_OF, &t::PB_P_BAR, &t::OPB_CP, of, pb)?,
+                lerp2("OPB_GAMMA", &t::OPB_OF, &t::PB_P_BAR, &t::OPB_GAMMA, of, pb)?,
+            )),
+        })
     } else {
         FPB_OVERRIDE.with(|c| match c.borrow().as_deref() {
             Some(tb) => Ok((
@@ -273,6 +302,19 @@ pub(crate) fn preburner_gas(opb: bool, of: f64, p: f64) -> Result<(f64, f64, f64
 /// efficiency: cp T (1 − PR^{−(γ−1)/γ}).
 pub(crate) fn turbine_work(cp: f64, temp: f64, gamma: f64, pr: f64) -> f64 {
     cp * temp * (1.0 - crate::math::pow(pr, -(gamma - 1.0) / gamma))
+}
+
+/// Inlet and outlet of a turbine below the dew point of water; `gas` is (T, cp, γ).
+fn turbine_below_dew(of: f64, (temp, _, gamma): (f64, f64, f64), eta: f64, p_in: f64, p_out: f64) -> [bool; 2] {
+    let out = temp * (1.0 - eta * turbine_work(1.0, 1.0, gamma, p_in / p_out));
+    [super::dew::below(of, p_in, temp), super::dew::below(of, p_out, out)]
+}
+
+/// The four places of `L1Solution::below_dew_point`.
+fn below_dew_point(p: &L1Params, ox: (f64, f64, f64), fuel: (f64, f64, f64), p_opb: f64, p_fpb: f64, p_te: f64) -> [bool; 4] {
+    let [a, b] = turbine_below_dew(p.opb_mixture_ratio, ox, p.eta_turbine_ox, p_opb, p_te);
+    let [c, d] = turbine_below_dew(p.fpb_mixture_ratio, fuel, p.eta_turbine_fuel, p_fpb, p_te);
+    [a, b, c, d]
 }
 
 /// Pressure ratio at which a turbine delivers `power`.
@@ -426,6 +468,7 @@ pub fn solution_at(p: &L1Params, p_amb: f64, p_opb: f64, p_fpb: f64) -> Result<L
         thrust: fl.thrust,
         iterations: 0,
         loop_gain: spectral_radius(p, &fl, p_opb, p_fpb)?,
+        below_dew_point: below_dew_point(p, (to, cpo, go), (tf, cpf, gf), p_opb, p_fpb, fl.p_te),
     };
     need("result", [s.power_pump_ox, s.power_pump_fuel, s.power_turbine_ox, s.power_turbine_fuel, s.loop_gain].iter().all(|x| x.is_finite()))?;
     Ok(s)
@@ -578,6 +621,7 @@ pub fn solve_with_pass_limit(p: &L1Params, p_amb: f64, max_passes: usize) -> Res
                 thrust,
                 iterations: it,
                 loop_gain,
+                below_dew_point: below_dew_point(p, (to, cpo, go), (tf, cpf, gf), p_opb, p_fpb, p_te),
             });
         }
     }
@@ -688,6 +732,9 @@ pub struct TurbineDesign {
 fn preburner_of_for_temperature(opb: bool, t: f64, p: f64) -> Result<f64, L1Error> {
     let (axis, name): (&[f64], &'static str) = if opb { (&t::OPB_OF, "OPB_T") } else { (&t::FPB_OF, "FPB_T") };
     let (mut lo, mut hi) = (axis[0], axis[axis.len() - 1]);
+    if opb {
+        OPB_OVERRIDE.with(|c| if let Some(tb) = c.borrow().as_deref() { (lo, hi) = (tb.of[0], tb.of[24]) });
+    }
     let f = |of: f64| -> Result<f64, L1Error> { Ok(preburner_gas(opb, of, p)?.0 - t) };
     let (flo, fhi) = (f(lo)?, f(hi)?);
     if flo * fhi > 0.0 {

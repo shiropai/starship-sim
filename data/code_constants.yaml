@@ -12,6 +12,7 @@
 # A new literal, or a changed count, fails C73 until it is listed here.
 whole_file:
   core/src/env/nrlmsise00/mod.rs: { kind: sourced, ref: "Official NRLMSISE-00 Fortran (nrlmsise00_sub.for), ported line by line; C10 matches the official test output" }
+  core/src/raptor/dew.rs: { kind: sourced, ref: "Vapour pressure of water: Wagner & Pruss, J. Phys. Chem. Ref. Data 22, 783 (1993), eq. 1 (IAPWS SR1-86(1992)); the paper was not opened, the numbers give CoolProp's IAPWS-95 pressure within 0.01 % from 274 to 646 K. Molar masses of CH4 and O2 (the same as in the gas tables)" }
   core/src/env/us1976.rs: { kind: sourced, ref: "U.S. Standard Atmosphere 1976 (NOAA-S/T 76-1562) tables and constants; C09, C59" }
   core/src/bench.rs: { kind: numerical, ref: "Performance harness (C48): fixed workload, results are timings only" }
   core/src/determinism.rs: { kind: math, ref: "SplitMix64 and Box–Muller algorithm constants (C42)" }
