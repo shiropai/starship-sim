@@ -82,7 +82,7 @@ describe('C64 shared materials', () => {
       const g = parseGlb(new Uint8Array(readFileSync(root(`web/public/models/${name}_exterior.glb`)))).json as Glb;
       const parts = g.nodes.filter((n) => n.mesh !== undefined);
       expect(parts.map((n) => n.name).sort()).toEqual(Object.keys(engine.nodes).filter((n) => engine.nodes[n].engines?.includes(name) ?? true).sort());
-      for (const n of parts) expect(n.extras).toEqual({ basis: engine.nodes[n.name].basis, note: engine.nodes[n.name].note });
+      for (const n of parts) expect(n.extras).toEqual({ label: engine.nodes[n.name].label, basis: engine.nodes[n.name].basis, note: engine.nodes[n.name].note });
       expect(parts.flatMap((n) => nodeFaults(n.name, n.extras))).toEqual([]);
       expect(glbMaterialFaults(g)).toEqual([]);
       // pictures only for shade and relief (C122 K7), made from the model; none for the colour

@@ -19,7 +19,7 @@
     "level": "lod0",
     "triangles": 4576,
     "draw_calls": 8,
-    "file_bytes": 224384,
+    "file_bytes": 224592,
     "error_m": 0.00422,
     "one_pixel_from_m": 4.9
    },
@@ -27,7 +27,7 @@
     "level": "lod1",
     "triangles": 1264,
     "draw_calls": 8,
-    "file_bytes": 85804,
+    "file_bytes": 86012,
     "error_m": 0.02378,
     "one_pixel_from_m": 27.5
    },
@@ -35,7 +35,7 @@
     "level": "lod2",
     "triangles": 496,
     "draw_calls": 7,
-    "file_bytes": 45372,
+    "file_bytes": 45552,
     "error_m": 0.08841,
     "one_pixel_from_m": 102.4
    }
@@ -45,7 +45,7 @@
     "level": "lod0",
     "triangles": 7760,
     "draw_calls": 8,
-    "file_bytes": 351116,
+    "file_bytes": 351324,
     "error_m": 0.00426,
     "one_pixel_from_m": 4.9
    },
@@ -53,7 +53,7 @@
     "level": "lod1",
     "triangles": 1896,
     "draw_calls": 8,
-    "file_bytes": 118780,
+    "file_bytes": 118988,
     "error_m": 0.02393,
     "one_pixel_from_m": 27.7
    },
@@ -61,7 +61,7 @@
     "level": "lod2",
     "triangles": 488,
     "draw_calls": 6,
-    "file_bytes": 41424,
+    "file_bytes": 41576,
     "error_m": 0.09132,
     "one_pixel_from_m": 105.8
    }

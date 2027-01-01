@@ -255,7 +255,7 @@ for (const e of ENGINES) {
       expect(extras.level).toBe(level);
       expect(parts.reduce((n, p) => n + p.tri.length, 0)).toBeLessThanOrEqual(limit.triangles);
       expect(parts.length).toBeLessThanOrEqual(limit.parts);
-      for (const p of parts) expect(p.extras, p.name).toEqual({ basis: spec.nodes[p.name].basis, note: spec.nodes[p.name].note });
+      for (const p of parts) expect(p.extras, p.name).toEqual({ label: spec.nodes[p.name].label, basis: spec.nodes[p.name].basis, note: spec.nodes[p.name].note });
       const ys = parts.flatMap((p) => p.at.map((v) => v[1]));
       const [low, high] = [ys.reduce((a, b) => Math.min(a, b)), ys.reduce((a, b) => Math.max(a, b))];
       expect(Math.abs((high - low) / e.height.value - 1)).toBeLessThan(0.005);

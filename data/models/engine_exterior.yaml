@@ -80,16 +80,16 @@ levels:
   lod0: { error_m: 0.0043, triangles: 7900, parts: 8 }
   lod1: { error_m: 0.024, triangles: 2000, parts: 8 }
   lod2: { error_m: 0.1, triangles: 500, parts: 8 }
-# One material for all parts of an engine: name in data/models/materials.yaml. basis and
-# note go into the glTF file with the node, so that a page can show them (C122 K2 to K4).
+# One material for all parts of an engine: name in data/models/materials.yaml. label,
+# basis and note go into the glTF file with the node, so that a page can show them (C122 K2 to K4).
 # engines: the parts that only some engines have.
 nodes:
-  nozzle: { material: engine_metal, items: { raptor3: [R1, R2, R7], rvac3: [V1, V2] }, basis: convention, note: "兩端直徑與長度有來源，中間的曲線是慣例" }
-  chamber: { material: engine_metal, items: { raptor3: [R4], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；燃燒室外壁，看照片畫的大概位置" }
-  manifolds: { material: engine_metal, items: { raptor3: [R3], rvac3: [V3] }, basis: schematic, note: "示意，非真實幾何；集管與細管，看照片畫的大概位置" }
-  powerhead: { material: engine_metal, items: { raptor3: [R5], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；中央機組與共用厚板，看照片畫的大概外形" }
-  side_unit: { material: engine_metal, items: { raptor3: [R5], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；側面機組，看照片畫的大概外形，不寫是甲烷或氧" }
-  pipe: { material: engine_metal, items: { raptor3: [R5], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；從側面機組繞到集管的粗管" }
-  lugs: { material: engine_metal, engines: [raptor3], items: { raptor3: [R6] }, basis: schematic, note: "示意，非真實幾何；致動桿接點，照片上看不清楚" }
-  stiffeners: { material: engine_metal, engines: [rvac3], items: { rvac3: [V3] }, basis: schematic, note: "示意，非真實幾何；噴嘴加強環，環數不明" }
-  mount_block: { material: engine_metal, items: { raptor3: [], rvac3: [V4] }, basis: photo_estimate, note: "依照片估計" }
+  nozzle: { label: 噴嘴, material: engine_metal, items: { raptor3: [R1, R2, R7], rvac3: [V1, V2] }, basis: convention, note: "兩端直徑與長度有來源，中間的曲線是慣例" }
+  chamber: { label: 燃燒室外壁, material: engine_metal, items: { raptor3: [R4], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；燃燒室外壁，看照片畫的大概位置" }
+  manifolds: { label: 集管與細管, material: engine_metal, items: { raptor3: [R3], rvac3: [V3] }, basis: schematic, note: "示意，非真實幾何；集管與細管，看照片畫的大概位置" }
+  powerhead: { label: 中央機組與共用厚板, material: engine_metal, items: { raptor3: [R5], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；中央機組與共用厚板，看照片畫的大概外形" }
+  side_unit: { label: 側面機組, material: engine_metal, items: { raptor3: [R5], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；側面機組，看照片畫的大概外形，不寫是甲烷或氧" }
+  pipe: { label: 粗管, material: engine_metal, items: { raptor3: [R5], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；從側面機組繞到集管的粗管" }
+  lugs: { label: 致動桿接點, material: engine_metal, engines: [raptor3], items: { raptor3: [R6] }, basis: schematic, note: "示意，非真實幾何；致動桿接點，照片上看不清楚" }
+  stiffeners: { label: 噴嘴加強環, material: engine_metal, engines: [rvac3], items: { rvac3: [V3] }, basis: schematic, note: "示意，非真實幾何；噴嘴加強環，環數不明" }
+  mount_block: { label: 安裝座, material: engine_metal, items: { raptor3: [], rvac3: [V4] }, basis: photo_estimate, note: "依照片估計" }

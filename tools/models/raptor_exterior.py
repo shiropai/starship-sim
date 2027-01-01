@@ -177,7 +177,7 @@ def write(file, e, shapes, places, look, extras, images):
             continue
         vertices, triangles = drawn
         vertices[:, :3] -= pivot
-        parts[n] = (np.array(e.origin(n)) - pivot, (vertices, triangles), {k: e.spec["nodes"][n][k] for k in ("basis", "note")})
+        parts[n] = (np.array(e.origin(n)) - pivot, (vertices, triangles), {k: e.spec["nodes"][n][k] for k in ("label", "basis", "note")})
         count[n] = len(triangles)
     material, = {e.spec["nodes"][n]["material"] for n in parts}
     shells.write_glb(file, e.name, parts, look[material], extras, images)
