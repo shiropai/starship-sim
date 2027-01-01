@@ -18,7 +18,7 @@ fn from_bits(v: &Value) -> Result<f64, String> {
     v.as_str().and_then(|s| u64::from_str_radix(s, 16).ok()).map(f64::from_bits).ok_or(format!("not a number: {v}"))
 }
 
-fn cell_json(c: &Cell) -> Value {
+pub fn cell_json(c: &Cell) -> Value {
     json!([(c.hz * 100.0).round() as u32, (c.zeta * 10.0).round() as u32])
 }
 

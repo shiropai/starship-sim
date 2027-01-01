@@ -28,6 +28,7 @@ use made_up_stack::{constant, setup, FULL, SLOPE, TURN};
 use nalgebra::{Vector2, Vector3};
 use starship_core::aero::belly_range::{BellyRange, Row};
 use starship_core::check::InputError;
+use starship_core::gnc::command_limit::CommandLimits;
 use starship_core::gnc::entry_body::{Attitude, RangedBody};
 use starship_core::gnc::entry_range::{try_search_bank, AirState, EntryAir, EntryBody, Leg};
 use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Damping, Ending, GustShape, Reference, Setup};
@@ -87,7 +88,7 @@ fn disturbed(s: Setup, t: f64, state: &BodyState) -> Case {
     };
     let gusts = vec![GustShape { speed: constant(3.0), direction: Vector3::new(0.6, 0.8, 0.0) }];
     let q = nalgebra::UnitQuaternion::from_quaternion(state.q);
-    Case { t, state: BodyState { w: Vector3::new(0.001, 0.002, 0.003), ..*state }, axis: q * Vector3::x(), setup: Setup { truth, gusts, ..s }, propellant: FULL, command: Vector3::new(0.01, -0.01, 0.001) }
+    Case { t, state: BodyState { w: Vector3::new(0.001, 0.002, 0.003), ..*state }, axis: q * Vector3::x(), setup: Setup { truth, gusts, command_limits: Some(CommandLimits { rate: 0.0175, acceleration: 0.02 }), ..s }, propellant: FULL, command: Vector3::new(0.01, -0.01, 0.001) }
 }
 
 fn flat(c: &Cycle) -> Vec<f64> {
@@ -139,6 +140,8 @@ fn numbers() -> Vec<Number<Case>> {
         ("empty stack", Pos, |c| &mut c.setup.empty_stack),
         ("law.omega", Pos, |c| &mut c.setup.law.omega),
         ("law.zeta", Pos, |c| &mut c.setup.law.zeta),
+        ("command_limits.rate", Pos, |c| &mut c.setup.command_limits.as_mut().unwrap().rate),
+        ("command_limits.acceleration", Pos, |c| &mut c.setup.command_limits.as_mut().unwrap().acceleration),
         ("law.load_relief", NonNeg, |c| &mut c.setup.law.load_relief),
         ("law.gain_factor.x", Any, |c| &mut c.setup.law.gain_factor.x),
         ("law.gain_factor.y", Any, |c| &mut c.setup.law.gain_factor.y),

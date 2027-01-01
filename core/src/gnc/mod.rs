@@ -6,6 +6,7 @@ pub mod ascent_margins;
 pub mod attitude;
 mod c113_unchecked;
 pub mod check;
+pub mod command_limit;
 pub mod ekf;
 pub mod entry;
 pub mod entry3d;

@@ -45,6 +45,7 @@ pub fn setup(slope: f64, reference: Reference) -> Setup {
         ascent: Ascent::new(environment(7), stage, LIFTOFF_JD),
         programme: programme(ThrottleLaw::HoldAcceleration(18.0), LowSpeed::Vertical),
         reference,
+        command_limits: None,
         engine_count: engine_count(),
         pad: pad2(),
         empty_stack: EMPTY,

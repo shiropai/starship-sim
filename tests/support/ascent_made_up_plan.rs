@@ -75,7 +75,7 @@ impl Plan for MadeUp {
         FULL
     }
     fn limits(&self, s: &Setup) -> Limits {
-        Limits { deflection: s.truth.gimbal.actuator.angle_limit, period: s.law.period, tower_top: ground_height() + s.programme.tower_clear_height }
+        Limits { rate: s.truth.gimbal.actuator.rate_limit, deflection: s.truth.gimbal.actuator.angle_limit, period: s.law.period, tower_top: ground_height() + s.programme.tower_clear_height }
     }
     fn ship(&self) -> [f64; 2] {
         [1.0e5, 1.6e6]

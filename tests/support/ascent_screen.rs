@@ -20,15 +20,29 @@ pub struct Point {
     pub axis: Vector3<f64>,
 }
 
-/// The path of `setup` with an ideal attitude in steps of `dt` [s].
+/// Step [s] of an ideal path that is asked for in steps of `dt`: with limits on the
+/// command that of the flight computer, for they act once in each of its periods, and a
+/// longer step would lag behind by half of itself.
+pub fn step_of(setup: &Setup, dt: f64) -> f64 {
+    setup.command_limits.map_or(dt, |_| setup.law.period.min(dt))
+}
+
+/// The path of `setup` with an ideal attitude, a point every `dt` [s] and the last one.
 pub fn try_path(setup: &Setup, propellant: f64, dt: f64) -> Result<Vec<Point>, InputError> {
     let mut path = Vec::new();
+    let step = step_of(setup, dt);
+    let (each, mut steps, mut last) = ((dt / step).round() as usize, 0, None);
     let probe = AttitudeFlight::try_new(setup.clone(), propellant)?;
     let mut failed = None;
-    try_follow(setup, propellant, dt, |t, state, axis| match probe.try_height(t, state) {
-        Ok(height) => path.push(Point { t, height, state: *state, axis: *axis }),
+    try_follow(setup, propellant, step, |t, state, axis| match probe.try_height(t, state) {
+        Ok(height) => {
+            steps += 1;
+            last = Some(Point { t, height, state: *state, axis: *axis });
+            path.extend(last.filter(|_| steps % each == 0));
+        }
         Err(e) => failed = Some(e),
     })?;
+    path.extend(last.filter(|_| steps % each != 0));
     failed.map_or(Ok(path), Err)
 }
 

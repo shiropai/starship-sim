@@ -34,7 +34,7 @@ use starship_core::check::InputError;
 use starship_core::gnc::attitude::Gains;
 use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Ending, GustShape, Setup};
 
-const LIMITS: Limits = Limits { deflection: 10.5 * RAD, period: 0.02, tower_top: 150.0 };
+const LIMITS: Limits = Limits { rate: 5.0 * RAD, deflection: 10.5 * RAD, period: 0.02, tower_top: 150.0 };
 /// Mass of the made-up Ship and its propellant [kg].
 const SHIP: f64 = 1.7e6;
 
@@ -47,6 +47,9 @@ fn every_ending_has_its_own_verdict() {
         (o(Some(Ending::HotStaging), 0.5, None), Verdict::NoOrbit),
         (o(Some(Ending::HotStaging), 1.0, Some(130e3)), Verdict::TrimExhausted),
         (o(Some(Ending::OutsideTables), 0.5, None), Verdict::OutsideTables),
+        (Outcome { both_stops: true, ..o(Some(Ending::HotStaging), 0.5, Some(130e3)) }, Verdict::BothStops),
+        (Outcome { both_stops: true, ..o(Some(Ending::HotStaging), 1.0, Some(130e3)) }, Verdict::TrimExhausted),
+        (Outcome { both_stops: true, ..o(Some(Ending::OutsideTables), 0.5, None) }, Verdict::OutsideTables),
         (o(Some(Ending::OutsideTables), 1.2, None), Verdict::TrimExhausted),
         (o(None, 0.5, Some(130e3)), Verdict::OutsideTables),
         (o(Some(Ending::HitGround), 0.5, None), Verdict::HitGround),
@@ -65,7 +68,7 @@ fn gathered_numbers_are_those_worked_out_by_hand() {
     let gains = [Gains { proportional: 1.0, derivative: 1.0 }; 2];
     let first = Cycle {
         t: 0.0, height: 100.0, drift: 3.0, mach: 0.2, dynamic_pressure: 100.0, alpha: Vector2::new(30.0, 40.0), error: Vector2::new(0.03, 0.04), rate: Vector2::zeros(),
-        deflection: Vector2::new(LIMITS.deflection, 0.0), trim: Vector2::new(0.0, 0.25 * LIMITS.deflection), region: Region::Slow, aero_share: 0.05, offset_side: 1.0, gains,
+        deflection: Vector2::new(LIMITS.deflection, 0.0), trim: Vector2::new(0.0, 0.25 * LIMITS.deflection), region: Region::Slow, aero_share: 0.05, offset_side: 1.0, gains, told: Vector3::x(), wanted: Vector3::x(),
     };
     let second = Cycle { height: 200.0, drift: 9.0, mach: 0.35, dynamic_pressure: 6000.0, alpha: Vector2::new(0.0, 20.0), error: Vector2::zeros(), rate: Vector2::new(0.0, 0.01), deflection: Vector2::zeros(), trim: Vector2::new(0.5 * LIMITS.deflection, 0.0), region: Region::Wide, aero_share: 0.3, offset_side: 0.0, ..first };
     let third = Cycle { mach: 1.0, dynamic_pressure: 30_000.0, alpha: Vector2::new(2.0, 0.0), trim: Vector2::zeros(), region: Region::Main, offset_side: -1.0, ..second };
@@ -82,6 +85,33 @@ fn gathered_numbers_are_those_worked_out_by_hand() {
     assert!(close(o.at_limit, 0.02) && close(o.wide_time, 0.02) && close(o.wide_alpha, 20.0));
     assert!(close(o.largest_alpha, 50.0) && close(o.largest_q_alpha, 120_000.0) && close(o.slow_share, 0.05) && close(o.drift_at_tower, 3.0));
     assert!(close(o.largest_error, 0.05) && close(o.last_error, 0.0) && close(o.last_rate, 0.01));
+}
+
+#[test]
+fn at_the_limit_one_way_and_later_the_other_does_not_pass() {
+    let cycle = |share: f64, towards_deg: f64| {
+        let d = (towards_deg * RAD).sin_cos();
+        Cycle { t: 0.0, height: 200.0, drift: 0.0, mach: 0.5, dynamic_pressure: 1e4, alpha: Vector2::zeros(), error: Vector2::zeros(), rate: Vector2::zeros(), deflection: Vector2::new(d.1, d.0) * (share * LIMITS.deflection), trim: Vector2::zeros(), region: Region::Main, aero_share: 0.0, offset_side: 0.0, gains: [Gains { proportional: 1.0, derivative: 1.0 }; 2], told: Vector3::x(), wanted: Vector3::x() }
+    };
+    let both = |c: &[(f64, f64)]| {
+        let o = c.iter().fold(blank(), |o, (share, towards)| add(o, &cycle(*share, *towards), &LIMITS));
+        (o.both_stops, verdict(&Outcome { ending: Some(Ending::HotStaging), ship_mass: Some(130e3), ..o }, 126e3) == Verdict::BothStops)
+    };
+    for passes in [&[(1.0, 0.0), (0.3, 180.0), (1.0, 0.0)][..], &[(1.0, 0.0), (0.998, 180.0)], &[(0.9, 0.0), (1.0, 180.0)], &[(1.0, 20.0), (1.0, 60.0), (1.0, -25.0), (1.0, 40.0)]] {
+        assert_eq!(both(passes), (false, false), "{passes:?}");
+    }
+    // straight across, slowly round, and across from the end of the arc that was first
+    for fails in [&[(1.0, 0.0), (0.0, 0.0), (1.0, 180.0)][..], &[(1.0, 0.0), (1.0, 50.0), (1.0, 89.0), (1.0, 91.0)], &[(1.0, 10.0), (1.0, 50.0), (1.0, -45.0)], &[(0.999, -90.0), (1.0, 90.0), (1.0, 90.0)]] {
+        assert_eq!(both(fails), (true, true), "{fails:?}");
+    }
+}
+
+#[test]
+fn the_time_at_the_rate_limit_is_counted() {
+    let at = |x: f64| Cycle { t: 0.0, height: 200.0, drift: 0.0, mach: 0.5, dynamic_pressure: 1e4, alpha: Vector2::zeros(), error: Vector2::zeros(), rate: Vector2::zeros(), deflection: Vector2::new(0.0, x * RAD), trim: Vector2::zeros(), region: Region::Main, aero_share: 0.0, offset_side: 0.0, gains: [Gains { proportional: 1.0, derivative: 1.0 }; 2], told: Vector3::x(), wanted: Vector3::x() };
+    // 0.1 deg in a cycle is the limit: two of these four changes reach it
+    let o = [0.0, 0.1, 0.0, 0.05, 0.1].iter().fold(blank(), |o, x| add(o, &at(*x), &LIMITS));
+    assert!((o.at_rate_limit - 0.04).abs() < 1e-12, "{}", o.at_rate_limit);
 }
 
 #[test]

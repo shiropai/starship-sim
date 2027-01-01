@@ -372,6 +372,9 @@ struct Order<'a> {
     every: usize,
     more_angles: &'a [f64],
     cells: &'a [Cell],
+    /// The cell that was chosen before: `check` and `verdict` look at it alone and need
+    /// no state (ruling 148, section 6).
+    given: Option<Cell>,
     /// Files of the shares, for `join` and `verdict`, and the state before.
     files: Vec<String>,
     state: Option<String>,
@@ -379,7 +382,11 @@ struct Order<'a> {
 
 impl Order<'_> {
     fn head(&self, step: &str, share: usize) -> Value {
-        json!({ "step": step, "commit": self.commit, "share": share, "shares": self.shares, "every_s": self.every, "seed": SEED, "more_angles_deg": self.more_angles })
+        let head = json!({ "step": step, "commit": self.commit, "share": share, "shares": self.shares, "every_s": self.every, "seed": SEED, "more_angles_deg": self.more_angles });
+        self.given.iter().fold(head, |mut h, c| {
+            h["given"] = ascent_gain_files::cell_json(c);
+            h
+        })
     }
 
     fn state(&self) -> Vec<Bound> {
@@ -417,12 +424,11 @@ impl Order<'_> {
                 text(&self.head("state", 0), &after)
             }
             "check" => {
-                let checked = if let Ok(Choice::Settled(best)) = choose(&self.state()) {
+                let settled = || if let Ok(Choice::Settled(best)) = choose(&self.state()) { Some(best.cell) } else { None };
+                let checked = self.given.or_else(settled).map_or(Checked::NOTHING, |cell| {
                     let all = load(1);
-                    try_check(all.as_ref(), &best.cell, &mine(all.as_ref()), threads).unwrap()
-                } else {
-                    Checked::NOTHING
-                };
+                    try_check(all.as_ref(), &cell, &mine(all.as_ref()), threads).unwrap()
+                });
                 format!("{}\n{}\n", self.head("check", self.share), checked_json(&checked))
             }
             "verdict" => format!("{}\n", self.verdict()),
@@ -438,6 +444,9 @@ impl Order<'_> {
             assert_eq!(same.len(), 1, "share {i}");
             checked_of(&same[0][1]).unwrap()
         }).fold(Checked::NOTHING, |a, b| a.and(&b));
+        if let Some(cell) = &self.given {
+            return json!({ "commit": self.commit, "every_s": 1, "more_angles_deg": self.more_angles, "given": ascent_gain_files::cell_json(cell), "check": verdict_json(&all) });
+        }
         let state = self.state();
         json!({ "commit": self.commit, "every_s": self.every, "more_angles_deg": self.more_angles, "choice": choice_json(&state), "check": verdict_json(&all), "cells": ranked(&state).iter().map(ascent_gain_files::bound_json).collect::<Vec<_>>() })
     }
@@ -447,7 +456,7 @@ impl Order<'_> {
 fn as_on_github(cells: &[Cell], worst: f64) -> Value {
     const SHARES: usize = 3;
     let load = |_: usize| -> Box<dyn Source> { Box::new(MadeUp { worst }) };
-    let run = |step: &str, share: usize, files: Vec<String>, state: Option<String>| Order { step, commit: "made up", share, shares: SHARES, every: 2, more_angles: &[], cells, files, state }.carry_out(&load);
+    let run = |step: &str, share: usize, files: Vec<String>, state: Option<String>| Order { step, commit: "made up", share, shares: SHARES, every: 2, more_angles: &[], cells, given: None, files, state }.carry_out(&load);
     let shares = |step: &str, state: &Option<String>| (0..SHARES).map(|i| run(step, i, Vec::new(), state.clone())).collect::<Vec<_>>();
     let mut state = Some(run("join", 0, shares("few", &None), None));
     for _ in 0..4 {
@@ -468,10 +477,29 @@ fn the_jobs_of_the_workflow_find_and_check_the_best_cell() {
     assert_eq!((&none["choice"]["settled"], &none["choice"]["chosen"], &none["check"]["verdict"]), (&json!(true), &Value::Null, &json!("nothing chosen")));
 }
 
+#[test]
+fn a_cell_that_was_chosen_before_is_checked_alone() {
+    let (source, cells) = (MadeUp { worst: 1.2 }, some_cells());
+    let load = |_: usize| -> Box<dyn Source> { Box::new(MadeUp { worst: 1.2 }) };
+    let verdict = |cell: Cell, mixed: Option<Cell>| {
+        let run = |step: &str, share: usize, given: Cell, files: Vec<String>| Order { step, commit: "made up", share, shares: 2, every: 1, more_angles: &[], cells: &cells, given: Some(given), files, state: None }.carry_out(&load);
+        let files = vec![run("check", 0, cell, Vec::new()), run("check", 1, mixed.unwrap_or(cell), Vec::new())];
+        serde_json::from_str::<Value>(&run("verdict", 0, cell, files)).unwrap()
+    };
+    for (cell, passes) in cells.iter().map(|c| (*c, plainly(&source, c).score >= 1.0)) {
+        let whole = try_check(&source, &cell, &share_of(41, 0, 1), 3).unwrap();
+        let v = verdict(cell, None);
+        assert_eq!((&v["check"], v["check"]["verdict"] == "passed"), (&verdict_json(&whole), passes && !whole.needs_finer()), "{cell:?}");
+    }
+    let other = std::panic::catch_unwind(|| verdict(cells[0], Some(cells[1])));
+    assert!(other.is_err(), "shares of two cells were joined");
+}
+
 /// One step of the formal run. C111_STEP: few, whole, join, check or verdict;
 /// C111_COMMIT, C111_SHARE, C111_SHARES, C111_EVERY [s], C111_IN (a directory),
 /// C111_STATE, C111_OUT (`join` writes C111_OUT.choice too); C111_MORE_ANGLES
-/// [deg], apart by commas, when a flight in time has gone past 10 deg.
+/// [deg], apart by commas, when a flight in time has gone past 10 deg; C111_GIVEN, frequency
+/// [Hz] and damping of a cell of the grid, for `check` and `verdict` of it alone.
 #[test]
 #[ignore = "formal run: margins of Starship"]
 fn a_step_of_the_search() {
@@ -491,7 +519,9 @@ fn a_step_of_the_search() {
     };
     let state = std::env::var("C111_STATE").ok().map(|p| std::fs::read_to_string(p).unwrap());
     let cells = grid(BANDWIDTH);
-    let order = Order { step: &step, commit: &commit, share: number("C111_SHARE"), shares: number("C111_SHARES"), every, more_angles: &more_angles, cells: &cells, files, state };
+    let given = std::env::var("C111_GIVEN").ok().map(|g| *cells.iter().find(|c| format!("{},{}", c.hz, c.zeta) == g).expect("C111_GIVEN: no cell of the grid"));
+    assert!(given.is_none() || ["check", "verdict"].contains(&step.as_str()), "C111_GIVEN is for check and verdict");
+    let order = Order { step: &step, commit: &commit, share: number("C111_SHARE"), shares: number("C111_SHARES"), every, more_angles: &more_angles, cells: &cells, given, files, state };
     let load = |every: usize| -> Box<dyn Source> { Box::new(Combinations::try_load(every as f64, &more_angles).unwrap()) };
     let out = order.carry_out(&load);
     if step == "join" {

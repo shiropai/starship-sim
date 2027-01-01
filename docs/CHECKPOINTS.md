@@ -5,7 +5,7 @@
 <!-- overview:begin (tools/checkpoint_overview.mjs) -->
 ## 總覽
 
-更新：2026-12-30，規格書 rev 935，共 140 個；通過的項目中有 21 個含非正規或模擬數據。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
+更新：2027-01-01，規格書 rev 935，共 140 個；通過的項目中有 21 個含非正規或模擬數據。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
 
 | 狀態 | 數量 | 編號 |
 |---|---|---|
@@ -188,7 +188,7 @@
 | C106 | 剛體與結構（規格書 §16.9） | 進行中 | `tests/checkpoints/C106_variable_mass.rs`、`tests/checkpoints/C106_structure.rs`（D-27 已合併；接進 C111 的部分還在製作端分支） | 時變質心與慣量、噴射阻尼、彎曲模態；派工進度見檔頭總覽 |
 | C109 | 啟停暫態與 NPSH（規格書 §16.9） | 進行中 | `tests/checkpoints/C109_npsh.rs`（D-113 已合併） | 第 1 部分 NPSH 與汽蝕判定；啟停暫態可以開始寫方法（C99 已打勾）；派工進度見檔頭總覽 |
 | C110 | 晃動回耦合 6DOF（規格書 §16.9） | 進行中 | `tests/checkpoints/C110_slosh_coupling.rs` | 晃動回耦合已和動量、能量收支及頻率比對；擺的參數改用 SP-106 第 209 到 211 頁（表 6.1 與同書其他式子不符），推導見 `docs/findings/C110_lid_inertia_derivation.md`。還要接上實際機體的貯箱座標與質量；派工進度見檔頭總覽 |
-| C111 | 姿態控制與大氣段導引（規格書 §16.9） | 進行中（控制律、致動器、引擎分配、氣動力查表、帶姿態的上升模擬、風與陣風、重力轉彎求解、案例組合、熱分離後接 Ship 導引、質量變化（D-27：−İω、噴射阻尼、重心移動與管流的力）、引擎擺動慣性、從指令到姿態的線性模型與剛體餘裕（只用假箭身檢查，沒算 Starship 的餘裕；選增益到選定後驗算的整支程式寫好，照裁定 128、130、131）的程式；做法見裁定 99、101、102。還沒有算任何 Starship 的配平、餘裕或軌跡，要等整套程式審過） | `tests/checkpoints/C111_attitude_law.rs`、`C111_stack_aero.rs`、`C111_ascent_flight.rs`、`C111_wind_and_turn.rs`、`C111_cases.rs`、`C111_outcome.rs`、`C111_screen.rs`、`C111_run.rs`、`C111_shards.test.ts`、`C111_mass_flow.rs`、`C111_engine_swing.rs`、`C111_linear_model.rs`、`C111_stage2.rs`、`C111_margins.rs`、`C111_rigid_margins.rs`、`C111_choose_gains.rs`、`C111_gains_run.rs` | 控制律 NTRS 20220000587 式 7–9；剛體，沒有彎曲、晃動。餘裕工具（第 1 部分線性穩定裕度工具，不含控制器；D-116 已合併，D-116-review-2 第 3 節的四點與裁定 128 第 4 節的兩個錯已修好，等審查）；控制器等 C106 與 C107；派工進度見檔頭總覽 |
+| C111 | 姿態控制與大氣段導引（規格書 §16.9） | 進行中（控制律、致動器、引擎分配、氣動力查表、帶姿態的上升模擬、風與陣風、重力轉彎求解、案例組合、熱分離後接 Ship 導引、質量變化（D-27：−İω、噴射阻尼、重心移動與管流的力）、引擎擺動慣性、從指令到姿態的線性模型與剛體餘裕（只用假箭身檢查，沒算 Starship 的餘裕；選增益到選定後驗算的整支程式寫好，照裁定 128、130、131）的程式；做法見裁定 99、101、102。時域第 1 階段飛過一次，沒有通過（裁定 148）：姿態指令的跳動讓引擎轉向追不上；指令限速已寫好，整批重飛要等審過） | `tests/checkpoints/C111_attitude_law.rs`、`C111_stack_aero.rs`、`C111_ascent_flight.rs`、`C111_wind_and_turn.rs`、`C111_cases.rs`、`C111_outcome.rs`、`C111_screen.rs`、`C111_run.rs`、`C111_shards.test.ts`、`C111_mass_flow.rs`、`C111_engine_swing.rs`、`C111_linear_model.rs`、`C111_stage2.rs`、`C111_margins.rs`、`C111_rigid_margins.rs`、`C111_choose_gains.rs`、`C111_gains_run.rs`、`C111_command_limit.rs`、`C111_command_flight.rs` | 控制律 NTRS 20220000587 式 7–9；剛體，沒有彎曲、晃動。餘裕工具（第 1 部分線性穩定裕度工具，不含控制器；D-116 已合併，D-116-review-2 第 3 節的四點與裁定 128 第 4 節的兩個錯已修好，等審查）；控制器等 C106 與 C107；派工進度見檔頭總覽 |
 | C119 | 嚴格留出驗證（規格書 §16.9） | 進行中 | `C119_rocketpy.rs` | 第 1 部分 RocketPy 比對（D-117 已合併；短程低空的合成火箭，不代表 Starship 已驗證）；留出驗證（A6）不在內；派工進度見檔頭總覽 |
 | C128 | 接觸模型（規格書 §16.9） | 進行中 | `C128_contact.rs` | 移動有限平面、靜摩擦、法向量檢查（D-26 已合併）；塔臂尺寸沒有來源，只能寫「在這組測試尺寸下」，通訊中斷那一案「不能確定」；派工進度見檔頭總覽 |
 | C131 | 稀薄流力矩、熱分離羽流衝擊與羽流誘導分離、發射台地面效應（規格書 §16.9） | 進行中 | `tests/checkpoints/C131_rarefied_moment.rs`（D-119 已合併） | 第 1 部分稀薄流俯仰力矩；派工進度見檔頭總覽 |

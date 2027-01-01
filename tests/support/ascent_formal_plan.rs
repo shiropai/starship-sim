@@ -61,9 +61,14 @@ pub struct Formal {
 
 impl Formal {
     pub fn try_load() -> Result<Self, &'static str> {
-        let (inputs, cases) = (Inputs::load(), base_cases());
+        Self::try_with(Inputs::load(), CHOSEN)
+    }
+
+    /// The turn is solved with the limits on the command that `inputs` has.
+    pub fn try_with(inputs: Inputs, law: Law) -> Result<Self, &'static str> {
+        let cases = base_cases();
         let turns = try_turns(&inputs, &cases[0])?;
-        Ok(Self { inputs, cases, law: CHOSEN, airs: Airs::load(DAY, &DAYS, azimuth(&pad2())), turns })
+        Ok(Self { inputs, cases, law, airs: Airs::load(DAY, &DAYS, azimuth(&pad2())), turns })
     }
 }
 
@@ -100,7 +105,7 @@ impl Plan for Formal {
         masses(None).booster_propellant
     }
     fn limits(&self, s: &Setup) -> Limits {
-        Limits { deflection: s.truth.gimbal.actuator.angle_limit, period: s.law.period, tower_top: ground_height() + s.programme.tower_clear_height }
+        Limits { rate: s.truth.gimbal.actuator.rate_limit, deflection: s.truth.gimbal.actuator.angle_limit, period: s.law.period, tower_top: ground_height() + s.programme.tower_clear_height }
     }
     fn ship(&self) -> [f64; 2] {
         [SHIP_DRY, masses(None).ship_propellant]

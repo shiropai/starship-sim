@@ -8,6 +8,7 @@
 //! that is judged.
 
 use crate::check::{finite, positive, InputError};
+use crate::gnc::command_limit::turned;
 use crate::mission::ascent::Command;
 use crate::mission::attitude_flight::{Reference, Setup};
 use crate::mission::booster::Phase;
@@ -52,6 +53,10 @@ pub fn try_follow(setup: &Setup, booster_propellant: f64, dt: f64, mut see: impl
         Reference::GravityTurn { time, .. } => Some(time),
         Reference::Table => None,
     };
+    let air = setup.try_air(0.0, &s)?;
+    let pad = setup.try_local(0.0, &s, &air)?;
+    let mut wanted = setup.try_reference(0.0, &pad, None)?;
+    let mut told = setup.try_told(None, &wanted, dt)?;
     let mut t = 0.0;
     while t < LONGEST {
         // half a step of slack, so that rounding leaves no sliver of a step
@@ -61,12 +66,19 @@ pub fn try_follow(setup: &Setup, booster_propellant: f64, dt: f64, mut see: impl
         };
         let start = t;
         let clear_speed = clear.map(|c: (f64, f64)| c.1);
+        // with limits the axis turns evenly over the step, at the rate told at its end
+        let next = setup.try_told(told.as_ref(), &wanted, step)?;
+        let turning = told.zip(next).map(|(from, to)| (from.axis, to.rate));
         s = setup.ascent.try_step(t, &s, step, |at, state: &BodyState, air| {
             let engines = setup.try_engines(state, air, Phase::Rising)?;
-            let axis = setup.try_reference(start, &setup.try_local(at, state, air)?, clear_speed)?;
+            let axis = match turning {
+                Some((from, rate)) => turned(&from, &rate, at - start),
+                None => setup.try_reference(start, &setup.try_local(at, state, air)?, clear_speed)?,
+            };
             Ok(Command { axis, throttle: engines.throttle, engines: engines.running })
         })?;
         t = end;
+        told = next;
         if s.m <= setup.empty_stack {
             return Ok(None);
         }
@@ -81,9 +93,10 @@ pub fn try_follow(setup: &Setup, booster_propellant: f64, dt: f64, mut see: impl
         if clear.is_none() && risen >= setup.programme.tower_clear_height {
             clear = Some((t, speed));
         }
-        let axis = setup.try_reference(t, &local, clear.map(|c| c.1))?;
+        wanted = setup.try_reference(t, &local, clear.map(|c| c.1))?;
+        let axis = told.map_or(wanted, |told| told.axis);
         see(t, &s, &axis);
-        if axis.angle(&local.ground_velocity) < f64::EPSILON.sqrt() {
+        if wanted.angle(&local.ground_velocity) < f64::EPSILON.sqrt() {
             largest = largest.max(axis.angle(&air.velocity_eci));
         }
         if speed >= setup.programme.meco_speed {

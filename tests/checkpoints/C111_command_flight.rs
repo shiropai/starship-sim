@@ -1,0 +1,245 @@
+//! C111 (ruling 148, sections 3, 4 and 6): the limits on the command in the flights of
+//! Starship, and the check of the chosen gains that follows the flights of stage 1.
+//! Pass, fixed before running:
+//!  1. with a gust from the side, near the ground and at 9 km, on all four paths, the
+//!     direction that is told moves by no more than 0.02 deg in a cycle from the pad to
+//!     hot staging;
+//!  2. counterexamples: without the limits it does at the start of the turn; with the
+//!     limits on the start of the turn only it does later, where the command changes to
+//!     the direction of flight;
+//!  3. without the limits a flight of stage 1 of run 53055817726 comes out as it did, bit
+//!     for bit (`the_rows_from_before_the_limits`, ignored: every row of a list of cases);
+//!  4. the turn that is solved with the limits meets the wanted path within 0.001 deg in
+//!     steps of the flight computer;
+//!  5. the check of the gains takes the four flights longest at the rate limit in each of
+//!     the 24 cells of the four inputs, each once with every factor.
+//! `write_the_check_of_the_gains` (ignored) flies check 5: after stage 1, never before.
+//! NOT covered: whether stage 1 passes.
+
+#[path = "../support/ascent_cases.rs"]
+mod ascent_cases;
+#[path = "../support/ascent_formal_plan.rs"]
+mod ascent_formal_plan;
+#[path = "../support/ascent_outcome.rs"]
+mod ascent_outcome;
+#[path = "../support/ascent_rows.rs"]
+mod ascent_rows;
+#[path = "../support/ascent_screen.rs"]
+mod ascent_screen;
+#[path = "../support/ascent_turns.rs"]
+mod ascent_turns;
+#[path = "../support/ascent_wind.rs"]
+mod ascent_wind;
+#[path = "../support/booster_stage.rs"]
+mod booster_stage;
+#[path = "../support/stack_aero.rs"]
+mod stack_aero;
+
+use ascent_cases::Inputs;
+use ascent_formal_plan::{Formal, CHOSEN};
+use ascent_rows::{passed, try_again, try_rows, Plan};
+use ascent_turns::DAY;
+use ascent_wind::{gust, Wind};
+use nalgebra::{Vector2, Vector3};
+use serde_json::{json, Value};
+use starship_core::mission::attitude_flight::AttitudeFlight;
+use starship_core::mission::gravity_turn::try_to_cutoff;
+
+const WIND: Wind = Wind::Day(DAY);
+/// Largest change of the command in a cycle [deg], and room for rounding.
+const MOST: f64 = 0.02 * (1.0 + 1e-9);
+/// The command has arrived where it is wanted [deg].
+const ARRIVED: f64 = 1e-6;
+
+/// The same four paths: bits 2 and 3 of a base case are thrust and Ship.
+const PATHS: [usize; 4] = [0, 4, 8, 12];
+
+fn angle(a: &Vector3<f64>, b: &Vector3<f64>) -> f64 {
+    a.cross(b).norm().atan2(a.dot(b)).to_degrees()
+}
+
+/// Time [s], direction told and direction wanted in every cycle, in a gust from `bottom` [m] on.
+fn commands(plan: &Formal, base: usize, bottom: f64) -> Vec<[(f64, Vector3<f64>); 2]> {
+    let towards = plan.airs().towards(WIND, bottom);
+    let setup = plan.setup(base, WIND, towards, vec![gust(bottom, 300.0, booster_stage::ground_height(), towards)], false);
+    let mut flight = AttitudeFlight::try_new(setup, plan.propellant(base)).unwrap();
+    std::iter::from_fn(|| flight.try_cycle_step().unwrap()).map(|c| [(c.t, c.told), (c.t, c.wanted)]).collect()
+}
+
+/// When the command moved by more than is allowed [s], and the largest move [deg].
+fn jumps(told: &[(f64, Vector3<f64>)]) -> (Vec<f64>, f64) {
+    let moves = || told.windows(2).map(|w| (w[1].0, angle(&w[0].1, &w[1].1)));
+    (moves().filter(|m| m.1 > MOST).map(|m| m.0).collect(), moves().map(|m| m.1).fold(0.0, f64::max))
+}
+
+#[test]
+fn in_side_wind_the_command_never_jumps() {
+    let (limited, free) = (Formal::try_load().unwrap(), Formal::try_with(Inputs::load().without_command_limits(), CHOSEN).unwrap());
+    let mut later = 0;
+    for (base, bottom) in PATHS.into_iter().flat_map(|b| [(b, 0.0), (b + 2, 9_000.0)]) {
+        let flown = commands(&limited, base, bottom);
+        let only = |which: usize, c: &[[(f64, Vector3<f64>); 2]]| c.iter().map(|x| x[which]).collect::<Vec<_>>();
+        let (times, most) = jumps(&only(0, &flown));
+        assert!(times.is_empty(), "case {base}, gust {bottom} m: {most} deg at {times:?}");
+        let (times, most_free) = jumps(&only(0, &commands(&free, base, bottom)));
+        assert!(times[0] < 8.0 && most_free > 0.5, "the check does not see the start of the turn: {times:?}");
+        // the limits on the start of the turn only
+        let turn = flown.iter().position(|[told, wanted]| angle(&told.1, &wanted.1) > ARRIVED).unwrap();
+        let there = turn + flown[turn..].iter().position(|[told, wanted]| angle(&told.1, &wanted.1) < ARRIVED).unwrap();
+        let partly = [only(0, &flown[..there]), only(1, &flown[there..])].concat();
+        let (times, most_partly) = jumps(&partly);
+        println!("case {base}, gust {bottom} m: limited {most:.5} deg, free {most_free:.2}, at the turn only {most_partly:.2} at {:?}", times.first());
+        later += usize::from(times.first().is_some_and(|t| *t > flown[there][0].0) && most_partly > 0.1);
+    }
+    assert!(later == 8, "the check does not see the second jump: {later}");
+}
+
+/// Base case 2 in the gust from 12 and from 13 km, run 53055817726.
+#[test]
+fn without_the_limits_a_flight_is_what_it_was() {
+    let free = Formal::try_with(Inputs::load().without_command_limits(), CHOSEN).unwrap();
+    let old = [
+        (12_000.0, [1272.2909816946842, 26.106310872391806, 0.8150335263009245, 204020.52915693822, 250290.3865398853, 0.008630643724945803]),
+        (13_000.0, [1027.2889840597786, 20.745523817516048, 0.8151592228975338, 191554.3399913346, 250298.30282226973, 0.008633098467056528]),
+    ];
+    for (bottom, wanted) in old {
+        let row = json!({ "base": 2, "tail": false, "gust_base_m": bottom, "thickness_m": 300.0 });
+        let again = try_again(&free, &row, WIND, &|_| ()).unwrap();
+        let keys = ["aside_of_without_wind_m", "aside_speed_m_s", "deflection_share", "largest_q_alpha_pa_deg", "ship_mass_kg", "last_error_rad"];
+        assert_eq!(keys.map(|k| again["result"][k].as_f64().unwrap()), wanted);
+    }
+}
+
+fn text(k: &str) -> String {
+    std::env::var(k).unwrap_or_else(|_| panic!("{k} is not set"))
+}
+
+fn read_rows() -> Vec<Value> {
+    std::fs::read_to_string(text("C111_ROWS")).unwrap().lines().skip(1).map(|l| serde_json::from_str(l).unwrap()).collect()
+}
+
+/// `row` without what was not there before ruling 148.
+fn as_before(row: &Value) -> Value {
+    let mut row = row.clone();
+    if let Some(r) = row.get_mut("result").and_then(Value::as_object_mut) {
+        r.remove("both_stops");
+        r.remove("at_rate_limit_s");
+        if r["verdict"] == "BothStops" {
+            r.insert("verdict".into(), "Passed".into());
+        }
+    }
+    row
+}
+
+/// C111_ROWS: the joined rows of run 53055817726; every 331st base case. Every row there
+/// is now was there, the same; a gust that is not flown any more is one of the others that
+/// are flown only when the first four passed (method, section 5.2), where one of those
+/// four now fails for being at both stops.
+#[test]
+#[ignore]
+fn the_rows_from_before_the_limits() {
+    let rows = read_rows();
+    let bases: Vec<usize> = (0..18_432).step_by(331).collect();
+    std::thread::scope(|s| {
+        for part in bases.chunks(bases.len().div_ceil(8)) {
+            let rows = &rows;
+            s.spawn(move || {
+                let free = Formal::try_with(Inputs::load().without_command_limits(), CHOSEN).unwrap();
+                for base in part {
+                    let old: Vec<&Value> = rows.iter().filter(|r| r["base"] == *base).collect();
+                    let new = try_rows(&free, *base, &[WIND]).unwrap();
+                    let stopped = new.iter().filter(|r| r["result"]["verdict"] == "BothStops").count();
+                    let fewer = new.len() < old.len();
+                    for row in &new {
+                        let mut row = as_before(row);
+                        if fewer && row["extended"] == false {
+                            row["extended"] = true.into();
+                        }
+                        assert!(old.contains(&&row), "case {base}: {row}");
+                    }
+                    assert!(new.len() == old.len() || fewer && stopped > 0, "case {base}: {} rows, {} before", new.len(), old.len());
+                    println!("case {base}: {} of {} rows, {stopped} at both stops", new.len(), old.len());
+                }
+            });
+        }
+    });
+    println!("{} cases", bases.len());
+}
+
+/// The turn of each throttle law and Ship, flown in steps of the flight computer.
+#[test]
+fn the_solved_turn_meets_the_path() {
+    let plan = Formal::try_load().unwrap();
+    let f7 = booster_stage::flight7();
+    let wanted = f7.pitch.eval(&[f7.cutoff_speed]).unwrap();
+    for base in PATHS {
+        let setup = plan.setup(base, Wind::None, plan.airs().towards(Wind::None, 0.0), Vec::new(), false);
+        let at = |dt: f64| (try_to_cutoff(&setup, plan.propellant(base), dt).unwrap().unwrap().flight_path - wanted).to_degrees();
+        println!("case {base}: {:?}, path {:.1e} deg from the wanted, {:.3} in steps of 0.1 s", setup.reference, at(CHOSEN.period), at(0.1));
+        assert!(at(CHOSEN.period).abs() < 1e-3);
+    }
+}
+
+/// Factors on both gains, 3 dB down and up (ruling 148, section 4).
+const FACTORS: [f64; 2] = [0.708, 1.413];
+/// The four inputs of the base cases, and how many flights of each of their cells.
+const FOUR: [&str; 4] = ["fast_actuator", "full_thrust", "mass", "ship_dry_kg"];
+const OF_EACH: usize = 4;
+
+/// Of each cell of the four inputs the flights that were longest at the rate limit, the
+/// earlier row when equal.
+fn longest_at_the_rate_limit(rows: &[Value]) -> Vec<(String, Vec<&Value>)> {
+    let cell = |case: &Value| FOUR.map(|k| case[k].to_string()).join(" ");
+    let cell_of: std::collections::BTreeMap<u64, String> = rows.iter().filter(|r| r["case"].is_object()).map(|r| (r["base"].as_u64().unwrap(), cell(&r["case"]))).collect();
+    let mut cells = std::collections::BTreeMap::<String, Vec<&Value>>::new();
+    for row in rows.iter().filter(|r| r["result"].is_object()) {
+        cells.entry(cell_of[&row["base"].as_u64().unwrap()].clone()).or_default().push(row);
+    }
+    let time = |r: &Value| r["result"]["at_rate_limit_s"].as_f64().unwrap();
+    cells.into_iter().map(|(name, mut all)| {
+        all.sort_by(|a, b| time(b).total_cmp(&time(a)));
+        all.truncate(OF_EACH);
+        (name, all)
+    }).collect()
+}
+
+fn with_gains(plan: &dyn Plan, row: &Value, factor: f64) -> Value {
+    let again = try_again(plan, row, WIND, &|s| s.law.gain_factor = Vector2::repeat(factor)).unwrap();
+    json!({ "factor": factor, "at_rate_limit_s_before": row["result"]["at_rate_limit_s"], "flight": again, "passed": passed(&again) })
+}
+
+#[test]
+fn four_flights_of_every_cell_are_taken() {
+    let case = |base: u64| json!({ "fast_actuator": base & 1 == 1, "full_thrust": false, "mass": "High", "ship_dry_kg": 1.0 });
+    let row = |base: u64, time: f64, place: u64| json!({ "base": base, "place": place, "result": { "at_rate_limit_s": time } });
+    let mut rows: Vec<Value> = (0..4).map(|b| json!({ "base": b, "case": case(b), "result": { "at_rate_limit_s": 0.0 } })).collect();
+    rows.push(json!({ "base": 0, "chosen": [] }));
+    rows.extend([(0, 1.0), (2, 5.0), (0, 3.0), (2, 3.0), (0, 2.0), (1, 9.0)].iter().enumerate().map(|(i, (b, t))| row(*b, *t, i as u64)));
+    let taken = longest_at_the_rate_limit(&rows);
+    let places = |i: usize| taken[i].1.iter().map(|r| r["place"].as_u64()).collect::<Vec<_>>();
+    assert_eq!((taken.len(), places(0), places(1)), (2, vec![Some(1), Some(2), Some(3), Some(4)], vec![Some(5), None, None]));
+    let all: std::collections::BTreeSet<String> = {
+        let plan = Formal::try_load().unwrap();
+        (0..plan.count()).map(|b| FOUR.map(|k| plan.describe(b)[k].to_string()).join(" ")).collect()
+    };
+    assert_eq!(all.len() * OF_EACH * FACTORS.len(), 192);
+}
+
+/// C111_ROWS: the joined rows of stage 1 with the limits. C111_OUT: a new file, with
+/// 192 flights; one that did not pass stops the work.
+#[test]
+#[ignore]
+fn write_the_check_of_the_gains() {
+    let rows = read_rows();
+    let taken: Vec<(String, &Value, f64)> = longest_at_the_rate_limit(&rows).into_iter().flat_map(|(cell, all)| all.into_iter().flat_map(move |r| FACTORS.map(|f| (cell.clone(), r, f)))).collect();
+    assert_eq!(taken.len(), 192);
+    let out: Vec<Value> = std::thread::scope(|s| {
+        let parts: Vec<_> = taken.chunks(taken.len().div_ceil(8)).map(|part| s.spawn(move || {
+            let plan = Formal::try_load().unwrap();
+            part.iter().map(|(cell, row, f)| json!({ "cell": cell, "again": with_gains(&plan, row, *f) })).collect::<Vec<_>>()
+        })).collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+    });
+    println!("{} of {} passed", out.iter().filter(|o| o["again"]["passed"] == true).count(), out.len());
+    std::fs::File::create_new(text("C111_OUT")).and_then(|f| serde_json::to_writer_pretty(f, &out).map_err(Into::into)).unwrap();
+}

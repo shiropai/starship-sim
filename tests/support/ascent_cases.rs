@@ -11,6 +11,7 @@ use serde_yaml::Value;
 use starship_core::aero::table::CoeffTable;
 use starship_core::env::flight::FlightEnvironment;
 use starship_core::gnc::attitude::Actuator;
+use starship_core::gnc::command_limit::CommandLimits;
 use starship_core::mission::ascent::Ascent;
 use starship_core::mission::attitude_flight::{Damping, Gimbal, GustShape, Law, MassProperties, Nominal, Reference, Setup, Truth};
 use starship_core::mission::engine_swing::EngineSwing;
@@ -55,6 +56,7 @@ pub struct Inputs {
     mass: Json,
     control: Value,
     vehicle: Value,
+    limited: bool,
 }
 
 fn json(path: &str) -> Json {
@@ -69,12 +71,18 @@ impl Inputs {
             mass: json("data/reference/c111/stack_mass.json"),
             control: serde_yaml::from_str(&read("data/reference/c111/control_inputs.yaml")).unwrap(),
             vehicle: vehicle(),
+            limited: true,
         }
     }
 
     /// The same with the mass table of another file.
     pub fn with_mass(self, path: &str) -> Self {
         Self { mass: serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"))).unwrap(), ..self }
+    }
+
+    /// The same with a command that may jump, as it was before ruling 148.
+    pub fn without_command_limits(self) -> Self {
+        Self { limited: false, ..self }
     }
 
     fn control(&self, key: &str) -> &Value {
@@ -98,6 +106,11 @@ impl Inputs {
             rate_limit: f("rate").to_radians(),
             angle_limit: val(&self.vehicle, "tvc.gimbal_limit").to_radians(),
         }
+    }
+
+    /// Limits on the turning of the command (ruling 148, section 3).
+    fn command_limits(&self) -> Option<CommandLimits> {
+        self.limited.then(|| CommandLimits { rate: self.number("command_rate_limit").to_radians(), acceleration: self.number("command_acceleration_limit").to_radians() })
     }
 
     /// (propellant [kg], value) over the stored levels, propellant ascending.
@@ -195,6 +208,7 @@ impl Inputs {
             ascent: Ascent::new(env, ascent().stage.clone(), LIFTOFF_JD),
             programme: programme(case.throttle, LowSpeed::Vertical),
             reference,
+            command_limits: self.command_limits(),
             engine_count: engine_count(),
             pad: pad2(),
             empty_stack: masses(Some(case.ship_dry)).try_empty_stack().unwrap(),

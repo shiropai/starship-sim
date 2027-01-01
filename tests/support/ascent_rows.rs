@@ -49,7 +49,7 @@ pub fn outcome_json(o: &Outcome, dry: f64) -> Value {
         "verdict": format!("{:?}", verdict(o, dry)),
         "also": also(o).map(|e| format!("{e:?}")),
         "ending": o.ending.map(|e| format!("{e:?}")),
-        "trim_share": o.trim_share, "trim_mach": o.trim_mach, "exhausted_mach": o.exhausted_mach, "deflection_share": o.deflection_share, "at_limit_s": o.at_limit,
+        "trim_share": o.trim_share, "trim_mach": o.trim_mach, "exhausted_mach": o.exhausted_mach, "deflection_share": o.deflection_share, "at_limit_s": o.at_limit, "both_stops": o.both_stops, "at_rate_limit_s": o.at_rate_limit,
         "largest_q_alpha_pa_deg": o.largest_q_alpha, "largest_alpha_deg": o.largest_alpha,
         "wide_time_s": o.wide_time, "wide_alpha_deg": o.wide_alpha, "slow_share": o.slow_share,
         "drift_at_tower_m": o.drift_at_tower, "offset_side_changes": o.side_changes, "largest_error_rad": o.largest_error,
@@ -107,25 +107,36 @@ pub fn try_gust(plan: &dyn Plan, base: usize, wind: Wind, c: &GustCase, calm: Op
     Ok(try_both(plan, base, wind, towards, &[gust(c.base, c.thickness, ground_height(), towards)], &label, calm)?.1)
 }
 
-/// The flight of a row of stage 1 again, with the constant offset of the body held on
-/// `side` (None: as flown), and how far aside it goes of the same without wind
-/// (ruling 133, section 7). Reported only.
+/// The flight in a gust of a row of stage 1 again, with the constant offset of the body
+/// held on `side` (None: as flown; ruling 133, section 7). Reported only.
 pub fn try_held_side(plan: &dyn Plan, row: &Value, wind: Wind, side: Option<f64>) -> Result<Value, InputError> {
+    let again = try_again(plan, row, wind, &|s| s.truth.offset_side = side)?;
+    Ok(with(&again, json!({ "side": side })))
+}
+
+/// The flight of a row of stage 1 again with what `change` does to it, and how far aside
+/// it goes of the same without wind.
+pub fn try_again(plan: &dyn Plan, row: &Value, wind: Wind, change: &dyn Fn(&mut Setup)) -> Result<Value, InputError> {
     let (base, tail) = (row["base"].as_u64().unwrap() as usize, row["tail"].as_bool().unwrap());
-    let (bottom, thickness) = (score_of(row, "gust_base_m"), score_of(row, "thickness_m"));
     let fly = |wind: Wind, towards: f64, gusts: Vec<GustShape>, tail: bool| {
         let mut s = plan.setup(base, wind, towards, gusts, tail);
-        s.truth.offset_side = side;
+        change(&mut s);
         try_flown(plan, s, plan.propellant(base))
     };
-    let calm = fly(Wind::None, plan.airs().towards(Wind::None, 0.0), Vec::new(), false)?;
+    let along = plan.airs().towards(Wind::None, 0.0);
+    if row["gust_base_m"].is_null() {
+        let o = fly(Wind::None, along, Vec::new(), tail)?;
+        return Ok(json!({ "base": base, "gust_base_m": null, "thickness_m": null, "tail": tail, "result": outcome_json(&o, plan.ship()[0]) }));
+    }
+    let (bottom, thickness) = (score_of(row, "gust_base_m"), score_of(row, "thickness_m"));
+    let calm = fly(Wind::None, along, Vec::new(), false)?;
     let towards = plan.airs().towards(wind, bottom);
     let o = fly(wind, towards, vec![gust(bottom, thickness, ground_height(), towards)], tail)?;
     let mut result = outcome_json(&o, plan.ship()[0]);
     let moved = aside(&o, &calm);
     result["aside_of_without_wind_m"] = json!(moved.map(|a| a[0]));
     result["aside_speed_m_s"] = json!(moved.map(|a| a[1]));
-    Ok(json!({ "base": base, "gust_base_m": bottom, "thickness_m": thickness, "tail": tail, "side": side, "result": result }))
+    Ok(json!({ "base": base, "gust_base_m": bottom, "thickness_m": thickness, "tail": tail, "result": result }))
 }
 
 fn score_of(row: &Value, name: &str) -> f64 {

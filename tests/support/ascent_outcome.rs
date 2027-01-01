@@ -2,7 +2,7 @@
 // C111_ascent_control_method.md, sections 4.1 and 5).
 #![allow(dead_code)]
 
-use nalgebra::Vector3;
+use nalgebra::{Vector2, Vector3};
 use starship_core::aero::stack::Region;
 use starship_core::check::InputError;
 use starship_core::mission::attitude_flight::{AttitudeFlight, Cycle, Ending};
@@ -15,6 +15,9 @@ pub enum Verdict {
     Passed,
     /// The deflection that balances the steady moments reached the limit.
     TrimExhausted,
+    /// Hot staging reached, but the deflection was at its limit and later at it the
+    /// other way: all control was spent and it went too far (ruling 148, section 4).
+    BothStops,
     OutsideTables,
     HitGround,
     OutOfPropellant,
@@ -35,6 +38,14 @@ pub struct Outcome {
     pub deflection_share: f64,
     /// Time with the deflection at its limit [s].
     pub at_limit: f64,
+    /// The directions in which the deflection has been at its limit: the two ends of an
+    /// arc of at most 90 deg; and whether it was ever at it the other way later.
+    pub stops: Option<[Vector2<f64>; 2]>,
+    pub both_stops: bool,
+    /// Time with an actuator of pitch or yaw at its rate limit [s]; the deflection [rad]
+    /// of the cycle before.
+    pub at_rate_limit: f64,
+    pub last_deflection: Option<Vector2<f64>>,
     /// Largest dynamic pressure × angle of attack [Pa deg].
     pub largest_q_alpha: f64,
     /// Largest angle of attack [deg]; past 90 deg the case is flown again with
@@ -75,8 +86,13 @@ pub fn aside(with: &Outcome, without: &Outcome) -> Option<[f64; 2]> {
 
 /// Share of the limit from which the deflection counts as "at the limit".
 const AT_LIMIT: f64 = 0.999;
+/// Share of the largest change in a cycle from which an actuator counts as at its rate
+/// limit.
+const AT_RATE_LIMIT: f64 = 0.98;
 
 pub struct Limits {
+    /// Of one actuator [rad/s].
+    pub rate: f64,
     pub deflection: f64,
     pub period: f64,
     /// Height above the geoid at which the tower is cleared [m].
@@ -84,18 +100,34 @@ pub struct Limits {
 }
 
 pub fn blank() -> Outcome {
-    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, deflection_share: 0.0, at_limit: 0.0, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, side_changes: 0, last_side: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None, staging: None }
+    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, deflection_share: 0.0, at_limit: 0.0, stops: None, both_stops: false, at_rate_limit: 0.0, last_deflection: None, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, side_changes: 0, last_side: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None, staging: None }
+}
+
+/// Whether a deflection at the limit in the direction of `d` is the other way from one
+/// of `stops`, more than 90 deg from it, and the arc with `d` in it. The ends are enough:
+/// what is across from a direction within the arc is across from one of them.
+fn stopped(stops: Option<[Vector2<f64>; 2]>, d: &Vector2<f64>) -> (bool, [Vector2<f64>; 2]) {
+    let Some([right, left]) = stops else { return (false, [*d; 2]) };
+    let other_way = d.dot(&right) < 0.0 || d.dot(&left) < 0.0;
+    (other_way, [if d.perp(&right) > 0.0 { *d } else { right }, if left.perp(d) > 0.0 { *d } else { left }])
 }
 
 pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
     let (share, alpha, error) = (c.trim.norm() / l.deflection, c.alpha.norm(), c.error.norm());
     let when = |yes: bool, x: f64| if yes { x } else { 0.0 };
+    let at_limit = c.deflection.norm() >= AT_LIMIT * l.deflection;
+    let (other_way, stops) = if at_limit { stopped(o.stops, &c.deflection) } else { (false, [c.deflection; 2]) };
+    let fast = o.last_deflection.is_some_and(|d| (c.deflection - d).amax() >= AT_RATE_LIMIT * l.rate * l.period);
     Outcome {
         trim_share: o.trim_share.max(share),
         trim_mach: if share > o.trim_share { c.mach } else { o.trim_mach },
         exhausted_mach: o.exhausted_mach.or((share >= 1.0).then_some(c.mach)),
         deflection_share: o.deflection_share.max(c.deflection.norm() / l.deflection),
-        at_limit: o.at_limit + when(c.deflection.norm() >= AT_LIMIT * l.deflection, l.period),
+        at_limit: o.at_limit + when(at_limit, l.period),
+        stops: if at_limit && !o.both_stops { Some(stops) } else { o.stops },
+        both_stops: o.both_stops || other_way,
+        at_rate_limit: o.at_rate_limit + when(fast, l.period),
+        last_deflection: Some(c.deflection),
         largest_q_alpha: o.largest_q_alpha.max(c.dynamic_pressure * alpha),
         largest_alpha: o.largest_alpha.max(alpha),
         wide_time: o.wide_time + when(c.region == Region::Wide, l.period),
@@ -139,6 +171,7 @@ pub fn verdict(o: &Outcome, dry: f64) -> Verdict {
         return Verdict::TrimExhausted;
     }
     match o.ending {
+        Some(Ending::HotStaging) if o.both_stops => Verdict::BothStops,
         Some(Ending::HotStaging) if o.ship_mass.is_some_and(|m| m >= dry) => Verdict::Passed,
         Some(Ending::HotStaging) => Verdict::NoOrbit,
         Some(Ending::HitGround) => Verdict::HitGround,

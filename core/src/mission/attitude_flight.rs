@@ -23,6 +23,7 @@ use crate::check::{finite, finite_all, non_negative, positive, InputError};
 use crate::env::earth::{ecef_to_eci, eci_to_ecef, enu_to_ecef, geodetic_to_ecef, Geodetic, WGS84_OMEGA};
 use crate::env::flight::AirRelative;
 use crate::gnc::attitude::{try_allocate, try_gains, Actuator, ActuatorState, Gains, Plant};
+use crate::gnc::command_limit::{CommandLimits, Told};
 use crate::mission::ascent::{Ascent, Command};
 use crate::mission::engine_swing::EngineSwing;
 use crate::mission::mass_flow::Outflow;
@@ -163,6 +164,9 @@ pub struct Setup {
     pub ascent: Ascent,
     pub programme: Programme,
     pub reference: Reference,
+    /// Limits on how the direction that is told turns, from the pad to hot staging
+    /// (ruling 148); None: told as the reference says.
+    pub command_limits: Option<CommandLimits>,
     pub engine_count: u32,
     pub pad: Geodetic,
     /// Stack without booster propellant [kg].
@@ -209,6 +213,10 @@ pub struct Cycle {
     /// Side of the constant offset of the body, 1 or -1; 0 without one.
     pub offset_side: f64,
     pub gains: [Gains; 2],
+    /// Direction the axis is told to take, and the one the reference wants: the same
+    /// without limits on the command (ECI, unit).
+    pub told: Vector3<f64>,
+    pub wanted: Vector3<f64>,
 }
 
 pub struct AttitudeFlight {
@@ -219,6 +227,8 @@ pub struct AttitudeFlight {
     actuators: [ActuatorState; 3],
     /// Command computed in the last cycle; it acts in this one.
     waiting: Vector3<f64>,
+    /// What the limits on the command told last; None before the first cycle.
+    told: Option<Told>,
     cycles: u64,
     ending: Option<Ending>,
 }
@@ -268,6 +278,7 @@ impl Setup {
     fn check(&self) -> Result<(), InputError> {
         positive("empty_stack", self.empty_stack)?;
         positive("control period", self.law.period)?;
+        self.command_limits.iter().try_for_each(CommandLimits::check)?;
         non_negative("load relief", self.law.load_relief)?;
         finite_all("gain factor", self.law.gain_factor.iter())?;
         finite_all("misalignment", self.truth.misalignment.iter())?;
@@ -336,7 +347,16 @@ impl Setup {
         Ok(Engines { throttle, running, each, swinging: f64::from(swinging), roll_arm })
     }
 
-    /// Direction the long axis is told to take (ECI, unit).
+    /// What is told `dt` [s] after `told` when the reference wants `wanted`; None
+    /// without limits. The first time it is at rest where it is wanted.
+    pub(crate) fn try_told(&self, told: Option<&Told>, wanted: &Vector3<f64>, dt: f64) -> Result<Option<Told>, InputError> {
+        self.command_limits.map(|limits| match told {
+            Some(told) => limits.try_next(told, wanted, dt),
+            None => Told::try_at_rest(wanted, dt),
+        }).transpose()
+    }
+
+    /// Direction the reference wants the long axis to take (ECI, unit).
     pub(crate) fn try_reference(&self, t: f64, local: &Local, clear_speed: Option<f64>) -> Result<Vector3<f64>, InputError> {
         let tipped = |from_vertical: f64| crate::math::sin(from_vertical) * local.along + crate::math::cos(from_vertical) * local.up;
         match self.reference {
@@ -400,7 +420,7 @@ impl AttitudeFlight {
         let q = UnitQuaternion::from_rotation_matrix(&Rotation3::from_matrix_unchecked(axes)).into_inner();
         // it turns with the Earth until release
         let w = axes.transpose() * Vector3::new(0.0, 0.0, WGS84_OMEGA);
-        Ok(Self { setup, state: BodyState { q, w, ..held }, phase: Phase::Rising, clear_speed: None, actuators: [ActuatorState::default(); 3], waiting: Vector3::zeros(), cycles: 0, ending: None })
+        Ok(Self { setup, state: BodyState { q, w, ..held }, phase: Phase::Rising, clear_speed: None, actuators: [ActuatorState::default(); 3], waiting: Vector3::zeros(), told: None, cycles: 0, ending: None })
     }
 
     /// Height above the geoid [m] of a state at time `t` [s].
@@ -442,6 +462,7 @@ impl AttitudeFlight {
         self.phase = Phase::Pitching;
         self.cycles = (t / self.setup.law.period).round() as u64;
         self.actuators = [ActuatorState::default(); 3];
+        self.told = None;
         Ok(self.try_cycle()?.map(|c| c.1))
     }
 
@@ -562,7 +583,7 @@ impl AttitudeFlight {
     }
 
     /// The flight computer: the command for the next cycle and what it saw.
-    fn try_cycle(&self) -> Result<Option<(Vector3<f64>, Cycle)>, InputError> {
+    fn try_cycle(&self) -> Result<Option<(Vector3<f64>, Cycle, Option<Told>)>, InputError> {
         let (t, s, law) = (self.time(), &self.state, &self.setup.law);
         let air = self.setup.try_air(t, s)?;
         let axes = Self::rotation(s);
@@ -570,8 +591,10 @@ impl AttitudeFlight {
         let Some((aero, alpha)) = self.try_aero(&axes, &air, centre)? else { return Ok(None) };
         let local = self.setup.try_local(t, s, &air)?;
         let engines = self.setup.try_engines(s, &air, self.phase)?;
-        let reference = axes.transpose() * self.setup.try_reference(t, &local, self.clear_speed)?;
-        let error = angle_of_attack(&reference).map(f64::to_radians);
+        let wanted = self.setup.try_reference(t, &local, self.clear_speed)?;
+        let told = self.setup.try_told(self.told.as_ref(), &wanted, law.period)?;
+        let axis = told.map_or(wanted, |told| told.axis);
+        let error = angle_of_attack(&(axes.transpose() * axis)).map(f64::to_radians);
         let rate = Vector2::new(s.w.z, -s.w.y);
         let mach = air.velocity_eci.norm() / air.at.speed_of_sound;
         let gains = self.try_schedule(mach, air.dynamic_pressure(), &engines)?;
@@ -586,8 +609,8 @@ impl AttitudeFlight {
         let (steady, per_radian) = self.try_steady(s, &air, &engines, &aero)?;
         let aero_moment = aero.about(centre) * (air.dynamic_pressure() * self.setup.ascent.stage.reference_area);
         let offset_side = self.try_offset(mach, &alpha)?.and_then(|(_, extra)| extra).map_or(0.0, |extra| self.offset_side(&Some(extra), centre));
-        let seen = Cycle { t, height: air.at.height, drift: self.try_drift(&air.position)?, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, region: aero.region, aero_share: aero_moment.norm() / (per_radian * crate::math::sin(limit)), offset_side, gains };
-        Ok(Some((Vector3::new(command.pitch, command.yaw, command.roll), seen)))
+        let seen = Cycle { t, height: air.at.height, drift: self.try_drift(&air.position)?, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, region: aero.region, aero_share: aero_moment.norm() / (per_radian * crate::math::sin(limit)), offset_side, gains, told: axis, wanted };
+        Ok(Some((Vector3::new(command.pitch, command.yaw, command.roll), seen, told)))
     }
 
     /// Horizontal distance from the pad [m], in the horizon plane of the pad.
@@ -627,10 +650,11 @@ impl AttitudeFlight {
         if self.ending.is_some() {
             return Ok(None);
         }
-        let Some((next, seen)) = self.try_cycle()? else {
+        let Some((next, seen, told)) = self.try_cycle()? else {
             self.ending = Some(Ending::OutsideTables);
             return Ok(None);
         };
+        self.told = told;
         self.try_advance(next, seen)
     }
 
@@ -641,10 +665,11 @@ impl AttitudeFlight {
         if self.ending.is_some() {
             return Ok(None);
         }
-        let Some((_, seen)) = self.try_cycle()? else {
+        let Some((_, seen, told)) = self.try_cycle()? else {
             self.ending = Some(Ending::OutsideTables);
             return Ok(None);
         };
+        self.told = told;
         self.try_advance(*command, seen)
     }
 

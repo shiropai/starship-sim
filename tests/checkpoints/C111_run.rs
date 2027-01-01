@@ -64,7 +64,7 @@ fn rows_are_complete_and_repeatable() {
     assert_eq!((&rows[0]["wind"], rows[1]["chosen"].as_array().unwrap().len()), (&"W0".into(), 4));
     for r in rows.iter().filter(|r| r.get("result").is_some()) {
         let verdict = r["result"]["verdict"].as_str().unwrap();
-        assert!(["Passed", "TrimExhausted", "OutsideTables", "HitGround", "OutOfPropellant", "NoOrbit"].contains(&verdict), "{verdict}");
+        assert!(["Passed", "TrimExhausted", "BothStops", "OutsideTables", "HitGround", "OutOfPropellant", "NoOrbit"].contains(&verdict), "{verdict}");
     }
     let kg = |r: &serde_json::Value, k: &str| r["result"][k].as_f64().unwrap();
     assert_eq!(kg(&rows[0], "propellant_left_kg"), kg(&rows[0], "ship_mass_kg") - plan.ship()[0]);
@@ -145,6 +145,18 @@ fn write_a_share() {
     std::fs::write(text("C111_OUT"), format!("{head}\n{rows}")).unwrap();
 }
 
+/// Whether the same case without wind reached hot staging: only then is there a place
+/// to measure from (ruling 148, section 6).
+fn has_calm(row: &serde_json::Value) -> bool {
+    !row["result"]["aside_of_without_wind_m"].is_null()
+}
+
+#[test]
+fn a_flight_without_its_calm_one_is_not_held() {
+    let row = |aside: Option<f64>| serde_json::json!({ "result": { "aside_of_without_wind_m": aside } });
+    assert!(has_calm(&row(Some(3.0))) && has_calm(&row(Some(0.0))) && !has_calm(&row(None)));
+}
+
 /// Of the rows of stage 1 in C111_ROWS, the flight that passed and went farthest aside
 /// and the one whose offset changed its side most often, each flown again as it was and
 /// with the offset held on either side (ruling 133, section 7). C111_OUT: a new file.
@@ -155,7 +167,7 @@ fn write_the_held_sides() {
     let rows: Vec<serde_json::Value> = std::fs::read_to_string(text("C111_ROWS")).unwrap().lines().skip(1).map(|l| serde_json::from_str(l).unwrap()).collect();
     let plan = Formal::try_load().unwrap();
     let out: Vec<serde_json::Value> = ["aside_of_without_wind_m", "offset_side_changes"].iter().flat_map(|name| {
-        let in_gusts = rows.iter().filter(|r| r.get("result").is_some() && r.get("gust_base_m").is_some() && passed(r));
+        let in_gusts = rows.iter().filter(|r| r.get("result").is_some() && r.get("gust_base_m").is_some() && passed(r) && has_calm(r));
         let worst = in_gusts.max_by(|a, b| score(a, name).total_cmp(&score(b, name))).expect("no flight passed");
         let flown = [None, Some(1.0), Some(-1.0)].map(|side| try_held_side(&plan, worst, WINDS[0], side).unwrap());
         for k in ["aside_of_without_wind_m", "offset_side_changes", "largest_alpha_deg"] {
@@ -201,7 +213,7 @@ fn at_the_rate_limit(plan: &Formal, row: &serde_json::Value, how: How) -> serde_
         o = ascent_outcome::add(o, &c, &limits);
     }
     let ended = ascent_outcome::Outcome { ending: flight.ending(), ..o };
-    serde_json::json!({ "ending": format!("{:?}", flight.ending()), "end_s": flight.time(), "trim_share": ended.trim_share, "first_at_rate_limit_s": first, "at_rate_limit_s": time, "largest_alpha_above_1kpa_deg": alpha })
+    serde_json::json!({ "ending": format!("{:?}", flight.ending()), "end_s": flight.time(), "trim_share": ended.trim_share, "both_stops": ended.both_stops, "first_at_rate_limit_s": first, "at_rate_limit_s": time, "largest_alpha_above_1kpa_deg": alpha })
 }
 
 /// Share of the largest change of a cycle from which the actuator counts as at its rate

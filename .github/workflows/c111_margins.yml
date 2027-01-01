@@ -1,0 +1,87 @@
+# The linear margins and the sampled check of C111 again, for the gains chosen in run
+# 52779434002 only, on the path with the limits on the command (ruling 148, section 6).
+# A push to the branch c111-margins starts it, on exactly the pushed commit. The gate
+# (docs/decisions/0010-automatic-checks.md) stops everything until the CI of that commit
+# is green. It chooses nothing: no other cell is looked at.
+# Read-only, no secrets, nothing is written back. The result is an artifact that
+# anyone can download: not reviewed, not validated.
+name: C111 margins of the chosen gains
+
+on:
+  push:
+    branches: [c111-margins]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c111-margins
+  cancel-in-progress: false
+
+env:
+  C111_COMMIT: ${{ github.sha }}
+  C111_SHARES: 20
+  # Frequency [Hz] and damping; the moments are 1 s apart.
+  C111_GIVEN: "0.23,1"
+  C111_EVERY: 1
+  RUN: cargo test --release --manifest-path core/Cargo.toml --test C111_gains_run -- --ignored --exact a_step_of_the_search --nocapture
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  check:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env: { C111_STEP: check, C111_SHARE: "${{ matrix.share }}" }
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - &rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: mkdir "$RUNNER_TEMP/out" && C111_OUT="$RUNNER_TEMP/out/share-$C111_SHARE.jsonl" $RUN
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-margins-check-${{ matrix.share }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs only when every share worked.
+  verdict:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env: { C111_STEP: verdict, C111_SHARE: 0 }
+    steps:
+      - *checkout
+      - *rust
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c111-margins-check-*
+          path: ${{ runner.temp }}/shares
+          merge-multiple: true
+      - run: mkdir "$RUNNER_TEMP/result" && C111_IN="$RUNNER_TEMP/shares" C111_OUT="$RUNNER_TEMP/result/c111_margins.json" $RUN
+      - uses: actions/download-artifact@v4
+        with:
+          name: formal-run-provenance
+          path: ${{ runner.temp }}/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-margins-not-reviewed-not-validated
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
+          retention-days: 90

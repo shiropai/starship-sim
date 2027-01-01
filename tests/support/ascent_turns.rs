@@ -1,10 +1,11 @@
 // The turn away from the vertical of the flights of C111 (method, section 4): when and
 // by how much, for each throttle law and each end of the dry mass of the Ship.
-// Needs the modules `ascent_cases`, `ascent_wind` and `booster_stage` in the test
+// Needs the modules `ascent_cases`, `ascent_screen`, `ascent_wind` and `booster_stage` in the test
 // that uses it.
 #![allow(dead_code)]
 
 use super::ascent_cases::{Case, Inputs};
+use super::ascent_screen::step_of;
 use super::ascent_wind::still_environment;
 use super::booster_stage::{azimuth, flight7, hold, masses, pad2, ship_dry_range};
 use nalgebra::Vector2;
@@ -15,7 +16,7 @@ use starship_core::mission::programme::ThrottleLaw;
 pub const DAY: u32 = 7;
 /// Largest tip looked at [rad] and step of its search [s].
 const MOST_TIP: f64 = 0.35;
-const TIP_STEP: f64 = 0.1;
+pub const TIP_STEP: f64 = 0.1;
 
 /// The turn is solved with an ideal attitude, so the gains do not matter.
 pub const ANY_LAW: Law = Law { omega: 0.8, zeta: 0.9, load_relief: 0.0, gain_factor: Vector2::new(1.0, 1.0), period: 0.02, substeps: 1 };
@@ -37,7 +38,8 @@ pub fn try_turns(inputs: &Inputs, any: &Case) -> Result<[[Reference; 2]; 2], &'s
     let mut turns = [[upright; 2]; 2];
     for (i, full) in [false, true].into_iter().enumerate() {
         for (j, ship_dry) in ship_dry_range().into_iter().enumerate() {
-            let angle = try_solve_tip(&still(full, ship_dry), propellant, time, wanted, MOST_TIP, TIP_STEP).map_err(|_| "the tip search failed")?.ok_or("no tip gives the wanted path")?;
+            let setup = still(full, ship_dry);
+            let angle = try_solve_tip(&setup, propellant, time, wanted, MOST_TIP, step_of(&setup, TIP_STEP)).map_err(|_| "the tip search failed")?.ok_or("no tip gives the wanted path")?;
             turns[i][j] = Reference::GravityTurn { time, angle };
         }
     }
