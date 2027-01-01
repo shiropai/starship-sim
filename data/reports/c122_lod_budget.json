@@ -36,8 +36,8 @@
     "triangles": 496,
     "draw_calls": 7,
     "file_bytes": 45552,
-    "error_m": 0.08841,
-    "one_pixel_from_m": 102.4
+    "error_m": 0.09821,
+    "one_pixel_from_m": 113.7
    }
   ],
   "rvac3": [
@@ -62,8 +62,8 @@
     "triangles": 488,
     "draw_calls": 6,
     "file_bytes": 41576,
-    "error_m": 0.09132,
-    "one_pixel_from_m": 105.8
+    "error_m": 0.09498,
+    "one_pixel_from_m": 110
    }
   ]
  }

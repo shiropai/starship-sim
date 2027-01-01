@@ -2,7 +2,8 @@
 // Pass: (1) one line names every schematic part in view with the words of the model
 // file, and no button or key takes it away; (2) a click on a part, in the list or on the
 // picture, shows its basis, in the words of the file; (3) nearer and farther the level
-// changes, and it is never wrong by more than one pixel of the real canvas; (4) the
+// changes, and it is never wrong by more than one pixel of the real canvas, also in the
+// corner of the picture; (4) the
 // picture is not empty.
 // Counterexamples: with other words in the model file the page says those, so they are
 // not written into the page; with a part whose words are gone no model is shown at all.
@@ -86,6 +87,25 @@ test('C122 K5 the level follows the distance and is never wrong by more than a p
   }
   expect((await levelOf(page)).distance).toBeGreaterThan(300);
   expect([...met].sort()).toEqual(['closeup', 'lod0', 'lod1', 'lod2']);
+});
+
+test('C122 K5 an engine moved to the corner gets a finer level at the same distance', async ({ page }) => {
+  await open(page);
+  const box = (await page.getByTestId('engine-canvas').boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  const settled = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  while ((await levelOf(page)).level !== 'lod1') {
+    await page.mouse.wheel(0, 100);
+    await settled();
+  }
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(x + box.width / 2 - 10, y + box.height / 2 - 10, { steps: 5 });
+  await settled();
+  const moved = await levelOf(page);
+  await page.mouse.up({ button: 'right' });
+  expect(moved.level).toBe('lod0');
+  expect(moved.errorPx).toBeLessThanOrEqual(1);
 });
 
 test('C122 K4 counterexample: the words on the page are those of the model file', async ({ page }) => {

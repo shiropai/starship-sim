@@ -27,6 +27,7 @@ ROOT = materials.ROOT
 CONTOUR_POINTS = 64
 ARC_POINTS = 12
 CLOSEUP_CHORD = 0.001       # m
+STEP = 0.01                 # m, between the places where the whole engine is measured
 # Chords that are tried for a part, as shares of the allowed distance, flattest first.
 CHORDS = [x / 10 for x in range(24, 4, -1)]
 
@@ -193,7 +194,7 @@ def main():
         e = Engine(name, dims, spec)
         whole = {n: e.draw(n, CLOSEUP_CHORD) for n in e.parts}
         places = shells.shelves([g[4] for s in whole.values() for g in s.grids])
-        fine = np.unique(np.concatenate([surface(s).reshape(-1, 3) for s in whole.values()]).round(7), axis=0)
+        fine = shells.points_on(np.concatenate([surface(s) for s in whole.values()]), STEP)
         for level, limit in spec["levels"].items():
             shapes = whole if level == "closeup" else e.level(limit)
             error = 0.0 if level == "closeup" else shells.farthest(fine, np.concatenate([c for c in map(surface, shapes.values()) if c is not None]))

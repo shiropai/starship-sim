@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { type PartLabel, partLabel } from './labels';
-import { type Errors, type Level, LEVELS, levelFor, pixelSize } from './level';
+import { type Errors, type Level, LEVELS, farthestOff, levelFor, pixelSize } from './level';
 
 export type EngineName = 'raptor3' | 'rvac3';
 /** What is on the screen now. */
@@ -22,6 +22,8 @@ const FARTHEST_M = 400;
 const CLICK_PX = 4;
 const MARKED = new Color(0x1f6feb);
 const fileOf = (engine: EngineName, level: Level) => `${import.meta.env.BASE_URL}models/${engine}_exterior${level === 'closeup' ? '' : `_${level}`}.glb`;
+
+const cornersOf = ({ min, max }: Box3): Vector3[] => [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => new Vector3(x, y, z))));
 
 async function loadModel(engine: EngineName, level: Level): Promise<Model> {
   const { scene } = await new GLTFLoader().loadAsync(fileOf(engine, level));
@@ -139,8 +141,10 @@ export class EngineScene {
     this.frame = 0;
     const { loaded, camera } = this;
     if (!loaded) return;
+    camera.updateMatrixWorld();
     const distance = loaded.box.distanceToPoint(camera.position);
-    const pixel = pixelSize(distance, camera.fov, this.canvas.height);
+    const corners = cornersOf(loaded.box).map((p) => p.applyMatrix4(camera.matrixWorldInverse).toArray());
+    const pixel = pixelSize(distance, camera.fov, this.canvas.height, farthestOff(corners, camera.fov, camera.aspect));
     const level = levelFor(loaded.errors, pixel);
     const model = loaded.models[level];
     if (this.shown !== model) {
@@ -149,7 +153,6 @@ export class EngineScene {
       this.shown = model;
     }
     for (const { mesh } of model.parts) this.paint(mesh);
-    camera.updateMatrixWorld();
     const sight = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
     this.renderer.render(this.scene, camera);
     const error = loaded.errors[level];

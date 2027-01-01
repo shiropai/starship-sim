@@ -47,7 +47,7 @@ function nodeFaults(name: string, x: Extras = {}): string[] {
   return x.note?.includes(words) ? [] : [`${name}: does not say ${words}`];
 }
 
-type Glb = { nodes: { name: string; mesh?: number; extras?: Extras }[]; images?: { uri?: string }[]; materials: { name: string; extras?: Record<string, string>; pbrMetallicRoughness: { baseColorFactor: number[]; metallicFactor?: number; roughnessFactor?: number } }[] };
+type Glb = { meshes?: { primitives: { attributes: Record<string, number>; indices: number }[] }[]; accessors?: { bufferView: number }[]; bufferViews?: { byteOffset: number }[]; nodes: { name: string; mesh?: number; translation?: number[]; extras?: Extras }[]; images?: { uri?: string }[]; materials: { name: string; extras?: Record<string, string>; pbrMetallicRoughness: { baseColorFactor: number[]; metallicFactor?: number; roughnessFactor?: number } }[] };
 function glbMaterialFaults(g: Glb): string[] {
   return g.materials.flatMap((m) => {
     const want: Material | undefined = shared.materials[m.name];
@@ -144,6 +144,25 @@ describe('C64 a rebuilt model must have the materials and labels of the delivere
     expect(differences(bytes, bytes)).toEqual([]);
     expect(differences(again((g) => { g.materials[0].pbrMetallicRoughness.roughnessFactor! += 1e-7; }), bytes)).toEqual([]);
     expect(differences(again((g) => { g.materials[0].pbrMetallicRoughness.metallicFactor = 1; }), bytes)).toEqual([]); // the default, written out
+  });
+
+  it('finds a part that was moved by 1 mm, as a whole or by its points, and other triangles (ruling 145)', () => {
+    const pipe = (g: Glb) => g.nodes.find((n) => n.name === 'pipe')!;
+    const away = again((g) => { pipe(g).translation![0] += 0.001; });
+    expect(differences(away, bytes)).toEqual([expect.stringContaining('pipe translation')]);
+    const edited = (attribute: string, edit: (dv: DataView, at: number) => void) => {
+      const copy = new Uint8Array(bytes);
+      const { json } = parseGlb(copy) as { json: Required<Glb> };
+      const { attributes, indices } = json.meshes[pipe(json).mesh!].primitives[0];
+      const view = json.accessors[attribute === 'indices' ? indices : attributes[attribute]].bufferView;
+      const start = 28 + new DataView(copy.buffer).getUint32(12, true);
+      edit(new DataView(copy.buffer), start + json.bufferViews[view].byteOffset);
+      return differences(copy, bytes);
+    };
+    const add = (by: number) => (dv: DataView, at: number) => dv.setFloat32(at, dv.getFloat32(at, true) + by, true);
+    expect(edited('POSITION', add(1e-6))).toEqual([]);
+    for (const k of ['POSITION', 'NORMAL', 'TANGENT', 'TEXCOORD_0']) expect(edited(k, add(0.001))).toContainEqual(expect.stringContaining(`pipe ${k}`));
+    expect(edited('indices', (dv, at) => dv.setUint16(at, dv.getUint16(at, true) + 1, true))).toContainEqual(expect.stringContaining('pipe indices'));
   });
 
   const changes: [string, (g: Glb) => void][] = [

@@ -6,7 +6,7 @@
 // NOT covered: the drawing.
 import { describe, expect, it } from 'vitest';
 import { partLabel, schematicLines } from '../../web/src/engine-view/labels';
-import { levelFor, pixelSize } from '../../web/src/engine-view/level';
+import { farthestOff, levelFor, pixelSize } from '../../web/src/engine-view/level';
 
 describe('C122 K4 words of the parts', () => {
   const pipe = partLabel('pipe', { label: '粗管', basis: 'schematic', note: '示意，非真實幾何；繞到集管' });
@@ -35,14 +35,22 @@ describe('C122 K5 level of detail', () => {
   const errors = { closeup: 0, lod0: 0.0043, lod1: 0.024, lod2: 0.1 };
 
   it('a pixel is 4.3 mm wide at 5 m with 1,080 rows and 50 degrees, half with twice the rows', () => {
-    expect(pixelSize(5, 50, 1080)).toBeCloseTo((10 * 0.4663077) / 1080, 9);
-    expect(pixelSize(5, 50, 2160)).toBeCloseTo(pixelSize(5, 50, 1080) / 2, 12);
-    for (const [d, v, r] of [[-1, 50, 1080], [5, 0, 1080], [5, 180, 1080], [5, 50, 0], [NaN, 50, 1080]]) expect(() => pixelSize(d, v, r)).toThrow(RangeError);
+    expect(pixelSize(5, 50, 1080, 0)).toBeCloseTo((10 * 0.4663077) / 1080, 9);
+    expect(pixelSize(5, 50, 2160, 0)).toBeCloseTo(pixelSize(5, 50, 1080, 0) / 2, 12);
+    for (const [d, v, r, o] of [[-1, 50, 1080, 0], [5, 0, 1080, 0], [5, 180, 1080, 0], [5, 50, 0, 0], [NaN, 50, 1080, 0], [5, 50, 1080, -1]]) expect(() => pixelSize(d, v, r, o)).toThrow(RangeError);
   });
 
   it('is the roughest one that is wrong by at most one pixel', () => {
-    const at = (d: number, rows = 1080) => levelFor(errors, pixelSize(d, 50, rows));
+    const at = (d: number, rows = 1080) => levelFor(errors, pixelSize(d, 50, rows, 0));
     expect([0, 4.9, 5, 27, 28, 115, 117].map((d) => at(d))).toEqual(['closeup', 'closeup', 'lod0', 'lod0', 'lod1', 'lod1', 'lod2']);
     expect([5, 28, 117].map((d) => at(d, 2160))).toEqual(['closeup', 'lod0', 'lod1']);
+  });
+
+  it('is a finer one in the corner of the picture, where a length covers up to 1.9 times the pixels', () => {
+    const corner = farthestOff([[100, 100, -1]], 50, 16 / 9);
+    expect(pixelSize(5, 50, 1080, 0) / pixelSize(5, 50, 1080, corner)).toBeCloseTo(1 + 0.4663077 ** 2 * (1 + (16 / 9) ** 2), 5);
+    expect([6, 30, 120].map((d) => levelFor(errors, pixelSize(d, 50, 1080, corner)))).toEqual(['closeup', 'lod0', 'lod1']);
+    expect(farthestOff([[3, 4, -10], [0, 1, -10]], 50, 16 / 9)).toBeCloseTo(0.5, 12);
+    expect(farthestOff([[0, 0, 1]], 50, 16 / 9)).toBe(corner);      // behind the camera: as bad as it gets
   });
 });

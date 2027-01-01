@@ -19,6 +19,8 @@ import numpy as np
 
 CREASE = math.radians(30.0)     # a larger turn of the outline is an edge, not a curve
 ARC = 0.02                      # rad, step of a true curve before points are left out
+CELL = 0.1                      # m, side of the cells in which distances are measured
+EVEN = 9                        # decimals of a distance: points equally far off stay so on every machine
 GAP = 0.004                     # free strip between the islands, in units of the picture
 
 
@@ -38,7 +40,7 @@ def keep(points, tol):
         rel = points[i + 1:j] - a
         length = float(d @ d)
         s = np.clip(rel @ d / length, 0.0, 1.0) if length > 0.0 else np.zeros(len(rel))
-        off = np.linalg.norm(rel - s[:, None] * d, axis=1)
+        off = np.round(np.linalg.norm(rel - s[:, None] * d, axis=1), EVEN)
         k = int(np.argmax(off))
         return [i] if off[k] <= tol else part(i, i + 1 + k) + part(i + 1 + k, j)
     return part(0, len(points) - 1) + [len(points) - 1]
@@ -274,26 +276,53 @@ def arrays(shell, places):
     return (np.concatenate(out), np.array(tri, np.uint32)) if tri else None
 
 
+def points_on(corners, step):
+    """Points on the edges of triangles (n, 3, 3), no more than `step` apart."""
+    ends = np.stack([corners, np.roll(corners, -1, axis=1)], axis=2).reshape(-1, 2, 3).round(7)
+    swap = [tuple(a) > tuple(b) for a, b in ends]
+    ends[swap] = ends[swap][:, ::-1]
+    ends = np.unique(ends, axis=0)
+    parts = np.ceil(np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1) / step).astype(int)
+    rows = [ends[parts == n] for n in np.unique(parts)]
+    pieces = [(e[:, :1] + np.linspace(0.0, 1.0, n + 1)[:, None] * (e[:, 1:] - e[:, :1])).reshape(-1, 3) for e, n in zip(rows, np.unique(parts))]
+    return np.unique(np.concatenate(pieces).round(7), axis=0)
+
+
 def farthest(points, corners):
-    """Largest distance from any of the points to the triangles (n, 3, 3) [m]."""
+    """Largest distance from any of the points to the triangles (n, 3, 3) [m]. Points are
+    taken cell by cell, each only against the triangles that can be the nearest there."""
+    middle = corners.mean(axis=1)
+    reach = np.linalg.norm(corners - middle[:, None], axis=2).max(axis=1)
+    cells = np.floor(points / CELL).astype(int)
+    order = np.lexsort(cells.T)
+    stops = np.flatnonzero(np.any(np.diff(cells[order], axis=0), axis=1)) + 1
+    worst = 0.0
+    for block in np.split(points[order], stops):
+        centre = block.mean(axis=0)
+        radius = np.linalg.norm(block - centre, axis=1).max()
+        nearest = np.linalg.norm(corners - centre, axis=2).min()
+        near = corners[np.linalg.norm(middle - centre, axis=1) - reach <= nearest + 2 * radius + 1e-9]
+        worst = max(worst, float(distances(block, near).max()))
+    return round(worst, EVEN)
+
+
+def distances(points, corners):
+    """Distance of every point to the nearest of the triangles [m]."""
     a, ab, ac = corners[:, 0], corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]
     normal = np.cross(ab, ac)
     d11, d12, d22 = np.sum(ab * ab, 1), np.sum(ab * ac, 1), np.sum(ac * ac, 1)
     det = d11 * d22 - d12 * d12
-    size = np.linalg.norm(normal, axis=1)
-    edges = [(corners[:, i], corners[:, (i + 1) % 3] - corners[:, i]) for i in range(3)]
-    worst = 0.0
-    for block in np.array_split(points, max(1, len(points) // 400)):
-        rel = block[:, None] - a
-        x, y = np.einsum('ijk,jk->ij', rel, ab), np.einsum('ijk,jk->ij', rel, ac)
-        s, t = (d22 * x - d12 * y) / det, (d11 * y - d12 * x) / det
-        best = np.where((s >= 0) & (t >= 0) & (s + t <= 1), np.abs(np.einsum('ijk,jk->ij', rel, normal)) / size, np.inf).min(1)
-        for o, e in edges:
-            rel = block[:, None] - o
-            k = np.clip(np.einsum('ijk,jk->ij', rel, e) / np.sum(e * e, 1), 0.0, 1.0)
-            best = np.minimum(best, np.linalg.norm(rel - k[..., None] * e, axis=2).min(1))
-        worst = max(worst, float(best.max()))
-    return worst
+    rel = points[:, None] - a
+    x, y = np.einsum('ijk,jk->ij', rel, ab), np.einsum('ijk,jk->ij', rel, ac)
+    s, t = (d22 * x - d12 * y) / det, (d11 * y - d12 * x) / det
+    flat = np.abs(np.einsum('ijk,jk->ij', rel, normal)) / np.linalg.norm(normal, axis=1)
+    best = np.where((s >= 0) & (t >= 0) & (s + t <= 1), flat, np.inf).min(1)
+    for i in range(3):
+        o, e = corners[:, i], corners[:, (i + 1) % 3] - corners[:, i]
+        rel = points[:, None] - o
+        k = np.clip(np.einsum('ijk,jk->ij', rel, e) / np.sum(e * e, 1), 0.0, 1.0)
+        best = np.minimum(best, np.linalg.norm(rel - k[..., None] * e, axis=2).min(1))
+    return best
 
 
 def write_glb(path, name, parts, material, extras, pictures):

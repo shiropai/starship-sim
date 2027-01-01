@@ -13,8 +13,8 @@
 // the throat arc, and it starts and ends at the wall angles of NASA SP-8120 figure 5
 // (±1.5°).
 // On the coarser levels: (8) no point of the close-up model is farther from the level
-// than the error_m in its file, measured here a second time, and that number is not
-// more than twice too large; lod0 is good to one pixel from 5 m.
+// than the error_m in its file, measured here a second time at points no more than 1 cm
+// apart on its edges, and that number is no more than a tenth too large; lod0 is good to one pixel from 5 m.
 // Pictures: (9) the normal map of a level, laid on that level, gives back the normals of
 // the close-up model: at 99 % of its vertices within 3 degrees; on lod1 and lod2 at
 // fewer of them without the map (lod0 hardly needs one); (10) the occlusion picture agrees with rays counted here
@@ -44,9 +44,11 @@ const SAME_ROW = 1e-4;
 const namesOf = (engine: string) => Object.keys(spec.nodes).filter((n) => spec.nodes[n].engines?.includes(engine) ?? true);
 const ASIDE = ['manifolds', 'powerhead', 'side_unit', 'pipe', 'lugs'];
 
-/** Inner wall of the bell from the exit up to the throat: [height above the exit, radius]. */
-function innerWall(points: number[][]) {
-  const sorted = points.map(([x, y, z]) => [y, Math.hypot(x, z)]).sort((a, b) => a[0] - b[0]);
+/** Inner wall of the bell from the exit up to the throat: [height above the exit, radius].
+ * Its points are those whose normal looks at the axis; the outer wall may have others. */
+function innerWall({ at, normal }: Part) {
+  const inside = at.filter(([x, , z], i) => x * normal[i][0] + z * normal[i][2] < 0);
+  const sorted = inside.map(([x, y, z]) => [y, Math.hypot(x, z)]).sort((a, b) => a[0] - b[0]);
   const rows = sorted.reduce<number[][]>((done, [y, r]) => {
     const last = done.at(-1);
     return last && y - last[0] < SAME_ROW ? [...done.slice(0, -1), [last[0], Math.min(last[1], r)]] : [...done, [y, r]];
@@ -60,7 +62,7 @@ for (const e of ENGINES) {
     const all = Object.values(parts).flat();
     const ys = all.map((p) => p[1]);
     const [low, high] = [ys.reduce((a, b) => Math.min(a, b)), ys.reduce((a, b) => Math.max(a, b))];
-    const wall = innerWall(parts.nozzle);
+    const wall = innerWall(readParts(new Uint8Array(readFileSync(root(`web/public/models/${e.name}_exterior.glb`)))).parts.find((p) => p.name === 'nozzle')!);
     const [exit, throat] = [wall[0][1], wall[wall.length - 1][1]];
 
     it('has the official height and exit diameter and the area ratio of the engine model', () => {
@@ -242,12 +244,19 @@ const LEVELS = ['closeup', 'lod0', 'lod1', 'lod2'];
 const fileOf = (engine: string, level: string) => new Uint8Array(readFileSync(root(`web/public/models/${engine}_exterior${level === 'closeup' ? '' : `_${level}`}.glb`)));
 /** Every so many-th point of the close-up model is measured; a prime, so that no column is favoured. */
 const EVERY = 7;
+/** Points on the edges of the triangles, at most this far apart [m]: a straight pipe has corners at its ends only. */
+const STEP = 0.01;
+const onEdges = (p: Part): V3[] => p.tri.flatMap((t) => t.flatMap((i, k) => {
+  const [a, b] = [p.at[i], p.at[t[(k + 1) % 3]]];
+  const n = i < t[(k + 1) % 3] ? Math.ceil(Math.hypot(...sub(b, a)) / STEP) : 0;        // every edge once
+  return Array.from({ length: n }, (_, j) => [0, 1, 2].map((c) => a[c] + ((b[c] - a[c]) * j) / n) as V3);
+}));
 
 for (const e of ENGINES) {
   describe(`C122 ${e.name} levels of detail`, () => {
     const files = Object.fromEntries(LEVELS.map((l) => [l, fileOf(e.name, l)]));
     const models = Object.fromEntries(LEVELS.map((l) => [l, readParts(files[l])]));
-    const fine = models.closeup.parts.flatMap((p) => p.at).filter((_, i) => i % EVERY === 0);
+    const fine = models.closeup.parts.flatMap(onEdges).filter((_, i) => i % EVERY === 0);
 
     it.each(LEVELS)('%s stays under its limits and keeps the official sizes', (level) => {
       const { parts, extras } = models[level];
@@ -260,7 +269,7 @@ for (const e of ENGINES) {
       const [low, high] = [ys.reduce((a, b) => Math.min(a, b)), ys.reduce((a, b) => Math.max(a, b))];
       expect(Math.abs((high - low) / e.height.value - 1)).toBeLessThan(0.005);
       expect(Math.abs(high - spec.engines[e.name].pivot_below_top_m.value)).toBeLessThan(0.01);
-      const exit = innerWall(parts.find((p) => p.name === 'nozzle')!.at)[0][1];
+      const exit = innerWall(parts.find((p) => p.name === 'nozzle')!)[0][1];
       expect(Math.abs((2 * exit) / e.exit.value - 1)).toBeLessThan(0.005);
     });
 
@@ -276,7 +285,7 @@ for (const e of ENGINES) {
       const faces = parts.flatMap((p) => p.tri.map((t) => t.map((i) => p.at[i])));
       const worst = fine.reduce((most, p) => Math.max(most, faces.reduce((d, f) => Math.min(d, toTriangle(p, f)), Infinity)), 0);
       expect(worst).toBeLessThan(extras.error_m + 2e-5);
-      expect(worst).toBeGreaterThan(extras.error_m / 2);
+      expect(worst).toBeGreaterThan(0.9 * extras.error_m);
       if (level === 'lod0') expect(extras.error_m).toBeLessThan((5 * 2 * Math.tan((25 * Math.PI) / 180)) / 1080);
     }, 60_000);
 

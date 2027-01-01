@@ -14,3 +14,4 @@ export interface GlbMetrics {
 export function parseGlb(bytes: Uint8Array): { json: unknown; bin: Uint8Array | null };
 export function inspectGlb(bytes: Uint8Array): GlbMetrics;
 export function nodePoints(bytes: Uint8Array): Record<string, number[][]>;
+export function primitiveData(bytes: Uint8Array): [string, Record<string, number[]>][];
