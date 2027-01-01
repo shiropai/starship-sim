@@ -15,16 +15,7 @@
    ],
    "conservation": "L1 mass and power balance unchanged (C45: mass < 1e-9, power < 1e-3)",
    "holdout_data_used": false,
-   "affected_checkpoints": [
-    "C25",
-    "C26",
-    "C27",
-    "C45",
-    "C46",
-    "C47",
-    "C82",
-    "C84"
-   ],
+   "affected_checkpoints": ["C25", "C26", "C27", "C28", "C41", "C45", "C46", "C47", "C49", "C50", "C58", "C61", "C75", "C78", "C82", "C84", "C89", "C99", "C112", "C133", "C138"],
    "triggered_by": {
     "kind": "numerical",
     "checkpoint": "C82",
@@ -86,10 +77,7 @@
    ],
    "conservation": "No balance equation is changed; the zero-sweep heat flux equals eq. (41) (cold wall) and the flux goes to zero with the enthalpy difference.",
    "holdout_data_used": false,
-   "affected_checkpoints": [
-    "C76",
-    "C50"
-   ],
+   "affected_checkpoints": ["C50", "C76", "C136"],
    "flag": "⚠ 模型調整: swept-cylinder heating at non-zero sweep (core::thermo::stagnation::tauber_swept_cylinder)"
   },
   {
@@ -149,7 +137,7 @@
    ],
    "conservation": "Thrust, mass flow and exit area stay consistent through the same L1 thrust chamber; no balance equation is changed.",
    "holdout_data_used": false,
-   "affected_checkpoints": ["C46", "C47", "C49", "C64", "C67", "C78", "C82", "C89", "C122"],
+   "affected_checkpoints": ["C41", "C46", "C47", "C49", "C64", "C67", "C78", "C82", "C89", "C112", "C122", "C138"],
    "sensitivity_report_only": "data/reports/rvac3_sensitivity.json",
    "flag": "⚠ 模型調整: RVac 3 rated chamber pressure, mass flow and specific impulse (raptor.rvac3.chamber_pressure_100)"
   }
