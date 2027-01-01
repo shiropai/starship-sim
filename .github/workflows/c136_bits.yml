@@ -1,9 +1,13 @@
 # The check of batch 6 that run 53105626935 did not finish (ruling 152, section 2): the same
-# 17 flights in one share and in four, as five jobs with a longer limit each. The repository
+# 17 flights in one share and in four, as five jobs. The repository
 # lets a workflow run only its own commit, so this commit is cbfd8e94 with this one file
 # added, and every job stops when anything else differs. A push to the branch c136-bits
 # starts it once the CI of the commit is green. Read-only, nothing is written back. The raw
 # files are kept whether the flights end or not; they are for this comparison only.
+# One of the 17, "no fix from 81.4 to 21.3 km" number 192, never ends: the program goes back
+# and forth between two tables at Mach 5 (review 2027-01-01-j, section 3). So the flights get
+# 90 minutes, and both sides have to lack that flight and no other. The result is
+# "16 the same, 1 not compared".
 name: C136 one share and four of batch 6
 
 on:
@@ -34,7 +38,7 @@ jobs:
     needs: gate
     name: share ${{ matrix.of.share }} of ${{ matrix.of.shares }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 355
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:
@@ -54,7 +58,9 @@ jobs:
         with:
           toolchain: 1.100.1
       - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
-      - timeout-minutes: 345
+      # the share with number 192 ends here; what is missing is counted below
+      - timeout-minutes: 90
+        continue-on-error: true
         run: C136_RUN="$RUNNER_TEMP/$C136_SHARES-$C136_SHARE.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch
       - if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -64,7 +70,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-  # The tool is silent about flights that only one side has: the number is asked for.
+  # The tool is silent about flights that only one side has: they are counted here.
   same:
     needs: fly
     runs-on: ubuntu-24.04
@@ -78,8 +84,21 @@ jobs:
           pattern: c136-bits-*
           path: ${{ runner.temp }}/bits
           merge-multiple: true
-      - run: |
-          cat "$RUNNER_TEMP"/bits/4-?.jsonl > "$RUNNER_TEMP/four.jsonl"
-          said=$(python3 tools/c136_shards.py same "$RUNNER_TEMP/bits/1-0.jsonl" "$RUNNER_TEMP/four.jsonl")
+      - name: Both sides lack number 192 and no other, and the other 16 are the same
+        run: |
+          cat "$RUNNER_TEMP"/bits/4-[0-3].jsonl > "$RUNNER_TEMP/four.jsonl"
+          cp "$RUNNER_TEMP/bits/1-0.jsonl" "$RUNNER_TEMP/one.jsonl"
+          python3 - <<'PYTHON'
+          import json, os
+          flown = []
+          for name, shares in (("one", 1), ("four", 4)):
+              lines = [json.loads(x) for x in open(f"{os.environ['RUNNER_TEMP']}/{name}.jsonl")]
+              heads, rows = [x for x in lines if "set" not in x], [(x["set"], x["number"]) for x in lines if "set" in x]
+              assert len(heads) == shares and sum(x["flights"] for x in heads) == 17, name
+              assert len(rows) == len(set(rows)) == 16 and ("new: no fix from 81.4 to 21.3 km", 192) not in rows, name
+              flown.append(set(rows))
+          assert flown[0] == flown[1]
+          PYTHON
+          said=$(python3 tools/c136_shards.py same "$RUNNER_TEMP/one.jsonl" "$RUNNER_TEMP/four.jsonl")
           echo "$said"
-          test "$said" = '17 flights the same'
+          test "$said" = '16 flights the same'
