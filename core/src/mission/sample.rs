@@ -64,7 +64,7 @@ pub fn try_sample(ascent: &Ascent, moment: &Moment, push: &Push) -> Result<Sampl
     let air = ascent.air.try_relative(moment.r, moment.v, ascent.try_era(moment.t)?, &Vector3::zeros())?;
     let ground_velocity = moment.v - Vector3::new(0.0, 0.0, WGS84_OMEGA).cross(moment.r);
     let climb = ground_velocity.dot(&up);
-    let alpha = push.axis.angle(&air.velocity_eci);
+    let alpha = crate::math::atan2(push.axis.cross(&air.velocity_eci).norm(), push.axis.dot(&air.velocity_eci));
     let normal = air.dynamic_pressure() * ascent.stage.reference_area * SLENDER_BODY_C_N_ALPHA * alpha;
     Ok(Sample {
         t: moment.t,

@@ -10,6 +10,7 @@ use starship_core::gnc::entry3d::{FlipPoint, State3};
 use starship_core::gnc::entry_estimate::Learned;
 use starship_core::gnc::entry_free::Motion;
 use starship_core::gnc::entry_plan::turns;
+use starship_core::math::atan2;
 use std::rc::Rc;
 
 /// C_N and C_A under Mach 5, each at the lower (0) or the upper (1) end.
@@ -187,7 +188,8 @@ impl<T: Motion> Reserve<'_, T> {
             spans.push([upright.min(sideways), upright.max(sideways)]);
         }
         let level = |x: Vector3<f64>| x - s.r * (x.dot(&s.r) / s.r.norm_squared());
-        let aside = level(s.v).angle(&level(self.target - s.r)).to_degrees();
+        let (flies, lies) = (level(s.v), level(self.target - s.r));
+        let aside = atan2(flies.cross(&lies).norm(), flies.dot(&lies)).to_degrees();
         let sign = if self.backwards { -1.0 } else { 1.0 };
         Ok(Left { margin: sign * margin(&spans), spans, aside })
     }
