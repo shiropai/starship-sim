@@ -1,19 +1,24 @@
-"""Summary of the rows of C111 stage 1 (ruling 137, section 5). Counts only, no judgement.
+"""Summary of the rows of C111 stage 1 (rulings 137, section 5, and 150). Counts only, no judgement.
 
-Usage: python -I tools/c111_stage1_summary.py ROWS MANIFEST FORMAL_RUN HELD DIAGNOSIS OUT
+Usage: python -I tools/c111_stage1_summary.py ROWS MANIFEST FORMAL_RUN OUT [--held HELD] [--gains GAINS] [--diagnosis DIAGNOSIS]
+       python -I tools/c111_stage1_summary.py --check
 ROWS, MANIFEST and FORMAL_RUN: the files of the artifact; HELD: what
-`write_the_held_sides` wrote; DIAGNOSIS: what `write_without_the_rate_limit` wrote.
+`write_the_held_sides` wrote; GAINS: what `write_the_check_of_the_gains` wrote;
+DIAGNOSIS: what `write_without_the_rate_limit` wrote.
 """
+import argparse
 import collections
 import hashlib
 import json
 import pathlib
-import sys
+import tempfile
 
 SPLIT = ("fast_actuator", "ship_dry_kg", "full_thrust", "mass", "heavy_swing", "geometrically_impossible",
          "offset_sign", "force", "station", "crossflow", "flaps", "flap_angle", "downwash", "tail", "driven")
 SPREAD = ("aside_of_without_wind_m", "aside_speed_m_s", "less_than_without_wind_kg", "offset_side_changes")
 CORNER = ("fast_actuator", "full_thrust", "mass", "ship_dry_kg")
+LIMITS = ("at_rate_limit_s", "at_limit_s")
+MOST_SHOWN = 10
 STAGED = "Some(HotStaging)"
 
 
@@ -25,6 +30,34 @@ def spread(values):
 
 def passed(result):
     return result["verdict"] == "Passed"
+
+
+def at_limits(rows, cases, place):
+    """How long the flights are at the limit of the rate and of the angle (ruling 148, section 4)."""
+    some = [r for r in rows if r["result"].get(place) is not None]
+    if not some:
+        return None
+    of = lambda g: [r["result"][place] for r in g]
+    cells = collections.defaultdict(list)
+    for row in some:
+        cells[tuple(cases[row["base"]][k] for k in CORNER)].append(row)
+    parts = {"all": some, "without_wind": [r for r in some if "case" in r], "day_wind_with_or_without_gust": [r for r in some if "case" not in r],
+             "passed": [r for r in some if passed(r["result"])], "not_passed": [r for r in some if not passed(r["result"])]}
+    return {
+        "flights": {name: {**(spread(of(g)) or {}), "count": len(g), "ever": sum(v > 0.0 for v in of(g))} for name, g in parts.items()},
+        "by_four_inputs": {"inputs": CORNER, "groups": [{"value": k, "ever": sum(v > 0.0 for v in of(g)), **spread(of(g))} for k, g in sorted(cells.items(), key=str)]},
+        "longest": [{**{k: r.get(k) for k in ("base", "gust_base_m", "thickness_m")}, place: r["result"][place], "verdict": r["result"]["verdict"]}
+                    for r in sorted(some, key=lambda r: -r["result"][place])[:MOST_SHOWN]],
+    }
+
+
+def gains(rows):
+    """The flights again with both gains a factor smaller or larger: how many passed, and those that did not."""
+    factors = sorted({r["again"]["factor"] for r in rows})
+    show = lambda r: {"cell": r["cell"], "factor": r["again"]["factor"], "base": r["again"]["flight"]["base"], "verdict": r["again"]["flight"]["result"]["verdict"]}
+    return {"flights": len(rows), "passed": sum(r["again"]["passed"] for r in rows), "not_passed": [show(r) for r in rows if not r["again"]["passed"]],
+            "by_factor": [{"factor": f, "flights": len(g), "passed": sum(r["again"]["passed"] for r in g), **{k: spread([r["again"]["flight"]["result"][k] for r in g]) for k in LIMITS}}
+                          for f in factors for g in [[r for r in rows if r["again"]["factor"] == f]]]}
 
 
 def split(cases, bad, calm_bad, key):
@@ -46,7 +79,7 @@ def diagnosis(rows):
     } for kind in kinds for g in [[r for r in rows if r["row"]["kind"] == kind]]]
 
 
-def main(rows_path, manifest_path, formal_path, held_path, diagnosis_path, out_path):
+def summary(rows_path, manifest_path, formal_path, held_path=None, gains_path=None, diagnosis_path=None):
     text = pathlib.Path(rows_path).read_bytes()
     manifest = json.loads(pathlib.Path(manifest_path).read_text())
     if hashlib.sha256(text).hexdigest() != manifest["rows_sha256"]:
@@ -58,10 +91,10 @@ def main(rows_path, manifest_path, formal_path, held_path, diagnosis_path, out_p
     bad = {r["base"] for r in rows if not passed(r["result"])}
     calm_bad = {r["base"] for r in calm if not passed(r["result"])}
     count = lambda some: dict(collections.Counter(r["result"]["verdict"] for r in some))
-    held = json.loads(pathlib.Path(held_path).read_text())
+    read = lambda path: json.loads(pathlib.Path(path).read_text())
     out = {
         "flag": manifest["flag"],
-        "provenance": json.loads(pathlib.Path(formal_path).read_text()),
+        "provenance": read(formal_path),
         "generator": "tools/c111_stage1_summary.py",
         "manifest": manifest,
         "flights": {"all": count(rows), "without_wind": count(calm), "day_wind_with_or_without_gust": count(gusts)},
@@ -72,12 +105,66 @@ def main(rows_path, manifest_path, formal_path, held_path, diagnosis_path, out_p
         "by_input": {k: split(cases, bad, calm_bad, lambda c, k=k: c[k]) for k in SPLIT},
         "by_four_inputs": {"inputs": CORNER, "groups": split(cases, bad, calm_bad, lambda c: tuple(c[k] for k in CORNER))},
         "passed_in_wind": {k: spread([r["result"][k] for r in gusts if passed(r["result"]) and r["result"]["aside_speed_m_s"] is not None]) for k in SPREAD},
-        "held_sides": [{"largest": h["largest"], **{k: h["flight"][k] for k in ("base", "gust_base_m", "thickness_m", "side")},
-                        **{k: h["flight"]["result"][k] for k in ("verdict", "aside_of_without_wind_m", "aside_speed_m_s", "offset_side_changes", "at_limit_s")}} for h in held],
-        "diagnosis_not_a_result": diagnosis(json.loads(pathlib.Path(diagnosis_path).read_text())),
+        "at_the_limits": {k: at_limits(rows, cases, k) for k in LIMITS},
+        "at_both_stops": sum(bool(r["result"].get("both_stops")) for r in rows),
     }
-    pathlib.Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    if held_path:
+        out["held_sides"] = [{"largest": h["largest"], **{k: h["flight"][k] for k in ("base", "gust_base_m", "thickness_m", "side")},
+                              **{k: h["flight"]["result"][k] for k in ("verdict", "aside_of_without_wind_m", "aside_speed_m_s", "offset_side_changes", "at_limit_s")}} for h in read(held_path)]
+    if gains_path:
+        out["other_gains"] = gains(read(gains_path))
+    if diagnosis_path:
+        out["diagnosis_not_a_result"] = diagnosis(read(diagnosis_path))
+    return out
+
+
+def check():
+    """Made-up rows: the counts are those put in, and rows of another manifest are refused."""
+    result = lambda verdict, rate, angle, both=False: {"verdict": verdict, "ending": "HotStaging", "at_rate_limit_s": rate, "at_limit_s": angle, "both_stops": both, **{k: 1.0 for k in SPREAD}}
+    case = lambda fast: {**{k: 0 for k in SPLIT}, "fast_actuator": fast, "geometrically_impossible": False}
+    rows = [{"count": 2}, {"base": 0, "case": case(False), "result": result("Passed", 0.0, 0.0)}, {"base": 1, "case": case(True), "result": result("Passed", 0.5, 0.0)},
+            {"base": 0, "gust_base_m": 0.0, "thickness_m": 300.0, "result": result("BothStops", 3.0, 1.5, True)}, {"base": 1, "chosen": []}, {"base": 1, "gust_base_m": 9.0, "thickness_m": 300.0, "result": result("Passed", 1.0, 0.0)}]
+    text = "".join(json.dumps(r) + "\n" for r in rows)
+    again = lambda factor, ok: {"cell": "a", "again": {"factor": factor, "passed": ok, "flight": {"base": 0, "result": result("Passed" if ok else "OutsideTables", 2.0 * factor, 0.0)}}}
+    with tempfile.TemporaryDirectory() as folder:
+        files = {name: pathlib.Path(folder, name) for name in ("rows", "manifest", "formal", "gains")}
+        files["rows"].write_text(text)
+        files["manifest"].write_text(json.dumps({"flag": "made up", "rows_sha256": hashlib.sha256(text.encode()).hexdigest()}))
+        files["formal"].write_text("{}")
+        files["gains"].write_text(json.dumps([again(0.708, True), again(1.413, True), again(1.413, False)]))
+        out = summary(files["rows"], files["manifest"], files["formal"], gains_path=files["gains"])
+        rate, angle = (out["at_the_limits"][k] for k in LIMITS)
+        assert rate["flights"]["all"] == {"count": 4, "least": 0.0, "median": 0.5, "p95": 1.0, "most": 3.0, "ever": 3}
+        assert (rate["flights"]["without_wind"]["most"], rate["flights"]["passed"]["most"], rate["flights"]["not_passed"]["most"]) == (0.5, 1.0, 3.0)
+        assert [(r["base"], r["verdict"]) for r in rate["longest"]][:2] == [(0, "BothStops"), (1, "Passed")]
+        assert [(g["value"][0], g["ever"], g["most"]) for g in rate["by_four_inputs"]["groups"]] == [(False, 1, 3.0), (True, 2, 1.0)]
+        assert angle["flights"]["all"]["ever"] == 1 and angle["flights"]["passed"]["ever"] == 0 and out["at_both_stops"] == 1
+        assert out["flights"]["all"] == {"Passed": 3, "BothStops": 1} and out["combinations"]["fail"] == 1
+        assert (out["other_gains"]["flights"], out["other_gains"]["passed"], [g["passed"] for g in out["other_gains"]["by_factor"]]) == (3, 2, [1, 1])
+        assert [r["factor"] for r in out["other_gains"]["not_passed"]] == [1.413]
+        files["rows"].write_text(text + "\n")
+        try:
+            summary(files["rows"], files["manifest"], files["formal"])
+        except SystemExit:
+            print("ok")
+            return
+    raise AssertionError("rows of another manifest were taken")
+
+
+def main():
+    take = argparse.ArgumentParser()
+    take.add_argument("files", nargs="*", metavar="ROWS MANIFEST FORMAL_RUN OUT")
+    for name in ("held", "gains", "diagnosis"):
+        take.add_argument(f"--{name}")
+    take.add_argument("--check", action="store_true")
+    a = take.parse_args()
+    if a.check:
+        return check()
+    if len(a.files) != 4:
+        take.error("ROWS MANIFEST FORMAL_RUN OUT")
+    out = summary(*a.files[:3], a.held, a.gains, a.diagnosis)
+    pathlib.Path(a.files[3]).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main()

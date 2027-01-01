@@ -6,7 +6,8 @@
 // repeated, cut off, changed, or from another commit, compiler, input or plan
 // stops the joining; every named input exists; the workflow starts only by hand, reads
 // only, uses no secret, checks out the full commit id it was given, and joins
-// only when every share worked.
+// only when every share worked. The summary counts made-up rows as they were put in.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -78,5 +79,12 @@ describe('C111 shares', () => {
     expect(flow.jobs.join.needs).toEqual('fly');
     expect(flow.jobs.join.if).toBeUndefined();
     expect(flow.jobs.fly.strategy.matrix.share).toEqual(Array.from({ length: Number(flow.env.C111_SHARES) }, (_, i) => i));
+  });
+});
+
+describe('C111 summary of the rows', () => {
+  it('counts made-up rows as they were put in, and refuses rows of another manifest', () => {
+    const r = spawnSync('python3', ['-I', 'tools/c111_stage1_summary.py', '--check'], { encoding: 'utf8' });
+    expect(`${r.stdout}${r.stderr}`).toBe('ok\n');
   });
 });
