@@ -5,13 +5,16 @@
 // engine models, read from the GLB, every mesh node says what its shape rests on
 // and every material is one of the shared ones with its values and label, without
 // pictures; (3) the mask rule gives the bare material at 0, the layer at 1, the
-// linear mix between, and puts the later layer on top. Counterexamples: a schematic
+// linear mix between, and puts the later layer on top; (4) the program that compares
+// a rebuilt model with the delivered one finds another colour, metalness, roughness,
+// label, name or place of a material (ruling 141, section 6). Counterexamples: a schematic
 // node without its words, a node that says "sourced" without a source, a colour of
 // a model's own.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { differences } from '../../tools/cad/compare_glb.mjs';
 import { parseGlb } from '../../tools/cad/glb_inspect.mjs';
 import { type Surface, layered } from '../../web/src/scene/materials';
 
@@ -114,5 +117,46 @@ describe('C64 masks', () => {
     expect(layered(steel, [a, b])).toEqual(soot);
     expect(layered(steel, [b, a])).toEqual(ice);
     for (const bad of [-0.1, 1.1, NaN]) expect(() => layered(steel, [{ surface: ice, mask: bad, amount: 1 }])).toThrow(RangeError);
+  });
+});
+
+describe('C64 a rebuilt model must have the materials and labels of the delivered one', () => {
+  const bytes = new Uint8Array(readFileSync(root('web/public/models/raptor3_exterior.glb')));
+  const again = (change: (g: Glb) => void): Uint8Array => {
+    const { json, bin } = parseGlb(bytes) as { json: Glb; bin: Uint8Array };
+    change(json);
+    const text = new TextEncoder().encode(JSON.stringify(json));
+    const chunk = new Uint8Array(Math.ceil(text.length / 4) * 4).fill(0x20);
+    chunk.set(text);
+    const out = new Uint8Array(12 + 8 + chunk.length + 8 + bin.length);
+    const head = new DataView(out.buffer);
+    [0x46546c67, 2, out.length, chunk.length, 0x4e4f534a].forEach((v, i) => head.setUint32(4 * i, v, true));
+    out.set(chunk, 20);
+    head.setUint32(20 + chunk.length, bin.length, true);
+    head.setUint32(24 + chunk.length, 0x004e4942, true);
+    out.set(bin, 28 + chunk.length);
+    return out;
+  };
+
+  it('finds no difference in the same model, or where only the seventh decimal moved', () => {
+    expect(differences(bytes, bytes)).toEqual([]);
+    expect(differences(again((g) => { g.materials[0].pbrMetallicRoughness.roughnessFactor! += 1e-7; }), bytes)).toEqual([]);
+    expect(differences(again((g) => { g.materials[0].pbrMetallicRoughness.metallicFactor = 1; }), bytes)).toEqual([]); // the default, written out
+  });
+
+  const changes: [string, (g: Glb) => void][] = [
+    ['colour', (g) => { g.materials[0].pbrMetallicRoughness.baseColorFactor[1] += 0.01; }],
+    ['metalness', (g) => { g.materials[0].pbrMetallicRoughness.metallicFactor = 0; }],
+    ['roughness', (g) => { g.materials[0].pbrMetallicRoughness.roughnessFactor = 0.4; }],
+    ['name of the material', (g) => { g.materials[0].name = 'metal'; }],
+    ['label of the material', (g) => { g.materials[0].extras!.color_label = '實測'; }],
+    ['no label on the material', (g) => { delete g.materials[0].extras; }],
+    ['label of a part', (g) => { g.nodes[0].extras!.note = '真實幾何'; }],
+    ['no label on a part', (g) => { delete g.nodes[0].extras; }],
+    ['basis of a part', (g) => { g.nodes[0].extras!.basis = 'sourced'; }],
+    ['a second material', (g) => { g.materials.push({ ...g.materials[0], name: 'other' }); }],
+  ];
+  it.each(changes)('finds another %s', (_, change) => {
+    expect(differences(again(change), bytes).length).toBeGreaterThan(0);
   });
 });
