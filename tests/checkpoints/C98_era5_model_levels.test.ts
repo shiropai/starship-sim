@@ -18,6 +18,13 @@
 //     same extraction tool, the hours of the monthly pressure levels, every one of them
 //     within 0.5 m/s at 1 hPa by the report; and the mean wind of each month, which does
 //     not need the report, within 0.5 m/s of the table of the pressure levels there.
+//  6. In the monthly table itself (review 2027-01-02-e): the mean heights rise and fit the
+//     mean temperatures within the same 1e-4 (the equation is linear in both); percentiles
+//     in order, the mean between the 5th and the 95th, a spread above zero. A level with
+//     the height of its neighbour and two percentiles exchanged are found.
+// Not covered: a wind that is wrong in the same way at every level above 1 hPa. The
+// supervisor found the table again from the whole global files for February of all five
+// years and for two hours of other months (the same review, section 1).
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -121,8 +128,38 @@ function monthlyGaps(levels: Row[]): number[] {
   });
 }
 
+/** Rows of a month whose numbers cannot be a mean, a spread and percentiles of the same values. */
+function spreadProblems(rows: Row[]): string[] {
+  return rows.flatMap((r) => ['t_K', 'u_ms', 'v_ms'].flatMap((c) => {
+    const [mean, std, low, middle, high] = ['mean', 'std', 'p05', 'p50', 'p95'].map((k) => Number(r[`${c}_${k}`]));
+    return std > 0 && low < middle && middle < high && low < mean && mean < high ? [] : [`month ${r.month} level ${r.model_level} ${c}`];
+  }));
+}
+
+const meansOf = (rows: Row[]): Hours => hoursOf(
+  rows.map((r) => ({ flight: 'month', valid_time_utc: r.month, zh_m: r.zh_mean_m, t_K: r.t_K_mean, u_ms: r.u_ms_mean, v_ms: r.v_ms_mean, p_Pa: r.p_Pa })),
+  (r) => Number(r.p_Pa),
+);
+
 describe('C98 ERA5 model levels month by month, 2021 to 2025', () => {
   const rows = table(text(MONTHS));
+
+  it('the mean heights fit the mean temperatures, and every spread is one', () => {
+    expect(meansOf(rows).size).toBe(12);
+    expect(heightProblems(meansOf(rows))).toEqual([]);
+    expect(spreadProblems(rows)).toEqual([]);
+  });
+
+  it('counterexamples are found: the height of the neighbour, percentiles exchanged, no spread', () => {
+    const at = (month: string, level: string, change: (r: Row, i: number) => Row) => rows.map((r, i) => (r.month === month && r.model_level === level ? change(r, i) : r));
+    for (const level of ['2', '9', '17']) {
+      const found = heightProblems(meansOf(at('7', level, (r, i) => ({ ...r, zh_mean_m: rows[i + 1].zh_mean_m }))));
+      expect(found.length).toBeGreaterThanOrEqual(1);
+      expect(found.every((x) => x.startsWith('month 7 '))).toBe(true);
+    }
+    expect(spreadProblems(at('7', '3', (r) => ({ ...r, u_ms_p05: r.u_ms_p50, u_ms_p50: r.u_ms_p05 })))).toEqual(['month 7 level 3 u_ms']);
+    expect(spreadProblems(at('7', '3', (r) => ({ ...r, v_ms_std: '0' })))).toEqual(['month 7 level 3 v_ms']);
+  });
 
   it('belong to their report: all hours, one tool, the same layers as the lift-offs', () => {
     expect(sha(text(MONTHS))).toBe(monthly.table_sha256);
