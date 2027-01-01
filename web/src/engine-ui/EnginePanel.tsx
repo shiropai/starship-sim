@@ -3,6 +3,7 @@ import vehicleYaml from '../../../data/vehicle.yaml?raw';
 import { lookup } from '../data/audit';
 import { auditWithContext } from '../data/allData';
 import operableJson from '../../../data/reports/operable_of_range.json';
+import waterJson from '../../../data/reports/c45_water_comparison.json';
 import plausibilityJson from '../../../data/reports/c99_plausibility.json';
 
 interface Param {
@@ -72,6 +73,7 @@ export function EnginePanel({ config = 'block2' }: { config?: 'block2' | 'v3' })
         <Readout path="raptor.raptor3.isp_sl" label="海平面比衝" unit="s" />
         <InternalState />
         <FullPowerLevel />
+        <WaterCondenses />
       </div>
     );
   }
@@ -82,6 +84,16 @@ export function EnginePanel({ config = 'block2' }: { config?: 'block2' | 'v3' })
       <Readout path="raptor.raptor2.thrust_sl" label="海平面推力" scale={1e-3} unit="kN" />
       <Readout path="raptor.rvac2.thrust_vac" label="RVac 2 真空推力" scale={1e-3} unit="kN" />
       <Readout path="raptor.raptor2.dry_mass" label="乾重" unit="kg" digits={0} />
+    </div>
+  );
+}
+
+/** Ruling 141, section 3: below these throttles the engine model leaves out liquid water. */
+function WaterCondenses() {
+  const w = waterJson.water_condenses;
+  return (
+    <div data-testid="water-condenses" style={{ color: '#f5a623', marginTop: 8 }}>
+      ⚠ 節流 {w.preburner_up_to_throttle_percent}% 以下的富氧預燃室、{w.turbine_outlet_up_to_throttle_percent}% 以下的氧渦輪出口：{w.mark}。推力與流量不受影響。
     </div>
   );
 }

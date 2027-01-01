@@ -1,0 +1,49 @@
+# held back: pressure rise of a closed liquid hydrogen tank (C134); ruling-2026-12-31-141; open when the limits and the inputs of C134 are committed
+id: lh2_self_pressurization
+category: self_pressurization
+source_kind: primary
+analog: true
+analog_of: "Self-pressurization and thermal stratification of a closed (locked-up) Starship cryogenic tank (not public)"
+similarity: "Measured pressure-rise rate of a locked-up cryogenic tank against the homogeneous (well-mixed) model, at fixed heat flux in 1 g: the ratio shows how much stratification speeds up pressure rise, which is the quantity a lumped tank model must correct for."
+not_similar: "Liquid hydrogen, not LOX or LCH4 (different density, latent heat and boiling point); a 4.89 m3 multilayer-insulated tank with heat flux of 0.35-3.5 W/m2. A launch-pad or coast-phase Starship tank sees much higher heat flux. The rates are not transferable; the measured-to-homogeneous ratio trend is the usable result."
+applicability: "LH2, 4.89 m3 tank, 83-84 % fill, 0.35-3.5 W/m2, 117-200 kPa, normal gravity"
+document: tm_103804
+values:
+  - name: condition_tank_volume
+    value: 4.89
+    unit: m3
+    page_pdf: 2
+    page_printed: 1
+    quote: "self-pressurization and thermal stratification of a 4.89 m3 liquid hydrogen (LH2) storage tank subjected to low heat flux (0.35, 2.0, and 3.5 W/m2) under normal gravity conditions"
+  - name: condition_fill_level
+    value: [83, 84]
+    unit: "% by volume"
+    page_pdf: 2
+    page_printed: 1
+    quote: "Tests were performed at fill levels of 83 to 84 percent (by volume)."
+  - name: condition_heat_flux
+    value: [0.35, 2.0, 3.5]
+    unit: W/m2
+    page_pdf: 2
+    page_printed: 1
+    quote: "subjected to low heat flux (0.35, 2.0, and 3.5 W/m2)"
+  - name: table_1
+    value:
+      - [0.35, [121, 128], 0.223, null, 0.198, 1.13]
+      - [2.0, [159, 172], 3.47, 3.63, 1.46, 2.38]
+      - [3.5, [186, 200], 8.14, 8.27, 2.63, 3.10]
+    columns: [heat_flux_W_m2, pressure_kPa, rate_steady_boiloff_kPa_hr, rate_isothermal_kPa_hr, rate_homogeneous_kPa_hr, measured_to_homogeneous_ratio]
+    unit: "W/m2, kPa, kPa/hr, kPa/hr, kPa/hr, 1"
+    page_pdf: 5
+    page_printed: 4
+    quote: "TABLE 1. - COMPARISON OF MEASURED PRESSURE RISE RATES WITH HOMOGENEOUS THEORY. Heat flux W/m2 | Pressure kPa | Steady boil-off kPa/hr | Isothermal kPa/hr | Homogeneous kPa/hr | Measured-to-homogeneous ratio: 0.35 121-128 0.223 ----- 0.198 1.13; 2.0 159-172 3.47 3.63 1.46 2.38; 3.5 186-200 8.14 8.27 2.63 3.10"
+    quote_note: "The 0.35 W/m2 row has no isothermal-start test (printed as dashes); stored as null."
+    number_match: table
+  - name: high_flux_over_homogeneous
+    value: 3
+    unit: "x homogeneous"
+    page_pdf: 2
+    page_printed: 1
+    quote: "At the lowest heat flux, the pressure rise rate is comparable to the homogenous rate, while at the highest heat flux, the rate is more than three times the homogeneous rate."
+    quote_note: "The number is written as the word 'three' in the source."
+    number_word: three

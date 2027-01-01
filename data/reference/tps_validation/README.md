@@ -45,7 +45,7 @@ python -I tools/c132_digitize_yaml.py gong1987.json data/reference/tps_validatio
 
 Needs `pdftoppm` (poppler) and numpy; about a minute. The scripts refuse a PDF
 whose SHA-256 differs from the pinned one. `arcjet_li900_search_log.yaml` and
-this README are written by hand. `tests/lint/tps_validation_data.test.ts`
+this README are written by hand. `tests/lint/tps_validation_data.held-back.test.ts`
 checks the script checksums each file records.
 
 ## Method

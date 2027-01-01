@@ -145,3 +145,13 @@ test('C45 counterexamples: a wrong or missing value in the section is caught', a
     expect(problems(await readSection(page)).length, what).toBeGreaterThan(0);
   }
 });
+
+// Ruling 141, section 3: the page says below which throttle water condenses.
+test('C45 介面測試（不驗物理）: the engine bench says where water condenses and the model leaves it out', async ({ page }) => {
+  const w = (read('c45_water_comparison.json') as { water_condenses: { preburner_up_to_throttle_percent: number; turbine_outlet_up_to_throttle_percent: number } }).water_condenses;
+  await page.goto('/');
+  const line = page.getByTestId('water-condenses');
+  await expect(line).toBeVisible();
+  await expect(line).toContainText(`節流 ${w.preburner_up_to_throttle_percent}% 以下的富氧預燃室、${w.turbine_outlet_up_to_throttle_percent}% 以下的氧渦輪出口`);
+  await expect(line).toContainText('水會凝結，只算氣體，超出模型有效範圍');
+});
