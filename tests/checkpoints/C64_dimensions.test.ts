@@ -7,8 +7,10 @@
 // or a `convention` (a published design convention with page, shape only);
 // no dimension has both or neither; photo estimates state their pixel
 // measurement; the scale-based values agree with the stated pixel counts
-// (measured_px × scale_m / scale_px) within 0.05 m (values rounded to 0.1 m or better), or lie below it when the
-// estimate is marked capped by a geometric constraint.
+// (measured_px × scale_m / scale_px) within 0.05 m (values rounded to 0.1 m or better). One kind of estimate may lie
+// further off (ruling 141): a ring of engines raised to the smallest radius on which the
+// bells do not overlap; it must be that radius within 0.01 m, within the stated
+// uncertainty of both readings, and name its premise.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -52,8 +54,15 @@ describe('C64 dimension table', () => {
         expect(t.photos[e.photo]).toBeDefined();
         for (const f of ['scale_basis', 'measurement', 'uncertainty']) expect(String(e[f]).length, f).toBeGreaterThan(10);
         const fromPx = (e.measured_px * e.scale_m) / e.scale_px;
-        if (e.capped) expect(d.value).toBeLessThan(fromPx);
-        else expect(Math.abs(fromPx - d.value)).toBeLessThan(0.05);
+        const up = e.raised_to_no_overlap;
+        if (up) {
+          const least = t.dimensions[up.bell_diameter].value / (2 * Math.sin(Math.PI / up.count));
+          expect(d.value).toBeGreaterThanOrEqual(least);
+          expect(d.value - least).toBeLessThan(0.01);
+          expect(least).toBeGreaterThan(Math.max(fromPx, up.second_reading_m)); // else nothing had to be raised
+          for (const reading of [fromPx, up.second_reading_m]) expect(d.value - reading).toBeLessThanOrEqual(up.uncertainty_m);
+          expect(up.premise.length).toBeGreaterThan(40);
+        } else expect(Math.abs(fromPx - d.value)).toBeLessThan(0.05);
       }
     });
   }
