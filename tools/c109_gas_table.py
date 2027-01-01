@@ -74,15 +74,19 @@ def mix(z):
     return {FUEL: (1.0 - z) / MOLAR[FUEL], OX: z / MOLAR[OX]}
 
 
+# Relative end of the equilibrium: far below the 1e-9 of the recomputation (ruling 144).
+EQUILIBRIUM = 1e-13
+
+
 def settle(moles, p, t):
     """The gas at equilibrium; from a hot start where the direct one fails."""
     for start in (t, 1500.0, 3000.0):
         try:
             GAS.TPX = start, p, moles
-            GAS.equilibrate('TP')
+            GAS.equilibrate('TP', rtol=EQUILIBRIUM)
             if start != t:
                 GAS.TP = t, p
-                GAS.equilibrate('TP')
+                GAS.equilibrate('TP', rtol=EQUILIBRIUM)
             return
         except ct.CanteraError:
             continue
@@ -125,7 +129,7 @@ def part_liquid(z, p, t):
         low, high = (w, high) if vapour > share * moles else (low, w)
         # the vapour that the other gases can hold; the rest goes to the liquid
         rest = w + vapour - (moles - vapour) * share / (1.0 - share)
-        if abs(rest - w) < 1e-10 * o or high - low < 1e-10 * o:
+        if abs(rest - w) < EQUILIBRIUM * o or high - low < EQUILIBRIUM * o:
             break
         # every third time halve, in case the vapour feeds the other reactions
         w = rest if low < rest < high and turn % 3 < 2 else 0.5 * (low + high)
@@ -253,7 +257,7 @@ def join(table, steady):
             z, p = fraction(was['of']), was[pressure]
             t = table.flame(z, p, feed(z))
             rows.append({'table': name, 'of': was['of'], 'p_bar': p, 'steady_K': was[key], 'this_K': t,
-                         'difference_K': None if t is None else t - was[key], 'liquid': None if t is None else float(table.at(z, p, t)[3])})
+                         'liquid': None if t is None else float(table.at(z, p, t)[3])})
     return rows
 
 
@@ -320,7 +324,7 @@ def main(steady, path):
         print(r)
     for name in ('main', 'opb', 'fpb'):
         rows = [r for r in out['checks']['against_the_steady_tables'] if r['table'] == name]
-        dry = [abs(r['difference_K']) for r in rows if r['liquid'] == 0.0]
+        dry = [abs(r['this_K'] - r['steady_K']) for r in rows if r['liquid'] == 0.0]
         print(name, len(rows), 'gas', len(dry), 'at most', max(dry, default=None), 'K; with liquid', [(r['of'], r['p_bar'], round(r['steady_K']), round(r['this_K'])) for r in rows if r['liquid']], 'outside', [(r['of'], r['p_bar']) for r in rows if r['this_K'] is None])
     print('density error', [[None if x is None else round(x, 3) for x in row] for row in out['unburnt']['density_error']['values']])
 

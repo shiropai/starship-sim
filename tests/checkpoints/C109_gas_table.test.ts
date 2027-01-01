@@ -86,14 +86,15 @@ it('C109 the energies are absolute, so lighting a mixture needs no added heat', 
   expect(lit(burntZero + mixed - (3.6 * coldEnergy('O2', 298.15) + coldEnergy('CH4', 298.15)) / 4.6)).toBeLessThan(700);
 });
 
-type Row = { table: string; of: number; p_bar: number; steady_K: number; this_K: number | null; difference_K: number | null; liquid: number | null };
+type Row = { table: string; of: number; p_bar: number; steady_K: number; this_K: number | null; liquid: number | null };
+const difference = (r: Row) => r.this_K! - r.steady_K;
 
 it('C109 the gas table meets the tables of the steady engine where no water condenses', () => {
   const rows = d.checks.against_the_steady_tables as Row[];
   expect(rows.length).toBe(7 * 17 + 10 * 8 + 12 * 8);
-  for (const r of rows.filter((x) => x.liquid === 0)) expect(Math.abs(r.difference_K!), `${r.table} ${r.of} ${r.p_bar}`).toBeLessThan(5);
+  for (const r of rows.filter((x) => x.liquid === 0)) expect(Math.abs(difference(r)), `${r.table} ${r.of} ${r.p_bar}`).toBeLessThan(5);
   const wet = rows.filter((r) => r.liquid !== null && r.liquid > 0);
-  for (const r of wet) expect(r.difference_K!, `${r.table} ${r.of} ${r.p_bar}`).toBeGreaterThan(0);
+  for (const r of wet) expect(difference(r), `${r.table} ${r.of} ${r.p_bar}`).toBeGreaterThan(0);
   const places = (xs: Row[]) => [...new Set(xs.map((r) => `${r.table} ${r.of}`))];
   expect(places(wet)).toEqual(['opb 70', 'opb 80', 'opb 100', 'fpb 0.08', 'fpb 0.1', 'fpb 0.12', 'fpb 0.15']);
   expect(places(rows.filter((r) => r.this_K === null))).toEqual(['opb 130']);
@@ -119,7 +120,7 @@ it('C109 the oxygen-rich preburner at low throttle agrees with CEA, liquid water
   }
   // counterexample: gas only, as the steady table has it at O/F 100, is 34 K or more too cold
   const gasOnly = (d.checks.against_the_steady_tables as Row[]).filter((r) => r.table === 'opb' && r.of === 100);
-  for (const r of gasOnly) expect(r.difference_K!).toBeGreaterThan(5);
+  for (const r of gasOnly) expect(difference(r)).toBeGreaterThan(5);
 });
 
 /** Energies of stoichiometric burnt gas at one temperature wherever water condenses. There
