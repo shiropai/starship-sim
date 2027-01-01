@@ -314,8 +314,50 @@ fn c76_radius_and_density_scaling_vs_naca1379_eq65() {
     assert!(worst <= 1e-12);
 }
 
-// `c76_zero_sweep_within_decision_band_of_fay_riddell` runs in the crate
-// (core/src/c76_zero_sweep_tests.rs, C113): see there why.
+fn stagnation_report() -> serde_json::Value {
+    serde_json::from_str(include_str!("../../data/reports/stagnation_heating.json")).unwrap()
+}
+
+/// The report and the air table of the turbulent barrel count enthalpy from one
+/// zero, 0 K: the wall at 1,000 K has the enthalpy of the table there, between its
+/// two nodes in pressure. The table is written with `.0f`, hence 1 J/kg.
+#[test]
+fn c76_the_report_counts_enthalpy_from_0_k() {
+    let json = stagnation_report();
+    assert_eq!((json["enthalpy_zero_K"].as_f64(), json["wall_temperature_K"].as_f64()), (Some(0.0), Some(1000.0)));
+    let table = include_str!("../../data/reference/c76/equilibrium_air.csv");
+    let row: Vec<(f64, f64)> = table.lines().filter_map(|l| l.strip_prefix("1000,")).map(|l| l.split(',').map(|x| x.parse::<f64>().unwrap()).collect::<Vec<_>>()).map(|x| (10f64.powf(x[0]), x[1])).collect();
+    for c in json["cases"].as_array().unwrap() {
+        let (p, h) = (c["p_stag_pa"].as_f64().unwrap(), c["h_wall_J_kg"].as_f64().unwrap());
+        let pair = row.windows(2).find(|w| w[0].0 <= p && p < w[1].0).unwrap();
+        let (low, high) = (pair[0].1.min(pair[1].1), pair[0].1.max(pair[1].1));
+        assert!((low - 1.0..=high + 1.0).contains(&h), "{h} J/kg at {p} Pa, table {low} to {high}");
+        // the still air ahead of the vehicle, colder than 298.15 K but not than 0 K
+        let still = c["h_stag_J_kg"].as_f64().unwrap() - 0.5 * c["velocity_m_s"].as_f64().unwrap().powi(2);
+        assert!((1.5e5..3.0e5).contains(&still), "{still}");
+    }
+}
+
+#[test]
+fn c76_zero_sweep_within_decision_band_of_fay_riddell() {
+    let json = stagnation_report();
+    let rn = json["nose_radius_m"].as_f64().unwrap();
+    let (mut lo, mut hi) = (f64::INFINITY, 0.0f64);
+    for c in json["cases"].as_array().unwrap() {
+        let z = c["altitude_m"].as_f64().unwrap();
+        let v = c["velocity_m_s"].as_f64().unwrap();
+        let h_s = c["h_stag_J_kg"].as_f64().unwrap();
+        let h_w = c["h_wall_J_kg"].as_f64().unwrap();
+        let rho = at_geometric(z).unwrap().density;
+        let h_inf = h_s - 0.5 * v * v;
+        let q_sphere = std::f64::consts::SQRT_2 * tauber_swept_cylinder(rho, v, rn, 0.0, h_inf, h_w);
+        let ratio = q_sphere / c["q_fay_riddell_W_m2"].as_f64().unwrap();
+        lo = lo.min(ratio);
+        hi = hi.max(ratio);
+    }
+    println!("C76: eq. (41) × √2 / Fay–Riddell = {lo:.3} … {hi:.3} (decision 0009 band 0.75 … 1.25)");
+    assert!(lo >= 0.75 && hi <= 1.25);
+}
 
 #[test]
 fn c76_heat_flux_limit_is_radiative_equilibrium() {
