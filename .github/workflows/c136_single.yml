@@ -1,0 +1,162 @@
+# The 73 flights of batch 6 that the shares of run 53105626935 did not finish, each in a
+# job of its own (ruling 152, section 3; ruling 153, section 5). A share flies four at a
+# time: in share 1 none ended any more after the 73rd, so 60 of them are missing. Number 192 of "no fix from 81.4 to 21.3 km" is not among them: the program goes
+# back and forth between two tables there (review 2027-01-01-j, section 3).
+# The repository lets a workflow run only its own commit, so this commit is cbfd8e94 with
+# this one file added, and every job stops when anything else differs: the program that
+# flies is that of cbfd8e94, and its files say so. Every flight gets 90 minutes, eight
+# times the longest one that ended, and is flown this once. A push to the branch
+# c136-single starts it once the CI of the commit is green. Read-only, nothing is written
+# back: not reviewed, not validated.
+name: C136 flights of batch 6 one by one
+
+on:
+  push:
+    branches: [c136-single]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c136-single
+  cancel-in-progress: false
+
+env:
+  C136_COMMIT: cbfd8e943a2fc2af410db7edb883fd25c902a8d2
+  C136_BATCH: 6
+  C136_EVERY: 1
+  # as many shares as flights: a share is one flight, by its place in the list
+  C136_SHARES: 1589
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  fly:
+    needs: gate
+    name: place ${{ matrix.place }}, number ${{ matrix.number }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { place: 762, number: 38, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 769, number: 115, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 793, number: 379, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 799, number: 445, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 804, number: 500, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 817, number: 643, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 831, number: 797, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 859, number: 1105, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 882, number: 1358, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 909, number: 1655, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 913, number: 1699, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 914, number: 1710, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 925, number: 1820, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 927, number: 1838, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 928, number: 1847, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 937, number: 1928, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 949, number: 2036, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 956, number: 2099, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 958, number: 2117, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 961, number: 2144, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 973, number: 2252, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 985, number: 2360, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 996, number: 2459, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 997, number: 2468, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 1009, number: 2576, set: "new: no fix from 81.4 to 21.3 km" }
+          - { place: 1021, number: 104, set: "new: without the trim" }
+          - { place: 1033, number: 236, set: "new: without the trim" }
+          - { place: 1045, number: 368, set: "new: without the trim" }
+          - { place: 1057, number: 500, set: "new: without the trim" }
+          - { place: 1069, number: 632, set: "new: without the trim" }
+          - { place: 1081, number: 764, set: "new: without the trim" }
+          - { place: 1093, number: 896, set: "new: without the trim" }
+          - { place: 1105, number: 1028, set: "new: without the trim" }
+          - { place: 1117, number: 1160, set: "new: without the trim" }
+          - { place: 1129, number: 1292, set: "new: without the trim" }
+          - { place: 1141, number: 1424, set: "new: without the trim" }
+          - { place: 1153, number: 1556, set: "new: without the trim" }
+          - { place: 1165, number: 1688, set: "new: without the trim" }
+          - { place: 1177, number: 1811, set: "new: without the trim" }
+          - { place: 1189, number: 1919, set: "new: without the trim" }
+          - { place: 1201, number: 2027, set: "new: without the trim" }
+          - { place: 1213, number: 2135, set: "new: without the trim" }
+          - { place: 1225, number: 2243, set: "new: without the trim" }
+          - { place: 1237, number: 2351, set: "new: without the trim" }
+          - { place: 1249, number: 2459, set: "new: without the trim" }
+          - { place: 1261, number: 2567, set: "new: without the trim" }
+          - { place: 1273, number: 184, set: "new: less density" }
+          - { place: 1285, number: 448, set: "new: less density" }
+          - { place: 1297, number: 712, set: "new: less density" }
+          - { place: 1309, number: 976, set: "new: less density" }
+          - { place: 1321, number: 1240, set: "new: less density" }
+          - { place: 1333, number: 1504, set: "new: less density" }
+          - { place: 1345, number: 1768, set: "new: less density" }
+          - { place: 1357, number: 261, set: "new: less density, learned the old way" }
+          - { place: 1369, number: 525, set: "new: less density, learned the old way" }
+          - { place: 1381, number: 789, set: "new: less density, learned the old way" }
+          - { place: 1393, number: 1053, set: "new: less density, learned the old way" }
+          - { place: 1405, number: 1317, set: "new: less density, learned the old way" }
+          - { place: 1417, number: 1581, set: "new: less density, learned the old way" }
+          - { place: 1429, number: 52, set: "new: more density" }
+          - { place: 1441, number: 316, set: "new: more density" }
+          - { place: 1453, number: 580, set: "new: more density" }
+          - { place: 1465, number: 844, set: "new: more density" }
+          - { place: 1477, number: 1108, set: "new: more density" }
+          - { place: 1489, number: 1372, set: "new: more density" }
+          - { place: 1501, number: 1636, set: "new: more density" }
+          - { place: 1513, number: 129, set: "new: more density, learned the old way" }
+          - { place: 1525, number: 393, set: "new: more density, learned the old way" }
+          - { place: 1537, number: 657, set: "new: more density, learned the old way" }
+          - { place: 1549, number: 921, set: "new: more density, learned the old way" }
+          - { place: 1561, number: 1185, set: "new: more density, learned the old way" }
+          - { place: 1573, number: 1449, set: "new: more density, learned the old way" }
+          - { place: 1585, number: 1713, set: "new: more density, learned the old way" }
+    env:
+      C136_SHARE: ${{ matrix.place }}
+      SET: ${{ matrix.set }}
+      NUMBER: ${{ matrix.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Only this workflow differs from the commit that flew
+        run: test "$(git diff --name-only "$C136_COMMIT" "$GITHUB_SHA")" = .github/workflows/c136_single.yml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
+      - run: cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop --no-run
+      - timeout-minutes: 90
+        run: C136_RUN="$RUNNER_TEMP/raw.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch
+      - name: One flight, and the one that was asked for
+        run: |
+          python3 - <<'PYTHON'
+          import json, os
+          head, *rows = [json.loads(x) for x in open(f"{os.environ['RUNNER_TEMP']}/raw.jsonl")]
+          assert head["flights"] == 1 and head["flights_of_all_shares"] == 1589 and head["share"] == int(os.environ["C136_SHARE"])
+          assert [(r["set"], r["number"]) for r in rows] == [(os.environ["SET"], int(os.environ["NUMBER"]))]
+          PYTHON
+          mkdir "$RUNNER_TEMP/sealed"
+          python3 tools/c136_shards.py seal "$RUNNER_TEMP/raw.jsonl" "$RUNNER_TEMP/sealed/place-$C136_SHARE.jsonl" "$C136_COMMIT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-6-place-${{ matrix.place }}
+          path: ${{ runner.temp }}/sealed/
+          if-no-files-found: error
+          retention-days: 90
+      # a flight that did not end leaves the first line of its file
+      - if: ${{ !success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: c136-6-not-ended-${{ matrix.place }}
+          path: ${{ runner.temp }}/raw.jsonl
+          if-no-files-found: warn
+          retention-days: 90
