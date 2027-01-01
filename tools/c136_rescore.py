@@ -5,36 +5,46 @@ more than half way around the Earth for one behind the start.
     python3 tools/c136_rescore.py extract BATCH5.jsonl OUT.json      the few numbers needed, for the repository
     python3 tools/c136_rescore.py counts FILE...                     prints JSON: old and new scores side by side
     python3 tools/c136_rescore.py write BATCH.jsonl OUT.jsonl        the batch with the new scores, for c136_new_verdicts.py
-    python3 tools/c136_rescore.py errors BATCH.jsonl                 set, number and words of every error, and nothing else
-    python3 tools/c136_rescore.py flown-again BATCH.jsonl AGAIN.jsonl OUT.jsonl
-                                                                     the batch with the flights without a value of cp_max flown again
+    python3 tools/c136_rescore.py to-fly BATCH.jsonl                 set and number of the flights to be flown again and of the controls, nothing else
+    python3 tools/c136_rescore.py flown-again BATCH.jsonl DIRECTORY OUT.jsonl
+                                                                     the batch with the flights of DIRECTORY (one file each) in their places
     python3 tools/c136_rescore.py --check                            made-up flights
 
 Two things are changed and no others: a distance below zero gets once around the Earth,
 and the two ends are put in order again. Target, distance and allowed distance stay.
 First the old scores are made from the stored distances: where one is not the stored one,
-or an end lies beyond 35,000 km, the tool stops (ruling 155, section 4 item 3). It also
-stops where an interval of several trims lost its nearer end, which it cannot make again.
+or an end lies beyond 35,000 km, the tool stops (ruling 155, section 4 item 3).
 
-Flown again (section 4 item 5): only the flights that stopped without a value of cp_max,
-with at least CONTROLS others, whose ends have to be the stored ones bit for bit. A flight
-that did not finish stands in the head of a batch (`c136_shards.py gather`); it counts as
-an error with its words (rulings 152 and 153).
+With the trim the nearest and farthest of three flights were stored. Where an end had turned
+negative the true ends lie outside of both; the flight without the trim is a single one and
+comes back whole, so the nearer and the farther of the two are taken (review 2027-01-02-d,
+section 2). Whatever the target then still lies before is listed.
+
+Flown again (the same review, sections 3 and 4), with only the judging after the flight
+changed: the flights that stopped without a value of cp_max, and those whose score with the
+attitude errors is not the score without them. From every list with such a flight one
+control goes along. A flight that had a result has to be the stored one bit for bit, but
+for the five numbers of that judging (JUDGING). A flight that did not finish stands in the
+head of a batch (`c136_shards.py gather`); it counts as an error with its words (rulings 152
+and 153).
 """
 import copy
 import json
 import math
 import sys
 from collections import Counter
+from pathlib import Path
 
 from c136_closed_verdicts import over, same_end
 from c136_new_verdicts import DENSITIES, OLD_WAY, SEEN, SEEN_MORE, density
 
 AROUND, FARTHEST = 2.0 * math.pi * 6_378_137.0, 35e6
 SAME = 1e-3
-NO_VALUE, UNFINISHED, CONTROLS = 'NonFiniteResult("cp_max")', 'not finished', 3
+NO_VALUE, UNFINISHED, CONTROLS, MOST_AGAIN = 'NonFiniteResult("cp_max")', 'not finished', 3, 150
 WITH, WITHOUT = ('reach_m', 'within_reach'), ('reach_without_reversals_m', 'within_reach_without_reversals')
 FLOWN, PLAIN = 'reach_flown_m', 'reach_flown_without_trim_m'
+JUDGING = (FLOWN, PLAIN, 'gap_flown_m', 'within_reach_flown', 'steady_flights_flown')
+NO_TRIM = 'new: without the trim'
 GENERATOR = 'tools/c136_rescore.py'
 GROUPS = {
     'table': ('new: table', 'new: more of the product'),
@@ -112,10 +122,9 @@ def again(r, target):
     new = copy.deepcopy(r)
     for key in (WITH[0], WITHOUT[0]):
         new[key] = {who: ahead(ends) for who, ends in r[key].items()}
-    for key in (FLOWN, PLAIN):
-        new[key] = ahead(r[key])
-    # the nearest and farthest of three trims: some ends beyond half the Earth and some not
-    need(r[FLOWN][0] >= 0.0 or new[FLOWN][0] < 0.5 * AROUND - 1e6 or new[PLAIN][0] >= 0.5 * AROUND - 1e6, 'the nearer end of three trims is lost')
+    new[PLAIN] = ahead(r[PLAIN])
+    three = ahead(r[FLOWN])
+    new[FLOWN] = [min(three[0], new[PLAIN][0]), max(three[1], new[PLAIN][1])]
     new['gap_m'] = {who: gap(new[WITH[0]][who], target) for who in r['gap_m']}
     new['gap_flown_m'] = gap(new[FLOWN], target)
     return {**new, **scores(new, target)}
@@ -155,11 +164,19 @@ def count(rows):
     return {'flights': len(rows), 'errors': errors, 'labels': {key: of(key) for key in LABELS}, 'reachable': len(reach), 'missed': over(good, reach)}
 
 
+def differs(rows):
+    """With a score that the attitude errors change; `rows` already scored again."""
+    return sorted(n for n, r in rows.items() if 'result' in r and r['result']['within_reach_flown'] != r['result'][WITH[1]])
+
+
+def before_the_nearer_end(old, new, target):
+    """Turned negative, and the target nearer than the nearer end that is left: with the trim it may have been within reach."""
+    return sorted(n for n, r in old.items() if 'result' in r and r['result'][FLOWN][0] < 0.0 and target < new[n]['result'][FLOWN][0])
+
+
 def both(old, new):
     a, b = count(old), count(new)
-    # the flown score may hang on the attitude errors that were held after the flight (ruling 155, section 2)
-    apart = sorted(n for n, r in new.items() if 'result' in r and r['result']['within_reach_flown'] != r['result'][WITH[1]])
-    return {'flights': a['flights'], 'errors': a['errors'], 'with_and_without_attitude_errors_apart': apart, 'reachable': {'old': a['reachable'], 'new': b['reachable']}, 'missed': {'old': len(a['missed']), 'new': len(b['missed'])},
+    return {'flights': a['flights'], 'errors': a['errors'], 'with_and_without_attitude_errors_apart': differs(new), 'reachable': {'old': a['reachable'], 'new': b['reachable']}, 'missed': {'old': len(a['missed']), 'new': len(b['missed'])},
             'labels': {key: {'old': a['labels'][key], 'new': b['labels'][key]} for key in LABELS}, 'missed_only_by_the_new_score': sorted(set(b['missed']) - set(a['missed'])), 'missed_numbers': b['missed']}
 
 
@@ -173,7 +190,9 @@ def counts(flights):
     again = rescored(flights)
     old, new = sets(flights), sets(again)
     angles = lambda rows: sorted({r['case']['alpha_belly_deg'] for r in rows.values()})
-    out = {'target_m': target_of(flights), 'lists': {name: {f'{deg:g}': both(belly(old[name], deg), belly(new[name], deg)) for deg in angles(old[name])} for name in old}}
+    target = target_of(flights)
+    out = {'target_m': target, 'nearer_end_with_the_trim_not_known': {name: found for name in old if name != NO_TRIM and (found := before_the_nearer_end(old[name], new[name], target))},
+           'lists': {name: {f'{deg:g}': both(belly(old[name], deg), belly(new[name], deg)) for deg in angles(old[name])} for name in old}}
     if all(name in old for names in GROUPS.values() for name in names):
         out['batch_5'] = batch_5(old, new)
     if all(name + way in old for name in DENSITIES for way in ('', OLD_WAY)):
@@ -195,18 +214,48 @@ def batch_5(old, new):
     }
 
 
-def flown_again(flights, again):
-    """The batch with the flights that had no value of cp_max flown once more."""
-    key = lambda f: (f['set'], f['number'])
-    stored, new = {key(f): f for f in flights}, {key(f): f for f in again}
-    need(len(new) == len(again) and new.keys() <= stored.keys(), 'a flight twice, or not of the batch')
-    lost = {k for k, f in stored.items() if f['rows'].get('error') == NO_VALUE}
-    controls = new.keys() - lost
-    need(lost <= new.keys() and len(controls) >= CONTROLS, f'{len(lost - new.keys())} not flown again, {len(controls)} controls')
-    for k in sorted(controls):
-        a, b = stored[k]['rows'].get('result'), new[k]['rows'].get('result')
-        need(a and b and all(a[x] == b[x] for x in ('distance_m', 'end_position_m')), f'the control {k} does not end at the stored place')
-    return [new[k] if k in lost else f for k, f in stored.items()]
+def place(f):
+    return f['set'], f['number']
+
+
+def to_fly(flights):
+    """The flights to be flown again and their controls, each as (set, number), in the order of the batch."""
+    scored = sets(rescored(flights))
+    apart = {(name, n) for name, rows in scored.items() for n in differs(rows)}
+    again = [place(f) for f in flights if f['rows'].get('error') == NO_VALUE or place(f) in apart]
+    whole = [place(f) for f in flights if 'result' in f['rows'] and place(f) not in set(again)]
+    controls = [min(k for k in whole if k[0] == name) for name in dict.fromkeys(name for name, _ in again) if any(k[0] == name for k in whole)]
+    more = [k for k in whole if k not in controls]
+    return again, controls + more[:max(0, CONTROLS - len(controls))] if again else []
+
+
+def flight_alone(rows):
+    """What the flight left, without the judging that was changed."""
+    return {**rows, 'result': {k: v for k, v in rows['result'].items() if k not in JUDGING}}
+
+
+def flown_again(flights, new):
+    """The batch with the flights of `to_fly` in their places, and what the head says of it."""
+    again, controls = to_fly(flights)
+    found = {place(f): f for f in new}
+    need(len(found) == len(new) and found.keys() == {*again, *controls}, f'{len(new)} flights, {len(again)} and {len(controls)} controls were asked for')
+    stored = {place(f): f for f in flights}
+    for k in [*again, *controls]:
+        a, b = stored[k]['rows'], found[k]['rows']
+        # an error where there was a result is an error from now on, but not for a control
+        if 'result' in a and ('result' in b or k in controls):
+            need('result' in b and flight_alone(a) == flight_alone(b), f'{k} is not the stored flight')
+    swapped = [found[k] if k in set(again) else f for k, f in stored.items()]
+    return swapped, {'replaced': again, 'controls': controls}
+
+
+def one_by_one(directory):
+    """Files with one flight each, all of one program: its head and the flights."""
+    files = [read(p) for p in sorted(Path(directory).glob('*.jsonl'))]
+    need(files and all(len(flights) == 1 for _, flights in files), 'no files, or a file without its one flight')
+    common = [{k: v for k, v in head.items() if k not in ('share', 'flights')} for head, _ in files]
+    need(all(head == common[0] for head in common), 'files of different programs')
+    return common[0], [flights[0] for _, flights in files]
 
 
 def middle(values, share):
@@ -235,7 +284,8 @@ def made(near, far, distance=50.0, stored=None, target=7.4e6):
     wrap = lambda x: x - AROUND if x > 0.5 * AROUND else x
     ends = sorted((wrap(near), wrap(far)))
     r = {'distance_m': distance, 'allowed_m': 200.0, 'end_position_m': [distance, 0.0, 0.0], 'reach_m': {'guidance': [5e6, 9e6], 'truth': ends}, WITHOUT[0]: {'guidance': [5e6, 9e6], 'truth': ends}, FLOWN: ends, PLAIN: ends}
-    r |= {'gap_m': {who: gap(e, target) for who, e in r['reach_m'].items()}, 'gap_flown_m': gap(ends, target)}
+    r |= stored or {}
+    r |= {'gap_m': {who: gap(e, target) for who, e in r['reach_m'].items()}, 'gap_flown_m': gap(r[FLOWN], target)}
     return {'case': {'alpha_belly_deg': 62.5}, 'result': {**r, **scores(r, target), **(stored or {})}}
 
 
@@ -250,7 +300,7 @@ def check():
     changed = rescored(flights)
     assert max(abs(a - b) for a, b in zip(changed[0]['rows']['result'][FLOWN], [6.1e6, 23.1e6])) < 1e-6
     assert changed[2] == flights[2] and changed[5] is flights[5] and flights[0]['rows']['result'][FLOWN][0] < 0.0
-    for bad in (made(6.1e6, 36.0e6), made(6.1e6, 23.1e6, stored={'within_reach_flown': 'yes'}), made(6.1e6, 19.0e6, stored={FLOWN: [19.9e6 - AROUND + 1e6, 19.95e6]})):
+    for bad in (made(6.1e6, 36.0e6), made(6.1e6, 23.1e6, stored={'within_reach_flown': 'yes'})):
         try:
             rescored([*flights, {'set': 's', 'number': 9, 'rows': bad}])
         except Stop:
@@ -260,16 +310,36 @@ def check():
     assert all(one['labels'][key] == one['labels']['within_reach_flown'] for key in LABELS)
     head = {'unfinished': [{'set': 't', 'number': 3, 'why': 'time limit'}]}
     assert not_finished(head, flights) == [{'set': 't', 'number': 3, 'rows': {'case': {'alpha_belly_deg': 62.5}, 'error': 'not finished: time limit'}}]
+    assert abs(AROUND - 40_075_017.0) < 1.0
+    # three trims: some farther ends beyond half the Earth and some not, or all of them; the single flight gives the ends back
+    wrap = lambda *ends: sorted(x - AROUND if x > 0.5 * AROUND else x for x in ends)
+    for near, far in (((6.1e6, 6.098e6, 6.102e6), (20.5e6, 19.9e6, 20.4e6)), ((6.1e6, 6.098e6, 6.102e6), (23.1e6, 23.09e6, 23.11e6))):
+        trims = [wrap(a, b) for a, b in zip(near, far)]
+        r = made(near[0], far[0], stored={FLOWN: [min(t[0] for t in trims), max(t[1] for t in trims)]})
+        ends = rescored([*flights, {'set': 's', 'number': 9, 'rows': r}])[-1]['rows']['result'][FLOWN]
+        assert abs(ends[0] - near[0]) < 1e-6 and ends[1] >= far[0] - 1e-6, ends
+    assert got['nearer_end_with_the_trim_not_known'] == {'s': [4]}
+    other = [{**f, 'set': 't', 'rows': copy.deepcopy(f['rows'])} for f in flights]
     lost = [{**f, 'rows': {'case': f['rows']['case'], 'error': NO_VALUE}} if f['number'] == 1 else f for f in flights]
-    whole = flown_again(lost, flights[:4])
-    assert whole == flights and counts(lost)['lists']['s']['62.5']['errors'][NO_VALUE] == [1]
-    bent = [*flights[:3], {**flights[3], 'rows': made(3.0e6, 7.0e6, 50.000001)}]
-    for bad in (flights[:3], [flights[0], *flights[2:4]], [*flights[:4], flights[0]], bent):
+    apart = made(6.1e6, 23.1e6, stored={FLOWN: [6.1e6, 6.9e6], PLAIN: [6.1e6, 6.9e6]})
+    batch = [*lost, *other, {'set': 't', 'number': 6, 'rows': apart}]
+    again, controls = to_fly(batch)
+    assert (again, controls) == ([('s', 1), ('t', 6)], [('s', 0), ('t', 0), ('s', 2)])
+    better = {**apart, 'result': {**apart['result'], **{k: flights[0]['rows']['result'][k] for k in JUDGING if k in flights[0]['rows']['result']}}}
+    new = [flights[1], {'set': 't', 'number': 6, 'rows': better}, flights[0], other[0], flights[2]]
+    whole, says = flown_again(batch, new)
+    assert whole[1] is flights[1] and whole[-1]['rows'] is better and whole[0] is batch[0] and says == {'replaced': again, 'controls': controls}
+    assert count(sets(rescored(whole))['t'])['reachable'] == count(sets(rescored(batch))['t'])['reachable'] + 1
+    failed = flown_again(batch, [new[0], {**new[1], 'rows': {'case': better['case'], 'error': 'y'}}, *new[2:]])[0]
+    assert failed[-1]['rows']['error'] == 'y'
+    moved = lambda f: {**f, 'rows': {**f['rows'], 'result': {**f['rows']['result'], 'distance_m': 50.000001}}}
+    for bad in (new[:4], [*new, new[0]], [*new[:4], flights[3]], [new[0], moved(new[1]), *new[2:]], [*new[:2], moved(new[2]), *new[3:]], [*new[:2], {**new[2], 'rows': lost[1]['rows']}, *new[3:]]):
         try:
-            flown_again(lost, bad)
+            flown_again(batch, bad)
         except Stop:
             continue
         raise AssertionError('not stopped')
+    assert to_fly(flights[:4]) == ([], [])
     print('ok')
 
 
@@ -289,17 +359,18 @@ def main(args):
             open(out, 'w').write(json.dumps(whole, indent=1)[:-2] + ',\n "flights": [\n' + lines + '\n ]\n}\n')
         case ['counts', *files] if files:
             print(json.dumps({f: counts(read(f)[1]) for f in files}, indent=1))
-        case ['errors', batch]:
-            for f in read(batch)[1]:
-                if 'result' not in f['rows']:
-                    print(json.dumps([f['set'], f['number'], f['rows']['error']]))
+        case ['to-fly', batch]:
+            again, controls = to_fly(read(batch)[1])
+            need(len(again) <= MOST_AGAIN, f'{len(again)} flights to be flown again, more than {MOST_AGAIN}: ask the supervisor')
+            print(json.dumps({'again': again, 'controls': controls}))
         case ['write', batch, out]:
             head, flights = read(batch)
             save(out, head, rescored(flights))
-        case ['flown-again', batch, again, out]:
-            (head, flights), (other, more) = read(batch), read(again)
-            need(all(head[k] == other[k] for k in ('inertia_sha256', 'check_cases_sha256', 'rustc')), 'other tables or another compiler')
-            save(out, head, flown_again(flights, more))
+        case ['flown-again', batch, directory, out]:
+            (head, flights), (other, new) = read(batch), one_by_one(directory)
+            need(all(head[k] == other[k] for k in ('batch', 'inertia_sha256', 'check_cases_sha256', 'rustc')), 'another batch, other tables or another compiler')
+            whole, says = flown_again(flights, new)
+            save(out, {**head, 'flown_again': {'commit': other['commit'], **says}}, whole)
         case _:
             raise SystemExit(__doc__)
 
