@@ -2,6 +2,7 @@
 
 pub mod calibration;
 pub mod chamber_gamma;
+pub mod dew;
 pub mod nozzle;
 pub mod rvac_tables;
 pub mod selftest;
