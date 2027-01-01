@@ -2,10 +2,12 @@
 
 Reads data/models/dimensions.yaml and data/models/engine_exterior.yaml, which say for
 every size whether it is sourced, estimated on a photo, a convention or schematic.
-Writes for each engine NAME_exterior.glb (close-up) and NAME_exterior_lod0, 1 and 2.glb:
+Writes for each engine NAME_exterior.glb (close-up) and NAME_exterior_lod0, 1 and 2.glb,
+each of the three with a normal map (LEVEL_normal.png) made from the close-up model:
 named parts below a node named after the engine, with normals, tangents, one texture
 layout for all four, the basis of every shape, and in `extras` of the engine the largest
-distance between the level and the close-up model (error_m).
+distance between the level and the close-up model (error_m). All four name the picture
+NAME_exterior_ao.png, which tools/blender/bake_ao.py bakes from the close-up file.
 
 Usage: python -I tools/models/raptor_exterior.py OUT_DIR
 """
@@ -18,6 +20,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import materials  # noqa: E402
+import pictures  # noqa: E402
 import shells  # noqa: E402
 
 ROOT = materials.ROOT
@@ -164,7 +167,7 @@ def surface(shape):
     return drawn and drawn[0][:, :3][drawn[1]]
 
 
-def write(file, e, shapes, places, look, extras):
+def write(file, e, shapes, places, look, extras, images):
     """One glTF file with the attachment point as its origin; triangles of every part."""
     rest, parts, count = iter(places), {}, {}
     pivot = np.array([0.0, 0.0, e.pivot])
@@ -177,7 +180,7 @@ def write(file, e, shapes, places, look, extras):
         parts[n] = (np.array(e.origin(n)) - pivot, (vertices, triangles), {k: e.spec["nodes"][n][k] for k in ("basis", "note")})
         count[n] = len(triangles)
     material, = {e.spec["nodes"][n]["material"] for n in parts}
-    shells.write_glb(file, e.name, parts, look[material], extras)
+    shells.write_glb(file, e.name, parts, look[material], extras, images)
     return count
 
 
@@ -195,8 +198,14 @@ def main():
             shapes = whole if level == "closeup" else e.level(limit)
             error = 0.0 if level == "closeup" else shells.farthest(fine, np.concatenate([c for c in map(surface, shapes.values()) if c is not None]))
             file = out / (f"{name}_exterior.glb" if level == "closeup" else f"{name}_exterior_{level}.glb")
-            count = write(file, e, shapes, places, look, {"level": level, "error_m": round(error, 5)})
-            print(json.dumps({"engine": name, "level": level, "triangles": count, "error_m": round(error, 5), "bytes": file.stat().st_size}))
+            images, turned = {"occlusionTexture": f"{name}_exterior_ao.png"}, 0.0
+            if level != "closeup":
+                images["normalTexture"] = f"{file.stem}_normal.png"
+                grids = [[g for s in model.values() for g in s.grids] for model in (shapes, whole)]
+                picture, turned = pictures.normal_map(spec["pictures"]["normal_px"], *grids, places, shells.tangents, shells.GAP)
+                pictures.write_png(out / images["normalTexture"], picture)
+            count = write(file, e, shapes, places, look, {"level": level, "error_m": round(error, 5)}, images)
+            print(json.dumps({"engine": name, "level": level, "triangles": count, "error_m": round(error, 5), "normal_map_deg": round(turned, 1), "bytes": file.stat().st_size}))
             if sum(count.values()) > limit["triangles"] or len(count) > limit["parts"]:
                 raise SystemExit(f"{name} {level}: over the limit")
 

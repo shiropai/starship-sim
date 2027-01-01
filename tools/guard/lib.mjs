@@ -24,7 +24,7 @@ const ALWAYS = [
   /^data\//, /^tests\/pictures\//, /^\.github\//, /^tools\/guard\//, /determinism_hash/,
   /^(vite|vitest|playwright)\.config\.[cm]?[jt]s$/, /^(package|package-lock|tsconfig)\.json$/, /(^|\/)Cargo\.lock$/,
   /^tools\/(spec_lint|checkpoint_overview)\.mjs$/, /^tools\/regenerate_offline\.py$/,
-  /^tools\/cad\/(validate|compare_glb|check_glb)\.mjs$/, /^tools\/cad\/(pipeline|camera_resect|render_selftest)\.py$/,
+  /^tools\/cad\/(validate|compare_glb|check_glb|png)\.mjs$/, /^tools\/cad\/(pipeline|camera_resect|render_selftest)\.py$/,
   /^tools\/models\/compare_json\.py$/, /^tools\/requirements\.txt$/,
 ];
 export const isProtected = (p) => ALWAYS.some((r) => r.test(p));

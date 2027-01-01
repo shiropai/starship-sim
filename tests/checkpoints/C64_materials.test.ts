@@ -47,7 +47,7 @@ function nodeFaults(name: string, x: Extras = {}): string[] {
   return x.note?.includes(words) ? [] : [`${name}: does not say ${words}`];
 }
 
-type Glb = { nodes: { name: string; mesh?: number; extras?: Extras }[]; images?: unknown[]; materials: { name: string; extras?: Record<string, string>; pbrMetallicRoughness: { baseColorFactor: number[]; metallicFactor?: number; roughnessFactor?: number } }[] };
+type Glb = { nodes: { name: string; mesh?: number; extras?: Extras }[]; images?: { uri?: string }[]; materials: { name: string; extras?: Record<string, string>; pbrMetallicRoughness: { baseColorFactor: number[]; metallicFactor?: number; roughnessFactor?: number } }[] };
 function glbMaterialFaults(g: Glb): string[] {
   return g.materials.flatMap((m) => {
     const want: Material | undefined = shared.materials[m.name];
@@ -85,7 +85,9 @@ describe('C64 shared materials', () => {
       for (const n of parts) expect(n.extras).toEqual({ basis: engine.nodes[n.name].basis, note: engine.nodes[n.name].note });
       expect(parts.flatMap((n) => nodeFaults(n.name, n.extras))).toEqual([]);
       expect(glbMaterialFaults(g)).toEqual([]);
-      expect(g.images ?? []).toEqual([]);
+      // pictures only for shade and relief (C122 K7), made from the model; none for the colour
+      for (const m of g.materials) expect(Object.keys(m.pbrMetallicRoughness).sort()).toEqual(['baseColorFactor', 'metallicFactor', 'roughnessFactor']);
+      expect((g.images ?? []).map((i) => i.uri)).toEqual([`${name}_exterior_ao.png`]);
       const painted = structuredClone(g);
       painted.materials[0].pbrMetallicRoughness.baseColorFactor[0] = 0.1;
       expect(glbMaterialFaults(painted)).toHaveLength(1);

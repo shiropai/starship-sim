@@ -135,11 +135,19 @@ jobs:
       - run: BLENDER=/tmp/blender/blender python -I tools/cad/pipeline.py out/cad_blender
       - run: test "$(python -c "import json; print(json.load(open('out/cad_blender/sample_part.manifest.json'))['route'])")" = cad+blender
       - run: node tools/cad/compare_glb.mjs out/cad_blender/sample_part.glb web/public/models/sample_part.glb
-      # C122: the engine exteriors, close-up and three levels of detail, built again.
+      # C122: the engine exteriors, close-up and three levels of detail, built again with
+      # their normal maps and baked occlusion.
       - run: python -I tools/models/raptor_exterior.py out/models
+      - run: |
+          for e in raptor3 rvac3; do
+            /tmp/blender/blender -b --factory-startup --python-exit-code 1 --python tools/blender/bake_ao.py -- "out/models/${e}_exterior.glb" "out/models/${e}_exterior_ao.png"
+          done
       - run: |
           for f in web/public/models/*_exterior*.glb; do
             node tools/cad/compare_glb.mjs "out/models/$(basename "$f")" "$f" || exit 1
+          done
+          for f in web/public/models/*_exterior*.png; do
+            node tools/cad/png.mjs "out/models/$(basename "$f")" "$f" || exit 1
           done
       - run: node tools/cad/check_glb.mjs .
       # Camera resection self-test on synthetic images (ruling 21 §4); exits 1 on failure.

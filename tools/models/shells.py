@@ -13,6 +13,7 @@ widths along x and y stay exact.
 import json
 import math
 import struct
+from pathlib import Path
 
 import numpy as np
 
@@ -239,6 +240,20 @@ def shelves(sizes):
     return lay(low)
 
 
+def tangents(p, n, upright):
+    """Direction in which the picture's u grows, at every vertex of a grid."""
+    # direction of growing s on the surface, from the neighbouring columns (every row
+    # goes once around); a row on the axis is one point and takes that of the widest
+    wide = np.linalg.norm(p[:, 0] - p[:, p.shape[1] // 2], axis=1)
+    row = np.where(wide > 1e-9, np.arange(len(p)), int(np.argmax(wide)))
+    around_it = np.concatenate([p[:, -2:-1], p, p[:, 1:2]], axis=1)[row]
+    d = around_it[:, 2:] - around_it[:, :-2]
+    if upright:             # the picture's u runs along the rows
+        d = np.cross(n, d)
+    d = d - np.sum(d * n, axis=2, keepdims=True) * n
+    return d / np.linalg.norm(d, axis=2, keepdims=True)
+
+
 def arrays(shell, places):
     """Positions, normals, tangents, texture coordinates and triangles of one part."""
     out, tri, start = [], [], 0
@@ -248,18 +263,8 @@ def arrays(shell, places):
         rows, columns = p.shape[:2]
         s, t = np.meshgrid(around, along)
         u, v = (x + t * w, y + (1.0 - s) * h) if upright else (x + s * w, y + t * h)
-        # direction of growing s on the surface, from the neighbouring columns (every row
-        # goes once around); a row on the axis is one point and takes that of the widest
-        wide = np.linalg.norm(p[:, 0] - p[:, columns // 2], axis=1)
-        row = np.where(wide > 1e-9, np.arange(rows), int(np.argmax(wide)))
-        around_it = np.concatenate([p[:, -2:-1], p, p[:, 1:2]], axis=1)[row]
-        d = around_it[:, 2:] - around_it[:, :-2]
-        if upright:             # the picture's u runs along the rows
-            d = np.cross(n, d)
-        d = d - np.sum(d * n, axis=2, keepdims=True) * n
-        d = d / np.linalg.norm(d, axis=2, keepdims=True)
         # islands are turned, never mirrored: the picture's up is normal x tangent
-        out.append(np.concatenate([p, n, d, np.ones((rows, columns, 1)), u[..., None], 1.0 - v[..., None]], axis=2).reshape(-1, 12))
+        out.append(np.concatenate([p, n, tangents(p, n, upright), np.ones((rows, columns, 1)), u[..., None], 1.0 - v[..., None]], axis=2).reshape(-1, 12))
         for r in range(rows - 1):
             for c in range(columns - 1):
                 a, b, e, f = (start + k for k in (r * columns + c, r * columns + c + 1, (r + 1) * columns + c + 1, (r + 1) * columns + c))
@@ -291,9 +296,10 @@ def farthest(points, corners):
     return worst
 
 
-def write_glb(path, name, parts, material, extras):
+def write_glb(path, name, parts, material, extras, pictures):
     """parts: {name: (origin, arrays, extras)}; z up becomes glTF's y up. `material`:
-    {name, color, metallic, roughness, extras}; `extras` go to the node of the model."""
+    {name, color, metallic, roughness, extras}; `extras` go to the node of the model.
+    `pictures`: {'occlusionTexture' or 'normalTexture': file name of a PNG beside it}."""
     def turn(v):
         return np.stack([v[..., 0], v[..., 2], -v[..., 1]], axis=-1)
     blob, views, accessors, meshes, nodes = b'', [], [], [], []
@@ -320,9 +326,11 @@ def write_glb(path, name, parts, material, extras):
         nodes.append({'name': part, 'mesh': len(meshes) - 1, 'translation': [float(x) + 0.0 for x in turn(np.array(origin, float))], 'extras': more})
     nodes.append({'name': name, 'children': list(range(len(nodes))), 'extras': extras})
     look = {'name': material['name'], 'extras': material['extras'],
-            'pbrMetallicRoughness': {'baseColorFactor': [*material['color'], 1.0], 'metallicFactor': material['metallic'], 'roughnessFactor': material['roughness']}}
+            'pbrMetallicRoughness': {'baseColorFactor': [*material['color'], 1.0], 'metallicFactor': material['metallic'], 'roughnessFactor': material['roughness']},
+            **{use: {'index': i} for i, use in enumerate(pictures)}}
     doc = {'asset': {'version': '2.0', 'generator': 'starship-sim tools/models/shells.py'}, 'scene': 0, 'scenes': [{'nodes': [len(nodes) - 1]}],
-           'nodes': nodes, 'materials': [look], 'meshes': meshes, 'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}]}
+           'nodes': nodes, 'materials': [look], 'textures': [{'source': i, 'sampler': 0} for i in range(len(pictures))],
+           'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}], 'images': [{'name': Path(f).stem, 'uri': f} for f in pictures.values()], 'meshes': meshes, 'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}]}
     text = json.dumps(doc, ensure_ascii=False).encode()
     text += b' ' * (-len(text) % 4)
     with open(path, 'wb') as f:
