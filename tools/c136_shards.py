@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 LABEL = 'not reviewed, not validated'
-BATCHES = {1: 328, 2: 2436, 3: 4800, 4: 360, 5: 683, 6: 1012}     # 4: the causes of what batch 1 missed; 5 and 6: the new ones (rulings 127 and 129)
+BATCHES = {1: 328, 2: 2436, 3: 4800, 4: 360, 5: 1160, 6: 1589}     # 4: the causes of what batch 1 missed; 5 and 6: the new ones (rulings 127, 129 and 146); held against the lists by tests/lint/c136_batches.test.ts
 JUDGED = (1, 2)
 ORDER = ('development: main', 'development: half step', 'development: everything known')
 OWN = ('share', 'flights')      # of the header, different in every share
