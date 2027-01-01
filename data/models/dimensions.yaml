@@ -111,7 +111,7 @@ dimensions:
       measurement: "half the horizontal distance between the outermost bells of the 10-engine ring = 69 px"
       uncertainty: "1 sigma 0.1 m; Block 2 photo used for V3"
   super_heavy.engine_ring_radius_outer:
-    value: 3.85
+    value: 4.16
     unit: m
     photo_estimate:
       scale_px: 131
@@ -119,9 +119,17 @@ dimensions:
       measured_px: 116
       photo: F7_ENGINE_BAY
       scale_basis: "aft skirt outer diameter 9 m = 262 px, as above"
-      capped: true
-      measurement: "half the horizontal distance between the outermost bells of the 20-engine ring = 116 px (3.98 m). Finding: the reading is 1.2 sigma above what fits inside a 4.5 m skirt with 0.65 m bells, so the V3 skirt or bell size may differ from Block 2. The bells must fit inside the 4.5 m skirt with their 0.65 m radius, so the value is capped at 3.85 m, 1.2 sigma below the reading"
-      uncertainty: "1 sigma 0.11 m; Block 2 photo used for V3; capped by the skirt (geometric constraint)"
+      measurement: "half the horizontal distance between the outermost bells of the 20-engine ring = 116 px (3.98 m). Read again on the same frame with the bells themselves as the scale (1.3 m = 36 px): half the outline, 130 px, less 0.65 m = 4.04 m; the same bell scale on the first reading of 116 px gives 4.19 m. The two readings differ by about 4 px, and the edges of the outline may be bells or skirt, so the photo cannot tell 3.98 from 4.16 m"
+      uncertainty: "0.2 m; Block 2 photo used for V3; possible range 4.16 to 4.3 m"
+      # Ruling 141, section 7: both readings are below what 20 bells need side by side.
+      raised_to_no_overlap:
+        count: 20
+        bell_diameter: raptor3.diameter
+        formula: "bell diameter / (2 sin(pi / count)) = 4.155 m"
+        second_reading_m: 4.04
+        uncertainty_m: 0.2
+        premise: "All 20 exit planes are at the same height and the official 1.3 m is the exit diameter. The official text does not say which diameter 1.3 m is. If either is not so, the ring may be smaller."
+        consequence: "The bells reach 4.81 m from the axis, 0.31 m beyond the 4.5 m body. Not seen on a photo: in N4 (Booster 19 on the pad, from the side) the mount and vapour hide the engines."
   super_heavy.hot_stage_ring_height:
     value: 3.27
     unit: m
