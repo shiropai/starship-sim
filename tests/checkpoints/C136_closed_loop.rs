@@ -629,7 +629,8 @@ fn the_last_error_of_a_flight_is_not_held_for_ever() {
 /// the other, with the last bank errors that the supervisor found there (ruling 155,
 /// section 2). What could be reached may not hang on that one number. In the last cycle
 /// of the record it is still used, and moves the end by 24 and 39 km; held from then on,
-/// as before, it moved it by 8,800 and 11,300 km.
+/// as before, it moved it by 8,800 and 11,300 km. The far end of 2030 lies beyond the
+/// other side of the Earth and is measured as such.
 #[test]
 fn what_can_be_reached_does_not_hang_on_the_last_error() {
     let all = entry_closed_border::flights(world());
@@ -655,11 +656,29 @@ fn what_can_be_reached_does_not_hang_on_the_last_error() {
                 let [with, without] = reach(number, last);
                 println!("{number}: {with:?}, {without:?}");
                 assert!((0..2).all(|i| (with[i] - without[i]).abs() < LAST_MOVES), "{number}: {with:?} {without:?}");
+                assert!(number != 2_030 || without[1] > 0.5 * AROUND, "{number}: {without:?}");
             });
         }
     });
 }
 const LAST_MOVES: f64 = 1e5;
+
+/// The record of a flight holds the speed that the real Ship had at the start of every
+/// cycle: by it the error is chosen once the cycles are used up (review 2027-01-02-g).
+#[test]
+fn the_speeds_of_the_record_are_those_of_the_ship() {
+    let c = world().development()[704].clone();
+    world().with_mission(&c, |m| {
+        let (mut flown, mut given) = (Knots(vec![vec![]]), Vec::new());
+        m.try_fly_given(&mut flown, &mut Draws::new(m.seed, false), &m.sensors, &mut given).unwrap();
+        // every list but the first begins with the end of a cycle, where the next one starts
+        let starts: Vec<f64> = std::iter::once(m.start.v.norm()).chain(flown.0[1..].iter().map(|k| k[0].state.v.norm())).collect();
+        assert!(given.len() > 100 && starts.len() == given.len(), "{} and {}", given.len(), starts.len());
+        for (k, (g, v)) in given.iter().zip(&starts).enumerate() {
+            assert_eq!(g.speed.to_bits(), v.to_bits(), "cycle {k}");
+        }
+    }).unwrap();
+}
 
 /// Ruling 155, section 5 item 1, on a circle cut by hand: the two cuts, the target
 /// that really is 10,200 km behind, and no number near a cut.
@@ -1923,6 +1942,65 @@ fn without_a_rise_past_mach_5_every_border_gives_the_same_flight() {
         }
     });
     assert!(same.into_inner() > 0, "nothing is shown");
+}
+
+/// The guidance carries over from the last cycle which table it uses (ruling 153, section
+/// 5 (2)). Whole flights from the places above, begun a hair under Mach 5, everything
+/// known: in every cycle in which that rule gives the table that the real Ship is on, the
+/// load that the guidance expects is the real one. Between Mach 5 and the border that hangs
+/// on the cycle before; with the table of the start, or chosen anew, it would read the
+/// other one. (The guidance sees the Ship once per cycle only: when it dips under Mach 5 in
+/// between, the two are on different tables for a while, and nothing is held against it.)
+#[test]
+fn the_guidance_remembers_which_table_it_uses() {
+    fn mach_of(s: &State3) -> f64 {
+        s.v.norm() / world().entries.truth.try_air(ellipsoid_height(&s.r)).unwrap().speed_of_sound
+    }
+    struct Loads {
+        /// Mach number and table of the real Ship, and the table by the rule.
+        real: (f64, bool),
+        by_rule: bool,
+        /// Cycles between Mach 5 and the border with the table below and above.
+        between: [u32; 2],
+        apart: f64,
+    }
+    impl Watch for Loads {
+        fn seen(&mut self, s: &Seen) {
+            self.real = (mach_of(&s.state), s.angles.above);
+        }
+        fn measured(&mut self, m: &Measured) {
+            let (mach, above) = self.real;
+            self.by_rule = mach >= if self.by_rule { TABLES_MEET } else { BACK_ABOVE };
+            if self.by_rule != above {
+                return;
+            }
+            self.between[usize::from(above)] += u32::from((TABLES_MEET..BACK_ABOVE).contains(&mach));
+            self.apart = (0..2).map(|i| (m.real[i] / m.model[i] - 1.0).abs()).fold(self.apart, f64::max);
+        }
+    }
+    let places = places_where_the_tables_disagree();
+    let mut between = [0; 2];
+    // a flight begins at rest at its first angle, which the table below has to hold
+    let held = world().tables.belly.first_angle();
+    for (c, at) in places.iter().filter(|(c, _)| c.angles.first >= held).step_by(5) {
+        let from = &State3 { v: at.v * 0.998, ..*at };
+        let above = mach_of(from) >= TABLES_MEET;
+        let mut loads = Loads { real: (mach_of(from), above), by_rule: above, between: [0; 2], apart: 0.0 };
+        world().with_mission(&known(c), |m| {
+            let corridor = Corridor::try_new(&from.r, &world().entries.landing).unwrap();
+            let near = Mission {
+                onboard: |k| (m.onboard)(k), model: m.model, model_air: m.model_air, truth: m.truth, truth_body: m.truth_body, truth_air: m.truth_air,
+                h_flip: m.h_flip, start: *from, goal: Goal::Point(corridor.along(&world().entries.landing)), corridor, side: m.side, lateral: m.lateral,
+                learning: m.learning, filter: m.filter, sensors: m.sensors, seed: m.seed, steps: m.steps, fixed_drift: None, planning: m.planning,
+                rules: m.rules, navigation: None, reserve: None,
+            };
+            near.try_fly(&mut loads).unwrap();
+        }).unwrap();
+        println!("number {}, {:.0} m: {:?} cycles between, loads apart by {:.1e}", c.number, ellipsoid_height(&from.r), loads.between, loads.apart);
+        assert!(loads.apart < 1e-9, "{}", loads.apart);
+        between = [0, 1].map(|i| between[i] + loads.between[i]);
+    }
+    assert!(between.iter().all(|n| *n > 5), "{between:?}");
 }
 
 /// Batch 7: the flights of batch 5 and number 192, with the row of batch 5 and what the
