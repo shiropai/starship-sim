@@ -1,0 +1,92 @@
+# Batch 5 of C136 and number 192 of batch 6 once more, with the repaired border of the
+# tables (ruling 153, section 5). For comparison only: the verdict of batch 5 stays that of
+# run 53105626935. A push to the branch c136-repair starts it, on exactly the pushed
+# commit, once the CI of that commit is green. Read-only, no secrets, nothing is written
+# back. What was flown before comes from another run and is compared outside.
+name: C136 batch 5 after the repair
+
+on:
+  push:
+    branches: [c136-repair]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c136-repair
+  cancel-in-progress: false
+
+env:
+  C136_COMMIT: ${{ github.sha }}
+  C136_BATCH: 7
+  C136_SHARES: 16
+  C136_EVERY: 1
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  fly:
+    needs: gate
+    name: share ${{ matrix.share }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    env:
+      C136_SHARE: ${{ matrix.share }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
+      - run: C136_RUN="$RUNNER_TEMP/raw.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch
+      - run: mkdir "$RUNNER_TEMP/sealed" && python3 tools/c136_shards.py seal "$RUNNER_TEMP/raw.jsonl" "$RUNNER_TEMP/sealed/share-$C136_SHARE.jsonl" "$C136_COMMIT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-repair-share-${{ matrix.share }}
+          path: ${{ runner.temp }}/sealed/
+          if-no-files-found: error
+          retention-days: 30
+      # What a share that failed had flown: under a name that is never joined.
+      - if: ${{ !success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: c136-repair-incomplete-${{ matrix.share }}
+          path: ${{ runner.temp }}/raw.jsonl
+          if-no-files-found: warn
+          retention-days: 30
+
+  join:
+    needs: fly
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c136-repair-share-*
+          path: ${{ runner.temp }}/shares
+          merge-multiple: true
+      - run: mkdir "$RUNNER_TEMP/joined" && python3 tools/c136_repair_compare.py join "$RUNNER_TEMP/shares" "$RUNNER_TEMP/joined/c136-batch-5-after-the-repair-only-to-compare.jsonl" "$C136_COMMIT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: formal-run-provenance
+          path: ${{ runner.temp }}/joined
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-repair-only-to-compare
+          path: ${{ runner.temp }}/joined/
+          if-no-files-found: error
+          retention-days: 90

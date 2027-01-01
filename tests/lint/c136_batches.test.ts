@@ -60,8 +60,19 @@ describe('C136 batches 5 and 6', () => {
     expect(patterns).toEqual(['c136-5-share-*', 'c136-6-share-*']);
   });
 
+  it('the flights after the repair are batch 5 and number 192, and are flown apart', () => {
+    const size = Number(/^BATCH, FLIGHTS = 7, (\d+)$/m.exec(text('tools/c136_repair_compare.py'))?.[1]);
+    expect(size).toBe(counts(rust, python).flown[0] + 1);
+    const { on, jobs, env } = parse(text('.github/workflows/c136_repair.yml'));
+    expect(on).toEqual({ push: { branches: ['c136-repair'] } });
+    expect(env).toMatchObject({ C136_COMMIT: '${{ github.sha }}', C136_BATCH: 7, C136_EVERY: 1 });
+    expect(jobs.fly.strategy.matrix.share).toEqual(Array.from({ length: env.C136_SHARES }, (_, i) => i));
+    expect(jobs.join.needs).toBe('fly');
+    expect(jobs.join.if).toBeUndefined();
+  });
+
   it('the tools judge and join made-up flights as they should', () => {
-    for (const tool of ['c136_new_verdicts.py', 'c136_shards.py']) {
+    for (const tool of ['c136_new_verdicts.py', 'c136_shards.py', 'c136_repair_compare.py']) {
       const r = spawnSync('python3', [`tools/${tool}`, '--check'], { cwd: root, encoding: 'utf8' });
       expect(`${r.stdout}${r.stderr}`, tool).toBe('ok\n');
     }

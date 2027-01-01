@@ -511,7 +511,7 @@ struct Band {
 const EMPTY: Band = Band { turning: [Extremes::EMPTY; 3], turning_newton: [Extremes::EMPTY; 3], body: Extremes::EMPTY, needed: Extremes::EMPTY };
 
 /// What happens along one flight.
-struct Record<'a> {
+pub struct Record<'a> {
     world: &'a ClosedWorld,
     body: AnyAngle<'a>,
     air: &'a dyn EntryAir,
@@ -536,7 +536,7 @@ struct Record<'a> {
 }
 
 impl<'a> Record<'a> {
-    fn new(world: &'a ClosedWorld, c: &Case) -> Self {
+    pub fn new(world: &'a ClosedWorld, c: &Case) -> Self {
         let body = world.body(c, c.truth, Learned::NONE, true);
         // cases of the same mass fly the same path; every arrangement counts
         let parts: Vec<&Arrangement> = if c.development {
@@ -567,7 +567,7 @@ impl<'a> Record<'a> {
         every_degree(ordered.min(real), ordered.max(real)).map(|a| self.world.tables.belly.try_at(a, mach, across(a)).unwrap()).map(|row| [row[2], row[3]]).fold(none, wide)
     }
 
-    fn json(&self) -> Value {
+    pub fn json(&self) -> Value {
         let named = |v: &[Extremes; 3]| AXES.iter().zip(v).map(|(n, e)| (n.to_string(), e.json())).collect::<serde_json::Map<_, _>>();
         let bands: Vec<Value> = self.bands.iter().zip(NAMES).filter_map(|(b, name)| b.map(|b| json!({
             "band": name, "turning_over_q_S_m": named(&b.turning), "turning_N_m": named(&b.turning_newton), "body_over_q_S_m": b.body.json(), "needed_pitch_over_q_S_m": b.needed.json() }))).collect();

@@ -26,11 +26,16 @@
 //!     roll only; with a fixed attitude error e the real angle is the order + e
 //!     and the accelerometers read the force at the real angle ÷ mass;
 //! 10. the numbers drawn are the same with steps of 0.1 and 0.05 s.
-//! 11. (review 2027-01-01-j, section 3) from every state found at Mach 5 in which the
-//!     Mach number falls with the table above and rises with the one below, a
-//!     minute is flown to its end, the table below is never read past `BACK_ABOVE`
-//!     and the table changes at most ten times. With one border for both ways the
-//!     flight did not end.
+//! 11. (review 2027-01-01-j, section 3, and ruling 153, section 5) from every state found
+//!     at Mach 5 in which the Mach number falls with the table above and rises with the one
+//!     below, a minute is flown to its end with the border back at 5.025, 5.05 and 5.10:
+//!     the table below is never read past the border and the table changes at most ten
+//!     times. With one border for both ways some of them stop with an error;
+//! 12. between Mach 5 and the border the table below is held at Mach 5; a prediction that
+//!     begins there goes on with the table in use; a flight that never met Mach 5 with the
+//!     table below is the same bit for bit with every border;
+//! 13. the flights for the comparison are batch 5 and number 192 of batch 6, and the usual
+//!     border among the three gives the flight of the row.
 //! The even cylinder of check 9 is in tools/c136_inertia.py. Checks 4 to 8 need
 //! the flights and are not here. NOT covered: flaps, heat, wind, errors of the
 //! air, whether the Ship can turn like this.
@@ -43,6 +48,8 @@ mod entry_atm;
 mod entry_c50;
 #[path = "../support/entry_closed_batch.rs"]
 mod entry_closed_batch;
+#[path = "../support/entry_closed_border.rs"]
+mod entry_closed_border;
 #[path = "../support/entry_closed_cases.rs"]
 mod entry_closed_cases;
 #[path = "../support/entry_closed_causes.rs"]
@@ -1322,11 +1329,13 @@ fn a_share_of_a_batch() {
         1..=3 => entry_closed_batch::batches(world())[batch - 1].clone(),
         4 => entry_closed_causes::flights(world()),
         5 | 6 => entry_closed_batch::after_ruling_127(world())[batch - 5].clone(),
+        7 => entry_closed_border::flights(world()),
         _ => panic!("no batch {batch}"),
     };
     let row = |set: &str, c: &Case| match batch {
         4 => entry_closed_causes::row(world(), set, c),
         5 | 6 => world().row_judged(c),
+        7 => entry_closed_border::row(world(), c),
         _ => world().row(c),
     };
     let some: Vec<_> = whole.iter().step_by(every).cloned().collect();
@@ -1336,6 +1345,9 @@ fn a_share_of_a_batch() {
         header[name] = value.into();
     }
     header["label"] = "not reviewed, not validated".into();
+    if batch == 7 {
+        header["only_for"] = "修正後比較用：第五批的判定不變".into();
+    }
     header["rustc"] = from_environment("C136_RUSTC").into();
     let missing = entry_closed_batch::run(&from_environment("C136_RUN"), &header, &mine, SHARE_THREADS, SHARE_LONGEST, &row);
     assert_eq!(missing, 0, "the share is not finished");
@@ -1801,4 +1813,27 @@ fn without_a_rise_past_mach_5_every_border_gives_the_same_flight() {
         }
     });
     assert!(same.into_inner() > 0, "nothing is shown");
+}
+
+/// Batch 7: the flights of batch 5 and number 192, with the row of batch 5 and what the
+/// border met (ruling 153, section 5).
+#[test]
+fn batch_5_is_flown_again_with_what_the_border_met() {
+    let all = entry_closed_border::flights(world());
+    let [judged, _] = entry_closed_batch::after_ruling_127(world());
+    let key = |x: &entry_closed_batch::Listed| (x.0.clone(), x.1.number);
+    assert_eq!(all[..judged.len()].iter().map(key).collect::<Vec<_>>(), judged.iter().map(key).collect::<Vec<_>>());
+    assert_eq!(all[judged.len()..].iter().map(key).collect::<Vec<_>>(), [("new: no fix from 81.4 to 21.3 km".to_string(), 192)]);
+    assert!(all.iter().all(|x| x.1.back_above == BACK_ABOVE));
+    // the usual border among the three gives the flight of the row, and the heat is that of an entry
+    let c = &all[0].1;
+    let row = entry_closed_border::row(world(), c);
+    let ends = entry_closed_border::ends(world(), c, BACK_ABOVE);
+    println!("{}\n{ends}", row["border"]);
+    for k in ["end_position_m", "distance_m", "allowed_m"] {
+        assert_eq!(ends[k], row["result"][k], "{k}");
+    }
+    assert_eq!(ends["peak_aerodynamic_acceleration_m_s2"], row["along"]["peak_aerodynamic_acceleration_m_s2"]);
+    let heat = ends["peak_barrel_heat_flux_W_m2"].as_f64().unwrap();
+    assert!((1e4..1e6).contains(&heat), "{heat}");
 }
