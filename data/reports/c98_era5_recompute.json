@@ -1,0 +1,336 @@
+{
+ "what": "C98: the monthly ERA5 statistics at the launch site computed again from the raw files, by a program written apart from the one that made the tables",
+ "tool": "tools/c98_era5_recompute.py",
+ "tool_sha256": "4a2d2316dcf29470ee30ef332f480acec2bc5ff6422643b815a9a34b919e9406",
+ "provenance": {
+  "kind": "generated",
+  "generator": "tools/c98_era5_recompute.py"
+ },
+ "raw_files": {
+  "count": 180,
+  "match_the_manifest": true
+ },
+ "tables_sha256": {
+  "climatology_monthly_levels.csv": "620f3ad43bf9abb0def844640f0b73a58216db4729d98796c19a68e21ace2ea4",
+  "climatology_monthly_surface.csv": "88a8e8b669cdee6c75678700375f92509583c3c3eb7eba9b02115e00ed4e9df9"
+ },
+ "rows": {
+  "levels": 444,
+  "surface": 12
+ },
+ "analyses_per_month": {
+  "1": 620,
+  "2": 564,
+  "3": 620,
+  "4": 600,
+  "5": 620,
+  "6": 600,
+  "7": 620,
+  "8": 620,
+  "9": 600,
+  "10": 620,
+  "11": 600,
+  "12": 620
+ },
+ "unit": "in_last_places: difference divided by one unit of the last digit that the table prints; 0.5 is rounding alone",
+ "largest_difference": {
+  "levels": {
+   "zh_mean_m": {
+    "in_last_places": 0.894,
+    "month": 8,
+    "level_hPa": 1,
+    "table": 47949.84,
+    "again": 47949.8489
+   },
+   "zh_std_m": {
+    "in_last_places": 0.498,
+    "month": 1,
+    "level_hPa": 500,
+    "table": 37.27,
+    "again": 37.274985
+   },
+   "t_K_mean": {
+    "in_last_places": 0.499,
+    "month": 1,
+    "level_hPa": 900,
+    "table": 285.8206,
+    "again": 285.82065
+   },
+   "t_K_std": {
+    "in_last_places": 0.5,
+    "month": 6,
+    "level_hPa": 70,
+    "table": 2.0527,
+    "again": 2.05265
+   },
+   "t_K_p05": {
+    "in_last_places": 0.5,
+    "month": 10,
+    "level_hPa": 2,
+    "table": 251.3729,
+    "again": 251.37285
+   },
+   "t_K_p50": {
+    "in_last_places": 0.499,
+    "month": 8,
+    "level_hPa": 1000,
+    "table": 300.923,
+    "again": 300.92305
+   },
+   "t_K_p95": {
+    "in_last_places": 0.499,
+    "month": 6,
+    "level_hPa": 975,
+    "table": 299.977,
+    "again": 299.97695
+   },
+   "u_ms_mean": {
+    "in_last_places": 0.5,
+    "month": 7,
+    "level_hPa": 850,
+    "table": -2.2123,
+    "again": -2.21225003
+   },
+   "u_ms_std": {
+    "in_last_places": 0.5,
+    "month": 7,
+    "level_hPa": 70,
+    "table": 2.9287,
+    "again": 2.92865004
+   },
+   "u_ms_p05": {
+    "in_last_places": 0.5,
+    "month": 1,
+    "level_hPa": 400,
+    "table": 7.6327,
+    "again": 7.63265004
+   },
+   "u_ms_p50": {
+    "in_last_places": 0.5,
+    "month": 6,
+    "level_hPa": 350,
+    "table": 2.1646,
+    "again": 2.16464996
+   },
+   "u_ms_p95": {
+    "in_last_places": 0.498,
+    "month": 2,
+    "level_hPa": 750,
+    "table": 12.8144,
+    "again": 12.8144498
+   },
+   "v_ms_mean": {
+    "in_last_places": 0.5,
+    "month": 6,
+    "level_hPa": 175,
+    "table": -3.1483,
+    "again": -3.14834996
+   },
+   "v_ms_std": {
+    "in_last_places": 0.5,
+    "month": 2,
+    "level_hPa": 450,
+    "table": 10.0045,
+    "again": 10.00445
+   },
+   "v_ms_p05": {
+    "in_last_places": 0.5,
+    "month": 4,
+    "level_hPa": 250,
+    "table": -16.7828,
+    "again": -16.78285
+   },
+   "v_ms_p50": {
+    "in_last_places": 0.499,
+    "month": 8,
+    "level_hPa": 100,
+    "table": -1.2313,
+    "again": -1.23125011
+   },
+   "v_ms_p95": {
+    "in_last_places": 0.5,
+    "month": 9,
+    "level_hPa": 125,
+    "table": 6.8089,
+    "again": 6.80885005
+   },
+   "q_kgkg_mean": {
+    "in_last_places": 0.5,
+    "month": 7,
+    "level_hPa": 20,
+    "table": 3.06041e-06,
+    "again": 3.060405e-06
+   },
+   "q_kgkg_std": {
+    "in_last_places": 0.499,
+    "month": 9,
+    "level_hPa": 7,
+    "table": 5.28014e-08,
+    "again": 5.28014499e-08
+   },
+   "q_kgkg_p05": {
+    "in_last_places": 0.499,
+    "month": 8,
+    "level_hPa": 350,
+    "table": 0.000149635,
+    "again": 0.000149635499
+   },
+   "q_kgkg_p50": {
+    "in_last_places": 0.5,
+    "month": 5,
+    "level_hPa": 750,
+    "table": 0.00465882,
+    "again": 0.004658825
+   },
+   "q_kgkg_p95": {
+    "in_last_places": 0.5,
+    "month": 2,
+    "level_hPa": 950,
+    "table": 0.0138299,
+    "again": 0.01382995
+   }
+  },
+  "surface": {
+   "t2m_K_mean": {
+    "in_last_places": 0.496,
+    "month": 5,
+    "level_hPa": null,
+    "table": 299.44,
+    "again": 299.43995
+   },
+   "t2m_K_std": {
+    "in_last_places": 0.427,
+    "month": 5,
+    "level_hPa": null,
+    "table": 1.3391,
+    "again": 1.33905729
+   },
+   "t2m_K_p05": {
+    "in_last_places": 0.445,
+    "month": 4,
+    "level_hPa": null,
+    "table": 292.6468,
+    "again": 292.646844
+   },
+   "t2m_K_p50": {
+    "in_last_places": 0.472,
+    "month": 7,
+    "level_hPa": null,
+    "table": 301.3985,
+    "again": 301.398453
+   },
+   "t2m_K_p95": {
+    "in_last_places": 0.483,
+    "month": 1,
+    "level_hPa": null,
+    "table": 295.1191,
+    "again": 295.119148
+   },
+   "sp_Pa_mean": {
+    "in_last_places": 0.464,
+    "month": 7,
+    "level_hPa": null,
+    "table": 101453.4495,
+    "again": 101453.45
+   },
+   "sp_Pa_std": {
+    "in_last_places": 0.481,
+    "month": 4,
+    "level_hPa": null,
+    "table": 533.701,
+    "again": 533.700952
+   },
+   "sp_Pa_p05": {
+    "in_last_places": 0.469,
+    "month": 4,
+    "level_hPa": null,
+    "table": 100418.8395,
+    "again": 100418.839
+   },
+   "sp_Pa_p50": {
+    "in_last_places": 0.5,
+    "month": 7,
+    "level_hPa": null,
+    "table": 101456.5312,
+    "again": 101456.531
+   },
+   "sp_Pa_p95": {
+    "in_last_places": 0.437,
+    "month": 3,
+    "level_hPa": null,
+    "table": 102408.6398,
+    "again": 102408.64
+   },
+   "u10_ms_mean": {
+    "in_last_places": 0.5,
+    "month": 11,
+    "level_hPa": null,
+    "table": -1.8927,
+    "again": -1.89274998
+   },
+   "u10_ms_std": {
+    "in_last_places": 0.448,
+    "month": 8,
+    "level_hPa": null,
+    "table": 2.0879,
+    "again": 2.08794478
+   },
+   "u10_ms_p05": {
+    "in_last_places": 0.46,
+    "month": 6,
+    "level_hPa": null,
+    "table": -6.8225,
+    "again": -6.82245402
+   },
+   "u10_ms_p50": {
+    "in_last_places": 0.488,
+    "month": 12,
+    "level_hPa": null,
+    "table": -1.5843,
+    "again": -1.5843488
+   },
+   "u10_ms_p95": {
+    "in_last_places": 0.437,
+    "month": 10,
+    "level_hPa": null,
+    "table": 1.7871,
+    "again": 1.78714373
+   },
+   "v10_ms_mean": {
+    "in_last_places": 0.409,
+    "month": 7,
+    "level_hPa": null,
+    "table": 4.7574,
+    "again": 4.75744092
+   },
+   "v10_ms_std": {
+    "in_last_places": 0.439,
+    "month": 5,
+    "level_hPa": null,
+    "table": 3.8596,
+    "again": 3.85955611
+   },
+   "v10_ms_p05": {
+    "in_last_places": 0.475,
+    "month": 6,
+    "level_hPa": null,
+    "table": -1.958,
+    "again": -1.95804752
+   },
+   "v10_ms_p50": {
+    "in_last_places": 0.498,
+    "month": 12,
+    "level_hPa": null,
+    "table": 2.0363,
+    "again": 2.03634977
+   },
+   "v10_ms_p95": {
+    "in_last_places": 0.44,
+    "month": 4,
+    "level_hPa": null,
+    "table": 9.9436,
+    "again": 9.943644
+   }
+  }
+ }
+}

@@ -1,16 +1,16 @@
 # Starbase atmosphere and wind data (C98, Duet D-09)
 
-Status (2026-12-12): **part 1 done (NOAA IGRA v2.2 radiosondes), with the
-NCEI cross-check flagged 未解釋的系統差 (below); the other three data sets are
-not in yet.** No program module reads these files yet
-(D-09 adds data, tools and tests only).
+Status (2027-01-01): the radiosondes (with the NCEI cross-check flagged
+未解釋的系統差, below) and ERA5 are in. HWM14 and MIL-HDBK-1797 are not; what
+stands in their place is in the table and in
+`docs/findings/C98_C105_before_the_tick.md`.
 
 | Data set (as named in D-09) | Needed for | State |
 | --- | --- | --- |
 | NOAA IGRA v2, station USM00072250 (Brownsville) | radiosonde wind speed and direction, temperature and density by height | **in**: `igra_usm00072250_stats.json`, from `tools/c98_igra.py` |
-| MERRA-2 or ERA5 grid point at the launch site | reanalysis winds and temperature | 【找不到】 ERA5 was chosen (Duet.md D-09, 12/11); the download needs the project owner's CDS key and runs on the production side. A `tools/c98_era5.*` script is not written yet: the CDS dataset and API pages (cds.climate.copernicus.eu) refuse connections from the Duet environment (2026-12-12), so the request fields cannot be checked against the official page from here |
-| HWM14 | upper-atmosphere horizontal winds | 【找不到】 the official code is the supplement of Drob et al. (2015), Earth and Space Science, doi:10.1002/2014EA000089; agupubs.onlinelibrary.wiley.com refuses connections from the Duet environment (2026-12-11). PyPI (read 2026-12-12, https://pypi.org/pypi/pyhwm2014/json): `pyhwm2014` 1.1 (uploaded 2017-05-01) by Ronald Ilma, classifier "MIT License", project page github.com/rilma/pyHWM14; Ilma is not an author of Drob et al. (2015), so this is a third-party wrapper, not an official or author release, and is not used. No package named `hwm14` exists on PyPI |
-| MIL-HDBK-1797 turbulence spectrum parameters | gust and turbulence spectra | 【找不到】 the official copy is on DLA ASSIST (quicksearch.dla.mil), which refuses connections from the Duet environment (2026-12-11) |
+| MERRA-2 or ERA5 grid point at the launch site | reanalysis winds and temperature | **in**: ERA5, `data/reference/era5/` (`tools/era5_extract.py`; the monthly statistics computed again from the raw files by `tools/c98_era5_recompute.py`) |
+| HWM14 | upper-atmosphere horizontal winds | **not used, because of its licence**: the code of Drob et al. (2015), Earth and Space Science, doi:10.1002/2014EA000089, comes without one, so it must not be in this repository (docs/gemini-review/G-09-review-1.md). ERA5 model levels up to about 77 km are to take its place (ruling 151): the flight hours are in `data/reference/era5/flight_day_model_levels.csv`, the monthly statistics of 2021-2025 in `climatology_monthly_model_levels.csv` beside it. Until they are connected the wind above 1 hPa, about 48 km, is zero with a flag |
+| MIL-HDBK-1797 turbulence spectrum parameters | gust and turbulence spectra | 【尚未查到】 the handbook was not readable (DLA ASSIST refuses connections, 2026-12-11). Used now: the Dryden and von Kármán spectra and the tables of NASA/TM-2008-215633 (`core/src/env/wind.rs`) |
 
 ## NOAA IGRA v2.2, USM00072250
 

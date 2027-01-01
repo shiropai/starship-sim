@@ -492,6 +492,12 @@ reference:
         rights: { status: cc_by_4_0, evidence_url: "https://cds.climate.copernicus.eu/api/catalogue/v1/collections/reanalysis-era5-pressure-levels", evidence_read: "Gemini G-09 item 9 (read 2026-12-13): the CDS STAC record's license and the CDS API page say 'This dataset is released for use under the CC-BY licence.' (SPDX CC-BY-4.0). The CDS host was not reread from this Duet session." }
         attribution: "Contains modified Copernicus Climate Change Service information (data/reference/era5/manifest.yaml licence field); cite Hersbach, H. et al. (2020), The ERA5 global reanalysis, QJRMS 146, 1999-2049, doi:10.1002/qj.3803."
         note: "Extraction made by the main producer (cb43ead); this entry records the terms only."
+      - id: era5_complete_model_levels
+        title: "H. Hersbach et al., Complete ERA5 global atmospheric reanalysis (model levels), Copernicus Climate Change Service (C3S) / ECMWF, doi:10.24381/cds.143582cf; read from the ARCO-ERA5 cloud copy (gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1, Carver and Merose 2023)"
+        url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-complete"
+        used_in: [data/reference/era5/flight_day_model_levels.csv, data/reference/era5/climatology_monthly_model_levels.csv]
+        rights: { status: cc_by_4_0, evidence_url: "https://cds.climate.copernicus.eu/api/catalogue/v1/collections/reanalysis-era5-complete", evidence_read: "The supervisor read CC-BY-4.0 in the CDS catalogue record reanalysis-era5-complete, in an archived copy of 2026-12-17 (docs/reviews/test-review-2027-01-02-e-c98-model-levels.md, section 2). Not reread by the producer." }
+        attribution: "Contains modified Copernicus Climate Change Service information; cite Hersbach, H. et al. (2020), The ERA5 global reanalysis, QJRMS 146, 1999-2049, doi:10.1002/qj.3803."
 
   - path: data/reference/exterior_details
     kind: directory
