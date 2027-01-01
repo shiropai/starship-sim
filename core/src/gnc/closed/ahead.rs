@@ -5,9 +5,10 @@
 //! judging and for the guidance (C136_place_method.md, section 14.3).
 
 use nalgebra::Vector3;
-use starship_core::check::InputError;
-use starship_core::env::earth::WGS84_A;
-use starship_core::gnc::entry_range::Corridor;
+use crate::check::InputError;
+use crate::env::earth::WGS84_A;
+use crate::gnc::entry3d::State3;
+use crate::gnc::entry_range::Corridor;
 use std::cell::Cell;
 
 /// The circle that `Corridor::along` measures on [m].
@@ -51,4 +52,10 @@ pub fn try_ahead(corridor: &Corridor, r: &Vector3<f64>, behind: f64) -> Result<f
 /// Two ends, nearer first.
 pub fn nearer_first([a, b]: [f64; 2]) -> [f64; 2] {
     [a.min(b), a.max(b)]
+}
+
+/// The great circle from `s` the way it flies over the ground (ruling 130, section
+/// 2): distances along it do not depend on where the target is.
+pub fn try_onward(s: &State3) -> Result<Corridor, InputError> {
+    Corridor::try_new(&s.r, &(s.r + s.v))
 }

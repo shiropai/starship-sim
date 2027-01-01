@@ -3,9 +3,10 @@
 #![allow(dead_code)]
 
 use super::entry_closed_cases::{truths, Case, ClosedWorld, Density, Errors, FILTERED, JUDGED, LIMITS, MIDDLE};
-use super::entry_closed_flight::{Last, Learning, Rules, LAST};
-use super::entry_closed_nav::Outage;
-use super::entry_given_flight::{Lateral, STEPS};
+use starship_core::gnc::closed::rules::{Last, Learning, Rules, LAST};
+use starship_core::gnc::closed::nav::Outage;
+use starship_core::gnc::closed::orders::Lateral;
+use starship_core::gnc::closed::STEPS;
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 use std::io::Write;

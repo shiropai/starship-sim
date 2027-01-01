@@ -31,7 +31,8 @@ use entry_given::Stores;
 use entry_c50::in_parallel_on;
 use entry_given_cases::{Case, Entries, Reach, DEVELOPMENT, LENGTH, SECOND_IS_FINAL};
 use entry_given_checks::{verdicts, Flown};
-use entry_given_flight::{Lateral, Version};
+use entry_given_flight::Version;
+use starship_core::gnc::closed::orders::Lateral;
 use entry_given_moment::{moment, range};
 
 #[test]

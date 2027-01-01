@@ -9,13 +9,10 @@ use starship_core::check::InputError;
 use starship_core::determinism::SplitMix64;
 use starship_core::env::dispersion::{try_sigma_rel, CvRow};
 use starship_core::gnc::entry::{try_loads, DensityModel, EntryModel, EntryState};
-use starship_core::gnc::entry3d::{ellipsoid_height, track_length, try_guidance, try_predict, try_step, Aero3, Env3, State3};
+use starship_core::gnc::entry3d::{ellipsoid_height, track_length, try_guidance, try_predict, try_step, Aero3, State3};
 use std::f64::consts::FRAC_PI_2;
 
-/// Guidance is re-solved this often [s].
-pub const GUIDANCE_PERIOD: f64 = 2.0;
-pub const STEPS_PER_PERIOD: u32 = 20;
-pub const ENV: Env3 = Env3 { spin: 1.0, j2: 1.0 };
+pub use starship_core::gnc::closed::{ENV, GUIDANCE_PERIOD, STEPS as STEPS_PER_PERIOD};
 
 pub fn yaml(p: &str) -> serde_yaml::Value {
     let text = std::fs::read_to_string(format!("{}/../data/{p}", env!("CARGO_MANIFEST_DIR"))).unwrap();

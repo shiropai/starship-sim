@@ -1,8 +1,7 @@
-// Trim of the angle of attack under Mach 5 (C136_reserve_and_trim_method.md,
-// section 3; rulings 129 and 130, section 4).
-#![allow(dead_code)]
+//! Trim of the angle of attack under Mach 5 (C136_reserve_and_trim_method.md,
+//! section 3; rulings 129 and 130, section 4).
 
-use starship_core::check::InputError;
+use crate::check::InputError;
 
 /// Largest trim [deg]: that of the Space Shuttle, by analogy (method, section 3.1).
 /// That the Ship can hold it is not shown.
