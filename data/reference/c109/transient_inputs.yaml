@@ -21,6 +21,14 @@ ssme_oxidizer_side:
   document: mit_16512_lecture_30
   similarity: "Staged combustion with an oxidizer turbopump of its own, preburners fed by a boost stage and a main chamber near 200 bar: the same kinds of parts, one by one, as in any staged-combustion engine."
   not_similar: "Hydrogen, not methane; two fuel-rich preburners, not one of each kind; about 2.1 MN and another size than Raptor. Values near the steady state at rated power: nothing about low speed."
+  # How they may be used (ruling 141, section 4): SSME and Raptor differ in size, so no
+  # value goes into a Raptor model as it is, only the time it gives in the SSME itself,
+  # and both ends of that time are run. "missing" is not in the lecture's tables read here.
+  how_to_use:
+    inertia: { use: time_scale, time: "J w^2 / power of the turbine", missing: [speed, power] }
+    inertance: { use: time_scale, time: "value x flow / pressure drop", missing: [flow, pressure drop] }
+    capacity: { use: time_scale, time: "mass in the volume / flow; the volume is value x gamma x R x T", missing: [flow, pressure, temperature, gamma] }
+    resistance: { use: register_only, reason: "the pressure losses of Raptor are already in L1; a second set would contradict them" }
   values:
     - { name: oxidizer_turbopump_rotor_inertia, kind: inertia, printed: "1/0.916", unit: "lbf in s^2", si: 0.12335, page: 1, also_printed: "422 lbm in^2" }
     - { name: preburner_supply_line, kind: inertance, printed: "1/100", unit: "psi s^2/lbm", si: 152.0, page: 6 }
@@ -40,6 +48,7 @@ ssme_oxidizer_side:
 
 # what the model needs and nobody was found to print yet
 still_missing:
+  - "SSME speed, power and flows with a source of their own, to turn the values above into times"
   - "fuel turbopump rotor inertia"
   - "pump head and torque from standstill through low flow and reverse flow"
   - "turbine maps away from the design point"

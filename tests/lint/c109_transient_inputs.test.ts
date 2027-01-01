@@ -1,8 +1,9 @@
 // C109 — data/reference/c109/transient_inputs.yaml (rulings 126 and 140). Pass: every
 // value has a page, a unit and an SI value that follows from the printed one within
 // 0.02 %, by its kind; the two printed forms of the rotor's inertia agree within 0.1 %;
-// no list of numbers against time is in the file. Counterexamples: a wrong SI value and
-// a history are found.
+// no list of numbers against time is in the file; every kind of value says how it may be
+// used, resistances are registered only (ruling 141). Counterexamples: a wrong SI value
+// and a history are found.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
@@ -40,6 +41,9 @@ it('C109 inputs found for the transient follow from their printed values', () =>
   expect(wrong(values)).toEqual([]);
   expect(wrong([{ ...values[1], si: 153 }])).toHaveLength(1);
   expect((422 * LB * INCH ** 2) / (printed('1/0.916') * factors.inertia[1])).toBeCloseTo(1, 2);
+  const how = ref.ssme_oxidizer_side.how_to_use as Record<string, { use: string }>;
+  expect(Object.fromEntries(Object.entries(how).map(([k, v]) => [k, v.use]))).toEqual({ inertia: 'time_scale', inertance: 'time_scale', capacity: 'time_scale', resistance: 'register_only' });
+  expect([...new Set(values.map((v) => v.kind))].sort()).toEqual(Object.keys(how).sort());
   for (const k of ['similarity', 'not_similar']) expect(ref.ssme_oxidizer_side[k].length).toBeGreaterThan(20);
 });
 
