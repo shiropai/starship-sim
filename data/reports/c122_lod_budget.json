@@ -3,7 +3,7 @@
   "kind": "generated",
   "generator": "tests/checkpoints/C122_lod_budget.test.ts"
  },
- "note": "C122 K6, proposal (ruling 126 §1.1). 【類比】 planning only, from the C63 budget. Share and draw calls are project choices. The triangles needed cover the turned parts only.",
+ "note": "C122 K6, fixed by ruling 141 (section 6). 【類比】 planning only, from the C63 budget. Share and draw calls are project choices. The triangles needed cover the turned parts only.",
  "scene_million_triangles_per_pass": 1.556,
  "engines": 39,
  "share_of_the_scene": 0.2,

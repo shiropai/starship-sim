@@ -1,5 +1,5 @@
-// C122 K6 (ruling 126 §1.1) — how many triangles an engine may have. PROPOSAL for
-// the supervisor, no pass condition of C122 yet. 【類比】 planning only, like the C63
+// C122 K6 (ruling 126 §1.1) — how many triangles an engine may have. The limits
+// are fixed by ruling 141 (section 6). 【類比】 planning only, like the C63
 // budget it is made from (data/reports/c63_lod_budget.json).
 //
 // Limit: triangles per pass at DRAWS draw calls and two passes (colour and shadow),
@@ -71,7 +71,7 @@ function report() {
   }));
   return {
     provenance: { kind: 'generated', generator: 'tests/checkpoints/C122_lod_budget.test.ts' },
-    note: 'C122 K6, proposal (ruling 126 §1.1). 【類比】 planning only, from the C63 budget. Share and draw calls are project choices. The triangles needed cover the turned parts only.',
+    note: 'C122 K6, fixed by ruling 141 (section 6). 【類比】 planning only, from the C63 budget. Share and draw calls are project choices. The triangles needed cover the turned parts only.',
     scene_million_triangles_per_pass: row.million_tris_per_pass,
     engines: ENGINES,
     share_of_the_scene: SHARE,

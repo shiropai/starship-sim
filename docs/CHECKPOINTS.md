@@ -265,7 +265,7 @@
 | C118 | — | 拆散或併入（規格 rev 347） | 併入 C109 |
 | C120 | P1 | Super Heavy V3 | 待做 |
 | C121 | P1 | Ship V3 | 待做 |
-| C122 | Raptor 3 與 RVac 3 外觀資產（規格書 §16.9） | 進行中（第 1 部分：R1、R2、R4、V1、V2 的高模，全高、出口直徑、面積比對得上官方值；噴嘴中間的曲線是慣例，燃燒室與動力頭的形狀是示意，非真實幾何；已用共用材質（C64），每個部件的依據寫在模型檔裡） | `tests/checkpoints/C122_engine_exterior.test.ts`、`tests/checkpoints/C122_lod_budget.test.ts` | 還差：R3、R5、R6、V3；LOD0（飛行版、特寫版）、LOD1、LOD2（面數上限已算好，等監督定案）；烘焙法線與 AO；檢視頁；Nicholas 目視確認。沒有和照片比對（監督裁定 121）。尺寸的依據：`data/models/engine_exterior.yaml` |
+| C122 | Raptor 3 與 RVac 3 外觀資產（規格書 §16.9） | 進行中（第 1 部分：R1、R2、R4、V1、V2 的高模，全高、出口直徑、面積比對得上官方值；噴嘴中間的曲線是慣例，燃燒室與動力頭的形狀是示意，非真實幾何；已用共用材質（C64），每個部件的依據寫在模型檔裡） | `tests/checkpoints/C122_engine_exterior.test.ts`、`tests/checkpoints/C122_lod_budget.test.ts` | 還差：R3、R5、R6、V3；LOD0（飛行版、特寫版）、LOD1、LOD2（面數上限由裁定 141 定案，還沒做）；烘焙法線與 AO；檢視頁；Nicholas 目視確認。沒有和照片比對（監督裁定 121）。尺寸的依據：`data/models/engine_exterior.yaml` |
 | C123 | P1 | 塔、發射台與快速斷接臂 | 待做 |
 | C124 | P1 | 捕捉臂與滑車 | 待做 |
 | C125 | P1 | Raptor 3 內部剖面 | 待做 |
