@@ -252,6 +252,23 @@ const onEdges = (p: Part): V3[] => p.tri.flatMap((t) => t.flatMap((i, k) => {
   return Array.from({ length: n }, (_, j) => [0, 1, 2].map((c) => a[c] + ((b[c] - a[c]) * j) / n) as V3);
 }));
 
+/** Largest distance of the points to the faces, the same to the bit as the plain search
+ * (review 2027-01-02-k, section 3). A point that is already no farther than the largest
+ * cannot change it; a face whose box is farther than the nearest face so far is not it. */
+const ROUNDING_M = 1e-9;
+const nearest = (p: V3, faces: V3[][]) => faces.reduce((d, f) => Math.min(d, toTriangle(p, f)), Infinity);
+const farthest = (points: V3[], faces: V3[][]) => {
+  const boxes = faces.map((f) => [0, 1, 2].map((i) => [Math.min(f[0][i], f[1][i], f[2][i]), Math.max(f[0][i], f[1][i], f[2][i])]));
+  const toBox = (p: V3, box: number[][]) => Math.hypot(...box.map(([low, high], i) => Math.max(low - p[i], 0, p[i] - high)));
+  return points.reduce((most, p) => {
+    let d = Infinity;
+    for (let k = 0; k < faces.length && d > most; k++) {
+      if (toBox(p, boxes[k]) <= d + ROUNDING_M) d = Math.min(d, toTriangle(p, faces[k]));
+    }
+    return Math.max(most, d);
+  }, 0);
+};
+
 for (const e of ENGINES) {
   describe(`C122 ${e.name} levels of detail`, () => {
     const files = Object.fromEntries(LEVELS.map((l) => [l, fileOf(e.name, l)]));
@@ -283,7 +300,10 @@ for (const e of ENGINES) {
     it.each(LEVELS.slice(1))('%s is as close to the close-up model as its file says', (level) => {
       const { parts, extras } = models[level];
       const faces = parts.flatMap((p) => p.tri.map((t) => t.map((i) => p.at[i])));
-      const worst = fine.reduce((most, p) => Math.max(most, faces.reduce((d, f) => Math.min(d, toTriangle(p, f)), Infinity)), 0);
+      const worst = farthest(fine, faces);
+      // the short way against the plain one, on some of the points
+      const some = fine.filter((_, i) => i % Math.ceil(fine.length / 40) === 0);
+      expect(farthest(some, faces)).toBe(Math.max(...some.map((p) => nearest(p, faces))));
       expect(worst).toBeLessThan(extras.error_m + 2e-5);
       expect(worst).toBeGreaterThan(0.9 * extras.error_m);
       if (level === 'lod0') expect(extras.error_m).toBeLessThan((5 * 2 * Math.tan((25 * Math.PI) / 180)) / 1080);
