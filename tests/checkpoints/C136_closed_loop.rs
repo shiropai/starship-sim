@@ -1838,17 +1838,23 @@ fn batch_5_is_flown_again_with_what_the_border_met() {
     assert!((1e4..1e6).contains(&heat), "{heat}");
 }
 
-/// For one look only, never merged: where on Linux the five flights of batch 5 that ended
-/// with `cp_max` asked for a value that is not there (ruling 153, section 5).
+/// For one look only, never merged: the way of three flights of batch 5, on Linux and on the
+/// Mac, until Linux asks for a cp_max that is not there (ruling 153, section 5).
 #[test]
 fn where_the_five_flights_have_no_cp_max() {
     let all = entry_closed_border::flights(world());
     let look = &|n: usize| {
-        let (set, c) = all.iter().find(|(_, c)| c.number == n).unwrap();
-        entry_given::WITHOUT.with(|w| w.set((0.0, 0.0, 0)));
+        let (_, c) = all.iter().find(|(_, c)| c.number == n).unwrap();
         let row = entry_closed_border::row(world(), c);
-        println!("LOOK {n} {set}: error {:?}, last point without a value {:?}", row["error"], entry_given::WITHOUT.with(std::cell::Cell::get));
+        let e = &world().entries;
+        let mut out = format!("LOOK {n}: error {:?}, {:?}, truth {:x}, nominal {:x}\n", row["error"], entry_given::WITHOUT.with(std::cell::Cell::get), std::ptr::from_ref(&e.truth) as usize, std::ptr::from_ref(&e.nominal) as usize);
+        entry_given::PATHS.with(|m| {
+            for (i, (k, h, v)) in m.borrow().iter().enumerate().step_by(4) {
+                out += &format!("LOOK {n} last {i} {k:x} {h:.1} {v:.2}\n");
+            }
+        });
+        println!("{out}");
     };
-    std::thread::scope(|s| [1871, 2030, 2051, 1811, 2171].map(|n| s.spawn(move || look(n))).map(|t| t.join().unwrap()));
+    std::thread::scope(|s| [1871, 2030, 2051].map(|n| s.spawn(move || look(n))).map(|t| t.join().unwrap()));
     panic!("printed above");
 }

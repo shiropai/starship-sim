@@ -82,6 +82,13 @@ impl EntryAir for Air {
 
     /// Above the grid the last height is used: there the air carries nothing.
     fn try_cp_max(&self, h: f64, speed: f64) -> Result<f64, InputError> {
+        PATHS.with(|m| {
+            let m = &mut *m.borrow_mut();
+            if m.len() == 12_000 {
+                m.pop_front();
+            }
+            m.push_back((std::ptr::from_ref(self) as usize, h, speed));
+        });
         let (x, y) = ((h / CP_HEIGHTS.0).min((CP_HEIGHTS.1 - 1) as f64), (speed - CP_SPEEDS.0) / CP_SPEEDS.1);
         if !(x >= 0.0 && y >= 0.0 && y <= (CP_SPEEDS.2 - 1) as f64) {
             return Err(InputError::OutOfDomain("speed"));
@@ -92,6 +99,9 @@ impl EntryAir for Air {
         let cp = (1.0 - u) * ((1.0 - v) * at(0, 0) + v * at(0, 1)) + u * ((1.0 - v) * at(1, 0) + v * at(1, 1));
         if cp.is_finite() {
             return Ok(cp);
+        }
+        if WITHOUT.with(|w| w.get().2) == 0 {
+            println!("LOOK first at {h} {speed} {:x}\n{}", std::ptr::from_ref(self) as usize, std::backtrace::Backtrace::force_capture());
         }
         WITHOUT.with(|w| w.set((h, speed, w.get().2 + 1)));
         Err(InputError::NonFiniteResult("cp_max"))
@@ -228,4 +238,9 @@ impl Stores {
 thread_local! {
     /// Height [m] and speed [m/s] of the last point without C_p,max on this thread, and how many there were.
     pub static WITHOUT: std::cell::Cell<(f64, f64, u64)> = const { std::cell::Cell::new((0.0, 0.0, 0)) };
+}
+
+thread_local! {
+    /// The last calls: the air that was asked, height and speed.
+    pub static PATHS: std::cell::RefCell<std::collections::VecDeque<(usize, f64, f64)>> = const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
 }
