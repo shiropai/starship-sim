@@ -71,8 +71,20 @@ describe('C136 batches 5 and 6', () => {
     expect(jobs.join.if).toBeUndefined();
   });
 
+  it('the flights that must stay the same are as many in the program, the tool and the workflow', () => {
+    const size = Number(/^BATCH, FLIGHTS = 8, (\d+)$/m.exec(text('tools/c136_same_flights.py'))?.[1]);
+    const flown = /let all = entry_closed_same::flights\(world\(\)\);\s*assert_eq!\(all\.len\(\), (\d+)\);/.exec(rust)?.[1];
+    expect(Number(flown)).toBe(size);
+    const { on, jobs, env } = parse(text('.github/workflows/c136_same.yml'));
+    expect(on).toEqual({ push: { branches: ['c136-same'] } });
+    expect(env).toMatchObject({ C136_COMMIT: '${{ github.sha }}', C136_BATCH: 8, C136_EVERY: 1 });
+    expect(jobs.fly.strategy.matrix.share).toEqual(Array.from({ length: env.C136_SHARES }, (_, i) => i));
+    expect(jobs.join.needs).toBe('fly');
+    expect(jobs.join.if).toBeUndefined();
+  });
+
   it('the tools judge and join made-up flights as they should', () => {
-    for (const tool of ['c136_new_verdicts.py', 'c136_shards.py', 'c136_repair_compare.py', 'c136_rescore.py']) {
+    for (const tool of ['c136_new_verdicts.py', 'c136_shards.py', 'c136_repair_compare.py', 'c136_rescore.py', 'c136_same_flights.py']) {
       const r = spawnSync('python3', [`tools/${tool}`, '--check'], { cwd: root, encoding: 'utf8' });
       expect(`${r.stdout}${r.stderr}`, tool).toBe('ok\n');
     }

@@ -1,0 +1,93 @@
+# 102 seen flights of C136, flown by a program before and by one after a change that must
+# not change the guidance: other mathematical functions, another place, other memory
+# (review 2027-01-02-h, section 1; tests/support/entry_closed_same.rs). A push to the branch
+# c136-same starts it, on exactly the pushed commit, once the CI of that commit is green.
+# The two files are compared outside (tools/c136_same_flights.py): another run is another
+# commit. Read-only, no secrets, nothing is written back. Never evidence.
+name: C136 seen flights that must stay the same
+
+on:
+  push:
+    branches: [c136-same]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c136-same
+  cancel-in-progress: false
+
+env:
+  C136_COMMIT: ${{ github.sha }}
+  C136_BATCH: 8
+  C136_SHARES: 16
+  C136_EVERY: 1
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  fly:
+    needs: gate
+    name: share ${{ matrix.share }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    env:
+      C136_SHARE: ${{ matrix.share }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
+      - run: C136_RUN="$RUNNER_TEMP/raw.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch
+      - run: mkdir "$RUNNER_TEMP/sealed" && python3 tools/c136_shards.py seal "$RUNNER_TEMP/raw.jsonl" "$RUNNER_TEMP/sealed/share-$C136_SHARE.jsonl" "$C136_COMMIT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-same-share-${{ matrix.share }}
+          path: ${{ runner.temp }}/sealed/
+          if-no-files-found: error
+          retention-days: 90
+      # What a share that failed had flown: under a name that is never joined.
+      - if: ${{ !success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: c136-same-incomplete-${{ matrix.share }}
+          path: ${{ runner.temp }}/raw.jsonl
+          if-no-files-found: warn
+          retention-days: 90
+
+  join:
+    needs: fly
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c136-same-share-*
+          path: ${{ runner.temp }}/shares
+          merge-multiple: true
+      - run: mkdir "$RUNNER_TEMP/joined" && python3 tools/c136_same_flights.py join "$RUNNER_TEMP/shares" "$RUNNER_TEMP/joined/c136-seen-flights.jsonl" "$C136_COMMIT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: formal-run-provenance
+          path: ${{ runner.temp }}/joined
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-seen-flights
+          path: ${{ runner.temp }}/joined/
+          if-no-files-found: error
+          retention-days: 90
