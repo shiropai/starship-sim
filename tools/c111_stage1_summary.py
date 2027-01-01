@@ -20,6 +20,8 @@ CORNER = ("fast_actuator", "full_thrust", "mass", "ship_dry_kg")
 LIMITS = ("at_rate_limit_s", "at_limit_s")
 MOST_SHOWN = 10
 STAGED = "Some(HotStaging)"
+BEFORE = "failed before"
+STEEP = {"below_mach_0_4": 19.9, "from_mach_0_4": 10.0}  # [deg]: the linear margins go up to here (ruling 153, section 4)
 
 
 def spread(values):
@@ -51,13 +53,25 @@ def at_limits(rows, cases, place):
     }
 
 
+def steep(rows):
+    """Largest angles of attack above 1 kPa, and the flights with one that the linear margins do not cover."""
+    out = {}
+    for side, most in STEEP.items():
+        seen = [(r["result"]["alpha_above_1_kpa_deg_mach"][side], r) for r in rows if (r["result"].get("alpha_above_1_kpa_deg_mach") or {}).get(side)]
+        top = max(seen, key=lambda x: x[0][0], default=None)
+        out[side] = {"covered_to_deg": most, "flights": spread([a[0] for a, _ in seen]), "past_it": sum(a[0] > most for a, _ in seen),
+                     "largest": top and {"alpha_deg": top[0][0], "mach": top[0][1], **{k: top[1].get(k) for k in ("base", "gust_base_m", "thickness_m")}, "verdict": top[1]["result"]["verdict"]}}
+    return out
+
+
 def gains(rows):
     """The flights again with both gains a factor smaller or larger: how many passed, and those that did not."""
-    factors = sorted({r["again"]["factor"] for r in rows})
-    show = lambda r: {"cell": r["cell"], "factor": r["again"]["factor"], "base": r["again"]["flight"]["base"], "verdict": r["again"]["flight"]["result"]["verdict"]}
-    return {"flights": len(rows), "passed": sum(r["again"]["passed"] for r in rows), "not_passed": [show(r) for r in rows if not r["again"]["passed"]],
-            "by_factor": [{"factor": f, "flights": len(g), "passed": sum(r["again"]["passed"] for r in g), **{k: spread([r["again"]["flight"]["result"][k] for r in g]) for k in LIMITS}}
-                          for f in factors for g in [[r for r in rows if r["again"]["factor"] == f]]]}
+    ways = list(dict.fromkeys((r["way"], r["cell"] == BEFORE, r["must_pass"], r["again"]["factor"]) for r in rows))
+    of = lambda way: [r for r in rows if (r["way"], r["cell"] == BEFORE, r["must_pass"], r["again"]["factor"]) == way]
+    show = lambda r: {"way": r["way"], "must_pass": r["must_pass"], "cell": r["cell"], "factor": r["again"]["factor"], "base": r["again"]["flight"]["base"], "verdict": r["again"]["flight"]["result"]["verdict"]}
+    return {"flights": len(rows), "passed": sum(r["again"]["passed"] for r in rows), "must_pass_but_did_not": sum(r["must_pass"] and not r["again"]["passed"] for r in rows), "not_passed": [show(r) for r in rows if not r["again"]["passed"]],
+            "by_way": [{"way": way[0], "failed_before": way[1], "must_pass": way[2], "factor": way[3], "flights": len(g), "passed": sum(r["again"]["passed"] for r in g), **{k: spread([r["again"]["flight"]["result"][k] for r in g]) for k in LIMITS}}
+                       for way in ways for g in [of(way)]]}
 
 
 def split(cases, bad, calm_bad, key):
@@ -106,6 +120,8 @@ def summary(rows_path, manifest_path, formal_path, held_path=None, gains_path=No
         "by_four_inputs": {"inputs": CORNER, "groups": split(cases, bad, calm_bad, lambda c: tuple(c[k] for k in CORNER))},
         "passed_in_wind": {k: spread([r["result"][k] for r in gusts if passed(r["result"]) and r["result"]["aside_speed_m_s"] is not None]) for k in SPREAD},
         "at_the_limits": {k: at_limits(rows, cases, k) for k in LIMITS},
+        "alpha_above_1_kpa": steep(rows),
+        "reach_share": spread([r["result"].get("reach_share") for r in rows]),
         "at_both_stops": sum(bool(r["result"].get("both_stops")) for r in rows),
     }
     if held_path:
@@ -120,18 +136,18 @@ def summary(rows_path, manifest_path, formal_path, held_path=None, gains_path=No
 
 def check():
     """Made-up rows: the counts are those put in, and rows of another manifest are refused."""
-    result = lambda verdict, rate, angle, both=False: {"verdict": verdict, "ending": "HotStaging", "at_rate_limit_s": rate, "at_limit_s": angle, "both_stops": both, **{k: 1.0 for k in SPREAD}}
+    result = lambda verdict, rate, angle, both=False: {"verdict": verdict, "ending": "HotStaging", "at_rate_limit_s": rate, "at_limit_s": angle, "both_stops": both, "reach_share": 0.5, "alpha_above_1_kpa_deg_mach": {"below_mach_0_4": [20.0, 0.1] if both else None, "from_mach_0_4": [5.0, 1.0]}, **{k: 1.0 for k in SPREAD}}
     case = lambda fast: {**{k: 0 for k in SPLIT}, "fast_actuator": fast, "geometrically_impossible": False}
     rows = [{"count": 2}, {"base": 0, "case": case(False), "result": result("Passed", 0.0, 0.0)}, {"base": 1, "case": case(True), "result": result("Passed", 0.5, 0.0)},
             {"base": 0, "gust_base_m": 0.0, "thickness_m": 300.0, "result": result("BothStops", 3.0, 1.5, True)}, {"base": 1, "chosen": []}, {"base": 1, "gust_base_m": 9.0, "thickness_m": 300.0, "result": result("Passed", 1.0, 0.0)}]
     text = "".join(json.dumps(r) + "\n" for r in rows)
-    again = lambda factor, ok: {"cell": "a", "again": {"factor": factor, "passed": ok, "flight": {"base": 0, "result": result("Passed" if ok else "OutsideTables", 2.0 * factor, 0.0)}}}
+    again = lambda factor, ok, must=True: {"way": "a way", "must_pass": must, "cell": "a", "again": {"factor": factor, "passed": ok, "flight": {"base": 0, "result": result("Passed" if ok else "OutsideTables", 2.0 * factor, 0.0)}}}
     with tempfile.TemporaryDirectory() as folder:
         files = {name: pathlib.Path(folder, name) for name in ("rows", "manifest", "formal", "gains")}
         files["rows"].write_text(text)
         files["manifest"].write_text(json.dumps({"flag": "made up", "rows_sha256": hashlib.sha256(text.encode()).hexdigest()}))
         files["formal"].write_text("{}")
-        files["gains"].write_text(json.dumps([again(0.708, True), again(1.413, True), again(1.413, False)]))
+        files["gains"].write_text(json.dumps([again(0.708, True), again(1.413, True), again(1.413, False), again(1.0, False, False)]))
         out = summary(files["rows"], files["manifest"], files["formal"], gains_path=files["gains"])
         rate, angle = (out["at_the_limits"][k] for k in LIMITS)
         assert rate["flights"]["all"] == {"count": 4, "least": 0.0, "median": 0.5, "p95": 1.0, "most": 3.0, "ever": 3}
@@ -140,8 +156,11 @@ def check():
         assert [(g["value"][0], g["ever"], g["most"]) for g in rate["by_four_inputs"]["groups"]] == [(False, 1, 3.0), (True, 2, 1.0)]
         assert angle["flights"]["all"]["ever"] == 1 and angle["flights"]["passed"]["ever"] == 0 and out["at_both_stops"] == 1
         assert out["flights"]["all"] == {"Passed": 3, "BothStops": 1} and out["combinations"]["fail"] == 1
-        assert (out["other_gains"]["flights"], out["other_gains"]["passed"], [g["passed"] for g in out["other_gains"]["by_factor"]]) == (3, 2, [1, 1])
-        assert [r["factor"] for r in out["other_gains"]["not_passed"]] == [1.413]
+        other = out["other_gains"]
+        assert (other["flights"], other["passed"], other["must_pass_but_did_not"], [g["passed"] for g in other["by_way"]]) == (4, 2, 1, [1, 1, 0])
+        assert [r["factor"] for r in other["not_passed"]] == [1.413, 1.0]
+        below, above = out["alpha_above_1_kpa"].values()
+        assert (below["past_it"], below["flights"]["count"], below["largest"]["mach"], above["past_it"], above["flights"]["count"]) == (1, 1, 0.1, 0, 4)
         files["rows"].write_text(text + "\n")
         try:
             summary(files["rows"], files["manifest"], files["formal"])

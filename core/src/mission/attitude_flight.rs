@@ -24,6 +24,7 @@ use crate::env::earth::{ecef_to_eci, eci_to_ecef, enu_to_ecef, geodetic_to_ecef,
 use crate::env::flight::AirRelative;
 use crate::gnc::attitude::{try_allocate, try_gains, Actuator, ActuatorState, Gains, Plant};
 use crate::gnc::command_limit::{CommandLimits, Told};
+use crate::gnc::rate_limit::{Compensation, Limited};
 use crate::mission::ascent::{Ascent, Command};
 use crate::mission::engine_swing::EngineSwing;
 use crate::mission::mass_flow::Outflow;
@@ -167,6 +168,9 @@ pub struct Setup {
     /// Limits on how the direction that is told turns, from the pad to hot staging
     /// (ruling 148); None: told as the reference says.
     pub command_limits: Option<CommandLimits>,
+    /// Rate limiter with phase compensation between the sharing of the deflection and
+    /// the actuators, one each for pitch, yaw and roll (ruling 154); None: none.
+    pub compensation: Option<Compensation>,
     pub engine_count: u32,
     pub pad: Geodetic,
     /// Stack without booster propellant [kg].
@@ -205,6 +209,8 @@ pub struct Cycle {
     /// Deflection of the engines [rad] and the one that would balance the
     /// steady moments at this moment.
     pub deflection: Vector2<f64>,
+    /// Deflection that turns the vehicle about its axis [rad].
+    pub roll: f64,
     pub trim: Vector2<f64>,
     /// Set of tables the force came from.
     pub region: Region,
@@ -225,6 +231,8 @@ pub struct AttitudeFlight {
     pub phase: Phase,
     clear_speed: Option<f64>,
     actuators: [ActuatorState; 3],
+    /// The limiters of pitch, yaw and roll.
+    limiters: [Limited; 3],
     /// Command computed in the last cycle; it acts in this one.
     waiting: Vector3<f64>,
     /// What the limits on the command told last; None before the first cycle.
@@ -279,6 +287,7 @@ impl Setup {
         positive("empty_stack", self.empty_stack)?;
         positive("control period", self.law.period)?;
         self.command_limits.iter().try_for_each(CommandLimits::check)?;
+        self.compensation.iter().try_for_each(Compensation::check)?;
         non_negative("load relief", self.law.load_relief)?;
         finite_all("gain factor", self.law.gain_factor.iter())?;
         finite_all("misalignment", self.truth.misalignment.iter())?;
@@ -420,7 +429,7 @@ impl AttitudeFlight {
         let q = UnitQuaternion::from_rotation_matrix(&Rotation3::from_matrix_unchecked(axes)).into_inner();
         // it turns with the Earth until release
         let w = axes.transpose() * Vector3::new(0.0, 0.0, WGS84_OMEGA);
-        Ok(Self { setup, state: BodyState { q, w, ..held }, phase: Phase::Rising, clear_speed: None, actuators: [ActuatorState::default(); 3], waiting: Vector3::zeros(), told: None, cycles: 0, ending: None })
+        Ok(Self { setup, state: BodyState { q, w, ..held }, phase: Phase::Rising, clear_speed: None, actuators: [ActuatorState::default(); 3], limiters: [Limited::default(); 3], waiting: Vector3::zeros(), told: None, cycles: 0, ending: None })
     }
 
     /// Height above the geoid [m] of a state at time `t` [s].
@@ -462,6 +471,7 @@ impl AttitudeFlight {
         self.phase = Phase::Pitching;
         self.cycles = (t / self.setup.law.period).round() as u64;
         self.actuators = [ActuatorState::default(); 3];
+        self.limiters = [Limited::default(); 3];
         self.told = None;
         Ok(self.try_cycle()?.map(|c| c.1))
     }
@@ -609,7 +619,7 @@ impl AttitudeFlight {
         let (steady, per_radian) = self.try_steady(s, &air, &engines, &aero)?;
         let aero_moment = aero.about(centre) * (air.dynamic_pressure() * self.setup.ascent.stage.reference_area);
         let offset_side = self.try_offset(mach, &alpha)?.and_then(|(_, extra)| extra).map_or(0.0, |extra| self.offset_side(&Some(extra), centre));
-        let seen = Cycle { t, height: air.at.height, drift: self.try_drift(&air.position)?, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), trim: -steady / per_radian, region: aero.region, aero_share: aero_moment.norm() / (per_radian * crate::math::sin(limit)), offset_side, gains, told: axis, wanted };
+        let seen = Cycle { t, height: air.at.height, drift: self.try_drift(&air.position)?, mach, dynamic_pressure: air.dynamic_pressure(), alpha, error, rate, deflection: Vector2::new(self.actuators[0].angle, self.actuators[1].angle), roll: self.actuators[2].angle, trim: -steady / per_radian, region: aero.region, aero_share: aero_moment.norm() / (per_radian * crate::math::sin(limit)), offset_side, gains, told: axis, wanted };
         Ok(Some((Vector3::new(command.pitch, command.yaw, command.roll), seen, told)))
     }
 
@@ -655,7 +665,17 @@ impl AttitudeFlight {
             return Ok(None);
         };
         self.told = told;
+        let next = self.try_compensated(next)?;
         self.try_advance(next, seen)
+    }
+
+    /// What the limiters let through of `command` [rad].
+    fn try_compensated(&mut self, command: Vector3<f64>) -> Result<Vector3<f64>, InputError> {
+        let Some(compensation) = &self.setup.compensation else { return Ok(command) };
+        for (k, limiter) in self.limiters.iter_mut().enumerate() {
+            *limiter = compensation.try_next(limiter, command[k], self.setup.law.period)?;
+        }
+        Ok(Vector3::from_fn(|k, _| self.limiters[k].output))
     }
 
     /// The same with `command` [rad] (pitch, yaw, roll) in place of the flight

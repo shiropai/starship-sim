@@ -12,6 +12,7 @@ use starship_core::aero::table::CoeffTable;
 use starship_core::env::flight::FlightEnvironment;
 use starship_core::gnc::attitude::Actuator;
 use starship_core::gnc::command_limit::CommandLimits;
+use starship_core::gnc::rate_limit::Compensation;
 use starship_core::mission::ascent::Ascent;
 use starship_core::mission::attitude_flight::{Damping, Gimbal, GustShape, Law, MassProperties, Nominal, Reference, Setup, Truth};
 use starship_core::mission::engine_swing::EngineSwing;
@@ -57,6 +58,10 @@ pub struct Inputs {
     control: Value,
     vehicle: Value,
     limited: bool,
+    /// Gain and time constant [s] of the limiters of the engines; None: none.
+    compensation: Option<[f64; 2]>,
+    /// The rate limit of the real actuators over the one the flight computer believes.
+    real_rate: f64,
 }
 
 fn json(path: &str) -> Json {
@@ -65,14 +70,18 @@ fn json(path: &str) -> Json {
 
 impl Inputs {
     pub fn load() -> Self {
-        Self {
+        let inputs = Self {
             tables: Tables::load(),
             aero: json("data/reference/c107/ascent/starship_table.json"),
             mass: json("data/reference/c111/stack_mass.json"),
             control: serde_yaml::from_str(&read("data/reference/c111/control_inputs.yaml")).unwrap(),
             vehicle: vehicle(),
             limited: true,
-        }
+            compensation: None,
+            real_rate: 1.0,
+        };
+        let compensation = Some(["compensation_gain", "compensation_time"].map(|k| inputs.number(k)));
+        Self { compensation, ..inputs }
     }
 
     /// The same with the mass table of another file.
@@ -82,14 +91,25 @@ impl Inputs {
 
     /// The same with a command that may jump, as it was before ruling 148.
     pub fn without_command_limits(self) -> Self {
-        Self { limited: false, ..self }
+        Self { limited: false, compensation: None, ..self }
+    }
+
+    /// The same with other limiters of the engines, gain and time constant [s], or none
+    /// (ruling 154, section 5).
+    pub fn with_compensation(self, compensation: Option<[f64; 2]>) -> Self {
+        Self { compensation, ..self }
+    }
+
+    /// The same with real actuators of `share` of the rate the flight computer believes.
+    pub fn with_real_rate(self, share: f64) -> Self {
+        Self { real_rate: share, ..self }
     }
 
     fn control(&self, key: &str) -> &Value {
         &node(&self.control, &format!("inputs.{key}"))["value"]
     }
 
-    fn number(&self, key: &str) -> f64 {
+    pub fn number(&self, key: &str) -> f64 {
         self.control(key).as_f64().unwrap_or_else(|| panic!("{key}"))
     }
 
@@ -204,11 +224,13 @@ impl Inputs {
         let into = Vector2::new(turn.cos(), -turn.sin()) * case.offset_sign;
         let (slope, slope_moment) = self.nominal_slopes(case.ends.flap_angle).into();
         let pair = |k: &str| if case.driven { Vector2::from(self.pair(k)) } else { Vector2::zeros() };
+        let believed = self.actuator(case.fast_actuator);
         Setup {
             ascent: Ascent::new(env, ascent().stage.clone(), LIFTOFF_JD),
             programme: programme(case.throttle, LowSpeed::Vertical),
             reference,
             command_limits: self.command_limits(),
+            compensation: self.compensation.map(|[gain, time]| Compensation { gain, time, rate: believed.rate_limit }),
             engine_count: engine_count(),
             pad: pad2(),
             empty_stack: masses(Some(case.ship_dry)).try_empty_stack().unwrap(),
@@ -231,7 +253,7 @@ impl Inputs {
                     roll_arm: self.number("gimballed_engine_arm"),
                     roll_arm_after_meco: self.number("inner_engine_arm"),
                     pivot: pivot(case.mass != MassCase::HighLeast),
-                    actuator: self.actuator(case.fast_actuator),
+                    actuator: Actuator { rate_limit: believed.rate_limit * self.real_rate, ..believed },
                     engine: EngineSwing { mass: self.number("swinging_engine_mass"), distance: self.pair("swinging_engine_distance")[usize::from(case.heavy_swing)], inertia: 0.0 },
                 },
                 outflow: Some(Outflow { exit: 0.0, spread: self.number("exhaust_spread"), spread_after_meco: self.number("inner_exhaust_spread") }),

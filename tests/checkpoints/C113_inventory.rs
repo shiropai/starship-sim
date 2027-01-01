@@ -70,6 +70,8 @@ const SAME_NAME: &[(&str, &str, &str, &str)] = &[
     ("aero/stack.rs", "StackAero::try_eval", "C111_stack_aero.rs", "stack.try_eval(f64::INFINITY"),
     ("gnc/ascent.rs", "try_solve", "C113_input_checks.rs", "ascent::try_solve(&ascent_state(a)"),
     ("gnc/attitude.rs", "Actuator::try_step", "C111_attitude_law.rs", "FAST.try_step(&s, f64::NAN"),
+    ("gnc/command_limit.rs", "CommandLimits::try_next", "C111_command_limit.rs", "LIMITS.try_next(&still, &bad, DT)"),
+    ("gnc/rate_limit.rs", "Compensation::try_next", "C111_rate_limit.rs", "SAAB.try_next(&Limited::default(), bad, DT)"),
     ("gnc/entry_any_angle.rs", "AnyAngle::try_coefficients", "C136_closed_loop.rs", "body.try_coefficients(false, alpha, height, v"),
     ("gnc/entry_any_angle.rs", "AnyAngle::try_read", "C136_closed_loop.rs", "body.try_read(reading, above, bad"),
     ("gnc/entry_body.rs", "RangedBody::try_coefficients", "C113_flight_checks.rs", "b.body.try_coefficients(b.leg"),

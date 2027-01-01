@@ -12,7 +12,13 @@
 //!  4. the turn that is solved with the limits meets the wanted path within 0.001 deg in
 //!     steps of the flight computer;
 //!  5. the check of the gains takes the four flights longest at the rate limit in each of
-//!     the 24 cells of the four inputs, each once with every factor.
+//!     the 24 cells of the four inputs, each once with every factor; the 20 flights that
+//!     failed it in run 53132572598 once more; all of them with other constants of the
+//!     limiters and with slower actuators (ruling 153, section 4, and 154, section 5);
+//!  6. (ruling 154) one of the flights that failed check 5 in run 53132572598, number 12708
+//!     with the gust from 8 km and the gains × 1.413, does not pass without the limiters
+//!     with phase compensation and passes with them; with the gains as chosen it passes
+//!     both ways.
 //! `write_the_check_of_the_gains` (ignored) flies check 5: after stage 1, never before.
 //! NOT covered: whether stage 1 passes.
 
@@ -110,6 +116,20 @@ fn without_the_limits_a_flight_is_what_it_was() {
     }
 }
 
+#[test]
+fn the_compensation_saves_a_flight_at_the_rate_limit() {
+    let row = json!({ "base": 12_708, "tail": false, "gust_base_m": 8_000.0, "thickness_m": 300.0 });
+    let fly = |plan: &Formal, factor: f64| {
+        let again = try_again(plan, &row, WIND, &|s| s.law.gain_factor = Vector2::repeat(factor)).unwrap();
+        println!("gains × {factor}: {}", again["result"]);
+        passed(&again)
+    };
+    let with = Formal::try_load().unwrap();
+    let without = with.with_engines(Inputs::load().with_compensation(None));
+    assert_eq!([fly(&without, 1.0), fly(&without, 1.413)], [true, false]);
+    assert_eq!([fly(&with, 1.0), fly(&with, 1.413)], [true, true]);
+}
+
 fn text(k: &str) -> String {
     std::env::var(k).unwrap_or_else(|_| panic!("{k} is not set"))
 }
@@ -124,6 +144,8 @@ fn as_before(row: &Value) -> Value {
     if let Some(r) = row.get_mut("result").and_then(Value::as_object_mut) {
         r.remove("both_stops");
         r.remove("at_rate_limit_s");
+        r.remove("reach_share");
+        r.remove("alpha_above_1_kpa_deg_mach");
         if r["verdict"] == "BothStops" {
             r.insert("verdict".into(), "Passed".into());
         }
@@ -203,9 +225,59 @@ fn longest_at_the_rate_limit(rows: &[Value]) -> Vec<(String, Vec<&Value>)> {
     }).collect()
 }
 
+/// The flights that did not pass with the gains × 1.413 in run 53132572598, without the
+/// limiters of the engines: base case and bottom of the gust [m]. All 300 m thick, with the
+/// slender-body term at the nose (ruling 153, section 4).
+const FAILED_BEFORE: [(u64, f64); 20] = [
+    (10_400, 7e3), (10_408, 7e3), (10_409, 7e3), (10_412, 7e3), (10_413, 7e3), (12_672, 7e3), (12_704, 7e3), (12_705, 7e3), (12_712, 7e3), (12_713, 7e3),
+    (12_716, 7e3), (12_717, 7e3), (12_708, 8e3), (12_709, 8e3), (12_804, 8e3), (12_836, 8e3), (12_837, 8e3), (12_900, 8e3), (13_028, 8e3), (13_092, 8e3),
+];
+/// Share of the rate the flight computer believes that the slower actuators have.
+const SLOWER: f64 = 0.9;
+
+/// One way to fly the flights of the check again.
+struct Way {
+    name: &'static str,
+    plan: Formal,
+    /// Factors on the gains for the flights longest at the rate limit and for those of
+    /// `FAILED_BEFORE`.
+    factors: [&'static [f64]; 2],
+    /// Factors with which every flight has to pass; the others are listed only.
+    must_pass: &'static [f64],
+}
+
+/// Ruling 153, section 4, items 2 to 4, with the constants of ruling 154, section 5.
+fn ways() -> Vec<Way> {
+    let inputs = Inputs::load;
+    let [gain, time] = ["compensation_gain", "compensation_time"].map(|k| inputs().number(k));
+    let high = &FACTORS[1..];
+    let chosen = Formal::try_load().unwrap();
+    let other = |name, pair: [f64; 2]| (name, inputs().with_compensation(Some(pair)), [high, high], high);
+    [
+        ("as chosen", inputs(), [&FACTORS[..], high], &FACTORS[..]),
+        other("gain 5", [5.0, time]),
+        other("gain 10", [10.0, time]),
+        other("time 0.5 s", [gain, 0.5]),
+        other("time 2 s", [gain, 2.0]),
+        ("actuators 10 % slower", inputs().with_real_rate(SLOWER), [&[1.0, 1.413], &[1.0, 1.413]], &[1.0]),
+    ]
+    .map(|(name, inputs, factors, must_pass)| Way { name, plan: chosen.with_engines(inputs), factors, must_pass })
+    .into()
+}
+
 fn with_gains(plan: &dyn Plan, row: &Value, factor: f64) -> Value {
     let again = try_again(plan, row, WIND, &|s| s.law.gain_factor = Vector2::repeat(factor)).unwrap();
     json!({ "factor": factor, "at_rate_limit_s_before": row["result"]["at_rate_limit_s"], "flight": again, "passed": passed(&again) })
+}
+
+/// Every flight of the check: the way, the group, the row and the factor on the gains.
+fn checks<'a>(ways: &'a [Way], longest: &'a [(String, Vec<&'a Value>)], before: &'a [Value]) -> Vec<(&'a Way, &'a str, &'a Value, f64)> {
+    let rows = || longest.iter().flat_map(|(cell, all)| all.iter().map(move |r| (0, cell.as_str(), *r))).chain(before.iter().map(|r| (1, "failed before", r)));
+    ways.iter().flat_map(|way| rows().flat_map(move |(group, cell, row)| way.factors[group].iter().map(move |f| (way, cell, row, *f)))).collect()
+}
+
+fn failed_before() -> Vec<Value> {
+    FAILED_BEFORE.map(|(base, bottom)| json!({ "base": base, "tail": false, "gust_base_m": bottom, "thickness_m": 300.0 })).into()
 }
 
 #[test]
@@ -225,21 +297,45 @@ fn four_flights_of_every_cell_are_taken() {
     assert_eq!(all.len() * OF_EACH * FACTORS.len(), 192);
 }
 
-/// C111_ROWS: the joined rows of stage 1 with the limits. C111_OUT: a new file, with
-/// 192 flights; one that did not pass stops the work.
+/// How many flights each way has: 24 cells of 4, and the 20 that failed before.
+#[test]
+fn the_check_has_every_flight_of_the_ruling() {
+    let (ways, before) = (ways(), failed_before());
+    let row = json!({ "base": 0 });
+    let longest: Vec<(String, Vec<&Value>)> = (0..24).map(|k| (k.to_string(), vec![&row; OF_EACH])).collect();
+    let all = checks(&ways, &longest, &before);
+    let of = |name: &str, must: bool| all.iter().filter(|(w, _, _, f)| w.name == name && w.must_pass.contains(f) == must).count();
+    assert_eq!([of("as chosen", true), of("as chosen", false)], [24 * OF_EACH * 2 + 20, 0]);
+    for name in ["gain 5", "gain 10", "time 0.5 s", "time 2 s"] {
+        assert_eq!([of(name, true), of(name, false)], [116, 0], "{name}");
+    }
+    assert_eq!([of("actuators 10 % slower", true), of("actuators 10 % slower", false)], [116, 116]);
+    let different: std::collections::BTreeSet<u64> = FAILED_BEFORE.iter().map(|f| f.0).collect();
+    assert_eq!(different.len(), 20);
+    // the real actuators are slower, and the flight computer does not know it
+    let setup = |w: &Way| w.plan.setup(0, WIND, 0.0, Vec::new(), false);
+    let [chosen, slower] = [setup(&ways[0]), setup(&ways[5])];
+    let rate = |s: &starship_core::mission::attitude_flight::Setup| (s.truth.gimbal.actuator.rate_limit, s.compensation.unwrap().rate);
+    assert_eq!((rate(&chosen).0, rate(&slower)), (rate(&chosen).1, (SLOWER * rate(&chosen).0, rate(&chosen).0)));
+}
+
+/// C111_ROWS: the joined rows of stage 1 with the limits. C111_OUT: a new file, with 908
+/// flights; one that did not pass where it has to stops the work.
 #[test]
 #[ignore]
 fn write_the_check_of_the_gains() {
-    let rows = read_rows();
-    let taken: Vec<(String, &Value, f64)> = longest_at_the_rate_limit(&rows).into_iter().flat_map(|(cell, all)| all.into_iter().flat_map(move |r| FACTORS.map(|f| (cell.clone(), r, f)))).collect();
-    assert_eq!(taken.len(), 192);
+    let (rows, ways, before) = (read_rows(), ways(), failed_before());
+    let longest = longest_at_the_rate_limit(&rows);
+    let taken = checks(&ways, &longest, &before);
+    assert_eq!(taken.len(), 908);
+    let threads = std::thread::available_parallelism().unwrap().get();
     let out: Vec<Value> = std::thread::scope(|s| {
-        let parts: Vec<_> = taken.chunks(taken.len().div_ceil(8)).map(|part| s.spawn(move || {
-            let plan = Formal::try_load().unwrap();
-            part.iter().map(|(cell, row, f)| json!({ "cell": cell, "again": with_gains(&plan, row, *f) })).collect::<Vec<_>>()
+        let parts: Vec<_> = taken.chunks(taken.len().div_ceil(threads)).map(|part| s.spawn(move || {
+            part.iter().map(|(way, cell, row, f)| json!({ "way": way.name, "must_pass": way.must_pass.contains(f), "cell": cell, "again": with_gains(&way.plan, row, *f) })).collect::<Vec<_>>()
         })).collect();
         parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
     });
-    println!("{} of {} passed", out.iter().filter(|o| o["again"]["passed"] == true).count(), out.len());
+    let count = |must: bool| out.iter().filter(|o| o["must_pass"] == must && o["again"]["passed"] == false).count();
+    println!("{} flights; did not pass: {} that have to, {} that are listed only", out.len(), count(true), count(false));
     std::fs::File::create_new(text("C111_OUT")).and_then(|f| serde_json::to_writer_pretty(f, &out).map_err(Into::into)).unwrap();
 }

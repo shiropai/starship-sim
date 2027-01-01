@@ -482,6 +482,10 @@ name = "C111_command_limit"
 path = "../tests/checkpoints/C111_command_limit.rs"
 
 [[test]]
+name = "C111_rate_limit"
+path = "../tests/checkpoints/C111_rate_limit.rs"
+
+[[test]]
 name = "C111_command_flight"
 path = "../tests/checkpoints/C111_command_flight.rs"
 

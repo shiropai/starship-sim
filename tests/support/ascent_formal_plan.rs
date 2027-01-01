@@ -70,6 +70,12 @@ impl Formal {
         let turns = try_turns(&inputs, &cases[0])?;
         Ok(Self { inputs, cases, law, airs: Airs::load(DAY, &DAYS, azimuth(&pad2())), turns })
     }
+
+    /// The same with other limiters or actuators of the engines. The turn is not solved
+    /// again: it is a path of a point, without them.
+    pub fn with_engines(&self, inputs: Inputs) -> Self {
+        Self { inputs, cases: base_cases(), law: self.law, airs: Airs::load(DAY, &DAYS, azimuth(&pad2())), turns: self.turns }
+    }
 }
 
 impl Plan for Formal {

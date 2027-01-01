@@ -20,3 +20,4 @@ pub mod entry_turn;
 
 pub use crate::check::InputError;
 pub mod margins;
+pub mod rate_limit;

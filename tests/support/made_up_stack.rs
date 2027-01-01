@@ -46,6 +46,7 @@ pub fn setup(slope: f64, reference: Reference) -> Setup {
         programme: programme(ThrottleLaw::HoldAcceleration(18.0), LowSpeed::Vertical),
         reference,
         command_limits: None,
+        compensation: None,
         engine_count: engine_count(),
         pad: pad2(),
         empty_stack: EMPTY,

@@ -36,6 +36,9 @@ pub struct Outcome {
     pub exhausted_mach: Option<f64>,
     /// Largest deflection flown over its limit.
     pub deflection_share: f64,
+    /// Largest deflection that an engine can have got, were it at the worst place for the
+    /// roll, over its limit: reported only.
+    pub reach_share: f64,
     /// Time with the deflection at its limit [s].
     pub at_limit: f64,
     /// The directions in which the deflection has been at its limit: the two ends of an
@@ -51,6 +54,9 @@ pub struct Outcome {
     /// Largest angle of attack [deg]; past 90 deg the case is flown again with
     /// the slender-body term at the tail.
     pub largest_alpha: f64,
+    /// Largest angle of attack [deg] with a dynamic pressure above `ENOUGH_PRESSURE`, and
+    /// its Mach number: below Mach `SPLIT`, and from there on (ruling 153, section 4).
+    pub loaded_alpha: [Option<[f64; 2]>; 2],
     /// Time in the tables without a measurement (Mach 0.3 to 0.4, above 15
     /// deg) [s], and the largest angle of attack there [deg].
     pub wide_time: f64,
@@ -89,6 +95,10 @@ const AT_LIMIT: f64 = 0.999;
 /// Share of the largest change in a cycle from which an actuator counts as at its rate
 /// limit.
 const AT_RATE_LIMIT: f64 = 0.98;
+/// Dynamic pressure [Pa] above which an angle of attack is looked at on its own, and the
+/// Mach number below which the linear margins go to larger angles (ruling 153, section 4).
+const ENOUGH_PRESSURE: f64 = 1000.0;
+const SPLIT: f64 = 0.4;
 
 pub struct Limits {
     /// Of one actuator [rad/s].
@@ -100,7 +110,7 @@ pub struct Limits {
 }
 
 pub fn blank() -> Outcome {
-    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, deflection_share: 0.0, at_limit: 0.0, stops: None, both_stops: false, at_rate_limit: 0.0, last_deflection: None, largest_q_alpha: 0.0, largest_alpha: 0.0, wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, side_changes: 0, last_side: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None, staging: None }
+    Outcome { ending: None, trim_share: 0.0, trim_mach: 0.0, exhausted_mach: None, deflection_share: 0.0, reach_share: 0.0, at_limit: 0.0, stops: None, both_stops: false, at_rate_limit: 0.0, last_deflection: None, largest_q_alpha: 0.0, largest_alpha: 0.0, loaded_alpha: [None; 2], wide_time: 0.0, wide_alpha: 0.0, slow_share: 0.0, drift_at_tower: 0.0, side_changes: 0, last_side: 0.0, largest_error: 0.0, last_error: 0.0, last_rate: 0.0, ship_mass: None, staging: None }
 }
 
 /// Whether a deflection at the limit in the direction of `d` is the other way from one
@@ -110,6 +120,13 @@ fn stopped(stops: Option<[Vector2<f64>; 2]>, d: &Vector2<f64>) -> (bool, [Vector
     let Some([right, left]) = stops else { return (false, [*d; 2]) };
     let other_way = d.dot(&right) < 0.0 || d.dot(&left) < 0.0;
     (other_way, [if d.perp(&right) > 0.0 { *d } else { right }, if left.perp(d) > 0.0 { *d } else { left }])
+}
+
+/// `largest` with the angle of attack `alpha` [deg] of a cycle in it.
+fn loaded(largest: [Option<[f64; 2]>; 2], c: &Cycle, alpha: f64) -> [Option<[f64; 2]>; 2] {
+    let here = usize::from(c.mach >= SPLIT);
+    let larger = c.dynamic_pressure > ENOUGH_PRESSURE && largest[here].is_none_or(|[a, _]| alpha > a);
+    std::array::from_fn(|k| if larger && k == here { Some([alpha, c.mach]) } else { largest[k] })
 }
 
 pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
@@ -123,6 +140,7 @@ pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
         trim_mach: if share > o.trim_share { c.mach } else { o.trim_mach },
         exhausted_mach: o.exhausted_mach.or((share >= 1.0).then_some(c.mach)),
         deflection_share: o.deflection_share.max(c.deflection.norm() / l.deflection),
+        reach_share: o.reach_share.max((c.deflection.norm() + c.roll.abs()) / l.deflection),
         at_limit: o.at_limit + when(at_limit, l.period),
         stops: if at_limit && !o.both_stops { Some(stops) } else { o.stops },
         both_stops: o.both_stops || other_way,
@@ -130,6 +148,7 @@ pub fn add(o: Outcome, c: &Cycle, l: &Limits) -> Outcome {
         last_deflection: Some(c.deflection),
         largest_q_alpha: o.largest_q_alpha.max(c.dynamic_pressure * alpha),
         largest_alpha: o.largest_alpha.max(alpha),
+        loaded_alpha: loaded(o.loaded_alpha, c, alpha),
         wide_time: o.wide_time + when(c.region == Region::Wide, l.period),
         wide_alpha: o.wide_alpha.max(when(c.region == Region::Wide, alpha)),
         slow_share: o.slow_share.max(when(c.region == Region::Slow, c.aero_share)),

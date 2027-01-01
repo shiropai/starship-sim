@@ -14,6 +14,8 @@ inputs:
   actuator_units: "Hz, 1, deg/s"
   command_rate_limit: { value: 1.0, unit: deg/s, status: analog, from: "Saturn V, Boeing D5-15706-4 (SA-504), table 5-I, page 5-4: roll, pitch and yaw 1.0 deg/sec each; here on the whole turning rate of the axis, which is stricter. Section 4.1.12, page 4-7, says so of the IGM commands; the same value before the IGM is an inference (ruling 148)" }
   command_acceleration_limit: { value: 1.14, unit: deg/s^2, status: derived, from: "ruling 148, section 3: a = 2.5 deg/s × e × 1.445 rad/s / 8.593, so that a step of it asks the engines for no more than half the rate limit of the slow actuator, 5 deg/s" }
+  compensation_time: { value: 1.0, unit: s, status: analog, from: "Rundqwist et al. (Saab), US patent 5,528,119, time constant of the feedback filter: 1.0 s for 1 to 10 rad/s, where the frequency of this control, 1.45 rad/s, lies; made for unstable aircraft (ruling 154)" }
+  compensation_gain: { value: 7.5, unit: "1", status: analog, from: "same patent: preferably 5 to 10; the middle is this project's choice, both ends are flown as well (ruling 154)" }
   thrust_direction_error: { value: 0.1, unit: deg, status: analog, from: "Saturn V AS-511 S-IC, NTRS 19730025090, section 10.2; one flight, not a statistical limit" }
   driving_moment_by_arm: { value: [14.7, 7.3], unit: "1", status: analog, from: "docs/findings/C107_2e_damping_method.md, section 6: pitch, yaw, with the squared distance from the centre of mass to the base" }
   driving_moment_by_length: { value: [2.93, 1.44], unit: "1", status: analog, from: "same table, with the squared length of the vehicle" }
