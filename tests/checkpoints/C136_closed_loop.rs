@@ -1855,6 +1855,6 @@ fn where_the_five_flights_have_no_cp_max() {
         });
         println!("{out}");
     };
-    std::thread::scope(|s| [1871, 2030, 2051].map(|n| std::thread::Builder::new().name(n.to_string()).spawn_scoped(s, move || look(n)).unwrap()).map(|t| t.join().unwrap()));
+    std::thread::scope(|s| [1871, 2051].map(|n| std::thread::Builder::new().name(n.to_string()).spawn_scoped(s, move || look(n)).unwrap()).map(|t| t.join().unwrap()));
     panic!("printed above");
 }

@@ -752,6 +752,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             let pose = m.try_order(trimmed.unwrap_or(ship.pose), t, sigma)?;
             let found = planner.try_times(From { state: &ship.s, pose, t, sigma, free }, plan, &times)?;
             plan = found.plan.unwrap_or(plan);
+            println!("CYC {:?} {bank:.3} {by} {t} h {:?} v {:?} side {side} free {free:?} times {:?} left {} cross {:?} end {:?}", std::thread::current().name(), ellipsoid_height(&ship.s.r), ship.s.v.norm(), found.times, plan.left, self.corridor.crossrange(&found.flown.flip.state.r), found.flown.flip.time);
             let ordered = m.try_plan_angle(&ship.s, pose, t, GUIDANCE_PERIOD, &turns(&found.times, sigma))?;
             let (turn, later) = cycle(&found.times, t + GUIDANCE_PERIOD);
             times = later;
@@ -954,7 +955,6 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, self.learning.used(learned))?,
             };
             memory = next;
-            println!("CYC {:?} {t0} h {:?} v {:?} seen {:?} believed {believed} learned {learned:?} order {order:?} bank {:?} times {:?} free {:?} trim {:?} reserve {:?}", std::thread::current().name(), ellipsoid_height(&s.r), s.v.norm(), (seen.r - s.r).norm(), memory.bank, memory.times, memory.free, memory.trim, memory.reserve);
             given.push(Given { order, ordered, error });
             let mut knots = vec![here];
             if let Some((state, t)) = self.try_cycle(&mut ship, t0, &Given { order, ordered, error }, self.steps, &mut knots, watch)? {
