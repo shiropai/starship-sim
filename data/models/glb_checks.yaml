@@ -19,15 +19,40 @@ files:
     height_from: ship.height
   web/public/models/raptor3_sl_cad.glb:
     height_from: raptor3.height
-  # C122, first part (exterior; which sizes are real: data/models/engine_exterior.yaml)
+  # C122 (exterior; which sizes are real: data/models/engine_exterior.yaml). Thin parts are
+  # left out of the coarser levels; the limits on triangles are in C122_engine_exterior.test.ts.
   web/public/models/raptor3_exterior.glb:
     height_from: raptor3.height
-    nodes: [raptor3, nozzle, chamber, powerhead, mount_block]
-    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 4 }
+    nodes: [raptor3, nozzle, chamber, powerhead, side_unit, pipe, mount_block, manifolds, lugs]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 8 }
+  web/public/models/raptor3_exterior_lod0.glb:
+    height_from: raptor3.height
+    nodes: [raptor3, nozzle, chamber, powerhead, side_unit, pipe, mount_block, manifolds, lugs]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 8 }
+  web/public/models/raptor3_exterior_lod1.glb:
+    height_from: raptor3.height
+    nodes: [raptor3, nozzle, chamber, powerhead, side_unit, pipe, mount_block, manifolds, lugs]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 8 }
+  web/public/models/raptor3_exterior_lod2.glb:
+    height_from: raptor3.height
+    nodes: [raptor3, nozzle, chamber, powerhead, side_unit, pipe, mount_block, lugs]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 7 }
   web/public/models/rvac3_exterior.glb:
     height_from: rvac3.height
-    nodes: [rvac3, nozzle, chamber, powerhead, mount_block]
-    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 4 }
+    nodes: [rvac3, nozzle, chamber, powerhead, side_unit, pipe, mount_block, manifolds, stiffeners]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 8 }
+  web/public/models/rvac3_exterior_lod0.glb:
+    height_from: rvac3.height
+    nodes: [rvac3, nozzle, chamber, powerhead, side_unit, pipe, mount_block, manifolds, stiffeners]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 8 }
+  web/public/models/rvac3_exterior_lod1.glb:
+    height_from: rvac3.height
+    nodes: [rvac3, nozzle, chamber, powerhead, side_unit, pipe, mount_block, manifolds, stiffeners]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 8 }
+  web/public/models/rvac3_exterior_lod2.glb:
+    height_from: rvac3.height
+    nodes: [rvac3, nozzle, chamber, powerhead, side_unit, pipe, mount_block]
+    require: { uv_in_unit_range: true, tangents: true, non_manifold_edges: 0, draw_calls: 6 }
   web/public/models/tower_cad.glb:
     # Ruling 23 / code review 19: the sourced 469 ft (142.9512 m, OE/AAA) excludes
     # the 10 ft (3.048 m) lightning rod on top (vehicle.yaml note); the model has it.

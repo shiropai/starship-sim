@@ -81,7 +81,7 @@ describe('C64 shared materials', () => {
     it(`are the only ones in the ${name} model, and every part says what it rests on`, () => {
       const g = parseGlb(new Uint8Array(readFileSync(root(`web/public/models/${name}_exterior.glb`)))).json as Glb;
       const parts = g.nodes.filter((n) => n.mesh !== undefined);
-      expect(parts.map((n) => n.name).sort()).toEqual(Object.keys(engine.nodes).sort());
+      expect(parts.map((n) => n.name).sort()).toEqual(Object.keys(engine.nodes).filter((n) => engine.nodes[n].engines?.includes(name) ?? true).sort());
       for (const n of parts) expect(n.extras).toEqual({ basis: engine.nodes[n.name].basis, note: engine.nodes[n.name].note });
       expect(parts.flatMap((n) => nodeFaults(n.name, n.extras))).toEqual([]);
       expect(glbMaterialFaults(g)).toEqual([]);

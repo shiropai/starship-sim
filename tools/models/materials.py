@@ -19,17 +19,18 @@ def load(path):
         return yaml.safe_load(f)
 
 
+def values(name):
+    """Colour, metalness, roughness and labels of a shared material."""
+    shared = load(ROOT / "data/models/materials.yaml")
+    m = shared["materials"][name]
+    colours = load(ROOT / "data/reference/materials/sources.yaml")["colours"]
+    color = colours[m["color"]["from"]]["rgb"] if "from" in m["color"] else m["color"]["rgb"]
+    extras = {"color_basis": m["basis"], "color_label": shared["labels"][m["basis"]], "roughness_basis": "schematic", "note": m["note"]}
+    return {"color": color, "metallic": m["metallic"], "roughness": m["roughness"], "extras": extras}
+
+
 def main():
     spec, out = sys.argv[1:3]
-    shared = load(ROOT / "data/models/materials.yaml")
-    colours = load(ROOT / "data/reference/materials/sources.yaml")["colours"]
-
-    def values(name):
-        m = shared["materials"][name]
-        color = colours[m["color"]["from"]]["rgb"] if "from" in m["color"] else m["color"]["rgb"]
-        extras = {"color_basis": m["basis"], "color_label": shared["labels"][m["basis"]], "roughness_basis": "schematic", "note": m["note"]}
-        return {"color": color, "metallic": m["metallic"], "roughness": m["roughness"], "extras": extras}
-
     nodes = {n: {"material": v["material"], "extras": {"basis": v["basis"], "note": v["note"]}} for n, v in load(spec)["nodes"].items()}
     used = sorted({v["material"] for v in nodes.values()})
     Path(out).write_text(json.dumps({"nodes": nodes, "materials": {n: values(n) for n in used}}, ensure_ascii=False, indent=1) + "\n")

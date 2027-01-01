@@ -175,7 +175,7 @@ describe('guard on protected files', () => {
     const ci = readFileSync(fileURLToPath(new URL('../../.github/workflows/ci.yml', import.meta.url)), 'utf8');
     const used = [...new Set(ci.match(/tools\/[\w/]+\.(py|mjs)/g))];
     // These only build a model; compare_json.py, compare_glb.mjs and validate.mjs judge it.
-    const builders = [...['super_heavy', 'ship', 'raptor', 'tower', 'raptor_exterior', 'materials'].map((m) => `tools/models/${m}.py`), 'tools/blender/finish.py'];
+    const builders = ['super_heavy', 'ship', 'raptor', 'tower', 'raptor_exterior'].map((m) => `tools/models/${m}.py`);
     expect(used.filter((p) => !isProtected(p)).sort()).toEqual(builders.sort());
     for (const p of ['vite.config.ts', 'package-lock.json', 'Cargo.lock', 'core/Cargo.lock']) expect(isProtected(p), p).toBe(true);
   });
