@@ -1,5 +1,8 @@
 # The linear margins and the sampled check of C111 again, for the gains chosen in run
 # 52779434002 only, on the path with the limits on the command (ruling 148, section 6).
+# Now for 12.5, 14.9 and 19.9 deg, which flights with gusts reach up to Mach 0.4 (ruling
+# 153, section 4): only these angles, and only up to that Mach number. The other angles
+# were looked at in run 53099995919.
 # A push to the branch c111-margins starts it, on exactly the pushed commit. The gate
 # (docs/decisions/0010-automatic-checks.md) stops everything until the CI of that commit
 # is green. It chooses nothing: no other cell is looked at.
@@ -25,6 +28,7 @@ env:
   # Frequency [Hz] and damping; the moments are 1 s apart.
   C111_GIVEN: "0.23,1"
   C111_EVERY: 1
+  C111_MORE_ANGLES: "12.5,14.9,19.9"
   RUN: cargo test --release --manifest-path core/Cargo.toml --test C111_gains_run -- --ignored --exact a_step_of_the_search --nocapture
 
 jobs:

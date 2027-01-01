@@ -23,7 +23,10 @@
 //!     changes its side, which is our choice of the worst; on both sides of that
 //!     angle, for both signs, the slopes are those of the table with one side kept,
 //!     within 1e-6. The first formal run (52640685314) gave every cell the score 0 at
-//!     one such place.
+//!     one such place;
+//!  7. ruling 153, section 4: with angles beyond 10 deg only these are looked at, at every
+//!     moment up to Mach 0.4 and at no other, and at 12.5, 14.9 and 19.9 deg every one of
+//!     the 96 ends has a model there in both planes.
 //! NOT covered: margins of Starship.
 
 #[path = "../support/ascent_cases.rs"]
@@ -266,6 +269,27 @@ fn everything_of_starship_is_listed() {
     assert_eq!(corners.len(), 8);
 }
 
+/// Places only. No margin is computed.
+#[test]
+fn steep_angles_are_looked_at_up_to_mach_0_4_only() {
+    let steep = [12.5, 14.9, 19.9];
+    let (whole, all) = (Combinations::try_load(1.0, &[]).unwrap(), Combinations::try_load(1.0, &steep).unwrap());
+    assert_eq!((all.total(), all.angles(0), all.angles(all.count())), (whole.total(), steep.len(), 1));
+    for bits in [0, 2, 4, 6] {
+        let (c, times) = (all.at(bits), all.times(bits));
+        let slow = whole.moments(&c).iter().filter(|m| m.mach <= 0.4).count();
+        assert!(slow > 20 && slow == times.len() && slow < whole.moments(&c).len(), "{slow}");
+        assert!(all.moments(&c).iter().all(|m| !m.after) && all.moments(&c)[slow - 1].mach > 0.38);
+        println!("{slow} of {} moments, to {} s", whole.moments(&c).len(), times[slow - 1].0);
+    }
+    for member in (0..all.count() >> 9).flat_map(|e| [0usize, 256].map(|plane| e << 9 | plane)) {
+        let (mut open, c) = (all.try_open(member).unwrap(), all.at(member));
+        for (m, a) in (0..all.moments(&c).len()).flat_map(|m| (0..steep.len()).map(move |a| (m, a))) {
+            assert_eq!(open(m, a).unwrap_or_else(|e| panic!("{c:?}, moment {m}, {} deg: {e:?}", steep[a])).len(), LOOKS);
+        }
+    }
+}
+
 /// Slopes only. No margin is computed.
 #[test]
 fn a_slope_keeps_one_side_of_the_offset() {
@@ -498,7 +522,8 @@ fn a_cell_that_was_chosen_before_is_checked_alone() {
 /// One step of the formal run. C111_STEP: few, whole, join, check or verdict;
 /// C111_COMMIT, C111_SHARE, C111_SHARES, C111_EVERY [s], C111_IN (a directory),
 /// C111_STATE, C111_OUT (`join` writes C111_OUT.choice too); C111_MORE_ANGLES
-/// [deg], apart by commas, when a flight in time has gone past 10 deg; C111_GIVEN, frequency
+/// [deg], apart by commas, when a flight in time has gone past 10 deg: then only these, up
+/// to Mach 0.4 (ruling 153, section 4); C111_GIVEN, frequency
 /// [Hz] and damping of a cell of the grid, for `check` and `verdict` of it alone.
 #[test]
 #[ignore = "formal run: margins of Starship"]
@@ -509,7 +534,7 @@ fn a_step_of_the_search() {
     assert!(commit.len() == 40 && commit.bytes().all(|b| b.is_ascii_hexdigit()), "C111_COMMIT: the whole hash");
     assert!(every == 1 || every == 2, "C111_EVERY is 1 or 2");
     let more_angles: Vec<f64> = std::env::var("C111_MORE_ANGLES").unwrap_or_default().split(',').filter(|a| !a.is_empty()).map(|a| a.parse().unwrap()).collect();
-    assert!(more_angles.len() <= 3 && more_angles.iter().all(|a| (10.0..15.0).contains(a)), "C111_MORE_ANGLES: at most three from 10 to 15");
+    assert!(more_angles.len() <= 3 && more_angles.iter().all(|a| (10.0..20.0).contains(a)), "C111_MORE_ANGLES: at most three from 10 to 20");
     let files = if ["join", "verdict"].contains(&step.as_str()) {
         let mut names: Vec<_> = std::fs::read_dir(env("C111_IN")).unwrap().map(|f| f.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "jsonl")).collect();
         names.sort();

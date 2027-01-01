@@ -29,6 +29,9 @@ use starship_core::mission::programme::ThrottleLaw;
 pub const ANGLES: [f64; 5] = [0.0, 4.9, 5.1, 9.9, 10.1];
 /// Below this Mach number the tables of `slow` are read.
 const TABLES_CHANGE: f64 = 0.3;
+/// Angles beyond 10 deg are looked at up to this Mach number only (ruling 153, section 4):
+/// there the tables reach 20 deg, and no flight with gusts has gone past 10 deg above it.
+pub const STEEP_BELOW: f64 = 0.4;
 /// Step of the path [s]; moments are taken at whole steps.
 const PATH_STEP: f64 = 0.1;
 
@@ -147,9 +150,10 @@ impl Combinations {
         if self.is_nominal(i) { Combination { ends: 0, bits: NOMINAL[i - self.count()] } } else { self.at(i) }
     }
 
-    /// `every` [s]: distance of the moments; `more` [deg]: angles beyond 10 deg that a
-    /// flight in time has reached.
-    pub fn try_load(every: f64, more: &[f64]) -> Result<Self, &'static str> {
+    /// `every` [s]: distance of the moments; `steep` [deg]: angles beyond 10 deg that a
+    /// flight in time has reached. With them only they are looked at, and only up to
+    /// `STEEP_BELOW`; without them `ANGLES` on the whole path.
+    pub fn try_load(every: f64, steep: &[f64]) -> Result<Self, &'static str> {
         let (inputs, ends) = (Inputs::load(), Ends::all());
         let propellant = masses(None).booster_propellant;
         let first = Case { ends: ends[0], driven: false, fast_actuator: false, heavy_swing: false, throttle: hold(), mass: MassCase::LowLeast, ship_dry: ship_dry_range()[0], offset_sign: 1.0 };
@@ -160,9 +164,12 @@ impl Combinations {
                 let case = Case { throttle: if full { ThrottleLaw::Full } else { hold() }, ship_dry, ..first };
                 let setup = inputs.setup(&case, still_environment(DAY), azimuth(&pad2()), Vec::new(), turns[i][j], ANY_LAW);
                 paths[i][j].1 = try_moments(&setup, propellant, &mach_nodes(&setup), every).map_err(|_| "no moments")?;
+                if !steep.is_empty() {
+                    paths[i][j].1.retain(|m| m.mach <= STEEP_BELOW);
+                }
             }
         }
-        let angles = ANGLES.iter().chain(more).copied().collect();
+        let angles = if steep.is_empty() { ANGLES.to_vec() } else { steep.to_vec() };
         Ok(Self { inputs, ends, paths, propellant, angles })
     }
 
