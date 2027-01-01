@@ -38,6 +38,7 @@ use ascent_formal_plan::Formal;
 use ascent_made_up_plan::MadeUp;
 use ascent_rows::{passed, score, share_of, try_held_side, try_rows, Plan};
 use ascent_wind::Wind;
+use starship_core::mission::attitude_flight::{AttitudeFlight, Reference};
 
 /// Stage 1: no wind, and the day of Flight 7.
 const WINDS: [Wind; 1] = [Wind::Day(ascent_turns::DAY)];
@@ -163,4 +164,66 @@ fn write_the_held_sides() {
         flown.map(|f| serde_json::json!({ "largest": name, "flight": f }))
     }).collect();
     std::fs::File::create_new(text("C111_OUT")).and_then(|f| serde_json::to_writer_pretty(f, &out).map_err(Into::into)).unwrap();
+}
+
+/// As it was; without the rate limit of the actuators; or told to stand upright all the
+/// way, so that the command has no step at the start of the turn.
+#[derive(Clone, Copy)]
+enum How {
+    AsFlown,
+    NoRateLimit,
+    NoTip,
+}
+
+/// What one flight does at the rate limit of the engines' actuators.
+fn at_the_rate_limit(plan: &Formal, row: &serde_json::Value, how: How) -> serde_json::Value {
+    let base = row["base"].as_u64().unwrap() as usize;
+    let wind = if row["gust_base_m"].is_null() { Wind::None } else { WINDS[0] };
+    let bottom = row["gust_base_m"].as_f64();
+    let towards = plan.airs().towards(wind, bottom.unwrap_or(0.0));
+    let gusts = bottom.map(|b| ascent_wind::gust(b, row["thickness_m"].as_f64().unwrap(), booster_stage::ground_height(), towards)).into_iter().collect();
+    let mut setup = plan.setup(base, wind, towards, gusts, row["tail"].as_bool().unwrap());
+    match how {
+        How::AsFlown => {}
+        How::NoRateLimit => setup.truth.gimbal.actuator.rate_limit = NO_RATE_LIMIT,
+        How::NoTip => setup.reference = Reference::GravityTurn { time: f64::MAX, angle: 0.0 },
+    }
+    let (most, limits) = (setup.truth.gimbal.actuator.rate_limit * setup.law.period, plan.limits(&setup));
+    let mut flight = AttitudeFlight::try_new(setup, plan.propellant(base)).unwrap();
+    let (mut before, mut first, mut time, mut alpha, mut o) = (None, None, 0.0, 0.0_f64, ascent_outcome::blank());
+    while let Some(c) = flight.try_cycle_step().unwrap() {
+        if before.is_some_and(|b: nalgebra::Vector2<f64>| (c.deflection - b).amax() > NEAR_LIMIT * most) {
+            first = first.or(Some(c.t));
+            time += limits.period;
+        }
+        before = Some(c.deflection);
+        alpha = if c.dynamic_pressure > ENOUGH_PRESSURE { alpha.max(c.alpha.norm()) } else { alpha };
+        o = ascent_outcome::add(o, &c, &limits);
+    }
+    let ended = ascent_outcome::Outcome { ending: flight.ending(), ..o };
+    serde_json::json!({ "ending": format!("{:?}", flight.ending()), "end_s": flight.time(), "trim_share": ended.trim_share, "first_at_rate_limit_s": first, "at_rate_limit_s": time, "largest_alpha_above_1kpa_deg": alpha })
+}
+
+/// Share of the largest change of a cycle from which the actuator counts as at its rate
+/// limit, dynamic pressure [Pa] from which an angle of attack is listed, and a rate
+/// limit [rad/s] that is never reached.
+const NEAR_LIMIT: f64 = 0.98;
+const ENOUGH_PRESSURE: f64 = 1000.0;
+const NO_RATE_LIMIT: f64 = 17.0;
+
+/// Diagnosis only, never a result: the flights of C111_ROWS (a list) in every way of
+/// `How`. C111_OUT: a new file.
+#[test]
+#[ignore]
+fn write_without_the_rate_limit() {
+    let text = |k: &str| std::env::var(k).unwrap_or_else(|_| panic!("{k} is not set"));
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&std::fs::read_to_string(text("C111_ROWS")).unwrap()).unwrap();
+    let out: Vec<serde_json::Value> = std::thread::scope(|s| {
+        let parts: Vec<_> = rows.chunks(rows.len().div_ceil(8)).map(|part| s.spawn(move || {
+            let plan = Formal::try_load().unwrap();
+            part.iter().map(|r| serde_json::json!({ "row": r, "as_flown": at_the_rate_limit(&plan, r, How::AsFlown), "without": at_the_rate_limit(&plan, r, How::NoRateLimit), "no_tip": at_the_rate_limit(&plan, r, How::NoTip) })).collect::<Vec<_>>()
+        })).collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+    });
+    std::fs::File::create_new(text("C111_OUT")).and_then(|f| serde_json::to_writer(f, &out).map_err(Into::into)).unwrap();
 }
