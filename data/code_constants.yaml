@@ -89,6 +89,32 @@ literals:
     "90.0": { count: 1, kind: numerical, why: "Last angle of attack [deg] of the stored tables of the Ship's body; beyond it (attitude error only) the coefficients of 90 deg are held [assumption] (C136 closed loop)" }
   core/src/gnc/entry_free.rs:
     "1e-6": { count: 1, kind: numerical, why: "Mach tolerance within which the change of the angle of attack has to end at its Mach number (C136 closed loop); a numerical limit of the search, not a physical value" }
+  core/src/gnc/closed/ahead.rs:
+    "2.0e6": { count: 1, kind: numerical, why: "Where the great circle is cut for the end of a flight, seen from the entry [m]; set by this project, no flight comes down behind it (ruling 155, section 5 item 1; C136 closed loop)" }
+    "15.0e6": { count: 1, kind: numerical, why: "The same cut seen from the Ship in flight [m]; set by this project (C136_place_method.md, section 14.3)" }
+    "1.0e6": { count: 1, kind: numerical, why: "Nearer to the cut than this [m] it is not known which side is meant and the guidance stops with an error (ruling 155)" }
+  core/src/gnc/closed/guidance.rs:
+    "0.05": { count: 1, kind: numerical, why: "A plan has settled when no reversal moves by more than this [s] (C136 closed loop, method section 3.1)" }
+    "0.1": { count: 1, kind: numerical, why: "Share of the allowed distance by which the other side of the trim has to end nearer; set by this project (ruling 146)" }
+  core/src/gnc/closed/nav.rs:
+    "0.4": { count: 2, kind: analog, ref: "Attitude error at the entry [deg], 3 sigma, of Orion EFT-1 (NTRS 20130003311, p. 2), and the same number as 1 sigma for the report only" }
+    "3.0": { count: 1, kind: math, why: "3 sigma to 1 sigma" }
+    "33.0": { count: 1, kind: analog, ref: "Begin of the GNSS blackout of Orion EFT-1 [s from the entry interface] (NTRS 20150001919, p. 7), as in C137" }
+    "187.0": { count: 1, kind: analog, ref: "Its end [s] (NTRS 20150001919, p. 7), as in C137" }
+    "21_300.0": { count: 1, kind: analog, ref: "Lowest end of the blackout of RAM C-I [m] (NASA TN D-5615, table IV)" }
+    "81_400.0": { count: 1, kind: analog, ref: "Highest beginning of it [m] (NASA TN D-5615, table IV)" }
+    "1e-6": { count: 1, kind: numerical, why: "Two times of a cycle are the same [s]" }
+    "180.0": { count: 1, kind: math, why: "Half a turn from rest to rest: sqrt(180 deg x limit) [deg/s]" }
+  core/src/gnc/closed/orders.rs:
+    "4.0": { count: 1, kind: numerical, why: "Largest ratio K of the plan of reversals, the example of NTRS 20160001182; set by this project (C136 part 1, method section 4)" }
+  core/src/gnc/closed/reserve.rs:
+    "5.0": { count: 1, kind: numerical, why: "Between two banks that the reserve looks at [deg]: the precision of the search (C136_reserve_and_trim_method.md, section 2)" }
+    "0.1": { count: 1, kind: numerical, why: "How fine the end of that search is [deg]" }
+    "90.0": { count: 1, kind: numerical, why: "Largest bank of the search [deg]: no lift up or down beyond it" }
+    "15.0": { count: 1, kind: numerical, why: "How long the bank stays while the coefficients are learned [s]: three times the 5 s of the filter of NTRS 20250010732, table 3 (ruling 134, section 2)" }
+  core/src/gnc/closed/trim.rs:
+    "3.0": { count: 1, kind: analog, ref: "Largest trim of the angle of attack [deg], that of the Space Shuttle (C136_reserve_and_trim_method.md, section 3.1); that the Ship can hold it is not shown" }
+    "0.01": { count: 1, kind: numerical, why: "How fine the search for the trim is [deg]; 3 deg carry up to 9.5 km, so this is 0.03 km" }
   core/src/gnc/entry_plan.rs:
     "20.0": { count: 1, kind: numerical, why: "Seconds between the trial times of a reversal when there is no earlier plan (C136 closed loop, method section 3.1); a step of the search, not a physical value" }
     "1e-3": { count: 1, kind: numerical, why: "A reversal time is found to this [s] (C136 closed loop, method section 3.1); a numerical limit of the search" }

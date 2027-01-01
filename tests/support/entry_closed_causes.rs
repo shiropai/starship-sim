@@ -5,7 +5,7 @@
 
 use super::entry_closed_batch::Listed;
 use super::entry_closed_cases::{Case, ClosedWorld, Errors};
-use super::entry_closed_flight::Rules;
+use starship_core::gnc::closed::rules::Rules;
 use super::entry_given::json as file;
 use serde_json::{json, Value};
 

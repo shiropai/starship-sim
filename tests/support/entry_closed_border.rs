@@ -5,7 +5,7 @@
 use super::entry_c50::{val, windward_sweep, yaml};
 use super::entry_closed_batch::{after_ruling_127, Listed};
 use super::entry_closed_cases::{tallied, Case, ClosedWorld, Record};
-use super::entry_closed_flight::{Measured, Seen, Watch};
+use starship_core::gnc::closed::flight::{Measured, Seen, Watch};
 use serde_json::{json, Value};
 use starship_core::gnc::entry3d::ellipsoid_height;
 use starship_core::gnc::entry_body::BACK_ABOVE;

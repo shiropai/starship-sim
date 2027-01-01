@@ -3,6 +3,7 @@
 pub mod ascent;
 mod c113_unchecked;
 pub mod check;
+pub mod closed;
 pub mod ekf;
 pub mod entry;
 pub mod entry3d;

@@ -1,16 +1,14 @@
-// Reserve for the table under Mach 5 that the guidance cannot know yet
-// (C136_reserve_and_trim_method.md, section 2; rulings 129 and 130, section 4).
-#![allow(dead_code)]
+//! Reserve for the table under Mach 5 that the guidance cannot know yet
+//! (C136_reserve_and_trim_method.md, section 2; rulings 129 and 130, section 4).
 
-use super::entry_closed_ahead::{try_ahead, ONWARD};
-use super::entry_closed_flight::try_onward;
+use super::ahead::{try_ahead, try_onward, ONWARD};
 use nalgebra::Vector3;
-use starship_core::check::InputError;
-use starship_core::gnc::entry3d::{FlipPoint, State3};
-use starship_core::gnc::entry_estimate::Learned;
-use starship_core::gnc::entry_free::Motion;
-use starship_core::gnc::entry_plan::turns;
-use starship_core::math::atan2;
+use crate::check::{self, InputError};
+use crate::gnc::entry3d::{FlipPoint, State3};
+use crate::gnc::entry_estimate::Learned;
+use crate::gnc::entry_free::Motion;
+use crate::gnc::entry_plan::turns;
+use crate::math::atan2;
 use std::rc::Rc;
 
 /// C_N and C_A under Mach 5, each at the lower (0) or the upper (1) end.
@@ -94,7 +92,7 @@ pub struct Log {
 }
 
 impl Log {
-    pub fn with(self, left: Left, short: bool, changed: bool) -> Self {
+    pub(super) fn with(self, left: Left, short: bool, changed: bool) -> Self {
         let below_zero = self.below_zero + u32::from(left.margin < 0.0);
         Self { short: self.short + u32::from(short), changed: self.changed + u32::from(changed), below_zero, first: self.first.or_else(|| Some(left.clone())), last: Some(left) }
     }
@@ -128,7 +126,7 @@ pub struct Clocks {
 }
 
 impl Clocks {
-    pub fn measured(since: Option<f64>, t: f64) -> bool {
+    pub(super) fn measured(since: Option<f64>, t: f64) -> bool {
         since.is_some_and(|x| t >= x + WAIT)
     }
 }
@@ -173,7 +171,7 @@ impl<T: Motion> Reserve<'_, T> {
 
     /// The same with the reversals `times` of the plan, while it waits and at 90 deg;
     /// at 0 deg there is nothing to reverse. The ends begin on the side of `sigma`.
-    pub fn try_left_with(&self, corners: &[T], from: &Start<T::Pose>) -> Result<Left, InputError> {
+    pub(super) fn try_left_with(&self, corners: &[T], from: &Start<T::Pose>) -> Result<Left, InputError> {
         let s = from.s;
         let onward = try_onward(s)?;
         let target = try_ahead(&onward, &self.target, ONWARD)?;
@@ -217,6 +215,8 @@ fn try_wait<'s, T: Motion>(m: &T, from: &Start<'s, T::Pose>) -> Result<(State3, 
 /// Bank [rad] nearest to `own` that leaves enough, `own` itself leaving too little;
 /// where none does, the one that leaves the most (`most`: always that one). `left` gives the margin of a bank.
 pub fn try_bank(own: f64, grid: f64, most: bool, left: &dyn Fn(f64) -> Result<f64, InputError>) -> Result<f64, InputError> {
+    check::finite("bank", own)?;
+    check::positive("grid", grid)?;
     let own = own.to_degrees();
     let at = |deg: f64| left(deg.to_radians());
     let whole = (0..=(MOST_BANK / grid).round() as u32).map(|i| f64::from(i) * grid);

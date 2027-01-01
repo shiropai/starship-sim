@@ -46,8 +46,6 @@ mod entry_aero;
 mod entry_atm;
 #[path = "../support/entry_c50.rs"]
 mod entry_c50;
-#[path = "../support/entry_closed_ahead.rs"]
-mod entry_closed_ahead;
 #[path = "../support/entry_closed_batch.rs"]
 mod entry_closed_batch;
 #[path = "../support/entry_closed_border.rs"]
@@ -56,18 +54,14 @@ mod entry_closed_border;
 mod entry_closed_cases;
 #[path = "../support/entry_closed_causes.rs"]
 mod entry_closed_causes;
-#[path = "../support/entry_closed_flight.rs"]
-mod entry_closed_flight;
+#[path = "../support/entry_closed_judge.rs"]
+mod entry_closed_judge;
 #[path = "../support/entry_closed_moment.rs"]
 mod entry_closed_moment;
 #[path = "../support/entry_closed_past.rs"]
 mod entry_closed_past;
-#[path = "../support/entry_closed_reserve.rs"]
-mod entry_closed_reserve;
 #[path = "../support/entry_closed_same.rs"]
 mod entry_closed_same;
-#[path = "../support/entry_closed_trim.rs"]
-mod entry_closed_trim;
 #[path = "../support/entry_closed_nav.rs"]
 mod entry_closed_nav;
 #[path = "../support/entry_given.rs"]
@@ -81,15 +75,19 @@ mod entry_given_moment;
 
 use entry_c50::{ENV, GUIDANCE_PERIOD};
 use entry_closed_cases::{by_angle, by_mach, Case, ClosedWorld, Density, Errors, FILTER, FILTERED, JUDGED, LIMITS, PLANNING};
-use entry_closed_ahead::{beyond, nearer_first, try_ahead, AROUND, END, ONWARD};
+use entry_closed_judge::{Begin, Judge};
 use entry_closed_past::{try_error, Past};
-use entry_closed_flight::{try_onward, Begin, Arrival, Draws, Drift, Goal, Last, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch, LAST};
-use entry_closed_nav::{angles_of, body_axes, fastest, Knot, Navigation, Navigator, Outage};
 use entry_closed_moment::{rates, turning_moment};
-use entry_given_flight::{Lateral, Version, MOST_RATIO, STEPS};
+use entry_given_flight::Version;
 use nalgebra::{Matrix3, Rotation3, Vector3};
 use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
+use starship_core::gnc::closed::ahead::{beyond, nearer_first, try_ahead, try_onward, AROUND, END, ONWARD};
+use starship_core::gnc::closed::flight::{Arrival, Given, Goal, Measured, Mission, Seen, Watch};
+use starship_core::gnc::closed::nav::{self, angles_of, body_axes, fastest, Knot, Navigation, Navigator, Outage};
+use starship_core::gnc::closed::orders::{Lateral, Order, MOST_RATIO};
+use starship_core::gnc::closed::rules::{Draws, Drift, Last, Learning, Planning, Rules, Sensors, LAST};
+use starship_core::gnc::closed::{reserve, trim, STEPS};
 use starship_core::gnc::entry3d::{ellipsoid_height, FlipPoint, State3};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Programme, Reading as Table, Shape};
 use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Reading};
@@ -572,7 +570,7 @@ fn the_filter_follows_the_flight() {
                 scope.spawn(|| loop {
                     let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                     if i >= RUNS { return }
-                    let one = path.run(&Navigation { unit: unit.times(size), attitude: size * entry_closed_nav::ATTITUDE, outage, fastest: fastest(JUDGED) }, 7_000 + i);
+                    let one = path.run(&Navigation { unit: unit.times(size), attitude: size * nav::ATTITUDE, outage, fastest: fastest(JUDGED) }, 7_000 + i);
                     all.lock().unwrap().push(one);
                 });
             }
@@ -880,7 +878,7 @@ fn the_places_that_change_stay_in_the_table() {
 /// Check 6: the trim stays on its side, also over a 0, unless the other one is clearly better.
 #[test]
 fn the_trim_stays_on_its_side() {
-    use entry_closed_trim::{try_staying, Stay, MOST};
+    use trim::{try_staying, Stay, MOST};
     // the end at 90 deg of bank lies `far` past the target; each side brings it nearer by its own share
     let from = |last: f64, side: f64, [minus, plus]: [f64; 2], far: f64| {
         let past = |by: f64, bank: f64| Ok(if bank == 0.0 { 900.0 } else { far - if by < 0.0 { -by / MOST * minus } else { by / MOST * plus } });
@@ -896,7 +894,7 @@ fn the_trim_stays_on_its_side() {
     // no side yet: the free choice; the target between the ends: none at all
     assert_eq!([from(0.0, 0.0, [45.0, 20.0], 80.0), from(0.0, 1.0, [20.0, 20.0], -10.0)], [-MOST, 0.0]);
     // +3, 0, -3 in the log is one change
-    let log = [3.0, 0.0, 3.0, 0.0, -3.0, 0.0].iter().fold(entry_closed_trim::Log::default(), |l, by| l.with(*by));
+    let log = [3.0, 0.0, 3.0, 0.0, -3.0, 0.0].iter().fold(trim::Log::default(), |l, by| l.with(*by));
     assert_eq!((log.side, log.changes, log.cycles), (-1.0, 1, 3));
 }
 
@@ -1223,10 +1221,10 @@ fn all_development_flights() {
 #[test]
 fn the_reserve_finds_the_nearest_bank_or_the_best() {
     let spans = [[-10.0, 30.0], [-5.0, 40.0], [-20.0, 8.0], [-7.0, 9.0]];
-    assert_eq!(entry_closed_reserve::margin(&spans), 5.0);
-    assert_eq!(entry_closed_reserve::margin(&spans.map(|[a, b]| [a + 6.0, b + 6.0])), -1.0);
+    assert_eq!(reserve::margin(&spans), 5.0);
+    assert_eq!(reserve::margin(&spans.map(|[a, b]| [a + 6.0, b + 6.0])), -1.0);
     let find = |own: f64, grid: f64, left: &dyn Fn(f64) -> f64| {
-        entry_closed_reserve::try_bank(own.to_radians(), grid, false, &|b| Ok(left(b.to_degrees()))).unwrap().to_degrees()
+        reserve::try_bank(own.to_radians(), grid, false, &|b| Ok(left(b.to_degrees()))).unwrap().to_degrees()
     };
     // enough from 20.33 to 40.66 deg
     let hill = |b: f64| (b - 20.33).min(40.66 - b);
@@ -1253,7 +1251,7 @@ fn the_reserve_finds_the_nearest_bank_or_the_best() {
 #[test]
 fn the_trim_brings_the_nearer_end_to_the_target() {
     // 90 deg of bank ends 10 km short of 0; a degree less carries 1 km farther
-    let from = |last: f64, target: f64| entry_closed_trim::try_by(last, &|by, bank| Ok(100.0 - by - 10.0 * bank / core::f64::consts::FRAC_PI_2 - target)).unwrap();
+    let from = |last: f64, target: f64| trim::try_by(last, &|by, bank| Ok(100.0 - by - 10.0 * bank / core::f64::consts::FRAC_PI_2 - target)).unwrap();
     let find = |target: f64| from(0.0, target);
     // the last trim stays while the target is between its ends (ruling 135, section 3)
     assert_eq!([from(-2.0, 95.0), from(-2.0, 101.5), from(3.0, 95.0)], [-2.0, -2.0, 3.0]);
@@ -1495,6 +1493,31 @@ fn the_flights_that_must_stay_the_same() {
     assert_eq!(keys.len(), all.len());
 }
 
+/// Spec §5: a number that is none is refused by every part that flies or plans; what only
+/// keeps a number keeps it for all to see.
+#[test]
+fn the_parts_of_the_closed_loop_refuse_what_is_no_number() {
+    let c = Case { errors: FILTERED, rules: LAST, ..world().development()[0].clone() };
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        world().with_mission(&c, |m| {
+            let (truth, r, n) = (&m.truth, m.reserve.as_ref().unwrap(), m.navigation.as_ref().unwrap());
+            assert!(m.try_ship(bad).is_err() && m.try_steady(truth, bad, 1e3).is_err(), "{bad}");
+            let pose = truth.try_start(&m.start, 0.5).unwrap();
+            let given = Given { order: Order { before: 0.5, turn: None }, ordered: pose, error: AttitudeError::default(), speed: 7e3 };
+            assert!(m.try_cycle(&mut m.try_ship(0.5).unwrap(), bad, &given, STEPS, &mut Vec::new(), &mut ()).is_err(), "{bad}");
+            let wrong = AttitudeError { alpha: bad, bank: 0.0 };
+            assert!(m.try_cycle(&mut m.try_ship(0.5).unwrap(), 0.0, &Given { error: wrong, ..given }, STEPS, &mut Vec::new(), &mut ()).is_err(), "{bad}");
+            assert!(r.try_left(std::slice::from_ref(truth), 1.0, (bad, &m.start, pose)).is_err(), "{bad}");
+            let knot = Knot { t: bad, state: m.start, alpha: 62.5, bank: 0.5 };
+            assert!(Navigator::try_new(n, &knot, 1).is_err(), "{bad}");
+        }).unwrap();
+        assert!(world().with_mission(&Case { mass: bad, ..c.clone() }, |m| m.try_first(&m.truth).is_err()).unwrap(), "{bad}");
+        assert!(reserve::try_bank(bad, reserve::GRID, false, &|_| Ok(1.0)).is_err() && reserve::try_bank(0.5, bad, false, &|_| Ok(1.0)).is_err(), "{bad}");
+        let wrong = Correction { normal: bad, ..Correction::NONE };
+        assert!(!Learned::NONE.with(true, wrong).above.normal.is_finite() && !trim::Log::default().with(bad).last.is_finite(), "{bad}");
+    }
+}
+
 #[test]
 fn the_batches_are_those_of_ruling_122() {
     let (w, all) = (world(), entry_closed_batch::development(world()));
@@ -1719,7 +1742,7 @@ fn the_common_range_from_the_change_is_that_of_the_ruling() {
     let all = world().development();
     let table = [((38.0, 62.5), [1.9, 6.9]), ((64.0, 62.5), [3.6, 6.9]), ((38.0, 90.0), [-4.2, -1.5]), ((64.0, 90.0), [-2.3, -1.4])];
     let mut off = Vec::new();
-    let truths = [[0.5, 0.5]].into_iter().chain(entry_closed_reserve::CORNERS);
+    let truths = [[0.5, 0.5]].into_iter().chain(reserve::CORNERS);
     let truths: Vec<[f64; 2]> = truths.collect();
     for ((first, belly), expected) in table {
         let of: Vec<Case> = (0..100).map(|i| all[2 * i].clone()).filter(|c| (c.angles.first, c.angles.belly, c.angles.belly_below) == (first, belly, 1.2)).collect();
@@ -1744,7 +1767,7 @@ fn the_common_range_from_the_change_is_that_of_the_ruling() {
 /// without that part, bit for bit; with it the part changes the same flight.
 #[test]
 fn a_part_of_the_reserve_with_nothing_to_do_changes_nothing() {
-    use entry_closed_reserve::Parts;
+    use reserve::Parts;
     let none = Parts::default();
     let fly = |c: &Case, parts: Parts| {
         let a = world().try_fly(&Case { rules: Rules::Partly(parts), ..c.clone() }, &mut ()).unwrap();
@@ -1768,7 +1791,7 @@ fn a_part_of_the_reserve_with_nothing_to_do_changes_nothing() {
 fn enough_left_in_every_cycle_arrives_along() {
     let number = |name: &str| from_environment(name).parse::<usize>().unwrap();
     let (part, parts) = (number("C136_PART"), number("C136_PARTS"));
-    let ends = entry_closed_reserve::CORNERS;
+    let ends = reserve::CORNERS;
     let truths: Vec<Place> = ends.iter().flat_map(|above| ends.iter().map(move |below| Place { above: *above, below: *below })).collect();
     let all: Vec<Case> = ten().iter().flat_map(|c| truths.iter().map(move |truth| Case { truth: *truth, errors: Errors::None, rules: Rules::Ruling135, ..c.clone() })).collect();
     let cases: Vec<Case> = all.into_iter().enumerate().filter(|(i, _)| i % parts == part).map(|(_, c)| c).collect();
