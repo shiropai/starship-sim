@@ -183,11 +183,10 @@ export function inspectGlb(bytes) {
   };
 }
 
-/** What every drawn primitive holds: [name of its node, {attribute or 'indices': numbers, translation}]. */
+/** What every drawn primitive holds: [name of its node, {attribute or 'indices': numbers}]. */
 export function primitiveData(bytes) {
   const { json: g, bin } = parseGlb(bytes);
   return g.nodes.filter((n) => n.mesh !== undefined).flatMap((n) => g.meshes[n.mesh].primitives.map((p) => [n.name, {
-    translation: n.translation ?? [0, 0, 0],
     indices: [...accessor(g, bin, p.indices).data],
     ...Object.fromEntries(Object.entries(p.attributes).map(([k, i]) => [k, [...accessor(g, bin, i).data]])),
   }]));

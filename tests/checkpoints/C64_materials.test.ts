@@ -47,7 +47,7 @@ function nodeFaults(name: string, x: Extras = {}): string[] {
   return x.note?.includes(words) ? [] : [`${name}: does not say ${words}`];
 }
 
-type Glb = { meshes?: { primitives: { attributes: Record<string, number>; indices: number }[] }[]; accessors?: { bufferView: number }[]; bufferViews?: { byteOffset: number }[]; nodes: { name: string; mesh?: number; translation?: number[]; extras?: Extras }[]; images?: { uri?: string }[]; materials: { name: string; extras?: Record<string, string>; pbrMetallicRoughness: { baseColorFactor: number[]; metallicFactor?: number; roughnessFactor?: number } }[] };
+type Glb = { meshes?: { primitives: { attributes: Record<string, number>; indices: number }[] }[]; accessors?: { bufferView: number }[]; bufferViews?: { byteOffset: number }[]; nodes: { name: string; mesh?: number; translation?: number[]; rotation?: number[]; scale?: number[]; matrix?: number[]; extras?: Extras }[]; images?: { uri?: string }[]; materials: { name: string; extras?: Record<string, string>; pbrMetallicRoughness: { baseColorFactor: number[]; metallicFactor?: number; roughnessFactor?: number } }[] };
 function glbMaterialFaults(g: Glb): string[] {
   return g.materials.flatMap((m) => {
     const want: Material | undefined = shared.materials[m.name];
@@ -148,8 +148,15 @@ describe('C64 a rebuilt model must have the materials and labels of the delivere
 
   it('finds a part that was moved by 1 mm, as a whole or by its points, and other triangles (ruling 145)', () => {
     const pipe = (g: Glb) => g.nodes.find((n) => n.name === 'pipe')!;
-    const away = again((g) => { pipe(g).translation![0] += 0.001; });
-    expect(differences(away, bytes)).toEqual([expect.stringContaining('pipe translation')]);
+    const placed: [string, (g: Glb) => void][] = [
+      ['pipe translation', (g) => { pipe(g).translation![0] += 0.001; }],
+      ['pipe rotation', (g) => { pipe(g).rotation = [0, 1, 0, 0]; }],
+      ['pipe scale', (g) => { pipe(g).scale = [1.001, 1.001, 1.001]; }],
+      ['raptor3 translation', (g) => { g.nodes.find((n) => n.name === 'raptor3')!.translation = [0.001, 0, 0]; }],
+      ['raptor3 matrix', (g) => { g.nodes.find((n) => n.name === 'raptor3')!.matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0.001, 0, 0, 1]; }],
+    ];
+    for (const [what, change] of placed) expect(differences(again(change), bytes), what).toContainEqual(expect.stringContaining(what));
+    expect(differences(again((g) => { pipe(g).rotation = [0, 0, 0, 1]; pipe(g).scale = [1, 1, 1]; }), bytes)).toEqual([]);     // the defaults, written out
     const edited = (attribute: string, edit: (dv: DataView, at: number) => void) => {
       const copy = new Uint8Array(bytes);
       const { json } = parseGlb(copy) as { json: Required<Glb> };

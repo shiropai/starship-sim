@@ -8,7 +8,7 @@
 // the materials, parts, meshes and scenes, such as "示意". Images are compared by name
 // and type, not by pixel.
 // Files that tools/models/shells.py writes itself (no Blender between) must also have the
-// same geometry (ruling 145): places of the parts, positions, normals, tangents and texture
+// same geometry (ruling 145): place, turn and scale of every node, the root included, positions, normals, tangents and texture
 // coordinates within 1e-5, and the same triangles.
 // Usage: node tools/cad/compare_glb.mjs NEW.glb COMMITTED.glb
 import { readFileSync } from 'node:fs';
@@ -57,9 +57,13 @@ function look(bytes) {
   };
 }
 
+// Where a node stands if the file does not say (glTF 2.0, 5.25).
+const PLACE = { translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1], matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] };
+const placesOf = (bytes) => parseGlb(bytes).json.nodes.map((n) => [n.name, Object.fromEntries(Object.entries(PLACE).map(([k, v]) => [k, n[k] ?? v]))]);
+
 /** Where the geometry of two models of our own writer differs. */
 function moved(newBytes, committedBytes) {
-  const [a, b] = [newBytes, committedBytes].map(primitiveData);
+  const [a, b] = [newBytes, committedBytes].map((x) => [...placesOf(x), ...primitiveData(x)]);
   if (a.map(([n]) => n).join() !== b.map(([n]) => n).join()) return ['parts in another order'];
   return a.flatMap(([name, x], i) => {
     const y = b[i][1];
