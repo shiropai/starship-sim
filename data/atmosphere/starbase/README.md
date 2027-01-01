@@ -9,8 +9,8 @@ stands in their place is in the table and in
 | --- | --- | --- |
 | NOAA IGRA v2, station USM00072250 (Brownsville) | radiosonde wind speed and direction, temperature and density by height | **in**: `igra_usm00072250_stats.json`, from `tools/c98_igra.py` |
 | MERRA-2 or ERA5 grid point at the launch site | reanalysis winds and temperature | **in**: ERA5, `data/reference/era5/` (`tools/era5_extract.py`; the monthly statistics computed again from the raw files by `tools/c98_era5_recompute.py`) |
-| HWM14 | upper-atmosphere horizontal winds | **not used**: the code of Drob et al. (2015), Earth and Space Science, doi:10.1002/2014EA000089, comes without a licence, so it must not be in this repository (docs/gemini-review/G-09-review-1.md). Above the ERA5 top (1 hPa, about 48 km) the wind is zero with a flag 【找不到】 |
-| MIL-HDBK-1797 turbulence spectrum parameters | gust and turbulence spectra | 【找不到】 the handbook was not readable (DLA ASSIST refuses connections, 2026-12-11). Instead: the Dryden and von Kármán spectra and the tables of NASA/TM-2008-215633 (`core/src/env/wind.rs`) |
+| HWM14 | upper-atmosphere horizontal winds | **not used, because of its licence**: the code of Drob et al. (2015), Earth and Space Science, doi:10.1002/2014EA000089, comes without one, so it must not be in this repository (docs/gemini-review/G-09-review-1.md). ERA5 model levels up to about 77 km are to take its place (ruling 151): the flight hours are in `data/reference/era5/flight_day_model_levels.csv`, the monthly statistics are not in yet. Until they are connected the wind above 1 hPa, about 48 km, is zero with a flag |
+| MIL-HDBK-1797 turbulence spectrum parameters | gust and turbulence spectra | 【尚未查到】 the handbook was not readable (DLA ASSIST refuses connections, 2026-12-11). Used now: the Dryden and von Kármán spectra and the tables of NASA/TM-2008-215633 (`core/src/env/wind.rs`) |
 
 ## NOAA IGRA v2.2, USM00072250
 

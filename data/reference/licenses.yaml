@@ -488,7 +488,7 @@ reference:
       - id: era5_c3s
         title: "H. Hersbach et al., ERA5 hourly data on pressure levels and single levels from 1940 to present, Copernicus Climate Change Service (C3S) / ECMWF, doi:10.24381/cds.bd0915c6; read from the ARCO-ERA5 cloud copy (gs://gcp-public-data-arco-era5, Carver and Merose 2023)"
         url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels"
-        used_in: [data/reference/era5/manifest.yaml, data/reference/era5/README.md, data/reference/era5/climatology_monthly_levels.csv, data/reference/era5/climatology_monthly_surface.csv, data/reference/era5/flight_day_profiles.csv]
+        used_in: [data/reference/era5/manifest.yaml, data/reference/era5/README.md, data/reference/era5/climatology_monthly_levels.csv, data/reference/era5/flight_day_model_levels.csv, data/reference/era5/climatology_monthly_surface.csv, data/reference/era5/flight_day_profiles.csv]
         rights: { status: cc_by_4_0, evidence_url: "https://cds.climate.copernicus.eu/api/catalogue/v1/collections/reanalysis-era5-pressure-levels", evidence_read: "Gemini G-09 item 9 (read 2026-12-13): the CDS STAC record's license and the CDS API page say 'This dataset is released for use under the CC-BY licence.' (SPDX CC-BY-4.0). The CDS host was not reread from this Duet session." }
         attribution: "Contains modified Copernicus Climate Change Service information (data/reference/era5/manifest.yaml licence field); cite Hersbach, H. et al. (2020), The ERA5 global reanalysis, QJRMS 146, 1999-2049, doi:10.1002/qj.3803."
         note: "Extraction made by the main producer (cb43ead); this entry records the terms only."

@@ -22,7 +22,8 @@ about 53 MB) stay on the production Mac and are not in git. Their SHA-256 values
 | `climatology_monthly_surface.csv` | The same statistics per month for 2 m temperature, surface pressure, and 10 m u and v |
 | `flight_day_profiles.csv` | For each flight in `data/reference/flights` with an actual liftoff clock time: the two hourly analyses that bracket liftoff, all 37 levels (zh, T, u, v, and specific humidity q in kg/kg, last column). Flight 15 is skipped because its file has no liftoff time. The 2026 profiles may be preliminary ERA5T |
 | `flight_day_surface.csv` | For the same flights and hours: model surface height zsfc (geopotential_at_surface / 9.80665), 2 m temperature, surface pressure, 10 m u and v. `core/src/env/wind.rs` uses the 10 m wind as the lowest point of the flight-day profile |
-| `manifest.yaml` | Product, version, extraction parameters, flights used and skipped, SHA-256 of the raw inputs and of the four CSV files |
+| `flight_day_model_levels.csv` | For the same flights and hours: the top 18 ERA5 **model levels**, about 41 to 77 km (pressure, zh, T, u, v), from `gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1`, read by `tools/c98_era5_model_levels.py` (ruling 151). Hashes and layer pressures: `data/reports/c98_era5_model_levels_flights.json`. How accurate the wind is above 50 km has not been checked against measurements 【尚未查到】. Not connected to the wind model yet |
+| `manifest.yaml` | Product, version, extraction parameters, flights used and skipped, SHA-256 of the raw inputs and of the four CSV files from pressure levels |
 
 Notes: the grid point is a 0.25° (about 28 km) cell value, not a point measurement. Statistics are over
 5 years (620 samples in 31-day months, 4 per day), so the tails (5th and 95th percentiles) carry
