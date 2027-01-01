@@ -1,7 +1,7 @@
 # Starship 全任務模擬器 + Raptor 3 引擎模擬器 規格書
 
-<!-- spec-rev: 948 -->
-> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 948**，匯出時間 2027-01-01 15:35 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
+<!-- spec-rev: 950 -->
+> 匯出自 Claude Doc https://claude.ai/artifact/R92dWcxvTSvBw9LVFiLw1B，**rev 950**，匯出時間 2027-01-01 16:40 UTC。內嵌圖表在本檔是文字佔位，請以 Claude Doc 為準。
 
 2026年11月30日 · @Nicholas
 
@@ -1556,7 +1556,7 @@ Raptor 3 引擎模擬器會自己產生測試、與有來源的真實數值比�
 | 監督審查 1/1-c（C122 依裁定 145 的修改） | 三點都改對；重建比對要再加節點的轉動與縮放 | [test-review-2027-01-01-c-c122-fixes.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2027-01-01-c-c122-fixes.md) | 不用改規格 |
 | 監督審查 1/1-d（PR #194） | 通過；C109 燃氣表與 C45 水凝結；C45、C75 的勾保留，加註已知缺陷 | [test-review-2027-01-01-d-pr194.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2027-01-01-d-pr194.md) | §16.9 C109 已改 |
 | 監督審查 1/1-e（PR #195） | 通過；外觀尺寸表；4.16 m 是不重疊的最小半徑，不是量測值；沒有新的勾 | [test-review-2027-01-01-e-pr195.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2027-01-01-e-pr195.md) | §16.9 C64 已改 |
-| 監督審查 1/1-f（PR #196） | 通過；引擎外觀；C122 等 Nicholas 同意才打勾，他 1/1 已同意 | [test-review-2027-01-01-f-pr196.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2027-01-01-f-pr196.md) | §16.9 C122 已改 |
+| 監督審查 1/1-f（PR #196） | 通過；引擎外觀；Nicholas 1/1 已同意 C122 的標示，等 C64 打勾才打勾 | [test-review-2027-01-01-f-pr196.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2027-01-01-f-pr196.md) | §16.9 C122 已改 |
 | 監督審查 1/1-g（C93） | 內容通過；測試要飛頁面用的那一種情境，改完才打勾 | [test-review-2027-01-01-g-c93.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2027-01-01-g-c93.md) | 不用改規格 |
 | 監督審查 1/1-h（C136 起飛前的三項） | 通過，可以用 cbfd8e94 飛第五、六批，只飛一次；步長減半沒過就照寫沒過 | [test-review-2027-01-01-h-c136-flight-tools.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2027-01-01-h-c136-flight-tools.md) | §16.9 C136 已改 |
 | 監督審查 1/1-i（PR #197） | 通過；C93 打勾 | [test-review-2027-01-01-i-pr197.md](https://github.com/shiropai/starship-sim/blob/main/docs/reviews/test-review-2027-01-01-i-pr197.md) | 不用改規格 |
@@ -1841,7 +1841,7 @@ M0 是 C63，列在階段 0。
 | 編號 | 代號 | 優先 | 內容 | 依賴 |
 | --- | --- | --- | --- | --- |
 | C64 | M1 | P1 | 五組資產的外觀細節清單（交監督核對完整性後才建模）；共用 PBR 材質與遮罩樣板；dimensions.yaml 修正透視、取消 1.2σ 截斷；鼻錐輪廓修正仰角透視。細節清單五組 53 項，補上 Ship 側的快速接頭接口後通過，可以照它建模（監督裁定 114）：沒有紀錄的東西不畫，箭體與引擎的編號不畫；不確定的形狀標「示意」；噴嘴中間的曲線用 80 % 鐘形標「慣例」，只用在外觀，不進物理計算；官方圖上已知的點不到規定的 6 個，不再反求（監督裁定 121），畫面與說明檔都要看得出是「示意」；C122 第 1 部分的內容已通過（監督裁定 115），噴嘴曲線標「慣例」，不可以拿去算推力、流場或熱，CI 的 Blender 重建比對還沒跑過；六張官方照片可以登記，只引用與量測外形，照片不進 repo；共用材質與尺寸表修正已進 main（PR 193、195，監督裁定 141、142）：助推器外圈引擎的圈半徑採用 4.16 m，是 20 個噴嘴不重疊的最小半徑，不是量測值，照片讀值 3.98 與 4.04 m 照列；鼻錐不乘仰角修正，因為修正比不確定度小，外觀和算氣動力用同一個外形。本項還沒有打勾，要另外送監督審 | C63 |
-| C122 | M2 | P1 | Raptor 3 與 RVac 3 外觀資產（先做，供箭體掛載）；飛行版與引擎台特寫版兩種 LOD0；完成條件照監督裁定 126：先做 C64 的共用材質樣板；幾何上限由製作端用 39 顆引擎算好送監督定案後才做 LOD；每一級在切換距離的畫面誤差不超過 1 像素；含一頁最小的檢視頁；相機比對沒有做，Nicholas 2027-01-01 依兩顆引擎的畫面同意打勾，標「✅（含示意部件）（沒有和照片比對）」：有依據的只有總高、噴嘴出口直徑，以及由面積比推得的喉部直徑，其餘是慣例、照片估計或示意（監督裁定 141、145，審查 2027-01-01-f） | C64 |
+| C122 | M2 | P1 | Raptor 3 與 RVac 3 外觀資產（先做，供箭體掛載）；飛行版與引擎台特寫版兩種 LOD0；完成條件照監督裁定 126：先做 C64 的共用材質樣板；幾何上限由製作端用 39 顆引擎算好送監督定案後才做 LOD；每一級在切換距離的畫面誤差不超過 1 像素；含一頁最小的檢視頁；相機比對沒有做，Nicholas 2027-01-01 依兩顆引擎的畫面同意標示，等 C64 打勾才打勾，標「✅（含示意部件）（沒有和照片比對）」：有依據的只有總高、噴嘴出口直徑，以及由面積比推得的喉部直徑，其餘是慣例、照片估計或示意（監督裁定 141、145，審查 2027-01-01-f） | C64 |
 | C125 | M3 | P1 | Raptor 3 內部剖面（C38 的前置）：有模擬器數值的部件（喉部與出口面積、噴嘴輪廓、燃燒室容積）取自 L1／L2；其餘部件（渦輪泵、預燃室的位置與形狀）標「示意，非真實幾何」並在頁面顯示 | C122 |
 | C120 | M4 | P1 | Super Heavy V3：33 個命名引擎掛點（13 可擺動、20 外圈）、三片格柵翼樞軸、開孔熱分離環、管線槽、焊縫、結霜遮罩 | C122 |
 | C121 | M5 | P1 | Ship V3：依 ship\_nose\_profile 的頭錐、6 個引擎掛點、四片襟翼鉸鏈、迎風面隔熱瓦烘焙法線與熱圖 | C122 |

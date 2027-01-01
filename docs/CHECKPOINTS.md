@@ -5,12 +5,12 @@
 <!-- overview:begin (tools/checkpoint_overview.mjs) -->
 ## 總覽
 
-更新：2027-01-01，規格書 rev 948，共 140 個；通過的項目中有 21 個含非正規或模擬數據。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
+更新：2027-01-02，規格書 rev 950，共 140 個；通過的項目中有 21 個含非正規或模擬數據。本節由 `node tools/checkpoint_overview.mjs` 產生，不要手改。
 
 | 狀態 | 數量 | 編號 |
 |---|---|---|
-| ✅ 通過 | 72 | C01、C02、C03、C04、C05、C06、C07、C08、C09、C10、C11、C12、C13、C14、C15、C16、C17、C18、C19、C20、C21、C22、C23、C24、C25、C26、C27、C29、C30、C41、C42、C45、C46、C47、C48、C49、C52、C56、C57、C58、C59、C60、C61、C73、C74、C75、C78、C80、C81、C83、C84、C85、C86、C87、C88、C89、C90、C91、C92、C93、C94、C95、C96、C97、C99、C102、C104、C112、C113、C122、C129、C130 |
-| 進行中 | 32 | C39、C44、C62、C63、C76、C77、C79、C82、C98、C100、C101、C105、C106、C107、C108、C109、C110、C111、C115、C116、C119、C126、C127、C128、C131、C132、C133、C134、C137、C138、C139、C140 |
+| ✅ 通過 | 71 | C01、C02、C03、C04、C05、C06、C07、C08、C09、C10、C11、C12、C13、C14、C15、C16、C17、C18、C19、C20、C21、C22、C23、C24、C25、C26、C27、C29、C30、C41、C42、C45、C46、C47、C48、C49、C52、C56、C57、C58、C59、C60、C61、C73、C74、C75、C78、C80、C81、C83、C84、C85、C86、C87、C88、C89、C90、C91、C92、C93、C94、C95、C96、C97、C99、C102、C104、C112、C113、C129、C130 |
+| 進行中 | 33 | C39、C44、C62、C63、C76、C77、C79、C82、C98、C100、C101、C105、C106、C107、C108、C109、C110、C111、C115、C116、C119、C122、C126、C127、C128、C131、C132、C133、C134、C137、C138、C139、C140 |
 | 待補依據 | 9 | C32、C50、C53、C54、C64、C65、C66、C67、C68 |
 | 只報告 | 1 | C28 |
 | 待做 | 19 | C31、C33、C34、C35、C36、C37、C38、C40、C43、C55、C72、C117、C120、C121、C123、C124、C125、C135、C136 |
@@ -52,6 +52,7 @@
 | 進行中 | C115 | D-50 | 無 |
 | 進行中 | C116 | D-57、D-58 | 無 |
 | 進行中 | C119 | D-43、D-117 | 無 |
+| 進行中 | C122 | D-63 | 無 |
 | 進行中 | C126 | D-20、D-37、D-48、D-64 | 無 |
 | 進行中 | C127 | D-36、D-49、D-89、D-109 | 無 |
 | 進行中 | C128 | D-26 | 無 |
@@ -263,7 +264,7 @@
 | C118 | — | 拆散或併入（規格 rev 347） | 併入 C109 |
 | C120 | P1 | Super Heavy V3 | 待做 |
 | C121 | P1 | Ship V3 | 待做 |
-| C122 | Raptor 3 與 RVac 3 外觀資產（規格書 §16.9） | ✅（含示意部件）（沒有和照片比對）（2027-01-01，Nicholas 依兩顆引擎的畫面同意） | `tests/checkpoints/C122_engine_exterior.test.ts`、`tests/checkpoints/C122_lod_budget.test.ts`、`tests/checkpoints/C122_engine_view.test.ts`、`tests/checkpoints/C122_engine_view.e2e.ts` | 有依據的只有全高、噴嘴出口直徑，以及由面積比推得的喉部直徑，其餘是慣例、照片估計或示意。R1 到 R7、V1 到 V4 的外形，特寫版與 LOD0、LOD1、LOD2，面數與誤差在裁定 141 的上限內；全高、出口直徑、面積比對得上官方值；噴嘴中間的曲線是慣例；燃燒室、動力頭、側面機組、粗管、集管、致動桿接點、加強環是示意，非真實幾何；每個部件的依據寫在模型檔裡；法線與陰影貼圖從特寫版烘焙；檢視頁 `web/engine.html` 固定標出示意部件。沒有和照片比對（監督裁定 121）。監督審查 2027-01-01-f 通過。尺寸的依據：`data/models/engine_exterior.yaml`；完成條件：`docs/findings/C122_completion_conditions.md` |
+| C122 | Raptor 3 與 RVac 3 外觀資產（規格書 §16.9） | 進行中（外形、測試與 Nicholas 的確認都完成；標示已同意：✅（含示意部件）（沒有和照片比對）；等 C63、C64 打勾） | `tests/checkpoints/C122_engine_exterior.test.ts`、`tests/checkpoints/C122_lod_budget.test.ts`、`tests/checkpoints/C122_engine_view.test.ts`、`tests/checkpoints/C122_engine_view.e2e.ts` | 有依據的只有全高、噴嘴出口直徑，以及由面積比推得的喉部直徑，其餘是慣例、照片估計或示意。R1 到 R7、V1 到 V4 的外形，特寫版與 LOD0、LOD1、LOD2，面數與誤差在裁定 141 的上限內；全高、出口直徑、面積比對得上官方值；噴嘴中間的曲線是慣例；燃燒室、動力頭、側面機組、粗管、集管、致動桿接點、加強環是示意，非真實幾何；每個部件的依據寫在模型檔裡；法線與陰影貼圖從特寫版烘焙；檢視頁 `web/engine.html` 固定標出示意部件。沒有和照片比對（監督裁定 121）。監督審查 2027-01-01-f 通過。尺寸的依據：`data/models/engine_exterior.yaml`；完成條件：`docs/findings/C122_completion_conditions.md` |
 | C123 | P1 | 塔、發射台與快速斷接臂 | 待做 |
 | C124 | P1 | 捕捉臂與滑車 | 待做 |
 | C125 | P1 | Raptor 3 內部剖面 | 待做 |
