@@ -1,0 +1,1637 @@
+{
+ "what": "C136 batch 6, reported only: every list counted with the old and the new scores (ruling 155), after the flights of review 2027-01-02-d were flown again",
+ "provenance": {
+  "kind": "generated",
+  "generator": "tools/c136_rescore.py"
+ },
+ "made_with": [
+  "python3 tools/c136_rescore.py flown-again c136-batch-6.jsonl again batch-6-again.jsonl",
+  "python3 tools/c136_rescore.py counts batch-6-again.jsonl",
+  "python3 tools/c136_new_verdicts.py batch-5-new-scores.jsonl batch-6-new-scores.jsonl (report only)"
+ ],
+ "sha256": {
+  "batch-6-again.jsonl": "4d033ca6191030cbb8c7b8dc199cdc9c390a91c8cdf40e207d89c9d90ffc8ae3",
+  "batch-6-new-scores.jsonl": "4b730f2c96c0cb5831007e46f83ae57ae97b27d91437fea1f13e5510d8589660",
+  "c136-batch-6.jsonl": "d297f582a3d35ba4f2b811a40138905a3cb122ebae05e035d7f262df65619bc9",
+  "counts-before.json": "a64d091af97dfdac10d80ee429c2218f1b31fad52b2dbdf561c9afa4e498adaa",
+  "counts.json": "79b08ec6b2fac2a4eec3eaa2e7a19c709d05239a7039326261dd3af1c1661b3c"
+ },
+ "batch": {
+  "batch": 6,
+  "check_cases_sha256": "9c821d4ea593f8b23692369f6ec776a9b9b2b5627ca8d5f147f624c8a0592cab",
+  "commit": "cbfd8e943a2fc2af410db7edb883fd25c902a8d2",
+  "every": 1,
+  "flights": 1570,
+  "flights_of_all_shares": 1589,
+  "flown_again": {
+   "commit": "833d0137ad639e144c30f063f868fcb4e69af858",
+   "controls": [
+    [
+     "new: 0.4 deg at the entry",
+     5
+    ],
+    [
+     "new: drift never corrected",
+     5
+    ],
+    [
+     "new: less density",
+     8
+    ],
+    [
+     "new: no fix from 81.4 to 21.3 km",
+     159
+    ],
+    [
+     "new: no outage",
+     5
+    ],
+    [
+     "new: without the trim",
+     5
+    ]
+   ],
+   "replaced": [
+    [
+     "new: 0.4 deg at the entry",
+     1811
+    ],
+    [
+     "new: 0.4 deg at the entry",
+     2243
+    ],
+    [
+     "new: drift never corrected",
+     82
+    ],
+    [
+     "new: drift never corrected",
+     225
+    ],
+    [
+     "new: drift never corrected",
+     1083
+    ],
+    [
+     "new: drift never corrected",
+     1446
+    ],
+    [
+     "new: drift never corrected",
+     1820
+    ],
+    [
+     "new: drift never corrected",
+     2243
+    ],
+    [
+     "new: drift never corrected",
+     2306
+    ],
+    [
+     "new: less density",
+     129
+    ],
+    [
+     "new: less density",
+     1009
+    ],
+    [
+     "new: no fix from 81.4 to 21.3 km",
+     2090
+    ],
+    [
+     "new: no fix from 81.4 to 21.3 km",
+     2243
+    ],
+    [
+     "new: no outage",
+     2243
+    ],
+    [
+     "new: without the trim",
+     2009
+    ],
+    [
+     "new: without the trim",
+     2171
+    ],
+    [
+     "new: without the trim",
+     2243
+    ]
+   ]
+  },
+  "inertia_sha256": "1d8d35e226558473b2bd11d5fb281beb0d7a1d6cc1b448bf129447bb3a136687",
+  "label": "not reviewed, not validated",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+ },
+ "counts": {
+  "target_m": 7413780.754,
+  "nearer_end_with_the_trim_not_known": {},
+  "lists": {
+   "new: 0.4 deg at the entry": {
+    "62.5": {
+     "flights": 126,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [],
+     "reachable": {
+      "old": 91,
+      "new": 100
+     },
+     "missed": {
+      "old": 3,
+      "new": 3
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [],
+     "missed_numbers": [
+      445,
+      544,
+      1829
+     ]
+    },
+    "90": {
+     "flights": 127,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [
+      2243
+     ],
+     "reachable": {
+      "old": 92,
+      "new": 99
+     },
+     "missed": {
+      "old": 63,
+      "new": 69
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 92
+       },
+       "new": {
+        "border": 7,
+        "no": 21,
+        "yes": 99
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 16,
+        "no": 21,
+        "yes": 90
+       },
+       "new": {
+        "border": 8,
+        "no": 21,
+        "yes": 98
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 16,
+        "no": 21,
+        "yes": 90
+       },
+       "new": {
+        "border": 8,
+        "no": 21,
+        "yes": 98
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [
+      291,
+      390,
+      1270,
+      1391,
+      1910,
+      1991
+     ],
+     "missed_numbers": [
+      71,
+      82,
+      115,
+      159,
+      170,
+      214,
+      291,
+      302,
+      335,
+      390,
+      478,
+      599,
+      610,
+      643,
+      654,
+      698,
+      731,
+      742,
+      775,
+      786,
+      819,
+      830,
+      874,
+      907,
+      918,
+      951,
+      995,
+      1039,
+      1050,
+      1083,
+      1094,
+      1138,
+      1171,
+      1182,
+      1215,
+      1270,
+      1303,
+      1391,
+      1435,
+      1534,
+      1611,
+      1754,
+      1811,
+      1838,
+      1847,
+      1874,
+      1883,
+      1910,
+      1919,
+      1946,
+      1955,
+      1982,
+      1991,
+      2018,
+      2099,
+      2198,
+      2234,
+      2243,
+      2270,
+      2315,
+      2342,
+      2351,
+      2414,
+      2450,
+      2459,
+      2495,
+      2531,
+      2558,
+      2594
+     ]
+    }
+   },
+   "new: drift never corrected": {
+    "62.5": {
+     "flights": 126,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [
+      225,
+      1820
+     ],
+     "reachable": {
+      "old": 91,
+      "new": 100
+     },
+     "missed": {
+      "old": 10,
+      "new": 11
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 12,
+        "no": 23,
+        "yes": 91
+       },
+       "new": {
+        "border": 3,
+        "no": 23,
+        "yes": 100
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [
+      368
+     ],
+     "missed_numbers": [
+      181,
+      280,
+      368,
+      445,
+      500,
+      885,
+      1105,
+      2045,
+      2081,
+      2441,
+      2468
+     ]
+    },
+    "90": {
+     "flights": 127,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [
+      82,
+      1083,
+      1446,
+      2243,
+      2306
+     ],
+     "reachable": {
+      "old": 87,
+      "new": 95
+     },
+     "missed": {
+      "old": 68,
+      "new": 75
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 19,
+        "no": 21,
+        "yes": 87
+       },
+       "new": {
+        "border": 11,
+        "no": 21,
+        "yes": 95
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 16,
+        "no": 21,
+        "yes": 90
+       },
+       "new": {
+        "border": 8,
+        "no": 21,
+        "yes": 98
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 16,
+        "no": 21,
+        "yes": 90
+       },
+       "new": {
+        "border": 8,
+        "no": 21,
+        "yes": 98
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [
+      291,
+      390,
+      1270,
+      1391,
+      1910,
+      1991,
+      2171
+     ],
+     "missed_numbers": [
+      38,
+      71,
+      115,
+      159,
+      170,
+      214,
+      291,
+      302,
+      335,
+      346,
+      390,
+      599,
+      610,
+      643,
+      654,
+      698,
+      731,
+      742,
+      775,
+      786,
+      819,
+      830,
+      874,
+      907,
+      918,
+      951,
+      995,
+      1039,
+      1050,
+      1094,
+      1138,
+      1171,
+      1182,
+      1215,
+      1270,
+      1303,
+      1314,
+      1391,
+      1479,
+      1490,
+      1534,
+      1578,
+      1611,
+      1710,
+      1754,
+      1787,
+      1798,
+      1811,
+      1838,
+      1847,
+      1874,
+      1883,
+      1910,
+      1919,
+      1946,
+      1955,
+      1982,
+      1991,
+      2054,
+      2171,
+      2198,
+      2234,
+      2243,
+      2270,
+      2315,
+      2342,
+      2351,
+      2387,
+      2414,
+      2450,
+      2459,
+      2495,
+      2531,
+      2558,
+      2594
+     ]
+    }
+   },
+   "new: less density": {
+    "62.5": {
+     "flights": 81,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [],
+     "reachable": {
+      "old": 61,
+      "new": 65
+     },
+     "missed": {
+      "old": 0,
+      "new": 0
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [],
+     "missed_numbers": []
+    }
+   },
+   "new: less density, learned the old way": {
+    "62.5": {
+     "flights": 81,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [],
+     "reachable": {
+      "old": 61,
+      "new": 65
+     },
+     "missed": {
+      "old": 2,
+      "new": 4
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [
+      349,
+      1328
+     ],
+     "missed_numbers": [
+      349,
+      536,
+      668,
+      1328
+     ]
+    }
+   },
+   "new: more density": {
+    "62.5": {
+     "flights": 81,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [],
+     "reachable": {
+      "old": 61,
+      "new": 65
+     },
+     "missed": {
+      "old": 2,
+      "new": 2
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [],
+     "missed_numbers": [
+      701,
+      745
+     ]
+    }
+   },
+   "new: more density, learned the old way": {
+    "62.5": {
+     "flights": 81,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [],
+     "reachable": {
+      "old": 61,
+      "new": 65
+     },
+     "missed": {
+      "old": 5,
+      "new": 6
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 8,
+        "no": 12,
+        "yes": 61
+       },
+       "new": {
+        "border": 4,
+        "no": 12,
+        "yes": 65
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [
+      349
+     ],
+     "missed_numbers": [
+      349,
+      536,
+      668,
+      701,
+      745,
+      888
+     ]
+    }
+   },
+   "new: no fix from 81.4 to 21.3 km": {
+    "62.5": {
+     "flights": 126,
+     "errors": {
+      "OutOfDomain(\"aero.cd\")": [
+       5,
+       16,
+       148,
+       225,
+       269,
+       544,
+       720,
+       764,
+       852,
+       1028,
+       1072,
+       1248,
+       1281,
+       1325,
+       1369,
+       1589,
+       2153,
+       2252,
+       2324,
+       2360,
+       2369,
+       2468,
+       2540
+      ],
+      "OutOfDomain(\"mach\")": [
+       49,
+       60,
+       93,
+       137,
+       236,
+       280,
+       324,
+       368,
+       412,
+       456,
+       489,
+       533,
+       577,
+       632,
+       709,
+       753,
+       896,
+       940,
+       973,
+       1017,
+       1116,
+       1149,
+       1336,
+       1380,
+       1413,
+       1457,
+       1677,
+       1688,
+       1721,
+       1732,
+       1765,
+       1820,
+       1892,
+       1937,
+       1964,
+       1973,
+       2009,
+       2072,
+       2225,
+       2261,
+       2288,
+       2333,
+       2477,
+       2513,
+       2549,
+       2576
+      ],
+      "OutOfDomain(\"never at the point of the reserve\")": [
+       104,
+       1237,
+       2036,
+       2396
+      ],
+      "not finished: 2027-01-01-j: an error, never flown again in the batch": [
+       192
+      ],
+      "not finished: not finished within 90 minutes, flown alone (run 53171865913)": [
+       445,
+       500,
+       797,
+       1105,
+       2117,
+       2144
+      ],
+      "OutOfDomain(\"angle of attack\")": [
+       1928
+      ],
+      "OutOfDomain(\"h\")": [
+       2585
+      ]
+     },
+     "with_and_without_attitude_errors_apart": [],
+     "reachable": {
+      "old": 31,
+      "new": 33
+     },
+     "missed": {
+      "old": 26,
+      "new": 28
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 3,
+        "no": 10,
+        "yes": 31
+       },
+       "new": {
+        "border": 1,
+        "no": 10,
+        "yes": 33
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 3,
+        "no": 10,
+        "yes": 31
+       },
+       "new": {
+        "border": 1,
+        "no": 10,
+        "yes": 33
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 3,
+        "no": 10,
+        "yes": 31
+       },
+       "new": {
+        "border": 1,
+        "no": 10,
+        "yes": 33
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [
+      2108,
+      2189
+     ],
+     "missed_numbers": [
+      181,
+      313,
+      588,
+      676,
+      808,
+      841,
+      885,
+      929,
+      984,
+      1193,
+      1292,
+      1468,
+      1501,
+      1512,
+      1545,
+      1556,
+      1633,
+      1829,
+      1901,
+      2045,
+      2081,
+      2108,
+      2180,
+      2189,
+      2297,
+      2432,
+      2441,
+      2504
+     ]
+    },
+    "90": {
+     "flights": 127,
+     "errors": {
+      "OutOfDomain(\"mach\")": [
+       27,
+       71,
+       170,
+       203,
+       214,
+       247,
+       291,
+       335,
+       346,
+       390,
+       566,
+       731,
+       775,
+       786,
+       874,
+       1006,
+       1039,
+       1182,
+       1215,
+       1270,
+       1435,
+       1479,
+       1523,
+       1534,
+       1567,
+       1666,
+       1811,
+       2018,
+       2063,
+       2126,
+       2162,
+       2171,
+       2306,
+       2315,
+       2486,
+       2495,
+       2531
+      ],
+      "not finished: not finished within 90 minutes, flown alone (run 53171865913)": [
+       38,
+       115,
+       379,
+       643,
+       1358,
+       1655,
+       1699,
+       1710,
+       1838,
+       1847,
+       2099,
+       2459
+      ],
+      "OutOfDomain(\"aero.cd\")": [
+       82,
+       126,
+       258,
+       434,
+       511,
+       610,
+       863,
+       962,
+       1050,
+       1083,
+       1171,
+       1314,
+       1347,
+       1402,
+       1490,
+       1611,
+       1754,
+       1883,
+       2135,
+       2234,
+       2270,
+       2378,
+       2414
+      ],
+      "OutOfDomain(\"angle of attack\")": [
+       522,
+       599,
+       654,
+       995,
+       1910,
+       1955,
+       2342
+      ],
+      "OutOfDomain(\"h\")": [
+       555,
+       1446
+      ],
+      "OutOfDomain(\"never at the point of the reserve\")": [
+       687,
+       1578,
+       1787,
+       1919,
+       2198,
+       2207,
+       2594
+      ]
+     },
+     "with_and_without_attitude_errors_apart": [
+      2243
+     ],
+     "reachable": {
+      "old": 26,
+      "new": 29
+     },
+     "missed": {
+      "old": 26,
+      "new": 29
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 5,
+        "no": 8,
+        "yes": 26
+       },
+       "new": {
+        "border": 2,
+        "no": 8,
+        "yes": 29
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 6,
+        "no": 8,
+        "yes": 25
+       },
+       "new": {
+        "border": 3,
+        "no": 8,
+        "yes": 28
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 6,
+        "no": 8,
+        "yes": 25
+       },
+       "new": {
+        "border": 3,
+        "no": 8,
+        "yes": 28
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [
+      1391,
+      1991,
+      2090
+     ],
+     "missed_numbers": [
+      159,
+      302,
+      478,
+      698,
+      742,
+      819,
+      830,
+      907,
+      918,
+      951,
+      1094,
+      1138,
+      1259,
+      1303,
+      1391,
+      1743,
+      1798,
+      1874,
+      1946,
+      1982,
+      1991,
+      2054,
+      2090,
+      2243,
+      2279,
+      2351,
+      2387,
+      2450,
+      2558
+     ]
+    }
+   },
+   "new: no outage": {
+    "62.5": {
+     "flights": 126,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [],
+     "reachable": {
+      "old": 91,
+      "new": 100
+     },
+     "missed": {
+      "old": 4,
+      "new": 4
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [],
+     "missed_numbers": [
+      236,
+      445,
+      544,
+      1829
+     ]
+    },
+    "90": {
+     "flights": 127,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [
+      2243
+     ],
+     "reachable": {
+      "old": 91,
+      "new": 99
+     },
+     "missed": {
+      "old": 60,
+      "new": 66
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 15,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 7,
+        "no": 21,
+        "yes": 99
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 16,
+        "no": 21,
+        "yes": 90
+       },
+       "new": {
+        "border": 8,
+        "no": 21,
+        "yes": 98
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 16,
+        "no": 21,
+        "yes": 90
+       },
+       "new": {
+        "border": 8,
+        "no": 21,
+        "yes": 98
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [
+      291,
+      390,
+      1270,
+      1391,
+      1910,
+      1991
+     ],
+     "missed_numbers": [
+      71,
+      82,
+      115,
+      159,
+      170,
+      214,
+      291,
+      302,
+      335,
+      390,
+      478,
+      599,
+      610,
+      643,
+      654,
+      698,
+      731,
+      742,
+      775,
+      786,
+      819,
+      830,
+      874,
+      907,
+      918,
+      951,
+      995,
+      1039,
+      1050,
+      1083,
+      1094,
+      1138,
+      1171,
+      1182,
+      1270,
+      1314,
+      1391,
+      1490,
+      1534,
+      1811,
+      1838,
+      1847,
+      1874,
+      1883,
+      1910,
+      1919,
+      1946,
+      1955,
+      1982,
+      1991,
+      2018,
+      2099,
+      2198,
+      2234,
+      2243,
+      2270,
+      2315,
+      2342,
+      2351,
+      2414,
+      2450,
+      2459,
+      2495,
+      2531,
+      2558,
+      2594
+     ]
+    }
+   },
+   "new: without the trim": {
+    "62.5": {
+     "flights": 126,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [],
+     "reachable": {
+      "old": 91,
+      "new": 100
+     },
+     "missed": {
+      "old": 2,
+      "new": 2
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 14,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 5,
+        "no": 21,
+        "yes": 100
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [],
+     "missed_numbers": [
+      445,
+      544
+     ]
+    },
+    "90": {
+     "flights": 127,
+     "errors": {},
+     "with_and_without_attitude_errors_apart": [
+      2243
+     ],
+     "reachable": {
+      "old": 91,
+      "new": 99
+     },
+     "missed": {
+      "old": 61,
+      "new": 66
+     },
+     "labels": {
+      "within_reach_flown": {
+       "old": {
+        "border": 15,
+        "no": 21,
+        "yes": 91
+       },
+       "new": {
+        "border": 7,
+        "no": 21,
+        "yes": 99
+       }
+      },
+      "within_reach": {
+       "old": {
+        "border": 16,
+        "no": 21,
+        "yes": 90
+       },
+       "new": {
+        "border": 8,
+        "no": 21,
+        "yes": 98
+       }
+      },
+      "within_reach_without_reversals": {
+       "old": {
+        "border": 16,
+        "no": 21,
+        "yes": 90
+       },
+       "new": {
+        "border": 8,
+        "no": 21,
+        "yes": 98
+       }
+      }
+     },
+     "missed_only_by_the_new_score": [
+      291,
+      390,
+      1270,
+      1910,
+      1991
+     ],
+     "missed_numbers": [
+      38,
+      71,
+      82,
+      115,
+      159,
+      170,
+      214,
+      291,
+      302,
+      335,
+      390,
+      478,
+      599,
+      610,
+      643,
+      654,
+      698,
+      731,
+      742,
+      775,
+      786,
+      819,
+      830,
+      874,
+      907,
+      918,
+      951,
+      995,
+      1039,
+      1050,
+      1083,
+      1094,
+      1138,
+      1171,
+      1182,
+      1215,
+      1270,
+      1314,
+      1435,
+      1811,
+      1838,
+      1847,
+      1874,
+      1883,
+      1910,
+      1919,
+      1946,
+      1955,
+      1982,
+      1991,
+      2018,
+      2099,
+      2198,
+      2234,
+      2243,
+      2270,
+      2315,
+      2342,
+      2351,
+      2414,
+      2450,
+      2459,
+      2495,
+      2531,
+      2558,
+      2594
+     ]
+    }
+   }
+  },
+  "another_density": {
+   "old": {
+    "new: less density": {
+     "flights": 81,
+     "reachable": 61,
+     "reachable_one_way_only": [],
+     "missed_new": 0,
+     "missed_old": 2,
+     "only_new_misses": [],
+     "only_old_misses": [
+      536,
+      668
+     ],
+     "errors_new": [],
+     "errors_old": [],
+     "says": "有密度誤差時，新的學法沒有比舊的差：同樣到得了的 61 條裡，新的沒過 0 條，舊的 2 條。"
+    },
+    "new: more density": {
+     "flights": 81,
+     "reachable": 61,
+     "reachable_one_way_only": [],
+     "missed_new": 2,
+     "missed_old": 5,
+     "only_new_misses": [],
+     "only_old_misses": [
+      536,
+      668,
+      888
+     ],
+     "errors_new": [],
+     "errors_old": [],
+     "says": "有密度誤差時，新的學法沒有比舊的差：同樣到得了的 61 條裡，新的沒過 2 條，舊的 5 條。"
+    }
+   },
+   "new": {
+    "new: less density": {
+     "flights": 81,
+     "reachable": 65,
+     "reachable_one_way_only": [],
+     "missed_new": 0,
+     "missed_old": 4,
+     "only_new_misses": [],
+     "only_old_misses": [
+      349,
+      536,
+      668,
+      1328
+     ],
+     "errors_new": [],
+     "errors_old": [],
+     "says": "有密度誤差時，新的學法沒有比舊的差：同樣到得了的 65 條裡，新的沒過 0 條，舊的 4 條。"
+    },
+    "new: more density": {
+     "flights": 81,
+     "reachable": 65,
+     "reachable_one_way_only": [],
+     "missed_new": 2,
+     "missed_old": 6,
+     "only_new_misses": [],
+     "only_old_misses": [
+      349,
+      536,
+      668,
+      888
+     ],
+     "errors_new": [],
+     "errors_old": [],
+     "says": "有密度誤差時，新的學法沒有比舊的差：同樣到得了的 65 條裡，新的沒過 2 條，舊的 6 條。"
+    }
+   }
+  }
+ },
+ "another_density": {
+  "new: less density": {
+   "flights": 81,
+   "reachable": 65,
+   "reachable_one_way_only": [],
+   "missed_new": 0,
+   "missed_old": 4,
+   "only_new_misses": [],
+   "only_old_misses": [
+    349,
+    536,
+    668,
+    1328
+   ],
+   "errors_new": [],
+   "errors_old": [],
+   "says": "有密度誤差時，新的學法沒有比舊的差：同樣到得了的 65 條裡，新的沒過 0 條，舊的 4 條。"
+  },
+  "new: more density": {
+   "flights": 81,
+   "reachable": 65,
+   "reachable_one_way_only": [],
+   "missed_new": 2,
+   "missed_old": 6,
+   "only_new_misses": [],
+   "only_old_misses": [
+    349,
+    536,
+    668,
+    888
+   ],
+   "errors_new": [],
+   "errors_old": [],
+   "says": "有密度誤差時，新的學法沒有比舊的差：同樣到得了的 65 條裡，新的沒過 2 條，舊的 6 條。"
+  }
+ }
+}
