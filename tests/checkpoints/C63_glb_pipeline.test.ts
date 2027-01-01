@@ -99,6 +99,9 @@ describe('C63 GLB pipeline (M0)', () => {
     const badUv = inspectGlb(makeGlb(tetra, tetraIdx, { uv: [0, 0, 1.5, 0, 0, 1, 0.5, 0.5] }));
     expect(badUv.uv_in_unit_range).toBe(false);
     expect(badUv.tangents).toBe(false);
+    for (const u of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      expect(inspectGlb(makeGlb(tetra, tetraIdx, { uv: [0, 0, u, 0, 0, 1, 0.5, 0.5] })).uv_in_unit_range, String(u)).toBe(false);
+    }
   });
 
   it('finished sample part came from the pinned Blender route', () => {
