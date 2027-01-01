@@ -123,12 +123,13 @@ pub fn hermite_dip(g0: f64, d0: f64, g1: f64, d1: f64, h: f64) -> Option<f64> {
 /// computed, earliest dip first; the first whose signature differs ends the
 /// step there and the event search runs on that shorter step. Only the
 /// detection changes; the contact force model does not.
-pub fn try_rk4_substeps_events<E, F, G, P>(t: f64, s: &BodyState, h: f64, n: u32, mut f: F, signature: G, gaps: P) -> Result<(BodyState, u32), E>
+pub fn try_rk4_substeps_events<E, F, G, P, A>(t: f64, s: &BodyState, h: f64, n: u32, mut f: F, signature: G, gaps: P) -> Result<(BodyState, u32), E>
 where
     E: From<InputError>,
     F: FnMut(f64, &BodyState) -> Result<BodyDeriv, E>,
     G: Fn(&BodyState) -> u64,
-    P: Fn(&BodyState) -> Vec<(f64, f64)>,
+    P: Fn(&BodyState) -> A,
+    A: AsRef<[(f64, f64)]>,
 {
     const BISECTIONS: u32 = 60;
     const MAX_EVENTS_PER_SUBSTEP: u32 = 64;
@@ -160,7 +161,7 @@ where
                 // is found by a scan.
                 let mut after = 0.0f64;
                 loop {
-                    let next = ga.iter().zip(&g_full).filter_map(|(a, b)| hermite_dip(a.0, a.1, b.0, b.1, span)).filter(|td| *td > after).reduce(f64::min);
+                    let next = ga.as_ref().iter().zip(g_full.as_ref()).filter_map(|(a, b)| hermite_dip(a.0, a.1, b.0, b.1, span)).filter(|td| *td > after).reduce(f64::min);
                     let Some(td) = next else { break };
                     let at_dip = try_rk4_step(tc, &x, td, &mut f)?;
                     let sig_dip = signature(&at_dip);

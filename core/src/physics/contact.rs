@@ -153,12 +153,43 @@ fn plane_contact_unchecked(s: &BodyState, points: &[Vector3<f64>], plane: &Plane
     out
 }
 
+/// Most contact points of one call: one bit each in [`contact_signature`].
+pub const MAX_POINTS: usize = u64::BITS as usize;
+
+/// What [`contact_gaps`] returns: a slice of (gap, rate), one for each point.
+#[derive(Clone, Copy, Debug)]
+pub struct Gaps {
+    values: [(f64, f64); MAX_POINTS],
+    count: usize,
+}
+
+impl std::ops::Deref for Gaps {
+    type Target = [(f64, f64)];
+    fn deref(&self) -> &Self::Target {
+        &self.values[..self.count]
+    }
+}
+
+impl IntoIterator for Gaps {
+    type Item = (f64, f64);
+    type IntoIter = std::iter::Take<std::array::IntoIter<(f64, f64), MAX_POINTS>>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.values.into_iter().take(self.count)
+    }
+}
+
+impl AsRef<[(f64, f64)]> for Gaps {
+    fn as_ref(&self) -> &[(f64, f64)] {
+        self
+    }
+}
+
 /// Bit i is set when contact point i is pushing (penetrating with F_n > 0).
-/// Supports up to 64 points per call.
+/// Supports up to [`MAX_POINTS`] points per call.
 pub(crate) fn contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Plane, p: &ContactParams) -> u64 {
     let view = BodyFramePlane::new(s, plane);
     let mut sig = 0u64;
-    for (i, b) in points.iter().enumerate().take(64) {
+    for (i, b) in points.iter().enumerate().take(MAX_POINTS) {
         let delta = -view.gap(b);
         if delta <= 0.0 {
             continue;
@@ -181,7 +212,13 @@ pub fn try_contact_signature(s: &BodyState, points: &[Vector3<f64>], plane: &Pla
 /// Per contact point, the separation from the plane g = n·p − d0 (> 0 apart)
 /// and its rate ġ = n·(v + ω×arm), for the grazing check of
 /// [`super::rk4::try_rk4_substeps_events`] (C92, D-15; detection only).
-pub fn contact_gaps(s: &BodyState, points: &[Vector3<f64>], plane: &Plane) -> Vec<(f64, f64)> {
+/// Like [`contact_signature`], of the first [`MAX_POINTS`] points; it runs in every
+/// contact sub-step, so the result is a value and takes no memory (C93).
+pub fn contact_gaps(s: &BodyState, points: &[Vector3<f64>], plane: &Plane) -> Gaps {
     let view = BodyFramePlane::new(s, plane);
-    points.iter().map(|b| (view.gap(b), view.n.dot(&view.velocity(b)))).collect()
+    let mut out = Gaps { values: [(0.0, 0.0); MAX_POINTS], count: points.len().min(MAX_POINTS) };
+    for (g, b) in out.values.iter_mut().zip(points) {
+        *g = (view.gap(b), view.n.dot(&view.velocity(b)));
+    }
+    out
 }

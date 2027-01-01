@@ -9,8 +9,8 @@
 
 | 狀態 | 數量 | 編號 |
 |---|---|---|
-| ✅ 通過 | 70 | C01、C02、C03、C04、C05、C06、C07、C08、C09、C10、C11、C12、C13、C14、C15、C16、C17、C18、C19、C20、C21、C22、C23、C24、C25、C26、C27、C29、C30、C41、C42、C45、C46、C47、C48、C49、C52、C56、C57、C58、C59、C60、C61、C73、C74、C75、C78、C80、C81、C83、C84、C85、C86、C87、C88、C89、C90、C91、C92、C94、C95、C96、C97、C99、C102、C104、C112、C113、C129、C130 |
-| 進行中 | 34 | C39、C44、C62、C63、C76、C77、C79、C82、C93、C98、C100、C101、C105、C106、C107、C108、C109、C110、C111、C115、C116、C119、C122、C126、C127、C128、C131、C132、C133、C134、C137、C138、C139、C140 |
+| ✅ 通過 | 71 | C01、C02、C03、C04、C05、C06、C07、C08、C09、C10、C11、C12、C13、C14、C15、C16、C17、C18、C19、C20、C21、C22、C23、C24、C25、C26、C27、C29、C30、C41、C42、C45、C46、C47、C48、C49、C52、C56、C57、C58、C59、C60、C61、C73、C74、C75、C78、C80、C81、C83、C84、C85、C86、C87、C88、C89、C90、C91、C92、C93、C94、C95、C96、C97、C99、C102、C104、C112、C113、C129、C130 |
+| 進行中 | 33 | C39、C44、C62、C63、C76、C77、C79、C82、C98、C100、C101、C105、C106、C107、C108、C109、C110、C111、C115、C116、C119、C122、C126、C127、C128、C131、C132、C133、C134、C137、C138、C139、C140 |
 | 待補依據 | 9 | C32、C50、C53、C54、C64、C65、C66、C67、C68 |
 | 只報告 | 1 | C28 |
 | 待做 | 19 | C31、C33、C34、C35、C36、C37、C38、C40、C43、C55、C72、C117、C120、C121、C123、C124、C125、C135、C136 |
@@ -39,7 +39,6 @@
 | 進行中 | C77 | D-41 | 無 |
 | 進行中 | C79 | D-22、D-23、D-83 | 無 |
 | 進行中 | C82 | 無 | 無 |
-| 進行中 | C93 | D-03、D-94 | 無 |
 | 進行中 | C98 | D-09、D-86、D-105 | 無 |
 | 進行中 | C100 | D-21、D-93 | 無 |
 | 進行中 | C101 | D-12、D-29、D-42、D-95、D-98 | 無 |
@@ -185,17 +184,17 @@
 | C116 | 非理想環境蒙地卡羅（規格書 §16.9） | 進行中 | `tests/checkpoints/C116_stats_intervals.rs`（D-57 已合併） | 第 0 部分統計工具；派工進度見檔頭總覽 |
 | C106 | 剛體與結構（規格書 §16.9） | 進行中 | `tests/checkpoints/C106_variable_mass.rs`、`tests/checkpoints/C106_structure.rs`（D-27 已合併；接進 C111 的部分還在製作端分支） | 時變質心與慣量、噴射阻尼、彎曲模態；派工進度見檔頭總覽 |
 | C109 | 啟停暫態與 NPSH（規格書 §16.9） | 進行中 | `tests/checkpoints/C109_npsh.rs`（D-113 已合併） | 第 1 部分 NPSH 與汽蝕判定；啟停暫態可以開始寫方法（C99 已打勾）；派工進度見檔頭總覽 |
-| C110 | 晃動回耦合 6DOF（規格書 §16.9） | 進行中 | `tests/checkpoints/C110_slosh_coupling.rs` | 晃動回耦合已和動量、能量收支及頻率比對；擺的參數改用 SP-106 第 209 到 211 頁（表 6.1 與同書其他式子不符），推導見 `docs/findings/C110_lid_inertia_derivation.md`。還要接上實際機體的貯箱座標與質量；派工進度見檔頭總覽 |
+| C110 | 晃動回耦合 6DOF（規格書 §16.9） | 進行中 | `tests/checkpoints/C110_slosh_coupling.rs` | 晃動回耦合已和動量、能量收支及頻率比對；擺的參數改用 SP-106 第 209 到 211 頁（表 6.1 與同書其他式子不符），推導見 `docs/findings/C110_lid_inertia_derivation.md`。還要接上實際機體的貯箱座標與質量；接上頁面時要放進 `C93_flight_alloc`，每步配置記憶體的次數仍然要是 0（現在晃動耦合每步會配置）；派工進度見檔頭總覽 |
 | C111 | 姿態控制與大氣段導引（規格書 §16.9） | 進行中 | `C111_margins.rs` | 第 1 部分線性穩定裕度工具（D-116 已合併，正式計算前還要修四點，見 docs/duet-review/D-116-review-2.md，以及監督裁定 128 第 4 節的兩個錯），不含控制器；控制器等 C106 與 C107；派工進度見檔頭總覽 |
 | C119 | 嚴格留出驗證（規格書 §16.9） | 進行中 | `C119_rocketpy.rs` | 第 1 部分 RocketPy 比對（D-117 已合併；短程低空的合成火箭，不代表 Starship 已驗證）；留出驗證（A6）不在內；派工進度見檔頭總覽 |
-| C128 | 接觸模型（規格書 §16.9） | 進行中 | `C128_contact.rs` | 移動有限平面、靜摩擦、法向量檢查（D-26 已合併）；塔臂尺寸沒有來源，只能寫「在這組測試尺寸下」，通訊中斷那一案「不能確定」；派工進度見檔頭總覽 |
+| C128 | 接觸模型（規格書 §16.9） | 進行中 | `C128_contact.rs` | 移動有限平面、靜摩擦、法向量檢查（D-26 已合併）；塔臂尺寸沒有來源，只能寫「在這組測試尺寸下」，通訊中斷那一案「不能確定」；接上頁面時要放進 `C93_flight_alloc`，每步配置記憶體的次數仍然要是 0（現在黏滑接觸每步會配置）；派工進度見檔頭總覽 |
 | C131 | 稀薄流力矩、熱分離羽流衝擊與羽流誘導分離、發射台地面效應（規格書 §16.9） | 進行中 | `tests/checkpoints/C131_rarefied_moment.rs`（D-119 已合併） | 第 1 部分稀薄流俯仰力矩；派工進度見檔頭總覽 |
 | C134 | 貯箱熱力與管路（規格書 §16.9） | 進行中 | `tests/checkpoints/C134_saturation.rs`、`tests/checkpoints/C134_waterhammer.rs`（D-114、D-115 已合併） | 第 1、2 部分飽和性質、管件損失與水錘；派工進度見檔頭總覽 |
-| C139 | 其他故障注入（規格書 §16.9） | 進行中 | `tests/checkpoints/C139_sensor_faults.rs`（D-118 已合併） | 第 1 部分感測器故障模型；派工進度見檔頭總覽 |
+| C139 | 其他故障注入（規格書 §16.9） | 進行中 | `tests/checkpoints/C139_sensor_faults.rs`（D-118 已合併） | 第 1 部分感測器故障模型；接上頁面時要放進 `C93_flight_alloc`，每步配置記憶體的次數仍然要是 0（現在故障清單的 `try_apply` 每步會配置）；派工進度見檔頭總覽 |
 | C133 | 噴流分離、TVC 與熄火（規格書 §16.9） | 進行中 | `tests/checkpoints/C133_separation.rs`、`tests/checkpoints/C133_separation_tp1207.rs`、`tests/checkpoints/C133_separation_bell.rs`（D-52 第 0 部分、D-91、D-103 已合併；D-91 的結果：Schmucker 準則對鐘形噴嘴偏高 7.2–22 %） | 第 0 部分噴嘴流分離準則；用 G-29 的數值前先看 Gemini.md「第 9 輪的數值更正」；派工進度見檔頭總覽 |
 | C137 | EKF 與感測器誤差（規格書 §16.9） | 進行中 | `tests/checkpoints/C137_ins_ekf.rs`（D-17、D-96 已合併；IMU 參數改讀 sensors.yaml，黑障敏感度只報告） | 派工進度見檔頭總覽 |
 | C140 | 其餘感測器規格（規格書 §16.9） | 進行中 | `tests/checkpoints/C140_sensor_records.test.ts`、`tests/checkpoints/C140_bias_spec.rs`（D-22、D-23、D-83 已合併；IMU 改用 STIM377H，偏差與雜訊分欄） | 派工進度見檔頭總覽 |
-| C93 | 清理（規格書 §16.9） | 進行中 | `tests/checkpoints/C93_conduction_alloc.rs`、`tests/checkpoints/C93_sensor_schedule.rs`、`tests/checkpoints/C93_worker.test.ts`、`tests/checkpoints/C93_coeff_table_alloc.rs`（D-03、D-94 已合併） | 派工進度見檔頭總覽 |
+| C93 | 清理（規格書 §16.9） | ✅ 2027-01-01 | `tests/checkpoints/C93_conduction_alloc.rs`、`tests/checkpoints/C93_sensor_schedule.rs`、`tests/checkpoints/C93_worker.test.ts`、`tests/checkpoints/C93_coeff_table_alloc.rs`（D-03、D-94 已合併）、`tests/checkpoints/C93_flight_alloc.rs` | 監督審查 2027-01-01-g 通過。`C93_flight_alloc`：頁面上的整段飛行（T−60 s 到 Ship 關機之後，800,000 步；頁面用的維持加速度和全推力各飛一次）每一步連同快照都不配置記憶體，只有熱分離時建立 Ship 的那一步例外；接觸子步的間隙（D-15 審查 2 留下的項目）改成固定長度，和原來逐位相同。範圍：測的是模擬核心，不含核心與瀏覽器之間傳快照的複製。C128 的黏滑接觸、C110 的晃動耦合、C139 的故障清單（D-118）還沒接進頁面，每步仍會配置，接上時由那三項處理 |
 | C102 | 太空級 GNSS 取代有 600 m/s 出口管制限速的 OEM729（規格書 §16.9） | ✅（含非正規／模擬數據）（含類比數據） 2026-12-18（Duet D-05；監督 test-review-2026-12-18-a §2；CI 全綠於 87073a5） | `tests/checkpoints/C102_gnss_sensitivity.rs`、`tests/checkpoints/C102_gnss_single_source.test.ts`（D-05 已合併） | GNSS 規格全部來自單一太空級文件 L3Harris TruTrak-M HDA L31349 p.1（【類比】同級真實硬體，附相似性理由），沒有感測器引用 OEM729；五種壞檔都被拒絕；σ 三種讀法的敏感度只報告。稽核 #21 的 600 m/s 限速問題已解決 |
 | C112 | 整合第一段，上升段垂直切片（規格書 §16.9） | ✅（含非正規／模擬數據）（含類比數據）（只報告）（2026-12-22，監督 test-review-2026-12-22-e 第 1 節；CI 全綠於 0efdffa） | `tests/checkpoints/C112_ascent_step.rs`、`C112_booster_flight.rs`、`C112_sim_step.rs` | T−60 s 到熱分離的助推段（監督裁定 28）：三自由度平移加指定姿態（不是算出來的），俯仰、加速度平台、關機速度與熱分離間隔取自 Flight 7（V2，類比），Ship 乾重必須由呼叫端給定；只報告：`data/reports/c112_ascent.json`。已接進 `Sim::step`：呼叫端給 Ship 乾重後才載入，每步呼叫空氣、引擎、氣動力、重力、程式各 4 次；熱分離時啟動一次 Ship 真空導引並計入次數（之後的 Ship 段見 C138）。Ship 乾重上端為 269,072 kg（改用 Flight 10 目標、東南解與橢球面關機高度之前為 268,105 kg）：取所有情境（含敏感度）的最大值，由 C138 第一段的完整模擬求出（原為 265,293 kg，裁定 29 第 3 節、審查 12/23-b）；這是範圍上端，不是估計值：`data/reports/c112_ship_dry_mass_range.json`；網頁顯示見 C41。姿態動力學、引擎啟動與關機過程未建模。**打勾只代表積分與接線正確，不代表 V3 上升段已驗證**；驗證屬於規格書 §16.6 的 A6。發射方位角取東南解 95.3°（裁定 40，見 C49） |
 | C104 | 地球模型（規格書 §16.9） | ✅（含類比數據） 2026-12-22（監督 test-review-2026-12-22-e；CI 全綠於 ed28ab4） | `tests/checkpoints/C104_earth.rs`、`tests/checkpoints/C104_horizons_reference.rs`（D-01、PR #135、PR #140、PR #144 已合併） | 常數已統一到 `core/src/env/earth.rs`。類比：月球位置級數的係數取自 NASA JSC 的二手轉錄（原書 Astronomical Almanac 未公開）。C28 的一維模型仍用 6,371 km 與 g₀，下次重算時改（審查 12/22-e 第 3 節）。時間尺度模組（D-74，`tests/checkpoints/C104_time_scales.rs`，PR #164 已合併）是另外的獨立模組，不在打勾條件內 |
