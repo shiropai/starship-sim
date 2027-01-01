@@ -2,6 +2,7 @@
 // (C136_closed_loop_method.md, sections 1, 3, 5 and 8).
 #![allow(dead_code)]
 
+use super::entry_closed_room as room;
 use super::entry_aero::height_rate;
 use super::entry_c50::{yaml, ENV};
 use super::entry_closed_judge::Judge;
@@ -273,7 +274,7 @@ impl ClosedWorld {
     }
 
     fn motion<'a>(&'a self, c: &Case, body: AnyAngle<'a>, air: &'a dyn EntryAir) -> Limited<'a> {
-        Limited { body, course: Course { body: &NOTHING, air, env: ENV, h_flip: self.entries.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: c.limit }
+        Limited { body, course: Course { body: &NOTHING, air, env: ENV, h_flip: self.entries.h_flip }, angles: [c.angles.first, c.angles.belly], belly_below: c.angles.belly_below, limit: c.limit, room: room::limited() }
     }
 
     pub fn sensors_of(&self, c: &Case) -> Sensors {
@@ -459,7 +460,7 @@ impl ClosedWorld {
 
 /// What the reserve for the coefficients under Mach 5 did; null without it.
 fn reserve_of(log: &Log) -> Value {
-    let one = |x: &Left| json!({ "margin_m": x.margin, "near_far_of_the_corners_m": x.spans, "way_flown_aside_of_the_target_deg": x.aside });
+    let one = |x: &Left| json!({ "margin_m": x.margin, "near_far_of_the_corners_m": x.spans.to_vec(), "way_flown_aside_of_the_target_deg": x.aside });
     log.first.as_ref().zip(log.last.as_ref()).map_or(Value::Null, |(first, last)| json!({ "cycles_short": log.short, "cycles_with_another_plan": log.changed, "cycles_whose_flown_plan_left_too_little": log.below_zero, "first": one(first), "last": one(last) }))
 }
 

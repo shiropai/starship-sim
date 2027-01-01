@@ -392,11 +392,11 @@ fn second_version_follows_its_rules() {
 fn every_reversal_is_in_the_list() {
     let dt = 2.0 / f64::from(STEPS);
     for turn in [0.0, 0.05, 3.0 * dt, 0.7313, 2.0 - 1e-3, 2.0] {
-        let all = pieces(STEPS, 10.0, Order { before: 0.4, turn: Some(turn) });
+        let all: Vec<_> = pieces(STEPS, 10.0, Order { before: 0.4, turn: Some(turn) }).collect();
         assert_eq!(all.iter().filter(|p| p.turn != Turn::No).count(), 1, "{turn}");
         let before: f64 = all.iter().filter(|p| p.sigma > 0.0).map(|p| p.length).sum();
         assert!((before - turn).abs() < 1e-12 && (all.iter().map(|p| p.length).sum::<f64>() - 2.0).abs() < 1e-12, "{turn}: {before}");
         assert_eq!(all.last().unwrap().turn == Turn::AtEnd, turn == 2.0);
     }
-    assert!(pieces(STEPS, 10.0, Order { before: 0.4, turn: None }).iter().all(|p| p.turn == Turn::No && p.sigma == 0.4));
+    assert!(pieces(STEPS, 10.0, Order { before: 0.4, turn: None }).all(|p| p.turn == Turn::No && p.sigma == 0.4));
 }

@@ -3,7 +3,7 @@
 //! flies to a point. The lateral logic is the second version of part 1.
 
 use super::ahead::{beyond, nearer_first};
-use super::nav::{Knot, Navigation, Navigator, Off};
+use super::nav::{Knot, Knots, Navigation, Navigator, Off};
 use super::orders::{pieces, Lateral, Order, Turn as Place, MOST_RATIO};
 use super::reserve::{Clocks, Log, Reserve};
 use super::rules::{Draws, Drift, Learning, Planning, Rules, Sensors, MOST_ROUNDS};
@@ -14,6 +14,7 @@ use crate::gnc::entry_any_angle::AnyAngle;
 use crate::gnc::entry_estimate::{Correction, Filter, Learned, Reading};
 use crate::gnc::entry_free::{Angles, AttitudeError, Motion};
 use crate::gnc::entry_range::{try_search_bank, BankCommand, Corridor, EntryAir, Reversals};
+use crate::gnc::entry_room::Moments;
 use nalgebra::Vector3;
 
 /// Longest flight [guidance periods].
@@ -109,6 +110,17 @@ pub struct Ship<P> {
     pub reversals: Vec<f64>,
 }
 
+impl<P> Ship<P> {
+    /// At most one in a cycle: `Mission::try_ship` has room for those of the longest flight.
+    fn try_reversed(&mut self, t: f64) -> Result<(), InputError> {
+        if self.reversals.len() == self.reversals.capacity() {
+            return Err(InputError::OutOfDomain("room for another reversal"));
+        }
+        self.reversals.push(t);
+        Ok(())
+    }
+}
+
 /// What the guidance gets in one cycle and how wrong it is: loads [m/s²] by the
 /// `load` of the sensors, of which `bias` is taken off again.
 struct Sensed {
@@ -183,7 +195,7 @@ pub struct Arrival {
 #[derive(Clone)]
 pub(super) struct Memory {
     /// Reversals still to come, and the time before which there is none [s].
-    pub times: Vec<f64>,
+    pub times: Moments,
     pub free: f64,
     pub unsettled: u32,
     pub stayed: u32,
@@ -198,6 +210,39 @@ pub(super) struct Memory {
     pub reserve: [Log; 3],
     pub clocks: Clocks,
     pub trim: trim::Log,
+}
+
+/// A flight between two cycles: everything that goes on from one to the next.
+pub struct Flight<P> {
+    pub ship: Ship<P>,
+    memory: Memory,
+    navigator: Option<Navigator>,
+    learned: Learned,
+    drift: Drift,
+    believed: bool,
+    cycle: u32,
+    cycles_beyond: u32,
+    knots: Knots,
+    first: BankCommand,
+    first_rounds: (u32, bool),
+    reach_truth: [f64; 2],
+    reach_without_reversals: [[f64; 2]; 2],
+    allowed: f64,
+    planned: u32,
+}
+
+impl<P> Flight<P> {
+    /// The times of the reversals go from the Ship into the arrival.
+    fn arrival(&mut self, state: State3, t: f64, draws: &Draws) -> Arrival {
+        let m = &self.memory;
+        let [reserve, reserve_for_the_change, reserve_before_learning] = m.reserve.clone();
+        Arrival {
+            state, t, range: self.ship.range, first_sigma: self.first.sigma, allowed: self.allowed, reach: self.first.reach, reach_truth: self.reach_truth,
+            reach_without_reversals: self.reach_without_reversals, first_rounds: self.first_rounds, beyond: self.cycles_beyond, unsettled: m.unsettled, stayed: m.stayed, clamped: m.clamped,
+            planned: self.planned, reversals: std::mem::take(&mut self.ship.reversals), without_lift: m.without_lift, replanned: m.replanned, held: m.held,
+            reserve, reserve_for_the_change, reserve_before_learning, trim: m.trim, draws: draws.clone(),
+        }
+    }
 }
 
 impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
@@ -257,6 +302,20 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
 
     /// The same flight; `given` gets what the Ship was given in every cycle.
     pub fn try_fly_given(&self, watch: &mut dyn Watch, draws: &mut Draws, x: &Sensors, given: &mut Vec<Given<T::Pose>>) -> Result<Arrival, InputError> {
+        let mut flight = self.try_load_flight()?;
+        for _ in 0..LONGEST {
+            let (one, end) = self.try_next(&mut flight, watch, draws, x)?;
+            given.push(one);
+            if let Some(end) = end {
+                return Ok(end);
+            }
+        }
+        Err(InputError::NonFiniteResult("the entry does not end"))
+    }
+
+    /// The first plan, and the Ship at the start. Only here is memory taken; the cycles
+    /// after it take none (C93).
+    pub fn try_load_flight(&self) -> Result<Flight<T::Pose>, InputError> {
         let first_motion = (self.onboard)(Learned::NONE);
         beyond();
         let (mut first, flip) = self.try_first(&first_motion)?;
@@ -266,7 +325,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let allowed = flip.state.v.norm() * GUIDANCE_PERIOD;
         let plan = Reversals::try_new(self.corridor.crossrange(&flip.state.r), allowed, MOST_RATIO)?;
         let plan = if self.lateral == Lateral::NeverReverse { Reversals { left: 0, ..plan } } else { plan };
-        let mut memory = Memory { times: Vec::new(), free: 0.0, unsettled: 0, stayed: 0, clamped: (0.0, 0), side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0, reserve: Default::default(), clocks: Clocks::default(), trim: trim::Log::default() };
+        let mut memory = Memory { times: Moments::default(), free: 0.0, unsettled: 0, stayed: 0, clamped: (0.0, 0), side: self.side, plan, bank: None, without_lift: 0, replanned: 0, held: 0, reserve: Default::default(), clocks: Clocks::default(), trim: trim::Log::default() };
         let mut first_rounds = (0, true);
         if let Planning::Together(_) = self.planning {
             let to_bank = |sigma: f64| first_motion.try_start(&self.start, sigma);
@@ -278,77 +337,81 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             first = BankCommand { sigma: self.side * bank, reach: self.try_reach(&first_motion, allowed)? };
             reach_truth = self.try_reach(&self.truth, allowed)?;
         }
-        let mut ship = self.try_ship(first.sigma)?;
+        let ship = self.try_ship(first.sigma)?;
         let begin = knot(0.0, self.start, &self.truth.angles(ship.pose, 0.0));
-        let mut navigator = self.navigation.as_ref().map(|n| Navigator::try_new(n, &begin, self.seed)).transpose()?;
-        let (mut learned, mut cycles_beyond) = (Learned::NONE, u32::from(looked_beyond));
-        let mut drift = self.fixed_drift.unwrap_or_default();
+        let navigator = self.navigation.as_ref().map(|n| Navigator::try_new(n, &begin, self.seed)).transpose()?;
         // on which side of Mach 5 the guidance believes to be
-        let mut believed = self.truth.angles(ship.pose, 0.0).above;
-        for cycle in 0..LONGEST {
-            let t0 = f64::from(cycle) * GUIDANCE_PERIOD;
-            let n = draws.cycle();
-            let (s, pose, range) = (ship.s, ship.pose, ship.range);
-            if watch.asks_range() {
-                watch.range_left(t0, self.try_range_left(&s, pose, t0, range, memory.side)?);
-            }
-            let angles = self.truth.angles(pose, t0);
-            let here = knot(t0, s, &angles);
-            let sensed = match &navigator {
-                Some(nav) => {
-                    let (load, bias) = nav.load_errors();
-                    Sensed { seen: nav.seen(t0), off: nav.off(&here), attitude_error: nav.attitude_error(), load, bias }
-                }
-                None => {
-                    let [alpha, bank, sideslip] = drift.parts(angles.alpha.angle);
-                    Sensed {
-                        seen: State3 { r: s.r + n.position * x.position, v: s.v + n.speed * x.speed },
-                        off: Off { error: AttitudeError { alpha, bank: bank.to_radians() }, sideslip: sideslip.to_radians() },
-                        attitude_error: Vector3::from(drift.0).norm(),
-                        load: std::array::from_fn(|i| draws.load_bias[i] * x.load_bias + n.load[i] * x.load_noise), bias: [0.0; 2],
-                    }
-                }
-            };
-            let (seen, error) = (sensed.seen, sensed.off.error);
-            let onboard = |c: Learned| (self.onboard)(self.learning.used(c));
-            let seen_pose = onboard(learned).try_seen(&seen, pose, believed)?;
-            let above = onboard(learned).angles(seen_pose, t0).above;
-            believed = above;
-            let measured = self.try_measure(&s, &seen, &angles, above, error, sensed.load, sensed.bias, learned.of(above))?;
-            learned = match self.rules {
-                Rules::Batch1 => Learned { above: measured.correction, below: measured.correction },
-                _ => learned.with(above, measured.correction),
-            };
-            watch.measured(&Measured { t: t0, sideslip: sensed.off.sideslip.to_degrees(), position_error: (seen.r - s.r).norm(), attitude_error: sensed.attitude_error, ..measured });
-            beyond();
-            let motion = onboard(learned);
-            if measured.learned && above {
-                memory.clocks.above.get_or_insert(t0);
-            }
-            let (order, ordered, next) = match self.planning {
-                Planning::Apart => self.try_command(&motion, &seen, seen_pose, t0, range, memory)?,
-                Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, self.learning.used(learned))?,
-            };
-            memory = next;
-            let one = Given { order, ordered, error, speed: s.v.norm() };
-            cycles_beyond += u32::from(beyond());
-            given.push(one);
-            let mut knots = vec![here];
-            if let Some((state, t)) = self.try_cycle(&mut ship, t0, &one, self.steps, &mut knots, watch)? {
-                return Ok(Arrival { state, t, range: ship.range, first_sigma: first.sigma, allowed, reach: first.reach, reach_truth, reach_without_reversals, first_rounds, beyond: cycles_beyond, unsettled: memory.unsettled, stayed: memory.stayed, clamped: memory.clamped, planned: plan.left, reversals: ship.reversals, without_lift: memory.without_lift, replanned: memory.replanned, held: memory.held, reserve: memory.reserve[0].clone(), reserve_for_the_change: memory.reserve[1].clone(), reserve_before_learning: memory.reserve[2].clone(), trim: memory.trim, draws: draws.clone() });
-            }
-            if let Some(nav) = &mut navigator {
-                nav.try_advance(&knots, &sensed.off)?;
-            }
-            if self.fixed_drift.is_none() {
-                drift = Drift(std::array::from_fn(|i| drift.0[i] + draws.gyro_bias[i] * x.gyro_bias * GUIDANCE_PERIOD + n.walk[i] * x.gyro_walk * GUIDANCE_PERIOD.sqrt()));
-            }
+        let believed = self.truth.angles(ship.pose, 0.0).above;
+        Ok(Flight { ship, memory, navigator, learned: Learned::NONE, drift: self.fixed_drift.unwrap_or_default(), believed, cycle: 0, cycles_beyond: u32::from(looked_beyond), knots: Knots::default(), first, first_rounds, reach_truth, reach_without_reversals, allowed, planned: plan.left })
+    }
+
+    /// One guidance period: what the sensors say, the plan, and the Ship flown with it.
+    /// What the Ship was given, and the arrival once it is there.
+    pub fn try_next(&self, f: &mut Flight<T::Pose>, watch: &mut dyn Watch, draws: &mut Draws, x: &Sensors) -> Result<(Given<T::Pose>, Option<Arrival>), InputError> {
+        let t0 = f64::from(f.cycle) * GUIDANCE_PERIOD;
+        let n = draws.cycle();
+        let (s, pose, range) = (f.ship.s, f.ship.pose, f.ship.range);
+        if watch.asks_range() {
+            watch.range_left(t0, self.try_range_left(&s, pose, t0, range, f.memory.side)?);
         }
-        Err(InputError::NonFiniteResult("the entry does not end"))
+        let angles = self.truth.angles(pose, t0);
+        let here = knot(t0, s, &angles);
+        let sensed = match &f.navigator {
+            Some(nav) => {
+                let (load, bias) = nav.load_errors();
+                Sensed { seen: nav.seen(t0), off: nav.off(&here), attitude_error: nav.attitude_error(), load, bias }
+            }
+            None => {
+                let [alpha, bank, sideslip] = f.drift.parts(angles.alpha.angle);
+                Sensed {
+                    seen: State3 { r: s.r + n.position * x.position, v: s.v + n.speed * x.speed },
+                    off: Off { error: AttitudeError { alpha, bank: bank.to_radians() }, sideslip: sideslip.to_radians() },
+                    attitude_error: Vector3::from(f.drift.0).norm(),
+                    load: std::array::from_fn(|i| draws.load_bias[i] * x.load_bias + n.load[i] * x.load_noise), bias: [0.0; 2],
+                }
+            }
+        };
+        let (seen, error) = (sensed.seen, sensed.off.error);
+        let onboard = |c: Learned| (self.onboard)(self.learning.used(c));
+        let seen_pose = onboard(f.learned).try_seen(&seen, pose, f.believed)?;
+        let above = onboard(f.learned).angles(seen_pose, t0).above;
+        f.believed = above;
+        let measured = self.try_measure(&s, &seen, &angles, above, error, sensed.load, sensed.bias, f.learned.of(above))?;
+        f.learned = match self.rules {
+            Rules::Batch1 => Learned { above: measured.correction, below: measured.correction },
+            _ => f.learned.with(above, measured.correction),
+        };
+        watch.measured(&Measured { t: t0, sideslip: sensed.off.sideslip.to_degrees(), position_error: (seen.r - s.r).norm(), attitude_error: sensed.attitude_error, ..measured });
+        beyond();
+        let motion = onboard(f.learned);
+        if measured.learned && above {
+            f.memory.clocks.above.get_or_insert(t0);
+        }
+        let memory = f.memory.clone();
+        let (order, ordered, next) = match self.planning {
+            Planning::Apart => self.try_command(&motion, &seen, seen_pose, t0, range, memory)?,
+            Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, self.learning.used(f.learned))?,
+        };
+        f.memory = next;
+        let one = Given { order, ordered, error, speed: s.v.norm() };
+        f.cycles_beyond += u32::from(beyond());
+        f.cycle += 1;
+        f.knots.clear();
+        f.knots.try_push(here)?;
+        if let Some((state, t)) = self.try_cycle(&mut f.ship, t0, &one, self.steps, Some(&mut f.knots), watch)? {
+            return Ok((one, Some(f.arrival(state, t, draws))));
+        }
+        if let Some(nav) = &mut f.navigator {
+            nav.try_advance(&f.knots, &sensed.off)?;
+        }
+        if self.fixed_drift.is_none() {
+            f.drift = Drift(std::array::from_fn(|i| f.drift.0[i] + draws.gyro_bias[i] * x.gyro_bias * GUIDANCE_PERIOD + n.walk[i] * x.gyro_walk * GUIDANCE_PERIOD.sqrt()));
+        }
+        Ok((one, None))
     }
 
     pub fn try_ship(&self, sigma: f64) -> Result<Ship<T::Pose>, InputError> {
-        Ok(Ship { s: self.start, pose: self.truth.try_start(&self.start, sigma)?, h: ellipsoid_height(&self.start.r), range: 0.0, reversals: Vec::new() })
+        Ok(Ship { s: self.start, pose: self.truth.try_start(&self.start, sigma)?, h: ellipsoid_height(&self.start.r), range: 0.0, reversals: Vec::with_capacity(LONGEST as usize) })
     }
 
     fn try_range_left(&self, s: &State3, pose: T::Pose, t: f64, flown: f64, side: f64) -> Result<[f64; 2], InputError> {
@@ -358,8 +421,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     /// One cycle of the real Ship from `t0`. At the height of the flip it stops: the
-    /// state and the time there. The end of every step goes to `knots`.
-    pub fn try_cycle(&self, ship: &mut Ship<T::Pose>, t0: f64, given: &Given<T::Pose>, steps: u32, knots: &mut Vec<Knot>, watch: &mut dyn Watch) -> Result<Option<(State3, f64)>, InputError> {
+    /// state and the time there. The end of every step goes to `knots`, if asked for.
+    pub fn try_cycle(&self, ship: &mut Ship<T::Pose>, t0: f64, given: &Given<T::Pose>, steps: u32, mut knots: Option<&mut Knots>, watch: &mut dyn Watch) -> Result<Option<(State3, f64)>, InputError> {
         let Given { order, ordered, error, .. } = *given;
         // the orders go to the real Ship; on which side of Mach 5 it is, is its own
         ship.pose = self.truth.take(ship.pose, ordered);
@@ -373,7 +436,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 flying = piece.sigma;
             }
             if piece.turn == Place::AtStart {
-                ship.reversals.push(t0 + order.turn.unwrap_or(0.0));
+                ship.try_reversed(t0 + order.turn.unwrap_or(0.0))?;
             }
             let (n, then) = self.truth.try_step(&s, ship.pose, from, piece.length, error)?;
             let (h_next, part) = (ellipsoid_height(&n.r), track_length(&s.r, &n.r));
@@ -386,14 +449,16 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 return Ok(Some((state, t)));
             }
             let angles = self.truth.angles(then, piece.end);
-            knots.push(knot(piece.end, n, &angles));
+            if let Some(knots) = &mut knots {
+                knots.try_push(knot(piece.end, n, &angles))?;
+            }
             watch.seen(&Seen { t: piece.end, state: n, angles, error });
             (ship.s, ship.pose, ship.h) = (n, then, h_next);
             ship.range += part;
             if piece.turn == Place::AtEnd {
                 ship.pose = self.truth.try_order(ship.pose, piece.end, -order.before)?;
                 watch.ordered(piece.end, -order.before);
-                ship.reversals.push(piece.end);
+                ship.try_reversed(piece.end)?;
             }
         }
         Ok(None)
