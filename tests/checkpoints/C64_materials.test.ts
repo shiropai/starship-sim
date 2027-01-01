@@ -47,7 +47,7 @@ function nodeFaults(name: string, x: Extras = {}): string[] {
   return x.note?.includes(words) ? [] : [`${name}: does not say ${words}`];
 }
 
-type Glb = { nodes: { name: string; mesh?: number; extras?: Extras }[]; images?: unknown[]; materials: { name: string; extras?: Record<string, string>; pbrMetallicRoughness: { baseColorFactor: number[]; metallicFactor?: number; roughnessFactor?: number } }[] };
+type Glb = { meshes?: { primitives: { attributes: Record<string, number>; indices: number }[] }[]; accessors?: { bufferView: number }[]; bufferViews?: { byteOffset: number }[]; nodes: { name: string; mesh?: number; translation?: number[]; rotation?: number[]; scale?: number[]; matrix?: number[]; extras?: Extras }[]; images?: { uri?: string }[]; materials: { name: string; extras?: Record<string, string>; pbrMetallicRoughness: { baseColorFactor: number[]; metallicFactor?: number; roughnessFactor?: number } }[] };
 function glbMaterialFaults(g: Glb): string[] {
   return g.materials.flatMap((m) => {
     const want: Material | undefined = shared.materials[m.name];
@@ -81,11 +81,13 @@ describe('C64 shared materials', () => {
     it(`are the only ones in the ${name} model, and every part says what it rests on`, () => {
       const g = parseGlb(new Uint8Array(readFileSync(root(`web/public/models/${name}_exterior.glb`)))).json as Glb;
       const parts = g.nodes.filter((n) => n.mesh !== undefined);
-      expect(parts.map((n) => n.name).sort()).toEqual(Object.keys(engine.nodes).sort());
-      for (const n of parts) expect(n.extras).toEqual({ basis: engine.nodes[n.name].basis, note: engine.nodes[n.name].note });
+      expect(parts.map((n) => n.name).sort()).toEqual(Object.keys(engine.nodes).filter((n) => engine.nodes[n].engines?.includes(name) ?? true).sort());
+      for (const n of parts) expect(n.extras).toEqual({ label: engine.nodes[n.name].label, basis: engine.nodes[n.name].basis, note: engine.nodes[n.name].note });
       expect(parts.flatMap((n) => nodeFaults(n.name, n.extras))).toEqual([]);
       expect(glbMaterialFaults(g)).toEqual([]);
-      expect(g.images ?? []).toEqual([]);
+      // pictures only for shade and relief (C122 K7), made from the model; none for the colour
+      for (const m of g.materials) expect(Object.keys(m.pbrMetallicRoughness).sort()).toEqual(['baseColorFactor', 'metallicFactor', 'roughnessFactor']);
+      expect((g.images ?? []).map((i) => i.uri)).toEqual([`${name}_exterior_ao.png`]);
       const painted = structuredClone(g);
       painted.materials[0].pbrMetallicRoughness.baseColorFactor[0] = 0.1;
       expect(glbMaterialFaults(painted)).toHaveLength(1);
@@ -142,6 +144,32 @@ describe('C64 a rebuilt model must have the materials and labels of the delivere
     expect(differences(bytes, bytes)).toEqual([]);
     expect(differences(again((g) => { g.materials[0].pbrMetallicRoughness.roughnessFactor! += 1e-7; }), bytes)).toEqual([]);
     expect(differences(again((g) => { g.materials[0].pbrMetallicRoughness.metallicFactor = 1; }), bytes)).toEqual([]); // the default, written out
+  });
+
+  it('finds a part that was moved by 1 mm, as a whole or by its points, and other triangles (ruling 145)', () => {
+    const pipe = (g: Glb) => g.nodes.find((n) => n.name === 'pipe')!;
+    const placed: [string, (g: Glb) => void][] = [
+      ['pipe translation', (g) => { pipe(g).translation![0] += 0.001; }],
+      ['pipe rotation', (g) => { pipe(g).rotation = [0, 1, 0, 0]; }],
+      ['pipe scale', (g) => { pipe(g).scale = [1.001, 1.001, 1.001]; }],
+      ['raptor3 translation', (g) => { g.nodes.find((n) => n.name === 'raptor3')!.translation = [0.001, 0, 0]; }],
+      ['raptor3 matrix', (g) => { g.nodes.find((n) => n.name === 'raptor3')!.matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0.001, 0, 0, 1]; }],
+    ];
+    for (const [what, change] of placed) expect(differences(again(change), bytes), what).toContainEqual(expect.stringContaining(what));
+    expect(differences(again((g) => { pipe(g).rotation = [0, 0, 0, 1]; pipe(g).scale = [1, 1, 1]; }), bytes)).toEqual([]);     // the defaults, written out
+    const edited = (attribute: string, edit: (dv: DataView, at: number) => void) => {
+      const copy = new Uint8Array(bytes);
+      const { json } = parseGlb(copy) as { json: Required<Glb> };
+      const { attributes, indices } = json.meshes[pipe(json).mesh!].primitives[0];
+      const view = json.accessors[attribute === 'indices' ? indices : attributes[attribute]].bufferView;
+      const start = 28 + new DataView(copy.buffer).getUint32(12, true);
+      edit(new DataView(copy.buffer), start + json.bufferViews[view].byteOffset);
+      return differences(copy, bytes);
+    };
+    const add = (by: number) => (dv: DataView, at: number) => dv.setFloat32(at, dv.getFloat32(at, true) + by, true);
+    expect(edited('POSITION', add(1e-6))).toEqual([]);
+    for (const k of ['POSITION', 'NORMAL', 'TANGENT', 'TEXCOORD_0']) expect(edited(k, add(0.001))).toContainEqual(expect.stringContaining(`pipe ${k}`));
+    expect(edited('indices', (dv, at) => dv.setUint16(at, dv.getUint16(at, true) + 1, true))).toContainEqual(expect.stringContaining('pipe indices'));
   });
 
   const changes: [string, (g: Glb) => void][] = [

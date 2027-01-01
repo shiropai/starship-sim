@@ -1,5 +1,5 @@
-# C122, first part: exterior of Raptor 3 and RVac 3 (list: docs/findings/
-# C64_exterior_detail_list.md, items R1, R2, R4, R7, V1, V2, V4). Exterior
+# C122: exterior of Raptor 3 and RVac 3 (list: docs/findings/
+# C64_exterior_detail_list.md, items R1 to R7 and V1 to V4). Exterior
 # only: nothing here is an input of the physics.
 #
 # Frame of every model: origin at the attachment point (gimbal pivot of the
@@ -38,14 +38,58 @@ engines:
 schematic:
   label: 示意，非真實幾何
   chamber_radius_over_throat: 1.8
-  chamber_share_of_upper_length: 0.4
-  powerhead_radius_over_throat: 3.0
   wall_over_throat: 0.01
-# material: name in data/models/materials.yaml. basis and note go into the glTF
-# file with the node, so that a page can show them (C122 K2 to K4).
+  # Rough shapes looked up on photo N6 (data/reference/exterior_details/v3_intro_photos.yaml:
+  # Raptor 3 on a stand, one picture, no camera position, so nothing was measured): the
+  # throat and the underside of the mount were laid on the model and the rest placed by eye.
+  # Heights in metres above the throat (negative: towards the exit), radii and sideways
+  # distances in metres. RVac 3 gets the same machinery: no photo shows it (drawing choice).
+  # The engine's own height above the throat is 1.065 m (Raptor 3) and 1.063 m (RVac 3).
+  chamber_bulges: [{ height: 0.205, thickness: 0.03 }, { height: 0.345, thickness: 0.03 }]
+  chamber_top: 0.44
+  plate: { low: 0.44, high: 0.60, circles: [[0.0, 0.0, 0.235], [0.35, 0.0, 0.215]] }
+  main_unit:                        # (radius, height) from the plate to the mount
+    outline: [[0.19, 0.60], [0.19, 0.70], [0.215, 0.73], [0.215, 0.80], [0.18, 0.84], [0.18, 0.93], [0.22, 0.93], [0.22, 1.00], [0.15, 1.00], [0.14, 1.04]]
+  side_unit:
+    x: 0.35
+    above: [[0.13, 0.60], [0.16, 0.64], [0.16, 0.82], [0.175, 0.82], [0.175, 0.86], [0.09, 0.87], [0.08, 0.95]]
+    below: [[0.095, 0.12], [0.10, 0.20], [0.125, 0.23], [0.125, 0.29], [0.11, 0.32], [0.135, 0.36], [0.135, 0.44]]
+    end: { corners: [[0.35, 0.0, 0.16], [0.35, 0.0, 0.03], [0.41, 0.0, -0.07]], bend: 0.12, radius: 0.088 }
+  pipe: { corners: [[0.35, -0.10, 0.73], [0.35, -0.28, 0.73], [-0.27, -0.28, 0.73], [-0.27, -0.28, 0.055], [-0.10, -0.10, 0.055]], bend: 0.085, radius: 0.055 }
+  manifold: { height: 0.055, radius: 0.165, thickness: 0.04 }
+  # A ring around the bell, its thickness, and thin pipes from the manifold to it at
+  # these angles [deg from +X towards +Y].
+  bell_ring: { raptor3: { height: -0.25, thickness: 0.022 }, rvac3: { height: -0.25, thickness: 0.022 } }
+  thin_pipes: { radius: 0.014, angles_deg: [150.0, 330.0] }
+  # V3: how many rings there are is not recorded; 5 is a drawing choice.
+  stiffeners: { rvac3: { count: 5, width: 0.02, depth: 0.015, first: 0.35, last: 0.95 } }   # shares of the way from throat to exit
+  # R6: lugs for the two swivelling actuators; no photo shows them.
+  lugs: { raptor3: { angles_deg: [95.0, 185.0], height: [0.49, 0.55], from: 0.20, to: 0.29, radius: 0.035 } }
+# Normal maps of the three flight levels, made from the close-up model, on the texture
+# layout that all four share. 【本專案自訂】: with 512 the thin rings of the RVac were up to 9
+# degrees off, with 1,024 no more than about 3.
+# Ambient occlusion: tools/blender/bake_ao.py.
+pictures: { normal_px: 1024 }
+# Levels of detail (docs/findings/C122_completion_conditions.md, K5 and K6). error_m: how far
+# each part may be from the close-up model 【本專案自訂】: lod0 is good to one pixel from 5 m
+# (1,080 rows, 50 degrees), the others as fine as the limit on triangles allows. What is
+# thinner than half of it is left out. The distance of the whole engine, left-out shapes
+# included, is measured and written into every file (extras.error_m).
+levels:
+  closeup: { triangles: 150000, parts: 12 }
+  lod0: { error_m: 0.0043, triangles: 7900, parts: 8 }
+  lod1: { error_m: 0.024, triangles: 2000, parts: 8 }
+  lod2: { error_m: 0.1, triangles: 500, parts: 8 }
+# One material for all parts of an engine: name in data/models/materials.yaml. label,
+# basis and note go into the glTF file with the node, so that a page can show them (C122 K2 to K4).
+# engines: the parts that only some engines have.
 nodes:
-  nozzle: { material: engine_metal, items: { raptor3: [R1, R2, R7], rvac3: [V1, V2] }, basis: convention, note: "兩端直徑與長度有來源，中間的曲線是慣例" }
-  chamber: { material: engine_metal, items: { raptor3: [R4], rvac3: [] }, basis: schematic, note: "示意，非真實幾何" }
-  powerhead: { material: engine_metal, items: { raptor3: [], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；代替 R5，沒有畫細節" }
-  mount_block: { material: engine_metal, items: { raptor3: [], rvac3: [V4] }, basis: photo_estimate, note: "依照片估計" }
-not_drawn: [R3, R5, R6, V3]
+  nozzle: { label: 噴嘴, material: engine_metal, items: { raptor3: [R1, R2, R7], rvac3: [V1, V2] }, basis: convention, note: "兩端直徑與長度有來源，中間的曲線是慣例" }
+  chamber: { label: 燃燒室外壁, material: engine_metal, items: { raptor3: [R4], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；燃燒室外壁，看照片畫的大概位置" }
+  manifolds: { label: 集管與細管, material: engine_metal, items: { raptor3: [R3], rvac3: [V3] }, basis: schematic, note: "示意，非真實幾何；集管與細管，看照片畫的大概位置" }
+  powerhead: { label: 中央機組與共用厚板, material: engine_metal, items: { raptor3: [R5], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；中央機組與共用厚板，看照片畫的大概外形" }
+  side_unit: { label: 側面機組, material: engine_metal, items: { raptor3: [R5], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；側面機組，看照片畫的大概外形，不寫是甲烷或氧" }
+  pipe: { label: 粗管, material: engine_metal, items: { raptor3: [R5], rvac3: [] }, basis: schematic, note: "示意，非真實幾何；從側面機組繞到集管的粗管" }
+  lugs: { label: 致動桿接點, material: engine_metal, engines: [raptor3], items: { raptor3: [R6] }, basis: schematic, note: "示意，非真實幾何；致動桿接點，照片上看不清楚" }
+  stiffeners: { label: 噴嘴加強環, material: engine_metal, engines: [rvac3], items: { rvac3: [V3] }, basis: schematic, note: "示意，非真實幾何；噴嘴加強環，環數不明" }
+  mount_block: { label: 安裝座, material: engine_metal, items: { raptor3: [], rvac3: [V4] }, basis: photo_estimate, note: "依照片估計" }

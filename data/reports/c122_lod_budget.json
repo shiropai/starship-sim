@@ -3,7 +3,7 @@
   "kind": "generated",
   "generator": "tests/checkpoints/C122_lod_budget.test.ts"
  },
- "note": "C122 K6, fixed by ruling 141 (section 6). 【類比】 planning only, from the C63 budget. Share and draw calls are project choices. The triangles needed cover the turned parts only.",
+ "note": "C122 K6, fixed by ruling 141 (section 6). 【類比】 planning only, from the C63 budget. Share and draw calls are project choices. one_pixel_from_m is for the picture given here only.",
  "scene_million_triangles_per_pass": 1.556,
  "engines": 39,
  "share_of_the_scene": 0.2,
@@ -13,89 +13,57 @@
   "height_px": 1080,
   "vertical_deg": 50
  },
- "needed_for_one_pixel": {
+ "levels": {
   "raptor3": [
    {
-    "distance_m": 2,
-    "pixel_mm": 1.73,
-    "triangles": 3384
+    "level": "lod0",
+    "triangles": 4576,
+    "draw_calls": 8,
+    "file_bytes": 224592,
+    "error_m": 0.00422,
+    "one_pixel_from_m": 4.9
    },
    {
-    "distance_m": 5,
-    "pixel_mm": 4.32,
-    "triangles": 1540
+    "level": "lod1",
+    "triangles": 1264,
+    "draw_calls": 8,
+    "file_bytes": 86012,
+    "error_m": 0.02378,
+    "one_pixel_from_m": 27.5
    },
    {
-    "distance_m": 10,
-    "pixel_mm": 8.64,
-    "triangles": 882
-   },
-   {
-    "distance_m": 20,
-    "pixel_mm": 17.27,
-    "triangles": 466
-   },
-   {
-    "distance_m": 50,
-    "pixel_mm": 43.18,
-    "triangles": 198
-   },
-   {
-    "distance_m": 100,
-    "pixel_mm": 86.35,
-    "triangles": 142
-   },
-   {
-    "distance_m": 200,
-    "pixel_mm": 172.71,
-    "triangles": 72
-   },
-   {
-    "distance_m": 500,
-    "pixel_mm": 431.77,
-    "triangles": 34
+    "level": "lod2",
+    "triangles": 496,
+    "draw_calls": 7,
+    "file_bytes": 45552,
+    "error_m": 0.09821,
+    "one_pixel_from_m": 113.7
    }
   ],
   "rvac3": [
    {
-    "distance_m": 2,
-    "pixel_mm": 1.73,
-    "triangles": 6032
+    "level": "lod0",
+    "triangles": 7760,
+    "draw_calls": 8,
+    "file_bytes": 351324,
+    "error_m": 0.00426,
+    "one_pixel_from_m": 4.9
    },
    {
-    "distance_m": 5,
-    "pixel_mm": 4.32,
-    "triangles": 2580
+    "level": "lod1",
+    "triangles": 1896,
+    "draw_calls": 8,
+    "file_bytes": 118988,
+    "error_m": 0.02393,
+    "one_pixel_from_m": 27.7
    },
    {
-    "distance_m": 10,
-    "pixel_mm": 8.64,
-    "triangles": 1394
-   },
-   {
-    "distance_m": 20,
-    "pixel_mm": 17.27,
-    "triangles": 666
-   },
-   {
-    "distance_m": 50,
-    "pixel_mm": 43.18,
-    "triangles": 298
-   },
-   {
-    "distance_m": 100,
-    "pixel_mm": 86.35,
-    "triangles": 214
-   },
-   {
-    "distance_m": 200,
-    "pixel_mm": 172.71,
-    "triangles": 116
-   },
-   {
-    "distance_m": 500,
-    "pixel_mm": 431.77,
-    "triangles": 42
+    "level": "lod2",
+    "triangles": 488,
+    "draw_calls": 6,
+    "file_bytes": 41576,
+    "error_m": 0.09498,
+    "one_pixel_from_m": 110
    }
   ]
  }
