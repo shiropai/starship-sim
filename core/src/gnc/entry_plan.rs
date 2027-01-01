@@ -8,6 +8,7 @@
 use super::entry3d::State3;
 use super::entry_free::{Motion, Prediction, Reversal};
 use super::entry_range::{Corridor, Reversals};
+use super::entry_room::{Moments, Pile, Short, MOST_TURNS};
 use crate::check::{self, InputError};
 
 /// Between the times looked at when no earlier plan is known [s].
@@ -39,9 +40,9 @@ pub struct From<'a, P> {
 }
 
 /// Reversal times and what was planned for the first of them.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Times<P> {
-    pub times: Vec<f64>,
+    pub times: Moments,
     /// None when nothing is left to be done.
     pub plan: Option<Reversals>,
     /// The flight with all of them.
@@ -49,16 +50,16 @@ pub struct Times<P> {
 }
 
 /// The reversals at `times`, the first of them away from the bank `sigma`.
-pub fn turns(times: &[f64], sigma: f64) -> Vec<Reversal> {
-    times.iter().enumerate().map(|(i, t)| Reversal { t: *t, sigma: if i % 2 == 0 { -sigma } else { sigma } }).collect()
+pub fn turns(times: &[f64], sigma: f64) -> Result<Short<Reversal, MOST_TURNS>, InputError> {
+    Short::try_from_all(times.iter().enumerate().map(|(i, t)| Reversal { t: *t, sigma: if i % 2 == 0 { -sigma } else { sigma } }))
 }
 
 /// What a cycle that ends at `end` [s] does with its plan: the reversal it flies,
 /// if any, and the times left. Others before its end are dropped, to be planned
 /// again: they would be over when the next cycle begins.
-pub fn cycle(times: &[f64], end: f64) -> (Option<f64>, Vec<f64>) {
+pub fn cycle(times: &[f64], end: f64) -> Result<(Option<f64>, Moments), InputError> {
     let now = times.first().copied().filter(|t| *t < end);
-    (now, times.iter().copied().filter(|t| *t >= end).collect())
+    Ok((now, Short::try_from_all(times.iter().copied().filter(|t| *t >= end))?))
 }
 
 /// A trial of one reversal at `t`: how far on the other side of the corridor
@@ -78,6 +79,8 @@ struct Step<P> {
     latest: f64,
     t: f64,
 }
+
+type Steps<P> = Pile<Step<P>, MOST_TURNS>;
 
 /// What is looked for: one reversal away from `bank` on the flight `kept`,
 /// which ends at the crossrange `chi`.
@@ -103,7 +106,7 @@ impl<M: Motion> Planner<'_, M> {
         let mut kept = self.motion.try_predict_turns(from.state, from.pose, from.t, &[])?;
         let mut chi = self.cross(&kept);
         let first = plan.try_plan_for(chi, self.most)?;
-        let (mut steps, mut bank) = (Vec::<Step<M::Pose>>::new(), from.sigma);
+        let (mut steps, mut bank) = (Steps::<M::Pose>::default(), from.sigma);
         // without a bank a reversal changes nothing
         let mut left = if from.sigma == 0.0 { 0 } else { first.map_or(0, |p| p.left) };
         let turn = self.motion.try_turn_time(2.0 * from.sigma.abs())?;
@@ -120,21 +123,21 @@ impl<M: Motion> Planner<'_, M> {
                 kept = self.try_last(&mut steps, kept)?;
                 break;
             };
-            steps.push(Step { kept, chi, bank, free, latest, t: found.t });
+            steps.try_push(Step { kept, chi, bank, free, latest, t: found.t })?;
             (kept, free, bank, left) = (found.flown, found.t + turn, -bank, left - 1);
             chi = self.cross(&kept);
         }
         let kept = self.try_fewer(&mut steps, kept)?;
-        Ok(Times { times: steps.iter().map(|s| s.t).collect(), plan: first, flown: kept })
+        Ok(Times { times: Short::try_from_all(steps.iter().map(|s| s.t))?, plan: first, flown: kept })
     }
 
     /// Plans the last of `steps` again with nothing to be left on the other side;
     /// without a time for that it is dropped and the one before becomes the last.
-    fn try_last(&self, steps: &mut Vec<Step<M::Pose>>, mut kept: Prediction<M::Pose>) -> Result<Prediction<M::Pose>, InputError> {
+    fn try_last(&self, steps: &mut Steps<M::Pose>, mut kept: Prediction<M::Pose>) -> Result<Prediction<M::Pose>, InputError> {
         while let Some(s) = steps.pop() {
             let search = Search { kept: &s.kept, chi: s.chi, bank: s.bank, limit: 0.0, free: s.free, latest: s.latest };
             if let Some(found) = self.try_moment(&search, Some(s.t))? {
-                steps.push(Step { t: found.t, ..s });
+                steps.try_push(Step { t: found.t, ..s })?;
                 return Ok(found.flown);
             }
             kept = s.kept;
@@ -144,8 +147,8 @@ impl<M: Motion> Planner<'_, M> {
 
     /// Ruling 121: while crossrange is left, tries without the last of `steps`, the
     /// one before planned again to leave nothing; taken when less is left.
-    fn try_fewer(&self, steps: &mut Vec<Step<M::Pose>>, mut kept: Prediction<M::Pose>) -> Result<Prediction<M::Pose>, InputError> {
-        while let [.., s, _] = steps.as_slice() {
+    fn try_fewer(&self, steps: &mut Steps<M::Pose>, mut kept: Prediction<M::Pose>) -> Result<Prediction<M::Pose>, InputError> {
+        while let Some(s) = steps.before_last() {
             let left = self.cross(&kept).abs();
             if left <= CLOSE {
                 break;
@@ -167,7 +170,7 @@ impl<M: Motion> Planner<'_, M> {
         let mut flown = self.motion.try_predict_turns(state, *pose, *begun, &[Reversal { t, sigma: -x.bank }])?;
         // counted from the same start as `kept`
         flown.flip.time += begun - x.kept.track[0].0;
-        flown.track.splice(0..0, x.kept.track[..i].iter().copied());
+        flown.track.try_put_before(&x.kept.track[..i])?;
         let other = self.cross(&flown) * if x.chi > 0.0 { -1.0 } else { 1.0 };
         check::finite("mirrored crossrange", other)?;
         Ok(Trial { t, left: other - x.limit, flown })

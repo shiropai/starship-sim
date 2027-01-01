@@ -22,6 +22,7 @@ use starship_core::bench::PoweredStep;
 use starship_core::env::dispersion::{CvRow, NominalAtmosphere, TrueAtmosphere};
 use starship_core::env::{sounding, us1976};
 use starship_core::faults::sensor::{Fault, FaultKind, SensorFaults};
+use starship_core::gnc::entry_room::{Pile, Short};
 use starship_core::fluid::npsh::RequiredNpsh;
 use starship_core::gnc::ekf::{InsCov, InsEkf, InsNoise};
 use starship_core::gnc::entry3d::{deriv, ellipsoid_height, track_length, Aero3, Env3, State3};
@@ -118,6 +119,8 @@ const SAME_NAME: &[(&str, &str, &str, &str)] = &[
     ("gnc/entry3d.rs", "try_step", "C113_input_checks.rs", "entry3d::try_step(&s3(a)"),
     ("gnc/entry3d.rs", "try_predict", "C113_input_checks.rs", "entry3d::try_predict(&s3(a)"),
     ("gnc/entry3d.rs", "try_guidance", "C113_input_checks.rs", "entry3d::try_guidance(&s3(a)"),
+    ("gnc/entry_room.rs", "Short::try_push", "C113_inventory.rs", "short.try_push(f64::NAN)"),
+    ("gnc/entry_room.rs", "Pile::try_push", "C113_inventory.rs", "pile.try_push(f64::NAN)"),
     ("gnc/margins.rs", "LoopTf::try_new", "C113_visible_failures.rs", "LoopTf::try_new(a[0], raw(a).zeros"),
     ("gnc/margins.rs", "LoopTf::eval", "C113_visible_failures.rs", "loop_tf.eval(bad)"),
     ("mission/ascent.rs", "Ascent::new", "C112_ascent_step.rs", "Ascent::new(a.air.clone(), a.stage.clone(), f64::NAN)"),
@@ -203,6 +206,10 @@ fn c113_exceptions_show_bad_input() {
 /// The functions of `SAME_NAME` that no other test feeds bad numbers.
 #[test]
 fn c113_functions_that_share_a_name_refuse_bad_input() {
+    // the lists of the guidance keep what they get, in sight, and refuse what does not fit
+    let (mut short, mut pile) = (Short::<f64, 1>::default(), Pile::<f64, 1>::default());
+    assert!(short.try_push(f64::NAN).is_ok() && short[0].is_nan() && short.try_push(1.0).is_err());
+    assert!(pile.try_push(f64::NAN).is_ok() && pile.iter().all(|x| x.is_nan()) && pile.try_push(1.0).is_err());
     let nominal: NominalAtmosphere = entry_atm::entry_atm();
     let row = |altitude_km: f64, cv_percent: f64| CvRow { altitude_km, cv_percent };
     let truth = |density_sigmas: f64| TrueAtmosphere { cfg: nominal.cfg, density_sigmas, rows: vec![row(0.0, 1.0), row(90.0, 5.0)] };

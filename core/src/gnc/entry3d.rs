@@ -21,7 +21,7 @@ use crate::env::gravity;
 use nalgebra::Vector3;
 
 /// ECEF state: position [m] and Earth-relative velocity [m/s].
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct State3 {
     pub r: Vector3<f64>,
     pub v: Vector3<f64>,

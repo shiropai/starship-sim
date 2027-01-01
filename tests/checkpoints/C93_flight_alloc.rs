@@ -7,10 +7,62 @@
 //! with full thrust, except the single step in which
 //! the Ship's own flight is made at hot staging; exactly 0 for the contact steps.
 //! Counterexample: gaps in a `Vec`, as they were before, are counted.
+//! The guided entry (review 2027-01-02-h, section 2): exactly 0 for every guidance period
+//! after the entry is loaded, for the first flight of batch 5 to its arrival and for number
+//! 192 of batch 6 to the period that ends in an error, that one included; and every place
+//! for a prediction is free again. Counterexample: one list made anew in every period is
+//! counted in every one of the first 100 periods.
 //! NOT covered: the copy of the snapshot from the core to the browser.
 //! Same numbers: with gaps in a `Vec` every contact step is the same to the bit.
 
+#[path = "../support/entry_aero.rs"]
+#[allow(dead_code)]
+mod entry_aero;
+#[path = "../support/entry_atm.rs"]
+#[allow(dead_code)]
+mod entry_atm;
+#[path = "../support/entry_c50.rs"]
+#[allow(dead_code)]
+mod entry_c50;
+#[path = "../support/entry_closed_batch.rs"]
+#[allow(dead_code)]
+mod entry_closed_batch;
+#[path = "../support/entry_closed_cases.rs"]
+#[allow(dead_code)]
+mod entry_closed_cases;
+#[path = "../support/entry_closed_judge.rs"]
+#[allow(dead_code)]
+mod entry_closed_judge;
+#[path = "../support/entry_closed_moment.rs"]
+#[allow(dead_code)]
+mod entry_closed_moment;
+#[path = "../support/entry_closed_nav.rs"]
+#[allow(dead_code)]
+mod entry_closed_nav;
+#[path = "../support/entry_closed_past.rs"]
+#[allow(dead_code)]
+mod entry_closed_past;
+#[path = "../support/entry_closed_room.rs"]
+#[allow(dead_code)]
+mod entry_closed_room;
+#[path = "../support/entry_given.rs"]
+#[allow(dead_code)]
+mod entry_given;
+#[path = "../support/entry_given_cases.rs"]
+#[allow(dead_code)]
+mod entry_given_cases;
+#[path = "../support/entry_given_flight.rs"]
+#[allow(dead_code)]
+mod entry_given_flight;
+#[path = "../support/entry_given_moment.rs"]
+#[allow(dead_code)]
+mod entry_given_moment;
+
+use entry_closed_cases::{Case, ClosedWorld};
 use nalgebra::{Matrix3, Vector3};
+use starship_core::gnc::closed::flight::{Measured, Watch};
+use starship_core::gnc::closed::rules::Draws;
+use starship_core::gnc::entry_room::MOST_TRACKS;
 use starship_core::physics::{contact_gaps, plane_contact, try_contact_signature, try_derivative, try_rk4_substeps_events, BodyDeriv, BodyState, ContactParams, InputError, Loads, Plane};
 use starship_core::{mission::{booster::Phase, ship::ShipPhase}, Sim};
 use std::alloc::{GlobalAlloc, Layout, System};
@@ -108,4 +160,55 @@ fn c93_contact_steps_take_no_memory_and_give_the_same() {
     assert!(events > 4, "the plate has to touch and leave");
     assert_eq!(took, 0);
     assert!(took_before >= u64::from(STEPS));
+}
+
+/// No entry of batch 5 or 6 takes this long [guidance periods].
+const LONGEST_ENTRY: u32 = 2_000;
+/// Enough to see that a list is counted.
+const A_FEW: u32 = 100;
+
+/// A list made anew in every guidance period, as the guidance did before.
+struct Anew;
+impl Watch for Anew {
+    fn measured(&mut self, m: &Measured) {
+        std::hint::black_box(vec![m.t]);
+    }
+}
+
+/// Guidance periods flown, at most `most`, in how many of them memory was taken, and
+/// whether the Ship arrived.
+fn entry_periods(w: &ClosedWorld, c: &Case, most: u32, watch: &mut dyn Watch) -> (u32, u32, bool) {
+    w.with_mission(c, |m| {
+        let mut draws = Draws::new(m.seed, false);
+        let mut flight = m.try_load_flight().unwrap();
+        let mut took = 0;
+        for k in 1..=most {
+            let before = allocs();
+            let next = m.try_next(&mut flight, watch, &mut draws, &m.sensors);
+            took += u32::from(allocs() > before);
+            match next {
+                Ok((_, None)) => {}
+                Ok((_, Some(_))) => return (k, took, true),
+                Err(_) => return (k, took, false),
+            }
+        }
+        assert!(most < LONGEST_ENTRY, "the entry does not end");
+        (most, took, false)
+    })
+    .unwrap()
+}
+
+#[test]
+fn c93_no_guidance_period_of_the_entry_takes_memory() {
+    let w = ClosedWorld::load();
+    let [fifth, sixth] = entry_closed_batch::after_ruling_127(&w);
+    let stuck = sixth.iter().find(|(set, c)| set == "new: no fix from 81.4 to 21.3 km" && c.number == 192).unwrap();
+    for (name, c, arrives) in [("the first of batch 5", &fifth[0].1, true), ("number 192 of batch 6", &stuck.1, false)] {
+        let (periods, took, arrived) = entry_periods(&w, c, LONGEST_ENTRY, &mut ());
+        println!("C93, {name}: {periods} guidance periods, memory taken in {took}, arrived {arrived}");
+        assert!(took == 0 && arrived == arrives && periods > 100, "{name}: {periods} {took} {arrived}");
+        assert_eq!(entry_closed_room::limited().left(), MOST_TRACKS, "{name}");
+        let (_, took, _) = entry_periods(&w, c, A_FEW, &mut Anew);
+        assert_eq!(took, A_FEW, "{name}: a list made anew has to be counted");
+    }
 }

@@ -13,6 +13,7 @@ pub mod entry_estimate;
 pub mod entry_free;
 pub mod entry_plan;
 pub mod entry_range;
+pub mod entry_room;
 pub mod entry_turn;
 
 pub use crate::check::InputError;
