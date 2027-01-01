@@ -14,6 +14,10 @@
 //     0.3e-5, gas constant 0.1e-5. (A first look had found 0.5e-5.)
 //  4. Counterexamples: levels in the reverse order, heights one level off, winds one
 //     level off and a changed table are each found.
+//  5. Every month of 2021-2025 (climatology_monthly_model_levels.csv): made with the
+//     same extraction tool, the hours of the monthly pressure levels, every one of them
+//     within 0.5 m/s at 1 hPa by the report; and the mean wind of each month, which does
+//     not need the report, within 0.5 m/s of the table of the pressure levels there.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -26,9 +30,14 @@ const table = (csv: string): Row[] => {
   const [head, ...lines] = csv.trim().split('\n').map((l) => l.split(','));
   return lines.map((l) => Object.fromEntries(head.map((k, i) => [k, l[i]])));
 };
+const MONTHS = 'data/reference/era5/climatology_monthly_model_levels.csv';
 const FLIGHTS = 'data/reference/era5/flight_day_model_levels.csv';
 const report = JSON.parse(text('data/reports/c98_era5_model_levels_flights.json')) as {
   extraction_tool_sha256: string; table_sha256: string; face_pressure_pa: number[]; hours: number;
+};
+const monthly = JSON.parse(text('data/reports/c98_era5_model_levels.json')) as {
+  extraction_tool_sha256: string; table_sha256: string; face_pressure_pa: number[]; hours: number; months: Record<string, { files: number }>;
+  largest_difference_at_1_hpa: Record<'u_ms' | 'v_ms', { value: number }>; hours_with_heights_out_of_order: number; largest_hydrostatic_difference: number;
 };
 const WIND_TOLERANCE = 0.5;
 const THICKNESS_TOLERANCE = 1e-4;
@@ -98,5 +107,48 @@ describe('C98 ERA5 model levels at the lift-offs', () => {
     expect(heightProblems(changed((l) => shift('zh', l))).length).toBeGreaterThan(16 * 15);
     expect(windProblems(changed((l) => shift('u', l))).length).toBeGreaterThan(16);
     expect(sha(text(FLIGHTS).replace('6.545', '6.546'))).not.toBe(report.table_sha256);
+  });
+});
+
+/** Largest difference [m/s] of the mean winds of a month at 1 hPa between the two tables, month by month. */
+function monthlyGaps(levels: Row[]): number[] {
+  const fixed = table(text('data/reference/era5/climatology_monthly_levels.csv')).filter((r) => r.level_hPa === '1');
+  return fixed.map((there) => {
+    const own = levels.filter((r) => r.month === there.month);
+    const k = own.findIndex((r, i) => i + 1 < own.length && Number(r.p_Pa) >= 100 && Number(own[i + 1].p_Pa) <= 100);
+    const s = Math.log(100 / Number(own[k].p_Pa)) / Math.log(Number(own[k + 1].p_Pa) / Number(own[k].p_Pa));
+    return Math.max(...['u_ms_mean', 'v_ms_mean'].map((c) => Math.abs(Number(own[k][c]) + s * (Number(own[k + 1][c]) - Number(own[k][c])) - Number(there[c]))));
+  });
+}
+
+describe('C98 ERA5 model levels month by month, 2021 to 2025', () => {
+  const rows = table(text(MONTHS));
+
+  it('belong to their report: all hours, one tool, the same layers as the lift-offs', () => {
+    expect(sha(text(MONTHS))).toBe(monthly.table_sha256);
+    expect(monthly.extraction_tool_sha256).toBe(report.extraction_tool_sha256);
+    expect(monthly.face_pressure_pa).toEqual(face);
+    expect(Object.keys(monthly.months)).toHaveLength(60);
+    expect(rows).toHaveLength(12 * 18);
+    const hours = table(text('data/reference/era5/climatology_monthly_levels.csv')).filter((r) => r.level_hPa === '1').map((r) => r.n);
+    expect(rows.filter((r) => r.model_level === '18').map((r) => r.n)).toEqual(hours);
+    expect(hours.reduce((a, n) => a + Number(n), 0)).toBe(monthly.hours);
+  });
+
+  it('every hour has the wind of 1 hPa, rising heights and thicknesses that fit', () => {
+    expect(Math.max(monthly.largest_difference_at_1_hpa.u_ms.value, monthly.largest_difference_at_1_hpa.v_ms.value)).toBeLessThanOrEqual(WIND_TOLERANCE);
+    expect(monthly.hours_with_heights_out_of_order).toBe(0);
+    expect(monthly.largest_hydrostatic_difference).toBeLessThanOrEqual(THICKNESS_TOLERANCE);
+  });
+
+  it('the mean of each month is that of the pressure levels at 1 hPa', () => expect(Math.max(...monthlyGaps(rows))).toBeLessThanOrEqual(WIND_TOLERANCE));
+
+  it('counterexamples are found: levels in the reverse order, one level off, another month', () => {
+    const levels = [...new Set(rows.map((r) => r.month))].map((m) => rows.filter((r) => r.month === m));
+    const wind = (r: Row) => ({ u_ms_mean: r.u_ms_mean, v_ms_mean: r.v_ms_mean });
+    const reversed = levels.flatMap((l) => l.map((r, i) => ({ ...r, ...wind(l[17 - i]) })));
+    const off = levels.flatMap((l) => l.map((r, i) => ({ ...r, ...wind(l[Math.min(i + 1, 17)]) })));
+    const later = levels.flatMap((l, m) => l.map((r, i) => ({ ...r, ...wind(levels[(m + 1) % 12][i]) })));
+    for (const wrong of [reversed, off, later]) expect(Math.max(...monthlyGaps(wrong))).toBeGreaterThan(WIND_TOLERANCE);
   });
 });
