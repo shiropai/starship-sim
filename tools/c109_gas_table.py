@@ -23,7 +23,7 @@ be added. Energy and enthalpy in J/kg, R = p ÷ (ρ T) in J/(kg K).
   * feed: enthalpy of the liquids at the inlet (tools/propellant_state.py).
 Ideal gas, also next to the liquid: `unburnt.density_error` compares the two cold gases
 with NIST's equations up to 600 bar. Close to the critical point of water (647 K,
-221 bar) this is no more than a rough picture.
+221 bar) this is no more than a rough picture. The liquid is taken as incompressible.
 Not in here: how fast a mixture lights, burns or condenses, soot, drops. Real fuel-rich
 gas is not in equilibrium (docs/findings on the fuel-rich preburner).
 """
@@ -97,9 +97,15 @@ WATER_SHIFT = GAS.enthalpy_mass - PropsSI('H', 'T', 298.15, 'D', 1e-6, 'Water')
 
 @functools.lru_cache(None)
 def liquid_water(t):
-    """Saturation pressure, enthalpy on the scale of the gas and density of the liquid."""
+    """Saturation pressure, enthalpy there on the scale of the gas and density of the liquid."""
     p, h, d = (float(PropsSI(k, 'T', t, 'Q', 0, 'Water')) for k in 'PHD')
     return p, h + WATER_SHIFT, d
+
+
+def liquid_enthalpy(t, p):
+    """Of a liquid that pressure does not compress: its energy does not change with pressure."""
+    p_sat, h, density = liquid_water(t)
+    return h + (p - p_sat) / density
 
 
 def condenses(p, t):
@@ -140,8 +146,7 @@ def node(z, p, t):
     wet = part_liquid(z, p, t) if condenses(p, t) else 0.0
     volume, enthalpy = (1.0 - wet) / GAS.density, (1.0 - wet) * GAS.enthalpy_mass
     if wet:
-        _, h, density = liquid_water(t)
-        volume, enthalpy = volume + wet / density, enthalpy + wet * h
+        volume, enthalpy = volume + wet / liquid_water(t)[2], enthalpy + wet * liquid_enthalpy(t, p)
     soot = 0.0 < z < 1.0 and GAS['CO'].X[0] > 1e-30 and makes_soot()
     return [enthalpy - p * volume, p * volume / t, GAS.cp_mass / GAS.cv_mass, wet], bool(soot)
 
@@ -278,8 +283,8 @@ def between(table, spare):
 
 
 def short(x):
-    """Nine figures: more would only fill the file."""
-    return float(f'{x:.9g}')
+    """Twelve figures: the recomputation allows 1e-9, and nine would round on both sides of it."""
+    return float(f'{x:.12g}')
 
 
 def main(steady, path):
@@ -291,7 +296,8 @@ def main(steady, path):
     wet = sum(v[3] > 0.0 for block in burnt for row in block for v in row)
     table = Table(burnt)
     spots = [(of, p) for of in (0.4, 1.0, 2.6, 3.6, 5.6, 25.0, 60.0) for p in (0.1, 1.0, 10.0, 100.0, 1000.0)]
-    # the oxygen-rich preburner at 40, 45, 50 and 55 % (ruling 141, section 3)
+    # the oxygen-rich preburner near 40, 45, 50 and 55 % throttle, from the scan of C45 with
+    # the fuel-rich design temperature 1 K up (ruling 142, section 4)
     spots += [(92.4, 263.0), (86.4, 309.0), (80.7, 358.0), (75.5, 409.0), (0.1, 30.0), (130.0, 100.0)]
     flames = []
     for of, p in spots:

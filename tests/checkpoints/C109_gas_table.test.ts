@@ -18,6 +18,9 @@
 //  5. halfway between nodes the energy is within 30 K 【本專案自訂】 of the
 //     equilibrium. The 30 K was chosen AFTER the first table (gas only, to 100 bar)
 //     had shown 28 K; for the places with liquid it was kept before they were seen.
+//  6. at a fixed temperature the energy of the liquid water changes by less than
+//     1 kJ/kg from the lowest to the highest pressure (ruling 142, section 2);
+//     counterexample: the enthalpy of saturation used at every pressure.
 // NOT covered: an engine; the rate of burning or condensing; soot; real gas (listed in
 // the file). R halfway between nodes is only reported: with liquid it is up to 14 % off,
 // at 0.1 to 0.2 bar near 310 K, where the vapour pressure doubles within one step.
@@ -117,4 +120,25 @@ it('C109 the oxygen-rich preburner at low throttle agrees with CEA, liquid water
   // counterexample: gas only, as the steady table has it at O/F 100, is 34 K or more too cold
   const gasOnly = (d.checks.against_the_steady_tables as Row[]).filter((r) => r.table === 'opb' && r.of === 100);
   for (const r of gasOnly) expect(r.difference_K!).toBeGreaterThan(5);
+});
+
+/** Energies of stoichiometric burnt gas at one temperature wherever water condenses. There
+ *  the gas is CO2 and vapour, so u = constant - w (u_vapour - u_liquid): what is over that
+ *  line, per kilogram of liquid, is a change of the liquid's own energy [J/kg]. */
+function liquidEnergyChange(temperature: number, edit = (v: Node, _bar: number) => v[0]) {
+  const i = z.findIndex((v) => Math.abs(v - 63.996 / (63.996 + 16.043)) < 1e-6);
+  const row = p.map((bar, j) => ({ bar, v: burnt[i][j][t.indexOf(temperature)] })).filter(({ v }) => v[3] > 0);
+  const at = row.map(({ bar, v }) => [v[3], edit(v, bar)]);
+  const slope = (at[1][1] - at[0][1]) / (at[1][0] - at[0][0]);
+  return Math.max(...at.map(([w, u]) => Math.abs(u - at[0][1] - slope * (w - at[0][0])) / w));
+}
+
+it('C109 pressure does not change the energy of the liquid water', () => {
+  // kg/m3 and bar of saturated water (IAPWS), for the counterexample only
+  const WATER: [number, number, number][] = [[300, 996.5, 0.0354], [400, 937.5, 2.458], [500, 831.3, 26.39]];
+  for (const [temperature, density, saturation] of WATER) {
+    expect(liquidEnergyChange(temperature), `${temperature} K`).toBeLessThan(1000);
+    const old = (v: Node, bar: number) => v[0] - (v[3] * (bar - saturation) * 1e5) / density;
+    expect(liquidEnergyChange(temperature, old), `${temperature} K, old`).toBeGreaterThan(100_000);
+  }
 });
