@@ -1,0 +1,69 @@
+// Batches 5 and 6 of C136 (ruling 149, section 5).
+//
+// Pass: the tool that joins the shares expects as many flights as the lists of the flight
+// program have, by the counts its own test holds them to; the workflow flies both batches
+// of one commit, keeps them apart and joins only when every share worked; the made-up
+// flights of the tools that join and judge come out as they should.
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+
+const root = new URL('../../', import.meta.url).pathname;
+const text = (path: string) => readFileSync(root + path, 'utf8');
+
+/** A sum of products of whole numbers and brackets, as the test of the flight program writes it. */
+function worth(sum: string): number {
+  if (!/^[\d_+*() ]+$/.test(sum)) throw new Error(`not a sum: ${sum}`);
+  const plain = sum.replaceAll('_', '');
+  const inner = /\(([^()]*)\)/.exec(plain);
+  if (inner) return worth(plain.replace(inner[0], String(worth(inner[1]))));
+  return plain.split('+').reduce((all, part) => all + part.split('*').reduce((p, n) => p * Number(n), 1), 0);
+}
+
+/** Flights of batches 5 and 6: in the test of the flight program, and in the tool. */
+function counts(rust: string, python: string): { flown: number[]; joined: number[] } {
+  const lists = /assert_eq!\(\[judged\.len\(\), reported\.len\(\)\], \[([^,\]]+), ([^,\]]+)\]\);/.exec(rust);
+  const sizes = /^BATCHES = \{.*\b5: (\d+), 6: (\d+)\}/m.exec(python);
+  if (!lists || !sizes) throw new Error('the counts are not where they were');
+  return { flown: [worth(lists[1]), worth(lists[2])], joined: [Number(sizes[1]), Number(sizes[2])] };
+}
+
+describe('C136 batches 5 and 6', () => {
+  const [rust, python] = [text('tests/checkpoints/C136_closed_loop.rs'), text('tools/c136_shards.py')];
+
+  it('the tool that joins expects what the program flies', () => {
+    const { flown, joined } = counts(rust, python);
+    expect(flown).toEqual([1160, 1589]);
+    expect(joined).toEqual(flown);
+  });
+
+  it('counterexamples: a list or a count that changed alone is seen', () => {
+    const longer = counts(rust.replace('328 + 81', '328 + 82'), python);
+    const older = counts(rust, python.replace('5: 1160', '5: 683'));
+    for (const c of [longer, older]) expect(c.joined).not.toEqual(c.flown);
+    expect(() => counts(rust.replace('judged.len(), reported.len()', 'judged.len()'), python)).toThrow();
+  });
+
+  it('the workflow flies both of one commit and keeps them apart', () => {
+    const { jobs, env } = parse(text('.github/workflows/c136_fly.yml'));
+    const shares = Array.from({ length: env.C136_SHARES }, (_, i) => i);
+    expect(env).toMatchObject({ C136_COMMIT: '${{ github.sha }}', C136_EVERY: 1 });
+    expect(jobs.fly.strategy.matrix).toEqual({ batch: [5, 6], share: shares });
+    expect(jobs.split.strategy.matrix).toEqual({ batch: [5, 6] });
+    for (const j of [jobs.fly, jobs.split]) expect(j.env.C136_BATCH).toBe('${{ matrix.batch }}');
+    expect(jobs.join.needs).toEqual(['split', 'fly']);
+    expect(jobs.join.if).toBeUndefined();
+    const names = jobs.fly.steps.flatMap((s: { with?: { name?: string } }) => s.with?.name ?? []);
+    expect(names).toEqual(['c136-${{ matrix.batch }}-share-${{ matrix.share }}', 'c136-${{ matrix.batch }}-incomplete-${{ matrix.share }}']);
+    const patterns = jobs.join.steps.flatMap((s: { with?: { pattern?: string } }) => s.with?.pattern ?? []);
+    expect(patterns).toEqual(['c136-5-share-*', 'c136-6-share-*']);
+  });
+
+  it('the tools judge and join made-up flights as they should', () => {
+    for (const tool of ['c136_new_verdicts.py', 'c136_shards.py']) {
+      const r = spawnSync('python3', [`tools/${tool}`, '--check'], { cwd: root, encoding: 'utf8' });
+      expect(`${r.stdout}${r.stderr}`, tool).toBe('ok\n');
+    }
+  });
+});

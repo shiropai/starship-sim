@@ -1,0 +1,12 @@
+{
+ "scope": "force and moment that flaps or short wings add to a long cylindrical body, Mach 0.2 to 2.0, alpha 60 to 90 deg (ruling 88)",
+ "result": "沒有找到直接量測；有 N1、N2、N4、N5 四份類比，已用來放寬；三方都打不開的還有 3 份：ADA054349、ADA070250、ADA318705。",
+ "searched": {
+  "製作端": "docs/findings/C107_coefficient_tables_method.md, section 7",
+  "規格端": "docs/findings/C107_second_search_log.md, third round",
+  "Gemini": "docs/gemini/deliverables/G-40_C107_flap_nose_measurements.md (PR 177, 0bc14713)"
+ },
+ "not_read": ["ADA054349", "ADA070250", "ADA318705"],
+ "if_read_later": "a direct measurement replaces the inferred values",
+ "supervisor_confirmed": "ruling-2026-12-28-123-c107-low-speed-search-complete.md"
+}
