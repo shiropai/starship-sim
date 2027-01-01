@@ -13,6 +13,7 @@ use starship_core::env::us1976;
 use starship_core::gnc::entry_any_angle::{Band, ShipTables};
 use starship_core::gnc::entry_body::{Attitude, RangedBody};
 use starship_core::gnc::entry_range::{AirState, EntryAir};
+use starship_core::math::{exp, ln};
 use starship_core::aero::body_table::try_real_gas_cp_max;
 use starship_core::thermo::attachment_line::{AirRow, EquilibriumAir};
 
@@ -64,7 +65,7 @@ impl Air {
         let rows = (0..=TABLE_TOP_M)
             .map(|h| {
                 let a = at(h as f64);
-                [a.density.ln(), us1976::speed_of_sound(a.temperature), us1976::try_viscosity(a.temperature).unwrap()]
+                [ln(a.density), us1976::speed_of_sound(a.temperature), us1976::try_viscosity(a.temperature).unwrap()]
             })
             .collect();
         let mut out = Self { rows, cp: Vec::new(), gas: equilibrium_air(), at: Box::new(at) };
@@ -93,7 +94,7 @@ impl EntryAir for Air {
         }
         let (i, f) = (h as usize, h.fract());
         let [d, c, v]: [f64; 3] = std::array::from_fn(|k| self.rows[i][k] + f * (self.rows[i + 1][k] - self.rows[i][k]));
-        Ok(AirState { density: d.exp(), speed_of_sound: c, viscosity: v })
+        Ok(AirState { density: exp(d), speed_of_sound: c, viscosity: v })
     }
 
     /// Above the grid the last height is used: there the air carries nothing.

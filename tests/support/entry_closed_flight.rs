@@ -19,6 +19,7 @@ use starship_core::gnc::entry_estimate::{Correction, Filter, Learned, Reader, Re
 use starship_core::gnc::entry_free::{Angles, AttitudeError, Motion, Prediction};
 use starship_core::gnc::entry_plan::{cycle, turns, From, Planner, Times};
 use starship_core::gnc::entry_range::{try_search_bank, BankCommand, Corridor, EntryAir, Reversals};
+use starship_core::math::{cos, sin};
 
 /// Longest flight [guidance periods].
 const LONGEST: u32 = 5_000;
@@ -136,9 +137,14 @@ impl Drift {
     /// velocity lies at (cos α, 0, sin α) in the body.
     pub fn parts(&self, alpha: f64) -> [f64; 3] {
         let [roll, pitch, yaw] = self.0;
-        let (s, c) = alpha.to_radians().sin_cos();
+        let (s, c) = (sin(alpha.to_radians()), cos(alpha.to_radians()));
         [pitch, roll * c + yaw * s, yaw * c - roll * s]
     }
+}
+
+/// The root is exact on every machine, `f64::hypot` is not.
+fn hypot(a: f64, b: f64) -> f64 {
+    (a * a + b * b).sqrt()
 }
 
 /// Which rules of the guidance fly.
@@ -502,7 +508,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
 
     /// How far a plan ends from the target [m].
     fn try_away(&self, end: &FlipPoint, flown: f64) -> Result<f64, InputError> {
-        Ok((self.try_carried(end)? - self.wanted(flown)).hypot(self.corridor.crossrange(&end.state.r)))
+        Ok(hypot(self.try_carried(end)? - self.wanted(flown), self.corridor.crossrange(&end.state.r)))
     }
 
     /// Ruling 121: the bank for a range is not the only one, and the search may jump
@@ -575,7 +581,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             Ok(match point {
                 Point::Learning => memory.clocks.above.is_some() || !a.above || {
                     let [n, x] = Self::try_load(&self.model, self.model_air, s, true, a.alpha.angle)?;
-                    n.hypot(x) > self.filter.threshold
+                    hypot(n, x) > self.filter.threshold
                 },
                 _ => r.passed(point, m, *pose, *t),
             })

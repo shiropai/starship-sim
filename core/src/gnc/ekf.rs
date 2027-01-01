@@ -227,6 +227,16 @@ pub(crate) fn quat_exp(theta: &Vector3<f64>) -> UnitQuaternion<f64> {
     UnitQuaternion::new_normalize(Quaternion::new(crate::math::cos(h), s * theta.x, s * theta.y, s * theta.z))
 }
 
+/// The other way round: axis times angle [rad], of the shorter turn.
+pub(crate) fn quat_log(q: &UnitQuaternion<f64>) -> Vector3<f64> {
+    let v = q.imag();
+    let n = v.norm();
+    if n == 0.0 {
+        return Vector3::zeros();
+    }
+    v * (2.0 * crate::math::atan2(n, q.w.abs()) / n * 1f64.copysign(q.w))
+}
+
 #[derive(Clone, Debug)]
 pub struct InsEkf {
     pub r: Vector3<f64>,
@@ -339,7 +349,7 @@ impl InsEkf {
         let mut e = InsErr::zeros();
         e.fixed_rows_mut::<3>(0).copy_from(&(r - self.r));
         e.fixed_rows_mut::<3>(3).copy_from(&(v - self.v));
-        e.fixed_rows_mut::<3>(6).copy_from(&(q * self.q.inverse()).scaled_axis());
+        e.fixed_rows_mut::<3>(6).copy_from(&quat_log(&(q * self.q.inverse())));
         e.fixed_rows_mut::<3>(9).copy_from(&(bg - self.bg));
         e.fixed_rows_mut::<3>(12).copy_from(&(ba - self.ba));
         e

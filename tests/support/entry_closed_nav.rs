@@ -6,13 +6,14 @@
 #![allow(dead_code)]
 
 use super::entry_c50::{yaml, ENV};
-use nalgebra::{Matrix3, Rotation3, UnitQuaternion, Vector3};
+use nalgebra::{Matrix3, Quaternion, Rotation3, UnitQuaternion, Vector3};
 use starship_core::check::InputError;
 use starship_core::determinism::SplitMix64;
 use starship_core::env::earth::{EGM2008_GM, WGS84_OMEGA};
 use starship_core::gnc::ekf::{GnssBlackout, InsCov, InsEkf, InsErr, InsNoise};
 use starship_core::gnc::entry3d::{ellipsoid_height, State3};
 use starship_core::gnc::entry_free::AttitudeError;
+use starship_core::math::{asin, atan2, cos, sin};
 use starship_core::sensors::{BiasedSensor, Sensor, SensorSpec};
 
 /// 1σ of each axis of the attitude at the entry [deg]: 0.4 deg, 3σ, of Orion EFT-1
@@ -144,12 +145,12 @@ pub struct Off {
 /// `sideslip`, with the lift at `bank`, on the axes of `s`.
 pub fn body_axes(s: &State3, alpha: f64, bank: f64, sideslip: f64) -> UnitQuaternion<f64> {
     let (ahead, up) = wind(s);
-    let lift = up * bank.cos() + ahead.cross(&up) * bank.sin();
+    let lift = up * cos(bank) + ahead.cross(&up) * sin(bank);
     let across = ahead.cross(&lift);
-    let along = ahead * sideslip.cos() - across * sideslip.sin();
-    let y = across * sideslip.cos() + ahead * sideslip.sin();
-    let (sin, cos) = alpha.sin_cos();
-    let axes = Matrix3::from_columns(&[along * cos + lift * sin, y, along * sin - lift * cos]);
+    let along = ahead * cos(sideslip) - across * sin(sideslip);
+    let y = across * cos(sideslip) + ahead * sin(sideslip);
+    let (s, c) = (sin(alpha), cos(alpha));
+    let axes = Matrix3::from_columns(&[along * c + lift * s, y, along * s - lift * c]);
     UnitQuaternion::from_rotation_matrix(&Rotation3::from_matrix_unchecked(axes))
 }
 
@@ -158,7 +159,7 @@ pub fn angles_of(s: &State3, q: &UnitQuaternion<f64>) -> [f64; 3] {
     let (ahead, up) = wind(s);
     let [x, y, z] = [Vector3::x(), Vector3::y(), Vector3::z()].map(|e| q * e);
     let lift = y.cross(&ahead);
-    [z.dot(&ahead).atan2(x.dot(&ahead)), lift.dot(&ahead.cross(&up)).atan2(lift.dot(&up)), y.dot(&ahead).clamp(-1.0, 1.0).asin()]
+    [atan2(z.dot(&ahead), x.dot(&ahead)), atan2(lift.dot(&ahead.cross(&up)), lift.dot(&up)), asin(y.dot(&ahead).clamp(-1.0, 1.0))]
 }
 
 fn wind(s: &State3) -> (Vector3<f64>, Vector3<f64>) {
@@ -168,7 +169,7 @@ fn wind(s: &State3) -> (Vector3<f64>, Vector3<f64>) {
 
 /// The Earth-fixed axes at `t` [s] on those that do not turn.
 fn earth(t: f64) -> UnitQuaternion<f64> {
-    UnitQuaternion::from_axis_angle(&Vector3::z_axis(), WGS84_OMEGA * ENV.spin * t)
+    rotation(&(Vector3::z() * (WGS84_OMEGA * ENV.spin * t)))
 }
 
 fn spin() -> Vector3<f64> {
@@ -185,7 +186,28 @@ fn earth_fixed(s: &State3, t: f64) -> State3 {
 }
 
 fn wrapped(angle: f64) -> f64 {
-    angle.sin().atan2(angle.cos())
+    atan2(sin(angle), cos(angle))
+}
+
+/// exp(θ) as in `gnc::ekf`, with the sine and cosine of `starship_core::math`: those of
+/// nalgebra are the ones of the machine (spec §5, determinism).
+fn rotation(theta: &Vector3<f64>) -> UnitQuaternion<f64> {
+    let a = theta.norm();
+    if a == 0.0 {
+        return UnitQuaternion::identity();
+    }
+    let s = sin(0.5 * a) / a;
+    UnitQuaternion::new_normalize(Quaternion::new(cos(0.5 * a), s * theta.x, s * theta.y, s * theta.z))
+}
+
+/// The other way round: axis times angle [rad], of the shorter turn.
+fn turn_of(q: &UnitQuaternion<f64>) -> Vector3<f64> {
+    let (v, w) = (q.imag(), q.w);
+    let n = v.norm();
+    if n == 0.0 {
+        return Vector3::zeros();
+    }
+    v * (2.0 * atan2(n, w.abs()) / n * 1f64.copysign(w))
 }
 
 pub struct Navigator {
@@ -218,14 +240,14 @@ impl Navigator {
         let q = earth(start.t) * body_axes(&earth_fixed(&believed, start.t), start.alpha.to_radians(), start.bank, 0.0);
         let spread = [n.unit.position, n.unit.speed, n.attitude.to_radians(), gyro.bias, accelerometer.bias];
         let p = InsCov::from_diagonal(&InsErr::from_fn(|i, _| spread[i / 3] * spread[i / 3]));
-        let noise = InsNoise { gyro_psd: gyro.density(), accel_psd: accelerometer.density(), gyro_bias_psd: gyro.bias_walk.powi(2), accel_bias_psd: accelerometer.bias_walk.powi(2), sigma_gnss: n.unit.fix };
+        let noise = InsNoise { gyro_psd: gyro.density(), accel_psd: accelerometer.density(), gyro_bias_psd: gyro.bias_walk * gyro.bias_walk, accel_bias_psd: accelerometer.bias_walk * accelerometer.bias_walk, sigma_gnss: n.unit.fix };
         let sensor = |i: usize| if i < 3 { gyro.try_sensor(bias_g[i], seed + i as u64) } else { accelerometer.try_sensor(bias_a[i - 3], seed + i as u64) };
         Ok(Self {
             filter: InsEkf { r: believed.r, v: believed.v, q, bg: Vector3::zeros(), ba: Vector3::zeros(), p, noise },
             unit: n.unit, outage: n.outage, fastest: n.fastest,
             sensors: [sensor(0)?, sensor(1)?, sensor(2)?, sensor(3)?, sensor(4)?, sensor(5)?],
             fixes: SplitMix64(seed + 13),
-            attitude: UnitQuaternion::from_scaled_axis(turned) * q,
+            attitude: rotation(&turned) * q,
             load: bias_a,
         })
     }
@@ -247,7 +269,7 @@ impl Navigator {
 
     /// About whatever axis [deg].
     pub fn attitude_error(&self) -> f64 {
-        (self.attitude * self.filter.q.inverse()).angle().to_degrees()
+        turn_of(&(self.attitude * self.filter.q.inverse())).norm().to_degrees()
     }
 
     /// Normal and axial [m/s²]: what the reading is wrong by, and what of it the
@@ -274,10 +296,10 @@ impl Navigator {
             // Where the flight is vertical "bank" has no direction to start from, and
             // the flown attitude turns by any angle at once. The body follows as fast
             // as it can; the forces are those of the flight.
-            let turned = (self.attitude.inverse() * wanted).scaled_axis();
+            let turned = turn_of(&(self.attitude.inverse() * wanted));
             let turned = turned * (self.fastest * dt / turned.norm()).min(1.0);
-            let next = self.attitude * UnitQuaternion::from_scaled_axis(turned);
-            let load = (self.attitude * UnitQuaternion::from_scaled_axis(turned * 0.5)).inverse() * force;
+            let next = self.attitude * rotation(&turned);
+            let load = (self.attitude * rotation(&(turned * 0.5))).inverse() * force;
             let truth = [turned / dt, load];
             let mut read = [Vector3::zeros(); 2];
             for (j, s) in self.sensors.iter_mut().enumerate() {
@@ -325,7 +347,7 @@ fn forces(knots: &[Knot]) -> Vec<(f64, Vector3<f64>)> {
         let (a, b) = (inertial(&w[0].state, w[0].t), inertial(&w[1].state, w[1].t));
         let r = (a.r + b.r) * 0.5;
         let time = w[1].t - w[0].t;
-        let pull = if time > SAME { (b.v - a.v) / time + r * (EGM2008_GM / r.norm().powi(3)) } else { Vector3::zeros() };
+        let pull = if time > SAME { (b.v - a.v) / time + r * (EGM2008_GM / (r.norm_squared() * r.norm())) } else { Vector3::zeros() };
         (w[1].t, pull)
     };
     knots.windows(2).map(pair).collect()

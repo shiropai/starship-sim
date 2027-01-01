@@ -15,6 +15,7 @@ use starship_core::env::dispersion::TrueAtmosphere;
 use starship_core::gnc::entry3d::{ellipsoid_height, State3};
 use starship_core::gnc::entry_body::RangedBody;
 use starship_core::gnc::entry_range::{Corridor, EntryAir, Leg};
+use starship_core::math::{cos, sin};
 
 /// Every tenth case is for the development of the second lateral logic; the others
 /// may not fly with it before the program is final and reviewed (ruling 105).
@@ -106,7 +107,7 @@ impl Entries {
         let (guidance, simulation) = atmospheres("flight10");
         let place = |lat: f64, lon: f64| {
             let (lat, lon) = (lat.to_radians(), lon.to_radians());
-            Vector3::new(lat.cos() * lon.cos(), lat.cos() * lon.sin(), lat.sin())
+            Vector3::new(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat))
         };
         let pair = |v: &Value| [0, 1].map(|i| v[i].as_f64().unwrap());
         let cg = json("reference/c136/cg_range.json");

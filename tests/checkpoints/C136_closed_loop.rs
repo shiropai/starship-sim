@@ -1562,9 +1562,15 @@ fn watching_the_range_changes_nothing() {
     assert!(leaves > 0.0 && leaves < end);
     let first = &seen["range_left"]["t_s_nearer_and_farther_past_the_target_m"][0];
     assert!(first[1].as_f64().unwrap() < 0.0 && first[2].as_f64().unwrap() > 0.0);
-    // the way of flying is still that of batch 1, on another machine too
-    assert_eq!(plain["result"]["distance_m"].as_f64().unwrap(), stored);
+    // the way of flying is still that of batch 1, on another machine too; batch 1 flew with
+    // the sine and cosine of the machine (review 2027-01-02-h, section 1)
+    let now = plain["result"]["distance_m"].as_f64().unwrap();
+    assert!(now == 233_590.916_080_601_37 && (now - stored).abs() < OTHER_FUNCTIONS, "{now}");
 }
+
+/// [m], how far these two flights may end from where they ended with the functions of the
+/// machine 【本專案自訂】; they moved by 2e-8 and 6e-9 m.
+const OTHER_FUNCTIONS: f64 = 1e-6;
 
 /// Once, when the rules are final.
 #[test]
@@ -1700,8 +1706,10 @@ fn the_cases_are_those_of_the_method() {
 #[test]
 fn without_the_wait_the_reserve_is_that_of_before() {
     let a = world().try_fly(&Case { errors: Errors::None, rules: Rules::Ruling130, ..world().development()[1584].clone() }, &mut ()).unwrap();
-    assert_eq!((a.reserve.short, a.t.to_bits()), (579, 0x4094_d26d_2e3b_035e));
-    assert_eq!(a.state.r.map(f64::to_bits), Vector3::new(0xc13a_e2c9_1689_10e9, 0x4155_fec4_a90d_2642, 0xc13f_adca_31af_f692));
+    assert_eq!((a.reserve.short, a.t.to_bits()), (579, 0x4094_d26d_2e3b_0346));
+    assert_eq!(a.state.r.map(f64::to_bits), Vector3::new(0xc13a_e2c9_1689_10f8, 0x4155_fec4_a90d_263f, 0xc13f_adca_31af_f6a0));
+    let before = Vector3::new(0xc13a_e2c9_1689_10e9_u64, 0x4155_fec4_a90d_2642, 0xc13f_adca_31af_f692).map(f64::from_bits);
+    assert!((a.state.r - before).norm() < OTHER_FUNCTIONS);
 }
 
 /// Ruling 134, section 3: where the four corners reach together from the change at
