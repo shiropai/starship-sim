@@ -46,7 +46,8 @@ pub struct Sensor {
 impl Sensor {
     pub(crate) fn new(spec: SensorSpec, seed: u64) -> Self {
         assert!(spec.sample_rate > 0.0 && spec.noise_sigma >= 0.0 && spec.range_min < spec.range_max);
-        Self { spec, rng: SplitMix64(seed), spare: None, delay: VecDeque::new(), next_k: 0, last: None }
+        // Room for the one reading that waits in a sensor without latency: none is made later (C93).
+        Self { spec, rng: SplitMix64(seed), spare: None, delay: VecDeque::with_capacity(1), next_k: 0, last: None }
     }
 
     fn gaussian(&mut self) -> f64 {
@@ -192,7 +193,22 @@ impl Sensor {
     pub fn try_measure(&mut self, truth: f64) -> Result<f64, InputError> {
         check_spec(&self.spec)?;
         check::finite("truth", truth)?;
-        self.commit(|s| s.measure(truth), |v| Some(*v))
+        self.measure_or_undo(truth)
+    }
+
+    /// `measure` in place; if its reading is not finite the sensor is as it was. Without
+    /// a copy, whose delay line would take memory for every reading (C93).
+    fn measure_or_undo(&mut self, truth: f64) -> Result<f64, InputError> {
+        let (rng, spare, waiting, oldest) = (self.rng, self.spare, self.delay.len(), self.delay.front().copied());
+        let v = self.measure(truth);
+        let Err(e) = check::finite_result("reading", [v].iter()) else { return Ok(v) };
+        (self.rng, self.spare) = (rng, spare);
+        let oldest_left = self.delay.len() == waiting;
+        if let Some(oldest) = oldest.filter(|_| oldest_left) {
+            self.delay.push_front(oldest);
+        }
+        self.delay.truncate(waiting);
+        Err(e)
     }
 
     /// Checked [`Sensor::update`]: a valid spec, finite time and truth, and a
@@ -263,12 +279,18 @@ impl BiasedSensor {
     }
 
     /// Advance the bias by `dt` [s], then measure `truth` + bias with the
-    /// inner sensor (latency, white noise, quantisation, range).
+    /// inner sensor (latency, white noise, quantisation, range). What `try_measure` is
+    /// compared with.
+    #[cfg(test)]
     pub(crate) fn measure(&mut self, truth: f64, dt: f64) -> f64 {
+        self.walk(dt);
+        self.sensor.measure(truth + self.bias)
+    }
+
+    fn walk(&mut self, dt: f64) {
         if self.bias_rw > 0.0 {
             self.bias += self.bias_rw * dt.sqrt() * box_muller(&mut self.rng, &mut self.spare);
         }
-        self.sensor.measure(truth + self.bias)
     }
 
     /// Checked [`BiasedSensor::new`]: a valid inner spec, finite bias,
@@ -280,18 +302,17 @@ impl BiasedSensor {
         Ok(Self::new(sensor, bias0, bias_rw, seed))
     }
 
-    /// Checked [`BiasedSensor::measure`]: finite truth, dt > 0; on error the
+    /// Advance the bias by `dt` [s], then measure `truth` + bias with the inner
+    /// sensor (latency, white noise, quantisation, range): finite truth, dt > 0; on error the
     /// sensor (bias, generators, delay line) is unchanged.
     pub fn try_measure(&mut self, truth: f64, dt: f64) -> Result<f64, InputError> {
         check_spec(&self.sensor.spec)?;
         check::finite("truth", truth)?;
         check::positive("dt", dt)?;
         check::finite("bias", self.bias)?;
-        let mut next = self.clone();
-        let v = next.measure(truth, dt);
-        check::finite_result("reading", [v].iter())?;
-        *self = next;
-        Ok(v)
+        let (bias, rng, spare) = (self.bias, self.rng, self.spare);
+        self.walk(dt);
+        self.sensor.measure_or_undo(truth + self.bias).inspect_err(|_| (self.bias, self.rng, self.spare) = (bias, rng, spare))
     }
 }
 

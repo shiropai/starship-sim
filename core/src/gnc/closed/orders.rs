@@ -40,18 +40,18 @@ pub struct Piece {
 }
 
 /// The coming 2 s in `steps` steps, one of them cut where the bank reverses.
-pub fn pieces(steps: u32, t0: f64, order: Order) -> Vec<Piece> {
+pub fn pieces(steps: u32, t0: f64, order: Order) -> impl Iterator<Item = Piece> {
     let dt = GUIDANCE_PERIOD / f64::from(steps);
     let turn = order.turn.unwrap_or(f64::INFINITY);
-    (0..steps).flat_map(|k| {
+    (0..steps).flat_map(move |k| {
         let (from, to) = (f64::from(k) * dt, f64::from(k + 1) * dt);
-        let whole = |sigma: f64, turn: Turn| vec![Piece { length: dt, end: t0 + to, sigma, turn }];
+        let whole = |sigma: f64, turn: Turn| [Some(Piece { length: dt, end: t0 + to, sigma, turn }), None];
         if turn <= from {
             whole(-order.before, if turn == from { Turn::AtStart } else { Turn::No })
         } else if turn >= to {
             whole(order.before, if k + 1 == steps && order.turn.is_some() { Turn::AtEnd } else { Turn::No })
         } else {
-            vec![Piece { length: turn - from, end: t0 + turn, sigma: order.before, turn: Turn::No }, Piece { length: to - turn, end: t0 + to, sigma: -order.before, turn: Turn::AtStart }]
+            [Some(Piece { length: turn - from, end: t0 + turn, sigma: order.before, turn: Turn::No }), Some(Piece { length: to - turn, end: t0 + to, sigma: -order.before, turn: Turn::AtStart })]
         }
-    }).collect()
+    }).flatten()
 }

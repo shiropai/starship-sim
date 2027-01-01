@@ -579,3 +579,35 @@ fn c113_tps_checked_step_changes_nothing() {
         assert_eq!(checked, unchecked);
     }
 }
+
+/// A reading taken in place (C93) is that of a copy, bit for bit, and one that is no
+/// number leaves the sensor as it was: truth and bias together overflow and the noise
+/// overflows the other way. With and without latency and with a bias that walks.
+#[test]
+fn c113_a_reading_that_is_no_number_leaves_the_sensor_as_it_was() {
+    const HUGE: f64 = 1.7e308;
+    for (latency, walk) in [(0.0, 0.0), (0.0, 1.0), (0.03, 0.0), (0.03, 1.0)] {
+        let spec = SensorSpec { sample_rate: 100.0, noise_sigma: HUGE, latency, quantum: 0.0, range_min: -1.0, range_max: 1.0 };
+        let mut s = crate::sensors::BiasedSensor::try_new(Sensor::new(spec, 3), HUGE, walk, 5).unwrap();
+        let (mut refused, mut read) = (0, 0);
+        for k in 0..400 {
+            let truth = if k % 2 == 0 { HUGE } else { -HUGE };
+            let (before, mut copy) = (format!("{s:?}"), s.clone());
+            let wanted = copy.measure(truth, 0.01);
+            match s.try_measure(truth, 0.01) {
+                Ok(v) => {
+                    read += 1;
+                    assert_eq!((v.to_bits(), format!("{s:?}")), (wanted.to_bits(), format!("{copy:?}")));
+                }
+                Err(_) => {
+                    refused += 1;
+                    assert!(wanted.is_nan());
+                    assert_eq!(format!("{s:?}"), before);
+                    // the same numbers would be drawn again
+                    s = copy;
+                }
+            }
+        }
+        assert!(refused > 10 && read > 10, "{latency} {walk}: {refused} {read}");
+    }
+}

@@ -16,6 +16,7 @@ use starship_core::gnc::entry_estimate::{Correction, Learned};
 use starship_core::gnc::entry_free::Motion;
 use starship_core::gnc::entry_plan::{cycle, turns, From, Planner};
 use starship_core::gnc::entry_range::Reversals;
+use starship_core::gnc::entry_room::Moments;
 
 /// Longest flight [guidance periods].
 const LONGEST: u32 = 5_000;
@@ -61,8 +62,8 @@ fn try_corners_from<T: Motion, G: Fn(Learned) -> T>(x: &Mission<T, G>, bank: f64
     let real = x.truth_body.shape.place(x.truth_body.place.below, speed / x.truth_air.try_air(h)?.speed_of_sound, m.angles(*pose, *t).alpha.angle);
     let learned = Learned::NONE.with(false, Correction { place: Some(real), ..Correction::NONE });
     let point = if begin == Begin::Mach5 { Point::Mach5 } else { Point::Change };
-    let spans = Reserve { wait, ..r.clone() }.try_left(&Mission::<T, G>::corners(r, point, learned), x.side, (*t, s, *pose))?.spans;
-    Ok((spans, (*t, s.clone(), *pose)))
+    let spans = Reserve { wait, ..r.clone() }.try_left(Mission::<T, G>::corners(r, point, learned)?.iter(), x.side, (*t, s, *pose))?.spans;
+    Ok((spans.to_vec(), (*t, s.clone(), *pose)))
 }
 
 impl<T: Motion, G: Fn(Learned) -> T> Judge<T::Pose> for Mission<'_, T, G> {
@@ -104,7 +105,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Judge<T::Pose> for Mission<'_, T, G> {
         let m = &self.truth;
         let planner = Planner { motion: m, corridor: &self.corridor, most: MOST_RATIO };
         let mut ship = self.try_ship(self.side * bank)?;
-        let (mut side, mut free, mut times, mut plan) = (self.side, 0.0, Vec::new(), Reversals { allowed, left: 0 });
+        let (mut side, mut free, mut times, mut plan) = (self.side, 0.0, Moments::default(), Reversals { allowed, left: 0 });
         for cycle_number in 0..LONGEST {
             let t = f64::from(cycle_number) * GUIDANCE_PERIOD;
             let sigma = side * bank;
@@ -112,8 +113,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Judge<T::Pose> for Mission<'_, T, G> {
             let pose = m.try_order(trimmed.unwrap_or(ship.pose), t, sigma)?;
             let found = planner.try_times(From { state: &ship.s, pose, t, sigma, free }, plan, &times)?;
             plan = found.plan.unwrap_or(plan);
-            let ordered = m.try_plan_angle(&ship.s, pose, t, GUIDANCE_PERIOD, &turns(&found.times, sigma))?;
-            let (turn, later) = cycle(&found.times, t + GUIDANCE_PERIOD);
+            let ordered = m.try_plan_angle(&ship.s, pose, t, GUIDANCE_PERIOD, &turns(&found.times, sigma)?)?;
+            let (turn, later) = cycle(&found.times, t + GUIDANCE_PERIOD)?;
             times = later;
             if let Some(at) = turn {
                 (side, free) = (-side, at + m.try_turn_time(2.0 * bank)?);
@@ -121,7 +122,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Judge<T::Pose> for Mission<'_, T, G> {
             }
             let speed = ship.s.v.norm();
             let given = Given { order: Order { before: sigma, turn: turn.map(|x| x - t) }, ordered, error: try_error(past, cycle_number as usize, speed)?, speed };
-            if let Some((state, _)) = self.try_cycle(&mut ship, t, &given, self.steps, &mut Vec::new(), &mut ())? {
+            if let Some((state, _)) = self.try_cycle(&mut ship, t, &given, self.steps, None, &mut ())? {
                 return Ok(state);
             }
         }
@@ -174,7 +175,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Judge<T::Pose> for Mission<'_, T, G> {
         let mut ship = self.try_ship(first_sigma)?;
         for cycle in 0..LONGEST {
             let one = given.get(cycle as usize).unwrap_or(last);
-            if let Some(end) = self.try_cycle(&mut ship, f64::from(cycle) * GUIDANCE_PERIOD, one, steps, &mut Vec::new(), &mut ())? {
+            if let Some(end) = self.try_cycle(&mut ship, f64::from(cycle) * GUIDANCE_PERIOD, one, steps, None, &mut ())? {
                 return Ok(end);
             }
         }

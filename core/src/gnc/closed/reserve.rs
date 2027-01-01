@@ -8,11 +8,16 @@ use crate::gnc::entry3d::{FlipPoint, State3};
 use crate::gnc::entry_estimate::Learned;
 use crate::gnc::entry_free::Motion;
 use crate::gnc::entry_plan::turns;
+use crate::gnc::entry_room::{Pile, Short};
 use crate::math::atan2;
 use std::rc::Rc;
 
 /// C_N and C_A under Mach 5, each at the lower (0) or the upper (1) end.
 pub const CORNERS: [[f64; 2]; 4] = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]];
+/// Most of them at a time: every one above with every one under Mach 5.
+pub const MOST_CORNERS: usize = CORNERS.len() * CORNERS.len();
+/// The guidance's motion with the coefficients of each.
+pub type Corners<T> = Pile<T, MOST_CORNERS>;
 /// Between two banks that are looked at, and how fine the end of a search is [deg].
 /// Both are the precision of the search, not of anything real.
 pub const GRID: f64 = 5.0;
@@ -72,7 +77,7 @@ pub struct Left {
     /// The least of all corners, negative when the target is out of reach of one [m].
     pub margin: f64,
     /// Nearest and farthest end of each corner, seen from the target [m].
-    pub spans: Vec<[f64; 2]>,
+    pub spans: Short<[f64; 2], MOST_CORNERS>,
     /// Between the way flown there and that to the target [deg].
     pub aside: f64,
 }
@@ -165,25 +170,31 @@ impl<T: Motion> Reserve<'_, T> {
     /// From the point `(t, s, pose)` where a plan passes a `Point`: every corner,
     /// first for `wait` with the orders of the plan, then at 0 and 90 deg of bank on
     /// `side`, without reversals.
-    pub fn try_left(&self, corners: &[T], side: f64, (t, s, pose): (f64, &State3, T::Pose)) -> Result<Left, InputError> {
+    pub fn try_left<'c>(&self, corners: impl IntoIterator<Item = &'c T>, side: f64, (t, s, pose): (f64, &State3, T::Pose)) -> Result<Left, InputError>
+    where
+        T: 'c,
+    {
         self.try_left_with(corners, &Start { t, s, pose, sigma: side, times: &[], wait: self.wait })
     }
 
     /// The same with the reversals `times` of the plan, while it waits and at 90 deg;
     /// at 0 deg there is nothing to reverse. The ends begin on the side of `sigma`.
-    pub(super) fn try_left_with(&self, corners: &[T], from: &Start<T::Pose>) -> Result<Left, InputError> {
+    pub(super) fn try_left_with<'c>(&self, corners: impl IntoIterator<Item = &'c T>, from: &Start<T::Pose>) -> Result<Left, InputError>
+    where
+        T: 'c,
+    {
         let s = from.s;
         let onward = try_onward(s)?;
         let target = try_ahead(&onward, &self.target, ONWARD)?;
-        let mut spans = Vec::with_capacity(corners.len());
+        let mut spans = Short::default();
         for m in corners {
             let (s, pose, t, sigma, left) = try_wait(m, from)?;
             let side = 1f64.copysign(sigma);
             let along = |p: &FlipPoint| try_ahead(&onward, &p.state.r, ONWARD).map(|x| x - target);
             let upright = along(&m.try_predict(&s, m.try_order(pose, t, side * 0.0)?, t)?)?;
             let bank = side * core::f64::consts::FRAC_PI_2;
-            let sideways = along(&m.try_predict_turns(&s, m.try_order(pose, t, bank)?, t, &turns(left, bank))?.flip)?;
-            spans.push([upright.min(sideways), upright.max(sideways)]);
+            let sideways = along(&m.try_predict_turns(&s, m.try_order(pose, t, bank)?, t, &*turns(left, bank)?)?.flip)?;
+            spans.try_push([upright.min(sideways), upright.max(sideways)])?;
         }
         let level = |x: Vector3<f64>| x - s.r * (x.dot(&s.r) / s.r.norm_squared());
         let (flies, lies) = (level(s.v), level(self.target - s.r));
@@ -219,30 +230,32 @@ pub fn try_bank(own: f64, grid: f64, most: bool, left: &dyn Fn(f64) -> Result<f6
     check::positive("grid", grid)?;
     let own = own.to_degrees();
     let at = |deg: f64| left(deg.to_radians());
-    let whole = (0..=(MOST_BANK / grid).round() as u32).map(|i| f64::from(i) * grid);
-    let (under, over): (Vec<f64>, Vec<f64>) = whole.filter(|x| *x != own).partition(|x| *x < own);
-    let mut looked = vec![(own, at(own)?)];
-    let mut enough: Vec<f64> = Vec::new();
-    for way in [under.into_iter().rev().collect::<Vec<_>>(), over] {
+    let last = (MOST_BANK / grid).round() as u32;
+    let mut best = (own, at(own)?);
+    let mut enough: Option<f64> = None;
+    for down in [true, false] {
+        let way = (0..=last).map(|i| f64::from(if down { last - i } else { i }) * grid).filter(|x| *x != own && (*x < own) == down);
         let mut before = own;
         for bank in way {
             // farther than what the other side has found
-            if enough.first().is_some_and(|b| (before - own).abs() > (b - own).abs()) {
+            if enough.is_some_and(|b| (before - own).abs() > (b - own).abs()) {
                 break;
             }
             let m = at(bank)?;
-            looked.push((bank, m));
+            if m.total_cmp(&best.1).is_ge() {
+                best = (bank, m);
+            }
             if m >= 0.0 && !most {
-                enough.push(try_edge(before, bank, &at)?);
+                let edge = try_edge(before, bank, &at)?;
+                enough = Some(enough.filter(|b| (b - own).abs().total_cmp(&(edge - own).abs()).is_le()).unwrap_or(edge));
                 break;
             }
             before = bank;
         }
     }
-    if let Some(bank) = enough.into_iter().min_by(|a, b| (a - own).abs().total_cmp(&(b - own).abs())) {
+    if let Some(bank) = enough {
         return Ok(bank.to_radians());
     }
-    let best = looked.into_iter().max_by(|a, b| a.1.total_cmp(&b.1)).ok_or(InputError::OutOfDomain("bank"))?;
     let top = try_most(best, grid, &at)?;
     if most || at(top)? < 0.0 {
         return Ok(top.to_radians());

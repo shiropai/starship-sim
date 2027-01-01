@@ -4,7 +4,7 @@
 //! one set of random numbers. Everything here is an error model of an assumed
 //! inertial unit and receiver: no navigation data of the Ship is public.
 
-use super::ENV;
+use super::{ENV, STEPS};
 use nalgebra::{Matrix3, Rotation3, UnitQuaternion, Vector3};
 use crate::check::{self, InputError};
 use crate::determinism::SplitMix64;
@@ -12,6 +12,7 @@ use crate::env::earth::{EGM2008_GM, WGS84_OMEGA};
 use crate::gnc::ekf::{quat_exp, quat_log, GnssBlackout, InsCov, InsEkf, InsErr, InsNoise};
 use crate::gnc::entry3d::{ellipsoid_height, State3};
 use crate::gnc::entry_free::AttitudeError;
+use crate::gnc::entry_room::Short;
 use crate::math::{asin, atan2, cos, sin};
 use crate::sensors::{BiasedSensor, Sensor, SensorSpec};
 
@@ -105,8 +106,13 @@ pub fn fastest(limit: f64) -> f64 {
     (180.0 * limit).sqrt().to_radians()
 }
 
+/// Most knots of one cycle: its begin, the end of every step, at half the usual
+/// length too, and the place of a reversal.
+pub const MOST_KNOTS: usize = 2 * STEPS as usize + 2;
+pub type Knots = Short<Knot, MOST_KNOTS>;
+
 /// The real flight at one time: state and ordered angles [deg, rad].
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Knot {
     pub t: f64,
     pub state: State3,
@@ -245,7 +251,7 @@ impl Navigator {
         let (Some(first), Some(last)) = (knots.first(), knots.last()) else { return Err(InputError::OutOfDomain("knots")) };
         let rate = self.unit.accelerometer.rate;
         let (samples, dt) = (((last.t - first.t) * rate).round() as usize, 1.0 / rate);
-        let forces = forces(knots);
+        let forces = try_forces(knots)?;
         let (mut k, every) = (0, (FIX_EVERY * rate).round() as usize);
         for i in 0..samples {
             let (from, to) = (first.t + i as f64 * dt, first.t + (i + 1) as f64 * dt);
@@ -303,7 +309,7 @@ impl Navigator {
 /// axes that do not turn. It comes from the change of the speed, so the readings
 /// add up to the flight itself. The gravity is that of the filter, a point mass:
 /// J2 is counted as known to it.
-fn forces(knots: &[Knot]) -> Vec<(f64, Vector3<f64>)> {
+fn try_forces(knots: &[Knot]) -> Result<Short<(f64, Vector3<f64>), MOST_KNOTS>, InputError> {
     let pair = |w: &[Knot]| {
         let (a, b) = (inertial(&w[0].state, w[0].t), inertial(&w[1].state, w[1].t));
         let r = (a.r + b.r) * 0.5;
@@ -311,7 +317,7 @@ fn forces(knots: &[Knot]) -> Vec<(f64, Vector3<f64>)> {
         let pull = if time > SAME { (b.v - a.v) / time + r * (EGM2008_GM / (r.norm_squared() * r.norm())) } else { Vector3::zeros() };
         (w[1].t, pull)
     };
-    knots.windows(2).map(pair).collect()
+    Short::try_from_all(knots.windows(2).map(pair))
 }
 
 /// Mean over `from` to `to`, which begins in piece `k`.

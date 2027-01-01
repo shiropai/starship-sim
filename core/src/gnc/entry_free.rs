@@ -7,9 +7,11 @@ use super::entry3d::{check_aero, check_state, deriv, ellipsoid_height, finite_st
 use super::entry_any_angle::{AnyAngle, Programme, Reading, LAST_ANGLE};
 use super::entry_body::TABLES_MEET;
 use super::entry_range::{Course, EntryBody, Leg, MOST_PARTS};
+use super::entry_room::{Room, Track};
 use super::entry_turn::{Swing, Turn};
 use crate::check::{self, InputError};
 use nalgebra::Vector3;
+use std::rc::Rc;
 
 /// Halvings of a step to find where Mach 5 is crossed, as in `entry_range`.
 const CROSSING_HALVINGS: usize = 40;
@@ -38,18 +40,18 @@ pub struct Angles {
 }
 
 /// A reversal to come: at `t` [s] towards the bank `sigma` [rad].
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Reversal {
     pub t: f64,
     pub sigma: f64,
 }
 
 /// A prediction to the flip, reversals included.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Prediction<P> {
     pub flip: FlipPoint,
     /// Time, state and pose about every second, from the start on.
-    pub track: Vec<(f64, State3, P)>,
+    pub track: Track<P>,
     /// Seconds in which the table under Mach 5 was read at its first angle
     /// because the turn was not that far: the change comes too late.
     pub clamped: f64,
@@ -98,6 +100,7 @@ pub struct Instant<'a> {
     pub programme: Programme<'a>,
     /// The body of this course is not used: `programme` takes its place.
     pub course: Course<'a>,
+    pub room: &'a Rc<Room<(Leg, f64)>>,
 }
 
 impl Instant<'_> {
@@ -134,7 +137,8 @@ impl Motion for Instant<'_> {
         check_turns(turns, t)?;
         let course = self.course();
         let (mut s, (mut leg, mut sigma), mut h) = (*s, pose, ellipsoid_height(&s.r));
-        let (mut range, mut track, mut next) = (0.0, vec![(t, s, pose)], turns.iter().peekable());
+        let (mut range, mut track, mut next) = (0.0, self.room.try_track()?, turns.iter().peekable());
+        track.try_push((t, s, pose))?;
         // `grid` counts the steps of the prediction since `t`
         let (mut now, mut grid) = (0.0, 0.0);
         while now < MAX_FLIGHT_TIME {
@@ -155,7 +159,7 @@ impl Motion for Instant<'_> {
             }
             (s, leg, h, now) = (n, then, h_next, until);
             range += part;
-            track.push((t + now, s, (leg, sigma)));
+            track.try_push((t + now, s, (leg, sigma)))?;
         }
         Err(InputError::NonFiniteResult("entry: flip altitude not reached"))
     }
@@ -207,6 +211,7 @@ pub struct Limited<'a> {
     pub belly_below: f64,
     /// [deg/s²]
     pub limit: f64,
+    pub room: &'a Rc<Room<Pose>>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -419,8 +424,8 @@ impl Limited<'_> {
     fn try_along(&self, s0: &State3, pose: Pose, t0: f64, turns: &[Reversal]) -> Result<Along, InputError> {
         let (mut s, mut pose, mut t, mut h) = (*s0, pose, t0, ellipsoid_height(&s0.r));
         let (mut range, mut clamped) = (0.0, 0.0);
-        let mut path = vec![(t, s, pose)];
-        let mut ranges = vec![0.0];
+        let mut path = self.room.try_track()?;
+        path.try_push((t, s, pose))?;
         while t - t0 < MAX_FLIGHT_TIME {
             let dt = PREDICTOR_STEP;
             let waiting = pose.alpha.is_none();
@@ -429,18 +434,16 @@ impl Limited<'_> {
                 clamped += dt;
             }
             if pose.alpha.is_none() && self.course.try_mach(&n)? < self.belly_below {
-                path.push((t + dt, n, then));
+                path.try_push((t + dt, n, then))?;
                 let (begin, state, with_change) = self.try_begin(&path, turns)?;
                 let i = path.partition_point(|p| p.0 <= begin).max(1) - 1;
-                range = ranges[i] + track_length(&path[i].1.r, &state.r);
+                range = path[..=i].windows(2).fold(0.0, |sum, x| sum + track_length(&x[0].1.r, &x[1].1.r)) + track_length(&path[i].1.r, &state.r);
                 (s, pose, t, h) = (state, with_change, begin, ellipsoid_height(&state.r));
                 path.truncate(i + 1);
-                ranges.truncate(i + 1);
                 if path[i].0 == begin {
                     path[i] = (t, s, pose);
                 } else {
-                    path.push((t, s, pose));
-                    ranges.push(range);
+                    path.try_push((t, s, pose))?;
                 }
                 continue;
             }
@@ -454,8 +457,7 @@ impl Limited<'_> {
             (s, pose, h) = (n, then, h_next);
             range += part;
             t += dt;
-            path.push((t, s, pose));
-            ranges.push(range);
+            path.try_push((t, s, pose))?;
         }
         Err(InputError::NonFiniteResult("entry: flip altitude not reached"))
     }
