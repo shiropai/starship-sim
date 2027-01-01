@@ -1,0 +1,85 @@
+# The check of batch 6 that run 53105626935 did not finish (ruling 152, section 2): the same
+# 17 flights in one share and in four, as five jobs with a longer limit each. The repository
+# lets a workflow run only its own commit, so this commit is cbfd8e94 with this one file
+# added, and every job stops when anything else differs. A push to the branch c136-bits
+# starts it once the CI of the commit is green. Read-only, nothing is written back. The raw
+# files are kept whether the flights end or not; they are for this comparison only.
+name: C136 one share and four of batch 6
+
+on:
+  push:
+    branches: [c136-bits]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c136-bits
+  cancel-in-progress: false
+
+env:
+  FLOWN: cbfd8e943a2fc2af410db7edb883fd25c902a8d2
+  C136_COMMIT: ${{ github.sha }}
+  C136_BATCH: 6
+  C136_EVERY: 97
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  fly:
+    needs: gate
+    name: share ${{ matrix.of.share }} of ${{ matrix.of.shares }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        of: [{ shares: 1, share: 0 }, { shares: 4, share: 0 }, { shares: 4, share: 1 }, { shares: 4, share: 2 }, { shares: 4, share: 3 }]
+    env:
+      C136_SHARES: ${{ matrix.of.shares }}
+      C136_SHARE: ${{ matrix.of.share }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Only this workflow differs from the commit that flew
+        run: test "$(git diff --name-only "$FLOWN" "$GITHUB_SHA")" = .github/workflows/c136_bits.yml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
+      - timeout-minutes: 345
+        run: C136_RUN="$RUNNER_TEMP/$C136_SHARES-$C136_SHARE.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: c136-bits-${{ matrix.of.shares }}-${{ matrix.of.share }}
+          path: ${{ runner.temp }}/${{ matrix.of.shares }}-${{ matrix.of.share }}.jsonl
+          if-no-files-found: error
+          retention-days: 90
+
+  # The tool is silent about flights that only one side has: the number is asked for.
+  same:
+    needs: fly
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c136-bits-*
+          path: ${{ runner.temp }}/bits
+          merge-multiple: true
+      - run: |
+          cat "$RUNNER_TEMP"/bits/4-?.jsonl > "$RUNNER_TEMP/four.jsonl"
+          said=$(python3 tools/c136_shards.py same "$RUNNER_TEMP/bits/1-0.jsonl" "$RUNNER_TEMP/four.jsonl")
+          echo "$said"
+          test "$said" = '17 flights the same'
