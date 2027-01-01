@@ -5,6 +5,7 @@
 
 use super::entry_c50::GUIDANCE_PERIOD;
 use super::entry_closed_nav::{Knot, Navigation, Navigator, Off};
+use super::entry_closed_past::{try_error, Past};
 use super::entry_closed_reserve::{try_bank, Clocks, Left, Log, Parts, Point, Reserve, Start, CORNERS, WAIT};
 use super::entry_closed_trim as trim;
 use super::entry_given_flight::{pieces, Lateral, Order, Turn as Place, MOST_RATIO};
@@ -739,8 +740,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     /// a flight, one for each cycle, the last one from then on; reversals after the
     /// rule of the guidance, planned with everything known (ruling 127, section 2).
     /// `by`: trim [deg] as soon as the Ship is at the angle under Mach 5.
-    pub fn try_steady_flown(&self, bank: f64, by: f64, errors: &[AttitudeError], allowed: f64) -> Result<State3, InputError> {
-        let last = *errors.last().ok_or(InputError::OutOfDomain("no errors"))?;
+    pub fn try_steady_flown(&self, bank: f64, by: f64, past: &[Past], allowed: f64) -> Result<State3, InputError> {
         let m = &self.truth;
         let planner = Planner { motion: m, corridor: &self.corridor, most: MOST_RATIO };
         let mut ship = self.try_ship(self.side * bank)?;
@@ -759,7 +759,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 (side, free) = (-side, at + m.try_turn_time(2.0 * bank)?);
                 plan = Reversals { left: plan.left.saturating_sub(1), ..plan };
             }
-            let given = Given { order: Order { before: sigma, turn: turn.map(|x| x - t) }, ordered, error: errors.get(cycle_number as usize).copied().unwrap_or(last) };
+            let given = Given { order: Order { before: sigma, turn: turn.map(|x| x - t) }, ordered, error: try_error(past, cycle_number as usize, ship.s.v.norm())? };
             if let Some((state, _)) = self.try_cycle(&mut ship, t, &given, self.steps, &mut Vec::new(), &mut ())? {
                 return Ok(state);
             }
@@ -768,8 +768,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
     }
 
     /// Nearest and farthest along the corridor [m] of `try_steady_flown`.
-    pub fn try_reach_flown(&self, by: f64, errors: &[AttitudeError], allowed: f64) -> Result<[f64; 2], InputError> {
-        let far = |bank: f64| self.try_steady_flown(bank, by, errors, allowed).map(|s| self.corridor.along(&s.r));
+    pub fn try_reach_flown(&self, by: f64, past: &[Past], allowed: f64) -> Result<[f64; 2], InputError> {
+        let far = |bank: f64| self.try_steady_flown(bank, by, past, allowed).map(|s| self.corridor.along(&s.r));
         let (upright, sideways) = (far(0.0)?, far(core::f64::consts::FRAC_PI_2)?);
         Ok([upright.min(sideways), upright.max(sideways)])
     }

@@ -46,6 +46,8 @@ mod entry_closed_causes;
 mod entry_closed_flight;
 #[path = "../support/entry_closed_moment.rs"]
 mod entry_closed_moment;
+#[path = "../support/entry_closed_past.rs"]
+mod entry_closed_past;
 #[path = "../support/entry_closed_reserve.rs"]
 mod entry_closed_reserve;
 #[path = "../support/entry_closed_trim.rs"]
@@ -66,6 +68,7 @@ use entry_closed_cases::{by_angle, by_mach, Case, ClosedWorld, Density, Errors, 
 use entry_closed_flight::{try_onward, Begin, Arrival, Draws, Drift, Goal, Last, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch, LAST};
 use entry_closed_nav::{angles_of, body_axes, fastest, Knot, Navigation, Navigator, Outage};
 use entry_closed_moment::{rates, turning_moment};
+use entry_closed_past::Past;
 use entry_given_flight::{Lateral, Version, MOST_RATIO, STEPS};
 use nalgebra::{Matrix3, Rotation3, Vector3};
 use starship_core::check::InputError;
@@ -583,8 +586,8 @@ fn the_reach_with_errors_is_the_old_one_without() {
     let c = w.development()[704].clone();
     w.with_mission(&c, |m| {
         let a = m.try_fly(&mut ()).unwrap();
-        let none = m.try_reach_flown(0.0, &[AttitudeError::default()], a.allowed).unwrap();
-        let some = m.try_reach_flown(0.0, &[AttitudeError { alpha: 1.0, bank: 0.0 }], a.allowed).unwrap();
+        let none = m.try_reach_flown(0.0, &[Past { speed: 0.0, error: AttitudeError::default() }], a.allowed).unwrap();
+        let some = m.try_reach_flown(0.0, &[Past { speed: 0.0, error: AttitudeError { alpha: 1.0, bank: 0.0 } }], a.allowed).unwrap();
         println!("old {:?}, flown {none:?}, with 1 deg {some:?}, allowed {}", a.reach_truth, a.allowed);
         for i in 0..2 {
             assert!((none[i] - a.reach_truth[i]).abs() < 0.1 * a.allowed);

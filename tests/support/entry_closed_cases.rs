@@ -3,10 +3,11 @@
 #![allow(dead_code)]
 
 use super::entry_aero::height_rate;
-use super::entry_c50::{yaml, ENV};
+use super::entry_c50::{yaml, ENV, GUIDANCE_PERIOD};
 use super::entry_closed_flight::{Arrival, Draws, Drift, Goal, Learning, Last, Measured, Mission, Planning, Seen, Sensors, Watch, MOST_ROUNDS, Rules};
 use super::entry_closed_moment::{arrangements, carried, turning_moment, Arrangement};
 use super::entry_closed_nav::{fastest, Navigation, Outage, Unit, ATTITUDE, ATTITUDE_REPORT_ONLY};
+use super::entry_closed_past::Past;
 use super::entry_closed_trim::MOST;
 use super::entry_closed_reserve::{LateBodies, Left, Log, Reserve, GRID, WAIT};
 use super::entry_given::{json as file, Air, Angles, BASE_PRESSURE};
@@ -21,7 +22,7 @@ use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::entry3d::{deriv, ellipsoid_height, State3};
 use starship_core::gnc::entry_any_angle::{AnyAngle, Place, Shape, ShipTables, LAST_ANGLE};
 use starship_core::gnc::entry_estimate::{Filter, Learned, Reader};
-use starship_core::gnc::entry_free::{AttitudeError, Limited};
+use starship_core::gnc::entry_free::Limited;
 use starship_core::gnc::entry_range::{Corridor, Course, EntryAir};
 
 /// The rules are not final: only development cases may fly (method, section 5).
@@ -331,14 +332,16 @@ impl ClosedWorld {
     /// `row` with the way of judging of ruling 127, section 2: what the real
     /// coefficients reach with the attitude errors that this very flight had.
     pub fn row_judged(&self, c: &Case) -> Value {
-        let (mut seen, mut given) = (Record::new(self, c), Vec::new());
+        let (mut seen, mut given) = (Timed { record: Record::new(self, c), speeds: Vec::new() }, Vec::new());
         let flown = self.with_mission(c, |m| {
+            seen.speeds.push((0.0, m.start.v.norm()));
             let a = m.try_fly_given(&mut seen, &mut Draws::new(m.seed, false), &m.sensors, &mut given)?;
-            let errors: Vec<AttitudeError> = given.iter().map(|g| g.error).collect();
-            let plain = m.try_reach_flown(0.0, &errors, a.allowed)?;
+            let past: Vec<Past> = given.iter().zip(seen.at_cycles()).map(|(g, speed)| Past { speed, error: g.error }).collect();
+            assert_eq!(past.len(), given.len(), "a cycle without a speed");
+            let plain = m.try_reach_flown(0.0, &past, a.allowed)?;
             // what the trim adds counts as within reach (ruling 129, method section 3.4)
             let trims: Vec<f64> = if c.rules.trims().is_some() { vec![-MOST, MOST] } else { Vec::new() };
-            let reach = trims.iter().try_fold(plain, |r, by| m.try_reach_flown(*by, &errors, a.allowed).map(|x| [r[0].min(x[0]), r[1].max(x[1])]))?;
+            let reach = trims.iter().try_fold(plain, |r, by| m.try_reach_flown(*by, &past, a.allowed).map(|x| [r[0].min(x[0]), r[1].max(x[1])]))?;
             let mut result = self.arrival(&a);
             if c.density != Density::Nominal {
                 // `arrival` reads the usual air; only the density is another
@@ -355,13 +358,13 @@ impl ClosedWorld {
             result["gap_flown_m"] = json!(gap);
             result["within_reach_flown"] = json!(now);
             if result["within_reach"] == "yes" && now != "yes" {
-                let far = (0..=18).map(|i| 5.0 * f64::from(i)).map(|deg| m.try_steady_flown(deg.to_radians(), 0.0, &errors, a.allowed).map(|s| (deg, self.away(&s)))).collect::<Result<Vec<_>, _>>()?;
+                let far = (0..=18).map(|i| 5.0 * f64::from(i)).map(|deg| m.try_steady_flown(deg.to_radians(), 0.0, &past, a.allowed).map(|s| (deg, self.away(&s)))).collect::<Result<Vec<_>, _>>()?;
                 result["steady_flights_flown"] = json!({ "one_arrives": far.iter().any(|x| x.1 < a.allowed), "bank_deg_and_distance_m": far });
             }
             Ok::<_, InputError>(result)
         });
         match flown.and_then(|x| x) {
-            Ok(result) => json!({ "case": self.label(c), "result": result, "along": seen.json() }),
+            Ok(result) => json!({ "case": self.label(c), "result": result, "along": seen.record.json() }),
             Err(e) => json!({ "case": self.label(c), "error": format!("{e:?}") }),
         }
     }
@@ -617,6 +620,32 @@ impl Watch for Record<'_> {
                 b.needed.add(turning[1] / scale - own, q);
             }
         }
+    }
+}
+
+/// A record, and the speed at the end of every step (ruling 155, section 5 item 2).
+struct Timed<'a> {
+    record: Record<'a>,
+    speeds: Vec<(f64, f64)>,
+}
+
+impl Timed<'_> {
+    /// The speed at the start of every cycle that was flown, one after another.
+    fn at_cycles(&self) -> impl Iterator<Item = f64> + '_ {
+        (0..).map_while(|k| {
+            let t = f64::from(k) * GUIDANCE_PERIOD;
+            self.speeds.iter().find(|x| (x.0 - t).abs() < 1e-6).map(|x| x.1)
+        })
+    }
+}
+
+impl Watch for Timed<'_> {
+    fn measured(&mut self, m: &Measured) {
+        self.record.measured(m);
+    }
+    fn seen(&mut self, s: &Seen) {
+        self.record.seen(s);
+        self.speeds.push((s.t, s.state.v.norm()));
     }
 }
 
