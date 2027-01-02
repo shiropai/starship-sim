@@ -6,6 +6,13 @@ pub mod check;
 pub mod ekf;
 pub mod entry;
 pub mod entry3d;
+pub mod entry_any_angle;
+pub mod entry_body;
+pub mod entry_estimate;
+pub mod entry_free;
+pub mod entry_plan;
+pub mod entry_range;
+pub mod entry_turn;
 
 pub use crate::check::InputError;
 pub mod margins;

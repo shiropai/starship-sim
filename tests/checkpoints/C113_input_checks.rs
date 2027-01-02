@@ -3,7 +3,7 @@
 //!
 //! Pass (fixed before running):
 //!  1. Table-driven: for every public function in `gnc::{ascent, ekf, entry,
-//!     entry3d}`, `physics::rigid_body` and `fluid::{pipe, settling, slosh}`
+//!     entry3d, entry_range}`, `physics::rigid_body` and `fluid::{pipe, settling, slosh}`
 //!     the checked `try_*` entry point is called with each numeric argument
 //!     replaced in turn by NaN, +∞, −∞, 0, −1, −10³⁰⁰ and +10³⁰⁰:
 //!       - NaN and ±∞ must return Err;
@@ -36,6 +36,8 @@ use starship_core::fluid::pipe::{try_friction_factor, try_pressure_drop};
 use starship_core::fluid::settling::reorientation::{try_burn_settling, try_leading_edge_accel, try_settle_time, try_ullage_velocity, try_weber, BurnSettling};
 use starship_core::fluid::settling::{try_bond_number, Settling, SettlingMonitor};
 use starship_core::fluid::slosh::{try_first_mode_omega, SloshPendulum};
+use starship_core::check::InputError;
+use starship_core::gnc::entry_range::{AirState, Corridor, Course, EntryAir, Leg, Reversals};
 use starship_core::gnc::{ascent, ekf, entry, entry3d};
 use starship_core::physics::rigid_body::{try_derivative, try_derivative_variable, BodyDeriv, BodyState, JetExit, Loads, VaryingInertia};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -153,9 +155,30 @@ fn aero3_args() -> Vec<(&'static str, f64, Dom)> {
     vec![("mass", 1.0e5, Dom::Pos), ("sref", 400.0, Dom::NonNeg), ("cl", 0.4, Dom::Any), ("cd", 1.2, Dom::NonNeg)]
 }
 
+/// Made-up air: an exponential density, the rest constant.
+struct TestAir;
+
+impl EntryAir for TestAir {
+    fn try_air(&self, h: f64) -> Result<AirState, InputError> {
+        let density = 1.2 * (-h / 7000.0).exp();
+        if density.is_finite() { Ok(AirState { density, speed_of_sound: 300.0, viscosity: 1.8e-5 }) } else { Err(InputError::OutOfDomain("h")) }
+    }
+    fn try_cp_max(&self, _: f64, _: f64) -> Result<f64, InputError> {
+        Ok(1.8)
+    }
+}
+
+const LEG: Leg = Leg { above: true, belly: false };
+
 /// spin, j2, h_flip of a course.
 fn course_args() -> Vec<(&'static str, f64, Dom)> {
     vec![("spin", 1.0, Dom::Any), ("j2", 1.0, Dom::Any), ("h_flip", 70e3, Dom::Any)]
+}
+
+/// Calls `f` on the course of the arguments 0..6 (state), 6..10 (aero), 10..13.
+fn on_course<T>(a: &[f64], f: impl Fn(&Course, &entry3d::State3) -> Result<T, InputError>) -> Result<T, String> {
+    let vehicle = aero3(&a[6..10]);
+    f(&Course { body: &vehicle, air: &TestAir, env: entry3d::Env3 { spin: a[10], j2: a[11] }, h_flip: a[12] }, &s3(a)).map_err(e)
 }
 
 fn body(a: &[f64]) -> BodyState {
@@ -420,8 +443,35 @@ fn apis() -> Vec<Api> {
     let aim = vec![("side", 1.0, Dom::Any), ("target", 300e3, Dom::Any)];
     v.push(api(
         "entry3d::try_guidance",
-        &cat(&[s3_args(), aero3_args(), course_args(), aim]),
+        &cat(&[s3_args(), aero3_args(), course_args(), aim.clone()]),
         move |a| entry3d::try_guidance(&s3(a), &aero3(&a[6..10]), a[13], entry3d::Env3 { spin: a[10], j2: a[11] }, a[14], a[12], &atm).map(|b| vec![b]).map_err(e),
+    ));
+    // ---- gnc::entry_range --------------------------------------------------
+    let course = |more: Vec<(&'static str, f64, Dom)>| cat(&[s3_args(), aero3_args(), course_args(), more]);
+    let flown = vec![("sigma", 0.3, Dom::Any), ("dt", 1.0, Dom::Pos)];
+    v.push(api("entry_range::Course::try_mach", &s3_args(), |a| {
+        let whole: Vec<f64> = a.iter().copied().chain(aero3_args().iter().chain(&course_args()).map(|x| x.1)).collect();
+        on_course(&whole, |c, s| c.try_mach(s)).map(|m| vec![m])
+    }));
+    v.push(api("entry_range::Course::try_to_change", &course(flown.clone()), move |a| on_course(a, |c, s| c.try_to_change(s, LEG, a[13], a[14])).map(|x| flat3(x.0).into_iter().chain([x.2]).collect())));
+    v.push(api("entry_range::Course::try_step", &course(flown.clone()), move |a| on_course(a, |c, s| c.try_step(s, LEG, a[13], a[14])).map(|x| flat3(x.0))));
+    v.push(api("entry_range::Course::try_after", &course(vec![("sigma", 0.3, Dom::Any), ("time", 3.5, Dom::NonNeg)]), move |a| on_course(a, |c, s| c.try_after(s, LEG, a[13], a[14])).map(|x| flat3(x.0))));
+    v.push(api("entry_range::Course::try_predict", &course(flown), move |a| on_course(a, |c, s| c.try_predict(s, LEG, a[13], a[14])).map(flat_flip)));
+    v.push(api("entry_range::Course::try_bank", &course(aim), |a| on_course(a, |c, s| c.try_bank(s, LEG, a[13], a[14])).map(|b| vec![b.sigma, b.reach[0], b.reach[1]])));
+    v.push(api(
+        "entry_range::Corridor::try_new",
+        &[("from.x", R0, Dom::Any), ("from.y", 0.0, Dom::Any), ("from.z", 1.0e5, Dom::Any), ("to.x", R0, Dom::Any), ("to.y", 5.0e5, Dom::Any), ("to.z", 2.0e5, Dom::Any)],
+        |a| Corridor::try_new(&v3(a, 0), &v3(a, 3)).map(|c| vec![c.crossrange(&Vector3::new(R0, 1.0e5, 1.0e5))]).map_err(e),
+    ));
+    let plan_args = vec![("crossrange", 5.0e4, Dom::Any), ("allowed", 300.0, Dom::Pos), ("most", 5.0, Dom::Pos)];
+    let left = |r: Reversals| vec![r.allowed, f64::from(r.left)];
+    v.push(api("entry_range::Reversals::try_new", &plan_args, move |a| Reversals::try_new(a[0], a[1], a[2]).map(left).map_err(e)));
+    v.push(api("entry_range::Reversals::try_plan_for", &plan_args, move |a| Reversals { allowed: a[1], left: 0 }.try_plan_for(a[0], a[2]).map(|r| r.map(left).unwrap_or_default()).map_err(e)));
+    // the crossrange after reversing is offset + slope · τ
+    v.push(api(
+        "entry_range::Reversals::try_moment",
+        &[("kept", 5.0e4, Dom::Any), ("allowed", 300.0, Dom::Pos), ("period", 2.0, Dom::Pos), ("offset (callback)", -100.0, Dom::Any), ("slope (callback)", 80.0, Dom::Any)],
+        |a| Reversals { allowed: a[1], left: 1 }.try_moment(a[0], a[2], &|t| Ok(a[3] + a[4] * t)).map(|m| m.into_iter().collect()).map_err(e),
     ));
     // body 0..14, torque 14..17, outflow 17, I 18..21, dI/dt 21..24, exit 24..31
     let varying_args = vec![("I.xx", 1.0e6, Dom::Pos), ("I.yy", 2.0e7, Dom::Pos), ("I.zz", 2.1e7, Dom::Pos), ("dI.xx", -1.0e3, Dom::Any), ("dI.yy", -2.0e4, Dom::Any), ("dI.zz", -2.0e4, Dom::Any)];
@@ -654,8 +704,23 @@ fn c113_cases_a_single_number_cannot_express() {
     assert!(entry3d::try_step(&s3, &a3, 0.0, env, &|_: &Vector3<f64>| f64::NAN, 1.0).is_err());
     assert!(entry3d::try_step(&s3, &a3, 0.0, env, &|_: &Vector3<f64>| -1.0e-3, 1.0).is_err());
     assert!(entry3d::try_aero_accel(&entry3d::State3 { r: Vector3::zeros(), ..s3 }, &a3, 1.0e-3, 0.0).is_err());
-    // A side of the target that is not ±1.
-    assert!(entry3d::try_guidance(&s3, &a3, 0.5, env, 3e5, 70e3, &entry_atm()).is_err());
+    // Entry range: a side that is not ±1, a ratio of 1, points on one line, an air
+    // and a crossrange that return NaN.
+    struct BadAir;
+    impl EntryAir for BadAir {
+        fn try_air(&self, _: f64) -> Result<AirState, InputError> {
+            Ok(AirState { density: f64::NAN, speed_of_sound: 300.0, viscosity: 1.8e-5 })
+        }
+        fn try_cp_max(&self, _: f64, _: f64) -> Result<f64, InputError> {
+            Ok(f64::NAN)
+        }
+    }
+    let course = Course { body: &a3, air: &TestAir, env, h_flip: 70e3 };
+    assert!(course.try_bank(&s3, LEG, 0.5, 3e5).is_err() && entry3d::try_guidance(&s3, &a3, 0.5, env, 3e5, 70e3, &entry_atm()).is_err());
+    assert!(Course { air: &BadAir, ..course }.try_step(&s3, LEG, 0.0, 1.0).is_err());
+    assert!(Reversals::try_new(5e4, 300.0, 1.0).is_err());
+    assert!(Corridor::try_new(&s3.r, &(s3.r * 2.0)).is_err());
+    assert!(Reversals { allowed: 300.0, left: 2 }.try_moment(5e4, 2.0, &|t| Ok(if t > 0.0 { f64::NAN } else { 1.0 })).is_err());
     // A nozzle normal too long to be normalised would silently drop its part.
     assert!(JetExit { centre: Vector3::x(), normal: Vector3::x() * HUGE, radius: 1.0 }.try_damping_matrix(1.0).is_err());
     // Rigid body: zero quaternion; a step that drives the mass to ≤ 0.

@@ -1,0 +1,825 @@
+{
+ "note": "Derived from the inferred spread layer; no source gives an inertia. Both ends of every arrangement, no middle value.",
+ "left_out": [
+  "size of the engine group about its own centre",
+  "sloshing: the liquid turns with the Ship; neither an upper nor a lower end"
+ ],
+ "cases": [
+  {
+   "ship": "Block 2",
+   "dry_mass": 62676.72,
+   "main_tank_residual": 0.0,
+   "entry_mass": 93676.72,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 93676.72,
+     "x": 27.75877,
+     "z_leeward": -1.796446,
+     "Ixx": 1373992.0,
+     "Iyy": 32740750.0,
+     "Izz": 32415320.0,
+     "Ixz": 1902030.0
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 93676.72,
+     "x": 27.75877,
+     "z_leeward": -0.0,
+     "Ixx": 1048557.0,
+     "Iyy": 32415320.0,
+     "Izz": 32415320.0,
+     "Ixz": 0.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 93676.72,
+     "x": 30.60806,
+     "z_leeward": -1.796446,
+     "Ixx": 1373992.0,
+     "Iyy": 32484110.0,
+     "Izz": 32158670.0,
+     "Ixz": 2487211.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 93676.72,
+     "x": 30.60806,
+     "z_leeward": -0.0,
+     "Ixx": 1048557.0,
+     "Iyy": 32158670.0,
+     "Izz": 32158670.0,
+     "Ixz": 0.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "low",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 1.0,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 93676.72,
+     "x": 30.28442,
+     "z_leeward": -1.796446,
+     "Ixx": 1572037.0,
+     "Iyy": 34335280.0,
+     "Izz": 34009850.0,
+     "Ixz": 2541676.0
+    }
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "dry_mass": 126000.0,
+   "main_tank_residual": 0.0,
+   "entry_mass": 157000.0,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 157000.0,
+     "x": 19.8237,
+     "z_leeward": -2.227344,
+     "Ixx": 2179717.0,
+     "Iyy": 48909220.0,
+     "Izz": 49060360.0,
+     "Ixz": 1107897.0
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 157000.0,
+     "x": 19.8237,
+     "z_leeward": 1.155464,
+     "Ixx": 2121243.0,
+     "Iyy": 48850750.0,
+     "Izz": 49060360.0,
+     "Ixz": 2129489.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 157000.0,
+     "x": 36.58466,
+     "z_leeward": -1.974349,
+     "Ixx": 1898806.0,
+     "Iyy": 41392560.0,
+     "Izz": 41376800.0,
+     "Ixz": 2633067.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 157000.0,
+     "x": 36.58466,
+     "z_leeward": 0.9024692,
+     "Ixx": 1755181.0,
+     "Iyy": 41248930.0,
+     "Izz": 41376800.0,
+     "Ixz": -1151627.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "low",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 0.65,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 157000.0,
+     "x": 26.60197,
+     "z_leeward": -2.138796,
+     "Ixx": 2281729.0,
+     "Iyy": 58792330.0,
+     "Izz": 58882770.0,
+     "Ixz": 1876065.0
+    }
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "dry_mass": 261162.0,
+   "main_tank_residual": 0.0,
+   "entry_mass": 292162.0,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 292162.0,
+     "x": 14.39306,
+     "z_leeward": -2.522243,
+     "Ixx": 3836984.0,
+     "Iyy": 62151540.0,
+     "Izz": 63382440.0,
+     "Ixz": 564405.1
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 292162.0,
+     "x": 14.39306,
+     "z_leeward": 1.946244,
+     "Ixx": 3961214.0,
+     "Iyy": 62275770.0,
+     "Izz": 63382440.0,
+     "Ixz": 3586875.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 292162.0,
+     "x": 40.67493,
+     "z_leeward": -2.096103,
+     "Ixx": 3008348.0,
+     "Iyy": 48366630.0,
+     "Izz": 49022540.0,
+     "Ixz": 2586294.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 292162.0,
+     "x": 40.67493,
+     "z_leeward": 1.520104,
+     "Ixx": 2989152.0,
+     "Iyy": 48347440.0,
+     "Izz": 49022540.0,
+     "Ixz": -1793188.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "high",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 0.55,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 292162.0,
+     "x": 26.6186,
+     "z_leeward": 1.754481,
+     "Ixx": 3734962.0,
+     "Iyy": 108245800.0,
+     "Izz": 109145100.0,
+     "Ixz": 2180071.0
+    }
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "dry_mass": 62676.72,
+   "main_tank_residual": 70000.0,
+   "entry_mass": 163676.7,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 163676.7,
+     "x": 17.54309,
+     "z_leeward": -2.952681,
+     "Ixx": 1666820.0,
+     "Iyy": 58973260.0,
+     "Izz": 58355000.0,
+     "Ixz": -685195.1
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 163676.7,
+     "x": 17.54309,
+     "z_leeward": -0.0,
+     "Ixx": 1757307.0,
+     "Iyy": 58709370.0,
+     "Izz": 58709370.0,
+     "Ixz": 0.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 163676.7,
+     "x": 30.87813,
+     "z_leeward": -2.952681,
+     "Ixx": 1666820.0,
+     "Iyy": 34577260.0,
+     "Izz": 33958990.0,
+     "Ixz": 2555607.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 163676.7,
+     "x": 30.87813,
+     "z_leeward": -0.0,
+     "Ixx": 1757307.0,
+     "Iyy": 34313370.0,
+     "Izz": 34313370.0,
+     "Ixz": 0.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "low",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 1.0,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 163676.7,
+     "x": 18.98859,
+     "z_leeward": -2.952681,
+     "Ixx": 1864865.0,
+     "Iyy": 65657290.0,
+     "Izz": 65039030.0,
+     "Ixz": -319108.0
+    }
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "dry_mass": 126000.0,
+   "main_tank_residual": 70000.0,
+   "entry_mass": 227000.0,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 227000.0,
+     "x": 14.90469,
+     "z_leeward": -2.928163,
+     "Ixx": 2429774.0,
+     "Iyy": 64559240.0,
+     "Izz": 64460320.0,
+     "Ixz": -647239.4
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 227000.0,
+     "x": 14.90469,
+     "z_leeward": 0.7991534,
+     "Ixx": 2894631.0,
+     "Iyy": 64669720.0,
+     "Izz": 64814690.0,
+     "Ixz": 1237143.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 227000.0,
+     "x": 34.93638,
+     "z_leeward": -2.753184,
+     "Ixx": 2207635.0,
+     "Iyy": 44868940.0,
+     "Izz": 44544360.0,
+     "Ixz": 1979481.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 227000.0,
+     "x": 34.93638,
+     "z_leeward": 0.6241747,
+     "Ixx": 2503362.0,
+     "Iyy": 44810290.0,
+     "Izz": 44898730.0,
+     "Ixz": -1385167.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "low",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 0.0,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 227000.0,
+     "x": 26.36351,
+     "z_leeward": -2.753184,
+     "Ixx": 2405680.0,
+     "Iyy": 98198420.0,
+     "Izz": 97873830.0,
+     "Ixz": -1283463.0
+    }
+   ]
+  },
+  {
+   "ship": "Block 2",
+   "dry_mass": 261162.0,
+   "main_tank_residual": 70000.0,
+   "entry_mass": 362162.0,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 362162.0,
+     "x": 12.35953,
+     "z_leeward": -2.904511,
+     "Ixx": 4057868.0,
+     "Iyy": 71703960.0,
+     "Izz": 72713980.0,
+     "Ixz": -610624.9
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 362162.0,
+     "x": 12.35953,
+     "z_leeward": 1.570067,
+     "Ixx": 4883865.0,
+     "Iyy": 72175590.0,
+     "Izz": 73068360.0,
+     "Ixz": 2430568.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 362162.0,
+     "x": 38.85122,
+     "z_leeward": -2.560737,
+     "Ixx": 3334673.0,
+     "Iyy": 55504660.0,
+     "Izz": 55834240.0,
+     "Ixz": 1305455.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 362162.0,
+     "x": 38.85122,
+     "z_leeward": 1.226293,
+     "Ixx": 3828388.0,
+     "Iyy": 55644000.0,
+     "Izz": 56188610.0,
+     "Ixz": -2603127.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "high",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 0.35,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 362162.0,
+     "x": 26.31507,
+     "z_leeward": 1.346613,
+     "Ixx": 4405587.0,
+     "Iyy": 147825600.0,
+     "Izz": 148482300.0,
+     "Ixz": -1682835.0
+    }
+   ]
+  },
+  {
+   "ship": "V3",
+   "dry_mass": 62046.72,
+   "main_tank_residual": 0.0,
+   "entry_mass": 93046.72,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 93046.72,
+     "x": 28.0248,
+     "z_leeward": -1.808609,
+     "Ixx": 1371945.0,
+     "Iyy": 32063430.0,
+     "Izz": 31740050.0,
+     "Ixz": 1889953.0
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 93046.72,
+     "x": 28.0248,
+     "z_leeward": -0.0,
+     "Ixx": 1048557.0,
+     "Iyy": 31740050.0,
+     "Izz": 31740050.0,
+     "Ixz": 0.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 93046.72,
+     "x": 30.79432,
+     "z_leeward": -1.808609,
+     "Ixx": 1371945.0,
+     "Iyy": 32002110.0,
+     "Izz": 31678730.0,
+     "Ixz": 2455868.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 93046.72,
+     "x": 30.79432,
+     "z_leeward": -0.0,
+     "Ixx": 1048557.0,
+     "Iyy": 31678730.0,
+     "Izz": 31678730.0,
+     "Ixz": 0.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "low",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 1.0,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 93046.72,
+     "x": 30.48947,
+     "z_leeward": -1.808609,
+     "Ixx": 1557233.0,
+     "Iyy": 33745140.0,
+     "Izz": 33421750.0,
+     "Ixz": 2507169.0
+    }
+   ]
+  },
+  {
+   "ship": "V3",
+   "dry_mass": 126000.0,
+   "main_tank_residual": 0.0,
+   "entry_mass": 157000.0,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 157000.0,
+     "x": 20.12197,
+     "z_leeward": -2.23884,
+     "Ixx": 2184414.0,
+     "Iyy": 48079870.0,
+     "Izz": 48239070.0,
+     "Ixz": 1113311.0
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 157000.0,
+     "x": 20.12197,
+     "z_leeward": 1.166959,
+     "Ixx": 2129809.0,
+     "Iyy": 48025270.0,
+     "Izz": 48239070.0,
+     "Ixz": 2106571.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 157000.0,
+     "x": 36.7545,
+     "z_leeward": -1.983328,
+     "Ixx": 1901529.0,
+     "Iyy": 40734500.0,
+     "Izz": 40724330.0,
+     "Ixz": 2591638.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 157000.0,
+     "x": 36.7545,
+     "z_leeward": 0.9114478,
+     "Ixx": 1760927.0,
+     "Iyy": 40593900.0,
+     "Izz": 40724330.0,
+     "Ixz": -1138780.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "low",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 0.65,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 157000.0,
+     "x": 26.82958,
+     "z_leeward": -2.14941,
+     "Ixx": 2273024.0,
+     "Iyy": 57866750.0,
+     "Izz": 57964340.0,
+     "Ixz": 1850661.0
+    }
+   ]
+  },
+  {
+   "ship": "V3",
+   "dry_mass": 277334.0,
+   "main_tank_residual": 0.0,
+   "entry_mass": 308334.0,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 308334.0,
+     "x": 14.47864,
+     "z_leeward": -2.546063,
+     "Ixx": 4037119.0,
+     "Iyy": 62339300.0,
+     "Izz": 63710310.0,
+     "Ixz": 558717.2
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 308334.0,
+     "x": 14.47864,
+     "z_leeward": 2.000274,
+     "Ixx": 4174450.0,
+     "Iyy": 62476640.0,
+     "Izz": 63710310.0,
+     "Ixz": 3610854.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 308334.0,
+     "x": 41.01061,
+     "z_leeward": -2.108093,
+     "Ixx": 3143173.0,
+     "Iyy": 47979730.0,
+     "Izz": 48722240.0,
+     "Ixz": 2519900.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 308334.0,
+     "x": 41.01061,
+     "z_leeward": 1.562304,
+     "Ixx": 3133097.0,
+     "Iyy": 47969660.0,
+     "Izz": 48722240.0,
+     "Ixz": -1783283.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "high",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 0.55,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 308334.0,
+     "x": 26.7857,
+     "z_leeward": 1.803188,
+     "Ixx": 3905767.0,
+     "Iyy": 111959100.0,
+     "Izz": 112961600.0,
+     "Ixz": 2274684.0
+    }
+   ]
+  },
+  {
+   "ship": "V3",
+   "dry_mass": 62046.72,
+   "main_tank_residual": 70000.0,
+   "entry_mass": 163046.7,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 163046.7,
+     "x": 17.75604,
+     "z_leeward": -2.96409,
+     "Ixx": 1661307.0,
+     "Iyy": 58713580.0,
+     "Izz": 58100830.0,
+     "Ixz": -681600.9
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 163046.7,
+     "x": 17.75604,
+     "z_leeward": -0.0,
+     "Ixx": 1757307.0,
+     "Iyy": 58455200.0,
+     "Izz": 58455200.0,
+     "Ixz": 0.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 163046.7,
+     "x": 30.71362,
+     "z_leeward": -2.96409,
+     "Ixx": 1661307.0,
+     "Iyy": 34320710.0,
+     "Izz": 33707970.0,
+     "Ixz": 2435659.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 163046.7,
+     "x": 30.71362,
+     "z_leeward": -0.0,
+     "Ixx": 1757307.0,
+     "Iyy": 34062340.0,
+     "Izz": 34062340.0,
+     "Ixz": 0.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "low",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 1.0,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 163046.7,
+     "x": 19.16257,
+     "z_leeward": -2.96409,
+     "Ixx": 1846594.0,
+     "Iyy": 65347810.0,
+     "Izz": 64735060.0,
+     "Ixz": -329371.2
+    }
+   ]
+  },
+  {
+   "ship": "V3",
+   "dry_mass": 126000.0,
+   "main_tank_residual": 70000.0,
+   "entry_mass": 227000.0,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 227000.0,
+     "x": 15.18325,
+     "z_leeward": -2.936114,
+     "Ixx": 2431948.0,
+     "Iyy": 64252920.0,
+     "Izz": 64164580.0,
+     "Ixz": -639945.7
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 227000.0,
+     "x": 15.18325,
+     "z_leeward": 0.8071041,
+     "Ixx": 2904489.0,
+     "Iyy": 64371080.0,
+     "Izz": 64518960.0,
+     "Ixz": 1201735.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 227000.0,
+     "x": 34.8586,
+     "z_leeward": -2.759394,
+     "Ixx": 2208166.0,
+     "Iyy": 44899000.0,
+     "Izz": 44582190.0,
+     "Ixz": 1842533.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 227000.0,
+     "x": 34.8586,
+     "z_leeward": 0.6303846,
+     "Ixx": 2509896.0,
+     "Iyy": 44846360.0,
+     "Izz": 44936570.0,
+     "Ixz": -1410079.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "low",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 0.0,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 227000.0,
+     "x": 26.56185,
+     "z_leeward": -2.759394,
+     "Ixx": 2393454.0,
+     "Iyy": 97668110.0,
+     "Izz": 97351290.0,
+     "Ixz": -1308014.0
+    }
+   ]
+  },
+  {
+   "ship": "V3",
+   "dry_mass": 277334.0,
+   "main_tank_residual": 70000.0,
+   "entry_mass": 378334.0,
+   "arrangements": [
+    {
+     "end": "rear",
+     "height": "low",
+     "mass": 378334.0,
+     "x": 12.55955,
+     "z_leeward": -2.907584,
+     "Ixx": 4254923.0,
+     "Iyy": 72201940.0,
+     "Izz": 73355140.0,
+     "Ixz": -597466.0
+    },
+    {
+     "end": "rear",
+     "height": "high",
+     "mass": 378334.0,
+     "x": 12.55955,
+     "z_leeward": 1.63018,
+     "Ixx": 5111457.0,
+     "Iyy": 72704100.0,
+     "Izz": 73709520.0,
+     "Ixz": 2427252.0
+    },
+    {
+     "end": "front",
+     "height": "low",
+     "mass": 378334.0,
+     "x": 39.0856,
+     "z_leeward": -2.550648,
+     "Ixx": 3469560.0,
+     "Iyy": 56509360.0,
+     "Izz": 56925480.0,
+     "Ixz": 1100191.0
+    },
+    {
+     "end": "front",
+     "height": "high",
+     "mass": 378334.0,
+     "x": 39.0856,
+     "z_leeward": 1.273244,
+     "Ixx": 3981090.0,
+     "Iyy": 56666520.0,
+     "Izz": 57279860.0,
+     "Ixz": -2710584.0
+    },
+    {
+     "end": "largest inertia",
+     "height": "high",
+     "share_at_the_rear": {
+      "unknown_dry_mass": 0.35,
+      "main_tanks": 1.0,
+      "header_tanks": 0.0
+     },
+     "mass": 378334.0,
+     "x": 26.77791,
+     "z_leeward": 1.398172,
+     "Ixx": 4572972.0,
+     "Iyy": 151970300.0,
+     "Izz": 152709900.0,
+     "Ixz": -1696808.0
+    }
+   ]
+  }
+ ]
+}
