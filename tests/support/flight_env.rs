@@ -58,6 +58,8 @@ pub fn undulation() -> f64 {
 }
 
 pub struct Parts {
+    /// The 18 model levels at liftoff, the lowest first: the first lie below 1 hPa.
+    pub model_levels: Vec<Era5Level>,
     pub atmosphere: TrueAtmosphere,
     pub profile: MoistProfile,
     pub wind: Vec<Era5Level>,
@@ -99,6 +101,7 @@ pub fn parts(flight: u32) -> Parts {
         },
         wind: try_with_surface_wind(era5_time_blend(&low[..1], &low[1..], w)[0], &try_with_upper_wind(&fixed, &upper).unwrap()).unwrap(),
         flag,
+        model_levels: upper,
         undulation_m: undulation(),
     }
 }

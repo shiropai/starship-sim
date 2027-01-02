@@ -36,6 +36,9 @@
 //!     and above it the wind is 0 with `NO_DATA_FLAG`. Counterexample: the pressure
 //!     levels alone step by more than 10 m/s there on at least one flight. Model levels
 //!     that do not rise, leave a gap, end below 1 hPa or are not numbers are errors.
+//!  10. (review 2027-01-02-n, limit of ruling 151) For Flights 7–14 the model levels,
+//!     taken linearly to the height of 1 hPa, give the wind of that pressure level within
+//!     0.5 m/s. Counterexample: with u and v of the model levels exchanged none does.
 //! Flight 15 is a held-out flight without a public liftoff time, so it has no
 //! ERA5 profile and is not built here.
 
@@ -128,6 +131,21 @@ fn c105_model_levels_carry_the_wind_on_above_1_hpa() {
         assert!(try_with_upper_wind(&low, bad).is_err(), "{bad:?}");
     }
     assert!(try_with_upper_wind(&[], &low).is_err() && try_with_upper_wind(&[l(f64::NAN, 1.0)], &low).is_err());
+}
+
+#[test]
+fn c105_model_levels_and_the_pressure_level_at_1_hpa_are_the_same_wind() {
+    for f in FLIGHTS {
+        let p = parts(f);
+        let (joint, model) = (p.wind[UP_TO_1_HPA - 1], &p.model_levels);
+        let k = model.iter().rposition(|l| l.zh_m <= joint.zh_m).unwrap();
+        let (a, b) = (model[k], model[k + 1]);
+        let w = (joint.zh_m - a.zh_m) / (b.zh_m - a.zh_m);
+        let (u, v) = (a.u + w * (b.u - a.u), a.v + w * (b.v - a.v));
+        let [off, exchanged] = [(u, v), (v, u)].map(|(u, v)| (u - joint.u).hypot(v - joint.v));
+        println!("F{f}: {off:.3} m/s apart at 1 hPa, {exchanged:.1} m/s with u and v exchanged");
+        assert!(off < 0.5 && exchanged > 0.5, "Flight {f}: {off} and {exchanged} m/s");
+    }
 }
 
 /// Geodetic latitude of Starbase [rad] (data/vehicle.yaml), as in the atmosphere
