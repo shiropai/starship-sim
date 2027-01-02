@@ -876,7 +876,8 @@ fn c105_flight_day_mean_wind_from_era5() {
         let m = flight_day_mean_wind(&prof, flag, 0.0, lat()).unwrap();
         assert!(bottom > 0.0, "Flight {f}: 1000 hPa above the ground");
         assert_eq!((m.u, m.v, m.flag), (prof[0].u, prof[0].v, BELOW_ERA5_FLAG));
-        // Above the ERA5 top: zero with the 【找不到】 flag (listed for C35).
+        // Above the top level given: zero with its flag (listed for C35). The
+        // model levels above 1 hPa are joined in C105_flight_environment.rs.
         let m = flight_day_mean_wind(&prof, flag, geometric(era_top) + 1.0, lat()).unwrap();
         assert_eq!((m.u, m.v, m.flag), (0.0, 0.0, NO_DATA_FLAG));
         // Not the IGRA climatology: at the IGRA top the flight-day wind is the
@@ -885,7 +886,7 @@ fn c105_flight_day_mean_wind_from_era5() {
         let fd = flight_day_mean_wind(&prof, flag, z, lat()).unwrap();
         let clim = mean_wind(&lv, z, lat()).unwrap();
         assert_eq!(fd.flag, flag);
-        report.push(format!("F{f} ERA5 − IGRA mean at {igra_top:.0} m': Δu {:+.1} Δv {:+.1}; 1000 hPa at {bottom:.0} m'; zero above {era_top:.0} m' (【找不到】)", fd.u - clim.u, fd.v - clim.v));
+        report.push(format!("F{f} ERA5 − IGRA mean at {igra_top:.0} m': Δu {:+.1} Δv {:+.1}; 1000 hPa at {bottom:.0} m'; 1 hPa at {era_top:.0} m'", fd.u - clim.u, fd.v - clim.v));
     }
     // Counterexamples. (1) The rejected join (IGRA climatology below its top,
     // ERA5 above) gives the climatological mean, not the flight-day wind, at
@@ -908,7 +909,7 @@ fn c105_flight_day_mean_wind_from_era5() {
     assert!(flight_day_mean_wind(&[], NO_LIFTOFF_FLAG, 1000.0, lat()).is_none());
     assert!(NO_LIFTOFF_FLAG.contains("無升空時刻") && ERA5T_FLAG.contains("ERA5T 初步"));
     assert!(ERA5_FLAG.contains("Contains modified Copernicus Climate Change Service information"));
-    assert!(BELOW_ERA5_FLAG.contains("【推導】") && NO_DATA_FLAG.contains("【找不到】"));
+    assert!(BELOW_ERA5_FLAG.contains("【推導】") && NO_DATA_FLAG.contains("模式層頂以上沒有資料"));
     // Domain.
     assert!(try_flight_day_mean_wind(&[], ERA5_FLAG, 1000.0, lat()).is_err());
     let mut bad = an[0].1.clone();

@@ -198,6 +198,11 @@ pub struct Airs {
 }
 
 impl Airs {
+    /// The same with the winds of the days as they were before ruling 151: 0 above 1 hPa.
+    pub fn to_1_hpa(self) -> Self {
+        Self { days: self.days.iter().map(|(d, _)| (*d, super::booster_stage::environment_to_1_hpa(*d).0)).collect(), ..self }
+    }
+
     /// `along`: launch azimuth [rad from north, east positive].
     pub fn load(flight: u32, days: &[u32], along: f64) -> Self {
         let towards = |percentile: &str| (0..SIDES.len()).map(|s| envelope_environment(flight, percentile, along + Self::turned(s))).collect();
