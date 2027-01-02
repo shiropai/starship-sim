@@ -21,6 +21,15 @@ const SHOWN = 20;
 const list = () => ({ count: 0, first: [] });
 const add = (to, item) => { to.count += 1; if (to.first.length < SHOWN) to.first.push(item); };
 
+/** [angle, Mach number], or null when the flight was never on that side. What is not written is
+ * an error, never an angle of zero; NaN is written as null in JSON. */
+function steepestOf(result, side, base) {
+  const at = result.alpha_above_1_kpa_deg_mach?.[side];
+  if (at === null) return null;
+  if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite)) throw new Error(`base case ${base}: no angle of attack ${side}`);
+  return at;
+}
+
 /** Of the lines of a joined file. */
 export function ofRows(lines) {
   let head = null;
@@ -29,14 +38,17 @@ export function ofRows(lines) {
     const row = JSON.parse(line);
     if (head === null) { head = row; continue; }
     const r = row.result;
-    if (!r) continue;
+    if (!r) {
+      if (!row.chosen) throw new Error(`base case ${row.base}: neither a flight nor a choice of gusts`);
+      continue;
+    }
     if (typeof r.roll_at_rate_limit_s !== 'number') throw new Error(`base case ${row.base}: rows from before ruling 156`);
     found.flights += 1;
     const place = { base: row.base, wind: row.wind, gust_base_m: row.gust_base_m, thickness_m: row.thickness_m, tail: row.tail };
     if (r.verdict !== PASSED) add(found.not_passed, { ...place, verdict: r.verdict });
     for (const [side, most] of Object.entries(STEEPEST)) {
-      const [angle, mach] = r.alpha_above_1_kpa_deg_mach?.[side] ?? [0];
-      if (angle > most) add(found.too_steep, { ...place, side, angle, mach });
+      const steepest = steepestOf(r, side, row.base);
+      if (steepest && steepest[0] > most) add(found.too_steep, { ...place, side, angle: steepest[0], mach: steepest[1] });
     }
     if (r.roll_at_rate_limit_s > LONG_ROLL) add(row.wind === 'W0' ? found.long_roll_without_wind : found.long_roll_in_wind, { ...place, seconds: r.roll_at_rate_limit_s });
   }

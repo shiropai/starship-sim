@@ -194,6 +194,19 @@ describe('C111 verdict between the steps', () => {
     expect(() => rows(1, 'formal', row({ roll_at_rate_limit_s: undefined }))).toThrow('ruling 156');
   });
 
+  it('refuses a flight without its angles, and takes null for a side it never was on', () => {
+    const angles = (alpha: unknown) => () => rows(1, 'formal', row({ alpha_above_1_kpa_deg_mach: alpha }));
+    expect(angles(undefined)).toThrow('no angle of attack below_mach_0_4');
+    expect(angles(null)).toThrow('no angle of attack below_mach_0_4');
+    expect(angles({ below_mach_0_4: [1, 0.3] })).toThrow('no angle of attack from_mach_0_4');
+    expect(angles({ from_mach_0_4: [1, 0.5] })).toThrow('no angle of attack below_mach_0_4');
+    for (const bad of [[NaN, 0.5], [1, NaN], ['11', 0.5], [1], 1]) {
+      expect(angles({ below_mach_0_4: null, from_mach_0_4: bad }), JSON.stringify(bad)).toThrow('no angle of attack from_mach_0_4');
+    }
+    expect(angles({ below_mach_0_4: null, from_mach_0_4: null })().stop).toEqual([]);
+    expect(() => rows(1, 'formal', row(), { base: 3, wind: 'W1' })).toThrow('neither a flight nor a choice');
+  });
+
   it('lists a roll that stays at the rate limit, apart without wind', () => {
     const long = { roll_at_rate_limit_s: 0.6 };
     expect(rows(1, 'formal', row(long, 'W0'), row(long), row({ roll_at_rate_limit_s: 0.5 }))).toMatchObject({ long_roll_without_wind: { count: 1 }, long_roll_in_wind: { count: 1 }, stop: [] });
