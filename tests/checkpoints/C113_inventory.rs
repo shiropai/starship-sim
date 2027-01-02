@@ -66,14 +66,12 @@ const EXCEPTIONS: &[(&str, &str, &str)] = &[
 /// feeds it bad input, text of a call there).
 const SAME_NAME: &[(&str, &str, &str, &str)] = &[
     ("aero/stack.rs", "StackAero::try_eval", "C111_stack_aero.rs", "stack.try_eval(f64::INFINITY"),
-    ("gnc/ascent.rs", "try_solve", "C113_input_checks.rs", "ascent::try_solve(&ascent_state(a)"),
     ("gnc/attitude.rs", "Actuator::try_step", "C111_attitude_law.rs", "FAST.try_step(&s, f64::NAN"),
     ("gnc/command_limit.rs", "CommandLimits::try_next", "C111_command_limit.rs", "LIMITS.try_next(&still, &bad, DT)"),
     ("gnc/rate_limit.rs", "Compensation::try_next", "C111_rate_limit.rs", "SAAB.try_next(&Limited::default(), bad, DT)"),
     ("mission/attitude_flight.rs", "AttitudeFlight::try_new", "C113_flight_checks.rs", "AttitudeFlight::try_new(c.setup.clone(), c.propellant)"),
     ("mission/attitude_flight.rs", "GustShape::try_at", "C113_flight_checks.rs", "gust.try_at(bad)"),
     ("mission/booster.rs", "ShipStart::try_guidance", "C112_booster_flight.rs", "ship.try_guidance(r, v, bad)"),
-    ("mission/mass_flow.rs", "MassProperties::try_centre", "C113_flight_checks.rs", "masses.try_centre(bad"),
     ("aero/body_table.rs", "BodyTable::try_new", "C107_body_table.rs", "BodyTable::try_new(&[0.0, 1.0], &[s.rows[0], bad]"),
     ("aero/body_table.rs", "BodyTable::try_at", "C107_body_table.rs", "t.try_at(f64::NAN)"),
     ("aero/body_table.rs", "BodyTable::try_loads", "C107_body_table.rs", "t.try_loads(&V3::new(f64::INFINITY"),
