@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect, firefox, test, webkit } from '@playwright/test';
 import type { EntryTiming } from '../../web/src/bench/entry.worker';
+import { MAX_ENTRY_TIME_SCALE } from '../../web/src/sim/protocol';
 
 const golden = readFileSync(fileURLToPath(new URL('../../data/reference/entry_hash.txt', import.meta.url)), 'utf8').trim().split(' ')[1];
 /** One entry in the slowest browser. */
@@ -27,5 +28,6 @@ for (const [name, type] of [['chromium', chromium], ['firefox', firefox], ['webk
     console.log(`C136 ${name}: ${JSON.stringify(timing)}`);
     await browser.close();
     expect(timing.hash).toBe(golden);
+    expect(Math.min(timing.factor, timing.slowestMinuteFactor)).toBeGreaterThanOrEqual(MAX_ENTRY_TIME_SCALE);
   });
 }
