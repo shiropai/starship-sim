@@ -32,11 +32,13 @@ import copy
 import json
 import math
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 
 from c136_closed_verdicts import over, same_end
 from c136_new_verdicts import DENSITIES, OLD_WAY, SEEN, SEEN_MORE, density
+from c136_shards import LABEL, opened, refuses, seal
 
 AROUND, FARTHEST = 2.0 * math.pi * 6_378_137.0, 35e6
 SAME = 1e-3
@@ -250,8 +252,8 @@ def flown_again(flights, new):
 
 
 def one_by_one(directory):
-    """Files with one flight each, all of one program: its head and the flights."""
-    files = [read(p) for p in sorted(Path(directory).glob('*.jsonl'))]
+    """Sealed files (`c136_shards.py seal`) with one flight each, all of one program: its head and the flights."""
+    files = [(head, [json.loads(x) for x in lines]) for head, lines in (opened(p) for p in sorted(Path(directory).glob('*.jsonl')))]
     need(files and all(len(flights) == 1 for _, flights in files), 'no files, or a file without its one flight')
     common = [{k: v for k, v in head.items() if k not in ('share', 'flights')} for head, _ in files]
     need(all(head == common[0] for head in common), 'files of different programs')
@@ -340,7 +342,22 @@ def check():
             continue
         raise AssertionError('not stopped')
     assert to_fly(flights[:4]) == ([], [])
+    check_files(new)
     print('ok')
+
+
+def check_files(new):
+    """Sealed files as GitHub leaves them are read, and one that was changed afterwards is not."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, f in enumerate(new):
+            raw = Path(tmp, f'{i}.raw')
+            head = {'commit': 'c', 'label': LABEL, 'batch': 6, 'share': i, 'flights': 1}
+            raw.write_text(json.dumps(head) + '\n' + json.dumps(f) + '\n')
+            seal(raw, Path(tmp, f'{i}.jsonl'), 'c')
+        assert one_by_one(tmp) == ({'commit': 'c', 'label': LABEL, 'batch': 6}, new)
+        bent = Path(tmp, '0.jsonl')
+        bent.write_text(bent.read_text().replace('"share": 0', '"share": 1'))
+        refuses(one_by_one, tmp)
 
 
 def save(path, head, flights):

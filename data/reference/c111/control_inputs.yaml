@@ -1,0 +1,24 @@
+# Inputs of the C111 cases that are not read from data/vehicle.yaml, C107 part 2d or stack_mass.json (C111 method, section 2).
+# Analogs and derived limits, both ends of a range: no estimate of Starship.
+inputs:
+  gimballed_engine_arm: { value: 2.0216, unit: m, status: derived, from: "(3 × 0.86 m + 10 × 2.37 m) / 13: radii of the inner and middle ring read from a photo (Block 2)" }
+  inner_engine_arm: { value: 0.86, unit: m, status: unofficial, from: "radius of the inner ring of three engines, read from a photo (Block 2)" }
+  exhaust_spread: { value: 10.9639, unit: m^2, status: derived, from: "mean squared distance of the exhaust from the axis in the exit plane: (3 × 0.86² + 10 × 2.37² + 20 × 3.85²) / 33 + 0.65² / 2; ring radii of data/models/dimensions.yaml read from a photo (Block 2), engine diameter 1.3 m. Exit plane = base of the vehicle, height 0" }
+  inner_exhaust_spread: { value: 0.9508, unit: m^2, status: derived, from: "the same for the inner three engines: 0.86² + 0.65² / 2" }
+  pivot_height: { value: [0.0, 3.1], unit: m, status: derived, from: "0 to the length of the engine (unofficial)" }
+  swinging_engine_mass: { value: 1720.0, unit: kg, status: sourced, from: "SpaceX on X, 2024-08-03 (source S3a of data/vehicle.yaml): 'Engine + vehicle-side commodities and hardware mass : 1720kg'. That all of it swings is an inference, taken because it is the larger (ruling 109)" }
+  swinging_engine_distance: { value: [0.0, 2.9], unit: m, status: derived, from: "pivot to the engine's centre of mass, 0 to raptor.raptor3.height of data/vehicle.yaml, own inertia 0 at both ends: with all mass within that length m L² is the most the engine can have about its pivot, and 0 means no reaction at all (ruling 109)" }
+  actuators:
+    slow: { frequency: 3.0, damping: 0.5, rate: 5.0, status: analog, from: "data/reference/actuators/sources.yaml: msfc_ema_tvc_actuator (design requirement) and saturn_v_engine_tvc (F-1)" }
+    fast: { frequency: 4.0, damping: 0.6, rate: 8.0, status: analog, from: "the same entries: first-phase test and J-2 (S-II)" }
+  actuator_units: "Hz, 1, deg/s"
+  command_rate_limit: { value: 1.0, unit: deg/s, status: analog, from: "Saturn V, Boeing D5-15706-4 (SA-504), table 5-I, page 5-4: roll, pitch and yaw 1.0 deg/sec each; here on the whole turning rate of the axis, which is stricter. Section 4.1.12, page 4-7, says so of the IGM commands; the same value before the IGM is an inference (ruling 148)" }
+  command_acceleration_limit: { value: 1.14, unit: deg/s^2, status: derived, from: "ruling 148, section 3: a = 2.5 deg/s × e × 1.445 rad/s / 8.593, so that a step of it asks the engines for no more than half the rate limit of the slow actuator, 5 deg/s" }
+  compensation_time: { value: 1.0, unit: s, status: analog, from: "Rundqwist et al. (Saab), US patent 5,528,119, time constant of the feedback filter: 1.0 s for 1 to 10 rad/s, where the frequency of this control, 1.45 rad/s, lies; made for unstable aircraft (ruling 154)" }
+  compensation_gain: { value: 7.5, unit: "1", status: analog, from: "same patent: preferably 5 to 10; the middle is this project's choice, both ends are flown as well (ruling 154)" }
+  thrust_direction_error: { value: 0.1, unit: deg, status: analog, from: "Saturn V AS-511 S-IC, NTRS 19730025090, section 10.2; one flight, not a statistical limit" }
+  driving_moment_by_arm: { value: [14.7, 7.3], unit: "1", status: analog, from: "docs/findings/C107_2e_damping_method.md, section 6: pitch, yaw, with the squared distance from the centre of mass to the base" }
+  driving_moment_by_length: { value: [2.93, 1.44], unit: "1", status: analog, from: "same table, with the squared length of the vehicle" }
+  driving_moment_mach: { value: [0.3, 1.3], unit: "1", status: analog, from: "ruling 69" }
+  reported_ship_dry_mass: { value: 126000.0, unit: kg, status: analog, from: "ruling 99: DLR model of the V2 Ship" }
+  zero_offset: { value: 0.06, unit: "1", status: simulated, from: "ruling 70: constant offset of C_N, used for trim and control margin, not for the stability slope" }

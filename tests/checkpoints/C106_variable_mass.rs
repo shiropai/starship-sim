@@ -229,6 +229,32 @@ fn c106_end_burn_matches_eke() {
     let ok = checked_orders("end burn (Eke 4.3.2)", &e);
     assert!(ok.iter().all(|&o| o >= 3.5), "fourth order lost: {ok:?}");
     assert!(e[3] < 3e-9, "end burn error {}", e[3]); // measured 2.0e-10
+    // The direction of ω_xy too 【推導】: Eke (4.11)-(4.12) turn it at
+    // (I_z/I − 1) ω_z, with I_z/I = 2a²/(a² + z²), a² = 3R²/4, and z falling at
+    // the constant rate c = h|ṁ|/m₀, so the angle turned is
+    // ω_z [2a (atan(h/a) − atan(z/a))/c − t].
+    let a = (0.75 * R * R).sqrt();
+    let c = H * -MDOT / M0;
+    let turned = |t: f64| w0.z * (2.0 * a * ((H / a).atan() - ((H - c * t) / a).atan()) / c - t);
+    let mut e = vec![];
+    for &n in &steps {
+        let traj = run(state(M0, w0), burn, n, |_, x| {
+            let (vi, exit) = end_props(x.m);
+            try_derivative_variable(x, &vi, &loads, Some(&exit))
+        });
+        let off = |k: usize, x: &BodyState| {
+            let t = k as f64 * burn / n as f64;
+            let (sin, cos) = turned(t).sin_cos();
+            let size = end_exact(H * x.m / M0, 1.0);
+            let ex = Vector3::new((w0.x * cos - w0.y * sin) * size, (w0.x * sin + w0.y * cos) * size, w0.z);
+            (x.w - ex).norm() / ex.norm()
+        };
+        e.push(traj.iter().enumerate().map(|(k, x)| off(k, x)).fold(0.0, f64::max));
+    }
+    let ok = checked_orders("end burn with its direction", &e);
+    assert!(ok.iter().all(|&o| o >= 3.5), "fourth order lost: {ok:?}");
+    assert!(e[3] < 6e-8, "end burn direction error {}", e[3]); // bound of the uniform burn
+    assert!(turned(burn).abs() > 1.0, "test case too weak: turned {}", turned(burn));
     // Eq. (4.40)-(4.41): φ starts at 0 and ends positive, so ω_xy decays.
     assert!(end_exact(ZF, 1.0) < 0.9);
 }
@@ -488,4 +514,12 @@ fn c106_illegal_inputs() {
     assert!(matches!(VaryingInertia::try_new(Matrix3::zeros(), Matrix3::zeros()), Err(InputError::OutOfDomain(_))));
     assert!(matches!(try_derivative_variable(&s, &vi, &Loads { mdot: f64::NAN, ..ok }, None), Err(InputError::NotFinite(_))));
     assert!(matches!(exit.try_damping_matrix(f64::INFINITY), Err(InputError::NotFinite(_))));
+    // D-27 review 1, section 3: mass coming in, and an inertia no body has
+    assert!(matches!(exit.try_damping_matrix(-1.0), Err(InputError::OutOfDomain(_))));
+    assert!(matches!(try_derivative_variable(&s, &vi, &Loads { mdot: 1.0, ..ok }, Some(&exit)), Err(InputError::OutOfDomain(_))));
+    assert!(try_derivative_variable(&s, &vi, &Loads { mdot: 1.0, ..ok }, None).is_ok(), "without an exit the mass may grow");
+    let lopsided = Matrix3::new(500.0, 12.0, 0.0, -12.0, 420.0, 0.0, 0.0, 0.0, 180.0);
+    assert!(matches!(VaryingInertia::try_new(lopsided, Matrix3::zeros()), Err(InputError::OutOfDomain(_))));
+    assert!(matches!(VaryingInertia::try_new(diag(500.0, -420.0, 180.0), Matrix3::zeros()), Err(InputError::OutOfDomain(_))));
+    assert!(matches!(VaryingInertia::try_new(diag(500.0, 420.0, 180.0), lopsided), Err(InputError::OutOfDomain(_))));
 }

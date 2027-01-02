@@ -67,6 +67,13 @@ const EXCEPTIONS: &[(&str, &str, &str)] = &[
 /// Functions that share their name with another: (file, name, test file that
 /// feeds it bad input, text of a call there).
 const SAME_NAME: &[(&str, &str, &str, &str)] = &[
+    ("aero/stack.rs", "StackAero::try_eval", "C111_stack_aero.rs", "stack.try_eval(f64::INFINITY"),
+    ("gnc/attitude.rs", "Actuator::try_step", "C111_attitude_law.rs", "FAST.try_step(&s, f64::NAN"),
+    ("gnc/command_limit.rs", "CommandLimits::try_next", "C111_command_limit.rs", "LIMITS.try_next(&still, &bad, DT)"),
+    ("gnc/rate_limit.rs", "Compensation::try_next", "C111_rate_limit.rs", "SAAB.try_next(&Limited::default(), bad, DT)"),
+    ("mission/attitude_flight.rs", "AttitudeFlight::try_new", "C113_flight_checks.rs", "AttitudeFlight::try_new(c.setup.clone(), c.propellant)"),
+    ("mission/attitude_flight.rs", "GustShape::try_at", "C113_flight_checks.rs", "gust.try_at(bad)"),
+    ("mission/booster.rs", "ShipStart::try_guidance", "C112_booster_flight.rs", "ship.try_guidance(r, v, bad)"),
     ("aero/body_table.rs", "BodyTable::try_new", "C107_body_table.rs", "BodyTable::try_new(&[0.0, 1.0], &[s.rows[0], bad]"),
     ("aero/body_table.rs", "BodyTable::try_at", "C107_body_table.rs", "t.try_at(f64::NAN)"),
     ("aero/body_table.rs", "BodyTable::try_loads", "C107_body_table.rs", "t.try_loads(&V3::new(f64::INFINITY"),
@@ -93,6 +100,7 @@ const SAME_NAME: &[(&str, &str, &str, &str)] = &[
     ("aero/belly_range.rs", "BellyRange::try_at", "C113_flight_checks.rs", "belly.try_at(bad, 1.0, 1e6)"),
     ("aero/belly_range.rs", "BellyRange::try_new", "C113_flight_checks.rs", "BellyRange::try_new(vec![mach, 5.0]"),
     ("aero/belly_range.rs", "BellySlice::try_at", "C113_flight_checks.rs", "slice.try_at(bad, 1e6)"),
+    ("gnc/closed/flight.rs", "T::try_next", "C136_closed_loop.rs", "m.try_next(&mut flight, &mut (), &mut Draws::new(m.seed, false), &m.sensors).is_err()"),
     ("gnc/closed/nav.rs", "Navigator::try_new", "C136_closed_loop.rs", "Navigator::try_new(n, &knot, 1).is_err()"),
     ("gnc/closed/reserve.rs", "try_bank", "C136_closed_loop.rs", "reserve::try_bank(bad, reserve::GRID"),
     ("gnc/closed/trim.rs", "Log::with", "C136_closed_loop.rs", "trim::Log::default().with(bad)"),

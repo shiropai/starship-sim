@@ -1,0 +1,612 @@
+{
+  "flag": "未審查、未驗證 (not reviewed, not validated)",
+  "kinds": [
+    {
+      "after_the_cutoff": 6,
+      "as_flown_db_deg": [
+        13.066,
+        75.945
+      ],
+      "base": 0,
+      "engines_react": false,
+      "fast_actuator": false,
+      "flight_computer_db_deg": [
+        13.0658,
+        75.9384
+      ],
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 138,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 6,
+      "as_flown_db_deg": [
+        17.8975,
+        76.1795
+      ],
+      "base": 1,
+      "engines_react": true,
+      "fast_actuator": false,
+      "flight_computer_db_deg": null,
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 138,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 6,
+      "as_flown_db_deg": [
+        15.6397,
+        77.0298
+      ],
+      "base": 2,
+      "engines_react": false,
+      "fast_actuator": true,
+      "flight_computer_db_deg": [
+        15.6396,
+        77.0231
+      ],
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 138,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 6,
+      "as_flown_db_deg": [
+        21.5566,
+        77.237
+      ],
+      "base": 3,
+      "engines_react": true,
+      "fast_actuator": true,
+      "flight_computer_db_deg": null,
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 138,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        13.066,
+        75.945
+      ],
+      "base": 4,
+      "engines_react": false,
+      "fast_actuator": false,
+      "flight_computer_db_deg": [
+        13.0658,
+        75.9384
+      ],
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 111,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        17.8981,
+        76.1795
+      ],
+      "base": 5,
+      "engines_react": true,
+      "fast_actuator": false,
+      "flight_computer_db_deg": null,
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 111,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        15.6397,
+        77.0297
+      ],
+      "base": 6,
+      "engines_react": false,
+      "fast_actuator": true,
+      "flight_computer_db_deg": [
+        15.6396,
+        77.0231
+      ],
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 111,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        23.7912,
+        77.237
+      ],
+      "base": 7,
+      "engines_react": true,
+      "fast_actuator": true,
+      "flight_computer_db_deg": null,
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 111,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        13.066,
+        75.9451
+      ],
+      "base": 8,
+      "engines_react": false,
+      "fast_actuator": false,
+      "flight_computer_db_deg": [
+        13.0658,
+        75.9384
+      ],
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 139,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        17.8976,
+        76.1796
+      ],
+      "base": 9,
+      "engines_react": true,
+      "fast_actuator": false,
+      "flight_computer_db_deg": null,
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 139,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        15.6397,
+        77.0298
+      ],
+      "base": 10,
+      "engines_react": false,
+      "fast_actuator": true,
+      "flight_computer_db_deg": [
+        15.6396,
+        77.0231
+      ],
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 139,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        22.091,
+        77.237
+      ],
+      "base": 11,
+      "engines_react": true,
+      "fast_actuator": true,
+      "flight_computer_db_deg": null,
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 139,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        13.066,
+        75.945
+      ],
+      "base": 12,
+      "engines_react": false,
+      "fast_actuator": false,
+      "flight_computer_db_deg": [
+        13.0658,
+        75.9384
+      ],
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 117,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        17.8981,
+        76.1795
+      ],
+      "base": 13,
+      "engines_react": true,
+      "fast_actuator": false,
+      "flight_computer_db_deg": null,
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 117,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        15.6397,
+        77.0297
+      ],
+      "base": 14,
+      "engines_react": false,
+      "fast_actuator": true,
+      "flight_computer_db_deg": [
+        15.6396,
+        77.0231
+      ],
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 117,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        23.7913,
+        77.237
+      ],
+      "base": 15,
+      "engines_react": true,
+      "fast_actuator": true,
+      "flight_computer_db_deg": null,
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "smallest",
+      "looks": 117,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        27.5977,
+        87.357
+      ],
+      "base": 64,
+      "engines_react": false,
+      "fast_actuator": false,
+      "flight_computer_db_deg": [
+        13.0658,
+        75.9384
+      ],
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 139,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        32.4288,
+        87.3584
+      ],
+      "base": 65,
+      "engines_react": true,
+      "fast_actuator": false,
+      "flight_computer_db_deg": null,
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 139,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        30.1715,
+        87.5231
+      ],
+      "base": 66,
+      "engines_react": false,
+      "fast_actuator": true,
+      "flight_computer_db_deg": [
+        15.6396,
+        77.0231
+      ],
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 139,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        36.1405,
+        87.5245
+      ],
+      "base": 67,
+      "engines_react": true,
+      "fast_actuator": true,
+      "flight_computer_db_deg": null,
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 139,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        28.0386,
+        87.485
+      ],
+      "base": 68,
+      "engines_react": false,
+      "fast_actuator": false,
+      "flight_computer_db_deg": [
+        13.0658,
+        75.9384
+      ],
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 111,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        32.8704,
+        87.4862
+      ],
+      "base": 69,
+      "engines_react": true,
+      "fast_actuator": false,
+      "flight_computer_db_deg": null,
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 111,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        30.6124,
+        87.6428
+      ],
+      "base": 70,
+      "engines_react": false,
+      "fast_actuator": true,
+      "flight_computer_db_deg": [
+        15.6396,
+        77.0231
+      ],
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 111,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        38.7631,
+        87.6439
+      ],
+      "base": 71,
+      "engines_react": true,
+      "fast_actuator": true,
+      "flight_computer_db_deg": null,
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 111,
+      "ship_dry_kg": 9150.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        27.3102,
+        87.27
+      ],
+      "base": 72,
+      "engines_react": false,
+      "fast_actuator": false,
+      "flight_computer_db_deg": [
+        13.0658,
+        75.9384
+      ],
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 140,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        32.1414,
+        87.2715
+      ],
+      "base": 73,
+      "engines_react": true,
+      "fast_actuator": false,
+      "flight_computer_db_deg": null,
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 140,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        29.8827,
+        87.4414
+      ],
+      "base": 74,
+      "engines_react": false,
+      "fast_actuator": true,
+      "flight_computer_db_deg": [
+        15.6396,
+        77.0231
+      ],
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 140,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        36.352,
+        87.4429
+      ],
+      "base": 75,
+      "engines_react": true,
+      "fast_actuator": true,
+      "flight_computer_db_deg": null,
+      "full_thrust": false,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 140,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        27.6456,
+        87.3712
+      ],
+      "base": 76,
+      "engines_react": false,
+      "fast_actuator": false,
+      "flight_computer_db_deg": [
+        13.0658,
+        75.9384
+      ],
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 118,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        32.4773,
+        87.3726
+      ],
+      "base": 77,
+      "engines_react": true,
+      "fast_actuator": false,
+      "flight_computer_db_deg": null,
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 118,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        30.2194,
+        87.5364
+      ],
+      "base": 78,
+      "engines_react": false,
+      "fast_actuator": true,
+      "flight_computer_db_deg": [
+        15.6396,
+        77.0231
+      ],
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 118,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    },
+    {
+      "after_the_cutoff": 7,
+      "as_flown_db_deg": [
+        38.37,
+        87.5378
+      ],
+      "base": 79,
+      "engines_react": true,
+      "fast_actuator": true,
+      "flight_computer_db_deg": null,
+      "full_thrust": true,
+      "growing": 0,
+      "inertia": "largest",
+      "looks": 118,
+      "ship_dry_kg": 269072.0,
+      "short": 0
+    }
+  ],
+  "note": "Roll margins of Starship on the ascent after ruling 156, every second from lift-off to hot staging, flight without wind. Gain margin [dB] and phase margin [deg], the smallest of the flight. The air has no rolling moment in the model (no data): these margins hold without one. short: looks below what is required; growing: looks at which the axis driven by commands at 50 Hz with the gain times 0.708, 1 or 1.413 does not die out.",
+  "provenance": {
+    "generator": "tests/checkpoints/C111_roll.rs",
+    "kind": "generated"
+  },
+  "required_db_deg": {
+    "as_flown": [
+      3.0,
+      20.0
+    ],
+    "flight_computer": [
+      6.0,
+      30.0
+    ]
+  }
+}
