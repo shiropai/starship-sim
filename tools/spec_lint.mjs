@@ -175,9 +175,8 @@ export function checkStatus(specText, checkpointsText) {
 // too. The column of a 併入 row names its owner instead. The only way past it is a line
 // here, with the review that confirmed it; nothing written in the specification counts.
 // A line goes as soon as it is no longer needed.
-export const TICKED_BEFORE = [
-  { id: 'C112', before: 'C105', review: 'docs/reviews/test-review-2027-01-02-b-c63-c64.md' },
-];
+/** @type {{ id: string, before: string, review: string }[]} */
+export const TICKED_BEFORE = [];
 
 function readReview(path) {
   const file = fileURLToPath(new URL(`../${path}`, import.meta.url));
