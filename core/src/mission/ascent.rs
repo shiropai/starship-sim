@@ -75,7 +75,7 @@ pub struct Ascent {
 impl Stage {
     /// Axial force A [N] of the air on the stage, positive backwards. The base
     /// force is held at the ends of its height table.
-    pub(crate) fn try_axial_force(&self, air: &AirRelative) -> Result<f64, InputError> {
+    pub fn try_axial_force(&self, air: &AirRelative) -> Result<f64, InputError> {
         non_negative("reference_area", self.reference_area)?;
         let speed = air.velocity_eci.norm();
         let c_a = self.axial_coefficient.try_eval(&[speed / air.at.speed_of_sound])?.ok_or(InputError::OutOfDomain("mach"))?;

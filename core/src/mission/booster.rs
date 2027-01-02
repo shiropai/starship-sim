@@ -93,6 +93,25 @@ pub struct ShipStart {
     pub prediction_step: f64,
 }
 
+impl ShipStart {
+    /// Vacuum guidance of a Ship of `mass` [kg] from position `r` and velocity
+    /// `v`: steering parameters and time to go of `gnc::ascent`. None when the
+    /// target is not found.
+    pub fn try_guidance(&self, r: Vector3<f64>, v: Vector3<f64>, mass: f64) -> Result<Option<Vector4<f64>>, InputError> {
+        let Self { target, cutoff_height, engines, prediction_step, .. } = self;
+        let s = State { r, v, m: mass };
+        let normal = try_target_plane_normal(&s.r, &s.v, target.inclination)?;
+        let guess = try_initial_guess(&s, &normal, target, engines)?;
+        Ok(try_solve_at_height(&s, &normal, target, *cutoff_height, engines, guess, *prediction_step)?.map(|(law, _)| law))
+    }
+
+    /// Mass [kg] left at the target when a Ship of `mass` flies that guidance at
+    /// full thrust; below its dry mass the propellant does not suffice.
+    pub fn cutoff_mass(&self, mass: f64, guidance: &Vector4<f64>) -> f64 {
+        mass - self.engines.mdot * guidance[3]
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct BoosterFlight {
     ascent: Ascent,
@@ -263,16 +282,10 @@ impl BoosterFlight {
         try_sample(&self.ascent, &Moment { t, r: &s.r, v: &s.v, m: s.m }, &push)
     }
 
-    /// Vacuum guidance of the Ship, started once at hot staging from the state
-    /// there: steering parameters and time to go of `gnc::ascent`. None when
-    /// the target is not found.
+    /// Vacuum guidance of the Ship, started once at hot staging from the state there.
     fn try_start_ship_guidance(&self) -> Result<Option<Vector4<f64>>, InputError> {
-        let ShipStart { target, cutoff_height, engines, prediction_step, .. } = &self.ship_start;
-        let s = State { r: self.state.r, v: self.state.v, m: self.ship_mass };
         self.ascent.count(|c| c.ship_guidance += 1);
-        let normal = try_target_plane_normal(&s.r, &s.v, target.inclination)?;
-        let guess = try_initial_guess(&s, &normal, target, engines)?;
-        Ok(try_solve_at_height(&s, &normal, target, *cutoff_height, engines, guess, *prediction_step)?.map(|(law, _)| law))
+        self.ship_start.try_guidance(self.state.r, self.state.v, self.ship_mass)
     }
 
     /// The Ship from this flight's hot staging on, solving its guidance every
@@ -295,7 +308,7 @@ impl BoosterFlight {
     /// Mass [kg] with which the Ship would reach the target by that guidance
     /// at full thrust; below its dry mass the propellant does not suffice.
     pub fn ship_cutoff_mass(&self) -> Option<f64> {
-        self.ship_guidance.map(|g| self.ship_mass - self.ship_start.engines.mdot * g[3])
+        self.ship_guidance.map(|g| self.ship_start.cutoff_mass(self.ship_mass, &g))
     }
 
     /// Geodetic position of the vehicle.

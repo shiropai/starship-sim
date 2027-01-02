@@ -1,0 +1,755 @@
+{
+ "flag": "未審查、未驗證 (not reviewed, not validated)",
+ "provenance": {
+  "kind": "formal_run",
+  "commit": "8d80b0ecae7609b22a492758678de8d0379c9c6d",
+  "ci_run_id": 53049668132,
+  "run_id": 53055817726,
+  "run_attempt": 1
+ },
+ "generator": "tools/c111_stage1_summary.py",
+ "manifest": {
+  "flag": "未審查、未驗證 (not reviewed, not validated)",
+  "commit": "8d80b0ecae7609b22a492758678de8d0379c9c6d",
+  "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)\nbinary: rustc\ncommit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25\ncommit-date: 2026-12-22\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0\nLLVM version: 23.1.8",
+  "data_tree": "94fb44f37029d8fdf6abfb0210e5cd280b2f0840",
+  "inputs": {
+   "data/vehicle.yaml": "b8d20d6cab13a37678a4c5df2c77c986d45cc541f4f98db8d7bdfdce6879e791",
+   "data/ascent.yaml": "bcc75373a3341ac73e853f4056cb512445bfe1c5e7f8659248cca9d9a3323858",
+   "data/reference/c107/ascent/starship_table.json": "7cbeaa1dc2ec2ae8090a7c7236a2938dd54fe7945e634f866c5af62e37d02711",
+   "data/reference/c111/low_speed.json": "75ac84951932fb3f411289bc67673bd5b6dcf5be1cc17b32b2342aaecacd76c1",
+   "data/reference/c111/stack_mass.json": "9080bad1162ae59ed8ee79cabe765229c6832a0f365e9e53436ba865e0bf2b9c",
+   "data/reference/c111/control_inputs.yaml": "7facb22d92e9605dd6dba372b11fc43a598ec0f9ac46aa84b15b2e89aa60db1e",
+   "data/reference/tm2008_table2_70_71.yaml": "a07762d71da5e1c6f8ecc1fc0e3d00b9aa131b75022c78585165c34612cd6876",
+   "data/reference/webcast/f7_ascent_commands.json": "caf475a0647c2d3345a97034f355bc07a86b91a91c915652d640a4f383c30784",
+   "data/reference/webcast/f7_ascent_overlay.json": "e398609ed7b6f5debd96bb25a01a83b1f8a0b6836a1ac35c9337d7124c85ca3f",
+   "data/reports/c112_ship_dry_mass_range.json": "0fa112dc202986dee9123919c3cfee205b5f859cb3189537233c739fd8b31cf3"
+  },
+  "count": 18432,
+  "plan": "formal",
+  "stage": 1,
+  "shares": 8,
+  "files": [
+   "share-0.jsonl",
+   "share-1.jsonl",
+   "share-2.jsonl",
+   "share-3.jsonl",
+   "share-4.jsonl",
+   "share-5.jsonl",
+   "share-6.jsonl",
+   "share-7.jsonl"
+  ],
+  "rows_sha256": "740b81f710415374e8935c9fc2f11401b73d5621775577b4f00c4061e91b17b2"
+ },
+ "flights": {
+  "all": {
+   "OutsideTables": 47263,
+   "Passed": 193869,
+   "TrimExhausted": 1256
+  },
+  "without_wind": {
+   "OutsideTables": 9432,
+   "Passed": 8751,
+   "TrimExhausted": 249
+  },
+  "day_wind_with_or_without_gust": {
+   "OutsideTables": 37831,
+   "Passed": 185118,
+   "TrimExhausted": 1007
+  }
+ },
+ "combinations": {
+  "all": 18432,
+  "fail": 10262,
+  "fail_without_wind": 9681,
+  "geometrically_possible": 15360,
+  "fail_geometrically_possible": 8056
+ },
+ "trim_exhausted_but_staged": 2,
+ "by_input": {
+  "fast_actuator": [
+   {
+    "value": false,
+    "combinations": 9216,
+    "fail": 7958,
+    "fail_without_wind": 7488
+   },
+   {
+    "value": true,
+    "combinations": 9216,
+    "fail": 2304,
+    "fail_without_wind": 2193
+   }
+  ],
+  "ship_dry_kg": [
+   {
+    "value": 269072.0,
+    "combinations": 9216,
+    "fail": 3350,
+    "fail_without_wind": 2880
+   },
+   {
+    "value": 9150.0,
+    "combinations": 9216,
+    "fail": 6912,
+    "fail_without_wind": 6801
+   }
+  ],
+  "full_thrust": [
+   {
+    "value": false,
+    "combinations": 9216,
+    "fail": 4118,
+    "fail_without_wind": 3590
+   },
+   {
+    "value": true,
+    "combinations": 9216,
+    "fail": 6144,
+    "fail_without_wind": 6091
+   }
+  ],
+  "mass": [
+   {
+    "value": "HighLeast",
+    "combinations": 6144,
+    "fail": 4510,
+    "fail_without_wind": 4357
+   },
+   {
+    "value": "LowLeast",
+    "combinations": 6144,
+    "fail": 3448,
+    "fail_without_wind": 3020
+   },
+   {
+    "value": "LowMost",
+    "combinations": 6144,
+    "fail": 2304,
+    "fail_without_wind": 2304
+   }
+  ],
+  "heavy_swing": [
+   {
+    "value": false,
+    "combinations": 9216,
+    "fail": 5224,
+    "fail_without_wind": 4963
+   },
+   {
+    "value": true,
+    "combinations": 9216,
+    "fail": 5038,
+    "fail_without_wind": 4718
+   }
+  ],
+  "geometrically_impossible": [
+   {
+    "value": false,
+    "combinations": 15360,
+    "fail": 8056,
+    "fail_without_wind": 7623
+   },
+   {
+    "value": true,
+    "combinations": 3072,
+    "fail": 2206,
+    "fail_without_wind": 2058
+   }
+  ],
+  "offset_sign": [
+   {
+    "value": -1.0,
+    "combinations": 9216,
+    "fail": 5038,
+    "fail_without_wind": 4800
+   },
+   {
+    "value": 1.0,
+    "combinations": 9216,
+    "fail": 5224,
+    "fail_without_wind": 4881
+   }
+  ],
+  "force": [
+   {
+    "value": "High",
+    "combinations": 9216,
+    "fail": 5130,
+    "fail_without_wind": 4844
+   },
+   {
+    "value": "Low",
+    "combinations": 9216,
+    "fail": 5132,
+    "fail_without_wind": 4837
+   }
+  ],
+  "station": [
+   {
+    "value": "High",
+    "combinations": 9216,
+    "fail": 5130,
+    "fail_without_wind": 4829
+   },
+   {
+    "value": "Low",
+    "combinations": 9216,
+    "fail": 5132,
+    "fail_without_wind": 4852
+   }
+  ],
+  "crossflow": [
+   {
+    "value": "High",
+    "combinations": 9216,
+    "fail": 5176,
+    "fail_without_wind": 4849
+   },
+   {
+    "value": "Low",
+    "combinations": 9216,
+    "fail": 5086,
+    "fail_without_wind": 4832
+   }
+  ],
+  "flaps": [
+   {
+    "value": "High",
+    "combinations": 9216,
+    "fail": 5134,
+    "fail_without_wind": 4857
+   },
+   {
+    "value": "Low",
+    "combinations": 9216,
+    "fail": 5128,
+    "fail_without_wind": 4824
+   }
+  ],
+  "flap_angle": [
+   {
+    "value": 0,
+    "combinations": 6144,
+    "fail": 3415,
+    "fail_without_wind": 3216
+   },
+   {
+    "value": 45,
+    "combinations": 6144,
+    "fail": 3423,
+    "fail_without_wind": 3239
+   },
+   {
+    "value": 90,
+    "combinations": 6144,
+    "fail": 3424,
+    "fail_without_wind": 3226
+   }
+  ],
+  "downwash": [
+   {
+    "value": false,
+    "combinations": 9216,
+    "fail": 5130,
+    "fail_without_wind": 4846
+   },
+   {
+    "value": true,
+    "combinations": 9216,
+    "fail": 5132,
+    "fail_without_wind": 4835
+   }
+  ],
+  "tail": [
+   {
+    "value": false,
+    "combinations": 18432,
+    "fail": 10262,
+    "fail_without_wind": 9681
+   }
+  ],
+  "driven": [
+   {
+    "value": false,
+    "combinations": 9216,
+    "fail": 5126,
+    "fail_without_wind": 4787
+   },
+   {
+    "value": true,
+    "combinations": 9216,
+    "fail": 5136,
+    "fail_without_wind": 4894
+   }
+  ]
+ },
+ "by_four_inputs": {
+  "inputs": [
+   "fast_actuator",
+   "full_thrust",
+   "mass",
+   "ship_dry_kg"
+  ],
+  "groups": [
+   {
+    "value": [
+     false,
+     false,
+     "HighLeast",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 670,
+    "fail_without_wind": 576
+   },
+   {
+    "value": [
+     false,
+     false,
+     "HighLeast",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 768
+   },
+   {
+    "value": [
+     false,
+     false,
+     "LowLeast",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 376,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     false,
+     false,
+     "LowLeast",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 768
+   },
+   {
+    "value": [
+     false,
+     false,
+     "LowMost",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     false,
+     false,
+     "LowMost",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 768
+   },
+   {
+    "value": [
+     false,
+     true,
+     "HighLeast",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 768
+   },
+   {
+    "value": [
+     false,
+     true,
+     "HighLeast",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 768
+   },
+   {
+    "value": [
+     false,
+     true,
+     "LowLeast",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 768
+   },
+   {
+    "value": [
+     false,
+     true,
+     "LowLeast",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 768
+   },
+   {
+    "value": [
+     false,
+     true,
+     "LowMost",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 768
+   },
+   {
+    "value": [
+     false,
+     true,
+     "LowMost",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 768
+   },
+   {
+    "value": [
+     true,
+     false,
+     "HighLeast",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     true,
+     false,
+     "HighLeast",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 710
+   },
+   {
+    "value": [
+     true,
+     false,
+     "LowLeast",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     true,
+     false,
+     "LowLeast",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     true,
+     false,
+     "LowMost",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     true,
+     false,
+     "LowMost",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     true,
+     true,
+     "HighLeast",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     true,
+     true,
+     "HighLeast",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 767
+   },
+   {
+    "value": [
+     true,
+     true,
+     "LowLeast",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     true,
+     true,
+     "LowLeast",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 768,
+    "fail_without_wind": 716
+   },
+   {
+    "value": [
+     true,
+     true,
+     "LowMost",
+     269072.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   },
+   {
+    "value": [
+     true,
+     true,
+     "LowMost",
+     9150.0
+    ],
+    "combinations": 768,
+    "fail": 0,
+    "fail_without_wind": 0
+   }
+  ]
+ },
+ "passed_in_wind": {
+  "aside_of_without_wind_m": {
+   "count": 184353,
+   "least": 23.32749407691135,
+   "median": 8314.245716280733,
+   "p95": 38202.65750297876,
+   "most": 56369.43717637423
+  },
+  "aside_speed_m_s": {
+   "count": 184353,
+   "least": 2.2185178096320564,
+   "median": 198.95286596373606,
+   "p95": 788.7887123148646,
+   "most": 1050.537687024472
+  },
+  "less_than_without_wind_kg": {
+   "count": 184353,
+   "least": -45456.17224933859,
+   "median": -1292.9849540223368,
+   "p95": 18622.15991178248,
+   "most": 34964.997193994
+  },
+  "offset_side_changes": {
+   "count": 184353,
+   "least": 0,
+   "median": 0,
+   "p95": 6,
+   "most": 45
+  }
+ },
+ "held_sides": [
+  {
+   "largest": "aside_of_without_wind_m",
+   "base": 5418,
+   "gust_base_m": 1000.0,
+   "thickness_m": 300.0,
+   "side": null,
+   "verdict": "Passed",
+   "aside_of_without_wind_m": 56369.43717637423,
+   "aside_speed_m_s": 992.4619861956261,
+   "offset_side_changes": 0,
+   "at_limit_s": 0.0
+  },
+  {
+   "largest": "aside_of_without_wind_m",
+   "base": 5418,
+   "gust_base_m": 1000.0,
+   "thickness_m": 300.0,
+   "side": 1.0,
+   "verdict": "Passed",
+   "aside_of_without_wind_m": 56369.43717637423,
+   "aside_speed_m_s": 992.4619861956261,
+   "offset_side_changes": 0,
+   "at_limit_s": 0.0
+  },
+  {
+   "largest": "aside_of_without_wind_m",
+   "base": 5418,
+   "gust_base_m": 1000.0,
+   "thickness_m": 300.0,
+   "side": -1.0,
+   "verdict": "Passed",
+   "aside_of_without_wind_m": 47089.50733493001,
+   "aside_speed_m_s": 830.800206207775,
+   "offset_side_changes": 0,
+   "at_limit_s": 0.0
+  },
+  {
+   "largest": "offset_side_changes",
+   "base": 3011,
+   "gust_base_m": 0.0,
+   "thickness_m": 300.0,
+   "side": null,
+   "verdict": "Passed",
+   "aside_of_without_wind_m": 31139.15639879324,
+   "aside_speed_m_s": 599.1410481299224,
+   "offset_side_changes": 45,
+   "at_limit_s": 52.4600000000026
+  },
+  {
+   "largest": "offset_side_changes",
+   "base": 3011,
+   "gust_base_m": 0.0,
+   "thickness_m": 300.0,
+   "side": 1.0,
+   "verdict": "OutsideTables",
+   "aside_of_without_wind_m": null,
+   "aside_speed_m_s": null,
+   "offset_side_changes": 0,
+   "at_limit_s": 13.279999999999806
+  },
+  {
+   "largest": "offset_side_changes",
+   "base": 3011,
+   "gust_base_m": 0.0,
+   "thickness_m": 300.0,
+   "side": -1.0,
+   "verdict": "OutsideTables",
+   "aside_of_without_wind_m": null,
+   "aside_speed_m_s": null,
+   "offset_side_changes": 0,
+   "at_limit_s": 49.94000000000221
+  }
+ ],
+ "diagnosis_not_a_result": [
+  {
+   "kind": "calm, failed",
+   "flights": 200,
+   "staged_with_trim_as_flown": 0,
+   "staged_with_trim_without": 200,
+   "staged_with_trim_no_tip": 200,
+   "first_at_rate_limit_s": {
+    "count": 200,
+    "least": 7.640000000000001,
+    "median": 7.640000000000001,
+    "p95": 7.640000000000001,
+    "most": 7.640000000000001
+   },
+   "past_10_deg_above_1_kpa": 200,
+   "largest_alpha_above_1_kpa_deg": {
+    "count": 200,
+    "least": 14.718880508355063,
+    "median": 14.995123763287454,
+    "p95": 29.129366872533915,
+    "most": 29.984680929334093
+   }
+  },
+  {
+   "kind": "gust, failed though calm passes",
+   "flights": 200,
+   "staged_with_trim_as_flown": 0,
+   "staged_with_trim_without": 200,
+   "staged_with_trim_no_tip": 200,
+   "first_at_rate_limit_s": {
+    "count": 200,
+    "least": 7.640000000000001,
+    "median": 7.640000000000001,
+    "p95": 7.640000000000001,
+    "most": 7.640000000000001
+   },
+   "past_10_deg_above_1_kpa": 200,
+   "largest_alpha_above_1_kpa_deg": {
+    "count": 200,
+    "least": 12.78756504397833,
+    "median": 14.991591718313527,
+    "p95": 18.820378520234055,
+    "most": 18.845366659709757
+   }
+  },
+  {
+   "kind": "gust, passed",
+   "flights": 300,
+   "staged_with_trim_as_flown": 300,
+   "staged_with_trim_without": 300,
+   "staged_with_trim_no_tip": 300,
+   "first_at_rate_limit_s": {
+    "count": 300,
+    "least": 7.640000000000001,
+    "median": 7.640000000000001,
+    "p95": 7.640000000000001,
+    "most": 7.640000000000001
+   },
+   "past_10_deg_above_1_kpa": 86,
+   "largest_alpha_above_1_kpa_deg": {
+    "count": 300,
+    "least": 9.045603672312195,
+    "median": 9.704062685387244,
+    "p95": 17.397231810830913,
+    "most": 19.17310437259086
+   }
+  },
+  {
+   "kind": "calm, passed",
+   "flights": 100,
+   "staged_with_trim_as_flown": 100,
+   "staged_with_trim_without": 100,
+   "staged_with_trim_no_tip": 100,
+   "first_at_rate_limit_s": {
+    "count": 100,
+    "least": 7.640000000000001,
+    "median": 7.640000000000001,
+    "p95": 7.640000000000001,
+    "most": 7.640000000000001
+   },
+   "past_10_deg_above_1_kpa": 2,
+   "largest_alpha_above_1_kpa_deg": {
+    "count": 100,
+    "least": 0.5752306628348715,
+    "median": 1.2121215240321526,
+    "p95": 2.678787901634242,
+    "most": 11.57761494256433
+   }
+  }
+ ]
+}
