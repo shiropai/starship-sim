@@ -139,6 +139,9 @@ fn read_rows() -> Vec<Value> {
     std::fs::read_to_string(text("C111_ROWS")).unwrap().lines().skip(1).map(|l| serde_json::from_str(l).unwrap()).collect()
 }
 
+/// New rows have both, those of run 53055817726 neither (review 2027-01-02-n, section 2).
+const COLUMNS_OF_RULING_156: [&str; 2] = ["roll_at_rate_limit_s", "swing_rate_share"];
+
 /// `row` without the columns that were not there before ruling 148.
 fn as_before(row: &Value) -> Value {
     let mut row = row.clone();
@@ -147,9 +150,9 @@ fn as_before(row: &Value) -> Value {
         r.remove("at_rate_limit_s");
         r.remove("reach_share");
         r.remove("alpha_above_1_kpa_deg_mach");
-        // columns of ruling 156
-        r.remove("roll_at_rate_limit_s");
-        r.remove("swing_rate_share");
+        for name in COLUMNS_OF_RULING_156 {
+            assert!(r.remove(name).is_some(), "{name} is missing");
+        }
         if r["verdict"] == "BothStops" {
             r.insert("verdict".into(), "Passed".into());
         }
@@ -165,6 +168,7 @@ fn as_before(row: &Value) -> Value {
 #[ignore]
 fn the_rows_from_before_the_limits() {
     let rows = read_rows();
+    assert!(rows.iter().all(|r| COLUMNS_OF_RULING_156.iter().all(|name| r["result"].get(name).is_none())));
     let bases: Vec<usize> = (0..18_432).step_by(331).collect();
     std::thread::scope(|s| {
         for part in bases.chunks(bases.len().div_ceil(8)) {
