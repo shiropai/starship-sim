@@ -1,0 +1,143 @@
+# Batches 5 and 6 of C136 on GitHub, of one commit: the flights that are judged and those
+# that are only reported (ruling 149; the rules are locked at 49781eb4). A push to the
+# branch c136-fly starts it, on exactly the pushed commit. The gate
+# (docs/decisions/0010-automatic-checks.md) stops everything until the CI of
+# that commit is green: a first push is stopped, the run is started again (Re-run)
+# when CI has passed. Read-only, no secrets, nothing is written back. The result is
+# an artifact that anyone can download: not reviewed, not validated.
+name: C136 flights of batches 5 and 6
+
+on:
+  push:
+    branches: [c136-fly]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c136-fly
+  cancel-in-progress: false
+
+env:
+  C136_COMMIT: ${{ github.sha }}
+  C136_SHARES: 12
+  C136_EVERY: 1
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  # A few flights in one share and in four, on the same machine.
+  split:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [5, 6]
+    env:
+      C136_BATCH: ${{ matrix.batch }}
+      C136_EVERY: 97
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
+      - name: One share and four are the same bit for bit
+        run: |
+          python3 tools/c136_shards.py --check
+          python3 tools/c136_new_verdicts.py --check
+          fly() { C136_SHARES=$1 C136_SHARE=$2 C136_RUN="$RUNNER_TEMP/$1-$2.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch; }
+          fly 1 0
+          for i in 0 1 2 3; do fly 4 $i; done
+          cat "$RUNNER_TEMP"/4-?.jsonl > "$RUNNER_TEMP/four.jsonl"
+          python3 tools/c136_shards.py same "$RUNNER_TEMP/1-0.jsonl" "$RUNNER_TEMP/four.jsonl"
+
+  fly:
+    needs: gate
+    name: batch ${{ matrix.batch }}, share ${{ matrix.share }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [5, 6]
+        share: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      C136_BATCH: ${{ matrix.batch }}
+      C136_SHARE: ${{ matrix.share }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
+      - run: C136_RUN="$RUNNER_TEMP/raw.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch
+      - run: mkdir "$RUNNER_TEMP/sealed" && python3 tools/c136_shards.py seal "$RUNNER_TEMP/raw.jsonl" "$RUNNER_TEMP/sealed/share-$C136_SHARE.jsonl" "$C136_COMMIT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-${{ matrix.batch }}-share-${{ matrix.share }}
+          path: ${{ runner.temp }}/sealed/
+          if-no-files-found: error
+          retention-days: 7
+      # What a share that failed had flown: under a name that is never joined.
+      - if: ${{ !success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: c136-${{ matrix.batch }}-incomplete-${{ matrix.share }}
+          path: ${{ runner.temp }}/raw.jsonl
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Runs only when every share of both batches worked, and one share and four agree.
+  join:
+    needs: [split, fly]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c136-5-share-*
+          path: ${{ runner.temp }}/shares-5
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c136-6-share-*
+          path: ${{ runner.temp }}/shares-6
+          merge-multiple: true
+      - name: Every share of each batch, each batch in a file of its own
+        run: |
+          mkdir "$RUNNER_TEMP/joined"
+          for b in 5 6; do python3 tools/c136_shards.py join "$RUNNER_TEMP/shares-$b" "$RUNNER_TEMP/joined/c136-batch-$b.jsonl" "$C136_COMMIT"; done
+      - uses: actions/download-artifact@v4
+        with:
+          name: formal-run-provenance
+          path: ${{ runner.temp }}/joined
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-not-reviewed-not-validated
+          path: ${{ runner.temp }}/joined/
+          if-no-files-found: error
+          retention-days: 90
+      # after the flights are stored: a verdict that cannot be made loses none of them
+      - run: python3 tools/c136_new_verdicts.py "$RUNNER_TEMP/joined/c136-batch-5.jsonl" "$RUNNER_TEMP/joined/c136-batch-6.jsonl" > "$RUNNER_TEMP/c136_verdicts.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c136-verdicts-not-reviewed
+          path: ${{ runner.temp }}/c136_verdicts.json
+          if-no-files-found: error
+          retention-days: 90
