@@ -108,6 +108,19 @@ pub fn environment(flight: u32) -> FlightEnvironment {
     FlightEnvironment::try_new(p.atmosphere, p.profile, p.wind, p.flag, p.undulation_m).unwrap()
 }
 
+/// Points of a flight's wind up to 1 hPa: the 10 m wind and the 37 pressure levels.
+const UP_TO_1_HPA: usize = 38;
+
+/// The same air with the wind as it was before ruling 151, 0 above 1 hPa, and a geometric
+/// height [m] that is surely below that level.
+pub fn environment_to_1_hpa(flight: u32) -> (FlightEnvironment, f64) {
+    let p = parts(flight);
+    let wind = p.wind[..UP_TO_1_HPA].to_vec();
+    // the geometric height is larger than the geopotential one at this latitude
+    let joint = wind[UP_TO_1_HPA - 1].zh_m;
+    (FlightEnvironment::try_new(p.atmosphere, p.profile, wind, p.flag, p.undulation_m).unwrap(), joint)
+}
+
 pub fn starbase(h: f64) -> Geodetic {
     let cfg = site(space_weather(13));
     Geodetic { lat: cfg.glat_deg.to_radians(), lon: cfg.glong_deg.to_radians(), h }
