@@ -14,9 +14,10 @@ use super::{AttitudeFlight, MassProperties, Phase, Swing};
 use crate::check::{non_negative, InputError};
 use crate::gnc::ascent_linear::{AscentPlane, RollAxis};
 use crate::gnc::attitude::Gains;
+use crate::gnc::ekf::quat_exp;
 use crate::mission::mass_flow::Leaving;
 use crate::physics::BodyState;
-use nalgebra::{Quaternion, Rotation3, Unit, UnitQuaternion, Vector2, Vector3};
+use nalgebra::{Quaternion, Vector2, Vector3};
 
 /// Half-width of the differences: angle of attack [deg] (the vehicle turned or
 /// the stream moved by as much), deflection [rad], angular velocity [rad/s],
@@ -242,5 +243,5 @@ impl AttitudeFlight {
 
 /// Attitude turned by `angle` about the body axis `axis`.
 fn turn(q: &Quaternion<f64>, axis: &Vector3<f64>, angle: f64) -> Quaternion<f64> {
-    q * UnitQuaternion::from_rotation_matrix(&Rotation3::from_axis_angle(&Unit::new_unchecked(*axis), angle)).into_inner()
+    q * quat_exp(&(axis * angle)).into_inner()
 }

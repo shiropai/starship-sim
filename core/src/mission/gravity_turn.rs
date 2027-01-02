@@ -21,6 +21,11 @@ const HALVINGS: u32 = 60;
 /// then has none.
 const LONGEST: f64 = 1_000.0;
 
+/// Angle between two vectors [rad], with the crate's deterministic arc tangent.
+fn between(a: &Vector3<f64>, b: &Vector3<f64>) -> f64 {
+    crate::math::atan2(a.cross(b).norm(), a.dot(b))
+}
+
 /// State at the cutoff speed, between the two steps around it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AtCutoff {
@@ -96,8 +101,8 @@ pub fn try_follow(setup: &Setup, booster_propellant: f64, dt: f64, mut see: impl
         wanted = setup.try_reference(t, &local, clear.map(|c| c.1))?;
         let axis = told.map_or(wanted, |told| told.axis);
         see(t, &s, &axis);
-        if wanted.angle(&local.ground_velocity) < f64::EPSILON.sqrt() {
-            largest = largest.max(axis.angle(&air.velocity_eci));
+        if between(&wanted, &local.ground_velocity) < f64::EPSILON.sqrt() {
+            largest = largest.max(between(&axis, &air.velocity_eci));
         }
         if speed >= setup.programme.meco_speed {
             let Some((clear_time, _)) = clear else { return Ok(None) };
