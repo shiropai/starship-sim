@@ -40,7 +40,11 @@
 //!    Table 2-70); the upper row applies at and above that height.
 //!
 //!    Axes: u is along the relative wind (longitudinal), v and w the two
-//!    lateral components (TM §2.3.13). TM §2.3.15 (p. 2-118): when the
+//!    lateral components (TM §2.3.13). The scales are those of the TM's tables
+//!    with the TM's spectra. MIL-HDBK-1797 defines Lu = 2Lv = 2Lw and writes
+//!    its spectra to match (NTRS 20190000875, footnote of p. 2, by way of
+//!    supervisor ruling 151): its scales must not be put into these
+//!    equations, they would be off by a factor of two. TM §2.3.15 (p. 2-118): when the
 //!    flight path is within 30° of vertical the vertical-flight model
 //!    (discrete gusts, §2.3.7, `classical_gust`, `nasa1997_magnitude`)
 //!    applies instead of these horizontal-flight spectra; within 30° of
@@ -69,9 +73,12 @@
 //!    wind (flight_day_surface.csv) under the pressure levels, so the wind
 //!    between 10 m and 1000 hPa (about 60 – 210 m') is interpolated too
 //!    【推導】; below the lowest point given, that point's wind is held with
-//!    `BELOW_ERA5_FLAG`【推導】; above the ERA5 top
-//!    (1 hPa) it is zero with `NO_DATA_FLAG`【找不到】 (no upper-atmosphere
-//!    wind model here: HWM14 is not used). Every output carries the flag of
+//!    `BELOW_ERA5_FLAG`【推導】. Above 1 hPa (about 48 km) the top model
+//!    levels of the same analyses follow, up to about 77 km
+//!    (`try_with_upper_wind`, flight_day_model_levels.csv; C98, supervisor
+//!    ruling 151); how accurate ERA5 is above 50 km has not been verified.
+//!    Above the highest point the wind is zero with `NO_DATA_FLAG` (HWM14 is
+//!    not used because of its licence). Every output carries the flag of
 //!    the data it came from.
 
 use crate::env::earth::geopotential_height;
@@ -107,7 +114,7 @@ pub struct MeanWind {
 
 /// Interpolate the IGRA levels at geometric altitude `z` [m]. The levels
 /// must be sorted by geopotential height. None outside the levels (above the
-/// top level there is no HWM14 here: 【找不到】).
+/// top level the winds of a flight come from ERA5, see 3. above).
 pub(crate) fn mean_wind(levels: &[WindLevel], z: f64, lat: f64) -> Option<MeanWind> {
     let h = geopotential_height(z, lat);
     let first = levels.first()?;
@@ -504,7 +511,7 @@ pub const ERA5T_FLAG: &str = "【ERA5T 初步】 (Contains modified Copernicus C
 /// flight-day profile, IGRA statistics only.
 pub const NO_LIFTOFF_FLAG: &str = "【無升空時刻】";
 /// Flag on the zero mean wind above the highest data level.
-pub const NO_DATA_FLAG: &str = "【找不到】 no wind data above the top level; mean wind taken as 0";
+pub const NO_DATA_FLAG: &str = "模式層頂以上沒有資料: no wind data above the top level; mean wind taken as 0";
 
 /// One ERA5 pressure level: geopotential height [m'] (geopotential /
 /// 9.80665) and u (east), v (north) [m/s].
@@ -545,6 +552,26 @@ pub fn try_with_surface_wind(surface: Era5Level, levels: &[Era5Level]) -> Result
         return Err(InputError::OutOfDomain("surface.zh_m"));
     }
     Ok(std::iter::once(surface).chain(levels.iter().copied()).collect())
+}
+
+/// `levels` with those of `upper` (the ERA5 model levels of the same time, both
+/// sorted by height) that lie above its highest one. Between the two the wind is
+/// linear in geopotential height like everywhere else, so it has no step there.
+/// Err when `upper` does not rise, does not reach down to the top of `levels`, or
+/// has nothing above it.
+pub fn try_with_upper_wind(levels: &[Era5Level], upper: &[Era5Level]) -> Result<Vec<Era5Level>, InputError> {
+    for l in upper {
+        for (n, x) in [("upper.zh_m", l.zh_m), ("upper.u", l.u), ("upper.v", l.v)] {
+            finite(n, x)?;
+        }
+    }
+    let top = levels.last().ok_or(InputError::OutOfDomain("levels"))?.zh_m;
+    finite("levels.zh_m", top)?;
+    let reaches = upper.first().is_some_and(|l| l.zh_m <= top) && upper.last().is_some_and(|l| l.zh_m > top);
+    if !reaches || !upper.windows(2).all(|w| w[1].zh_m > w[0].zh_m) {
+        return Err(InputError::OutOfDomain("upper.zh_m"));
+    }
+    Ok(levels.iter().copied().chain(upper.iter().copied().filter(|l| l.zh_m > top)).collect())
 }
 
 /// Flag on the flight-day mean wind below the lowest ERA5 point given (10 m

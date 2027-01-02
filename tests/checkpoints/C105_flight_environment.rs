@@ -29,6 +29,13 @@
 //!     bit for bit. Counterexample: N = 0 makes the air at 0 to 12 km denser
 //!     by 0.1 % to 0.5 %.
 //!  8. Bad profiles, winds, positions and angles are errors.
+//!  9. (ruling 151, fixed before the first run of it) For Flights 7–14 the wind up to
+//!     1 hPa is that of the pressure levels alone, bit for bit; at every model level
+//!     above, its own wind within 1e-9 m/s; from 1 m below 1 hPa to 1 m above it the
+//!     wind changes by less than 0.1 m/s; the highest level lies between 74 and 80 km,
+//!     and above it the wind is 0 with `NO_DATA_FLAG`. Counterexample: the pressure
+//!     levels alone step by more than 10 m/s there on at least one flight. Model levels
+//!     that do not rise, leave a gap, end below 1 hPa or are not numbers are errors.
 //! Flight 15 is a held-out flight without a public liftoff time, so it has no
 //! ERA5 profile and is not built here.
 
@@ -41,7 +48,7 @@ use nalgebra::Vector3;
 use starship_core::env::earth::{ecef_to_eci, era, geodetic_to_ecef, Geodetic, WGS84_OMEGA};
 use starship_core::env::flight::FlightEnvironment;
 use starship_core::env::us1976::{self, at_geometric};
-use starship_core::env::wind::{try_flight_day_mean_wind, BELOW_ERA5_FLAG, NO_DATA_FLAG};
+use starship_core::env::wind::{try_flight_day_mean_wind, try_with_upper_wind, Era5Level, BELOW_ERA5_FLAG, NO_DATA_FLAG};
 use starship_core::gnc::entry::DensityModel;
 
 /// 2026-07-01 0h UT1, any date inside the data's years.
@@ -81,6 +88,46 @@ fn c105_flight_environment_joins_the_parts_unchanged() {
     at_ground.sort_unstable();
     at_ground.dedup();
     assert_eq!(at_ground.len(), FLIGHTS.count(), "every flight has its own air");
+}
+
+/// Points of a profile below the model levels: the 10 m wind and the 37 pressure levels.
+const UP_TO_1_HPA: usize = 38;
+
+#[test]
+fn c105_model_levels_carry_the_wind_on_above_1_hpa() {
+    let speed = |a: &Era5Level, b: &Era5Level| (a.u - b.u).hypot(a.v - b.v);
+    let mut steps = Vec::new();
+    for f in FLIGHTS {
+        let p = parts(f);
+        let (below, above) = p.wind.split_at(UP_TO_1_HPA);
+        let at = |levels: &[Era5Level], h: f64| {
+            let m = try_flight_day_mean_wind(levels, p.flag, unwrapped::geometric_height(h, lat()), lat()).unwrap();
+            (Era5Level { zh_m: h, u: m.u, v: m.v }, m.flag)
+        };
+        let (joint, top) = (below[UP_TO_1_HPA - 1].zh_m, above.last().unwrap().zh_m);
+        for k in 0..480 {
+            let h = joint * f64::from(k) / 480.0;
+            assert_eq!(at(&p.wind, h), at(below, h), "Flight {f} at {h} m'");
+        }
+        for l in &above[..above.len() - 1] {
+            assert!(speed(&at(&p.wind, l.zh_m).0, l) < 1e-9 && at(&p.wind, l.zh_m).1 == p.flag, "Flight {f} at {} m'", l.zh_m);
+        }
+        let change = |levels: &[Era5Level]| speed(&at(levels, joint - 1.0).0, &at(levels, joint + 1.0).0);
+        assert!(change(&p.wind) < 0.1, "Flight {f}: {} m/s in 2 m at 1 hPa", change(&p.wind));
+        steps.push(change(below));
+        assert!((74e3..80e3).contains(&top) && at(&p.wind, top - 1.0).1 == p.flag);
+        assert_eq!(at(&p.wind, top + 1.0), (Era5Level { zh_m: top + 1.0, u: 0.0, v: 0.0 }, NO_DATA_FLAG));
+        let fastest = above.iter().map(|l| l.u.hypot(l.v)).fold(0.0, f64::max);
+        println!("F{f}: model levels from {:.1} to {:.1} km', wind there up to {fastest:.0} m/s; without them a step of {:.1} m/s at {:.1} km'", above[0].zh_m / 1e3, top / 1e3, change(below), joint / 1e3);
+    }
+    assert!(steps.iter().any(|s| *s > 10.0), "{steps:?}");
+    let l = |zh_m: f64, u: f64| Era5Level { zh_m, u, v: 1.0 };
+    let low = [l(0.0, 1.0), l(48e3, 2.0)];
+    assert_eq!(try_with_upper_wind(&low, &[l(47e3, 9.0), l(50e3, 3.0), l(70e3, 4.0)]).unwrap(), [low[0], low[1], l(50e3, 3.0), l(70e3, 4.0)]);
+    for bad in [&[][..], &[l(49e3, 3.0), l(50e3, 3.0)], &[l(40e3, 3.0), l(47e3, 3.0)], &[l(47e3, 3.0), l(60e3, 3.0), l(50e3, 3.0)], &[l(47e3, 3.0), l(50e3, f64::NAN)], &[l(47e3, 3.0), l(f64::INFINITY, 1.0)]] {
+        assert!(try_with_upper_wind(&low, bad).is_err(), "{bad:?}");
+    }
+    assert!(try_with_upper_wind(&[], &low).is_err() && try_with_upper_wind(&[l(f64::NAN, 1.0)], &low).is_err());
 }
 
 /// Geodetic latitude of Starbase [rad] (data/vehicle.yaml), as in the atmosphere
