@@ -139,7 +139,7 @@ fn read_rows() -> Vec<Value> {
     std::fs::read_to_string(text("C111_ROWS")).unwrap().lines().skip(1).map(|l| serde_json::from_str(l).unwrap()).collect()
 }
 
-/// `row` without what was not there before ruling 148.
+/// `row` without the columns that were not there before ruling 148.
 fn as_before(row: &Value) -> Value {
     let mut row = row.clone();
     if let Some(r) = row.get_mut("result").and_then(Value::as_object_mut) {
@@ -147,6 +147,9 @@ fn as_before(row: &Value) -> Value {
         r.remove("at_rate_limit_s");
         r.remove("reach_share");
         r.remove("alpha_above_1_kpa_deg_mach");
+        // columns of ruling 156
+        r.remove("roll_at_rate_limit_s");
+        r.remove("swing_rate_share");
         if r["verdict"] == "BothStops" {
             r.insert("verdict".into(), "Passed".into());
         }
