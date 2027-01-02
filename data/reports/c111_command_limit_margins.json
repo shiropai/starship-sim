@@ -1,0 +1,159 @@
+{
+ "flag": "未審查、未驗證 (not reviewed, not validated)",
+ "provenance": {
+  "kind": "formal_run",
+  "commit": "0a0a7a17f1bd0ada059c276e25bd12fc46e0064b",
+  "ci_run_id": 53099995770,
+  "run_id": 53099995919,
+  "run_attempt": 2
+ },
+ "generator": ".github/workflows/c111_margins.yml; c111_margins.json of the run, with the number that stands for \"no look\" written as null",
+ "sha256_of_c111_margins_json": "feacd3f338bc437c9a14da8ee62e1db510accfeea642b2797ec32c80e4ac813e",
+ "a_look": "combination * 32768 + moment * 32 + angle * 4 + plane and actuator",
+ "result": {
+  "check": {
+   "checked": {
+    "attitude_without_a_crossover": [
+     0,
+     null
+    ],
+    "drift_just_held": {
+     "combinations": 9872,
+     "looks": 24272
+    },
+    "failed": [
+     0,
+     null
+    ],
+    "least_db_to_a_drift": {
+     "bits": "3f55e53891fd71ed",
+     "look": 1563431236,
+     "value": 0.0013363888210370337
+    },
+    "looks": 137136312,
+    "margins_nominal_dispersed_by_all_and_coarse": [
+     [
+      [
+       {
+        "bits": "403736d8b546d9b3",
+        "look": 1610647840,
+        "value": 23.214244203374346
+       },
+       {
+        "bits": "402999688026f2fc",
+        "look": 1610647840,
+        "value": 12.799625401262794
+       },
+       {
+        "bits": "404e92ac47757d8a",
+        "look": 1610647840,
+        "value": 61.14588254200778
+       }
+      ],
+      [
+       {
+        "bits": "403736d8b546d9b3",
+        "look": 1610647840,
+        "value": 23.214244203374346
+       },
+       {
+        "bits": "402999688026f2fc",
+        "look": 1610647840,
+        "value": 12.799625401262794
+       },
+       {
+        "bits": "404e92ac47757d8a",
+        "look": 1610647840,
+        "value": 61.14588254200778
+       }
+      ]
+     ],
+     [
+      [
+       {
+        "bits": "401948dcf50e0405",
+        "look": 1114212292,
+        "value": 6.321155384998751
+       },
+       {
+        "bits": "40216a95eb5945fb",
+        "look": 1511260168,
+        "value": 8.708175043723704
+       },
+       {
+        "bits": "404aa5fe9e4fbdf0",
+        "look": 1114212292,
+        "value": 53.296832837044235
+       }
+      ],
+      [
+       {
+        "bits": "401948dcf50e0405",
+        "look": 1114212292,
+        "value": 6.321155384998751
+       },
+       {
+        "bits": "40216e33afe367d6",
+        "look": 1511260200,
+        "value": 8.715238091001009
+       },
+       {
+        "bits": "404aa5fe9e4fbdf0",
+        "look": 1114212292,
+        "value": 53.296832837044235
+       }
+      ]
+     ]
+    ],
+    "minus_fastest_drift": {
+     "bits": "bf72ccea5e5dc5c6",
+     "look": 1439499590,
+     "value": -0.004589953901687099
+    },
+    "minus_growth_exponent": {
+     "bits": "bf63f8610de64746",
+     "look": 276367360,
+     "value": -0.0024377723304462055
+    },
+    "sampled_not_held": [
+     0,
+     null
+    ],
+    "slow_drifts": {
+     "combinations": 23328,
+     "looks": 600816
+    },
+    "slow_gain_crossovers": {
+     "combinations": 20832,
+     "count": 97968,
+     "least_phase_deg": {
+      "bits": "3fd1e1f982898600",
+      "look": 1420691238,
+      "value": 0.27941739795468834
+     },
+     "minus_highest_rad_s": {
+      "bits": "bf42fdfcea803c74",
+      "look": 14126479,
+      "value": -0.0005795941297054422
+     }
+    }
+   },
+   "fastest_drift_1_s": 0.004589953901687099,
+   "growth_over_the_ascent": 1.0024407461133913,
+   "place_of_growth": {
+    "angle": 0,
+    "look": 0,
+    "member": 8434,
+    "moment": 64
+   },
+   "verdict": "passed"
+  },
+  "commit": "0a0a7a17f1bd0ada059c276e25bd12fc46e0064b",
+  "every_s": 1,
+  "given": [
+   23,
+   10
+  ],
+  "more_angles_deg": []
+ }
+}

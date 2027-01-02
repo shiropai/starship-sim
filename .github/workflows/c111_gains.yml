@@ -1,0 +1,229 @@
+# The choice of the gains of C111 on GitHub (docs/findings/
+# C111_ascent_control_method.md, section 3; rulings 128, 130 and 131). A push to the
+# branch c111-gains starts it, on exactly the pushed commit. The gate
+# (docs/decisions/0010-automatic-checks.md) stops everything until the CI of that
+# commit is green: a first push is stopped, the run is started again (Re-run) when
+# CI has passed. A few looks at every cell, then rounds that look at the cells with
+# the highest bounds whole until one is proven best, then the check of that one. The
+# program itself does nothing in the rounds after it is settled: a job with a
+# condition of its own would not count as behind the gate
+# (tests/lint/formal_runs.test.ts). The steps of a round are written once and
+# repeated by YAML anchors.
+# Read-only, no secrets, nothing is written back. The result is an artifact that
+# anyone can download: not reviewed, not validated.
+name: C111 choice of the gains
+
+on:
+  push:
+    branches: [c111-gains]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: c111-gains
+  cancel-in-progress: false
+
+env:
+  C111_COMMIT: ${{ github.sha }}
+  C111_SHARES: 20
+  # Distance of the moments [s]; the check of the chosen gains always takes 1 s too.
+  C111_EVERY: 2
+  RUN: cargo test --release --manifest-path core/Cargo.toml --test C111_gains_run -- --ignored --exact a_step_of_the_search --nocapture
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  few:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy: &shares
+      fail-fast: false
+      matrix:
+        share: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env: { C111_STEP: few, NAME: few, C111_SHARE: "${{ matrix.share }}" }
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - &rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - &share
+        run: mkdir "$RUNNER_TEMP/out" && C111_OUT="$RUNNER_TEMP/out/share-$C111_SHARE.jsonl" $RUN
+      - &keep_share
+        uses: actions/upload-artifact@v4
+        with:
+          name: c111-gains-${{ env.NAME }}-${{ matrix.share }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 7
+
+  # A join runs only when every share worked.
+  few-join:
+    needs: few
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env: { C111_STEP: join, NAME: few, C111_SHARE: 0 }
+    steps:
+      - *checkout
+      - *rust
+      - &shares_of_the_step
+        uses: actions/download-artifact@v4
+        with:
+          pattern: c111-gains-${{ env.NAME }}-*
+          path: ${{ runner.temp }}/shares
+          merge-multiple: true
+      - &join
+        run: mkdir "$RUNNER_TEMP/after" && C111_IN="$RUNNER_TEMP/shares" C111_OUT="$RUNNER_TEMP/after/state.jsonl" $RUN && cat "$RUNNER_TEMP/after/state.jsonl.choice"
+      - &keep_state
+        uses: actions/upload-artifact@v4
+        with:
+          name: c111-gains-state
+          path: ${{ runner.temp }}/after/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
+
+  round-1:
+    needs: few-join
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy: *shares
+    env: { C111_STEP: whole, NAME: round-1, C111_SHARE: "${{ matrix.share }}" }
+    steps:
+      - *checkout
+      - *rust
+      - &state
+        uses: actions/download-artifact@v4
+        with:
+          name: c111-gains-state
+          path: ${{ runner.temp }}/before
+      - &use_state
+        run: echo "C111_STATE=$RUNNER_TEMP/before/state.jsonl" >> "$GITHUB_ENV"
+      - *share
+      - *keep_share
+
+  round-1-join:
+    needs: round-1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env: { C111_STEP: join, NAME: round-1, C111_SHARE: 0 }
+    steps: &join_steps
+      - *checkout
+      - *rust
+      - *shares_of_the_step
+      - *state
+      - *use_state
+      - *join
+      - *keep_state
+
+  round-2:
+    needs: round-1-join
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy: *shares
+    env: { C111_STEP: whole, NAME: round-2, C111_SHARE: "${{ matrix.share }}" }
+    steps:
+      - *checkout
+      - *rust
+      - *state
+      - *use_state
+      - *share
+      - *keep_share
+
+  round-2-join:
+    needs: round-2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env: { C111_STEP: join, NAME: round-2, C111_SHARE: 0 }
+    steps: *join_steps
+
+  round-3:
+    needs: round-2-join
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy: *shares
+    env: { C111_STEP: whole, NAME: round-3, C111_SHARE: "${{ matrix.share }}" }
+    steps:
+      - *checkout
+      - *rust
+      - *state
+      - *use_state
+      - *share
+      - *keep_share
+
+  round-3-join:
+    needs: round-3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env: { C111_STEP: join, NAME: round-3, C111_SHARE: 0 }
+    steps: *join_steps
+
+  round-4:
+    needs: round-3-join
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy: *shares
+    env: { C111_STEP: whole, NAME: round-4, C111_SHARE: "${{ matrix.share }}" }
+    steps:
+      - *checkout
+      - *rust
+      - *state
+      - *use_state
+      - *share
+      - *keep_share
+
+  round-4-join:
+    needs: round-4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env: { C111_STEP: join, NAME: round-4, C111_SHARE: 0 }
+    steps: *join_steps
+
+  # Only a cell that is proven best is checked; when none can pass, or four rounds
+  # were not enough, the state of the search is the result and the verdict says so.
+  check:
+    needs: round-4-join
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy: *shares
+    env: { C111_STEP: check, NAME: check, C111_SHARE: "${{ matrix.share }}" }
+    steps:
+      - *checkout
+      - *rust
+      - *state
+      - *use_state
+      - *share
+      - *keep_share
+
+  verdict:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env: { C111_STEP: verdict, NAME: check, C111_SHARE: 0 }
+    steps:
+      - *checkout
+      - *rust
+      - *shares_of_the_step
+      - *state
+      - *use_state
+      - run: mkdir "$RUNNER_TEMP/result" && C111_IN="$RUNNER_TEMP/shares" C111_OUT="$RUNNER_TEMP/result/c111_gains.json" $RUN
+      - uses: actions/download-artifact@v4
+        with:
+          name: formal-run-provenance
+          path: ${{ runner.temp }}/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-gains-not-reviewed-not-validated
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
+          retention-days: 90
