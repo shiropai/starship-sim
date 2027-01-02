@@ -19,7 +19,7 @@
 //!    (supervisor review 2026-12-22-b § 16).
 //!  - The profile of the launch site is used wherever the vehicle is.
 //!  - Mean wind has no vertical component (ERA5 u and v only). Above the ERA5
-//!    top the mean wind is 0 with `wind::NO_DATA_FLAG`.
+//!    top (about 77 km with the model levels) the mean wind is 0 with `wind::NO_DATA_FLAG`.
 //!  - Pressure (engine back pressure) and speed of sound come from the
 //!    temperature and density of the same point with the ideal-gas law and the
 //!    virtual temperature, so they agree with them; at the profile's levels

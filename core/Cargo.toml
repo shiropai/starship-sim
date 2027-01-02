@@ -426,6 +426,10 @@ name = "C127_starship_noise"
 path = "../tests/checkpoints/C127_starship_noise.rs"
 
 [[test]]
+name = "C98_wind_change"
+path = "../tests/checkpoints/C98_wind_change.rs"
+
+[[test]]
 name = "C105_flight_environment"
 path = "../tests/checkpoints/C105_flight_environment.rs"
 

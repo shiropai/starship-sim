@@ -1,5 +1,6 @@
 // One flight's air from the repository's data, shared by the C105 and C112
-// tests: ERA5 profile and 10 m wind blended to the liftoff time
+// tests: ERA5 profile, 10 m wind and model levels above 1 hPa
+// blended to the liftoff time
 // (data/reference/era5/), fairing (data/reference/flight_day_soundings/) and
 // the flight's NRLMSISE-00 day inputs (data/entry.yaml).
 #![allow(dead_code)]
@@ -12,7 +13,7 @@ use starship_core::env::earth::Geodetic;
 use starship_core::env::flight::FlightEnvironment;
 use starship_core::env::nrlmsise00::SpaceWeather;
 use starship_core::env::sounding::{mixing_ratio_from_specific_humidity, time_blend, FlightProfile, MoistProfile, ProfileLevel};
-use starship_core::env::wind::{era5_time_blend, surface_wind_level, try_with_surface_wind, Era5Level, ERA5T_FLAG, ERA5_FLAG};
+use starship_core::env::wind::{era5_time_blend, surface_wind_level, try_with_surface_wind, try_with_upper_wind, Era5Level, ERA5T_FLAG, ERA5_FLAG};
 
 /// Flights with an ERA5 profile.
 pub const FLIGHTS: std::ops::RangeInclusive<u32> = 7..=14;
@@ -77,6 +78,13 @@ pub fn parts(flight: u32) -> Parts {
     let air = |h: &[Vec<String>]| -> Vec<ProfileLevel> { h.iter().map(|c| ProfileLevel { p_pa: x(c, 3) * 100.0, zh_m: x(c, 4), t_k: x(c, 5) }).collect() };
     let winds = |h: &[Vec<String>]| -> Vec<Era5Level> { h.iter().map(|c| Era5Level { zh_m: x(c, 4), u: x(c, 6), v: x(c, 7) }).collect() };
     let mixing = |c: &[String]| mixing_ratio_from_specific_humidity(x(c, 8));
+    // the lowest model level first; on all 18 the pressure is the same at every hour
+    let model = rows("flight_day_model_levels.csv", flight);
+    let (early, late) = model.split_at(model.len() / 2);
+    assert!(early.len() == 18 && late.len() == 18 && early.iter().zip(late).all(|(a, b)| a[2] == first[0][2] && b[2] == second[0][2] && a[3..5] == b[3..5]));
+    let above = |h: &[Vec<String>]| -> Vec<Era5Level> { h.iter().map(|c| Era5Level { zh_m: x(c, 5), u: x(c, 7), v: x(c, 8) }).collect() };
+    let fixed = era5_time_blend(&winds(first), &winds(second), w);
+    let upper = era5_time_blend(&above(early), &above(late), w);
     let sfc = rows("flight_day_surface.csv", flight);
     assert!(sfc.len() == 2 && sfc[0][2] == first[0][2] && sfc[1][2] == second[0][2]);
     let low: Vec<Era5Level> = sfc.iter().map(|c| surface_wind_level(x(c, 3), x(c, 6), x(c, 7))).collect();
@@ -89,7 +97,7 @@ pub fn parts(flight: u32) -> Parts {
             profile: FlightProfile { levels: time_blend(&air(first), &air(second), w).unwrap(), band_m: f("band_m"), below_lowest_m: f("below_lowest_m"), flag },
             mixing_ratio: first.iter().zip(second).map(|(a, b)| mixing(a) + w * (mixing(b) - mixing(a))).collect(),
         },
-        wind: try_with_surface_wind(era5_time_blend(&low[..1], &low[1..], w)[0], &era5_time_blend(&winds(first), &winds(second), w)).unwrap(),
+        wind: try_with_surface_wind(era5_time_blend(&low[..1], &low[1..], w)[0], &try_with_upper_wind(&fixed, &upper).unwrap()).unwrap(),
         flag,
         undulation_m: undulation(),
     }
