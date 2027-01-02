@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain .mjs tool without type declarations
-import { RULES, checkSchedule, checkTicks, lintSpec, TICKED_BEFORE } from '../../tools/spec_lint.mjs';
+import { RULES, checkSchedule, checkTicks, lintSpec } from '../../tools/spec_lint.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const spec = readFileSync(root + 'docs/SPEC.md', 'utf8');
@@ -111,7 +111,12 @@ describe('§16.9 schedule graph (ruling 22; supervisor on rev 347)', () => {
     expect(check({}, 'C02 與 C011').join()).toMatch(/does not name C01/);
     expect(check({}, 'C01 C02', marks('✅', '✅', '✅'))).toEqual(['exception C02 before C01 is not needed; take it out']);
     expect(check({}, 'C01 C02', marks('進行中', '✅', '✅'))).toEqual(['C03 is ticked but depends on C01, which is 「進行中」']);
-    expect(checkTicks(spec, checkpoints, []).join()).toMatch(/C112 is ticked but depends on C105/);
-    expect(checkTicks(spec, checkpoints, [{ ...TICKED_BEFORE[0], review: 'docs/reviews/none.md' }]).join()).toMatch(/no review/);
+    // The one exception there was, C112 before C105, with C105 open again as it was then.
+    const open = checkpoints.replace(/^(\| C105 \|[^|]*\|)[^|]*/m, '$1 進行中 ');
+    const was = { id: 'C112', before: 'C105', review: 'docs/reviews/test-review-2027-01-02-b-c63-c64.md' };
+    expect(checkTicks(spec, open).join()).toMatch(/C112 is ticked but depends on C105/);
+    expect(checkTicks(spec, open, [was])).toEqual([]);
+    expect(checkTicks(spec, open, [{ ...was, review: 'docs/reviews/none.md' }]).join()).toMatch(/no review/);
+    expect(checkTicks(spec, checkpoints, [was])).toEqual(['exception C112 before C105 is not needed; take it out']);
   });
 });
