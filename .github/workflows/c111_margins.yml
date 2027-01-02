@@ -1,8 +1,10 @@
 # The linear margins and the sampled check of C111 again, for the gains chosen in run
 # 52779434002 only, on the path with the limits on the command (ruling 148, section 6).
-# Now for 12.5, 14.9 and 19.9 deg, which flights with gusts reach up to Mach 0.4 (ruling
-# 153, section 4): only these angles, and only up to that Mach number. The other angles
-# were looked at in run 53099995919.
+# Two times, one beside the other: the usual angles, as in run 53099995919, and 12.5, 14.9
+# and 19.9 deg, which flights with gusts reach, only up to Mach 0.4 (ruling 153, section 4),
+# as in run 53174593040. The path and these loops did not change since, so the smallest
+# margins must be the same (ruling 157, section 3). The roll is looked at by C111_roll.rs in
+# CI.
 # A push to the branch c111-margins starts it, on exactly the pushed commit. The gate
 # (docs/decisions/0010-automatic-checks.md) stops everything until the CI of that commit
 # is green. It chooses nothing: no other cell is looked at.
@@ -28,7 +30,6 @@ env:
   # Frequency [Hz] and damping; the moments are 1 s apart.
   C111_GIVEN: "0.23,1"
   C111_EVERY: 1
-  C111_MORE_ANGLES: "12.5,14.9,19.9"
   RUN: cargo test --release --manifest-path core/Cargo.toml --test C111_gains_run -- --ignored --exact a_step_of_the_search --nocapture
 
 jobs:
@@ -44,8 +45,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        angles: &angles
+          - { name: usual, more: "" }
+          - { name: steep, more: "12.5,14.9,19.9" }
         share: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
-    env: { C111_STEP: check, C111_SHARE: "${{ matrix.share }}" }
+    env: { C111_STEP: check, C111_SHARE: "${{ matrix.share }}", C111_MORE_ANGLES: "${{ matrix.angles.more }}" }
     steps:
       - &checkout
         uses: actions/checkout@v4
@@ -59,7 +63,7 @@ jobs:
       - run: mkdir "$RUNNER_TEMP/out" && C111_OUT="$RUNNER_TEMP/out/share-$C111_SHARE.jsonl" $RUN
       - uses: actions/upload-artifact@v4
         with:
-          name: c111-margins-check-${{ matrix.share }}
+          name: c111-margins-check-${{ matrix.angles.name }}-${{ matrix.share }}
           path: ${{ runner.temp }}/out/
           if-no-files-found: error
           retention-days: 7
@@ -69,13 +73,16 @@ jobs:
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env: { C111_STEP: verdict, C111_SHARE: 0 }
+    strategy:
+      fail-fast: false
+      matrix: { angles: *angles }
+    env: { C111_STEP: verdict, C111_SHARE: 0, C111_MORE_ANGLES: "${{ matrix.angles.more }}" }
     steps:
       - *checkout
       - *rust
       - uses: actions/download-artifact@v4
         with:
-          pattern: c111-margins-check-*
+          pattern: c111-margins-check-${{ matrix.angles.name }}-*
           path: ${{ runner.temp }}/shares
           merge-multiple: true
       - run: mkdir "$RUNNER_TEMP/result" && C111_IN="$RUNNER_TEMP/shares" C111_OUT="$RUNNER_TEMP/result/c111_margins.json" $RUN
@@ -85,7 +92,7 @@ jobs:
           path: ${{ runner.temp }}/result
       - uses: actions/upload-artifact@v4
         with:
-          name: c111-margins-not-reviewed-not-validated
+          name: c111-margins-${{ matrix.angles.name }}-not-reviewed-not-validated
           path: ${{ runner.temp }}/result/
           if-no-files-found: error
           retention-days: 90

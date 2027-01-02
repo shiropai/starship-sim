@@ -25,7 +25,9 @@
 //!     reaches 0.4;
 //!  9. the case the rule of ruling 103 missed is not missed;
 //! 10. a result file of another plan, commit or number, a stage missing or twice,
-//!     and a file that lacks a row or has one too many are refused.
+//!     and a file that lacks a row or has one too many are refused;
+//! 11. the formal plan does not fly stage 2 without the file of stage 1, with one of
+//!     another commit, with a flight that did not pass or without the release (ruling 157).
 //! `every_gust_flown` (ignored) flies all 44 gusts for the table in section 5.3.
 //! NOT covered: Starship (no gains yet), linear margins (D-116).
 
@@ -39,6 +41,8 @@ mod ascent_formal_plan;
 mod ascent_made_up_plan;
 #[path = "../support/ascent_outcome.rs"]
 mod ascent_outcome;
+#[path = "../support/ascent_permit.rs"]
+mod ascent_permit;
 #[path = "../support/ascent_rows.rs"]
 mod ascent_rows;
 #[path = "../support/ascent_screen.rs"]
@@ -59,12 +63,14 @@ mod stack_aero;
 use ascent_checks::*;
 use ascent_formal_plan::base_cases;
 use ascent_made_up_plan::MadeUp;
+use ascent_permit::{count_of, stage_one, Permit, FORMAL};
 use ascent_rows::{extends, gust_cases, passed, score, share_of, thick_gusts, tightness, try_rows, try_severities, Plan, EXTEND_FROM};
 use ascent_screen::{choose, try_path};
 use ascent_wind::{blows_towards, stage_two_winds, Wind};
 use ascent_work::{run, try_all, try_kept, Done, MOST_HOURS, MOST_THREADS};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::BufReader;
 use std::time::{Duration, SystemTime};
 
 /// Flights nothing may be taken from.
@@ -220,6 +226,9 @@ fn a_failed_flight_takes_no_place_in_a_ranking() {
     let w = Wind::Side(1);
     let rows = [group(1, w, "Passed", 0.5), group(2, w, "TrimExhausted", 30.0), group(3, w, "TrimExhausted", 1.2)].concat();
     let worst = worst_flights(&rows);
+    // of equal ones the last that passed and the first that failed
+    let equal = [flight(1, w, 1, "Passed", [0.5; 3]), flight(2, w, 1, "Passed", [0.5; 3]), flight(3, w, 1, "NoOrbit", [1.5; 3]), flight(4, w, 1, "NoOrbit", [1.5; 3])];
+    assert_eq!(worst_flights(&equal), [equal[1].clone(), equal[2].clone()]);
     // the worst that passed, and the failed one that asked for least
     assert_eq!(worst.iter().map(|r| (base_of(r), score(r, SCORES[0]))).collect::<Vec<_>>(), [(1, 0.5), (3, 1.2)]);
 }
@@ -276,7 +285,7 @@ fn made_up_plan_runs_through() {
     assert!(reported.iter().filter(twice).all(|r| r["wind"] == "W4" && r["result"]["largest_alpha_deg"].as_f64().unwrap() > 91.0));
     assert!(score(rough[0], SCORES[1]) != score(rough[1], SCORES[1]));
     assert!(groups(&reported).is_empty());
-    for row in worst_flights(&rows).into_iter().chain([rough[1]]) {
+    for row in worst_flights(&rows).iter().chain([rough[1]]) {
         let (steps, mass) = (try_finer(&plan, row, Finer::Steps).unwrap(), try_finer(&plan, row, Finer::Mass).unwrap());
         println!("steps {} mass {}", steps["changes"], mass["changes"]);
         assert!(steps["same_as_the_row"] == true && mass["same_as_the_row"] == true);
@@ -363,6 +372,10 @@ fn every_gust_flown() {
     std::fs::write(text("C111_OUT"), lines.join("\n") + "\n").unwrap();
 }
 
+fn file(text: &str) -> File<'_> {
+    File { name: "f", text: Box::new(text.as_bytes()) }
+}
+
 /// A joined file of made-up rows.
 fn joined(stage: u64, commit: &str, rows: &[Value]) -> String {
     let head = json!({ "plan": "made-up", "commit": commit, "stage": stage, "count": 2 });
@@ -377,10 +390,15 @@ fn only_whole_results_of_this_run_are_read() {
     let stages = [(1, vec![Wind::Day(7)]), (2, vec![Wind::Day(9), Wind::Side(0)])];
     let rows = |winds: &[Wind]| -> Vec<Value> { (0..2).flat_map(|b| std::iter::once(calm(b)).chain(winds.iter().flat_map(move |w| if b == 1 { whole_group(b, *w, 0.5) } else { group(b, *w, "Passed", 0.2) }))).collect() };
     let (one, two) = (rows(&stages[0].1), rows(&stages[1].1));
-    let read = |files: &[String]| try_results(&files.iter().map(|t| File { name: "f", text: t }).collect::<Vec<_>>(), "made-up", "abc", 2, &stages);
+    let read = |files: &[String]| try_results(files.iter().map(|t| file(t)).collect(), "made-up", "abc", 2, &stages);
     let (first, second) = (joined(1, "abc", &one), joined(2, "abc", &two));
-    assert_eq!(read(&[first.clone(), second.clone()]).unwrap().len(), one.len() + two.len());
-    assert_eq!(read(&[second.clone(), first.clone()]).unwrap().len(), one.len() + two.len());
+    for (files, rows) in [([first.clone(), second.clone()], [one.clone(), two.clone()].concat()), ([second.clone(), first.clone()], [two.clone(), one.clone()].concat())] {
+        let all = read(&files).unwrap();
+        assert_eq!((all.rows, all.not_passed.len()), (rows.len(), 0));
+        assert!(all.groups == groups(&rows) && all.worst.flights() == worst_flights(&rows));
+    }
+    let fails = second.replacen("\"Passed\"", "\"NoOrbit\"", 1);
+    assert_eq!(read(&[first.clone(), fails]).unwrap().not_passed, [0]);
     let refused = |files: &[String], why: &str| {
         let e = read(files).err().unwrap_or_else(|| panic!("not refused: {why}"));
         assert!(e.contains(why), "{e}");
@@ -403,26 +421,44 @@ fn only_whole_results_of_this_run_are_read() {
 }
 
 #[test]
-#[should_panic(expected = "stage 2 waits")]
-fn formal_plan_waits_for_the_review_of_stage_one() {
-    load_named("formal");
+fn stage_two_of_the_formal_plan_waits_for_stage_one_and_its_release() {
+    const COMMIT: &str = "0123456789abcdef0123456789abcdef01234567";
+    let other = COMMIT.replacen('0', "1", 1);
+    let day = stage_one().1[0];
+    let rows: Vec<Value> = (0..2).flat_map(|b| std::iter::once(flight(b, Wind::None, 0, "Passed", [0.1; 3])).chain(group(b, day, "Passed", 0.2))).collect();
+    let good = joined(1, COMMIT, &rows).replacen("made-up", FORMAL, 1);
+    let released = format!("# review\n第二階段放行：{COMMIT}\n");
+    let ask = |first: Option<&str>, release: &str| Permit::try_stage_two(FORMAL, 2, COMMIT, first.map(file), release);
+    assert!(matches!(ask(Some(&good), &released), Ok(Permit::Formal(_))));
+    let refused = |first: Option<&str>, release: &str, why: &str| {
+        let e = ask(first, release).err().unwrap_or_else(|| panic!("not refused: {why}"));
+        assert!(e.contains(why), "{e}");
+    };
+    refused(None, &released, "needs the file of stage 1");
+    refused(Some(&good.replacen(COMMIT, &other, 1)), &released, "another plan, commit");
+    refused(Some(&good.replacen(FORMAL, "made-up", 1)), &released, "another plan, commit");
+    let one_fails = good.replacen("\"verdict\":\"Passed\"", "\"verdict\":\"NoOrbit\"", 1);
+    refused(Some(&one_fails), &released, "1 flights of stage 1 did not pass, the first of base case 0");
+    let lacks_one = &good[..good[..good.len() - 1].rfind('\n').unwrap() + 1];
+    refused(Some(lacks_one), &released, "missing or too many");
+    for release in ["", &released.replace(COMMIT, &other), &released.replace("第二階段放行", "放行提交"), &released.replace("第二", "還沒：第二"), &released[..released.len() - 2]] {
+        refused(Some(&good), release, "is not released");
+    }
+    // the made-up plan needs none of it, and the results of the checks are enough for them
+    assert_eq!(Permit::try_stage_two("made-up", 2, COMMIT, None, ""), Ok(Permit::MadeUp));
+    let results = |first: &str| try_results(vec![file(first)], FORMAL, COMMIT, 2, &[stage_one()]);
+    assert!(matches!(Permit::of_checks(FORMAL, &results(&good).unwrap()), Permit::Formal(_)));
+    assert!(results(lacks_one).is_err() && results(&good.replacen(COMMIT, &other, 1)).is_err());
+    assert_eq!((count_of(FORMAL), count_of("made-up")), (18_432, 10));
 }
 
 fn text(k: &str) -> String {
     std::env::var(k).unwrap_or_else(|_| panic!("{k} is not set"))
 }
 
-fn load_named(name: &str) -> Box<dyn Plan> {
-    match name {
-        "made-up" => Box::new(MadeUp::load()),
-        "formal" => panic!("stage 2 waits for the review of stage 1 and for Nicholas (ruling 137)"),
-        other => panic!("unknown plan {other}"),
-    }
-}
-
 /// Runs `jobs` under the limits of one session and keeps them: C111_HOURS,
 /// C111_KEEP (a NEW file), C111_STORED (optional, a session that was stopped).
-fn session(name: &str, jobs: &[usize], head: &Value, one: &ascent_work::Work) -> Vec<Value> {
+fn session(permit: Permit, jobs: &[usize], head: &Value, one: &ascent_work::Work) -> Vec<Value> {
     let hours: f64 = text("C111_HOURS").parse().unwrap();
     assert!(hours > 0.0 && hours <= MOST_HOURS, "{hours} h");
     let until = SystemTime::now() + Duration::from_secs_f64(3600.0 * hours);
@@ -430,25 +466,33 @@ fn session(name: &str, jobs: &[usize], head: &Value, one: &ascent_work::Work) ->
     let keep = std::fs::File::create_new(text("C111_KEEP")).unwrap();
     let threads = std::thread::available_parallelism().map_or(1, usize::from).min(MOST_THREADS);
     println!("{} of {} jobs were there, {threads} threads", before.len(), jobs.len());
-    let done = run(&|| load_named(name), jobs, before, threads, Some(until), head, keep, one);
+    let done = run(&|| permit.load(), jobs, before, threads, Some(until), head, keep, one);
     println!("{} of {} jobs done", done.len(), jobs.len());
     try_all(jobs, &done).expect("run again with C111_STORED")
 }
 
-/// One session of stage 2. C111_PLAN, C111_SHARE of C111_SHARES (2: the two ends
-/// of the engines' inertia), C111_COMMIT, C111_OUT (raw share, only written when
-/// nothing is missing), and those of `session`.
+/// A file that is read line by line.
+fn opened(path: &str) -> File<'_> {
+    File { name: path, text: Box::new(BufReader::new(std::fs::File::open(path).unwrap_or_else(|e| panic!("{path}: {e}")))) }
+}
+
+/// One session of stage 2. C111_PLAN, C111_SHARE of C111_SHARES, C111_COMMIT, C111_OUT
+/// (raw share, only written when nothing is missing), and those of `session`. Formal
+/// plan: C111_ROWS (the joined file of stage 1) and C111_RELEASE (what
+/// `tools/c111_release.mjs` wrote).
 #[test]
 #[ignore]
 fn write_a_session() {
     let number = |k: &str| text(k).parse::<usize>().unwrap_or_else(|_| panic!("{k} is not a number"));
     let (share, shares, name) = (number("C111_SHARE"), number("C111_SHARES"), text("C111_PLAN"));
     assert!(share < shares, "share {share} of {shares}");
-    let count = load_named(&name).count();
+    let (count, commit) = (count_of(&name), text("C111_COMMIT"));
+    let (first, release) = (std::env::var("C111_ROWS").ok(), std::env::var("C111_RELEASE").map(|p| std::fs::read_to_string(p).unwrap()).unwrap_or_default());
+    let permit = Permit::try_stage_two(&name, count, &commit, first.as_deref().map(opened), &release).unwrap();
     let raw = json!({ "plan": name, "stage": 2, "count": count, "share": share, "shares": shares });
     let winds = stage_two_winds();
-    let head = json!({ "commit": text("C111_COMMIT"), "run": raw });
-    let rows = session(&name, &share_of(count, share, shares), &head, &|plan, base| try_rows(plan, base, &winds));
+    let head = json!({ "commit": commit, "run": raw });
+    let rows = session(permit, &share_of(count, share, shares), &head, &|plan, base| try_rows(plan, base, &winds));
     let rows: String = rows.iter().map(|r| format!("{r}\n")).collect();
     std::fs::write(text("C111_OUT"), format!("{raw}\n{rows}")).unwrap();
 }
@@ -478,12 +522,13 @@ fn write_the_checks() {
         Finer(Value, Finer),
     }
     let (name, files) = (text("C111_PLAN"), text("C111_ROWS"));
-    let texts: Vec<(&str, String)> = files.split(',').map(|p| (p, std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{p}: {e}")))).collect();
-    let after_stage_one = texts.len() == 1;
-    let stages: Vec<(u64, Vec<Wind>)> = [(1, vec![Wind::Day(ascent_turns::DAY)]), (2, stage_two_winds())].into_iter().take(if after_stage_one { 1 } else { 2 }).collect();
-    let given: Vec<File> = texts.iter().map(|(name, text)| File { name, text }).collect();
-    let rows = try_results(&given, &name, &text("C111_COMMIT"), load_named(&name).count(), &stages).unwrap();
-    let g = groups(&rows);
+    let paths: Vec<&str> = files.split(',').collect();
+    let after_stage_one = paths.len() == 1;
+    let stages: Vec<(u64, Vec<Wind>)> = [stage_one(), (2, stage_two_winds())].into_iter().take(if after_stage_one { 1 } else { 2 }).collect();
+    let results = try_results(paths.iter().map(|p| opened(p)).collect(), &name, &text("C111_COMMIT"), count_of(&name), &stages).unwrap();
+    let permit = Permit::of_checks(&name, &results);
+    println!("{} rows, {} flights did not pass", results.rows, results.not_passed.len());
+    let Results { groups: g, worst, .. } = results;
     let (days, sides): (Vec<Group>, Vec<Group>) = g.iter().cloned().partition(|g| matches!(g.wind, Wind::Day(_)));
     let (left_out, reported) = if after_stage_one {
         (not_chosen(&days, SEED_STAGE_ONE, DRAWS), Vec::new())
@@ -492,16 +537,16 @@ fn write_the_checks() {
     };
     let told = power(&left_out);
     let draws = left_out.into_iter().chain(just_missed(&g, JUST_MISSED));
-    let finer = worst_flights(&rows).into_iter().flat_map(|r| [Finer::Steps, Finer::Mass].map(|how| Job::Finer(r.clone(), how)));
+    let finer = worst.flights().into_iter().flat_map(|r| [Finer::Steps, Finer::Mass].map(|how| Job::Finer(r.clone(), how)));
     let jobs: Vec<Job> = draws.map(Job::Draw).chain(reported.into_iter().map(|(b, s)| Job::Reported(b, s))).chain(finer).collect();
-    let head = json!({ "commit": text("C111_COMMIT"), "checks": name, "rows": texts.iter().map(|(p, _)| json!([p, sha256(p)])).collect::<Vec<_>>(), "jobs": jobs.len() });
+    let head = json!({ "commit": text("C111_COMMIT"), "checks": name, "rows": paths.iter().map(|p| json!([p, sha256(p)])).collect::<Vec<_>>(), "jobs": jobs.len() });
     let work = |plan: &dyn Plan, i: usize| match &jobs[i] {
         Job::Draw(d) => try_draw(plan, *d),
         Job::Reported(base, side) => try_rows(plan, *base, &reported_winds(*side)),
         Job::Finer(row, how) => Ok(vec![json!({ "finer": try_finer(plan, row, *how)? })]),
     };
     let numbers: Vec<usize> = (0..jobs.len()).collect();
-    let made = session(&name, &numbers, &head, &work);
+    let made = session(permit, &numbers, &head, &work);
     let of = |w: fn(Wind) -> bool| -> Vec<Value> { made.iter().filter(|r| Wind::read(r).is_some_and(w)).cloned().collect() };
     let judged = judge(&g, &of(|w| matches!(w, Wind::Day(_) | Wind::Side(_))));
     let report = json!({

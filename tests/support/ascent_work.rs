@@ -11,9 +11,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::SystemTime;
 
-/// What Nicholas's computer may be used for in one run (ruling 103).
+/// The most one run may use. GitHub ends a job after 6 h (ruling 157, section 2).
 pub const MOST_THREADS: usize = 8;
-pub const MOST_HOURS: f64 = 4.0;
+pub const MOST_HOURS: f64 = 5.5;
 
 /// Rows by job.
 pub type Done = BTreeMap<usize, Vec<Value>>;
