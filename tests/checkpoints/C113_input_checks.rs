@@ -2,8 +2,9 @@
 //! §16.9 C113, Duet D-06).
 //!
 //! Pass (fixed before running):
-//!  1. Table-driven: for every public function in `gnc::{ascent, ekf, entry,
-//!     entry3d}`, `physics::rigid_body` and `fluid::{pipe, settling, slosh}`
+//!  1. Table-driven: for every public function in `gnc::{ascent, attitude,
+//!     ekf, entry, entry3d, entry_range, ascent_linear}`, `physics::rigid_body`,
+//!     `mission::{engine_swing, mass_flow}` and `fluid::{pipe, settling, slosh}`
 //!     the checked `try_*` entry point is called with each numeric argument
 //!     replaced in turn by NaN, +∞, −∞, 0, −1, −10³⁰⁰ and +10³⁰⁰:
 //!       - NaN and ±∞ must return Err;
@@ -30,13 +31,20 @@
 #[path = "../support/entry_atm.rs"]
 mod entry_atm;
 use entry_atm::entry_atm;
-use nalgebra::{Matrix3, Matrix6, Quaternion, Vector3, Vector4};
+use nalgebra::{Matrix3, Matrix6, Quaternion, Vector2, Vector3, Vector4};
 use starship_core::env::earth::{EGM2008_GM, WGS84_A};
 use starship_core::fluid::pipe::{try_friction_factor, try_pressure_drop};
 use starship_core::fluid::settling::reorientation::{try_burn_settling, try_leading_edge_accel, try_settle_time, try_ullage_velocity, try_weber, BurnSettling};
 use starship_core::fluid::settling::{try_bond_number, Settling, SettlingMonitor};
 use starship_core::fluid::slosh::{try_first_mode_omega, SloshPendulum};
-use starship_core::gnc::{ascent, ekf, entry, entry3d};
+use starship_core::aero::table::CoeffTable;
+use starship_core::check::InputError;
+use starship_core::gnc::ascent_linear::{AscentPlane, CommandToAttitude};
+use starship_core::gnc::entry_range::{AirState, Corridor, Course, EntryAir, Leg, Reversals};
+use starship_core::gnc::{ascent, attitude, ekf, entry, entry3d};
+use starship_core::mission::attitude_flight::MassProperties;
+use starship_core::mission::engine_swing::EngineSwing;
+use starship_core::mission::mass_flow::Outflow;
 use starship_core::physics::rigid_body::{try_derivative, try_derivative_variable, BodyDeriv, BodyState, JetExit, Loads, VaryingInertia};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -153,9 +161,36 @@ fn aero3_args() -> Vec<(&'static str, f64, Dom)> {
     vec![("mass", 1.0e5, Dom::Pos), ("sref", 400.0, Dom::NonNeg), ("cl", 0.4, Dom::Any), ("cd", 1.2, Dom::NonNeg)]
 }
 
+/// Made-up air: an exponential density, the rest constant.
+struct TestAir;
+
+impl EntryAir for TestAir {
+    fn try_air(&self, h: f64) -> Result<AirState, InputError> {
+        let density = 1.2 * (-h / 7000.0).exp();
+        if density.is_finite() { Ok(AirState { density, speed_of_sound: 300.0, viscosity: 1.8e-5 }) } else { Err(InputError::OutOfDomain("h")) }
+    }
+    fn try_cp_max(&self, _: f64, _: f64) -> Result<f64, InputError> {
+        Ok(1.8)
+    }
+}
+
+const LEG: Leg = Leg { above: true, belly: false };
+
 /// spin, j2, h_flip of a course.
 fn course_args() -> Vec<(&'static str, f64, Dom)> {
     vec![("spin", 1.0, Dom::Any), ("j2", 1.0, Dom::Any), ("h_flip", 70e3, Dom::Any)]
+}
+
+/// Calls `f` on the course of the arguments 0..6 (state), 6..10 (aero), 10..13.
+fn on_course<T>(a: &[f64], f: impl Fn(&Course, &entry3d::State3) -> Result<T, InputError>) -> Result<T, String> {
+    let vehicle = aero3(&a[6..10]);
+    f(&Course { body: &vehicle, air: &TestAir, env: entry3d::Env3 { spin: a[10], j2: a[11] }, h_flip: a[12] }, &s3(a)).map_err(e)
+}
+
+/// Made-up masses against the propellant left.
+fn masses() -> MassProperties {
+    let t = |empty: f64, full: f64| CoeffTable::new(vec![vec![0.0, 1.0e6]], vec![empty, full]);
+    MassProperties { centre: t(40.0, 30.0), along: t(1.0e7, 2.0e7), across: t(4.0e8, 9.0e8), offset: t(0.05, 0.02) }
 }
 
 fn body(a: &[f64]) -> BodyState {
@@ -304,6 +339,27 @@ fn apis() -> Vec<Api> {
         &ascent_state_args(),
         |a| ascent::try_orbit(&ascent_state(a)).map(|o| vec![o.0, o.1, o.2]).map_err(e),
     ));
+    // ---- gnc::attitude -----------------------------------------------------
+    v.push(api(
+        "attitude::try_gains",
+        &[("inertia", 2.0e9, Dom::Pos), ("aero_moment", 3.0e8, Dom::Any), ("control_moment", 2.5e9, Dom::Pos), ("omega", 0.6, Dom::Pos), ("zeta", 0.7, Dom::Pos)],
+        |a| attitude::try_gains(&attitude::Plant { inertia: a[0], aero_moment: a[1], control_moment: a[2] }, a[3], a[4]).map(|g| vec![g.proportional, g.derivative]).map_err(e),
+    ));
+    v.push(api(
+        "attitude::Actuator::try_step",
+        &[("frequency", 25.0, Dom::Pos), ("damping", 0.6, Dom::Pos), ("rate_limit", 0.14, Dom::Pos), ("angle_limit", 0.18, Dom::Pos), ("angle", 0.01, Dom::Any), ("rate", 0.02, Dom::Any), ("command", 0.05, Dom::Any), ("dt", 0.02, Dom::Pos)],
+        |a| {
+            attitude::Actuator { frequency: a[0], damping: a[1], rate_limit: a[2], angle_limit: a[3] }
+                .try_step(&attitude::ActuatorState { angle: a[4], rate: a[5] }, a[6], a[7])
+                .map(|s| vec![s.angle, s.rate])
+                .map_err(e)
+        },
+    ));
+    v.push(api(
+        "attitude::try_allocate",
+        &[("pitch", 0.02, Dom::Any), ("yaw", -0.05, Dom::Any), ("roll", 0.01, Dom::Any), ("limit", 0.18, Dom::Pos)],
+        |a| attitude::try_allocate(a[0], a[1], a[2], a[3]).map(|d| vec![d.pitch, d.yaw, d.roll]).map_err(e),
+    ));
     // ---- gnc::ekf ----------------------------------------------------------
     let x_args = ekf_args()[..6].to_vec();
     let xs = |a: &[f64]| ekf::State::new(a[0], a[1], a[2], a[3], a[4], a[5]);
@@ -391,23 +447,6 @@ fn apis() -> Vec<Api> {
         &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", WGS84_A + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
         move |a| entry3d::try_from_spherical(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat3).map_err(e),
     ));
-    // state 0..6, aero 6..10, sigma 10, spin 11, j2 12, rho0 13, dt 14
-    let rho_fn = |rho0: f64| move |r: &Vector3<f64>| rho0 * (-(r.norm() - WGS84_A) / 7000.0).exp();
-    v.push(api(
-        "entry3d::try_step",
-        &cat(&[s3_args(), aero3_args(), vec![("sigma", 0.3, Dom::Any), ("spin", 1.0, Dom::Any), ("j2", 1.0, Dom::Any), ("rho0 (callback)", 1.2, Dom::NonNeg), ("dt", 0.5, Dom::Pos)]]),
-        move |a| entry3d::try_step(&s3(a), &aero3(&a[6..10]), a[10], entry3d::Env3 { spin: a[11], j2: a[12] }, &rho_fn(a[13]), a[14]).map(flat3).map_err(e),
-    ));
-    v.push(api(
-        "entry3d::try_jacobi_point_mass",
-        &cat(&[s3_args(), vec![("spin", 1.0, Dom::Any)]]),
-        |a| entry3d::try_jacobi_point_mass(&s3(a), a[6]).map(|x| vec![x]).map_err(e),
-    ));
-    v.push(api(
-        "entry3d::try_from_spherical",
-        &[("lat", 0.4, Dom::Any), ("lon", -1.7, Dom::Any), ("r", WGS84_A + 120e3, Dom::Pos), ("v", 7400.0, Dom::NonNeg), ("gamma", -0.02, Dom::Any), ("psi", 1.6, Dom::Any)],
-        move |a| entry3d::try_from_spherical(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat3).map_err(e),
-    ));
     // state 0..6, aero 6..10, sigma 10, spin 11, j2 12, h_flip 13, dt 14
     let flat_flip = move |p: entry3d::FlipPoint| -> Vec<f64> { flat3(p.state).into_iter().chain([p.range, p.time]).collect() };
     v.push(api(
@@ -420,8 +459,68 @@ fn apis() -> Vec<Api> {
     let aim = vec![("side", 1.0, Dom::Any), ("target", 300e3, Dom::Any)];
     v.push(api(
         "entry3d::try_guidance",
-        &cat(&[s3_args(), aero3_args(), course_args(), aim]),
+        &cat(&[s3_args(), aero3_args(), course_args(), aim.clone()]),
         move |a| entry3d::try_guidance(&s3(a), &aero3(&a[6..10]), a[13], entry3d::Env3 { spin: a[10], j2: a[11] }, a[14], a[12], &atm).map(|b| vec![b]).map_err(e),
+    ));
+    // ---- gnc::entry_range --------------------------------------------------
+    let course = |more: Vec<(&'static str, f64, Dom)>| cat(&[s3_args(), aero3_args(), course_args(), more]);
+    let flown = vec![("sigma", 0.3, Dom::Any), ("dt", 1.0, Dom::Pos)];
+    v.push(api("entry_range::Course::try_mach", &s3_args(), |a| {
+        let whole: Vec<f64> = a.iter().copied().chain(aero3_args().iter().chain(&course_args()).map(|x| x.1)).collect();
+        on_course(&whole, |c, s| c.try_mach(s)).map(|m| vec![m])
+    }));
+    v.push(api("entry_range::Course::try_to_change", &course(flown.clone()), move |a| on_course(a, |c, s| c.try_to_change(s, LEG, a[13], a[14])).map(|x| flat3(x.0).into_iter().chain([x.2]).collect())));
+    v.push(api("entry_range::Course::try_step", &course(flown.clone()), move |a| on_course(a, |c, s| c.try_step(s, LEG, a[13], a[14])).map(|x| flat3(x.0))));
+    v.push(api("entry_range::Course::try_after", &course(vec![("sigma", 0.3, Dom::Any), ("time", 3.5, Dom::NonNeg)]), move |a| on_course(a, |c, s| c.try_after(s, LEG, a[13], a[14])).map(|x| flat3(x.0))));
+    v.push(api("entry_range::Course::try_predict", &course(flown), move |a| on_course(a, |c, s| c.try_predict(s, LEG, a[13], a[14])).map(flat_flip)));
+    v.push(api("entry_range::Course::try_bank", &course(aim), |a| on_course(a, |c, s| c.try_bank(s, LEG, a[13], a[14])).map(|b| vec![b.sigma, b.reach[0], b.reach[1]])));
+    v.push(api(
+        "entry_range::Corridor::try_new",
+        &[("from.x", R0, Dom::Any), ("from.y", 0.0, Dom::Any), ("from.z", 1.0e5, Dom::Any), ("to.x", R0, Dom::Any), ("to.y", 5.0e5, Dom::Any), ("to.z", 2.0e5, Dom::Any)],
+        |a| Corridor::try_new(&v3(a, 0), &v3(a, 3)).map(|c| vec![c.crossrange(&Vector3::new(R0, 1.0e5, 1.0e5))]).map_err(e),
+    ));
+    let plan_args = vec![("crossrange", 5.0e4, Dom::Any), ("allowed", 300.0, Dom::Pos), ("most", 5.0, Dom::Pos)];
+    let left = |r: Reversals| vec![r.allowed, f64::from(r.left)];
+    v.push(api("entry_range::Reversals::try_new", &plan_args, move |a| Reversals::try_new(a[0], a[1], a[2]).map(left).map_err(e)));
+    v.push(api("entry_range::Reversals::try_plan_for", &plan_args, move |a| Reversals { allowed: a[1], left: 0 }.try_plan_for(a[0], a[2]).map(|r| r.map(left).unwrap_or_default()).map_err(e)));
+    // the crossrange after reversing is offset + slope · τ
+    v.push(api(
+        "entry_range::Reversals::try_moment",
+        &[("kept", 5.0e4, Dom::Any), ("allowed", 300.0, Dom::Pos), ("period", 2.0, Dom::Pos), ("offset (callback)", -100.0, Dom::Any), ("slope (callback)", 80.0, Dom::Any)],
+        |a| Reversals { allowed: a[1], left: 1 }.try_moment(a[0], a[2], &|t| Ok(a[3] + a[4] * t)).map(|m| m.into_iter().collect()).map_err(e),
+    ));
+    // ---- gnc::ascent_linear, mission::{engine_swing, mass_flow} ------------
+    let plane_args = [
+        ("mass", 3.0e6, Dom::Pos), ("inertia", 3.0e9, Dom::Pos), ("airspeed", 400.0, Dom::Pos), ("axial", 5.0e7, Dom::Any), ("normal_force", 2.0e7, Dom::Any), ("aero_moment", 3.0e8, Dom::Any),
+        ("rate_moment", -1.0e8, Dom::Any), ("rate_force", 1.0e5, Dom::Any), ("control_force", 3.0e7, Dom::Any), ("control_moment", 1.0e9, Dom::Pos), ("swing_force", 6.0e4, Dom::NonNeg), ("swing_moment", 2.0e6, Dom::NonNeg),
+        ("frequency", 25.0, Dom::Pos), ("damping", 0.6, Dom::Pos), ("period", 0.02, Dom::Pos),
+    ];
+    type Answer = fn(&AscentPlane, &attitude::Actuator, f64) -> Result<CommandToAttitude, InputError>;
+    let answered = |a: &[f64], answer: Answer| {
+        let plane = AscentPlane {
+            mass: a[0], inertia: a[1], airspeed: a[2], axial: a[3], normal_force: a[4], aero_moment: a[5], rate_moment: a[6], rate_force: a[7], control_force: a[8], control_moment: a[9], swing_force: a[10], swing_moment: a[11],
+        };
+        let actuator = attitude::Actuator { frequency: a[12], damping: a[13], rate_limit: 0.14, angle_limit: 0.18 };
+        answer(&plane, &actuator, a[14]).map(|x| x.numerator.into_iter().chain(x.denominator).chain([x.delay]).collect()).map_err(e)
+    };
+    v.push(api("ascent_linear::AscentPlane::try_command_to_attitude", &plane_args, move |a| answered(a, |p, x, t| p.try_command_to_attitude(x, t))));
+    v.push(api("ascent_linear::AscentPlane::try_command_to_attitude_on_a_fixed_path", &plane_args, move |a| answered(a, |p, x, t| p.try_command_to_attitude_on_a_fixed_path(x, t))));
+    v.push(api(
+        "engine_swing::EngineSwing::check",
+        &[("mass", 1720.0, Dom::NonNeg), ("distance", 2.9, Dom::NonNeg), ("inertia", 100.0, Dom::NonNeg)],
+        |a| EngineSwing { mass: a[0], distance: a[1], inertia: a[2] }.check().map(|_| Vec::new()).map_err(e),
+    ));
+    v.push(api(
+        "mass_flow::Outflow::try_leaving",
+        &cat(&[body_args(), vec![
+            ("exit", -1.0, Dom::Any), ("spread", 9.0, Dom::NonNeg), ("spread after cutoff", 1.0, Dom::NonNeg), ("direction.y", 0.6, Dom::Any), ("direction.z", 0.8, Dom::Any), ("propellant", 5.0e5, Dom::NonNeg), ("outflow", 2.0e4, Dom::NonNeg),
+            ("torque.x", 0.0, Dom::Any), ("torque.y", 5.0e4, Dom::Any), ("torque.z", -1.0e4, Dom::Any),
+        ]]),
+        |a| {
+            let out = Outflow { exit: a[14], spread: a[15], spread_after_meco: a[16] };
+            let one = |after: bool| out.try_leaving(&body(a), &masses(), &Vector2::new(a[17], a[18]), a[19], -a[20], after, &v3(a, 21)).map(|x| x.force.iter().chain(x.dw.iter()).copied().collect::<Vec<f64>>()).map_err(e);
+            Ok([one(false)?, one(true)?].concat())
+        },
     ));
     // body 0..14, torque 14..17, outflow 17, I 18..21, dI/dt 21..24, exit 24..31
     let varying_args = vec![("I.xx", 1.0e6, Dom::Pos), ("I.yy", 2.0e7, Dom::Pos), ("I.zz", 2.1e7, Dom::Pos), ("dI.xx", -1.0e3, Dom::Any), ("dI.yy", -2.0e4, Dom::Any), ("dI.zz", -2.0e4, Dom::Any)];
@@ -513,6 +612,26 @@ fn apis() -> Vec<Api> {
         "rigid_body::try_derivative",
         &cat(&[body_args(), load_args]),
         move |a| try_derivative(&body(a), &inertia(), &inertia().try_inverse().unwrap(), &loads(a, 14)).map(|d| flat_deriv(&d)).map_err(e),
+    ));
+    // body 0..14, torque 14..17, outflow 17, I 18..21, dI/dt 21..24, exit 24..31
+    let varying_args = vec![("I.xx", 1.0e6, Dom::Pos), ("I.yy", 2.0e7, Dom::Pos), ("I.zz", 2.1e7, Dom::Pos), ("dI.xx", -1.0e3, Dom::Any), ("dI.yy", -2.0e4, Dom::Any), ("dI.zz", -2.0e4, Dom::Any)];
+    let exit_args = vec![("centre.x", -30.0, Dom::Any), ("centre.y", 0.1, Dom::Any), ("centre.z", 0.0, Dom::Any), ("normal.x", -1.0, Dom::Any), ("normal.y", 0.1, Dom::Any), ("normal.z", 0.0, Dom::Any), ("radius", 1.3, Dom::NonNeg)];
+    let diagonal = |a: &[f64], i: usize| Matrix3::from_diagonal(&v3(a, i));
+    let exit = |a: &[f64], i: usize| JetExit { centre: v3(a, i), normal: v3(a, i + 3), radius: a[i + 6] };
+    v.push(api("rigid_body::VaryingInertia::try_new", &varying_args, move |a| VaryingInertia::try_new(diagonal(a, 0), diagonal(a, 3)).map(|x| x.inertia_inv.iter().copied().collect()).map_err(e)));
+    v.push(api(
+        "rigid_body::JetExit::try_damping_matrix",
+        &cat(&[exit_args.clone(), vec![("outflow", 650.0, Dom::NonNeg)]]),
+        move |a| exit(a, 0).try_damping_matrix(a[7]).map(|d| d.iter().copied().collect()).map_err(e),
+    ));
+    v.push(api(
+        "rigid_body::try_derivative_variable",
+        &cat(&[body_args(), vec![("torque.x", 0.0, Dom::Any), ("torque.y", 5.0e4, Dom::Any), ("torque.z", -1.0e4, Dom::Any), ("outflow", 650.0, Dom::NonNeg)], varying_args, exit_args]),
+        move |a| {
+            let varying = VaryingInertia::try_new(diagonal(a, 18), diagonal(a, 21)).map_err(e)?;
+            let loads = Loads { torque_body: v3(a, 14), mdot: -a[17], ..Loads::default() };
+            try_derivative_variable(&body(a), &varying, &loads, Some(&exit(a, 24))).map(|d| flat_deriv(&d)).map_err(e)
+        },
     ));
     // ---- fluid::pipe -------------------------------------------------------
     v.push(api("pipe::try_friction_factor", &[("re", 1.0e6, Dom::Pos), ("rr", 1.0e-5, Dom::NonNeg)], |a| try_friction_factor(a[0], a[1]).map(|f| vec![f]).map_err(e),
@@ -654,8 +773,23 @@ fn c113_cases_a_single_number_cannot_express() {
     assert!(entry3d::try_step(&s3, &a3, 0.0, env, &|_: &Vector3<f64>| f64::NAN, 1.0).is_err());
     assert!(entry3d::try_step(&s3, &a3, 0.0, env, &|_: &Vector3<f64>| -1.0e-3, 1.0).is_err());
     assert!(entry3d::try_aero_accel(&entry3d::State3 { r: Vector3::zeros(), ..s3 }, &a3, 1.0e-3, 0.0).is_err());
-    // A side of the target that is not ±1.
-    assert!(entry3d::try_guidance(&s3, &a3, 0.5, env, 3e5, 70e3, &entry_atm()).is_err());
+    // Entry range: a side that is not ±1, a ratio of 1, points on one line, an air
+    // and a crossrange that return NaN.
+    struct BadAir;
+    impl EntryAir for BadAir {
+        fn try_air(&self, _: f64) -> Result<AirState, InputError> {
+            Ok(AirState { density: f64::NAN, speed_of_sound: 300.0, viscosity: 1.8e-5 })
+        }
+        fn try_cp_max(&self, _: f64, _: f64) -> Result<f64, InputError> {
+            Ok(f64::NAN)
+        }
+    }
+    let course = Course { body: &a3, air: &TestAir, env, h_flip: 70e3 };
+    assert!(course.try_bank(&s3, LEG, 0.5, 3e5).is_err() && entry3d::try_guidance(&s3, &a3, 0.5, env, 3e5, 70e3, &entry_atm()).is_err());
+    assert!(Course { air: &BadAir, ..course }.try_step(&s3, LEG, 0.0, 1.0).is_err());
+    assert!(Reversals::try_new(5e4, 300.0, 1.0).is_err());
+    assert!(Corridor::try_new(&s3.r, &(s3.r * 2.0)).is_err());
+    assert!(Reversals { allowed: 300.0, left: 2 }.try_moment(5e4, 2.0, &|t| Ok(if t > 0.0 { f64::NAN } else { 1.0 })).is_err());
     // A nozzle normal too long to be normalised would silently drop its part.
     assert!(JetExit { centre: Vector3::x(), normal: Vector3::x() * HUGE, radius: 1.0 }.try_damping_matrix(1.0).is_err());
     // Rigid body: zero quaternion; a step that drives the mass to ≤ 0.

@@ -176,7 +176,11 @@ pub fn fly_watched(set: &Setup, nominal: &Ship, truth: &Ship, s0: State3, air: &
 
 /// `f` of every case, in case order, on all available cores.
 pub fn in_parallel<T: Sync, R: Send>(cases: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
-    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
+    in_parallel_on(std::thread::available_parallelism().map_or(1, |n| n.get()), cases, f)
+}
+
+/// The same on `workers` threads.
+pub fn in_parallel_on<T: Sync, R: Send>(workers: usize, cases: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
     let next = std::sync::atomic::AtomicUsize::new(0);
     let work = || {
         let mut done = Vec::new();

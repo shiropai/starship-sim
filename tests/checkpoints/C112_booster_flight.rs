@@ -23,6 +23,7 @@
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
 use booster_stage::{ascent, azimuth, booster_cases, engine_count, flight7, hold, largest_ship_dry_mass, main_cases, masses, pad2, programme, ship_cases, ship_dry_range, ship_start, six_engines_dry, vehicle, GUIDANCE_CYCLE, SHIP_RANGE_REPORT};
+use nalgebra::Vector3;
 use serde_json::{json, Value as Json};
 use starship_core::env::earth::{geodetic_to_ecef, Geodetic, WGS84_A};
 use starship_core::math::acos;
@@ -162,6 +163,12 @@ fn c112_ship_dry_mass_must_be_given() {
         assert!(new(&heavy(), bad, START).is_err());
     }
     assert!(new(&heavy(), COARSE, 1.0).is_err());
+    let (ship, r, v) = (ship_start(), Vector3::new(WGS84_A + 65e3, 0.0, 0.0), Vector3::new(500.0, 1800.0, 0.0));
+    for bad in [f64::NAN, f64::INFINITY] {
+        let off = Vector3::new(bad, 0.0, 0.0);
+        assert!(ship.try_guidance(r + off, v, 1.5e6).is_err() && ship.try_guidance(r, v + off, 1.5e6).is_err() && ship.try_guidance(r, v, bad).is_err());
+        assert!(!ship.cutoff_mass(bad, &nalgebra::Vector4::zeros()).is_finite(), "shown, not hidden");
+    }
     assert!(vehicle()["ship"]["dry_mass_block3"]["value"].is_null(), "ruling 28: the value stays null");
 }
 

@@ -94,3 +94,31 @@ jobs:
           path: ${{ runner.temp }}/joined/
           if-no-files-found: error
           retention-days: 90
+
+  # Flights of the joined rows again with other gains, limiters and actuators (ruling
+  # 153, section 4). Writes what came out; does not judge.
+  check:
+    needs: join
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      C111_PLAN: ${{ inputs.plan }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: c111-not-reviewed-not-validated
+          path: ${{ runner.temp }}/joined
+      - name: Only the formal rows have the cells
+        run: '[[ "$C111_PLAN" == formal ]]'
+      - run: C111_ROWS="$RUNNER_TEMP/joined/rows.jsonl" C111_OUT="$RUNNER_TEMP/check.json" cargo test --release --manifest-path core/Cargo.toml --test C111_command_flight -- --ignored --exact write_the_check_of_the_gains --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-check-not-reviewed
+          path: ${{ runner.temp }}/check.json
+          if-no-files-found: error
+          retention-days: 90
