@@ -168,6 +168,8 @@ fn c138_sim_flies_the_ship_to_cutoff() {
     let end = snapshot(&sim);
     assert!(end[4] == 8.0 && end[22] == 0.0 && end[23] == 0.0 && end[13] >= 0.0);
     sim.try_step(1000).unwrap();
-    assert_eq!(snapshot(&sim)[4..], end[4..], "nothing after cutoff is modelled yet");
+    // bit for bit: the fields of the entry are no numbers here
+    let bits = |s: &[f64]| s.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+    assert_eq!(bits(&snapshot(&sim)[4..]), bits(&end[4..]), "nothing after cutoff is modelled yet");
     assert!(Sim::ascent_flags().contains(THRUST_FLAG));
 }
