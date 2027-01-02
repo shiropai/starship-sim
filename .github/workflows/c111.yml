@@ -1,10 +1,16 @@
-# The cloud part of the C111 calculation (docs/findings/
-# C111_ascent_control_method.md, section 5.2; ruling 103). Started by hand only,
-# on a branch whose newest commit passed CI: the gate
-# (docs/decisions/0010-automatic-checks.md) stops everything else otherwise.
-# The result is an artifact that anyone can download: not reviewed, not
-# validated. Nothing is written back to the repository.
-name: C111 stage 1
+# The C111 calculation (docs/findings/C111_ascent_control_method.md, sections 5.2 and
+# 5.3; rulings 103, 156 and 157). Started by hand only, on a branch whose newest commit
+# passed CI: the gate (docs/decisions/0010-automatic-checks.md) stops everything else
+# otherwise. One run does both stages, so that they are of one commit:
+#   fly, join, check, draws, held        stage 1 and what follows it
+#   release                              red, with the message 等審查, until the supervisor has
+#                                        reviewed stage 1 and written the release; then
+#                                        "Re-run failed jobs" goes on from there
+#   fly_two, join_two, checks_two        stage 2 and its checks
+# A step that finds a flight that has to pass and did not ends the run there
+# (tools/c111_verdict.mjs); what was found is kept. The results are artifacts that anyone can
+# download: not reviewed, not validated. Nothing is written back to the repository.
+name: C111 stages 1 and 2
 
 on:
   workflow_dispatch:
@@ -25,7 +31,11 @@ permissions:
   actions: read
 
 env:
+  C111_COMMIT: ${{ inputs.commit }}
+  C111_PLAN: ${{ inputs.plan }}
   C111_SHARES: 8
+  C111_SHARES_TWO: 80
+  RUN: cargo test --release --manifest-path core/Cargo.toml
 
 jobs:
   gate:
@@ -35,30 +45,36 @@ jobs:
 
   fly:
     needs: gate
-    name: share ${{ matrix.share }}
-    runs-on: ubuntu-latest
+    name: stage 1, share ${{ matrix.share }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
         share: [0, 1, 2, 3, 4, 5, 6, 7]
     env:
-      C111_COMMIT: ${{ inputs.commit }}
-      C111_PLAN: ${{ inputs.plan }}
       C111_SHARE: ${{ matrix.share }}
     steps:
-      - name: The branch has not moved since the commit was chosen
+      - &same
+        name: The branch has not moved since the commit was chosen
         run: '[[ "$C111_COMMIT" == "$GITHUB_SHA" ]]'
-      - uses: actions/checkout@v4
+      - &checkout
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-node@v4
+      # the same compiler for every step, and for c111_margins.yml
+      - &rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.101.0
+      - &node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: C111_OUT="$RUNNER_TEMP/raw.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C111_run -- --ignored --exact write_a_share
-      - run: mkdir "$RUNNER_TEMP/sealed" && node tools/c111_shards.mjs seal "$RUNNER_TEMP/raw.jsonl" "$RUNNER_TEMP/sealed/share-$C111_SHARE.jsonl" "$C111_COMMIT"
+      - run: C111_OUT="$RUNNER_TEMP/raw.jsonl" $RUN --test C111_run -- --ignored --exact write_a_share
+      - &seal
+        run: mkdir "$RUNNER_TEMP/sealed" && node tools/c111_shards.mjs seal "$RUNNER_TEMP/raw.jsonl" "$RUNNER_TEMP/sealed/share-$C111_SHARE.jsonl" "$C111_COMMIT"
       - uses: actions/upload-artifact@v4
         with:
           name: c111-share-${{ matrix.share }}
@@ -69,15 +85,10 @@ jobs:
   # Runs only when every share worked.
   join:
     needs: fly
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - *checkout
+      - *node
       - uses: actions/download-artifact@v4
         with:
           pattern: c111-share-*
@@ -94,31 +105,206 @@ jobs:
           path: ${{ runner.temp }}/joined/
           if-no-files-found: error
           retention-days: 90
+      - &judge_rows
+        name: May the next step start?
+        run: node tools/c111_verdict.mjs rows "$RUNNER_TEMP/joined/rows.jsonl"
 
   # Flights of the joined rows again with other gains, limiters and actuators (ruling
-  # 153, section 4). Writes what came out; does not judge.
+  # 153, section 4, and ruling 156, section 4). Only the formal rows have the cells.
   check:
     needs: join
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 350
-    env:
-      C111_PLAN: ${{ inputs.plan }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/download-artifact@v4
+      - *checkout
+      - *rust
+      - *node
+      - &stage_one
+        uses: actions/download-artifact@v4
         with:
           name: c111-not-reviewed-not-validated
-          path: ${{ runner.temp }}/joined
-      - name: Only the formal rows have the cells
-        run: '[[ "$C111_PLAN" == formal ]]'
-      - run: C111_ROWS="$RUNNER_TEMP/joined/rows.jsonl" C111_OUT="$RUNNER_TEMP/check.json" cargo test --release --manifest-path core/Cargo.toml --test C111_command_flight -- --ignored --exact write_the_check_of_the_gains --nocapture
+          path: ${{ runner.temp }}/one
+      - run: |
+          if [[ "$C111_PLAN" == formal ]]; then
+            C111_ROWS="$RUNNER_TEMP/one/rows.jsonl" C111_OUT="$RUNNER_TEMP/check.json" $RUN --test C111_command_flight -- --ignored --exact write_the_check_of_the_gains --nocapture
+          else
+            echo '[]' > "$RUNNER_TEMP/check.json"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: c111-check-not-reviewed
           path: ${{ runner.temp }}/check.json
           if-no-files-found: error
           retention-days: 90
+      - &judge_gains
+        name: May the next step start?
+        run: node tools/c111_verdict.mjs gains "$C111_PLAN" "$RUNNER_TEMP/check.json"
+
+  # Gusts that were not chosen on the day of Flight 7, the near misses, and the worst
+  # flights in finer steps and with the finer mass table (ruling 111).
+  draws:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - *checkout
+      - *rust
+      - *node
+      - *stage_one
+      - &python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - &fine_mass
+        run: pip install pyyaml && python tools/c111_stack_mass.py --levels 41 "$RUNNER_TEMP/fine_mass.json"
+      - run: C111_FINE_MASS="$RUNNER_TEMP/fine_mass.json" C111_HOURS=5 C111_ROWS="$RUNNER_TEMP/one/rows.jsonl" C111_KEEP="$RUNNER_TEMP/kept.jsonl" C111_OUT="$RUNNER_TEMP/draws.json" $RUN --test C111_stage2 -- --ignored --exact write_the_checks --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-draws-not-reviewed
+          path: |
+            ${{ runner.temp }}/draws.json
+            ${{ runner.temp }}/kept.jsonl
+          if-no-files-found: error
+          retention-days: 90
+      - &judge_draws
+        name: May the next step start?
+        run: node tools/c111_verdict.mjs draws "$RUNNER_TEMP/draws.json"
+
+  # Six flights with the offset of the body held on one side; listed only (ruling 133).
+  held:
+    needs: draws
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - *checkout
+      - *rust
+      - *stage_one
+      - run: |
+          if [[ "$C111_PLAN" == formal ]]; then
+            C111_ROWS="$RUNNER_TEMP/one/rows.jsonl" C111_OUT="$RUNNER_TEMP/held.json" $RUN --test C111_run -- --ignored --exact write_the_held_sides
+          else
+            echo '[]' > "$RUNNER_TEMP/held.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-held-sides-not-reviewed
+          path: ${{ runner.temp }}/held.json
+          if-no-files-found: error
+          retention-days: 90
+
+  # Stage 2 waits here for the review of stage 1 (ruling 157, sections 1, 4 and 7). The
+  # verdicts are made again from the files that were kept; the last step alone waits.
+  release:
+    needs: held
+    name: release of stage 2 (waits for the review)
+    runs-on: ubuntu-24.04
+    steps:
+      - *checkout
+      - *node
+      - uses: actions/download-artifact@v4
+        with:
+          name: c111-not-reviewed-not-validated
+          path: ${{ runner.temp }}/joined
+      - uses: actions/download-artifact@v4
+        with:
+          name: c111-check-not-reviewed
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: c111-draws-not-reviewed
+          path: ${{ runner.temp }}
+      - *judge_rows
+      - *judge_gains
+      - *judge_draws
+      - name: 等審查 (the line of the release)
+        run: node tools/c111_release.mjs "$C111_PLAN" "$C111_COMMIT" "$RUNNER_TEMP/release.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-release
+          path: ${{ runner.temp }}/release.txt
+          if-no-files-found: error
+          retention-days: 90
+
+  fly_two:
+    needs: release
+    name: stage 2, share ${{ matrix.share }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        share: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
+    env:
+      C111_SHARE: ${{ matrix.share }}
+    steps:
+      - *same
+      - *checkout
+      - *rust
+      - *node
+      - *stage_one
+      - uses: actions/download-artifact@v4
+        with:
+          name: c111-release
+          path: ${{ runner.temp }}
+      - run: C111_SHARES="$C111_SHARES_TWO" C111_HOURS=5.5 C111_ROWS="$RUNNER_TEMP/one/rows.jsonl" C111_RELEASE="$RUNNER_TEMP/release.txt" C111_KEEP="$RUNNER_TEMP/kept.jsonl" C111_OUT="$RUNNER_TEMP/raw.jsonl" $RUN --test C111_stage2 -- --ignored --exact write_a_session --nocapture
+      - *seal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-two-share-${{ matrix.share }}
+          path: ${{ runner.temp }}/sealed/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs only when every share worked.
+  join_two:
+    needs: fly_two
+    runs-on: ubuntu-24.04
+    steps:
+      - *checkout
+      - *node
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c111-two-share-*
+          path: ${{ runner.temp }}/shares
+          merge-multiple: true
+      - run: node tools/c111_shards.mjs join "$RUNNER_TEMP/shares" "$RUNNER_TEMP/joined"
+      - uses: actions/download-artifact@v4
+        with:
+          name: formal-run-provenance
+          path: ${{ runner.temp }}/joined
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-stage-2-not-reviewed-not-validated
+          path: ${{ runner.temp }}/joined/
+          if-no-files-found: error
+          retention-days: 90
+      - *judge_rows
+
+  # 6,000 gusts that were not chosen, the near misses, finer steps, the finer mass table,
+  # and the winds that are only reported (W3 and W4).
+  checks_two:
+    needs: join_two
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - *checkout
+      - *rust
+      - *node
+      - *stage_one
+      - uses: actions/download-artifact@v4
+        with:
+          name: c111-stage-2-not-reviewed-not-validated
+          path: ${{ runner.temp }}/two
+      - *python
+      - *fine_mass
+      - run: C111_FINE_MASS="$RUNNER_TEMP/fine_mass.json" C111_HOURS=5.5 C111_ROWS="$RUNNER_TEMP/one/rows.jsonl,$RUNNER_TEMP/two/rows.jsonl" C111_KEEP="$RUNNER_TEMP/kept.jsonl" C111_OUT="$RUNNER_TEMP/draws.json" $RUN --test C111_stage2 -- --ignored --exact write_the_checks --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c111-stage-2-checks-not-reviewed
+          path: |
+            ${{ runner.temp }}/draws.json
+            ${{ runner.temp }}/kept.jsonl
+          if-no-files-found: error
+          retention-days: 90
+      - *judge_draws

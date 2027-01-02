@@ -10,6 +10,7 @@ use serde_json::{json, Value};
 use starship_core::check::InputError;
 use starship_core::determinism::SplitMix64;
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::BufRead;
 
 /// What a flight is ranked by, larger is worse.
 pub const SCORES: [&str; 3] = ["trim_share", "deflection_share", "largest_error_rad"];
@@ -53,29 +54,33 @@ pub struct Group {
 /// The groups of the rows of W1 and W2.
 pub fn groups(rows: &[Value]) -> Vec<Group> {
     let list = gust_cases();
+    rows.iter().fold(Vec::new(), |mut out, r| {
+        put_in_group(&mut out, r, &list);
+        out
+    })
+}
+
+/// The next row of the file, into the last of the groups or a new one. `list`: every gust.
+fn put_in_group(out: &mut Vec<Group>, r: &Value, list: &[GustCase]) {
     let place = |v: &Value| gust_of(v).and_then(|g| list.iter().position(|c| *c == g));
-    let mut out: Vec<Group> = Vec::new();
-    for r in rows {
-        let Some(wind @ (Wind::Day(_) | Wind::Side(_))) = Wind::read(r) else { continue };
-        if let Some(chosen) = r["chosen"].as_array() {
-            let tightest = chosen.iter().map(|c| c["trim_share"].as_f64().unwrap()).fold(0.0, f64::max);
-            out.push(Group {
-                base: base_of(r), wind, chosen: chosen.iter().map(|c| place(c).unwrap()).collect(), next: place(&r["next"]), flown: Vec::new(), extended: r["extended"] == true,
-                passed: true, worst: [0.0; SCORES.len()], tightest, worst_gust: None,
-            });
-            continue;
-        }
-        let g = out.last_mut().filter(|g| (g.base, g.wind) == (base_of(r), wind)).expect("a flight without its choice");
-        let (i, tight) = (place(r).unwrap(), tightness(r));
-        if r["tail"] == false {
-            g.flown.push(i);
-        }
-        g.passed &= passed(r);
-        g.worst = std::array::from_fn(|k| g.worst[k].max(score(r, SCORES[k])));
-        g.tightest = g.tightest.max(tight);
-        g.worst_gust = g.worst_gust.filter(|w| w.0 >= tight).or(Some((tight, i)));
+    let Some(wind @ (Wind::Day(_) | Wind::Side(_))) = Wind::read(r) else { return };
+    if let Some(chosen) = r["chosen"].as_array() {
+        let tightest = chosen.iter().map(|c| c["trim_share"].as_f64().unwrap()).fold(0.0, f64::max);
+        out.push(Group {
+            base: base_of(r), wind, chosen: chosen.iter().map(|c| place(c).unwrap()).collect(), next: place(&r["next"]), flown: Vec::new(), extended: r["extended"] == true,
+            passed: true, worst: [0.0; SCORES.len()], tightest, worst_gust: None,
+        });
+        return;
     }
-    out
+    let g = out.last_mut().filter(|g| (g.base, g.wind) == (base_of(r), wind)).expect("a flight without its choice");
+    let (i, tight) = (place(r).unwrap(), tightness(r));
+    if r["tail"] == false {
+        g.flown.push(i);
+    }
+    g.passed &= passed(r);
+    g.worst = std::array::from_fn(|k| g.worst[k].max(score(r, SCORES[k])));
+    g.tightest = g.tightest.max(tight);
+    g.worst_gust = g.worst_gust.filter(|w| w.0 >= tight).or(Some((tight, i)));
 }
 
 /// A gust to fly: (base case, wind, place in the list of gusts).
@@ -272,15 +277,49 @@ pub enum Finer {
 pub const TELL: f64 = 0.01;
 
 /// The worst flight that passed of every score, and of those that failed the one
-/// that asked for the least deflection; each one once.
-pub fn worst_flights(rows: &[Value]) -> Vec<&Value> {
-    let ranked = SCORES.iter().fold(Vec::new(), |out: Vec<&Value>, s| {
-        let worst = sound(rows).max_by(|a, b| score(a, s).total_cmp(&score(b, s)));
-        let new = worst.filter(|w| !out.iter().any(|o| o == w));
-        out.into_iter().chain(new).collect()
-    });
-    let nearest = flights(rows).filter(|r| !passed(r)).min_by(|a, b| score(a, SCORES[0]).total_cmp(&score(b, SCORES[0])));
-    ranked.into_iter().chain(nearest).collect()
+/// that asked for the least deflection.
+#[derive(Clone, Debug, Default)]
+pub struct Worst {
+    passed: [Option<Value>; SCORES.len()],
+    nearest: Option<Value>,
+}
+
+impl Worst {
+    /// The next row; of equal ones that passed the last is kept, of those that failed
+    /// the first.
+    fn look_at(&mut self, r: &Value) {
+        if !r["result"].is_object() {
+            return;
+        }
+        if !passed(r) {
+            if self.nearest.as_ref().is_none_or(|n| score(r, SCORES[0]).total_cmp(&score(n, SCORES[0])).is_lt()) {
+                self.nearest = Some(r.clone());
+            }
+            return;
+        }
+        for (worst, s) in self.passed.iter_mut().zip(SCORES) {
+            if worst.as_ref().is_none_or(|w| score(r, s).total_cmp(&score(w, s)).is_ge()) {
+                *worst = Some(r.clone());
+            }
+        }
+    }
+
+    /// Each one once.
+    pub fn flights(&self) -> Vec<Value> {
+        self.passed.iter().chain([&self.nearest]).flatten().fold(Vec::new(), |mut out, r| {
+            if !out.contains(r) {
+                out.push(r.clone());
+            }
+            out
+        })
+    }
+}
+
+pub fn worst_flights(rows: &[Value]) -> Vec<Value> {
+    rows.iter().fold(Worst::default(), |mut worst, r| {
+        worst.look_at(r);
+        worst
+    }).flights()
 }
 
 /// Flies the flight of `row` again as it was and finer: the largest relative
@@ -313,22 +352,33 @@ pub fn try_finer(plan: &dyn Plan, row: &Value, how: Finer) -> Result<Value, Inpu
     }))
 }
 
-/// One joined result file, as text.
+/// One joined result file.
 pub struct File<'a> {
     pub name: &'a str,
-    pub text: &'a str,
+    pub text: Box<dyn BufRead + 'a>,
 }
 
-/// The rows of the files of `stages` (number, its winds), exactly one file each,
-/// all of this plan and commit and with every base case in every wind once.
-pub fn try_results(files: &[File], plan: &str, commit: &str, count: usize, stages: &[(u64, Vec<Wind>)]) -> Result<Vec<Value>, String> {
+/// What the checks need of the rows. The rows themselves are not kept: those of stage 2
+/// would take more memory than a machine of GitHub has (ruling 157, section 2).
+#[derive(Default)]
+pub struct Results {
+    pub rows: usize,
+    pub groups: Vec<Group>,
+    pub worst: Worst,
+    /// Base case of every flight that did not pass.
+    pub not_passed: Vec<usize>,
+}
+
+/// The files of `stages` (number, its winds), exactly one file each, all of this plan
+/// and commit and with every base case in every wind once; read line by line.
+pub fn try_results(files: Vec<File>, plan: &str, commit: &str, count: usize, stages: &[(u64, Vec<Wind>)]) -> Result<Results, String> {
     if files.len() != stages.len() {
         return Err(format!("{} files for {} stages", files.len(), stages.len()));
     }
     let mut seen = BTreeSet::new();
-    files.iter().try_fold(Vec::new(), |mut all, f| {
+    files.into_iter().try_fold(Results::default(), |mut all, f| {
         let wrong = |what: String| format!("{}: {what}", f.name);
-        let mut lines = f.text.lines().map(|l| serde_json::from_str::<Value>(l).map_err(|e| wrong(e.to_string())));
+        let mut lines = f.text.lines().map(|l| l.map_err(|e| wrong(e.to_string())).and_then(|l| serde_json::from_str::<Value>(&l).map_err(|e| wrong(e.to_string()))));
         let head = lines.next().ok_or_else(|| wrong("empty".into()))??;
         if head["plan"] != plan || head["commit"] != commit || head["count"] != count {
             return Err(wrong("another plan, commit or number of base cases".into()));
@@ -337,17 +387,30 @@ pub fn try_results(files: &[File], plan: &str, commit: &str, count: usize, stage
         if !seen.insert(*stage) {
             return Err(wrong(format!("stage {stage} is there twice")));
         }
-        let rows = lines.collect::<Result<Vec<Value>, String>>()?;
-        try_whole(&rows, count, winds).map_err(wrong)?;
-        all.extend(rows);
+        let list = gust_cases();
+        let (mut calm, mut groups) = (Vec::new(), Vec::new());
+        for r in lines {
+            let r = r?;
+            let flown = r["result"].is_object();
+            if flown && r["wind"] == "W0" && r["tail"] == false {
+                calm.push(base_of(&r));
+            }
+            if flown && !passed(&r) {
+                all.not_passed.push(base_of(&r));
+            }
+            put_in_group(&mut groups, &r, &list);
+            all.worst.look_at(&r);
+            all.rows += 1;
+        }
+        try_whole(calm, &groups, count, winds).map_err(wrong)?;
+        all.groups.extend(groups);
         Ok(all)
     })
 }
 
-/// Every base case once without wind and once, with all its flights, in every
+/// Every base case once without wind (`calm`) and once, with all its flights, in every
 /// one of `winds`, and nothing else.
-fn try_whole(rows: &[Value], count: usize, winds: &[Wind]) -> Result<(), String> {
-    let calm: Vec<usize> = flights(rows).filter(|r| r["wind"] == "W0" && r["tail"] == false).map(base_of).collect();
+fn try_whole(calm: Vec<usize>, g: &[Group], count: usize, winds: &[Wind]) -> Result<(), String> {
     let once = |mut found: Vec<usize>| {
         found.sort_unstable();
         found == (0..count).collect::<Vec<_>>()
@@ -355,13 +418,14 @@ fn try_whole(rows: &[Value], count: usize, winds: &[Wind]) -> Result<(), String>
     if !once(calm) {
         return Err("not every base case once without wind".into());
     }
-    let g = groups(rows);
     if g.len() != count * winds.len() || !winds.iter().all(|w| once(g.iter().filter(|g| g.wind == *w).map(|g| g.base).collect())) {
         return Err("not every base case once in every wind".into());
     }
+    let thick: BTreeSet<usize> = thick_gusts().into_iter().collect();
     let whole = |g: &Group| {
-        let wanted: BTreeSet<usize> = if g.extended { thick_gusts().into_iter().collect() } else { g.chosen.iter().copied().collect() };
-        g.flown.len() == wanted.len() && g.flown.iter().copied().collect::<BTreeSet<_>>() == wanted
+        let chosen = || g.chosen.iter().copied().collect::<BTreeSet<usize>>();
+        let flown = g.flown.iter().copied().collect::<BTreeSet<_>>();
+        flown.len() == g.flown.len() && if g.extended { flown == thick } else { flown == chosen() }
     };
     g.iter().find(|g| !whole(g)).map_or(Ok(()), |g| Err(format!("flights of base case {} in {:?} are missing or too many", g.base, g.wind)))
 }
