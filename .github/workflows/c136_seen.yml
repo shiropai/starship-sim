@@ -121,3 +121,34 @@ jobs:
           path: ${{ runner.temp }}/check-${{ matrix.part }}.txt
           if-no-files-found: error
           retention-days: 90
+  # five flights of batch 5 (one number is in two sets) against run 53217328206, bit for bit
+  # (review 2027-01-02-m, section 3)
+  same:
+    needs: gate
+    name: flights of batch 5 after the repair, again
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      C136_COMMIT: ${{ github.sha }}
+      C136_BATCH: 7
+      C136_SHARE: 0
+      C136_SHARES: 1
+      C136_EVERY: 1
+      C136_ONLY: '390,2049,2148,3348'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+      - run: echo "C136_RUSTC=$(rustc -V)" >> "$GITHUB_ENV"
+      - run: C136_RUN="$RUNNER_TEMP/again.jsonl" cargo test --release --manifest-path core/Cargo.toml --test C136_closed_loop -- --ignored --exact a_share_of_a_batch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c136-batch-5-again
+          path: ${{ runner.temp }}/again.jsonl
+          if-no-files-found: error
+          retention-days: 90

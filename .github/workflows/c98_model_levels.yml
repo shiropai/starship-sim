@@ -1,0 +1,66 @@
+# The top ERA5 model levels at the launch site for 2021-2025 (ruling 151, section 3):
+# the wind from about 41 to 77 km. A push to the branch c98-levels-trial reads one month,
+# to c98-levels all sixty; the gate lets it start only once the CI of the commit is green.
+# Public store, no account, no secret; only the blocks with the grid point are read.
+# Read-only, nothing is written back: the result is an artifact, not reviewed.
+name: C98 ERA5 model levels
+
+on:
+  push:
+    branches: [c98-levels-trial, c98-levels]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    uses: ./.github/workflows/formal_run_gate.yml
+    with:
+      commit: ${{ github.sha }}
+
+  months:
+    needs: gate
+    runs-on: ubuntu-24.04
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - id: list
+        run: |
+          if [ "$GITHUB_REF_NAME" = c98-levels-trial ]; then list='["2024-01"]'
+          else list=$(python3 -c 'import json; print(json.dumps([f"{y}-{m:02d}" for y in range(2021, 2026) for m in range(1, 13)]))'); fi
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+  read:
+    needs: months
+    name: ${{ matrix.month }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      # the other calculations come first
+      max-parallel: 4
+      matrix:
+        month: ${{ fromJSON(needs.months.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy==2.5.5 numcodecs==0.17.1
+      - run: python -I tools/c98_era5_model_levels.py --check
+      - run: python -I tools/c98_era5_model_levels.py whole "${{ matrix.month }}-15T12"
+      - run: python -I tools/c98_era5_model_levels.py month "${{ matrix.month }}" "$RUNNER_TEMP/era5_ml_${{ matrix.month }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: era5-ml-${{ matrix.month }}
+          path: ${{ runner.temp }}/era5_ml_${{ matrix.month }}.json
+          if-no-files-found: error
+          retention-days: 90

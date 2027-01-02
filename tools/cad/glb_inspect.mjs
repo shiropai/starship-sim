@@ -145,7 +145,7 @@ export function inspectGlb(bytes) {
         const idx = prim.indices !== undefined ? accessor(g, bin, prim.indices).data : Float64Array.from({ length: nv }, (_, i) => i);
         if ((prim.mode ?? 4) === 4) triangles += idx.length / 3;
         if (prim.attributes.TEXCOORD_0 === undefined) uvPresent = false;
-        else for (const u of accessor(g, bin, prim.attributes.TEXCOORD_0).data) if (u < -1e-6 || u > 1 + 1e-6) uvOk = false;
+        else for (const u of accessor(g, bin, prim.attributes.TEXCOORD_0).data) if (!(u >= -1e-6 && u <= 1 + 1e-6)) uvOk = false; // NaN is outside too
         if (prim.attributes.TANGENT === undefined) tangents = false;
         // Weld coincident vertices (tolerance 1e-6 of the mesh diagonal).
         const weld = new Int32Array(nv);

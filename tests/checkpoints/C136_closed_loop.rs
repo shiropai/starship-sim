@@ -79,7 +79,7 @@ mod entry_given_moment;
 
 use entry_c50::{ENV, GUIDANCE_PERIOD};
 use entry_closed_cases::{by_angle, by_mach, Case, ClosedWorld, Density, Errors, FILTER, FILTERED, JUDGED, LIMITS, PLANNING};
-use entry_closed_ahead::{beyond, nearer_first, try_ahead, AROUND, END, ONWARD};
+use entry_closed_ahead::{beyond, nearer_first, try_ahead, AROUND, END, ONWARD, TARGET};
 use entry_closed_past::{try_error, Past};
 use entry_closed_flight::{try_onward, Begin, Arrival, Draws, Drift, Goal, Last, Learning, Measured, Mission, Planning, Rules, Seen, Sensors, Watch, LAST};
 use entry_closed_nav::{angles_of, body_axes, fastest, Knot, Navigation, Navigator, Outage};
@@ -699,6 +699,32 @@ fn an_end_beyond_the_other_side_of_the_earth_is_the_farther_one() {
         assert!(try_ahead(&line, &at(way), behind).is_err(), "{way}");
     }
     assert_eq!([nearer_first([7.0e6, 5.0e6]), nearer_first([6.1e6, 23.1e6])], [[5.0e6, 7.0e6], [6.1e6, 23.1e6]]);
+}
+
+/// Review 2027-01-02-m, section 3: seen from the Ship the target can be farther behind it
+/// than any end, and an end beyond the other side is still one ahead.
+#[test]
+fn a_target_far_behind_the_ship_stays_behind_it() {
+    let at = |way: f64| nalgebra::Vector3::new((way / WGS84_A).cos(), (way / WGS84_A).sin(), 0.0);
+    let line = Corridor::try_new(&at(0.0), &at(1e6)).unwrap();
+    for way in [-16.044e6, -15.6e6, -14.44e6, -10.2e6, 7.0e6, 17.9e6] {
+        assert!((try_ahead(&line, &at(way), TARGET).unwrap() - way).abs() < 0.01, "{way}");
+    }
+    assert!(try_ahead(&line, &at(-18.1e6), TARGET).is_err());
+    // with the cut of the ends: no number, and a wrong one
+    assert!(try_ahead(&line, &at(-15.6e6), ONWARD).is_err());
+    assert!(try_ahead(&line, &at(-16.044e6), ONWARD).unwrap() > 24.0e6);
+}
+
+/// The same through the reserve: number 8 kept at 0 deg of bank down to Mach 5 has flown
+/// 14,440 km and more past the target (one of the starts of
+/// `the_places_that_change_cover_the_common_range`).
+#[test]
+fn the_reserve_takes_a_target_far_behind_the_ship() {
+    let (place, shape) = by_mach()[1].clone();
+    let c = Case { truth: place, shape, errors: Errors::None, rules: LAST, ..world().development()[8].clone() };
+    let [_, _, both, allowed] = world().with_mission(&c, |m| m.try_common_not_covered(0.0, Begin::Mach5, 0.0)).unwrap().unwrap();
+    assert!(both <= 0.1 * allowed, "{both} of {allowed}");
 }
 
 /// Ruling 155, section 5 item 1: the bank for a target between the two ends when the
@@ -1467,7 +1493,9 @@ fn a_share_of_a_batch() {
         7 => entry_closed_border::row(world(), c),
         _ => world().row(c),
     };
-    let some: Vec<_> = whole.iter().step_by(every).cloned().collect();
+    // C136_ONLY: `390,2049`, for a few flights of a batch flown again
+    let only: Option<Vec<usize>> = std::env::var("C136_ONLY").ok().map(|x| x.split(',').map(|n| n.trim().parse().unwrap()).collect());
+    let some: Vec<_> = whole.iter().filter(|x| only.as_ref().is_none_or(|n| n.contains(&x.1.number))).step_by(every).cloned().collect();
     let mine = entry_closed_batch::part(&some, share, shares);
     let mut header = entry_closed_batch::header(&from_environment("C136_COMMIT"));
     for (name, value) in [("batch", batch), ("share", share), ("shares", shares), ("every", every), ("flights_of_all_shares", some.len()), ("flights", mine.len())] {
@@ -1478,6 +1506,9 @@ fn a_share_of_a_batch() {
         header["only_for"] = "修正後比較用：第五批的判定不變".into();
     }
     header["rustc"] = from_environment("C136_RUSTC").into();
+    if let Some(only) = only {
+        header["only"] = only.into();
+    }
     let missing = entry_closed_batch::run(&from_environment("C136_RUN"), &header, &mine, SHARE_THREADS, SHARE_LONGEST, &row);
     assert_eq!(missing, 0, "the share is not finished");
 }

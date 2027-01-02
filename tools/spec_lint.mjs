@@ -148,7 +148,7 @@ export function checkSchedule(text, total = SCHEDULE_TOTAL) {
 // §16.9 完成 and 只報告 rows agree with docs/CHECKPOINTS.md (supervisor on
 // rev 350): a 完成 row must be ✅ there and a 只報告 row must be 只報告. The
 // other direction is not checked: a ✅ id can carry new P0/P1 work (C63, C64).
-export function checkStatus(specText, checkpointsText) {
+function statuses(checkpointsText) {
   const status = new Map();
   for (const l of checkpointsText.split('\n')) {
     const m = /^\| (C\d{2,3}) \|/.exec(l);
@@ -156,6 +156,11 @@ export function checkStatus(specText, checkpointsText) {
     const c = l.split('|').slice(1, -1).map((x) => x.trim());
     if (!status.has(m[1])) status.set(m[1], c[2] ?? '');
   }
+  return status;
+}
+
+export function checkStatus(specText, checkpointsText) {
+  const status = statuses(checkpointsText);
   const errs = [];
   for (const r of scheduleRows(specText)) {
     const s = status.get(r.id);
@@ -165,13 +170,49 @@ export function checkStatus(specText, checkpointsText) {
   return errs;
 }
 
+// Ticks go in the order of the dependencies (spec §13 item 5; reviews 2027-01-02-a,
+// section 3, and -b, section 4): everything in the 依賴 column of a ticked id is ticked
+// too. The column of a 併入 row names its owner instead. The only way past it is a line
+// here, with the review that confirmed it; nothing written in the specification counts.
+// A line goes as soon as it is no longer needed.
+export const TICKED_BEFORE = [
+  { id: 'C112', before: 'C105', review: 'docs/reviews/test-review-2027-01-02-b-c63-c64.md' },
+];
+
+function readReview(path) {
+  const file = fileURLToPath(new URL(`../${path}`, import.meta.url));
+  return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
+}
+
+function exceptionErrors({ id, before, review }, text) {
+  if (!review.startsWith('docs/reviews/') || text === undefined) return [`exception ${id} before ${before}: no review ${review}`];
+  return [id, before].filter((x) => !new RegExp(`${x}(?!\\d)`).test(text)).map((x) => `exception ${id} before ${before}: ${review} does not name ${x}`);
+}
+
+export function checkTicks(specText, checkpointsText, exceptions = TICKED_BEFORE, read = readReview) {
+  const status = statuses(checkpointsText);
+  const ticked = (id) => status.get(id)?.startsWith('✅') ?? false;
+  const early = scheduleRows(specText)
+    .filter((r) => r.priority !== '併入' && ticked(r.id))
+    .flatMap((r) => r.deps.filter((d) => !ticked(d)).map((before) => ({ id: r.id, before })));
+  const same = (a) => (b) => a.id === b.id && a.before === b.before;
+  return [
+    ...early.filter((e) => !exceptions.some(same(e))).map((e) => `${e.id} is ticked but depends on ${e.before}, which is 「${status.get(e.before) ?? 'missing'}」`),
+    ...exceptions.filter((x) => !early.some(same(x))).map((x) => `exception ${x.id} before ${x.before} is not needed; take it out`),
+    ...exceptions.flatMap((x) => exceptionErrors(x, read(x.review))),
+  ];
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.argv[2] ?? 'docs/SPEC.md';
   const hits = lintSpec(readFileSync(file, 'utf8'));
   for (const h of hits) console.log(`${file}:${h.line}: ${h.rule} ${h.why}: 「${h.match}」`);
   const graph = checkSchedule(readFileSync(file, 'utf8'));
   const cpFile = process.argv[3] ?? 'docs/CHECKPOINTS.md';
-  if (existsSync(cpFile)) graph.push(...checkStatus(readFileSync(file, 'utf8'), readFileSync(cpFile, 'utf8')));
+  if (existsSync(cpFile)) {
+    const both = [readFileSync(file, 'utf8'), readFileSync(cpFile, 'utf8')];
+    graph.push(...checkStatus(...both), ...checkTicks(...both));
+  }
   for (const e of graph) console.log(`${file}: schedule: ${e}`);
   console.log(`${hits.length + graph.length} hit(s)`);
   process.exit(hits.length + graph.length ? 1 : 0);

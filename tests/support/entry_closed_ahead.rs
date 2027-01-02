@@ -15,10 +15,14 @@ pub const AROUND: f64 = core::f64::consts::TAU * WGS84_A;
 /// Where the circle is cut for the end of a flight, seen from where it entered [m]
 /// 【set by this project】. No flight comes down behind that place.
 pub const END: f64 = -2.0e6;
-/// The same seen from the Ship in flight, in the search for what has to be left. The
-/// target can be 10,200 km behind it there (number 4649 at 566 s): that is no end
-/// beyond the other side 【set by this project】.
+/// The same for an end seen from the Ship in flight, in the search for what has to be
+/// left 【set by this project】.
 pub const ONWARD: f64 = -15.0e6;
+/// The same for the target seen from the Ship in flight. It was up to 10,200 km behind it
+/// in a flight (number 4649 at 566 s) and is up to 16,044 km behind it where 0 deg of bank
+/// carries the Ship down to Mach 5; it is never 18,000 km ahead (review 2027-01-02-m,
+/// section 3) 【set by this project】.
+pub const TARGET: f64 = -19.0e6;
 /// Nearer to the cut than this it is not known which side is meant [m] (ruling 155).
 pub const UNCLEAR: f64 = 1.0e6;
 

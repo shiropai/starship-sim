@@ -2,7 +2,7 @@
 // (C136_reserve_and_trim_method.md, section 2; rulings 129 and 130, section 4).
 #![allow(dead_code)]
 
-use super::entry_closed_ahead::{try_ahead, ONWARD};
+use super::entry_closed_ahead::{try_ahead, ONWARD, TARGET};
 use super::entry_closed_flight::try_onward;
 use nalgebra::Vector3;
 use starship_core::check::InputError;
@@ -175,7 +175,7 @@ impl<T: Motion> Reserve<'_, T> {
     pub fn try_left_with(&self, corners: &[T], from: &Start<T::Pose>) -> Result<Left, InputError> {
         let s = from.s;
         let onward = try_onward(s)?;
-        let target = try_ahead(&onward, &self.target, ONWARD)?;
+        let target = try_ahead(&onward, &self.target, TARGET)?;
         let mut spans = Vec::with_capacity(corners.len());
         for m in corners {
             let (s, pose, t, sigma, left) = try_wait(m, from)?;
