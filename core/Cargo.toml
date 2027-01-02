@@ -550,5 +550,9 @@ name = "C136_entry_moments"
 path = "../tests/checkpoints/C136_entry_moments.rs"
 
 [[test]]
+name = "C136_product_entry"
+path = "../tests/checkpoints/C136_product_entry.rs"
+
+[[test]]
 name = "C136_closed_loop"
 path = "../tests/checkpoints/C136_closed_loop.rs"

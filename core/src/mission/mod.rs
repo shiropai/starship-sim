@@ -2,6 +2,8 @@
 
 pub mod ascent;
 pub mod booster;
+pub mod entry;
+mod entry_tables;
 pub mod programme;
 pub mod sample;
 pub mod ship;

@@ -86,7 +86,7 @@ use nalgebra::{Matrix3, Rotation3, Vector3};
 use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
 use starship_core::gnc::closed::ahead::{beyond, nearer_first, try_ahead, try_onward, AROUND, END, ONWARD, TARGET};
-use starship_core::gnc::closed::flight::{Arrival, Given, Goal, Measured, Mission, Seen, Watch};
+use starship_core::gnc::closed::flight::{Arrival, Given, Goal, Measured, Mission, OnGuidanceError, Seen, Watch};
 use starship_core::gnc::closed::nav::{self, angles_of, body_axes, fastest, Knot, Navigation, Navigator, Outage};
 use starship_core::gnc::closed::orders::{Lateral, Order, MOST_RATIO};
 use starship_core::gnc::closed::rules::{Draws, Drift, Last, Learning, Planning, Rules, Sensors, LAST};
@@ -125,7 +125,7 @@ fn try_instant_seen(mass: f64, a: &entry_given::Angles, place: Place, side: f64,
     let goal = goal(&corridor);
     Mission {
         onboard, model: body, model_air: &e.nominal, truth: motion(Learned::NONE, air), truth_body: body, truth_air: air, h_flip: e.h_flip, start: e.start,
-        goal, corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps, fixed_drift: None, rules: Rules::Ruling127, navigation: None, reserve: None, planning: if matches!(goal, Goal::Track(_)) { Planning::Apart } else { PLANNING },
+        goal, corridor, side, lateral: Lateral::Smith, learning: Learning::Off, filter: FILTER, sensors: Sensors::PERFECT, seed: 1, steps, fixed_drift: None, rules: Rules::Ruling127, navigation: None, reserve: None, on_guidance_error: OnGuidanceError::Stop, planning: if matches!(goal, Goal::Track(_)) { Planning::Apart } else { PLANNING },
     }
     .try_fly(watch)
 }
@@ -1510,6 +1510,8 @@ fn a_share_of_a_batch() {
     if batch == 7 {
         header["only_for"] = "修正後比較用：第五批的判定不變".into();
     }
+    assert!(mine.iter().all(|(_, c)| c.on_guidance_error == OnGuidanceError::Stop), "a batch ends a flight whose guidance has an error");
+    header["on_guidance_error"] = "stop".into();
     header["rustc"] = from_environment("C136_RUSTC").into();
     if let Some(only) = only {
         header["only"] = only.into();
@@ -2074,7 +2076,7 @@ fn the_guidance_remembers_which_table_it_uses() {
                 onboard: |k| (m.onboard)(k), model: m.model, model_air: m.model_air, truth: m.truth, truth_body: m.truth_body, truth_air: m.truth_air,
                 h_flip: m.h_flip, start: *from, goal: Goal::Point(corridor.along(&world().entries.landing)), corridor, side: m.side, lateral: m.lateral,
                 learning: m.learning, filter: m.filter, sensors: m.sensors, seed: m.seed, steps: m.steps, fixed_drift: None, planning: m.planning,
-                rules: m.rules, navigation: None, reserve: None,
+                rules: m.rules, navigation: None, reserve: None, on_guidance_error: OnGuidanceError::Stop,
             };
             near.try_fly(&mut loads).unwrap();
         }).unwrap();

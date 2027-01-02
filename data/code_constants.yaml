@@ -94,6 +94,11 @@ literals:
     "15.0e6": { count: 1, kind: numerical, why: "The same cut for an end seen from the Ship in flight [m]; set by this project (C136_place_method.md, section 14.3)" }
     "19.0e6": { count: 1, kind: numerical, why: "The same cut for the target seen from the Ship [m]; set by this project, the target is up to 16,044 km behind and never 18,000 km ahead (C136_place_method.md, section 14.3)" }
     "1.0e6": { count: 1, kind: numerical, why: "Nearer to the cut than this [m] it is not known which side is meant and the guidance stops with an error (ruling 155)" }
+  core/src/gnc/closed/air.rs:
+    "1_000.0": { count: 1, kind: numerical, why: "Step of the heights at which the largest pressure coefficient is tabulated [m] (C136)" }
+    "1_300.0": { count: 1, kind: numerical, why: "First speed of that table [m/s]: below it the fast coefficients are not used (C136)" }
+    "50.0": { count: 1, kind: numerical, why: "Step of its speeds [m/s] (C136)" }
+    "1_004.7": { count: 1, kind: math, why: "Heat capacity of calorically perfect air [J/(kg K)], 3.5 R/M, for the free stream that is colder than the table of hot air (C136)" }
   core/src/gnc/closed/guidance.rs:
     "0.05": { count: 1, kind: numerical, why: "A plan has settled when no reversal moves by more than this [s] (C136 closed loop, method section 3.1)" }
     "0.1": { count: 1, kind: numerical, why: "Share of the allowed distance by which the other side of the trim has to end nearer; set by this project (ruling 146)" }
@@ -234,6 +239,8 @@ literals:
     "1e4": { count: 1, kind: numerical, why: "Guard: closing-time search stops after 1e4 s (arms that never close are a configuration error)" }
   core/src/mission/ascent.rs:
     "86_400.0": { count: 1, kind: unit, why: "seconds to days for the Earth Rotation Angle" }
+  core/src/mission/entry.rs:
+    "6.0": { count: 1, kind: math, why: "Derivative of the cubic through two positions and velocities (C136, display only)" }
   core/src/mission/ship.rs:
     "10_000.0": { count: 1, kind: numerical, why: "Longest coast searched for an apogee [s]: more than one turn of a low orbit (about 5,300 s at 200 km), so it never decides the result" }
     "6.0": { count: 2, kind: math, why: "weights of the classical fourth-order Runge-Kutta step" }

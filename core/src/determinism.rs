@@ -46,7 +46,11 @@ impl SplitMix64 {
     }
 }
 
-fn fnv(hash: &mut u64, x: f64) {
+/// Where an FNV-1a hash begins.
+pub(crate) const FNV_START: u64 = 0xcbf2_9ce4_8422_2325;
+
+/// Folds the bits of `x` into the hash.
+pub(crate) fn fnv(hash: &mut u64, x: f64) {
     for b in x.to_bits().to_le_bytes() {
         *hash ^= b as u64;
         *hash = hash.wrapping_mul(0x0000_0100_0000_01B3);
@@ -79,7 +83,7 @@ pub fn try_determinism_hash(seed: u64, steps: u32) -> Result<u64, InputError> {
     let sw = Switches::default();
     let dt = 1e-3;
     let omega = Vector3::new(0.0, 0.0, WGS84_OMEGA);
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut hash: u64 = FNV_START;
     for i in 0..steps {
         let torque = Vector3::new(rng.next_signed(), rng.next_signed(), rng.next_signed()) * 50.0;
         let t0 = i as f64 * dt;

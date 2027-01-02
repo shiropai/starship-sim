@@ -74,6 +74,11 @@ impl BellyRange {
         Ok(Self { machs, alphas, tables })
     }
 
+    /// Mach numbers, angles [deg] and the rows of the three tables, as given.
+    pub fn parts(&self) -> (&[f64], &[f64], &[Vec<Row>; 3]) {
+        (&self.machs, &self.alphas, &self.tables)
+    }
+
     /// The smallest angle of attack [deg] it has.
     pub fn first_angle(&self) -> f64 {
         self.alphas[0]

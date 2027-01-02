@@ -29,6 +29,17 @@ pub enum Goal {
     Point(f64),
 }
 
+/// What a flight does when its guidance finds no command (review 2027-01-02-g, section
+/// 4). An error of the real Ship ends every flight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OnGuidanceError {
+    /// The formal batches: the flight ends with the error and has not passed.
+    Stop,
+    /// The simulator 【本專案自訂】: this cycle flies the command of the one before it,
+    /// and it is counted. Without one, in the first cycle, the flight ends.
+    KeepLast,
+}
+
 /// One flight: what the guidance knows, what is real, and how it is flown.
 pub struct Mission<'a, T: Motion, G: Fn(Learned) -> T> {
     /// The motion the guidance predicts with, for the correction it holds.
@@ -58,6 +69,7 @@ pub struct Mission<'a, T: Motion, G: Fn(Learned) -> T> {
     /// The filter of C137 in place of `sensors` (ruling 127, section 3).
     pub navigation: Option<Navigation>,
     pub reserve: Option<Reserve<'a, T>>,
+    pub on_guidance_error: OnGuidanceError,
 }
 
 /// What is told after every step and, before it, of every cycle.
@@ -131,6 +143,9 @@ struct Sensed {
     load: [f64; 2],
     bias: [f64; 2],
 }
+
+/// The bank of the coming cycle, the pose that the Ship is to take, and the memory after it.
+pub(super) type Command<P> = (Order, P, Memory);
 
 fn knot(t: f64, state: State3, angles: &Angles) -> Knot {
     Knot { t, state, alpha: angles.alpha.angle, bank: angles.bank.angle }
@@ -229,9 +244,16 @@ pub struct Flight<P> {
     reach_without_reversals: [[f64; 2]; 2],
     allowed: f64,
     planned: u32,
+    kept: u32,
 }
 
 impl<P> Flight<P> {
+    /// Cycles flown with the command of the one before because the guidance had an
+    /// error; always 0 with `OnGuidanceError::Stop`.
+    pub fn kept(&self) -> u32 {
+        self.kept
+    }
+
     /// The times of the reversals go from the Ship into the arrival.
     fn arrival(&mut self, state: State3, t: f64, draws: &Draws) -> Arrival {
         let m = &self.memory;
@@ -275,11 +297,9 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok(body.try_ends(above, alpha, h, speed, &at, air)?.map(|x| x.map(|c| c * scale)))
     }
 
-    fn try_measure(&self, s: &State3, seen: &State3, angles: &Angles, seen_above: bool, error: AttitudeError, load: [f64; 2], bias: [f64; 2], old: Correction) -> Result<Measured, InputError> {
-        let real = Self::try_load(&self.truth_body, self.truth_air, s, angles.above, angles.alpha.angle + error.alpha)?;
+    fn try_measure(&self, seen: &State3, angles: &Angles, seen_above: bool, sensed: &Sensed, (real, read): ([f64; 2], Reading), old: Correction) -> Result<Measured, InputError> {
         let model = Self::try_load(&self.model, self.model_air, seen, seen_above, angles.alpha.angle)?;
-        let read = self.sensors.reader.try_read(real, load)?;
-        let reading = Reading { load: std::array::from_fn(|i| read.load[i] - bias[i]), ..read };
+        let reading = Reading { load: std::array::from_fn(|i| read.load[i] - sensed.bias[i]), ..read };
         let learned = if self.rules.learns_the_place() {
             let ends = Self::try_ends(&self.model, self.model_air, seen, seen_above, angles.alpha.angle)?;
             let own = if seen_above { self.model.place.above } else { self.model.place.below };
@@ -287,7 +307,8 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         } else {
             self.filter.try_learn(old, GUIDANCE_PERIOD, &reading, model)?
         };
-        Ok(Measured { t: 0.0, real, reading: reading.load, model, full: reading.full, learned: learned.is_some(), correction: learned.unwrap_or(old), sideslip: 0.0, position_error: 0.0, attitude_error: 0.0, alpha_error: error.alpha, bank_error: error.bank })
+        let Off { error, sideslip } = sensed.off;
+        Ok(Measured { t: 0.0, real, reading: reading.load, model, full: reading.full, learned: learned.is_some(), correction: learned.unwrap_or(old), sideslip: sideslip.to_degrees(), position_error: 0.0, attitude_error: sensed.attitude_error, alpha_error: error.alpha, bank_error: error.bank })
     }
 
     pub fn try_fly(&self, watch: &mut dyn Watch) -> Result<Arrival, InputError> {
@@ -342,7 +363,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         let navigator = self.navigation.as_ref().map(|n| Navigator::try_new(n, &begin, self.seed)).transpose()?;
         // on which side of Mach 5 the guidance believes to be
         let believed = self.truth.angles(ship.pose, 0.0).above;
-        Ok(Flight { ship, memory, navigator, learned: Learned::NONE, drift: self.fixed_drift.unwrap_or_default(), believed, cycle: 0, cycles_beyond: u32::from(looked_beyond), knots: Knots::default(), first, first_rounds, reach_truth, reach_without_reversals, allowed, planned: plan.left })
+        Ok(Flight { ship, memory, navigator, learned: Learned::NONE, drift: self.fixed_drift.unwrap_or_default(), believed, cycle: 0, cycles_beyond: u32::from(looked_beyond), knots: Knots::default(), first, first_rounds, reach_truth, reach_without_reversals, allowed, planned: plan.left, kept: 0 })
     }
 
     /// One guidance period: what the sensors say, the plan, and the Ship flown with it.
@@ -371,30 +392,24 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
                 }
             }
         };
-        let (seen, error) = (sensed.seen, sensed.off.error);
-        let onboard = |c: Learned| (self.onboard)(self.learning.used(c));
-        let seen_pose = onboard(f.learned).try_seen(&seen, pose, f.believed)?;
-        let above = onboard(f.learned).angles(seen_pose, t0).above;
-        f.believed = above;
-        let measured = self.try_measure(&s, &seen, &angles, above, error, sensed.load, sensed.bias, f.learned.of(above))?;
-        f.learned = match self.rules {
-            Rules::Batch1 => Learned { above: measured.correction, below: measured.correction },
-            _ => f.learned.with(above, measured.correction),
-        };
-        watch.measured(&Measured { t: t0, sideslip: sensed.off.sideslip.to_degrees(), position_error: (seen.r - s.r).norm(), attitude_error: sensed.attitude_error, ..measured });
+        let error = sensed.off.error;
+        let real = Self::try_load(&self.truth_body, self.truth_air, &s, angles.above, angles.alpha.angle + error.alpha)?;
+        let read = self.sensors.reader.try_read(real, sensed.load)?;
         beyond();
-        let motion = onboard(f.learned);
-        if measured.learned && above {
-            f.memory.clocks.above.get_or_insert(t0);
-        }
-        let memory = f.memory.clone();
-        let (order, ordered, next) = match self.planning {
-            Planning::Apart => self.try_command(&motion, &seen, seen_pose, t0, range, memory)?,
-            Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, self.learning.used(f.learned))?,
+        let guided = self.try_guide(f, watch, &angles, &sensed, (real, read), t0);
+        let looked_beyond = beyond();
+        let (order, ordered, next) = match (guided, self.on_guidance_error) {
+            (Ok(command), _) => command,
+            (Err(e), OnGuidanceError::Stop) => return Err(e),
+            (Err(e), OnGuidanceError::KeepLast) => {
+                let last = self.try_last_command(&f.memory, pose, t0)?.ok_or(e)?;
+                f.kept += 1;
+                last
+            }
         };
         f.memory = next;
         let one = Given { order, ordered, error, speed: s.v.norm() };
-        f.cycles_beyond += u32::from(beyond());
+        f.cycles_beyond += u32::from(looked_beyond);
         f.cycle += 1;
         f.knots.clear();
         f.knots.try_push(here)?;
@@ -408,6 +423,32 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
             f.drift = Drift(std::array::from_fn(|i| f.drift.0[i] + draws.gyro_bias[i] * x.gyro_bias * GUIDANCE_PERIOD + n.walk[i] * x.gyro_walk * GUIDANCE_PERIOD.sqrt()));
         }
         Ok((one, None))
+    }
+
+    /// What the guidance makes of one cycle: where it believes to be, what it learns from
+    /// the loads (`real` and as read) and the command. What it learned stays learned when
+    /// it then finds no command.
+    fn try_guide(&self, f: &mut Flight<T::Pose>, watch: &mut dyn Watch, angles: &Angles, sensed: &Sensed, loads: ([f64; 2], Reading), t0: f64) -> Result<Command<T::Pose>, InputError> {
+        let (s, pose, seen) = (f.ship.s, f.ship.pose, sensed.seen);
+        let onboard = |c: Learned| (self.onboard)(self.learning.used(c));
+        let seen_pose = onboard(f.learned).try_seen(&seen, pose, f.believed)?;
+        let above = onboard(f.learned).angles(seen_pose, t0).above;
+        f.believed = above;
+        let measured = self.try_measure(&seen, angles, above, sensed, loads, f.learned.of(above))?;
+        f.learned = match self.rules {
+            Rules::Batch1 => Learned { above: measured.correction, below: measured.correction },
+            _ => f.learned.with(above, measured.correction),
+        };
+        watch.measured(&Measured { t: t0, position_error: (seen.r - s.r).norm(), ..measured });
+        let motion = onboard(f.learned);
+        if measured.learned && above {
+            f.memory.clocks.above.get_or_insert(t0);
+        }
+        let (memory, range) = (f.memory.clone(), f.ship.range);
+        match self.planning {
+            Planning::Apart => self.try_command(&motion, &seen, seen_pose, t0, range, memory),
+            Planning::Together(rounds) => self.try_command_together(&motion, &seen, seen_pose, t0, range, memory, rounds, self.learning.used(f.learned)),
+        }
     }
 
     pub fn try_ship(&self, sigma: f64) -> Result<Ship<T::Pose>, InputError> {

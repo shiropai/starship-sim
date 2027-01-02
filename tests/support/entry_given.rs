@@ -2,7 +2,6 @@
 // C136_entry_given_angle_method.md, sections 2 and 3).
 #![allow(dead_code)]
 
-use super::entry_aero::TABLE_TOP_M;
 use super::entry_c50::{val, yaml};
 use serde_json::Value;
 use starship_core::aero::belly_range::{BellyRange, Row};
@@ -13,65 +12,31 @@ use starship_core::env::us1976;
 use starship_core::gnc::entry_any_angle::{Band, ShipTables};
 use starship_core::gnc::entry_body::{Attitude, RangedBody};
 use starship_core::gnc::entry_range::{AirState, EntryAir};
-use starship_core::math::{exp, ln};
-use starship_core::aero::body_table::try_real_gas_cp_max;
+use starship_core::gnc::closed::air::{try_cp_max_of, TabledAir};
 use starship_core::thermo::attachment_line::{AirRow, EquilibriumAir};
 
 pub fn json(path: &str) -> Value {
     serde_json::from_str(&std::fs::read_to_string(format!("{}/../data/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap()
 }
 
-/// Heights [m] and speeds [m/s] at which C_p,max is tabulated.
-const CP_HEIGHTS: (f64, usize) = (1_000.0, 150);
-const CP_SPEEDS: (f64, f64, usize) = (1_300.0, 50.0, 135);
-
-/// Air every metre, linear in between (density: in its logarithm), and C_p,max
-/// on a grid. A grid point outside the air data is NaN and an error when used, but
-/// for the thin air at the top (`thin_air_filled`).
+/// The air of the core with the function it was made from.
 pub struct Air {
-    rows: Vec<[f64; 3]>,
-    cp: Vec<f64>,
+    table: TabledAir,
     gas: EquilibriumAir,
     at: Box<dyn Fn(f64) -> Faired + Sync + Send>,
 }
 
-fn equilibrium_air() -> EquilibriumAir {
+pub fn equilibrium_air_rows() -> Vec<AirRow> {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../data/reference/c76/equilibrium_air.csv")).unwrap();
     let number = |l: &str| l.split(',').map(|x| x.trim().parse::<f64>().ok()).collect::<Option<Vec<_>>>();
-    let rows: Vec<AirRow> = text.lines().filter_map(number).map(|r| AirRow { temperature: r[0], log10_pressure: r[1], enthalpy: r[2], log10_density_over_pressure: r[3], log10_viscosity: r[4] }).collect();
-    EquilibriumAir::try_new(&rows).unwrap()
-}
-
-/// Enthalpy of cold air [J/(kg K)], calorically perfect, γ = 1.4: the free stream
-/// is colder and thinner than the table of hot air reaches.
-const COLD_AIR_CP: f64 = 1_004.7;
-
-/// The air data begin at 0.1 Pa behind the shock. From 108 km up a slow Ship, and from
-/// 141 km up every Ship, has less than that: there the value of the last height that has
-/// one at the same speed is used (method of the given angle, section 9), as the force is
-/// next to nothing. Only the top of a column is filled: where the pressure is too HIGH
-/// for the data a value stays missing and is an error.
-fn thin_air_filled(cp: &[f64]) -> Vec<f64> {
-    let last = |j: usize| (0..CP_HEIGHTS.1).rev().find(|i| cp[i * CP_SPEEDS.2 + j].is_finite());
-    let tops: Vec<Option<usize>> = (0..CP_SPEEDS.2).map(last).collect();
-    cp.iter().enumerate().map(|(k, own)| match tops[k % CP_SPEEDS.2] {
-        Some(top) if k / CP_SPEEDS.2 > top => cp[top * CP_SPEEDS.2 + k % CP_SPEEDS.2],
-        _ => *own,
-    }).collect()
+    text.lines().filter_map(number).map(|r| AirRow { temperature: r[0], log10_pressure: r[1], enthalpy: r[2], log10_density_over_pressure: r[3], log10_viscosity: r[4] }).collect()
 }
 
 impl Air {
     pub fn new(at: impl Fn(f64) -> Faired + Sync + Send + 'static) -> Self {
-        let rows = (0..=TABLE_TOP_M)
-            .map(|h| {
-                let a = at(h as f64);
-                [ln(a.density), us1976::speed_of_sound(a.temperature), us1976::try_viscosity(a.temperature).unwrap()]
-            })
-            .collect();
-        let mut out = Self { rows, cp: Vec::new(), gas: equilibrium_air(), at: Box::new(at) };
-        let direct: Vec<f64> = (0..CP_HEIGHTS.1).flat_map(|i| (0..CP_SPEEDS.2).map(move |j| (i, j))).map(|(i, j)| out.cp_directly(i as f64 * CP_HEIGHTS.0, CP_SPEEDS.0 + j as f64 * CP_SPEEDS.1).unwrap_or(f64::NAN)).collect();
-        out.cp = thin_air_filled(&direct);
-        out
+        let gas = EquilibriumAir::try_new(&equilibrium_air_rows()).unwrap();
+        let table = TabledAir::try_new(&gas, &|h| Ok(at(h))).unwrap();
+        Self { table, gas, at: Box::new(at) }
     }
 
     /// Mean free path [m].
@@ -81,33 +46,17 @@ impl Air {
     }
 
     pub fn cp_directly(&self, h: f64, speed: f64) -> Result<f64, InputError> {
-        let a = (self.at)(h);
-        let pressure = a.density * us1976::R_STAR * a.temperature / us1976::m0();
-        try_real_gas_cp_max(&self.gas, a.density, pressure, COLD_AIR_CP * a.temperature, speed)
+        try_cp_max_of(&self.gas, &(self.at)(h), speed)
     }
 }
 
 impl EntryAir for Air {
     fn try_air(&self, h: f64) -> Result<AirState, InputError> {
-        if !(h >= 0.0 && h < TABLE_TOP_M as f64) {
-            return Err(InputError::OutOfDomain("h"));
-        }
-        let (i, f) = (h as usize, h.fract());
-        let [d, c, v]: [f64; 3] = std::array::from_fn(|k| self.rows[i][k] + f * (self.rows[i + 1][k] - self.rows[i][k]));
-        Ok(AirState { density: exp(d), speed_of_sound: c, viscosity: v })
+        self.table.try_air(h)
     }
 
-    /// Above the grid the last height is used: there the air carries nothing.
     fn try_cp_max(&self, h: f64, speed: f64) -> Result<f64, InputError> {
-        let (x, y) = ((h / CP_HEIGHTS.0).min((CP_HEIGHTS.1 - 1) as f64), (speed - CP_SPEEDS.0) / CP_SPEEDS.1);
-        if !(x >= 0.0 && y >= 0.0 && y <= (CP_SPEEDS.2 - 1) as f64) {
-            return Err(InputError::OutOfDomain("speed"));
-        }
-        let (i, j) = ((x as usize).min(CP_HEIGHTS.1 - 2), (y as usize).min(CP_SPEEDS.2 - 2));
-        let (u, v) = (x - i as f64, y - j as f64);
-        let at = |a: usize, b: usize| self.cp[(i + a) * CP_SPEEDS.2 + j + b];
-        let cp = (1.0 - u) * ((1.0 - v) * at(0, 0) + v * at(0, 1)) + u * ((1.0 - v) * at(1, 0) + v * at(1, 1));
-        if cp.is_finite() { Ok(cp) } else { Err(InputError::NonFiniteResult("cp_max")) }
+        self.table.try_cp_max(h, speed)
     }
 }
 

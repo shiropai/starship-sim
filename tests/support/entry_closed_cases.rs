@@ -17,7 +17,7 @@ use std::sync::OnceLock;
 use serde_json::{json, Value};
 use starship_core::check::InputError;
 use starship_core::env::earth::WGS84_A;
-use starship_core::gnc::closed::flight::{Arrival, Goal, Measured, Mission, Seen, Watch};
+use starship_core::gnc::closed::flight::{Arrival, Goal, Measured, Mission, OnGuidanceError, Seen, Watch};
 use starship_core::gnc::closed::nav::{fastest, Navigation, Outage, Unit, ATTITUDE, ATTITUDE_REPORT_ONLY};
 use starship_core::gnc::closed::orders::Lateral;
 use starship_core::gnc::closed::reserve::{LateBodies, Left, Log, Reserve, GRID, WAIT};
@@ -97,6 +97,8 @@ pub struct Case {
     pub density: Density,
     /// `BACK_ABOVE`, or another border to show what it changes (ruling 153, section 5).
     pub back_above: f64,
+    /// `Stop` in every batch; `KeepLast` only to show what the simulator does.
+    pub on_guidance_error: OnGuidanceError,
 }
 
 thread_local! {
@@ -166,7 +168,7 @@ fn check_cases() -> Vec<(Case, Vec<Arrangement>)> {
             number: v["number"].as_u64().unwrap() as usize, development: false, mass: n("entry_mass"),
             angles: Angles { first: n("alpha_first"), belly: n("alpha_belly"), belly_below: n("belly_below_mach") },
             truth: Place { above: pair("place_above"), below: pair("place_below") }, onboard: MIDDLE, side: n("side"), limit: JUDGED,
-            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal, back_above: BACK_ABOVE,
+            errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal, back_above: BACK_ABOVE, on_guidance_error: OnGuidanceError::Stop,
         };
         (case, v["arrangements"].as_array().unwrap().iter().map(Arrangement::read).collect())
     };
@@ -261,7 +263,7 @@ impl ClosedWorld {
             for mass in self.masses() {
                 for angles in &self.entries.programmes {
                     for side in [1.0, -1.0] {
-                        out.push(Case { number: first + out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal, back_above: BACK_ABOVE });
+                        out.push(Case { number: first + out.len(), development: true, mass, angles: *angles, truth, onboard: MIDDLE, side, limit: JUDGED, errors: Errors::All, learning: Learning::On, lateral: Lateral::Smith, base_pressure: false, steps: STEPS, fixed_drift: None, planning: PLANNING, rules: Rules::Ruling127, shape: Shape::Fixed, density: Density::Nominal, back_above: BACK_ABOVE, on_guidance_error: OnGuidanceError::Stop });
                     }
                 }
             }
@@ -317,7 +319,7 @@ impl ClosedWorld {
             onboard: &onboard, model: self.body(c, c.onboard, Learned::NONE, false), model_air: &e.nominal,
             truth: self.motion(c, truth, self.real_air(c)), truth_body: truth, truth_air: self.real_air(c), h_flip: e.h_flip, start: e.start,
             goal: Goal::Point(corridor.along(&e.landing)), corridor, side: c.side, lateral: c.lateral, learning: c.learning, filter: FILTER,
-            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning, rules: c.rules, navigation: self.navigation_of(c), reserve,
+            sensors: self.sensors_of(c), seed: Self::seed(c), steps: c.steps, fixed_drift: c.fixed_drift, planning: c.planning, rules: c.rules, navigation: self.navigation_of(c), reserve, on_guidance_error: c.on_guidance_error,
         }))
     }
 

@@ -5,6 +5,7 @@
 //! angles, is not shown.
 
 pub mod ahead;
+pub mod air;
 pub mod flight;
 pub mod guidance;
 pub mod nav;

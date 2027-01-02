@@ -77,9 +77,14 @@ describe('C03 Earth constants are defined once', () => {
     expect(definitions(line)).toHaveLength(0);
   });
 
+  // An enthalpy of hot air [J/kg] that lies within 1e-4 of the Earth's radius [m] by chance:
+  // exactly this row of data/reference/c76/equilibrium_air.csv, in the generated tables only.
+  const BY_CHANCE = { file: 'mission/entry_tables.rs', row: '[3900.0, 5.75, 6378610.0, -6.08316, -3.93865],' };
+
   it('only earth.rs defines them', () => {
     expect(files.length).toBeGreaterThan(20);
-    const found = files.filter((f) => definitions(readFileSync(core + f, 'utf8')).length > 0);
-    expect(found).toEqual(['env/earth.rs']);
+    const found = files.flatMap((f) => definitions(readFileSync(core + f, 'utf8')).map((line) => ({ file: f, row: line.trim() })));
+    expect(new Set(found.filter((x) => x.file !== BY_CHANCE.file).map((x) => x.file))).toEqual(new Set(['env/earth.rs']));
+    expect(found.filter((x) => x.file === BY_CHANCE.file)).toEqual([BY_CHANCE]);
   });
 });

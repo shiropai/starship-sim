@@ -191,7 +191,7 @@ describe('C41 (4) loading the flight in the worker', () => {
   function harness(load: (m: number | null | undefined, hold: boolean) => void = () => {}) {
     const posted: FromWorker[] = [];
     const w = createSimWorker({
-      loadSim: async () => ({ sim: { step: () => {}, snapshot_into: () => {}, set_config: () => true, load_ascent: load }, snapshotLen: LEN }),
+      loadSim: async () => ({ sim: { step: () => {}, snapshot_into: () => {}, set_config: () => true, load_ascent: load, load_entry: () => {} }, snapshotLen: LEN }),
       post: (m) => void posted.push(m),
       now: () => 0,
       every: () => () => {},

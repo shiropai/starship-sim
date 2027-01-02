@@ -12,6 +12,10 @@
 //! 192 of batch 6 to the period that ends in an error, that one included; and every place
 //! for a prediction is free again. Counterexample: one list made anew in every period is
 //! counted in every one of the first 100 periods.
+//! The entry of the simulator (the same review, section 3): exactly 0 for every look of 16 ms
+//! with its snapshot, from the entry interface until after the end, the default scenario
+//! once; and for number 192 flown to its arrival with the last command kept wherever the
+//! guidance finds none. Loading may take memory.
 //! NOT covered: the copy of the snapshot from the core to the browser.
 //! Same numbers: with gaps in a `Vec` every contact step is the same to the bit.
 
@@ -60,11 +64,11 @@ mod entry_given_moment;
 
 use entry_closed_cases::{Case, ClosedWorld};
 use nalgebra::{Matrix3, Vector3};
-use starship_core::gnc::closed::flight::{Measured, Watch};
+use starship_core::gnc::closed::flight::{Measured, OnGuidanceError, Watch};
 use starship_core::gnc::closed::rules::Draws;
 use starship_core::gnc::entry_room::MOST_TRACKS;
 use starship_core::physics::{contact_gaps, plane_contact, try_contact_signature, try_derivative, try_rk4_substeps_events, BodyDeriv, BodyState, ContactParams, InputError, Loads, Plane};
-use starship_core::{mission::{booster::Phase, ship::ShipPhase}, Sim};
+use starship_core::{mission::{booster::Phase, ship::ShipPhase}, Sim, ENTRY_ENDED};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 
@@ -162,6 +166,32 @@ fn c93_contact_steps_take_no_memory_and_give_the_same() {
     assert!(took_before >= u64::from(STEPS));
 }
 
+/// Steps of 1 ms between two snapshots on the page.
+const LOOK_EVERY: u32 = 16;
+/// The page goes on for a while after the end.
+const LOOKS_AFTER_THE_END: u32 = 100;
+/// Field of the snapshot with the phase.
+const PHASE: usize = 4;
+
+#[test]
+fn c93_no_look_at_the_entry_of_the_simulator_takes_memory() {
+    let mut sim = Sim::new();
+    sim.try_load_entry().unwrap();
+    let mut out = [0.0; starship_core::SNAPSHOT_LEN];
+    let (mut looks, mut took, mut after) = (0u32, 0u32, 0u32);
+    while after < LOOKS_AFTER_THE_END {
+        let before = allocs();
+        sim.try_step(LOOK_EVERY).unwrap();
+        sim.try_snapshot_into(&mut out).unwrap();
+        took += u32::from(allocs() > before);
+        looks += 1;
+        after += u32::from(out[PHASE] == f64::from(ENTRY_ENDED));
+        assert!(looks * LOOK_EVERY < 2_000 * 2_000, "the entry does not end");
+    }
+    println!("C93, the entry of the simulator: {looks} looks, memory taken in {took}");
+    assert_eq!(took, 0);
+}
+
 /// No entry of batch 5 or 6 takes this long [guidance periods].
 const LONGEST_ENTRY: u32 = 2_000;
 /// Enough to see that a list is counted.
@@ -203,7 +233,8 @@ fn c93_no_guidance_period_of_the_entry_takes_memory() {
     let w = ClosedWorld::load();
     let [fifth, sixth] = entry_closed_batch::after_ruling_127(&w);
     let stuck = sixth.iter().find(|(set, c)| set == "new: no fix from 81.4 to 21.3 km" && c.number == 192).unwrap();
-    for (name, c, arrives) in [("the first of batch 5", &fifth[0].1, true), ("number 192 of batch 6", &stuck.1, false)] {
+    let keeps = Case { on_guidance_error: OnGuidanceError::KeepLast, ..stuck.1.clone() };
+    for (name, c, arrives) in [("the first of batch 5", &fifth[0].1, true), ("number 192 of batch 6", &stuck.1, false), ("number 192 with the last command kept", &keeps, true)] {
         let (periods, took, arrived) = entry_periods(&w, c, LONGEST_ENTRY, &mut ());
         println!("C93, {name}: {periods} guidance periods, memory taken in {took}, arrived {arrived}");
         assert!(took == 0 && arrived == arrives && periods > 100, "{name}: {periods} {took} {arrived}");

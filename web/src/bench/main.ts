@@ -1,6 +1,7 @@
 import { parse } from 'yaml';
 import vehicleYaml from '../../../data/vehicle.yaml?raw';
 import { lookup } from '../data/audit';
+import type { EntryTiming } from './entry.worker';
 
 const doc = parse(vehicleYaml);
 // Timing only (C48): the bench output is a cost in µs, never a physical result,
@@ -17,9 +18,25 @@ const params = [
   l1('fpb_mixture_ratio'), l1('eta_pump_ox'), l1('eta_pump_fuel'), l1('eta_turbine_ox'), l1('eta_turbine_fuel'),
   l1('k_main_injector'), l1('k_preburner_injector'), l1('k_cooling_jacket'), l1('pump_inlet_ox'), l1('pump_inlet_fuel'),
 ];
-const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-w.onmessage = (ev: MessageEvent<{ poweredUs: number; coastFactor: number }>) => {
-  document.querySelector('[data-testid="powered-us"]')!.textContent = ev.data.poweredUs.toFixed(2);
-  document.querySelector('[data-testid="coast-factor"]')!.textContent = ev.data.coastFactor.toFixed(0);
-};
-w.postMessage({ params });
+/** `bench.html?entry` flies the guided entry instead (C136), which takes a minute. */
+function timeEntry() {
+  const w = new Worker(new URL('./entry.worker.ts', import.meta.url), { type: 'module' });
+  const show = (text: string) => {
+    document.querySelector('[data-testid="entry-timing"]')!.textContent = text;
+  };
+  w.onmessage = (ev: MessageEvent<EntryTiming>) => show(JSON.stringify(ev.data));
+  w.onerror = (ev) => show(`error: ${ev.message}`);
+  w.postMessage(null);
+}
+
+function timeSteps() {
+  const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  w.onmessage = (ev: MessageEvent<{ poweredUs: number; coastFactor: number }>) => {
+    document.querySelector('[data-testid="powered-us"]')!.textContent = ev.data.poweredUs.toFixed(2);
+    document.querySelector('[data-testid="coast-factor"]')!.textContent = ev.data.coastFactor.toFixed(0);
+  };
+  w.postMessage({ params });
+}
+
+if (new URLSearchParams(location.search).has('entry')) timeEntry();
+else timeSteps();

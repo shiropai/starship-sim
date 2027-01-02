@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { SnapshotWriter, channelBytes } from './channel';
-import { checkTimeScale, MAX_FLIGHT_TIME_SCALE, MAX_TIME_SCALE, payOwedTime, type AscentInfo, type FromWorker, type ToWorker } from './protocol';
+import { checkTimeScale, MAX_ENTRY_TIME_SCALE, MAX_FLIGHT_TIME_SCALE, MAX_TIME_SCALE, payOwedTime, type AscentInfo, type EntryInfo, type FromWorker, type ToWorker } from './protocol';
 
 export const PUBLISH_MS = 16; // spec §2.2: one snapshot every 16 ms
 export const DT_MS = 1; // spec §2.2: fixed 1 ms physics step
@@ -15,11 +15,12 @@ export interface WorkerSim {
   snapshot_into(out: Float64Array): void;
   set_config(code: number): boolean;
   load_ascent(shipDryKg: number | null | undefined, hold: boolean): void;
+  load_entry(): void;
 }
 
 /** What the worker needs from its surroundings; injected so tests can drive it (C93). */
 export interface WorkerEnv {
-  loadSim(): Promise<{ sim: WorkerSim; snapshotLen: number; ascent?: AscentInfo }>;
+  loadSim(): Promise<{ sim: WorkerSim; snapshotLen: number; ascent?: AscentInfo; entry?: EntryInfo }>;
   post(msg: FromWorker, transfer?: Transferable[]): void;
   now(): number;
   every(ms: number, fn: () => void): () => void;
@@ -74,6 +75,14 @@ export function createSimWorker(env: WorkerEnv) {
     }
   }
 
+  /** A flight was just loaded: its largest time scale holds, and the time that loading took is not owed. */
+  function begin(largest: number) {
+    maxScale = largest;
+    timeScale = Math.min(timeScale, maxScale);
+    owedMs = 0;
+    last = env.now();
+  }
+
   async function onMessage(msg: ToWorker) {
     try {
       if (msg.type === 'init') {
@@ -87,7 +96,7 @@ export function createSimWorker(env: WorkerEnv) {
         }
         last = env.now();
         stop = env.every(PUBLISH_MS, tick);
-        env.post({ type: 'ready', snapshotLen: len, shared: writer !== null, ascent: loaded.ascent });
+        env.post({ type: 'ready', snapshotLen: len, shared: writer !== null, ascent: loaded.ascent, entry: loaded.entry });
       } else if (msg.type === 'setTimeScale') {
         const c = checkTimeScale(msg.scale, maxScale);
         if (c.ok) timeScale = c.scale;
@@ -102,10 +111,15 @@ export function createSimWorker(env: WorkerEnv) {
         if (!sim) env.post({ type: 'error', message: 'loadAscent before init' });
         else {
           sim.load_ascent(msg.shipDryKg, HOLD_ACCELERATION);
-          maxScale = MAX_FLIGHT_TIME_SCALE;
-          timeScale = Math.min(timeScale, maxScale);
-          owedMs = 0;
+          begin(MAX_FLIGHT_TIME_SCALE);
           env.post({ type: 'ascentLoaded', shipDryKg: msg.shipDryKg });
+        }
+      } else if (msg.type === 'loadEntry') {
+        if (!sim) env.post({ type: 'error', message: 'loadEntry before init' });
+        else {
+          sim.load_entry();
+          begin(MAX_ENTRY_TIME_SCALE);
+          env.post({ type: 'entryLoaded' });
         }
       }
     } catch (e) {
@@ -127,7 +141,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
         const [low, high] = Sim.ship_dry_mass_range(hold);
         return [low, high];
       };
-      return { sim: new Sim(), snapshotLen: Sim.snapshot_len(), ascent: { shipDryRangeKg: range(HOLD_ACCELERATION), shipDryRangeFullThrustKg: range(!HOLD_ACCELERATION), shipDryAnalogKg: Sim.ship_dry_mass_analog(), flags: Sim.ascent_flags() } };
+      return { sim: new Sim(), snapshotLen: Sim.snapshot_len(), ascent: { shipDryRangeKg: range(HOLD_ACCELERATION), shipDryRangeFullThrustKg: range(!HOLD_ACCELERATION), shipDryAnalogKg: Sim.ship_dry_mass_analog(), flags: Sim.ascent_flags() }, entry: { label: Sim.entry_label(), explanation: Sim.entry_explanation() } };
     },
     post: (msg, transfer = []) => ctx.postMessage(msg, transfer),
     now: () => performance.now(),

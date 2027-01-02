@@ -25,13 +25,13 @@ const ENDED: readonly number[] = [6, 8, 9, 10];
 /** From this code on the snapshot is the Ship's. */
 const FIRST_SHIP_PHASE = 7;
 
-const M_PER_KM = 1000;
+export const M_PER_KM = 1000;
 const KG_PER_T = 1000;
 const N_PER_MN = 1e6;
 const PA_PER_KPA = 1000;
-const KMH_PER_MPS = 3.6;
+export const KMH_PER_MPS = 3.6;
 const PERCENT = 100;
-const DEG_PER_RAD = 180 / Math.PI;
+export const DEG_PER_RAD = 180 / Math.PI;
 const S_PER_MIN = 60;
 const S_PER_H = 3600;
 
@@ -67,7 +67,7 @@ export interface FlightView {
 }
 
 /** A snapshot field, or null when the core gave no finite number for it. */
-function read(snap: ArrayLike<number> | null, index: number): number | null {
+export function read(snap: ArrayLike<number> | null, index: number): number | null {
   const x = snap?.[index];
   return typeof x === 'number' && Number.isFinite(x) ? x : null;
 }

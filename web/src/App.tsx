@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { SimClient } from './sim/client';
-import { MAX_FLIGHT_TIME_SCALE, SNAP, type AscentInfo } from './sim/protocol';
+import { MAX_ENTRY_TIME_SCALE, MAX_FLIGHT_TIME_SCALE, MAX_TIME_SCALE, SNAP, type AscentInfo, type EntryInfo } from './sim/protocol';
+import { EntryHud } from './hud/EntryHud';
 import { FlightHud } from './hud/FlightHud';
 import modelAdjustments from '../../data/reports/model_adjustments.json';
 import { CONFIGS, estimatedItems, missingItems, type ConfigId } from './config';
 import { EnginePanel, FlaggedList } from './engine-ui/EnginePanel';
 
-const SCALES = [1, 10, 100] as const;
+const SCALES = [1, 2, 10, 100] as const;
 /** Spec §8: HUD numbers change at 10 Hz. */
 const HUD_PERIOD_MS = 100;
 
@@ -31,6 +32,9 @@ export function App() {
   const [snap, setSnap] = useState<Float64Array | null>(null);
   /** Ship dry mass of the flight the core confirmed; null while there is none. */
   const [loadedKg, setLoadedKg] = useState<number | null>(null);
+  const [entry, setEntry] = useState<EntryInfo | null>(null);
+  /** The core flies the guided entry, which takes the place of the ascent. */
+  const [entryLoaded, setEntryLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,12 +44,19 @@ export function App() {
     client.onError(setError);
     client.onAscentLoaded((kg) => {
       setLoadedKg(kg);
+      setEntryLoaded(false);
       setScale((s) => Math.min(s, MAX_FLIGHT_TIME_SCALE));
+    });
+    client.onEntryLoaded(() => {
+      setLoadedKg(null);
+      setEntryLoaded(true);
+      setScale((s) => Math.min(s, MAX_ENTRY_TIME_SCALE));
     });
     client.ready.then(
       (r) => {
         setMode(r.shared ? 'SharedArrayBuffer' : 'postMessage');
         setAscent(r.ascent ?? null);
+        setEntry(r.entry ?? null);
       },
       (e: Error) => setError(e.message),
     );
@@ -70,12 +81,14 @@ export function App() {
     };
   }, []);
 
+  const largestScale = entryLoaded ? MAX_ENTRY_TIME_SCALE : loadedKg !== null ? MAX_FLIGHT_TIME_SCALE : MAX_TIME_SCALE;
+
   return (
     <main style={{ fontFamily: 'ui-monospace, Menlo, monospace', padding: 24, color: '#e6e6e6', background: '#05070a', minHeight: '100vh' }}>
       <h1 style={{ fontSize: 18, fontWeight: 600 }}>Starship Sim · M0（非官方，依公開資料）</h1>
       <p><a href="./engine.html" style={{ color: '#7aa7ff' }}>引擎外觀（含示意部件）</a></p>
       <p data-testid="integration-status" style={{ color: '#f0b429' }}>
-        還不是完整任務：目前接通從發射台到 Ship 關機入軌（C112、C138 第一段）。返航、再入與兩次捕捉還沒有接進來。
+        還不是完整任務：目前接通從發射台到 Ship 關機入軌（C112、C138 第一段）。再入段（C136，沒有通過檢查）只能單獨飛，和前一段不相連。返航、翻身、著陸與兩次捕捉還沒有接進來。
       </p>
       <p>
         模擬時間：<span data-testid="sim-time" data-t={t ?? ''}>{formatT(t)}</span>
@@ -87,7 +100,7 @@ export function App() {
           <button
             key={s}
             data-testid={`scale-${s}`}
-            disabled={loadedKg !== null && s > MAX_FLIGHT_TIME_SCALE}
+            disabled={s > largestScale}
             onClick={() => {
               setScale(s);
               clientRef.current?.send({ type: 'setTimeScale', scale: s });
@@ -111,6 +124,15 @@ export function App() {
         onLoad={(shipDryKg) => {
           setError(null);
           clientRef.current?.send({ type: 'loadAscent', shipDryKg });
+        }}
+      />
+      <EntryHud
+        snap={snap}
+        info={entry}
+        loaded={entryLoaded}
+        onLoad={() => {
+          setError(null);
+          clientRef.current?.send({ type: 'loadEntry' });
         }}
       />
       <EstimateBanner />

@@ -39,7 +39,10 @@ pub enum Outage {
 }
 
 impl Outage {
-    fn try_available(self, t: f64, h: f64) -> Result<bool, InputError> {
+    /// Whether a fix comes at `t` [s] and the height `h` [m].
+    /// A number that is none would count as "a fix".
+    pub fn try_available(self, t: f64, h: f64) -> Result<bool, InputError> {
+        check::finite_all("outage", [&t, &h])?;
         match self {
             Self::Eft1 => EFT1.try_available(t),
             Self::Never => Ok(true),

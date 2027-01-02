@@ -96,6 +96,7 @@ function simLoadingInStep(shipDry: number | undefined): WorkerSim {
     snapshot_into: (out) => real.snapshot_into(out),
     set_config: (c) => real.set_config(c),
     load_ascent: (kg, hold) => real.load_ascent(kg ?? undefined, hold),
+    load_entry: () => real.load_entry(),
   };
 }
 

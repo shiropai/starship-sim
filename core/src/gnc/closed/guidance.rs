@@ -2,7 +2,7 @@
 //! (C136_closed_loop_method.md, section 3; C136_reserve_and_trim_method.md).
 
 use super::ahead::{nearer_first, try_ahead, END};
-use super::flight::{Goal, Memory, Mission};
+use super::flight::{Command, Goal, Memory, Mission};
 use super::orders::{Lateral, Order, MOST_RATIO};
 use super::reserve::{try_bank, Clocks, Corners, Left, Log, Point, Reserve, Start, CORNERS, WAIT};
 use super::rules::Rules;
@@ -46,7 +46,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         m.try_predict(s, pose, t).map(|p| self.corridor.crossrange(&p.state.r))
     }
 
-    pub(super) fn try_command(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory) -> Result<(Order, T::Pose, Memory), InputError> {
+    pub(super) fn try_command(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory) -> Result<Command<T::Pose>, InputError> {
         let carries = |sigma: f64| m.try_predict(s, m.try_order(pose, t, sigma)?, t).and_then(|p| self.try_carried(&p));
         let command = try_search_bank(memory.side, self.wanted(flown), &carries)?;
         let flat = command.reach[1] - command.reach[0] < memory.plan.allowed;
@@ -278,7 +278,7 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         Ok((to(by)?, memory.trim.with(by)))
     }
 
-    pub(super) fn try_command_together(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory, rounds: u32, learned: Learned) -> Result<(Order, T::Pose, Memory), InputError> {
+    pub(super) fn try_command_together(&self, m: &T, s: &State3, pose: T::Pose, t: f64, flown: f64, memory: Memory, rounds: u32, learned: Learned) -> Result<Command<T::Pose>, InputError> {
         let (pose, trim) = self.try_trimmed(m, s, pose, t, flown, &memory)?;
         let to_bank = |sigma: f64| m.try_order(pose, t, sigma);
         let (bank, flat, found, _, settled) = self.try_together(m, s, &to_bank, t, flown, &memory, rounds)?;
@@ -303,14 +303,29 @@ impl<T: Motion, G: Fn(Learned) -> T> Mission<'_, T, G> {
         if let Some(plan) = found.plan {
             next = Memory { plan, replanned: next.replanned + u32::from(memory.plan.left == 0), ..next };
         }
-        let (turn, later) = cycle(&next.times, t + GUIDANCE_PERIOD)?;
-        if let Some(at) = turn {
-            next = Memory {
-                side: -next.side, free: at + m.try_turn_time(2.0 * bank)?, times: later,
-                plan: Reversals { left: next.plan.left.saturating_sub(1), ..next.plan }, ..next
-            };
-        }
-        Ok((Order { before: sigma, turn: turn.map(|x| x - t) }, pose, next))
+        self.try_turned(m, bank, t, next).map(|(order, next)| (order, pose, next))
+    }
+
+    /// The bank of the coming cycle with the reversal planned for it, if there is one.
+    fn try_turned(&self, m: &T, bank: f64, t: f64, memory: Memory) -> Result<(Order, Memory), InputError> {
+        let before = memory.side * bank;
+        let (turn, later) = cycle(&memory.times, t + GUIDANCE_PERIOD)?;
+        let next = match turn {
+            Some(at) => Memory {
+                side: -memory.side, free: at + m.try_turn_time(2.0 * bank)?, times: later,
+                plan: Reversals { left: memory.plan.left.saturating_sub(1), ..memory.plan }, ..memory
+            },
+            None => memory,
+        };
+        Ok((Order { before, turn: turn.map(|x| x - t) }, next))
+    }
+
+    /// The command of the last cycle once more: its bank with the reversals it planned,
+    /// and the orders of the angle of attack and the trim that the Ship (`pose`) already
+    /// has. None before the first command.
+    pub(super) fn try_last_command(&self, memory: &Memory, pose: T::Pose, t: f64) -> Result<Option<Command<T::Pose>>, InputError> {
+        let Some(bank) = memory.bank else { return Ok(None) };
+        self.try_turned(&self.truth, bank, t, memory.clone()).map(|(order, next)| Some((order, pose, next)))
     }
 
     /// How far a bank of 0 and of 90 deg carries from the start with the reversals

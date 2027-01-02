@@ -6,6 +6,7 @@
 
 use check::InputError;
 use mission::booster::{BoosterFlight, Phase, ATTITUDE_FLAG};
+use mission::entry::EntryFlight;
 use mission::sample::Sample;
 use mission::ship::{Drag, ShipFlight, THRUST_FLAG};
 use wasm_bindgen::prelude::*;
@@ -31,10 +32,17 @@ pub mod vehicle;
 pub const PHYSICS_DT: f64 = 1.0e-3;
 
 /// Snapshot layout version. Bump whenever the field order changes.
-pub const SNAPSHOT_VERSION: u32 = 4;
+pub const SNAPSHOT_VERSION: u32 = 5;
 
 /// Number of f64 fields in a snapshot (grows as modules are added).
-pub const SNAPSHOT_LEN: usize = 24;
+pub const SNAPSHOT_LEN: usize = 28;
+
+/// Fields of a snapshot before the flight's.
+const HEAD: usize = 4;
+/// Phase codes of the guided entry, after those of the booster and the Ship's ascent: it
+/// flies, and it has come to the height of the flip, where it stops.
+pub const ENTRY_FLYING: u8 = 11;
+pub const ENTRY_ENDED: u8 = 12;
 
 /// Vehicle configuration (spec §16.7, C83): 0 = V2 / Block 2 (internal,
 /// calibration only), 1 = V3 / Block 3 (default; the page shows V3 only). Matches `configs` in data/vehicle.yaml.
@@ -51,6 +59,8 @@ pub struct Sim {
     flight: Option<BoosterFlight>,
     /// The Ship from hot staging to engine cutoff (C138); None before it.
     ship: Option<ShipFlight>,
+    /// The guided entry, a segment of its own (C136); never together with `flight`.
+    entry: Option<EntryFlight>,
 }
 
 impl Sim {
@@ -60,10 +70,18 @@ impl Sim {
         if self.config != CONFIG_V3 {
             return Err(InputError::OutOfDomain("config: the ascent is V3 only"));
         }
-        self.flight = Some(mission::v3::try_booster_flight(ship_dry, hold, PHYSICS_DT)?);
-        self.ship = None;
-        self.steps = 0;
-        self.t = 0.0;
+        let flight = mission::v3::try_booster_flight(ship_dry, hold, PHYSICS_DT)?;
+        *self = Sim { flight: Some(flight), config: self.config, ..Sim::new() };
+        Ok(())
+    }
+
+    /// Put the Ship at the entry interface (C136): not the flight that the ascent began.
+    pub fn try_load_entry(&mut self) -> Result<(), InputError> {
+        if self.config != CONFIG_V3 {
+            return Err(InputError::OutOfDomain("config: the entry is V3 only"));
+        }
+        let entry = EntryFlight::try_new()?;
+        *self = Sim { entry: Some(entry), config: self.config, ..Sim::new() };
         Ok(())
     }
 
@@ -77,6 +95,9 @@ impl Sim {
             // Time is derived from the integer step count to avoid
             // accumulating floating-point error over long missions.
             self.t = self.steps as f64 * PHYSICS_DT;
+            if let Some(entry) = &mut self.entry {
+                entry.try_fly_to(self.t)?;
+            }
         }
         Ok(())
     }
@@ -100,6 +121,10 @@ impl Sim {
         self.flight.as_ref()
     }
 
+    pub fn entry(&self) -> Option<&EntryFlight> {
+        self.entry.as_ref()
+    }
+
     /// `snapshot_into` for native callers.
     pub fn try_snapshot_into(&self, out: &mut [f64]) -> Result<(), InputError> {
         let head = [SNAPSHOT_VERSION as f64, self.t, self.steps as f64, self.config as f64];
@@ -110,9 +135,12 @@ impl Sim {
     }
 
     /// Snapshot fields of the flight (see `snapshot_into`).
-    fn flight_fields(&self) -> Result<[f64; SNAPSHOT_LEN - 4], InputError> {
+    fn flight_fields(&self) -> Result<[f64; SNAPSHOT_LEN - HEAD], InputError> {
+        if let Some(entry) = &self.entry {
+            return self.entry_fields(entry);
+        }
         let Some(f) = &self.flight else {
-            let mut none = [f64::NAN; SNAPSHOT_LEN - 4];
+            let mut none = [f64::NAN; SNAPSHOT_LEN - HEAD];
             none[0] = 0.0;
             return Ok(none);
         };
@@ -123,6 +151,18 @@ impl Sim {
         Ok([
             f64::from(code), s.t, r.x, r.y, r.z, v.x, v.y, v.z, s.mass, propellant, s.height, s.ground_speed, s.flight_path,
             s.pitch, s.alpha, s.mach, s.dynamic_pressure, s.throttle, f64::from(s.engines), s.thrust,
+            f64::NAN, f64::NAN, f64::NAN, f64::NAN,
+        ])
+    }
+
+    /// Only what review 2027-01-02-h lets the page show of the entry; the rest is NaN.
+    fn entry_fields(&self, entry: &EntryFlight) -> Result<[f64; SNAPSHOT_LEN - HEAD], InputError> {
+        let (s, none) = (entry.try_shown(self.t)?, f64::NAN);
+        let code = if entry.end().is_some_and(|(_, t)| self.t >= t) { ENTRY_ENDED } else { ENTRY_FLYING };
+        Ok([
+            f64::from(code), s.t, none, none, none, none, none, none, none, none, s.height, s.speed, none,
+            none, s.alpha, s.mach, none, none, none, none,
+            s.bank, s.distance, f64::from(u8::from(s.fix)), f64::from(entry.kept()),
         ])
     }
 }
@@ -135,7 +175,7 @@ fn js(e: InputError) -> JsError {
 impl Sim {
     #[wasm_bindgen(constructor)]
     pub fn new() -> Sim {
-        Sim { t: 0.0, steps: 0, config: CONFIG_V3, flight: None, ship: None }
+        Sim { t: 0.0, steps: 0, config: CONFIG_V3, flight: None, ship: None, entry: None }
     }
 
     /// `try_step` for the page; a failed step is thrown.
@@ -146,6 +186,25 @@ impl Sim {
     /// `try_load_ascent` for the page.
     pub fn load_ascent(&mut self, ship_dry_kg: Option<f64>, hold: bool) -> Result<(), JsError> {
         self.try_load_ascent(ship_dry_kg, hold).map_err(js)
+    }
+
+    /// `try_load_entry` for the page.
+    pub fn load_entry(&mut self) -> Result<(), JsError> {
+        self.try_load_entry().map_err(js)
+    }
+
+    /// Hash of every point of the entry flown so far; 0 without one.
+    pub fn entry_hash(&self) -> u64 {
+        self.entry.as_ref().map_or(0, EntryFlight::hash)
+    }
+
+    /// What the page must always show next to the entry, and what it explains with it.
+    pub fn entry_label() -> String {
+        mission::entry::LABEL.to_string()
+    }
+
+    pub fn entry_explanation() -> String {
+        mission::entry::EXPLANATION.to_string()
     }
 
     /// Lower and upper end of the possible Ship dry mass [kg] for one throttle
@@ -171,6 +230,7 @@ impl Sim {
             self.config = id;
             self.flight = None;
             self.ship = None;
+            self.entry = None;
             true
         } else {
             false
@@ -185,14 +245,18 @@ impl Sim {
         self.t
     }
 
-    /// Fill `out` with the current snapshot (see `SNAPSHOT_LEN`). Layout v4:
+    /// Fill `out` with the current snapshot (see `SNAPSHOT_LEN`). Layout v5:
     /// version, t, steps, config, then the flight: phase (0 = none loaded, the
     /// rest NaN), mission time [s], position and velocity in ECI [m, m/s],
     /// mass, propellant [kg] of the booster until hot staging and then of the
     /// Ship, height above the geoid [m],
     /// Earth-relative speed [m/s], flight-path angle, commanded pitch, angle of
     /// attack [rad], Mach number, dynamic pressure [Pa], throttle, running
-    /// engines, thrust [N].
+    /// engines, thrust [N]; then of the guided entry only (NaN in the ascent, as most
+    /// fields above are in the entry, whose mission time begins at the entry interface and
+    /// whose height is above the WGS84 ellipsoid): bank [rad], distance along the ground to
+    /// the landing point [m], 1 with and 0 without a fix, cycles flown with the command of
+    /// the one before because the guidance found none.
     pub fn snapshot_into(&self, out: &mut [f64]) -> Result<(), JsError> {
         self.try_snapshot_into(out).map_err(js)
     }

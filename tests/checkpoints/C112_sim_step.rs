@@ -17,7 +17,10 @@
 
 #[path = "../support/booster_stage.rs"]
 mod booster_stage;
+#[path = "../support/rust_tables.rs"]
+mod rust_tables;
 use booster_stage::*;
+use rust_tables::{grid, list, one};
 use starship_core::mission::ascent::Calls;
 use starship_core::mission::booster::{BoosterFlight, Phase};
 use starship_core::mission::programme::{LowSpeed, ThrottleLaw};
@@ -25,19 +28,6 @@ use starship_core::mission::v3::SHIP_DRY_MASS_RANGE;
 use starship_core::{Sim, CONFIG_BLOCK2, PHYSICS_DT, SNAPSHOT_LEN};
 
 const START: f64 = -60.0;
-
-fn list(name: &str, doc: &str, x: &[f64]) -> String {
-    format!("/// {doc}\npub const {name}: [f64; {}] = {x:?};\n", x.len())
-}
-
-fn grid<const N: usize>(name: &str, doc: &str, x: &[[f64; N]]) -> String {
-    let rows: String = x.iter().map(|r| format!("    {r:?},\n")).collect();
-    format!("/// {doc}\npub const {name}: [[f64; {N}]; {}] = [\n{rows}];\n", x.len())
-}
-
-fn one(name: &str, doc: &str, x: f64) -> String {
-    format!("/// {doc}\npub const {name}: f64 = {x:?};\n")
-}
 
 fn generated() -> String {
     let (a, p, f7) = (ascent(), parts(FLIGHT), flight7());
