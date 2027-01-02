@@ -17,7 +17,7 @@ import { initSync, Sim } from '../../web/src/wasm/pkg/starship_core.js';
 
 initSync({ module: readFileSync(fileURLToPath(new URL('../../web/src/wasm/pkg/starship_core_bg.wasm', import.meta.url))) });
 
-/** The blackout begins 33 s after the entry interface; at the entry's scale about 20 s later. */
+/** The blackout begins 33 s after the entry interface; flown in real time. */
 const TO_THE_BLACKOUT_MS = 90_000;
 const LOOKS_PER_SECOND = 100;
 const STEPS_PER_LOOK = 10;
@@ -55,7 +55,6 @@ test('C136 the page shows the entry of the core, with its label, and nothing bef
   await expect(page.getByTestId('entry-fix')).toHaveText('有定位', { timeout: 15_000 });
   await expect(page.getByTestId('scale-10')).toBeDisabled();
   await expect(page.getByTestId('scale-100')).toBeDisabled();
-  await page.getByTestId('scale-2').click();
   expect(await texts(ascent)).toEqual(new Set([NO_DATA]));
   // Both read in one go: the display changes ten times a second.
   const both = () => page.evaluate(() => ['entry-clock', 'entry-height'].map((id) => document.querySelector(`[data-testid="${id}"]`)!.textContent!));

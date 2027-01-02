@@ -60,9 +60,10 @@ export const MAX_TIME_SCALE = 100;
 export const MAX_FLIGHT_TIME_SCALE = 10;
 /**
  * The guided entry (C136) works out its next 2 s in the browser while it flies. This is
- * what the slowest browser keeps up with; the guidance is never made simpler for speed.
+ * what the slowest browser keeps up with (1.7 times real time in the slowest minute, on
+ * GitHub); the guidance is never made simpler for speed.
  */
-export const MAX_ENTRY_TIME_SCALE = 2;
+export const MAX_ENTRY_TIME_SCALE = 1;
 
 /**
  * Check a requested time scale (C93). Returns the scale, or an error text for

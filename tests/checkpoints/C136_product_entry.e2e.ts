@@ -16,6 +16,9 @@ const golden = readFileSync(fileURLToPath(new URL('../../data/reference/entry_ha
 /** One entry in the slowest browser. */
 const ENTRY_MS = 300_000;
 
+// One browser after the other: they would slow each other down.
+test.describe.configure({ mode: 'serial' });
+
 for (const [name, type] of [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]] as const) {
   test(`C136 the entry is the same in ${name} and fast enough`, async () => {
     test.setTimeout(ENTRY_MS);

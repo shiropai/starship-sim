@@ -7,7 +7,7 @@ import modelAdjustments from '../../data/reports/model_adjustments.json';
 import { CONFIGS, estimatedItems, missingItems, type ConfigId } from './config';
 import { EnginePanel, FlaggedList } from './engine-ui/EnginePanel';
 
-const SCALES = [1, 2, 10, 100] as const;
+const SCALES = [1, 10, 100] as const;
 /** Spec §8: HUD numbers change at 10 Hz. */
 const HUD_PERIOD_MS = 100;
 

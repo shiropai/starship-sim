@@ -157,7 +157,9 @@ fn c138_sim_flies_the_ship_to_cutoff() {
         assert!(s.state.r == direct.state.r && s.state.v == direct.state.v && s.state.m == direct.state.m && s.phase == direct.phase);
         if burning % 10_000 == 0 && !direct.finished() {
             let out = snapshot(&sim);
-            assert!(out.iter().all(|x| x.is_finite()), "{out:?}");
+            // the last four fields are of the entry only (C136)
+            let (flown, entry) = out.split_at(24);
+            assert!(flown.iter().all(|x| x.is_finite()) && entry.iter().all(|x| x.is_nan()), "{out:?}");
             assert_eq!([out[4], out[5], out[12], out[13], out[22], out[23]], [7.0, direct.time(), direct.state.m, direct.propellant(), 6.0, direct.plan().engines.thrust]);
         }
         burning += 1;

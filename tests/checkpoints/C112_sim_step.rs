@@ -115,7 +115,9 @@ fn c112_sim_step_flies_the_flight_from_the_data() {
             let f = sim.flight().unwrap();
             assert!(f.state.r == direct.state.r && f.state.v == direct.state.v && f.state.m == direct.state.m && f.phase == direct.phase, "T{:+.0} s", direct.time());
             let s = snapshot(&sim);
-            assert!(s.iter().all(|x| x.is_finite()));
+            // the last four fields are of the entry only (C136)
+            let (flown, entry) = s.split_at(24);
+            assert!(flown.iter().all(|x| x.is_finite()) && entry.iter().all(|x| x.is_nan()), "{s:?}");
             assert_eq!([s[4], s[5], s[6], s[12]], [f64::from(direct.phase.code()), direct.time(), direct.state.r.x, direct.state.m]);
         }
     }
