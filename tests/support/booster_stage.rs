@@ -6,7 +6,7 @@
 #[path = "flight_env.rs"]
 mod flight_env;
 #[allow(unused_imports)]
-pub use flight_env::{environment, parts, read, starbase, undulation};
+pub use flight_env::{environment, environment_to_1_hpa, parts, read, starbase, undulation};
 use serde_json::Value as Json;
 use serde_yaml::Value;
 use starship_core::aero::table::CoeffTable;

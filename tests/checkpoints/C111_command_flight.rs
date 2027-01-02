@@ -7,8 +7,8 @@
 //!  2. counterexamples: without the limits it does at the start of the turn; with the
 //!     limits on the start of the turn only it does later, where the command changes to
 //!     the direction of flight;
-//!  3. without the limits, and with the roll steered as it was before ruling 156, a flight
-//!     of stage 1 of run 53055817726 comes out as it did, bit
+//!  3. without the limits, with the roll steered as it was before ruling 156 and the winds
+//!     of before ruling 151 (0 above 1 hPa), a flight of stage 1 of run 53055817726 comes out as it did, bit
 //!     for bit (`the_rows_from_before_the_limits`, ignored: every row of a list of cases);
 //!  4. the turn that is solved with the limits meets the wanted path within 0.001 deg in
 //!     steps of the flight computer;
@@ -104,7 +104,7 @@ fn in_side_wind_the_command_never_jumps() {
 /// Base case 2 in the gust from 12 and from 13 km, run 53055817726.
 #[test]
 fn without_the_limits_a_flight_is_what_it_was() {
-    let free = Formal::try_with(Inputs::load().without_command_limits().with_the_middle_roll_inertia(), CHOSEN).unwrap();
+    let free = Formal::try_with(Inputs::load().without_command_limits().with_the_middle_roll_inertia(), CHOSEN).unwrap().with_winds_to_1_hpa();
     let old = [
         (12_000.0, [1272.2909816946842, 26.106310872391806, 0.8150335263009245, 204020.52915693822, 250290.3865398853, 0.008630643724945803]),
         (13_000.0, [1027.2889840597786, 20.745523817516048, 0.8151592228975338, 191554.3399913346, 250298.30282226973, 0.008633098467056528]),
@@ -167,7 +167,7 @@ fn the_rows_from_before_the_limits() {
         for part in bases.chunks(bases.len().div_ceil(8)) {
             let rows = &rows;
             s.spawn(move || {
-                let free = Formal::try_with(Inputs::load().without_command_limits().with_the_middle_roll_inertia(), CHOSEN).unwrap();
+                let free = Formal::try_with(Inputs::load().without_command_limits().with_the_middle_roll_inertia(), CHOSEN).unwrap().with_winds_to_1_hpa();
                 for base in part {
                     let old: Vec<&Value> = rows.iter().filter(|r| r["base"] == *base).collect();
                     let new = try_rows(&free, *base, &[WIND]).unwrap();

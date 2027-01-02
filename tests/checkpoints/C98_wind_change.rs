@@ -33,7 +33,7 @@ use ascent_formal_plan::Formal;
 use ascent_outcome::{aside, verdict, Outcome};
 use ascent_rows::{try_flown, Plan};
 use ascent_wind::Wind;
-use booster_stage::{ascent, engine_count, environment, main_cases, masses, pad2, parts, ship_dry_range, ship_start, FLIGHT};
+use booster_stage::{ascent, engine_count, environment, environment_to_1_hpa, main_cases, masses, pad2, ship_dry_range, ship_start, FLIGHT};
 use serde_json::{json, Value};
 use starship_core::env::flight::FlightEnvironment;
 use starship_core::mission::ascent::Ascent;
@@ -42,23 +42,11 @@ use starship_core::mission::booster::{BoosterFlight, Phase};
 use starship_core::mission::programme::Programme;
 
 const REPORT: &str = "data/reports/c98_wind_change.json";
-/// Points of a flight's wind up to 1 hPa: the 10 m wind and the 37 pressure levels.
-const UP_TO_1_HPA: usize = 38;
 const START: f64 = -60.0;
 const STEP: f64 = 0.01;
 /// The four paths of C111: bits 2 and 3 of a base case are thrust and Ship.
 const PATHS: [usize; 4] = [0, 4, 8, 12];
 const DAYS: [u32; 5] = [7, 9, 10, 12, 14];
-
-/// The air of a flight with the wind as it was, 0 above 1 hPa, and a geometric height [m]
-/// that is surely below that level.
-fn cut_off(flight: u32) -> (FlightEnvironment, f64) {
-    let p = parts(flight);
-    let wind = p.wind[..UP_TO_1_HPA].to_vec();
-    // the geometric height is larger than the geopotential one at this latitude
-    let joint = wind[UP_TO_1_HPA - 1].zh_m;
-    (FlightEnvironment::try_new(p.atmosphere, p.profile, wind, p.flag, p.undulation_m).unwrap(), joint)
-}
 
 fn round(x: f64, digits: i32) -> f64 {
     (x * 10f64.powi(digits)).round() / 10f64.powi(digits)
@@ -79,7 +67,7 @@ fn staged(f: &BoosterFlight) -> Value {
 }
 
 fn booster_row(name: &str, p: &Programme) -> Value {
-    let (air, joint) = cut_off(FLIGHT);
+    let (air, joint) = environment_to_1_hpa(FLIGHT);
     let (mut now, mut before) = (booster(environment(FLIGHT), p), booster(air, p));
     while !now.finished() {
         now.try_step().unwrap();
@@ -108,7 +96,7 @@ fn outcome(plan: &Formal, o: &Outcome) -> Value {
 }
 
 fn attitude_row(plan: &Formal, base: usize, day: u32) -> Value {
-    let (air, joint) = cut_off(day);
+    let (air, joint) = environment_to_1_hpa(day);
     let wind = Wind::Day(day);
     let now = plan.setup(base, wind, plan.airs().towards(wind, 0.0), Vec::new(), false);
     let before = Setup { ascent: Ascent::new(air, now.ascent.stage.clone(), now.ascent.liftoff_jd_ut1), ..now.clone() };
