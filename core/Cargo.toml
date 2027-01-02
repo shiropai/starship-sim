@@ -478,6 +478,82 @@ name = "C126_sun_sky"
 path = "../tests/checkpoints/C126_sun_sky.rs"
 
 [[test]]
+name = "C111_command_limit"
+path = "../tests/checkpoints/C111_command_limit.rs"
+
+[[test]]
+name = "C111_roll"
+path = "../tests/checkpoints/C111_roll.rs"
+
+[[test]]
+name = "C111_rate_limit"
+path = "../tests/checkpoints/C111_rate_limit.rs"
+
+[[test]]
+name = "C111_command_flight"
+path = "../tests/checkpoints/C111_command_flight.rs"
+
+[[test]]
+name = "C111_attitude_law"
+path = "../tests/checkpoints/C111_attitude_law.rs"
+
+[[test]]
+name = "C111_stack_aero"
+path = "../tests/checkpoints/C111_stack_aero.rs"
+
+[[test]]
+name = "C111_ascent_flight"
+path = "../tests/checkpoints/C111_ascent_flight.rs"
+
+[[test]]
+name = "C111_engine_swing"
+path = "../tests/checkpoints/C111_engine_swing.rs"
+
+[[test]]
+name = "C111_stage2"
+path = "../tests/checkpoints/C111_stage2.rs"
+
+[[test]]
+name = "C111_linear_model"
+path = "../tests/checkpoints/C111_linear_model.rs"
+
+[[test]]
+name = "C111_rigid_margins"
+path = "../tests/checkpoints/C111_rigid_margins.rs"
+
+[[test]]
+name = "C111_choose_gains"
+path = "../tests/checkpoints/C111_choose_gains.rs"
+
+[[test]]
+name = "C111_gains_run"
+path = "../tests/checkpoints/C111_gains_run.rs"
+
+[[test]]
+name = "C111_mass_flow"
+path = "../tests/checkpoints/C111_mass_flow.rs"
+
+[[test]]
+name = "C111_wind_and_turn"
+path = "../tests/checkpoints/C111_wind_and_turn.rs"
+
+[[test]]
+name = "C111_cases"
+path = "../tests/checkpoints/C111_cases.rs"
+
+[[test]]
+name = "C111_outcome"
+path = "../tests/checkpoints/C111_outcome.rs"
+
+[[test]]
+name = "C111_screen"
+path = "../tests/checkpoints/C111_screen.rs"
+
+[[test]]
+name = "C111_run"
+path = "../tests/checkpoints/C111_run.rs"
+
+[[test]]
 name = "C106_variable_mass"
 path = "../tests/checkpoints/C106_variable_mass.rs"
 
