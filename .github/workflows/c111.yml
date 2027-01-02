@@ -3,8 +3,9 @@
 # passed CI: the gate (docs/decisions/0010-automatic-checks.md) stops everything else
 # otherwise. One run does both stages, so that they are of one commit:
 #   fly, join, check, draws, held        stage 1 and what follows it
-#   release                              fails until the supervisor has reviewed stage 1 and
-#                                        written the release; then "Re-run failed jobs" goes on
+#   release                              red, with the message 等審查, until the supervisor has
+#                                        reviewed stage 1 and written the release; then
+#                                        "Re-run failed jobs" goes on from there
 #   fly_two, join_two, checks_two        stage 2 and its checks
 # A step that finds a flight that has to pass and did not ends the run there
 # (tools/c111_verdict.mjs); what was found is kept. The results are artifacts that anyone can
@@ -66,7 +67,7 @@ jobs:
       - &rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
       - &node
         uses: actions/setup-node@v4
         with:
@@ -135,7 +136,9 @@ jobs:
           path: ${{ runner.temp }}/check.json
           if-no-files-found: error
           retention-days: 90
-      - run: node tools/c111_verdict.mjs gains "$C111_PLAN" "$RUNNER_TEMP/check.json"
+      - &judge_gains
+        name: May the next step start?
+        run: node tools/c111_verdict.mjs gains "$C111_PLAN" "$RUNNER_TEMP/check.json"
 
   # Gusts that were not chosen on the day of Flight 7, the near misses, and the worst
   # flights in finer steps and with the finer mass table (ruling 111).
@@ -189,14 +192,32 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-  # Stage 2 waits here for the review of stage 1 (ruling 157, sections 1 and 4).
+  # Stage 2 waits here for the review of stage 1 (ruling 157, sections 1, 4 and 7). The
+  # verdicts are made again from the files that were kept; the last step alone waits.
   release:
     needs: held
+    name: release of stage 2 (waits for the review)
     runs-on: ubuntu-24.04
     steps:
       - *checkout
       - *node
-      - run: node tools/c111_release.mjs "$C111_PLAN" "$C111_COMMIT" "$RUNNER_TEMP/release.txt"
+      - uses: actions/download-artifact@v4
+        with:
+          name: c111-not-reviewed-not-validated
+          path: ${{ runner.temp }}/joined
+      - uses: actions/download-artifact@v4
+        with:
+          name: c111-check-not-reviewed
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: c111-draws-not-reviewed
+          path: ${{ runner.temp }}
+      - *judge_rows
+      - *judge_gains
+      - *judge_draws
+      - name: 等審查 (the line of the release)
+        run: node tools/c111_release.mjs "$C111_PLAN" "$C111_COMMIT" "$RUNNER_TEMP/release.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: c111-release

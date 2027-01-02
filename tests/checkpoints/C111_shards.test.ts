@@ -19,6 +19,8 @@ import { FLAG, INPUTS, joinDirectory, joinShares, seal, sha256 } from '../../too
 // @ts-expect-error plain JavaScript tool
 import { releaseOf } from '../../tools/c111_release.mjs';
 // @ts-expect-error plain JavaScript tool
+import { approvals } from '../../tools/guard/lib.mjs';
+// @ts-expect-error plain JavaScript tool
 import { CHECKED_FLIGHTS, ofDraws, ofGains, ofRows } from '../../tools/c111_verdict.mjs';
 
 const COMMIT = 'a'.repeat(40);
@@ -125,6 +127,11 @@ describe('C111 shares', () => {
     expect(flow.env.C111_SHARES_TWO).toBe(80);
     const steps = (name: string): any[] => flow.jobs[name].steps;
     for (const name of order.slice(1)) for (const s of steps(name)) expect([s.if, s['continue-on-error']]).toEqual([undefined, undefined]);
+    // the verdicts again, then the line; what stage 2 needs is kept as long as a review may take
+    expect(steps('release').slice(-5, -1).map((s) => s.run?.split(' ')[2])).toEqual(['rows', 'gains', 'draws', '"$C111_PLAN"']);
+    for (const s of Object.values<any>(flow.jobs).flatMap((j) => j.steps ?? [])) {
+      if (s.uses?.startsWith('actions/upload-artifact') && !s.with.name.includes('share')) expect(s.with['retention-days'], s.with.name).toBe(90);
+    }
     // what was found is kept before the verdict can end the job
     for (const name of ['join', 'check', 'draws', 'join_two', 'checks_two']) {
       expect(steps(name).at(-1).run, name).toContain('node tools/c111_verdict.mjs');
@@ -135,21 +142,37 @@ describe('C111 shares', () => {
   it('uses one compiler and one system for every step and for the margins', () => {
     const version = (text: string) => Object.values<any>(parse(text).jobs).filter((j) => j.steps).flatMap((j) => [['system', j['runs-on']], ...j.steps.filter((s: any) => s.uses?.startsWith('dtolnay/')).map((s: any) => ['compiler', s.with?.toolchain])]);
     const all = ['c111', 'c111_margins'].flatMap((f) => version(readFileSync(`.github/workflows/${f}.yml`, 'utf8')));
-    expect(new Set(all.map((v) => v.join(' ')))).toEqual(new Set(['system ubuntu-24.04', 'compiler 1.100.1']));
+    expect(new Set(all.map((v) => v.join(' ')))).toEqual(new Set(['system ubuntu-24.04', 'compiler 1.101.0']));
   });
 });
 
 describe('C111 release of stage 2', () => {
   it('needs the line with exactly this commit', () => {
-    const line = `第二階段放行：${COMMIT}\n`;
-    expect(releaseOf('formal', COMMIT, [{ sha: 'b'.repeat(40) }, { sha: COMMIT }], 1)).toBe(line);
-    expect(() => releaseOf('formal', COMMIT, [], 2)).toThrow('is not released');
-    expect(() => releaseOf('formal', COMMIT, [{ sha: 'b'.repeat(40) }], 2)).toThrow('is not released');
-    expect(() => releaseOf('formal', 'main', [{ sha: 'main' }], 2)).toThrow('full commit id');
-    expect(() => releaseOf('other', COMMIT, [{ sha: COMMIT }], 2)).toThrow('unknown plan');
-    // a rehearsal waits once, as the formal run does
-    expect(() => releaseOf('made-up', COMMIT, [], 1)).toThrow('run the failed jobs again');
-    expect(releaseOf('made-up', COMMIT, [], 2)).not.toContain('第二階段放行');
+    const all = { 第二階段放行: [{ sha: 'b'.repeat(40) }, { sha: COMMIT }], 假箭身第二階段放行: [{ sha: COMMIT }] };
+    const ask = (plan: string, approved: Record<string, { sha: string }[]>, commit = COMMIT) => releaseOf(plan, commit, (word: string) => approved[word] ?? []);
+    expect(ask('formal', all)).toBe(`第二階段放行：${COMMIT}\n`);
+    expect(ask('made-up', all)).toBe(`假箭身第二階段放行：${COMMIT}\n`);
+    expect(ask('formal', {})).toBeNull();
+    expect(ask('formal', { 第二階段放行: [{ sha: 'b'.repeat(40) }] })).toBeNull();
+    // neither takes the line of the other
+    expect(ask('formal', { 假箭身第二階段放行: [{ sha: COMMIT }] })).toBeNull();
+    expect(ask('made-up', { 第二階段放行: [{ sha: COMMIT }] })).toBeNull();
+    expect(() => ask('formal', all, 'main')).toThrow('full commit id');
+    expect(() => ask('other', all)).toThrow('unknown plan');
+  });
+
+  it('finds the lines of a review, each only for its own words', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'c111-'));
+    const git = (...args: string[]) => spawnSync('git', args, { cwd: folder, encoding: 'utf8' });
+    git('init', '-q');
+    mkdirSync(join(folder, 'docs/reviews'), { recursive: true });
+    writeFileSync(join(folder, 'docs/reviews/r.md'), `# r\n假箭身第二階段放行：${COMMIT}\nnot yet: 第二階段放行：${COMMIT}\n`);
+    git('add', '.');
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'r');
+    git('update-ref', 'refs/remotes/origin/claude/review', 'HEAD');
+    const ask = (plan: string) => releaseOf(plan, COMMIT, (word: string) => approvals(folder, 'HEAD', word));
+    expect([ask('formal'), ask('made-up')]).toEqual([null, `假箭身第二階段放行：${COMMIT}\n`]);
+    rmSync(folder, { recursive: true });
   });
 });
 
@@ -164,7 +187,8 @@ describe('C111 verdict between the steps', () => {
     expect(rows(1, 'formal', row(), row(fails)).stop).toEqual(['1 flights did not pass']);
     expect(rows(2, 'formal', row(fails)).stop).toEqual(['1 flights did not pass']);
     for (const s of steep) expect(rows(1, 'formal', row(s)).stop).toHaveLength(1);
-    expect(rows(2, 'formal', row(steep[0]))).toMatchObject({ too_steep: { count: 1 }, stop: [] });
+    expect(rows(2, 'formal', row(steep[0]))).toMatchObject({ too_steep: { count: 1 }, owed: ['linear margins at the angles of too_steep'], stop: [] });
+    expect(rows(2, 'formal', row()).owed).toEqual([]);
     expect(rows(1, 'made-up', row(fails))).toMatchObject({ judged: false, not_passed: { count: 1 }, stop: [] });
     expect(() => rows(1, 'formal')).toThrow('no flights');
     expect(() => rows(1, 'formal', row({ roll_at_rate_limit_s: undefined }))).toThrow('ruling 156');

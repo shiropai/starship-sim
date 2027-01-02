@@ -42,12 +42,14 @@ export function ofRows(lines) {
   }
   if (head === null || found.flights === 0) throw new Error('no flights');
   const made = head.plan === MADE_UP;
-  // in stage 2 the angles are only listed: ruling 157, section 5, does not stop there
+  // stage 2 goes on, but passes only when the margins at those angles are looked at and hold
+  // (ruling 157, section 7)
   const stop = made ? [] : [
     ...(found.not_passed.count ? [`${found.not_passed.count} flights did not pass`] : []),
     ...(head.stage === 1 && found.too_steep.count ? [`${found.too_steep.count} flights are steeper than the linear margins were looked at`] : []),
   ];
-  return { plan: head.plan, stage: head.stage, commit: head.commit, judged: !made, ...found, stop };
+  const owed = !made && head.stage !== 1 && found.too_steep.count > 0 ? ['linear margins at the angles of too_steep'] : [];
+  return { plan: head.plan, stage: head.stage, commit: head.commit, judged: !made, ...found, owed, stop };
 }
 
 export function ofGains(plan, flights) {
@@ -79,7 +81,11 @@ function main([what, ...rest]) {
   if (!found) throw new Error('rows, gains or draws');
   const verdict = found();
   console.log(JSON.stringify(verdict, null, 2));
-  if (verdict.stop.length) throw new Error(`STOP: ${verdict.stop.join('; ')}`);
+  for (const what of verdict.owed ?? []) console.log(`::warning title=還要補算::${what}`);
+  if (verdict.stop.length) {
+    console.log(`::error title=沒有過，停::${verdict.stop.join('; ')}`);
+    process.exit(1);
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));
