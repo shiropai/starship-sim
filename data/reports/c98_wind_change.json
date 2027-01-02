@@ -1,0 +1,658 @@
+{
+  "flag": "未審查、未驗證 (not reviewed, not validated)",
+  "flights": [
+    {
+      "before": {
+        "flight_path_deg": 34.554,
+        "ground_speed_m_s": 1180.79,
+        "height_m": 58155.2,
+        "propellant_left_kg": 727414.0,
+        "ship_cutoff_mass_kg": 264120.0,
+        "t_s": 141.18
+      },
+      "day": 13,
+      "flight": "C112, hold, linear",
+      "now": {
+        "flight_path_deg": 34.554,
+        "ground_speed_m_s": 1180.79,
+        "height_m": 58155.2,
+        "propellant_left_kg": 727413.0,
+        "ship_cutoff_mass_kg": 264120.0,
+        "t_s": 141.18
+      },
+      "place_changes_by_m": 0.0,
+      "velocity_changes_by_m_s": 0.0
+    },
+    {
+      "before": {
+        "flight_path_deg": 36.953,
+        "ground_speed_m_s": 1179.15,
+        "height_m": 63773.0,
+        "propellant_left_kg": 649001.0,
+        "ship_cutoff_mass_kg": 266137.0,
+        "t_s": 146.42
+      },
+      "day": 13,
+      "flight": "C112, hold, vertical",
+      "now": {
+        "flight_path_deg": 36.953,
+        "ground_speed_m_s": 1179.15,
+        "height_m": 63773.0,
+        "propellant_left_kg": 649000.0,
+        "ship_cutoff_mass_kg": 266137.0,
+        "t_s": 146.42
+      },
+      "place_changes_by_m": 0.0,
+      "velocity_changes_by_m_s": 0.0
+    },
+    {
+      "before": {
+        "flight_path_deg": 40.969,
+        "ground_speed_m_s": 1174.1,
+        "height_m": 46536.2,
+        "propellant_left_kg": 855117.0,
+        "ship_cutoff_mass_kg": 261372.0,
+        "t_s": 118.52
+      },
+      "day": 13,
+      "flight": "C112, full, linear",
+      "now": {
+        "flight_path_deg": 40.969,
+        "ground_speed_m_s": 1174.1,
+        "height_m": 46536.2,
+        "propellant_left_kg": 855117.0,
+        "ship_cutoff_mass_kg": 261372.0,
+        "t_s": 118.52
+      },
+      "place_changes_by_m": 0.0,
+      "velocity_changes_by_m_s": 0.0
+    },
+    {
+      "before": {
+        "flight_path_deg": 44.015,
+        "ground_speed_m_s": 1171.84,
+        "height_m": 49817.2,
+        "propellant_left_kg": 796119.0,
+        "ship_cutoff_mass_kg": 261669.0,
+        "t_s": 120.89
+      },
+      "day": 13,
+      "flight": "C112, full, vertical",
+      "now": {
+        "flight_path_deg": 44.015,
+        "ground_speed_m_s": 1171.84,
+        "height_m": 49817.2,
+        "propellant_left_kg": 796119.0,
+        "ship_cutoff_mass_kg": 261669.0,
+        "t_s": 120.89
+      },
+      "place_changes_by_m": 0.0,
+      "velocity_changes_by_m_s": 0.0
+    },
+    {
+      "aside_by_m": 0.39,
+      "aside_speed_changes_by_m_s": 0.022,
+      "before": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2146,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 187999.0,
+        "last_error_deg": 0.4003,
+        "last_rate_deg_s": 0.2911,
+        "ship_mass_kg": 240708.0,
+        "trim_share": 0.1133,
+        "verdict": "Passed"
+      },
+      "day": 7,
+      "flight": "C111, case 0",
+      "now": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2146,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 187999.0,
+        "last_error_deg": 0.4003,
+        "last_rate_deg_s": 0.2911,
+        "ship_mass_kg": 240709.0,
+        "trim_share": 0.1133,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.44,
+      "aside_speed_changes_by_m_s": 0.019,
+      "before": {
+        "at_rate_limit_s": 0.06,
+        "deflection_share": 0.2571,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 143819.0,
+        "last_error_deg": 0.2647,
+        "last_rate_deg_s": 0.175,
+        "ship_mass_kg": 232149.0,
+        "trim_share": 0.095,
+        "verdict": "Passed"
+      },
+      "day": 9,
+      "flight": "C111, case 0",
+      "now": {
+        "at_rate_limit_s": 0.06,
+        "deflection_share": 0.2571,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 143819.0,
+        "last_error_deg": 0.2647,
+        "last_rate_deg_s": 0.175,
+        "ship_mass_kg": 232148.0,
+        "trim_share": 0.095,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.1,
+      "aside_speed_changes_by_m_s": 0.004,
+      "before": {
+        "at_rate_limit_s": 0.04,
+        "deflection_share": 0.2526,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 34174.0,
+        "last_error_deg": 0.2699,
+        "last_rate_deg_s": 0.1801,
+        "ship_mass_kg": 232848.0,
+        "trim_share": 0.1,
+        "verdict": "Passed"
+      },
+      "day": 10,
+      "flight": "C111, case 0",
+      "now": {
+        "at_rate_limit_s": 0.04,
+        "deflection_share": 0.2526,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 34174.0,
+        "last_error_deg": 0.2699,
+        "last_rate_deg_s": 0.1801,
+        "ship_mass_kg": 232848.0,
+        "trim_share": 0.1,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.34,
+      "aside_speed_changes_by_m_s": 0.017,
+      "before": {
+        "at_rate_limit_s": 0.0,
+        "deflection_share": 0.2393,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 169134.0,
+        "last_error_deg": 0.3412,
+        "last_rate_deg_s": 0.2401,
+        "ship_mass_kg": 239974.0,
+        "trim_share": 0.0962,
+        "verdict": "Passed"
+      },
+      "day": 12,
+      "flight": "C111, case 0",
+      "now": {
+        "at_rate_limit_s": 0.0,
+        "deflection_share": 0.2393,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 169134.0,
+        "last_error_deg": 0.3412,
+        "last_rate_deg_s": 0.2401,
+        "ship_mass_kg": 239973.0,
+        "trim_share": 0.0962,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.17,
+      "aside_speed_changes_by_m_s": 0.008,
+      "before": {
+        "at_rate_limit_s": 0.0,
+        "deflection_share": 0.2354,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 130774.0,
+        "last_error_deg": 0.3252,
+        "last_rate_deg_s": 0.2275,
+        "ship_mass_kg": 238728.0,
+        "trim_share": 0.0957,
+        "verdict": "Passed"
+      },
+      "day": 14,
+      "flight": "C111, case 0",
+      "now": {
+        "at_rate_limit_s": 0.0,
+        "deflection_share": 0.2354,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 130774.0,
+        "last_error_deg": 0.3252,
+        "last_rate_deg_s": 0.2275,
+        "ship_mass_kg": 238728.0,
+        "trim_share": 0.0957,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.0,
+      "aside_speed_changes_by_m_s": 0.002,
+      "before": {
+        "at_rate_limit_s": 0.2,
+        "deflection_share": 0.2146,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 183738.0,
+        "last_error_deg": 0.4003,
+        "last_rate_deg_s": 0.288,
+        "ship_mass_kg": 240474.0,
+        "trim_share": 0.0979,
+        "verdict": "Passed"
+      },
+      "day": 7,
+      "flight": "C111, case 4",
+      "now": {
+        "at_rate_limit_s": 0.2,
+        "deflection_share": 0.2146,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 183738.0,
+        "last_error_deg": 0.3999,
+        "last_rate_deg_s": 0.2885,
+        "ship_mass_kg": 240474.0,
+        "trim_share": 0.0979,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.01,
+      "aside_speed_changes_by_m_s": 0.006,
+      "before": {
+        "at_rate_limit_s": 0.18,
+        "deflection_share": 0.2571,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 140844.0,
+        "last_error_deg": 0.3292,
+        "last_rate_deg_s": 0.2245,
+        "ship_mass_kg": 235434.0,
+        "trim_share": 0.0964,
+        "verdict": "Passed"
+      },
+      "day": 9,
+      "flight": "C111, case 4",
+      "now": {
+        "at_rate_limit_s": 0.18,
+        "deflection_share": 0.2571,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 140844.0,
+        "last_error_deg": 0.3298,
+        "last_rate_deg_s": 0.2244,
+        "ship_mass_kg": 235434.0,
+        "trim_share": 0.0964,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.0,
+      "aside_speed_changes_by_m_s": 0.002,
+      "before": {
+        "at_rate_limit_s": 0.18,
+        "deflection_share": 0.2526,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 41530.0,
+        "last_error_deg": 0.3323,
+        "last_rate_deg_s": 0.2273,
+        "ship_mass_kg": 235933.0,
+        "trim_share": 0.1014,
+        "verdict": "Passed"
+      },
+      "day": 10,
+      "flight": "C111, case 4",
+      "now": {
+        "at_rate_limit_s": 0.18,
+        "deflection_share": 0.2526,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 41530.0,
+        "last_error_deg": 0.3323,
+        "last_rate_deg_s": 0.2273,
+        "ship_mass_kg": 235933.0,
+        "trim_share": 0.1014,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.0,
+      "aside_speed_changes_by_m_s": 0.003,
+      "before": {
+        "at_rate_limit_s": 0.1,
+        "deflection_share": 0.2393,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 162676.0,
+        "last_error_deg": 0.3677,
+        "last_rate_deg_s": 0.2581,
+        "ship_mass_kg": 239652.0,
+        "trim_share": 0.0973,
+        "verdict": "Passed"
+      },
+      "day": 12,
+      "flight": "C111, case 4",
+      "now": {
+        "at_rate_limit_s": 0.1,
+        "deflection_share": 0.2393,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 162676.0,
+        "last_error_deg": 0.3681,
+        "last_rate_deg_s": 0.258,
+        "ship_mass_kg": 239652.0,
+        "trim_share": 0.0973,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.0,
+      "aside_speed_changes_by_m_s": 0.002,
+      "before": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2354,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 132806.0,
+        "last_error_deg": 0.3606,
+        "last_rate_deg_s": 0.2522,
+        "ship_mass_kg": 239092.0,
+        "trim_share": 0.0969,
+        "verdict": "Passed"
+      },
+      "day": 14,
+      "flight": "C111, case 4",
+      "now": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2354,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 132806.0,
+        "last_error_deg": 0.3604,
+        "last_rate_deg_s": 0.2523,
+        "ship_mass_kg": 239092.0,
+        "trim_share": 0.0969,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.41,
+      "aside_speed_changes_by_m_s": 0.022,
+      "before": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2137,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 191881.0,
+        "last_error_deg": 0.3762,
+        "last_rate_deg_s": 0.2808,
+        "ship_mass_kg": 227902.0,
+        "trim_share": 0.1096,
+        "verdict": "Passed"
+      },
+      "day": 7,
+      "flight": "C111, case 8",
+      "now": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2137,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 191881.0,
+        "last_error_deg": 0.3762,
+        "last_rate_deg_s": 0.2808,
+        "ship_mass_kg": 227903.0,
+        "trim_share": 0.1096,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.42,
+      "aside_speed_changes_by_m_s": 0.016,
+      "before": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2555,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 146524.0,
+        "last_error_deg": 0.1093,
+        "last_rate_deg_s": 0.0626,
+        "ship_mass_kg": 214119.0,
+        "trim_share": 0.0943,
+        "verdict": "Passed"
+      },
+      "day": 9,
+      "flight": "C111, case 8",
+      "now": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2555,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 146524.0,
+        "last_error_deg": 0.1093,
+        "last_rate_deg_s": 0.0626,
+        "ship_mass_kg": 214118.0,
+        "trim_share": 0.0943,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.1,
+      "aside_speed_changes_by_m_s": 0.004,
+      "before": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2515,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 28356.0,
+        "last_error_deg": 0.1201,
+        "last_rate_deg_s": 0.075,
+        "ship_mass_kg": 214761.0,
+        "trim_share": 0.0983,
+        "verdict": "Passed"
+      },
+      "day": 10,
+      "flight": "C111, case 8",
+      "now": {
+        "at_rate_limit_s": 0.08,
+        "deflection_share": 0.2515,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 28356.0,
+        "last_error_deg": 0.1201,
+        "last_rate_deg_s": 0.075,
+        "ship_mass_kg": 214761.0,
+        "trim_share": 0.0983,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.35,
+      "aside_speed_changes_by_m_s": 0.015,
+      "before": {
+        "at_rate_limit_s": 0.0,
+        "deflection_share": 0.2382,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 172243.0,
+        "last_error_deg": 0.2535,
+        "last_rate_deg_s": 0.1839,
+        "ship_mass_kg": 225690.0,
+        "trim_share": 0.0955,
+        "verdict": "Passed"
+      },
+      "day": 12,
+      "flight": "C111, case 8",
+      "now": {
+        "at_rate_limit_s": 0.0,
+        "deflection_share": 0.2382,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 172243.0,
+        "last_error_deg": 0.2535,
+        "last_rate_deg_s": 0.1839,
+        "ship_mass_kg": 225690.0,
+        "trim_share": 0.0955,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.17,
+      "aside_speed_changes_by_m_s": 0.007,
+      "before": {
+        "at_rate_limit_s": 0.0,
+        "deflection_share": 0.2349,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 130485.0,
+        "last_error_deg": 0.2281,
+        "last_rate_deg_s": 0.1646,
+        "ship_mass_kg": 223955.0,
+        "trim_share": 0.095,
+        "verdict": "Passed"
+      },
+      "day": 14,
+      "flight": "C111, case 8",
+      "now": {
+        "at_rate_limit_s": 0.0,
+        "deflection_share": 0.2349,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 130485.0,
+        "last_error_deg": 0.2281,
+        "last_rate_deg_s": 0.1646,
+        "ship_mass_kg": 223956.0,
+        "trim_share": 0.095,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.03,
+      "aside_speed_changes_by_m_s": 0.01,
+      "before": {
+        "at_rate_limit_s": 0.2,
+        "deflection_share": 0.2137,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 189466.0,
+        "last_error_deg": 0.3508,
+        "last_rate_deg_s": 0.2575,
+        "ship_mass_kg": 230540.0,
+        "trim_share": 0.1059,
+        "verdict": "Passed"
+      },
+      "day": 7,
+      "flight": "C111, case 12",
+      "now": {
+        "at_rate_limit_s": 0.2,
+        "deflection_share": 0.2137,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 189466.0,
+        "last_error_deg": 0.3504,
+        "last_rate_deg_s": 0.2575,
+        "ship_mass_kg": 230540.0,
+        "trim_share": 0.1059,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.07,
+      "aside_speed_changes_by_m_s": 0.013,
+      "before": {
+        "at_rate_limit_s": 0.2,
+        "deflection_share": 0.2555,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 144738.0,
+        "last_error_deg": 0.1731,
+        "last_rate_deg_s": 0.1108,
+        "ship_mass_kg": 220017.0,
+        "trim_share": 0.0947,
+        "verdict": "Passed"
+      },
+      "day": 9,
+      "flight": "C111, case 12",
+      "now": {
+        "at_rate_limit_s": 0.2,
+        "deflection_share": 0.2555,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 144738.0,
+        "last_error_deg": 0.1735,
+        "last_rate_deg_s": 0.1108,
+        "ship_mass_kg": 220017.0,
+        "trim_share": 0.0947,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.02,
+      "aside_speed_changes_by_m_s": 0.003,
+      "before": {
+        "at_rate_limit_s": 0.2,
+        "deflection_share": 0.2515,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 31883.0,
+        "last_error_deg": 0.1817,
+        "last_rate_deg_s": 0.1187,
+        "ship_mass_kg": 220863.0,
+        "trim_share": 0.0985,
+        "verdict": "Passed"
+      },
+      "day": 10,
+      "flight": "C111, case 12",
+      "now": {
+        "at_rate_limit_s": 0.2,
+        "deflection_share": 0.2515,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 31883.0,
+        "last_error_deg": 0.1818,
+        "last_rate_deg_s": 0.1187,
+        "ship_mass_kg": 220863.0,
+        "trim_share": 0.0985,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.04,
+      "aside_speed_changes_by_m_s": 0.009,
+      "before": {
+        "at_rate_limit_s": 0.1,
+        "deflection_share": 0.2382,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 168754.0,
+        "last_error_deg": 0.2678,
+        "last_rate_deg_s": 0.1898,
+        "ship_mass_kg": 228430.0,
+        "trim_share": 0.0957,
+        "verdict": "Passed"
+      },
+      "day": 12,
+      "flight": "C111, case 12",
+      "now": {
+        "at_rate_limit_s": 0.12,
+        "deflection_share": 0.2382,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 168754.0,
+        "last_error_deg": 0.2681,
+        "last_rate_deg_s": 0.1898,
+        "ship_mass_kg": 228429.0,
+        "trim_share": 0.0957,
+        "verdict": "Passed"
+      }
+    },
+    {
+      "aside_by_m": 0.03,
+      "aside_speed_changes_by_m_s": 0.006,
+      "before": {
+        "at_rate_limit_s": 0.12,
+        "deflection_share": 0.2349,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 131198.0,
+        "last_error_deg": 0.2519,
+        "last_rate_deg_s": 0.1771,
+        "ship_mass_kg": 227536.0,
+        "trim_share": 0.0953,
+        "verdict": "Passed"
+      },
+      "day": 14,
+      "flight": "C111, case 12",
+      "now": {
+        "at_rate_limit_s": 0.12,
+        "deflection_share": 0.2349,
+        "largest_alpha_deg": 90.0,
+        "largest_q_alpha_pa_deg": 131198.0,
+        "last_error_deg": 0.2518,
+        "last_rate_deg_s": 0.1771,
+        "ship_mass_kg": 227536.0,
+        "trim_share": 0.0953,
+        "verdict": "Passed"
+      }
+    }
+  ],
+  "note": "Flights at hot staging with the mean wind 0 above 1 hPa (before) and with the ERA5 model levels to about 77 km (now), ruling 151. Below 1 hPa both are the same, bit for bit. C111 without gusts, on the days of Flights 7, 9, 10, 12 and 14. Nothing is required of the differences.",
+  "provenance": {
+    "generator": "tests/checkpoints/C98_wind_change.rs",
+    "kind": "generated"
+  }
+}

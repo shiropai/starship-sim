@@ -71,6 +71,11 @@ impl Formal {
         Ok(Self { inputs, cases, law, airs: Airs::load(DAY, &DAYS, azimuth(&pad2())), turns })
     }
 
+    /// The same in the winds of the days as they were before ruling 151.
+    pub fn with_winds_to_1_hpa(self) -> Self {
+        Self { airs: self.airs.to_1_hpa(), ..self }
+    }
+
     /// The same with other limiters or actuators of the engines. The turn is not solved
     /// again: it is a path of a point, without them.
     pub fn with_engines(&self, inputs: Inputs) -> Self {

@@ -63,7 +63,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 304,
       "hot_staging": {
-        "dynamic_pressure_pa": 292.0,
+        "dynamic_pressure_pa": 302.0,
         "ground_speed_mps": 1181.3,
         "height_m": 58120.0,
         "t_plus_s": 137.1
@@ -103,7 +103,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 327,
       "hot_staging": {
-        "dynamic_pressure_pa": 291.0,
+        "dynamic_pressure_pa": 302.0,
         "ground_speed_mps": 1181.0,
         "height_m": 58140.0,
         "t_plus_s": 138.8
@@ -143,7 +143,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 291.0,
+        "dynamic_pressure_pa": 301.0,
         "ground_speed_mps": 1180.7,
         "height_m": 58150.0,
         "t_plus_s": 141.1
@@ -183,7 +183,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 304,
       "hot_staging": {
-        "dynamic_pressure_pa": 148.0,
+        "dynamic_pressure_pa": 153.0,
         "ground_speed_mps": 1179.7,
         "height_m": 63360.0,
         "t_plus_s": 142.0
@@ -223,7 +223,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 327,
       "hot_staging": {
-        "dynamic_pressure_pa": 145.0,
+        "dynamic_pressure_pa": 150.0,
         "ground_speed_mps": 1179.4,
         "height_m": 63530.0,
         "t_plus_s": 143.9
@@ -263,7 +263,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 140.0,
+        "dynamic_pressure_pa": 145.0,
         "ground_speed_mps": 1179.2,
         "height_m": 63770.0,
         "t_plus_s": 146.4
@@ -463,7 +463,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 328,
       "hot_staging": {
-        "dynamic_pressure_pa": 901.0,
+        "dynamic_pressure_pa": 940.0,
         "ground_speed_mps": 1171.7,
         "height_m": 48890.0,
         "t_plus_s": 116.9
@@ -503,7 +503,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 809.0,
+        "dynamic_pressure_pa": 846.0,
         "ground_speed_mps": 1171.7,
         "height_m": 49750.0,
         "t_plus_s": 120.6
@@ -543,7 +543,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 304,
       "hot_staging": {
-        "dynamic_pressure_pa": 213.0,
+        "dynamic_pressure_pa": 219.0,
         "ground_speed_mps": 1180.1,
         "height_m": 60600.0,
         "t_plus_s": 138.9
@@ -583,7 +583,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 327,
       "hot_staging": {
-        "dynamic_pressure_pa": 211.0,
+        "dynamic_pressure_pa": 218.0,
         "ground_speed_mps": 1179.9,
         "height_m": 60660.0,
         "t_plus_s": 140.7
@@ -623,7 +623,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 209.0,
+        "dynamic_pressure_pa": 216.0,
         "ground_speed_mps": 1179.7,
         "height_m": 60720.0,
         "t_plus_s": 143.0
@@ -663,7 +663,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 305,
       "hot_staging": {
-        "dynamic_pressure_pa": 399.0,
+        "dynamic_pressure_pa": 413.0,
         "ground_speed_mps": 1182.4,
         "height_m": 55640.0,
         "t_plus_s": 135.2
@@ -703,7 +703,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 328,
       "hot_staging": {
-        "dynamic_pressure_pa": 399.0,
+        "dynamic_pressure_pa": 414.0,
         "ground_speed_mps": 1182.2,
         "height_m": 55630.0,
         "t_plus_s": 137.0
@@ -743,7 +743,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 400.0,
+        "dynamic_pressure_pa": 414.0,
         "ground_speed_mps": 1182.0,
         "height_m": 55610.0,
         "t_plus_s": 139.2
@@ -783,7 +783,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 303,
       "hot_staging": {
-        "dynamic_pressure_pa": 232.0,
+        "dynamic_pressure_pa": 239.0,
         "ground_speed_mps": 1222.7,
         "height_m": 60470.0,
         "t_plus_s": 140.2
@@ -823,7 +823,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 326,
       "hot_staging": {
-        "dynamic_pressure_pa": 232.0,
+        "dynamic_pressure_pa": 239.0,
         "ground_speed_mps": 1222.4,
         "height_m": 60480.0,
         "t_plus_s": 142.0
@@ -863,7 +863,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 232.0,
+        "dynamic_pressure_pa": 238.0,
         "ground_speed_mps": 1222.1,
         "height_m": 60490.0,
         "t_plus_s": 144.4
@@ -903,7 +903,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": 0.0,
       "guidance_solutions": 304,
       "hot_staging": {
-        "dynamic_pressure_pa": 292.0,
+        "dynamic_pressure_pa": 302.0,
         "ground_speed_mps": 1181.3,
         "height_m": 58120.0,
         "t_plus_s": 137.1
@@ -943,7 +943,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": 0.0,
       "guidance_solutions": 327,
       "hot_staging": {
-        "dynamic_pressure_pa": 291.0,
+        "dynamic_pressure_pa": 302.0,
         "ground_speed_mps": 1181.0,
         "height_m": 58140.0,
         "t_plus_s": 138.8
@@ -983,7 +983,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": 0.0,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 291.0,
+        "dynamic_pressure_pa": 301.0,
         "ground_speed_mps": 1180.7,
         "height_m": 58150.0,
         "t_plus_s": 141.1
@@ -1015,7 +1015,7 @@
         "burn_s": 304.9,
         "height_m": 150000.0,
         "inertial_speed_mps": 7786.4,
-        "mass_kg": 236840.0,
+        "mass_kg": 236830.0,
         "propellant_left_kg": null,
         "t_plus_s": 441.9
       },
@@ -1023,7 +1023,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 304,
       "hot_staging": {
-        "dynamic_pressure_pa": 292.0,
+        "dynamic_pressure_pa": 302.0,
         "ground_speed_mps": 1181.3,
         "height_m": 58120.0,
         "t_plus_s": 137.1
@@ -1063,7 +1063,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 327,
       "hot_staging": {
-        "dynamic_pressure_pa": 291.0,
+        "dynamic_pressure_pa": 302.0,
         "ground_speed_mps": 1181.0,
         "height_m": 58140.0,
         "t_plus_s": 138.8
@@ -1103,7 +1103,7 @@
       "dynamic_pressure_where_the_curve_ends_pa": null,
       "guidance_solutions": 355,
       "hot_staging": {
-        "dynamic_pressure_pa": 291.0,
+        "dynamic_pressure_pa": 301.0,
         "ground_speed_mps": 1180.7,
         "height_m": 58150.0,
         "t_plus_s": 141.1
@@ -1135,7 +1135,7 @@
         "burn_s": 305.8,
         "height_m": 150000.0,
         "inertial_speed_mps": 7786.4,
-        "mass_kg": 232890.0,
+        "mass_kg": 232880.0,
         "propellant_left_kg": null,
         "t_plus_s": 417.3
       },
@@ -1255,7 +1255,7 @@
         "burn_s": 305.8,
         "height_m": 150000.0,
         "inertial_speed_mps": 7786.4,
-        "mass_kg": 232800.0,
+        "mass_kg": 232790.0,
         "propellant_left_kg": null,
         "t_plus_s": 417.3
       },
@@ -1336,7 +1336,7 @@
         "height_m": 150000.0,
         "inertial_speed_mps": 7786.4,
         "mass_kg": 260410.0,
-        "propellant_left_kg": 40.0,
+        "propellant_left_kg": 30.0,
         "t_plus_s": 473.7
       },
       "dry_mass_end": "upper",
