@@ -62,6 +62,8 @@ pub struct Inputs {
     compensation: Option<[f64; 2]>,
     /// The rate limit of the real actuators over the one the flight computer believes.
     real_rate: f64,
+    /// The flight computer takes the middle of both ends of the roll inertia.
+    middle_roll: bool,
 }
 
 fn json(path: &str) -> Json {
@@ -79,6 +81,7 @@ impl Inputs {
             limited: true,
             compensation: None,
             real_rate: 1.0,
+            middle_roll: false,
         };
         let compensation = Some(["compensation_gain", "compensation_time"].map(|k| inputs.number(k)));
         Self { compensation, ..inputs }
@@ -92,6 +95,12 @@ impl Inputs {
     /// The same with a command that may jump, as it was before ruling 148.
     pub fn without_command_limits(self) -> Self {
         Self { limited: false, compensation: None, ..self }
+    }
+
+    /// The same with the roll steered by the middle of both ends of its inertia, as it was
+    /// before ruling 156.
+    pub fn with_the_middle_roll_inertia(self) -> Self {
+        Self { middle_roll: true, ..self }
     }
 
     /// The same with other limiters of the engines, gain and time constant [s], or none
@@ -180,10 +189,11 @@ impl Inputs {
     pub fn nominal_mass(&self) -> MassProperties {
         let middle = |a: CoeffTable, b: CoeffTable| CoeffTable::new(a.axes.clone(), a.values.iter().zip(&b.values).map(|(x, y)| 0.5 * (x + y)).collect());
         let zero = |t: CoeffTable| CoeffTable::new(t.axes.clone(), vec![0.0; t.values.len()]);
+        let least = self.outermost([5, 6], f64::min, |x| x);
         MassProperties {
             centre: middle(self.spread(1), self.spread(2)),
             across: middle(self.spread(4), self.spread(5)),
-            along: self.outermost([5, 6], f64::min, |x| x),
+            along: if self.middle_roll { middle(least, self.outermost([5, 6], f64::max, |x| x)) } else { least },
             offset: zero(self.spread(1)),
         }
     }

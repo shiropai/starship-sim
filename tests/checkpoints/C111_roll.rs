@@ -12,7 +12,8 @@
 //!     inertia, both actuators, both ends of the reaction of the engines, both throttle laws
 //!     and both Ships: 3 dB and 20 deg as flown, 6 dB and 30 deg for the model of the flight
 //!     computer, nothing unstable, and with the gain × 0.708, 1 and 1.413 the axis driven by
-//!     commands dies out;
+//!     commands dies out. The smallest margins of every kind are those of `REPORT`, within
+//!     0.001 dB and deg (UPDATE_C111_ROLL=1 writes it);
 //!  4. flight 12708 without wind: no time with the roll at the rate limit;
 //!  5. counterexample: with the middle of both ends 3 and 4 both fail;
 //!  6. the factor on the gains acts on the roll too.
@@ -39,19 +40,19 @@ mod booster_stage;
 #[path = "../support/stack_aero.rs"]
 mod stack_aero;
 
-use ascent_cases::MassCase;
-use ascent_formal_plan::{base_cases, Formal};
+use ascent_cases::{Inputs, MassCase};
+use ascent_formal_plan::{base_cases, Formal, CHOSEN};
 use ascent_outcome::{blank, Outcome};
 use ascent_rows::{try_flown, Plan};
 use ascent_sampled::roll_holds;
 use ascent_wind::Wind;
 use nalgebra::{Complex, Vector2, Vector3};
-use starship_core::aero::table::CoeffTable;
+use serde_json::{json, Value};
 use starship_core::gnc::ascent_linear::RollAxis;
 use starship_core::gnc::ascent_margins::{try_roll_margins, Requirement, RigidMargins, DISPERSED, UNDISPERSED};
 use starship_core::gnc::attitude::Actuator;
 use starship_core::gnc::margins::Margin;
-use starship_core::mission::attitude_flight::{AttitudeFlight, MassProperties, Setup};
+use starship_core::mission::attitude_flight::{AttitudeFlight, Setup};
 use starship_core::mission::booster::Phase;
 
 const PERIOD: f64 = 0.02;
@@ -121,14 +122,9 @@ fn kinds() -> Vec<usize> {
     all
 }
 
-/// The middle of both ends, as it was before ruling 156.
-fn middle(plan: &Formal, mut s: Setup) -> Setup {
-    let cases = base_cases();
-    let of = |mass: MassCase| setup(plan, cases.iter().position(|c| c.mass == mass).unwrap()).truth.mass.along;
-    let (low, high) = (of(MassCase::LowLeast), of(MassCase::LowMost));
-    let along = CoeffTable::new(low.axes.clone(), low.values.iter().zip(&high.values).map(|(a, b)| 0.5 * (a + b)).collect());
-    s.nominal.mass = MassProperties { along, ..s.nominal.mass };
-    s
+/// The roll steered by the middle of both ends, as it was before ruling 156.
+fn before() -> Formal {
+    Formal::try_with(Inputs::load().with_the_middle_roll_inertia(), CHOSEN).unwrap()
 }
 
 /// The flight without wind, looked at every second and once after the cutoff at least.
@@ -204,6 +200,46 @@ fn smallest(plan: &Formal, s: &Setup) -> Least {
     out
 }
 
+const REPORT: &str = "data/reports/c111_roll_margins.json";
+
+/// Rounded for the report; None where the model of the flight computer is not looked at.
+fn stored(margins: [f64; 2]) -> Value {
+    if margins[0].is_finite() { json!(margins.map(|x| (x * 1e4).round() / 1e4)) } else { Value::Null }
+}
+
+/// What `REPORT` holds: per kind the smallest gain margin [dB] and phase margin [deg].
+fn report(plan: &Formal, all: &[(usize, Least)]) -> Value {
+    let kinds: Vec<Value> = all
+        .iter()
+        .map(|(base, l)| {
+            let d = plan.describe(*base);
+            json!({
+                "base": base, "fast_actuator": d["fast_actuator"], "engines_react": d["heavy_swing"], "full_thrust": d["full_thrust"],
+                "inertia": if d["mass"] == "LowMost" { "largest" } else { "smallest" }, "ship_dry_kg": d["ship_dry_kg"],
+                "as_flown_db_deg": stored(l.flown), "flight_computer_db_deg": stored(l.believed),
+                "looks": l.looks, "after_the_cutoff": l.after, "short": l.short, "growing": l.growing,
+            })
+        })
+        .collect();
+    json!({
+        "provenance": { "kind": "generated", "generator": "tests/checkpoints/C111_roll.rs" },
+        "flag": "未審查、未驗證 (not reviewed, not validated)",
+        "note": "Roll margins of Starship on the ascent after ruling 156, every second from lift-off to hot staging, flight without wind. Gain margin [dB] and phase margin [deg], the smallest of the flight. The air has no rolling moment in the model (no data): these margins hold without one. short: looks below what is required; growing: looks at which the axis driven by commands at 50 Hz with the gain times 0.708, 1 or 1.413 does not die out.",
+        "required_db_deg": { "as_flown": [DISPERSED.gain_db, DISPERSED.phase_deg], "flight_computer": [UNDISPERSED.gain_db, UNDISPERSED.phase_deg] },
+        "kinds": kinds,
+    })
+}
+
+/// The same but for the last digits of the margins.
+fn same(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(x, y)| same(x, y)),
+        (Value::Object(x), Value::Object(y)) => x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| same(v, w))),
+        (Value::Number(x), Value::Number(y)) => (x.as_f64().unwrap() - y.as_f64().unwrap()).abs() <= 1e-3,
+        _ => a == b,
+    }
+}
+
 fn tell(plan: &Formal, base: usize, l: &Least) {
     let d = plan.describe(base);
     println!(
@@ -234,14 +270,23 @@ fn the_roll_has_the_margins_from_lift_off_to_hot_staging() {
         assert!(l.looks > 100 && l.after >= 1, "{base}: {} looks, {} after the cutoff", l.looks, l.after);
         assert_eq!((l.short, l.growing), (0, 0), "{base}");
     }
+    let (path, now) = (format!("{}/../{REPORT}", env!("CARGO_MANIFEST_DIR")), report(&plan, &all));
+    if std::env::var("UPDATE_C111_ROLL").is_ok() {
+        std::fs::write(&path, serde_json::to_string_pretty(&now).unwrap() + "\n").unwrap();
+    }
+    let kept: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    assert!(same(&kept, &now), "{REPORT} is out of date (UPDATE_C111_ROLL=1)");
+    let mut other = kept.clone();
+    other["kinds"][31]["as_flown_db_deg"][1] = json!(kept["kinds"][31]["as_flown_db_deg"][1].as_f64().unwrap() + 0.002);
+    assert!(!same(&other, &now), "the comparison sees nothing");
 }
 
 #[test]
 fn with_the_middle_of_both_ends_the_margins_fail() {
-    let plan = Formal::try_load().unwrap();
+    let plan = before();
     // slow actuators without reaction, full thrust, the smaller inertia
     let base = kinds()[4];
-    let l = smallest(&plan, &middle(&plan, setup(&plan, base)));
+    let l = smallest(&plan, &setup(&plan, base));
     tell(&plan, base, &l);
     assert!(l.short > 0 && l.growing > 0);
 }
@@ -256,7 +301,8 @@ fn flown(plan: &Formal, s: Setup) -> Outcome {
 fn the_flight_that_swung_about_its_axis_does_not() {
     let plan = Formal::try_load().unwrap();
     let now = flown(&plan, setup(&plan, SWUNG));
-    let before = flown(&plan, middle(&plan, setup(&plan, SWUNG)));
+    let plan = before();
+    let before = flown(&plan, setup(&plan, SWUNG));
     assert_eq!((now.roll_at_rate_limit, blank().roll_at_rate_limit), (0.0, 0.0));
     assert!(before.roll_at_rate_limit > 1.0, "the middle of both ends does not swing: the test sees nothing");
 }
